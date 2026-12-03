@@ -13,6 +13,7 @@ import {
 } from './combatEconomy';
 import { readCombatTactics } from './combatRange';
 import { formatSpellRangeDenial, spellRangeRow } from './combatSpellRange';
+import { formatWeaponRangeDenial } from './combatWeaponRange';
 
 export type CombatActionKind =
   | 'attack'
@@ -274,7 +275,10 @@ export function buildCombatActionDeck(
   const modeled = modeledCombatSpells(character, spells);
   const potion = hasHealingPotion(character);
   const rangeBlocked = positioning?.weapon_range?.can_attack === false;
-  const rangeReason = positioning?.weapon_range?.denial;
+  const rangeReason =
+    rangeBlocked && positioning?.weapon_range
+      ? formatWeaponRangeDenial(positioning.weapon_range, locale, positioning.distance_ft)
+      : positioning?.weapon_range?.denial;
 
   const attack = wrap(
     character,

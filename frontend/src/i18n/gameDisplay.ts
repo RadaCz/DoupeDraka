@@ -1,4 +1,5 @@
 import type { Locale } from '../i18n';
+import { localizeCombatRangeDenialLine } from '../combat/combatRangeDenialJournal';
 import chapterCatalog from '../../../localization/chapter_one_display.json';
 
 type LocationEntry = string | { nom: string; gen?: string; loc?: string; acc?: string; ins?: string; dat?: string };
@@ -359,6 +360,8 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
 export function localizeMechanicsLine(line: string, locale: Locale): string {
   if (locale !== 'cs') return line;
   let output = line.trim();
+  const rangeDenial = localizeCombatRangeDenialLine(output, locale);
+  if (rangeDenial) return rangeDenial;
   for (const [pattern, replacement] of MECHANIC_PATTERNS_CS) {
     if (!pattern.test(output)) continue;
     if (typeof replacement === 'string') {

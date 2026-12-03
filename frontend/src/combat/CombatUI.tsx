@@ -12,7 +12,8 @@ import {
   lastCombatBeat,
   playerParalyzed,
 } from './combatActions';
-import { displayCreature } from '../i18n/gameDisplay';
+import { displayCreature, displayInventoryLabel } from '../i18n/gameDisplay';
+import { formatWeaponRangeDenial } from './combatWeaponRange';
 import { combatAtmosphereLine, canonicalPlayLocation, combatIntroProse, isPreStrikeCombatBeat } from './combatDisplay';
 import { CombatIcon, EnemySilhouette } from './combatIcons';
 import {
@@ -58,11 +59,11 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
       </p>
       {wr && (
         <p className="combat-tactics-line">
-          {t('Weapon')}: <strong>{wr.weapon_key ?? '—'}</strong>
+          {t('Weapon')}: <strong>{wr.weapon_key ? (locale === 'cs' ? displayInventoryLabel(wr.weapon_key, locale) : wr.weapon_key) : '—'}</strong>
           {' · '}
           {t('Range')}: <strong>{formatWeaponRangeFromFt(wr.normal_ft ?? 5, wr.long_ft, locale)}</strong>
           {!wr.can_attack && wr.denial && (
-            <span className="combat-tactics-warn"> — {wr.denial}</span>
+            <span className="combat-tactics-warn"> — {formatWeaponRangeDenial(wr, locale, tactics.distance_ft)}</span>
           )}
           {dis && <span className="combat-tactics-warn"> — {dis}</span>}
         </p>
