@@ -306,7 +306,9 @@ async function main() {
   console.info(`[e2e] continue-on-error=${continueOnError ? 'yes' : 'no'} phases=${phases.length}`);
   for (let i = 0; i < phases.length; i += 1) {
     const specs = phaseSpecLabel(phases[i]);
-    if (phases[i].includes('--project=e2e-smoke')) assertNoDedicatedInSmoke(specs);
+    const smokeBatch = phases[i].includes('--project=e2e-smoke')
+      && !phases[i].some(arg => arg.includes('.spec.'));
+    if (smokeBatch) assertNoDedicatedInSmoke(specs);
     console.info(`[e2e] Phase plan ${i + 1}/${phases.length}: ${phases[i].join(' ')}`);
     console.info(`[e2e]   specs: ${specs.join(', ')}`);
     console.info(`[e2e]   timeout: ${phaseTimeoutMs(phases[i])}ms`);
