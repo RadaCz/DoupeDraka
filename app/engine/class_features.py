@@ -28,6 +28,9 @@ SECOND_WIND_DICE = "1d10"
 SNEAK_ATTACK_BASE_DICE = "1d6"
 UNDEAD_MONSTER_KEYS = frozenset({"skeleton", "ghoul", "zombie"})
 
+ASI_BOOST = 2
+ABILITY_CAP = 20
+
 
 def ensure_class_identity_defaults(character: CharacterState) -> None:
     """Hydrate missing Sprint 21 fields on legacy saves."""
@@ -225,6 +228,34 @@ def apply_level_up_class_features(character: CharacterState) -> tuple[list[str],
             character.channel_divinity_available = True
         elif klass == "wizard":
             deferred.append("Arcane Tradition")
+    elif level == 4:
+        from .catalog import CLASSES
+
+        primary = CLASSES[klass].primary if klass in CLASSES else "strength"
+        old = character.abilities.get(primary, 10)
+        new = min(ABILITY_CAP, old + ASI_BOOST)
+        gained = new - old
+        if gained > 0:
+            character.abilities[primary] = new
+            mechanical.append(f"Ability Score Improvement (+{gained} {primary.capitalize()})")
+        else:
+            deferred.append("Ability Score Improvement (primary stat already at cap)")
+    elif level == 5:
+        if klass == "fighter":
+            character.extra_attack_available = True
+            mechanical.append("Extra Attack")
+        elif klass == "rogue":
+            character.uncanny_dodge_available = True
+            mechanical.append("Uncanny Dodge")
+        elif klass == "cleric":
+            character.destroy_undead_available = True
+            mechanical.append("Destroy Undead (CR 1/2)")
+        elif klass == "wizard":
+            mechanical.append("3rd-level Spell Slots")
+        elif klass in {"bard", "sorcerer", "druid"}:
+            mechanical.append("3rd-level Spell Slots")
+        elif klass in {"warlock"}:
+            mechanical.append("2nd-level Pact Slots (upgraded)")
     return mechanical, deferred
 
 
@@ -240,6 +271,15 @@ def reconcile_level_gated_features(character: CharacterState) -> None:
             if not character.channel_divinity_available and not character.in_combat:
                 character.channel_divinity_available = True
             character.quest_flags["s36_channel_divinity_sync"] = True
+    if character.character_class == "fighter" and character.level >= 5:
+        if not getattr(character, "extra_attack_available", False):
+            character.extra_attack_available = True
+    if character.character_class == "rogue" and character.level >= 5:
+        if not getattr(character, "uncanny_dodge_available", False):
+            character.uncanny_dodge_available = True
+    if character.character_class == "cleric" and character.level >= 5:
+        if not getattr(character, "destroy_undead_available", False):
+            character.destroy_undead_available = True
 
 
 def use_action_surge(character: CharacterState) -> tuple[bool, list[str], dict]:
