@@ -7,6 +7,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from .economy_balance import FLAG_MC_BANDIT_OWED
+from .equipment import sync_item_instances
+
 if TYPE_CHECKING:
     from .models import CharacterState
 
@@ -26,6 +29,10 @@ class MoralChoice:
     decline_flag: str = ""
 
 
+def _find_healing_potion(character: CharacterState) -> str | None:
+    return next((item for item in character.inventory if "potion" in item.casefold()), None)
+
+
 MORAL_CHOICES: tuple[MoralChoice, ...] = (
     MoralChoice(
         flag_key="mc_wounded_bandit_seen",
@@ -33,7 +40,7 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
         prompt=(
             "A wounded bandit lies against the wall, too hurt to fight. "
             "He begs for a healing potion. "
-            "You can help him ('help the bandit' / 'give potion') "
+            "You can help him ('help the bandit' / 'give potion') if you carry a healing potion, "
             "or leave him ('ignore' / 'walk past')."
         ),
         accept_keywords=("help", "give", "heal", "pomoc", "dej", "vylec"),
@@ -107,10 +114,10 @@ def get_moral_choice_for_location(location: str) -> MoralChoice | None:
 def try_moral_choice(
     character: CharacterState,
     action: str,
-) -> tuple[bool, str] | None:
+) -> tuple[bool, str, bool] | None:
     """
     Check if a moral choice is pending for the current location and the action
-    resolves it. Returns (accepted: bool, message: str) or None if no choice fired.
+    resolves it. Returns (accepted, message, state_changed) or None if no choice fired.
     """
     choice = get_moral_choice_for_location(character.location)
     if choice is None:
@@ -121,17 +128,33 @@ def try_moral_choice(
     text = action.strip().casefold()
 
     if any(kw in text for kw in choice.accept_keywords):
+        if choice.location == "The Bandit Camp":
+            potion = _find_healing_potion(character)
+            if potion is None:
+                return (
+                    False,
+                    "You have no healing potion to give the wounded bandit. "
+                    "Fetch one from your pack or Nib's stall before you help.",
+                    False,
+                )
+            character.quest_flags[choice.flag_key] = True
+            character.quest_flags[choice.accept_flag] = True
+            character.quest_flags[FLAG_MC_BANDIT_OWED] = True
+            character.inventory.remove(potion)
+            sync_item_instances(character)
+            character.xp += choice.accept_reward_xp
+            return True, choice.accept_message, True
         character.quest_flags[choice.flag_key] = True
         character.quest_flags[choice.accept_flag] = True
         character.gold += choice.accept_reward_gold
         character.xp += choice.accept_reward_xp
-        return True, choice.accept_message
+        return True, choice.accept_message, True
 
     if any(kw in text for kw in choice.decline_keywords):
         character.quest_flags[choice.flag_key] = True
         if choice.decline_flag:
             character.quest_flags[choice.decline_flag] = True
-        return False, choice.decline_message
+        return False, choice.decline_message, True
 
     return None
 

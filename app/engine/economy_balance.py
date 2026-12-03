@@ -11,9 +11,31 @@ CRYPT_RELIC_GOLD_GP = 15
 CHAPTER_BOSS_GOLD_GP = 25
 BANDIT_CAMP_EVIDENCE_GOLD_GP = 20
 
+# --- AE-1: altar trust & bandit mercy consequences ---
+ALTAR_BELL_RETURN_GOLD_PENALTY_GP = 5
+BANDIT_OWED_POTION_SURCHARGE_GP = 10
+FLAG_MC_BANDIT_OWED = "mc_bandit_owed"
+FLAG_CALDUS_RESPECT_HEAL_USED = "caldus_respect_heal_used"
+
 # --- Shop (Nib's stall) ---
 HEALING_POTION_PRICE_GP = 45
 SHORTSWORD_PLUS_ONE_PRICE_GP = 95
+
+
+def bell_return_gold_gp(quest_flags: dict) -> int:
+    """Gold for returning the shrine bell; reduced if the hero took altar offerings."""
+    gold = QUEST_BELL_RETURN_GOLD_GP
+    if quest_flags.get("mc_took_altar_gold"):
+        gold = max(0, gold - ALTAR_BELL_RETURN_GOLD_PENALTY_GP)
+    return gold
+
+
+def healing_potion_price_gp(quest_flags: dict) -> int:
+    """Nib's potion price; surcharge while the bandit owes a favor (until chapter ends)."""
+    price = HEALING_POTION_PRICE_GP
+    if quest_flags.get(FLAG_MC_BANDIT_OWED) and not quest_flags.get("chapter_one_complete"):
+        price += BANDIT_OWED_POTION_SURCHARGE_GP
+    return price
 
 # --- Exploration scavenging: one 1d4 haul per location, not a farm loop ---
 def gold_scavenge_flag(location_name: str) -> str:

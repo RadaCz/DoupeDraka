@@ -35,18 +35,23 @@ class TestMoralChoices:
 
     def test_prompt_absent_after_choice_made(self):
         _, hero = _hero_at("The Bandit Camp")
+        hero.inventory.append("healing potion")
         try_moral_choice(hero, "help the bandit")
         assert moral_choice_prompt(hero) is None
 
     def test_accept_sets_flag_and_gives_xp(self):
         _, hero = _hero_at("The Bandit Camp")
+        hero.inventory.append("healing potion")
         starting_xp = hero.xp
         result = try_moral_choice(hero, "help the bandit")
         assert result is not None
-        accepted, message = result
+        accepted, message, changed = result
         assert accepted is True
+        assert changed
         assert hero.quest_flags.get("mc_helped_bandit")
+        assert hero.quest_flags.get("mc_bandit_owed")
         assert hero.xp > starting_xp
+        assert "potion" not in " ".join(hero.inventory).casefold()
         assert len(message) > 0
 
     def test_decline_sets_flag_no_reward(self):
@@ -54,13 +59,15 @@ class TestMoralChoices:
         starting_xp = hero.xp
         result = try_moral_choice(hero, "ignore him and walk past")
         assert result is not None
-        accepted, message = result
+        accepted, message, changed = result
         assert accepted is False
+        assert changed
         assert hero.quest_flags.get("mc_refused_bandit")
         assert hero.xp == starting_xp
 
     def test_choice_fires_at_most_once(self):
         _, hero = _hero_at("The Bandit Camp")
+        hero.inventory.append("healing potion")
         try_moral_choice(hero, "help the bandit")
         result2 = try_moral_choice(hero, "help the bandit")
         assert result2 is None
@@ -70,12 +77,19 @@ class TestMoralChoices:
         result = try_moral_choice(hero, "attack goblin")
         assert result is None
 
+    def test_help_without_potion_does_not_consume_choice(self):
+        _, hero = _hero_at("The Bandit Camp")
+        result = try_moral_choice(hero, "help the bandit")
+        assert result is not None
+        assert result[2] is False
+        assert not hero.quest_flags.get("mc_wounded_bandit_seen")
+
     def test_altar_gold_accepted(self):
         _, hero = _hero_at("The Shrine of the Forgotten")
         starting_gold = hero.gold
         result = try_moral_choice(hero, "take the gold")
         assert result is not None
-        accepted, _ = result
+        accepted, _, _ = result
         assert accepted is True
         assert hero.gold == starting_gold + 15
 
@@ -84,7 +98,7 @@ class TestMoralChoices:
         starting_gold = hero.gold
         result = try_moral_choice(hero, "leave the offering")
         assert result is not None
-        accepted, _ = result
+        accepted, _, _ = result
         assert accepted is False
         assert hero.gold == starting_gold
         assert hero.quest_flags.get("mc_respected_altar")
@@ -94,6 +108,6 @@ class TestMoralChoices:
         starting_xp = hero.xp
         result = try_moral_choice(hero, "free the prisoner")
         assert result is not None
-        accepted, _ = result
+        accepted, _, _ = result
         assert accepted is True
         assert hero.xp == starting_xp + 30

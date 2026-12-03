@@ -3,7 +3,12 @@
 from dataclasses import dataclass
 import re
 
-from .economy_balance import HEALING_POTION_PRICE_GP, SHORTSWORD_PLUS_ONE_PRICE_GP
+from .economy_balance import (
+    HEALING_POTION_PRICE_GP,
+    SHORTSWORD_PLUS_ONE_PRICE_GP,
+    healing_potion_price_gp,
+)
+from .models import CharacterState
 
 
 @dataclass(frozen=True)
@@ -35,8 +40,17 @@ SHOP_LISTINGS: tuple[ShopListing, ...] = (
 )
 
 
-def shop_catalog_message() -> str:
-    lines = [f"{item.shelf_name} — {item.price_gp} gp" for item in SHOP_LISTINGS]
+def listing_price_for_character(character: CharacterState, listing: ShopListing) -> int:
+    if listing.key == "healing_potion":
+        return healing_potion_price_gp(character.quest_flags)
+    return listing.price_gp
+
+
+def shop_catalog_message(character: CharacterState | None = None) -> str:
+    lines = []
+    for item in SHOP_LISTINGS:
+        price = listing_price_for_character(character, item) if character else item.price_gp
+        lines.append(f"{item.shelf_name} — {price} gp")
     return "Nib's wares: " + "; ".join(lines) + ". Say buy <item>."
 
 

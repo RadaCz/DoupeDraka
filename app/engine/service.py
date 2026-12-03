@@ -70,7 +70,7 @@ from .intent import (
     parse_action_intent,
 )
 from .locations import LOCATIONS, is_travel_action, travel_allowed, travel_destination, visible_connections
-from .shop import SHOP_LOCATION, match_shop_listing, shop_catalog_message
+from .shop import SHOP_LOCATION, listing_price_for_character, match_shop_listing, shop_catalog_message
 from .models import (
     DIFFICULTIES,
     HUMORS,
@@ -1260,25 +1260,26 @@ class GameEngine:
             return TurnResult(action, ["There is no shop here."], False)
         listing = match_shop_listing(action)
         if listing is None:
-            return TurnResult(action, [shop_catalog_message()], False)
+            return TurnResult(action, [shop_catalog_message(character)], False)
+        price_gp = listing_price_for_character(character, listing)
         if listing.inventory_label.casefold() in {item.casefold() for item in character.inventory}:
             return TurnResult(action, [f"You already carry {listing.shelf_name}."], False)
-        if character.gold < listing.price_gp:
+        if character.gold < price_gp:
             return TurnResult(
                 action,
-                [f"{listing.shelf_name} costs {listing.price_gp} gp. You cannot afford it (you have {character.gold} gp)."],
+                [f"{listing.shelf_name} costs {price_gp} gp. You cannot afford it (you have {character.gold} gp)."],
                 False,
             )
-        character.gold -= listing.price_gp
+        character.gold -= price_gp
         character.inventory.append(listing.inventory_label)
         sync_item_instances(character)
         return TurnResult(
             action,
-            [f"You buy {listing.shelf_name} from Nib for {listing.price_gp} gp."],
+            [f"You buy {listing.shelf_name} from Nib for {price_gp} gp."],
             True,
             purchase_facts={
                 "item_name": listing.shelf_name,
-                "gold_spent": listing.price_gp,
+                "gold_spent": price_gp,
             },
         )
 
@@ -2651,8 +2652,8 @@ class GameEngine:
 
             choice_result = try_moral_choice(character, action)
             if choice_result is not None:
-                accepted, message = choice_result
-                return TurnResult(action, [message], True), None
+                _accepted, message, changed = choice_result
+                return TurnResult(action, [message], changed, costs_adventure_mana=False), None
 
         if intent.kind == QUEST:
             quest_result = self._resolve_quest_action(character, action, intent.quest_step)
@@ -2904,7 +2905,8 @@ class GameEngine:
 
             npc_id = npc_id_from_action(action)
             if npc_id:
-                return resolve_npc_talk(character, action, npc_id), monster
+                roll_heal = lambda: self.roll("1d4").total
+                return resolve_npc_talk(character, action, npc_id, roll_heal=roll_heal), monster
             return TurnResult(
                 action,
                 [

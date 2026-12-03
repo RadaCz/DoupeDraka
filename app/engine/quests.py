@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from .chapter_one_progression import apply_xp_with_level_ups, award_vault_route_reveal_xp
-from .economy_balance import CRYPT_RELIC_GOLD_GP, QUEST_BELL_RETURN_GOLD_GP
+from .economy_balance import CRYPT_RELIC_GOLD_GP, QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
 from .models import CharacterState, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
 
@@ -139,10 +139,16 @@ def resolve_main_quest_step(
         flags["bell_quest_complete"] = True
         flags["bell_acquired"] = True
         character.inventory = [item for item in character.inventory if item.casefold() != "shrine bell"]
-        character.gold += QUEST_BELL_RETURN_GOLD_GP
+        gold_award = bell_return_gold_gp(flags)
+        character.gold += gold_award
         events = [
-            f"You return the shrine bell to Caldus and receive {QUEST_BELL_RETURN_GOLD_GP} gold pieces.",
+            f"You return the shrine bell to Caldus and receive {gold_award} gold pieces.",
         ]
+        if flags.get("mc_took_altar_gold") and gold_award < QUEST_BELL_RETURN_GOLD_GP:
+            events.append(
+                "Caldus's smile does not reach his eyes — he noticed the shrine offering is lighter "
+                "than it should be."
+            )
         xp_events, level_up_facts = apply_xp_with_level_ups(
             character,
             30,

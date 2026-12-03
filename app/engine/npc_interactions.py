@@ -3,7 +3,14 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
+from .economy_balance import (
+    BANDIT_OWED_POTION_SURCHARGE_GP,
+    FLAG_CALDUS_RESPECT_HEAL_USED,
+    FLAG_MC_BANDIT_OWED,
+    healing_potion_price_gp,
+)
 from .models import CharacterState, TurnResult
 
 NPC_HOME = {
@@ -23,7 +30,42 @@ def npc_id_from_action(action: str) -> str | None:
     return None
 
 
-def resolve_npc_talk(character: CharacterState, action: str, npc_id: str) -> TurnResult:
+def _caldus_altar_tone(flags: dict[str, bool]) -> str:
+    if flags.get("mc_took_altar_gold"):
+        return "His gaze lingers on the cracked altar before he speaks."
+    if flags.get("mc_respected_altar"):
+        return "He seems reassured by the untouched offering bowl."
+    return ""
+
+
+def _try_caldus_respect_heal(
+    character: CharacterState,
+    flags: dict[str, bool],
+    roll_heal: Callable[[], int] | None,
+) -> tuple[list[str], bool]:
+    if not flags.get("mc_respected_altar") or flags.get(FLAG_CALDUS_RESPECT_HEAL_USED):
+        return [], False
+    if character.hp >= character.max_hp or roll_heal is None:
+        return [], False
+    amount = roll_heal()
+    restored = min(character.max_hp - character.hp, amount)
+    if restored <= 0:
+        return [], False
+    character.hp += restored
+    flags[FLAG_CALDUS_RESPECT_HEAL_USED] = True
+    return [
+        f"Caldus murmurs a prayer of the Forgotten and tends your wounds. You recover {restored} HP "
+        f"(HP {character.hp}/{character.max_hp})."
+    ], True
+
+
+def resolve_npc_talk(
+    character: CharacterState,
+    action: str,
+    npc_id: str,
+    *,
+    roll_heal: Callable[[], int] | None = None,
+) -> TurnResult:
     """Engine-only dialogue; quest advances stay in quests.resolve_main_quest_step."""
     if character.in_combat:
         return TurnResult(action, ["You cannot parley while blades are drawn."], False)
@@ -38,66 +80,69 @@ def resolve_npc_talk(character: CharacterState, action: str, npc_id: str) -> Tur
     flags = character.quest_flags
 
     if npc_id == "caldus":
+        heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
+        altar_tone = _caldus_altar_tone(flags)
+        prefix = [altar_tone] if altar_tone else []
+
         if flags.get("bell_quest_complete"):
             if flags.get("vault_hint_given"):
-                return TurnResult(
-                    action,
-                    ["Caldus smiles quietly. The vault route is open; the Bell Warden still waits in the pit."],
-                    False,
-                    costs_adventure_mana=False,
-                )
-            return TurnResult(
-                action,
-                ["Caldus is ready to reveal the vault — ask him about the bell again to hear the path."],
-                False,
-                costs_adventure_mana=False,
-            )
+                lines = [
+                    "Caldus smiles quietly. The vault route is open; the Bell Warden still waits in the pit.",
+                ]
+                if flags.get("mc_took_altar_gold"):
+                    lines.append("He still watches the offering bowl when you turn to leave.")
+                elif flags.get("mc_respected_altar"):
+                    lines.append("The shrine feels steadier for your earlier respect.")
+                lines = prefix + lines + heal_lines
+                return TurnResult(action, lines, healed, costs_adventure_mana=False)
+            lines = prefix + [
+                "Caldus is ready to reveal the vault — ask him about the bell again to hear the path.",
+            ] + heal_lines
+            return TurnResult(action, lines, healed, costs_adventure_mana=False)
         if flags.get("bell_quest_accepted"):
-            return TurnResult(
-                action,
-                ["Caldus nods toward the Goblin Market. Nib traded in stolen bells."],
-                False,
-                costs_adventure_mana=False,
-            )
-        return TurnResult(
-            action,
-            [
-                "Caldus pleads softly: the shrine bell was stolen. Ask him about the bell to accept the recovery quest.",
-            ],
-            False,
-            costs_adventure_mana=False,
+            line = "Caldus nods toward the Goblin Market. Nib traded in stolen bells."
+            if flags.get("mc_took_altar_gold"):
+                line += " He says little about the altar, but his disappointment shows."
+            lines = prefix + [line] + heal_lines
+            return TurnResult(action, lines, healed, costs_adventure_mana=False)
+        line = (
+            "Caldus pleads softly: the shrine bell was stolen. Ask him about the bell to accept the recovery quest."
         )
+        if flags.get("mc_respected_altar"):
+            line += " He seems to trust you a little more for leaving the pilgrims' gold."
+        lines = prefix + [line] + heal_lines
+        return TurnResult(action, lines, healed, costs_adventure_mana=False)
 
     if npc_id == "nib":
-        if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
-            return TurnResult(
-                action,
-                ["Nib keeps his distance. The shrine bell affair is closed."],
-                False,
-                costs_adventure_mana=False,
+        owed_note = ""
+        if flags.get(FLAG_MC_BANDIT_OWED) and not flags.get("chapter_one_complete"):
+            price = healing_potion_price_gp(flags)
+            owed_note = (
+                f" Nib mutters that helping bandits costs everyone — healing potions are {price} gp "
+                f"while word of your mercy travels ({BANDIT_OWED_POTION_SURCHARGE_GP} gp above usual)."
             )
+        if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
+            line = "Nib keeps his distance. The shrine bell affair is closed."
+            if owed_note:
+                line += owed_note
+            return TurnResult(action, [line], False, costs_adventure_mana=False)
         if not flags.get("bell_quest_accepted"):
             if flags.get("bell_market_rumor"):
-                return TurnResult(
-                    action,
-                    [
-                        "Nib hisses that you already know the rumors. Caldus at the shrine must sanction questions about the bell.",
-                    ],
-                    False,
-                    costs_adventure_mana=False,
+                line = (
+                    "Nib hisses that you already know the rumors. Caldus at the shrine must sanction "
+                    "questions about the bell."
                 )
-            return TurnResult(
-                action,
-                ["Nib sells charms and avoids your gaze. Without Caldus's sanction he won't discuss sacred theft."],
-                False,
-                costs_adventure_mana=False,
-            )
-        return TurnResult(
-            action,
-            ["Nib sweats under your stare. Press him about the shrine bell to demand the truth."],
-            False,
-            costs_adventure_mana=False,
-        )
+            else:
+                line = (
+                    "Nib sells charms and avoids your gaze. Without Caldus's sanction he won't discuss sacred theft."
+                )
+            if owed_note:
+                line += owed_note
+            return TurnResult(action, [line], False, costs_adventure_mana=False)
+        line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
+        if owed_note:
+            line += owed_note
+        return TurnResult(action, [line], False, costs_adventure_mana=False)
 
     if npc_id == "mara":
         if flags.get("mara_warned"):
