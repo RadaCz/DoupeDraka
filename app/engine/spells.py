@@ -63,6 +63,17 @@ CLASS_SPELL_LISTS: dict[str, dict[int, tuple[str, ...]]] = {
     },
 }
 
+LEVEL_THREE_SPELL_LISTS: dict[str, tuple[str, ...]] = {
+    "bard": ("Mass Healing Word",),
+    "cleric": ("Mass Healing Word",),
+    "druid": ("Call Lightning",),
+    "paladin": (),
+    "ranger": (),
+    "sorcerer": ("Fireball", "Lightning Bolt"),
+    "warlock": ("Hunger of Hadar",),
+    "wizard": ("Fireball", "Lightning Bolt"),
+}
+
 LEVEL_TWO_SPELL_LISTS: dict[str, tuple[str, ...]] = {
     "bard": ("Invisibility",),
     "cleric": (),
@@ -101,6 +112,11 @@ MODELED_SPELL_EFFECTS = {
     "Scorching Ray": ("multi_attack", "2d6", None, None),
     "Sacred Flame": ("save_damage", "1d8", "dexterity", "none"),
     "Vicious Mockery": ("save_damage", "1d4", "wisdom", "none"),
+    "Fireball": ("save_damage", "8d6", "dexterity", "half"),
+    "Lightning Bolt": ("save_damage", "8d6", "dexterity", "half"),
+    "Call Lightning": ("save_damage", "3d10", "dexterity", "half"),
+    "Mass Healing Word": ("heal", "1d4", None, None),
+    "Hunger of Hadar": ("save_damage", "2d6", "dexterity", "none"),
 }
 
 SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
@@ -247,6 +263,10 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
     available.extend(
         spell for spell in LEVEL_TWO_SPELL_LISTS[character_class]
         if max_spell_level >= 2
+    )
+    available.extend(
+        spell for spell in LEVEL_THREE_SPELL_LISTS.get(character_class, ())
+        if max_spell_level >= 3
     )
 
     if character_class in PREPARED_CASTERS:
