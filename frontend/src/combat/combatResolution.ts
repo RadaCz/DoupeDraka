@@ -1,3 +1,4 @@
+import { formatWizardSpeedFt } from '../character/wizardDisplay';
 import type { Locale } from '../i18n';
 import {
   displayAbilityAbbrev,
@@ -120,7 +121,9 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     const to = beat.distance_ft.to;
     chips.push({
       id: 'movement',
-      label: locale === 'cs' ? `Vzdálenost ${from} → ${to} ft` : `Distance ${from} → ${to} ft`,
+      label: locale === 'cs'
+        ? `Vzdálenost ${formatWizardSpeedFt(from, locale)} → ${formatWizardSpeedFt(to, locale)}`
+        : `Distance ${from} → ${to} ft`,
       tone: 'neutral',
     });
     return chips;

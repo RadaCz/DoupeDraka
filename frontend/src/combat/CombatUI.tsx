@@ -21,7 +21,7 @@ import {
 } from './combatResolution';
 import { economyDenialReason, readCombatEconomy, spellEconomySlot } from './combatEconomy';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
-import { formatWizardSpeedFt } from '../character/wizardDisplay';
+import { formatWeaponRangeFromFt, formatWizardSpeedFt } from '../character/wizardDisplay';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 import type { CombatActionItem } from './combatActions';
 
@@ -40,14 +40,19 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
   const wr = tactics.weapon_range;
   const dis = rangeDisadvantageLabel(wr?.disadvantage_reason, t);
   const fmtDist = (ft: number) => (locale === 'cs' ? formatWizardSpeedFt(ft, locale) : `${ft} ${t('ft.')}`);
+  const showMovementLeft =
+    tactics.movement_remaining_ft != null
+    && isPlayerCombatTurn(character)
+    && !playerParalyzed(character)
+    && !isReactionWindow(character);
   return (
     <div className="combat-tactics-strip" role="status" aria-label={t('Battlefield')}>
       <p className="combat-tactics-line">
         <span>{t('Distance')}: <strong>{fmtDist(tactics.distance_ft ?? 0)}</strong></span>
-        {tactics.movement_remaining_ft != null && (
+        {showMovementLeft && (
           <>
             {' · '}
-            <span>{t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft)}</strong></span>
+            <span>{t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong></span>
           </>
         )}
       </p>
@@ -55,7 +60,7 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
         <p className="combat-tactics-line">
           {t('Weapon')}: <strong>{wr.weapon_key ?? '—'}</strong>
           {' · '}
-          {t('Range')}: <strong>{wr.normal_ft}{wr.long_ft && wr.long_ft !== wr.normal_ft ? `/${wr.long_ft}` : ''} {t('ft.')}</strong>
+          {t('Range')}: <strong>{formatWeaponRangeFromFt(wr.normal_ft ?? 5, wr.long_ft, locale)}</strong>
           {!wr.can_attack && wr.denial && (
             <span className="combat-tactics-warn"> — {wr.denial}</span>
           )}

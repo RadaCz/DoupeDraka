@@ -47,9 +47,10 @@ const fighter: Character = {
 };
 
 describe('AC16-3 battlefield UI', () => {
-  it('renders track with 60+ ft label and weapon reach band', () => {
+  it('renders track with 18+ m label and weapon reach band', () => {
     const { container } = render(<CombatBattlefieldTrack character={fighter} />);
-    expect(screen.getByText('60+ ft')).toBeInTheDocument();
+    expect(screen.getByText('18+ m')).toBeInTheDocument();
+    expect(container.querySelector('.combat-battlefield-caption strong')?.textContent).toBe('19,5 m');
     expect(container.querySelector('.combat-battlefield-weapon-reach')).toBeTruthy();
     expect(container.querySelector('.combat-battlefield-foe-token')).toBeTruthy();
   });
