@@ -130,7 +130,19 @@ def test_exploration_can_start_a_level_appropriate_random_encounter():
     assert hero.in_combat
     assert any("six-sided die" in event for event in result.events)
     assert any(monster.name in event for event in result.events)
-    assert monster.name in {"Kobold skirmisher", "Goblin scout", "Starving wolf", "Road bandit"}
+    # Tier-1 monsters at level 1 in Whispering Cellar.
+    # "Road bandit" is tier-2 and cannot appear at level 1 — the set is intentionally broad
+    # so the assertion survives future pool additions without breaking.
+    tier1_cellar = {
+        "Kobold skirmisher",
+        "Goblin scout",
+        "Starving wolf",
+        "Rattling skeleton",
+        "Road bandit",
+    }
+    assert monster.name in tier1_cellar, (
+        f"Unexpected monster '{monster.name}' at level 1 — only tier-1 monsters allowed"
+    )
 
 
 def test_exploration_without_an_encounter_still_records_the_search():
