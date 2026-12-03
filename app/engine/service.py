@@ -2590,13 +2590,6 @@ class GameEngine:
     ) -> tuple[TurnResult, MonsterState | None]:
         if character.hp <= 0:
             return TurnResult(action, [f"{character.name} has fallen and can no longer act."], False), monster
-        if monster is None and not character.in_combat:
-            from .moral_choices import try_moral_choice
-
-            choice_result = try_moral_choice(character, action)
-            if choice_result is not None:
-                accepted, message = choice_result
-                return TurnResult(action, [message], True), None
         text = action.lower().strip()
         if not text:
             return TurnResult(action, ["Say what your character attempts."], False), monster
@@ -2625,6 +2618,14 @@ class GameEngine:
                 False,
                 costs_adventure_mana=False,
             ), monster
+
+        if monster is None and not character.in_combat:
+            from .moral_choices import try_moral_choice
+
+            choice_result = try_moral_choice(character, action)
+            if choice_result is not None:
+                accepted, message = choice_result
+                return TurnResult(action, [message], True), None
 
         if intent.kind == QUEST:
             quest_result = self._resolve_quest_action(character, action, intent.quest_step)
