@@ -30,6 +30,7 @@ const DEDICATED_SMOKE_IGNORE = [
   '**/ghoul-paralysis-combat.spec.ts',
   '**/saving-throw-combat.spec.ts',
   '**/spell-save-combat.spec.ts',
+  '**/combat-units-metres-screenshots.spec.ts',
   '**/visual-baseline.spec.ts',
 ];
 

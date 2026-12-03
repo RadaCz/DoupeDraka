@@ -29,6 +29,7 @@ const DEDICATED_SPECS = {
   ghoul: 'e2e/ghoul-paralysis-combat.spec.ts',
   savingThrow: 'e2e/saving-throw-combat.spec.ts',
   spellSave: 'e2e/spell-save-combat.spec.ts',
+  combatUnitsMetresScreenshots: 'e2e/combat-units-metres-screenshots.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -50,6 +51,7 @@ const PHASE_TIMEOUT_MS = {
   'e2e/playtest-6-mobile-spells.spec.ts': 360_000,
   'e2e/playtest-7-screenshots.spec.ts': 720_000,
   'e2e/combat-p0a-spell-range-screenshots.spec.ts': 720_000,
+  'e2e/combat-units-metres-screenshots.spec.ts': 720_000,
   'e2e-smoke': 480_000,
   visual: 180_000,
 };
@@ -86,6 +88,7 @@ const FULL_SUITE_PHASES = expandCombatSavesPhases(
       ['--project=chapter-journey', DEDICATED_SPECS.defeatRecovery],
       ['--project=chapter-journey', DEDICATED_SPECS.bellWarden],
       ['--project=combat-saves'],
+      ['--project=e2e-smoke', DEDICATED_SPECS.combatUnitsMetresScreenshots],
       ['--project=e2e-smoke'],
     ],
 );
