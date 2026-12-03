@@ -13,6 +13,8 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
   const { t, locale } = useI18n();
   const tactics = readCombatTactics(character);
   const layout = battlefieldLayout(tactics);
+  const meleeReachFt = tactics?.weapon_range?.normal_ft ?? 5;
+  const inMelee = layout.distanceFt <= meleeReachFt;
   const foe = character.combatant?.name;
   const foeLabel = foe ? displayCreature(foe, locale) : t('Foe');
   const distanceLabel = formatWizardSpeedFt(layout.distanceFt, locale);
@@ -23,9 +25,11 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
 
   return (
     <div
-      className="combat-battlefield"
+      className={`combat-battlefield${inMelee ? ' combat-battlefield-in-melee' : ' combat-battlefield-out-of-melee'}`}
       role="img"
       aria-label={battlefieldAria}
+      data-distance-ft={layout.distanceFt}
+      data-in-melee={inMelee ? 'true' : 'false'}
     >
       <div className="combat-battlefield-rail" aria-hidden="true">
         <span className="combat-battlefield-tick combat-battlefield-tick-start">0</span>
@@ -33,6 +37,12 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
         <span
           className="combat-battlefield-weapon-reach"
           style={{ width: `${layout.weaponReachPercent}%` }}
+          title={locale === 'cs' ? `Dosah zbraně ~${meleeReachFt} stop` : `Weapon reach ~${meleeReachFt} ft`}
+        />
+        <span
+          className="combat-battlefield-melee-line"
+          style={{ left: `${layout.weaponReachPercent}%` }}
+          aria-hidden="true"
         />
         {layout.movementBandEndPercent > layout.movementBandStartPercent && (
           <span
@@ -61,7 +71,12 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
       </div>
       <p className="combat-battlefield-caption">
         <span>{t('You')}</span>
-        <span>{t('Distance')}: <strong>{distanceLabel}</strong></span>
+        <span className="combat-battlefield-distance">
+          {t('Distance')}: <strong>{distanceLabel}</strong>
+          <em className="combat-battlefield-range-tag">
+            {inMelee ? t('Melee range') : t('Out of melee')}
+          </em>
+        </span>
         <span>{foeLabel}</span>
       </p>
     </div>

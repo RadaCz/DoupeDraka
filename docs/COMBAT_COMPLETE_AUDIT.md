@@ -1,8 +1,23 @@
 # Combat Fáze A — kompletní audit (docs only)
 
+## Verified refresh @ `1401898` (2026-12-03)
+
+**Purpose:** Reconcile this document with current `main` without deleting the historical Fáze A body below.
+
+| Historical audit claim | Status @ `1401898` | Evidence |
+|------------------------|-------------------|----------|
+| Universal Action Dash missing | **OBSOLETE** | `use_dash_action` + UI `Sprint` (`service._resolve_sprint`, `combatActions.ts`) |
+| Spell range not enforced | **OBSOLETE** for modeled combat spells | `tests/test_combat_p0a_spell_range.py` |
+| Kobold 60 ft + weak UX hints | **ADDRESSED (local WIP)** | `combatTacticalHint.ts`, `CombatScreen` layout — see [`COMBAT_FEEL_P0_REPORT.md`](COMBAT_FEEL_P0_REPORT.md) |
+| Flee consume-before-fail | Re-verify against `test_combat_flee_approved_rules.py` | Not re-audited line-by-line in Dec 2026 pass |
+
+**Authoritative P0 report:** [`docs/COMBAT_FEEL_P0_REPORT.md`](COMBAT_FEEL_P0_REPORT.md).
+
+---
+
 **Repo:** RadaCz/DoupeDraka  
 **Baseline branch:** `main`  
-**Baseline HEAD:** `bfa4048c3f7e5d350bea4400bb432dba432e1b7e`  
+**Baseline HEAD:** `bfa4048c3f7e5d350bea4400bb432dba432e1b7e` *(historical Fáze A snapshot)*  
 **Working tree při auditu:** čistý (`nothing to commit`)  
 **CI na baseline HEAD:** [run #187](https://github.com/RadaCz/DoupeDraka/actions/runs/45849117440) — 6/6 jobů `success` (`backend`, `backend-slow`, `backend-postgres`, `docker-alembic`, `frontend`, `e2e`)
 

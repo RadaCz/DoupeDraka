@@ -49,7 +49,7 @@ const fighterAtRange: Character = {
 
 describe('Combat metres display (cs)', () => {
   it('shows 18 m distance, weapon 1,5 m, and 9 m movement left', () => {
-    render(<CombatArena character={fighterAtRange} busy={false} />);
+    render(<CombatArena character={fighterAtRange} busy={false} spells={[]} />);
     const strip = screen.getByRole('status', { name: 'Battlefield' });
     expect(strip).toHaveTextContent('Distance');
     const lines = strip.querySelectorAll('.combat-tactics-line');
@@ -66,7 +66,7 @@ describe('Combat metres display (cs)', () => {
       ...fighterAtRange,
       conditions: [{ condition_id: 'paralyzed', source_id: 'ghoul' }],
     };
-    render(<CombatArena character={paralyzed} busy={false} />);
+    render(<CombatArena character={paralyzed} busy={false} spells={[]} />);
     const strip = screen.getByRole('status', { name: 'Battlefield' });
     expect(strip.querySelector('strong')?.textContent).toBe(`18${CS_METRE_SUFFIX}`);
     expect(strip).not.toHaveTextContent('Movement left');

@@ -1,6 +1,18 @@
 # Soulad enginu se schválenými bojovými pravidly (Rada 27. 11. 2026)
 
-**Baseline:** větev `main`, commit `87a097a` (lokálně ověřeno před tímto PR).  
+## Verified refresh @ `1401898` (2026-12-03)
+
+| Section 1 claim (below) | @ `1401898` |
+|-------------------------|-------------|
+| Univerzální Action Dash **CHYBÍ** | **SPLNĚNO** — `use_dash_action` spends Action; UI label Sprint (`service.py` `_resolve_sprint`) |
+| Rogue-only Dash | **Partially obsolete** — Rogue also has Cunning Dash (bonus); universal Sprint is separate |
+| Přidá pohyb = rychlost | **SPLNĚNO** via `grant_dash_movement_ft` |
+
+Re-run compliance row-by-row before the next Council review. Combat UX P0: [`COMBAT_FEEL_P0_REPORT.md`](COMBAT_FEEL_P0_REPORT.md).
+
+---
+
+**Baseline:** větev `main`, commit `87a097a` (lokálně ověřeno před tímto PR — historical body).  
 **Rozsah auditu:** `app/engine/*`, `app/engine/service.py`, `app/api.py` (`combat_tactics`), frontend combat (`frontend/src/combat/*`, `gameActions.ts`).
 
 **Legenda stavů:** SPLNĚNO · CHYBÍ · ODPORUJE · ČÁSTEČNĚ

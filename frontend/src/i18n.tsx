@@ -718,6 +718,28 @@ const cs: Record<string, string> = {
   'Step back': 'Ucouvnout',
   Distance: 'Vzdálenost',
   'Movement left': 'Zbývá pohybu',
+  'Melee range': 'Na blízko',
+  'Out of melee': 'Mimo dosah na blízko',
+  'Why?': 'Proč?',
+  'Wait for the enemy turn.': 'Počkej na tah nepřítele.',
+  'Combat tactics unavailable. Use movement and range actions below.':
+    'Taktická data z boje nejsou k dispozici. Použij pohyb a akce dosahu níže.',
+  'Combat hint: foe {distance} · move {move} · speed {speed} · reach {reach}.':
+    'Nepřítel: {distance} · Pohyb: {move} · Rychlost: {speed} · Dosah: {reach}.',
+  'Combat hint: need {gap} to melee.': 'Na blízko chybí {gap}.',
+  'Combat hint: sprint adds {sprint} — can reach melee.':
+    'Sprint za Action přidá {sprint} — stihneš se dostat na dosah.',
+  'Combat hint: action spent — sprint unavailable.':
+    'Akce je už spotřebovaná — Sprint tento tah nejde.',
+  'Combat hint: use advance {step} or sprint.': 'Zkus Advance {step} nebo Sprint.',
+  'Combat hint: use sprint (no movement left).': 'Zbývá jen Sprint (Action), pohyb už došel.',
+  'Combat hint: no movement or action left this turn.': 'Tento tah už nemáš pohyb ani Akci.',
+  'Combat hint: move and sprint not enough — {remaining} left.':
+    'Ani pohyb se Sprintem nestačí — chybí ještě {remaining}.',
+  'Combat hint: cast {spell} at range or close — {move} move left.':
+    'Můžeš seslat {spell} na dálku, nebo se přibliž — zbývá pohyb {move}.',
+  'Combat hint: attack possible with disadvantage — {reason}.':
+    'Útok je možný, ale s nevýhodou — {reason}.',
   Range: 'Dosah',
   'Move closer to the enemy (uses movement, not your Action).':
     'Přibliž se k nepříteli (spotřebuje pohyb, ne Akci).',

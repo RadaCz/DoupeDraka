@@ -773,8 +773,79 @@
   text-decoration: line-through;
 }
 
+.combat-tactical-hint {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+}
+
+.combat-tactical-hint-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold) 80%, var(--text));
+}
+
 .combat-battlefield {
   margin-top: 8px;
+}
+
+.combat-battlefield-out-of-melee .combat-battlefield-rail {
+  border-color: color-mix(in srgb, #c9a040 45%, var(--text-soft) 28%);
+}
+
+.combat-battlefield-in-melee .combat-battlefield-rail {
+  border-color: color-mix(in srgb, var(--accent-verb) 50%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-verb) 25%, transparent);
+}
+
+.combat-battlefield-melee-line {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  margin-left: -1px;
+  background: color-mix(in srgb, var(--accent-verb) 70%, #fff);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.combat-battlefield-distance {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.combat-battlefield-range-tag {
+  font-size: 0.62rem;
+  font-style: normal;
+  font-weight: 650;
+  color: color-mix(in srgb, var(--gold) 75%, var(--text));
+}
+
+.combat-deck-denial-wrap {
+  margin-top: 6px;
+}
+
+.combat-denial-detail {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.combat-denial-detail summary {
+  cursor: pointer;
+  list-style-position: inside;
 }
 
 .combat-battlefield-rail {
@@ -1040,7 +1111,7 @@
 .combat-v2-story {
   flex: 0 1 auto;
   min-height: 0;
-  max-height: min(28vh, 220px);
+  max-height: min(22vh, 180px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -1405,5 +1476,35 @@
 .combat-action-card.combat-action-pending .combat-action-label::after {
   content: '…';
   margin-left: 2px;
+}
+
+@media (max-width: 430px) {
+  .combat-action-grid-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .combat-action-card {
+    min-height: 48px;
+    padding: 8px 6px;
+  }
+
+  .combat-hero-strip {
+    padding: 6px 8px;
+  }
+
+  .combat-v2-story {
+    max-height: min(18vh, 140px);
+  }
+}
+
+@media (max-width: 360px) {
+  .combat-enemy-copy h1 {
+    font-size: 1.1rem;
+  }
+
+  .combat-tactical-hint {
+    font-size: 0.74rem;
+  }
 }
 

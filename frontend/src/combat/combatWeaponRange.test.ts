@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { formatWizardSpeedFt } from '../character/wizardDisplay';
-import { formatWeaponRangeDenial } from './combatWeaponRange';
+import { formatWeaponRangeDenial, formatWeaponRangeDenialShort } from './combatWeaponRange';
+
+describe('formatWeaponRangeDenialShort', () => {
+  it('returns compact Czech melee denial', () => {
+    expect(
+      formatWeaponRangeDenialShort(
+        { can_attack: false, normal_ft: 5 },
+        'cs',
+        60,
+      ),
+    ).toBe(`Mimo dosah (${formatWizardSpeedFt(60, 'cs')}). Přibliž se.`);
+  });
+});
 
 describe('formatWeaponRangeDenial', () => {
   it('formats melee denial in Czech with formatWizardSpeedFt distances', () => {

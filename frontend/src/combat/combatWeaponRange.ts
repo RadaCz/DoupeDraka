@@ -26,6 +26,35 @@ function isRangedWeapon(wr: WeaponRangeFacts): boolean {
   return typeof longFt === 'number' && longFt > normal;
 }
 
+/** One-line denial for action deck / status (detail in tactical hint or expand). */
+export function formatWeaponRangeDenialShort(
+  wr: WeaponRangeFacts,
+  locale: Locale,
+  distanceFt?: number | null,
+): string {
+  const dist =
+    typeof distanceFt === 'number' && Number.isFinite(distanceFt)
+      ? distanceFt
+      : typeof wr.distance_ft === 'number'
+        ? wr.distance_ft
+        : null;
+  if (locale === 'cs') {
+    const distLabel = typeof dist === 'number' ? formatWizardSpeedFt(dist, locale) : '—';
+    return `Mimo dosah (${distLabel}). Přibliž se.`;
+  }
+  const distEn = typeof dist === 'number' ? `${dist} ft` : '—';
+  return `Out of reach (${distEn}). Close in.`;
+}
+
+/** Full denial copy for tooltips and expanded panels. */
+export function formatWeaponRangeDenialDetail(
+  wr: WeaponRangeFacts,
+  locale: Locale,
+  distanceFt?: number | null,
+): string {
+  return formatWeaponRangeDenial(wr, locale, distanceFt);
+}
+
 /** Czech/EN player copy from API weapon_range facts (engine denial stays EN). */
 export function formatWeaponRangeDenial(
   wr: WeaponRangeFacts,

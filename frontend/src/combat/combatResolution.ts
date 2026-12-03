@@ -6,8 +6,8 @@ import {
   displaySpell,
   displayWeaponLabel,
 } from '../i18n/gameDisplay';
-import type { Character, TurnResolution, TurnResolutionBeat } from '../types';
-import { readCombatTactics } from './combatRange';
+import type { Character, Spell, TurnResolution, TurnResolutionBeat } from '../types';
+import { buildTacticalCombatHint } from './combatTacticalHint';
 
 export type ResolutionChipTone = 'hit' | 'miss' | 'crit' | 'heal' | 'warn' | 'neutral';
 
@@ -269,20 +269,10 @@ export function chipsFromResolution(
 export function suggestNextCombatAction(
   character: Character,
   locale: Locale,
+  t: (key: string) => string,
+  spells: Spell[] = [],
 ): string | null {
-  const tactics = readCombatTactics(character);
-  const wr = tactics?.weapon_range;
-  if (wr?.can_attack === false && wr.denial) {
-    return locale === 'cs' ? 'Přibliž se na dosah útoku.' : 'Close distance to attack.';
-  }
-  if (!isPlayerTurn(character)) {
-    return locale === 'cs' ? 'Počkej na tah protivníka.' : 'Wait for the enemy turn.';
-  }
-  return null;
-}
-
-function isPlayerTurn(character: Character): boolean {
-  return character.combat_turn !== 'enemy';
+  return buildTacticalCombatHint(character, locale, t, spells);
 }
 
 export function attackResolutionUsesSpellName(

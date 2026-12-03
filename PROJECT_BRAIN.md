@@ -4,8 +4,8 @@
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
 - **Development branch:** **`main`** only.
-- **Last updated:** 2026-11-13 (Sprint 40 truth — see [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md))
-- **Verified application baseline:** `37d9c88` on **`main`**; CI **#93** @ `2f0669c` — **5/5 SUCCESS** (deploy target until a newer app commit is green).
+- **Last updated:** 2026-12-03 (Combat Feel P0 review + Batch 4 on `main`)
+- **Verified application baseline:** `1401898` on **`main`** (Batch 4: L3 spells, hardcore overlays, moral choice card, Extra Attack UI). Combat UX P0 fixes **local WIP** — see [`docs/COMBAT_FEEL_P0_REPORT.md`](docs/COMBAT_FEEL_P0_REPORT.md). Prior CI/deploy notes: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).
 - **Remote tip:** `eebfe61` — docs-only after baseline; staging HTTPS **NOT DEPLOYED**.
 - **Staging:** **NOT DEPLOYED** — [`docs/SPRINT_38_STAGING_CHECKLIST.md`](docs/SPRINT_38_STAGING_CHECKLIST.md), [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
 - **Fyzické QA:** Android / iOS **NOT TESTED** — [`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md).
@@ -40,7 +40,8 @@ Do not conflate resources:
 - Version fence and idempotency receipts protect turns; SSE narrates after commit with offline fallback.
 - Narration: `app/narrator.py` + `app/ai/` (Ollama when configured). **Pro tier is disabled** in API/UI until an OpenRouter adapter exists.
 - **Lite** narration is free and uses the offline narrator only (no paid external API). **Normal** requires a configured external provider and debits ⚡ only when paid narration lands. New accounts start with 100.0 ⚡. No payment gateway is connected. **E3** (dice v1.1, `explore_track`) is **paused** — not in the engine.
-- Spell MVP supports 8 caster classes, cantrips, selected level-1/2 effects, **Shield reaction** (+5 AC window on incoming attacks), rest recovery, and bounded level progression (L1–L3).
+- Spell MVP supports 8 caster classes, cantrips, selected level-1/2/3 modeled effects (e.g. Fireball), **Shield reaction** (+5 AC), rest recovery, **MVP level cap 5** (Batch 3).
+- Combat V2 UI: arena, battlefield track (ft/m), action economy chips, Sprint (Action Dash), weapon/spell range denial, flee/disengage — engine authoritative via `combat_tactics` on API.
 - Six engine-owned locations, travel gating for vault/pit, bell quest with persistent `bell_acquired`, Bell Warden boss flag `chapter_one_complete`. Quest intents require explicit player commands to Caldus/Nib.
 - Historical patch scripts are preserved under `tools/archive/` and are not maintained utilities.
 

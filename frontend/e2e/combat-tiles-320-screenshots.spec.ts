@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type TestInfo } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startCellarCombat, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
@@ -22,6 +22,14 @@ const WIDTHS = [320, 360, 375, 390, 430] as const;
 const ADVANCE_BTN = /^Advance\b|^Přiblížit|^Priblizit/i;
 
 test.describe.configure({ mode: 'serial' });
+
+/** Attach from docs output only after UI actions finish (avoids Playwright copy racing Vite on Windows). */
+function attachPng(testInfo: TestInfo, name: string, absolutePath: string) {
+  testInfo.attach(name, {
+    body: readFileSync(absolutePath),
+    contentType: 'image/png',
+  });
+}
 
 function patchE2ECombatDistance(characterId: string, distanceFt: number) {
   const dbDir = process.env.E2E_DATABASE_DIRECTORY;
@@ -72,7 +80,6 @@ for (const width of WIDTHS) {
     await expect(page.locator('.combat-deck-denial')).toBeVisible();
     const outfile = `${OUT}/kobold-18m-${width}px.png`;
     await combat.screenshot({ path: outfile });
-    await testInfo.attach(`kobold-18m-${width}px`, { path: outfile, contentType: 'image/png' });
 
     const advance = page.getByRole('button', { name: ADVANCE_BTN });
     const stream = playStreamResponse(page);
@@ -82,7 +89,8 @@ for (const width of WIDTHS) {
     await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('13,5'), { timeout: 20_000 });
     const advanced = `${OUT}/kobold-after-advance-${width}px.png`;
     await combat.screenshot({ path: advanced });
-    await testInfo.attach(`kobold-advance-${width}px`, { path: advanced, contentType: 'image/png' });
+    attachPng(testInfo, `kobold-18m-${width}px`, outfile);
+    attachPng(testInfo, `kobold-advance-${width}px`, advanced);
   });
 }
 
@@ -119,7 +127,7 @@ for (const width of WIDTHS) {
     await expect(page.locator('.combat-deck-denial')).toBeVisible();
     const outfile = `${OUT}/attack-denied-${width}px.png`;
     await combat.screenshot({ path: outfile });
-    await testInfo.attach(`attack-denied-${width}px`, { path: outfile, contentType: 'image/png' });
+    attachPng(testInfo, `attack-denied-${width}px`, outfile);
   });
 }
 
@@ -173,6 +181,6 @@ for (const width of WIDTHS) {
     await expect(deck.getByText(/Tento tah nemůžeš jednat|cannot act/i)).toBeVisible();
     const outfile = `${OUT}/paralyzed-${width}px.png`;
     await combat.screenshot({ path: outfile });
-    await testInfo.attach(`paralyzed-${width}px`, { path: outfile, contentType: 'image/png' });
+    attachPng(testInfo, `paralyzed-${width}px`, outfile);
   });
 }

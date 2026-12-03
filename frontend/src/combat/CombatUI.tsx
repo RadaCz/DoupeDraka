@@ -13,7 +13,7 @@ import {
   playerParalyzed,
 } from './combatActions';
 import { displayCreature, displayInventoryLabel } from '../i18n/gameDisplay';
-import { formatWeaponRangeDenial } from './combatWeaponRange';
+import { buildTacticalCombatHint } from './combatTacticalHint';
 import { combatAtmosphereLine, canonicalPlayLocation, combatIntroProse, isPreStrikeCombatBeat } from './combatDisplay';
 import { CombatIcon, EnemySilhouette } from './combatIcons';
 import {
@@ -23,6 +23,7 @@ import {
 import { economyDenialReason, readCombatEconomy, spellEconomySlot } from './combatEconomy';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
 import { formatWeaponRangeFromFt, formatWizardSpeedFt } from '../character/wizardDisplay';
+import { formatWeaponRangeDenialDetail } from './combatWeaponRange';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 import type { CombatActionItem } from './combatActions';
 
@@ -32,6 +33,27 @@ function economyChipLabel(
   t: (key: string) => string,
 ): string {
   return available ? label : `${label} — ${t('spent')}`;
+}
+
+export function CombatTacticalHintStrip({
+  character,
+  spells,
+}: {
+  character: Character;
+  spells: Spell[];
+}) {
+  const { t, locale } = useI18n();
+  const hint = useMemo(
+    () => buildTacticalCombatHint(character, locale, t, spells),
+    [character, locale, t, spells],
+  );
+  if (!hint) return null;
+  return (
+    <p className="combat-tactical-hint" role="status">
+      <span className="combat-tactical-hint-label">{t('Tactics')}</span>
+      {hint}
+    </p>
+  );
 }
 
 export function CombatTacticsStrip({ character }: { character: Character }) {
@@ -64,9 +86,6 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
           {t('Weapon')}: <strong>{wr.weapon_key ? (locale === 'cs' ? displayInventoryLabel(wr.weapon_key, locale) : wr.weapon_key) : '—'}</strong>
           {' · '}
           {t('Range')}: <strong>{formatWeaponRangeFromFt(wr.normal_ft ?? 5, wr.long_ft, locale)}</strong>
-          {!wr.can_attack && wr.denial && (
-            <span className="combat-tactics-warn"> — {formatWeaponRangeDenial(wr, locale, tactics.distance_ft)}</span>
-          )}
           {dis && <span className="combat-tactics-warn"> — {dis}</span>}
         </p>
       )}
@@ -98,9 +117,11 @@ export function CombatActionEconomyStrip({ character }: { character: Character }
 export function CombatArena({
   character,
   busy,
+  spells,
 }: {
   character: Character;
   busy: boolean;
+  spells: Spell[];
 }) {
   const { t, locale } = useI18n();
   const enemy = character.combatant;
@@ -151,6 +172,7 @@ export function CombatArena({
           </div>
         </div>
         {character.in_combat && <CombatTacticsStrip character={character} />}
+        {character.in_combat && <CombatTacticalHintStrip character={character} spells={spells} />}
       </div>
       <p className="combat-atmosphere combat-atmosphere-compact">{atmosphere}</p>
     </header>
@@ -227,11 +249,13 @@ export function CombatMoment({
   events,
   busy,
   turnPhase,
+  spells = [],
 }: {
   character: Character;
   events: JournalEvent[];
   busy: boolean;
   turnPhase?: TurnPhase;
+  spells?: Spell[];
 }) {
   const { t, locale } = useI18n();
   const beat = useMemo(() => lastCombatBeat(events), [events]);
@@ -243,8 +267,8 @@ export function CombatMoment({
     [beat?.resolution, locale],
   );
   const nextHint = useMemo(
-  () => suggestNextCombatAction(character, locale),
-  [character, locale],
+    () => suggestNextCombatAction(character, locale, t, spells),
+    [character, locale, t, spells],
   );
   const hasStructured = chips.length > 0;
 
@@ -340,7 +364,7 @@ function CombatActionButton({
       type="button"
       className={cardClass}
       disabled={busy || item.disabled || (item.kind !== 'panel' && !item.action)}
-      title={item.disabledReason ?? item.description}
+      title={item.disabled && item.disabledReason ? item.description : (item.description ?? item.disabledReason)}
       aria-labelledby={labelId}
       aria-describedby={
         item.disabled && item.disabledReason
@@ -407,6 +431,7 @@ export function CombatActionDeck({
       ? deck.itemActions
       : [];
 
+  const positioning = readCombatTactics(character);
   const mainDenialLine = useMemo(() => {
     const unique = new Set<string>();
     for (const item of deck.main) {
@@ -415,6 +440,12 @@ export function CombatActionDeck({
     if (!unique.size) return '';
     return [...unique].join(' · ');
   }, [deck.main]);
+
+  const mainDenialDetail = useMemo(() => {
+    const wr = positioning?.weapon_range;
+    if (!wr || wr.can_attack !== false) return '';
+    return formatWeaponRangeDenialDetail(wr, locale, positioning?.distance_ft);
+  }, [positioning, locale]);
 
   const mainDenialId = 'combat-deck-denial-line';
 
@@ -483,14 +514,22 @@ export function CombatActionDeck({
             ))}
           </div>
           {mainDenialLine ? (
-            <p
-              id={mainDenialId}
-              className="combat-deck-denial"
-              role="status"
-              aria-live="polite"
-            >
-              {mainDenialLine}
-            </p>
+            <div className="combat-deck-denial-wrap">
+              <p
+                id={mainDenialId}
+                className="combat-deck-denial"
+                role="status"
+                aria-live="polite"
+              >
+                {mainDenialLine}
+              </p>
+              {mainDenialDetail && mainDenialDetail !== mainDenialLine ? (
+                <details className="combat-denial-detail">
+                  <summary>{t('Why?')}</summary>
+                  <p>{mainDenialDetail}</p>
+                </details>
+              ) : null}
+            </div>
           ) : null}
           {openPanel && panelActions.length > 0 && (
             <div

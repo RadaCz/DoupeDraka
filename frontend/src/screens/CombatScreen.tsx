@@ -15,24 +15,30 @@ export function CombatScreen(props: PlayScreenProps) {
       aria-busy={busy}
       data-in-combat="true"
     >
-      <CombatArena character={character} busy={busy} />
+      <CombatArena character={character} busy={busy} spells={props.spells} />
       <CombatHeroStrip character={character} />
       <TurnDeltaStrip message={turnDelta} />
-      <div className="combat-v2-story">
-        <CombatMoment character={character} events={events} busy={busy} turnPhase={turnPhase} />
-        <CombatChronicleFold events={events} />
-      </div>
-      <PlayErrorPanel
-        error={props.error}
-        onOpenSettings={props.onOpenSettings}
-        onRetry={props.onRetryError}
-      />
       <CombatActionDeck
         character={character}
         spells={props.spells}
         busy={busy}
         onAction={props.onAction}
       />
+      <PlayErrorPanel
+        error={props.error}
+        onOpenSettings={props.onOpenSettings}
+        onRetry={props.onRetryError}
+      />
+      <div className="combat-v2-story">
+        <CombatMoment
+          character={character}
+          events={events}
+          busy={busy}
+          turnPhase={turnPhase}
+          spells={props.spells}
+        />
+        <CombatChronicleFold events={events} />
+      </div>
     </section>
   );
 }

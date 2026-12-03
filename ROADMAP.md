@@ -1,5 +1,14 @@
 # Roadmap
 
+## Combat Feel P0 @ `1401898` (2026-12-03)
+
+| Item | Status |
+|------|--------|
+| Engine: Sprint, range, kobold 60 ft pacing | **DONE** (tests) |
+| UX: deck above story, tactical hints, short denial | **LOCAL WIP** (uncommitted) |
+| Device screenshots 320–430 px | **PENDING** |
+| Verdict | **NOT READY** until commit + CI + device QA — [`docs/COMBAT_FEEL_P0_REPORT.md`](docs/COMBAT_FEEL_P0_REPORT.md) |
+
 ## Sprint 39 — status (2026-11-13)
 
 | Item | Status |

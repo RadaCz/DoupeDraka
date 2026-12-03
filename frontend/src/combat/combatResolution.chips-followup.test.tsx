@@ -88,7 +88,7 @@ describe('SPEC-16 follow-up chip texts (points 1–7)', () => {
     };
     expect(beatToChips(weaponBeat, 'cs')[0]?.label).toMatch(/dlouhý meč/);
 
-    render(<CombatArena character={fighter} busy={false} />);
+    render(<CombatArena character={fighter} busy={false} spells={[]} />);
     expect(screen.getByRole('heading', { level: 1, name: 'Gobliní zvěd' })).toBeInTheDocument();
   });
 
@@ -139,15 +139,20 @@ describe('SPEC-16 follow-up chip texts (points 1–7)', () => {
     expect(beatToChips(beat, 'cs')[0]?.label).toBe('Příležitostný útok');
   });
 
-  it('6 — range denial suggests Přibliž se na dosah útoku.', () => {
+  it('6 — range denial uses engine-backed tactical hint', () => {
     const outOfReach: Character = {
       ...fighter,
       combat_tactics: {
         distance_ft: 50,
-        weapon_range: { can_attack: false, denial: 'Target is out of range.' },
+        movement_remaining_ft: 30,
+        speed_ft: 30,
+        weapon_range: { can_attack: false, normal_ft: 5, denial: 'Target is out of range.' },
       },
     };
-    expect(suggestNextCombatAction(outOfReach, 'cs')).toBe('Přibliž se na dosah útoku.');
+    const t = (key: string) => key;
+    const hint = suggestNextCombatAction(outOfReach, 'en', t, []);
+    expect(hint).toMatch(/Combat hint: foe 50 ft/);
+    expect(hint).toMatch(/can reach melee/);
   });
 
   it('7 — legacy result card fallback copy', () => {
