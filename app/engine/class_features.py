@@ -573,17 +573,37 @@ def attack_advantage_roll(
     if advantage and disadvantage:
         advantage = False
         disadvantage = False
+    from .models import RollResult
+
     if advantage:
         roll_a, _ = engine._d20_check(character, bonus)
         roll_b, note = engine._d20_check(character, bonus)
         if roll_b.total >= roll_a.total:
-            return roll_b, roll_b.values[0], note
-        return roll_a, roll_a.values[0], note + " (advantage)"
+            combined = RollResult(
+                "2d20",
+                (roll_a.values[0], roll_b.values[0]),
+                bonus,
+                roll_b.total,
+            )
+            return combined, roll_b.values[0], note + " (advantage)"
+        combined = RollResult(
+            "2d20",
+            (roll_a.values[0], roll_b.values[0]),
+            bonus,
+            roll_a.total,
+        )
+        return combined, roll_a.values[0], note + " (advantage)"
     if disadvantage:
         roll_a, _ = engine._d20_check(character, bonus)
         roll_b, note = engine._d20_check(character, bonus)
         chosen = roll_a if roll_a.total <= roll_b.total else roll_b
-        return chosen, chosen.values[0], note + " (disadvantage)"
+        combined = RollResult(
+            "2d20",
+            (roll_a.values[0], roll_b.values[0]),
+            bonus,
+            chosen.total,
+        )
+        return combined, chosen.values[0], note + " (disadvantage)"
     roll, note = engine._d20_check(character, bonus)
     return roll, roll.values[0], note
 

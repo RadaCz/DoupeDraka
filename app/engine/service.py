@@ -1545,15 +1545,27 @@ class GameEngine:
             )
             from .turn_resolution import attack_outcome, beat_attack
 
+            from .class_features import attack_advantage_roll
+            from .combat_range import spell_ranged_disadvantage
+
+            spell_range_disadv = spell_ranged_disadvantage(character, monster, selected)
             attacks = []
             total_damage = 0
             for _ in range(beams):
-                attack_roll = self.roll("1d20", ability_bonus)
-                natural = attack_roll.values[0]
+                attack_roll, natural, roll_note = attack_advantage_roll(
+                    self,
+                    character,
+                    ability_bonus,
+                    range_disadvantage=spell_range_disadv,
+                )
                 hit = natural == 20 or (
                     natural != 1 and attack_roll.total >= monster.armor_class
                 )
                 attack_facts = {"roll": self._roll_facts(attack_roll), "hit": hit}
+                if spell_range_disadv:
+                    attack_facts["disadvantage"] = True
+                    if roll_note.strip():
+                        attack_facts["roll_note"] = roll_note.strip()
                 rolled = None
                 if hit:
                     critical = natural == 20
@@ -2080,7 +2092,11 @@ class GameEngine:
             sneak_attack_eligible,
         )
 
-        from .combat_range import consume_ammunition, evaluate_player_attack_range
+        from .combat_range import (
+            consume_ammunition,
+            evaluate_player_attack_range,
+            weapon_melee_ranged_disadvantage,
+        )
 
         weapon = equipped_weapon(character)
         range_ctx = evaluate_player_attack_range(character, weapon, thrown=thrown)
@@ -2097,8 +2113,9 @@ class GameEngine:
             spent, ammo_note = consume_ammunition(character, weapon)
             if not spent:
                 return [f"You have no ammunition for {weapon.name}."], {}
+        range_disadvantage = weapon_melee_ranged_disadvantage(character, monster, range_ctx)
         attack_roll, natural, lucky_note = attack_advantage_roll(
-            self, character, bonus, range_disadvantage=range_ctx.disadvantage
+            self, character, bonus, range_disadvantage=range_disadvantage
         )
         weapon_label = weapon.name if weapon.key != "unarmed" else "your weapon"
         if thrown:
