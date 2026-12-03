@@ -623,6 +623,8 @@ const cs: Record<string, string> = {
   'attack & save bonus': 'k útokům a záchranným hodům',
   'paralyzed': 'Paralyza',
   'disadvantage_next_attack': 'Nevyhoda na další útok',
+  'Foe within 5 ft — ranged attack at disadvantage': 'Nevýhoda: nepřítel je těsně u tebe.',
+  'Long range — disadvantage on attack': 'Dlouhý dostřel — útok s nevýhodou.',
   'Spell slots power casting for spellcaster classes. They are separate from Adventure Mana, which pays only for story turns.': 'Kouzelné sloty pohánějí sesílání u sesílačích povolání. Jsou oddělené od dobrodružné many, které platí pouze za herní tahy.',
   'None': 'Žádné',
   'Cast a spell': 'Seslat kouzlo',

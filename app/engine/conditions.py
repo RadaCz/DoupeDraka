@@ -108,6 +108,11 @@ def attacks_against_player_have_advantage(character: CharacterState) -> bool:
     return player_paralyzed(character)
 
 
+def monster_incapacitated(monster: MonsterState) -> bool:
+    """Incapacitated hostiles within 5 ft do not impose ranged-in-melee disadvantage."""
+    return monster_has_condition(monster, PARALYZED_ID)
+
+
 def monster_next_attack_disadvantage(monster: MonsterState) -> bool:
     return monster_has_condition(monster, DISADVANTAGE_NEXT_ATTACK)
 

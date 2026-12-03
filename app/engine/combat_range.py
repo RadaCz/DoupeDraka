@@ -4,17 +4,23 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from .equipment import WeaponDefinition
+from .models import CharacterState
+
+if TYPE_CHECKING:
+    from .models import MonsterState
 
 _THROW_PATTERN = re.compile(r"\b(?:throw|h(?:o|ů)d(?:it)?|hodit)\b", re.IGNORECASE)
+
+RANGED_SPELL_ATTACK_DISADVANTAGE = frozenset({"Fire Bolt", "Scorching Ray", "Eldritch Blast"})
 
 
 def attack_is_thrown(action: str, weapon: WeaponDefinition) -> bool:
     if weapon.thrown_normal_ft <= 0:
         return False
     return bool(_THROW_PATTERN.search(action))
-from .models import CharacterState
 
 MELEE_REACH_FT = 5
 
@@ -80,7 +86,7 @@ def evaluate_player_attack_range(
 
     disadvantage = False
     reason = ""
-    if mode == "ranged" and distance <= MELEE_REACH_FT:
+    if mode in {"ranged", "thrown"} and distance <= MELEE_REACH_FT:
         disadvantage = True
         reason = "ranged in melee"
     elif mode in {"ranged", "thrown"} and distance > normal:
@@ -155,6 +161,47 @@ def weapon_range_display(weapon: WeaponDefinition) -> dict:
         "ammunition": weapon.ammunition or None,
         "damage_type": weapon.damage_type,
     }
+
+
+def attacker_visible_to_melee_foe(character: CharacterState) -> bool:
+    return not bool(character.combat_flags.get("hidden"))
+
+
+def melee_ranged_disadvantage_active(
+    character: CharacterState,
+    monster: "MonsterState | None",
+) -> bool:
+    if _distance_ft(character) > MELEE_REACH_FT:
+        return False
+    if not attacker_visible_to_melee_foe(character):
+        return False
+    if monster is None:
+        return True
+    from .conditions import monster_incapacitated
+
+    if monster_incapacitated(monster):
+        return False
+    return True
+
+
+def weapon_melee_ranged_disadvantage(
+    character: CharacterState,
+    monster: "MonsterState | None",
+    ctx: AttackRangeContext,
+) -> bool:
+    if not ctx.disadvantage or ctx.reason != "ranged in melee":
+        return ctx.disadvantage
+    return melee_ranged_disadvantage_active(character, monster)
+
+
+def spell_ranged_disadvantage(
+    character: CharacterState,
+    monster: "MonsterState | None",
+    spell_name: str,
+) -> bool:
+    if spell_name not in RANGED_SPELL_ATTACK_DISADVANTAGE:
+        return False
+    return melee_ranged_disadvantage_active(character, monster)
 
 
 def combat_range_facts(character: CharacterState, weapon: WeaponDefinition | None = None) -> dict:
