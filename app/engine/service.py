@@ -1931,11 +1931,11 @@ class GameEngine:
         return resolve_main_quest_step(character, action, step, self._level_up)
 
     def _explore(self, character: CharacterState, action: str) -> tuple[TurnResult, MonsterState | None]:
-        from .quests import try_side_quest_explore
+        from .crypt_relic import try_crypt_relic_action
 
-        side = try_side_quest_explore(character, action, self._level_up)
-        if side is not None:
-            return side, None
+        crypt = try_crypt_relic_action(self, character, action, self._level_up)
+        if crypt is not None:
+            return crypt
 
         hazard = try_vault_hazard(self, character, action)
         if hazard is not None:
@@ -2205,6 +2205,11 @@ class GameEngine:
             evaluate_player_attack_range,
             weapon_melee_ranged_disadvantage,
         )
+        from .chapter_one_prep import apply_bell_warden_weakness_advantage, consume_bell_warden_weakness
+        from .encounters import monster_template_key
+
+        monster_key = monster_template_key(monster)
+        weakness_prep = apply_bell_warden_weakness_advantage(character, monster_key)
 
         weapon = equipped_weapon(character)
         range_ctx = evaluate_player_attack_range(character, weapon, thrown=thrown)
@@ -2225,6 +2230,9 @@ class GameEngine:
         attack_roll, natural, lucky_note = attack_advantage_roll(
             self, character, bonus, range_disadvantage=range_disadvantage
         )
+        if weakness_prep:
+            lucky_note += " (bell weakness — advantage)"
+        consume_bell_warden_weakness(character, monster_key)
         weapon_label = weapon.name if weapon.key != "unarmed" else "your weapon"
         if thrown:
             weapon_label = f"thrown {weapon_label}"
@@ -2654,6 +2662,19 @@ class GameEngine:
             if choice_result is not None:
                 _accepted, message, changed = choice_result
                 return TurnResult(action, [message], changed, costs_adventure_mana=False), None
+
+        if monster is None and not character.in_combat:
+            from .chapter_one_prep import try_echo_shard_vault
+
+            shard_use = try_echo_shard_vault(character, action)
+            if shard_use is not None:
+                return shard_use, None
+
+            from .crypt_relic import try_crypt_relic_action
+
+            crypt = try_crypt_relic_action(self, character, action, self._level_up)
+            if crypt is not None:
+                return crypt
 
         if intent.kind == QUEST:
             quest_result = self._resolve_quest_action(character, action, intent.quest_step)

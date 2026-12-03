@@ -215,7 +215,29 @@ def try_vault_hazard(
         return None
     character.quest_flags[VAULT_HAZARD_FLAG] = True
     definition = LOCATION_HAZARDS["The Vault of Echoes"]
+    from .chapter_one_prep import vault_hazard_dc_bonus
+
+    dc_bonus = vault_hazard_dc_bonus(character.quest_flags)
+    if dc_bonus:
+        definition = SaveEffectDefinition(
+            ability=definition.ability,
+            dc=definition.dc + dc_bonus,
+            damage_dice=definition.damage_dice,
+            damage_bonus=definition.damage_bonus,
+            on_fail=definition.on_fail,
+            on_success=definition.on_success,
+            source=definition.source,
+            source_id=definition.source_id,
+            context_en=definition.context_en,
+            outcome_success_en=definition.outcome_success_en,
+            outcome_fail_en=definition.outcome_fail_en,
+            on_fail_condition=definition.on_fail_condition,
+            save_tags=definition.save_tags,
+            damage_type=definition.damage_type,
+        )
     result, damage, events = resolve_save_effect(engine, character, definition)
+    if dc_bonus:
+        events.insert(0, "Guilt for the chained prisoner makes the vault feel sharper — save DC increased.")
     facts = {
         "save": result.to_facts(),
         "damage": damage,

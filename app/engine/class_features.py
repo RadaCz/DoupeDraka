@@ -160,7 +160,11 @@ def sneak_attack_eligible(character: CharacterState, weapon, *, hit: bool) -> tu
         return False, "weapon"
     if _combat_flag(character, "attack_disadvantage"):
         return False, "disadvantage"
-    if _combat_flag(character, "attack_advantage") or _combat_flag(character, "hidden"):
+    if (
+        _combat_flag(character, "attack_advantage")
+        or _combat_flag(character, "hidden")
+        or _combat_flag(character, "bell_warden_weakness_advantage")
+    ):
         return True, "advantage"
     return False, "no_advantage"
 
@@ -634,7 +638,11 @@ def attack_advantage_roll(
     range_disadvantage: bool = False,
 ) -> tuple[object, int, str]:
     """Roll attack d20; use advantage when hidden."""
-    advantage = _combat_flag(character, "attack_advantage") or _combat_flag(character, "hidden")
+    advantage = (
+        _combat_flag(character, "attack_advantage")
+        or _combat_flag(character, "hidden")
+        or _combat_flag(character, "bell_warden_weakness_advantage")
+    )
     disadvantage = _combat_flag(character, "attack_disadvantage") or range_disadvantage
     if advantage and disadvantage:
         advantage = False

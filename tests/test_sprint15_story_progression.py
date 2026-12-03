@@ -130,9 +130,17 @@ def test_crypt_triggers_level_up_when_enough_xp():
     game = GameEngine(random.Random(3))
     hero = game.create_character(1, "C", "human", "wizard")
     hero.location = "The Forgotten Crypt"
-    from app.engine.quests import try_side_quest_explore
+    from app.engine.crypt_relic import try_crypt_relic_action
 
-    try_side_quest_explore(hero, "search crypt", game._level_up)
+    try_crypt_relic_action(game, hero, "search crypt", game._level_up)
+
+    def pass_check(char, skill, dc, **kw):
+        from app.engine.models import RollResult
+
+        return RollResult("1d20", (18,), 0, 18), True, ""
+
+    game.skill_check = pass_check  # type: ignore[method-assign]
+    try_crypt_relic_action(game, hero, "investigate the relic", game._level_up)
     assert hero.quest_flags["crypt_relic_claimed"]
     assert hero.xp == 10
 

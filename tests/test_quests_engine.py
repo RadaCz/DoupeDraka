@@ -1,10 +1,10 @@
 import random
 
+from app.engine.crypt_relic import try_crypt_relic_action
 from app.engine.models import CharacterState
 from app.engine.quests import (
     CHAPTER_ONE,
     resolve_main_quest_step,
-    try_side_quest_explore,
     quest_catalog,
 )
 from app.engine.service import GameEngine
@@ -22,21 +22,32 @@ def test_quest_catalog_matches_chapter_one_steps():
     assert "Sunken Corridor" not in vault_step.hint
 
 
-def test_crypt_relic_pays_once():
-    game = GameEngine(random.Random(2))
+def test_crypt_relic_pays_once_after_challenge(game=None):
+    game = game or GameEngine(random.Random(2))
     hero = game.create_character(1, "Arin", "human", "fighter")
     starting_gold = hero.gold
     hero.location = "The Forgotten Crypt"
     hero.quest_flags = {}
 
-    first = try_side_quest_explore(hero, "search the crypt", game._level_up)
+    inspect, _ = try_crypt_relic_action(game, hero, "search the crypt", game._level_up)
+    assert inspect is not None and inspect.state_changed
+
+    def pass_check(char, skill, dc, **kw):
+        from app.engine.models import RollResult
+
+        return RollResult("1d20", (18,), 0, 18), True, ""
+
+    original = game.skill_check
+    game.skill_check = pass_check  # type: ignore[method-assign]
+    first, _ = try_crypt_relic_action(game, hero, "investigate the relic", game._level_up)
+    game.skill_check = original  # type: ignore[method-assign]
     assert first is not None
     assert first.state_changed
     assert hero.quest_flags["crypt_relic_claimed"]
     assert hero.gold == starting_gold + 15
     assert hero.xp == 10
 
-    second = try_side_quest_explore(hero, "search the crypt", game._level_up)
+    second, _ = try_crypt_relic_action(game, hero, "investigate the relic", game._level_up)
     assert second is not None
     assert not second.state_changed
     assert hero.gold == starting_gold + 15

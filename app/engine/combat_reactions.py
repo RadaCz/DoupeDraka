@@ -51,6 +51,11 @@ def enemy_reaction_spent(character: CharacterState) -> bool:
 
 
 def spend_enemy_reaction(character: CharacterState) -> tuple[bool, str]:
+    from .chapter_one_prep import prisoner_freed_blocks_enemy_reaction
+
+    block_msg = prisoner_freed_blocks_enemy_reaction(character)
+    if block_msg:
+        return False, block_msg
     if enemy_reaction_spent(character):
         return False, f"{_enemy_name(character)} has already used its reaction this round."
     character.combat_flags[FLAG_ENEMY_REACTION_USED] = True

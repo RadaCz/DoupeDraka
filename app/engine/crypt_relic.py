@@ -1,0 +1,235 @@
+"""Forgotten Crypt echo relic — inspect, skill challenge, one-time rewards (Sprint AE-2)."""
+
+from __future__ import annotations
+
+import re
+from typing import TYPE_CHECKING, Callable
+
+from .economy_balance import CRYPT_RELIC_GOLD_GP
+from .encounters import build_monster, monster_template_key
+from .models import CharacterState, MonsterState, TurnResult
+from .chapter_one_progression import apply_xp_with_level_ups
+
+if TYPE_CHECKING:
+    from .service import GameEngine
+
+CRYPT_LOCATION = "The Forgotten Crypt"
+FLAG_SARCOPHAGUS_INSPECTED = "crypt_sarcophagus_inspected"
+FLAG_SHADOW_SPAWNED = "crypt_echo_shadow_spawned"
+FLAG_CLAIMED = "crypt_relic_claimed"
+CRYPT_SKILL_DC = 12
+SHADOW_KEY = "shadow"
+
+
+def _fold(action: str) -> str:
+    return re.sub(r"\s+", " ", action.casefold()).strip()
+
+
+def _is_crypt_location(character: CharacterState) -> bool:
+    return character.location == CRYPT_LOCATION
+
+
+def _is_inspect_step(folded: str) -> bool:
+    if any(
+        token in folded
+        for token in (
+            "inspect",
+            "examine",
+            "search",
+            "explore",
+            "prozkoumej",
+            "prohléd",
+            "prohled",
+            "sarcophagus",
+            "cracked",
+            "relic",
+            "niche",
+            "crypt",
+        )
+    ):
+        return True
+    return False
+
+
+def _is_skill_step(folded: str) -> bool:
+    return any(
+        token in folded
+        for token in (
+            "investigation",
+            "investigate",
+            "history",
+            "recall",
+            "decipher",
+            "study",
+            "analyze",
+            "claim",
+            "secure",
+            "disarm",
+            "ritual",
+            "magic",
+            "ward",
+            "zanalyz",
+            "prozkoumej relik",
+            "ziskat relik",
+        )
+    )
+
+
+def _skill_for_action(folded: str) -> str:
+    if any(token in folded for token in ("history", "recall", "decipher", "ritual")):
+        return "History"
+    return "Investigation"
+
+
+def _grant_crypt_relic(
+    character: CharacterState,
+    action: str,
+    level_up: Callable,
+) -> TurnResult:
+    flags = character.quest_flags
+    flags[FLAG_CLAIMED] = True
+    character.gold += CRYPT_RELIC_GOLD_GP
+    xp_events, level_up_facts = apply_xp_with_level_ups(
+        character,
+        10,
+        level_up,
+        reason_line="You gain 10 XP for uncovering the relic.",
+    )
+    if "Echo shard" not in character.inventory:
+        character.inventory.append("Echo shard")
+    return TurnResult(
+        action,
+        [
+            f"You safely claim the echo shard and {CRYPT_RELIC_GOLD_GP} gold from the forgotten burial.",
+            *xp_events,
+        ],
+        True,
+        level_up_facts=level_up_facts,
+        costs_adventure_mana=False,
+    )
+
+
+def try_crypt_relic_action(
+    engine: "GameEngine",
+    character: CharacterState,
+    action: str,
+    level_up: Callable,
+) -> tuple[TurnResult, MonsterState | None] | None:
+    """Handle inspect, skill challenge, and relic payout at the Forgotten Crypt."""
+    if not _is_crypt_location(character) or character.in_combat:
+        return None
+
+    flags = character.quest_flags
+    if flags.get(FLAG_CLAIMED):
+        return (
+            TurnResult(
+                action,
+                ["The crypt's echo relic is already in your pack; only dust remains in the niche."],
+                False,
+                costs_adventure_mana=False,
+            ),
+            None,
+        )
+
+    folded = _fold(action)
+
+    if _is_inspect_step(folded) and not _is_skill_step(folded):
+        if flags.get(FLAG_SARCOPHAGUS_INSPECTED):
+            return (
+                TurnResult(
+                    action,
+                    [
+                        "The cracked sarcophagus still hums with old magic. "
+                        "Study its wards with History or Investigation before taking the echo shard.",
+                    ],
+                    False,
+                    costs_adventure_mana=False,
+                ),
+                None,
+            )
+        flags[FLAG_SARCOPHAGUS_INSPECTED] = True
+        return (
+            TurnResult(
+                action,
+                [
+                    "New discovery: An echo shard glows behind a cracked sarcophagus, "
+                    "sealed by brittle warding magic — you cannot simply grab it.",
+                    "Study the relic (History or Investigation) to claim it safely.",
+                ],
+                True,
+                costs_adventure_mana=False,
+            ),
+            None,
+        )
+
+    if _is_skill_step(folded) or (
+        _is_inspect_step(folded) and flags.get(FLAG_SARCOPHAGUS_INSPECTED)
+    ):
+        if not flags.get(FLAG_SARCOPHAGUS_INSPECTED):
+            return (
+                TurnResult(
+                    action,
+                    ["Inspect the cracked sarcophagus first — the relic is warded."],
+                    False,
+                    costs_adventure_mana=False,
+                ),
+                None,
+            )
+        skill = _skill_for_action(folded)
+        check, success, lucky = engine.skill_check(character, skill, CRYPT_SKILL_DC)
+        if success:
+            return _grant_crypt_relic(character, action, level_up), None
+
+        skill_facts = {
+            "skill": skill,
+            "dc": CRYPT_SKILL_DC,
+            "total": check.total,
+            "success": False,
+            "challenge_id": "crypt_echo_relic",
+        }
+        events = [
+            f"{skill} check: {check.total} vs DC {CRYPT_SKILL_DC} — failure.{lucky}",
+            "The warding magic lashes out — a shadow rises from the niche!",
+        ]
+        if not flags.get(FLAG_SHADOW_SPAWNED):
+            flags[FLAG_SHADOW_SPAWNED] = True
+            monster = build_monster(character.difficulty, SHADOW_KEY)
+            character.in_combat = True
+            character.combat_turn = "player"
+            character.combat_round = 0
+            character.exploration_cooldown = 1
+            from .combat_positioning import ensure_encounter_distance
+
+            open_lines = ensure_encounter_distance(character, monster_template_key(monster))
+            events.extend(
+                [
+                    f"An enemy appears: {monster.name} ({monster.hp} HP).",
+                    "The creature has not attacked yet. Choose your next action.",
+                    *open_lines,
+                ]
+            )
+            return (
+                TurnResult(
+                    action,
+                    events,
+                    True,
+                    save_facts={"skill": skill_facts},
+                    costs_adventure_mana=False,
+                ),
+                monster,
+            )
+        return (
+            TurnResult(
+                action,
+                [
+                    f"{skill} check: {check.total} vs DC {CRYPT_SKILL_DC} — failure.{lucky}",
+                    "The wards still resist you. Try the skill challenge again after catching your breath.",
+                ],
+                True,
+                save_facts={"skill": skill_facts},
+                costs_adventure_mana=False,
+            ),
+            None,
+        )
+
+    return None

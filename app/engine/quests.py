@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from .chapter_one_progression import apply_xp_with_level_ups, award_vault_route_reveal_xp
-from .economy_balance import CRYPT_RELIC_GOLD_GP, QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
+from .economy_balance import QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
 from .models import CharacterState, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
 
@@ -88,7 +88,7 @@ SIDE_QUESTS: tuple[SideQuestPublic, ...] = (
     SideQuestPublic(
         id="crypt_echo_relic",
         title="Echo of the Forgotten",
-        hint="Search the Forgotten Crypt for a relic tucked behind a cracked sarcophagus.",
+        hint="At the Forgotten Crypt, inspect the sarcophagus, then claim the echo relic with History or Investigation.",
         location="The Forgotten Crypt",
         reward_flag="crypt_relic_claimed",
     ),
@@ -195,40 +195,3 @@ def resolve_main_quest_step(
     return None
 
 
-def try_side_quest_explore(
-    character: CharacterState,
-    action: str,
-    level_up: LevelUpFn,
-) -> TurnResult | None:
-    """Deterministic one-time rewards tied to location exploration."""
-    folded = action.casefold()
-    if "search" not in folded and "inspect" not in folded and "explore" not in folded:
-        return None
-    if character.location != "The Forgotten Crypt":
-        return None
-    flags = character.quest_flags
-    if flags.get("crypt_relic_claimed"):
-        return TurnResult(
-            action,
-            ["The crypt's echo relic is already in your pack; only dust remains in the niche."],
-            False,
-            costs_adventure_mana=False,
-        )
-    flags["crypt_relic_claimed"] = True
-    character.gold += CRYPT_RELIC_GOLD_GP
-    xp_events, _ = apply_xp_with_level_ups(
-        character,
-        10,
-        level_up,
-        reason_line="You gain 10 XP for uncovering the relic.",
-    )
-    if "Echo shard" not in character.inventory:
-        character.inventory.append("Echo shard")
-    return TurnResult(
-        action,
-        [
-            f"Behind a cracked sarcophagus you find an echo shard and {CRYPT_RELIC_GOLD_GP} gold from a forgotten burial.",
-            *xp_events,
-        ],
-        True,
-    )

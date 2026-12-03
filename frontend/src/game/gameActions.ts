@@ -98,6 +98,49 @@ export function resolveBackgroundFeatureChip(
   return { label: t(spec.chipLabelKey), action: spec.chipAction };
 }
 
+/** Forgotten Crypt relic chain (inspect → History/Investigation). */
+export function resolveCryptRelicChips(
+  character: Character,
+  t: (value: string) => string,
+): SuggestedAction[] {
+  const quests = character.quest_flags ?? {};
+  if (character.location !== 'The Forgotten Crypt' || quests.crypt_relic_claimed) {
+    return [];
+  }
+  const chips: SuggestedAction[] = [];
+  if (!quests.crypt_sarcophagus_inspected) {
+    chips.push({
+      label: t('Inspect the sarcophagus'),
+      action: 'inspect the cracked sarcophagus',
+    });
+  } else {
+    chips.push({
+      label: t('Study the echo relic'),
+      action: 'investigate the relic',
+    });
+  }
+  return chips;
+}
+
+/** Vault preparation — echo shard weakness (engine `chapter_one_prep.py`). */
+export function resolveVaultPrepChips(
+  character: Character,
+  t: (value: string) => string,
+): SuggestedAction[] {
+  const quests = character.quest_flags ?? {};
+  if (character.location !== 'The Vault of Echoes' || character.in_combat) {
+    return [];
+  }
+  const hasShard = (character.inventory ?? []).some(item => /echo shard/i.test(item));
+  if (!hasShard || quests.warden_bell_weakness) {
+    return [];
+  }
+  return [{
+    label: t('Use echo shard on the bells'),
+    action: 'use echo shard on the bells',
+  }];
+}
+
 /** Optional Bandit Camp skill challenges (engine `skill_challenges.py`). */
 export function resolveBanditCampChips(
   character: Character,
@@ -349,6 +392,14 @@ export function playActionChips(
 
   for (const bandit of resolveBanditCampChips(character, t)) {
     push(bandit.action, bandit.label, bandit.action);
+  }
+
+  for (const crypt of resolveCryptRelicChips(character, t)) {
+    push(crypt.action, crypt.label, crypt.action);
+  }
+
+  for (const vault of resolveVaultPrepChips(character, t)) {
+    push(vault.action, vault.label, vault.action);
   }
 
   const latest = events[events.length - 1]?.result.toLowerCase() ?? '';
