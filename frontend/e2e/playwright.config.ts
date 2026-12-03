@@ -30,6 +30,7 @@ const DEDICATED_SMOKE_IGNORE = [
   '**/ghoul-paralysis-combat.spec.ts',
   '**/saving-throw-combat.spec.ts',
   '**/spell-save-combat.spec.ts',
+  '**/combat-units-metres-screenshots.spec.ts',
   '**/visual-baseline.spec.ts',
 ];
 
@@ -73,6 +74,11 @@ export default defineConfig({
           testMatch: ['**/ghoul-paralysis-combat.spec.ts'],
           // Matches test.setTimeout(180_000) in ghoul-paralysis-combat.spec.ts.
           timeout: 180_000,
+        },
+        {
+          name: 'combat-screenshots',
+          testMatch: ['**/combat-units-metres-screenshots.spec.ts'],
+          timeout: 720_000,
         },
         {
           name: 'e2e-smoke',

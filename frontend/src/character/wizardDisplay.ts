@@ -24,6 +24,29 @@ export function formatWizardSpeedFt(speedFt: number, locale: Locale): string {
   return formatFeetAsDistance(speedFt, locale);
 }
 
+/** Weapon normal/long reach for combat tactics strip (values stay ft in engine). */
+export function formatWeaponRangeFromFt(
+  normalFt: number,
+  longFt: number | null | undefined,
+  locale: Locale,
+): string {
+  if (locale !== 'cs') {
+    const suffix = longFt != null && longFt !== normalFt ? `/${longFt}` : '';
+    return `${normalFt}${suffix} ft.`;
+  }
+  const normal = formatWizardSpeedFt(normalFt, locale);
+  if (longFt != null && longFt !== normalFt) {
+    return `${normal}/${formatWizardSpeedFt(longFt, locale)}`;
+  }
+  return normal;
+}
+
+/** Battlefield track cap label when foe is farther than the visual scale (e.g. 60+ ft → 18+ m). */
+export function formatBeyondTrackDistanceFt(maxFt: number, locale: Locale): string {
+  if (locale !== 'cs') return `${maxFt}+ ft`;
+  return formatWizardSpeedFt(maxFt, locale).replace(/ m$/, '+ m');
+}
+
 const ABILITY_EN_ABBR: Record<string, string> = {
   strength: 'STR',
   dexterity: 'DEX',

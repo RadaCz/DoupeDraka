@@ -104,7 +104,7 @@ for (const width of WIDTHS) {
 
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
-    await expect(combat.getByText(/18\s*m/i)).toBeVisible({ timeout: 15_000 });
+    await expect(combat.locator('.combat-tactics-strip')).toContainText('18 m', { timeout: 15_000 });
     const sprintBtn = page.getByRole('button', { name: /^Sprint$/i });
     await expect(sprintBtn).toBeVisible({ timeout: 15_000 });
     await expect(sprintBtn).toBeEnabled();
