@@ -68,7 +68,7 @@ describe('AC16-2 action deck layout', () => {
 });
 
 describe('AC16-5 disabled reasons visible', () => {
-  it('renders denial text when attack is out of reach', () => {
+  it('renders denial below the main row when attack is out of reach', () => {
     const outOfReach = {
       ...fighter,
       combat_tactics: {
@@ -83,8 +83,14 @@ describe('AC16-5 disabled reasons visible', () => {
         },
       },
     };
-    render(<CombatActionDeck character={outOfReach} spells={spells} busy={false} onAction={vi.fn()} />);
-    expect(screen.getByText(/Dlouhý meč nedosáhne — nepřítel je 18 m daleko/)).toBeInTheDocument();
+    const { container } = render(
+      <CombatActionDeck character={outOfReach} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+    const denial = container.querySelector('.combat-deck-denial');
+    expect(denial).not.toBeNull();
+    expect(denial?.textContent).toMatch(/Dlouhý meč nedosáhne — nepřítel je 18\u00A0m daleko/);
+    const attackBtn = screen.getByRole('button', { name: /^Attack/i });
+    expect(attackBtn.querySelector('.combat-action-reason')).toBeNull();
   });
 });
 

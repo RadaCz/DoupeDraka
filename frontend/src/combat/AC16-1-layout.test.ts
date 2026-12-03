@@ -9,5 +9,6 @@ describe('AC16-1 compact combat layout', () => {
     expect(css).toMatch(/grid-template-columns:\s*repeat\(4/);
     expect(css).toMatch(/min-height:\s*44px/);
     expect(css).toMatch(/max-height:\s*min\(28vh,\s*220px\)/);
+    expect(css).toContain('.combat-deck-denial');
   });
 });

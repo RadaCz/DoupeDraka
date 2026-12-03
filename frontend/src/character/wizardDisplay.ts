@@ -1,10 +1,13 @@
 import type { Locale } from '../i18n';
 
+/** Non-breaking space before Czech metre suffix (prevents mid-value wraps in combat UI). */
+export const CS_METRE_SUFFIX = '\u00A0m';
+
 /** Czech distance labels — API/engine values stay in feet (5 ft = 1,5 m). */
 const WIZARD_DISTANCE_CS_M: Record<number, string> = {
-  30: '9 m',
-  25: '7,5 m',
-  60: '18 m',
+  30: `9${CS_METRE_SUFFIX}`,
+  25: `7,5${CS_METRE_SUFFIX}`,
+  60: `18${CS_METRE_SUFFIX}`,
 };
 
 function formatFeetAsDistance(ft: number, locale: Locale): string {
@@ -15,7 +18,7 @@ function formatFeetAsDistance(ft: number, locale: Locale): string {
     const label = Number.isInteger(meters)
       ? String(meters)
       : meters.toLocaleString('cs', { maximumFractionDigits: 1 });
-    return `${label} m`;
+    return `${label}${CS_METRE_SUFFIX}`;
   }
   return `${ft} ft.`;
 }
@@ -44,7 +47,7 @@ export function formatWeaponRangeFromFt(
 /** Battlefield track cap label when foe is farther than the visual scale (e.g. 60+ ft → 18+ m). */
 export function formatBeyondTrackDistanceFt(maxFt: number, locale: Locale): string {
   if (locale !== 'cs') return `${maxFt}+ ft`;
-  return formatWizardSpeedFt(maxFt, locale).replace(/ m$/, '+ m');
+  return formatWizardSpeedFt(maxFt, locale).replace(new RegExp(`${CS_METRE_SUFFIX}$`), `+${CS_METRE_SUFFIX}`);
 }
 
 const ABILITY_EN_ABBR: Record<string, string> = {

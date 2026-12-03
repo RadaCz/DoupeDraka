@@ -10,6 +10,7 @@ import {
   signedTelegramInitData,
   waitForGameScreenIdle,
 } from './telegram.ts';
+import { csMetres } from './combat-metres-locale.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const API = 'http://127.0.0.1:8001';
@@ -104,7 +105,7 @@ for (const width of WIDTHS) {
 
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
-    await expect(combat.locator('.combat-tactics-strip')).toContainText('18 m', { timeout: 15_000 });
+    await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('18'), { timeout: 15_000 });
     const sprintBtn = page.getByRole('button', { name: /^Sprint$/i });
     await expect(sprintBtn).toBeVisible({ timeout: 15_000 });
     await expect(sprintBtn).toBeEnabled();

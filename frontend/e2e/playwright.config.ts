@@ -31,6 +31,7 @@ const DEDICATED_SMOKE_IGNORE = [
   '**/saving-throw-combat.spec.ts',
   '**/spell-save-combat.spec.ts',
   '**/combat-units-metres-screenshots.spec.ts',
+  '**/combat-tiles-320-screenshots.spec.ts',
   '**/visual-baseline.spec.ts',
 ];
 
@@ -77,7 +78,10 @@ export default defineConfig({
         },
         {
           name: 'combat-screenshots',
-          testMatch: ['**/combat-units-metres-screenshots.spec.ts'],
+          testMatch: [
+            '**/combat-units-metres-screenshots.spec.ts',
+            '**/combat-tiles-320-screenshots.spec.ts',
+          ],
           timeout: 720_000,
         },
         {

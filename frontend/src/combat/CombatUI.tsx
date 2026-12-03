@@ -53,7 +53,9 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
         {showMovementLeft && (
           <>
             {' · '}
-            <span>{t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong></span>
+            <span className="combat-tactics-nowrap">
+              {t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong>
+            </span>
           </>
         )}
       </p>
@@ -308,6 +310,8 @@ function CombatActionButton({
   pendingId,
   primary,
   expanded,
+  embedDenial,
+  externalDenialId,
   onPress,
 }: {
   item: CombatActionItem;
@@ -315,6 +319,9 @@ function CombatActionButton({
   pendingId: string;
   primary?: boolean;
   expanded?: boolean;
+  /** When false, denial copy is shown in the deck strip below the main row (equal tile heights). */
+  embedDenial?: boolean;
+  externalDenialId?: string;
   onPress: () => void;
 }) {
   const cardClass = [
@@ -335,7 +342,11 @@ function CombatActionButton({
       disabled={busy || item.disabled || (item.kind !== 'panel' && !item.action)}
       title={item.disabledReason ?? item.description}
       aria-labelledby={labelId}
-      aria-describedby={item.disabled && item.disabledReason ? reasonId : undefined}
+      aria-describedby={
+        item.disabled && item.disabledReason
+          ? (embedDenial === false && externalDenialId ? externalDenialId : reasonId)
+          : undefined
+      }
       aria-busy={pendingId === item.id && busy ? true : undefined}
       aria-expanded={item.kind === 'panel' ? Boolean(expanded) : undefined}
       data-combat-action-id={item.id}
@@ -345,7 +356,7 @@ function CombatActionButton({
         <CombatIcon name={item.icon} />
       </span>
       <span id={labelId} className="combat-action-label">{item.label}</span>
-      {item.disabled && item.disabledReason && (
+      {embedDenial !== false && item.disabled && item.disabledReason && (
         <span id={reasonId} className="combat-action-reason">{item.disabledReason}</span>
       )}
     </button>
@@ -395,6 +406,17 @@ export function CombatActionDeck({
     : openPanel === 'items'
       ? deck.itemActions
       : [];
+
+  const mainDenialLine = useMemo(() => {
+    const unique = new Set<string>();
+    for (const item of deck.main) {
+      if (item.disabled && item.disabledReason) unique.add(item.disabledReason);
+    }
+    if (!unique.size) return '';
+    return [...unique].join(' · ');
+  }, [deck.main]);
+
+  const mainDenialId = 'combat-deck-denial-line';
 
   const renderDeck = reactionActions.length > 0;
 
@@ -448,6 +470,8 @@ export function CombatActionDeck({
                 pendingId={pendingId}
                 primary={item.kind === 'attack'}
                 expanded={item.panelTarget != null && openPanel === item.panelTarget}
+                embedDenial={false}
+                externalDenialId={mainDenialLine ? mainDenialId : undefined}
                 onPress={() => {
                   if (item.kind === 'panel' && item.panelTarget) {
                     setOpenPanel(cur => (cur === item.panelTarget ? null : item.panelTarget ?? null));
@@ -458,6 +482,16 @@ export function CombatActionDeck({
               />
             ))}
           </div>
+          {mainDenialLine ? (
+            <p
+              id={mainDenialId}
+              className="combat-deck-denial"
+              role="status"
+              aria-live="polite"
+            >
+              {mainDenialLine}
+            </p>
+          ) : null}
           {openPanel && panelActions.length > 0 && (
             <div
               className="combat-subpanel"

@@ -12,6 +12,7 @@ import {
   signedTelegramInitData,
   waitForGameScreenIdle,
 } from './telegram.ts';
+import { csMetres } from './combat-metres-locale.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const API = 'http://127.0.0.1:8001';
@@ -73,7 +74,7 @@ for (const width of WIDTHS) {
 
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
-    await expect(combat.locator('.combat-tactics-strip')).toContainText('18 m');
+    await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('18'));
 
     await combat.screenshot({ path: `${OUT}/kobold-18m-${width}px.png` });
 
@@ -82,7 +83,7 @@ for (const width of WIDTHS) {
     await advance.click();
     await stream;
     await waitForGameScreenIdle(page);
-    await expect(combat.locator('.combat-tactics-strip')).toContainText('13,5 m', { timeout: 20_000 });
+    await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('13,5'), { timeout: 20_000 });
     await combat.screenshot({ path: `${OUT}/kobold-after-advance-${width}px.png` });
     await testInfo.attach(`kobold-metres-${width}px`, {
       path: `${OUT}/kobold-after-advance-${width}px.png`,
@@ -136,7 +137,7 @@ test('combat units metres paralyzed 375px (no movement row)', async ({ page, req
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
   const tactics = combat.locator('.combat-tactics-strip');
-  await expect(tactics).toContainText('18 m');
+  await expect(tactics).toContainText(csMetres('18'));
   await expect(tactics).not.toContainText(/Zbyva pohybu|Zbývá pohybu|Movement left/i);
   const outfile = `${OUT}/paralyzed-no-movement-375px.png`;
   await combat.screenshot({ path: outfile });

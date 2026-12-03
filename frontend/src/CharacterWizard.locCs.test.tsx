@@ -136,8 +136,8 @@ describe('CharacterWizard cs localization (LOC tvorba postavy)', () => {
     const grid = screen.getByRole('button', { name: /elf/i }).closest('.race-grid');
     expect(grid).toBeTruthy();
     const text = (grid as HTMLElement).textContent ?? '';
-    expect(text).toMatch(/9 m/);
-    expect(text).toMatch(/7,5 m/);
+    expect(text).toMatch(/9\u00A0m/);
+    expect(text).toMatch(/7,5\u00A0m/);
     expect(text).not.toMatch(/\bft\./i);
     expect(text).not.toMatch(/\bSTR\b|\bDEX\b|\bCON\b|\bWIS\b/);
     expect(text).toMatch(/OBR \+2/);

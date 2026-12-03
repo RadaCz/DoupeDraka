@@ -15,6 +15,7 @@ import {
   signedTelegramInitData,
   waitForGameScreenIdle,
 } from './telegram.ts';
+import { CS_METRE, csMetres } from './combat-metres-locale.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const API = 'http://127.0.0.1:8001';
@@ -72,8 +73,8 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
   const tactics = combat.locator('.combat-tactics-strip');
-  await expect(tactics).toContainText('18 m');
-  await expect(combat.locator('.combat-battlefield-caption')).toContainText('18 m');
+  await expect(tactics).toContainText(csMetres('18'));
+  await expect(combat.locator('.combat-battlefield-caption')).toContainText(csMetres('18'));
 
   const advance = page.getByRole('button', { name: ADVANCE_BTN });
   await expect(advance).toBeEnabled();
@@ -86,5 +87,5 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   const distFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
   expect(distFt).toBeLessThan(50);
   expect(distFt).toBeGreaterThan(5);
-  await expect(tactics).toContainText(/13,5\s*m|12\s*m|10,5\s*m/);
+  await expect(tactics).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
 });

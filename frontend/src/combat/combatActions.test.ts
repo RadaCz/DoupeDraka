@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatWizardSpeedFt } from '../character/wizardDisplay';
 import {
   buildCombatActionDeck,
   buildCombatActions,
@@ -81,7 +82,9 @@ describe('combatActions', () => {
     }[s] ?? s);
     const deck = buildCombatActionDeck(fighter, spells, csT, 'cs');
     const sprint = deck.tactics.find(a => a.id === 'sprint');
-    expect(sprint?.description).toBe('Akce: získáš dalších 9 m pohybu v tomto tahu.');
+    expect(sprint?.description).toBe(
+      `Akce: získáš dalších ${formatWizardSpeedFt(30, 'cs')} pohybu v tomto tahu.`,
+    );
     expect(sprint?.icon).toBe('sprint');
   });
 
@@ -158,7 +161,7 @@ describe('combatActions', () => {
     const deck = buildCombatActionDeck(wizard, spells, t, 'cs');
     const fireBolt = deck.abilityActions.find(a => a.id === 'spell-Fire Bolt');
     expect(fireBolt?.disabled).toBe(true);
-    expect(fireBolt?.disabledReason).toContain('36,3 m');
+    expect(fireBolt?.disabledReason).toContain(formatWizardSpeedFt(121, 'cs'));
   });
 
   it('builds cast action with target for damage spells', () => {
