@@ -89,7 +89,7 @@ const FULL_SUITE_PHASES = expandCombatSavesPhases(
       ['--project=chapter-journey', DEDICATED_SPECS.defeatRecovery],
       ['--project=chapter-journey', DEDICATED_SPECS.bellWarden],
       ['--project=combat-saves'],
-      ['--project=e2e-smoke', DEDICATED_SPECS.combatUnitsMetresScreenshots],
+      ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
       ['--project=e2e-smoke'],
     ],
 );

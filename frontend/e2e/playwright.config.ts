@@ -76,6 +76,11 @@ export default defineConfig({
           timeout: 180_000,
         },
         {
+          name: 'combat-screenshots',
+          testMatch: ['**/combat-units-metres-screenshots.spec.ts'],
+          timeout: 720_000,
+        },
+        {
           name: 'e2e-smoke',
           testIgnore: DEDICATED_SMOKE_IGNORE,
           timeout: 120_000,
