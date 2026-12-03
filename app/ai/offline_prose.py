@@ -350,6 +350,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
                 (
                     f"{lead}Zamíříš a udeříš, ale {foe} uskočí v poslední chvíli — čepel seká jen vzduch.",
                     f"{lead}Tvůj výpad je nešikovný; {foe} zůstává bez zranění.",
+                    f"{lead}Noha klouže a ruka ujede — {foe} se vysmívá tvé neobranosti.",
+                    f"{lead}Čepel zazvoní o kámen; {foe} přešel stranou dřív, než jsi vůbec zamáchl.",
+                    f"{lead}Výpad minuje o píď — {foe} ve stínu ani nezamrká.",
                 ),
                 seed,
             )
@@ -357,6 +360,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
             (
                 f"{lead}Your strike goes wildly wide — {foe} slips clear and stays unharmed.",
                 f"{lead}The blow fails badly; {foe} dances aside untouched.",
+                f"{lead}Your foot slips and the blade finds nothing — {foe} sneers.",
+                f"{lead}Steel rings against stone; {foe} had already moved.",
+                f"{lead}The lunge misses by a hand's width — {foe} doesn't even flinch.",
             ),
             seed,
         )
@@ -369,6 +375,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
                     (
                         f"{lead}Vykročíš a {action.lower()} — čepel zasáhne {foe} a hrozba padá k zemi.",
                         f"{lead}Tvůj úder najde cíl; {foe} se zhroutí a boj končí.",
+                        f"{lead}Rána dopadne přesně — {foe} se skácí a boj je u konce.",
+                        f"{lead}Ocel najde mezeru; {foe} padá a temnota dungeonu znovu dýchá.",
+                        f"{lead}Poslední výpad je přesný. {foe.capitalize()} sklouzne na kamennou dlažbu.",
                     ),
                     seed,
                 )
@@ -376,6 +385,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
                 (
                     f"{lead}Prudce {action.lower()} a ocel zasáhne {foe}. Stvůra zakolísá, ale ještě stojí.",
                     f"{lead}Úder sedí — {foe} ustoupí bolestivě, jenže boj pokračuje.",
+                    f"{lead}Čepel projde obranou — {foe} vrávorá, ale nevzdává se.",
+                    f"{lead}Rána zanechá stopu; {foe} zavrčí bolestí a znovu se nastaví do střehu.",
+                    f"{lead}Tvůj úder prorazí obranu {foe}. Stvůra ustupuje, ale boj nekončí.",
                 ),
                 seed,
             )
@@ -384,6 +396,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
                 (
                     f"{lead}You press forward and land your blow; {foe} falls at last.",
                     f"{lead}Steel finds its mark and {foe} can fight no longer.",
+                    f"{lead}The strike lands clean. {foe.capitalize()} drops and the fight is done.",
+                    f"{lead}One last blow finds the gap in {foe}'s guard. It's over.",
+                    f"{lead}Your attack breaks through. {foe.capitalize()} collapses onto cold stone.",
                 ),
                 seed,
             )
@@ -391,6 +406,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
             (
                 f"{lead}You lash out — your strike hits {foe}, who staggers but keeps fighting.",
                 f"{lead}Your attack connects; {foe} reels, yet the clash continues.",
+                f"{lead}The blade finds {foe} — a hit, but not the last blow.",
+                f"{lead}Steel bites. {foe.capitalize()} flinches but refuses to fall.",
+                f"{lead}You drive the attack home. {foe.capitalize()} is hurt but still standing.",
             ),
             seed,
         )
@@ -401,6 +419,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
                 (
                     f"{lead}{foe.capitalize()} se vykroutí a tvůj výpad minuje.",
                     f"{lead}Čepel prosviští kolem {foe}; soupeř stále blokuje cestu.",
+                    f"{lead}Rána mine o vlásek — {foe} se nestačí ani usmát.",
+                    f"{lead}{foe.capitalize()} vykročí stranou; želepo svítí prázdnotou.",
+                    f"{lead}Výpad letí kolem — {foe} ani neustoupí.",
                 ),
                 seed,
             )
@@ -408,6 +429,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
             (
                 f"{lead}{foe.capitalize()} ducks aside; your attack cuts empty air.",
                 f"{lead}Your blow misses, and {foe} still stands between you and safety.",
+                f"{lead}The attack falls short — {foe} shifts and the steel finds nothing.",
+                f"{lead}{foe.capitalize()} steps clear; the blade sings past without connecting.",
+                f"{lead}You swing and miss. {foe.capitalize()} doesn't even blink.",
             ),
             seed,
         )
@@ -418,6 +442,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
                 (
                     f"{lead}Tvůj útok nezadrží protivníka — {foe} se otočí a zasáhne tebe.",
                     f"{lead}Útočíš, ale {foe} proklouzne a oplatí ránu.",
+                    f"{lead}Čepel se otočí ve vzduchu — {foe} odpovídá vlastním úderem.",
+                    f"{lead}{foe.capitalize()} nevnímá tvou ránu jako hrozbu a bije zpět.",
+                    f"{lead}Tvůj výpad nestačí zastavit protiútok {foe}.",
                 ),
                 seed,
             )
@@ -425,6 +452,9 @@ def combat_prose_from_events(context: NarrationContext, *, language: str) -> str
             (
                 f"{lead}Your strike fails to stop {foe}, who hits back hard.",
                 f"{lead}You press the attack, but {foe} slips through and strikes you.",
+                f"{lead}The blade turns — {foe} answers with a hit of its own.",
+                f"{lead}{foe.capitalize()} shrugs off your strike and swings back.",
+                f"{lead}Your attack doesn't slow {foe}, who retaliates immediately.",
             ),
             seed,
         )
