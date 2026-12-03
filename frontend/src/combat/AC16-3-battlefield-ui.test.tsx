@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Character } from '../types';
+import { CS_METRE_SUFFIX, formatWizardSpeedFt } from '../character/wizardDisplay';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
 import { CombatChronicleFold } from './CombatChronicleFold';
 
@@ -49,8 +50,12 @@ const fighter: Character = {
 describe('AC16-3 battlefield UI', () => {
   it('renders track with 18+ m label and weapon reach band', () => {
     const { container } = render(<CombatBattlefieldTrack character={fighter} />);
-    expect(screen.getByText('18+ m')).toBeInTheDocument();
-    expect(container.querySelector('.combat-battlefield-caption strong')?.textContent).toBe('19,5 m');
+    expect(container.querySelector('.combat-battlefield-far-label')?.textContent).toBe(
+      `18+${CS_METRE_SUFFIX}`,
+    );
+    expect(container.querySelector('.combat-battlefield-caption strong')?.textContent).toBe(
+      formatWizardSpeedFt(65, 'cs'),
+    );
     expect(container.querySelector('.combat-battlefield-weapon-reach')).toBeTruthy();
     expect(container.querySelector('.combat-battlefield-foe-token')).toBeTruthy();
   });

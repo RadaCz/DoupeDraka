@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatWizardSpeedFt } from '../character/wizardDisplay';
 import {
   attackResolutionUsesSpellName,
   beatToChips,
@@ -50,7 +51,8 @@ describe('AC16-4 resolution chips', () => {
       ],
     };
     const chips = chipsFromResolution(resolution, 'cs');
-    expect(chips.some(c => c.label.includes('4,5 m → 1,5 m'))).toBe(true);
+    const moveLabel = `${formatWizardSpeedFt(15, 'cs')} → ${formatWizardSpeedFt(5, 'cs')}`;
+    expect(chips.some(c => c.label.includes(moveLabel))).toBe(true);
     expect(chips.some(c => c.label.includes('Štít seslán, OČ 19'))).toBe(true);
   });
 });

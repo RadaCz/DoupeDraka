@@ -1212,6 +1212,15 @@
   hyphens: manual;
 }
 
+.combat-tactics-strip .combat-tactics-line {
+  font-size: 0.78rem;
+  line-height: 1.3;
+}
+
+.combat-tactics-strip .combat-tactics-nowrap {
+  white-space: nowrap;
+}
+
 @media (max-width: 390px) {
   .combat-action-grid-main {
     gap: 8px 6px;

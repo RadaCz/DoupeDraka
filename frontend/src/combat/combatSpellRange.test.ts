@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatWizardSpeedFt } from '../character/wizardDisplay';
 import { formatSpellRangeDenial, spellRangeRow, type CombatSpellTacticRow } from './combatSpellRange';
 import type { Character } from '../types';
 
@@ -36,13 +37,15 @@ describe('combatSpellRange', () => {
   it('formats Czech denial with engine distance in meters', () => {
     const row = spellRangeRow(character, 'Sacred Flame')!;
     const text = formatSpellRangeDenial(row, 'cs', t, 120);
-    expect(text).toBe('Posvátný plamen má dosah 18 m. Nepřítel je 36 m daleko.');
+    expect(text).toBe(
+      `Posvátný plamen má dosah ${formatWizardSpeedFt(60, 'cs')}. Nepřítel je ${formatWizardSpeedFt(120, 'cs')} daleko.`,
+    );
   });
 
   it('formats Czech denial without distance as range-only', () => {
     const row = spellRangeRow(character, 'Sacred Flame')!;
     const text = formatSpellRangeDenial(row, 'cs', t, undefined);
-    expect(text).toBe('Posvátný plamen má dosah 18 m.');
+    expect(text).toBe(`Posvátný plamen má dosah ${formatWizardSpeedFt(60, 'cs')}.`);
     expect(text).not.toMatch(/Nepřítel/);
   });
 
@@ -53,11 +56,8 @@ describe('combatSpellRange', () => {
       can_cast: false,
       denial: 'Burning Hands has a range of 15 ft. The enemy is 60 ft away.',
     };
-    expect(formatSpellRangeDenial(row, 'cs', t, 60)).toBe(
-      'Hořící ruce zasáhnou jen do 4,5 m od tebe.',
-    );
-    expect(formatSpellRangeDenial(row, 'cs', t, undefined)).toBe(
-      'Hořící ruce zasáhnou jen do 4,5 m od tebe.',
-    );
+    const cone = `Hořící ruce zasáhnou jen do ${formatWizardSpeedFt(15, 'cs')} od tebe.`;
+    expect(formatSpellRangeDenial(row, 'cs', t, 60)).toBe(cone);
+    expect(formatSpellRangeDenial(row, 'cs', t, undefined)).toBe(cone);
   });
 });

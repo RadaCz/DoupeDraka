@@ -88,7 +88,7 @@ describe('AC16-5 disabled reasons visible', () => {
     );
     const denial = container.querySelector('.combat-deck-denial');
     expect(denial).not.toBeNull();
-    expect(denial?.textContent).toMatch(/Dlouhý meč nedosáhne — nepřítel je 18 m daleko/);
+    expect(denial?.textContent).toMatch(/Dlouhý meč nedosáhne — nepřítel je 18\u00A0m daleko/);
     const attackBtn = screen.getByRole('button', { name: /^Attack/i });
     expect(attackBtn.querySelector('.combat-action-reason')).toBeNull();
   });

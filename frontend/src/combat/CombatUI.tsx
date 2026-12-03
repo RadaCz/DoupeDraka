@@ -53,7 +53,9 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
         {showMovementLeft && (
           <>
             {' · '}
-            <span>{t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong></span>
+            <span className="combat-tactics-nowrap">
+              {t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong>
+            </span>
           </>
         )}
       </p>

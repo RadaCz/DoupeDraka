@@ -16,6 +16,7 @@ import {
   signedTelegramInitData,
   waitForGameScreenIdle,
 } from './telegram.ts';
+import { csMetres } from './combat-metres-locale.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const API = 'http://127.0.0.1:8001';
@@ -104,7 +105,7 @@ for (const width of WIDTHS) {
     const sacredFlame = page.locator('[data-combat-action-id="spell-Sacred Flame"]');
     await expect(sacredFlame).toBeDisabled();
     await expect(sacredFlame.locator('.combat-action-reason')).toHaveText(
-      'Posvátný plamen má dosah 18 m. Nepřítel je 36 m daleko.',
+      `Posvátný plamen má dosah ${csMetres('18')}. Nepřítel je ${csMetres('36')} daleko.`,
     );
 
     const outfile = path.join(REPO_SHOTS, `combat-text-batch-2-${width}px.png`);

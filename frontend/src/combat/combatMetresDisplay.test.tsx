@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Character } from '../types';
+import { CS_METRE_SUFFIX } from '../character/wizardDisplay';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
 import { CombatArena } from './CombatUI';
 
@@ -51,9 +52,12 @@ describe('Combat metres display (cs)', () => {
     render(<CombatArena character={fighterAtRange} busy={false} />);
     const strip = screen.getByRole('status', { name: 'Battlefield' });
     expect(strip).toHaveTextContent('Distance');
-    expect(strip).toHaveTextContent('18 m');
-    expect(strip).toHaveTextContent('9 m');
-    expect(strip).toHaveTextContent('1,5 m');
+    const lines = strip.querySelectorAll('.combat-tactics-line');
+    const distanceStrongs = lines[0]?.querySelectorAll('strong') ?? [];
+    expect(distanceStrongs[0]?.textContent).toBe(`18${CS_METRE_SUFFIX}`);
+    expect(distanceStrongs[1]?.textContent).toBe(`9${CS_METRE_SUFFIX}`);
+    const rangeStrong = lines[1]?.querySelectorAll('strong')[1];
+    expect(rangeStrong?.textContent).toBe(`1,5${CS_METRE_SUFFIX}`);
     expect(strip.textContent).not.toMatch(/\d+\s*ft/);
   });
 
@@ -64,15 +68,15 @@ describe('Combat metres display (cs)', () => {
     };
     render(<CombatArena character={paralyzed} busy={false} />);
     const strip = screen.getByRole('status', { name: 'Battlefield' });
-    expect(strip).toHaveTextContent('18 m');
+    expect(strip.querySelector('strong')?.textContent).toBe(`18${CS_METRE_SUFFIX}`);
     expect(strip).not.toHaveTextContent('Movement left');
-    expect(strip).not.toHaveTextContent('9 m');
+    expect(strip).not.toHaveTextContent(`9${CS_METRE_SUFFIX}`);
   });
 
   it('renders battlefield track ticks and caption in metres', () => {
     const { container } = render(<CombatBattlefieldTrack character={fighterAtRange} />);
-    expect(container.querySelector('.combat-battlefield-caption strong')?.textContent).toBe('18 m');
+    expect(container.querySelector('.combat-battlefield-caption strong')?.textContent).toBe(`18${CS_METRE_SUFFIX}`);
     const rail = document.querySelector('.combat-battlefield-tick-end');
-    expect(rail?.textContent).toBe('18 m');
+    expect(rail?.textContent).toBe(`18${CS_METRE_SUFFIX}`);
   });
 });
