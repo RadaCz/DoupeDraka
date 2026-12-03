@@ -13,18 +13,17 @@ from dataclasses import asdict
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.api import app
 from app.db import ActionReceipt, CharacterRecord, EventRecord, Session, decode_character_state, encode_character_state, init_db
 from app.engine.class_features import mark_player_turn_start
+from app.engine.combat_action_economy import spend_action
 from app.engine.combat_positioning import MELEE_REACH_FT
 from app.engine.encounters import build_monster
 from app.engine.equipment import load_character_state
 from app.engine.models import CharacterState, MonsterState, TurnResult
 from app.engine.service import GameEngine
-from sqlalchemy import func
-
 from tests.test_engine import stats
 
 pytestmark_api = pytest.mark.integration
@@ -218,6 +217,19 @@ def test_after_failed_flee_second_attack_and_flee_are_action_rejected():
         _assert_combat_denied_after_failed_flee(game, hero, monster, blocked)
 
 
+def test_after_failed_flee_sprint_rejected_even_with_free_bonus_action():
+    """§3 + Sprint (Action): po neúspěšném útěku je Akce spotřebovaná — sprint odmítnut, bonus volný (#41)."""
+    game = _game(44)
+    hero, monster = _rogue_in_melee(game)
+    _fail_flee(game, hero, monster)
+    assert not hero.combat_flags.get("bonus_action_used")
+    _assert_combat_denied_after_failed_flee(game, hero, monster, "sprint")
+    assert not hero.combat_flags.get("bonus_action_used")
+    dash, monster = game.resolve_action(hero, "dash", monster)
+    assert dash.state_changed and not dash.action_rejected
+    assert hero.combat_flags.get("bonus_action_used")
+
+
 def test_after_failed_flee_rogue_attack_denied_before_bonus_dash_still_allowed():
     game = _game(45)
     hero, monster = _rogue_in_melee(game)
@@ -293,6 +305,68 @@ async def _journal_metrics(char_id: str) -> tuple[int, int]:
         record = await session.get(CharacterRecord, char_id)
         hero = load_character_state(decode_character_state(record.payload))
         return events, hero.turn_count
+
+
+@pytest.mark.integration
+def test_api_after_failed_flee_sprint_rejected_no_journal(flee_api_client):
+    """API: po spotřebované Akci (neúspěšný útěk) sprint nezvedne turn_count ani journal."""
+    client, headers, char_id = flee_api_client
+
+    async def seed_post_flee():
+        async with Session() as session:
+            record = await session.get(CharacterRecord, char_id)
+            hero = load_character_state(decode_character_state(record.payload))
+            hero.level = 2
+            hero.in_combat = True
+            hero.combat_turn = "player"
+            hero.combat_distance_ft = MELEE_REACH_FT
+            hero.combat_movement_remaining_ft = 30
+            hero.combat_round = 1
+            mark_player_turn_start(hero)
+            spend_action(hero)
+            monster = build_monster("normal", "goblin")
+            hero.combatant = asdict(monster)
+            record.payload = encode_character_state(asdict(hero))
+            await session.commit()
+
+    asyncio.run(seed_post_flee())
+
+    async def before_counts():
+        async with Session() as session:
+            events = int(
+                await session.scalar(
+                    select(func.count()).select_from(EventRecord).where(EventRecord.character_id == char_id)
+                )
+                or 0
+            )
+            record = await session.get(CharacterRecord, char_id)
+            hero = load_character_state(decode_character_state(record.payload))
+            return events, hero.turn_count
+
+    events_before, turns_before = asyncio.run(before_counts())
+    resp = client.post(
+        f"/characters/{char_id}/actions",
+        json={"action": "sprint"},
+        headers=headers,
+    )
+    assert resp.status_code == 200
+    assert resp.json().get("events")
+    events_after, turns_after = asyncio.run(before_counts())
+    assert events_after == events_before
+    assert turns_after == turns_before
+    flags = resp.json()["character"]["combat_flags"]
+    assert flags.get("action_used") is True
+    assert not flags.get("bonus_action_used")
+
+    dash = client.post(
+        f"/characters/{char_id}/actions",
+        json={"action": "dash"},
+        headers=headers,
+    )
+    assert dash.status_code == 200
+    dash_flags = dash.json()["character"]["combat_flags"]
+    assert dash_flags.get("bonus_action_used") is True
+    assert dash_flags.get("action_used") is True
 
 
 @pytest.mark.integration
