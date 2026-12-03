@@ -19,6 +19,13 @@ describe('formatJournalStreamResult', () => {
     expect(blob).not.toMatch(/Exploration roll/i);
   });
 
+  it('localizes spell range denial facts in cs stream', () => {
+    const facts = ['Fire Bolt has a range of 120 ft. The enemy is 121 ft away.'];
+    const blob = formatJournalStreamResult('Kouzlo se nedostane na dosah.', facts, 'cs');
+    expect(blob).toMatch(/Ohnivý paprsek má dosah 36 m/);
+    expect(blob).toMatch(/Nepřítel je 36,3 m daleko/);
+  });
+
   it('dedupes identical server beats after reconnect refresh', () => {
     const beat: JournalEvent = {
       id: 1,

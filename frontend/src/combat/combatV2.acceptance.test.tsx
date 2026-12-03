@@ -73,11 +73,18 @@ describe('AC16-5 disabled reasons visible', () => {
       ...fighter,
       combat_tactics: {
         distance_ft: 60,
-        weapon_range: { can_attack: false, denial: 'Target is out of range (60 ft).' },
+        weapon_range: {
+          can_attack: false,
+          weapon_key: 'longsword',
+          weapon_type: 'melee',
+          normal_ft: 5,
+          denial:
+            'Longsword cannot reach — 60 ft away (melee reach 5 ft). Move closer first.',
+        },
       },
     };
     render(<CombatActionDeck character={outOfReach} spells={spells} busy={false} onAction={vi.fn()} />);
-    expect(screen.getByText('Target is out of range (60 ft).')).toBeInTheDocument();
+    expect(screen.getByText(/Dlouhý meč nedosáhne — nepřítel je 18 m daleko/)).toBeInTheDocument();
   });
 });
 
