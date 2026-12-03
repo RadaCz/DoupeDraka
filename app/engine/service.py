@@ -851,6 +851,9 @@ class GameEngine:
             return events, save_facts
 
         attack_disadvantage = disadvantage or consume_monster_disadvantage(monster)
+        # Invisible player: nepřítel útočí s disadvantage (SRD 5e pravidlo)
+        if getattr(character, "invisible", False):
+            attack_disadvantage = True
         attack_advantage = attacks_against_player_have_advantage(character)
         if attack_advantage and attack_disadvantage:
             attack_advantage = False
@@ -1747,6 +1750,14 @@ class GameEngine:
                 damage_die=damage_die,
             )
             events.extend(save_lines)
+            # Vicious Mockery: na neúspěšném save dostane monster disadvantage na příští útok (SRD 5e)
+            if selected == "Vicious Mockery" and monster is not None:
+                save_success = save_outcome.to_facts().get("success", True)
+                if not save_success:
+                    from .conditions import apply_mockery_disadvantage
+                    events.extend(
+                        apply_mockery_disadvantage(monster, "vicious_mockery", character.combat_round)
+                    )
             save_result = save_outcome.to_facts()
             save_result["dc"] = spell_save_dc(character)
             effect_facts.update({"damage": damage, **save_extras})
@@ -2541,6 +2552,12 @@ class GameEngine:
 
     def resolve_action(self, character: CharacterState, action: str, monster: MonsterState | None) -> tuple[TurnResult, MonsterState | None]:
         self._begin_turn_resolution()
+        result, out_monster = self._resolve_action_core(character, action, monster)
+        return result, out_monster
+
+    def _resolve_action_core(
+        self, character: CharacterState, action: str, monster: MonsterState | None
+    ) -> tuple[TurnResult, MonsterState | None]:
         if character.hp <= 0:
             return TurnResult(action, [f"{character.name} has fallen and can no longer act."], False), monster
         text = action.lower().strip()

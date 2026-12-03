@@ -83,7 +83,7 @@ Soubor na serveru: `.env.docker` (zkopírovat z `.env.docker.example`, **nikdy**
 4. **Secret scan** — `python scripts/secret_scan.py` → OK.
 
 ```powershell
-cd D:\DoupeDraka
+cd DoupeDraka
 Copy-Item .env.docker.example .env.docker
 # Upravte .env.docker na serveru — necommitovat.
 
@@ -127,7 +127,7 @@ docker compose --env-file .env.docker $COMPOSE_FILES up -d api frontend bot
 **Lokální ekvivalent (PowerShell, Docker na stroji):**
 
 ```powershell
-cd D:\DoupeDraka
+cd DoupeDraka
 git fetch origin
 git checkout 37d9c88
 docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.staging.yml config

@@ -5,7 +5,7 @@
 Requirements: Python 3.11+ and Node.js 20+.
 
 ```powershell
-cd D:\DoupeDraka
+cd DoupeDraka
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -17,7 +17,7 @@ python -m uvicorn app.api:app --reload
 In another PowerShell:
 
 ```powershell
-cd D:\DoupeDraka\frontend
+cd DoupeDraka/frontend
 npm install
 npm run dev
 ```

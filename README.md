@@ -137,7 +137,7 @@ Placené dobíjení přes Telegram Stars nebo jinou platební bránu není zapoj
 Python 3.11+ stačí pro malou lokální textovou ukázku:
 
 ```powershell
-cd D:\DoupeDraka
+cd DoupeDraka
 python -m app.play
 ```
 
@@ -179,7 +179,7 @@ database and a Vite frontend. It uses synthetic, correctly signed Telegram
 `initData`; no real bot token or Telegram account is needed.
 
 ```powershell
-cd D:\DoupeDraka\frontend
+cd DoupeDraka/frontend
 npm install
 npx playwright install chromium
 npm run test:e2e
@@ -194,7 +194,7 @@ temporary database after both test servers have shut down.
 ### Ověření backendu
 
 ```powershell
-cd D:\DoupeDraka
+cd DoupeDraka
 python -m pytest -q
 ```
 
@@ -220,7 +220,7 @@ Databázový soubor ani databázové přihlašovací údaje nejsou součástí i
 V druhém PowerShellu spusťte Mini App:
 
 ```powershell
-cd D:\DoupeDraka\frontend
+cd DoupeDraka/frontend
 npm install
 npm run dev
 ```

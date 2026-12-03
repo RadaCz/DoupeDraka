@@ -3,7 +3,7 @@
 ## Spuštění
 
 ```powershell
-cd D:\DoupeDraka\frontend
+cd DoupeDraka/frontend
 npm run test:e2e
 ```
 
@@ -12,7 +12,7 @@ npm run test:e2e
 ## Instalace browseru (jednou na stroji)
 
 ```powershell
-cd D:\DoupeDraka\frontend
+cd DoupeDraka/frontend
 npx playwright install chromium
 ```
 

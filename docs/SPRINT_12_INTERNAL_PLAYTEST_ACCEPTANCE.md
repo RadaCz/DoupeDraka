@@ -136,7 +136,7 @@
 ### 3.1 Jednorázová příprava
 
 ```powershell
-cd D:\DoupeDraka
+cd DoupeDraka
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # Uprav .env lokálně (NEcommituj): BOT_TOKEN, případně LLM klíče; CORS_ORIGINS doplň o ngrok origin až po kroku 3.4
 
@@ -146,7 +146,7 @@ pip install -r requirements.txt
 ```
 
 ```powershell
-cd D:\DoupeDraka\frontend
+cd DoupeDraka/frontend
 npm install
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 # frontend\.env: NGROK_HOST=<hostname bez https> (viz 3.4)
@@ -155,7 +155,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ### 3.2 Backend (terminál 1)
 
 ```powershell
-cd D:\DoupeDraka
+cd DoupeDraka
 .\.venv\Scripts\Activate.ps1
 # DŮLEŽITÉ: nenastavuj E2E_RNG_SEED v .env pro lidský playtest
 python -m uvicorn app.api:app --reload --host 127.0.0.1 --port 8000
@@ -171,7 +171,7 @@ Invoke-RestMethod http://127.0.0.1:8000/ready
 ### 3.3 Frontend (terminál 2)
 
 ```powershell
-cd D:\DoupeDraka\frontend
+cd DoupeDraka/frontend
 npm run dev
 ```
 

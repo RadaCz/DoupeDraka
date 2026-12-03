@@ -22,6 +22,11 @@ ENCOUNTER_START_DISTANCE_FT: dict[str, int] = {
     "bandit_captain": 5,
     "ogre": 5,
     "bell_warden": 5,
+    "giant_spider": 10,
+    "shadow": 5,
+    "cultist": 15,
+    "animated_armor": 5,
+    "dire_wolf": 10,
 }
 
 
@@ -46,6 +51,11 @@ MONSTER_COMBAT_PROFILES: dict[str, MonsterCombatProfile] = {
     "bandit_captain": MonsterCombatProfile("bandit_captain", 30, True),
     "ogre": MonsterCombatProfile("ogre", 40, True),
     "bell_warden": MonsterCombatProfile("bell_warden", 30, True),
+    "giant_spider": MonsterCombatProfile("giant_spider", 30, True),
+    "shadow": MonsterCombatProfile("shadow", 40, True),
+    "cultist": MonsterCombatProfile("cultist", 30, True),
+    "animated_armor": MonsterCombatProfile("animated_armor", 25, True),
+    "dire_wolf": MonsterCombatProfile("dire_wolf", 50, True),
 }
 
 

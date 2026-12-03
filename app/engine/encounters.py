@@ -65,6 +65,17 @@ MONSTERS = {
     "bell_warden": MonsterTemplate(
         "bell_warden", "Bell Warden", 3, 38, 15, 6, "1d10", 4, 180,
     ),
+    # Nové typy — Phase 1
+    # Giant Spider: pomalý ale jedovatý, pavučinová past
+    "giant_spider": MonsterTemplate("giant_spider", "Giant spider", 2, 16, 14, 4, "1d6", 2, 100),
+    # Shadow: rychlý, útočí na sílu hrdiny skrz stíny
+    "shadow": MonsterTemplate("shadow", "Shadow", 2, 16, 12, 4, "1d6", 1, 110),
+    # Cultist: fanatický, přivolává posilu
+    "cultist": MonsterTemplate("cultist", "Fanatical cultist", 2, 9, 12, 4, "1d6", 1, 80),
+    # Animated Armor: velmi vysoké AC, ale pomalý
+    "animated_armor": MonsterTemplate("animated_armor", "Animated armor", 3, 33, 18, 4, "1d6", 2, 160),
+    # Dire Wolf: rychlý, pack animal — silnější než obyčejný vlk
+    "dire_wolf": MonsterTemplate("dire_wolf", "Dire wolf", 2, 22, 14, 5, "1d8", 2, 120),
 }
 
 DEX_SAVE_MODIFIERS = {
@@ -79,11 +90,18 @@ DEX_SAVE_MODIFIERS = {
     "bandit_captain": 2,
     "ogre": -1,
     "bell_warden": 0,
+    "giant_spider": 2,
+    "shadow": 3,
+    "cultist": 1,
+    "animated_armor": -2,
+    "dire_wolf": 2,
 }
 
 WIS_SAVE_MODIFIERS = {
     "wolf": 1,
     "kobold": -1,
+    "cultist": 2,
+    "shadow": 2,
 }
 
 # The default fight when a player attacks without naming a target.

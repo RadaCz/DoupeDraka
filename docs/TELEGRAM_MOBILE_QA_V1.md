@@ -154,7 +154,7 @@ Playwright `mobile-viewports.spec.ts` kontroluje **320×568 … 430×932**:
 Po změnách CI / lokálně:
 
 ```powershell
-cd D:\DoupeDraka
+cd DoupeDraka
 python -m pytest -q
 cd frontend
 npm run test -- --run

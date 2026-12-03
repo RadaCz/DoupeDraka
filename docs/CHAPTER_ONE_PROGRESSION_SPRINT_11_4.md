@@ -173,8 +173,8 @@ Např. boss tier 2 do L2, nebo 80 XP per level v kapitole 1 — **systémová zm
 ## H. Jak reprodukovat analýzu
 
 ```powershell
-cd D:\DoupeDraka
-$env:PYTHONPATH = 'D:\DoupeDraka'
+cd DoupeDraka
+$env:PYTHONPATH = 'DoupeDraka'
 python tools/progression_scenarios.py
 python -m pytest tests/test_gameplay_integrity.py -k bell_warden -q
 cd frontend; npm run test -- --run src/i18n/gameDisplay.test.ts

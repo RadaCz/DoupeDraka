@@ -10,6 +10,7 @@
 
 .app-shell.play-active .main-content {
   padding-top: 0;
+  padding-bottom: 0;
   min-height: 0;
   overflow: hidden;
 }
@@ -1039,7 +1040,7 @@
 .combat-v2-story {
   flex: 0 1 auto;
   min-height: 0;
-  max-height: min(28vh, 220px);
+  max-height: min(22vh, 160px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -1107,7 +1108,9 @@
 .combat-screen.combat-v2 {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
 }
 
 .storyteller-status-fallback {
@@ -1172,8 +1175,13 @@
 }
 
 .combat-action-deck {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--tg-bg, #0d120e);
   margin-top: auto;
   padding-top: 8px;
+  padding-bottom: calc(8px + var(--app-safe-bottom, var(--tg-safe-bottom, env(safe-area-inset-bottom, 0px))));
   border-top: 1px solid var(--border-subtle);
 }
 
