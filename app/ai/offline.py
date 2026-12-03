@@ -111,7 +111,7 @@ def narrate_offline(context: NarrationContext) -> str:
             f"Your search uncovers danger—{enemy} blocks the way, but has not attacked.",
             f"Something shifts in the dark. {enemy} is here—close, watching, not yet lunging.",
             f"The air changes before you see it: {enemy}. It hasn't moved yet. Neither have you.",
-            f"{enemy} emerges from the shadow ahead. The first blow is yours to take.",
+            f"{enemy} emerges from the shadow ahead. It has not attacked yet.",
         ))
     if "gold pieces tucked beneath loose stones" in facts:
         amount = next(
