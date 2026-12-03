@@ -101,9 +101,41 @@ ENEMY_SAVE_ABILITIES: dict[str, EnemySaveAbility] = {
         outcome_success_en="You avoid the worst of the spittle.",
         outcome_fail_en="Burning acid spatters your armor gaps.",
     ),
+    "giant_spider": EnemySaveAbility(
+        monster_key="giant_spider",
+        trigger="on_hit",
+        ability="constitution",
+        dc=11,
+        damage_dice="2d6",
+        damage_bonus=0,
+        on_fail="full",
+        on_success="half",
+        source="monster ability",
+        source_id="giant_spider_venom",
+        context_en="Venom pumps through the bite — Constitution save!",
+        outcome_success_en="You resist the worst of the venom.",
+        outcome_fail_en="Poison spreads from the bite wound.",
+        damage_type="poison",
+    ),
+    "shadow": EnemySaveAbility(
+        monster_key="shadow",
+        trigger="on_hit",
+        ability="constitution",
+        dc=13,
+        damage_dice="1d6",
+        damage_bonus=0,
+        on_fail="full",
+        on_success="none",
+        source="monster ability",
+        source_id="shadow_strength_drain",
+        context_en="The Shadow's touch drains your life force — Constitution save!",
+        outcome_success_en="You resist the draining chill.",
+        outcome_fail_en="Cold darkness seeps into your muscles.",
+        damage_type="necrotic",
+    ),
 }
 
-ONCE_PER_COMBAT_SAVE_IDS = frozenset({"kobold_caustic_spittle"})
+ONCE_PER_COMBAT_SAVE_IDS = frozenset({"kobold_caustic_spittle", "shadow_strength_drain"})
 
 VAULT_HAZARD_FLAG = "vault_falling_stones_triggered"
 
