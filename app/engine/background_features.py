@@ -208,8 +208,10 @@ def _resolve_feature(spec: BackgroundFeatureSpec, character, action: str) -> Tur
             action,
             [
                 "Your researcher training deciphers the echoing inscriptions: "
-                "the Bell Warden collects a toll in steel — expect saving throws and heavy blows in the pit.",
-                "New discovery: Vault lore — the Warden's toll is inscribed in the echoing stone.",
+                "the Bell Warden collects a toll in steel — expect saving throws and heavy blows in the pit. "
+                "When its bells ring in chorus at half strength, steel yourself — a Wisdom save will decide "
+                "whether the echo dazes you.",
+                "New discovery: Vault lore — the Warden's toll and the Bell Chorus are inscribed in the echoing stone.",
             ],
             True,
             save_facts=facts,

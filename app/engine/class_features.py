@@ -643,7 +643,13 @@ def attack_advantage_roll(
         or _combat_flag(character, "hidden")
         or _combat_flag(character, "bell_warden_weakness_advantage")
     )
-    disadvantage = _combat_flag(character, "attack_disadvantage") or range_disadvantage
+    from .conditions import player_attacks_with_disadvantage_from_conditions
+
+    disadvantage = (
+        _combat_flag(character, "attack_disadvantage")
+        or range_disadvantage
+        or player_attacks_with_disadvantage_from_conditions(character)
+    )
     if advantage and disadvantage:
         advantage = False
         disadvantage = False

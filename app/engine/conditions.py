@@ -12,6 +12,7 @@ if TYPE_CHECKING:
 from .saving_throws import SavingThrowRequest, format_saving_throw_lines, perform_saving_throw
 
 PARALYZED_ID = "paralyzed"
+DAZED_ID = "dazed"
 TURNED_ID = "turned"
 DISADVANTAGE_NEXT_ATTACK = "disadvantage_next_attack"
 
@@ -92,6 +93,14 @@ def clear_condition(character: CharacterState, condition_id: str) -> bool:
 
 def player_paralyzed(character: CharacterState) -> bool:
     return has_condition(character, PARALYZED_ID)
+
+
+def player_dazed(character: CharacterState) -> bool:
+    return has_condition(character, DAZED_ID)
+
+
+def player_attacks_with_disadvantage_from_conditions(character: CharacterState) -> bool:
+    return player_dazed(character)
 
 
 def player_save_forced_failure(character: CharacterState, ability: str) -> bool:
@@ -187,6 +196,22 @@ def try_player_repeat_saves(engine: "GameEngine", character: CharacterState) -> 
             clear_condition(character, str(cid))
             events.append(f"The {cid} effect ends.")
     return events
+
+
+def apply_dazed_on_failed_save(
+    character: CharacterState,
+    source_id: str,
+) -> list[str]:
+    apply_player_condition(
+        character,
+        DAZED_ID,
+        source_id,
+        applied_at_round=character.combat_round,
+        duration_rounds=2,
+    )
+    return [
+        "The Bell Chorus leaves you dazed — disadvantage on attack rolls until the end of your next turn."
+    ]
 
 
 def apply_paralysis_on_failed_save(

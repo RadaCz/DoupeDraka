@@ -92,6 +92,7 @@ class MonsterState:
     saving_throws: dict[str, int] = field(default_factory=dict)
     conditions: list[dict] = field(default_factory=list)
     template_key: str = ""
+    boss_phase: int = 1
 
 @dataclass(frozen=True)
 class RollResult:

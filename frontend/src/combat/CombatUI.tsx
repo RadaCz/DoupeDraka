@@ -162,6 +162,12 @@ export function CombatArena({
               <p className="combat-enemy-stats">
                 <span>{t('HP')} {enemy.hp}/{enemy.max_hp}</span>
                 <span>{t('AC')} {enemy.armor_class}</span>
+                {enemy.template_key === 'bell_warden' && (enemy.boss_phase ?? 1) >= 2 && (
+                  <span className="combat-boss-phase">{t('The Bell Chorus')}</span>
+                )}
+                {enemy.template_key === 'bell_warden' && (enemy.boss_phase ?? 1) < 2 && (
+                  <span className="combat-boss-phase">{t('The Silent Guardian')}</span>
+                )}
               </p>
             )}
             {enemy && (

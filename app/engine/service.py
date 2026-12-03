@@ -475,6 +475,9 @@ class GameEngine:
         clear_combat_positioning(character)
         clear_combat_reaction_pending(character)
         clear_shield_buff(character)
+        from .bell_warden_boss import clear_bell_warden_combat_state
+
+        clear_bell_warden_combat_state(character)
 
     def _close_player_combat_turn(self, character: CharacterState) -> list[str]:
         if not character.in_combat:
@@ -907,6 +910,10 @@ class GameEngine:
                 )
             )
         elif melee_ok:
+            if key == "bell_warden" and getattr(monster, "boss_phase", 1) >= 2:
+                events.append(
+                    "Bells still crashing — the Warden's shackled steel follows the chorus toward you."
+                )
             events.extend(
                 self._enemy_melee_strike(
                     character, monster, key,
@@ -1784,6 +1791,15 @@ class GameEngine:
 
         if monster and damage_kind:
             monster.hp = max(0, monster.hp - max(0, damage))
+            if monster.hp > 0:
+                from .bell_warden_boss import maybe_bell_warden_phase_transition
+                from .combat_reactions import sync_monster_to_combatant
+
+                phase_events, phase_facts = maybe_bell_warden_phase_transition(self, character, monster)
+                events.extend(phase_events)
+                sync_monster_to_combatant(character, monster)
+                if phase_facts:
+                    merged_save_facts = {**(merged_save_facts or {}), **phase_facts}
         slot_consumed = slot_level is not None
         if slot_consumed:
             character.spell_slots[slot_level] = max(0, character.spell_slots.get(slot_level, 0) - 1)
@@ -2328,6 +2344,15 @@ class GameEngine:
             )
         elif reason == "no_advantage" and character.character_class == "rogue":
             events.append("Sneak Attack unavailable — you need advantage on the attack (try Hide first).")
+        if monster.hp > 0:
+            from .bell_warden_boss import maybe_bell_warden_phase_transition
+            from .combat_reactions import sync_monster_to_combatant
+
+            phase_events, phase_facts = maybe_bell_warden_phase_transition(self, character, monster)
+            events.extend(phase_events)
+            if phase_facts:
+                class_facts = {**class_facts, **phase_facts}
+            sync_monster_to_combatant(character, monster)
         character.combat_flags["hidden"] = False
         character.combat_flags["attack_advantage"] = False
         return invis_end + events, class_facts

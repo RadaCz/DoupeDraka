@@ -110,6 +110,8 @@ export interface Combatant {
   hp: number;
   max_hp: number;
   armor_class: number;
+  template_key?: string;
+  boss_phase?: number;
   conditions?: Array<Record<string, unknown>>;
 }
 
