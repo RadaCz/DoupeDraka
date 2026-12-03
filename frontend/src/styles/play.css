@@ -1040,7 +1040,7 @@
 .combat-v2-story {
   flex: 0 1 auto;
   min-height: 0;
-  max-height: min(22vh, 160px);
+  max-height: min(28vh, 220px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }

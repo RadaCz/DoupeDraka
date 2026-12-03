@@ -135,11 +135,7 @@ def test_fallback_describes_new_enemy_without_inventing_its_actions():
     narration = Narrator.narrate_offline(context)
 
     assert "Goblin scout" in narration
-    assert (
-        "has not struck" in narration
-        or "has not attacked" in narration
-        or "first blow is yours" in narration.lower()
-    )
+    assert "has not struck" in narration or "has not attacked" in narration
 
 
 def test_fallback_describes_resolved_shrine_bell_quest_facts():
