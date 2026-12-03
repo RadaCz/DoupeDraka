@@ -2019,6 +2019,8 @@ class GameEngine:
         humor: str | None = None,
         verbose: bool | None = None,
         language: str | None = None,
+        hardcore_mode: bool | None = None,
+        run_seed: int | None = None,
     ) -> CharacterState:
         """Validate campaign settings. Unknown values raise so the API can answer 422."""
         for value, allowed, label in (
@@ -2035,6 +2037,10 @@ class GameEngine:
         if verbose is not None: character.verbose = bool(verbose)
         if language is not None:
             character.narration_language = language
+        if hardcore_mode is not None:
+            character.hardcore_mode = bool(hardcore_mode)
+        if run_seed is not None:
+            character.run_seed = int(run_seed)
         return character
 
     def _d20_check(self, character: CharacterState, modifier: int) -> tuple[RollResult, str]:
@@ -2532,6 +2538,27 @@ class GameEngine:
         attack_events, attack_facts = self.attack(character, monster, thrown=thrown)
         events.extend(attack_events)
         attack_class_facts = attack_facts
+        if (
+            monster is not None
+            and monster.hp > 0
+            and character.in_combat
+            and character.character_class == "fighter"
+            and character.level >= 5
+            and getattr(character, "extra_attack_available", False)
+        ):
+            extra_events, extra_class_facts = self.attack(character, monster, thrown=thrown)
+            events.extend(extra_events)
+            attack_class_facts = {**attack_class_facts, **extra_class_facts}
+            if monster.hp == 0:
+                level_up_facts = self._on_monster_killed_in_combat(character, monster, events)
+                return TurnResult(
+                    action,
+                    events,
+                    True,
+                    True,
+                    class_facts={"extra_attack": True, **attack_class_facts},
+                    level_up_facts=level_up_facts,
+                ), None
         if monster.hp == 0:
             self._exit_combat(character)
             reward = monster.reward_xp
