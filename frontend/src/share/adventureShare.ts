@@ -44,6 +44,57 @@ export function buildJournalShareMessage(character: Character, excerpt: string, 
   return `A moment from my Doupě Draka adventure (${race} ${cls}): "${beat}" — Join me: ${link}`;
 }
 
+export function buildDeathCardMessage(character: Character): string {
+  const race = titleCase(character.race);
+  const cls = titleCase(character.character_class);
+  const link = inviteLink();
+  return (
+    `My Lvl ${character.level} ${race} ${cls} fell in Doupě Draka. ` +
+    `I'll be back. Can you do better? ${link}`
+  );
+}
+
+export function buildHardcoreDeathMessage(character: Character): string {
+  const race = titleCase(character.race);
+  const cls = titleCase(character.character_class);
+  const turns = character.total_turns ?? 0;
+  const link = inviteLink();
+  return (
+    `${character.name} the ${race} ${cls} fell in HARDCORE mode after ${turns} turns. ` +
+    `Doupě Draka claimed another. ${link}`
+  );
+}
+
+export function buildVictoryCardMessage(
+  character: Character,
+  foeName: string | null,
+  xpGained: number,
+): string {
+  const race = titleCase(character.race);
+  const cls = titleCase(character.character_class);
+  const link = inviteLink();
+  const foeText = foeName ? ` defeated ${foeName}` : ' won';
+  return (
+    `My Lvl ${character.level} ${race} ${cls}${foeText} in Doupě Draka! ` +
+    `+${xpGained} XP. Can you beat it? ${link}`
+  );
+}
+
+export function buildRunSummaryMessage(
+  character: Character,
+  runLabel: string | null,
+): string {
+  const race = titleCase(character.race);
+  const cls = titleCase(character.character_class);
+  const turns = character.total_turns ?? 0;
+  const label = runLabel ?? 'Daily Dungeon';
+  const link = inviteLink();
+  return (
+    `${label} — ${character.name} (${race} ${cls}, Lvl ${character.level}) ` +
+    `in ${turns} turns. ${link}`
+  );
+}
+
 export async function shareText(message: string): Promise<ShareOutcome> {
   const tg = window.Telegram?.WebApp;
   const bot = import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined;
