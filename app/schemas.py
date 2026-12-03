@@ -39,6 +39,8 @@ class CharacterCreate(BaseModel):
     tone: str | None = None
     humor: str | None = None
     language: str | None = Field(default=None, max_length=8)
+    hardcore_mode: bool = False
+    run_seed: int | None = None
 
 class CharacterSettings(BaseModel):
     """Partial update: every field is optional, absent means "leave as is"."""
@@ -47,6 +49,7 @@ class CharacterSettings(BaseModel):
     humor: str | None = None
     verbose: bool | None = None
     language: str | None = Field(default=None, max_length=8)
+    hardcore_mode: bool | None = None
 
 class CharacterTier(BaseModel):
     """Switch the model tier that priced each turn. Validated against economy.MODEL_TIERS."""
@@ -98,3 +101,21 @@ class AdminStatsResponse(BaseModel):
     llm_narration_fallback_turns: int
     llm_gateway_fallback_events: int
     llm_fallback_rate: float
+
+
+class RunSummaryResponse(BaseModel):
+    """Shareable run statistics — safe to expose publicly via link sharing."""
+    character_id: str
+    character_name: str
+    character_class: str
+    character_race: str
+    level: int
+    total_turns: int
+    chapter_one_complete: bool
+    hardcore_mode: bool
+    run_seed: int | None = None
+    run_label: str | None = None
+    death_state: str
+    location: str
+    gold: int
+    xp: int
