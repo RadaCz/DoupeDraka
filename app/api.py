@@ -527,6 +527,64 @@ async def link_telegram_account(
         logger.info("Linked Telegram %s to user id %s", tg_user.id, db_user.id)
         return UserResponse(id=db_user.id, username=db_user.username)
 
+@app.post("/characters/daily", status_code=201)
+async def create_daily_character(
+    request: CharacterCreate,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Create a character seeded with today's daily dungeon seed."""
+    from .engine.daily_seed import run_label_for_seed, today_seed
+
+    seed = today_seed()
+    try:
+        character = build_character(
+            user,
+            request.name,
+            request.race,
+            request.character_class,
+            request.abilities,
+            {
+                "difficulty": request.difficulty,
+                "tone": request.tone,
+                "humor": request.humor,
+                "language": request.language,
+            },
+            creation={
+                "background": request.background,
+                "class_skills": request.class_skills,
+                "equipment_package": request.equipment_package,
+                "cantrips": request.cantrips,
+                "level_one_spells": request.level_one_spells,
+                "alignment": request.alignment,
+                "ideal": request.ideal,
+                "bond": request.bond,
+                "flaw": request.flaw,
+                "backstory": request.backstory,
+                "fighting_style": request.fighting_style,
+                "expertise_skills": request.expertise_skills,
+                "divine_domain": request.divine_domain,
+            },
+        )
+    except ValueError as error:
+        logger.warning(f"Daily character creation failed for user {user.username}: {error}")
+        raise HTTPException(422, str(error)) from error
+
+    character.run_seed = seed
+    if request.hardcore_mode:
+        character.hardcore_mode = True
+
+    async with Session() as session:
+        await persist_character(session, character)
+        record_character_created(session, character.id, character.race, character.character_class)
+        await session.commit()
+
+    logger.info("Daily character created: %s (seed %s) by %s", character.name, seed, user.username)
+    payload = character_api_payload(character)
+    payload["run_seed"] = seed
+    payload["run_label"] = run_label_for_seed(seed)
+    return payload
+
+
 @app.post("/characters", status_code=201)
 async def create_character(request: CharacterCreate, user: User = Depends(get_user_by_token)) -> dict:
     try: 
@@ -561,6 +619,10 @@ async def create_character(request: CharacterCreate, user: User = Depends(get_us
     except ValueError as error: 
         logger.warning(f"Character creation failed for user {user.username}: {error}")
         raise HTTPException(422, str(error)) from error
+    if request.hardcore_mode:
+        character.hardcore_mode = True
+    if request.run_seed is not None:
+        character.run_seed = request.run_seed
     async with Session() as session:
         await persist_character(session, character)
         record_character_created(session, character.id, character.race, character.character_class)
@@ -740,6 +802,46 @@ async def get_character(character_id: str, user: User = Depends(get_user_by_toke
             raise HTTPException(404, "Character not found")
         character = load_character_state(decode_character_state(record.payload))
         return character_api_payload(character)
+
+
+@app.get("/characters/{character_id}/run-summary")
+async def run_summary(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Shareable run statistics for one of this user's characters."""
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+
+    run_seed = getattr(character, "run_seed", None)
+    run_label = None
+    if run_seed is not None:
+        from .engine.daily_seed import run_label_for_seed
+
+        try:
+            run_label = run_label_for_seed(int(run_seed))
+        except (TypeError, ValueError):
+            run_label = None
+
+    return {
+        "character_id": character.id,
+        "character_name": character.name,
+        "character_class": character.character_class,
+        "character_race": character.race,
+        "level": character.level,
+        "total_turns": getattr(character, "total_turns", 0),
+        "chapter_one_complete": bool(character.quest_flags.get("chapter_one_complete")),
+        "hardcore_mode": bool(getattr(character, "hardcore_mode", False)),
+        "run_seed": run_seed,
+        "run_label": run_label,
+        "death_state": character.death_state,
+        "location": character.location,
+        "gold": character.gold,
+        "xp": character.xp,
+    }
 
 IDEMPOTENCY_HEADER = "Idempotency-Key"
 IDEMPOTENCY_KEY_LIMIT = 64
