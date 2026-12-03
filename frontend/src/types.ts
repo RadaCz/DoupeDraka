@@ -56,6 +56,14 @@ export interface Character {
   channel_divinity_available?: boolean;
   arcane_recovery_available?: boolean;
   arcane_recovery_ready?: boolean;
+  extra_attack_available?: boolean;
+  uncanny_dodge_available?: boolean;
+  destroy_undead_available?: boolean;
+  hardcore_mode?: boolean;
+  run_seed?: number | null;
+  run_label?: string | null;
+  total_turns?: number;
+  death_state?: string;
   combat_flags?: Record<string, boolean>;
   race_features?: {
     race: string;
