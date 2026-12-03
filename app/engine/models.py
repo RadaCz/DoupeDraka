@@ -72,6 +72,12 @@ class CharacterState:
     combat_movement_remaining_ft: int = 0
     # Serialized random.Random state — one stream per character (Sprint 37.2).
     rng_state: dict | None = None
+    # Permadeath mode: when True, defeat permanently ends the run (no auto-revive).
+    hardcore_mode: bool = False
+    # Seeded run: when set, the engine RNG is initialized with this value for deterministic play.
+    run_seed: int | None = None
+    # Total turns taken this run (used for seeded leaderboards).
+    total_turns: int = 0
 
 @dataclass
 class MonsterState:
