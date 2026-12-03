@@ -45,6 +45,7 @@ import {
   CombatVictoryOverlay,
   DefeatOverlay,
   EnergyExhaustedModal,
+  HardcoreDefeatOverlay,
   LevelUpModal,
   type LevelUpNotice,
 } from './components/TurnMoments';
@@ -248,6 +249,7 @@ function AppContent() {
   const [showDefeatOverlay, setShowDefeatOverlay] = useState(false);
   const [combatVictory, setCombatVictory] = useState<CombatVictoryRewards | null>(null);
   const [showEnergyExhaustedModal, setShowEnergyExhaustedModal] = useState(false);
+  const [showHardcoreDefeat, setShowHardcoreDefeat] = useState(false);
 
   const refreshEvents = useCallback(async (characterId: string) => {
     const history = await request<JournalEvent[]>(`/characters/${characterId}/events`);
@@ -618,10 +620,12 @@ function AppContent() {
     let resolvedFacts: string[] = [];
     let pendingLevelUp: LevelUpNotice | null = null;
     let pendingDefeatOverlay = false;
+    let pendingHardcoreDefeat = false;
     let pendingVictory: CombatVictoryRewards | null = null;
     setTurnPhase('sending');
     setLevelUpNotice(null);
     setShowDefeatOverlay(false);
+    setShowHardcoreDefeat(false);
     setCombatVictory(null);
     const updatePendingNarration = (narration: string, facts: string[]) => {
       const result = formatJournalStreamResult(narration, facts, locale);
@@ -645,7 +649,13 @@ function AppContent() {
           resolvedFacts = result.events;
           const delta = formatTurnDelta(snapshot, result.character);
           if (delta) setTurnDelta(delta);
-          if (isCombatDefeatRespawn(result.events)) {
+          if (
+            result.character.hp === 0
+            && result.character.death_state === 'fallen'
+            && result.character.hardcore_mode === true
+          ) {
+            pendingHardcoreDefeat = true;
+          } else if (isCombatDefeatRespawn(result.events)) {
             pendingDefeatOverlay = true;
           }
           if (shouldOfferCombatVictory(
@@ -698,7 +708,8 @@ function AppContent() {
               balance_tenths: energyTenths,
             } : previous);
           }
-          if (pendingDefeatOverlay) setShowDefeatOverlay(true);
+          if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
+          else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
           if (pendingVictory) setCombatVictory(pendingVictory);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           haptic('success');
@@ -1179,12 +1190,25 @@ function AppContent() {
         />
       )}
       {showDefeatOverlay && (
-        <DefeatOverlay onDismiss={() => setShowDefeatOverlay(false)} />
+        <DefeatOverlay
+          character={character}
+          onDismiss={() => setShowDefeatOverlay(false)}
+        />
       )}
       {combatVictory && (
         <CombatVictoryOverlay
           rewards={combatVictory}
+          character={character}
           onDismiss={() => setCombatVictory(null)}
+        />
+      )}
+      {showHardcoreDefeat && character && (
+        <HardcoreDefeatOverlay
+          character={character}
+          onNewGame={() => {
+            setShowHardcoreDefeat(false);
+            navigate('create');
+          }}
         />
       )}
       {showEnergyExhaustedModal && (
