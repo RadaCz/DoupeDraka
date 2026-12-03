@@ -414,24 +414,6 @@ class GameEngine:
         """MVP defeat: combat ends, hero wakes at the safe hub with 1 HP."""
         from .combat_positioning import clear_combat_positioning
 
-        # Hardcore / permadeath mode: defeat is permanent — no auto-revive.
-        if getattr(character, "hardcore_mode", False):
-            character.hp = 0
-            character.in_combat = False
-            character.death_state = "fallen"
-            clear_combat_positioning(character)
-            character.combat_turn = "player"
-            character.combat_round = 0
-            character.dodging = False
-            character.invisible = False
-            from .combat_action_economy import clear_economy_on_combat_end
-
-            clear_economy_on_combat_end(character)
-            return [
-                "You fall in combat. In Hardcore mode there is no return — your story ends here.",
-            ]
-
-        # Normal mode: auto-revive at safe hub.
         character.hp = 1
         character.location = SAFE_RESPAWN_LOCATION
         character.in_combat = False
@@ -1994,16 +1976,6 @@ class GameEngine:
             state_changed = is_new
         else:
             discovery = "You explore the area but find no immediate threat."
-        # Check for a pending moral choice at this location.
-        from .moral_choices import moral_choice_prompt
-
-        pending_choice = moral_choice_prompt(character)
-        if pending_choice and encounter_roll.total not in {ENCOUNTER_TRIGGER, 3}:
-            return TurnResult(
-                action,
-                [f"Exploration roll: {encounter_roll.total} on a six-sided die.", pending_choice],
-                True,
-            ), None
         self._regenerate_mana(character)
         return TurnResult(
             action,
@@ -2581,8 +2553,6 @@ class GameEngine:
     def resolve_action(self, character: CharacterState, action: str, monster: MonsterState | None) -> tuple[TurnResult, MonsterState | None]:
         self._begin_turn_resolution()
         result, out_monster = self._resolve_action_core(character, action, monster)
-        if result.state_changed:
-            character.total_turns = getattr(character, "total_turns", 0) + 1
         return result, out_monster
 
     def _resolve_action_core(
@@ -2590,13 +2560,6 @@ class GameEngine:
     ) -> tuple[TurnResult, MonsterState | None]:
         if character.hp <= 0:
             return TurnResult(action, [f"{character.name} has fallen and can no longer act."], False), monster
-        if monster is None and not character.in_combat:
-            from .moral_choices import try_moral_choice
-
-            choice_result = try_moral_choice(character, action)
-            if choice_result is not None:
-                accepted, message = choice_result
-                return TurnResult(action, [message], True), None
         text = action.lower().strip()
         if not text:
             return TurnResult(action, ["Say what your character attempts."], False), monster
