@@ -79,6 +79,26 @@ def narrate_offline(context: NarrationContext) -> str:
         return "Nib admits the theft and places the recovered shrine bell in your hands."
     if "return the shrine bell to caldus" in facts:
         return shrine_bell_return_prose(context, language="en")
+    # New monster specific prose
+    if "giant spider" in facts or "giant_spider" in facts:
+        if any("defeated" in e.lower() for e in context.events):
+            return choose((
+                "The great spider twitches its last. Silk and chitin settle into silence.",
+                "The spider collapses, legs curling inward. The air smells faintly of venom.",
+                "It falls. The web it anchored goes slack around you.",
+            ))
+    if "shadow" in facts and any("defeated" in e.lower() for e in context.events):
+        return choose((
+            "The Shadow dissolves like smoke in dawn light. The cold lifts.",
+            "It unravels at your blow, silence replacing the chill it brought.",
+            "The Shadow is gone. The stone floor feels solid again.",
+        ))
+    if "animated armor" in facts and any("defeated" in e.lower() for e in context.events):
+        return choose((
+            "The armor's magic gutters out. Plates clatter to the floor, empty.",
+            "With a hollow ring, the suit collapses — nothing inside but air and old rust.",
+            "The enchantment breaks. Iron falls to stone, inert.",
+        ))
     if "an enemy appears:" in facts:
         enemy = next(
             (event.split("An enemy appears:", 1)[1].split("(", 1)[0].strip()
@@ -89,6 +109,9 @@ def narrate_offline(context: NarrationContext) -> str:
             f"The silence breaks: {enemy} steps into your path. It has not struck yet. What do you do?",
             f"A sudden movement reveals {enemy}. The creature waits, giving you the first move.",
             f"Your search uncovers danger—{enemy} blocks the way, but has not attacked.",
+            f"Something shifts in the dark. {enemy} is here—close, watching, not yet lunging.",
+            f"The air changes before you see it: {enemy}. It hasn't moved yet. Neither have you.",
+            f"{enemy} emerges from the shadow ahead. The first blow is yours to take.",
         ))
     if "gold pieces tucked beneath loose stones" in facts:
         amount = next(
