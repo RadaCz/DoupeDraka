@@ -4,8 +4,8 @@ from __future__ import annotations
 
 RULESET_EDITION = "SRD 5.1"
 RULESET_LABEL = "DoupěDraka Ruleset v1"
-# Chapter 1 closed beta: L1–L3 only (Extra Attack / L3 spells not modeled yet).
-MAX_MVP_LEVEL = 3
+# Chapter 1 expanded: L1–L5 (ASI at 4, Extra Attack / L3+ spells at 5).
+MAX_MVP_LEVEL = 5
 
 MVP_RACES: frozenset[str] = frozenset({"human", "elf", "dwarf", "halfling"})
 MVP_CLASSES: frozenset[str] = frozenset({"fighter", "rogue", "cleric", "wizard"})
@@ -45,7 +45,9 @@ def public_summary() -> dict:
         "notes": (
             "Reference catalogs may list additional SRD entries; only mvp_* options "
             "are fully supported in chapter 1. Subclass and lineage picks are flavor text. "
-            "Levels above 3 are locked until Extra Attack, Uncanny Dodge, Destroy Undead, "
-            "and level-3 spell lists are implemented."
+            "L4: Ability Score Improvement (+2 primary stat). "
+            "L5: Extra Attack (Fighter), Uncanny Dodge (Rogue), "
+            "Destroy Undead / 3rd-level spells (Cleric/Wizard). "
+            "Levels above 5 are locked."
         ),
     }
