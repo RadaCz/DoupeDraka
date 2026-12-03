@@ -67,6 +67,10 @@ class CharacterState:
     channel_divinity_available: bool = False
     arcane_recovery_available: bool = False
     arcane_recovery_ready: bool = False
+    # L5 class features — defaulted False for backward compat with legacy saves.
+    extra_attack_available: bool = False
+    uncanny_dodge_available: bool = False
+    destroy_undead_available: bool = False
     combat_flags: dict[str, bool] = field(default_factory=dict)
     combat_distance_ft: int = 0
     combat_movement_remaining_ft: int = 0
