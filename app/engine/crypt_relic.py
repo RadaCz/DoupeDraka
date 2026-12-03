@@ -120,18 +120,19 @@ def try_crypt_relic_action(
         return None
 
     flags = character.quest_flags
-    if flags.get(FLAG_CLAIMED):
-        return (
-            TurnResult(
-                action,
-                ["The crypt's echo relic is already in your pack; only dust remains in the niche."],
-                False,
-                costs_adventure_mana=False,
-            ),
-            None,
-        )
-
     folded = _fold(action)
+    if flags.get(FLAG_CLAIMED):
+        if _is_inspect_step(folded) or _is_skill_step(folded):
+            return (
+                TurnResult(
+                    action,
+                    ["The crypt's echo relic is already in your pack; only dust remains in the niche."],
+                    False,
+                    costs_adventure_mana=False,
+                ),
+                None,
+            )
+        return None
 
     if _is_inspect_step(folded) and not _is_skill_step(folded):
         if flags.get(FLAG_SARCOPHAGUS_INSPECTED):

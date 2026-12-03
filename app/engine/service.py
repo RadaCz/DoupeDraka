@@ -469,6 +469,9 @@ class GameEngine:
 
     def _exit_combat(self, character: CharacterState) -> None:
         character.in_combat = False
+        from .combat_reactions import sync_monster_to_combatant
+
+        sync_monster_to_combatant(character, None)
         from .combat_positioning import clear_combat_positioning
         from .reactive_spells import clear_combat_reaction_pending, clear_shield_buff
 

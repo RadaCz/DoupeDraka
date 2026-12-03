@@ -374,6 +374,8 @@ export async function travelToLocation(
 ) {
   const pattern = LOCATION_WAIT[destination];
   expect(pattern, `Unknown E2E travel destination: ${destination}`).toBeTruthy();
+  await resolvePendingReactionForE2E(request, token, characterId);
+  await leaveCombatIfNeeded(request, token, characterId, 40);
   await postGameAction(request, token, characterId, `travel to ${destination}`);
   await expect.poll(async () => {
     const probe = await fetchCharacterState(request, token, characterId);
@@ -443,28 +445,75 @@ export async function unlockVaultViaCaldusAfterBell(
 const CRYPT_RELIC_GOLD_GP = 15;
 const CRYPT_RELIC_XP = 10;
 const ECHO_SHARD_ITEM = 'Echo shard';
+/** Keep in sync with `app/engine/chapter_one_progression.py` and `ruleset_v1.MAX_MVP_LEVEL`. */
+const CRYPT_RELIC_XP_PER_LEVEL = 100;
+const CRYPT_RELIC_MAX_MVP_LEVEL = 5;
+
+type XpProgressSnapshot = { level: number; xp: number };
+
+type CryptRelicRewardBaseline = {
+  gold: number;
+  shardCount: number;
+  /** Captured immediately before the investigate that awards the relic (after any shadow fight). */
+  xpBeforeRelic: XpProgressSnapshot;
+};
+
+function cryptRelicXpProgressEarned(before: XpProgressSnapshot, after: XpProgressSnapshot): number {
+  return (
+    (after.level - before.level) * CRYPT_RELIC_XP_PER_LEVEL
+    + (after.xp ?? 0)
+    - (before.xp ?? 0)
+  );
+}
 
 async function assertCryptRelicRewards(
   request: APIRequestContext,
   token: string,
   characterId: string,
-  baseline: { gold: number; xp: number; shardCount: number },
+  baseline: CryptRelicRewardBaseline,
 ) {
   const state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.crypt_relic_claimed, 'crypt_relic_claimed').toBeTruthy();
   expect(state.quest_flags?.crypt_sarcophagus_inspected, 'inspect step').toBeTruthy();
   const gold = state.gold ?? 0;
-  const xp = state.xp ?? 0;
   const shards = (state.inventory ?? []).filter((item) => item === ECHO_SHARD_ITEM).length;
   expect(gold - baseline.gold, 'Crypt grants 15 gp').toBe(CRYPT_RELIC_GOLD_GP);
-  expect(xp - baseline.xp, 'Crypt grants 10 XP').toBe(CRYPT_RELIC_XP);
   expect(shards - baseline.shardCount, 'Crypt grants one Echo shard').toBe(1);
 
+  const afterXp: XpProgressSnapshot = {
+    level: state.level ?? 1,
+    xp: state.xp ?? 0,
+  };
+  const earnedXp = cryptRelicXpProgressEarned(baseline.xpBeforeRelic, afterXp);
+  if (baseline.xpBeforeRelic.level >= CRYPT_RELIC_MAX_MVP_LEVEL) {
+    expect(earnedXp, 'At MVP level cap crypt relic adds no XP').toBe(0);
+  } else {
+    expect(earnedXp, 'Crypt grants 10 XP (level-up adjusted)').toBe(CRYPT_RELIC_XP);
+  }
+
   const goldAfterClaim = gold;
+  const levelAfterClaim = afterXp.level;
+  const xpAfterClaim = afterXp.xp;
+  const shardAfterClaim = shards;
   await postGameAction(request, token, characterId, 'investigate the relic');
   const afterRepeat = await fetchCharacterState(request, token, characterId);
-  expect(afterRepeat.gold ?? 0, 'Relic payout is one-time').toBe(goldAfterClaim);
+  expect(afterRepeat.gold ?? 0, 'Relic payout is one-time (gold)').toBe(goldAfterClaim);
+  expect(afterRepeat.level ?? 1, 'Relic payout is one-time (level)').toBe(levelAfterClaim);
+  expect(afterRepeat.xp ?? 0, 'Relic payout is one-time (xp)').toBe(xpAfterClaim);
+  const repeatShards = (afterRepeat.inventory ?? []).filter((item) => item === ECHO_SHARD_ITEM).length;
+  expect(repeatShards, 'Relic payout is one-time (shard)').toBe(shardAfterClaim);
   return state;
+}
+
+async function finishCryptRelicClaim(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  baseline: CryptRelicRewardBaseline,
+) {
+  await assertCryptRelicRewards(request, token, characterId, baseline);
+  await leaveCombatIfNeeded(request, token, characterId, 40);
+  return fetchCharacterState(request, token, characterId);
 }
 
 /** Inspect → skill → optional single shadow → 10 XP, 15 gp, one Echo shard (`CRYPT_RELIC_GOLD_GP`). */
@@ -478,10 +527,10 @@ export async function claimCryptRelicViaEngine(
     return state;
   }
 
-  const baseline = {
+  const baseline: CryptRelicRewardBaseline = {
     gold: state.gold ?? 0,
-    xp: state.xp ?? 0,
     shardCount: (state.inventory ?? []).filter((item) => item === ECHO_SHARD_ITEM).length,
+    xpBeforeRelic: { level: state.level ?? 1, xp: state.xp ?? 0 },
   };
 
   if (!LOCATION_WAIT['The Forgotten Crypt']!.test(state.location)) {
@@ -503,9 +552,11 @@ export async function claimCryptRelicViaEngine(
             await postGameAction(request, token, characterId, 'inspect the cracked sarcophagus');
             let short = await fetchCharacterState(request, token, characterId);
             expect(short.quest_flags?.crypt_sarcophagus_inspected).toBeTruthy();
+            const xpBefore = await fetchCharacterState(request, token, characterId);
+            baseline.xpBeforeRelic = { level: xpBefore.level ?? 1, xp: xpBefore.xp ?? 0 };
             await postGameAction(request, token, characterId, 'investigate the relic');
             await waitForQuestFlag(request, token, characterId, 'crypt_relic_claimed');
-            return assertCryptRelicRewards(request, token, characterId, baseline);
+            return finishCryptRelicClaim(request, token, characterId, baseline);
           }
         }
         await travelToLocation(request, token, characterId, 'The Sunken Corridor');
@@ -522,7 +573,7 @@ export async function claimCryptRelicViaEngine(
     const mid = await fetchCharacterState(request, token, characterId);
     expect(mid.quest_flags?.crypt_sarcophagus_inspected, 'inspect before skill').toBeTruthy();
     if (mid.quest_flags?.crypt_relic_claimed) {
-      return assertCryptRelicRewards(request, token, characterId, baseline);
+      return finishCryptRelicClaim(request, token, characterId, baseline);
     }
     if (mid.in_combat) {
       shadowFights += 1;
@@ -540,10 +591,15 @@ export async function claimCryptRelicViaEngine(
       expect(post.in_combat, 'Shadow encounter should resolve').toBeFalsy();
       continue;
     }
+    baseline.xpBeforeRelic = { level: mid.level ?? 1, xp: mid.xp ?? 0 };
     await postGameAction(request, token, characterId, 'investigate the relic');
+    const afterInvestigate = await fetchCharacterState(request, token, characterId);
+    if (afterInvestigate.quest_flags?.crypt_relic_claimed) {
+      return finishCryptRelicClaim(request, token, characterId, baseline);
+    }
   }
   await waitForQuestFlag(request, token, characterId, 'crypt_relic_claimed');
-  return assertCryptRelicRewards(request, token, characterId, baseline);
+  return finishCryptRelicClaim(request, token, characterId, baseline);
 }
 
 async function travelTowardGoblinMarket(
@@ -591,6 +647,7 @@ export async function earnBanditEvidenceViaEngine(
   }
 
   if (!LOCATION_WAIT['The Bandit Camp']!.test(state.location)) {
+    await leaveCombatIfNeeded(request, token, characterId, 40);
     await travelTowardGoblinMarket(request, token, characterId);
     await travelToLocation(request, token, characterId, 'The Bandit Camp');
   }

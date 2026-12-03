@@ -1324,6 +1324,8 @@ async def commit_action_turn(
             )
 
             turn_location = character.location
+            if character.combatant and not character.in_combat:
+                character.combatant = None
             active_monster = MonsterState(**character.combatant) if character.combatant else None
             e2e_identity = (
                 build_e2e_rng_identity(user.telegram_id, character.name)
