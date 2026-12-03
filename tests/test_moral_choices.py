@@ -1,0 +1,99 @@
+"""Tests for the moral choice system (Batch 2)."""
+from app.engine.moral_choices import (
+    get_moral_choice_for_location,
+    moral_choice_prompt,
+    try_moral_choice,
+)
+from app.engine.service import GameEngine
+
+
+def _hero_at(location: str):
+    game = GameEngine()
+    hero = game.create_character(1, "Test", "human", "fighter")
+    hero.location = location
+    return game, hero
+
+
+class TestMoralChoices:
+    def test_choice_exists_for_bandit_camp(self):
+        assert get_moral_choice_for_location("The Bandit Camp") is not None
+
+    def test_choice_exists_for_shrine(self):
+        assert get_moral_choice_for_location("The Shrine of the Forgotten") is not None
+
+    def test_choice_exists_for_vault(self):
+        assert get_moral_choice_for_location("The Vault of Echoes") is not None
+
+    def test_no_choice_for_cellar(self):
+        assert get_moral_choice_for_location("The Whispering Cellar") is None
+
+    def test_prompt_shown_before_choice_made(self):
+        _, hero = _hero_at("The Bandit Camp")
+        prompt = moral_choice_prompt(hero)
+        assert prompt is not None
+        assert len(prompt) > 10
+
+    def test_prompt_absent_after_choice_made(self):
+        _, hero = _hero_at("The Bandit Camp")
+        try_moral_choice(hero, "help the bandit")
+        assert moral_choice_prompt(hero) is None
+
+    def test_accept_sets_flag_and_gives_xp(self):
+        _, hero = _hero_at("The Bandit Camp")
+        starting_xp = hero.xp
+        result = try_moral_choice(hero, "help the bandit")
+        assert result is not None
+        accepted, message = result
+        assert accepted is True
+        assert hero.quest_flags.get("mc_helped_bandit")
+        assert hero.xp > starting_xp
+        assert len(message) > 0
+
+    def test_decline_sets_flag_no_reward(self):
+        _, hero = _hero_at("The Bandit Camp")
+        starting_xp = hero.xp
+        result = try_moral_choice(hero, "ignore him and walk past")
+        assert result is not None
+        accepted, message = result
+        assert accepted is False
+        assert hero.quest_flags.get("mc_refused_bandit")
+        assert hero.xp == starting_xp
+
+    def test_choice_fires_at_most_once(self):
+        _, hero = _hero_at("The Bandit Camp")
+        try_moral_choice(hero, "help the bandit")
+        result2 = try_moral_choice(hero, "help the bandit")
+        assert result2 is None
+
+    def test_irrelevant_action_does_not_trigger_choice(self):
+        _, hero = _hero_at("The Bandit Camp")
+        result = try_moral_choice(hero, "attack goblin")
+        assert result is None
+
+    def test_altar_gold_accepted(self):
+        _, hero = _hero_at("The Shrine of the Forgotten")
+        starting_gold = hero.gold
+        result = try_moral_choice(hero, "take the gold")
+        assert result is not None
+        accepted, _ = result
+        assert accepted is True
+        assert hero.gold == starting_gold + 15
+
+    def test_altar_gold_declined(self):
+        _, hero = _hero_at("The Shrine of the Forgotten")
+        starting_gold = hero.gold
+        result = try_moral_choice(hero, "leave the offering")
+        assert result is not None
+        accepted, _ = result
+        assert accepted is False
+        assert hero.gold == starting_gold
+        assert hero.quest_flags.get("mc_respected_altar")
+
+    def test_prisoner_freed_gives_xp(self):
+        _, hero = _hero_at("The Vault of Echoes")
+        starting_xp = hero.xp
+        result = try_moral_choice(hero, "free the prisoner")
+        assert result is not None
+        accepted, _ = result
+        assert accepted is True
+        assert hero.xp == starting_xp + 30

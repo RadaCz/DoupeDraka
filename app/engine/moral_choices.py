@@ -1,0 +1,149 @@
+"""
+Moral choice system — binary decisions in exploration that set quest flags
+and are reflected in narration. Each choice fires at most once per location.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .models import CharacterState
+
+
+@dataclass(frozen=True)
+class MoralChoice:
+    flag_key: str
+    location: str
+    prompt: str
+    accept_keywords: tuple[str, ...]
+    decline_keywords: tuple[str, ...]
+    accept_flag: str
+    accept_reward_gold: int = 0
+    accept_reward_xp: int = 0
+    accept_message: str = "You help."
+    decline_message: str = "You walk away."
+    decline_flag: str = ""
+
+
+MORAL_CHOICES: tuple[MoralChoice, ...] = (
+    MoralChoice(
+        flag_key="mc_wounded_bandit_seen",
+        location="The Bandit Camp",
+        prompt=(
+            "A wounded bandit lies against the wall, too hurt to fight. "
+            "He begs for a healing potion. "
+            "You can help him ('help the bandit' / 'give potion') "
+            "or leave him ('ignore' / 'walk past')."
+        ),
+        accept_keywords=("help", "give", "heal", "pomoc", "dej", "vylec"),
+        decline_keywords=("ignore", "leave", "walk", "refuse", "nech", "odej", "odmit"),
+        accept_flag="mc_helped_bandit",
+        accept_reward_xp=20,
+        accept_message=(
+            "You hand over a healing potion. The bandit's eyes widen with surprise. "
+            "'I won't forget this,' he says quietly. You gain 20 XP for the act of mercy."
+        ),
+        decline_flag="mc_refused_bandit",
+        decline_message=(
+            "You step past without a word. The bandit's ragged breathing follows you out."
+        ),
+    ),
+    MoralChoice(
+        flag_key="mc_altar_seen",
+        location="The Shrine of the Forgotten",
+        prompt=(
+            "A cracked altar holds an offering bowl with 15 gold pieces — "
+            "left by pilgrims, not Caldus. "
+            "Take it ('take gold' / 'pocket the coins') "
+            "or leave it ('leave the offering' / 'respect the altar')."
+        ),
+        accept_keywords=("take", "pocket", "grab", "vezmi", "vem", "sebrat"),
+        decline_keywords=("leave", "respect", "ignore", "nech", "odejdi", "respektuj"),
+        accept_flag="mc_took_altar_gold",
+        accept_reward_gold=15,
+        accept_message=(
+            "You pocket the 15 gold pieces. The shrine feels a shade colder. "
+            "You gain 15 gold."
+        ),
+        decline_flag="mc_respected_altar",
+        decline_message=(
+            "You leave the offering untouched. The shrine feels right somehow."
+        ),
+    ),
+    MoralChoice(
+        flag_key="mc_captive_seen",
+        location="The Vault of Echoes",
+        prompt=(
+            "A hooded figure is chained to the vault wall — not a monster, not dead. "
+            "Free them ('free the prisoner' / 'break the chains') "
+            "or leave them ('leave them' / 'move on')."
+        ),
+        accept_keywords=("free", "release", "break", "open", "osvoboď", "rozbij", "otevri"),
+        decline_keywords=("leave", "ignore", "walk", "nech", "jdi dal", "odejdi"),
+        accept_flag="mc_freed_prisoner",
+        accept_reward_xp=30,
+        accept_message=(
+            "The chains give way. The figure gasps and pulls back the hood — a young scribe "
+            "who was documenting the vault for the city archive. They vanish into the corridor "
+            "with a grateful nod. You gain 30 XP."
+        ),
+        decline_flag="mc_abandoned_prisoner",
+        decline_message=(
+            "You move on. The figure watches you go, saying nothing."
+        ),
+    ),
+)
+
+_CHOICE_BY_LOCATION: dict[str, MoralChoice] = {
+    choice.location: choice for choice in MORAL_CHOICES
+}
+
+
+def get_moral_choice_for_location(location: str) -> MoralChoice | None:
+    return _CHOICE_BY_LOCATION.get(location)
+
+
+def try_moral_choice(
+    character: CharacterState,
+    action: str,
+) -> tuple[bool, str] | None:
+    """
+    Check if a moral choice is pending for the current location and the action
+    resolves it. Returns (accepted: bool, message: str) or None if no choice fired.
+    """
+    choice = get_moral_choice_for_location(character.location)
+    if choice is None:
+        return None
+    if character.quest_flags.get(choice.flag_key):
+        return None
+
+    text = action.strip().casefold()
+
+    if any(kw in text for kw in choice.accept_keywords):
+        character.quest_flags[choice.flag_key] = True
+        character.quest_flags[choice.accept_flag] = True
+        character.gold += choice.accept_reward_gold
+        character.xp += choice.accept_reward_xp
+        return True, choice.accept_message
+
+    if any(kw in text for kw in choice.decline_keywords):
+        character.quest_flags[choice.flag_key] = True
+        if choice.decline_flag:
+            character.quest_flags[choice.decline_flag] = True
+        return False, choice.decline_message
+
+    return None
+
+
+def moral_choice_prompt(character: CharacterState) -> str | None:
+    """
+    Returns the prompt for the pending moral choice at the current location,
+    or None if there is no pending choice.
+    """
+    choice = get_moral_choice_for_location(character.location)
+    if choice is None:
+        return None
+    if character.quest_flags.get(choice.flag_key):
+        return None
+    return choice.prompt
