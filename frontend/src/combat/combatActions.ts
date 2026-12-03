@@ -232,6 +232,24 @@ function buildClassFeatureActions(
       }),
     );
   }
+  if (
+    character.character_class === 'rogue'
+    && (character.level ?? 1) >= 5
+    && character.uncanny_dodge_available !== false
+    && playerTurn
+  ) {
+    featureActions.push(
+      wrap(character, playerTurn, economy, t, {
+        id: 'uncanny_dodge',
+        kind: 'class_feature',
+        label: t('Uncanny Dodge'),
+        description: t('Use your reaction to halve incoming attack damage this turn.'),
+        icon: 'feature',
+        action: 'uncanny dodge',
+        economySlot: 'reaction',
+      }),
+    );
+  }
   return featureActions;
 }
 
@@ -280,6 +298,11 @@ export function buildCombatActionDeck(
       ? formatWeaponRangeDenial(positioning.weapon_range, locale, positioning.distance_ft)
       : positioning?.weapon_range?.denial;
 
+  const extraAttackFighter = (
+    character.character_class === 'fighter'
+    && (character.level ?? 1) >= 5
+    && character.extra_attack_available !== false
+  );
   const attack = wrap(
     character,
     playerTurn,
@@ -288,8 +311,10 @@ export function buildCombatActionDeck(
     {
       id: 'attack',
       kind: 'attack',
-      label: t('Attack'),
-      description: strikeDescription(enemy, locale),
+      label: extraAttackFighter ? t('Attack ×2') : t('Attack'),
+      description: extraAttackFighter
+        ? `${strikeDescription(enemy, locale)} ${locale === 'cs' ? '(Extra Attack: dva údery)' : '(Extra Attack: two strikes)'}`
+        : strikeDescription(enemy, locale),
       icon: 'attack',
       action: `attack ${enemy}`,
       economySlot: 'action',
