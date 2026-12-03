@@ -50,7 +50,7 @@ describe('AC16-4 resolution chips', () => {
       ],
     };
     const chips = chipsFromResolution(resolution, 'cs');
-    expect(chips.some(c => c.label.includes('15 → 5'))).toBe(true);
+    expect(chips.some(c => c.label.includes('4,5 m → 1,5 m'))).toBe(true);
     expect(chips.some(c => c.label.includes('Štít seslán, OČ 19'))).toBe(true);
   });
 });

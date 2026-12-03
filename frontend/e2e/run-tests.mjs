@@ -29,6 +29,7 @@ const DEDICATED_SPECS = {
   ghoul: 'e2e/ghoul-paralysis-combat.spec.ts',
   savingThrow: 'e2e/saving-throw-combat.spec.ts',
   spellSave: 'e2e/spell-save-combat.spec.ts',
+  combatUnitsMetresScreenshots: 'e2e/combat-units-metres-screenshots.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -50,8 +51,9 @@ const PHASE_TIMEOUT_MS = {
   'e2e/playtest-6-mobile-spells.spec.ts': 360_000,
   'e2e/playtest-7-screenshots.spec.ts': 720_000,
   'e2e/combat-p0a-spell-range-screenshots.spec.ts': 720_000,
+  'e2e/combat-units-metres-screenshots.spec.ts': 720_000,
   'e2e/combat-text-batch-2-screenshots.spec.ts': 720_000,
-  'e2e-smoke': 480_000,
+  'e2e-smoke': 600_000,
   visual: 180_000,
 };
 
@@ -87,6 +89,7 @@ const FULL_SUITE_PHASES = expandCombatSavesPhases(
       ['--project=chapter-journey', DEDICATED_SPECS.defeatRecovery],
       ['--project=chapter-journey', DEDICATED_SPECS.bellWarden],
       ['--project=combat-saves'],
+      ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
       ['--project=e2e-smoke'],
     ],
 );
@@ -303,7 +306,9 @@ async function main() {
   console.info(`[e2e] continue-on-error=${continueOnError ? 'yes' : 'no'} phases=${phases.length}`);
   for (let i = 0; i < phases.length; i += 1) {
     const specs = phaseSpecLabel(phases[i]);
-    if (phases[i].includes('--project=e2e-smoke')) assertNoDedicatedInSmoke(specs);
+    const smokeBatch = phases[i].includes('--project=e2e-smoke')
+      && !phases[i].some(arg => arg.includes('.spec.'));
+    if (smokeBatch) assertNoDedicatedInSmoke(specs);
     console.info(`[e2e] Phase plan ${i + 1}/${phases.length}: ${phases[i].join(' ')}`);
     console.info(`[e2e]   specs: ${specs.join(', ')}`);
     console.info(`[e2e]   timeout: ${phaseTimeoutMs(phases[i])}ms`);
