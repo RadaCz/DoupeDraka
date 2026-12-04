@@ -3,6 +3,7 @@ import asyncio
 import pytest
 
 from app.db import EventRecord
+from app.time_utils import utc_now
 from app.engine.models import CharacterState
 from app.memory_summarizer import (
     ARCHIVE_BATCH_SIZE,
@@ -27,10 +28,8 @@ def test_merge_long_term_memory_truncates():
 
 
 def test_summarize_entries_is_heuristic_only():
-    from datetime import datetime
-
     rows = [
-        EventRecord(id=1, character_id="c1", action="a", result="Story.\n\nMechanics.", created_at=datetime.utcnow())
+        EventRecord(id=1, character_id="c1", action="a", result="Story.\n\nMechanics.", created_at=utc_now())
     ]
     summary = asyncio.run(summarize_entries(rows))
     assert "Story" in summary
@@ -38,22 +37,20 @@ def test_summarize_entries_is_heuristic_only():
 
 
 def test_summarize_entries_heuristic_without_providers(monkeypatch):
-    from datetime import datetime
-
     rows = [
         EventRecord(
             id=1,
             character_id="c1",
             action="explore",
             result="You find a hidden latch.",
-            created_at=datetime.utcnow(),
+            created_at=utc_now(),
         ),
         EventRecord(
             id=2,
             character_id="c1",
             action="talk",
             result="Nib mentions a stolen bell.",
-            created_at=datetime.utcnow(),
+            created_at=utc_now(),
         ),
     ]
     summary = asyncio.run(summarize_entries(rows))

@@ -32,6 +32,7 @@ const DEDICATED_SMOKE_IGNORE = [
   '**/spell-save-combat.spec.ts',
   '**/combat-units-metres-screenshots.spec.ts',
   '**/combat-tiles-320-screenshots.spec.ts',
+  '**/adventure-chronicle-screenshots.spec.ts',
   '**/visual-baseline.spec.ts',
 ];
 
@@ -83,6 +84,11 @@ export default defineConfig({
             '**/combat-tiles-320-screenshots.spec.ts',
           ],
           timeout: 720_000,
+        },
+        {
+          name: 'adventure-visuals',
+          testMatch: ['**/adventure-chronicle-screenshots.spec.ts'],
+          timeout: 240_000,
         },
         {
           name: 'e2e-smoke',

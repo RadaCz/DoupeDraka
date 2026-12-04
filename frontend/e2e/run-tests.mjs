@@ -31,6 +31,7 @@ const DEDICATED_SPECS = {
   spellSave: 'e2e/spell-save-combat.spec.ts',
   combatUnitsMetresScreenshots: 'e2e/combat-units-metres-screenshots.spec.ts',
   combatTiles320Screenshots: 'e2e/combat-tiles-320-screenshots.spec.ts',
+  adventureChronicleScreenshots: 'e2e/adventure-chronicle-screenshots.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -59,12 +60,13 @@ const PHASE_TIMEOUT_MS = {
   'e2e/cellar-panel-puzzle.spec.ts': 240_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
-  'e2e/adventure-chronicle-screenshots.spec.ts': 360_000,
+  [DEDICATED_SPECS.adventureChronicleScreenshots]: 240_000,
   'e2e-smoke': 600_000,
   visual: 180_000,
 };
 
-const SUITE_HARD_LIMIT_MS = 25 * 60 * 1000;
+/** Stop with a structured matrix before GitHub's e2e job limit (see .github/workflows/ci.yml). */
+const SUITE_HARD_LIMIT_MS = 22 * 60 * 1000;
 const E2E_PORTS = [8001, 5174];
 
 function expandCombatSavesPhases(phases) {
@@ -98,6 +100,7 @@ const FULL_SUITE_PHASES = expandCombatSavesPhases(
       ['--project=combat-saves'],
       ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
       ['--project=combat-screenshots', DEDICATED_SPECS.combatTiles320Screenshots],
+      ['--project=adventure-visuals', DEDICATED_SPECS.adventureChronicleScreenshots],
       ['--project=e2e-smoke'],
     ],
 );
@@ -327,7 +330,7 @@ async function main() {
 
   for (let index = 0; index < phases.length; index += 1) {
     if (Date.now() - startedAt > SUITE_HARD_LIMIT_MS) {
-      console.error('[e2e] Suite hard limit 25m reached — stopping');
+      console.error('[e2e] Suite hard limit 22m reached — stopping');
       for (let skipped = index; skipped < phases.length; skipped += 1) {
         phaseResults.push({
           index: skipped + 1,

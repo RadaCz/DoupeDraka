@@ -25,6 +25,7 @@ from .engine.race_features import enrich_character_dict
 from .engine.rng_state import bind_engine_rng, capture_engine_rng
 from .billing_policy import narration_charge_applies
 from .e2e_rng import build_e2e_rng_identity, parse_e2e_rng_base
+from .time_utils import utc_now
 
 
 def character_api_payload(character: CharacterState) -> dict:
@@ -962,7 +963,7 @@ async def replay_receipt(
 ) -> ActionResponse | None:
     """Return the stored response for a repeated key instead of resolving again."""
     async with Session() as session:
-        now = datetime.utcnow()
+        now = utc_now()
         await session.execute(
             ActionReceipt.__table__.delete().where(
                 (ActionReceipt.expires_at <= now) | ActionReceipt.expires_at.is_(None)
@@ -1048,7 +1049,7 @@ async def update_settings(character_id: str, request: CharacterSettings, user: U
             .values(
                 payload=encode_character_state(asdict(character)),
                 version=base_version + 1,
-                updated_at=datetime.utcnow(),
+                updated_at=utc_now(),
             )
             .execution_options(synchronize_session=False)
         )
@@ -1413,7 +1414,7 @@ async def commit_action_turn(
                 .values(
                     payload=encode_character_state(asdict(character)),
                     version=base_version + 1,
-                    updated_at=datetime.utcnow(),
+                    updated_at=utc_now(),
                 )
                 .execution_options(synchronize_session=False)
             )
@@ -1479,7 +1480,7 @@ async def commit_action_turn(
             # The receipt is written in the same commit as the turn, so a retry
             # arriving a millisecond later finds the turn and cannot repeat it.
             if key:
-                receipt_created_at = datetime.utcnow()
+                receipt_created_at = utc_now()
                 session.add(ActionReceipt(
                     key=key, owner_id=user.id, character_id=character_id,
                     status="committed",
@@ -1552,7 +1553,7 @@ async def e2e_seed_bandit_ledger_evidence(
             .values(
                 payload=encode_character_state(asdict(character)),
                 version=record.version + 1,
-                updated_at=datetime.utcnow(),
+                updated_at=utc_now(),
             )
         )
         if claimed.rowcount != 1:
@@ -1609,7 +1610,7 @@ async def e2e_cellar_goblin_combat(
             .values(
                 payload=encode_character_state(asdict(character)),
                 version=record.version + 1,
-                updated_at=datetime.utcnow(),
+                updated_at=utc_now(),
             ),
         )
         if claimed.rowcount != 1:
@@ -1636,7 +1637,7 @@ async def e2e_force_fallen(character_id: str, user: User = Depends(get_user_by_t
             CharacterRecord.id == character_id,
             CharacterRecord.owner_id == user.id,
             CharacterRecord.version == record.version,
-        ).values(payload=encode_character_state(asdict(character)), version=record.version + 1, updated_at=datetime.utcnow()))
+        ).values(payload=encode_character_state(asdict(character)), version=record.version + 1, updated_at=utc_now()))
         if claimed.rowcount != 1:
             raise HTTPException(409, "Character changed while updating; retry")
         await session.commit()
@@ -1669,7 +1670,7 @@ async def revive_character(character_id: str, user: User = Depends(get_user_by_t
             CharacterRecord.id == character_id,
             CharacterRecord.owner_id == user.id,
             CharacterRecord.version == record.version,
-        ).values(payload=encode_character_state(asdict(character)), version=record.version + 1, updated_at=datetime.utcnow()))
+        ).values(payload=encode_character_state(asdict(character)), version=record.version + 1, updated_at=utc_now()))
         if claimed.rowcount != 1:
             raise HTTPException(409, "Character changed while reviving; retry")
         await session.commit()

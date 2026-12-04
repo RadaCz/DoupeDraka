@@ -410,13 +410,20 @@ def test_rest_does_not_work_mid_fight():
 
 def test_fleeing_ends_the_fight_and_clears_the_combatant():
     """A mismatched fight must be escapable, not an unwinnable mana sink."""
-    game = GameEngine(random.Random(3))
+    from app.engine.class_features import mark_player_turn_start
+    from app.engine.combat_positioning import MELEE_REACH_FT
+
+    game = GameEngine(random.Random(31))
     hero = game.create_character(1, "Lyra", "halfling", "rogue")
     monster = build_monster("normal", "goblin")
-    _, monster = resolve_combat_action_for_simulation(game, hero, "attack", monster)
-    if monster is None:
-        pytest.skip("goblin died immediately; nothing to flee from")
-    # Force a successful escape roll.
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_round = 1
+    hero.combat_flags = {"action_used": False, "bonus_action_used": False, "reaction_used": False}
+    mark_player_turn_start(hero)
+    hero.combat_distance_ft = MELEE_REACH_FT
+    hero.combat_movement_remaining_ft = hero.speed
+    assert monster.hp == monster.max_hp
     game.rng.randint = lambda a, b: 20
     result, after = game.resolve_action(hero, "flee", monster)
     assert result.combat_over

@@ -23,6 +23,7 @@ from sqlalchemy import select, text, update
 from app import api
 from app.api import app
 from app.db import ActionReceipt, CharacterRecord, EnergyTransaction, EventRecord, Session, User, decode_state, init_db
+from app.time_utils import utc_now
 from app.engine import economy
 
 client = TestClient(app)
@@ -114,7 +115,7 @@ def test_expired_idempotency_key_can_be_reused(auth):
     async def expire_receipt():
         async with Session() as session:
             receipt = await session.get(ActionReceipt, key)
-            receipt.expires_at = datetime.utcnow() - timedelta(seconds=1)
+            receipt.expires_at = utc_now() - timedelta(seconds=1)
             await session.commit()
 
     asyncio.run(expire_receipt())
@@ -135,7 +136,7 @@ def test_expired_idempotency_key_can_be_reused(auth):
     event_count, version, expires_at = asyncio.run(state())
     assert version == 2
     assert 1 <= event_count <= 2
-    assert expires_at > datetime.utcnow()
+    assert expires_at > utc_now()
     assert second.json().get("events")
 
 
