@@ -8,6 +8,7 @@ import {
   foeDisplayName,
   suggestNextCombatAction,
 } from './combatResolution';
+import { buildTacticalCombatHint } from './combatTacticalHint';
 
 const csT = (key: string): string => {
   const dict: Record<string, string> = {
@@ -151,8 +152,10 @@ describe('SPEC-16 follow-up chip texts (points 1–7)', () => {
     };
     const t = (key: string) => key;
     const hint = suggestNextCombatAction(outOfReach, 'en', t, []);
-    expect(hint).toMatch(/Combat hint: foe 50 ft/);
-    expect(hint).toMatch(/can reach melee/);
+    expect(hint).toBe('Combat hint short: advance or sprint');
+    const detail = buildTacticalCombatHint(outOfReach, 'en', t, []);
+    expect(detail?.detail).toMatch(/Combat hint: foe 50 ft/);
+    expect(detail?.detail).toMatch(/can reach melee/);
   });
 
   it('7 — legacy result card fallback copy', () => {

@@ -272,7 +272,7 @@ export function suggestNextCombatAction(
   t: (key: string) => string,
   spells: Spell[] = [],
 ): string | null {
-  return buildTacticalCombatHint(character, locale, t, spells);
+  return buildTacticalCombatHint(character, locale, t, spells)?.summary ?? null;
 }
 
 export function attackResolutionUsesSpellName(

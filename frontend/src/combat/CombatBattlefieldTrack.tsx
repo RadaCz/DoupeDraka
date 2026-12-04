@@ -58,7 +58,7 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
         </span>
         <span
           className="combat-battlefield-foe-token"
-          style={{ left: `calc(${layout.enemyPercent}% - 14px)` }}
+          style={{ left: `${layout.enemyPercent}%` }}
           title={foeLabel}
         >
           <CombatIcon name="attack" />
@@ -70,14 +70,18 @@ export function CombatBattlefieldTrack({ character }: { character: Character }) 
         )}
       </div>
       <p className="combat-battlefield-caption">
-        <span>{t('You')}</span>
+        <span className="combat-battlefield-caption-you" title={character.name}>
+          {t('You')}
+        </span>
         <span className="combat-battlefield-distance">
           {t('Distance')}: <strong>{distanceLabel}</strong>
           <em className="combat-battlefield-range-tag">
             {inMelee ? t('Melee range') : t('Out of melee')}
           </em>
         </span>
-        <span>{foeLabel}</span>
+        <span className="combat-battlefield-caption-foe" title={foeLabel}>
+          {foeLabel}
+        </span>
       </p>
     </div>
   );

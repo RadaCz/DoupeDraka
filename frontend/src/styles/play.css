@@ -644,6 +644,8 @@
   flex-direction: column;
   gap: 8px;
   min-height: 0;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 .combat-screen.combat-v2 .combat-arena {
@@ -682,16 +684,28 @@
   display: block;
 }
 
+.combat-enemy-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 .combat-enemy-copy h1 {
   margin: 0;
   font-size: 1.25rem;
   line-height: 1.2;
   color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
 }
 
 .combat-enemy-stats {
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   margin: 4px 0 6px;
   font-size: 0.78rem;
   color: var(--muted);
@@ -784,14 +798,27 @@
   border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
 }
 
-.combat-tactical-hint-label {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--gold) 80%, var(--text));
+.combat-tactical-hint-wrap.combat-tactical-hint-deck {
+  margin: 0 0 8px;
+}
+
+.combat-tactical-hint-deck .combat-tactical-hint {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.combat-tactical-detail {
+  margin: 4px 0 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.combat-tactical-detail summary {
+  cursor: pointer;
+  list-style-position: inside;
 }
 
 .combat-battlefield {
@@ -851,10 +878,11 @@
 .combat-battlefield-rail {
   position: relative;
   height: 44px;
+  margin: 0 2px;
   border-radius: 10px;
   background: color-mix(in srgb, var(--text) 8%, transparent);
   border: 1px solid color-mix(in srgb, var(--text-soft) 28%, transparent);
-  overflow: visible;
+  overflow: hidden;
 }
 
 .combat-battlefield-tick {
@@ -862,14 +890,15 @@
   bottom: -18px;
   font: 600 0.62rem var(--font-mono, monospace);
   color: var(--muted);
+  z-index: 1;
 }
 
 .combat-battlefield-tick-start {
-  left: 0;
+  left: 4px;
 }
 
 .combat-battlefield-tick-end {
-  right: 0;
+  right: 4px;
 }
 
 .combat-battlefield-weapon-reach {
@@ -901,7 +930,6 @@
 .combat-battlefield-foe-token {
   position: absolute;
   top: 50%;
-  transform: translateY(-50%);
   width: 28px;
   height: 28px;
   display: grid;
@@ -913,7 +941,13 @@
   transition: left 280ms ease, transform 280ms ease;
 }
 
+.combat-battlefield-hero-token {
+  left: 14px;
+  transform: translate(-50%, -50%);
+}
+
 .combat-battlefield-foe-token {
+  transform: translate(-50%, -50%);
   border-color: color-mix(in srgb, #c45555 55%, transparent);
   color: #e8b0b0;
 }
@@ -921,19 +955,46 @@
 .combat-battlefield-far-label {
   position: absolute;
   top: -16px;
-  right: 0;
+  right: 6px;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font: 700 0.62rem var(--font-mono, monospace);
   letter-spacing: 0.04em;
   color: color-mix(in srgb, var(--gold) 80%, var(--text));
 }
 
 .combat-battlefield-caption {
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 4px 6px;
   margin: 20px 0 0;
   font-size: 0.68rem;
   color: var(--muted);
+}
+
+.combat-battlefield-caption-you,
+.combat-battlefield-caption-foe {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combat-battlefield-caption-you {
+  text-align: left;
+}
+
+.combat-battlefield-caption-foe {
+  text-align: right;
+}
+
+.combat-battlefield-distance {
+  justify-self: center;
+  text-align: center;
+  max-width: 100%;
 }
 
 .combat-chronicle-fold {
@@ -1479,9 +1540,26 @@
 }
 
 @media (max-width: 430px) {
+  .combat-screen.combat-v2 .combat-arena {
+    margin: 0;
+    padding: 10px 10px 8px;
+  }
+
+  .combat-screen.combat-v2 .combat-atmosphere-compact {
+    display: none;
+  }
+
   .combat-action-grid-main {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
+  }
+
+  .combat-action-grid-tactics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .combat-action-grid-tactics .combat-action-card:last-child:nth-child(5) {
+    grid-column: 2;
   }
 
   .combat-action-card {

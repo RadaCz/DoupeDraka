@@ -73,6 +73,8 @@ describe('AC16-5 disabled reasons visible', () => {
       ...fighter,
       combat_tactics: {
         distance_ft: 60,
+        movement_remaining_ft: 30,
+        speed_ft: 30,
         weapon_range: {
           can_attack: false,
           weapon_key: 'longsword',
@@ -86,9 +88,9 @@ describe('AC16-5 disabled reasons visible', () => {
     const { container } = render(
       <CombatActionDeck character={outOfReach} spells={spells} busy={false} onAction={vi.fn()} />,
     );
-    const denial = container.querySelector('.combat-deck-denial');
-    expect(denial).not.toBeNull();
-    expect(denial?.textContent).toMatch(/Mimo dosah \(18\u00A0m\)\. Přibliž se\./);
+    const hint = container.querySelector('.combat-tactical-hint-deck .combat-tactical-hint');
+    expect(hint).not.toBeNull();
+    expect(hint?.textContent).toMatch(/Combat hint short: advance or sprint/);
     const attackBtn = screen.getByRole('button', { name: /^Attack/i });
     expect(attackBtn.querySelector('.combat-action-reason')).toBeNull();
   });

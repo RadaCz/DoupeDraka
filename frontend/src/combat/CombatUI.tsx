@@ -49,10 +49,17 @@ export function CombatTacticalHintStrip({
   );
   if (!hint) return null;
   return (
-    <p className="combat-tactical-hint" role="status">
-      <span className="combat-tactical-hint-label">{t('Tactics')}</span>
-      {hint}
-    </p>
+    <div className="combat-tactical-hint-wrap combat-tactical-hint-deck">
+      <p className="combat-tactical-hint" role="status">
+        {hint.summary}
+      </p>
+      {hint.detail && hint.detail !== hint.summary ? (
+        <details className="combat-tactical-detail">
+          <summary>{t('Why?')}</summary>
+          <p>{hint.detail}</p>
+        </details>
+      ) : null}
+    </div>
   );
 }
 
@@ -178,7 +185,6 @@ export function CombatArena({
           </div>
         </div>
         {character.in_combat && <CombatTacticsStrip character={character} />}
-        {character.in_combat && <CombatTacticalHintStrip character={character} spells={spells} />}
       </div>
       <p className="combat-atmosphere combat-atmosphere-compact">{atmosphere}</p>
     </header>
@@ -455,6 +461,15 @@ export function CombatActionDeck({
 
   const mainDenialId = 'combat-deck-denial-line';
 
+  const tacticalHint = useMemo(
+    () => buildTacticalCombatHint(character, locale, t, spells),
+    [character, locale, t, spells],
+  );
+  const suppressRangeDenial =
+    Boolean(tacticalHint)
+    && positioning?.weapon_range?.can_attack === false
+    && isPlayerCombatTurn(character);
+
   const renderDeck = reactionActions.length > 0;
 
   if (deck.paralyzedTurn) {
@@ -483,6 +498,19 @@ export function CombatActionDeck({
 
   return (
     <div className="combat-action-deck" role="group" aria-label={t('Combat actions')}>
+      {!renderDeck && !deck.paralyzedTurn && tacticalHint ? (
+        <div className="combat-tactical-hint-wrap combat-tactical-hint-deck">
+          <p className="combat-tactical-hint" role="status">
+            {tacticalHint.summary}
+          </p>
+          {tacticalHint.detail && tacticalHint.detail !== tacticalHint.summary ? (
+            <details className="combat-tactical-detail">
+              <summary>{t('Why?')}</summary>
+              <p>{tacticalHint.detail}</p>
+            </details>
+          ) : null}
+        </div>
+      ) : null}
       {renderDeck ? (
         <div className="combat-action-grid combat-action-grid-main">
           {reactionActions.map(item => (
@@ -519,7 +547,7 @@ export function CombatActionDeck({
               />
             ))}
           </div>
-          {mainDenialLine ? (
+          {mainDenialLine && !suppressRangeDenial ? (
             <div className="combat-deck-denial-wrap">
               <p
                 id={mainDenialId}

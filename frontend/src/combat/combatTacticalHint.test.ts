@@ -58,8 +58,9 @@ const fireBoltSpell: Spell = {
 describe('buildTacticalCombatHint', () => {
   it('explains kobold 60 ft melee closure with sprint when action available', () => {
     const hint = buildTacticalCombatHint(base, 'en', identityT, []);
-    expect(hint).toMatch(/sprint adds 30 ft/);
-    expect(hint).toMatch(/can reach melee/);
+    expect(hint?.summary).toBe('Combat hint short: advance or sprint');
+    expect(hint?.detail).toMatch(/sprint adds 30 ft/);
+    expect(hint?.detail).toMatch(/can reach melee/);
   });
 
   it('notes action spent when closure impossible without sprint', () => {
@@ -68,9 +69,10 @@ describe('buildTacticalCombatHint', () => {
       combat_flags: { action_used: true },
     };
     const hint = buildTacticalCombatHint(spent, 'en', identityT, []);
-    expect(hint).toMatch(/move and sprint not enough/);
-    expect(hint).toContain('action spent — sprint unavailable');
-    expect(hint).not.toMatch(/sprint adds/);
+    expect(hint?.detail).toMatch(/move and sprint not enough/);
+    expect(hint?.detail).toContain('action spent — sprint unavailable');
+    expect(hint?.detail).not.toMatch(/sprint adds/);
+    expect(hint?.summary).toMatch(/Combat hint short: gap remains/);
   });
 
   it('reports gap when move plus sprint insufficient', () => {
@@ -84,8 +86,9 @@ describe('buildTacticalCombatHint', () => {
       },
     };
     const hint = buildTacticalCombatHint(far, 'en', identityT, []);
-    expect(hint).toMatch(/move and sprint not enough/);
-    expect(hint).toMatch(/55 ft left/);
+    expect(hint?.detail).toMatch(/move and sprint not enough/);
+    expect(hint?.detail).toMatch(/55 ft left/);
+    expect(hint?.summary).toMatch(/Combat hint short: gap remains/);
   });
 
   it('when move is zero but sprint can close gap, recommends sprint', () => {
@@ -98,8 +101,8 @@ describe('buildTacticalCombatHint', () => {
       },
     };
     const hint = buildTacticalCombatHint(noMove, 'en', identityT, []);
-    expect(hint).toContain('use sprint (no movement left)');
-    expect(hint).toMatch(/can reach melee/);
+    expect(hint?.summary).toBe('Combat hint short: sprint to melee');
+    expect(hint?.detail).toMatch(/can reach melee/);
   });
 
   it('recommends spell only when API can_cast and catalog modeled', () => {
@@ -112,7 +115,8 @@ describe('buildTacticalCombatHint', () => {
       },
     };
     const hint = buildTacticalCombatHint(wizard, 'en', identityT, [fireBoltSpell]);
-    expect(hint).toMatch(/cast Fire Bolt at range/i);
+    expect(hint?.summary).toMatch(/Combat hint short: cast at range/);
+    expect(hint?.detail).toMatch(/cast Fire Bolt at range/i);
   });
 
   it('does not invent spells when can_cast but no catalog entry', () => {
@@ -125,13 +129,14 @@ describe('buildTacticalCombatHint', () => {
       },
     };
     const hint = buildTacticalCombatHint(wizard, 'en', identityT, []);
-    expect(hint).toMatch(/Combat hint: foe/);
-    expect(hint).not.toMatch(/cast Fire Bolt/i);
+    expect(hint?.detail).toMatch(/Combat hint: foe/);
+    expect(hint?.summary).not.toMatch(/cast at range/);
+    expect(hint?.summary).not.toMatch(/Fire Bolt/i);
   });
 
   it('returns safe fallback when combat_tactics missing', () => {
     const noTactics: Character = { ...base, combat_tactics: undefined };
-    expect(buildTacticalCombatHint(noTactics, 'en', identityT, [])).toBe(
+    expect(buildTacticalCombatHint(noTactics, 'en', identityT, [])?.summary).toBe(
       'Combat tactics unavailable. Use movement and range actions below.',
     );
   });

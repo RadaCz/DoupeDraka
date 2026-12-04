@@ -133,12 +133,12 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
   expect(Math.abs(attackBox!.height - defendBox!.height)).toBeLessThan(0.75);
   await expect(attack.locator('.combat-action-reason')).toHaveCount(0);
 
-  const denial = page.locator('.combat-deck-denial');
-  await expect(denial).toBeVisible();
+  const hint = page.locator('.combat-tactical-hint-deck');
+  await expect(hint).toBeVisible();
   const grid = page.locator('.combat-action-grid-main');
-  const denialBox = await denial.boundingBox();
+  const hintBox = await hint.boundingBox();
   const gridBox = await grid.boundingBox();
-  expect(denialBox).not.toBeNull();
+  expect(hintBox).not.toBeNull();
   expect(gridBox).not.toBeNull();
-  expect(denialBox!.y).toBeGreaterThanOrEqual(gridBox!.y + gridBox!.height - 1);
+  expect(hintBox!.y).toBeLessThanOrEqual(gridBox!.y + 1);
 });

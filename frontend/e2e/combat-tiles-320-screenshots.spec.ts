@@ -77,7 +77,7 @@ for (const width of WIDTHS) {
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
     await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('18'));
-    await expect(page.locator('.combat-deck-denial')).toBeVisible();
+    await expect(combat.locator('.combat-tactical-hint-deck')).toContainText(/Sprintem|dosah|Přibliž/i);
     const outfile = `${OUT}/kobold-18m-${width}px.png`;
     await combat.screenshot({ path: outfile });
 
@@ -124,7 +124,7 @@ for (const width of WIDTHS) {
 
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('.combat-deck-denial')).toBeVisible();
+    await expect(combat.locator('.combat-tactical-hint-deck')).toBeVisible();
     const outfile = `${OUT}/attack-denied-${width}px.png`;
     await combat.screenshot({ path: outfile });
     attachPng(testInfo, `attack-denied-${width}px`, outfile);
