@@ -7,7 +7,66 @@ cd DoupeDraka/frontend
 npm run test:e2e
 ```
 
-`e2e/run-tests.mjs` spouští Playwright s dočasnou E2E SQLite DB. **Plná sada** (`npm run test:e2e` bez filtru) běží ve **6 fázích**: `chapter-journey` → čtyři samostatné `combat-saves` spec soubory (každý vlastní API + DB + `E2E_RNG_SEED=27`) → `e2e-smoke`. Důvod: sdílený RNG stream mezi ghoul / spell-save / OA testy jinak destabilizoval batch.
+`e2e/run-tests.mjs` starts an isolated FastAPI process (SQLite temp DB, port **8001**) and
+Vite (port **5174**), then runs Playwright. Synthetic signed Telegram `initData` — no real bot.
+
+## Full suite phases (current runner)
+
+`npm run test:e2e` **without** a spec filter walks the phase list built in `run-tests.mjs`.
+Read the source in two layers — **configured entries** vs **actual runner invocations**.
+
+### Configured: 8 phase entries (before `expandCombatSavesPhases`)
+
+The non-visual array passed into `expandCombatSavesPhases` has **8** items:
+
+| # | Config entry |
+|---|----------------|
+| 1 | `chapter-journey` + `first-session.spec.ts` |
+| 2 | `chapter-journey` + `chapter-one-quest.spec.ts` |
+| 3 | `chapter-journey` + `fallen.spec.ts` |
+| 4 | `chapter-journey` + `bell-warden-ui.spec.ts` |
+| 5 | `combat-saves` (**whole project**, no `.spec.` path — expands at runtime) |
+| 6 | `combat-screenshots` + `combat-units-metres-screenshots.spec.ts` |
+| 7 | `combat-screenshots` + `combat-tiles-320-screenshots.spec.ts` |
+| 8 | `e2e-smoke` (deduped remaining specs) |
+
+The exported `FULL_SUITE_PHASES` constant is **already expanded** (see below).
+
+### Executed: 11 Playwright runs (after combat-saves split)
+
+`expandCombatSavesPhases` replaces the single `combat-saves` entry with **four** isolated
+runs (each fresh API + temp DB + `E2E_RNG_SEED=27`):
+
+1. `combat-reactions.spec.ts`
+2. `ghoul-paralysis-combat.spec.ts`
+3. `saving-throw-combat.spec.ts`
+4. `spell-save-combat.spec.ts`
+
+So the default full suite performs **11** sequential runner phases: **8 − 1 + 4**.
+
+Order after expansion:
+
+1–4. Same four `chapter-journey` dedicated specs as in the table above
+5–8. The four `combat-saves` specs listed above
+9. `combat-units-metres-screenshots.spec.ts`
+10. `combat-tiles-320-screenshots.spec.ts`
+11. `e2e-smoke`
+
+Scoped runs (`npx playwright test path/to.spec.ts`, `--grep`, `--project=…`) execute **one**
+phase only.
+
+Visual baseline: `npm run test:e2e:visual` (`E2E_SUITE=visual`).
+
+## Screenshot / visual specs
+
+Specs such as `playtest-*-screenshots.spec.ts` and `combat-*-screenshots.spec.ts` (including
+the two **combat-screenshots** phases in the full suite) drive **synthetic** scenarios:
+isolated E2E API, mocked Telegram `initData`, and often fixture-backed or seeded state.
+They write PNGs under `docs/pr-screenshots/` (and similar).
+
+Those captures show **UI layout at capture time** in Chromium only. They are **not** physical
+Telegram WebView QA on Android/iOS, and they do **not** prove production or Railway engine data
+matched the screenshot scenario.
 
 ## Instalace browseru (jednou na stroji)
 
@@ -16,7 +75,7 @@ cd DoupeDraka/frontend
 npx playwright install chromium
 ```
 
-CI (`/.github/workflows/ci.yml`) volá totéž v jobu `e2e`.
+CI (`/.github/workflows/ci.yml`, job `e2e`) caches Chromium and runs the same `npm run test:e2e`.
 
 ## Kde leží cache (Windows)
 
@@ -32,4 +91,4 @@ Proměnná `PLAYWRIGHT_BROWSERS_PATH` může cache přesměrovat; **nemaž** ji 
 ## Konfigurace
 
 - `e2e/playwright.config.ts` — iPhone 13 viewport, jeden worker, lokální API + Vite dev server.
-- Visual baseline: `npm run test:e2e:visual` (`E2E_SUITE=visual`).
+- Dedicated specs and phase timeouts: `e2e/run-tests.mjs` (`DEDICATED_SPECS`, `PHASE_TIMEOUT_MS`).

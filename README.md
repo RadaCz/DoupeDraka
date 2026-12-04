@@ -288,6 +288,11 @@ přepisu cesty v middleware.
 
 Ověření po nasazení: `GET /health` (JSON), `GET /` (HTML Mini App), `GET /docs` (OpenAPI).
 
+Projekt má **Railway** deployment napojený na GitHub (`main`). Aktuální běžící commit na
+Railway v tomto repozitáři **neověřujeme** — potvrď v Railway dashboardu. Playwright E2E a
+lokální vývoj nevyžadují fyzické Telegram QA; WebView na telefonu je samostatná kontrola
+(viz [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md)).
+
 ## Production Deployment
 
 Full stack (PostgreSQL 16, API, static frontend, Telegram bot) with persistent DB

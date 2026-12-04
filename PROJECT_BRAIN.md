@@ -7,8 +7,8 @@
 - **Last updated:** 2026-12-04 (DM-2B shipped on `main`)
 - **Verified application HEAD:** `c7c2e16` on **`main`** — DM-2B living first-session NPCs; CI run **[47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479)** 6/6 SUCCESS. Canonical status: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).
 - **Adventure Director arc on `main`:** DM-1 → DM-1.1 → DM-2A → **DM-2B** complete; **DM-3 Campaign Memory** and **GEN-1 seed-based generation** not started.
-- **Staging HTTPS:** **NOT DEPLOYED** — [`docs/SPRINT_38_STAGING_CHECKLIST.md`](docs/SPRINT_38_STAGING_CHECKLIST.md), [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
-- **Fyzické QA:** Android / iOS **NOT TESTED** — [`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md).
+- **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified** in maintainer audit — confirm in Railway. Optional self-hosted path: [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md) (historical “first deploy” wording may still appear in sprint docs).
+- **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** — separate from Playwright; **not** a blocker for ordinary local development ([`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
 - **Alembic head:** **`v006`** on `main` (journal `resolution_json`). **Billing Sprint 37.4** (`billing_settlement`) **deferred** — not in application code.
 - **Normal paid narration (debit/refund):** **NOT TESTED** bez provozního providera na stagingu.
 - **External verification:** real Telegram visual QA and Docker/Postgres in production-like deploy remain **UNVERIFIED** by the maintainer.
@@ -48,15 +48,14 @@ Do not conflate resources:
 
 ## 4. Current priorities
 
-1. **Staging deploy** (Postgres, Alembic head, HTTPS `MINI_APP_URL`, CORS) — viz `docs/STAGING_DEVICE_VALIDATION_V1.md`.
-2. **Fyzické QA** Android + iOS proti staging URL (`docs/TELEGRAM_MOBILE_QA_V1.md`).
-3. Closed beta playtest (10–15 players, Czech UI, Lite default) po staging + fyzickém PASS.
-4. Veřejný staging deploy s `docker-compose.staging.yml` (loopback frontend) — **NOT DEPLOYED**.
-5. Ship from **`main`** (CI green + staging + device QA before closed beta).
-6. **DM-3 Campaign Memory** then **GEN-1** procedural campaigns — after staging + beta learnings (not duplicate DM-2B).
-7. Campaign depth after chapter one: optional sites, longer routes, balance (30+ minutes).
-8. OpenRouter provider and re-enable Pro tier only with a real adapter (**Pro NOT AVAILABLE** in API/UI today).
-9. Real-money payments **NOT ENABLED**; multiplayer and Redis remain deferred.
+1. Keep **Railway** deploy aligned with green `main` CI; record deploy SHA in ops notes (dashboard).
+2. **Fyzické Telegram WebView QA** Android + iOS when validating launcher UX (`docs/TELEGRAM_MOBILE_QA_V1.md`) — not required for everyday local dev.
+3. Closed beta playtest (10–15 players, Czech UI, Lite default) after deploy + device PASS.
+4. Ship from **`main`** (CI green on commit; device QA before closed beta sign-off).
+5. **DM-3 Campaign Memory** then **GEN-1** procedural campaigns — after beta learnings (not duplicate DM-2B).
+6. Campaign depth after chapter one: optional sites, longer routes, balance (30+ minutes).
+7. OpenRouter provider and re-enable Pro tier only with a real adapter (**Pro NOT AVAILABLE** in API/UI today).
+8. Real-money payments **NOT ENABLED**; multiplayer and Redis remain deferred.
 
 See [ROADMAP.md](./ROADMAP.md) for statuses, [docs/MASTER_PLAN_STATUS.md](./docs/MASTER_PLAN_STATUS.md) for master-plan etapy, [docs/SPRINT_38_RELEASE_CANDIDATE_STATUS.md](./docs/SPRINT_38_RELEASE_CANDIDATE_STATUS.md) for Alpha RC truth, and [CHANGELOG.md](./CHANGELOG.md) for session history.
 

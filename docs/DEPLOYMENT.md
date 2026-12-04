@@ -74,8 +74,7 @@ Migrations (clean database):
 alembic upgrade head
 ```
 
-Revision chain ends at `v005` (`v004` default narrator tier `lite`; `v005` backfills NULL
-timestamps and enforces NOT NULL to match ORM models).
+Revision chain head is **`v006`** (`v005` timestamps NOT NULL; `v006` adds `events.resolution_json`).
 
 Set `PYTEST_DATABASE_URL` to the same URL when running concurrency tests against Postgres (as in CI).
 
@@ -84,13 +83,40 @@ Develop on **`main`** only. Deploy or tag releases from commits with green CI on
 
 **Verified application baseline (2026-12-04):** `c7c2e16b722827198d5dcadf7b6964506e7f3a1b` on **`main`**
 — CI run **[47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479)** **6/6 success** (DM-2B). Alembic head: **`v006`**
-(journal `resolution_json`). **Billing Sprint 37.4 settlement** remains **deferred** in app code. **Poslední nasazený staging commit:** none — HTTPS staging deploy remains
-**NOT DEPLOYED** until ops completes the checklist in
-[`STAGING_RUNBOOK_V1.md`](STAGING_RUNBOOK_V1.md) and
-[`STAGING_DEVICE_VALIDATION_V1.md`](STAGING_DEVICE_VALIDATION_V1.md). Audit report:
-[`SPRINT_15_3_STAGING_AND_PLAYER_VALIDATION.md`](SPRINT_15_3_STAGING_AND_PLAYER_VALIDATION.md).
+(journal `resolution_json`). **Billing Sprint 37.4 settlement** remains **deferred** in app code.
 
-## Staging deployment (Lite-first)
+**Railway:** a GitHub-connected deployment is in use (single-service Dockerfile). The
+**runtime commit SHA was not independently verified** in repository maintenance audits —
+confirm in the Railway project. Do not confuse Railway with the optional self-hosted
+Docker staging runbook below.
+
+Canonical status: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
+
+## Continuous integration (GitHub Actions)
+
+On every push to `main`, **six parallel jobs** (see `.github/workflows/ci.yml`):
+
+| Job | Purpose |
+|-----|---------|
+| `backend` | `secret_scan.py` + pytest **fast** layer (`-m "not slow"`) |
+| `backend-slow` | pytest **slow** layer (`-m slow`) |
+| `backend-postgres` | `alembic upgrade head` + selected Postgres integration tests |
+| `docker-alembic` | Build production API image; `alembic upgrade head` + `alembic check` in container |
+| `frontend` | Vitest, TypeScript checks, production build |
+| `e2e` | `npm run test:e2e` — Playwright via `e2e/run-tests.mjs` (isolated SQLite API) |
+
+These are **different checks**; all six must pass for a green CI run.
+
+**Secret scan limits:** `scripts/secret_scan.py` scans **tracked** text files and skips
+binary extensions plus `SKIP_DIRS` (including `frontend/e2e`) and `SKIP_FILES` (test
+fixtures such as `frontend/e2e/telegram.ts`). It does **not** replace a full history
+audit; see `scripts/audit_secret_hygiene.py` for path-only historical notes.
+
+**E2E vs Telegram:** Playwright uses synthetic signed `initData` and a temporary database.
+Screenshot specs may seed API state via fixtures — captured PNGs do **not** prove a human
+played the same scenario on production engine data. Physical Telegram WebView QA is separate.
+
+## Self-hosted staging deployment (Lite-first, optional)
 
 Operational runbook: [`STAGING_RUNBOOK_V1.md`](STAGING_RUNBOOK_V1.md) (architecture, env,
 migrations, backup/rollback, smoke tests).

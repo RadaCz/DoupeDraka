@@ -57,4 +57,5 @@ data/*.db-shm
 .api_full_working_backup.py
 .empir3/
 .patches/
+docs/product-reality-check-screenshots/_*.json
 

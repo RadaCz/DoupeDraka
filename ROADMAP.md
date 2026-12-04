@@ -17,9 +17,9 @@
 
 | Item | Status |
 |------|--------|
-| **Staging deploy SHA** | Use latest **`main`** app commit with green CI (now **`c7c2e16`**) |
-| **Staging deploy** | **NOT DEPLOYED** |
-| **Physical Telegram QA** | **NOT TESTED** |
+| **Railway deploy** | **EXISTS** (GitHub-connected); **running SHA not verified** in docs audit — confirm in Railway |
+| **Target deploy SHA** | Latest **`main`** with green CI (app DM-2B: **`c7c2e16`**, docs: **`09ed283`**) |
+| **Physical Telegram WebView QA** | **NOT TESTED** (not a blocker for local dev) |
 | **Player playtest** | **NOT TESTED** |
 | **Billing Sprint 37.4 settlement** | **DEFERRED** (Alembic **`v006`** schema is on `main`) |
 

@@ -9,7 +9,8 @@
 |---------------|--------|
 | **`main` HEAD** | `c7c2e16b722827198d5dcadf7b6964506e7f3a1b` — DM-2B |
 | **CI** | [47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479) @ `c7c2e16` — 6/6 SUCCESS |
-| **Closed beta** | **NOT READY** — staging **NOT DEPLOYED**, Telegram **NOT TESTED**, playtest **NOT TESTED** |
+| **Railway** | **EXISTS**; runtime SHA **not verified** here |
+| **Closed beta** | **NOT READY** — physical Telegram WebView **NOT TESTED**, playtest **NOT TESTED** |
 
 ## Adventure Director (on `main`; detail in REPO_STATUS_CURRENT)
 
