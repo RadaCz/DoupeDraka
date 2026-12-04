@@ -3,6 +3,7 @@ import pytest
 from app.engine.catalog import ABILITY_ORDER, CLASSES
 from app.engine.encounters import build_monster
 from app.engine.models import CharacterState, MonsterState, RollResult
+from app.engine.discoveries import clue_flag, location_slug, track_flag
 from app.engine.service import GameEngine
 from tests.combat_turn_helpers import resolve_combat_action_for_simulation
 
@@ -155,7 +156,10 @@ def test_exploration_without_an_encounter_still_records_the_search():
     assert result.state_changed
     assert monster is None
     assert not hero.in_combat
-    assert "Scratches around" in result.events[1]
+    joined = " ".join(result.events)
+    assert "New discovery" in joined
+    assert "Fresh tracks" in joined
+    assert "sunken corridor" in joined.casefold()
 
 
 def test_exploration_cannot_bypass_an_active_combat():
@@ -188,6 +192,9 @@ def test_high_level_exploration_can_select_harder_monsters():
 def test_exploration_finds_gold_and_records_it():
     game = GameEngine(random.Random(42))
     hero = game.create_character(1, "Arin", "human", "fighter")
+    slug = location_slug(hero.location)
+    hero.quest_flags[track_flag(slug)] = True
+    hero.quest_flags[clue_flag(slug)] = True
     game.roll = lambda dice, modifier=0, critical=False: RollResult(dice, (3,), modifier, 3 + modifier)
 
     starting_gold = hero.gold
@@ -195,7 +202,8 @@ def test_exploration_finds_gold_and_records_it():
 
     assert monster is None
     assert hero.gold == starting_gold + 3
-    assert "3 gold pieces" in result.events[1]
+    joined = " ".join(result.events)
+    assert "3 gold pieces" in joined
 
 
 def test_exploration_cooldown_prevents_back_to_back_encounter_checks():
