@@ -97,6 +97,14 @@ class Narrator:
         memory = (context.long_term_memory or "").strip()
         if memory:
             parts.append(f"Long-term campaign memory: {memory}")
+        dossier = context.scene_dossier or {}
+        recall = dossier.get("campaign_recall") or []
+        if recall:
+            joined = "; ".join(str(line) for line in recall[:8])
+            parts.append(
+                "Canonical campaign memories for this scene (describe only these; do not invent): "
+                f"{joined}"
+            )
         defeat = Narrator._defeat_scene_instruction(context)
         if defeat:
             parts.append(defeat)

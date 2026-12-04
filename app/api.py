@@ -1404,6 +1404,25 @@ async def commit_action_turn(
                 resolution=result.resolution or None,
             )
 
+            fallback = Narrator.narrate_offline(context)
+            resolution_payload = result.resolution if result.resolution else {}
+            event_id = None
+            if not result.action_rejected:
+                event = EventRecord(
+                    character_id=character_id,
+                    action=text,
+                    result=journal_result(fallback, context.events),
+                    resolution_json=resolution_payload,
+                )
+                session.add(event)
+                await session.flush()
+                event_id = event.id
+                character.turn_count += 1
+                from app.campaign_facts import stamp_campaign_fact_provenance
+
+                stamp_campaign_fact_provenance(character, event_id)
+                character = await maybe_archive_journal(session, character_id, character)
+                capture_engine_rng(character, game)
             claimed = await session.execute(
                 update(CharacterRecord)
                 .where(
@@ -1419,8 +1438,8 @@ async def commit_action_turn(
                 .execution_options(synchronize_session=False)
             )
             if claimed.rowcount != 1:
-                # Another turn moved this character first. Nothing below has run,
-                # so no energy was spent and no event was recorded.
+                # Another turn moved this character first; rollback also clears any
+                # event/fact writes from this attempt so no orphan provenance survives.
                 await session.rollback()
                 logger.warning(f"Version conflict on character {character_id} at v{base_version}; retrying")
                 replayed = await replay_receipt(key, user, character_id, text)
@@ -1439,22 +1458,6 @@ async def commit_action_turn(
             except HTTPException:
                 await session.rollback()
                 raise
-            fallback = Narrator.narrate_offline(context)
-            resolution_payload = result.resolution if result.resolution else {}
-            event_id = None
-            if not result.action_rejected:
-                event = EventRecord(
-                    character_id=character_id,
-                    action=text,
-                    result=journal_result(fallback, context.events),
-                    resolution_json=resolution_payload,
-                )
-                session.add(event)
-                await session.flush()
-                event_id = event.id
-                character.turn_count += 1
-                character = await maybe_archive_journal(session, character_id, character)
-                capture_engine_rng(character, game)
             record.payload = encode_character_state(asdict(character))
             append_analytics(
                 session,

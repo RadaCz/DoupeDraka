@@ -6,6 +6,7 @@ from typing import Any
 
 from .engine.locations import LOCATIONS
 from .engine.models import CharacterState, MonsterState
+from .campaign_facts import recall_lines_for_context
 from .engine.npc_presence import npc_presence_for_location
 from .engine.quests import CHAPTER_ONE_STEPS, SIDE_QUESTS
 
@@ -105,4 +106,10 @@ def scene_dossier_for_character(character: CharacterState) -> dict[str, Any]:
     npcs = npc_presence_for_location(character.location, dict(character.quest_flags))
     if npcs:
         dossier["npcs_present"] = npcs
+    recall = recall_lines_for_context(character, location=character.location)
+    if recall:
+        dossier["campaign_recall"] = recall
+    from .campaign_memory import structured_campaign_recall
+
+    dossier["campaign_facts"] = structured_campaign_recall(character, location=character.location)
     return dossier

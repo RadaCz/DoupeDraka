@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 
+from app.campaign_memory import structured_campaign_recall
 from app.engine.locations import LOCATIONS
 from app.engine.models import CharacterState
 
@@ -45,6 +46,7 @@ def build_scene_package(character: CharacterState) -> dict | None:
         "location_id": location,
         "variant": "default",
         "description_facts": build_description_facts(character),
+        "campaign_recall": structured_campaign_recall(character, location=location),
         "npcs_present": build_npcs_present(character),
         "objects": build_scene_objects(character),
         "interactions": interactions,

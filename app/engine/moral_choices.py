@@ -154,17 +154,26 @@ def try_moral_choice(
             character.inventory.remove(potion)
             sync_item_instances(character)
             character.xp += choice.accept_reward_xp
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, choice.accept_flag)
             return True, choice.accept_message, True
         character.quest_flags[choice.flag_key] = True
         character.quest_flags[choice.accept_flag] = True
         character.gold += choice.accept_reward_gold
         character.xp += choice.accept_reward_xp
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, choice.accept_flag)
         return True, choice.accept_message, True
 
     if any(_action_matches_keyword(text, kw) for kw in choice.decline_keywords):
         character.quest_flags[choice.flag_key] = True
         if choice.decline_flag:
             character.quest_flags[choice.decline_flag] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, choice.decline_flag)
         return False, choice.decline_message, True
 
     return None

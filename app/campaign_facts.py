@@ -1,0 +1,397 @@
+"""Structured canonical campaign memory — engine-authored facts with stable identity."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from typing import Any
+
+from .engine.models import CharacterState
+
+MAX_CAMPAIGN_FACTS = 48
+FACT_STATUS_ACTIVE = "active"
+FACT_STATUS_FULFILLED = "fulfilled"
+
+
+@dataclass(frozen=True)
+class CampaignFact:
+    fact_id: str
+    kind: str
+    subject_id: str
+    predicate: str
+    object_value: str = ""
+    source_event_id: int | None = None
+    created_turn: int = 0
+    status: str = FACT_STATUS_ACTIVE
+    scene_locations: tuple[str, ...] = ()
+
+    def as_dict(self) -> dict[str, Any]:
+        row = asdict(self)
+        row["scene_locations"] = list(self.scene_locations)
+        if row.get("source_event_id") is None:
+            row.pop("source_event_id", None)
+        return row
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> CampaignFact:
+        locs = raw.get("scene_locations") or ()
+        if isinstance(locs, list):
+            locs = tuple(str(x) for x in locs)
+        return cls(
+            fact_id=str(raw["fact_id"]),
+            kind=str(raw.get("kind", "")),
+            subject_id=str(raw.get("subject_id", "")),
+            predicate=str(raw.get("predicate", "")),
+            object_value=str(raw.get("object_value", "")),
+            source_event_id=(
+                int(raw["source_event_id"])
+                if raw.get("source_event_id") not in (None, "", 0)
+                else None
+            ),
+            created_turn=int(raw.get("created_turn") or 0),
+            status=str(raw.get("status") or FACT_STATUS_ACTIVE),
+            scene_locations=locs,
+        )
+
+
+# Read-only backfill for saves that predate campaign_facts but already have quest flags.
+_LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
+    (
+        "mc_took_altar_gold",
+        CampaignFact(
+            fact_id="moral:caldus:stole_altar_offering",
+            kind="moral_choice",
+            subject_id="caldus",
+            predicate="hero_stole_shrine_offering",
+            object_value="shrine_altar_gold",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "mc_respected_altar",
+        CampaignFact(
+            fact_id="moral:caldus:respected_altar",
+            kind="moral_choice",
+            subject_id="caldus",
+            predicate="hero_respected_shrine_offering",
+            object_value="shrine_altar_gold",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "vault_briefed_bandits",
+        CampaignFact(
+            fact_id="evidence:caldus:bandit_ledger_shared",
+            kind="shared_evidence",
+            subject_id="caldus",
+            predicate="hero_shared_bandit_ledger",
+            object_value="shrine_goods_ledger",
+            scene_locations=("The Shrine of the Forgotten", "The Vault of Echoes"),
+        ),
+    ),
+    (
+        "bandit_shrine_evidence",
+        CampaignFact(
+            fact_id="evidence:hero:bandit_ledger_secured",
+            kind="secured_evidence",
+            subject_id="hero",
+            predicate="obtained_bandit_ledger",
+            object_value="shrine_goods_ledger",
+            scene_locations=("The Bandit Camp", "The Goblin Market", "The Sunken Corridor"),
+        ),
+    ),
+    (
+        "mc_helped_bandit",
+        CampaignFact(
+            fact_id="moral:bandit_camp:helped_wounded_bandit",
+            kind="moral_choice",
+            subject_id="bandit_camp",
+            predicate="hero_helped_wounded_bandit",
+            object_value="healing_potion",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "mc_refused_bandit",
+        CampaignFact(
+            fact_id="moral:bandit_camp:refused_wounded_bandit",
+            kind="moral_choice",
+            subject_id="bandit_camp",
+            predicate="hero_refused_wounded_bandit",
+            object_value="healing_potion",
+            scene_locations=("The Bandit Camp",),
+        ),
+    ),
+    (
+        "nib_ledger_bargain_gold",
+        CampaignFact(
+            fact_id="bargain:nib:ledger_gold_buyout",
+            kind="bargain",
+            subject_id="nib",
+            predicate="paid_hero_to_bury_ledger",
+            object_value="5_gp",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "nib_ledger_bargain_discount",
+        CampaignFact(
+            fact_id="bargain:nib:ledger_potion_discount",
+            kind="bargain",
+            subject_id="nib",
+            predicate="owed_potion_discount",
+            object_value="5_gp_healing_potion",
+            scene_locations=("The Goblin Market",),
+        ),
+    ),
+    (
+        "mara_warned",
+        CampaignFact(
+            fact_id="warning:mara:waterway_danger",
+            kind="npc_interaction",
+            subject_id="mara",
+            predicate="warned_hero_about_stalker",
+            object_value="flooded_corridor",
+            scene_locations=("The Sunken Corridor",),
+        ),
+    ),
+)
+
+_NPC_HOME: dict[str, str] = {
+    "caldus": "The Shrine of the Forgotten",
+    "nib": "The Goblin Market",
+    "mara": "The Sunken Corridor",
+}
+
+_RECALL_LINES: dict[str, str] = {
+    "moral:caldus:stole_altar_offering": "Caldus remembers you took gold from the cracked altar offering.",
+    "moral:caldus:respected_altar": "Caldus remembers you left the pilgrims' altar offering untouched.",
+    "evidence:caldus:bandit_ledger_shared": "Caldus remembers you shared the Shrine goods ledger and studied the Bell Chorus with him.",
+    "evidence:hero:bandit_ledger_secured": "You secured proof that bandits fenced stolen shrine goods.",
+    "moral:bandit_camp:helped_wounded_bandit": "You helped a wounded bandit at the camp — word of that mercy travels.",
+    "moral:bandit_camp:refused_wounded_bandit": "You walked past a wounded bandit without aiding them.",
+    "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
+    "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
+    "warning:mara:waterway_danger": "Mara already warned you about something stalking the waterway.",
+}
+
+
+def _fact_rows(character: CharacterState) -> list[dict[str, Any]]:
+    rows = getattr(character, "campaign_facts", None)
+    if not isinstance(rows, list):
+        character.campaign_facts = []
+        return character.campaign_facts
+    return rows
+
+
+def _retention_sort_key(row: dict[str, Any]) -> tuple[int, str]:
+    """Older journal turns drop first; legacy/backfill (turn 0) kept until cap forces trim."""
+    turn = int(row.get("created_turn") or 0)
+    age = turn if turn > 0 else 2_147_483_647
+    return (age, str(row.get("fact_id", "")))
+
+
+def _trim_facts(rows: list[dict[str, Any]]) -> None:
+    if len(rows) <= MAX_CAMPAIGN_FACTS:
+        return
+    active = [r for r in rows if r.get("status") == FACT_STATUS_ACTIVE]
+    kept = sorted(active, key=_retention_sort_key)[-MAX_CAMPAIGN_FACTS:]
+    kept_ids = {r["fact_id"] for r in kept}
+    character_ids = [r for r in rows if r.get("fact_id") in kept_ids]
+    rows[:] = sorted(
+        character_ids,
+        key=lambda r: (int(r.get("created_turn") or 0), str(r.get("fact_id", ""))),
+    )
+
+
+def record_campaign_fact(
+    character: CharacterState,
+    fact: CampaignFact,
+    *,
+    created_turn: int | None = None,
+) -> bool:
+    """Insert or refresh a fact idempotently. Returns True if storage changed."""
+    rows = _fact_rows(character)
+    turn = character.turn_count if created_turn is None else created_turn
+    payload = fact.as_dict()
+    payload["created_turn"] = turn if not payload.get("created_turn") else payload["created_turn"]
+    if payload.get("source_event_id") in (None, "", 0) and created_turn is None:
+        # Pending provenance for facts authored during this engine turn. This
+        # disambiguates them from legacy backfill rows that also use turn 0.
+        payload["source_event_id"] = -1
+    existing = next((r for r in rows if r.get("fact_id") == fact.fact_id), None)
+    if existing:
+        if existing.get("status") == payload["status"] and existing.get("predicate") == payload["predicate"]:
+            return False
+        rows.remove(existing)
+    rows.append(payload)
+    rows.sort(key=lambda r: (int(r.get("created_turn") or 0), str(r.get("fact_id", ""))))
+    _trim_facts(rows)
+    return True
+
+
+def reconcile_legacy_campaign_facts(character: CharacterState) -> None:
+    """Idempotent backfill from quest flags for older saves (persists into campaign_facts)."""
+    flags = character.quest_flags
+    for flag_name, template in _LEGACY_FLAG_FACTS:
+        if not flags.get(flag_name):
+            continue
+        spec = CampaignFact(
+            fact_id=template.fact_id,
+            kind=template.kind,
+            subject_id=template.subject_id,
+            predicate=template.predicate,
+            object_value=template.object_value,
+            created_turn=0,
+            status=FACT_STATUS_ACTIVE,
+            scene_locations=template.scene_locations,
+        )
+        record_campaign_fact(character, spec, created_turn=0)
+
+
+def record_fact_for_quest_flag(character: CharacterState, flag_name: str) -> bool:
+    """Record the canonical fact tied to a quest flag (if any)."""
+    for required_flag, template in _LEGACY_FLAG_FACTS:
+        if required_flag != flag_name:
+            continue
+        return record_campaign_fact(character, template)
+    return False
+
+
+def _coerce_fact_row(raw: Any) -> dict[str, Any] | None:
+    if not isinstance(raw, dict):
+        return None
+    fact_id = raw.get("fact_id")
+    if not fact_id or not str(fact_id).strip():
+        return None
+    row = dict(raw)
+    src = row.get("source_event_id")
+    if src in ("", 0, "0", -1, "-1"):
+        row.pop("source_event_id", None)
+    return row
+
+
+def _effective_fact_rows(character: CharacterState) -> list[dict[str, Any]]:
+    """Stored facts plus legacy flag-derived facts for read-only recall (no mutation)."""
+    rows: list[dict[str, Any]] = []
+    for raw in _fact_rows(character):
+        if raw.get("status") != FACT_STATUS_ACTIVE:
+            continue
+        coerced = _coerce_fact_row(raw)
+        if coerced:
+            rows.append(coerced)
+    known_ids = {str(r.get("fact_id")) for r in rows}
+    flags = character.quest_flags
+    for flag_name, template in _LEGACY_FLAG_FACTS:
+        if not flags.get(flag_name) or template.fact_id in known_ids:
+            continue
+        rows.append(template.as_dict())
+        known_ids.add(template.fact_id)
+    rows.sort(key=lambda r: (int(r.get("created_turn") or 0), str(r.get("fact_id", ""))))
+    return rows
+
+
+def fact_recall_line(fact_row: dict[str, Any]) -> str:
+    fact_id = str(fact_row.get("fact_id", ""))
+    if fact_id in _RECALL_LINES:
+        return _RECALL_LINES[fact_id]
+    subject = fact_row.get("subject_id", "someone")
+    predicate = fact_row.get("predicate", "acted")
+    return f"{subject} recalls that the hero {str(predicate).replace('_', ' ')}."
+
+
+def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
+    subject = str(fact_row.get("subject_id", ""))
+    if subject == npc_id:
+        return True
+    if subject == "hero" and npc_id in ("caldus", "nib", "mara"):
+        return fact_row.get("kind") in ("secured_evidence", "moral_choice", "bargain")
+    if npc_id == "nib" and fact_row.get("fact_id") == "moral:bandit_camp:helped_wounded_bandit":
+        return True
+    return False
+
+
+def _fact_relevant_to_location(fact_row: dict[str, Any], location: str) -> bool:
+    locs = fact_row.get("scene_locations") or []
+    if locs and location in locs:
+        return True
+    subject = str(fact_row.get("subject_id", ""))
+    home = _NPC_HOME.get(subject)
+    if home and home == location:
+        return True
+    if subject == "hero" and location in ("The Goblin Market", "The Shrine of the Forgotten"):
+        return fact_row.get("kind") in ("secured_evidence", "shared_evidence", "bargain")
+    if subject == "bandit_camp" and location == "The Bandit Camp":
+        return True
+    return False
+
+
+def recall_campaign_facts(
+    character: CharacterState,
+    *,
+    location: str | None = None,
+    npc_id: str | None = None,
+    limit: int = 12,
+) -> list[dict[str, Any]]:
+    """Relevant canonical facts for narration / ScenePackage (read-only)."""
+    rows = _effective_fact_rows(character)
+    filtered: list[dict[str, Any]] = []
+    for row in rows:
+        if npc_id and not _fact_relevant_to_npc(row, npc_id):
+            continue
+        if location and not _fact_relevant_to_location(row, location):
+            continue
+        filtered.append(dict(row))
+    if limit > 0:
+        filtered = filtered[-limit:]
+    return filtered
+
+
+def recall_lines_for_context(
+    character: CharacterState,
+    *,
+    location: str | None = None,
+    npc_id: str | None = None,
+    limit: int = 8,
+) -> list[str]:
+    return [
+        fact_recall_line(row)
+        for row in recall_campaign_facts(
+            character,
+            location=location,
+            npc_id=npc_id,
+            limit=limit,
+        )
+    ]
+
+
+def hydrate_campaign_facts_on_load(character: CharacterState) -> None:
+    """Ensure list field exists; backfill legacy saves once per load."""
+    rows = _fact_rows(character)
+    cleaned = [r for r in rows if _coerce_fact_row(r)]
+    if len(cleaned) != len(rows):
+        rows[:] = cleaned
+    reconcile_legacy_campaign_facts(character)
+
+
+def stamp_campaign_fact_provenance(character: CharacterState, event_id: int) -> None:
+    """After EventRecord flush: link facts created this commit to the journal row."""
+    if event_id <= 0:
+        return
+    anchor_turn = character.turn_count - 1
+    if anchor_turn < 0:
+        return
+    for row in _fact_rows(character):
+        try:
+            src = int(row.get("source_event_id"))
+        except (TypeError, ValueError):
+            src = None
+        if src != -1:
+            continue
+        raw_turn = row.get("created_turn")
+        try:
+            row_turn = int(raw_turn) if raw_turn is not None else -1
+        except (TypeError, ValueError):
+            row_turn = -1
+        if row_turn != anchor_turn:
+            continue
+        row["source_event_id"] = event_id

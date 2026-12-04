@@ -1,0 +1,252 @@
+"""DM-3 — structured campaign memory and consequence recall."""
+
+from __future__ import annotations
+
+import copy
+
+from app.campaign_facts import (
+    MAX_CAMPAIGN_FACTS,
+    CampaignFact,
+    fact_recall_line,
+    recall_campaign_facts,
+    record_campaign_fact,
+    record_fact_for_quest_flag,
+    stamp_campaign_fact_provenance,
+)
+from app.narrator import Narrator
+from app.campaign_memory import effective_long_term_memory, structured_campaign_recall
+from app.db import decode_character_state, encode_character_state
+from app.director.scene_package import build_scene_package
+from app.engine.chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS
+from app.engine.models import CharacterState
+from app.engine.service import GameEngine
+from app.memory_summarizer import merge_long_term_memory
+from app.narration_dossier import scene_dossier_for_character
+
+SHRINE = "The Shrine of the Forgotten"
+MARKET = "The Goblin Market"
+CELLAR = "The Whispering Cellar"
+
+
+def _fighter() -> CharacterState:
+    game = GameEngine()
+    return game.create_character(1, "Hero", "human", "fighter")
+
+
+def test_record_fact_idempotent_dedup():
+    hero = _fighter()
+    fact = CampaignFact(
+        fact_id="test:hero:demo",
+        kind="test",
+        subject_id="hero",
+        predicate="demo_predicate",
+        object_value="x",
+    )
+    assert record_campaign_fact(hero, fact) is True
+    assert record_campaign_fact(hero, fact) is False
+    assert len(hero.campaign_facts) == 1
+
+
+def test_no_fact_on_rejected_moral_choice_without_potion():
+    game = GameEngine()
+    hero = game.create_character(1, "Rogue", "halfling", "rogue")
+    hero.location = "The Bandit Camp"
+    hero.quest_flags["mc_wounded_bandit_seen"] = False
+    result, _ = game.resolve_action(hero, "help the bandit", None)
+    assert not result.state_changed
+    assert not hero.quest_flags.get("mc_helped_bandit")
+    assert not hero.campaign_facts
+
+
+def test_moral_choice_records_canonical_fact():
+    game = GameEngine()
+    hero = game.create_character(1, "Fighter", "human", "fighter")
+    hero.location = SHRINE
+    hero.quest_flags["mc_altar_seen"] = False
+    result, _ = game.resolve_action(hero, "respect the altar", None)
+    assert result.state_changed
+    ids = {row["fact_id"] for row in hero.campaign_facts}
+    assert "moral:caldus:respected_altar" in ids
+
+
+def test_persistence_encode_decode_reload():
+    from dataclasses import asdict
+
+    hero = _fighter()
+    record_fact_for_quest_flag(hero, "mc_respected_altar")
+    hero.quest_flags["mc_respected_altar"] = True
+    payload = encode_character_state(asdict(hero))
+    reloaded = decode_character_state(payload)
+    from app.engine.equipment import load_character_state
+
+    character = load_character_state(reloaded)
+    assert any(f.get("fact_id") == "moral:caldus:respected_altar" for f in character.campaign_facts)
+
+
+def test_backward_compat_old_payload_without_campaign_facts_field():
+    from dataclasses import asdict
+
+    hero = _fighter()
+    raw = asdict(hero)
+    raw.pop("campaign_facts", None)
+    raw["quest_flags"] = {"mc_respected_altar": True}
+    from app.engine.equipment import load_character_state
+
+    loaded = load_character_state(raw)
+    recall = recall_campaign_facts(loaded, location=SHRINE, npc_id="caldus")
+    assert any(r["fact_id"] == "moral:caldus:respected_altar" for r in recall)
+
+
+def test_irrelevant_memory_not_leaked_across_scenes():
+    hero = _fighter()
+    hero.quest_flags[FLAG_VAULT_BRIEFED_BANDITS] = True
+    hero.location = CELLAR
+    recall = recall_campaign_facts(hero, location=CELLAR)
+    assert not any("bandit ledger" in fact_recall_line(r).casefold() for r in recall)
+    shrine_recall = recall_campaign_facts(hero, location=SHRINE, npc_id="caldus")
+    assert any(r["fact_id"] == "evidence:caldus:bandit_ledger_shared" for r in shrine_recall)
+
+
+def test_scene_dossier_and_scene_package_share_facts():
+    hero = _fighter()
+    hero.location = SHRINE
+    hero.quest_flags["vault_briefed_bandits"] = True
+    dossier = scene_dossier_for_character(hero)
+    pkg = build_scene_package(copy.deepcopy(hero))
+    assert pkg is not None
+    dossier_ids = {f["fact_id"] for f in dossier["campaign_facts"]}
+    pkg_ids = {f["fact_id"] for f in pkg["campaign_recall"]}
+    assert "evidence:caldus:bandit_ledger_shared" in dossier_ids
+    assert dossier_ids == pkg_ids
+
+
+def test_lite_and_normal_same_structured_recall():
+    hero = _fighter()
+    hero.location = MARKET
+    hero.quest_flags["nib_ledger_bargain_discount"] = True
+    record_fact_for_quest_flag(hero, "nib_ledger_bargain_discount")
+    a = structured_campaign_recall(hero, location=MARKET)
+    b = structured_campaign_recall(copy.deepcopy(hero), location=MARKET)
+    assert a == b
+
+
+def test_journal_archive_unchanged():
+    hero = _fighter()
+    hero.long_term_memory = "Existing arc."
+    merged = merge_long_term_memory(hero.long_term_memory, "New beat from journal.")
+    assert "Existing arc." in merged
+    assert effective_long_term_memory(hero) == "Existing arc."
+
+
+def test_ledger_journey_persisted_and_recalled_after_leave_and_return():
+    """Share bandit ledger with Caldus, leave shrine, return — memory + NPC acknowledgement."""
+    game = GameEngine()
+    hero = game.create_character(1, "Walker", "human", "fighter")
+    hero.location = SHRINE
+    hero.quest_flags.update(
+        {
+            "bandit_shrine_evidence": True,
+            "bell_quest_complete": True,
+            "vault_hint_given": True,
+        }
+    )
+    hero.inventory.append("Shrine goods ledger")
+
+    first, _ = game.resolve_action(hero, "talk to Caldus about the bandit ledger", None)
+    assert first.state_changed
+    assert hero.quest_flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+    assert any(f.get("fact_id") == "evidence:caldus:bandit_ledger_shared" for f in hero.campaign_facts)
+
+    hero.location = MARKET
+    at_market = recall_campaign_facts(hero, location=MARKET, npc_id="nib")
+    assert not any(r["fact_id"] == "evidence:caldus:bandit_ledger_shared" for r in at_market)
+
+    hero.location = SHRINE
+    recall = recall_campaign_facts(hero, location=SHRINE, npc_id="caldus")
+    assert any(r["fact_id"] == "evidence:caldus:bandit_ledger_shared" for r in recall)
+
+    second, _ = game.resolve_action(hero, "talk to Caldus about the bandit ledger", None)
+    assert not second.state_changed
+    assert any("ledger" in e.casefold() for e in second.events)
+    assert "Bell Chorus" in " ".join(second.events)
+
+
+def test_stamp_provenance_after_committed_turn():
+    hero = _fighter()
+    hero.turn_count = 3
+    record_campaign_fact(
+        hero,
+        CampaignFact(
+            fact_id="test:stamp:one",
+            kind="test",
+            subject_id="caldus",
+            predicate="demo",
+        ),
+    )
+    row = next(r for r in hero.campaign_facts if r["fact_id"] == "test:stamp:one")
+    assert row["source_event_id"] == -1
+    hero.turn_count = 4
+    stamp_campaign_fact_provenance(hero, 90210)
+    row = next(r for r in hero.campaign_facts if r["fact_id"] == "test:stamp:one")
+    assert row["source_event_id"] == 90210
+    assert row.get("source_event_id") != 0
+
+
+def test_legacy_backfill_facts_survive_trim_before_recent_noise():
+    hero = _fighter()
+    hero.quest_flags["vault_briefed_bandits"] = True
+    record_fact_for_quest_flag(hero, "vault_briefed_bandits")
+    for i in range(MAX_CAMPAIGN_FACTS + 5):
+        record_campaign_fact(
+            hero,
+            CampaignFact(
+                fact_id=f"noise:{i}",
+                kind="test",
+                subject_id="hero",
+                predicate="noop",
+            ),
+            created_turn=i + 1,
+        )
+    ids = {r["fact_id"] for r in hero.campaign_facts}
+    assert "evidence:caldus:bandit_ledger_shared" in ids
+
+
+def test_malformed_fact_rows_skipped_on_recall():
+    hero = _fighter()
+    hero.campaign_facts = [
+        {"kind": "broken"},
+        {
+            "fact_id": "ok:1",
+            "status": "active",
+            "predicate": "x",
+            "subject_id": "caldus",
+            "scene_locations": [SHRINE],
+        },
+    ]
+    recall = recall_campaign_facts(hero, location=SHRINE)
+    assert len(recall) == 1
+    assert recall[0]["fact_id"] == "ok:1"
+
+
+def test_narrator_system_prompt_includes_campaign_recall():
+    hero = _fighter()
+    hero.location = SHRINE
+    hero.quest_flags["vault_briefed_bandits"] = True
+    from app.api import build_narration_context
+
+    context = build_narration_context(hero, "talk to Caldus", ("Caldus nods.",), [])
+    prompt = Narrator.system_prompt(context)
+    assert "Canonical campaign memories" in prompt
+    assert "ledger" in prompt.casefold()
+
+
+def test_dm2b_mara_talk_unchanged_without_extra_memory():
+    game = GameEngine()
+    hero = game.create_character(1, "Walker", "human", "fighter")
+    hero.location = "The Sunken Corridor"
+    first, _ = game.resolve_action(hero, "talk to Mara", None)
+    assert first.state_changed
+    assert hero.quest_flags.get("mara_warned")
+    hero.quest_flags["bandit_shrine_evidence"] = True
+    second, _ = game.resolve_action(hero, "talk to Mara", None)
+    assert any("bandit" in e.casefold() for e in second.events)

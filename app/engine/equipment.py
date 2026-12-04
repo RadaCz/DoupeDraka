@@ -566,7 +566,12 @@ def load_character_state(data: dict) -> CharacterState:
     """Build character from persisted dict, migrate legacy gear, refresh AC."""
     from .class_features import ensure_class_identity_defaults
 
-    character = CharacterState(**data)
+    payload = dict(data)
+    payload.setdefault("campaign_facts", [])
+    character = CharacterState(**payload)
+    from app.campaign_facts import hydrate_campaign_facts_on_load
+
+    hydrate_campaign_facts_on_load(character)
     ensure_class_identity_defaults(character)
     from .race_features import hydrate_race_on_load
 

@@ -2,8 +2,28 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from .engine.models import CharacterState
 from .journal_prose import sanitize_legacy_memory_text
+
+
+def structured_campaign_recall(
+    character: CharacterState,
+    *,
+    location: str | None = None,
+    npc_id: str | None = None,
+    limit: int = 12,
+) -> list[dict[str, Any]]:
+    """Read-only structured facts for ScenePackage / narrator (DM-3)."""
+    from .campaign_facts import recall_campaign_facts
+
+    return recall_campaign_facts(
+        character,
+        location=location,
+        npc_id=npc_id,
+        limit=limit,
+    )
 
 
 def effective_long_term_memory(character: CharacterState) -> str:

@@ -41,6 +41,8 @@ class CharacterState:
     conditions: list[dict] = field(default_factory=list)
     memory_summary: str = ""
     long_term_memory: str = ""
+    # DM-3 structured canonical facts (engine-authored; not narrator prose).
+    campaign_facts: list[dict] = field(default_factory=list)
     journal_archived_through_event_id: int = 0
     turn_count: int = 0
     # Campaign settings. Every field is defaulted so character payloads stored

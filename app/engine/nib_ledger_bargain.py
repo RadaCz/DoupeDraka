@@ -191,6 +191,9 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
         flags.pop(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, None)
         flags.pop(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED, None)
         character.gold += NIB_LEDGER_COMPENSATION_GP
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_NIB_LEDGER_BARGAIN_GOLD)
         return TurnResult(
             action,
             [
@@ -208,6 +211,9 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
         flags[FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE] = True
         flags.pop(FLAG_NIB_LEDGER_BARGAIN_GOLD, None)
         flags.pop(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED, None)
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_NIB_LEDGER_BARGAIN_DISCOUNT)
         return TurnResult(
             action,
             [

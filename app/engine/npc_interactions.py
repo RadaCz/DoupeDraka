@@ -135,6 +135,9 @@ def resolve_npc_talk(
                 return TurnResult(action, lines, healed, costs_adventure_mana=False)
             if _caldus_ledger_prep_eligible(flags):
                 flags[FLAG_VAULT_BRIEFED_BANDITS] = True
+                from app.campaign_facts import record_fact_for_quest_flag
+
+                record_fact_for_quest_flag(character, FLAG_VAULT_BRIEFED_BANDITS)
                 lines = prefix + [
                     "Caldus studies the Shrine goods ledger line by line.",
                     "He traces how stolen shrine brass was fenced through the Goblin Market and ties it to the Vault's bell-magic.",
@@ -258,6 +261,9 @@ def resolve_npc_talk(
             )
         flags["mara_warned"] = True
         flags["heard_waterway_danger"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, "mara_warned")
         return TurnResult(
             action,
             [

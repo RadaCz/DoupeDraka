@@ -85,6 +85,9 @@ def _award_bandit_evidence(character) -> tuple[list[str], dict]:
     character.gold += BANDIT_CAMP_EVIDENCE_GOLD_GP
     if "Shrine goods ledger" not in character.inventory:
         character.inventory.append("Shrine goods ledger")
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_EVIDENCE)
     return (
         [
             "You secure a ledger tying the bandits to stolen shrine goods "
