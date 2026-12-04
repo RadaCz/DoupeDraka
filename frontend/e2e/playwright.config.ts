@@ -47,7 +47,7 @@ export default defineConfig({
   // Sprint 38: do not silently re-run long chapter/BW failures on CI.
   retries: 0,
   reporter: [['list'], ['line']],
-  outputDir: '../.playwright-results',
+  outputDir: join(frontendRoot, '.playwright-results'),
   projects: visualOnly
     ? [{ name: 'visual', testMatch: ['**/visual-baseline.spec.ts'] }]
     : [

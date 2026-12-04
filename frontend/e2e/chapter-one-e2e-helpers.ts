@@ -410,6 +410,24 @@ const LOCATION_WAIT: Record<string, RegExp> = {
   'The Underground River': /Underground River|Podzemní řeka/i,
 };
 
+const TRAVEL_DENIED = /That route is not open|cannot find a known route|path is still sealed/i;
+
+function formatTravelFailure(
+  currentLocation: string,
+  destination: string,
+  engineEvents: string,
+) {
+  const routes =
+    engineEvents.match(/Nearby destinations:\s*([^.]+)/i)?.[1]?.trim()
+    ?? '(see engine response — no route list in journal)';
+  return [
+    `E2E travel failed: requested "${destination}".`,
+    `Current location: "${currentLocation}".`,
+    `Engine response/events:\n${engineEvents || '(empty journal)'}`,
+    `Connected routes (from denial text): ${routes}`,
+  ].join('\n');
+}
+
 export async function travelToLocation(
   request: APIRequestContext,
   token: string,
@@ -421,10 +439,44 @@ export async function travelToLocation(
   await resolvePendingReactionForE2E(request, token, characterId);
   await leaveCombatIfNeeded(request, token, characterId, 40);
   await postGameAction(request, token, characterId, `travel to ${destination}`);
-  await expect.poll(async () => {
+
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
     const probe = await fetchCharacterState(request, token, characterId);
-    return pattern!.test(probe.location);
-  }, { timeout: 30_000 }).toBe(true);
+    const locationLabel = probe.location ?? '(unknown)';
+    if (pattern!.test(locationLabel)) {
+      return;
+    }
+    const journal = await fetchCharacterJournalText(request, token, characterId, 6);
+    if (TRAVEL_DENIED.test(journal)) {
+      expect(false, formatTravelFailure(locationLabel, destination, journal)).toBe(true);
+    }
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+
+  const final = await fetchCharacterState(request, token, characterId);
+  const finalJournal = await fetchCharacterJournalText(request, token, characterId, 6);
+  expect(
+    pattern!.test(final.location ?? ''),
+    formatTravelFailure(final.location ?? '(unknown)', destination, finalJournal),
+  ).toBe(true);
+}
+
+/**
+ * Legal chapter-one edges from the Whispering Cellar hub toward Goblin Market
+ * (mirrors `app/engine/locations.py` — one explicit hop at a time).
+ */
+export async function travelChapterOneRouteToGoblinMarket(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await travelTowardGoblinMarket(request, token, characterId);
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(
+    state.location ?? '',
+    `Expected Goblin Market after chapter-one route; at "${state.location ?? '(unknown)'}"`,
+  ).toMatch(LOCATION_WAIT['The Goblin Market']!);
 }
 
 /** Chapter One bell arc — same stream actions a player uses (no test endpoints). */

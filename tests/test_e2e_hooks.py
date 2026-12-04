@@ -97,12 +97,35 @@ def test_all_e2e_endpoints_hidden_without_opt_in(client, monkeypatch):
     monkeypatch.setenv("APP_ENVIRONMENT", "test")
     _clear_settings_cache()
     headers, char_id = _register_headers(client)
+    before = client.get(f"/characters/{char_id}", headers=headers).json()
+    before_gold = before.get("gold", before.get("character", {}).get("gold"))
+    before_flags = dict(before.get("quest_flags") or before.get("character", {}).get("quest_flags") or {})
+    before_inventory = list(before.get("inventory") or before.get("character", {}).get("inventory") or [])
     for path in (
         f"/characters/{char_id}/__e2e/fallen",
         f"/characters/{char_id}/__e2e/bandit-ledger-evidence",
         f"/characters/{char_id}/__e2e/cellar-goblin-combat",
     ):
         assert client.post(path, headers=headers).status_code == 404
+    after = client.get(f"/characters/{char_id}", headers=headers).json()
+    after_gold = after.get("gold", after.get("character", {}).get("gold"))
+    after_flags = dict(after.get("quest_flags") or after.get("character", {}).get("quest_flags") or {})
+    after_inventory = list(after.get("inventory") or after.get("character", {}).get("inventory") or [])
+    assert after_gold == before_gold
+    assert after_flags == before_flags
+    assert after_inventory == before_inventory
+    _clear_settings_cache()
+
+
+def test_e2e_endpoints_hidden_in_production_with_test_token(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "production")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    assert (
+        client.post(f"/characters/{char_id}/__e2e/bandit-ledger-evidence", headers=headers).status_code == 404
+    )
     _clear_settings_cache()
 
 

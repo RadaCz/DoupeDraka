@@ -10,15 +10,15 @@ import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 /** E2E_RNG_SEED=27 + tg 776000092 + name "Flee Fail Rogue" → failed DEX vs DC 10 flee. */
-const FLEE_FAIL_TELEGRAM_OFFSET = 92;
+const FLEE_FAIL_TELEGRAM_ID = E2E_TELEGRAM_ID.classIdentity + 92;
 
 test.describe.configure({ mode: 'serial' });
 
-test('Schválená pravidla §3 — neúspěšný útěk, hráč dál jedná', async ({ request }, testInfo) => {
+test('Schválená pravidla §3 — neúspěšný útěk, hráč dál jedná', async ({ request }) => {
   test.setTimeout(120_000);
   const token = await apiTelegramToken(
     request,
-    signedTelegramInitData(E2E_TELEGRAM_ID.classIdentity + FLEE_FAIL_TELEGRAM_OFFSET + testInfo.workerIndex),
+    signedTelegramInitData(FLEE_FAIL_TELEGRAM_ID),
   );
 
   const created = await request.post(`${E2E_API_BASE}/characters`, {

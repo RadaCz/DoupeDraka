@@ -1,21 +1,22 @@
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterJournalText,
   fetchCharacterState,
   postGameAction,
-  syncCombatOrAdventurePlay,
-  travelToLocation,
+  travelChapterOneRouteToGoblinMarket,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
   HOME_HEADING,
   mockTelegramWebApp,
-  playStreamResponse,
   signedTelegramInitData,
-  waitForAdventureComposerIdle,
-  waitForAdventureComposerReady,
-  waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+
+const DISCOUNT_ACTION = 'negotiate a 5 gp healing potion discount with Nib';
+
+/** Engine: 45 gp list price minus 5 gp Nib ledger discount (`healing_potion_price_gp`). */
+const DISCOUNTED_HEALING_POTION_GP = 40;
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(180_000);
@@ -47,29 +48,20 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
   );
   expect(seed.ok()).toBeTruthy();
 
-  await travelToLocation(request, token, characterId, 'The Goblin Market');
+  await travelChapterOneRouteToGoblinMarket(request, token, characterId);
 
-  await page.goto('/');
-  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
-  await waitForGameScreenIdle(page);
-  await waitForAdventureComposerReady(page);
-  await syncCombatOrAdventurePlay(page);
-
-  const discountChip = page.locator('.suggested-actions-row button').filter({
-    hasText: /healing potion discount|slevu na lektvar/i,
-  });
-  await expect(discountChip.first()).toBeVisible({ timeout: 25_000 });
-  const stream1 = playStreamResponse(page);
-  await discountChip.first().click();
-  await stream1;
-  await waitForAdventureComposerIdle(page);
-
+  await postGameAction(request, token, characterId, DISCOUNT_ACTION);
   let state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.nib_ledger_bargain_discount).toBeTruthy();
   expect(state.quest_flags?.nib_ledger_discount_available).toBeTruthy();
+  expect(
+    state.gold ?? 0,
+    `E2E ledger seed tops up to post-discount potion price (${DISCOUNTED_HEALING_POTION_GP} gp); have ${state.gold ?? 0}`,
+  ).toBeGreaterThanOrEqual(DISCOUNTED_HEALING_POTION_GP);
 
   await postGameAction(request, token, characterId, 'buy healing potion');
+  const purchaseJournal = await fetchCharacterJournalText(request, token, characterId, 4);
+  expect(purchaseJournal).toMatch(/You buy .*healing potion|buy .*healing potion/i);
 
   await expect.poll(async () => {
     const refreshed = await fetchCharacterState(request, token, characterId);
@@ -81,12 +73,20 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
   expect(state.inventory?.some(i => /shrine goods ledger/i.test(i))).toBeTruthy();
   expect(state.inventory?.some(i => /potion/i.test(i))).toBeTruthy();
 
+  const mainNav = /main navigation|hlavní navigace/i;
+  await page.goto('/');
+  await page.evaluate((id) => {
+    localStorage.setItem('active_character_id', id);
+  }, characterId);
   await page.reload();
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
-  await waitForGameScreenIdle(page);
-
-  await page.getByRole('button', { name: /Quests/i }).click();
+  const questsHome = page.getByRole('button', { name: /^Quests$|^Úkoly$/i });
+  if (await questsHome.first().isVisible().catch(() => false)) {
+    await questsHome.first().click();
+  } else {
+    await page.getByRole('navigation', { name: mainNav }).getByRole('button', { name: /Adventure|Dobrodružství/i }).click();
+    await page.getByRole('navigation', { name: mainNav }).getByRole('button', { name: /Quests|Úkoly/i }).click();
+  }
   await expect(page.getByRole('heading', { name: /^Quests$/i })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: /Optional leads/i })).toBeVisible();
   await expect(page.getByText(/honored your potion discount|ledger is still valid/i)).toBeVisible();

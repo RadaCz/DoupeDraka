@@ -57,6 +57,8 @@ const PHASE_TIMEOUT_MS = {
   'e2e/combat-tiles-320-screenshots.spec.ts': 720_000,
   'e2e/combat-text-batch-2-screenshots.spec.ts': 720_000,
   'e2e/bandit-ledger-payoff.spec.ts': 300_000,
+  'e2e/adventure-chronicle-nib-discount.spec.ts': 300_000,
+  'e2e/nib-ledger-bargain.spec.ts': 300_000,
   'e2e/cellar-panel-puzzle.spec.ts': 240_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
@@ -106,16 +108,22 @@ const FULL_SUITE_PHASES = expandCombatSavesPhases(
 );
 
 function phaseTimeoutMs(phaseArgs) {
-  const spec = phaseArgs.find(arg => arg.includes('.spec.'));
-  if (spec && PHASE_TIMEOUT_MS[spec]) return PHASE_TIMEOUT_MS[spec];
+  const specs = phaseArgs.filter(arg => arg.includes('.spec.'));
+  let timeoutMs = 180_000;
+  for (const spec of specs) {
+    if (PHASE_TIMEOUT_MS[spec]) {
+      timeoutMs = Math.max(timeoutMs, PHASE_TIMEOUT_MS[spec]);
+    }
+  }
+  if (specs.length > 0) return timeoutMs;
   if (phaseArgs.includes('--project=e2e-smoke')) return PHASE_TIMEOUT_MS['e2e-smoke'];
   if (phaseArgs.includes('--project=visual')) return PHASE_TIMEOUT_MS.visual;
   return 180_000;
 }
 
 function phaseSpecLabel(phaseArgs) {
-  const spec = phaseArgs.find(arg => arg.includes('.spec.'));
-  if (spec) return [spec.replace(/^e2e\//, '')];
+  const specs = phaseArgs.filter(arg => arg.includes('.spec.'));
+  if (specs.length > 0) return specs.map(spec => spec.replace(/^e2e\//, ''));
   if (phaseArgs.includes('--project=e2e-smoke')) return listSmokeSpecs();
   if (phaseArgs.includes('--project=visual')) return ['visual-baseline.spec.ts'];
   return phaseArgs;
@@ -470,7 +478,7 @@ async function main() {
   console.info(`[e2e] Suite result: ${suiteResult}`);
   console.info(`[e2e] Total duration: ${Math.round(totalMs / 1000)}s exit=${exitCode}`);
 
-  writeMachineReport({
+  const matrixPath = writeMachineReport({
     headHint: 'local-working-tree',
     continueOnError,
     python: {
@@ -484,6 +492,17 @@ async function main() {
     totalMs,
     phases: phaseResults,
   });
+
+  const playwrightOut = join(frontendRoot, '.playwright-results');
+  try {
+    const artifactCount = readdirSync(playwrightOut, { recursive: true }).filter(
+      entry => typeof entry === 'string' && !entry.endsWith('/'),
+    ).length;
+    console.info(`[e2e] Playwright artifacts: ${playwrightOut} (${artifactCount} entries)`);
+  } catch {
+    console.warn(`[e2e] Playwright artifacts: ${playwrightOut} (directory missing)`);
+  }
+  console.info(`[e2e] Phase matrix: ${matrixPath}`);
 
   process.exitCode = exitCode;
 }

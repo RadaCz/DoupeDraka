@@ -1533,6 +1533,8 @@ async def e2e_seed_bandit_ledger_evidence(
     """Deterministic E2E setup: bandit evidence flag + Shrine goods ledger (no RNG)."""
     if not e2e_hooks_enabled():
         raise HTTPException(404, "Not found")
+    from app.engine.economy_balance import healing_potion_price_gp
+    from app.engine.nib_ledger_bargain import FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE
     from app.engine.skill_challenges import FLAG_EVIDENCE
 
     async with Session() as session:
@@ -1543,6 +1545,11 @@ async def e2e_seed_bandit_ledger_evidence(
         character.quest_flags[FLAG_EVIDENCE] = True
         if not any("shrine goods ledger" in item.casefold() for item in character.inventory):
             character.inventory.append("Shrine goods ledger")
+        preview_flags = dict(character.quest_flags)
+        preview_flags[FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE] = True
+        shop_budget_gp = healing_potion_price_gp(preview_flags)
+        if character.gold < shop_budget_gp:
+            character.gold = shop_budget_gp
         claimed = await session.execute(
             update(CharacterRecord)
             .where(

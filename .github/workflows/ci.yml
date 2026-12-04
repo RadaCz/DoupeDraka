@@ -230,10 +230,28 @@ jobs:
           E2E_PYTHON: python
         run: cd frontend && npm run test:e2e
         timeout-minutes: 23
-      - name: Upload Playwright report
+      - name: List E2E diagnostic artifacts
+        if: failure()
+        run: |
+          set -euo pipefail
+          echo "Playwright output (configured: frontend/.playwright-results):"
+          if [ -d frontend/.playwright-results ]; then
+            find frontend/.playwright-results -maxdepth 3 -type f | head -n 40
+          else
+            echo "::warning::Missing frontend/.playwright-results"
+          fi
+          echo "E2E phase matrix:"
+          if ls reports/e2e-matrix-*.json 1>/dev/null 2>&1; then
+            ls -la reports/e2e-matrix-*.json
+          else
+            echo "::warning::No reports/e2e-matrix-*.json"
+          fi
+      - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: frontend/.playwright-results/
-          if-no-files-found: ignore
+          name: playwright-e2e-diagnostics
+          path: |
+            frontend/.playwright-results/
+            reports/e2e-matrix-*.json
+          if-no-files-found: warn
