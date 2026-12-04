@@ -1,6 +1,31 @@
 # Roadmap
 
-## Combat Feel P0 @ `1401898` (2026-12-03)
+## Adventure Director — current (`main` @ `c7c2e16`, 2026-12-04)
+
+| Milestone | Commit | Status |
+|-----------|--------|--------|
+| DM-1 ScenePackage + NL | `01c70ee` | **DONE** — CI green on arc |
+| DM-1.1 Narrative / engine-first | `52239be` | **DONE** |
+| DM-2A Cellar panel puzzle | `3b7eedf` | **DONE** |
+| DM-2B Living first session | `c7c2e16` | **DONE** — CI [47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479) |
+| DM-3 Campaign Memory | — | **PLANNED** (structured memory; not journal-only) |
+| GEN-1 Seed-based adventures | — | **PLANNED** (`CampaignBlueprint`; not implemented) |
+
+**Truth doc:** [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md)
+
+## Release gates (unchanged)
+
+| Item | Status |
+|------|--------|
+| **Staging deploy SHA** | Use latest **`main`** app commit with green CI (now **`c7c2e16`**) |
+| **Staging deploy** | **NOT DEPLOYED** |
+| **Physical Telegram QA** | **NOT TESTED** |
+| **Player playtest** | **NOT TESTED** |
+| **Billing Sprint 37.4 settlement** | **DEFERRED** (Alembic **`v006`** schema is on `main`) |
+
+## Combat Feel P0 @ `1401898` (HISTORICAL snapshot 2026-12-03)
+
+Merged on `main` as `9fa1001` before the DM arc; rows below are not current WIP.
 
 | Item | Status |
 |------|--------|
@@ -9,21 +34,9 @@
 | Device screenshots 320–430 px | **PENDING** |
 | Verdict | **NOT READY** until commit + CI + device QA — [`docs/COMBAT_FEEL_P0_REPORT.md`](docs/COMBAT_FEEL_P0_REPORT.md) |
 
-## Sprint 39 — status (2026-11-13)
+## Sprint 39 — status (HISTORICAL snapshot 2026-11-13)
 
-| Item | Status |
-|------|--------|
-| **Staging deploy SHA** | `37d9c88` (`main`) · CI **#93** @ `2f0669c` |
-| **Remote tip** | `eebfe61` (docs-only after app baseline) |
-| **Recent UI** | Sprint 39 (`562ba29` · `5979d53` · `91a9ac1`) + audit (`2e7e6a1`–`37d9c88`) |
-| **Truth doc** | [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md) |
-| **Staging deploy** | **NOT DEPLOYED** |
-| **Physical Telegram QA** | **NOT TESTED** |
-| **Player playtest** | **NOT TESTED** |
-| **Billing E / v006** | **DEFERRED** |
-| **UX P1 backlog** | `docs/SPRINT_38_UX_BACKLOG.md` (verify against code before marking done) |
-
-**Closed beta:** not yet — staging ops + device QA + remaining P1 UX.
+Superseded for HEAD/CI by **Adventure Director** table above. Staging checklist SHAs (`37d9c88`, `eebfe61`) are **out of date** — deploy from **`c7c2e16`** or newer green CI on `main`.
 
 ---
 

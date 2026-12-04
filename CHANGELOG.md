@@ -1,5 +1,24 @@
 # Changelog
 
+## Released on `main` — DM-2B (`c7c2e16`, 2026-12-04)
+
+- **Living first session:** Mara, Caldus, and Nib contextual engine talk beside bell quest steps; `npc_presence` + `description_facts` follow quest flags.
+- **ScenePackage:** `corridor.talk_mara`, `shrine.speak_caldus`, `market.speak_nib`; Lite aliases (EN/CZ); Shrine UI chip for general Caldus talk (`chapter_one_scenes`).
+- **Tests:** `tests/test_dm2b_living_first_session.py`, `frontend/e2e/first-session-living.spec.ts`.
+- **CI:** GitHub Actions run [47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479) @ `c7c2e16` — 6/6 SUCCESS.
+
+## Released on `main` — DM-2A (`3b7eedf`)
+
+- Whispering Cellar stone panel puzzle (multi-path agency, noise flag).
+
+## Released on `main` — DM-1.1 (`52239be`)
+
+- Free-form narrative turns; mechanical actions still engine-first.
+
+## Released on `main` — DM-1 (`01c70ee`)
+
+- ScenePackage V1 slice; scene-aware natural-language actions for Chapter One.
+
 ## Unreleased (2026-11-10) — Staging security hardening (Sprint 10.3)
 
 - `docker-compose.staging.yml` — loopback frontend, no public Postgres/API ports (`!reset` merge).

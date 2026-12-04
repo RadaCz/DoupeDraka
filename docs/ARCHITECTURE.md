@@ -18,6 +18,23 @@ Telegram, or any LLM. The API loads state, calls the engine, persists the result
 passes immutable resolved facts to the narrator. The narrator writes prose only and
 cannot change dice, HP, XP, spell slots, encounters, locations, or economy.
 
+## ScenePackage and interpretation (Chapter One)
+
+For Chapter One locations, `app/director/scene_package.build_scene_package` builds a
+read-only snapshot: `interactions`, `ui_suggestions`, `npcs_present`, `description_facts`,
+and quest context from the live `CharacterState`. It does not mutate game state.
+
+- **Lite (`narration_tier=lite`):** `app/director/lite_interpreter.py` matches player
+  text to allowed `interaction_id` values via `aliases.py` (offline). Unknown phrasing
+  may return narrative-only stubs that do not touch flags.
+- **Normal:** `app/director/interpret.py` may call a configured LLM to propose a single
+  allowed interaction; invalid proposals are rejected or clarified — they never apply
+  ad-hoc mechanics.
+- Resolved interactions run the engine (handlers, quest steps, `engine_intent` talk/travel).
+
+The narrator still receives facts **after** the engine commit; ScenePackage informs
+interpretation and UI chips only.
+
 ## Turn transaction
 
 1. Authenticate the Telegram `initData` or an API bearer token.

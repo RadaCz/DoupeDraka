@@ -34,7 +34,11 @@ branches only on `intent.kind`.
 - Shrine bell and chapter one: Caldus/Nib/bell return, vault hint, Bell Warden defeat;
   flags include `bell_quest_accepted`, `bell_acquired`, `bell_quest_complete`,
   `vault_hint_given`, `vault_unlocked`, `chapter_one_complete` (see [CONTENT.md](./CONTENT.md)).
-- Talk: quest resolution first, then a Charisma ability check when no quest line matches.
+- Talk: `intent.kind == talk` routes to `npc_interactions.resolve_npc_talk` for Mara,
+  Caldus, and Nib at their home locations (contextual lines from quest flags; DM-2B).
+  Quest advances (`accept_caldus`, `ask_nib`, `return_bell`) stay in
+  `quests.resolve_main_quest_step`. Generic talk to unknown NPCs may still fall through
+  to a Charisma ability check when no NPC id matches.
 - Other free text maps to an ability check by keyword (`ACTION_ABILITIES`).
 
 Rejected and ambiguous actions do not change state and do not consume narrator credits.

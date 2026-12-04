@@ -47,10 +47,23 @@ After the bell is returned, speaking with Caldus again reveals the route to
 **The Vault of Echoes**. The **Bell Warden** miniboss guards the pit; defeating it sets
 `chapter_one_complete`, awards bonus gold, and closes the first chapter arc.
 
+## NPC dialogue (Chapter One, DM-2B)
+
+- **Mara** (`The Sunken Corridor`): first talk sets `mara_warned` / `heard_waterway_danger`;
+  repeat talk adds flag-gated follow-ups (`bandit_shrine_evidence`, `cellar_panel_opened`).
+- **Caldus** (`The Shrine of the Forgotten`): contextual lines for altar choices, market
+  rumor, bell-in-inventory, post-return vault hint; respect-altar one-time heal via talk
+  (`caldus_respect_heal_used`). Quest accept/return still use explicit bell phrases.
+- **Nib** (`The Goblin Market`): gossip vs Caldus sanction gate; bell confrontation after
+  `bell_quest_accepted`. General `talk to Nib` is available beside the quest chip.
+
+ScenePackage exposes chips and `npc_presence` dossier facts; see `app/director/chapter_one_catalog.py`
+and `app/engine/npc_presence.py`.
+
 ## Current narrative limits
 
-Mara, Caldus, and Nib have explicit engine actions only; general NPC dialogue is still
-limited. The six-location region is a complete vertical slice, not an open world.
+No open-world dialogue graph or procedural NPC roster. Optional chapter-one sites and
+post-chapter content remain limited. The six main locations are a vertical slice.
 
 The bestiary is a small SRD-derived set plus the Bell Warden. Exploration rolls use
 each location's pool. The combat balance calculator is separate and does not start

@@ -1,28 +1,49 @@
 # Master plan — stav (sync s DOUPEDRAKA_MASTER_PLAN.md v1.0)
 
-Poslední revize: **2026-11-13 (Sprint 39 + repo audit)**. Aktuální pravda: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md). Etapy 7–9 až po staging + fyzickém QA.
+> **Canonical project status:** [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) and [`../PROJECT_BRAIN.md`](../PROJECT_BRAIN.md).
+> This file keeps the **historical master-plan etapa table** (Sprint 39 era). Do not treat its old SHAs as deploy baselines.
 
-**Kódový HEAD (remote):** `2f0669c9a9a12aea9437e5137b007a5551029272` = `origin/main`. **Uzavřená beta NOT READY** — staging **NOT DEPLOYED**, Telegram **NOT TESTED**, playtest **NOT TESTED**.
+**Last etapa-table revision:** 2026-11-13 (Sprint 39 + repo audit).
 
-**CI (main):** GitHub Actions run **#43493374882** @ `2f0669c` — **5/5 success**.
-**Staging HTTPS:** **NOT DEPLOYED** — viz `docs/STAGING_DEVICE_VALIDATION_V1.md`.  
-**Fyzický Telegram:** Android / iOS **NOT TESTED** (`docs/TELEGRAM_MOBILE_QA_V1.md`).  
-**Normal debit/refund na stagingu:** **NOT TESTED**.
+| Current field | Value |
+|---------------|--------|
+| **`main` HEAD** | `c7c2e16b722827198d5dcadf7b6964506e7f3a1b` — DM-2B |
+| **CI** | [47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479) @ `c7c2e16` — 6/6 SUCCESS |
+| **Closed beta** | **NOT READY** — staging **NOT DEPLOYED**, Telegram **NOT TESTED**, playtest **NOT TESTED** |
 
-| Etapa | Název | Stav | Poznámka |
-|------:|-------|------|----------|
+## Adventure Director (on `main`; detail in REPO_STATUS_CURRENT)
+
+| Milestone | Commit | Status |
+|-----------|--------|--------|
+| DM-1 ScenePackage + NL | `01c70ee` | Shipped |
+| DM-1.1 Narrative / engine-first | `52239be` | Shipped |
+| DM-2A Cellar panel | `3b7eedf` | Shipped |
+| DM-2B Living first session | `c7c2e16` | Shipped |
+| DM-3 Campaign Memory | — | **Planned** (structured memory; not `campaign_memory.py` LTM only) |
+| GEN-1 Seed-based generation | — | **Planned** (`CampaignBlueprint` not in code) |
+
+---
+
+## HISTORICAL — etapy 0–9 (2026-11-13 snapshot)
+
+The block below is **not updated** for every sprint. Etapy 7–9 remain blocked on staging + physical QA.
+
+**Obsolete pointers in this snapshot:** `HEAD` `2f0669c`, CI `#43493374882` — superseded by `c7c2e16` / run `47348334479`.
+
+| Etapa | Název | Stav (snapshot) | Poznámka |
+|------:|-------|-----------------|----------|
 | 0 | Security & clean package | Hotovo (uživatel) | Secret scan v CI, clean export script; token rotován |
 | 1 | P0 correctness | Hotovo v kódu | Idempotence, atomická energie, pending klíč ve frontendu; spell testy sjednocené s kontraktem `resolve_action` |
-| 2 | Deploy & DB lifecycle | Hotovo v kódu | Alembic v003, Docker, health 503, PG job v CI |
-| 3 | Ruleset v1 | Průběžně | SRD 5.1 AC + saving throws; **Action / Bonus (Sprint 25)**; **rasové vlastnosti 4 MVP ras (Sprint 26)**; **OA + Disengage (Sprint 29–30)**; reaction spells backlog |
-| 4 | First campaign slice | Průběžně | `quests.py` + `/reference` katalog; side quest Crypt; hlavní quest refaktor |
-| 5 | AI DM CZ | **P2 + P2.1 + P3 (WT)** | Paměť, online `scene_kind`, offline fallbacky (`offline_variety`), journal UX stream order + CZ mechaniky |
-| 6 | Mini App & Telegram QA | **Kód připraven; fyzicky NOT TESTED** | Sprint 5: BackButton lifecycle, viewport E2E; `TELEGRAM_MOBILE_QA_V1.md` + `PHYSICAL_TELEGRAM_QA_V2.md` |
-| 7 | Closed beta | **E2E boss VERIFIED; playtest PENDING** | `bell-warden-ui.spec.ts` + full suite green @ `188f187`; blocker = staging + fyzický Telegram + P1 UX (`docs/SPRINT_38_UX_BACKLOG.md`) |
-| 8 | Co-op MP | Nezačato | Záměrně po sólo kapitole |
-| 9 | Monetizace | Nezačato | GDS01 pilíře v dokumentaci; hypotézy 49/99/149 Kč v `ECONOMY_MODEL_V1.md`; **žádné platby** před playtestem a produktovým go (E6 až po validaci) |
+| 2 | Deploy & DB lifecycle | Hotovo v kódu | Alembic chain through **`v006`** in CI; Docker, health 503, PG job |
+| 3 | Ruleset v1 | Průběžně | SRD 5.1 AC + saving throws; Action/Bonus; rasové vlastnosti; OA + Disengage; reaction spells backlog |
+| 4 | First campaign slice | Průběžně | `quests.py` + `/reference` katalog; DM-2A/2B chapter-one agency on `main` |
+| 5 | AI DM CZ | P2 + P2.1 + P3 + DM arc | ScenePackage / Lite-Normal interpret; narrator prose only; **not** full autonomous DM |
+| 6 | Mini App & Telegram QA | Kód připraven; fyzicky NOT TESTED | `TELEGRAM_MOBILE_QA_V1.md` |
+| 7 | Closed beta | E2E boss verified; playtest PENDING | Blocker = staging + fyzický Telegram |
+| 8 | Co-op MP | Nezačato | Po sólo kapitole |
+| 9 | Monetizace | Nezačato | Žádné platby před playtestem |
 
-## Backlog §13 (zkráceně)
+## Backlog §13 (zkráceně, historical)
 
 | # | Položka | Stav |
 |---|---------|------|
@@ -44,3 +65,5 @@ Poslední revize: **2026-11-13 (Sprint 39 + repo audit)**. Aktuální pravda: [`
 python scripts/secret_scan.py
 cd frontend; npm run test -- --run; npm run build; npm run test:e2e
 ```
+
+Deploy baseline: latest **`main`** commit with green CI (now **`c7c2e16`**).

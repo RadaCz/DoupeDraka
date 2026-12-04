@@ -2,8 +2,8 @@
 
 **Baseline commit (P2):** `adceca6` · **P2.1:** memory hardening (`journal_prose`)  
 **P3 commit:** `b7f1315` — offline `scene_kind`, journal UX, SSE refresh dedupe  
-**CI baseline:** `ec646fc` / run `42679663584` — 4/4 SUCCESS před P3; P3 CI = poslední run na `b7f1315`  
-**Branch:** `clean-main`  
+**Current product branch:** **`main`** (`c7c2e16` DM-2B) — see [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
+**Historical:** older sections below reference `clean-main`; that branch is retired.
 **V3 (`f8ce5b1`):** CS SSE — žádné nevalidované `delta`; `coerce_narration_prose` před persistence i před client `replace`/`complete` (V3.1). Katalog: `localization/chapter_one_display.json`.
 
 ### Sprint 13 — CS immersion V1 (lokálně nad `b8c2efb`)
@@ -73,9 +73,18 @@ Engine authority, commit → narrate → billing, Lite/Normal/Strict, žádné n
 - Backend: `tests/test_offline_scene_kind.py`, `tests/test_immersion_narration.py`
 - Frontend: `journalBlocks.test.ts`, `journalFormat.test.ts`
 
+## Paměť vs plánovaná Campaign Memory (DM-3)
+
+**Implementováno dnes:** journal beats, `long_term_memory` / legacy `memory_summary` sanitization,
+NPC dossier z `npc_presence` + quest flags, offline `scene_kind` variety.
+
+**Není implementováno:** strukturovaná **Campaign Memory** (DM-3) ani seed-based
+**CampaignBlueprint** / procedurální generování (GEN-1). Další práce nesmí tyto vrstvy
+simulovat v promptu — engine flagy zůstávají autoritou pro kapitolu jedna.
+
 ## Otevřené (P4+)
 
-- Dynamické NPC vztahy v DB (mimo quest flags).
+- Dynamické NPC vztahy v DB (mimo quest flags) — cíl DM-3, ne hotové.
 - E2E test přerušeného streamu end-to-end (Vitest: `mergeJournalAfterRefresh` + dedupe po `refreshEvents`).
 - `visualViewport` pro klávesnici v Telegramu (E2E jen proxy přes zmenšený viewport).
 - Telefonní playtest GDS01 — **ne** označený hotový v docs.

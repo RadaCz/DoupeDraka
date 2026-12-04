@@ -82,9 +82,9 @@ Set `PYTEST_DATABASE_URL` to the same URL when running concurrency tests against
 Develop on **`main`** only. Deploy or tag releases from commits with green CI on `main`
 (backend, docker-alembic, backend-postgres, backend-slow, frontend, e2e).
 
-**Verified application baseline (2026-11-13):** `37d9c885f2b9a2c76c989e0bdc754ed330b4b04b` on **`main`**
-— CI run **#93** @ `2f0669c` **5/5 success** (doc-only commits may follow on `origin/main`; deploy from app SHAs with green CI). Alembic head: **`v005`**
-(`v006` billing migration is **not** on `HEAD`). **Poslední nasazený staging commit:** none — HTTPS staging deploy remains
+**Verified application baseline (2026-12-04):** `c7c2e16b722827198d5dcadf7b6964506e7f3a1b` on **`main`**
+— CI run **[47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479)** **6/6 success** (DM-2B). Alembic head: **`v006`**
+(journal `resolution_json`). **Billing Sprint 37.4 settlement** remains **deferred** in app code. **Poslední nasazený staging commit:** none — HTTPS staging deploy remains
 **NOT DEPLOYED** until ops completes the checklist in
 [`STAGING_RUNBOOK_V1.md`](STAGING_RUNBOOK_V1.md) and
 [`STAGING_DEVICE_VALIDATION_V1.md`](STAGING_DEVICE_VALIDATION_V1.md). Audit report:

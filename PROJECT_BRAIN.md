@@ -4,12 +4,12 @@
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
 - **Development branch:** **`main`** only.
-- **Last updated:** 2026-12-03 (Combat Feel P0 review + Batch 4 on `main`)
-- **Verified application baseline:** `1401898` on **`main`** (Batch 4: L3 spells, hardcore overlays, moral choice card, Extra Attack UI). Combat UX P0 fixes **local WIP** — see [`docs/COMBAT_FEEL_P0_REPORT.md`](docs/COMBAT_FEEL_P0_REPORT.md). Prior CI/deploy notes: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).
-- **Remote tip:** `eebfe61` — docs-only after baseline; staging HTTPS **NOT DEPLOYED**.
-- **Staging:** **NOT DEPLOYED** — [`docs/SPRINT_38_STAGING_CHECKLIST.md`](docs/SPRINT_38_STAGING_CHECKLIST.md), [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
+- **Last updated:** 2026-12-04 (DM-2B shipped on `main`)
+- **Verified application HEAD:** `c7c2e16` on **`main`** — DM-2B living first-session NPCs; CI run **[47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479)** 6/6 SUCCESS. Canonical status: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).
+- **Adventure Director arc on `main`:** DM-1 → DM-1.1 → DM-2A → **DM-2B** complete; **DM-3 Campaign Memory** and **GEN-1 seed-based generation** not started.
+- **Staging HTTPS:** **NOT DEPLOYED** — [`docs/SPRINT_38_STAGING_CHECKLIST.md`](docs/SPRINT_38_STAGING_CHECKLIST.md), [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
 - **Fyzické QA:** Android / iOS **NOT TESTED** — [`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md).
-- **Billing Sprint 37.4 / Alembic v006:** **deferred** (working tree only; not on `HEAD`).
+- **Alembic head:** **`v006`** on `main` (journal `resolution_json`). **Billing Sprint 37.4** (`billing_settlement`) **deferred** — not in application code.
 - **Normal paid narration (debit/refund):** **NOT TESTED** bez provozního providera na stagingu.
 - **External verification:** real Telegram visual QA and Docker/Postgres in production-like deploy remain **UNVERIFIED** by the maintainer.
 
@@ -43,6 +43,7 @@ Do not conflate resources:
 - Spell MVP supports 8 caster classes, cantrips, selected level-1/2/3 modeled effects (e.g. Fireball), **Shield reaction** (+5 AC), rest recovery, **MVP level cap 5** (Batch 3).
 - Combat V2 UI: arena, battlefield track (ft/m), action economy chips, Sprint (Action Dash), weapon/spell range denial, flee/disengage — engine authoritative via `combat_tactics` on API.
 - Six engine-owned locations, travel gating for vault/pit, bell quest with persistent `bell_acquired`, Bell Warden boss flag `chapter_one_complete`. Quest intents require explicit player commands to Caldus/Nib.
+- **Chapter One ScenePackage** (`app/director/scene_package.py`): deterministic interactions, UI chips, NPC presence, description facts. **Lite** maps NL via aliases; **Normal** proposes allowed `interaction_id` only. Engine `npc_interactions.resolve_npc_talk` serves contextual Mara/Caldus/Nib dialogue beside quest steps (DM-2B).
 - Historical patch scripts are preserved under `tools/archive/` and are not maintained utilities.
 
 ## 4. Current priorities
@@ -52,9 +53,10 @@ Do not conflate resources:
 3. Closed beta playtest (10–15 players, Czech UI, Lite default) po staging + fyzickém PASS.
 4. Veřejný staging deploy s `docker-compose.staging.yml` (loopback frontend) — **NOT DEPLOYED**.
 5. Ship from **`main`** (CI green + staging + device QA before closed beta).
-6. Campaign depth after chapter one: general NPC dialogue, longer routes, balance (30+ minutes).
-7. OpenRouter provider and re-enable Pro tier only with a real adapter (**Pro NOT AVAILABLE** in API/UI today).
-8. Real-money payments **NOT ENABLED**; multiplayer and Redis remain deferred.
+6. **DM-3 Campaign Memory** then **GEN-1** procedural campaigns — after staging + beta learnings (not duplicate DM-2B).
+7. Campaign depth after chapter one: optional sites, longer routes, balance (30+ minutes).
+8. OpenRouter provider and re-enable Pro tier only with a real adapter (**Pro NOT AVAILABLE** in API/UI today).
+9. Real-money payments **NOT ENABLED**; multiplayer and Redis remain deferred.
 
 See [ROADMAP.md](./ROADMAP.md) for statuses, [docs/MASTER_PLAN_STATUS.md](./docs/MASTER_PLAN_STATUS.md) for master-plan etapy, [docs/SPRINT_38_RELEASE_CANDIDATE_STATUS.md](./docs/SPRINT_38_RELEASE_CANDIDATE_STATUS.md) for Alpha RC truth, and [CHANGELOG.md](./CHANGELOG.md) for session history.
 

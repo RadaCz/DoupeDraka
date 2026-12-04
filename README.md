@@ -103,8 +103,10 @@ Hráč cestuje jen do sousední otevřené lokace; každá má vlastní setkán�
 První návštěva přidá krátký beat (Mara, Caldus, Nib). Úkol: přijmout u Calduse, získat
 zvon od Niba, vrátit ho, projít vault, porazit Bell Wardena (`chapter_one_complete`).
 Akce směruje parser `ActionIntent` v enginu (útok, kouzlo, mluvení, pohyb atd.);
-negace typu „nechci zaútočit“ nespustí boj. Obecný dialog NPC mimo tyto questy zatím
-není implementovaný.
+negace typu „nechci zaútočit“ nespustí boj. V kapitole jedna má Mara, Caldus a Nib
+kontextové engine rozhovory vedle questových kroků (zvon u Calda/Niba); ScenePackage
+nabízí chipy a Lite mapuje české/anglické fráze na povolené interakce. Není to otevřený
+dialogový systém pro celou kampaň.
 
 Volné akce jako `inspect the door`, `sneak past the guard` nebo `persuade the guard`
 vyhodnocují hod vlastnosti odpovídající záměru (Intelligence, Dexterity, Charisma atd.),
@@ -198,8 +200,9 @@ cd DoupeDraka
 python -m pytest -q
 ```
 
-Ověřený app baseline `37d9c88` na `main` (CI **#93** @ `2f0669c`, 5/5): backend **793+** pytest (fast), **21** slow, **11** Postgres,
-Vitest **215**, Playwright **51** E2E. Viz [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
+Ověřený app HEAD `c7c2e16` na `main` (CI run [47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479), 6/6 SUCCESS).
+Lokálně `python -m pytest --collect-only` aktuálně sbírá **~1209** testů; přesné joby a Vitest/E2E počty viz GitHub Actions log na tomto commitu.
+Viz [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) a [docs/REPO_STATUS_CURRENT.md](./docs/REPO_STATUS_CURRENT.md).
 
 ### Volitelný LLM chain (vývoj / budoucí DM)
 
