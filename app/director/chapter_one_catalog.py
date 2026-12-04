@@ -25,6 +25,8 @@ from .preconditions import filter_interactions
 
 CHAPTER_ONE_LOCATIONS = frozenset(LOCATIONS.keys())
 CELLAR = "The Whispering Cellar"
+CORRIDOR = "The Sunken Corridor"
+MARKET = "The Goblin Market"
 
 
 def _survey_ix(location: str, priority: int = 10) -> dict[str, Any]:
@@ -129,6 +131,16 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.speak_caldus",
+                label="Speak with Caldus",
+                category="talk",
+                suggested_action_text="talk to Caldus",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+            )
+        )
         out.append(_survey_ix(SHRINE))
 
     elif loc == VAULT:
@@ -200,7 +212,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
         out.append(_survey_ix(CRYPT))
 
-    elif loc == "The Goblin Market":
+    elif loc == MARKET:
         if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get(
             "bell_found"
         ):
@@ -218,6 +230,16 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "quest_step", "quest_step": "ask_nib"},
                 )
             )
+        out.append(
+            interaction_to_dict(
+                interaction_id="market.speak_nib",
+                label="Speak with Nib",
+                category="talk",
+                suggested_action_text="talk to Nib",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+            )
+        )
         out.append(_survey_ix(loc))
 
     elif loc == "The Bandit Camp":
@@ -270,7 +292,17 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         out.append(_survey_ix(loc))
 
-    elif loc == "The Sunken Corridor":
+    elif loc == CORRIDOR:
+        out.append(
+            interaction_to_dict(
+                interaction_id="corridor.talk_mara",
+                label="Talk to Mara",
+                category="talk",
+                suggested_action_text="talk to Mara",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "talk"},
+            )
+        )
         if not flags.get("mara_warned"):
             out.append(
                 interaction_to_dict(
@@ -408,13 +440,26 @@ def build_description_facts(character: CharacterState) -> list[str]:
     facts = [loc.arrival_beat]
     if character.location == VAULT and character.quest_flags.get(VAULT_HAZARD_FLAG):
         facts.append("Falling stones have already shaken this stretch of the vault.")
+    flags = character.quest_flags
     if character.location == CELLAR:
-        flags = character.quest_flags
         slug = location_slug(CELLAR)
         if flags.get("cellar_panel_opened"):
             facts.append("A stone panel stands open along the cellar wall.")
         elif flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
             facts.append("Scratches ring a heavy stone panel set into the wall.")
+    elif character.location == CORRIDOR:
+        facts.append("Mara keeps a lantern moving along the flooded stones.")
+        if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
+            facts.append("Something dangerous follows the waterway here.")
+    elif character.location == SHRINE:
+        if flags.get("bell_quest_complete"):
+            facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
+        elif flags.get("bell_quest_accepted"):
+            facts.append("Caldus watches the road toward the Goblin Market.")
+    elif character.location == MARKET:
+        facts.append("Nib's stall smells of tarnished charms and overheard bargains.")
+        if flags.get("bell_market_rumor"):
+            facts.append("Gossip still circles the stolen shrine brass.")
     return facts
 
 
@@ -475,14 +520,14 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "talk_action_hint": "ask Nib about the shrine bell",
             }
         )
-    elif loc == "The Sunken Corridor":
+    elif loc == CORRIDOR:
         npcs.append(
             {
                 "npc_id": "mara",
                 "display_name": "Mara",
                 "role": "scavenger",
-                "talk_available": False,
-                "talk_action_hint": None,
+                "talk_available": True,
+                "talk_action_hint": "talk to Mara",
             }
         )
     return npcs

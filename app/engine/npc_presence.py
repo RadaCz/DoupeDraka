@@ -36,6 +36,14 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
             facts_when_all=(
                 (("bell_quest_accepted",), ("Previously asked the hero to speak with Nib at the Goblin Market.",)),
                 (
+                    ("mc_took_altar_gold",),
+                    ("Remembers that the hero took coins from the cracked altar.",),
+                ),
+                (
+                    ("mc_respected_altar",),
+                    ("Remembers that the hero respected the cracked altar offering.",),
+                ),
+                (
                     ("vault_hint_given",),
                     (
                         "Thanked the hero for returning the bell.",
@@ -56,6 +64,10 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
             voice="Hasty scraps of words, lots of hedging and bargaining fillers.",
             public_facts=("Runs a stall of charms and mismatched goods.",),
             facts_when_all=(
+                (
+                    ("bell_market_rumor",),
+                    ("Knows the hero overheard market gossip about stolen shrine brass.",),
+                ),
                 (
                     ("bell_quest_accepted",),
                     ("The shrine bell theft is a live topic; the hero may confront Nib about it.",),
@@ -79,6 +91,13 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
             public_facts=(
                 "Carries a lantern along the flooded corridor.",
                 "Warns travelers that something follows the waterway.",
+            ),
+            facts_when_all=(
+                (("mara_warned",), ("Already warned the hero about the flooded stalker.",)),
+                (
+                    ("bandit_shrine_evidence",),
+                    ("Knows bandits move stolen shrine goods through the corridor.",),
+                ),
             ),
         ),
     ),

@@ -168,6 +168,14 @@ def suggestions_for_shrine(character: CharacterState) -> list[UiSuggestion]:
     talk = _shrine_npc_talk(character)
     if talk:
         out.append(talk)
+    out.append(
+        UiSuggestion(
+            interaction_id="shrine.speak_caldus",
+            label_key="Speak with Caldus",
+            action="talk to Caldus",
+            priority=68,
+        )
+    )
     flags = character.quest_flags
     choice = get_moral_choice_for_location(SHRINE)
     if choice and _moral_choice_surface_eligible(character, choice):

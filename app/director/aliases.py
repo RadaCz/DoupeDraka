@@ -126,6 +126,32 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(r"use the tracks to open the panel", re.I),
         ),
     ),
+    (
+        "corridor.talk_mara",
+        (
+            re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[ao]", re.I),
+            re.compile(r"talk to mara", re.I),
+        ),
+    ),
+    (
+        "shrine.speak_caldus",
+        (
+            re.compile(
+                r"(?:talk|speak|mluv|promluv|zept).{0,40}caldus(?!.*(?:bell|zvon|vault|krypt|ech))",
+                re.I,
+            ),
+            re.compile(r"^talk to caldus$", re.I),
+        ),
+    ),
+    (
+        "market.speak_nib",
+        (
+            re.compile(
+                r"(?:talk|speak|mluv|promluv|zept).{0,40}nib(?!.*(?:bell|zvon))", re.I
+            ),
+            re.compile(r"^talk to nib$", re.I),
+        ),
+    ),
 )
 
 

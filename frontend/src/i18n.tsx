@@ -679,6 +679,9 @@ const cs: Record<string, string> = {
   'Travel to The Shrine of the Forgotten': 'Cesta ke Svatyni zapomenutých',
   'Travel to The Goblin Market': 'Cesta na Gobliní trh',
   'Talk to Caldus': 'Promluvit s Caldusem',
+  'Speak with Caldus': 'Promluvit s Caldusem',
+  'Speak with Nib': 'Promluvit s Nibem',
+  'Talk to Mara': 'Promluvit s Marou',
   'Ask Caldus about the Vault': 'Zeptat se Calda na Komnatu ozvěn',
   'That quest step cannot be resolved here.': 'Tenhle krok úkolu se tady splnit nedá.',
   'That action cannot be resolved here. Try a clearer command or a UI chip.':

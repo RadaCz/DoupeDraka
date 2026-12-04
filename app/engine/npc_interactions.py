@@ -38,6 +38,15 @@ def _caldus_altar_tone(flags: dict[str, bool]) -> str:
     return ""
 
 
+def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
+    lines: list[str] = []
+    if flags.get("bandit_shrine_evidence"):
+        lines.append("She adds that bandits have been hauling fenced shrine goods through these tunnels.")
+    if flags.get("cellar_panel_opened"):
+        lines.append("She notes the old cellar passage is open again — the scratches by the panel were not rumor.")
+    return lines
+
+
 def _try_caldus_respect_heal(
     character: CharacterState,
     flags: dict[str, bool],
@@ -84,6 +93,17 @@ def resolve_npc_talk(
         altar_tone = _caldus_altar_tone(flags)
         prefix = [altar_tone] if altar_tone else []
 
+        if flags.get("bell_found") or flags.get("bell_acquired"):
+            if not flags.get("bell_quest_complete"):
+                line = (
+                    "Caldus brightens when he sees the shrine bell in your possession. "
+                    "Return it to the altar when you are ready."
+                )
+                if flags.get("mc_took_altar_gold"):
+                    line += " He adds quietly that the altar still feels lighter than it should."
+                lines = prefix + [line] + heal_lines
+                return TurnResult(action, lines, healed, costs_adventure_mana=False)
+
         if flags.get("bell_quest_complete"):
             if flags.get("vault_hint_given"):
                 lines = [
@@ -96,18 +116,26 @@ def resolve_npc_talk(
                 lines = prefix + lines + heal_lines
                 return TurnResult(action, lines, healed, costs_adventure_mana=False)
             lines = prefix + [
-                "Caldus is ready to reveal the vault — ask him about the bell again to hear the path.",
+                "Caldus is ready to reveal the vault — ask him about the vault of echoes to hear the path.",
             ] + heal_lines
             return TurnResult(action, lines, healed, costs_adventure_mana=False)
         if flags.get("bell_quest_accepted"):
             line = "Caldus nods toward the Goblin Market. Nib traded in stolen bells."
+            if flags.get("bell_market_rumor"):
+                line += (
+                    " He knows you heard the market gossip — confront Nib with his blessing, not idle whispers."
+                )
             if flags.get("mc_took_altar_gold"):
                 line += " He says little about the altar, but his disappointment shows."
+            elif flags.get("mc_respected_altar"):
+                line += " He seems steadier knowing you left the pilgrims' offering."
             lines = prefix + [line] + heal_lines
             return TurnResult(action, lines, healed, costs_adventure_mana=False)
         line = (
             "Caldus pleads softly: the shrine bell was stolen. Ask him about the bell to accept the recovery quest."
         )
+        if flags.get("bell_market_rumor"):
+            line += " He warns that market rumors alone cannot replace the shrine's trust."
         if flags.get("mc_respected_altar"):
             line += " He seems to trust you a little more for leaving the pilgrims' gold."
         lines = prefix + [line] + heal_lines
@@ -130,7 +158,7 @@ def resolve_npc_talk(
             if flags.get("bell_market_rumor"):
                 line = (
                     "Nib hisses that you already know the rumors. Caldus at the shrine must sanction "
-                    "questions about the bell."
+                    "questions about the bell before Nib will name names."
                 )
             else:
                 line = (
@@ -139,16 +167,24 @@ def resolve_npc_talk(
             if owed_note:
                 line += owed_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
-        line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
+        if flags.get("bell_market_rumor"):
+            line = (
+                "Nib sweats under your stare. You already heard the brass rumors — press him about the shrine bell "
+                "to demand the truth."
+            )
+        else:
+            line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
         if owed_note:
             line += owed_note
         return TurnResult(action, [line], False, costs_adventure_mana=False)
 
     if npc_id == "mara":
-        if flags.get("mara_warned"):
+        if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
+            lines = ["Mara adjusts her lantern. She already warned you about the waterway."]
+            lines.extend(_mara_followup_lines(flags))
             return TurnResult(
                 action,
-                ["Mara adjusts her lantern. She already warned you about the waterway."],
+                lines,
                 False,
                 costs_adventure_mana=False,
             )
