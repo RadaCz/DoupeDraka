@@ -12,7 +12,7 @@ import {
 
 /**
  * Sprint 38 — real first-session UI path for a new player.
- * No vault/boss API grind. Proves chips + overview + Caldus + explore entry.
+ * No vault/boss API grind. Proves chips + overview + Caldus + Shrine ScenePackage survey/inspect.
  */
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(90_000);
@@ -89,12 +89,14 @@ test('first session: create → overview → travel chip → Caldus → explore'
     return Boolean(state.quest_flags?.bell_quest_accepted);
   }, { timeout: 30_000 }).toBe(true);
 
-  const explore = page.locator('.suggested-actions-row button').filter({
-    hasText: /Prozkoumat|Explore|Search|Hledat|Mluvit|Talk/i,
+  const shrineSceneChip = page.locator('.suggested-actions-row button').filter({
+    hasText: /Prozkoumat okolí|Survey the area|Prohlédnout mísu|Inspect the offering bowl/i,
   });
-  await expect(explore.first()).toBeVisible({ timeout: 15_000 });
+  await expect(shrineSceneChip.first()).toBeVisible({ timeout: 15_000 });
+  const composer = page.getByRole('textbox', { name: /Your action|tvoje akce|Co uděláš/i });
+  await expect(composer).toBeEnabled();
   const stream4 = playStreamResponse(page);
-  await explore.first().click();
+  await shrineSceneChip.first().click();
   await stream4;
   const combatDeck = page.getByRole('group', { name: /combat actions|bojové akce/i });
   if (!(await combatDeck.isVisible().catch(() => false))) {

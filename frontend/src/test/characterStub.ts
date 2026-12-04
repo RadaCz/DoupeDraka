@@ -1,7 +1,9 @@
 import type { Character } from '../types';
 
 /** Minimal Character for unit tests — fill only what each case needs. */
-export function characterStub(overrides: Partial<Character> & Pick<Character, 'id' | 'name' | 'character_class'>): Character {
+export function characterStub(
+  overrides: Partial<Character> & Pick<Character, 'id' | 'name' | 'character_class'>,
+): Character {
   return {
     race: 'human',
     level: 1,

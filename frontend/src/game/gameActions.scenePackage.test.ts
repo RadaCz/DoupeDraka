@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { playActionChips } from './gameActions';
-import type { ScenePackage } from '../types';
+import type { Character, ScenePackage } from '../types';
 import { characterStub } from '../test/characterStub';
 
 const t = (s: string) => s;
 
-function stub(overrides: Parameters<typeof characterStub>[0]) {
+function stub(overrides: Partial<Character> = {}): Character {
   return characterStub({
-    id: 1,
-    name: 'Hero',
-    character_class: 'fighter',
     ...overrides,
+    id: overrides.id ?? '1',
+    name: overrides.name ?? 'Hero',
+    character_class: overrides.character_class ?? 'fighter',
   });
 }
 

@@ -43,4 +43,18 @@ tools/_*
 tests/data/*.db
 *.sqlite
 *.db
+data/*.db-wal
+data/*.db-shm
+
+# --- local CI/diagnostic scratch (keep out of main) ---
+.e2e-*
+.pytest-flake*
+.pytest-sprint*
+.pytest-strict-once.txt
+.pytest-verify-full.txt
+.vitest-gate.txt
+.tmp_patch*.py
+.api_full_working_backup.py
+.empir3/
+.patches/
 
