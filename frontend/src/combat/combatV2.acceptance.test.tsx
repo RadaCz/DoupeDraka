@@ -90,7 +90,7 @@ describe('AC16-5 disabled reasons visible', () => {
     );
     const hint = container.querySelector('.combat-tactical-hint-deck .combat-tactical-hint');
     expect(hint).not.toBeNull();
-    expect(hint?.textContent).toMatch(/Combat hint short: advance or sprint/);
+    expect(hint?.textContent).toMatch(/Combat hint short: advance .+ or sprint/);
     const attackBtn = screen.getByRole('button', { name: /^Attack/i });
     expect(attackBtn.querySelector('.combat-action-reason')).toBeNull();
   });

@@ -128,12 +128,12 @@ function meleeClosureSummary(
   const advStep = moveLeft >= 15 ? 15 : moveLeft > 0 ? moveLeft : 0;
   if (totalClose >= gap) {
     if (moveLeft >= gap) {
-      return replaceAll(t('Combat hint short: advance then attack'), {
+      return replaceAll(t('Combat hint short: advance {step} then attack'), {
         step: fmtFt(gap, locale),
       });
     }
     if (advStep > 0 && sprintFt > 0) {
-      return replaceAll(t('Combat hint short: advance or sprint'), {
+      return replaceAll(t('Combat hint short: advance {step} or sprint'), {
         step: fmtFt(advStep, locale),
       });
     }
@@ -149,7 +149,7 @@ function meleeClosureSummary(
     return t('Combat hint short: no economy');
   }
 
-  return replaceAll(t('Combat hint short: gap remains'), {
+  return replaceAll(t('Combat hint short: gap remains {gap}'), {
     gap: fmtFt(gap - totalClose, locale),
   });
 }
@@ -187,7 +187,7 @@ export function buildTacticalCombatHint(
     : null;
   if (rangedSpell) {
     const spellLabel = displaySpell(rangedSpell.name, locale);
-    const summary = replaceAll(t('Combat hint short: cast at range'), { spell: spellLabel });
+    const summary = replaceAll(t('Combat hint short: cast {spell} at range'), { spell: spellLabel });
     const detail = replaceAll(t('Combat hint: cast {spell} at range or close — {move} move left.'), {
       spell: spellLabel,
       move: fmtFt(moveLeft, locale),
@@ -216,7 +216,7 @@ export function buildTacticalCombatHint(
 
   if (wr?.can_attack === true && wr.disadvantage_reason) {
     const reason = rangeDisadvantageLabel(wr.disadvantage_reason, t) ?? wr.disadvantage_reason;
-    const summary = replaceAll(t('Combat hint short: disadv'), { reason });
+    const summary = replaceAll(t('Combat hint short: disadv {reason}'), { reason });
     const detail = replaceAll(t('Combat hint: attack possible with disadvantage — {reason}.'), { reason });
     return { summary, detail };
   }

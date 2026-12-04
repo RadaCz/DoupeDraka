@@ -58,7 +58,7 @@ const fireBoltSpell: Spell = {
 describe('buildTacticalCombatHint', () => {
   it('explains kobold 60 ft melee closure with sprint when action available', () => {
     const hint = buildTacticalCombatHint(base, 'en', identityT, []);
-    expect(hint?.summary).toBe('Combat hint short: advance or sprint');
+    expect(hint?.summary).toBe('Combat hint short: advance 15 ft or sprint');
     expect(hint?.detail).toMatch(/sprint adds 30 ft/);
     expect(hint?.detail).toMatch(/can reach melee/);
   });
@@ -105,6 +105,27 @@ describe('buildTacticalCombatHint', () => {
     expect(hint?.detail).toMatch(/can reach melee/);
   });
 
+  it('interpolates spell name in Czech tactical summary', () => {
+    const csT = (key: string) => {
+      const map: Record<string, string> = {
+        'Combat hint short: cast {spell} at range': 'Můžeš použít {spell} i z této vzdálenosti.',
+        'Wait for the enemy turn.': 'Počkej na tah nepřítele.',
+      };
+      return map[key] ?? key;
+    };
+    const wizard: Character = {
+      ...base,
+      character_class: 'wizard',
+      combat_tactics: {
+        ...base.combat_tactics!,
+        spells: [{ name: 'Fire Bolt', range_ft: 120, can_cast: true }],
+      },
+    };
+    const hint = buildTacticalCombatHint(wizard, 'cs', csT, [fireBoltSpell]);
+    expect(hint?.summary).toMatch(/Můžeš použít .+ i z této vzdálenosti\./);
+    expect(hint?.summary).not.toContain('{spell}');
+  });
+
   it('recommends spell only when API can_cast and catalog modeled', () => {
     const wizard: Character = {
       ...base,
@@ -115,7 +136,7 @@ describe('buildTacticalCombatHint', () => {
       },
     };
     const hint = buildTacticalCombatHint(wizard, 'en', identityT, [fireBoltSpell]);
-    expect(hint?.summary).toMatch(/Combat hint short: cast at range/);
+    expect(hint?.summary).toBe('Combat hint short: cast Fire Bolt at range');
     expect(hint?.detail).toMatch(/cast Fire Bolt at range/i);
   });
 
