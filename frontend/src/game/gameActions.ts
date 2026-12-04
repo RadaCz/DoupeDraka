@@ -388,6 +388,14 @@ export function playActionChips(
       push(suggestion.interaction_id, suggestion.label_key, suggestion.action);
       added += 1;
     }
+    const questTravel = resolveQuestTravelAction(character, locations, t);
+    if (questTravel) {
+      push(`quest-travel-${questTravel.action}`, questTravel.label, questTravel.action);
+    }
+    const npcTalk = resolveNpcTalkAction(character, t);
+    if (npcTalk) {
+      push(npcTalk.action, npcTalk.label, npcTalk.action);
+    }
   } else {
     const npcTalk = resolveNpcTalkAction(character, t);
     if (npcTalk) push(npcTalk.action, npcTalk.label, npcTalk.action);

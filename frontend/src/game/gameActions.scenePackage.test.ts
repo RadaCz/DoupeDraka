@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { playActionChips } from './gameActions';
-import type { Character, ScenePackage } from '../types';
+import type { Character, LocationReference, ScenePackage } from '../types';
 import { characterStub } from '../test/characterStub';
 
 const t = (s: string) => s;
@@ -98,6 +98,129 @@ describe('playActionChips scene package slice', () => {
     const chips = playActionChips(character, [], [], t, false, false);
     expect(chips.some(c => c.key === 'explore')).toBe(true);
     expect(chips.some(c => c.key === 'vault.free_prisoner')).toBe(false);
+  });
+
+  const shrineCorridorGraph: LocationReference[] = [
+    { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market', 'The Sunken Corridor'] },
+    { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+  ];
+
+  const vaultCryptGraph: LocationReference[] = [
+    { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'] },
+    {
+      name: 'The Vault of Echoes',
+      connections: ['The Sunken Corridor', "The Bell Warden's Pit", 'The Forgotten Crypt'],
+    },
+    {
+      name: 'The Sunken Corridor',
+      connections: ['The Shrine of the Forgotten', 'The Vault of Echoes', 'The Underground River'],
+    },
+  ];
+
+  const cryptPkg = pkgFor('The Forgotten Crypt', [
+    {
+      interaction_id: 'crypt.inspect_sarcophagus',
+      label_key: 'Inspect the sarcophagus',
+      action: 'inspect the cracked sarcophagus',
+      priority: 80,
+    },
+    {
+      interaction_id: 'explore.survey',
+      label_key: 'Survey the area',
+      action: 'search The Forgotten Crypt',
+      priority: 10,
+    },
+  ]);
+
+  it('includes quest travel to Goblin Market while scene package is active at shrine', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'shrine.inspect_bowl',
+          label_key: 'Inspect the offering bowl',
+          action: 'inspect the offering bowl',
+          priority: 60,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineCorridorGraph, t, false, false);
+    expect(chips.some(c => c.action === 'travel to The Goblin Market')).toBe(true);
+    expect(chips.some(c => c.key === 'travel')).toBe(true);
+  });
+
+  it('does not duplicate Caldus talk when scene package already offers it', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'shrine.talk_caldus_bell',
+          label_key: 'Talk to Caldus',
+          action: 'talk to Caldus about the shrine bell',
+          priority: 100,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineCorridorGraph, t, false, false);
+    const caldus = chips.filter(c => c.action === 'talk to Caldus about the shrine bell');
+    expect(caldus.length).toBe(1);
+  });
+
+  it('keeps crypt scene package chips without spurious NPC talk during bell quest', () => {
+    const character = stub({
+      location: 'The Forgotten Crypt',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: cryptPkg,
+    });
+    const chips = playActionChips(character, [], vaultCryptGraph, t, false, false);
+    expect(chips.some(c => c.key === 'crypt.inspect_sarcophagus')).toBe(true);
+    expect(chips.some(c => c.action === 'inspect the cracked sarcophagus')).toBe(true);
+    expect(chips.filter(c => /talk to Caldus|ask Nib/i.test(c.action ?? '')).length).toBe(0);
+    expect(chips.some(c => c.key === 'travel')).toBe(true);
+  });
+
+  it('keeps vault scene package chips when quest objective is already at the vault', () => {
+    const character = stub({
+      location: 'The Vault of Echoes',
+      quest_flags: {
+        bell_quest_complete: true,
+        vault_hint_given: true,
+        vault_unlocked: true,
+      },
+      scene_package: pkgFor('The Vault of Echoes', [
+        {
+          interaction_id: 'vault.echo_shard_weakness',
+          label_key: 'Use echo shard on the bells',
+          action: 'use echo shard on the bells',
+          priority: 80,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Vault of Echoes',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], vaultCryptGraph, t, false, false);
+    expect(chips.some(c => c.action === 'use echo shard on the bells')).toBe(true);
+    expect(chips.some(c => c.action === 'search The Vault of Echoes')).toBe(true);
+    expect(chips.filter(c => c.action === 'travel to The Vault of Echoes').length).toBe(0);
+    expect(chips.filter(c => /talk to Caldus/i.test(c.action ?? '')).length).toBe(0);
+    expect(chips.some(c => c.key === 'travel')).toBe(true);
   });
 
   it('still exposes travel after scene package suggestions', () => {
