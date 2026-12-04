@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest';
+import type { Character } from '../types';
+import {
+  bellWardenPreparations,
+  inventoryAdventureCallout,
+  nibBargainOutcome,
+  optionalLeads,
+} from './adventureChronicle';
+
+function hero(overrides: Partial<Character> = {}): Character {
+  return {
+    id: '1',
+    name: 'Hero',
+    level: 2,
+    location: 'The Goblin Market',
+    inventory: [],
+    quest_flags: {},
+    ...overrides,
+  } as Character;
+}
+
+describe('adventureChronicle optional leads', () => {
+  it('hides bandit evidence until discovery', () => {
+    expect(optionalLeads(hero())).toEqual([]);
+  });
+
+  it('shows actionable Nib lead with ledger before bargain', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: { bandit_shrine_evidence: true },
+        inventory: ['Shrine goods ledger'],
+      }),
+    );
+    expect(leads.some(l => l.id === 'lead.bandit_evidence' && l.status === 'actionable')).toBe(true);
+  });
+
+  it('marks bandit lead complete after Caldus briefing', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: {
+          bandit_shrine_evidence: true,
+          vault_briefed_bandits: true,
+        },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.bandit_evidence');
+    expect(lead?.status).toBe('complete');
+  });
+
+  it('hides crypt relic until sarcophagus inspected', () => {
+    expect(optionalLeads(hero({ quest_flags: { crypt_relic_claimed: false } }))).toEqual([]);
+  });
+});
+
+describe('adventureChronicle preparations', () => {
+  it('shows Caldus ledger prep when actionable', () => {
+    const prep = bellWardenPreparations(
+      hero({
+        inventory: ['Shrine goods ledger'],
+        quest_flags: {
+          bell_quest_complete: true,
+          vault_hint_given: true,
+          bandit_shrine_evidence: true,
+        },
+      }),
+    );
+    expect(prep.some(p => p.id === 'prep.caldus_ledger' && p.status === 'actionable')).toBe(true);
+  });
+
+  it('shows consumed Caldus prep after Bell Chorus spend', () => {
+    const prep = bellWardenPreparations(
+      hero({
+        quest_flags: {
+          bell_quest_complete: true,
+          vault_briefed_bandits: true,
+          vault_briefed_bandits_spent: true,
+        },
+      }),
+    );
+    expect(prep.find(p => p.id === 'prep.caldus_ledger')?.status).toBe('consumed');
+  });
+
+  it('echo shard states stay accurate', () => {
+    const pending = bellWardenPreparations(
+      hero({
+        inventory: ['Echo shard'],
+        quest_flags: { bell_quest_complete: true, vault_hint_given: true },
+      }),
+    );
+    expect(pending.find(p => p.id === 'prep.echo_shard')?.status).toBe('actionable');
+
+    const ready = bellWardenPreparations(
+      hero({
+        quest_flags: {
+          bell_quest_complete: true,
+          vault_hint_given: true,
+          warden_bell_weakness: true,
+        },
+      }),
+    );
+    expect(ready.find(p => p.id === 'prep.echo_shard')?.status).toBe('complete');
+
+    const spent = bellWardenPreparations(
+      hero({
+        quest_flags: {
+          bell_quest_complete: true,
+          vault_hint_given: true,
+          warden_bell_weakness: true,
+          warden_bell_weakness_spent: true,
+        },
+      }),
+    );
+    expect(spent.find(p => p.id === 'prep.echo_shard')?.status).toBe('consumed');
+  });
+});
+
+describe('nibBargainOutcome', () => {
+  it('tracks gold, available discount, and consumed discount', () => {
+    expect(nibBargainOutcome({ nib_ledger_bargain_gold: true })).toBe('gold');
+    expect(
+      nibBargainOutcome({
+        nib_ledger_bargain_discount: true,
+        nib_ledger_discount_available: true,
+      }),
+    ).toBe('discount_available');
+    expect(
+      nibBargainOutcome({
+        nib_ledger_bargain_discount: true,
+        nib_ledger_discount_consumed: true,
+      }),
+    ).toBe('discount_consumed');
+  });
+});
+
+describe('inventoryAdventureCallout', () => {
+  it('shows ledger callouts and Caldus hint when eligible', () => {
+    const text = inventoryAdventureCallout(
+      hero({
+        inventory: ['Shrine goods ledger'],
+        quest_flags: {
+          bandit_shrine_evidence: true,
+          bell_quest_complete: true,
+          vault_hint_given: true,
+        },
+      }),
+      'Shrine goods ledger',
+    );
+    expect(text).toMatch(/Goblin Market|Nib/i);
+    expect(text).toMatch(/Caldus/i);
+  });
+
+  it('removes echo shard callout after weakness revealed', () => {
+    expect(
+      inventoryAdventureCallout(
+        hero({ quest_flags: { warden_bell_weakness: true } }),
+        'Echo shard',
+      ),
+    ).toBeNull();
+  });
+});

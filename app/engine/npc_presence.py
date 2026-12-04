@@ -92,7 +92,11 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
                     ("Paid the hero 5 gp to bury the Shrine goods ledger scandal.",),
                 ),
                 (
-                    ("nib_ledger_discount_available",),
+                    ("nib_ledger_bargain_discount", "nib_ledger_discount_consumed"),
+                    ("Honored the hero's one-time 5 gp healing potion discount after the ledger bargain.",),
+                ),
+                (
+                    ("nib_ledger_bargain_discount", "nib_ledger_discount_available"),
                     ("Owes the hero a one-time 5 gp discount on a healing potion after the ledger bargain.",),
                 ),
             ),

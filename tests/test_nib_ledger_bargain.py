@@ -19,12 +19,15 @@ from app.engine.economy_balance import (
 from app.engine.encounters import build_monster
 from app.engine.models import CharacterState
 from app.engine.nib_ledger_bargain import (
+    FLAG_NIB_LEDGER_BARGAIN_DISCOUNT,
     FLAG_NIB_LEDGER_BARGAIN_GOLD,
     FLAG_NIB_LEDGER_BARGAIN_RESOLVED,
     FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE,
+    FLAG_NIB_LEDGER_DISCOUNT_CONSUMED,
     NIB_LEDGER_COMPENSATION_GP,
     NIB_LEDGER_POTION_DISCOUNT_GP,
     nib_ledger_bargain_eligible,
+    try_nib_ledger_bargain,
 )
 from app.engine.saving_throws import SavingThrowResult
 from app.engine.service import GameEngine
@@ -99,6 +102,7 @@ def test_discount_entitlement_and_consumption():
     gold0 = hero.gold
     first, _ = game.resolve_action(hero, DISCOUNT_ACTION, None)
     assert first.state_changed
+    assert hero.quest_flags.get(FLAG_NIB_LEDGER_BARGAIN_DISCOUNT)
     assert hero.quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE)
     assert not hero.quest_flags.get(FLAG_NIB_LEDGER_BARGAIN_GOLD)
     assert hero.gold == gold0
@@ -112,6 +116,8 @@ def test_discount_entitlement_and_consumption():
     ok, _ = game.resolve_action(hero, "buy healing potion", None)
     assert ok.state_changed
     assert not hero.quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE)
+    assert hero.quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED)
+    assert hero.quest_flags.get(FLAG_NIB_LEDGER_BARGAIN_DISCOUNT)
     assert healing_potion_price_gp(hero.quest_flags) == HEALING_POTION_PRICE_GP
 
 
@@ -210,6 +216,39 @@ def test_catalog_shows_discounted_price():
     hero.quest_flags[FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE] = True
     catalog = shop_catalog_message(hero)
     assert f"{HEALING_POTION_PRICE_GP - NIB_LEDGER_POTION_DISCOUNT_GP} gp" in catalog
+
+
+def test_discount_consumed_dialogue_not_gold_payment():
+    game, hero = _market_hero()
+    game.resolve_action(hero, DISCOUNT_ACTION, None)
+    hero.gold = healing_potion_price_gp(hero.quest_flags)
+    game.resolve_action(hero, "buy healing potion", None)
+    blob = encode_character_state(asdict(hero))
+    restored = CharacterState(**decode_character_state(blob))
+    reminder, _ = game.resolve_action(restored, "confront Nib with the bandit ledger", None)
+    joined = " ".join(reminder.events)
+    assert "honored" in joined.lower()
+    assert "paid you 5 gp" not in joined
+    repeat, _ = game.resolve_action(restored, "talk to Nib about the ledger", None)
+    assert "paid you 5 gp" not in " ".join(repeat.events)
+
+
+def test_gold_dialogue_distinct_from_discount():
+    game, hero = _market_hero()
+    game.resolve_action(hero, GOLD_ACTION, None)
+    reminder = try_nib_ledger_bargain(hero, "show Nib the bandit ledger")
+    assert reminder is not None
+    assert "5 gp" in " ".join(reminder.events)
+
+
+def test_legacy_discount_consumed_without_new_flags():
+    _, hero = _market_hero()
+    hero.quest_flags[FLAG_NIB_LEDGER_BARGAIN_RESOLVED] = True
+    hero.quest_flags.pop(FLAG_NIB_LEDGER_BARGAIN_GOLD, None)
+    hero.quest_flags.pop(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, None)
+    reminder = try_nib_ledger_bargain(hero, "talk to Nib about the ledger")
+    assert reminder is not None
+    assert "paid you 5 gp" not in " ".join(reminder.events)
 
 
 def test_flags_persist_through_encode_decode():

@@ -100,6 +100,83 @@
   margin-top: 14px;
 }
 
+.adventure-chronicle-section {
+  margin-top: 20px;
+}
+
+.adventure-chronicle-section-title {
+  margin: 0 0 10px;
+}
+
+.adventure-chronicle-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adventure-chronicle-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-deep) 90%, transparent);
+  border: 1px solid var(--border-subtle);
+}
+
+.adventure-chronicle-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 10px;
+  margin-bottom: 6px;
+}
+
+.adventure-chronicle-card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.adventure-chronicle-card-body {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--text) 90%, var(--muted));
+}
+
+.adventure-chronicle-status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.adventure-chronicle-status.status-actionable {
+  color: color-mix(in srgb, var(--accent-verb) 75%, var(--text));
+  border-color: color-mix(in srgb, var(--accent-verb) 35%, transparent);
+}
+
+.adventure-chronicle-status.status-complete {
+  color: color-mix(in srgb, var(--gold) 70%, var(--text));
+}
+
+.adventure-chronicle-status.status-consumed {
+  color: var(--muted);
+}
+
+.inventory-adventure-callout {
+  font-style: normal;
+  color: color-mix(in srgb, var(--accent-verb) 60%, var(--text));
+}
+
 .quest-learned-block {
   margin-top: 18px;
 }

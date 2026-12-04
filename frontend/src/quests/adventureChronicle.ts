@@ -1,0 +1,312 @@
+import type { Character } from '../types';
+
+export type ChronicleCardStatus = 'pending' | 'actionable' | 'complete' | 'consumed' | 'story';
+
+export type ChronicleCard = {
+  id: string;
+  titleKey: string;
+  bodyKey: string;
+  status: ChronicleCardStatus;
+  statusLabelKey: string;
+};
+
+const SHRINE_LEDGER = 'shrine goods ledger';
+const ECHO_SHARD = 'echo shard';
+
+const STATUS_LABEL: Record<ChronicleCardStatus, string> = {
+  pending: 'Pending',
+  actionable: 'Action available',
+  complete: 'Ready',
+  consumed: 'Used',
+  story: 'Story knowledge',
+};
+
+export function chronicleStatusLabel(status: ChronicleCardStatus): string {
+  return STATUS_LABEL[status];
+}
+
+export function hasInventoryItem(character: Character, label: string): boolean {
+  const needle = label.toLowerCase();
+  return (character.inventory ?? []).some(item => item.toLowerCase() === needle);
+}
+
+function caldusLedgerPrerequisites(flags: Record<string, boolean>): boolean {
+  return Boolean(
+    flags.bandit_shrine_evidence
+      && flags.bell_quest_complete
+      && (flags.vault_hint_given || flags.vault_unlocked),
+  );
+}
+
+export function nibBargainOutcome(flags: Record<string, boolean> = {}):
+  | 'none'
+  | 'gold'
+  | 'discount_available'
+  | 'discount_consumed' {
+  if (flags.nib_ledger_bargain_gold) return 'gold';
+  if (flags.nib_ledger_bargain_discount) {
+    if (flags.nib_ledger_discount_consumed || !flags.nib_ledger_discount_available) {
+      return 'discount_consumed';
+    }
+    return 'discount_available';
+  }
+  if (flags.nib_ledger_bargain_resolved && !flags.nib_ledger_bargain_gold) {
+    return 'discount_consumed';
+  }
+  return 'none';
+}
+
+function banditEvidenceLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
+  if (!flags.bandit_shrine_evidence) return null;
+
+  const ledger = hasInventoryItem(character, SHRINE_LEDGER);
+  const nibOutcome = nibBargainOutcome(flags);
+  const caldusReady = caldusLedgerPrerequisites(flags);
+  const caldusDone = Boolean(flags.vault_briefed_bandits);
+
+  if (caldusDone) {
+    return {
+      id: 'lead.bandit_evidence',
+      titleKey: 'Stolen shrine goods',
+      bodyKey: 'Caldus studied the ledger — the shrine briefing for the Bell Chorus is recorded below.',
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+
+  let bodyKey =
+    'You secured proof that bandits fenced stolen shrine goods. The ledger in your pack is evidence.';
+  if (ledger && nibOutcome === 'none') {
+    bodyKey =
+      'You carry proof and the Shrine goods ledger. Confront Nib at the Goblin Market to settle the theft.';
+  } else if (nibOutcome === 'discount_available') {
+    bodyKey =
+      'Nib owes you a one-time healing potion discount. The ledger remains evidence you can still show Caldus.';
+  } else if (nibOutcome === 'discount_consumed') {
+    bodyKey =
+      'Nib honored your potion discount. Keep the ledger — Caldus can still study it for the Vault.';
+  } else if (nibOutcome === 'gold') {
+    bodyKey =
+      'Nib paid you 5 gp to bury the scandal. The ledger still documents the theft for Caldus.';
+  }
+  if (ledger && caldusReady && !caldusDone) {
+    bodyKey += ' Present the ledger to Caldus at the Shrine when you are ready.';
+  }
+
+  const actionable = (ledger && nibOutcome === 'none') || (ledger && caldusReady && !caldusDone);
+
+  return {
+    id: 'lead.bandit_evidence',
+    titleKey: 'Stolen shrine goods',
+    bodyKey,
+    status: actionable ? 'actionable' : 'story',
+    statusLabelKey: actionable ? STATUS_LABEL.actionable : STATUS_LABEL.story,
+  };
+}
+
+function cryptRelicLead(flags: Record<string, boolean>): ChronicleCard | null {
+  if (flags.crypt_relic_claimed) {
+    return {
+      id: 'lead.crypt_relic',
+      titleKey: 'Forgotten Crypt relic',
+      bodyKey: 'You claimed the echo-touched relic and secured the shard from the sarcophagus.',
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+  if (!flags.crypt_sarcophagus_inspected) return null;
+  return {
+    id: 'lead.crypt_relic',
+    titleKey: 'Forgotten Crypt relic',
+    bodyKey:
+      'The sarcophagus yielded a lead. Investigate further in the Forgotten Crypt to secure the relic.',
+    status: 'actionable',
+    statusLabelKey: STATUS_LABEL.actionable,
+  };
+}
+
+function vaultPrisonerLead(flags: Record<string, boolean>): ChronicleCard | null {
+  if (flags.mc_freed_prisoner) {
+    return {
+      id: 'lead.vault_prisoner',
+      titleKey: 'Vault prisoner',
+      bodyKey: 'You freed the chained scribe in the Vault of Echoes.',
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+  if (flags.mc_abandoned_prisoner) {
+    return {
+      id: 'lead.vault_prisoner',
+      titleKey: 'Vault prisoner',
+      bodyKey: 'You left the chained figure in the Vault of Echoes.',
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+  if (!flags.mc_captive_seen) return null;
+  return {
+    id: 'lead.vault_prisoner',
+    titleKey: 'Vault prisoner',
+    bodyKey:
+      'A hooded prisoner is chained in the Vault of Echoes. Free them or move on — the choice is still open at the vault.',
+    status: 'actionable',
+    statusLabelKey: STATUS_LABEL.actionable,
+  };
+}
+
+export function optionalLeads(character: Character): ChronicleCard[] {
+  const flags = character.quest_flags ?? {};
+  const cards = [
+    banditEvidenceLead(character, flags),
+    cryptRelicLead(flags),
+    vaultPrisonerLead(flags),
+  ].filter((card): card is ChronicleCard => Boolean(card));
+  return cards;
+}
+
+export function bellWardenPreparations(character: Character): ChronicleCard[] {
+  const flags = character.quest_flags ?? {};
+  const onVaultPath = Boolean(
+    flags.bell_quest_complete && (flags.vault_hint_given || flags.vault_unlocked || flags.vault_briefed_bandits),
+  );
+  if (!onVaultPath && !flags.chapter_one_complete) {
+    return [];
+  }
+
+  const cards: ChronicleCard[] = [];
+
+  if (flags.vault_briefed_bandits) {
+    if (flags.vault_briefed_bandits_spent) {
+      cards.push({
+        id: 'prep.caldus_ledger',
+        titleKey: 'Caldus and the bandit ledger',
+        bodyKey:
+          'You used Caldus’s Bell Chorus coaching — the first Wisdom save against the chorus was at DC 11 instead of 13.',
+        status: 'consumed',
+        statusLabelKey: STATUS_LABEL.consumed,
+      });
+    } else {
+      cards.push({
+        id: 'prep.caldus_ledger',
+        titleKey: 'Caldus and the bandit ledger',
+        bodyKey:
+          'Bell Chorus preparation — the first Wisdom save DC is reduced from 13 to 11 (one use during the Bell Warden fight).',
+        status: 'complete',
+        statusLabelKey: STATUS_LABEL.complete,
+      });
+    }
+  } else if (caldusLedgerPrerequisites(flags) && hasInventoryItem(character, SHRINE_LEDGER)) {
+    cards.push({
+      id: 'prep.caldus_ledger',
+      titleKey: 'Caldus and the bandit ledger',
+      bodyKey:
+        'Show Caldus the bandit ledger at the Shrine — he may reveal how to resist the Bell Chorus more easily.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    });
+  }
+
+  if (flags.warden_bell_weakness) {
+    if (flags.warden_bell_weakness_spent) {
+      cards.push({
+        id: 'prep.echo_shard',
+        titleKey: 'Echo shard insight',
+        bodyKey:
+          'You spent the shard’s insight — your first attack against the Bell Warden already had advantage.',
+        status: 'consumed',
+        statusLabelKey: STATUS_LABEL.consumed,
+      });
+    } else {
+      cards.push({
+        id: 'prep.echo_shard',
+        titleKey: 'Echo shard insight',
+        bodyKey:
+          'The consumed shard mapped a flaw in the Warden’s bells — your first attack against the Bell Warden has advantage.',
+        status: 'complete',
+        statusLabelKey: STATUS_LABEL.complete,
+      });
+    }
+  } else if (hasInventoryItem(character, ECHO_SHARD)) {
+    cards.push({
+      id: 'prep.echo_shard',
+      titleKey: 'Echo shard',
+      bodyKey:
+        'At the Vault of Echoes, use the echo shard once to reveal the Bell Warden’s bell weakness (the shard is consumed).',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    });
+  }
+
+  if (flags.mc_freed_prisoner) {
+    cards.push({
+      id: 'prep.freed_prisoner',
+      titleKey: 'Freed vault scribe',
+      bodyKey:
+        'The scribe you freed still echoes through the vault — a one-time opening that interferes with the Bell Warden’s reaction in round one.',
+      status: flags.chapter_one_complete ? 'consumed' : 'complete',
+      statusLabelKey: flags.chapter_one_complete ? STATUS_LABEL.consumed : STATUS_LABEL.complete,
+    });
+  }
+
+  if (flags.mc_abandoned_prisoner) {
+    cards.push({
+      id: 'prep.abandoned_prisoner',
+      titleKey: 'Abandoned prisoner',
+      bodyKey:
+        'Guilt over the chained prisoner sharpens Vault hazards — Wisdom saves there are 2 harder (DC +2) where the falling stones trap applies.',
+      status: 'story',
+      statusLabelKey: STATUS_LABEL.story,
+    });
+  }
+
+  if (flags.sage_vault_toll_lore) {
+    cards.push({
+      id: 'prep.sage_lore',
+      titleKey: 'Sage research',
+      bodyKey:
+        'You know what to watch for when the Bell Chorus rings — story knowledge that helps you brace mentally (it does not change save DCs on its own).',
+      status: 'story',
+      statusLabelKey: STATUS_LABEL.story,
+    });
+  }
+
+  return cards;
+}
+
+export function inventoryAdventureCallout(character: Character, itemLabel: string): string | null {
+  const flags = character.quest_flags ?? {};
+  const key = itemLabel.toLowerCase();
+
+  if (key === SHRINE_LEDGER) {
+    if (!flags.bandit_shrine_evidence) return null;
+    const parts: string[] = [
+      'Evidence of stolen shrine goods carried from the bandit camp.',
+    ];
+    const nib = nibBargainOutcome(flags);
+    if (nib === 'none') {
+      parts.push('You can confront Nib with it at the Goblin Market.');
+    } else if (nib === 'discount_available') {
+      parts.push('Nib still owes your one-time potion discount; the ledger remains yours.');
+    } else if (nib === 'discount_consumed') {
+      parts.push('Nib honored your discount; the ledger is still valid evidence.');
+    } else if (nib === 'gold') {
+      parts.push('Nib paid you gold, but the ledger still documents the theft.');
+    }
+    if (caldusLedgerPrerequisites(flags) && !flags.vault_briefed_bandits) {
+      parts.push('You can also present it to Caldus at the Shrine for Bell Chorus insight.');
+    }
+    return parts.join(' ');
+  }
+
+  if (key === ECHO_SHARD) {
+    if (flags.warden_bell_weakness) {
+      return null;
+    }
+    return (
+      'Has a special use in the Vault of Echoes — resonate with the bells once to reveal the Bell Warden’s weakness (consumes the shard).'
+    );
+  }
+
+  return null;
+}

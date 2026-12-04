@@ -595,8 +595,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Gossip still circles the stolen shrine brass.")
         if flags.get("nib_ledger_bargain_gold"):
             facts.append("Nib already paid you for the bandit ledger — the stall feels colder toward you.")
-        elif flags.get("nib_ledger_discount_available"):
-            facts.append("Nib owes you a one-time markdown on a healing potion after the ledger confrontation.")
+        elif flags.get("nib_ledger_bargain_discount"):
+            if flags.get("nib_ledger_discount_consumed") or not flags.get("nib_ledger_discount_available"):
+                facts.append(
+                    "Nib already honored your one-time potion discount after the ledger confrontation."
+                )
+            else:
+                facts.append("Nib owes you a one-time markdown on a healing potion after the ledger confrontation.")
+        elif flags.get("nib_ledger_bargain_resolved") and not flags.get("nib_ledger_bargain_gold"):
+            facts.append("Nib already honored your one-time potion discount after the ledger confrontation.")
         elif flags.get("bandit_shrine_evidence"):
             facts.append("You carry proof that shrine goods moved through this market.")
     elif character.location == RIVER:

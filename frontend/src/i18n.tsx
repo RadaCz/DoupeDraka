@@ -1133,6 +1133,73 @@ const cs: Record<string, string> = {
   'Rewards & consequences': 'Odměny a následky',
   'Rolls and outcomes': 'Hody a výsledky',
   'What you have learned': 'Co už víš',
+  'Optional leads': 'Volitelné stopy',
+  'Preparation for the Bell Warden': 'Příprava na Strážce zvonu',
+  Pending: 'Čeká',
+  'Action available': 'Lze jednat',
+  Used: 'Použito',
+  'Story knowledge': 'Znalost příběhu',
+  'Stolen shrine goods': 'Ukradené svatynní zboží',
+  'You secured proof that bandits fenced stolen shrine goods. The ledger in your pack is evidence.':
+    'Máš důkaz, že bandité prodávali ukradené svatynní zboží. Účetní kniha v batohu je důkaz.',
+  'You carry proof and the Shrine goods ledger. Confront Nib at the Goblin Market to settle the theft.':
+    'Neseš důkaz i Účetní knihu svatynního zboží. Na Gobliním tržišti konfrontuj Niba kvůli krádeži.',
+  'Nib owes you a one-time healing potion discount. The ledger remains evidence you can still show Caldus.':
+    'Nib ti dluží jednorázovou slevu na lektvar. Kniha zůstává důkazem pro Calda.',
+  'Nib honored your potion discount. Keep the ledger — Caldus can still study it for the Vault.':
+    'Nib splnil slevu na lektvar. Kniha zůstává — Caldus z ní může čerpat pro Kryptu.',
+  'Nib paid you 5 gp to bury the scandal. The ledger still documents the theft for Caldus.':
+    'Nib ti zaplatil 5 zl. za umlčení skandálu. Kniha stále dokumentuje krádež pro Calda.',
+  'Caldus studied the ledger — the shrine briefing for the Bell Chorus is recorded below.':
+    'Caldus knihu prostudoval — návod ke Sboru zvonů je zaznamenán níže.',
+  'Forgotten Crypt relic': 'Relikvie zapomenuté krypty',
+  'You claimed the echo-touched relic and secured the shard from the sarcophagus.':
+    'Získal jsi relikvii dotčenou ozvěnou a střep ze sarkofágu.',
+  'The sarcophagus yielded a lead. Investigate further in the Forgotten Crypt to secure the relic.':
+    'Sarkofág dal stopu. V Zapomenuté kryptě pokračuj v pátrání, abys relikvii zajistil.',
+  'Vault prisoner': 'Vězeň v kryptě',
+  'You freed the chained scribe in the Vault of Echoes.': 'Osvobodil jsi spoutaného písaře v Komnatě ozvěn.',
+  'You left the chained figure in the Vault of Echoes.': 'Nechal jsi spoutanou postavu v Komnatě ozvěn.',
+  'A hooded prisoner is chained in the Vault of Echoes. Free them or move on — the choice is still open at the vault.':
+    'V Komnatě ozvěn je spoutaný vězeň. Osvoboď ho, nebo jdi dál — volba je stále otevřená v kryptě.',
+  'Caldus and the bandit ledger': 'Caldus a banditská kniha',
+  'You used Caldus’s Bell Chorus coaching — the first Wisdom save against the chorus was at DC 11 instead of 13.':
+    'Využil jsi Caldusovo vedení ke Sboru zvonů — první záchrana Moudrostí byla DC 11 místo 13.',
+  'Bell Chorus preparation — the first Wisdom save DC is reduced from 13 to 11 (one use during the Bell Warden fight).':
+    'Příprava ke Sboru zvonů — první DC záchrany Moudrostí je sníženo z 13 na 11 (jednou při boji se Strážcem zvonu).',
+  'Show Caldus the bandit ledger at the Shrine — he may reveal how to resist the Bell Chorus more easily.':
+    'Ukaž Caldovi banditskou knihu ve svatyni — může prozradit, jak snáze odolat Sboru zvonů.',
+  'Echo shard insight': 'Vhled ze střepu ozvěny',
+  'You spent the shard’s insight — your first attack against the Bell Warden already had advantage.':
+    'Vhled ze střepu je utracen — tvůj první útok proti Strážci zvonu už měl výhodu.',
+  'The consumed shard mapped a flaw in the Warden’s bells — your first attack against the Bell Warden has advantage.':
+    'Spotřebovaný střep odhalil vadu ve zvonech Strážce — první útok proti Strážci zvonu má výhodu.',
+  'Echo shard': 'Střep ozvěny',
+  'At the Vault of Echoes, use the echo shard once to reveal the Bell Warden’s bell weakness (the shard is consumed).':
+    'V Komnatě ozvěn jednou použij střep ozvěny a odhal slabost zvonů Strážce (střep se spotřebuje).',
+  'Freed vault scribe': 'Osvobozený písař z krypty',
+  'The scribe you freed still echoes through the vault — a one-time opening that interferes with the Bell Warden’s reaction in round one.':
+    'Osvobozený písař stále rezonuje v kryptě — jednorázová výhoda, která v 1. kole ruší reakci Strážce zvonu.',
+  'Abandoned prisoner': 'Opomenutý vězeň',
+  'Guilt over the chained prisoner sharpens Vault hazards — Wisdom saves there are 2 harder (DC +2) where the falling stones trap applies.':
+    'Vina z opuštěného vězně zpřísní pasti v kryptě — záchrany Moudrostí tam jsou o 2 těžší (DC +2), kde platí past padajících kamenů.',
+  'Sage research': 'Výzkum mudrce',
+  'You know what to watch for when the Bell Chorus rings — story knowledge that helps you brace mentally (it does not change save DCs on its own).':
+    'Víš, na co si dát pozor při Sboru zvonů — znalost příběhu, která pomůže psychicky (sama o sobě nemění DC záchran).',
+  'Evidence of stolen shrine goods carried from the bandit camp.':
+    'Důkaz ukradeného svatynního zboží z banditského tábora.',
+  'You can confront Nib with it at the Goblin Market.':
+    'Na Gobliním tržišti s ní můžeš konfrontovat Niba.',
+  'Nib still owes your one-time potion discount; the ledger remains yours.':
+    'Nib stále dluží jednorázovou slevu na lektvar; kniha zůstává u tebe.',
+  'Nib honored your discount; the ledger is still valid evidence.':
+    'Nib slevu splnil; kniha je stále platný důkaz.',
+  'Nib paid you gold, but the ledger still documents the theft.':
+    'Nib ti zaplatil zlato, ale kniha stále dokumentuje krádež.',
+  'You can also present it to Caldus at the Shrine for Bell Chorus insight.':
+    'Můžeš ji také předložit Caldovi ve svatyni kvůli vhledu ke Sboru zvonů.',
+  'Has a special use in the Vault of Echoes — resonate with the bells once to reveal the Bell Warden’s weakness (consumes the shard).':
+    'Má zvláštní použití v Komnatě ozvěn — jednou rezonuj se zvony a odhal slabost Strážce zvonu (střep se spotřebuje).',
   'From your journal': 'Z deníku',
   'Full journal': 'Celý deník',
   'Open map': 'Otevřít mapu',

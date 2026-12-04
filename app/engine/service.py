@@ -1284,10 +1284,13 @@ class GameEngine:
         character.inventory.append(listing.inventory_label)
         sync_item_instances(character)
         if listing.key == "healing_potion":
-            from .nib_ledger_bargain import FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE
+            from .nib_ledger_bargain import (
+                FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE,
+                FLAG_NIB_LEDGER_DISCOUNT_CONSUMED,
+            )
 
             if character.quest_flags.pop(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, None):
-                pass
+                character.quest_flags[FLAG_NIB_LEDGER_DISCOUNT_CONSUMED] = True
         return TurnResult(
             action,
             [f"You buy {listing.shelf_name} from Nib for {price_gp} gp."],

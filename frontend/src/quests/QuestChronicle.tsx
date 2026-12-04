@@ -10,6 +10,7 @@ import {
   questObjectiveWhy,
   questStakesMessage,
 } from './questStory';
+import { bellWardenPreparations, optionalLeads } from './adventureChronicle';
 
 export function QuestChronicle({
   character,
@@ -38,6 +39,22 @@ export function QuestChronicle({
   const sideComplete = sideQuest ? Boolean(flags[sideQuest.reward_flag]) : false;
   const atNextLocation = active?.location && character.location === active.location;
   const journalSnippets = questJournalSnippets(journalEvents);
+  const leads = optionalLeads(character);
+  const preparations = bellWardenPreparations(character);
+
+  const renderChronicleCards = (cards: ReturnType<typeof optionalLeads>, sectionId: string) => (
+    <ul className="adventure-chronicle-list" aria-labelledby={sectionId}>
+      {cards.map(card => (
+        <li key={card.id} className={`adventure-chronicle-card status-${card.status}`}>
+          <div className="adventure-chronicle-card-head">
+            <h3 className="adventure-chronicle-card-title">{t(card.titleKey)}</h3>
+            <span className={`adventure-chronicle-status status-${card.status}`}>{t(card.statusLabelKey)}</span>
+          </div>
+          <p className="adventure-chronicle-card-body">{t(card.bodyKey)}</p>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <>
@@ -88,6 +105,22 @@ export function QuestChronicle({
         </article>
       )}
       {teaser && <p className="quest-teaser">{t(teaser)}</p>}
+      {leads.length > 0 && (
+        <section className="adventure-chronicle-section" aria-labelledby="quest-optional-leads-heading">
+          <h2 id="quest-optional-leads-heading" className="adventure-chronicle-section-title eyebrow">
+            {t('Optional leads')}
+          </h2>
+          {renderChronicleCards(leads, 'quest-optional-leads-heading')}
+        </section>
+      )}
+      {preparations.length > 0 && (
+        <section className="adventure-chronicle-section" aria-labelledby="quest-boss-prep-heading">
+          <h2 id="quest-boss-prep-heading" className="adventure-chronicle-section-title eyebrow">
+            {t('Preparation for the Bell Warden')}
+          </h2>
+          {renderChronicleCards(preparations, 'quest-boss-prep-heading')}
+        </section>
+      )}
       {learned.length > 0 && (
         <section className="quest-learned-block">
           <p className="eyebrow">{t('What you have learned')}</p>

@@ -14,6 +14,7 @@ import {
   itemEquippedSlot,
   potionUseBlocked,
 } from './characterSheet';
+import { inventoryAdventureCallout } from '../quests/adventureChronicle';
 
 type Props = {
   character: Character;
@@ -63,6 +64,7 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
   const proficiencyBlock = activeLabel ? equipBlockReason(character, activeLabel) : null;
   const isPotion = activeLabel?.toLowerCase().includes('potion');
   const acHint = activeLabel ? armorImpactHint(character, activeLabel) : null;
+  const adventureCallout = activeLabel ? inventoryAdventureCallout(character, activeLabel) : null;
 
   const fire = (action: string) => {
     if (busy || !onInventoryAction || !action.trim()) return;
@@ -121,6 +123,9 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
             <h3 id="inventory-detail-title">{displayInventoryLabel(activeLabel, locale)}</h3>
             <p className="char-v2-item-type">{describeItemType(activeLabel, t)}</p>
             <p>{itemDetailDescription(activeLabel, t)}</p>
+            {adventureCallout && (
+              <p className="char-v2-item-note inventory-adventure-callout" role="note">{t(adventureCallout)}</p>
+            )}
             {acHint && <p className="inventory-stat-line">{t(acHint)}</p>}
             <p className="inventory-stat-line">
               {t('Armor class')}: <strong>{character.armor_class}</strong>

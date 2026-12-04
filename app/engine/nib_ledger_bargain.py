@@ -12,6 +12,8 @@ LEDGER_ITEM_LABEL = "Shrine goods ledger"
 FLAG_NIB_LEDGER_BARGAIN_RESOLVED = "nib_ledger_bargain_resolved"
 FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE = "nib_ledger_discount_available"
 FLAG_NIB_LEDGER_BARGAIN_GOLD = "nib_ledger_bargain_gold"
+FLAG_NIB_LEDGER_BARGAIN_DISCOUNT = "nib_ledger_bargain_discount"
+FLAG_NIB_LEDGER_DISCOUNT_CONSUMED = "nib_ledger_discount_consumed"
 
 NIB_LEDGER_COMPENSATION_GP = 5
 NIB_LEDGER_POTION_DISCOUNT_GP = 5
@@ -114,13 +116,28 @@ def _resolved_reminder(character: CharacterState, action: str) -> TurnResult | N
         return None
     if not (_mentions_nib(_fold(action)) and _ledger_context(_fold(action))):
         return None
-    if flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
+    if flags.get(FLAG_NIB_LEDGER_BARGAIN_GOLD):
+        msg = "Nib refuses to reopen the ledger bargain. He already paid you 5 gp for the ledger."
+    elif flags.get(FLAG_NIB_LEDGER_BARGAIN_DISCOUNT):
+        if flags.get(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED) or not flags.get(
+            FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE
+        ):
+            msg = (
+                "Nib reminds you that he already honored your one-time potion discount — "
+                "the ledger bargain is closed."
+            )
+        else:
+            msg = (
+                "Nib scowls but reminds you of your agreed potion discount — "
+                "buy a healing potion to use the one-time 5 gp markdown."
+            )
+    elif flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED):
         msg = (
-            "Nib scowls but reminds you of your agreed potion discount — "
-            "buy a healing potion to use the one-time 5 gp markdown."
+            "Nib reminds you that he already honored your one-time potion discount — "
+            "the ledger bargain is closed."
         )
     else:
-        msg = "Nib refuses to reopen the ledger bargain. He already paid what you demanded."
+        msg = "Nib refuses to reopen the ledger bargain."
     return TurnResult(action, [msg], False, costs_adventure_mana=False)
 
 
@@ -170,7 +187,9 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
         flags = character.quest_flags
         flags[FLAG_NIB_LEDGER_BARGAIN_RESOLVED] = True
         flags[FLAG_NIB_LEDGER_BARGAIN_GOLD] = True
+        flags.pop(FLAG_NIB_LEDGER_BARGAIN_DISCOUNT, None)
         flags.pop(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, None)
+        flags.pop(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED, None)
         character.gold += NIB_LEDGER_COMPENSATION_GP
         return TurnResult(
             action,
@@ -185,8 +204,10 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
     if _is_discount_choice(action):
         flags = character.quest_flags
         flags[FLAG_NIB_LEDGER_BARGAIN_RESOLVED] = True
+        flags[FLAG_NIB_LEDGER_BARGAIN_DISCOUNT] = True
         flags[FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE] = True
         flags.pop(FLAG_NIB_LEDGER_BARGAIN_GOLD, None)
+        flags.pop(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED, None)
         return TurnResult(
             action,
             [
