@@ -1,3 +1,5 @@
+export const E2E_API_BASE = 'http://127.0.0.1:8001';
+
 export const E2E_BOT_TOKEN = '123456:e2e-test-token';
 
 /** Telegram user ID bands (must not overlap between spec files in one run). */

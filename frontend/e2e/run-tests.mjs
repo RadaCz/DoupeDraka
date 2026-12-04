@@ -56,6 +56,7 @@ const PHASE_TIMEOUT_MS = {
   'e2e/combat-tiles-320-screenshots.spec.ts': 720_000,
   'e2e/combat-text-batch-2-screenshots.spec.ts': 720_000,
   'e2e-smoke': 600_000,
+  'e2e/adventure-chronicle-nib-discount.spec.ts': 240_000,
   visual: 180_000,
 };
 

@@ -6,8 +6,7 @@ import {
   waitForAdventureComposerReady,
   waitForGameScreenIdle,
 } from './telegram.ts';
-
-const E2E_API_BASE = 'http://127.0.0.1:8001';
+import { E2E_API_BASE } from './test-config.ts';
 const MELEE_REACH_FT = 5;
 
 function combatDistanceFt(state: CharacterSnapshot): number {
@@ -365,6 +364,31 @@ const LOCATION_WAIT: Record<string, RegExp> = {
   'The Bandit Camp': /Bandit Camp|Tábor banditů/i,
   'The Underground River': /Underground River|Podzemní řeka/i,
 };
+
+/** Goblin Market is reachable from the Shrine after Caldus accepts the bell quest. */
+export async function travelToGoblinMarketViaShrine(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Goblin Market']!.test(state.location ?? '')) {
+    return state;
+  }
+  if (!LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location ?? '')) {
+    if (!LOCATION_WAIT['The Sunken Corridor']!.test(state.location ?? '')) {
+      await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+    }
+    await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.bell_quest_accepted) {
+    await postGameAction(request, token, characterId, 'talk to Caldus about the shrine bell');
+    await waitForQuestFlag(request, token, characterId, 'bell_quest_accepted');
+  }
+  await travelToLocation(request, token, characterId, 'The Goblin Market');
+  return fetchCharacterState(request, token, characterId);
+}
 
 export async function travelToLocation(
   request: APIRequestContext,

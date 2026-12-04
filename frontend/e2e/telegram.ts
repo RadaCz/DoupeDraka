@@ -1,9 +1,7 @@
 import { createHmac } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect } from '@playwright/test';
-import { E2E_BOT_TOKEN } from './test-config.ts';
-
-const E2E_API_BASE = 'http://127.0.0.1:8001';
+import { E2E_API_BASE, E2E_BOT_TOKEN } from './test-config.ts';
 
 /** Bilingual patterns — E2E shares one browser context; `locale.spec` can leave `app_locale=cs`. */
 export const HOME_HEADING = /adventure awaits|dobrodružství čeká|welcome back|vítej zpět/i;
