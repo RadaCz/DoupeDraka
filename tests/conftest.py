@@ -82,6 +82,8 @@ _INTEGRATION_MODULES = frozenset(
         "test_sprint34_1_combat_reaction_simulation",
         "test_api_systems",
         "test_auth",
+        "test_e2e_hooks",
+        "test_dependency_pins",
         "test_engine",
         "test_quests_engine",
         "test_economy_balance",

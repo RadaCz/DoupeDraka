@@ -101,6 +101,46 @@ def test_e2e_identity_differs_from_uuid_only_seed():
     assert uuid_seed != stable_seed
 
 
+def test_e2e_harness_flee_fail_rogue_deterministic():
+    """Documented Playwright identity: E2E_RNG_SEED=27, tg+92, halfling rogue DEX 8."""
+    import random
+
+    from app.engine.class_features import mark_player_turn_start
+    from app.engine.combat_positioning import MELEE_REACH_FT
+    from app.engine.encounters import build_monster
+    from app.engine.rng_state import seed_for_character
+
+    from tests.test_engine import stats
+
+    e2e = 27
+    identity = build_e2e_rng_identity(776_000_092, "Flee Fail Rogue")
+    seed = seed_for_character("playwright-flee-fail", e2e, e2e_identity=identity)
+    engine = GameEngine(random.Random(seed))
+    hero = engine.create_character(
+        1,
+        "Flee Fail Rogue",
+        "halfling",
+        "rogue",
+        stats(dexterity=8, constitution=14),
+    )
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_round = 1
+    hero.combat_flags = {"action_used": False, "bonus_action_used": False, "reaction_used": False}
+    mark_player_turn_start(hero)
+    hero.combat_distance_ft = MELEE_REACH_FT
+    hero.combat_movement_remaining_ft = hero.speed
+    monster = build_monster("normal", "goblin")
+    result, after = engine.resolve_action(hero, "flee", monster)
+    assert result.state_changed
+    assert hero.in_combat
+    assert hero.combat_flags.get("action_used")
+    assert after is monster
+    joined = " ".join(result.events).casefold()
+    assert "fail to break away" in joined
+    assert "dc 10" in joined
+
+
 def test_parse_e2e_rng_base(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv("E2E_RNG_SEED", raising=False)
     assert parse_e2e_rng_base() is None

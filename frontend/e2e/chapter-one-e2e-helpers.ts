@@ -309,11 +309,8 @@ export async function startCellarCombat(
     await postGameAction(request, token, characterId, 'travel to The Whispering Cellar');
   }
 
-  if (!/skeleton/i.test(foePhrase)) {
-    await seedCellarGoblinCombat(request, token, characterId);
-    return;
-  }
-
+  const wantSkeleton = /skeleton/i.test(foePhrase);
+  if (wantSkeleton) {
   for (let attempt = 0; attempt < 16; attempt += 1) {
     state = await fetchCharacterState(request, token, characterId);
     if (state.in_combat && /skeleton/i.test(state.combatant?.name ?? '')) {
@@ -327,6 +324,17 @@ export async function startCellarCombat(
   state = await fetchCharacterState(request, token, characterId);
   expect(state.in_combat, 'Expected combat with an undead skeleton foe').toBeTruthy();
   expect(state.combatant?.name ?? '', 'Expected skeleton in encounter pool').toMatch(/skeleton/i);
+  } else {
+    for (let round = 0; round < 8; round += 1) {
+      state = await fetchCharacterState(request, token, characterId);
+      if (state.in_combat) break;
+      await postCombatAttack(request, token, characterId, foePhrase);
+    }
+    await expect.poll(async () => {
+      const probe = await fetchCharacterState(request, token, characterId);
+      return Boolean(probe.in_combat);
+    }, { timeout: 45_000 }).toBe(true);
+  }
 
   await resolvePendingReactionForE2E(request, token, characterId);
   await waitForPlayerCombatTurn(request, token, characterId);
@@ -342,6 +350,20 @@ export async function fetchCharacterState(
   });
   await expect(response).toBeOK();
   return response.json() as Promise<CharacterSnapshot>;
+}
+
+export async function fetchCharacterJournalText(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  limit = 8,
+): Promise<string> {
+  const response = await request.get(`${E2E_API_BASE}/characters/${characterId}/events?limit=${limit}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  await expect(response).toBeOK();
+  const rows = (await response.json()) as Array<{ result?: string }>;
+  return rows.map(row => row.result ?? '').join('\n');
 }
 
 /** After Sprint 25 economy, lone Action leaves player turn open when Bonus remains — close it like the UI. */
@@ -1640,6 +1662,7 @@ export async function completeVaultDescentViaEngine(
   request: APIRequestContext,
   token: string,
   characterId: string,
+  options?: { requireStoryAward?: boolean },
 ) {
   for (const step of ['travel to The Vault of Echoes']) {
     await postGameAction(request, token, characterId, step);
@@ -1660,7 +1683,9 @@ export async function completeVaultDescentViaEngine(
   }
   const final = await fetchCharacterState(request, token, characterId);
   expect(final.level, `Vault descent should reach L3+, got L${final.level}`).toBeGreaterThanOrEqual(3);
-  expect(final.quest_flags?.vault_first_descent_story_awarded).toBe(true);
+  if (options?.requireStoryAward !== false) {
+    expect(final.quest_flags?.vault_first_descent_story_awarded).toBe(true);
+  }
 }
 
 async function ensureAtBellWardenPit(

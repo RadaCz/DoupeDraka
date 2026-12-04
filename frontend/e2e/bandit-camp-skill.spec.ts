@@ -1,51 +1,23 @@
 import { expect, test } from '@playwright/test';
-import { fetchCharacterState, postGameAction } from './chapter-one-e2e-helpers.ts';
+import {
+  fetchCharacterState,
+  postGameAction,
+  travelToLocation,
+} from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
+import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
-async function ensureBanditEvidence(
-  request: import('@playwright/test').APIRequestContext,
-  token: string,
-  id: string,
-) {
-  for (const leg of [
-    'travel to The Sunken Corridor',
-    'travel to The Shrine of the Forgotten',
-    'travel to The Goblin Market',
-    'travel to The Bandit Camp',
-  ]) {
-    await postGameAction(request, token, id, leg);
-  }
-  await postGameAction(request, token, id, 'inspect the bounty notice');
-
-  for (let step = 0; step < 48; step += 1) {
-    const state = await fetchCharacterState(request, token, id);
-    if (state.quest_flags?.bandit_shrine_evidence) return state;
-
-    if (state.in_combat) {
-      await postGameAction(request, token, id, 'attack');
-      continue;
-    }
-
-    const flags = state.quest_flags ?? {};
-    if (!flags.bandit_stealth_challenge_done) {
-      await postGameAction(request, token, id, 'sneak past the bandit sentries');
-    } else if (!flags.bandit_social_challenge_done) {
-      await postGameAction(request, token, id, 'bluff the bandit captain');
-    } else {
-      await postGameAction(request, token, id, 'attack the bandit captain');
-    }
-  }
-
-  return fetchCharacterState(request, token, id);
-}
-
-test('Bandit Camp stealth challenge sets evidence via engine', async ({ request }, testInfo) => {
-  const telegramId = 777_000_000 + testInfo.workerIndex;
+/**
+ * Real graph travel + deterministic stealth success (E2E_RNG_SEED=27, tg banditCamp base).
+ */
+test('Bandit Camp: legal travel and stealth earns ledger evidence', async ({ request }, testInfo) => {
+  test.setTimeout(180_000);
+  const telegramId = E2E_TELEGRAM_ID.banditCamp + testInfo.workerIndex;
   const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
-  const response = await request.post('http://127.0.0.1:8001/characters', {
+  const response = await request.post(`${E2E_API_BASE}/characters`, {
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     data: {
-      name: 'Bandit E2E',
+      name: 'Bandit Evidence E2E',
       race: 'halfling',
       character_class: 'rogue',
       background: 'criminal',
@@ -57,11 +29,27 @@ test('Bandit Camp stealth challenge sets evidence via engine', async ({ request 
   expect(response.ok()).toBeTruthy();
   const { id } = await response.json() as { id: string };
 
-  const final = await ensureBanditEvidence(request, token, id);
-  expect(final.quest_flags?.bandit_shrine_evidence).toBe(true);
-  expect(
-    final.quest_flags?.bandit_stealth_challenge_done
-      || final.quest_flags?.bandit_social_challenge_done
-      || final.inventory?.includes('Shrine goods ledger'),
-  ).toBeTruthy();
+  await travelToLocation(request, token, id, 'The Sunken Corridor');
+  await travelToLocation(request, token, id, 'The Shrine of the Forgotten');
+  await travelToLocation(request, token, id, 'The Goblin Market');
+  await travelToLocation(request, token, id, 'The Bandit Camp');
+
+  let state = await fetchCharacterState(request, token, id);
+  expect(/Bandit Camp|Tábor banditů/i.test(state.location ?? '')).toBeTruthy();
+
+  await postGameAction(request, token, id, 'inspect the bounty notice');
+  await postGameAction(request, token, id, 'sneak past the bandit sentries');
+
+  state = await fetchCharacterState(request, token, id);
+  expect(state.quest_flags?.bandit_stealth_challenge_done).toBeTruthy();
+  expect(state.quest_flags?.bandit_shrine_evidence).toBeTruthy();
+  expect(state.inventory?.some(item => /shrine goods ledger/i.test(item))).toBeTruthy();
+
+  const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(verify.ok()).toBeTruthy();
+  const reloaded = await verify.json() as typeof state;
+  expect(reloaded.quest_flags?.bandit_shrine_evidence).toBeTruthy();
+  expect(reloaded.inventory?.some(item => /shrine goods ledger/i.test(item))).toBeTruthy();
 });

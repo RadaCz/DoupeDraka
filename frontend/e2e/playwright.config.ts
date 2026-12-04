@@ -106,6 +106,8 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         BOT_TOKEN: '123456:e2e-test-token',
+        E2E_HOOKS_ENABLED: 'true',
+        APP_ENVIRONMENT: 'test',
         DATABASE_URL: `sqlite+aiosqlite:///${databasePath}`,
         LLM_PROVIDER: 'fallback',
         AUTH_RATE_LIMIT: '240/minute',

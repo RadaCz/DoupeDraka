@@ -39,6 +39,8 @@ const child = spawn(
     env: {
       ...process.env,
       BOT_TOKEN: E2E_BOT_TOKEN,
+      E2E_HOOKS_ENABLED: 'true',
+      APP_ENVIRONMENT: 'test',
       DATABASE_URL: `sqlite+aiosqlite:///${databasePath}`,
       LLM_PROVIDER: 'fallback',
       AUTH_RATE_LIMIT: '240/minute',

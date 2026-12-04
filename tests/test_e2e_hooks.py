@@ -1,19 +1,161 @@
-"""E2E-only API hooks — must not exist in production configuration."""
+"""E2E-only API hooks — configuration gate and HTTP contract."""
 
 from __future__ import annotations
 
-import pytest
+import asyncio
+import uuid
 
-from app.api import e2e_hooks_enabled
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import update
+
+from app.api import E2E_TEST_BOT_TOKEN, app, e2e_hooks_enabled
+from app.db import CharacterRecord, Session, decode_character_state, encode_character_state, init_db
+from app.settings import get_settings
 
 pytestmark = pytest.mark.integration
 
 
-def test_cellar_combat_route_gated_by_e2e_hooks_flag(monkeypatch):
-    monkeypatch.setattr("app.api.get_settings", lambda: type("S", (), {"bot_token": "production"})())
+@pytest.fixture
+def setup_db():
+    asyncio.run(init_db())
+    yield
+
+
+def _clear_settings_cache() -> None:
+    get_settings.cache_clear()
+
+
+@pytest.fixture
+def client(setup_db):
+    return TestClient(app)
+
+
+def test_e2e_hooks_disabled_by_default(monkeypatch):
+    monkeypatch.delenv("E2E_HOOKS_ENABLED", raising=False)
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
     assert not e2e_hooks_enabled()
+    _clear_settings_cache()
 
 
-def test_e2e_hooks_enabled_for_playwright_token(monkeypatch):
-    monkeypatch.setattr("app.api.get_settings", lambda: type("S", (), {"bot_token": "123456:e2e-test-token"})())
+def test_e2e_hooks_require_explicit_opt_in(monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "false")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    assert not e2e_hooks_enabled()
+    _clear_settings_cache()
+
+
+def test_e2e_hooks_enabled_in_test_harness(monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
     assert e2e_hooks_enabled()
+    _clear_settings_cache()
+
+
+def test_e2e_hooks_blocked_in_production_even_with_opt_in(monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "production")
+    _clear_settings_cache()
+    assert not e2e_hooks_enabled()
+    _clear_settings_cache()
+
+
+def test_e2e_hooks_wrong_token(monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", "wrong-token")
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    assert not e2e_hooks_enabled()
+    _clear_settings_cache()
+
+
+def _register_headers(client: TestClient) -> tuple[dict, str]:
+    user = f"e2e-{uuid.uuid4().hex[:8]}"
+    client.post("/auth/register", json={"username": user, "password": "password123"})
+    token = client.post("/auth/login", json={"username": user, "password": "password123"}).json()[
+        "access_token"
+    ]
+    headers = {"Authorization": f"Bearer {token}"}
+    char_id = client.post(
+        "/characters",
+        json={"name": "Hook Hero", "race": "human", "character_class": "fighter"},
+        headers=headers,
+    ).json()["id"]
+    return headers, char_id
+
+
+def test_all_e2e_endpoints_hidden_without_opt_in(client, monkeypatch):
+    monkeypatch.delenv("E2E_HOOKS_ENABLED", raising=False)
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    for path in (
+        f"/characters/{char_id}/__e2e/fallen",
+        f"/characters/{char_id}/__e2e/bandit-ledger-evidence",
+        f"/characters/{char_id}/__e2e/cellar-goblin-combat",
+    ):
+        assert client.post(path, headers=headers).status_code == 404
+    _clear_settings_cache()
+
+
+def test_e2e_hooks_owner_and_endpoints(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+
+    headers, char_id = _register_headers(client)
+    # foreign owner
+    other = f"e2e-other-{uuid.uuid4().hex[:8]}"
+    client.post("/auth/register", json={"username": other, "password": "password123"})
+    other_token = client.post("/auth/login", json={"username": other, "password": "password123"}).json()[
+        "access_token"
+    ]
+    foreign = {"Authorization": f"Bearer {other_token}"}
+    assert client.post(f"/characters/{char_id}/__e2e/fallen", headers=foreign).status_code == 404
+
+    fallen = client.post(f"/characters/{char_id}/__e2e/fallen", headers=headers)
+    assert fallen.status_code == 200
+    assert fallen.json()["character"]["hp"] == 0
+
+    evidence = client.post(f"/characters/{char_id}/__e2e/bandit-ledger-evidence", headers=headers)
+    assert evidence.status_code == 200
+    evidence_body = evidence.json()
+    evidence_flags = evidence_body.get("quest_flags") or evidence_body["character"]["quest_flags"]
+    assert evidence_flags.get("bandit_shrine_evidence")
+
+    combat = client.post(f"/characters/{char_id}/__e2e/cellar-goblin-combat", headers=headers)
+    assert combat.status_code == 200
+    combat_body = combat.json()
+    hero = combat_body if combat_body.get("in_combat") is not None else combat_body["character"]
+    assert hero["in_combat"] is True
+    assert hero["combat_turn"] == "player"
+    _clear_settings_cache()
+
+
+def test_e2e_hook_version_conflict_returns_409(client, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/bandit-ledger-evidence"
+
+    def _seed():
+        return client.post(path, headers=headers)
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first, second = pool.map(lambda _: _seed(), range(2))
+    statuses = sorted([first.status_code, second.status_code])
+    assert statuses == [200, 409]
+    _clear_settings_cache()

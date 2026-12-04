@@ -1,0 +1,2 @@
+# CI / Docker install guardrail — keep resolver off known-bad minors.
+opentelemetry-api>=1.45.0,<1.46.0

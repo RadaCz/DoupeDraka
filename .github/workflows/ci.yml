@@ -22,7 +22,10 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r requirements-dev.txt -c requirements-constraints.txt
+      - name: Installed ASGI dependency versions
+        run: |
+          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
       - name: Secret scan
         run: python scripts/secret_scan.py
       - name: Pytest (fast layer, no slow sims)
@@ -114,7 +117,10 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r requirements-dev.txt -c requirements-constraints.txt
+      - name: Installed ASGI dependency versions
+        run: |
+          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
       - name: Alembic upgrade
         run: alembic upgrade head
       - name: Verify database matches Alembic head
@@ -147,7 +153,10 @@ jobs:
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r requirements-dev.txt -c requirements-constraints.txt
+      - name: Installed ASGI dependency versions
+        run: |
+          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
       - name: Pytest slow layer
         run: |
           mkdir -p reports
@@ -205,7 +214,8 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r requirements-dev.txt -c requirements-constraints.txt
+          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
           cd frontend && npm ci
       - name: Install Playwright browsers
         if: steps.playwright-cache.outputs.cache-hit != 'true'

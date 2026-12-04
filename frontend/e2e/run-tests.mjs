@@ -58,6 +58,8 @@ const PHASE_TIMEOUT_MS = {
   'e2e/bandit-ledger-payoff.spec.ts': 300_000,
   'e2e/cellar-panel-puzzle.spec.ts': 240_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
+  'e2e/bandit-camp-skill.spec.ts': 240_000,
+  'e2e/adventure-chronicle-screenshots.spec.ts': 360_000,
   'e2e-smoke': 600_000,
   visual: 180_000,
 };

@@ -4,7 +4,7 @@ from pathlib import Path
 
 _log_handler = None
 
-def get_logger():
+def _configure_app_logger():
     """Lazy logger initialization to avoid import-time errors."""
     global _log_handler
     if _log_handler is None:
@@ -20,4 +20,4 @@ def get_logger():
         )
     return logging.getLogger(__name__)
 
-logger = get_logger()
+logger = _configure_app_logger()

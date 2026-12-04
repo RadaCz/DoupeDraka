@@ -30,6 +30,14 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("DB_BOOTSTRAP", "db_bootstrap"),
     )
     load_test_enabled: bool = Field(default=False, validation_alias=AliasChoices("LOAD_TEST_ENABLED", "load_test_enabled"))
+    app_environment: str = Field(
+        default="development",
+        validation_alias=AliasChoices("APP_ENVIRONMENT", "app_environment", "APP_ENV", "app_env"),
+    )
+    e2e_hooks_enabled: bool = Field(
+        default=False,
+        validation_alias=AliasChoices("E2E_HOOKS_ENABLED", "e2e_hooks_enabled"),
+    )
     api_url: str = "http://127.0.0.1:8000"
     mini_app_url: str = Field(default="", validation_alias=AliasChoices("MINI_APP_URL", "mini_app_url"))
     bot_token: str = ""

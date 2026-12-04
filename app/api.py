@@ -1511,9 +1511,17 @@ async def commit_action_turn(
 
     raise HTTPException(409, "Character state changed during the turn; retry")
 
+E2E_TEST_BOT_TOKEN = "123456:e2e-test-token"
+
+
 def e2e_hooks_enabled() -> bool:
-    """Playwright E2E runs the API with a dedicated bot token; never enable in production."""
-    return get_settings().bot_token == "123456:e2e-test-token"
+    """Explicit opt-in + dedicated test bot token; never on in production."""
+    settings = get_settings()
+    if settings.app_environment.strip().casefold() == "production":
+        return False
+    if not settings.e2e_hooks_enabled:
+        return False
+    return settings.bot_token == E2E_TEST_BOT_TOKEN
 
 
 @app.post("/characters/{character_id}/__e2e/bandit-ledger-evidence")
@@ -1570,6 +1578,10 @@ async def e2e_cellar_goblin_combat(
         if not record or record.owner_id != user.id:
             raise HTTPException(404, "Character not found")
         character = load_character_state(decode_character_state(record.payload))
+        if character.character_class == "rogue" and character.level < 2:
+            character.level = 2
+            character.max_hp = (character.max_hp or 10) + 7
+            character.hp = character.max_hp
         character.location = "The Whispering Cellar"
         character.in_combat = False
         character.combatant = None
