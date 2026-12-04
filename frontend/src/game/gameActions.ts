@@ -2,6 +2,7 @@ import type { Locale } from '../i18n';
 import { backgroundFeatureAvailable, backgroundFeatureFor } from '../character/backgroundFeatures';
 import { latestStoryBeatForOverview } from '../journal/journalPresentation';
 import type { Character, JournalEvent, LocationReference } from '../types';
+import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, visibleQuestTimeline } from '../questProgress';
 
@@ -376,48 +377,62 @@ export function playActionChips(
     return out.slice(0, 4);
   }
 
-  const npcTalk = resolveNpcTalkAction(character, t);
-  if (npcTalk) push(npcTalk.action, npcTalk.label, npcTalk.action);
+  const scenePkg = scenePackageForCharacter(character);
+  const useScenePackage = scenePkg !== null && scenePkg.ui_suggestions.length > 0;
 
-  const questBoss = resolveQuestBossAction(character, t);
-  if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
+  const maxSceneSuggestions = 8;
+  if (useScenePackage && scenePkg) {
+    let added = 0;
+    for (const suggestion of orderedSceneSuggestions(scenePkg)) {
+      if (added >= maxSceneSuggestions) break;
+      push(suggestion.interaction_id, suggestion.label_key, suggestion.action);
+      added += 1;
+    }
+  } else {
+    const npcTalk = resolveNpcTalkAction(character, t);
+    if (npcTalk) push(npcTalk.action, npcTalk.label, npcTalk.action);
 
-  const questTravel = resolveQuestTravelAction(character, locations, t);
-  if (questTravel && questTravel.action !== npcTalk?.action) {
-    push(`quest-travel-${questTravel.action}`, questTravel.label, questTravel.action);
+    const questBoss = resolveQuestBossAction(character, t);
+    if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
+
+    const questTravel = resolveQuestTravelAction(character, locations, t);
+    if (questTravel && questTravel.action !== npcTalk?.action) {
+      push(`quest-travel-${questTravel.action}`, questTravel.label, questTravel.action);
+    }
+
+    const bgFeature = resolveBackgroundFeatureChip(character, t);
+    if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
+
+    for (const bandit of resolveBanditCampChips(character, t)) {
+      push(bandit.action, bandit.label, bandit.action);
+    }
+
+    for (const crypt of resolveCryptRelicChips(character, t)) {
+      push(crypt.action, crypt.label, crypt.action);
+    }
+
+    for (const vault of resolveVaultPrepChips(character, t)) {
+      push(vault.action, vault.label, vault.action);
+    }
+
+    const latest = events[events.length - 1]?.result.toLowerCase() ?? '';
+    if (latest.includes('tracks')) {
+      push('tracks', t('Study the fresh tracks'), 'inspect the fresh tracks');
+    } else if (latest.includes('panel') || latest.includes('scratches')) {
+      push('panel', t('Inspect the stone panel'), 'inspect the stone panel');
+    }
+
+    const quick = buildQuickActions(character, events, locations, t, hasSpells, hasPotion);
+    const explore = quick.find(item => item.id === 'explore');
+    if (explore?.action) push('explore', explore.label, explore.action);
+    const talk = quick.find(item => item.id === 'talk');
+    if (talk?.action && talk.action !== npcTalk?.action) {
+      push('talk', talk.label, talk.action);
+    } else if (talk && !npcTalk) {
+      push('talk', talk.label, undefined, 'focus');
+    }
   }
 
-  const bgFeature = resolveBackgroundFeatureChip(character, t);
-  if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
-
-  for (const bandit of resolveBanditCampChips(character, t)) {
-    push(bandit.action, bandit.label, bandit.action);
-  }
-
-  for (const crypt of resolveCryptRelicChips(character, t)) {
-    push(crypt.action, crypt.label, crypt.action);
-  }
-
-  for (const vault of resolveVaultPrepChips(character, t)) {
-    push(vault.action, vault.label, vault.action);
-  }
-
-  const latest = events[events.length - 1]?.result.toLowerCase() ?? '';
-  if (latest.includes('tracks')) {
-    push('tracks', t('Study the fresh tracks'), 'inspect the fresh tracks');
-  } else if (latest.includes('panel') || latest.includes('scratches')) {
-    push('panel', t('Inspect the stone panel'), 'inspect the stone panel');
-  }
-
-  const quick = buildQuickActions(character, events, locations, t, hasSpells, hasPotion);
-  const explore = quick.find(item => item.id === 'explore');
-  if (explore?.action) push('explore', explore.label, explore.action);
-  const talk = quick.find(item => item.id === 'talk');
-  if (talk?.action && talk.action !== npcTalk?.action) {
-    push('talk', talk.label, talk.action);
-  } else if (talk && !npcTalk) {
-    push('talk', talk.label, undefined, 'focus');
-  }
   push('travel', t('Travel'), undefined, 'map');
   if (
     character.character_class === 'wizard'
@@ -434,6 +449,7 @@ export function playActionChips(
   ) {
     push('rest', t('Rest'), 'rest');
   }
+  if (useScenePackage) return out;
   return out.slice(0, 4);
 }
 

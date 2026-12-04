@@ -64,6 +64,7 @@ export interface Character {
   run_label?: string | null;
   total_turns?: number;
   death_state?: string;
+  scene_package?: ScenePackage | null;
   combat_flags?: Record<string, boolean>;
   race_features?: {
     race: string;
@@ -103,6 +104,21 @@ export interface ItemInstance {
   attack_bonus: number;
   item_kind?: ItemKind;
   equipped_slot?: EquippedSlot | null;
+}
+
+export interface ScenePackageUiSuggestion {
+  interaction_id: string;
+  label_key: string;
+  action: string;
+  priority: number;
+}
+
+export interface ScenePackage {
+  schema_version: number;
+  content_version: string;
+  scene_id: string;
+  location_id: string;
+  ui_suggestions: ScenePackageUiSuggestion[];
 }
 
 export interface Combatant {

@@ -1,0 +1,1 @@
+E2E API Python: D:\DoupeDraka\.venv\Scripts\python.exe (Python 3.12.13)

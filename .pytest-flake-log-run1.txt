@@ -1,0 +1,456 @@
+﻿python : D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\pytest_asyncio\plugin.py:300: PytestDep
+recationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+At line:1 char:85
++ ... =="; $out = python -m pytest -q -W error::pytest.PytestUnhandledThrea ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (D:\voice-pro-ma...cope" is unset.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+The event loop scope for asynchronous fixtures will default to the "fixture" caching scope. Future versions of pytest-a
+syncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope ex
+plicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "modu
+le", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+....s................................................................... [ 18%]
+..............................................s......................... [ 37%]
+....................................................F................... [ 56%]
+....E................................................................... [ 75%]
+........................................................................ [ 93%]
+........................                                                 [100%]
+=================================== ERRORS ====================================
+__________ ERROR at setup of test_non_strict_still_chains_externals ___________
+
+tx = <_queue.SimpleQueue object at 0x000002C2049177E0>
+
+    def _connection_worker_thread(tx: _TxQueue):
+        """
+        Execute function calls on a separate thread.
+    
+        :meta private:
+        """
+        while True:
+            # Continues running until all queue items are processed,
+            # even after connection is closed (so we can finalize all
+            # futures)
+    
+            future, function = tx.get()
+    
+            try:
+                LOG.debug("executing %s", function)
+                result = function()
+    
+                if future:
+>                   future.get_loop().call_soon_threadsafe(set_result, future, result)
+
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\aiosqlite\core.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:844: in call_soon_threadsafe
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ProactorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:545: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+self = <Thread(Thread-962 (_connection_worker_thread), stopped daemon 17004)>
+
+    def _bootstrap_inner(self):
+        try:
+            self._set_ident()
+            self._set_tstate_lock()
+            if _HAVE_THREAD_NATIVE_ID:
+                self._set_native_id()
+            self._started.set()
+            with _active_limbo_lock:
+                _active[self._ident] = self
+                del _limbo[self]
+    
+            if _trace_hook:
+                _sys.settrace(_trace_hook)
+            if _profile_hook:
+                _sys.setprofile(_profile_hook)
+    
+            try:
+>               self.run()
+
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\threading.py:1075: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\threading.py:1012: in run
+    self._target(*self._args, **self._kwargs)
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\aiosqlite\core.py:75: in _connection_worker_thread
+    future.get_loop().call_soon_threadsafe(set_exception, future, e)
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:844: in call_soon_threadsafe
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ProactorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:545: RuntimeError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x000002C2045D5C60>
+when = 'setup'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\logging.py:871: in pytest_runtest_setup
+    yield
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\capture.py:901: in pytest_runtest_setup
+    return (yield)
+            ^^^^^
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\threadexception.py:138: in pytest_runtest_setup
+    collect_thread_exception(item.config)
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\threadexception.py:66: in collect_thread_exception
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+config = <_pytest.config.Config object at 0x000002C27E477F80>
+
+    def collect_thread_exception(config: Config) -> None:
+        pop_thread_exception = config.stash[thread_exceptions].pop
+        errors: list[pytest.PytestUnhandledThreadExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_thread_exception()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process thread exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+E                   pytest.PytestUnhandledThreadExceptionWarning: Exception in thread Thread-962 (_connection_worker_thread)
+E                   Enable tracemalloc to get traceback where the object was allocated.
+E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning
+---------------------------- Captured stderr setup ----------------------------
+2026-11-09 19:18:14,975 - INFO - Storage has been reset and all limits cleared
+----------------------------- Captured log setup ------------------------------
+INFO     slowapi:extension.py:361 Storage has been reset and all limits cleared
+================================== FAILURES ===================================
+____________________ test_merge_long_term_memory_truncates ____________________
+
+tx = <_queue.SimpleQueue object at 0x000002C2041DC040>
+
+    def _connection_worker_thread(tx: _TxQueue):
+        """
+        Execute function calls on a separate thread.
+    
+        :meta private:
+        """
+        while True:
+            # Continues running until all queue items are processed,
+            # even after connection is closed (so we can finalize all
+            # futures)
+    
+            future, function = tx.get()
+    
+            try:
+                LOG.debug("executing %s", function)
+                result = function()
+    
+                if future:
+>                   future.get_loop().call_soon_threadsafe(set_result, future, result)
+
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\aiosqlite\core.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:844: in call_soon_threadsafe
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ProactorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:545: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+self = <Thread(Thread-904 (_connection_worker_thread), stopped daemon 2176)>
+
+    def _bootstrap_inner(self):
+        try:
+            self._set_ident()
+            self._set_tstate_lock()
+            if _HAVE_THREAD_NATIVE_ID:
+                self._set_native_id()
+            self._started.set()
+            with _active_limbo_lock:
+                _active[self._ident] = self
+                del _limbo[self]
+    
+            if _trace_hook:
+                _sys.settrace(_trace_hook)
+            if _profile_hook:
+                _sys.setprofile(_profile_hook)
+    
+            try:
+>               self.run()
+
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\threading.py:1075: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\threading.py:1012: in run
+    self._target(*self._args, **self._kwargs)
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\aiosqlite\core.py:75: in _connection_worker_thread
+    future.get_loop().call_soon_threadsafe(set_exception, future, e)
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:844: in call_soon_threadsafe
+    self._check_closed()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <ProactorEventLoop running=False closed=True debug=False>
+
+    def _check_closed(self):
+        if self._closed:
+>           raise RuntimeError('Event loop is closed')
+E           RuntimeError: Event loop is closed
+
+D:\voice-pro-main\voice-pro-main\installer_files\python\cpython-3.12-windows-x86_64-none\Lib\asyncio\base_events.py:545: RuntimeError
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x000002C204128860>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+                                     ^^^^^^
+
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\runner.py:361: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\runner.py:250: in <lambda>
+    lambda: runtest_hook(item=item, **kwds),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\pluggy\_caller.py:197: in __call__
+    return self._hookexec(
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\pluggy\_manager.py:183: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\logging.py:878: in pytest_runtest_call
+    yield
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\capture.py:906: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\skipping.py:268: in pytest_runtest_call
+    return (yield)
+            ^^^^^
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\threadexception.py:143: in pytest_runtest_call
+    collect_thread_exception(item.config)
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\threadexception.py:66: in collect_thread_exception
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+config = <_pytest.config.Config object at 0x000002C27E477F80>
+
+    def collect_thread_exception(config: Config) -> None:
+        pop_thread_exception = config.stash[thread_exceptions].pop
+        errors: list[pytest.PytestUnhandledThreadExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_thread_exception()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process thread exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+E                   pytest.PytestUnhandledThreadExceptionWarning: Exception in thread Thread-904 (_connection_worker_thread)
+E                   Enable tracemalloc to get traceback where the object was allocated.
+E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\_pytest\threadexception.py:54: PytestUnhandledThreadExceptionWarning
+---------------------------- Captured stderr setup ----------------------------
+2026-11-09 19:18:12,541 - INFO - Storage has been reset and all limits cleared
+----------------------------- Captured log setup ------------------------------
+INFO     slowapi:extension.py:361 Storage has been reset and all limits cleared
+-------------------------- Captured stderr teardown ---------------------------
+2026-11-09 19:18:13,167 - INFO - Storage has been reset and all limits cleared
+---------------------------- Captured log teardown ----------------------------
+INFO     slowapi:extension.py:361 Storage has been reset and all limits cleared
+============================== warnings summary ===============================
+app\api.py:126
+  D:\DoupeDraka\app\api.py:126: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+..\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\fastapi\applications.py:4579
+  D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\fastapi\applications.py:4579: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)
+
+tests/test_alembic_v004.py::test_v004_follows_v003_in_revision_chain
+  D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\alembic\config.py:604: DeprecationWarning: No path_separator found in configuration; falling back to legacy splitting on spaces, commas, and colons for prepend_sys_path.  Consider adding path_separator=os to Alembic config.
+    util.warn_deprecated(
+
+tests/test_api_systems.py: 128 warnings
+tests/test_auth.py: 11 warnings
+tests/test_concurrency.py: 88 warnings
+tests/test_gateway.py: 4 warnings
+tests/test_integration.py: 66 warnings
+tests/test_narration_provider_cs.py: 22 warnings
+tests/test_rest_progression.py: 10 warnings
+tests/test_stream_cancellation.py: 27 warnings
+tests/test_telegram_auth.py: 51 warnings
+  D:\voice-pro-main\voice-pro-main\installer_files\env\Lib\site-packages\sqlalchemy\sql\schema.py:4362: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    return util.wrap_callable(lambda ctx: fn(), fn)  # type: ignore[call-arg, no-any-return, no-untyped-call]  # noqa: E501
+
+tests/test_api_systems.py::test_settings_patch_updates_a_character
+tests/test_narration_provider_cs.py::test_settings_patch_changes_narration_language_only_when_requested
+  D:\DoupeDraka\app\api.py:764: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    updated_at=datetime.utcnow(),
+
+tests/test_api_systems.py: 10 warnings
+tests/test_concurrency.py: 15 warnings
+tests/test_integration.py: 6 warnings
+tests/test_narration_provider_cs.py: 2 warnings
+tests/test_rest_progression.py: 1 warning
+tests/test_stream_cancellation.py: 4 warnings
+  D:\DoupeDraka\app\api.py:680: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    now = datetime.utcnow()
+
+tests/test_api_systems.py: 8 warnings
+tests/test_concurrency.py: 11 warnings
+tests/test_integration.py: 4 warnings
+tests/test_narration_provider_cs.py: 2 warnings
+tests/test_rest_progression.py: 1 warning
+tests/test_stream_cancellation.py: 3 warnings
+  D:\DoupeDraka\app\api.py:1050: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    updated_at=datetime.utcnow(),
+
+tests/test_concurrency.py: 8 warnings
+tests/test_narration_provider_cs.py: 2 warnings
+tests/test_stream_cancellation.py: 3 warnings
+  D:\DoupeDraka\app\api.py:1108: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    receipt_created_at = datetime.utcnow()
+
+tests/test_concurrency.py::test_expired_idempotency_key_can_be_reused
+  D:\DoupeDraka\tests\test_concurrency.py:117: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    receipt.expires_at = datetime.utcnow() - timedelta(seconds=1)
+
+tests/test_concurrency.py::test_expired_idempotency_key_can_be_reused
+  D:\DoupeDraka\tests\test_concurrency.py:138: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    assert expires_at > datetime.utcnow()
+
+tests/test_integration.py::test_e2e_fallen_hook_sets_hp_and_revive_works
+  D:\DoupeDraka\app\api.py:1162: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    ).values(payload=encode_character_state(asdict(character)), version=record.version + 1, updated_at=datetime.utcnow()))
+
+tests/test_integration.py::test_e2e_fallen_hook_sets_hp_and_revive_works
+  D:\DoupeDraka\app\api.py:1195: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    ).values(payload=encode_character_state(asdict(character)), version=record.version + 1, updated_at=datetime.utcnow()))
+
+tests/test_memory_summarizer.py::test_summarize_entries_is_heuristic_only
+  D:\DoupeDraka\tests\test_memory_summarizer.py:33: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    EventRecord(id=1, character_id="c1", action="a", result="Story.\n\nMechanics.", created_at=datetime.utcnow())
+
+tests/test_memory_summarizer.py::test_summarize_entries_heuristic_without_providers
+  D:\DoupeDraka\tests\test_memory_summarizer.py:49: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow(),
+
+tests/test_memory_summarizer.py::test_summarize_entries_heuristic_without_providers
+  D:\DoupeDraka\tests\test_memory_summarizer.py:56: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    created_at=datetime.utcnow(),
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_memory_summarizer.py::test_merge_long_term_memory_truncates
+ERROR tests/test_narration_strict.py::test_non_strict_still_chains_externals
+1 failed, 380 passed, 2 skipped, 499 warnings, 1 error in 50.97s

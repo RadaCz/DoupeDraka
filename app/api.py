@@ -29,6 +29,11 @@ from .e2e_rng import build_e2e_rng_identity, parse_e2e_rng_base
 
 def character_api_payload(character: CharacterState) -> dict:
     payload = enrich_character_dict(character)
+    from .director.scene_package import build_scene_package
+
+    package = build_scene_package(character)
+    if package is not None:
+        payload["scene_package"] = package
     if character.in_combat:
         from .engine.combat_positioning import positioning_facts
         from .engine.combat_range import combat_range_facts
