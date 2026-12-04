@@ -30,6 +30,20 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.present_bandit_ledger",
+        (
+            re.compile(r"talk to caldus about the bandit ledger", re.I),
+            re.compile(
+                r"(?:show|předlož|predloz|tell|explain).{0,32}caldus.{0,48}(?:ledger|bandit|camp)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:tell|explain).{0,32}caldus.{0,48}(?:discovered|stolen shrine|shrine goods)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "market.ask_nib_bell",
         (
             re.compile(r"(?:zept|promluv|mluv|ask).{0,24}nib.{0,40}(?:zvon|bell)", re.I),

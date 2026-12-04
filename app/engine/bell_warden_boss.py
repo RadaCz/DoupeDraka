@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS, FLAG_VAULT_BRIEFED_BANDITS_SPENT
 from .encounters import monster_template_key
 from .saving_throws import SavingThrowRequest, format_saving_throw_lines
 
@@ -49,25 +50,41 @@ def maybe_bell_warden_phase_transition(
         f"Combat shift — {PHASE_II_LABEL}: the Bell Warden's shackled bells ring in a deafening chorus!",
         "The Silent Guardian gives way to a resonant assault — cover your ears and brace your will.",
     ]
-    if character.quest_flags.get(FLAG_SAGE_LORE):
+    flags = character.quest_flags
+    chorus_dc = BELL_CHORUS_DC
+    caldus_prep = bool(
+        flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
+    )
+    if caldus_prep:
+        chorus_dc = BELL_CHORUS_DC - 2
+
+    if caldus_prep:
+        events.append(
+            "Caldus's warning rings in your ears: the Bell Chorus has a rhythm — Wisdom save "
+            f"(DC {chorus_dc}) to keep your footing as the sound hits."
+        )
+    elif flags.get(FLAG_SAGE_LORE):
         events.append(
             "Vault lore clicks into place: when the bells ring in unison, the echo tries to drown your focus — "
             "a Wisdom save will decide whether the chorus dazes you."
         )
     else:
         events.append(
-            "A wall of sound rolls from the pit — Wisdom save (DC 13) to keep your footing as the chorus hits."
+            f"A wall of sound rolls from the pit — Wisdom save (DC {chorus_dc}) to keep your footing as the chorus hits."
         )
 
     request = SavingThrowRequest(
         ability="wisdom",
-        dc=BELL_CHORUS_DC,
+        dc=chorus_dc,
         source="monster ability",
         source_id=BELL_CHORUS_SOURCE_ID,
     )
     from .conditions import apply_dazed_on_failed_save
 
     result = engine.resolve_saving_throw(character, request)
+    if caldus_prep:
+        flags[FLAG_VAULT_BRIEFED_BANDITS_SPENT] = True
+        events.append("You steady yourself using Caldus's warning about the chorus rhythm.")
     events.extend(
         format_saving_throw_lines(
             result,

@@ -223,6 +223,55 @@ describe('playActionChips scene package slice', () => {
     expect(chips.some(c => c.key === 'travel')).toBe(true);
   });
 
+  it('shows bandit ledger chip before generic Caldus talk and hides after briefing', () => {
+    const ready = pkgFor('The Shrine of the Forgotten', [
+      {
+        interaction_id: 'shrine.talk_caldus_vault',
+        label_key: 'Ask Caldus about the Vault',
+        action: 'talk to Caldus about the vault of echoes',
+        priority: 100,
+      },
+      {
+        interaction_id: 'shrine.present_bandit_ledger',
+        label_key: 'Show the bandit ledger to Caldus',
+        action: 'talk to Caldus about the bandit ledger',
+        priority: 72,
+      },
+      {
+        interaction_id: 'shrine.speak_caldus',
+        label_key: 'Speak with Caldus',
+        action: 'talk to Caldus',
+        priority: 68,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Shrine of the Forgotten',
+        priority: 10,
+      },
+    ]);
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      scene_package: ready,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    const ledgerIdx = chips.findIndex(c => c.key === 'shrine.present_bandit_ledger');
+    const speakIdx = chips.findIndex(c => c.key === 'shrine.speak_caldus');
+    expect(ledgerIdx).toBeGreaterThanOrEqual(0);
+    expect(speakIdx).toBeGreaterThan(ledgerIdx);
+
+    const afterBrief = stub({
+      location: 'The Shrine of the Forgotten',
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        ready.ui_suggestions[0]!,
+        ready.ui_suggestions[2]!,
+        ready.ui_suggestions[3]!,
+      ]),
+    });
+    const chipsAfter = playActionChips(afterBrief, [], [], t, false, false);
+    expect(chipsAfter.some(c => c.key === 'shrine.present_bandit_ledger')).toBe(false);
+  });
+
   it('prefers cellar panel inspect over survey when scene package is present', () => {
     const character = stub({
       location: 'The Whispering Cellar',

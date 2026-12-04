@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from .chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS
 from .economy_balance import (
     BANDIT_OWED_POTION_SURCHARGE_GP,
     FLAG_CALDUS_RESPECT_HEAL_USED,
@@ -22,7 +23,10 @@ NPC_HOME = {
 
 def npc_id_from_action(action: str) -> str | None:
     folded = re.sub(r"\s+", " ", action.casefold())
-    if not re.search(r"\b(talk|speak|ask|greet|mluv|zeptej|promluv)\b", folded):
+    if not re.search(
+        r"\b(talk|speak|ask|greet|show|explain|tell|mluv|zeptej|promluv|předlož|predloz)\b",
+        folded,
+    ):
         return None
     for npc_id in NPC_HOME:
         if re.search(rf"\b{npc_id}\b", folded):
@@ -45,6 +49,35 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
     if flags.get("cellar_panel_opened"):
         lines.append("She notes the old cellar passage is open again — the scratches by the panel were not rumor.")
     return lines
+
+
+def _caldus_bandit_ledger_talk(action: str) -> bool:
+    folded = re.sub(r"\s+", " ", action.casefold()).strip()
+    if "ledger" in folded:
+        return True
+    if not re.search(r"\b(talk|speak|tell|show|explain|say|předlož|predloz|řeknu|reknu)\b", folded):
+        return False
+    return any(
+        token in folded
+        for token in (
+            "bandit camp",
+            "bandit ledger",
+            "shrine goods",
+            "stolen shrine",
+            "fenced shrine",
+            "bandits moved",
+            "banditů",
+            "banditu",
+        )
+    )
+
+
+def _caldus_ledger_prep_eligible(flags: dict[str, bool]) -> bool:
+    return bool(
+        flags.get("bandit_shrine_evidence")
+        and flags.get("bell_quest_complete")
+        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+    )
 
 
 def _try_caldus_respect_heal(
@@ -92,6 +125,32 @@ def resolve_npc_talk(
         heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
         altar_tone = _caldus_altar_tone(flags)
         prefix = [altar_tone] if altar_tone else []
+
+        if _caldus_bandit_ledger_talk(action):
+            if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+                lines = prefix + [
+                    "Caldus nods at the ledger you already shared. He reminds you how the Bell Chorus "
+                    "tests your will — hold to the rhythm he described when the Warden rings the bells.",
+                ] + heal_lines
+                return TurnResult(action, lines, healed, costs_adventure_mana=False)
+            if _caldus_ledger_prep_eligible(flags):
+                flags[FLAG_VAULT_BRIEFED_BANDITS] = True
+                lines = prefix + [
+                    "Caldus studies the Shrine goods ledger line by line.",
+                    "He traces how stolen shrine brass was fenced through the Goblin Market and ties it to the Vault's bell-magic.",
+                    "He warns that when the Bell Warden rings the chorus, the sound tries to overwhelm your focus — but its rhythm can be anticipated.",
+                    "This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.",
+                ] + heal_lines
+                return TurnResult(
+                    action,
+                    lines,
+                    True or healed,
+                    costs_adventure_mana=False,
+                )
+            lines = prefix + [
+                "Caldus will review the bandit records once the shrine bell is safe and the vault path is known.",
+            ] + heal_lines
+            return TurnResult(action, lines, healed, costs_adventure_mana=False)
 
         if flags.get("bell_found") or flags.get("bell_acquired"):
             if not flags.get("bell_quest_complete"):

@@ -10,6 +10,8 @@ from .models import CharacterState, TurnResult
 VAULT_LOCATION = "The Vault of Echoes"
 FLAG_WARDEN_BELL_WEAKNESS = "warden_bell_weakness"
 FLAG_WARDEN_WEAKNESS_SPENT = "warden_bell_weakness_spent"
+FLAG_VAULT_BRIEFED_BANDITS = "vault_briefed_bandits"
+FLAG_VAULT_BRIEFED_BANDITS_SPENT = "vault_briefed_bandits_spent"
 COMBAT_FLAG_BELL_WARDEN_WEAKNESS_ADVANTAGE = "bell_warden_weakness_advantage"
 ECHO_SHARD_LABEL = "Echo shard"
 PRISONER_FREED_FLAG = "mc_freed_prisoner"

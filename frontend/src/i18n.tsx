@@ -679,6 +679,7 @@ const cs: Record<string, string> = {
   'Travel to The Shrine of the Forgotten': 'Cesta ke Svatyni zapomenutých',
   'Travel to The Goblin Market': 'Cesta na Gobliní trh',
   'Talk to Caldus': 'Promluvit s Caldusem',
+  'Show the bandit ledger to Caldus': 'Předložit Caldusovi banditský ledger',
   'Speak with Caldus': 'Promluvit s Caldusem',
   'Speak with Nib': 'Promluvit s Nibem',
   'Talk to Mara': 'Promluvit s Marou',

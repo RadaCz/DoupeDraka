@@ -50,6 +50,13 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
                         "Mentioned a path toward the Vault of Echoes and the Bell Warden.",
                     ),
                 ),
+                (
+                    ("vault_briefed_bandits",),
+                    (
+                        "Studied the Shrine goods ledger the hero brought from the bandit camp.",
+                        "Explained how fenced shrine brass ties to the Vault's bell-magic and coached the hero for the Bell Chorus.",
+                    ),
+                ),
             ),
         ),
     ),
@@ -111,6 +118,8 @@ def _flags_satisfied(flags: dict[str, bool], required: tuple[str, ...]) -> bool:
 def _relationship_to_hero(npc_id: str, flags: dict[str, bool]) -> str:
     match npc_id:
         case "caldus":
+            if flags.get("vault_briefed_bandits"):
+                return "Grateful and attentive; trusts the hero with vault lore after studying the bandit ledger."
             if flags.get("bell_quest_complete"):
                 return "Grateful; trusts the hero after the bell was returned."
             if flags.get("bell_quest_accepted"):

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.engine.chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS
+from app.engine.chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS, FLAG_WARDEN_BELL_WEAKNESS
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.discoveries import clue_flag, location_slug, track_flag
 from app.engine.moral_choices import MoralChoice, get_moral_choice_for_location
@@ -72,6 +72,22 @@ def _moral_choice_surface_eligible(character: CharacterState, choice: MoralChoic
             or flags.get("bandit_bounty_read")
         )
     return False
+
+
+def _shrine_bandit_ledger_chip(character: CharacterState) -> UiSuggestion | None:
+    flags = character.quest_flags
+    if not flags.get("bandit_shrine_evidence") or not flags.get("bell_quest_complete"):
+        return None
+    if not (flags.get("vault_hint_given") or flags.get("vault_unlocked")):
+        return None
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+        return None
+    return UiSuggestion(
+        interaction_id="shrine.present_bandit_ledger",
+        label_key="Show the bandit ledger to Caldus",
+        action="talk to Caldus about the bandit ledger",
+        priority=72,
+    )
 
 
 def _shrine_npc_talk(character: CharacterState) -> UiSuggestion | None:
@@ -177,6 +193,9 @@ def suggestions_for_shrine(character: CharacterState) -> list[UiSuggestion]:
     talk = _shrine_npc_talk(character)
     if talk:
         out.append(talk)
+    ledger = _shrine_bandit_ledger_chip(character)
+    if ledger:
+        out.append(ledger)
     out.append(
         UiSuggestion(
             interaction_id="shrine.speak_caldus",

@@ -68,7 +68,10 @@ TRAVEL_PATTERN = re.compile(
     r"\b(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj|jdi|vydej se)\s+(?:to|do|k)\s+",
     re.IGNORECASE,
 )
-TALK_PATTERN = re.compile(r"\b(talk|speak|ask|mluv|mluvit|zeptej|promluv)\b", re.IGNORECASE)
+TALK_PATTERN = re.compile(
+    r"\b(talk|speak|ask|show|explain|tell|mluv|mluvit|zeptej|promluv|předlož|predloz)\b",
+    re.IGNORECASE,
+)
 DEFEND_PATTERN = re.compile(r"\b(dodge|defend|brace|on guard|guard up|uhni|bran)\b", re.IGNORECASE)
 SHOP_PATTERN = re.compile(r"\b(buy|purchase|kup|nakup|koupit|koup)\w*\b", re.IGNORECASE)
 USE_ITEM_PATTERN = re.compile(

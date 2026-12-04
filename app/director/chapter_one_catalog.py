@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.engine.chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS
+from app.engine.chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS, FLAG_WARDEN_BELL_WEAKNESS
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.discoveries import (
     FLAG_RIVER_CHAIN_SECURED,
@@ -84,6 +84,27 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "not_in_combat": True,
                     },
                     resolution={"type": "quest_step", "quest_step": "return_bell"},
+                )
+            )
+        if (
+            flags.get("bandit_shrine_evidence")
+            and flags.get("bell_quest_complete")
+            and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.present_bandit_ledger",
+                    label="Show the bandit ledger to Caldus",
+                    category="talk",
+                    suggested_action_text="talk to Caldus about the bandit ledger",
+                    preconditions={
+                        "quest_flags_required": ["bandit_shrine_evidence", "bell_quest_complete"],
+                        "quest_flags_any": ["vault_hint_given", "vault_unlocked"],
+                        "quest_flags_absent": [FLAG_VAULT_BRIEFED_BANDITS],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
         if (
@@ -523,6 +544,10 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
         elif flags.get("bell_quest_accepted"):
             facts.append("Caldus watches the road toward the Goblin Market.")
+        if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+            facts.append(
+                "Caldus keeps the bandit ledger nearby — he has already coached you on resisting the Bell Chorus."
+            )
         slug = location_slug(SHRINE)
         if flags.get(clue_flag(slug)):
             facts.append("A map fragment marked with a green hand is missing from the offering bowl.")
