@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
+  leaveCombatIfNeeded,
   postGameAction,
   syncCombatOrAdventurePlay,
 } from './chapter-one-e2e-helpers.ts';
@@ -18,18 +19,6 @@ import {
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(180_000);
 
-async function leaveCombatViaApi(
-  request: import('@playwright/test').APIRequestContext,
-  token: string,
-  characterId: string,
-) {
-  for (let i = 0; i < 6; i += 1) {
-    const state = await fetchCharacterState(request, token, characterId);
-    if (!state.in_combat) return;
-    await postGameAction(request, token, characterId, 'flee');
-  }
-}
-
 async function ensureCellarTrackDiscovered(
   request: import('@playwright/test').APIRequestContext,
   token: string,
@@ -39,11 +28,13 @@ async function ensureCellarTrackDiscovered(
     const state = await fetchCharacterState(request, token, characterId);
     if (state.quest_flags?.disc_track_whispering_cellar) return;
     if (state.in_combat) {
-      await postGameAction(request, token, characterId, 'flee');
+      await leaveCombatIfNeeded(request, token, characterId, 40);
       continue;
     }
     await postGameAction(request, token, characterId, 'search The Whispering Cellar');
   }
+  const final = await fetchCharacterState(request, token, characterId);
+  expect(final.quest_flags?.disc_track_whispering_cellar).toBeTruthy();
 }
 
 test('cellar panel: discover → solve → persist → travel to corridor', async ({ page, request }, testInfo) => {
@@ -60,12 +51,10 @@ test('cellar panel: discover → solve → persist → travel to corridor', asyn
   await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
 
-  const inspectChip = page.locator('.suggested-actions-row button').filter({
-    hasText: /stone panel|kamennou desku|Inspect the stone/i,
-  });
-  await expect(inspectChip.first()).toBeVisible({ timeout: 15_000 });
+  const inspectChip = page.locator('[data-interaction-id="cellar.inspect_panel"]');
+  await expect(inspectChip).toBeVisible({ timeout: 15_000 });
   const streamInspect = playStreamResponse(page);
-  await inspectChip.first().click();
+  await inspectChip.click();
   await streamInspect;
   await waitForAdventureComposerIdle(page);
 
@@ -75,20 +64,16 @@ test('cellar panel: discover → solve → persist → travel to corridor', asyn
   }, { timeout: 30_000 }).toBe(true);
 
   await ensureCellarTrackDiscovered(request, token, characterId!);
-  await expect.poll(async () => {
-    const state = await fetchCharacterState(request, token, characterId!);
-    return Boolean(state.quest_flags?.disc_track_whispering_cellar);
-  }, { timeout: 60_000 }).toBe(true);
+  await leaveCombatIfNeeded(request, token, characterId!, 40);
+  const mid = await fetchCharacterState(request, token, characterId!);
+  expect(mid.in_combat).toBeFalsy();
 
-  await leaveCombatViaApi(request, token, characterId!);
   await syncCombatOrAdventurePlay(page);
 
-  const recallChip = page.locator('.suggested-actions-row button').filter({
-    hasText: /tracks to open|stopy k otevření|Use the tracks/i,
-  });
-  await expect(recallChip.first()).toBeVisible({ timeout: 20_000 });
+  const recallChip = page.locator('[data-interaction-id="cellar.panel_recall"]');
+  await expect(recallChip).toBeVisible({ timeout: 20_000 });
   const streamSolve = playStreamResponse(page);
-  await recallChip.first().click();
+  await recallChip.click();
   await streamSolve;
   await waitForAdventureComposerIdle(page);
 
@@ -101,15 +86,13 @@ test('cellar panel: discover → solve → persist → travel to corridor', asyn
   expect(solved.quest_flags?.cellar_panel_lore_awarded).toBeTruthy();
   expect(solved.xp).toBeGreaterThanOrEqual(15);
 
-  await leaveCombatViaApi(request, token, characterId!);
+  await leaveCombatIfNeeded(request, token, characterId!, 40);
   await syncCombatOrAdventurePlay(page);
 
-  const corridorChip = page.locator('.suggested-actions-row button').filter({
-    hasText: /Sunken Corridor|Potopen|hidden passage|skrytým průchodem|Travel to The Sunken/i,
-  });
-  await expect(corridorChip.first()).toBeVisible({ timeout: 20_000 });
+  const corridorChip = page.locator('[data-interaction-id="cellar.passage_to_corridor"]');
+  await expect(corridorChip).toBeVisible({ timeout: 20_000 });
   const streamTravel = playStreamResponse(page);
-  await corridorChip.first().click();
+  await corridorChip.click();
   await streamTravel;
   await waitForAdventureComposerIdle(page);
 

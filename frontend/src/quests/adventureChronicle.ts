@@ -244,8 +244,8 @@ export function bellWardenPreparations(character: Character): ChronicleCard[] {
       titleKey: 'Freed vault scribe',
       bodyKey:
         'The scribe you freed still echoes through the vault — a one-time opening that interferes with the Bell Warden’s reaction in round one.',
-      status: flags.chapter_one_complete ? 'consumed' : 'complete',
-      statusLabelKey: flags.chapter_one_complete ? STATUS_LABEL.consumed : STATUS_LABEL.complete,
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
     });
   }
 

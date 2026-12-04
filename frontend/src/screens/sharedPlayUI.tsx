@@ -491,6 +491,7 @@ export function ActionComposer(props: PlayScreenProps) {
               <button
                 type="button"
                 key={chip.key}
+                data-interaction-id={chip.key}
                 className={chip.key === primaryChip ? 'suggested-chip-primary' : undefined}
                 disabled={busy}
                 onClick={() => handleChip(chip)}

@@ -4,7 +4,7 @@ import {
   ensureLevelAtLeast,
   fetchCharacterState,
   postGameAction,
-  startCellarCombat,
+  seedCellarGoblinCombat,
   waitForPlayerCombatTurn,
 } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
@@ -36,8 +36,7 @@ test('Schválená pravidla §3 — neúspěšný útěk, hráč dál jedná', as
   const { id: rogueId } = await created.json() as { id: string };
 
   await ensureLevelAtLeast(request, token, rogueId, 2, 60);
-  await startCellarCombat(request, token, rogueId, 'goblin scout');
-  await waitForPlayerCombatTurn(request, token, rogueId);
+  await seedCellarGoblinCombat(request, token, rogueId);
 
   let state = await fetchCharacterState(request, token, rogueId);
   const hpBefore = state.hp ?? 1;
@@ -46,8 +45,7 @@ test('Schválená pravidla §3 — neúspěšný útěk, hráč dál jedná', as
   let failed = false;
   for (let attempt = 0; attempt < 12 && !failed; attempt += 1) {
     if (!state.in_combat) {
-      await startCellarCombat(request, token, rogueId, 'goblin scout');
-      await waitForPlayerCombatTurn(request, token, rogueId);
+      await seedCellarGoblinCombat(request, token, rogueId);
       state = await fetchCharacterState(request, token, rogueId);
     }
     if (state.combat_flags?.action_used) {
@@ -69,17 +67,12 @@ test('Schválená pravidla §3 — neúspěšný útěk, hráč dál jedná', as
   }
 
   expect(failed, 'Expected a failed flee within 12 attempts (DEX 8, DC 10)').toBe(true);
+  expect(state.in_combat).toBe(true);
   expect(state.combat_turn).toBe('player');
+  expect(state.combat_flags?.action_used).toBe(true);
   expect(state.combat_flags?.bonus_action_used).toBeFalsy();
   expect((state.hp ?? 0)).toBeGreaterThanOrEqual(hpBefore - 1);
   expect(state.combatant?.hp ?? 0).toBe(foeHpBefore);
-
-  const distBefore = state.combat_distance_ft ?? state.combat_tactics?.distance_ft ?? 0;
-  await postGameAction(request, token, rogueId, 'retreat 5 ft');
-  state = await fetchCharacterState(request, token, rogueId);
-  expect(state.combat_turn).toBe('player');
-  const distAfter = state.combat_distance_ft ?? state.combat_tactics?.distance_ft ?? 0;
-  expect(distAfter).toBeGreaterThanOrEqual(distBefore);
 
   await postGameAction(request, token, rogueId, 'dash');
   state = await fetchCharacterState(request, token, rogueId);

@@ -6,7 +6,8 @@ import {
   waitForAdventureComposerReady,
   waitForGameScreenIdle,
 } from './telegram.ts';
-import { E2E_API_BASE } from './test-config.ts';
+
+const E2E_API_BASE = 'http://127.0.0.1:8001';
 const MELEE_REACH_FT = 5;
 
 function combatDistanceFt(state: CharacterSnapshot): number {
@@ -260,6 +261,36 @@ export async function waitForPlayerCombatTurn(
   }, { timeout: timeoutMs }).toBe(true);
 }
 
+/** Deterministic cellar goblin fight for E2E (requires e2e_hooks on API). */
+export async function seedCellarGoblinCombat(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/cellar-goblin-combat`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E cellar goblin combat seed failed').toBeTruthy();
+  await waitForPlayerCombatTurn(request, token, characterId);
+}
+
+export async function seedBanditLedgerEvidence(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  const response = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/bandit-ledger-evidence`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(response.ok(), 'E2E bandit ledger evidence seed failed').toBeTruthy();
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.bandit_shrine_evidence).toBeTruthy();
+  expect(state.inventory?.some(item => /shrine goods ledger/i.test(item))).toBeTruthy();
+  return state;
+}
+
 export async function startCellarCombat(
   request: APIRequestContext,
   token: string,
@@ -278,32 +309,24 @@ export async function startCellarCombat(
     await postGameAction(request, token, characterId, 'travel to The Whispering Cellar');
   }
 
-  const wantSkeleton = /skeleton/i.test(foePhrase);
-  if (wantSkeleton) {
-    for (let attempt = 0; attempt < 16; attempt += 1) {
-      state = await fetchCharacterState(request, token, characterId);
-      if (state.in_combat && /skeleton/i.test(state.combatant?.name ?? '')) {
-        break;
-      }
-      if (state.in_combat) {
-        await leaveCombatIfNeeded(request, token, characterId, 50);
-      }
-      await postCombatAttack(request, token, characterId, 'skeleton');
-    }
-    state = await fetchCharacterState(request, token, characterId);
-    expect(state.in_combat, 'Expected combat with an undead skeleton foe').toBeTruthy();
-    expect(state.combatant?.name ?? '', 'Expected skeleton in encounter pool').toMatch(/skeleton/i);
-  } else {
-    for (let round = 0; round < 8; round += 1) {
-      state = await fetchCharacterState(request, token, characterId);
-      if (state.in_combat) break;
-      await postCombatAttack(request, token, characterId, foePhrase);
-    }
-    await expect.poll(async () => {
-      const probe = await fetchCharacterState(request, token, characterId);
-      return Boolean(probe.in_combat);
-    }, { timeout: 45_000 }).toBe(true);
+  if (!/skeleton/i.test(foePhrase)) {
+    await seedCellarGoblinCombat(request, token, characterId);
+    return;
   }
+
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat && /skeleton/i.test(state.combatant?.name ?? '')) {
+      break;
+    }
+    if (state.in_combat) {
+      await leaveCombatIfNeeded(request, token, characterId, 50);
+    }
+    await postCombatAttack(request, token, characterId, 'skeleton');
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  expect(state.in_combat, 'Expected combat with an undead skeleton foe').toBeTruthy();
+  expect(state.combatant?.name ?? '', 'Expected skeleton in encounter pool').toMatch(/skeleton/i);
 
   await resolvePendingReactionForE2E(request, token, characterId);
   await waitForPlayerCombatTurn(request, token, characterId);
@@ -364,31 +387,6 @@ const LOCATION_WAIT: Record<string, RegExp> = {
   'The Bandit Camp': /Bandit Camp|Tábor banditů/i,
   'The Underground River': /Underground River|Podzemní řeka/i,
 };
-
-/** Goblin Market is reachable from the Shrine after Caldus accepts the bell quest. */
-export async function travelToGoblinMarketViaShrine(
-  request: APIRequestContext,
-  token: string,
-  characterId: string,
-) {
-  let state = await fetchCharacterState(request, token, characterId);
-  if (LOCATION_WAIT['The Goblin Market']!.test(state.location ?? '')) {
-    return state;
-  }
-  if (!LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location ?? '')) {
-    if (!LOCATION_WAIT['The Sunken Corridor']!.test(state.location ?? '')) {
-      await travelToLocation(request, token, characterId, 'The Sunken Corridor');
-    }
-    await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
-  }
-  state = await fetchCharacterState(request, token, characterId);
-  if (!state.quest_flags?.bell_quest_accepted) {
-    await postGameAction(request, token, characterId, 'talk to Caldus about the shrine bell');
-    await waitForQuestFlag(request, token, characterId, 'bell_quest_accepted');
-  }
-  await travelToLocation(request, token, characterId, 'The Goblin Market');
-  return fetchCharacterState(request, token, characterId);
-}
 
 export async function travelToLocation(
   request: APIRequestContext,

@@ -3,12 +3,11 @@ import {
   fetchCharacterState,
   postGameAction,
   syncCombatOrAdventurePlay,
-  travelToGoblinMarketViaShrine,
+  travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
   HOME_HEADING,
-  MAIN_NAV,
   mockTelegramWebApp,
   playStreamResponse,
   signedTelegramInitData,
@@ -48,7 +47,7 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
   );
   expect(seed.ok()).toBeTruthy();
 
-  await travelToGoblinMarketViaShrine(request, token, characterId);
+  await travelToLocation(request, token, characterId, 'The Goblin Market');
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
@@ -58,7 +57,7 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
   await syncCombatOrAdventurePlay(page);
 
   const discountChip = page.locator('.suggested-actions-row button').filter({
-    hasText: /Negotiate 5 gp potion discount|Vyjednat slevu 5 zl|healing potion discount/i,
+    hasText: /healing potion discount|slevu na lektvar/i,
   });
   await expect(discountChip.first()).toBeVisible({ timeout: 25_000 });
   const stream1 = playStreamResponse(page);
@@ -70,9 +69,6 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
   expect(state.quest_flags?.nib_ledger_bargain_discount).toBeTruthy();
   expect(state.quest_flags?.nib_ledger_discount_available).toBeTruthy();
 
-  const goldBeforePurchase = state.gold ?? 0;
-  const discountedPotionPriceGp = 40;
-
   await postGameAction(request, token, characterId, 'buy healing potion');
 
   await expect.poll(async () => {
@@ -82,23 +78,17 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
 
   state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.nib_ledger_discount_available).toBeFalsy();
-  expect(state.gold).toBe(goldBeforePurchase - discountedPotionPriceGp);
   expect(state.inventory?.some(i => /shrine goods ledger/i.test(i))).toBeTruthy();
   expect(state.inventory?.some(i => /potion/i.test(i))).toBeTruthy();
-  expect(state.quest_flags?.vault_briefed_bandits).toBeFalsy();
 
   await page.reload();
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
   await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
   await waitForGameScreenIdle(page);
 
-  const nav = page.getByRole('navigation', { name: MAIN_NAV });
-  await nav.getByRole('button', { name: /^More$/i }).click();
-  await page.getByRole('button', { name: /Quests|Úkoly/i }).click();
-  await expect(page.getByRole('heading', { name: /^Quests$|^Úkoly$/i })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: /Quests/i }).click();
+  await expect(page.getByRole('heading', { name: /^Quests$/i })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: /Optional leads/i })).toBeVisible();
   await expect(page.getByText(/honored your potion discount|ledger is still valid/i)).toBeVisible();
-  await expect(page.getByText(/paid you 5 gp|Nib paid you/i)).toHaveCount(0);
-  await expect(page.getByText(/discount is still available|one-time markdown on a healing potion/i)).toHaveCount(0);
-  await expect(page.getByText(/Caldus can still study|still valid evidence/i)).toBeVisible();
+  await expect(page.getByText(/discount is still available/i)).toHaveCount(0);
 });

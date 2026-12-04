@@ -1521,11 +1521,9 @@ async def e2e_seed_bandit_ledger_evidence(
     character_id: str,
     user: User = Depends(get_user_by_token),
 ) -> dict:
-    """Deterministic E2E setup: bandit evidence, ledger, and gold for a discounted potion buy (no RNG)."""
+    """Deterministic E2E setup: bandit evidence flag + Shrine goods ledger (no RNG)."""
     if not e2e_hooks_enabled():
         raise HTTPException(404, "Not found")
-    from app.engine.economy_balance import HEALING_POTION_PRICE_GP
-    from app.engine.nib_ledger_bargain import NIB_LEDGER_POTION_DISCOUNT_GP
     from app.engine.skill_challenges import FLAG_EVIDENCE
 
     async with Session() as session:
@@ -1536,8 +1534,6 @@ async def e2e_seed_bandit_ledger_evidence(
         character.quest_flags[FLAG_EVIDENCE] = True
         if not any("shrine goods ledger" in item.casefold() for item in character.inventory):
             character.inventory.append("Shrine goods ledger")
-        discounted_potion_gp = HEALING_POTION_PRICE_GP - NIB_LEDGER_POTION_DISCOUNT_GP
-        character.gold = max(character.gold, discounted_potion_gp)
         claimed = await session.execute(
             update(CharacterRecord)
             .where(
@@ -1550,6 +1546,59 @@ async def e2e_seed_bandit_ledger_evidence(
                 version=record.version + 1,
                 updated_at=datetime.utcnow(),
             )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+@app.post("/characters/{character_id}/__e2e/cellar-goblin-combat")
+async def e2e_cellar_goblin_combat(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E combat: Whispering Cellar goblin, player turn, action free."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.class_features import mark_player_turn_start
+    from app.engine.combat_positioning import MELEE_REACH_FT
+    from app.engine.encounters import build_monster
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        character.location = "The Whispering Cellar"
+        character.in_combat = False
+        character.combatant = None
+        character.combat_reaction_pending = {}
+        monster = build_monster(character.difficulty, "goblin")
+        character.in_combat = True
+        character.combat_round = 1
+        character.combat_turn = "player"
+        character.combat_flags = {
+            "action_used": False,
+            "bonus_action_used": False,
+            "reaction_used": False,
+        }
+        character.combat_distance_ft = MELEE_REACH_FT
+        character.combat_movement_remaining_ft = character.speed
+        mark_player_turn_start(character)
+        character.combatant = asdict(monster)
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=datetime.utcnow(),
+            ),
         )
         if claimed.rowcount != 1:
             raise HTTPException(409, "Character changed while updating; retry")

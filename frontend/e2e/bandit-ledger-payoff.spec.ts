@@ -3,10 +3,10 @@ import {
   completeBellQuestViaEngine,
   fetchCharacterState,
   postGameAction,
+  seedBanditLedgerEvidence,
   syncCombatOrAdventurePlay,
   travelToLocation,
   unlockVaultViaCaldusAfterBell,
-  waitForQuestFlag,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
@@ -22,25 +22,10 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const API = 'http://127.0.0.1:8001';
 const SHRINE = /The Shrine of the Forgotten|Sanctum zapomenutých|Svatyně/i;
+const LEDGER_TALK = 'talk to Caldus about the bandit ledger';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
-
-async function grantBanditEvidence(
-  request: import('@playwright/test').APIRequestContext,
-  token: string,
-  characterId: string,
-) {
-  let state = await fetchCharacterState(request, token, characterId);
-  if (state.quest_flags?.bandit_shrine_evidence) {
-    return state;
-  }
-  await travelToLocation(request, token, characterId, 'The Bandit Camp');
-  await postGameAction(request, token, characterId, 'inspect the bounty notice');
-  await postGameAction(request, token, characterId, 'bluff the bandit captain');
-  await waitForQuestFlag(request, token, characterId, 'bandit_shrine_evidence');
-  return fetchCharacterState(request, token, characterId);
-}
 
 test('ledger chip at shrine sets vault briefing flag', async ({ page, request }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.classIdentity + 88_000 + testInfo.workerIndex;
@@ -60,7 +45,7 @@ test('ledger chip at shrine sets vault briefing flag', async ({ page, request },
   const fighter = (await created.json()) as { id: string };
   const characterId = fighter.id;
 
-  await grantBanditEvidence(request, token, characterId);
+  await seedBanditLedgerEvidence(request, token, characterId);
   await completeBellQuestViaEngine(request, token, characterId);
   await unlockVaultViaCaldusAfterBell(request, token, characterId);
   await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
@@ -73,12 +58,10 @@ test('ledger chip at shrine sets vault briefing flag', async ({ page, request },
   await waitForAdventureComposerReady(page);
   await syncCombatOrAdventurePlay(page);
 
-  const ledgerChip = page.locator('.suggested-actions-row button').filter({
-    hasText: /Předložit Caldusovi|bandit ledger|ledger/i,
-  });
-  await expect(ledgerChip.first()).toBeVisible({ timeout: 25_000 });
+  const ledgerChip = page.locator('[data-interaction-id="shrine.present_bandit_ledger"]');
+  await expect(ledgerChip).toBeVisible({ timeout: 25_000 });
   const stream = playStreamResponse(page);
-  await ledgerChip.first().click();
+  await ledgerChip.click();
   await stream;
   await waitForAdventureComposerIdle(page);
 
@@ -87,8 +70,17 @@ test('ledger chip at shrine sets vault briefing flag', async ({ page, request },
     return Boolean(state.quest_flags?.vault_briefed_bandits);
   }, { timeout: 30_000 }).toBe(true);
 
+  const afterBrief = await fetchCharacterState(request, token, characterId);
+  expect(afterBrief.inventory?.some(i => /shrine goods ledger/i.test(i))).toBeTruthy();
+
+  await postGameAction(request, token, characterId, LEDGER_TALK);
+  const repeat = await fetchCharacterState(request, token, characterId);
+  expect(repeat.quest_flags?.vault_briefed_bandits).toBeTruthy();
+  expect(repeat.quest_flags?.vault_briefed_bandits_spent).toBeFalsy();
+  expect(repeat.inventory?.some(i => /shrine goods ledger/i.test(i))).toBeTruthy();
+
   await syncCombatOrAdventurePlay(page);
-  await expect(
-    page.locator('.suggested-actions-row button').filter({ hasText: /Předložit Caldusovi|ledger/i }),
-  ).toHaveCount(0);
+  await expect(page.locator('[data-interaction-id="shrine.present_bandit_ledger"]')).toHaveCount(0, {
+    timeout: 20_000,
+  });
 });

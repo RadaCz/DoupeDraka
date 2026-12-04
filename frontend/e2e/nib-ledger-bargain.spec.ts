@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   syncCombatOrAdventurePlay,
-  travelToGoblinMarketViaShrine,
+  travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
@@ -43,7 +43,7 @@ test('Nib ledger gold compensation chip resolves once', async ({ page, request }
   );
   expect(seed.ok()).toBeTruthy();
 
-  await travelToGoblinMarketViaShrine(request, token, characterId);
+  await travelToLocation(request, token, characterId, 'The Goblin Market');
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
