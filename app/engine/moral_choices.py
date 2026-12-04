@@ -4,6 +4,7 @@ and are reflected in narration. Each choice fires at most once per location.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -111,6 +112,16 @@ def get_moral_choice_for_location(location: str) -> MoralChoice | None:
     return _CHOICE_BY_LOCATION.get(location)
 
 
+def _action_matches_keyword(text: str, keyword: str) -> bool:
+    """Avoid substring false positives (e.g. Czech ``vem`` inside ``movement``)."""
+    key = keyword.strip().casefold()
+    if not key:
+        return False
+    if " " in key:
+        return key in text
+    return bool(re.search(rf"(?<!\w){re.escape(key)}(?!\w)", text, re.IGNORECASE))
+
+
 def try_moral_choice(
     character: CharacterState,
     action: str,
@@ -127,7 +138,7 @@ def try_moral_choice(
 
     text = action.strip().casefold()
 
-    if any(kw in text for kw in choice.accept_keywords):
+    if any(_action_matches_keyword(text, kw) for kw in choice.accept_keywords):
         if choice.location == "The Bandit Camp":
             potion = _find_healing_potion(character)
             if potion is None:
@@ -150,7 +161,7 @@ def try_moral_choice(
         character.xp += choice.accept_reward_xp
         return True, choice.accept_message, True
 
-    if any(kw in text for kw in choice.decline_keywords):
+    if any(_action_matches_keyword(text, kw) for kw in choice.decline_keywords):
         character.quest_flags[choice.flag_key] = True
         if choice.decline_flag:
             character.quest_flags[choice.decline_flag] = True

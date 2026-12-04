@@ -18,7 +18,7 @@ from .auth.telegram import InitDataError, TelegramUser, verify_init_data
 from .db import ActionReceipt, AnalyticsEvent, CharacterRecord, EventRecord, EnergyTransaction, User, ApiKey, Session, decode_character_state, decode_state, encode_character_state, encode_state, init_db
 from .engine import economy, reference, tools
 from .engine.equipment import load_character_state
-from .engine.models import CharacterState, MonsterState
+from .engine.models import CharacterState, MonsterState, TurnResult
 from .engine.locations import LOCATIONS
 from .engine.service import GameEngine
 from .engine.race_features import enrich_character_dict
@@ -286,6 +286,17 @@ async def atomic_refund_energy(session, user_id: int, tenths: int, detail: str) 
         balance_after=balance,
     ))
     return balance
+
+
+def _engine_unhandled_unknown(result: TurnResult) -> bool:
+    """True when the engine emitted only a generic unknown / cannot-resolve stub."""
+    if result.state_changed:
+        return False
+    blob = " ".join(result.events).casefold()
+    return (
+        "does not understand that command yet" in blob
+        or "that action cannot be resolved here" in blob
+    )
 
 
 def billing_tier_for_user(stored_tier: str) -> str:
@@ -1333,7 +1344,6 @@ async def commit_action_turn(
                 character.combatant = None
             active_monster = MonsterState(**character.combatant) if character.combatant else None
             from app.director.interpret import interpret_player_text
-            from app.engine.models import TurnResult
 
             language = normalize_narration_language(character.narration_language)
             interpreted = await interpret_player_text(
@@ -1360,12 +1370,19 @@ async def commit_action_turn(
                     else None
                 )
                 bind_engine_rng(character, game, _e2e_rng_base, e2e_identity)
-                action_for_engine = (
-                    interpreted.action_text
-                    if interpreted.kind == "normalized"
-                    else text
-                )
+                if interpreted.kind == "normalized":
+                    action_for_engine = interpreted.action_text
+                else:
+                    action_for_engine = text
                 result, monster = game.resolve_action(character, action_for_engine, active_monster)
+                if interpreted.kind == "narrative" and _engine_unhandled_unknown(result):
+                    result = TurnResult(
+                        text,
+                        [interpreted.player_message],
+                        False,
+                        costs_adventure_mana=False,
+                        resolution={"dm_interpretation": "narrative"},
+                    )
             result = game._finalize_turn_result(result, character=character, monster=monster)
             bill_narration = narration_charge_applies(
                 billing_tier=billing_tier,

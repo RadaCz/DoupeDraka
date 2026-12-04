@@ -6,8 +6,10 @@ from app.engine.intent import AMBIGUOUS, UNKNOWN, parse_action_intent
 from app.engine.models import CharacterState
 from app.settings import Settings
 
+from .impossible import is_clearly_impossible
 from .lite_interpreter import lite_interpret
 from .models import InterpretResult, StructuredActionProposal
+from .narrative_fallback import narrative_scene_response
 from .normal_interpreter import interpret_with_llm
 from .scene_package import build_scene_package
 from .validator import validate_proposal
@@ -16,6 +18,27 @@ _UNSUPPORTED_CS = (
     "Tuto akci tady právě teď nelze provést — zkus něco, co odpovídá tomu, co vidíš ve scéně."
 )
 _UNSUPPORTED_EN = "That action is not available in this scene right now."
+
+
+def _narrative_result(
+    text: str,
+    package: dict,
+    *,
+    language: str,
+    hint: str | None = None,
+) -> InterpretResult:
+    message = (hint or "").strip() or narrative_scene_response(text, package, language=language)
+    return InterpretResult(
+        kind="narrative",
+        action_text=text,
+        player_message=message,
+        proposal=StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text,
+            narrative_only=True,
+            narrative_hint=hint,
+        ),
+    )
 
 
 async def interpret_player_text(
@@ -41,18 +64,20 @@ async def interpret_player_text(
         proposal = await interpret_with_llm(stripped, package, settings=settings)
 
     if proposal is None:
-        msg = _UNSUPPORTED_CS if language == "cs" else _UNSUPPORTED_EN
-        return InterpretResult(
-            kind="unsupported",
-            action_text=stripped,
-            player_message=msg,
-            proposal=StructuredActionProposal(
-                interaction_id=None,
-                normalized_action=stripped,
-                unsupported=True,
-                unsupported_message=msg,
-            ),
-        )
+        if is_clearly_impossible(stripped):
+            msg = _UNSUPPORTED_CS if language == "cs" else _UNSUPPORTED_EN
+            return InterpretResult(
+                kind="unsupported",
+                action_text=stripped,
+                player_message=msg,
+                proposal=StructuredActionProposal(
+                    interaction_id=None,
+                    normalized_action=stripped,
+                    unsupported=True,
+                    unsupported_message=msg,
+                ),
+            )
+        return _narrative_result(stripped, package, language=language)
 
     proposal = validate_proposal(proposal, package, character)
     if proposal.needs_clarification:
@@ -66,6 +91,13 @@ async def interpret_player_text(
     if proposal.unsupported:
         msg = proposal.unsupported_message or _UNSUPPORTED_EN
         return InterpretResult(kind="unsupported", action_text=stripped, player_message=msg, proposal=proposal)
+    if proposal.narrative_only:
+        return _narrative_result(
+            stripped,
+            package,
+            language=language,
+            hint=proposal.narrative_hint,
+        )
 
     return InterpretResult(
         kind="normalized",

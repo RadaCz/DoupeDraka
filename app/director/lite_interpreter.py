@@ -8,6 +8,7 @@ from typing import Any
 from app.engine.intent import AMBIGUOUS, UNKNOWN, parse_action_intent
 
 from .aliases import match_interaction_ids
+from .impossible import is_clearly_impossible
 from .models import StructuredActionProposal
 
 
@@ -76,4 +77,16 @@ def lite_interpret(
             clarification_question="Your action mixes conflicting goals — what do you want to do first?",
             confidence=intent.confidence,
         )
-    return None
+    if is_clearly_impossible(text):
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            unsupported=True,
+            unsupported_message="That request is not possible in this world.",
+        )
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        narrative_only=True,
+        confidence=0.35,
+    )

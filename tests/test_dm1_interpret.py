@@ -7,7 +7,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.api import app
-from app.db import init_db
 from app.director.chapter_one_scenes import SHRINE
 from app.director.interpret import interpret_player_text
 from app.director.lite_interpreter import lite_interpret
@@ -23,13 +22,7 @@ client = TestClient(app)
 
 
 @pytest.fixture
-def setup_db():
-    asyncio.run(init_db())
-    yield
-
-
-@pytest.fixture
-def auth(setup_db):
+def auth():
     client.post("/auth/register", json={"username": "dm1_user", "password": "password123"})
     token = client.post(
         "/auth/login", json={"username": "dm1_user", "password": "password123"}
@@ -44,8 +37,16 @@ def _hero(location: str):
     return game, hero
 
 
-@pytest.mark.asyncio
-async def test_lite_czech_caldus_bell_maps_to_shrine_quest():
+def _travel_to_shrine(auth, cid: str) -> None:
+    for action in (
+        "travel to The Sunken Corridor",
+        "travel to The Shrine of the Forgotten",
+    ):
+        r = client.post(f"/characters/{cid}/actions", headers=auth, json={"action": action})
+        assert r.status_code == 200, action
+
+
+def test_lite_czech_caldus_bell_maps_to_shrine_quest():
     _, hero = _hero(SHRINE)
     pkg = build_scene_package(hero)
     assert pkg
@@ -55,8 +56,7 @@ async def test_lite_czech_caldus_bell_maps_to_shrine_quest():
     assert "talk to Caldus" in (proposal.normalized_action or "")
 
 
-@pytest.mark.asyncio
-async def test_lite_market_nib_bell_requires_quest_accepted():
+def test_lite_market_nib_bell_requires_quest_accepted():
     _, hero = _hero("The Goblin Market")
     hero.quest_flags["bell_quest_accepted"] = True
     pkg = build_scene_package(hero)
@@ -64,16 +64,20 @@ async def test_lite_market_nib_bell_requires_quest_accepted():
     assert proposal and proposal.interaction_id == "market.ask_nib_bell"
 
 
+def test_lite_listen_for_movement_is_narrative_not_unsupported():
+    _, hero = _hero(SHRINE)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("listen for movement", pkg)
+    assert proposal is not None
+    assert proposal.narrative_only
+    assert not proposal.unsupported
+
+
 def test_lite_clarification_when_two_interactions_match():
     _, hero = _hero("The Bandit Camp")
     pkg = build_scene_package(hero)
     assert "bandit.sneak_sentries" in {i["interaction_id"] for i in pkg["interactions"]}
     assert "bandit.bluff_captain" in {i["interaction_id"] for i in pkg["interactions"]}
-
-    class _DualMatch:
-        @staticmethod
-        def search(_self, _text):
-            return True
 
     with patch(
         "app.director.lite_interpreter.match_interaction_ids",
@@ -85,7 +89,43 @@ def test_lite_clarification_when_two_interactions_match():
 
 
 @pytest.mark.asyncio
-async def test_unsupported_api_leaves_quest_flags(auth):
+async def test_interpret_listen_for_movement_returns_narrative_kind():
+    _, hero = _hero(SHRINE)
+    result = await interpret_player_text(
+        "listen for movement",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+    )
+    assert result.kind == "narrative"
+    assert result.player_message
+    assert "listen for movement" in result.player_message or "You try" in result.player_message
+
+
+def test_narrative_api_leaves_game_state_and_journals(auth):
+    created = client.post("/characters/presets/tank", headers=auth).json()
+    cid = created["id"]
+    before = client.get(f"/characters/{cid}", headers=auth).json()
+    assert "Whispering Cellar" in before["location"]
+    flags_before = dict(before.get("quest_flags") or {})
+    resp = client.post(
+        f"/characters/{cid}/actions",
+        headers=auth,
+        json={"action": "listen for movement"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert (body.get("resolution") or {}).get("dm_interpretation") == "narrative"
+    assert body.get("events")
+    after = client.get(f"/characters/{cid}", headers=auth).json()
+    assert after.get("quest_flags") == flags_before
+    assert after.get("hp") == before.get("hp")
+    assert after.get("location") == before.get("location")
+    journal = client.get(f"/characters/{cid}/events?limit=5", headers=auth).json()
+    assert any(row.get("action") == "listen for movement" for row in journal)
+
+
+def test_unsupported_api_leaves_quest_flags(auth):
     created = client.post("/characters/presets/tank", headers=auth).json()
     cid = created["id"]
     last_action = None
@@ -114,6 +154,32 @@ async def test_unsupported_api_leaves_quest_flags(auth):
     assert after.get("location") == before.get("location")
     assert after.get("inventory") == before.get("inventory")
     assert after.get("xp") == before.get("xp")
+    journal = client.get(f"/characters/{cid}/events?limit=5", headers=auth).json()
+    assert not any("summon a dragon" in (row.get("action") or "") for row in journal)
+
+
+def test_clarification_api_no_journal(auth):
+    created = client.post("/characters/presets/tank", headers=auth).json()
+    cid = created["id"]
+    _travel_to_shrine(auth, cid)
+    with patch(
+        "app.director.interpret.lite_interpret",
+        return_value=StructuredActionProposal(
+            interaction_id=None,
+            normalized_action="maybe two things",
+            needs_clarification=True,
+            clarification_question="Which one?",
+        ),
+    ):
+        resp = client.post(
+            f"/characters/{cid}/actions",
+            headers=auth,
+            json={"action": "maybe two things"},
+        )
+    assert resp.status_code == 200
+    assert resp.json().get("resolution", {}).get("dm_interpretation") == "clarification"
+    journal = client.get(f"/characters/{cid}/events?limit=3", headers=auth).json()
+    assert not any(row.get("action") == "maybe two things" for row in journal)
 
 
 def test_normal_interpreter_uses_configured_provider_chain(monkeypatch):
@@ -149,16 +215,54 @@ def test_normal_interpreter_uses_configured_provider_chain(monkeypatch):
     assert calls == ["fake"]
 
 
-@pytest.mark.asyncio
-async def test_nl_caldus_sets_bell_quest_accepted(auth):
-    created = client.post("/characters/presets/tank", headers=auth).json()
+def test_acolyte_shelter_runs_engine_not_narrative_stub():
+    client.post("/auth/register", json={"username": "dm1_acolyte", "password": "password123"})
+    token = client.post(
+        "/auth/login", json={"username": "dm1_acolyte", "password": "password123"}
+    ).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    created = client.post(
+        "/characters",
+        headers=headers,
+        json={
+            "name": "Acolyte",
+            "race": "human",
+            "character_class": "cleric",
+            "background": "acolyte",
+            "class_skills": ["History", "Persuasion"],
+            "abilities": {
+                "strength": 10,
+                "dexterity": 10,
+                "constitution": 14,
+                "intelligence": 12,
+                "wisdom": 15,
+                "charisma": 10,
+            },
+        },
+    ).json()
     cid = created["id"]
     for action in (
         "travel to The Sunken Corridor",
         "travel to The Shrine of the Forgotten",
     ):
-        r = client.post(f"/characters/{cid}/actions", headers=auth, json={"action": action})
-        assert r.status_code == 200, action
+        client.post(f"/characters/{cid}/actions", headers=headers, json={"action": action})
+    resp = client.post(
+        f"/characters/{cid}/actions",
+        headers=headers,
+        json={"action": "seek shelter of the faithful"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert (body.get("resolution") or {}).get("dm_interpretation") != "narrative"
+    state = client.get(f"/characters/{cid}", headers=headers).json()
+    assert state["quest_flags"].get("bg_acolyte_shelter_used")
+    assert state["quest_flags"].get("acolyte_shrine_sanctuary_lore")
+
+
+def test_nl_caldus_sets_bell_quest_accepted(auth):
+    created = client.post("/characters/presets/tank", headers=auth).json()
+    cid = created["id"]
+    _travel_to_shrine(auth, cid)
     state_loc = client.get(f"/characters/{cid}", headers=auth).json()["location"]
     assert state_loc == SHRINE
     resp = client.post(
@@ -213,6 +317,30 @@ async def test_normal_llm_malformed_json_falls_back(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_normal_llm_narrative_only(monkeypatch):
+    _, hero = _hero(SHRINE)
+
+    async def _narrative(*_a, **_k):
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action="listen for movement",
+            narrative_only=True,
+            narrative_hint="You listen; the shrine air is still.",
+        )
+
+    monkeypatch.setattr("app.director.interpret.lite_interpret", lambda *_a, **_k: None)
+    monkeypatch.setattr("app.director.interpret.interpret_with_llm", _narrative)
+    result = await interpret_player_text(
+        "listen for movement",
+        hero,
+        narration_tier="normal",
+        settings=get_settings(),
+    )
+    assert result.kind == "narrative"
+    assert "still" in result.player_message.lower()
+
+
+@pytest.mark.asyncio
 async def test_normal_llm_fallback_to_lite(monkeypatch):
     _, hero = _hero(SHRINE)
     monkeypatch.setattr(
@@ -243,8 +371,7 @@ async def test_lite_never_calls_llm(monkeypatch):
     mock.assert_not_called()
 
 
-@pytest.mark.asyncio
-async def test_vault_free_prisoner_nl_with_hazard():
+def test_vault_free_prisoner_nl_with_hazard():
     _, hero = _hero("The Vault of Echoes")
     hero.quest_flags[VAULT_HAZARD_FLAG] = True
     pkg = build_scene_package(hero)

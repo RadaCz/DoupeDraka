@@ -16,11 +16,18 @@ class StructuredActionProposal:
     needs_clarification: bool = False
     clarification_question: str | None = None
     narrative_only: bool = False
+    narrative_hint: str | None = None
     unsupported: bool = False
     unsupported_message: str | None = None
 
 
-InterpretKind = Literal["passthrough", "normalized", "clarification", "unsupported"]
+InterpretKind = Literal[
+    "passthrough",
+    "normalized",
+    "narrative",
+    "clarification",
+    "unsupported",
+]
 
 
 @dataclass(frozen=True)

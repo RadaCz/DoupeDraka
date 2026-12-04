@@ -46,7 +46,14 @@ def _proposal_from_llm_content(
         data = json.loads(match.group(0))
     except json.JSONDecodeError:
         return None
-    iid = data.get("interaction_id")
+    if data.get("unsupported") is True:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            unsupported=True,
+            unsupported_message=str(data.get("unsupported_message") or "That request is not possible here."),
+            confidence=float(data.get("confidence") or 0.6),
+        )
     if data.get("needs_clarification"):
         return StructuredActionProposal(
             interaction_id=None,
@@ -55,6 +62,16 @@ def _proposal_from_llm_content(
             clarification_question=str(data.get("clarification_question") or "What do you want to do?"),
             confidence=float(data.get("confidence") or 0.5),
         )
+    if data.get("narrative_only") is True:
+        hint = data.get("narrative_hint") or data.get("scene_response")
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            narrative_only=True,
+            narrative_hint=str(hint).strip() if hint else None,
+            confidence=float(data.get("confidence") or 0.5),
+        )
+    iid = data.get("interaction_id")
     if not iid or iid not in allowed:
         return None
     row = next(r for r in package["interactions"] if r["interaction_id"] == iid)
@@ -80,11 +97,13 @@ async def interpret_with_llm(
     if not allowed:
         return None
     system = (
-        "You map player roleplay text to ONE allowed interaction_id from the scene list. "
-        "Respond with JSON only: "
-        '{"interaction_id":"...","confidence":0.0-1.0,"needs_clarification":false,'
-        '"clarification_question":null}. '
-        "Never invent interaction_id not in the list. Never include dice, HP, or rewards."
+        "Classify player roleplay for a tabletop scene. Respond with JSON only. "
+        "Use exactly one outcome: "
+        '(1) {"interaction_id":"<id from list>","confidence":0-1,"needs_clarification":false} '
+        '(2) {"narrative_only":true,"narrative_hint":"short in-scene description, no dice or rewards"} '
+        '(3) {"needs_clarification":true,"clarification_question":"..."} '
+        '(4) {"unsupported":true,"unsupported_message":"why impossible"}. '
+        "Never invent interaction_id not in the list. Never claim rolls, HP, loot, or quest flags changed."
     )
     user = (
         f"Scene: {package.get('location_id')}\n"

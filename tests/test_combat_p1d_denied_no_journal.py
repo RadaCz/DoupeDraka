@@ -215,7 +215,12 @@ def test_non_combat_no_state_change_still_journals(api_db):
     assert response.status_code == 200
     body = response.json()
     joined = " ".join(body.get("events", [])).casefold()
-    assert "does not understand" in joined or "try travel" in joined
+    assert (
+        "does not understand" in joined
+        or "try travel" in joined
+        or "you try" in joined
+        or body.get("resolution", {}).get("dm_interpretation") == "narrative"
+    )
     assert asyncio.run(_count_events(character_id)) == 1
     assert asyncio.run(_turn_count(character_id)) == 1
 
