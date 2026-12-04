@@ -13,6 +13,8 @@ from .chapter_one_catalog import (
     build_description_facts,
     build_npcs_present,
     build_quest_context,
+    build_scene_objects,
+    build_scene_risks,
     build_ui_suggestions_all,
 )
 
@@ -44,11 +46,11 @@ def build_scene_package(character: CharacterState) -> dict | None:
         "variant": "default",
         "description_facts": build_description_facts(character),
         "npcs_present": build_npcs_present(character),
-        "objects": [],
+        "objects": build_scene_objects(character),
         "interactions": interactions,
         "clues": [],
         "quest_context": build_quest_context(character),
-        "risks": [],
+        "risks": build_scene_risks(character),
         "ui_suggestions": [s.as_dict() for s in suggestions],
     }
 

@@ -98,6 +98,34 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(r"(?:prozkoumej|rozhl[eé]d|survey|search|look around).{0,24}(?:m[ií]st|area|room)", re.I),
         ),
     ),
+    (
+        "cellar.inspect_panel",
+        (
+            re.compile(r"(?:prohl[eé]d|inspect|examine).{0,32}(?:panel|desku|kamenn)", re.I),
+            re.compile(r"inspect the stone panel", re.I),
+        ),
+    ),
+    (
+        "cellar.panel_force",
+        (
+            re.compile(r"(?:vynutit|force|push|pry|tlač|tlac).{0,32}(?:panel|desku|kamenn|stone)", re.I),
+            re.compile(r"force open the stone panel", re.I),
+        ),
+    ),
+    (
+        "cellar.panel_dex",
+        (
+            re.compile(r"(?:mechanism|pojist|pin|jemn|release).{0,32}(?:panel|desku|mechanism|pin)", re.I),
+            re.compile(r"work the panel mechanism", re.I),
+        ),
+    ),
+    (
+        "cellar.panel_recall",
+        (
+            re.compile(r"(?:stopy|track|recall|vzpom).{0,40}(?:panel|otevř|otevr|open)", re.I),
+            re.compile(r"use the tracks to open the panel", re.I),
+        ),
+    ),
 )
 
 

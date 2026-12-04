@@ -1975,8 +1975,12 @@ class GameEngine:
                 True,
             ), None
 
+        from .cellar_passage import consume_cellar_noise_before_explore_roll
+
+        noise_prelude = consume_cellar_noise_before_explore_roll(character)
+        force_encounter = bool(noise_prelude)
         encounter_roll = self.roll("1d6")
-        if encounter_roll.total == ENCOUNTER_TRIGGER:
+        if force_encounter or encounter_roll.total == ENCOUNTER_TRIGGER:
             monster = self._random_encounter(character)
             character.in_combat = True
             character.combat_turn = "player"
@@ -1985,14 +1989,27 @@ class GameEngine:
             from .combat_positioning import ensure_encounter_distance
 
             open_lines = ensure_encounter_distance(character, monster_template_key(monster))
-            return TurnResult(
-                action,
+            encounter_lines: list[str] = []
+            if noise_prelude:
+                encounter_lines.append(noise_prelude)
+            if force_encounter and encounter_roll.total != ENCOUNTER_TRIGGER:
+                encounter_lines.append(
+                    "Something answers the noise you made at the panel — a threat springs out!"
+                )
+            else:
+                encounter_lines.append(
+                    f"Exploration roll: {encounter_roll.total} on a six-sided die."
+                )
+            encounter_lines.extend(
                 [
-                    f"Exploration roll: {encounter_roll.total} on a six-sided die.",
                     f"An enemy appears: {monster.name} ({monster.hp} HP).",
                     "The creature has not attacked yet. Choose your next action.",
                     *open_lines,
-                ],
+                ]
+            )
+            return TurnResult(
+                action,
+                encounter_lines,
                 True,
             ), monster
 
@@ -2970,6 +2987,12 @@ class GameEngine:
         focused = try_focused_inspect(character, action)
         if focused is not None:
             return focused, monster
+
+        from .cellar_passage import try_cellar_panel_action
+
+        cellar_panel = try_cellar_panel_action(self, character, action, self._level_up)
+        if cellar_panel is not None:
+            return cellar_panel, monster
 
         from .skill_challenges import try_skill_challenge
 

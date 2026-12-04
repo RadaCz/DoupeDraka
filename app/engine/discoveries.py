@@ -118,6 +118,39 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             costs_adventure_mana=False,
         )
 
+    if loc == "The Whispering Cellar" and any(
+        token in folded for token in ("panel", "stone", "desku", "kamenn", "scratches", "škrab", "skrab")
+    ):
+        if flags.get("cellar_panel_opened"):
+            return TurnResult(
+                action,
+                [
+                    "The stone panel stands open — a narrow passage leads toward the sunken corridor.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        if flags.get("cellar_panel_marked"):
+            return TurnResult(
+                action,
+                [
+                    "Scratches ring a heavy stone panel set into the wall. "
+                    "You could force it, work its hidden pins, or recall how the cellar tracks line up.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags["cellar_panel_marked"] = True
+        return TurnResult(
+            action,
+            [
+                "New discovery: Scratches around a stone panel mark the cellar's hidden passage.",
+                "Try forcing the panel, working its mechanism, or studying the tracks you logged here.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
     if loc == "The Goblin Market" and ("stall" in folded or "nib" in folded):
         if flags.get("bell_market_rumor"):
             return TurnResult(

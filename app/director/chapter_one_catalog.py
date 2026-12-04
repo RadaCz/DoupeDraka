@@ -24,6 +24,7 @@ from .models import interaction_to_dict
 from .preconditions import filter_interactions
 
 CHAPTER_ONE_LOCATIONS = frozenset(LOCATIONS.keys())
+CELLAR = "The Whispering Cellar"
 
 
 def _survey_ix(location: str, priority: int = 10) -> dict[str, Any]:
@@ -283,6 +284,94 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         out.append(_survey_ix(loc))
 
+    elif loc == CELLAR:
+        cellar_slug = location_slug(CELLAR)
+        clue_key = clue_flag(cellar_slug)
+        track_key = track_flag(cellar_slug)
+        if not flags.get("cellar_panel_opened"):
+            if not flags.get("cellar_panel_marked") and not flags.get(clue_key):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.inspect_panel",
+                        label="Inspect the stone panel",
+                        category="inspect",
+                        suggested_action_text="inspect the stone panel",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                    )
+                )
+            open_any = ("cellar_panel_marked", clue_key)
+            if flags.get("cellar_panel_marked") or flags.get(clue_key):
+                out.extend(
+                    [
+                        interaction_to_dict(
+                            interaction_id="cellar.panel_force",
+                            label="Force the stone panel",
+                            category="manipulate",
+                            suggested_action_text="force open the stone panel",
+                            preconditions={
+                                "quest_flags_any": list(open_any),
+                                "not_in_combat": True,
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "cellar_passage.try_cellar_panel_action",
+                            },
+                            requires_roll=True,
+                            outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
+                        ),
+                        interaction_to_dict(
+                            interaction_id="cellar.panel_dex",
+                            label="Work the panel mechanism",
+                            category="manipulate",
+                            suggested_action_text="work the panel mechanism",
+                            preconditions={
+                                "quest_flags_any": list(open_any),
+                                "not_in_combat": True,
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "cellar_passage.try_cellar_panel_action",
+                            },
+                            requires_roll=True,
+                            outcomes_summary="Dexterity DC 12; opens the panel quietly.",
+                        ),
+                    ]
+                )
+            if flags.get(track_key):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_recall",
+                        label="Use the tracks to open the panel",
+                        category="investigate",
+                        suggested_action_text="use the tracks to open the panel",
+                        preconditions={
+                            "quest_flags_required": [track_key],
+                            "not_in_combat": True,
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        outcomes_summary="Recall how the tracks line up — no roll required.",
+                    )
+                )
+        else:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="cellar.passage_to_corridor",
+                    label="Take the hidden passage to the corridor",
+                    category="travel",
+                    suggested_action_text="travel to The Sunken Corridor",
+                    preconditions={
+                        "quest_flags_required": ["cellar_panel_opened"],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                )
+            )
+        out.append(_survey_ix(loc))
+
     elif loc == "The Bell Warden's Pit":
         if flags.get("vault_unlocked") and not flags.get("chapter_one_complete") and not character.in_combat:
             out.append(
@@ -319,7 +408,48 @@ def build_description_facts(character: CharacterState) -> list[str]:
     facts = [loc.arrival_beat]
     if character.location == VAULT and character.quest_flags.get(VAULT_HAZARD_FLAG):
         facts.append("Falling stones have already shaken this stretch of the vault.")
+    if character.location == CELLAR:
+        flags = character.quest_flags
+        slug = location_slug(CELLAR)
+        if flags.get("cellar_panel_opened"):
+            facts.append("A stone panel stands open along the cellar wall.")
+        elif flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
+            facts.append("Scratches ring a heavy stone panel set into the wall.")
     return facts
+
+
+def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
+    if character.location != CELLAR:
+        return []
+    flags = character.quest_flags
+    slug = location_slug(CELLAR)
+    if not (flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)) or flags.get("cellar_panel_opened")):
+        return []
+    return [
+        {
+            "object_id": "cellar_stone_panel",
+            "label": "Stone panel",
+            "inspectable": not flags.get("cellar_panel_opened"),
+            "state": "open" if flags.get("cellar_panel_opened") else "sealed",
+        }
+    ]
+
+
+def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
+    if character.location != CELLAR:
+        return []
+    flags = character.quest_flags
+    slug = location_slug(CELLAR)
+    if flags.get("cellar_panel_opened") or not (
+        flags.get("cellar_panel_marked") or flags.get(clue_flag(slug))
+    ):
+        return []
+    return [
+        {
+            "risk_id": "cellar_panel_force_noise",
+            "summary": "Forcing the panel may alert nearby threats on your next explore.",
+        }
+    ]
 
 
 def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
