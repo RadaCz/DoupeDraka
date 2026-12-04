@@ -66,15 +66,18 @@ def test_mara_talk_sets_persistent_warning_once(game):
 
 def test_explore_track_discovery_persists_and_repeats_without_reward(game):
     hero = _hero(game, "The Whispering Cellar")
-    game.roll = lambda dice, modifier=0, critical=False: RollResult(dice, (2,), modifier, 2 + modifier)
+    game.roll = lambda dice, modifier=0, critical=False: RollResult(dice, (4,), modifier, 4 + modifier)
     first, _ = game.resolve_action(hero, "look around", None)
     slug = location_slug(hero.location)
     assert hero.quest_flags.get(track_flag(slug))
     assert first.state_changed
     assert any("new discovery" in event.casefold() for event in first.events)
     second, _ = game.resolve_action(hero, "look around", None)
-    assert not second.state_changed
-    assert any("already logged" in event.casefold() for event in second.events)
+    assert hero.quest_flags.get(clue_flag(slug))
+    assert second.state_changed
+    third, _ = game.resolve_action(hero, "look around", None)
+    assert not third.state_changed
+    assert any("nothing new stands out" in event.casefold() for event in third.events)
 
 
 def test_inspect_offering_bowl_one_time(game):

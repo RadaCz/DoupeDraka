@@ -127,6 +127,48 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.inspect_tracks",
+        (
+            re.compile(r"(?:prohl[eé]d|inspect|examine|study).{0,24}(?:foot|track|stop|stopy)", re.I),
+            re.compile(r"inspect the wet footprints", re.I),
+        ),
+    ),
+    (
+        "corridor.listen_water",
+        (
+            re.compile(r"(?:poslouch|listen).{0,24}(?:water|vodu|waterway)", re.I),
+            re.compile(r"listen to the water", re.I),
+        ),
+    ),
+    (
+        "market.inspect_stall",
+        (
+            re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:stall|stánek|stanek|nib)", re.I),
+            re.compile(r"inspect nib's stall", re.I),
+        ),
+    ),
+    (
+        "river.inspect_chain",
+        (
+            re.compile(r"(?:prohl[eé]d|inspect).{0,32}(?:chain|řetěz|retez|ferry|převoz)", re.I),
+            re.compile(r"inspect the broken ferry chain", re.I),
+        ),
+    ),
+    (
+        "river.secure_chain",
+        (
+            re.compile(r"(?:zajist|secure|lash|tie).{0,32}(?:chain|řetěz|retez|ferry)", re.I),
+            re.compile(r"secure the ferry chain", re.I),
+        ),
+    ),
+    (
+        "bandit.read_bounty",
+        (
+            re.compile(r"(?:prohl[eé]d|inspect|read).{0,24}(?:bounty|notice|plakát|plakat)", re.I),
+            re.compile(r"inspect the bounty notice", re.I),
+        ),
+    ),
+    (
         "corridor.talk_mara",
         (
             re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[ao]", re.I),

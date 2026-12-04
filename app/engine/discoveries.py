@@ -3,9 +3,50 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING, Literal
 
 from .locations import LOCATIONS
 from .models import CharacterState, TurnResult
+
+if TYPE_CHECKING:
+    from .service import GameEngine
+
+FLAG_RIVER_CHAIN_SECURED = "river_chain_secured"
+FLAG_RIVER_CHAIN_SLIPPED = "river_chain_slipped"
+RIVER_CHAIN_ATHLETICS_DC = 13
+
+# Object nouns required when the player uses generic “search/hledej” wording.
+_LOCATION_OBJECT_CUES: dict[str, tuple[str, ...]] = {
+    "The Shrine of the Forgotten": ("bowl", "mísa", "misa", "altar", "oltář", "oltar"),
+    "The Whispering Cellar": ("panel", "stone", "desku", "kamenn", "scratches", "škrab", "skrab"),
+    "The Sunken Corridor": ("track", "footprint", "stop", "stopy", "stoup", "water", "vodu"),
+    "The Goblin Market": ("stall", "stánek", "stanek", "nib"),
+    "The Bandit Camp": ("bounty", "notice", "poster", "plakát", "plakat"),
+    "The Underground River": ("chain", "ferry", "řetěz", "retez", "převoz", "prevoz"),
+}
+
+
+def _fold_action(action: str) -> str:
+    return re.sub(r"\s+", " ", action.casefold())
+
+
+def _focused_inspect_allowed(character: CharacterState, folded: str) -> bool:
+    direct_verbs = (
+        "inspect",
+        "listen",
+        "examine",
+        "prohléd",
+        "prohlédn",
+        "prozkoumej",
+        "poslouch",
+        "naslouchej",
+    )
+    if any(token in folded for token in direct_verbs):
+        return True
+    if any(token in folded for token in ("search", "hledej", "prohledej")):
+        cues = _LOCATION_OBJECT_CUES.get(character.location, ())
+        return any(cue in folded for cue in cues)
+    return False
 
 
 def location_slug(location_name: str) -> str:
@@ -19,6 +60,49 @@ def track_flag(slug: str) -> str:
 
 def clue_flag(slug: str) -> str:
     return f"disc_clue_{slug}"
+
+
+def next_primary_discovery_kind(
+    character: CharacterState,
+) -> Literal["track", "clue"] | None:
+    """Next authored track/clue for this location, in fixed order."""
+    location = LOCATIONS.get(character.location)
+    if location is None:
+        return None
+    slug = location_slug(character.location)
+    flags = character.quest_flags
+    if not flags.get(track_flag(slug)):
+        return "track"
+    if not flags.get(clue_flag(slug)):
+        return "clue"
+    return None
+
+
+def try_grant_primary_discovery_on_explore(
+    character: CharacterState,
+) -> tuple[str, bool] | None:
+    """Deterministic discovery for generic explore — not gated on D6."""
+    kind = next_primary_discovery_kind(character)
+    if kind is None:
+        return None
+    return exploration_discovery_message(character, kind=kind)
+
+
+def location_exploration_atmosphere(character: CharacterState) -> str:
+    """Short beat when all primary discoveries for this location are already logged."""
+    location = LOCATIONS.get(character.location)
+    if location is None:
+        return "You explore the area but find no immediate threat."
+    slug = location_slug(character.location)
+    flags = character.quest_flags
+    if not flags.get(track_flag(slug)):
+        return f"You sweep {character.location} again; fresh tracks still wait to be logged."
+    if not flags.get(clue_flag(slug)):
+        return f"You sweep {character.location} again; a hidden clue still waits to be found."
+    return (
+        f"You take another careful look around {character.location}. "
+        "Nothing new stands out beyond what you already logged."
+    )
 
 
 def exploration_discovery_message(
@@ -51,8 +135,8 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
     """Targeted inspect/listen that can surface clues without a fresh explore roll."""
     if character.in_combat:
         return None
-    folded = re.sub(r"\s+", " ", action.casefold())
-    if not any(token in folded for token in ("inspect", "listen", "examine", "prohléd", "prozkoumej", "poslouch")):
+    folded = _fold_action(action)
+    if not _focused_inspect_allowed(character, folded):
         return None
 
     flags = character.quest_flags
@@ -151,23 +235,139 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             costs_adventure_mana=False,
         )
 
-    if loc == "The Goblin Market" and ("stall" in folded or "nib" in folded):
-        if flags.get("bell_market_rumor"):
+    if loc == "The Sunken Corridor" and any(
+        token in folded for token in ("track", "footprint", "stop", "stopy", "stoup")
+    ):
+        slug = location_slug(loc)
+        key = track_flag(slug)
+        if flags.get(key):
             return TurnResult(
                 action,
-                ["You already heard that the stolen shrine bell passed through this market."],
+                [
+                    "Wet footprints still lead toward the pale light beneath the shrine doors.",
+                ],
                 False,
                 costs_adventure_mana=False,
             )
-        flags["bell_market_rumor"] = True
+        flags[key] = True
+        flags["shrine_trail_noted"] = True
+        location = LOCATIONS[loc]
         return TurnResult(
             action,
             [
-                "New discovery: Nib's stall smells of tarnished brass — gossip says a shrine bell changed hands here.",
-                "Speak with Caldus at the shrine before pressing Nib about theft.",
+                f"New discovery: {location.track_discovery}",
+                "Mara's lantern catches the same trail toward the shrine.",
             ],
             True,
             costs_adventure_mana=False,
         )
 
+    if loc == "The Underground River" and any(
+        token in folded for token in ("chain", "ferry", "řetěz", "retez", "převoz", "prevoz")
+    ):
+        slug = location_slug(loc)
+        key = clue_flag(slug)
+        if not flags.get(key):
+            flags[key] = True
+            location = LOCATIONS[loc]
+            return TurnResult(
+                action,
+                [
+                    f"New discovery: {location.clue_discovery}",
+                    "You could secure the chain's far end or study where it was dragged into the dark.",
+                ],
+                True,
+                costs_adventure_mana=False,
+            )
+        if flags.get(FLAG_RIVER_CHAIN_SECURED):
+            return TurnResult(
+                action,
+                ["The ferry chain is lashed tight to the stones — the current tugs but cannot pull it free."],
+                False,
+                costs_adventure_mana=False,
+            )
+        return TurnResult(
+            action,
+            [
+                "The broken chain vanishes into the black water. "
+                "Try to secure the far end before the current claims more of it.",
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    if loc == "The Goblin Market" and ("stall" in folded or "nib" in folded):
+        discovery, is_new = exploration_discovery_message(character, kind="clue")
+        lines = [discovery]
+        if is_new:
+            lines.append("Speak with Caldus at the shrine before pressing Nib about theft.")
+        return TurnResult(
+            action,
+            lines,
+            is_new,
+            costs_adventure_mana=False,
+        )
+
     return None
+
+
+def try_river_chain_secure(
+    engine: GameEngine,
+    character: CharacterState,
+    action: str,
+) -> TurnResult | None:
+    """Athletics check to lash the broken ferry chain — no surprise combat on failure."""
+    if character.in_combat or character.location != "The Underground River":
+        return None
+    folded = _fold_action(action)
+    securing = any(
+        token in folded
+        for token in (
+            "secure",
+            "lash",
+            "tie",
+            "far end",
+            "druh",
+            "konec",
+            "zajist",
+            "připev",
+            "pripev",
+        )
+    )
+    if not securing:
+        return None
+    flags = character.quest_flags
+    slug = location_slug("The Underground River")
+    if not flags.get(clue_flag(slug)):
+        return None
+    if flags.get(FLAG_RIVER_CHAIN_SECURED):
+        return TurnResult(
+            action,
+            ["The ferry chain is already secured to the stone."],
+            False,
+            costs_adventure_mana=False,
+        )
+    roll, success, _detail = engine.skill_check(character, "Athletics", RIVER_CHAIN_ATHLETICS_DC)
+    if success:
+        flags[FLAG_RIVER_CHAIN_SECURED] = True
+        return TurnResult(
+            action,
+            [
+                f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — success.",
+                "You lash the chain to a cracked pillar. The current still whispers, but the ferry line holds.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+    first_slip = not flags.get(FLAG_RIVER_CHAIN_SLIPPED)
+    if first_slip:
+        flags[FLAG_RIVER_CHAIN_SLIPPED] = True
+    return TurnResult(
+        action,
+        [
+            f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — failure.",
+            "Your knot slips in the wet dark. You pull back soaked and shaken — the chain is still loose in the current.",
+        ],
+        first_slip,
+        costs_adventure_mana=False,
+    )

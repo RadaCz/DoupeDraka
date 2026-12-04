@@ -396,6 +396,10 @@ export function playActionChips(
     if (npcTalk) {
       push(npcTalk.action, npcTalk.label, npcTalk.action);
     }
+    const bgFeature = resolveBackgroundFeatureChip(character, t);
+    if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
+    const questBoss = resolveQuestBossAction(character, t);
+    if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
   } else {
     const npcTalk = resolveNpcTalkAction(character, t);
     if (npcTalk) push(npcTalk.action, npcTalk.label, npcTalk.action);
@@ -473,6 +477,15 @@ export function primaryPlayChipKey(
   const chips = playActionChips(character, events, locations, t, hasSpells, hasPotion);
   if (!chips.length) return null;
   if (character.in_combat) return chips.find(c => c.action?.startsWith('attack '))?.key ?? chips[0].key;
+  const scenePkg = scenePackageForCharacter(character);
+  if (scenePkg && scenePkg.ui_suggestions.length > 0) {
+    const ordered = orderedSceneSuggestions(scenePkg);
+    const lead = ordered.find(s => s.interaction_id !== 'explore.survey') ?? ordered[0];
+    if (lead) {
+      const match = chips.find(c => c.key === lead.interaction_id);
+      if (match) return match.key;
+    }
+  }
   const { active } = visibleQuestTimeline(character.quest_flags ?? {});
   const questTravel = resolveQuestTravelAction(character, locations, t);
   if (active && questTravel) {

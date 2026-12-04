@@ -3,6 +3,7 @@
 import random
 
 import pytest
+from app.engine.discoveries import clue_flag, location_slug, track_flag
 from app.engine.economy_balance import (
     HEALING_POTION_PRICE_GP,
     SHORTSWORD_PLUS_ONE_PRICE_GP,
@@ -27,6 +28,9 @@ def _hero(game: GameEngine, location: str = "The Whispering Cellar"):
 
 def test_explore_gold_one_time_per_location(game):
     hero = _hero(game)
+    slug = location_slug(hero.location)
+    hero.quest_flags[track_flag(slug)] = True
+    hero.quest_flags[clue_flag(slug)] = True
     game.roll = lambda dice, modifier=0, critical=False: RollResult(dice, (3,), modifier, 3 + modifier)
     starting_gold = hero.gold
     first, _ = game.resolve_action(hero, "look around", None)

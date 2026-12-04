@@ -223,6 +223,29 @@ describe('playActionChips scene package slice', () => {
     expect(chips.some(c => c.key === 'travel')).toBe(true);
   });
 
+  it('prefers cellar panel inspect over survey when scene package is present', () => {
+    const character = stub({
+      location: 'The Whispering Cellar',
+      scene_package: pkgFor('The Whispering Cellar', [
+        {
+          interaction_id: 'cellar.inspect_panel',
+          label_key: 'Inspect the stone panel',
+          action: 'inspect the stone panel',
+          priority: 90,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Whispering Cellar',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips[0]?.key).toBe('cellar.inspect_panel');
+    expect(chips.some(c => c.key === 'explore')).toBe(false);
+  });
+
   it('still exposes travel after scene package suggestions', () => {
     const character = stub({
       location: 'The Shrine of the Forgotten',

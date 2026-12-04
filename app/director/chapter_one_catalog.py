@@ -6,7 +6,13 @@ from typing import Any
 
 from app.engine.chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
-from app.engine.discoveries import clue_flag, location_slug, track_flag
+from app.engine.discoveries import (
+    FLAG_RIVER_CHAIN_SECURED,
+    FLAG_RIVER_CHAIN_SLIPPED,
+    clue_flag,
+    location_slug,
+    track_flag,
+)
 from app.engine.locations import LOCATIONS
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
@@ -27,6 +33,8 @@ CHAPTER_ONE_LOCATIONS = frozenset(LOCATIONS.keys())
 CELLAR = "The Whispering Cellar"
 CORRIDOR = "The Sunken Corridor"
 MARKET = "The Goblin Market"
+RIVER = "The Underground River"
+PIT = "The Bell Warden's Pit"
 
 
 def _survey_ix(location: str, priority: int = 10) -> dict[str, Any]:
@@ -240,6 +248,18 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
             )
         )
+        market_slug = location_slug(MARKET)
+        if not flags.get(clue_flag(market_slug)):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.inspect_stall",
+                    label="Inspect Nib's stall",
+                    category="inspect",
+                    suggested_action_text="inspect Nib's stall",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
         out.append(_survey_ix(loc))
 
     elif loc == "The Bandit Camp":
@@ -279,7 +299,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         choice = get_moral_choice_for_location(loc)
-        if choice and not flags.get(choice.flag_key):
+        if choice and _moral_choice_surface_eligible(character, choice):
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.help_wounded",
@@ -303,6 +323,18 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
             )
         )
+        slug = location_slug(CORRIDOR)
+        if not flags.get(track_flag(slug)):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.inspect_tracks",
+                    label="Study the wet footprints",
+                    category="inspect",
+                    suggested_action_text="inspect the wet footprints",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
         if not flags.get("mara_warned"):
             out.append(
                 interaction_to_dict(
@@ -312,6 +344,38 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="listen to the water",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
+        out.append(_survey_ix(loc))
+
+    elif loc == RIVER:
+        river_slug = location_slug(RIVER)
+        clue_key = clue_flag(river_slug)
+        if not flags.get(clue_key):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.inspect_chain",
+                    label="Inspect the broken ferry chain",
+                    category="inspect",
+                    suggested_action_text="inspect the broken ferry chain",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
+        elif not flags.get(FLAG_RIVER_CHAIN_SECURED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.secure_chain",
+                    label="Secure the ferry chain",
+                    category="investigate",
+                    suggested_action_text="secure the ferry chain",
+                    preconditions={
+                        "quest_flags_required": [clue_key],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
+                    requires_roll=True,
+                    outcomes_summary=f"Athletics DC 13; failure is slippery but does not start combat.",
                 )
             )
         out.append(_survey_ix(loc))
@@ -404,7 +468,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         out.append(_survey_ix(loc))
 
-    elif loc == "The Bell Warden's Pit":
+    elif loc == PIT:
         if flags.get("vault_unlocked") and not flags.get("chapter_one_complete") and not character.in_combat:
             out.append(
                 interaction_to_dict(
@@ -421,7 +485,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "attack"},
                 )
             )
-        out.append(_survey_ix(loc, priority=5))
+        if not flags.get("chapter_one_complete"):
+            out.append(_survey_ix(loc, priority=5))
 
     else:
         out.append(_survey_ix(loc))
@@ -449,6 +514,8 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Scratches ring a heavy stone panel set into the wall.")
     elif character.location == CORRIDOR:
         facts.append("Mara keeps a lantern moving along the flooded stones.")
+        if flags.get(track_flag(location_slug(CORRIDOR))):
+            facts.append("Wet footprints lead toward the shrine doors.")
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             facts.append("Something dangerous follows the waterway here.")
     elif character.location == SHRINE:
@@ -456,45 +523,129 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
         elif flags.get("bell_quest_accepted"):
             facts.append("Caldus watches the road toward the Goblin Market.")
+        slug = location_slug(SHRINE)
+        if flags.get(clue_flag(slug)):
+            facts.append("A map fragment marked with a green hand is missing from the offering bowl.")
     elif character.location == MARKET:
         facts.append("Nib's stall smells of tarnished charms and overheard bargains.")
         if flags.get("bell_market_rumor"):
             facts.append("Gossip still circles the stolen shrine brass.")
+    elif character.location == RIVER:
+        if flags.get(FLAG_RIVER_CHAIN_SECURED):
+            facts.append("The ferry chain is lashed to the stone despite the current.")
+        elif flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+            facts.append("The wet chain slipped once — it still needs a secure knot.")
+        elif flags.get(clue_flag(location_slug(RIVER))):
+            facts.append("A broken ferry chain drags in the black water.")
+    elif character.location == PIT:
+        facts.append("Shackled bells rattle on rusted chains across the pit.")
+        if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+            facts.append("You marked a hairline flaw in the Warden's bells — your first strike may have advantage.")
+        if flags.get("chapter_one_complete"):
+            facts.append("The Bell Warden's silence marks the end of this chapter.")
+    elif character.location == VAULT:
+        if flags.get("mc_freed_prisoner"):
+            facts.append("Broken chains hang where the captive was freed.")
+        elif flags.get("mc_abandoned_prisoner"):
+            facts.append("A hooded prisoner remains chained to the vault wall.")
     return facts
 
 
 def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
-    if character.location != CELLAR:
-        return []
     flags = character.quest_flags
-    slug = location_slug(CELLAR)
-    if not (flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)) or flags.get("cellar_panel_opened")):
-        return []
-    return [
-        {
-            "object_id": "cellar_stone_panel",
-            "label": "Stone panel",
-            "inspectable": not flags.get("cellar_panel_opened"),
-            "state": "open" if flags.get("cellar_panel_opened") else "sealed",
-        }
-    ]
+    loc = character.location
+    objects: list[dict[str, Any]] = []
+    if loc == CELLAR:
+        slug = location_slug(CELLAR)
+        if flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)) or flags.get("cellar_panel_opened"):
+            objects.append(
+                {
+                    "object_id": "cellar_stone_panel",
+                    "label": "Stone panel",
+                    "inspectable": not flags.get("cellar_panel_opened"),
+                    "state": "open" if flags.get("cellar_panel_opened") else "sealed",
+                }
+            )
+    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))):
+        objects.append(
+            {
+                "object_id": "river_ferry_chain",
+                "label": "Broken ferry chain",
+                "inspectable": not flags.get(FLAG_RIVER_CHAIN_SECURED),
+                "state": "secured" if flags.get(FLAG_RIVER_CHAIN_SECURED) else "broken",
+            }
+        )
+    elif loc == VAULT and flags.get(VAULT_HAZARD_FLAG):
+        choice = get_moral_choice_for_location(VAULT)
+        if choice and not flags.get(choice.flag_key):
+            objects.append(
+                {
+                    "object_id": "vault_captive",
+                    "label": "Chained prisoner",
+                    "inspectable": True,
+                    "state": "chained",
+                }
+            )
+    elif loc == CRYPT:
+        slug = location_slug(CRYPT)
+        if not (
+            flags.get(track_flag(slug))
+            or flags.get(clue_flag(slug))
+            or flags.get("crypt_sarcophagus_inspected")
+        ):
+            return objects
+        objects.append(
+            {
+                "object_id": "crypt_sarcophagus",
+                "label": "Cracked sarcophagus",
+                "inspectable": not flags.get("crypt_relic_claimed"),
+                "state": "claimed" if flags.get("crypt_relic_claimed") else "sealed",
+            }
+        )
+    elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
+        objects.append(
+            {
+                "object_id": "pit_bell_warden",
+                "label": "Bell Warden",
+                "inspectable": False,
+                "state": "hostile",
+            }
+        )
+    return objects
 
 
 def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
-    if character.location != CELLAR:
-        return []
     flags = character.quest_flags
-    slug = location_slug(CELLAR)
-    if flags.get("cellar_panel_opened") or not (
-        flags.get("cellar_panel_marked") or flags.get(clue_flag(slug))
+    loc = character.location
+    risks: list[dict[str, Any]] = []
+    if loc == CELLAR:
+        slug = location_slug(CELLAR)
+        if not flags.get("cellar_panel_opened") and (
+            flags.get("cellar_panel_marked") or flags.get(clue_flag(slug))
+        ):
+            risks.append(
+                {
+                    "risk_id": "cellar_panel_force_noise",
+                    "summary": "Forcing the panel may alert nearby threats on your next explore.",
+                }
+            )
+    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not flags.get(
+        FLAG_RIVER_CHAIN_SECURED
     ):
-        return []
-    return [
-        {
-            "risk_id": "cellar_panel_force_noise",
-            "summary": "Forcing the panel may alert nearby threats on your next explore.",
-        }
-    ]
+        risks.append(
+            {
+                "risk_id": "river_chain_slip",
+                "summary": f"Securing the chain requires Athletics DC 13; a slip is wet and dangerous.",
+            }
+        )
+    elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
+        risks.append(
+            {
+                "risk_id": "pit_bell_warden_fight",
+                "summary": "The Bell Warden is a level 3+ boss fight — prepare before you attack.",
+            }
+        )
+    return risks
 
 
 def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:

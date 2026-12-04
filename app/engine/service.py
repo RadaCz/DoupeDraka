@@ -1975,6 +1975,20 @@ class GameEngine:
                 True,
             ), None
 
+        from .discoveries import (
+            location_exploration_atmosphere,
+            try_focused_inspect,
+            try_grant_primary_discovery_on_explore,
+        )
+
+        focused = try_focused_inspect(character, action)
+        if focused is not None:
+            return focused, None
+
+        primary_discovery: tuple[str, bool] | None = try_grant_primary_discovery_on_explore(
+            character,
+        )
+
         from .cellar_passage import consume_cellar_noise_before_explore_roll
 
         noise_prelude = consume_cellar_noise_before_explore_roll(character)
@@ -1990,6 +2004,8 @@ class GameEngine:
 
             open_lines = ensure_encounter_distance(character, monster_template_key(monster))
             encounter_lines: list[str] = []
+            if primary_discovery:
+                encounter_lines.append(primary_discovery[0])
             if noise_prelude:
                 encounter_lines.append(noise_prelude)
             if force_encounter and encounter_roll.total != ENCOUNTER_TRIGGER:
@@ -2013,38 +2029,32 @@ class GameEngine:
                 True,
             ), monster
 
-        state_changed = True
-        if encounter_roll.total == 3:
+        state_changed = False
+        events: list[str] = [
+            f"Exploration roll: {encounter_roll.total} on a six-sided die.",
+        ]
+        if primary_discovery:
+            events.append(primary_discovery[0])
+            state_changed = primary_discovery[1]
+        elif encounter_roll.total == 3:
             from .economy_balance import roll_exploration_gold
 
             gold = self.roll("1d4").total
             discovery, state_changed = roll_exploration_gold(character, gold)
-        elif encounter_roll.total == 2:
-            from .discoveries import exploration_discovery_message
-
-            discovery, is_new = exploration_discovery_message(character, kind="track")
-            state_changed = is_new
-        elif encounter_roll.total == 4:
-            from .discoveries import exploration_discovery_message
-
-            discovery, is_new = exploration_discovery_message(character, kind="clue")
-            state_changed = is_new
+            events.append(discovery)
         else:
-            discovery = "You explore the area but find no immediate threat."
-        # Check for a pending moral choice at this location.
+            events.append(location_exploration_atmosphere(character))
+
         from .moral_choices import moral_choice_prompt
 
         pending_choice = moral_choice_prompt(character)
         if pending_choice and encounter_roll.total not in {ENCOUNTER_TRIGGER, 3}:
-            return TurnResult(
-                action,
-                [f"Exploration roll: {encounter_roll.total} on a six-sided die.", pending_choice],
-                True,
-            ), None
+            events.append(pending_choice)
+            state_changed = True
         self._regenerate_mana(character)
         return TurnResult(
             action,
-            [f"Exploration roll: {encounter_roll.total} on a six-sided die.", discovery],
+            events,
             state_changed,
         ), None
 
@@ -2993,6 +3003,12 @@ class GameEngine:
         cellar_panel = try_cellar_panel_action(self, character, action, self._level_up)
         if cellar_panel is not None:
             return cellar_panel, monster
+
+        from .discoveries import try_river_chain_secure
+
+        river_chain = try_river_chain_secure(self, character, action)
+        if river_chain is not None:
+            return river_chain, monster
 
         from .skill_challenges import try_skill_challenge
 
