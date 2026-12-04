@@ -1,0 +1,423 @@
+"""Chapter One scene catalog — interactions and facts (read-only)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from app.engine.chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS
+from app.engine.combat_effects import VAULT_HAZARD_FLAG
+from app.engine.discoveries import clue_flag, location_slug, track_flag
+from app.engine.locations import LOCATIONS
+from app.engine.models import CharacterState
+from app.engine.moral_choices import get_moral_choice_for_location
+from app.engine.quests import CHAPTER_ONE_STEPS
+
+from .chapter_one_scenes import (
+    CRYPT,
+    SHRINE,
+    VAULT,
+    UiSuggestion,
+    _moral_choice_surface_eligible,
+    build_ui_suggestions,
+)
+from .models import interaction_to_dict
+from .preconditions import filter_interactions
+
+CHAPTER_ONE_LOCATIONS = frozenset(LOCATIONS.keys())
+
+
+def _survey_ix(location: str, priority: int = 10) -> dict[str, Any]:
+    return interaction_to_dict(
+        interaction_id="explore.survey",
+        label="Survey the area",
+        category="explore_survey",
+        suggested_action_text=f"search {location}",
+        preconditions={"not_in_combat": True},
+        resolution={"type": "explore_d6", "handler": "GameEngine._explore"},
+        outcomes_summary="Exploration roll for tracks, clues, hazards, or moral prompts.",
+    )
+
+
+def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, Any]]:
+    loc = character.location
+    flags = character.quest_flags
+    out: list[dict[str, Any]] = []
+
+    if loc == SHRINE:
+        if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.talk_caldus_bell",
+                    label="Talk to Caldus about the bell",
+                    category="talk",
+                    suggested_action_text="talk to Caldus about the shrine bell",
+                    preconditions={
+                        "quest_flags_absent": ["bell_quest_accepted", "bell_quest_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "quest_step", "quest_step": "accept_caldus"},
+                )
+            )
+        if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
+            "bell_quest_complete"
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.return_bell",
+                    label="Return the shrine bell",
+                    category="quest",
+                    suggested_action_text="return the shrine bell to Caldus",
+                    preconditions={
+                        "quest_flags_any": ["bell_found", "bell_acquired"],
+                        "quest_flags_absent": ["bell_quest_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "quest_step", "quest_step": "return_bell"},
+                )
+            )
+        if (
+            flags.get("bell_quest_complete")
+            and not flags.get("vault_hint_given")
+            and not flags.get("vault_unlocked")
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.talk_caldus_vault",
+                    label="Ask Caldus about the Vault",
+                    category="talk",
+                    suggested_action_text="talk to Caldus about the vault of echoes",
+                    preconditions={
+                        "quest_flags_required": ["bell_quest_complete"],
+                        "quest_flags_absent": ["vault_hint_given", "vault_unlocked"],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "quest_step", "quest_step": "accept_caldus"},
+                )
+            )
+        choice = get_moral_choice_for_location(SHRINE)
+        if choice and _moral_choice_surface_eligible(character, choice):
+            out.extend(
+                [
+                    interaction_to_dict(
+                        interaction_id="shrine.altar_take",
+                        label="Take the altar offering",
+                        category="manipulate",
+                        suggested_action_text="pocket the coins",
+                        preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                        resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    ),
+                    interaction_to_dict(
+                        interaction_id="shrine.altar_respect",
+                        label="Respect the altar",
+                        category="manipulate",
+                        suggested_action_text="respect the altar",
+                        preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                        resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    ),
+                ]
+            )
+        clue_key = clue_flag(location_slug(SHRINE))
+        if not flags.get(clue_key):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.inspect_bowl",
+                    label="Inspect the offering bowl",
+                    category="inspect",
+                    suggested_action_text="inspect the offering bowl",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
+        out.append(_survey_ix(SHRINE))
+
+    elif loc == VAULT:
+        choice = get_moral_choice_for_location(VAULT)
+        if choice and _moral_choice_surface_eligible(character, choice):
+            out.extend(
+                [
+                    interaction_to_dict(
+                        interaction_id="vault.free_prisoner",
+                        label="Free the prisoner",
+                        category="manipulate",
+                        suggested_action_text="free the prisoner",
+                        preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                        resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    ),
+                    interaction_to_dict(
+                        interaction_id="vault.abandon_prisoner",
+                        label="Leave the prisoner",
+                        category="manipulate",
+                        suggested_action_text="leave them",
+                        preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                        resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    ),
+                ]
+            )
+        if any(i.casefold() == "echo shard" for i in character.inventory) and not flags.get(
+            FLAG_WARDEN_BELL_WEAKNESS
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.echo_shard_weakness",
+                    label="Use echo shard on the bells",
+                    category="use_item",
+                    suggested_action_text="use echo shard on the bells",
+                    preconditions={"inventory_any": ["Echo shard"], "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "chapter_one_prep.try_echo_shard_vault"},
+                )
+            )
+        out.append(_survey_ix(VAULT))
+
+    elif loc == CRYPT:
+        if not flags.get("crypt_relic_claimed"):
+            if not flags.get("crypt_sarcophagus_inspected"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.inspect_sarcophagus",
+                        label="Inspect the sarcophagus",
+                        category="inspect",
+                        suggested_action_text="inspect the cracked sarcophagus",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                    )
+                )
+            else:
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.investigate_relic",
+                        label="Study the echo relic",
+                        category="investigate",
+                        suggested_action_text="investigate the relic",
+                        preconditions={
+                            "quest_flags_required": ["crypt_sarcophagus_inspected"],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                        requires_roll=True,
+                        outcomes_summary="History or Investigation DC 12; shadow on first failure.",
+                    )
+                )
+        out.append(_survey_ix(CRYPT))
+
+    elif loc == "The Goblin Market":
+        if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get(
+            "bell_found"
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.ask_nib_bell",
+                    label="Ask Nib about the shrine bell",
+                    category="talk",
+                    suggested_action_text="ask Nib about the shrine bell",
+                    preconditions={
+                        "quest_flags_required": ["bell_quest_accepted"],
+                        "quest_flags_absent": ["bell_acquired", "bell_found"],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "quest_step", "quest_step": "ask_nib"},
+                )
+            )
+        out.append(_survey_ix(loc))
+
+    elif loc == "The Bandit Camp":
+        if not flags.get("bandit_bounty_read"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.read_bounty",
+                    label="Read the bounty notice",
+                    category="inspect",
+                    suggested_action_text="inspect the bounty notice",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
+        if not flags.get("bandit_stealth_challenge_done") and not flags.get("bandit_shrine_evidence"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.sneak_sentries",
+                    label="Sneak past sentries",
+                    category="investigate",
+                    suggested_action_text="sneak past the bandit sentries",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "skill_challenges.try_skill_challenge"},
+                    requires_roll=True,
+                )
+            )
+        if not flags.get("bandit_social_challenge_done") and not flags.get("bandit_shrine_evidence"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.bluff_captain",
+                    label="Bluff the captain",
+                    category="talk",
+                    suggested_action_text="bluff the bandit captain",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "skill_challenges.try_skill_challenge"},
+                    requires_roll=True,
+                )
+            )
+        choice = get_moral_choice_for_location(loc)
+        if choice and not flags.get(choice.flag_key):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.help_wounded",
+                    label="Help the wounded bandit",
+                    category="manipulate",
+                    suggested_action_text="help the bandit",
+                    preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                )
+            )
+        out.append(_survey_ix(loc))
+
+    elif loc == "The Sunken Corridor":
+        if not flags.get("mara_warned"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.listen_water",
+                    label="Listen at the water",
+                    category="listen",
+                    suggested_action_text="listen to the water",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
+        out.append(_survey_ix(loc))
+
+    elif loc == "The Bell Warden's Pit":
+        if flags.get("vault_unlocked") and not flags.get("chapter_one_complete") and not character.in_combat:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="pit.attack_warden",
+                    label="Face the Bell Warden",
+                    category="combat",
+                    suggested_action_text="attack the Bell Warden",
+                    preconditions={
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                        "min_level": 3,
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "attack"},
+                )
+            )
+        out.append(_survey_ix(loc, priority=5))
+
+    else:
+        out.append(_survey_ix(loc))
+
+    return out
+
+
+def build_available_interactions(character: CharacterState) -> list[dict[str, Any]]:
+    return filter_interactions(character, _raw_interactions_for_location(character))
+
+
+def build_description_facts(character: CharacterState) -> list[str]:
+    loc = LOCATIONS.get(character.location)
+    if not loc:
+        return []
+    facts = [loc.arrival_beat]
+    if character.location == VAULT and character.quest_flags.get(VAULT_HAZARD_FLAG):
+        facts.append("Falling stones have already shaken this stretch of the vault.")
+    return facts
+
+
+def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
+    loc = character.location
+    npcs: list[dict[str, Any]] = []
+    if loc == SHRINE:
+        npcs.append(
+            {
+                "npc_id": "caldus",
+                "display_name": "Caldus",
+                "role": "caretaker",
+                "talk_available": True,
+                "talk_action_hint": "talk to Caldus about the shrine bell",
+            }
+        )
+    elif loc == "The Goblin Market":
+        npcs.append(
+            {
+                "npc_id": "nib",
+                "display_name": "Nib",
+                "role": "trader",
+                "talk_available": True,
+                "talk_action_hint": "ask Nib about the shrine bell",
+            }
+        )
+    elif loc == "The Sunken Corridor":
+        npcs.append(
+            {
+                "npc_id": "mara",
+                "display_name": "Mara",
+                "role": "scavenger",
+                "talk_available": False,
+                "talk_action_hint": None,
+            }
+        )
+    return npcs
+
+
+def _step_open(step_id: str, flags: dict[str, bool]) -> bool:
+    if flags.get("chapter_one_complete"):
+        return False
+    if step_id == "bell_acquired":
+        return not (flags.get("bell_acquired") or flags.get("bell_found"))
+    if step_id == "vault_hint_given":
+        return not (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+    if step_id == "vault_first_descent":
+        return not flags.get("vault_first_descent_story_awarded")
+    return not flags.get(step_id)
+
+
+def build_quest_context(character: CharacterState) -> dict[str, Any]:
+    flags = character.quest_flags
+    next_id = None
+    for step in CHAPTER_ONE_STEPS:
+        if _step_open(step.id, flags):
+            next_id = step.id
+            break
+    return {
+        "main_quest_step_id": next_id,
+        "active_side_quests": ["crypt_relic"] if not flags.get("crypt_relic_claimed") else [],
+        "completed_flags": [
+            k
+            for k, v in flags.items()
+            if v and k.startswith(("bell_", "vault_", "mc_", "chapter_"))
+        ],
+    }
+
+
+def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
+    """UI chips: rich catalog at slice locations, survey + interactions elsewhere."""
+    if character.location in {VAULT, CRYPT, SHRINE}:
+        chips = build_ui_suggestions(character)
+        if chips:
+            return chips
+    interactions = build_available_interactions(character)
+    suggestions: list[UiSuggestion] = []
+    priority = 100
+    for row in interactions:
+        action = row.get("suggested_action_text")
+        if not action or row.get("interaction_id") == "explore.survey":
+            continue
+        suggestions.append(
+            UiSuggestion(
+                interaction_id=row["interaction_id"],
+                label_key=row["label"],
+                action=action,
+                priority=priority,
+            )
+        )
+        priority -= 5
+    survey = next((r for r in interactions if r.get("interaction_id") == "explore.survey"), None)
+    if survey and survey.get("suggested_action_text"):
+        suggestions.append(
+            UiSuggestion(
+                interaction_id="explore.survey",
+                label_key="Survey the area",
+                action=survey["suggested_action_text"],
+                priority=10,
+            )
+        )
+    return sorted(suggestions, key=lambda s: -s.priority)

@@ -1332,13 +1332,40 @@ async def commit_action_turn(
             if character.combatant and not character.in_combat:
                 character.combatant = None
             active_monster = MonsterState(**character.combatant) if character.combatant else None
-            e2e_identity = (
-                build_e2e_rng_identity(user.telegram_id, character.name)
-                if _e2e_rng_base is not None
-                else None
+            from app.director.interpret import interpret_player_text
+            from app.engine.models import TurnResult
+
+            language = normalize_narration_language(character.narration_language)
+            interpreted = await interpret_player_text(
+                text,
+                character,
+                narration_tier=billing_tier,
+                settings=get_settings(),
+                language=language,
             )
-            bind_engine_rng(character, game, _e2e_rng_base, e2e_identity)
-            result, monster = game.resolve_action(character, text, active_monster)
+            if interpreted.kind in ("clarification", "unsupported"):
+                result = TurnResult(
+                    text,
+                    [interpreted.player_message],
+                    False,
+                    action_rejected=True,
+                    costs_adventure_mana=False,
+                    resolution={"dm_interpretation": interpreted.kind},
+                )
+                monster = active_monster
+            else:
+                e2e_identity = (
+                    build_e2e_rng_identity(user.telegram_id, character.name)
+                    if _e2e_rng_base is not None
+                    else None
+                )
+                bind_engine_rng(character, game, _e2e_rng_base, e2e_identity)
+                action_for_engine = (
+                    interpreted.action_text
+                    if interpreted.kind == "normalized"
+                    else text
+                )
+                result, monster = game.resolve_action(character, action_for_engine, active_monster)
             result = game._finalize_turn_result(result, character=character, monster=monster)
             bill_narration = narration_charge_applies(
                 billing_tier=billing_tier,
@@ -1409,7 +1436,7 @@ async def commit_action_turn(
                 event_id = event.id
                 character.turn_count += 1
                 character = await maybe_archive_journal(session, character_id, character)
-            capture_engine_rng(character, game)
+                capture_engine_rng(character, game)
             record.payload = encode_character_state(asdict(character))
             append_analytics(
                 session,

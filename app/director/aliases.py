@@ -1,0 +1,115 @@
+"""Deterministic phrase aliases → interaction_id (Lite DM)."""
+
+from __future__ import annotations
+
+import re
+from typing import Iterable
+
+# (interaction_id, compiled patterns matching player text)
+_ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
+    (
+        "shrine.talk_caldus_bell",
+        (
+            re.compile(
+                r"(?:zept|promluv|mluv|chci se).{0,24}caldus.{0,40}(?:zvon|bell|bell)",
+                re.I,
+            ),
+            re.compile(r"talk to caldus about the (?:shrine )?bell", re.I),
+        ),
+    ),
+    (
+        "shrine.return_bell",
+        (
+            re.compile(r"(?:vrat|return|odevz|deliver).{0,32}(?:shrine )?bell", re.I),
+        ),
+    ),
+    (
+        "shrine.talk_caldus_vault",
+        (
+            re.compile(r"(?:zept|promluv|mluv|ask).{0,24}caldus.{0,40}(?:vault|krypt|ech)", re.I),
+        ),
+    ),
+    (
+        "market.ask_nib_bell",
+        (
+            re.compile(r"(?:zept|promluv|mluv|ask).{0,24}nib.{0,40}(?:zvon|bell)", re.I),
+            re.compile(r"ask nib about the (?:shrine )?bell", re.I),
+        ),
+    ),
+    (
+        "crypt.inspect_sarcophagus",
+        (
+            re.compile(r"(?:prohl[eé]d|inspect|examine).{0,24}sarkof", re.I),
+            re.compile(r"inspect the cracked sarcophagus", re.I),
+        ),
+    ),
+    (
+        "crypt.investigate_relic",
+        (
+            re.compile(r"(?:stud|investig|zanalyz|zkouma).{0,32}relik", re.I),
+            re.compile(r"investigate the relic", re.I),
+        ),
+    ),
+    (
+        "vault.free_prisoner",
+        (
+            re.compile(r"(?:free|osvobo[dď]|release).{0,24}(?:prisoner|v[eě]zn)", re.I),
+            re.compile(r"free the prisoner", re.I),
+        ),
+    ),
+    (
+        "vault.abandon_prisoner",
+        (
+            re.compile(r"(?:leave|nech|ignore).{0,24}(?:prisoner|v[eě]zn|them)", re.I),
+            re.compile(r"leave them", re.I),
+        ),
+    ),
+    (
+        "vault.echo_shard_weakness",
+        (
+            re.compile(r"(?:use|přilož|prilož|hold).{0,24}(?:echo )?shard.{0,24}bell", re.I),
+            re.compile(r"use echo shard on the bells", re.I),
+        ),
+    ),
+    (
+        "bandit.sneak_sentries",
+        (
+            re.compile(r"(?:sneak|proklouzn|pl[ií]ž).{0,32}(?:sentr|hl[ií]dk|guard)", re.I),
+            re.compile(r"sneak past the bandit sentries", re.I),
+        ),
+    ),
+    (
+        "bandit.bluff_captain",
+        (
+            re.compile(r"(?:bluff|oklam|lž).{0,24}(?:captain|velitel)", re.I),
+            re.compile(r"bluff the bandit captain", re.I),
+        ),
+    ),
+    (
+        "shrine.inspect_bowl",
+        (
+            re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:bowl|m[ií]s)", re.I),
+            re.compile(r"inspect the offering bowl", re.I),
+        ),
+    ),
+    (
+        "explore.survey",
+        (
+            re.compile(r"(?:prozkoumej|rozhl[eé]d|survey|search|look around).{0,24}(?:m[ií]st|area|room)", re.I),
+        ),
+    ),
+)
+
+
+def match_interaction_ids(text: str, allowed_ids: Iterable[str]) -> list[tuple[str, float]]:
+    allowed = set(allowed_ids)
+    folded = re.sub(r"\s+", " ", text.casefold()).strip()
+    hits: list[tuple[str, float]] = []
+    for interaction_id, patterns in _ALIAS_ROWS:
+        if interaction_id not in allowed:
+            continue
+        for pattern in patterns:
+            if pattern.search(text) or pattern.search(folded):
+                hits.append((interaction_id, 0.85))
+                break
+    return hits

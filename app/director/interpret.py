@@ -1,0 +1,74 @@
+"""Player text → engine action (DM-1 orchestration)."""
+
+from __future__ import annotations
+
+from app.engine.intent import AMBIGUOUS, UNKNOWN, parse_action_intent
+from app.engine.models import CharacterState
+from app.settings import Settings
+
+from .lite_interpreter import lite_interpret
+from .models import InterpretResult, StructuredActionProposal
+from .normal_interpreter import interpret_with_llm
+from .scene_package import build_scene_package
+from .validator import validate_proposal
+
+_UNSUPPORTED_CS = (
+    "Tuto akci tady právě teď nelze provést — zkus něco, co odpovídá tomu, co vidíš ve scéně."
+)
+_UNSUPPORTED_EN = "That action is not available in this scene right now."
+
+
+async def interpret_player_text(
+    text: str,
+    character: CharacterState,
+    *,
+    narration_tier: str,
+    settings: Settings,
+    language: str = "en",
+) -> InterpretResult:
+    """Interpret natural language without mutating character state."""
+    stripped = text.strip()
+    package = build_scene_package(character)
+    if package is None:
+        return InterpretResult(kind="passthrough", action_text=stripped)
+
+    intent = parse_action_intent(stripped)
+    if intent.kind not in (UNKNOWN, AMBIGUOUS) and not intent.needs_clarification:
+        return InterpretResult(kind="passthrough", action_text=stripped)
+
+    proposal = lite_interpret(stripped, package)
+    if proposal is None and narration_tier != "lite":
+        proposal = await interpret_with_llm(stripped, package, settings=settings)
+
+    if proposal is None:
+        msg = _UNSUPPORTED_CS if language == "cs" else _UNSUPPORTED_EN
+        return InterpretResult(
+            kind="unsupported",
+            action_text=stripped,
+            player_message=msg,
+            proposal=StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=stripped,
+                unsupported=True,
+                unsupported_message=msg,
+            ),
+        )
+
+    proposal = validate_proposal(proposal, package, character)
+    if proposal.needs_clarification:
+        question = proposal.clarification_question or "What do you want to do?"
+        return InterpretResult(
+            kind="clarification",
+            action_text=stripped,
+            player_message=question,
+            proposal=proposal,
+        )
+    if proposal.unsupported:
+        msg = proposal.unsupported_message or _UNSUPPORTED_EN
+        return InterpretResult(kind="unsupported", action_text=stripped, player_message=msg, proposal=proposal)
+
+    return InterpretResult(
+        kind="normalized",
+        action_text=proposal.normalized_action,
+        proposal=proposal,
+    )

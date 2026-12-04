@@ -47,8 +47,30 @@ def _ids(pkg: dict) -> set[str]:
 
 def test_unsupported_location_returns_none():
     _, hero = _hero()
-    hero.location = "The Whispering Cellar"
+    hero.location = "Not A Real Place"
     assert build_scene_package(hero) is None
+
+
+def test_all_nine_chapter_one_locations_have_scene_package():
+    _, hero = _hero()
+    expected = {
+        "The Whispering Cellar",
+        "The Sunken Corridor",
+        "The Shrine of the Forgotten",
+        "The Goblin Market",
+        "The Vault of Echoes",
+        "The Bell Warden's Pit",
+        "The Forgotten Crypt",
+        "The Bandit Camp",
+        "The Underground River",
+    }
+    for loc in expected:
+        hero.location = loc
+        pkg = build_scene_package(hero)
+        assert pkg is not None, loc
+        assert pkg["content_version"] == SCENE_PACKAGE_CONTENT_VERSION
+        assert pkg["location_id"] == loc
+        assert isinstance(pkg.get("interactions"), list)
 
 
 def test_vault_prisoner_hidden_before_first_vault_search():
