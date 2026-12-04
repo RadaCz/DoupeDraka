@@ -83,6 +83,18 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
                     ("bell_quest_accepted", "bell_acquired"),
                     ("The hero already obtained the shrine bell from Nib.",),
                 ),
+                (
+                    ("bandit_shrine_evidence",),
+                    ("Knows the hero secured proof of stolen shrine goods from the bandit camp.",),
+                ),
+                (
+                    ("nib_ledger_bargain_gold",),
+                    ("Paid the hero 5 gp to bury the Shrine goods ledger scandal.",),
+                ),
+                (
+                    ("nib_ledger_discount_available",),
+                    ("Owes the hero a one-time 5 gp discount on a healing potion after the ledger bargain.",),
+                ),
             ),
         ),
     ),

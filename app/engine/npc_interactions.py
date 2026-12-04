@@ -201,6 +201,12 @@ def resolve_npc_talk(
         return TurnResult(action, lines, healed, costs_adventure_mana=False)
 
     if npc_id == "nib":
+        from .nib_ledger_bargain import nib_ledger_talk_hint, try_nib_ledger_bargain
+
+        bargain = try_nib_ledger_bargain(character, action)
+        if bargain is not None:
+            return bargain
+        evidence_hint = nib_ledger_talk_hint(flags)
         owed_note = ""
         if flags.get(FLAG_MC_BANDIT_OWED) and not flags.get("chapter_one_complete"):
             price = healing_potion_price_gp(flags)
@@ -210,6 +216,7 @@ def resolve_npc_talk(
             )
         if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
             line = "Nib keeps his distance. The shrine bell affair is closed."
+            line += evidence_hint
             if owed_note:
                 line += owed_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
@@ -223,6 +230,7 @@ def resolve_npc_talk(
                 line = (
                     "Nib sells charms and avoids your gaze. Without Caldus's sanction he won't discuss sacred theft."
                 )
+            line += evidence_hint
             if owed_note:
                 line += owed_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
@@ -233,6 +241,7 @@ def resolve_npc_talk(
             )
         else:
             line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
+        line += evidence_hint
         if owed_note:
             line += owed_note
         return TurnResult(action, [line], False, costs_adventure_mana=False)

@@ -155,6 +155,37 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "market.confront_ledger",
+        (
+            re.compile(r"confront nib with the bandit ledger", re.I),
+            re.compile(
+                r"(?:show|předlož|predloz|ukaz|konfrontuj).{0,32}nib.{0,48}(?:ledger|bandit|shrine goods)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:tell|explain).{0,32}nib.{0,48}(?:bandit camp|shrine goods|stolen shrine)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "market.ledger_demand_gold",
+        (
+            re.compile(r"demand 5 gp compensation from nib for the ledger", re.I),
+            re.compile(r"(?:demand|požad|pozad).{0,24}(?:5 gp|5 zlat).{0,24}nib", re.I),
+        ),
+    ),
+    (
+        "market.ledger_potion_discount",
+        (
+            re.compile(r"negotiate a 5 gp healing potion discount with nib", re.I),
+            re.compile(
+                r"(?:negotiat|vyjednej).{0,32}(?:5 gp|sleva).{0,32}(?:potion|lektvar).{0,24}nib",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "market.inspect_stall",
         (
             re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:stall|stánek|stanek|nib)", re.I),

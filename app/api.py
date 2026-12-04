@@ -1516,6 +1516,43 @@ def e2e_hooks_enabled() -> bool:
     return get_settings().bot_token == "123456:e2e-test-token"
 
 
+@app.post("/characters/{character_id}/__e2e/bandit-ledger-evidence")
+async def e2e_seed_bandit_ledger_evidence(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Deterministic E2E setup: bandit evidence flag + Shrine goods ledger (no RNG)."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.skill_challenges import FLAG_EVIDENCE
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        character.quest_flags[FLAG_EVIDENCE] = True
+        if not any("shrine goods ledger" in item.casefold() for item in character.inventory):
+            character.inventory.append("Shrine goods ledger")
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=datetime.utcnow(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
 @app.post("/characters/{character_id}/__e2e/fallen")
 async def e2e_force_fallen(character_id: str, user: User = Depends(get_user_by_token)) -> dict:
     """Set hp to 0 so browser tests can exercise revive without simulating combat death."""

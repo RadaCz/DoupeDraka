@@ -1,0 +1,216 @@
+"""Goblin Market — one-time Nib negotiation with Shrine goods ledger evidence."""
+
+from __future__ import annotations
+
+import re
+
+from .models import CharacterState, TurnResult
+
+MARKET = "The Goblin Market"
+LEDGER_ITEM_LABEL = "Shrine goods ledger"
+
+FLAG_NIB_LEDGER_BARGAIN_RESOLVED = "nib_ledger_bargain_resolved"
+FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE = "nib_ledger_discount_available"
+FLAG_NIB_LEDGER_BARGAIN_GOLD = "nib_ledger_bargain_gold"
+
+NIB_LEDGER_COMPENSATION_GP = 5
+NIB_LEDGER_POTION_DISCOUNT_GP = 5
+
+
+def _fold(action: str) -> str:
+    return re.sub(r"\s+", " ", action.casefold()).strip()
+
+
+def _carries_ledger(character: CharacterState) -> bool:
+    return any(LEDGER_ITEM_LABEL.casefold() in item.casefold() for item in character.inventory)
+
+
+def nib_ledger_bargain_eligible(character: CharacterState) -> bool:
+    if character.in_combat or character.location != MARKET:
+        return False
+    flags = character.quest_flags
+    if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED):
+        return False
+    if not flags.get("bandit_shrine_evidence"):
+        return False
+    return _carries_ledger(character)
+
+
+def _mentions_nib(folded: str) -> bool:
+    return bool(re.search(r"\bnib\b", folded))
+
+
+def _ledger_context(folded: str) -> bool:
+    if "ledger" in folded:
+        return True
+    if any(token in folded for token in ("bandit camp", "shrine goods", "stolen shrine", "fenced")):
+        return True
+    if any(token in folded for token in ("banditsk", "ledgeru", "zboží ze svatyně", "ukraden")):
+        return True
+    return False
+
+
+def _is_confrontation(action: str) -> bool:
+    folded = _fold(action)
+    if "confront nib with the bandit ledger" in folded:
+        return True
+    if not _mentions_nib(folded) or not _ledger_context(folded):
+        return False
+    return bool(
+        re.search(
+            r"\b(show|confront|present|tell|explain|wave|threaten|ukaz|předlož|predloz|konfrontuj|řekni|rekni)\b",
+            folded,
+        )
+    )
+
+
+def _is_gold_choice(action: str) -> bool:
+    folded = _fold(action)
+    if "demand 5 gp compensation from nib for the ledger" in folded:
+        return True
+    return _mentions_nib(folded) and _ledger_context(folded) and any(
+        token in folded
+        for token in (
+            "5 gp",
+            "five gold",
+            "compensation",
+            "pay me",
+            "demand",
+            "odszkod",
+            "kompenzac",
+            "5 zlat",
+        )
+    )
+
+
+def _is_discount_choice(action: str) -> bool:
+    folded = _fold(action)
+    if "negotiate a 5 gp healing potion discount with nib" in folded:
+        return True
+    if not _mentions_nib(folded) or not _ledger_context(folded):
+        return False
+    return any(
+        token in folded for token in ("discount", "sleva", "slevu", "vyjednej", "negotiat")
+    ) and any(token in folded for token in ("potion", "healing", "lektvar"))
+
+
+def _choice_prompt(action: str) -> TurnResult:
+    return TurnResult(
+        action,
+        [
+            "Nib goes pale when you spread the Shrine goods ledger on his counter.",
+            "He hisses that fence-lines can ruin a trader — then names two ways to settle it.",
+            "Demand exactly 5 gp compensation now, or negotiate a one-time 5 gp discount on your next healing potion.",
+            "Say which deal you want; he won't offer both.",
+        ],
+        False,
+        costs_adventure_mana=False,
+    )
+
+
+def _resolved_reminder(character: CharacterState, action: str) -> TurnResult | None:
+    flags = character.quest_flags
+    if not flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED):
+        return None
+    if not (_mentions_nib(_fold(action)) and _ledger_context(_fold(action))):
+        return None
+    if flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
+        msg = (
+            "Nib scowls but reminds you of your agreed potion discount — "
+            "buy a healing potion to use the one-time 5 gp markdown."
+        )
+    else:
+        msg = "Nib refuses to reopen the ledger bargain. He already paid what you demanded."
+    return TurnResult(action, [msg], False, costs_adventure_mana=False)
+
+
+def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult | None:
+    """Resolve ledger confrontation or explicit bargain choices."""
+    folded = _fold(action)
+    if not _mentions_nib(folded) and not any(
+        phrase in folded
+        for phrase in (
+            "demand 5 gp compensation from nib",
+            "negotiate a 5 gp healing potion discount with nib",
+            "confront nib with the bandit ledger",
+        )
+    ):
+        return None
+
+    reminder = _resolved_reminder(character, action)
+    if reminder is not None:
+        return reminder
+
+    if not nib_ledger_bargain_eligible(character):
+        if _ledger_context(folded) and _mentions_nib(folded):
+            if character.location != MARKET:
+                return TurnResult(
+                    action,
+                    ["Nib trades at the Goblin Market — confront him there with the ledger."],
+                    False,
+                    costs_adventure_mana=False,
+                )
+            if not _carries_ledger(character):
+                return TurnResult(
+                    action,
+                    ["You need the Shrine goods ledger in your pack before Nib will bargain."],
+                    False,
+                    costs_adventure_mana=False,
+                )
+            if not character.quest_flags.get("bandit_shrine_evidence"):
+                return TurnResult(
+                    action,
+                    ["Nib shrugs — without proof from the bandit camp, the ledger is just paper."],
+                    False,
+                    costs_adventure_mana=False,
+                )
+        return None
+
+    if _is_gold_choice(action):
+        flags = character.quest_flags
+        flags[FLAG_NIB_LEDGER_BARGAIN_RESOLVED] = True
+        flags[FLAG_NIB_LEDGER_BARGAIN_GOLD] = True
+        flags.pop(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, None)
+        character.gold += NIB_LEDGER_COMPENSATION_GP
+        return TurnResult(
+            action,
+            [
+                "Nib counts out 5 gp with shaking hands and mutters that the ledger never crossed his stall.",
+                f"You receive {NIB_LEDGER_COMPENSATION_GP} gp.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    if _is_discount_choice(action):
+        flags = character.quest_flags
+        flags[FLAG_NIB_LEDGER_BARGAIN_RESOLVED] = True
+        flags[FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE] = True
+        flags.pop(FLAG_NIB_LEDGER_BARGAIN_GOLD, None)
+        return TurnResult(
+            action,
+            [
+                "Nib agrees to shave 5 gp off your next healing potion — once, and only if you actually buy it.",
+                "He keeps the ledger's worst pages out of Caldus's hands… for now.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    if _is_confrontation(action):
+        return _choice_prompt(action)
+
+    if _ledger_context(folded) and _mentions_nib(folded):
+        return _choice_prompt(action)
+
+    return None
+
+
+def nib_ledger_talk_hint(flags: dict[str, bool]) -> str:
+    if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED):
+        return ""
+    if flags.get("bandit_shrine_evidence"):
+        return (
+            " He watches your pack — if you carry the Shrine goods ledger, confront him before he sells another charm."
+        )
+    return ""

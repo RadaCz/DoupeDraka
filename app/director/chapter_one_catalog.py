@@ -242,6 +242,44 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.append(_survey_ix(CRYPT))
 
     elif loc == MARKET:
+        if (
+            flags.get("bandit_shrine_evidence")
+            and not flags.get("nib_ledger_bargain_resolved")
+        ):
+            ledger_pre = {
+                "quest_flags_required": ["bandit_shrine_evidence"],
+                "quest_flags_absent": ["nib_ledger_bargain_resolved"],
+                "inventory_any": ["Shrine goods ledger"],
+                "not_in_combat": True,
+            }
+            out.extend(
+                [
+                    interaction_to_dict(
+                        interaction_id="market.confront_ledger",
+                        label="Confront Nib with the bandit ledger",
+                        category="talk",
+                        suggested_action_text="confront Nib with the bandit ledger",
+                        preconditions=ledger_pre,
+                        resolution={"type": "handler", "handler": "nib_ledger_bargain.try_nib_ledger_bargain"},
+                    ),
+                    interaction_to_dict(
+                        interaction_id="market.ledger_demand_gold",
+                        label="Demand 5 gp compensation",
+                        category="talk",
+                        suggested_action_text="demand 5 gp compensation from Nib for the ledger",
+                        preconditions=ledger_pre,
+                        resolution={"type": "handler", "handler": "nib_ledger_bargain.try_nib_ledger_bargain"},
+                    ),
+                    interaction_to_dict(
+                        interaction_id="market.ledger_potion_discount",
+                        label="Negotiate 5 gp potion discount",
+                        category="talk",
+                        suggested_action_text="negotiate a 5 gp healing potion discount with Nib",
+                        preconditions=ledger_pre,
+                        resolution={"type": "handler", "handler": "nib_ledger_bargain.try_nib_ledger_bargain"},
+                    ),
+                ]
+            )
         if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get(
             "bell_found"
         ):
@@ -555,6 +593,12 @@ def build_description_facts(character: CharacterState) -> list[str]:
         facts.append("Nib's stall smells of tarnished charms and overheard bargains.")
         if flags.get("bell_market_rumor"):
             facts.append("Gossip still circles the stolen shrine brass.")
+        if flags.get("nib_ledger_bargain_gold"):
+            facts.append("Nib already paid you for the bandit ledger — the stall feels colder toward you.")
+        elif flags.get("nib_ledger_discount_available"):
+            facts.append("Nib owes you a one-time markdown on a healing potion after the ledger confrontation.")
+        elif flags.get("bandit_shrine_evidence"):
+            facts.append("You carry proof that shrine goods moved through this market.")
     elif character.location == RIVER:
         if flags.get(FLAG_RIVER_CHAIN_SECURED):
             facts.append("The ferry chain is lashed to the stone despite the current.")

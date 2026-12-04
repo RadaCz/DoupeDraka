@@ -1283,6 +1283,11 @@ class GameEngine:
         character.gold -= price_gp
         character.inventory.append(listing.inventory_label)
         sync_item_instances(character)
+        if listing.key == "healing_potion":
+            from .nib_ledger_bargain import FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE
+
+            if character.quest_flags.pop(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, None):
+                pass
         return TurnResult(
             action,
             [f"You buy {listing.shelf_name} from Nib for {price_gp} gp."],
@@ -2719,6 +2724,12 @@ class GameEngine:
                 return TurnResult(action, [message], changed, costs_adventure_mana=False), None
 
         if monster is None and not character.in_combat:
+            from .nib_ledger_bargain import try_nib_ledger_bargain
+
+            ledger_bargain = try_nib_ledger_bargain(character, action)
+            if ledger_bargain is not None:
+                return ledger_bargain, monster
+
             from .chapter_one_prep import try_echo_shard_vault
 
             shard_use = try_echo_shard_vault(character, action)

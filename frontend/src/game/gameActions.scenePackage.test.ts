@@ -272,6 +272,61 @@ describe('playActionChips scene package slice', () => {
     expect(chipsAfter.some(c => c.key === 'shrine.present_bandit_ledger')).toBe(false);
   });
 
+  it('shows Nib ledger bargain chips before generic talk and hides after resolution', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.confront_ledger',
+        label_key: 'Confront Nib with the bandit ledger',
+        action: 'confront Nib with the bandit ledger',
+        priority: 95,
+      },
+      {
+        interaction_id: 'market.ledger_demand_gold',
+        label_key: 'Demand 5 gp compensation',
+        action: 'demand 5 gp compensation from Nib for the ledger',
+        priority: 90,
+      },
+      {
+        interaction_id: 'market.ledger_potion_discount',
+        label_key: 'Negotiate 5 gp potion discount',
+        action: 'negotiate a 5 gp healing potion discount with Nib',
+        priority: 85,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 70,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 10,
+      },
+    ]);
+    const character = stub({
+      location: 'The Goblin Market',
+      scene_package: marketPkg,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    const confrontIdx = chips.findIndex(c => c.key === 'market.confront_ledger');
+    const speakIdx = chips.findIndex(c => c.key === 'market.speak_nib');
+    expect(chips.some(c => c.key === 'market.ledger_demand_gold')).toBe(true);
+    expect(chips.some(c => c.key === 'market.ledger_potion_discount')).toBe(true);
+    expect(confrontIdx).toBeGreaterThanOrEqual(0);
+    expect(speakIdx).toBeGreaterThan(confrontIdx);
+    const after = stub({
+      location: 'The Goblin Market',
+      scene_package: pkgFor('The Goblin Market', [
+        marketPkg.ui_suggestions[3]!,
+        marketPkg.ui_suggestions[4]!,
+      ]),
+    });
+    const chipsAfter = playActionChips(after, [], [], t, false, false);
+    expect(chipsAfter.some(c => c.key === 'market.confront_ledger')).toBe(false);
+  });
+
   it('prefers cellar panel inspect over survey when scene package is present', () => {
     const character = stub({
       location: 'The Whispering Cellar',

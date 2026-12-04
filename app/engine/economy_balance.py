@@ -32,9 +32,13 @@ def bell_return_gold_gp(quest_flags: dict) -> int:
 
 def healing_potion_price_gp(quest_flags: dict) -> int:
     """Nib's potion price; surcharge while the bandit owes a favor (until chapter ends)."""
+    from .nib_ledger_bargain import FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, NIB_LEDGER_POTION_DISCOUNT_GP
+
     price = HEALING_POTION_PRICE_GP
     if quest_flags.get(FLAG_MC_BANDIT_OWED) and not quest_flags.get("chapter_one_complete"):
         price += BANDIT_OWED_POTION_SURCHARGE_GP
+    if quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
+        price = max(0, price - NIB_LEDGER_POTION_DISCOUNT_GP)
     return price
 
 # --- Exploration scavenging: one 1d4 haul per location, not a farm loop ---
