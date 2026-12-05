@@ -43,10 +43,15 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == SHRINE:
+        if flags.get("caldus_warden_victory_reported"):
+            return (
+                "The shrine feels settled. Caldus tends the returned bell, listening past the quiet "
+                "for a deeper pulse that has not yet named itself."
+            )
         if flags.get("chapter_one_complete"):
             return (
-                "The shrine feels settled. Caldus tends the returned bell with a quieter vigil "
-                "now that the Bell Warden's echo is broken."
+                "The shrine feels settled, yet Caldus watches the door — "
+                "he still waits to hear how the Bell Warden fell."
             )
         if flags.get("bell_quest_complete"):
             return (

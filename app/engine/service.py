@@ -410,6 +410,8 @@ class GameEngine:
         return [
             "Chapter complete: the shrine's bells fall silent. "
             f"You claim {CHAPTER_BOSS_GOLD_GP} gold from the vault and earn a clear route back to the surface.",
+            "Return to Caldus at the Shrine of the Forgotten — he will want to hear how the Warden fell, "
+            "and what still stirs beneath the quiet.",
         ]
 
     @staticmethod
@@ -1088,10 +1090,17 @@ class GameEngine:
 
         events.extend(bandit_captain_defeat_rewards(character, defeated_key))
         from .chapter_one_progression import (
+            award_bandit_evidence_story_xp,
             award_vault_first_descent_story_xp,
             on_vault_descent_victory,
         )
 
+        evidence_events, evidence_facts, _ = award_bandit_evidence_story_xp(
+            character, self._level_up,
+        )
+        events.extend(evidence_events)
+        if evidence_facts:
+            level_up_facts = {**level_up_facts, **evidence_facts}
         on_vault_descent_victory(character)
         story_events, story_facts, _ = award_vault_first_descent_story_xp(
             character, self._level_up,
@@ -1969,10 +1978,17 @@ class GameEngine:
 
             events.extend(bandit_captain_defeat_rewards(character, defeated_key))
             from .chapter_one_progression import (
+                award_bandit_evidence_story_xp,
                 award_vault_first_descent_story_xp,
                 on_vault_descent_victory,
             )
 
+            evidence_events, evidence_facts, _ = award_bandit_evidence_story_xp(
+                character, self._level_up,
+            )
+            events.extend(evidence_events)
+            if evidence_facts:
+                level_up_facts = {**level_up_facts, **evidence_facts}
             on_vault_descent_victory(character)
             story_events, story_facts, _ = award_vault_first_descent_story_xp(
                 character, self._level_up,
@@ -2800,10 +2816,17 @@ class GameEngine:
 
             events.extend(bandit_captain_defeat_rewards(character, defeated_key))
             from .chapter_one_progression import (
+                award_bandit_evidence_story_xp,
                 award_vault_first_descent_story_xp,
                 on_vault_descent_victory,
             )
 
+            evidence_events, evidence_facts, _ = award_bandit_evidence_story_xp(
+                character, self._level_up,
+            )
+            events.extend(evidence_events)
+            if evidence_facts:
+                level_up_facts = {**level_up_facts, **evidence_facts}
             on_vault_descent_victory(character)
             story_events, story_facts, _ = award_vault_first_descent_story_xp(
                 character, self._level_up,

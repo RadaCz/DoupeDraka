@@ -440,8 +440,14 @@ export async function mapTravelHandlingCombat(
       }
       state = await fetchCharacterState(request, token, characterId);
       if (matchLocationName(state.location ?? '') === destName && !state.in_combat) return;
-    } catch {
+    } catch (error) {
       await backToAdventure(page).catch(() => undefined);
+      const snap = await fetchCharacterState(request, token, characterId).catch(() => null);
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new Error(
+        `UI travel hop failed toward ${destName}: ${detail}. `
+        + (snap ? bossLoopSnapshot(snap, attempt, 'travel_hop') : 'state unavailable'),
+      );
     }
   }
   const final = await fetchCharacterState(request, token, characterId);
@@ -620,26 +626,30 @@ export async function completeVaultDescentViaUi(
       continue;
     }
     if (!/Vault of Echoes|Krypt echa/i.test(state.location ?? '')) {
-      try {
-        await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
-        await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
-      } catch {
-        continue;
-      }
+      await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
       continue;
     }
-    // Still need XP or story award — survey / fight residual threats
-    const survey = page.locator('.suggested-actions-row button').filter({
-      hasText: /Survey|Search|Prozkoum|Prohled/i,
-    });
-    if (await survey.first().isVisible().catch(() => false)) {
-      await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
-    } else {
-      await submitAdventureAction(page, 'search the vault');
+    // First entry should spawn the scripted descent fight; only survey if still underleveled after it.
+    if (!state.quest_flags?.vault_first_descent_story_awarded) {
+      // Not in combat yet (or fled): leave and re-enter so begin_vault_first_descent can fire.
+      await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+      continue;
     }
-    state = await fetchCharacterState(request, token, characterId);
-    if (state.in_combat) {
-      await resolveOpenCombatViaUi(page, request, token, characterId);
+    if (state.level < 3) {
+      const survey = page.locator('.suggested-actions-row button').filter({
+        hasText: /Survey|Search|Prozkoum|Prohled/i,
+      });
+      if (await survey.first().isVisible().catch(() => false)) {
+        await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
+      } else {
+        await submitAdventureAction(page, 'search the vault');
+      }
+      state = await fetchCharacterState(request, token, characterId);
+      if (state.in_combat) {
+        await resolveOpenCombatViaUi(page, request, token, characterId);
+      }
     }
   }
   const final = await fetchCharacterState(request, token, characterId);

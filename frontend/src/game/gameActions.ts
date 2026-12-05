@@ -575,6 +575,19 @@ export function scenePrompt(character: Character, events: JournalEvent[], t: (va
       : t('You find a few coins here. There may be more to uncover.');
   }
   if (latest.includes('defeated') || latest.includes('escape')) return t('For now, the passage is quiet. You have a moment to choose your next move.');
+  if (
+    character.quest_flags?.chapter_one_complete
+    && !character.quest_flags?.caldus_warden_victory_reported
+    && character.location === 'The Shrine of the Forgotten'
+  ) {
+    return t('Caldus waits to hear how the Bell Warden fell — and what still stirs beneath the quiet.');
+  }
+  if (
+    character.quest_flags?.chapter_one_complete
+    && !character.quest_flags?.caldus_warden_victory_reported
+  ) {
+    return t('Chapter One is done. Travel to the shrine and tell Caldus the Warden fell.');
+  }
   return character.location === 'The Whispering Cellar'
     ? t('The cellar is quiet for now. Search, listen, or inspect what catches your eye.')
     : t('This place is quiet for now. Search, listen, or travel onward.');
@@ -615,6 +628,14 @@ export function resolveNpcTopicChips(
     }
     if (quests.bell_quest_complete && !quests.vault_unlocked) {
       push('caldus-vault', t('Ask Caldus about the Vault'), t('Learn about the Vault of Echoes'), 'talk to Caldus about the vault of echoes');
+    }
+    if (quests.chapter_one_complete && !quests.caldus_warden_victory_reported) {
+      push(
+        'caldus-warden-report',
+        t('Tell Caldus the Warden fell'),
+        t('Report the Bell Warden’s defeat and hear what still stirs below.'),
+        'talk to Caldus about the Bell Warden',
+      );
     }
   }
   if (

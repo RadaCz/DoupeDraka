@@ -668,14 +668,14 @@ const cs: Record<string, string> = {
   'The narrator is shaping the moment…': 'Vypravěč právě popisuje, co se děje…',
   'Look around': 'Rozhlednout se',
   'Rest': 'Odpocinout si',
-  'Short rest': 'Kratky odpocinek',
-  'Long rest': 'Dlouhy odpocinek',
+  'Short rest': 'Krátký odpočinek',
+  'Long rest': 'Dlouhý odpočinek',
   'You are hurt — take a short rest here, or a long rest at a safe refuge.':
-    'Jsi zraneny — doprej si zde kratky odpocinek, nebo dlouhy odpocinek v bezpecnem utočišti.',
+    'Jsi zraněný — dopřej si zde krátký odpočinek, nebo dlouhý odpočinek v bezpečném útočišti.',
   'You are hurt — take a long rest here to recover fully.':
-    'Jsi zraneny — doprej si zde dlouhy odpocinek a obnov se plne.',
+    'Jsi zraněný — dopřej si zde dlouhý odpočinek a obnov se plně.',
   'You are hurt — retreat to the Cellar, shrine, or market before pressing on.':
-    'Jsi zraneny — stahni se do sklepa, svatyne nebo na trh, nez pujdes dal.',
+    'Jsi zraněný — stáhni se do sklepa, svatyně nebo na trh, než půjdeš dál.',
   'Try to escape': 'Pokusit se o útěk',
   'Recover your strength': 'Naber sily',
   'Study the fresh tracks': 'Prozkoumat čerstvé stopy',
@@ -1232,6 +1232,15 @@ const cs: Record<string, string> = {
     'Zapečetěná cesta do Komnaty ozvěn je otevřená.',
   'You defeated the Bell Warden and ended the echo-threat for now.':
     'Porazil jsi Strážce zvonu a načas utišil hrozbu ozvěn.',
+  'Caldus heard how the Warden fell — and warned that a deeper rhythm still waits.':
+    'Caldus slyšel, jak Strážce padl — a varoval, že hlubší rytmus stále čeká.',
+  'Tell Caldus the Warden fell': 'Řekni Caldusovi, že Strážce padl',
+  'Report the Bell Warden’s defeat and hear what still stirs below.':
+    'Ohlas porážku Strážce zvonu a vyslechni, co ještě víří v hlubinách.',
+  'Caldus waits to hear how the Bell Warden fell — and what still stirs beneath the quiet.':
+    'Caldus čeká, až uslyší, jak Strážce zvonu padl — a co ještě víří pod tou tišinou.',
+  'Chapter One is done. Travel to the shrine and tell Caldus the Warden fell.':
+    'První kapitola je hotová. Jdi do svatyně a řekni Caldusovi, že Strážce padl.',
   'Someone below the shrine needs answers before the echoes spill into the village.':
     'Někdo pod svatyní potřebuje odpovědi dřív, než se ozvěny rozlijí do vesnice.',
   'Without the bell, Caldus cannot quiet the Vault — and the echoes will spread.':

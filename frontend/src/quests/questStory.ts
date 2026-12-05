@@ -10,6 +10,7 @@ const LEARNED_MILESTONES: Array<{ flag: string; messageKey: string }> = [
   { flag: 'vault_hint_given', messageKey: 'Caldus revealed the path to the Vault of Echoes beneath the cellar.' },
   { flag: 'vault_unlocked', messageKey: 'The sealed route to the Vault of Echoes is open.' },
   { flag: 'chapter_one_complete', messageKey: 'You defeated the Bell Warden and ended the echo-threat for now.' },
+  { flag: 'caldus_warden_victory_reported', messageKey: 'Caldus heard how the Warden fell — and warned that a deeper rhythm still waits.' },
 ];
 
 export function questLearnedFromFlags(flags: Record<string, boolean> = {}): string[] {

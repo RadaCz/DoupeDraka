@@ -103,7 +103,11 @@ def test_main_story_optional_crypt_still_level_3():
 
 
 def test_xp_budget_main_path_fighter():
-    """30 bell + 50 vault + 35 kobold + 85 descent = 200 XP → level 3."""
+    """30 bell + 50 vault + ~35 kobold + 85 descent = ~200 XP → level 3.
+
+    Bandit evidence adds a separate +50 story XP when the ledger is secured
+    (stealth/social/captain) so skill paths do not need vault survey grind.
+    """
     game = GameEngine(random.Random(42))
     hero = game.create_character(1, "Budget", "human", "fighter")
     hero.location = "The Shrine of the Forgotten"

@@ -230,6 +230,21 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "quest_step", "quest_step": "accept_caldus"},
                 )
             )
+        if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.report_warden_victory",
+                    label="Tell Caldus the Warden fell",
+                    category="talk",
+                    suggested_action_text="talk to Caldus about the Bell Warden",
+                    preconditions={
+                        "quest_flags_required": ["chapter_one_complete"],
+                        "quest_flags_absent": ["caldus_warden_victory_reported"],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                )
+            )
         choice = get_moral_choice_for_location(SHRINE)
         if choice and _moral_choice_surface_eligible(character, choice):
             out.extend(
@@ -872,6 +887,12 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "The Vault still offers optional Echo-shard and captive choices before the Bell Warden's Pit."
                 )
+        if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+            facts.append("Caldus waits to hear how the Bell Warden fell — and what still stirs below.")
+        elif flags.get("caldus_warden_victory_reported"):
+            facts.append(
+                "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
+            )
         slug = location_slug(SHRINE)
         if flags.get(clue_flag(slug)):
             facts.append("A map fragment marked with a green hand is missing from the offering bowl.")
@@ -900,6 +921,14 @@ def build_description_facts(character: CharacterState) -> list[str]:
         ):
             facts.append(
                 "The Shrine goods ledger still waits for Caldus at the Shrine of the Forgotten."
+            )
+        if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+            facts.append(
+                "Caldus at the Shrine of the Forgotten still waits to hear how the Bell Warden fell."
+            )
+        elif flags.get("caldus_warden_victory_reported"):
+            facts.append(
+                "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
             )
     elif character.location == BANDIT_CAMP:
         if flags.get("bandit_shrine_evidence"):

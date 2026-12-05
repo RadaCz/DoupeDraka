@@ -15,12 +15,15 @@ LevelUpFn = Callable[[CharacterState], tuple[list[str], dict]]
 
 VAULT_ROUTE_REVEAL_XP = 50
 VAULT_FIRST_DESCENT_STORY_XP = 85
+# Enough that bell return + vault route + evidence + descent reaches L3 without survey grind.
+BANDIT_EVIDENCE_STORY_XP = 50
 FIRST_DESCENT_MONSTER_KEY = "kobold"
 VAULT_LOCATION = "The Vault of Echoes"
 
 FLAG_VAULT_ROUTE_XP = "story_xp_vault_route_awarded"
 FLAG_VAULT_DESCENT_SPAWNED = "vault_first_descent_spawned"
 FLAG_VAULT_DESCENT_STORY_XP = "vault_first_descent_story_awarded"
+FLAG_BANDIT_EVIDENCE_XP = "story_xp_bandit_evidence_awarded"
 
 
 def apply_xp_with_level_ups(
@@ -94,6 +97,22 @@ def award_vault_first_descent_story_xp(
         FLAG_VAULT_DESCENT_STORY_XP,
         level_up,
         f"You gain {VAULT_FIRST_DESCENT_STORY_XP} XP for surviving the vault's first descent.",
+    )
+
+
+def award_bandit_evidence_story_xp(
+    character: CharacterState,
+    level_up: LevelUpFn,
+) -> tuple[list[str], dict, bool]:
+    """One-time XP for securing the shrine ledger — stealth, talk, or captain fight."""
+    if not character.quest_flags.get("bandit_shrine_evidence"):
+        return [], {}, False
+    return grant_idempotent_story_xp(
+        character,
+        BANDIT_EVIDENCE_STORY_XP,
+        FLAG_BANDIT_EVIDENCE_XP,
+        level_up,
+        f"You gain {BANDIT_EVIDENCE_STORY_XP} XP for securing proof of the stolen shrine goods.",
     )
 
 

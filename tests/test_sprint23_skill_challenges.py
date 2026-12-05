@@ -50,6 +50,11 @@ def test_talk_without_npc_no_check():
 
 
 def test_bandit_stealth_success_awards_once(monkeypatch):  # noqa: ARG001
+    from app.engine.chapter_one_progression import (
+        BANDIT_EVIDENCE_STORY_XP,
+        FLAG_BANDIT_EVIDENCE_XP,
+    )
+
     game, hero = _camp_hero("rogue")
 
     def always_high(self, character, skill, dc):
@@ -60,10 +65,53 @@ def test_bandit_stealth_success_awards_once(monkeypatch):  # noqa: ARG001
     assert result.state_changed
     assert hero.quest_flags[FLAG_EVIDENCE]
     assert hero.quest_flags[FLAG_STEALTH_DONE]
+    assert hero.quest_flags[FLAG_BANDIT_EVIDENCE_XP]
+    assert hero.xp >= BANDIT_EVIDENCE_STORY_XP
+    assert any("securing proof" in line.casefold() for line in result.events)
     gold = hero.gold
+    xp_after = hero.xp
     again, _ = game.resolve_action(hero, "sneak past the bandit sentries", None)
     assert not again.state_changed
     assert hero.gold == gold
+    assert hero.xp == xp_after
+
+
+def test_stealth_evidence_story_path_reaches_level_three_without_survey(monkeypatch):
+    """Bell + vault route + evidence story XP + descent reaches L3 without vault search grind."""
+    from app.engine.chapter_one_progression import FLAG_VAULT_DESCENT_STORY_XP
+    from app.engine.quests import resolve_main_quest_step
+    from tests.combat_turn_helpers import resolve_combat_action_for_simulation
+
+    game, hero = _camp_hero("rogue")
+
+    def always_high(self, character, skill, dc):
+        return RollResult("1d20", (18,), 5, 23), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", always_high)
+    game.resolve_action(hero, "sneak past the bandit sentries", None)
+    assert hero.xp >= 50
+
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags["bell_found"] = True
+    hero.quest_flags["bell_acquired"] = True
+    if "Shrine bell" not in hero.inventory:
+        hero.inventory.append("Shrine bell")
+    resolve_main_quest_step(hero, "return", "return_bell", game._level_up)
+    resolve_main_quest_step(hero, "talk", "accept_caldus", game._level_up)
+    # 50 evidence + 30 bell + 50 vault route = 130 → L2 with 30 XP remaining
+    assert hero.level >= 2
+    assert hero.quest_flags.get("story_xp_vault_route_awarded")
+
+    hero.location = "The Sunken Corridor"
+    hero.quest_flags["vault_unlocked"] = True
+    hero.quest_flags["vault_hint_given"] = True
+    _, monster = game._travel(hero, "travel to The Vault of Echoes")
+    while monster and monster.hp > 0:
+        _, monster = resolve_combat_action_for_simulation(
+            game, hero, f"attack {monster.name}", monster
+        )
+    assert hero.quest_flags[FLAG_VAULT_DESCENT_STORY_XP]
+    assert hero.level >= 3
 
 
 def test_bandit_stealth_fail_allows_social_path(monkeypatch):
@@ -187,6 +235,7 @@ def test_bandit_captain_combat_awards_without_duplication():
 
 
 def test_alerted_captain_defeat_awards_evidence_once():
+    from app.engine.chapter_one_progression import FLAG_BANDIT_EVIDENCE_XP
     from app.engine.encounters import build_monster
     from app.engine.skill_challenges import bandit_captain_defeat_rewards
 
@@ -199,12 +248,16 @@ def test_alerted_captain_defeat_awards_evidence_once():
     events: list[str] = []
     game._on_monster_killed_in_combat(hero, alerted, events)
     assert hero.quest_flags[FLAG_EVIDENCE]
+    assert hero.quest_flags[FLAG_BANDIT_EVIDENCE_XP]
     assert "Shrine goods ledger" in hero.inventory
     assert hero.gold >= BANDIT_CAMP_EVIDENCE_GOLD_GP
     assert any("bandit captain falls" in line.casefold() for line in events)
+    assert any("securing proof" in line.casefold() for line in events)
     before_gold = hero.gold
+    before_xp = hero.xp
     assert not bandit_captain_defeat_rewards(hero, defeated_key="bandit_captain_alerted")
     assert hero.gold == before_gold
+    assert hero.xp == before_xp
 
 
 def test_camp_bandit_kill_does_not_award_captain_evidence():

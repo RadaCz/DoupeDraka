@@ -34,12 +34,40 @@ def npc_id_from_action(action: str) -> str | None:
     return None
 
 
+FLAG_CALDUS_WARDEN_REPORT = "caldus_warden_victory_reported"
+
+
 def _caldus_altar_tone(flags: dict[str, bool]) -> str:
     if flags.get("mc_took_altar_gold"):
         return "His gaze lingers on the cracked altar before he speaks."
     if flags.get("mc_respected_altar"):
         return "He seems reassured by the untouched offering bowl."
     return ""
+
+
+def _caldus_warden_report_talk(action: str) -> bool:
+    folded = re.sub(r"\s+", " ", action.casefold())
+    return any(
+        token in folded
+        for token in (
+            "warden",
+            "strážce",
+            "strazce",
+            "victory",
+            "defeated",
+            "poraz",
+            "fell",
+            "report",
+            "ohlás",
+            "ohlas",
+            "pit",
+            "jáma",
+            "jama",
+            "echo",
+            "ozvěn",
+            "ozven",
+        )
+    )
 
 
 def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
@@ -186,6 +214,32 @@ def resolve_npc_talk(
         heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
         altar_tone = _caldus_altar_tone(flags)
         prefix = [altar_tone] if altar_tone else []
+
+        if flags.get("chapter_one_complete"):
+            if not flags.get(FLAG_CALDUS_WARDEN_REPORT):
+                flags[FLAG_CALDUS_WARDEN_REPORT] = True
+                from app.campaign_facts import record_fact_for_quest_flag
+
+                record_fact_for_quest_flag(character, FLAG_CALDUS_WARDEN_REPORT)
+                topical = _caldus_warden_report_talk(action)
+                lead = (
+                    "Caldus listens as you describe the Bell Warden's fall. Relief softens his face."
+                    if topical
+                    else "Caldus reads the quiet in your face before you finish speaking — he knows the Warden fell."
+                )
+                lines = prefix + [
+                    lead,
+                    "He says the shrine can finally breathe — yet a deeper rhythm still travels through the stone, "
+                    "older than the Warden and not yet named.",
+                    "Rest in the Whispering Cellar when you need refuge. When the next chapter opens, "
+                    "that buried pulse will be waiting for someone who already silenced one echo.",
+                ] + heal_lines
+                return TurnResult(action, lines, True, costs_adventure_mana=False)
+            lines = prefix + [
+                "Caldus tends the quiet shrine. He already knows the Warden fell — "
+                "and that something deeper still stirs beyond this chapter.",
+            ] + heal_lines
+            return TurnResult(action, lines, healed, costs_adventure_mana=False)
 
         if _caldus_bandit_ledger_talk(action):
             if flags.get(FLAG_VAULT_BRIEFED_BANDITS):

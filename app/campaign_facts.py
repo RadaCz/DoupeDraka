@@ -89,6 +89,17 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "caldus_warden_victory_reported",
+        CampaignFact(
+            fact_id="story:caldus:warden_victory_reported",
+            kind="story_report",
+            subject_id="caldus",
+            predicate="hero_reported_bell_warden_defeat",
+            object_value="bell_warden",
+            scene_locations=("The Shrine of the Forgotten", "The Whispering Cellar"),
+        ),
+    ),
+    (
         "bandit_shrine_evidence",
         CampaignFact(
             fact_id="evidence:hero:bandit_ledger_secured",

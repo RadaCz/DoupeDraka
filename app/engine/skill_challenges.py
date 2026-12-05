@@ -80,7 +80,7 @@ def _social_challenge_action(folded: str) -> tuple[str, bool]:
     return "Persuasion", True
 
 
-def _award_bandit_evidence(character) -> tuple[list[str], dict]:
+def _award_bandit_evidence(character, level_up=None) -> tuple[list[str], dict]:
     character.quest_flags[FLAG_EVIDENCE] = True
     character.gold += BANDIT_CAMP_EVIDENCE_GOLD_GP
     if "Shrine goods ledger" not in character.inventory:
@@ -88,24 +88,33 @@ def _award_bandit_evidence(character) -> tuple[list[str], dict]:
     from app.campaign_facts import record_fact_for_quest_flag
 
     record_fact_for_quest_flag(character, FLAG_EVIDENCE)
-    return (
-        [
-            "You secure a ledger tying the bandits to stolen shrine goods "
-            f"and claim {BANDIT_CAMP_EVIDENCE_GOLD_GP} gold."
-        ],
-        {
-            "challenge_id": CHALLENGE_STEALTH,
-            "reward_gold": BANDIT_CAMP_EVIDENCE_GOLD_GP,
-            "evidence": "shrine_goods_ledger",
-        },
-    )
+    lines = [
+        "You secure a ledger tying the bandits to stolen shrine goods "
+        f"and claim {BANDIT_CAMP_EVIDENCE_GOLD_GP} gold."
+    ]
+    facts = {
+        "challenge_id": CHALLENGE_STEALTH,
+        "reward_gold": BANDIT_CAMP_EVIDENCE_GOLD_GP,
+        "evidence": "shrine_goods_ledger",
+    }
+    if level_up is not None:
+        from .chapter_one_progression import award_bandit_evidence_story_xp
+
+        xp_events, xp_facts, awarded = award_bandit_evidence_story_xp(character, level_up)
+        lines.extend(xp_events)
+        if awarded and xp_facts:
+            facts["level_up"] = xp_facts
+    return lines, facts
 
 
 def bandit_captain_defeat_rewards(
     character,
     defeated_key: str | None = None,
 ) -> list[str]:
-    """Award shrine-ledger evidence only when a captain template was defeated at camp."""
+    """Award shrine-ledger evidence only when a captain template was defeated at camp.
+
+    Story XP is granted by the combat kill path via ``award_bandit_evidence_story_xp``.
+    """
     from .encounters import BANDIT_CAPTAIN_TEMPLATE_KEYS
 
     if character.location != BANDIT_CAMP:
@@ -169,9 +178,12 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             "success": success,
         }
         if success:
-            reward_lines, reward_facts = _award_bandit_evidence(character)
+            reward_lines, reward_facts = _award_bandit_evidence(
+                character, level_up=engine._level_up
+            )
             skill_facts.update(reward_facts)
             skill_facts["challenge_id"] = CHALLENGE_STEALTH
+            level_up_facts = reward_facts.get("level_up") or {}
             return TurnResult(
                 action,
                 [
@@ -181,6 +193,7 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
                 ],
                 True,
                 save_facts={"skill": skill_facts},
+                level_up_facts=level_up_facts,
                 costs_adventure_mana=False,
             )
         flags[FLAG_ALERTED] = True
@@ -222,8 +235,11 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             "success": success,
         }
         if success:
-            reward_lines, reward_facts = _award_bandit_evidence(character)
+            reward_lines, reward_facts = _award_bandit_evidence(
+                character, level_up=engine._level_up
+            )
             skill_facts.update(reward_facts)
+            level_up_facts = reward_facts.get("level_up") or {}
             return TurnResult(
                 action,
                 [
@@ -233,6 +249,7 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
                 ],
                 True,
                 save_facts={"skill": skill_facts},
+                level_up_facts=level_up_facts,
                 costs_adventure_mana=False,
             )
         flags[FLAG_ALERTED] = True
