@@ -104,7 +104,7 @@ def _shrine_npc_talk(character: CharacterState) -> UiSuggestion | None:
     if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
         return UiSuggestion(
             interaction_id="shrine.talk_caldus_bell",
-            label_key="Talk to Caldus",
+            label_key="Talk to Caldus about the shrine bell",
             action="talk to Caldus about the shrine bell",
             priority=100,
         )
@@ -197,14 +197,16 @@ def suggestions_for_shrine(character: CharacterState) -> list[UiSuggestion]:
     ledger = _shrine_bandit_ledger_chip(character)
     if ledger:
         out.append(ledger)
-    out.append(
-        UiSuggestion(
-            interaction_id="shrine.speak_caldus",
-            label_key="Speak with Caldus",
-            action="talk to Caldus",
-            priority=68,
+    # Do not compete with the active shrine quest talk chip (accept / return / vault).
+    if talk is None:
+        out.append(
+            UiSuggestion(
+                interaction_id="shrine.speak_caldus",
+                label_key="Speak with Caldus",
+                action="talk to Caldus",
+                priority=68,
+            )
         )
-    )
     flags = character.quest_flags
     choice = get_moral_choice_for_location(SHRINE)
     if choice and _moral_choice_surface_eligible(character, choice):

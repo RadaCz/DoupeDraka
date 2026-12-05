@@ -53,6 +53,7 @@ import type { CombatVictoryRewards } from './combat/combatOutcome';
 import { shouldOfferCombatVictory, extractCombatVictory } from './combat/combatOutcome';
 import { isCombatDefeatRespawn, noticeFromLevelUp } from './game/turnMoments';
 import { FallenScreen } from './screens/FallenScreen';
+import type { ActionOutcomeFeedback } from './screens/sharedPlayUI';
 import {
   applyTelegramViewport,
   bindTelegramChrome,
@@ -107,6 +108,7 @@ interface ActionResponse {
   tier: string;
   level_up_facts?: { new_level?: number; hp_gained?: number } | null;
   resolution?: TurnResolution | null;
+  action_rejected?: boolean;
 }
 
 interface StreamActionEvent {
@@ -244,6 +246,7 @@ function AppContent() {
     characterRef.current = character;
   }, [character]);
   const [turnDelta, setTurnDelta] = useState<string | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<ActionOutcomeFeedback | null>(null);
   const [questToast, setQuestToast] = useState<string | null>(null);
   const [levelUpNotice, setLevelUpNotice] = useState<LevelUpNotice | null>(null);
   const [showDefeatOverlay, setShowDefeatOverlay] = useState(false);
@@ -611,6 +614,7 @@ function AppContent() {
     setError(null);
     setLastRetryableAction(null);
     setTurnDelta(null);
+    setActionFeedback(null);
     setQuestToast(null);
     const snapshot = character;
     const pendingEventId = -Date.now();
@@ -622,6 +626,7 @@ function AppContent() {
     let pendingDefeatOverlay = false;
     let pendingHardcoreDefeat = false;
     let pendingVictory: CombatVictoryRewards | null = null;
+    let rejectedOutcome = false;
     setTurnPhase('sending');
     setLevelUpNotice(null);
     setShowDefeatOverlay(false);
@@ -647,8 +652,36 @@ function AppContent() {
           setTurnPhase('resolved');
           const result = event.data as unknown as ActionResponse;
           resolvedFacts = result.events;
+          const outcomeStatus = result.resolution?.status;
+          rejectedOutcome = Boolean(
+            result.action_rejected
+            || outcomeStatus === 'rejected'
+            || outcomeStatus === 'clarification',
+          );
+          if (rejectedOutcome || outcomeStatus === 'narrative_only') {
+            const message = (
+              result.resolution?.player_message
+              || result.events[0]
+              || result.narration
+              || ''
+            ).trim();
+            setActionFeedback({
+              status: (outcomeStatus === 'clarification'
+                ? 'clarification'
+                : outcomeStatus === 'narrative_only'
+                  ? 'narrative_only'
+                  : 'rejected'),
+              message,
+              reasonCode: result.resolution?.reason_code,
+              suggestion: outcomeStatus === 'clarification'
+                ? (locale === 'cs' ? 'Upřesni cíl nebo zvol kontextový čip.' : 'Clarify the target or pick a suggested chip.')
+                : result.resolution?.reason_code === 'range_denied'
+                  ? (locale === 'cs' ? 'Nejdřív se přibliž k nepříteli.' : 'Move closer to the enemy first.')
+                  : null,
+            });
+          }
           const delta = formatTurnDelta(snapshot, result.character, locale);
-          if (delta) setTurnDelta(delta);
+          if (delta && !rejectedOutcome) setTurnDelta(delta);
           if (
             result.character.hp === 0
             && result.character.death_state === 'fallen'
@@ -680,16 +713,20 @@ function AppContent() {
             haptic(/miss/i.test(narrationBlob) ? 'warning' : 'heavy');
           }
           setEconomy(previous => previous ? { ...previous, balance: result.energy, balance_tenths: result.energy_tenths, tier: result.tier } : previous);
-          setEvents(previous => [...previous, {
-            id: pendingEventId,
-            action,
-            result: '',
-            created_at: new Date().toISOString(),
-            // Attach structured beats immediately so CombatMoment can show hit/miss
-            // before journal refresh completes after narration.
-            ...(result.resolution ? { resolution: result.resolution } : {}),
-          }]);
-          updatePendingNarration(streamedNarration, resolvedFacts);
+          // Rejected / clarification outcomes are not journal turns — keep them in
+          // actionFeedback so refreshEvents cannot erase the player-facing reason.
+          if (!rejectedOutcome) {
+            setEvents(previous => [...previous, {
+              id: pendingEventId,
+              action,
+              result: '',
+              created_at: new Date().toISOString(),
+              // Attach structured beats immediately so CombatMoment can show hit/miss
+              // before journal refresh completes after narration.
+              ...(result.resolution ? { resolution: result.resolution } : {}),
+            }]);
+            updatePendingNarration(streamedNarration, resolvedFacts);
+          }
         } else if (event.type === 'delta' && typeof event.data.text === 'string') {
           setTurnPhase('narrating');
           streamedNarration += event.data.text;
@@ -1077,6 +1114,7 @@ function AppContent() {
             turnPhase={turnPhase}
             error={error}
             turnDelta={turnDelta}
+            actionFeedback={actionFeedback}
             questToast={questToast}
             narrationStatus={narrationStatus}
             onAction={takeAction}
@@ -1085,6 +1123,7 @@ function AppContent() {
             onOpenMap={() => navigate('map')}
             onOpenSettings={() => navigate('settings')}
             onOpenQuests={() => navigate('quests')}
+            onDismissActionFeedback={() => setActionFeedback(null)}
             onRetryError={
               lastRetryableAction
                 ? () => { if (!busy) void takeAction(lastRetryableAction); }
@@ -1105,6 +1144,9 @@ function AppContent() {
             locations={catalog?.locations ?? []}
             busy={busy}
             onTravel={action => {
+              // Land on Adventure (not Overview) after map travel so the journal
+              // and quest chips remain the primary play surface.
+              navStackRef.current = [];
               navigate('game');
               void takeAction(action);
             }}

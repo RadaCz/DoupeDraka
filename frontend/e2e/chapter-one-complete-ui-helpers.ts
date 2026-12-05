@@ -60,10 +60,31 @@ async function waitForUiActionSettled(page: Page) {
 
 async function clickChipFast(page: Page, pattern: RegExp) {
   await dismissTurnMomentIfPresent(page);
-  const chip = page.locator('.suggested-actions-row button').filter({ hasText: pattern });
-  await expect(chip.first()).toBeVisible({ timeout: 20_000 });
+  const row = page.locator('.suggested-actions-row button');
+  await expect(row.first()).toBeVisible({ timeout: 20_000 });
+  const count = await row.count();
+  let bestIndex = -1;
+  let bestScore = -1;
+  for (let index = 0; index < count; index += 1) {
+    const button = row.nth(index);
+    const text = ((await button.textContent()) ?? '').trim();
+    const action = ((await button.getAttribute('data-action')) ?? '').trim();
+    const interactionId = ((await button.getAttribute('data-interaction-id')) ?? '').trim();
+    if (!pattern.test(text) && !pattern.test(action) && !pattern.test(interactionId)) {
+      continue;
+    }
+    let score = text.length;
+    if (/quest-travel|caldus_bell|return_bell|ask_nib|talk_caldus_vault/i.test(interactionId)) score += 1000;
+    if (/about the (shrine )?bell|return the|ask nib|vault of echoes/i.test(action)) score += 500;
+    if (/speak_caldus/i.test(interactionId) || /^talk to caldus$/i.test(action)) score -= 400;
+    if (score > bestScore) {
+      bestScore = score;
+      bestIndex = index;
+    }
+  }
+  expect(bestIndex, `No suggested action matched ${pattern}`).toBeGreaterThanOrEqual(0);
   const streamDone = playStreamResponse(page);
-  await chip.first().click();
+  await row.nth(bestIndex).click();
   await streamDone;
   await waitForUiActionSettled(page);
 }

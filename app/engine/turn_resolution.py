@@ -361,6 +361,44 @@ def beat_spell_save_damage(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_skill_check(
+    skill_facts: dict,
+    *,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any] | None:
+    """Structured beat for skill challenges (Stealth/Athletics/social/etc.)."""
+    skill = skill_facts.get("skill")
+    if not skill:
+        return None
+    total = skill_facts.get("total")
+    dc = skill_facts.get("dc")
+    success = bool(skill_facts.get("success"))
+    beat: dict[str, Any] = {
+        "kind": "check",
+        "actor": "hero",
+        "skill": skill,
+        "ability": skill_facts.get("ability"),
+        "dc": dc,
+        "success": success,
+        "outcome": "success" if success else "failure",
+        "challenge_id": skill_facts.get("challenge_id"),
+        "roll": {
+            "natural": skill_facts.get("natural") or skill_facts.get("d20_roll"),
+            "modifier": skill_facts.get("modifier", 0),
+            "total": total,
+        },
+        "message": (
+            f"{skill} check: {total} vs DC {dc} — {'success' if success else 'failure'}."
+            if total is not None and dc is not None
+            else None
+        ),
+    }
+    if beat["message"] is None:
+        beat.pop("message")
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beats_from_save_facts(
     save_facts: dict,
     *,
@@ -368,6 +406,11 @@ def beats_from_save_facts(
     monster: MonsterState | None = None,
 ) -> list[dict[str, Any]]:
     beats: list[dict[str, Any]] = []
+    skill_inner = save_facts.get("skill")
+    if isinstance(skill_inner, dict):
+        beat = beat_skill_check(skill_inner, character=character, monster=monster)
+        if beat:
+            beats.append(beat)
     inner = save_facts.get("save")
     if isinstance(inner, dict):
         # Spell saves are emitted as spell_damage beats in _cast_spell.
@@ -376,7 +419,7 @@ def beats_from_save_facts(
         beat = beat_saving_throw(inner, character=character, monster=monster)
         if beat:
             beats.append(beat)
-    elif isinstance(save_facts, dict) and save_facts.get("ability"):
+    elif isinstance(save_facts, dict) and save_facts.get("ability") and not skill_inner:
         beat = beat_saving_throw(save_facts, character=character, monster=monster)
         if beat:
             beats.append(beat)
@@ -390,7 +433,9 @@ def finalize_turn_resolution(
     character: CharacterState | None = None,
     monster: MonsterState | None = None,
 ) -> TurnResult:
-    """Attach merged resolution to a turn without changing journal event strings."""
+    """Attach merged resolution + action-outcome envelope without changing journal strings."""
+    from .action_outcome import attach_action_outcome
+
     beats = deepcopy(captured_beats)
     beats.extend(beats_from_save_facts(result.save_facts or {}, character=character, monster=monster))
     if result.class_facts.get("reaction_shield"):
@@ -417,7 +462,10 @@ def finalize_turn_resolution(
                     monster=monster,
                 )
             )
-    if not beats:
-        return result
-    result.resolution = {"beats": beats}
-    return result
+    # Always attach the versioned outcome envelope — including empty-beat rejections
+    # such as range denial — so clients never receive a void resolution.
+    if beats:
+        existing = dict(result.resolution or {})
+        existing["beats"] = beats
+        result.resolution = existing
+    return attach_action_outcome(result, beats=beats or None)

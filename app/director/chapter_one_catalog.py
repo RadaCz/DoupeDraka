@@ -163,7 +163,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="shrine.talk_caldus_bell",
-                    label="Talk to Caldus about the bell",
+                    label="Talk to Caldus about the shrine bell",
                     category="talk",
                     suggested_action_text="talk to Caldus about the shrine bell",
                     preconditions={
@@ -313,16 +313,30 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                     )
                 )
-        out.append(
-            interaction_to_dict(
-                interaction_id="shrine.speak_caldus",
-                label="Speak with Caldus",
-                category="talk",
-                suggested_action_text="talk to Caldus",
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "talk"},
+        # Generic speak must not compete with the active shrine quest talk chip.
+        quest_talk_pending = (
+            (not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"))
+            or (
+                (flags.get("bell_found") or flags.get("bell_acquired"))
+                and not flags.get("bell_quest_complete")
+            )
+            or (
+                flags.get("bell_quest_complete")
+                and not flags.get("vault_hint_given")
+                and not flags.get("vault_unlocked")
             )
         )
+        if not quest_talk_pending:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.speak_caldus",
+                    label="Speak with Caldus",
+                    category="talk",
+                    suggested_action_text="talk to Caldus",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                )
+            )
         out.append(_survey_ix(SHRINE))
 
     elif loc == VAULT:

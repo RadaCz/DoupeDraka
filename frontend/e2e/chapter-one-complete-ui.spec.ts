@@ -26,7 +26,8 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
  * Optional Vault prep (Echo shard / prisoner) is intentionally skipped — still completable.
  */
 test.describe.configure({ mode: 'serial' });
-test.setTimeout(720_000);
+/** Local 2× green ~47–49s; CI budget with narration/load headroom. */
+test.setTimeout(240_000);
 
 test('UI journey: fresh character to chapter_one_complete', async ({ page, request }, testInfo) => {
   const marks: Record<string, number> = {};

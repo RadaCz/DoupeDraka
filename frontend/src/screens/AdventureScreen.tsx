@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import {
   ActionComposer,
+  ActionOutcomePanel,
   PlayCoachingStrip,
   PlayJournal,
   PlayErrorPanel,
@@ -73,6 +74,10 @@ export function AdventureScreen(props: PlayScreenProps) {
         )}
       />
       <TurnDeltaStrip message={turnDelta} />
+      <ActionOutcomePanel
+        feedback={props.actionFeedback}
+        onDismiss={props.onDismissActionFeedback}
+      />
       {questToast ? <p className="quest-step-toast" role="status">{questToast}</p> : null}
       <MoralChoiceCard
         latestResult={latestResult}

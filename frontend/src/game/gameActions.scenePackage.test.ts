@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { playActionChips } from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
+// LocationReference used by quest-priority graph fixtures below.
 import { characterStub } from '../test/characterStub';
 
 const t = (s: string) => s;
@@ -370,5 +371,274 @@ describe('playActionChips scene package slice', () => {
     });
     const chips = playActionChips(character, [], [], t, false, false);
     expect(chips.some(c => c.key === 'travel')).toBe(true);
+  });
+});
+
+const shrineGraph: LocationReference[] = [
+  {
+    name: 'The Shrine of the Forgotten',
+    connections: ['The Sunken Corridor', 'The Goblin Market', 'The Vault of Echoes'],
+  },
+  { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+  { name: 'The Sunken Corridor', connections: ['The Whispering Cellar', 'The Shrine of the Forgotten'] },
+  { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+  { name: 'The Vault of Echoes', connections: ['The Shrine of the Forgotten'] },
+];
+
+describe('playActionChips quest priority contract', () => {
+  it('Shrine before accepting keeps Talk to Caldus about the bell over travel exits', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {},
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'shrine.talk_caldus_bell',
+          label_key: 'Talk to Caldus about the shrine bell',
+          action: 'talk to Caldus about the shrine bell',
+          priority: 100,
+        },
+        {
+          interaction_id: 'shrine.speak_caldus',
+          label_key: 'Speak with Caldus',
+          action: 'talk to Caldus',
+          priority: 70,
+        },
+        {
+          interaction_id: 'shrine.travel_market',
+          label_key: 'Travel to Goblin Market',
+          action: 'travel to The Goblin Market',
+          priority: 55,
+        },
+        {
+          interaction_id: 'shrine.travel_corridor',
+          label_key: 'Travel to Sunken Corridor',
+          action: 'travel to The Sunken Corridor',
+          priority: 54,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips[0]?.action).toMatch(/talk to caldus about the shrine bell/i);
+    expect(chips.some(c => /talk to caldus about the shrine bell/i.test(c.action ?? ''))).toBe(true);
+    expect(chips.some(c => c.key === 'explore.survey')).toBe(false);
+  });
+
+  it('Shrine after accepting the quest keeps Travel to Goblin Market over Survey clutter', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'shrine.inspect_bowl',
+          label_key: 'Inspect the offering bowl',
+          action: 'inspect the offering bowl',
+          priority: 80,
+        },
+        {
+          interaction_id: 'shrine.speak_caldus',
+          label_key: 'Speak with Caldus',
+          action: 'talk to Caldus',
+          priority: 70,
+        },
+        {
+          interaction_id: 'corridor.study_tracks',
+          label_key: 'Study the wet tracks',
+          action: 'inspect the wet tracks',
+          priority: 60,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 10,
+        },
+        {
+          interaction_id: 'shrine.look_bell_niche',
+          label_key: 'Look at the empty niche',
+          action: 'inspect the empty niche',
+          priority: 50,
+        },
+        {
+          interaction_id: 'shrine.travel_market',
+          label_key: 'Travel to Goblin Market',
+          action: 'travel to The Goblin Market',
+          priority: 55,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips.some(c => /Goblin Market/i.test(c.action ?? '') || /Goblin Market/i.test(c.label))).toBe(true);
+    expect(chips.some(c => c.key === 'explore.survey')).toBe(false);
+    // Quest-travel key must win over the ScenePackage travel exit duplicate.
+    const market = chips.find(c => /Goblin Market/i.test(c.action ?? '') || /Goblin Market/i.test(c.label));
+    expect(market?.key.startsWith('quest-travel-')).toBe(true);
+  });
+
+  it('Goblin Market keeps Ask Nib about the shrine bell', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.ask_nib_bell',
+          label_key: 'Ask Nib about the shrine bell',
+          action: 'ask Nib about the shrine bell',
+          priority: 100,
+        },
+        {
+          interaction_id: 'market.browse_wares',
+          label_key: "Browse Nib's wares",
+          action: "browse Nib's wares",
+          priority: 80,
+        },
+        {
+          interaction_id: 'market.speak_nib',
+          label_key: 'Speak with Nib',
+          action: 'talk to Nib',
+          priority: 70,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Goblin Market',
+          priority: 10,
+        },
+        {
+          interaction_id: 'market.inspect_stall',
+          label_key: 'Inspect the stall',
+          action: 'inspect the market stall',
+          priority: 40,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips.some(c => /ask nib about the shrine bell/i.test(c.action ?? ''))).toBe(true);
+  });
+
+  it('Shrine after acquiring the bell keeps Return the bell', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      inventory: ['shrine bell'],
+      quest_flags: { bell_quest_accepted: true, bell_acquired: true },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'shrine.return_bell',
+          label_key: 'Return the shrine bell',
+          action: 'return the shrine bell',
+          priority: 100,
+        },
+        {
+          interaction_id: 'shrine.inspect_bowl',
+          label_key: 'Inspect the offering bowl',
+          action: 'inspect the offering bowl',
+          priority: 80,
+        },
+        {
+          interaction_id: 'shrine.speak_caldus',
+          label_key: 'Speak with Caldus',
+          action: 'talk to Caldus',
+          priority: 70,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 10,
+        },
+        {
+          interaction_id: 'shrine.look_niche',
+          label_key: 'Look at the niche',
+          action: 'inspect the empty niche',
+          priority: 40,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips.some(c => /return the shrine bell/i.test(c.action ?? ''))).toBe(true);
+  });
+
+  it('Shrine after returning the bell keeps Vault route', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        bell_quest_accepted: true,
+        bell_acquired: true,
+        bell_quest_complete: true,
+      },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'shrine.talk_caldus_vault',
+          label_key: 'Ask Caldus about the vault',
+          action: 'ask Caldus about the Vault of Echoes',
+          priority: 100,
+        },
+        {
+          interaction_id: 'shrine.speak_caldus',
+          label_key: 'Speak with Caldus',
+          action: 'talk to Caldus',
+          priority: 70,
+        },
+        {
+          interaction_id: 'shrine.inspect_bowl',
+          label_key: 'Inspect the offering bowl',
+          action: 'inspect the offering bowl',
+          priority: 60,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 10,
+        },
+        {
+          interaction_id: 'shrine.look_niche',
+          label_key: 'Look at the niche',
+          action: 'inspect the empty niche',
+          priority: 40,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips.some(c => /vault of echoes/i.test(c.action ?? ''))).toBe(true);
+  });
+
+  it('exhausted location prefers Travel and next interaction over Survey', () => {
+    const character = stub({
+      location: 'The Whispering Cellar',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: pkgFor('The Whispering Cellar', [
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Look around again',
+          action: 'search The Whispering Cellar',
+          priority: 1,
+        },
+        {
+          interaction_id: 'cellar.inspect_panel',
+          label_key: 'Inspect the stone panel',
+          action: 'inspect the stone panel',
+          priority: 40,
+        },
+      ]),
+    });
+    const cellarGraph: LocationReference[] = [
+      { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+      { name: 'The Sunken Corridor', connections: ['The Whispering Cellar', 'The Shrine of the Forgotten'] },
+      { name: 'The Shrine of the Forgotten', connections: ['The Sunken Corridor', 'The Goblin Market'] },
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    ];
+    const chips = playActionChips(character, [], cellarGraph, t, false, false);
+    expect(chips.some(c => c.key === 'travel' || /travel to/i.test(c.action ?? ''))).toBe(true);
+    const surveyIdx = chips.findIndex(c => c.key === 'explore.survey');
+    const panelIdx = chips.findIndex(c => c.key === 'cellar.inspect_panel');
+    if (surveyIdx >= 0 && panelIdx >= 0) {
+      expect(panelIdx).toBeLessThan(surveyIdx);
+    }
   });
 });

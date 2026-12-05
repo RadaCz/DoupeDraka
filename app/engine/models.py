@@ -116,7 +116,23 @@ class TurnResult:
 
 
 def combat_action_denied(action: str, events: list[str] | str, **kwargs) -> TurnResult:
-    """Rejected combat turn: denial text only, no journal row."""
+    """Rejected combat turn: denial text only, no journal row.
+
+    Still carries a structured action-outcome envelope so the client can show
+    why the action did not resolve (range, economy, paralysis, …).
+    """
+    from .action_outcome import attach_action_outcome, infer_reason_code
+
     lines = [events] if isinstance(events, str) else list(events)
     kwargs.setdefault("costs_adventure_mana", False)
-    return TurnResult(action, lines, False, action_rejected=True, **kwargs)
+    reason_code = kwargs.pop("reason_code", None) or infer_reason_code(lines)
+    resolution = dict(kwargs.pop("resolution", None) or {})
+    result = TurnResult(
+        action,
+        lines,
+        False,
+        action_rejected=True,
+        resolution=resolution,
+        **kwargs,
+    )
+    return attach_action_outcome(result, reason_code=reason_code)

@@ -937,7 +937,24 @@ export async function earnChapterOneShopGold(
 // i18n may use ASCII "Dobrodruzny deník" or diacritic "Dobrodružný deník".
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 
+export async function ensureAdventureScreen(page: Page) {
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  if (await journal.isVisible().catch(() => false)) return;
+  const continueBtn = page.getByRole('button', {
+    name: /Continue adventure|Pokračovat v dobrodružství/i,
+  });
+  if (await continueBtn.first().isVisible().catch(() => false)) {
+    await continueBtn.first().click();
+    await expect(journal).toBeVisible({ timeout: 15_000 });
+    return;
+  }
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  await nav.getByRole('button', { name: /^Adventure$|^Dobrodružství$/i }).click();
+  await expect(journal).toBeVisible({ timeout: 15_000 });
+}
+
 export async function waitForActionRound(page: Page) {
+  await ensureAdventureScreen(page);
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   await expect(journal).toBeVisible({ timeout: 45_000 });
   await expect(page.locator('button.composer-send[aria-busy="true"]')).toHaveCount(0, { timeout: 45_000 });
@@ -945,10 +962,34 @@ export async function waitForActionRound(page: Page) {
 }
 
 export async function clickQuestChip(page: Page, pattern: RegExp) {
-  const chip = page.locator('.suggested-actions-row button').filter({ hasText: pattern });
-  await expect(chip.first()).toBeVisible({ timeout: 20_000 });
+  await ensureAdventureScreen(page);
+  const row = page.locator('.suggested-actions-row button');
+  await expect(row.first()).toBeVisible({ timeout: 20_000 });
+  const count = await row.count();
+  let bestIndex = -1;
+  let bestScore = -1;
+  for (let index = 0; index < count; index += 1) {
+    const button = row.nth(index);
+    const text = ((await button.textContent()) ?? '').trim();
+    const action = ((await button.getAttribute('data-action')) ?? '').trim();
+    const interactionId = ((await button.getAttribute('data-interaction-id')) ?? '').trim();
+    if (!pattern.test(text) && !pattern.test(action) && !pattern.test(interactionId)) {
+      continue;
+    }
+    // Prefer quest-travel / *_bell / return / ask-nib style ids over generic speak chips.
+    // Label length alone wrongly preferred "Speak with Caldus" over "Talk to Caldus".
+    let score = text.length;
+    if (/quest-travel|caldus_bell|return_bell|ask_nib|talk_caldus_vault/i.test(interactionId)) score += 1000;
+    if (/about the (shrine )?bell|return the|ask nib|vault of echoes/i.test(action)) score += 500;
+    if (/speak_caldus/i.test(interactionId) || /^talk to caldus$/i.test(action)) score -= 400;
+    if (score > bestScore) {
+      bestScore = score;
+      bestIndex = index;
+    }
+  }
+  expect(bestIndex, `No suggested action matched ${pattern}`).toBeGreaterThanOrEqual(0);
   const streamDone = playStreamResponse(page);
-  await chip.first().click();
+  await row.nth(bestIndex).click();
   await streamDone;
   const inCombat = await page.getByText(PLAYER_TURN).waitFor({ state: 'visible', timeout: 25_000 })
     .then(() => true)
@@ -993,13 +1034,7 @@ export async function openMap(page: Page) {
 }
 
 export async function backToAdventure(page: Page) {
-  const onMap = await page.getByRole('heading', { name: /^Map$|^Mapa$/i }).isVisible().catch(() => false);
-  if (!onMap) {
-    await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 15_000 });
-    return;
-  }
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i }).click();
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible();
+  await ensureAdventureScreen(page);
 }
 
 const COMBAT_DECK = /combat actions|bojové akce/i;

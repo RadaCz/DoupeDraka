@@ -56,13 +56,13 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
     await mapTravelTo(page, /Shrine|Forgotten|Svatyn/i);
 
     phase('travel_shrine');
-    await clickQuestChip(page, /Caldus|zvon|bell/i);
+    await clickQuestChip(page, /Caldus|zvon|bell|caldus_bell/i);
     await waitForQuestFlag(request, token, characterId!, 'bell_quest_accepted');
     phase('caldus_quest');
     const journal = page.getByRole('log', { name: /adventure journal|deník dobrodružství/i });
     await expect(journal).toContainText(/Goblin Market|goblin|Nib|trh/i, { timeout: 30_000 });
 
-    await clickQuestChip(page, /Goblin Market|Gobliní trh|Travel to/i);
+    await clickQuestChip(page, /Goblin Market|Gobliní trh/i);
     await waitForActionRound(page);
     state = await fetchCharacterState(request, token, characterId!);
     if (!state.location.includes('Goblin Market')) {
@@ -71,11 +71,11 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
       await backToAdventure(page);
     }
 
-    await clickQuestChip(page, /Nib|zvon|bell/i);
+    await clickQuestChip(page, /Ask Nib|Nib.*bell|zvon|shrine bell/i);
     await waitForQuestFlag(request, token, characterId!, 'bell_acquired');
     await expect(journal).toContainText(/shrine bell|chrámový zvon|bell/i, { timeout: 30_000 });
 
-    await clickQuestChip(page, /Shrine|Svatyn|Travel to/i);
+    await clickQuestChip(page, /Shrine of the Forgotten|Svatyn[ií] zapomenut|Travel to.*Shrine|Travel to.*Svatyn/i);
     await waitForActionRound(page);
     state = await fetchCharacterState(request, token, characterId!);
     if (!state.location.includes('Shrine')) {

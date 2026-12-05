@@ -37,8 +37,8 @@ const DEDICATED_SPECS = {
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
 const GHOUL_PLAYWRIGHT_TEST_TIMEOUT_MS = 180_000;
-/** Matches chapter-one-complete-ui.spec.ts / chapter-journey project timeout. */
-const CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS = 720_000;
+/** Measured ~50–60s locally (2× green); keep headroom for CI narration/load. */
+const CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS = 240_000;
 const RUNNER_PHASE_TEARDOWN_BUFFER_MS = 45_000;
 
 const PHASE_TIMEOUT_MS = {
@@ -105,9 +105,8 @@ const FULL_SUITE_PHASES = expandCombatSavesPhases(
       ['--project=chapter-journey', DEDICATED_SPECS.chapterOne],
       ['--project=chapter-journey', DEDICATED_SPECS.defeatRecovery],
       ['--project=chapter-journey', DEDICATED_SPECS.bellWarden],
-      // Integrated fresh→chapter_one_complete UI journey: run scoped until reliably under budget.
-      // npm run test:e2e -- e2e/chapter-one-complete-ui.spec.ts
-      // ['--project=chapter-journey', DEDICATED_SPECS.chapterOneComplete],
+      // Natural UI journey — retries disabled (same failure would only burn budget).
+      ['--project=chapter-journey', DEDICATED_SPECS.chapterOneComplete, '--retries=0'],
       ['--project=combat-saves'],
       ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
       ['--project=combat-screenshots', DEDICATED_SPECS.combatTiles320Screenshots],

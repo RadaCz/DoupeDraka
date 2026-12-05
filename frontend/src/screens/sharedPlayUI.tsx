@@ -3,7 +3,7 @@ import { useOverlayDismiss } from '../hooks/useOverlayDismiss';
 import type { TurnPhase } from '../pendingTurn';
 import type { Character, Economy, JournalEvent, LocationReference, Spell } from '../types';
 import { useI18n } from '../i18n';
-import { displayArrivalBeat, displayCreature, displayLocation } from '../i18n/gameDisplay';
+import { displayArrivalBeat, displayCreature, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import {
   bellWardenLevelGateNotice,
   isFallenError,
@@ -21,6 +21,13 @@ import { DAMAGE_TARGET_SPELLS } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { displaySpellName } from '../spells/spellDisplay';
 
+export interface ActionOutcomeFeedback {
+  status: 'rejected' | 'clarification' | 'narrative_only';
+  message: string;
+  reasonCode?: string;
+  suggestion?: string | null;
+}
+
 export interface PlayScreenProps {
   character: Character;
   economy?: Economy | null;
@@ -32,6 +39,7 @@ export interface PlayScreenProps {
   error: string | null;
   narrationStatus: 'narrated' | 'fallback' | null;
   turnDelta?: string | null;
+  actionFeedback?: ActionOutcomeFeedback | null;
   questToast?: string | null;
   onAction: (action: string) => void;
   onResumePending?: () => void;
@@ -41,11 +49,47 @@ export interface PlayScreenProps {
   onCancelTurn?: () => void;
   onRetryError?: () => void;
   onOpenQuests?: () => void;
+  onDismissActionFeedback?: () => void;
 }
 
 export function TurnDeltaStrip({ message }: { message: string | null | undefined }) {
   if (!message) return null;
   return <p className="turn-delta-strip" role="status">{message}</p>;
+}
+
+/** Player-facing outcome for rejected / clarification turns (not a journal EventRecord). */
+export function ActionOutcomePanel({
+  feedback,
+  onDismiss,
+}: {
+  feedback: ActionOutcomeFeedback | null | undefined;
+  onDismiss?: () => void;
+}) {
+  const { t, locale } = useI18n();
+  if (!feedback?.message) return null;
+  const title = feedback.status === 'clarification'
+    ? t('Needs clarification')
+    : feedback.status === 'narrative_only'
+      ? t('Story moment')
+      : t('Action not performed');
+  const message = presentEngineEventLine(feedback.message, locale);
+  return (
+    <aside
+      className={`action-outcome-panel action-outcome-${feedback.status}`}
+      role="status"
+      data-testid="action-outcome-panel"
+      data-reason={feedback.reasonCode ?? ''}
+    >
+      <p className="eyebrow">{title}</p>
+      <p className="action-outcome-message">{message}</p>
+      {feedback.suggestion ? <p className="action-outcome-hint">{feedback.suggestion}</p> : null}
+      {onDismiss ? (
+        <button type="button" className="text-button" onClick={onDismiss}>
+          {t('Dismiss')}
+        </button>
+      ) : null}
+    </aside>
+  );
 }
 
 export function PlaySceneChrome({
@@ -492,6 +536,8 @@ export function ActionComposer(props: PlayScreenProps) {
                 type="button"
                 key={chip.key}
                 data-interaction-id={chip.key}
+                data-action={chip.action ?? ''}
+                title={chip.action ? t(chip.action) : undefined}
                 className={chip.key === primaryChip ? 'suggested-chip-primary' : undefined}
                 disabled={busy}
                 onClick={() => handleChip(chip)}

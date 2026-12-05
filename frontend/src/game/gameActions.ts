@@ -58,7 +58,10 @@ export function resolveNpcTalkAction(
     && !quests.bell_quest_accepted
     && !quests.bell_quest_complete
   ) {
-    return { label: t('Talk to Caldus'), action: 'talk to Caldus about the shrine bell' };
+    return {
+      label: t('Talk to Caldus about the shrine bell'),
+      action: 'talk to Caldus about the shrine bell',
+    };
   }
   if (
     character.location === 'The Goblin Market'
@@ -402,11 +405,32 @@ export function playActionChips(
     }
     const questTravel = resolveQuestTravelAction(character, locations, t);
     if (questTravel) {
-      push(`quest-travel-${questTravel.action}`, questTravel.label, questTravel.action);
+      // ScenePackage travel exits often share the same action string — promote that chip
+      // to the quest-travel key so scoring keeps the active objective in the capped row.
+      const travelAction = questTravel.action.toLowerCase();
+      const existingTravel = out.findIndex(chip => (chip.action ?? '').toLowerCase() === travelAction);
+      if (existingTravel >= 0) {
+        out[existingTravel] = {
+          ...out[existingTravel],
+          key: `quest-travel-${questTravel.action}`,
+          label: questTravel.label,
+        };
+      } else {
+        push(`quest-travel-${questTravel.action}`, questTravel.label, questTravel.action);
+      }
     }
     const npcTalk = resolveNpcTalkAction(character, t);
     if (npcTalk) {
-      push(npcTalk.action, npcTalk.label, npcTalk.action);
+      const talkAction = npcTalk.action.toLowerCase();
+      const existingTalk = out.findIndex(chip => (chip.action ?? '').toLowerCase() === talkAction);
+      if (existingTalk >= 0) {
+        out[existingTalk] = {
+          ...out[existingTalk],
+          label: npcTalk.label,
+        };
+      } else {
+        push(npcTalk.action, npcTalk.label, npcTalk.action);
+      }
     }
     const bgFeature = resolveBackgroundFeatureChip(character, t);
     if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
@@ -476,15 +500,77 @@ export function playActionChips(
   ) {
     push('arcane_recovery', t('Arcane Recovery'), 'arcane recovery');
   }
-  // Adventure UX: keep composer primary — cap the suggestion row even with ScenePackage.
-  // Always retain recovery + Travel; prefer high-priority contextual chips first.
+  // Adventure UX: keep composer primary — small row, but never drop the active quest step.
   const recovery = out.filter(chip => chip.key === 'short_rest' || chip.key === 'rest');
-  const travel = out.filter(chip => chip.key === 'travel' || chip.run === 'map');
+  const mapTravel = out.filter(chip => chip.key === 'travel' || chip.run === 'map');
   const contextual = out.filter(
     chip => chip.key !== 'short_rest' && chip.key !== 'rest' && chip.key !== 'travel' && chip.run !== 'map',
   );
+  const scored = contextual
+    .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
+    .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));
   const contextualCap = useScenePackage ? 4 : 3;
-  return [...contextual.slice(0, contextualCap), ...recovery, ...travel];
+  const selected = scored.slice(0, contextualCap).map(entry => entry.chip);
+  return [...selected, ...recovery, ...mapTravel];
+}
+
+/** Higher = more important for the capped Adventure suggestion row. */
+export function scorePlayChip(
+  chip: PlayActionChip,
+  character: Character,
+  scenePkg: ReturnType<typeof scenePackageForCharacter>,
+): number {
+  const key = chip.key.toLowerCase();
+  const action = (chip.action ?? '').toLowerCase();
+  const flags = character.quest_flags ?? {};
+
+  // Only the active quest-travel chip is top priority — not every ScenePackage exit.
+  if (key.startsWith('quest-travel-')) return 1000;
+  if (key.includes('quest') && key.includes('boss')) return 980;
+  if (/attack the bell warden|face the bell warden/.test(action)) return 980;
+
+  // Active quest verbs — must beat Survey/Inspect/travel-exit clutter after the cap.
+  if (/return the (shrine )?bell|vratit zvon/.test(action)) return 960;
+  if (/ask nib about the (shrine )?bell|zeptat se niba o zvon/.test(action) && !flags.bell_acquired) {
+    return 950;
+  }
+  if (/vault of echoes|ask.*vault|speak.*vault|komnat/.test(action) && flags.bell_quest_complete) return 940;
+  if (/present.*ledger|confront.*ledger|bandit ledger|ledger_demand|ledger_potion|demand \d+ gp|potion discount/.test(action)) {
+    return 930;
+  }
+  if (
+    (/talk to caldus about the (shrine )?bell|ask caldus about the (shrine )?bell/.test(action)
+      || key.includes('caldus_bell'))
+    && !flags.bell_quest_accepted
+  ) {
+    return 920;
+  }
+
+  // Generic "talk to Caldus" must not outrank the shrine quest accept chip.
+  if (
+    (key.includes('speak_caldus') || action === 'talk to caldus')
+    && !flags.bell_quest_accepted
+  ) {
+    return 25;
+  }
+
+  const suggestion = scenePkg?.ui_suggestions.find(item => item.interaction_id === chip.key);
+  if (suggestion) {
+    if (key === 'explore.survey' || key.startsWith('explore.') || action.startsWith('search ')) {
+      // Exhausted / generic survey stays available but never crowds out quest travel.
+      return Math.min(suggestion.priority, 20);
+    }
+    // Graph travel exits stay below quest verbs even when ScenePackage lists them.
+    if (action.startsWith('travel to ') || key.includes('.travel') || key.startsWith('travel.')) {
+      return Math.min(suggestion.priority, 45) + 50;
+    }
+    return suggestion.priority + 100;
+  }
+
+  if (key === 'explore' || action.startsWith('search ')) return 15;
+  if (key === 'tracks' || key === 'panel') return 55;
+  if (key === 'talk' || action.startsWith('talk ')) return 60;
+  return 40;
 }
 
 /** First chip that best matches the current scene (for visual emphasis, not a different rules path). */

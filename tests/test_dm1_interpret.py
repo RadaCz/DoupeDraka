@@ -446,6 +446,10 @@ def test_engine_unknown_command_is_czech_when_language_cs():
     result, _ = game.resolve_action(hero, "do the impossible xyzzy ritual", None)
     assert result.events
     assert "příkaz" in result.events[0]
+    assert (result.resolution or {}).get("reason_code") == "unknown_command"
+    assert result.state_changed is False
     hero.narration_language = "en"
     result_en, _ = game.resolve_action(hero, "do the impossible xyzzy ritual", None)
     assert "does not understand" in result_en.events[0]
+    assert (result_en.resolution or {}).get("reason_code") == "unknown_command"
+    assert result_en.state_changed is False

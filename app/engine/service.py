@@ -3294,24 +3294,36 @@ class GameEngine:
             return background_outcome, monster
 
         if intent.kind == UNKNOWN:
+            unknown_msg = (
+                _UNKNOWN_COMMAND_CS
+                if _player_lang(character) == "cs"
+                else _UNKNOWN_COMMAND_EN
+            )
             return TurnResult(
                 action,
-                [
-                    _UNKNOWN_COMMAND_CS
-                    if _player_lang(character) == "cs"
-                    else _UNKNOWN_COMMAND_EN
-                ],
+                [unknown_msg],
                 False,
                 costs_adventure_mana=False,
+                resolution={
+                    "reason_code": "unknown_command",
+                    "player_message": unknown_msg,
+                    "intent_kind": "unknown",
+                },
             ), monster
 
+        unresolved_msg = (
+            _UNRESOLVED_ACTION_CS
+            if _player_lang(character) == "cs"
+            else _UNRESOLVED_ACTION_EN
+        )
         return TurnResult(
             action,
-            [
-                _UNRESOLVED_ACTION_CS
-                if _player_lang(character) == "cs"
-                else _UNRESOLVED_ACTION_EN
-            ],
+            [unresolved_msg],
             False,
             costs_adventure_mana=False,
+            resolution={
+                "reason_code": "unresolved_action",
+                "player_message": unresolved_msg,
+                "intent_kind": intent.kind,
+            },
         ), monster

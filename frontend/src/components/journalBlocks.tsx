@@ -1,3 +1,4 @@
+import type { TurnResolution } from '../types';
 import { useI18n } from '../i18n';
 import { localizeMechanicsLine, presentEngineEventLine } from '../i18n/gameDisplay';
 import { presentNarrationProse } from '../i18n/narrationPresent';
@@ -33,7 +34,9 @@ function mechanicTone(line: string): 'success' | 'failure' | 'neutral' {
   return 'neutral';
 }
 
-type JournalBlockKind = 'prose' | 'mechanic' | 'quest' | 'state';
+type JournalBlockKind = 'prose' | 'dialogue' | 'mechanic' | 'quest' | 'state' | 'outcome';
+
+const DIALOGUE_LINE = /^(?:[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][\wÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž'’.-]+(?:\s+[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][\wÁČĎÉĚÍŇÓŘŠŤÚŮÝŽáčďéěíňóřšťúůýž'’.-]+){0,2}\s*[:—–-]\s*)?[„"«].+[“"»]\.?$/;
 
 export function splitJournalResult(result: string, locale: 'en' | 'cs') {
   const blocks: Array<{ kind: JournalBlockKind; text: string; tone?: 'success' | 'failure' | 'neutral' }> = [];
@@ -65,6 +68,12 @@ export function splitJournalResult(result: string, locale: 'en' | 'cs') {
           kind: 'state',
           text: locale === 'cs' ? presentEngineEventLine(trimmed, locale) : trimmed,
         });
+      } else if (DIALOGUE_LINE.test(trimmed)) {
+        flushProse();
+        blocks.push({
+          kind: 'dialogue',
+          text: locale === 'cs' ? presentNarrationProse(trimmed, locale) : trimmed,
+        });
       } else if (trimmed) {
         prose.push(locale === 'cs' ? presentEngineEventLine(trimmed, locale) : line);
       }
@@ -78,6 +87,8 @@ function blockClass(kind: JournalBlockKind, tone?: 'success' | 'failure' | 'neut
   if (kind === 'mechanic') return `journal-mechanic journal-mechanic-${tone ?? 'neutral'}`;
   if (kind === 'quest') return 'journal-quest';
   if (kind === 'state') return 'journal-state';
+  if (kind === 'dialogue') return 'journal-dialogue';
+  if (kind === 'outcome') return 'journal-outcome';
   return 'journal-prose';
 }
 
@@ -130,16 +141,82 @@ function FactBlocks({
   );
 }
 
+/** Prefer structured resolution beats over English regex heuristics when present. */
+export function blocksFromResolution(
+  resolution: TurnResolution | null | undefined,
+  locale: 'en' | 'cs',
+): ReturnType<typeof splitJournalResult> {
+  if (!resolution?.beats?.length) return [];
+  const blocks: ReturnType<typeof splitJournalResult> = [];
+  for (const beat of resolution.beats) {
+    const kind = String(beat.kind);
+    const message = typeof beat.message === 'string' ? beat.message : '';
+    if (kind === 'action_denied') {
+      const text = message || resolution.player_message || '';
+      if (text) blocks.push({ kind: 'outcome', text, tone: 'failure' });
+      continue;
+    }
+    if (
+      kind === 'attack'
+      || kind === 'damage'
+      || kind === 'spell_damage'
+      || kind === 'saving_throw'
+      || kind === 'check'
+    ) {
+      const parts: string[] = [];
+      if (message) parts.push(message);
+      else {
+        if (kind === 'attack' && beat.attack_roll) {
+          parts.push(
+            `Attack roll: ${beat.attack_roll.total}${beat.target_ac != null ? ` vs AC ${beat.target_ac}` : ''}`,
+          );
+        }
+        if (beat.outcome) parts.push(String(beat.outcome));
+        const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
+        if ((kind === 'damage' || kind === 'spell_damage') && dmg != null) {
+          parts.push(`Damage: ${dmg}`);
+        }
+      }
+      const text = parts.join(' ').trim();
+      if (text) {
+        blocks.push({
+          kind: 'mechanic',
+          text: localizeMechanic(text, locale),
+          tone: mechanicTone(text),
+        });
+      }
+      continue;
+    }
+    if (message) {
+      blocks.push({
+        kind: kind === 'quest' ? 'quest' : 'outcome',
+        text: locale === 'cs' ? presentEngineEventLine(message, locale) : message,
+      });
+    }
+  }
+  return blocks;
+}
+
 export function JournalResultBody({
   result,
   collapseMechanics = false,
+  resolution,
 }: {
   result: string;
   collapseMechanics?: boolean;
+  resolution?: TurnResolution | null;
 }) {
   const { locale, t } = useI18n();
   const { narration, facts } = splitNarrationAndFacts(result);
-  const factBlocks = facts ? splitJournalResult(facts, locale) : [];
+  const structured = blocksFromResolution(resolution, locale);
+  const factBlocks = structured.length > 0
+    ? structured
+    : (facts ? splitJournalResult(facts, locale) : []);
+  // When resolution carries mechanics, still show leftover prose from narration/facts split.
+  const proseOnly = structured.length > 0 && facts
+    ? splitJournalResult(facts, locale).filter(block => block.kind === 'prose' || block.kind === 'dialogue' || block.kind === 'quest' || block.kind === 'state')
+    : [];
+  const merged = structured.length > 0 ? [...proseOnly, ...structured] : factBlocks;
   return (
     <>
       {narration && (
@@ -147,8 +224,8 @@ export function JournalResultBody({
           {presentNarrationProse(narration, locale)}
         </p>
       )}
-      {factBlocks.length > 0 && (
-        <FactBlocks blocks={factBlocks} collapseMechanics={collapseMechanics} t={t} />
+      {merged.length > 0 && (
+        <FactBlocks blocks={merged} collapseMechanics={collapseMechanics} t={t} />
       )}
     </>
   );

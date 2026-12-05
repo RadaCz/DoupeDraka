@@ -55,7 +55,11 @@ export function JournalBeatCard({
         </strong>
       )}
       <div className="journal-narration">
-        <JournalResultBody result={event.result} collapseMechanics={collapseMechanics} />
+        <JournalResultBody
+          result={event.result}
+          collapseMechanics={collapseMechanics}
+          resolution={event.resolution}
+        />
       </div>
     </article>
   );

@@ -290,8 +290,22 @@ export interface TurnResolutionBeat {
   [key: string]: unknown;
 }
 
+export type ActionOutcomeStatus =
+  | 'resolved'
+  | 'rejected'
+  | 'clarification'
+  | 'narrative_only'
+  | 'interrupted';
+
 export interface TurnResolution {
-  beats: TurnResolutionBeat[];
+  schema_version?: number;
+  status?: ActionOutcomeStatus;
+  reason_code?: string;
+  player_message?: string;
+  intent_kind?: string;
+  state_changed?: boolean;
+  dm_interpretation?: string;
+  beats?: TurnResolutionBeat[];
 }
 
 export interface JournalEvent {

@@ -101,8 +101,9 @@ test('first session: create → overview → travel chip → Caldus → explore'
     return Boolean(state.quest_flags?.bell_quest_accepted);
   }, { timeout: 30_000 }).toBe(true);
 
+  // After accepting the bell quest, Survey is demoted; scene/quest chips remain.
   const shrineSceneChip = page.locator('.suggested-actions-row button').filter({
-    hasText: /Prozkoumat okolí|Survey the area|Prohlédnout mísu|Inspect the offering bowl/i,
+    hasText: /Prozkoumat okolí|Survey the area|Prohlédnout mísu|Inspect the offering bowl|altar|oltář|Goblin Market|Gobliní trh|Travel to/i,
   });
   await expect(shrineSceneChip.first()).toBeVisible({ timeout: 15_000 });
   const composer = page.getByRole('textbox', { name: /Your action|tvoje akce|Co uděláš/i });

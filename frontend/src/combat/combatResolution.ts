@@ -79,6 +79,26 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
   const chips: ResolutionChip[] = [];
   const kind = beat.kind;
 
+  if (kind === 'action_denied') {
+    const message = typeof beat.message === 'string' ? beat.message.trim() : '';
+    const code = typeof beat.reason_code === 'string' ? beat.reason_code : 'action_denied';
+    chips.push({
+      id: 'denied',
+      label: locale === 'cs'
+        ? (message || 'Akce nebyla provedena')
+        : (message || 'Action not performed'),
+      tone: 'warn',
+    });
+    if (code === 'range_denied') {
+      chips.push({
+        id: 'denied-hint',
+        label: locale === 'cs' ? 'Nejdřív se přibliž' : 'Move closer first',
+        tone: 'warn',
+      });
+    }
+    return chips;
+  }
+
   if (kind === 'attack') {
     const src = attackSourceLabel(beat, locale);
     const roll = beat.attack_roll?.total;

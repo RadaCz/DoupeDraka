@@ -290,13 +290,22 @@ async def atomic_refund_energy(session, user_id: int, tenths: int, detail: str) 
 
 
 def _engine_unhandled_unknown(result: TurnResult) -> bool:
-    """True when the engine emitted only a generic unknown / cannot-resolve stub."""
-    if result.state_changed:
+    """True when the engine emitted only a generic unknown / cannot-resolve stub.
+
+    Prefer structured reason codes when present; fall back to EN/CS stub text for
+    older TurnResult payloads that predate the action-outcome envelope.
+    """
+    if result.state_changed or result.action_rejected:
         return False
+    code = (result.resolution or {}).get("reason_code")
+    if code in {"unknown_command", "unresolved_action"}:
+        return True
     blob = " ".join(result.events).casefold()
     return (
         "does not understand that command yet" in blob
+        or "nerozumím tomu příkazu" in blob
         or "that action cannot be resolved here" in blob
+        or "tuto akci tady nelze vyhodnotit" in blob
     )
 
 
@@ -1355,14 +1364,35 @@ async def commit_action_turn(
                 language=language,
             )
             if interpreted.kind in ("clarification", "unsupported"):
+                from app.engine.action_outcome import (
+                    STATUS_CLARIFICATION,
+                    STATUS_REJECTED,
+                    attach_action_outcome,
+                )
+
                 result = TurnResult(
                     text,
                     [interpreted.player_message],
                     False,
                     action_rejected=True,
                     costs_adventure_mana=False,
-                    resolution={"dm_interpretation": interpreted.kind},
+                    resolution={
+                        "dm_interpretation": interpreted.kind,
+                        "status": (
+                            STATUS_CLARIFICATION
+                            if interpreted.kind == "clarification"
+                            else STATUS_REJECTED
+                        ),
+                        "reason_code": (
+                            "needs_clarification"
+                            if interpreted.kind == "clarification"
+                            else "unsupported_intent"
+                        ),
+                        "player_message": interpreted.player_message,
+                        "intent_kind": interpreted.kind,
+                    },
                 )
+                result = attach_action_outcome(result)
                 monster = active_monster
             else:
                 e2e_identity = (
@@ -1377,13 +1407,23 @@ async def commit_action_turn(
                     action_for_engine = text
                 result, monster = game.resolve_action(character, action_for_engine, active_monster)
                 if interpreted.kind == "narrative" and _engine_unhandled_unknown(result):
+                    from app.engine.action_outcome import STATUS_NARRATIVE_ONLY, attach_action_outcome
+
                     result = TurnResult(
                         text,
                         [interpreted.player_message],
                         False,
                         costs_adventure_mana=False,
-                        resolution={"dm_interpretation": "narrative"},
+                        action_rejected=False,
+                        resolution={
+                            "dm_interpretation": "narrative",
+                            "status": STATUS_NARRATIVE_ONLY,
+                            "reason_code": "narrative_only",
+                            "player_message": interpreted.player_message,
+                            "intent_kind": "narrative",
+                        },
                     )
+                    result = attach_action_outcome(result)
             result = game._finalize_turn_result(result, character=character, monster=monster)
             bill_narration = narration_charge_applies(
                 billing_tier=billing_tier,
@@ -1478,6 +1518,7 @@ async def commit_action_turn(
                 level_up_facts=result.level_up_facts or None,
                 class_facts=result.class_facts or None,
                 resolution=result.resolution or None,
+                action_rejected=bool(result.action_rejected),
             )
             attach_narration_layers(response, context)
             # The receipt is written in the same commit as the turn, so a retry

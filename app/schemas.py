@@ -74,8 +74,11 @@ class ActionResponse(BaseModel):
     rest_facts: dict | None = None
     level_up_facts: dict | None = None
     class_facts: dict | None = None
-    # Structured engine beats for Combat V2 — same numbers as journal fact lines, never parsed from text.
+    # Structured engine beats + action-outcome envelope — never invented by the narrator.
     resolution: dict | None = None
+    # True when the engine denied the attempt before spending a turn/resources.
+    # Rejected outcomes are not journal EventRecords, but clients must still show them.
+    action_rejected: bool = False
     # Lite narrator: oddělené vrstvy Příběh / Výsledek / Co dál (Úkol 17).
     narration_layers: dict | None = None
 

@@ -1,4 +1,5 @@
 import {
+  ActionOutcomePanel,
   PlayErrorPanel,
   TurnDeltaStrip,
   type PlayScreenProps,
@@ -18,6 +19,10 @@ export function CombatScreen(props: PlayScreenProps) {
       <CombatArena character={character} busy={busy} spells={props.spells} />
       <CombatHeroStrip character={character} />
       <TurnDeltaStrip message={turnDelta} />
+      <ActionOutcomePanel
+        feedback={props.actionFeedback}
+        onDismiss={props.onDismissActionFeedback}
+      />
       <CombatActionDeck
         character={character}
         spells={props.spells}

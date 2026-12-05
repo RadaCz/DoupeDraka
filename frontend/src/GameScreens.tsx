@@ -229,6 +229,7 @@ export function GameScreen(props: {
   error: string | null;
   narrationStatus: 'narrated' | 'fallback' | null;
   turnDelta?: string | null;
+  actionFeedback?: import('./screens/sharedPlayUI').ActionOutcomeFeedback | null;
   questToast?: string | null;
   onAction: (action: string) => void;
   onResumePending?: () => void;
@@ -238,6 +239,7 @@ export function GameScreen(props: {
   onOpenQuests?: () => void;
   onCancelTurn?: () => void;
   onRetryError?: () => void;
+  onDismissActionFeedback?: () => void;
 }) {
   return <GameScreenRouter {...props} turnPhase={props.turnPhase ?? 'idle'} />;
 }

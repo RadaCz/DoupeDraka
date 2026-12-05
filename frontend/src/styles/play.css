@@ -324,6 +324,26 @@
   color: var(--text-soft);
 }
 
+.game-screen.text-first .journal-dialogue,
+.journal-presentation-text-first .journal-dialogue {
+  margin: 10px 0 14px;
+  padding: 10px 14px;
+  border-left: 3px solid color-mix(in srgb, var(--accent-verb, #6fcf7f) 55%, transparent);
+  background: color-mix(in srgb, var(--surface-raised, #202a1f) 35%, transparent);
+  font: italic 400 0.98rem/1.65 var(--font-body, serif);
+  color: var(--text);
+}
+
+.game-screen.text-first .journal-outcome,
+.journal-presentation-text-first .journal-outcome {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-raised, #202a1f) 45%, transparent);
+  font-size: 0.82rem;
+  color: var(--text-soft);
+}
+
 .game-screen.text-first .journal-state,
 .journal-presentation-text-first .journal-state {
   margin: 8px 0;
@@ -470,6 +490,41 @@
   opacity: 0.4;
   box-shadow: none;
   cursor: not-allowed;
+}
+
+.action-outcome-panel {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-left: 3px solid color-mix(in srgb, var(--gold, #b58a3c) 70%, transparent);
+  background: color-mix(in srgb, var(--surface-raised, #202a1f) 55%, transparent);
+  border-radius: 0 10px 10px 0;
+}
+
+.action-outcome-panel .eyebrow {
+  margin: 0 0 4px;
+  letter-spacing: 0.08em;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.action-outcome-message {
+  margin: 0;
+  font: 500 0.92rem/1.45 var(--font-body, serif);
+  color: var(--text);
+}
+
+.action-outcome-hint {
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.action-outcome-rejected {
+  border-left-color: color-mix(in srgb, #c98a7f 70%, transparent);
+}
+
+.action-outcome-clarification {
+  border-left-color: color-mix(in srgb, var(--accent-verb, #6fcf7f) 70%, transparent);
 }
 
 .action-composer-immersive .suggested-actions-scroll {
