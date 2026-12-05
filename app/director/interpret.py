@@ -43,6 +43,16 @@ def _narrative_result(
     )
 
 
+def _proposal_is_scene_bound(proposal: StructuredActionProposal) -> bool:
+    """True when Lite/Normal produced a scene decision (not a bare intent stub)."""
+    return bool(
+        proposal.interaction_id
+        or proposal.needs_clarification
+        or proposal.unsupported
+        or proposal.narrative_only
+    )
+
+
 async def interpret_player_text(
     text: str,
     character: CharacterState,
@@ -51,59 +61,70 @@ async def interpret_player_text(
     settings: Settings,
     language: str = "en",
 ) -> InterpretResult:
-    """Interpret natural language without mutating character state."""
+    """Interpret natural language without mutating character state.
+
+    ScenePackage-aware Lite/Normal must run before the known-intent passthrough.
+    Otherwise ``talk to Caldus`` short-circuits as generic TALK and never binds the
+    active shrine quest interaction (vertical-slice integrity break).
+    """
     stripped = text.strip()
     package = build_scene_package(character)
     if package is None:
         return InterpretResult(kind="passthrough", action_text=stripped)
 
     intent = parse_action_intent(stripped)
-    if intent.kind not in (UNKNOWN, AMBIGUOUS) and not intent.needs_clarification:
-        return InterpretResult(kind="passthrough", action_text=stripped)
 
     proposal = lite_interpret(stripped, package, language=language)
     if proposal is None and narration_tier != "lite":
         proposal = await interpret_with_llm(stripped, package, settings=settings)
 
-    if proposal is None:
-        if is_clearly_impossible(stripped):
-            msg = _UNSUPPORTED_CS if language == "cs" else _UNSUPPORTED_EN
+    if proposal is not None and _proposal_is_scene_bound(proposal):
+        proposal = validate_proposal(proposal, package, character)
+        if proposal.needs_clarification:
+            fallback = _CLARIFY_FALLBACK_CS if language == "cs" else _CLARIFY_FALLBACK_EN
+            question = proposal.clarification_question or fallback
+            return InterpretResult(
+                kind="clarification",
+                action_text=stripped,
+                player_message=question,
+                proposal=proposal,
+            )
+        if proposal.unsupported:
+            msg = proposal.unsupported_message or _UNSUPPORTED_EN
             return InterpretResult(
                 kind="unsupported",
                 action_text=stripped,
                 player_message=msg,
-                proposal=StructuredActionProposal(
-                    interaction_id=None,
-                    normalized_action=stripped,
-                    unsupported=True,
-                    unsupported_message=msg,
-                ),
+                proposal=proposal,
             )
-        return _narrative_result(stripped, package, language=language)
-
-    proposal = validate_proposal(proposal, package, character)
-    if proposal.needs_clarification:
-        fallback = _CLARIFY_FALLBACK_CS if language == "cs" else _CLARIFY_FALLBACK_EN
-        question = proposal.clarification_question or fallback
+        if proposal.narrative_only:
+            return _narrative_result(
+                stripped,
+                package,
+                language=language,
+                hint=proposal.narrative_hint,
+            )
         return InterpretResult(
-            kind="clarification",
-            action_text=stripped,
-            player_message=question,
+            kind="normalized",
+            action_text=proposal.normalized_action,
             proposal=proposal,
         )
-    if proposal.unsupported:
-        msg = proposal.unsupported_message or _UNSUPPORTED_EN
-        return InterpretResult(kind="unsupported", action_text=stripped, player_message=msg, proposal=proposal)
-    if proposal.narrative_only:
-        return _narrative_result(
-            stripped,
-            package,
-            language=language,
-            hint=proposal.narrative_hint,
-        )
 
-    return InterpretResult(
-        kind="normalized",
-        action_text=proposal.normalized_action,
-        proposal=proposal,
-    )
+    # No scene-bound proposal: known mechanical intents still go straight to the engine.
+    if intent.kind not in (UNKNOWN, AMBIGUOUS) and not intent.needs_clarification:
+        return InterpretResult(kind="passthrough", action_text=stripped)
+
+    if is_clearly_impossible(stripped):
+        msg = _UNSUPPORTED_CS if language == "cs" else _UNSUPPORTED_EN
+        return InterpretResult(
+            kind="unsupported",
+            action_text=stripped,
+            player_message=msg,
+            proposal=StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=stripped,
+                unsupported=True,
+                unsupported_message=msg,
+            ),
+        )
+    return _narrative_result(stripped, package, language=language)

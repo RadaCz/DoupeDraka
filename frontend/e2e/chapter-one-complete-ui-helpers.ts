@@ -10,6 +10,7 @@ import {
   backToAdventure,
   bossLoopSnapshot,
   combatProgressSignature,
+  fetchCharacterJournalText,
   fetchCharacterState,
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
@@ -652,7 +653,32 @@ async function travelToPitHandlingCombat(
   expect(/Bell Warden|Pit|Jáma/i.test(state.location ?? '')).toBeTruthy();
 }
 
-/** Bell quest through vault_unlocked using chips + map only (flag waits, not journal prose). */
+function inventoryItemLabel(item: unknown): string {
+  if (typeof item === 'string') return item;
+  if (item && typeof item === 'object' && 'name' in item) {
+    return String((item as { name?: unknown }).name ?? '');
+  }
+  return String(item ?? '');
+}
+
+function inventoryHasBell(state: CharacterSnapshot): boolean {
+  return (state.inventory ?? []).some(item => (
+    /shrine bell|chrámový zvon|chramovy zvon/i.test(inventoryItemLabel(item))
+  ));
+}
+
+function inventoryFingerprint(state: CharacterSnapshot): string[] {
+  return (state.inventory ?? [])
+    .map(item => inventoryItemLabel(item).toLowerCase())
+    .filter(Boolean)
+    .sort();
+}
+
+/**
+ * Bell quest through vault_unlocked.
+ * Accepts Caldus via free-text composer (Lite ScenePackage bind) — not chip-only.
+ * Later steps use chips/map; flags + inventory + journal are read-only proofs.
+ */
 export async function completeBellQuestViaUi(
   page: Page,
   request: APIRequestContext,
@@ -662,18 +688,30 @@ export async function completeBellQuestViaUi(
   await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
   await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
 
-  await clickChipFast(page, /Caldus|zvon|bell/i);
+  // Integrity A: natural phrasing → Lite → engine quest accept (regression for 82d51d6).
+  await syncPlayScreen(page);
+  await submitAdventureAction(page, 'talk to Caldus');
   await waitForQuestFlag(request, token, characterId, 'bell_quest_accepted');
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(/Caldus|zvon|bell|Goblin Market|quest|úkol/i, { timeout: 45_000 });
+  const afterAccept = await fetchCharacterState(request, token, characterId);
+  expect(afterAccept.quest_flags?.bell_quest_accepted).toBe(true);
+  expect(inventoryHasBell(afterAccept)).toBe(false);
 
   await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
-  await clickChipFast(page, /Nib|zvon|bell/i);
+  await clickChipFast(page, /Nib|zvon|bell|ask nib|caldus_bell|ask_nib/i);
   await waitForQuestFlag(request, token, characterId, 'bell_acquired');
+  const afterNib = await fetchCharacterState(request, token, characterId);
+  expect(inventoryHasBell(afterNib), `Bell missing after Nib. ${bossLoopSnapshot(afterNib, 0, 'nib')}`).toBe(true);
+  await expect(journal).toContainText(/bell|zvon/i, { timeout: 45_000 });
 
   await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
-  await clickChipFast(page, /Return|Vratit|Vrátit|bell|zvon/i);
+  await clickChipFast(page, /Return|Vratit|Vrátit|bell|zvon|return_bell/i);
   await waitForQuestFlag(request, token, characterId, 'bell_quest_complete');
+  const afterReturn = await fetchCharacterState(request, token, characterId);
+  expect(inventoryHasBell(afterReturn), 'Shrine bell must leave inventory after return').toBe(false);
 
-  await clickChipFast(page, /Vault|Krypt|Caldus/i);
+  await clickChipFast(page, /Vault|Krypt|Caldus|talk_caldus_vault/i);
   await waitForQuestFlag(request, token, characterId, 'vault_unlocked');
 }
 
@@ -920,6 +958,14 @@ export async function reloadAndAssertChapterComplete(
   initData: string,
   characterId: string,
 ) {
+  const tokenBefore = await apiTelegramToken(request, initData);
+  const before = await fetchCharacterState(request, tokenBefore, characterId);
+  expect(before.quest_flags?.chapter_one_complete).toBe(true);
+  const beforeFlags = { ...(before.quest_flags ?? {}) };
+  const beforeInventory = inventoryFingerprint(before);
+  const beforeHp = before.hp;
+  const beforeLevel = before.level;
+
   await page.reload();
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
@@ -928,9 +974,36 @@ export async function reloadAndAssertChapterComplete(
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
   }
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toBeVisible({ timeout: 60_000 });
+  // UI must still surface completion — not only the API payload.
+  await expect(journal).toContainText(/Bell Warden|Strážce|chapter|kapitol|complete|dokončen|victory|vítěz/i, {
+    timeout: 60_000,
+  });
+
   const token = await apiTelegramToken(request, initData);
   const reloaded = await fetchCharacterState(request, token, characterId);
   expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
+  expect(reloaded.quest_flags?.bell_quest_complete).toBe(true);
+  expect(reloaded.quest_flags?.vault_unlocked).toBe(true);
+  expect(reloaded.quest_flags?.mc_refused_bandit).toBe(true);
+  expect(reloaded.hp).toBe(beforeHp);
+  expect(reloaded.level).toBe(beforeLevel);
+  expect(inventoryHasBell(reloaded)).toBe(false);
+  expect(inventoryFingerprint(reloaded)).toEqual(beforeInventory);
+  for (const key of [
+    'bell_quest_accepted',
+    'bell_acquired',
+    'bell_quest_complete',
+    'vault_unlocked',
+    'chapter_one_complete',
+    'mc_refused_bandit',
+  ] as const) {
+    expect(Boolean(reloaded.quest_flags?.[key])).toBe(Boolean(beforeFlags[key]));
+  }
+
+  const eventsBlob = await fetchCharacterJournalText(request, token, characterId, 24);
+  expect(eventsBlob.toLowerCase()).toMatch(/bell warden|strážce|warden|chapter|kapitol|victory|vítěz/);
+
   return { token, state: reloaded };
 }

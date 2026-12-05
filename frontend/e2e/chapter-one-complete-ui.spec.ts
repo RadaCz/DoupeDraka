@@ -17,11 +17,18 @@ import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } fro
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 /**
- * Continuous Mini App Chapter One journey — UI chips, map, composer, combat deck only.
+ * Continuous Mini App Chapter One journey — primary vertical-slice proof.
  *
- * Read-only API: auth token + character state polling.
- * Forbidden here: __e2e seeds, postGameAction progression, inventory/flag mutation,
+ * UI path: wizard, map travel, composer free-text (talk to Caldus), chips, combat deck.
+ * Read-only API: auth token + character/quest/inventory/journal polling.
+ * Forbidden: __e2e seeds, postGameAction progression, inventory/flag mutation,
  * forced skill rolls, prepareBellWardenUiFight / completeVaultDescentViaEngine fixtures.
+ *
+ * Integrity checkpoints covered by helpers:
+ * A free-text Caldus accept → flag + journal
+ * B bandit skill/social/combat evidence → resolved engine flags
+ * C Bell Warden combat UI → victory journal + chapter_one_complete
+ * D reload → flags/inventory/HP/journal continuity
  *
  * Optional Vault prep (Echo shard / prisoner) is intentionally skipped — still completable.
  */
