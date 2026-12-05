@@ -3,8 +3,9 @@ import {
   fetchCharacterState,
   postGameAction,
   resolvePendingReactionForE2E,
+  refreshAdventureUiAfterFixtureMutation,
+  refreshCombatUiAfterFixtureMutation,
   startCellarCombat,
-  syncCombatOrAdventurePlay,
   waitForPlayerCombatTurn,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -37,9 +38,13 @@ test('wizard Burning Hands shows monster saving throw and reduced HP', async ({ 
   const after = await fetchCharacterState(request, token, characterId!);
   expect(after.combatant?.hp ?? 0).toBeLessThan(foeHp);
 
-  // Sync combat play UI (journal shares the combat screen; do not require adventure-only layout).
-  await syncCombatOrAdventurePlay(page);
-  const journal = page.getByRole('log', { name: /adventure journal|dobrodružn[yý] den[ií]k|den[ií]k dobrodružstv/i });
+  // API cast never reaches the mounted React tree — refresh by authoritative combat state.
+  if (after.in_combat) {
+    await refreshCombatUiAfterFixtureMutation(page, request, token, characterId!);
+  } else {
+    await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!);
+  }
+  const journal = page.getByRole('log', { name: /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i });
   await expect(journal).toBeVisible({ timeout: 45_000 });
   await expect(journal).toContainText(/saving throw|záchranný hod|dexterity save|obratnost/i, { timeout: 45_000 });
   await expect(journal).toContainText(/Burning Hands|Hořící dlaně|Horici dlane/i);

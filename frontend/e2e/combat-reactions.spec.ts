@@ -2,8 +2,8 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   postGameAction,
+  refreshCombatUiAfterFixtureMutation,
   startCellarCombat,
-  syncCombatOrAdventurePlay,
 } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
 
@@ -48,6 +48,7 @@ test('disengage then step back avoids opportunity attack', async ({ page, reques
     uiState = await fetchCharacterState(request, token, characterId!);
   }
   expect(uiState.in_combat, 'Need an active fight to assert Disengage on the combat deck').toBeTruthy();
-  await syncCombatOrAdventurePlay(page);
-  await expect(page.getByRole('button', { name: /^Disengage|^Odpojit se|^Ustoupit$/i })).toBeVisible({ timeout: 15_000 });
+  // API started combat while Adventure Journal was still mounted — force combat deck sync.
+  await refreshCombatUiAfterFixtureMutation(page, request, token, characterId!);
+  await expect(page.locator('[data-combat-action-id="disengage"]')).toBeVisible({ timeout: 15_000 });
 });

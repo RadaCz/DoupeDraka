@@ -644,7 +644,7 @@ const cs: Record<string, string> = {
   'Spell resolved, effect not yet modeled': 'Kouzlo bylo rozpoznano, jeho efekt zatím není implementovan',
   'Your wizard training does not include heavy armor.': 'Tvé čarodějné výcvik nezahrnuje těžkou zbroj.',
   'You are not proficient with shields.': 'Nejsi vyškolen na štíty.',
-  'Adventure journal': 'Dobrodruzny deník',
+  'Adventure journal': 'Dobrodružný deník',
   'The cellar waits in silence. Describe what you try — explore, talk, attack, flee or rest.': 'Sklep mlčky čeká. Napiš, co zkusíš — průzkum, rozhovor, útok, útěk nebo odpočinek.',
   'This place waits in silence. Describe what you try — explore, talk, attack, flee or rest.': 'Toto místo čeká v tichu. Napiš, co zkusíš — průzkum, rozhovor, útok, útěk nebo odpočinek.',
   'The built-in offline storyteller is narrating this turn (Lite tier or fallback).':
@@ -773,7 +773,7 @@ const cs: Record<string, string> = {
     'Sprint za Action přidá {sprint} — stihneš se dostat na dosah.',
   'Combat hint: action spent — sprint unavailable.':
     'Akce je už spotřebovaná — Sprint tento tah nejde.',
-  'Combat hint: use advance {step} or sprint.': 'Zkus Advance {step} nebo Sprint.',
+  'Combat hint: use advance {step} or sprint.': 'Zkus přiblížení o {step} nebo Sprint.',
   'Combat hint: use sprint (no movement left).': 'Zbývá jen Sprint (Action), pohyb už došel.',
   'Combat hint: no movement or action left this turn.': 'Tento tah už nemáš pohyb ani Akci.',
   'Combat hint: move and sprint not enough — {remaining} left.':
@@ -782,21 +782,21 @@ const cs: Record<string, string> = {
     'Můžeš seslat {spell} na dálku, nebo se přibliž — zbývá pohyb {move}.',
   'Combat hint: attack possible with disadvantage — {reason}.':
     'Útok je možný, ale s nevýhodou — {reason}.',
-  'Combat hint short: cast {spell} at range': 'Můžeš použít {spell} i z této vzdálenosti.',
-  'Combat hint short: far sprint': 'Nepřítel je daleko. Sprintem se dostaneš na dosah.',
-  'Combat hint short: sprint to melee': 'Zbývá jen Sprint — tím se dostaneš na dosah.',
-  'Combat hint short: advance {step} or sprint': 'Přibliž se o {step} nebo použij Sprint.',
-  'Combat hint short: advance {step} then attack': 'Přibliž se o {step} a pak zaútoč.',
-  'Combat hint short: action spent': 'Akce je spotřebovaná — Sprint tento tah nejde.',
-  'Combat hint short: no economy': 'Pohyb i akce jsou pryč — tento tah už skoro končí.',
-  'Combat hint short: gap remains {gap}': 'Ještě chybí {gap} — pohyb a sprint nestačí.',
-  'Combat hint short: disadv {reason}': 'Útok jde, ale s nevýhodou: {reason}.',
+  'Cast {spell} from here.': 'Můžeš použít {spell} i z této vzdálenosti.',
+  'Sprint — the foe is still far.': 'Nepřítel je daleko. Sprintem se dostaneš na dosah.',
+  'Sprint to reach melee.': 'Zbývá jen Sprint — tím se dostaneš na dosah.',
+  'Advance {step}, or Sprint.': 'Přibliž se o {step} nebo použij Sprint.',
+  'Advance {step}, then attack.': 'Přibliž se o {step} a pak zaútoč.',
+  'Action spent — Sprint unavailable this turn.': 'Akce je spotřebovaná — Sprint tento tah nejde.',
+  'No movement or Action left this turn.': 'Pohyb i akce jsou pryč — tento tah už skoro končí.',
+  'Still {gap} short of melee.': 'Ještě chybí {gap} — pohyb a sprint nestačí.',
+  'Attack possible with disadvantage — {reason}.': 'Útok jde, ale s nevýhodou: {reason}.',
   Range: 'Dosah',
   'Move closer to the enemy (uses movement, not your Action).':
     'Přibliž se k nepříteli (spotřebuje pohyb, ne Akci).',
   'Increase distance (uses movement, not your Action).':
-    'Zvetsi vzdalenost (spotrebuje pohyb, ne Akci).',
-  'No movement remaining this turn.': 'Tento tah uz nemás pohyb.',
+    'Zvětši vzdálenost (spotřebuje pohyb, ne Akci).',
+  'No movement remaining this turn.': 'Tento tah už nemáš pohyb.',
   'Ruleset v1 supports Human, Elf, Dwarf, and Halfling for chapter one.':
     'V 1. kapitole můžeš hrát za člověka, elfa, trpaslíka nebo hobita.',
   'Ruleset v1 supports Fighter, Rogue, Cleric, and Wizard in play.':

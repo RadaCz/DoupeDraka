@@ -934,7 +934,8 @@ export async function earnChapterOneShopGold(
 }
 
 /** Matches EN label and CS `Dobrodružný deník` (also legacy no-diacritic / word-order variants). */
-const ADVENTURE_JOURNAL = /adventure journal|dobrodružn[yý] den[ií]k|den[ií]k dobrodružstv/i;
+// i18n may use ASCII "Dobrodruzny deník" or diacritic "Dobrodružný deník".
+const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 
 export async function waitForActionRound(page: Page) {
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
@@ -1195,14 +1196,28 @@ export async function completeBellWardenBossViaUI(
   const victoryPattern = /Chapter complete|bells fall silent|Warden.*defeated|kapitol/i;
   const fightT0 = Date.now();
 
-  await prepareBellWardenUiFight(request, activeToken, characterId);
-  await syncPlayScreen(page);
+  const prepared = await prepareBellWardenUiFight(request, activeToken, characterId);
+  expect(prepared.location, bossLoopSnapshot(prepared, 0, 'prep_location')).toBe("The Bell Warden's Pit");
+  expect(prepared.level, bossLoopSnapshot(prepared, 0, 'prep_level')).toBeGreaterThanOrEqual(3);
+  expect(prepared.quest_flags?.vault_unlocked, bossLoopSnapshot(prepared, 0, 'prep_vault')).toBe(true);
+  expect(prepared.in_combat, bossLoopSnapshot(prepared, 0, 'prep_combat')).toBeFalsy();
+  expect(prepared.quest_flags?.chapter_one_complete, bossLoopSnapshot(prepared, 0, 'prep_done')).toBeFalsy();
 
-  const before = await fetchCharacterState(request, activeToken, characterId);
+  // API fixture moved the hero — stale journal mount is not enough; force client refresh.
+  const before = await refreshAdventureUiAfterFixtureMutation(
+    page,
+    request,
+    activeToken,
+    characterId,
+    {
+      expectLocation: /Bell Warden|Pit|Jáma/i,
+      expectChip: BELL_WARDEN_ENGAGE_CHIP,
+    },
+  );
   const goldBefore = before.gold ?? 0;
   const xpBefore = before.xp ?? 0;
 
-  await clickQuestChip(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
+  await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
   await expect.poll(async () => {
     const probe = await fetchCharacterState(request, activeToken, characterId);
     return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
@@ -1217,6 +1232,16 @@ export async function completeBellWardenBossViaUI(
 
   const clickBoss = (name: RegExp, label: string, hub?: RegExp) =>
     clickCombatDeckButtonAwaitState(page, request, activeToken, characterId, name, label, hub);
+
+  const reengageAfterFixture = async () => {
+    await prepareBellWardenUiFight(request, activeToken, characterId);
+    await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId, {
+      expectLocation: /Bell Warden|Pit|Jáma/i,
+      expectChip: BELL_WARDEN_ENGAGE_CHIP,
+    });
+    await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
+    await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+  };
 
   for (let round = 0; round < maxRounds; round += 1) {
     if (round > 0 && round % 4 === 0) {
@@ -1236,10 +1261,7 @@ export async function completeBellWardenBossViaUI(
     ) {
       activeToken = await apiTelegramToken(request, initData);
       await reviveIfFallen(request, activeToken, characterId);
-      await prepareBellWardenUiFight(request, activeToken, characterId);
-      await syncPlayScreen(page);
-      await clickQuestChip(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
-      await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+      await reengageAfterFixture();
       continue;
     }
 
@@ -1252,10 +1274,7 @@ export async function completeBellWardenBossViaUI(
       }
       await continueAdventure.click();
       activeToken = await apiTelegramToken(request, initData);
-      await prepareBellWardenUiFight(request, activeToken, characterId);
-      await syncPlayScreen(page);
-      await clickQuestChip(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
-      await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+      await reengageAfterFixture();
       continue;
     }
 
@@ -1275,16 +1294,12 @@ export async function completeBellWardenBossViaUI(
       } else {
         await reviveIfFallen(request, activeToken, characterId);
       }
-      await prepareBellWardenUiFight(request, activeToken, characterId);
-      await syncPlayScreen(page);
-      await clickQuestChip(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
+      await reengageAfterFixture();
       continue;
     }
 
     if (!atBellWardenPit(state) && !state.in_combat) {
-      await prepareBellWardenUiFight(request, activeToken, characterId);
-      await syncPlayScreen(page);
-      await clickQuestChip(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
+      await reengageAfterFixture();
       continue;
     }
 
@@ -1586,6 +1601,9 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
   // Prefer the already-visible play surface — full reload mid-combat previously hung
   // waitForAdventureComposerReady (90s) when the deck was momentarily absent after reload.
+  // NOTE: visible journal alone does NOT prove React state matches post-fixture API mutations.
+  // Out of combat after fixture → refreshAdventureUiAfterFixtureMutation().
+  // Into combat after fixture → refreshCombatUiAfterFixtureMutation().
   if (await combatDeck.isVisible().catch(() => false)) {
     return 'combat' as const;
   }
@@ -1594,15 +1612,25 @@ export async function syncCombatOrAdventurePlay(page: Page) {
     return 'adventure' as const;
   }
 
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
-    await continueBtn.click();
-  } else {
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    if (await nav.isVisible().catch(() => false)) {
-      await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
-    }
+  const continueBtn = page.getByRole('button', {
+    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i,
+  });
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  const onHomeChrome =
+    (await continueBtn.count().catch(() => 0)) > 0
+    || (await nav.isVisible().catch(() => false));
+
+  // Reload only when play/home chrome is missing — never bounce an already-mounted Overview
+  // just to rediscover the same Continue adventure CTA.
+  if (!onHomeChrome) {
+    await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  }
+
+  if ((await continueBtn.count().catch(() => 0)) > 0) {
+    await continueBtn.first().scrollIntoViewIfNeeded().catch(() => undefined);
+    await continueBtn.first().click({ timeout: 8_000 });
+  } else if (await nav.isVisible().catch(() => false)) {
+    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
   }
 
   await expect
@@ -1610,6 +1638,13 @@ export async function syncCombatOrAdventurePlay(page: Page) {
       async () => {
         if (await combatDeck.isVisible().catch(() => false)) return 'combat';
         if (await journal.isVisible().catch(() => false)) return 'adventure';
+        // CTA click sometimes leaves Overview mounted — fall back to Adventure tab.
+        if (await nav.isVisible().catch(() => false)) {
+          const adventureTab = nav.getByRole('button', { name: /^Adventure$|^Hra$/i });
+          if (await adventureTab.isVisible().catch(() => false)) {
+            await adventureTab.click().catch(() => undefined);
+          }
+        }
         return '';
       },
       { timeout: 30_000, intervals: [200, 400, 800] },
@@ -1635,6 +1670,137 @@ export async function syncPlayScreen(page: Page) {
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 30_000 });
 }
 
+const BELL_WARDEN_ENGAGE_CHIP = /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i;
+
+/**
+ * After API/fixture mutations (heal, travel, leave combat), force the Mini App to
+ * re-fetch character state. Unlike syncPlayScreen, this never treats a stale
+ * Adventure Journal mount as synchronized.
+ *
+ * Only safe when authoritative state says in_combat === false.
+ */
+export async function refreshAdventureUiAfterFixtureMutation(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  options?: {
+    expectLocation?: RegExp;
+    expectChip?: RegExp;
+  },
+): Promise<CharacterSnapshot> {
+  const auth = await fetchCharacterState(request, token, characterId);
+  expect(
+    auth.in_combat,
+    `Fixture UI refresh refused while in_combat. ${bossLoopSnapshot(auth, 0, 'fixture_refresh')}`,
+  ).toBeFalsy();
+
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
+    await continueBtn.click();
+  } else {
+    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await expect(nav).toBeVisible({ timeout: 15_000 });
+    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  }
+
+  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 30_000 });
+  await waitForAdventureComposerReady(page);
+
+  // Combat deck must not appear — we reloaded out of combat on purpose.
+  await expect(page.getByRole('group', { name: COMBAT_ACTIONS })).toHaveCount(0);
+
+  // Location often renders as the adventure banner heading (not always .play-scene-place).
+  if (options?.expectLocation) {
+    await expect(
+      page.getByRole('heading', { name: options.expectLocation }).first(),
+    ).toBeVisible({ timeout: 20_000 });
+  }
+
+  if (options?.expectChip) {
+    const chip = page.locator('.suggested-actions-row button').filter({ hasText: options.expectChip });
+    try {
+      await expect(chip.first()).toBeVisible({ timeout: 20_000 });
+    } catch (error) {
+      const fresh = await fetchCharacterState(request, token, characterId);
+      const chipLabels = await page.locator('.suggested-actions-row button').allTextContents().catch(() => []);
+      const headingText = (
+        (await page.getByRole('heading').first().textContent().catch(() => '')) || ''
+      ).trim();
+      await page.screenshot({
+        path: `test-results/fixture-refresh-missing-chip-${characterId.slice(0, 8)}.png`,
+        fullPage: true,
+      }).catch(() => undefined);
+      throw new Error(
+        `UI did not render expected chip after fixture refresh. `
+        + `heading="${headingText}" chips=[${chipLabels.join(' | ')}] `
+        + `${bossLoopSnapshot(fresh, 0, 'missing_chip')} `
+        + `detail=${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
+  return fetchCharacterState(request, token, characterId);
+}
+
+/**
+ * After API/fixture mutations that put the hero into combat, force the Mini App to
+ * show the combat deck. Unlike syncCombatOrAdventurePlay, this never treats a stale
+ * Adventure Journal mount as synchronized while authoritative in_combat is true.
+ *
+ * If the combat deck is already visible, keeps it (no blind reload mid-fight).
+ */
+export async function refreshCombatUiAfterFixtureMutation(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<CharacterSnapshot> {
+  const auth = await fetchCharacterState(request, token, characterId);
+  expect(
+    auth.in_combat,
+    `Combat UI refresh refused while not in_combat. ${bossLoopSnapshot(auth, 0, 'combat_fixture_refresh')}`,
+  ).toBeTruthy();
+
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  if (await combatDeck.isVisible().catch(() => false)) {
+    return auth;
+  }
+
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
+    await continueBtn.click();
+  } else {
+    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await expect(nav).toBeVisible({ timeout: 15_000 });
+    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  }
+
+  try {
+    await expect(combatDeck).toBeVisible({ timeout: 30_000 });
+  } catch (error) {
+    const fresh = await fetchCharacterState(request, token, characterId);
+    const chipLabels = await page.locator('.suggested-actions-row button').allTextContents().catch(() => []);
+    const headingText = (
+      (await page.getByRole('heading').first().textContent().catch(() => '')) || ''
+    ).trim();
+    await page.screenshot({
+      path: `test-results/fixture-refresh-missing-combat-deck-${characterId.slice(0, 8)}.png`,
+      fullPage: true,
+    }).catch(() => undefined);
+    throw new Error(
+      `UI did not render combat deck after in-combat fixture refresh. `
+      + `heading="${headingText}" chips=[${chipLabels.join(' | ')}] `
+      + `${bossLoopSnapshot(fresh, 0, 'missing_combat_deck')} `
+      + `detail=${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+
+  return fetchCharacterState(request, token, characterId);
+}
+
 /**
  * One player combat turn for ghoul paralysis hunt — stream-bound clicks, advance into melee, Sprint 25 end turn.
  */
@@ -1649,7 +1815,8 @@ export async function ghoulUiPlayerCombatTurn(
 
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   if (!(await deck.isVisible().catch(() => false))) {
-    await syncPlayScreen(page);
+    // Authoritative in_combat already checked above — force deck after fixture/API drift.
+    await refreshCombatUiAfterFixtureMutation(page, request, token, characterId);
   }
   await expect(deck).toBeVisible({ timeout: 8_000 });
 

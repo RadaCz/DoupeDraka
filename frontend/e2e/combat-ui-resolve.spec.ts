@@ -74,9 +74,34 @@ test('UI combat driver: explore encounter, close distance, finish via deck', asy
   const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
   await expect(deck).toBeVisible({ timeout: 15_000 });
 
-  if (openingDistance > 5) {
+  // Meaningful Sprint path: if already in melee, Step back until movement is spent and gap > 5 ft.
+  let dist = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? openingDistance;
+  let move = state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0;
+  if (dist <= 5) {
+    for (let step = 0; step < 4 && move > 0; step += 1) {
+      const stepBack = deck.locator('[data-combat-action-id="step_back"]');
+      if (!(await stepBack.isEnabled().catch(() => false))) break;
+      const streamDone = page.waitForResponse(
+        response => response.url().includes('/actions/stream')
+          && response.request().method() === 'POST'
+          && response.ok(),
+        { timeout: 25_000 },
+      );
+      await stepBack.click();
+      await streamDone;
+      state = await fetchCharacterState(request, token, characterId!);
+      dist = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? dist;
+      move = state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0;
+      if (dist > 5 && move === 0) break;
+    }
+  }
+
+  if (dist > 5) {
     const sprint = deck.locator('[data-combat-action-id="sprint"]');
-    await expect(sprint, 'Long-range openers must expose Sprint on the combat deck').toBeVisible();
+    await expect(sprint, 'Out-of-melee fights must expose Sprint on the combat deck').toBeVisible();
+    if (move === 0 && !(state.combat_flags?.action_used)) {
+      await expect(sprint).toBeEnabled();
+    }
   }
 
   const result = await resolveOpenCombatViaUi(page, request, token, characterId!);

@@ -168,7 +168,7 @@ describe('SPEC-16 follow-up chip texts (points 1–7)', () => {
     };
     const t = (key: string) => key;
     const hint = suggestNextCombatAction(outOfReach, 'en', t, []);
-    expect(hint).toBe('Combat hint short: advance 15 ft or sprint');
+    expect(hint).toBe('Advance 15 ft, or Sprint.');
     const detail = buildTacticalCombatHint(outOfReach, 'en', t, []);
     expect(detail?.detail).toMatch(/Combat hint: foe 50 ft/);
     expect(detail?.detail).toMatch(/can reach melee/);

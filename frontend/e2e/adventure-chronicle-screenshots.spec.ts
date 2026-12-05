@@ -6,7 +6,6 @@ import {
   fetchCharacterState,
   postGameAction,
   seedBanditLedgerEvidence,
-  syncCombatOrAdventurePlay,
   travelToLocation,
   unlockVaultViaCaldusAfterBell,
 } from './chapter-one-e2e-helpers.ts';
@@ -125,10 +124,9 @@ test.describe('Adventure Chronicle visuals', () => {
       let shot = await page.screenshot({ fullPage: true });
       await testInfo.attach(`chronicle-optional-leads-${width}`, { body: shot, contentType: 'image/png' });
 
+      // openQuestsChronicle activates + reloads onto Overview→Quests; do not syncPlay
+      // (that waits for Adventure journal/combat and can stall on the home Overview).
       await mockTelegramWebApp(page, prepared.briefingInitData);
-      await activateCharacter(page, prepared.briefingCharacterId);
-      await page.reload();
-      await syncCombatOrAdventurePlay(page);
       await openQuestsChronicle(page, prepared.briefingCharacterId);
       await expect(page.getByText(/Bell Warden|Caldus|briefing|chorus/i).first()).toBeVisible();
       shot = await page.screenshot({ fullPage: true });

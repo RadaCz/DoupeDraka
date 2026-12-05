@@ -21,7 +21,7 @@ import {
 } from './chapter-one-e2e-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
 
-const ADVENTURE_JOURNAL = /adventure journal|dobrodružn[yý] den[ií]k|den[ií]k dobrodružstv/i;
+const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 const COMBAT_DECK = /combat actions|bojové akce/i;
 const END_TURN_BTN = /^End turn\b|^Konec tahu\b/i;
 const MELEE_REACH_FT = 5;

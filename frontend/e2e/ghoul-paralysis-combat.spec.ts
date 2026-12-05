@@ -8,10 +8,11 @@ import {
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
   recoverForGhoulEncounter,
+  refreshAdventureUiAfterFixtureMutation,
+  refreshCombatUiAfterFixtureMutation,
   resolvePendingReactionForE2E,
   reviveIfFallen,
   startGhoulCombatForUi,
-  syncPlayScreen,
 } from './chapter-one-e2e-helpers.ts';
 import {
   ACTION_TEXTBOX,
@@ -107,7 +108,8 @@ test('ghoul paralyzing claws apply paralysis through real combat and UI', async 
 
   await ensureLevelAtLeast(request, token, characterId!, 2, 28);
   await startGhoulCombatForUi(request, token, characterId!);
-  await syncPlayScreen(page);
+  // API opened ghoul combat — do not trust a stale Adventure Journal mount.
+  await refreshCombatUiAfterFixtureMutation(page, request, token, characterId!);
 
   let paralyzed = false;
   let priorProgress: string | undefined;
@@ -132,7 +134,12 @@ test('ghoul paralyzing claws apply paralysis through real combat and UI', async 
     }
     if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
       await recoverForGhoulEncounter(request, token, characterId!, 8);
-      await syncPlayScreen(page);
+      state = await fetchCharacterState(request, token, characterId!);
+      if (state.in_combat) {
+        await refreshCombatUiAfterFixtureMutation(page, request, token, characterId!);
+      } else {
+        await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!);
+      }
       continue;
     }
 
@@ -164,9 +171,10 @@ test('ghoul paralyzing claws apply paralysis through real combat and UI', async 
   }
 
   await reviveIfFallen(request, token, characterId!);
-  await syncPlayScreen(page);
   const beforeTurn = await fetchCharacterState(request, token, characterId!);
   expect(beforeTurn.conditions?.some(c => c.condition_id === 'paralyzed')).toBeTruthy();
+  expect(beforeTurn.in_combat, formatGhoulCombatDiagnostics(beforeTurn, 'need_combat_for_paralysis_ui')).toBeTruthy();
+  await refreshCombatUiAfterFixtureMutation(page, request, token, characterId!);
   await expect(page.getByText(/paralyz|paralyzed|Paralyza/i).first()).toBeVisible({ timeout: 30_000 });
 
   const deck = page.getByRole('group', { name: COMBAT_ACTIONS });

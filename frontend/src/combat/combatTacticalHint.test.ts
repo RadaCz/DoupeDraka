@@ -58,7 +58,7 @@ const fireBoltSpell: Spell = {
 describe('buildTacticalCombatHint', () => {
   it('explains kobold 60 ft melee closure with sprint when action available', () => {
     const hint = buildTacticalCombatHint(base, 'en', identityT, []);
-    expect(hint?.summary).toBe('Combat hint short: advance 15 ft or sprint');
+    expect(hint?.summary).toBe('Advance 15 ft, or Sprint.');
     expect(hint?.detail).toMatch(/sprint adds 30 ft/);
     expect(hint?.detail).toMatch(/can reach melee/);
   });
@@ -72,7 +72,7 @@ describe('buildTacticalCombatHint', () => {
     expect(hint?.detail).toMatch(/move and sprint not enough/);
     expect(hint?.detail).toContain('action spent — sprint unavailable');
     expect(hint?.detail).not.toMatch(/sprint adds/);
-    expect(hint?.summary).toMatch(/Combat hint short: gap remains/);
+    expect(hint?.summary).toMatch(/Still .+ short of melee/);
   });
 
   it('reports gap when move plus sprint insufficient', () => {
@@ -88,7 +88,7 @@ describe('buildTacticalCombatHint', () => {
     const hint = buildTacticalCombatHint(far, 'en', identityT, []);
     expect(hint?.detail).toMatch(/move and sprint not enough/);
     expect(hint?.detail).toMatch(/55 ft left/);
-    expect(hint?.summary).toMatch(/Combat hint short: gap remains/);
+    expect(hint?.summary).toMatch(/Still .+ short of melee/);
   });
 
   it('when move is zero but sprint can close gap, recommends sprint', () => {
@@ -101,14 +101,14 @@ describe('buildTacticalCombatHint', () => {
       },
     };
     const hint = buildTacticalCombatHint(noMove, 'en', identityT, []);
-    expect(hint?.summary).toBe('Combat hint short: sprint to melee');
+    expect(hint?.summary).toBe('Sprint to reach melee.');
     expect(hint?.detail).toMatch(/can reach melee/);
   });
 
   it('interpolates spell name in Czech tactical summary', () => {
     const csT = (key: string) => {
       const map: Record<string, string> = {
-        'Combat hint short: cast {spell} at range': 'Můžeš použít {spell} i z této vzdálenosti.',
+        'Cast {spell} from here.': 'Můžeš použít {spell} i z této vzdálenosti.',
         'Wait for the enemy turn.': 'Počkej na tah nepřítele.',
       };
       return map[key] ?? key;
@@ -136,7 +136,7 @@ describe('buildTacticalCombatHint', () => {
       },
     };
     const hint = buildTacticalCombatHint(wizard, 'en', identityT, [fireBoltSpell]);
-    expect(hint?.summary).toBe('Combat hint short: cast Fire Bolt at range');
+    expect(hint?.summary).toBe('Cast Fire Bolt from here.');
     expect(hint?.detail).toMatch(/cast Fire Bolt at range/i);
   });
 

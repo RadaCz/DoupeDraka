@@ -9,6 +9,8 @@ import {
   apiTelegramToken,
   unlockVaultViaCaldusAfterBell,
   bossLoopSnapshot,
+  prepareBellWardenUiFight,
+  refreshAdventureUiAfterFixtureMutation,
 } from './chapter-one-e2e-helpers.ts';
 import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
@@ -20,6 +22,8 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
  */
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(210_000);
+
+const ENGAGE = /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i;
 
 test('Bell Warden boss fight via UI combat deck (fixture prep OK)', async ({ page, request }, testInfo) => {
   const actionTrace: string[] = [];
@@ -48,12 +52,25 @@ test('Bell Warden boss fight via UI combat deck (fixture prep OK)', async ({ pag
     expect(preBoss.quest_flags?.vault_unlocked).toBe(true);
   });
 
-  await test.step('UI sync + full-heal boss prep', async () => {
-    const probe = await fetchCharacterState(request, token, characterId!);
-    expect(probe.in_combat, bossLoopSnapshot(probe, 0, 'pre_fight_in_combat')).toBeFalsy();
+  await test.step('Authoritative pit readiness + UI chip after fixture refresh', async () => {
+    const prepared = await prepareBellWardenUiFight(request, token, characterId!);
+    expect(prepared.location).toBe("The Bell Warden's Pit");
+    expect(prepared.level).toBeGreaterThanOrEqual(3);
+    expect(prepared.quest_flags?.vault_unlocked).toBe(true);
+    expect(prepared.in_combat).toBeFalsy();
+    expect(prepared.quest_flags?.chapter_one_complete).toBeFalsy();
+
+    await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!, {
+      expectLocation: /Bell Warden|Pit|Jáma/i,
+      expectChip: ENGAGE,
+    });
+
+    const chip = page.locator('.suggested-actions-row button').filter({ hasText: ENGAGE });
+    await expect(chip.first()).toBeVisible();
   });
 
   await test.step('Bell Warden UI boss engagement and combat', async () => {
+    // completeBellWardenBossViaUI re-prepares + refreshes again, then fights via deck only.
     token = await completeBellWardenBossViaUI(page, request, token, characterId!, initData, 48, {
       onRound: (round, action, state) => {
         actionTrace.push(`r${round}:${action}:${state.combat_round ?? '-'}:${state.hp}/${state.max_hp}:${state.combatant?.hp ?? '-'}`);

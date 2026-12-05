@@ -3,6 +3,7 @@ import {
   fetchCharacterState,
   leaveCombatIfNeeded,
   postGameAction,
+  refreshAdventureUiAfterFixtureMutation,
   syncCombatOrAdventurePlay,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -68,7 +69,10 @@ test('cellar panel: discover → solve → persist → travel to corridor', asyn
   const mid = await fetchCharacterState(request, token, characterId!);
   expect(mid.in_combat).toBeFalsy();
 
-  await syncCombatOrAdventurePlay(page);
+  // API discovery/combat leave — force chip refresh; stale journal is not enough.
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!, {
+    expectChip: /recall|panel|Desku|desku|Vzpom/i,
+  });
 
   const recallChip = page.locator('[data-interaction-id="cellar.panel_recall"]');
   await expect(recallChip).toBeVisible({ timeout: 20_000 });

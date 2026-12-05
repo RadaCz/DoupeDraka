@@ -7,47 +7,67 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `965a8d6` — Vault-entry hop resolves combat before Adventure Journal asserts |
-| **Working tree** | Uncommitted combat-UI automation audit/repair (below) |
-| **CI** | #302 on `965a8d6` was **in_progress** at last check (not claimed green here). #301 on `5dc78f7` passed. Regular e2e phase list still **excludes** `chapter-one-complete-ui.spec.ts`. |
+| **Git tip (committed)** | `9b4e3c4` — E2E combat driver Sprint + diagnostics |
+| **Working tree** | Uncommitted Alpha 1.0 recovery (below) — **local E2E matrix ALL PHASES PASS** |
+| **CI** | Run **47532811875** (#303) on `9b4e3c4`: **failure**. Passed: `docker-alembic`, `frontend`, `backend`, `backend-postgres`, `backend-slow`. Failed: **`e2e`** (`bell-warden-ui.spec.ts` — engage chip missing after API fixture). No new CI run (not pushed). |
+
+## Root cause fixed this session (not yet committed)
+
+`syncCombatOrAdventurePlay()` treated a visible Adventure Journal as synchronized. That only proved an old screen was mounted — **not** that React refreshed after out-of-band API fixture mutations.
+
+Also: Czech journal `aria-label` did not match the E2E journal regex (ASCII vs `dobrodružn…`), so sync reloaded off a live Adventure screen and stalled on Overview for `cs` specs.
+
+Correction:
+
+1. **`refreshAdventureUiAfterFixtureMutation`** — after fixture while `in_combat === false`.
+2. **`refreshCombatUiAfterFixtureMutation`** — after fixture while `in_combat === true` (keep visible deck; else reload).
+3. **`ADVENTURE_JOURNAL` regex** accepts ASCII and diacritic Czech; i18n → `Dobrodružný deník`.
+4. **`syncCombatOrAdventurePlay`** — no blind reload when Overview chrome present; Continue + Adventure-tab fallback while polling.
 
 ## Completed player-visible capabilities (recent)
 
-- Green-hand one-attempt + fact fulfill + Bandit prep (`5dc78f7`)
-- Vault-entry `mapHopToNamed` combat-before-journal sync (`965a8d6`)
-- **This working tree (uncommitted):**
-  1. `resolveOpenCombatViaUi` uses `data-combat-action-id`, handles **Sprint**, 120s combat wall, structured decision logs, stream-failure diagnostics
-  2. `syncCombatOrAdventurePlay` prefers already-visible combat/adventure — reload only when neither is present
-  3. Runner phase for chapter-one-complete = Playwright 720s + 45s teardown buffer
-  4. Focused `combat-ui-resolve.spec.ts` (UI explore → deck fight → terminate; no e2e combat seeds)
+- Green-hand / Bandit / vault hop / Sprint driver (`5dc78f7` → `965a8d6` → `9b4e3c4`)
+- **This working tree:**
+  1. Combat tactical short hints are player-readable EN (+ Czech maps)
+  2. Czech combat movement tooltips + Adventure journal diacritics
+  3. Bell Warden UI fixture refresh + hardened readiness/chip asserts (victory still UI combat deck)
+  4. Sprint path asserted in `combat-ui-resolve` via Step-back → Sprint
 
 ## Important incomplete / broken
 
-- **Integrated Mini App UI journey (`chapter-one-complete-ui`) still unverified green** — do not re-run until combat driver focused check is green
-- **Action-already-spent leftover across fights** (engine): `_exit_combat` omits `clear_economy_on_combat_end`; scripted starts omit `mark_player_turn_start` — documented, not fixed in this patch
-- Physical Telegram WebView: **NOT VERIFIED**
+- **Continuous UI Chapter One journey (`chapter-one-complete-ui`)**: NOT verified; not in regular CI e2e phase list
+- **Engine leftover `action_used` across fights**: documented, not fixed
+- **Physical Telegram WebView**: NOT VERIFIED
+- **Remote CI on this working tree**: NOT run (no push)
 
 ## Highest-priority remaining work
 
-1. Confirm focused `combat-ui-resolve` green, then one honest chapter-one-complete journey
-2. Optional engine fix for leftover `action_used`
-3. Commit when authorized
+1. Commit/push when authorized → confirm GitHub CI green on the recovery patch
+2. Honest continuous `chapter-one-complete-ui`
+3. Optional engine `action_used` clear on combat end
+4. Physical Telegram WebView pass
 
 ## Decisions not to repeat
 
-- Do not assert Adventure Journal while `in_combat`
-- Do not reload the Mini App when the combat deck is already visible
-- Do not omit Sprint when out of melee with 0 movement remaining
-- Do not let outer runner kill Playwright at the same deadline as the test timeout (no dumps)
-- Do not burn 12 minutes waiting on a stuck combat click without diagnostics
+- Do not treat a visible Adventure Journal as proof of post-fixture React sync
+- Do not reload when the combat deck is already visible
+- Match Czech journal labels with and without diacritics in E2E locators
+- Do not weaken Bell Warden chip gates or victory asserts
 - No commit/push/deploy without user request
 
-## Last verification (focused)
+## Last verification (evidence)
 
 ```text
-Committed baseline: 965a8d6
+Committed baseline: 9b4e3c4
+CI #303 / 47532811875: FAILED (e2e / bell-warden-ui); other jobs passed
 npm run typecheck:e2e → passed
-pytest tests/test_e2e_runner_phase_timeouts.py → 2 passed
-npm run test:e2e -- e2e/combat-ui-resolve.spec.ts → passed (~32s)
-chapter_one_complete → NOT verified (full journey deferred on purpose)
+vitest combatTacticalHint + chips-followup + combatV2.acceptance → 22 passed
+npm run test:e2e → ALL PHASES PASS (~17m)
+  1–4 chapter-journey PASS (incl. bell-warden-ui ~51s; chapter_one_complete on fixture+UI boss path)
+  5–8 combat-saves PASS
+  9–10 combat-screenshots PASS
+  11 adventure-visuals PASS
+  12 e2e-smoke PASS (441s)
+chapter_one_complete via continuous UI journey → NOT verified
+Physical Telegram WebView → NOT verified
 ```

@@ -5,7 +5,7 @@ import {
   fetchCharacterState,
   leaveCombatIfNeeded,
   postGameAction,
-  syncPlayScreen,
+  refreshAdventureUiAfterFixtureMutation,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -61,7 +61,9 @@ test('inventory hub: equip, potion via shop, reload keeps state', async ({ page,
   expect((afterReload.inventory as string[]).filter(i => i.toLowerCase().includes('potion')).length).toBe(0);
 
   await leaveCombatIfNeeded(request, token, characterId!);
-  await page.reload();
-  await syncPlayScreen(page);
-  await expect(page.getByRole('log', { name: /adventure journal|deník dobrodružství/i })).toBeVisible({ timeout: 20_000 });
+  // API shop/potion mutations — reload via fixture refresh, not bare syncPlayScreen.
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId!);
+  await expect(
+    page.getByRole('log', { name: /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i }),
+  ).toBeVisible({ timeout: 20_000 });
 });
