@@ -30,9 +30,10 @@
 | **DM-2A** | Persistent Whispering Cellar stone panel puzzle — **IMPLEMENTED** (`3b7eedf`) |
 | **DM-2B** | Living first session: Mara/Caldus/Nib contextual talk + NPC presence — **IMPLEMENTED** (`c7c2e16`) |
 | **DM-3 — Structured Campaign Memory** | Stable `campaign_facts`, CharacterState persistence, event provenance, ScenePackage/dossier/narrator recall — **IMPLEMENTED** (`991ce85` and related). Lite NPC talk remains **flag-driven templates** (does not iterate every recall fact). |
-| **DM-4 — Exploration continuity (milestone)** | **NOT COMPLETE** — broader revisit/agency work remains (generic D6 still runs after one-shots). |
-| **DM-4.1 — Mara Waterway Thread** | Warn → Corridor guidance → River ferry secure → Mara acknowledgement — **IMPLEMENTED** (`617c8ac`). One vertical slice, not the whole DM-4 milestone. |
-| **DM-4.2 — Waterway Arc Completion** | Corridor stalker + River Acrobatics/Echo-shard alternatives — **IMPLEMENTED** (local / pending commit; see AE design §13). |
+| **DM-4 — Exploration continuity (milestone)** | **PARTIAL** — DM-4.3 exhausted revisit guidance + travel chips shipped in working tree; D6 encounters on survey still possible. |
+| **DM-4.1 — Mara Waterway Thread** | Warn → Corridor guidance → River ferry secure → Mara acknowledgement — **IMPLEMENTED** (`617c8ac`). |
+| **DM-4.2 — Waterway Arc Completion** | Corridor stalker + River Acrobatics/Echo-shard alternatives — **IMPLEMENTED** (`21edbd3`). |
+| **DM-4.3 — Exhausted-location continuity** | Authored revisit guidance, injected travel exits, survey demotion, keyword negation guard — **IMPLEMENTED** (working tree; see `ALPHA_1_DEVELOPMENT_LEDGER.md`). |
 | **GEN-1 — Seed-based generation** | Persistent `CampaignBlueprint` / procedural adventures — **NOT IMPLEMENTED** |
 
 **Boundaries (unchanged):** engine owns mechanics and persisted state; ScenePackage is read-only context; Lite interpreter stays offline; Normal uses configured provider + existing billing contract. This is **not** a fully autonomous AI Dungeon Master.
@@ -80,7 +81,7 @@ Player journey: Mara warning → Corridor `follow_waterway` chip → Underground
 
 1. **Uncanny Dodge:** frontend `combatActions.ts` exposes a reaction chip; backend `_resolve_class_feature` / `intent.py` have no matching resolver/pattern — **UI/engine mismatch**.
 2. **Darkvision:** Elf/Dwarf 60 ft data contract exists; **no** complete lighting-based exploration mechanic.
-3. **DM-4 remainder:** after one-time discoveries, revisits still fall through to generic D6 exploration.
+3. **DM-4 remainder:** exhausted surveys still can roll encounters (intentional); further location polish possible. **Uncanny Dodge** UI/engine mismatch remains.
 4. **GEN-1:** no `CampaignBlueprint` in `app/`.
 
 ## Beta defaults
@@ -105,4 +106,4 @@ Sprint acceptance reports under `docs/SPRINT_*`, the original AE audit baseline 
 1. Confirm Railway deploy SHA matches intended `main` commit (dashboard / deploy hook).
 2. Physical WebView QA when validating Telegram UX ([`SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
 3. Pilot playtest (3–5), then cohort 10–15.
-4. Next gameplay: remaining **DM-4** exploration continuity (D6 revisit loop); **do not** start GEN-1 until authorized.
+4. Next gameplay: **Uncanny Dodge** fix (hide or implement); then remaining DM-4 polish. See [`ALPHA_1_DEVELOPMENT_LEDGER.md`](ALPHA_1_DEVELOPMENT_LEDGER.md). **Do not** start GEN-1 until authorized.

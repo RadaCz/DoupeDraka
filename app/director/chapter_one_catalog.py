@@ -15,6 +15,7 @@ from app.engine.discoveries import (
     FLAG_RIVER_CHAIN_SLIPPED,
     clue_flag,
     location_slug,
+    primary_discoveries_exhausted,
     track_flag,
 )
 from app.engine.waterway_arc import (
@@ -22,7 +23,7 @@ from app.engine.waterway_arc import (
     river_crossing_complete,
     stalker_challenge_resolved,
 )
-from app.engine.locations import LOCATIONS
+from app.engine.locations import LOCATIONS, travel_allowed, visible_connections
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
 from app.engine.quests import CHAPTER_ONE_STEPS
@@ -46,16 +47,72 @@ RIVER = "The Underground River"
 PIT = "The Bell Warden's Pit"
 
 
-def _survey_ix(location: str, priority: int = 10) -> dict[str, Any]:
+def _survey_ix(location: str, priority: int = 10, *, exhausted: bool = False) -> dict[str, Any]:
+    label = "Look around again" if exhausted else "Survey the area"
+    summary = (
+        "Primary discoveries are logged — danger may still lurk, but travel chips lead onward."
+        if exhausted
+        else "Exploration roll for tracks, clues, hazards, or moral prompts."
+    )
     return interaction_to_dict(
         interaction_id="explore.survey",
-        label="Survey the area",
+        label=label,
         category="explore_survey",
         suggested_action_text=f"search {location}",
         preconditions={"not_in_combat": True},
         resolution={"type": "explore_d6", "handler": "GameEngine._explore"},
-        outcomes_summary="Exploration roll for tracks, clues, hazards, or moral prompts.",
+        outcomes_summary=summary,
     )
+
+
+def _inject_missing_travel_exits(out: list[dict[str, Any]], character: CharacterState) -> None:
+    """Ensure legal graph exits appear as chips so exhausted surveys are not the only path."""
+    if character.in_combat:
+        return
+    loc = character.location
+    if loc not in LOCATIONS:
+        return
+    existing_actions = {
+        str(row.get("suggested_action_text") or "").casefold() for row in out
+    }
+    for dest in visible_connections(loc, character.quest_flags):
+        if not travel_allowed(dest, character.quest_flags):
+            continue
+        action = f"travel to {dest}"
+        if action.casefold() in existing_actions:
+            continue
+        if any(dest.casefold() in text for text in existing_actions):
+            continue
+        short = dest[4:] if dest.startswith("The ") else dest
+        out.append(
+            interaction_to_dict(
+                interaction_id=f"travel.to_{location_slug(dest)}",
+                label=f"Travel to {short}",
+                category="travel",
+                suggested_action_text=action,
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary=f"Leave for {dest}.",
+            )
+        )
+
+
+def _finalize_location_interactions(
+    out: list[dict[str, Any]], character: CharacterState
+) -> list[dict[str, Any]]:
+    """Inject travel exits and demote survey when primary discoveries are spent."""
+    _inject_missing_travel_exits(out, character)
+    exhausted = primary_discoveries_exhausted(character)
+    non_survey = [row for row in out if row.get("interaction_id") != "explore.survey"]
+    surveys = [row for row in out if row.get("interaction_id") == "explore.survey"]
+    if not surveys:
+        surveys = [_survey_ix(character.location, exhausted=exhausted)]
+    elif exhausted:
+        surveys = [_survey_ix(character.location, priority=1, exhausted=True)]
+    elif non_survey:
+        surveys = [_survey_ix(character.location, priority=5, exhausted=False)]
+    # Travel / talk / investigate first; survey last when other chips exist.
+    return non_survey + surveys
 
 
 def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, Any]]:
@@ -648,7 +705,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
     else:
         out.append(_survey_ix(loc))
 
-    return out
+    return _finalize_location_interactions(out, character)
 
 
 def build_available_interactions(character: CharacterState) -> list[dict[str, Any]]:
@@ -947,12 +1004,14 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
         priority -= 5
     survey = next((r for r in interactions if r.get("interaction_id") == "explore.survey"), None)
     if survey and survey.get("suggested_action_text"):
+        exhausted = primary_discoveries_exhausted(character)
+        has_forward = any(s.interaction_id != "explore.survey" for s in suggestions)
         suggestions.append(
             UiSuggestion(
                 interaction_id="explore.survey",
-                label_key="Survey the area",
+                label_key=survey.get("label") or "Survey the area",
                 action=survey["suggested_action_text"],
-                priority=10,
+                priority=1 if (exhausted and has_forward) else (5 if has_forward else 10),
             )
         )
     return sorted(suggestions, key=lambda s: -s.priority)

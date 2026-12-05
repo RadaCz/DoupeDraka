@@ -88,6 +88,11 @@ def try_grant_primary_discovery_on_explore(
     return exploration_discovery_message(character, kind=kind)
 
 
+def primary_discoveries_exhausted(character: CharacterState) -> bool:
+    """True when this location's authored track and clue are both logged."""
+    return next_primary_discovery_kind(character) is None and character.location in LOCATIONS
+
+
 def location_exploration_atmosphere(character: CharacterState) -> str:
     """Short beat when all primary discoveries for this location are already logged."""
     location = LOCATIONS.get(character.location)
@@ -99,10 +104,90 @@ def location_exploration_atmosphere(character: CharacterState) -> str:
         return f"You sweep {character.location} again; fresh tracks still wait to be logged."
     if not flags.get(clue_flag(slug)):
         return f"You sweep {character.location} again; a hidden clue still waits to be found."
-    return (
-        f"You take another careful look around {character.location}. "
+    return exhausted_revisit_guidance(character)
+
+
+def exhausted_revisit_guidance(character: CharacterState) -> str:
+    """Authored next-step when primary discoveries are spent — not a fake new clue."""
+    loc = character.location
+    flags = character.quest_flags
+    base = (
+        f"You take another careful look around {loc}. "
         "Nothing new stands out beyond what you already logged."
     )
+    hint = ""
+    if loc == "The Whispering Cellar":
+        if flags.get("cellar_panel_opened"):
+            hint = " The open panel still leads to the Sunken Corridor — press onward."
+        elif flags.get("cellar_panel_marked"):
+            hint = " The stone panel still waits to be forced, worked, or opened by the tracks."
+        else:
+            hint = " Inspect the stone panel or travel to the Sunken Corridor when ready."
+    elif loc == "The Sunken Corridor":
+        if not (flags.get("mara_warned") or flags.get("heard_waterway_danger")):
+            hint = " Mara still waits with a lantern — talk to her before the waterway claims another traveler."
+        else:
+            from .waterway_arc import river_crossing_complete, stalker_challenge_resolved
+
+            if not stalker_challenge_resolved(flags):
+                hint = " Listen for the waterway stalker, or follow the current to the Underground River."
+            elif not river_crossing_complete(flags):
+                hint = " Follow the waterway to the Underground River, or take the shrine trail ahead."
+            else:
+                hint = " The waterway work is done — the shrine, vault route, or river crossing await."
+    elif loc == "The Shrine of the Forgotten":
+        if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
+            hint = " Caldus still needs someone to recover the stolen shrine bell."
+        elif flags.get("bell_acquired") and not flags.get("bell_quest_complete"):
+            hint = " Return the shrine bell to Caldus to settle the quest."
+        elif flags.get("bell_quest_complete") and not flags.get("vault_unlocked"):
+            hint = " Speak with Caldus again — he can reveal the vault route."
+        elif flags.get("vault_unlocked"):
+            hint = " The vault route is open — travel toward the Vault of Echoes when ready."
+        else:
+            hint = " The Goblin Market lies ahead if you still need the bell from Nib."
+    elif loc == "The Goblin Market":
+        if flags.get("bell_quest_accepted") and not (
+            flags.get("bell_acquired") or flags.get("bell_found")
+        ):
+            hint = " Ask Nib about the shrine bell, or trade at his stall."
+        elif flags.get("bandit_shrine_evidence"):
+            hint = " You already hold bandit evidence — Nib or Caldus may care, or press on."
+        else:
+            hint = " The Bandit Camp trails from this market if you want more proof."
+    elif loc == "The Bandit Camp":
+        if not flags.get("bandit_shrine_evidence"):
+            hint = " The bounty, stealth, bluff, or a fight can still yield shrine-theft evidence."
+        else:
+            hint = " You have what you came for — return to the Goblin Market with the ledger."
+    elif loc == "The Vault of Echoes":
+        if not flags.get("vault_first_descent_story_awarded"):
+            hint = " Survive the vault's first descent, then press toward the Bell Warden's Pit."
+        else:
+            hint = " The Bell Warden's Pit waits below when you are at least level 3."
+    elif loc == "The Bell Warden's Pit":
+        if not flags.get("chapter_one_complete"):
+            hint = " Face the Bell Warden when ready — surveying the pit will not finish the chapter."
+        else:
+            hint = " The chapter's toll is paid; the vault corridor remains open behind you."
+    elif loc == "The Forgotten Crypt":
+        if not flags.get("crypt_relic_claimed"):
+            hint = " The sarcophagus still waits for a careful investigation."
+        else:
+            hint = " The relic is claimed — the vault or river routes can take you onward."
+    elif loc == "The Underground River":
+        from .waterway_arc import river_crossing_complete
+
+        if not flags.get(clue_flag(location_slug(loc))):
+            hint = " Inspect the broken ferry chain before you trust the crossing."
+        elif not river_crossing_complete(flags):
+            hint = (
+                " Secure the chain (Athletics), balance it (Acrobatics), "
+                "or spend an Echo shard if you carry one."
+            )
+        else:
+            hint = " The crossing is open — the Forgotten Crypt or corridor await."
+    return base + hint
 
 
 def exploration_discovery_message(

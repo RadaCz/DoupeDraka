@@ -354,6 +354,13 @@ Reason: Smallest diff, immediately makes **choices feel real**, uses existing mo
 
 Shipped in `app/engine/waterway_arc.py` with ScenePackage/aliases/Mara/Campaign Memory wiring.
 
-**Remaining under broader DM-4:** exploration continuity after one-time discoveries; revisits still fall back to generic D6.
+## 14. DM-4.3 Exhausted-location continuity — **IMPLEMENTED**
+
+- `exhausted_revisit_guidance` when track+clue are spent (quest-aware next steps).
+- ScenePackage injects missing legal travel exits; survey demoted/relabeled when forward chips exist.
+- D6=1 encounters retained; keyword negation guard before fallthrough handlers.
+- Tests: `tests/test_dm43_exploration_continuity.py`.
+
+**Remaining under broader DM-4:** encounter-on-revisit still possible; Uncanny Dodge mismatch is separate.
 
 *Do not start DM-5 or GEN-1 from this document alone — requires explicit authorization.*

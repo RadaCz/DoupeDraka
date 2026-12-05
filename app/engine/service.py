@@ -3011,6 +3011,36 @@ class GameEngine:
                 costs_adventure_mana=False,
             ), monster
 
+        from .intent import _negated
+
+        # Keyword handlers below run after intent fallthrough — refuse negated phrasing
+        # ("don't secure the chain") so they cannot apply mechanics the player refused.
+        if _negated(
+            action.casefold(),
+            (
+                "secure",
+                "lash",
+                "tie",
+                "balance",
+                "acrobatic",
+                "shard",
+                "stalker",
+                "force",
+                "panel",
+                "use",
+                "help",
+                "sneak",
+                "bluff",
+            ),
+        ):
+            return TurnResult(
+                action,
+                ["You decide not to do that."],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
+
         from .discoveries import try_focused_inspect
 
         focused = try_focused_inspect(character, action)
