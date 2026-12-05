@@ -14,10 +14,19 @@ import {
 } from './telegram.ts';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const OUT_DIR = join(repoRoot, 'docs', 'pr-screenshots', 'playtest-7');
+const PR_SHOT_DIR = join(repoRoot, 'docs', 'pr-screenshots', 'playtest-7');
 const WIDTHS = [320, 375, 430] as const;
 
 test.describe.configure({ mode: 'serial' });
+
+/** Avoid clobbering dirty local docs/pr-screenshots unless CI (or explicit) asks. */
+function shotPath(testInfo: { outputPath: (name: string) => string }, name: string) {
+  if (process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1') {
+    mkdirSync(PR_SHOT_DIR, { recursive: true });
+    return join(PR_SHOT_DIR, name);
+  }
+  return testInfo.outputPath(name);
+}
 
 async function openCharacterSheet(page: import('@playwright/test').Page, width: number) {
   await page.addInitScript(() => localStorage.setItem('app_locale', 'cs'));
@@ -74,7 +83,6 @@ async function prepareFullSheetCapture(page: import('@playwright/test').Page, wi
 for (const width of WIDTHS) {
   test(`playtest-7 character sheet full and cs texts ${width}px`, async ({ page }, testInfo) => {
     test.setTimeout(180_000);
-    mkdirSync(OUT_DIR, { recursive: true });
     const telegramId = 915_000_000 + width;
     await page.setViewportSize({ width, height: 900 });
     await mockTelegramWebApp(page, signedTelegramInitData(telegramId));
@@ -93,12 +101,14 @@ for (const width of WIDTHS) {
     await prepareFullSheetCapture(page, width);
 
     const fullFile = `character-sheet-full-${width}px.png`;
-    await sheet.screenshot({ path: join(OUT_DIR, fullFile) });
-    await testInfo.attach(fullFile, { path: join(OUT_DIR, fullFile), contentType: 'image/png' });
+    const fullPath = shotPath(testInfo, fullFile);
+    await sheet.screenshot({ path: fullPath });
+    await testInfo.attach(fullFile, { path: fullPath, contentType: 'image/png' });
 
     const textsFile = `character-sheet-inventory-texts-${width}px.png`;
-    await inventory.screenshot({ path: join(OUT_DIR, textsFile) });
-    await testInfo.attach(textsFile, { path: join(OUT_DIR, textsFile), contentType: 'image/png' });
+    const textsPath = shotPath(testInfo, textsFile);
+    await inventory.screenshot({ path: textsPath });
+    await testInfo.attach(textsFile, { path: textsPath, contentType: 'image/png' });
 
     const lastSection = sheet.locator('section[aria-labelledby="char-progress-heading"]');
     await expect(lastSection).toBeVisible();
