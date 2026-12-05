@@ -320,9 +320,19 @@ def _enemy_label(context: NarrationContext, events: Iterable[str]) -> str:
         low = event.lower()
         if "damage" in low and " has " in low:
             # "Damage 7 — the goblin has 3 HP left."
-            part = event.split("—", 1)[-1].strip().lower()
-            if " has " in part:
-                return part.split(" has ", 1)[0].replace("the ", "").strip() or "your foe"
+            # "Damage 6 (1d6 + modifier); Goblin scout has 1/7 HP."
+            part = event
+            if "—" in event:
+                part = event.split("—", 1)[-1]
+            elif ";" in event:
+                part = event.split(";", 1)[-1]
+            part = part.strip()
+            part_low = part.lower()
+            if " has " in part_low:
+                name = part_low.split(" has ", 1)[0].replace("the ", "").strip()
+                # Preserve original casing from the event slice for display_creature lookup.
+                original = part.split(" has ", 1)[0].replace("The ", "").replace("the ", "").strip()
+                return original or name or "your foe"
         if "hits you for" in low:
             return event.split(" hits you", 1)[0].strip() or "your foe"
     return "your foe" if context.language != "cs" else "nepřítel"

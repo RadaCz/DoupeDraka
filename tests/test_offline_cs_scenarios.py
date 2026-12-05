@@ -38,6 +38,36 @@ def test_czech_combat_hit():
     assert any(word in text.lower() for word in ("úder", "zasá", "boj"))
 
 
+def test_czech_combat_hit_semicolon_damage_without_resolution():
+    """Events-only fallback must not paste the Damage mechanic into Czech prose."""
+    context = _cs(
+        action="zaútočit",
+        events=(
+            "Attack with shortsword: 23 (d20 +5) — hit.",
+            "Damage 6 (1d6 + modifier); Goblin scout has 1/7 HP.",
+        ),
+    )
+    text = narrate_offline(context)
+    assert "Damage" not in text
+    assert "modifier" not in text.lower()
+    assert "1d6" not in text.lower()
+    assert any(word in text.lower() for word in ("zásah", "zasáh", "rána", "zbraň", "zvěd", "goblin"))
+
+
+def test_czech_range_denial_not_generic_scene():
+    context = _cs(
+        action="zaútočit",
+        location="The Sunken Corridor",
+        events=("Shortsword cannot reach — 60 ft away (melee reach 5 ft). Move closer first.",),
+        scene_kind="combat",
+    )
+    text = narrate_offline(context)
+    assert "cannot reach" not in text.lower()
+    assert "move closer" not in text.lower()
+    assert "přijme bez zbytečných" not in text.lower()
+    assert any(word in text.lower() for word in ("dosáh", "přibliž", "vzdálen", "výpad", "daleko"))
+
+
 def test_czech_combat_miss():
     context = _cs(
         action="zaútočit",

@@ -476,11 +476,15 @@ export function playActionChips(
   ) {
     push('arcane_recovery', t('Arcane Recovery'), 'arcane recovery');
   }
-  if (useScenePackage) return out;
-  // Cap clutter chips but never drop discoverable recovery.
+  // Adventure UX: keep composer primary — cap the suggestion row even with ScenePackage.
+  // Always retain recovery + Travel; prefer high-priority contextual chips first.
   const recovery = out.filter(chip => chip.key === 'short_rest' || chip.key === 'rest');
-  const other = out.filter(chip => chip.key !== 'short_rest' && chip.key !== 'rest');
-  return [...recovery, ...other].slice(0, Math.max(4, recovery.length + 2));
+  const travel = out.filter(chip => chip.key === 'travel' || chip.run === 'map');
+  const contextual = out.filter(
+    chip => chip.key !== 'short_rest' && chip.key !== 'rest' && chip.key !== 'travel' && chip.run !== 'map',
+  );
+  const contextualCap = useScenePackage ? 4 : 3;
+  return [...contextual.slice(0, contextualCap), ...recovery, ...travel];
 }
 
 /** First chip that best matches the current scene (for visual emphasis, not a different rules path). */

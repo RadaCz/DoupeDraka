@@ -476,8 +476,26 @@
   position: relative;
   overflow: hidden;
   margin-bottom: 2px;
+  opacity: 0.88;
   mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent 100%);
+}
+
+/* Latest story beat reads louder than prior chronicle noise. */
+.adventure-screen.text-first .journal-scene > .journal-beat:last-child .journal-narration-prose {
+  font-size: 1.05rem;
+  line-height: 1.78;
+  color: var(--text);
+}
+
+.adventure-screen.text-first .journal-scene > .journal-beat:not(:last-child) {
+  opacity: 0.78;
+}
+
+/* Travel stays available but must not dominate the composer. */
+.action-composer-immersive .suggested-actions-row button[data-interaction-id='travel'] {
+  opacity: 0.72;
+  font-weight: 500;
 }
 
 .action-composer-immersive .suggested-actions-scroll::after {

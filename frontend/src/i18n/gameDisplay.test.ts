@@ -28,6 +28,17 @@ describe('gameDisplay', () => {
     expect(cs).toContain('krátkým mečem');
   });
 
+  it('localizes semicolon damage lines with enemy HP', () => {
+    const cs = localizeMechanicsLine(
+      'Damage 6 (1d6 + modifier); Goblin scout has 1/7 HP.',
+      'cs',
+    );
+    expect(cs).toMatch(/Poškození 6/);
+    expect(cs).toMatch(/1\/7 životů/);
+    expect(cs.toLowerCase()).not.toContain('modifier');
+    expect(cs.toLowerCase()).not.toContain(' has ');
+  });
+
   it('localizes exploration checks', () => {
     const cs = localizeMechanicsLine('Dexterity check: 14 vs DC 12 — success.', 'cs');
     expect(cs).toContain('obratnosti');

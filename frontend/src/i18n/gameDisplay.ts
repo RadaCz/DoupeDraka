@@ -370,6 +370,27 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/Roll (\d+) \+ (-?\d+) ability(?: \+(\d+) proficiency)? = (\d+) — (success|failure)/i,
     'Hod $1 + $2 síla$3 = $4 — $5.'],
   [/Attack roll: (.*)/i, 'Útočný hod: $1'],
+  [
+    /^Damage (\d+)(?: \(([^)]+)\))?; (.+) has (\d+)\/(\d+) HP\.?$/i,
+    (amount, dice, name, hp, maxHp) => {
+      const foe = displayCreature(name, 'cs');
+      const dicePart = dice
+        ? ` (${dice.replace(/d/gi, 'k').replace(/modifier/gi, 'úprava')})`
+        : '';
+      return `Poškození ${amount}${dicePart}; ${foe} má ${hp}/${maxHp} životů.`;
+    },
+  ],
+  [
+    /^Damage (\d+)(?: \(([^)]+)\))? —(?: the )?(.+) has (\d+)(?:\/(\d+))? HP(?: left)?\.?$/i,
+    (amount, dice, name, hp, maxHp) => {
+      const foe = displayCreature(name, 'cs');
+      const dicePart = dice
+        ? ` (${dice.replace(/d/gi, 'k').replace(/modifier/gi, 'úprava')})`
+        : '';
+      const hpPart = maxHp ? `${hp}/${maxHp}` : hp;
+      return `Poškození ${amount}${dicePart}; ${foe} má ${hpPart} životů.`;
+    },
+  ],
   [/^Damage (\d+)(.*)$/i, 'Poškození: $1$2'],
   [/^(.+) takes (\d+) damage\.?$/i, '$1 utrpí $2 poškození.'],
   [/^An enemy appears: (.+?)\.?$/i, 'Objevuje se nepřítel: $1.'],

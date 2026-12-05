@@ -33,9 +33,21 @@ test('first session: create → overview → travel chip → Caldus → explore'
 
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: /^Home$|^Overview$|^Přehled$/i }).click();
+  // Campaign-home contract (not the old MAIN QUEST dashboard eyebrow).
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText(/MAIN QUEST|HLAVNÍ ÚKOL/i).first()).toBeVisible();
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i }).click();
+  await expect(page.getByRole('heading', { name: /^First Session$/i })).toBeVisible();
+  await expect(page.getByTestId('overview-location')).toBeVisible();
+  await expect(page.getByTestId('overview-location')).toHaveText(CELLAR_HEADING);
+  await expect(page.getByText(/CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i).first()).toBeVisible();
+  await expect(page.getByTestId('overview-objective')).toBeVisible();
+  // Story beat is optional early on, but must never be duplicated on Overview.
+  const lastBeat = page.getByTestId('overview-last-beat');
+  if (await lastBeat.count()) {
+    await expect(lastBeat).toHaveCount(1);
+  }
+  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i });
+  await expect(continueBtn).toBeVisible();
+  await continueBtn.click();
   await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 15_000 });
   await waitForAdventureComposerReady(page);
 

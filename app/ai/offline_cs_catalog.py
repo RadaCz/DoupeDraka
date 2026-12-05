@@ -104,6 +104,14 @@ BATTLE_B13_RETREAT: Final[tuple[str, ...]] = (
     "Odstoupíš z jeho dosahu.",
 )
 
+# Attack rejected for range — no dice spent; player must close distance first.
+BATTLE_RANGE_DENIAL: Final[tuple[str, ...]] = (
+    "{lead}Zbraň nedosáhne. {foe} je ještě příliš daleko — nejdřív se přibliž.",
+    "{lead}Útok teď nejde. Mezi tebou a {foe} je příliš prostoru.",
+    "{lead}Na tuhle vzdálenost nezásahneš. Přibliž se k {foe}, než zkusíš znovu.",
+    "{lead}Dosah nestačí. {foe} zůstává mimo tvůj výpad.",
+)
+
 BATTLE_CATEGORIES: Final[dict[str, tuple[str, ...]]] = {
     "B1": BATTLE_B1,
     "B2": BATTLE_B2,
@@ -118,6 +126,7 @@ BATTLE_CATEGORIES: Final[dict[str, tuple[str, ...]]] = {
     "B11": BATTLE_B11,
     "B12": BATTLE_B12,
     "B13": BATTLE_B13_ADVANCE + BATTLE_B13_RETREAT,
+    "range_denial": BATTLE_RANGE_DENIAL,
 }
 
 CHAPTER_ONE_LOCATIONS: Final[frozenset[str]] = frozenset({

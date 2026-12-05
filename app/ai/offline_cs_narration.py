@@ -12,6 +12,7 @@ from .offline_cs_catalog import (
     BATTLE_B12,
     BATTLE_B13_ADVANCE,
     BATTLE_B13_RETREAT,
+    BATTLE_RANGE_DENIAL,
     BATTLE_CATEGORIES,
     CALDUS_RELATIONSHIP_KEY,
     CHAPTER_ONE_LOCATIONS,
@@ -141,6 +142,12 @@ def classify_combat_category(context: NarrationContext) -> str | None:
 
     if context.defeat_facts or "your hp: 0/" in facts:
         return "B10"
+    if (
+        "cannot reach" in facts
+        or ("beyond" in facts and "maximum range" in facts)
+        or ("has a range of" in facts and "ft away" in facts)
+    ):
+        return "range_denial"
     if "break away and escape" in facts:
         return "B11"
     if "fail to break away" in facts:
@@ -187,6 +194,8 @@ def combat_prose_v2_cs(context: NarrationContext) -> str | None:
         return _render_category(context, "B13", foe=foe, lead=lead, options=BATTLE_B13_ADVANCE)
     if category == "B13-retreat":
         return _render_category(context, "B13", foe=foe, lead=lead, options=BATTLE_B13_RETREAT)
+    if category == "range_denial":
+        return _render_category(context, "range_denial", foe=foe, lead=lead, options=BATTLE_RANGE_DENIAL)
     if category == "B11":
         return _render_category(context, "B11", foe=foe, lead=lead, options=BATTLE_B11)
     if category == "B12":

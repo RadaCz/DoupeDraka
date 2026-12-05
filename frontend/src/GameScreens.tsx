@@ -136,16 +136,19 @@ export function HomeScreen({
           <HpBar character={character} />
           <article className="home-resume-card" aria-labelledby="home-resume-title">
             <p className="eyebrow">{t('Resume where you left off')}</p>
-            <h2 id="home-resume-title">{resumePlace}</h2>
+            <h2 id="home-resume-title" data-testid="overview-location">{resumePlace}</h2>
             {questTimeline?.active && (
-              <p className="home-resume-goal">
-                <strong>{t(questTimeline.active.label)}</strong>
-                <span> — {t(questTimeline.active.hint)}</span>
-              </p>
+              <div className="home-resume-goal" data-testid="overview-objective">
+                <p className="eyebrow">{t('CURRENT OBJECTIVE')}</p>
+                <p>
+                  <strong>{t(questTimeline.active.label)}</strong>
+                  <span> — {t(questTimeline.active.hint)}</span>
+                </p>
+              </div>
             )}
             {questStakes && <p className="hub-quest-stakes">{t(questStakes)}</p>}
             {lastBeat && (
-              <blockquote className="hub-last-beat home-resume-beat-block">
+              <blockquote className="hub-last-beat home-resume-beat-block" data-testid="overview-last-beat">
                 <p className="eyebrow">{t('LAST STORY BEAT')}</p>
                 <p>{lastBeat}</p>
               </blockquote>
