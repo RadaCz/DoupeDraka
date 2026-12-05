@@ -311,6 +311,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "market.take_ledger_to_shrine",
+        (
+            re.compile(
+                r"(?:take|bring|show|return|odnes|vra[tť]|předlož|predloz).{0,40}"
+                r"(?:ledger|doklad).{0,40}(?:caldus|shrine|svatyn)",
+                re.I,
+            ),
+            re.compile(r"travel to The Shrine of the Forgotten", re.I),
+        ),
+    ),
+    (
         "corridor.talk_mara",
         (
             re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[ao]", re.I),

@@ -684,6 +684,7 @@ const cs: Record<string, string> = {
   'Talk to Caldus': 'Promluvit s Caldusem',
   'Show the bandit ledger to Caldus': 'Předložit Caldusovi banditský ledger',
   'Confront Nib with the bandit ledger': 'Konfrontovat Niba s banditským ledgerem',
+  'Take the ledger to Caldus at the Shrine': 'Vznést doklad Caldusovi do svatyně',
   'Demand 5 gp compensation': 'Požadovat odškodné 5 zl',
   'Negotiate 5 gp potion discount': 'Vyjednat slevu 5 zl na lektvar',
   'Speak with Caldus': 'Promluvit s Caldusem',

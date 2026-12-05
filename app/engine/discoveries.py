@@ -151,8 +151,31 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
             flags.get("bell_acquired") or flags.get("bell_found")
         ):
             hint = " Ask Nib about the shrine bell, or trade at his stall."
+        elif flags.get("bandit_shrine_evidence") and not flags.get("vault_briefed_bandits"):
+            carries_ledger = any(
+                "shrine goods ledger" in item.casefold() for item in character.inventory
+            )
+            caldus_ready = flags.get("bell_quest_complete") and (
+                flags.get("vault_hint_given") or flags.get("vault_unlocked")
+            )
+            if flags.get("nib_ledger_bargain_resolved") and carries_ledger and caldus_ready:
+                hint = (
+                    " Nib's bargain is settled — take the Shrine goods ledger to Caldus "
+                    "at the Shrine of the Forgotten."
+                )
+            elif flags.get("nib_ledger_bargain_resolved") and carries_ledger:
+                hint = (
+                    " Keep the ledger ready for Caldus once the shrine bell and vault path are settled."
+                )
+            elif carries_ledger and not flags.get("nib_ledger_bargain_resolved"):
+                hint = (
+                    " Confront Nib with the Shrine goods ledger here, or carry it to Caldus "
+                    "at the shrine when he will hear vault lore."
+                )
+            else:
+                hint = " You already hold bandit evidence — Nib or Caldus may care, or press on."
         elif flags.get("bandit_shrine_evidence"):
-            hint = " You already hold bandit evidence — Nib or Caldus may care, or press on."
+            hint = " The market already knows you carried bandit proof; press on when ready."
         else:
             hint = " The Bandit Camp trails from this market if you want more proof."
     elif loc == "The Bandit Camp":

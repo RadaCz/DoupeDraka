@@ -47,7 +47,10 @@ def _ledger_context(folded: str) -> bool:
         return True
     if any(token in folded for token in ("bandit camp", "shrine goods", "stolen shrine", "fenced")):
         return True
-    if any(token in folded for token in ("banditsk", "ledgeru", "zboží ze svatyně", "ukraden")):
+    if any(
+        token in folded
+        for token in ("banditsk", "ledgeru", "doklad", "zboží ze svatyně", "zbozi ze svatyne", "ukraden")
+    ):
         return True
     return False
 
@@ -103,10 +106,30 @@ def _choice_prompt(action: str) -> TurnResult:
             "Nib goes pale when you spread the Shrine goods ledger on his counter.",
             "He hisses that fence-lines can ruin a trader — then names two ways to settle it.",
             "Demand exactly 5 gp compensation now, or negotiate a one-time 5 gp discount on your next healing potion.",
-            "Say which deal you want; he won't offer both.",
+            "Say which deal you want; he won't offer both. Either way, the ledger stays in your pack.",
         ],
         False,
         costs_adventure_mana=False,
+    )
+
+
+def _caldus_next_step_line(flags: dict[str, bool]) -> str:
+    """Player-facing pointer after Nib settles — ledger is never the market's to keep."""
+    if flags.get("vault_briefed_bandits"):
+        return "Caldus has already studied these pages; the market bargain changes nothing about that."
+    if flags.get("bell_quest_complete") and (
+        flags.get("vault_hint_given") or flags.get("vault_unlocked")
+    ):
+        return (
+            "The Shrine goods ledger remains yours — take it to Caldus at the Shrine of the Forgotten. "
+            "He can read how stolen brass ties into the Vault's Bell Chorus."
+        )
+    if flags.get("bell_quest_complete"):
+        return (
+            "Keep the ledger. Once Caldus has named the vault route, show him these pages at the shrine."
+        )
+    return (
+        "Keep the ledger. When the shrine bell is safely returned, Caldus will want these pages."
     )
 
 
@@ -117,7 +140,7 @@ def _resolved_reminder(character: CharacterState, action: str) -> TurnResult | N
     if not (_mentions_nib(_fold(action)) and _ledger_context(_fold(action))):
         return None
     if flags.get(FLAG_NIB_LEDGER_BARGAIN_GOLD):
-        msg = "Nib refuses to reopen the ledger bargain. He already paid you 5 gp for the ledger."
+        msg = "Nib refuses to reopen the ledger bargain. He already paid you 5 gp for silence."
     elif flags.get(FLAG_NIB_LEDGER_BARGAIN_DISCOUNT):
         if flags.get(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED) or not flags.get(
             FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE
@@ -138,7 +161,12 @@ def _resolved_reminder(character: CharacterState, action: str) -> TurnResult | N
         )
     else:
         msg = "Nib refuses to reopen the ledger bargain."
-    return TurnResult(action, [msg], False, costs_adventure_mana=False)
+    return TurnResult(
+        action,
+        [msg, _caldus_next_step_line(flags)],
+        False,
+        costs_adventure_mana=False,
+    )
 
 
 def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult | None:
@@ -197,8 +225,9 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
         return TurnResult(
             action,
             [
-                "Nib counts out 5 gp with shaking hands and mutters that the ledger never crossed his stall.",
-                f"You receive {NIB_LEDGER_COMPENSATION_GP} gp.",
+                "Nib counts out 5 gp with shaking hands and mutters that you never showed him those pages.",
+                f"You receive {NIB_LEDGER_COMPENSATION_GP} gp. The Shrine goods ledger stays in your pack.",
+                _caldus_next_step_line(flags),
             ],
             True,
             costs_adventure_mana=False,
@@ -218,7 +247,8 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
             action,
             [
                 "Nib agrees to shave 5 gp off your next healing potion — once, and only if you actually buy it.",
-                "He keeps the ledger's worst pages out of Caldus's hands… for now.",
+                "He does not take the ledger; the pages remain yours.",
+                _caldus_next_step_line(flags),
             ],
             True,
             costs_adventure_mana=False,
@@ -233,8 +263,10 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
     return None
 
 
-def nib_ledger_talk_hint(flags: dict[str, bool]) -> str:
+def nib_ledger_talk_hint(flags: dict[str, bool], *, carries_ledger: bool = False) -> str:
     if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED):
+        if carries_ledger and not flags.get("vault_briefed_bandits"):
+            return " " + _caldus_next_step_line(flags)
         return ""
     if flags.get("bandit_shrine_evidence"):
         return (

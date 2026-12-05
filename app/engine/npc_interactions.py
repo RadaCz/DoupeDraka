@@ -267,7 +267,10 @@ def resolve_npc_talk(
         bargain = try_nib_ledger_bargain(character, action)
         if bargain is not None:
             return bargain
-        evidence_hint = nib_ledger_talk_hint(flags)
+        carries_ledger = any(
+            "shrine goods ledger" in item.casefold() for item in character.inventory
+        )
+        evidence_hint = nib_ledger_talk_hint(flags, carries_ledger=carries_ledger)
         owed_note = ""
         if flags.get(FLAG_MC_BANDIT_OWED) and not flags.get("chapter_one_complete"):
             price = healing_potion_price_gp(flags)

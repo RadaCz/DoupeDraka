@@ -346,6 +346,31 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 ]
             )
+        # Continuity: after (or instead of) Nib, the ledger still belongs at Caldus's shrine.
+        if (
+            flags.get("bandit_shrine_evidence")
+            and not flags.get("vault_briefed_bandits")
+            and flags.get("bell_quest_complete")
+            and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+            and any(item.casefold() == "shrine goods ledger" for item in character.inventory)
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.take_ledger_to_shrine",
+                    label="Take the ledger to Caldus at the Shrine",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["bandit_shrine_evidence", "bell_quest_complete"],
+                        "quest_flags_absent": ["vault_briefed_bandits"],
+                        "inventory_any": ["Shrine goods ledger"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Caldus can study the ledger for Bell Chorus preparation.",
+                )
+            )
         if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get(
             "bell_found"
         ):
@@ -783,7 +808,7 @@ def build_description_facts(character: CharacterState) -> list[str]:
         if flags.get("bell_market_rumor"):
             facts.append("Gossip still circles the stolen shrine brass.")
         if flags.get("nib_ledger_bargain_gold"):
-            facts.append("Nib already paid you for the bandit ledger — the stall feels colder toward you.")
+            facts.append("Nib already paid you for silence about the bandit ledger — the stall feels colder toward you.")
         elif flags.get("nib_ledger_bargain_discount"):
             if flags.get("nib_ledger_discount_consumed") or not flags.get("nib_ledger_discount_available"):
                 facts.append(
@@ -795,6 +820,14 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Nib already honored your one-time potion discount after the ledger confrontation.")
         elif flags.get("bandit_shrine_evidence"):
             facts.append("You carry proof that shrine goods moved through this market.")
+        if (
+            flags.get("bandit_shrine_evidence")
+            and not flags.get("vault_briefed_bandits")
+            and any(item.casefold() == "shrine goods ledger" for item in character.inventory)
+        ):
+            facts.append(
+                "The Shrine goods ledger still waits for Caldus at the Shrine of the Forgotten."
+            )
     elif character.location == RIVER:
         if flags.get(FLAG_RIVER_CHAIN_SECURED):
             facts.append("The ferry chain is lashed to the stone despite the current.")
