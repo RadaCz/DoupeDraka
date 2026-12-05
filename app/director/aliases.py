@@ -111,6 +111,28 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.ask_green_hand",
+        (
+            re.compile(
+                r"(?:ask|show|tell|talk|zeptej|ukaž|ukaz).{0,32}(?:caldus)?.{0,24}"
+                r"(?:green hand|zelen|fragment|útržek|utrzek)",
+                re.I,
+            ),
+            re.compile(r"ask Caldus about the green hand", re.I),
+        ),
+    ),
+    (
+        "shrine.study_map_fragment",
+        (
+            re.compile(
+                r"(?:study|decipher|decode|prostud|rozlušt|rozlust).{0,32}"
+                r"(?:map|fragment|útržek|utrzek|green hand|zelen)",
+                re.I,
+            ),
+            re.compile(r"study the map fragment", re.I),
+        ),
+    ),
+    (
         "explore.survey",
         (
             re.compile(r"(?:prozkoumej|rozhl[eé]d|survey|search|look around).{0,24}(?:m[ií]st|area|room)", re.I),

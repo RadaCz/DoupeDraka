@@ -629,6 +629,14 @@ export function resolveNpcTopicChips(
     if (quests.bell_quest_complete && !quests.vault_unlocked) {
       push('caldus-vault', t('Ask Caldus about the Vault'), t('Learn about the Vault of Echoes'), 'talk to Caldus about the vault of echoes');
     }
+    if (quests.disc_clue_shrine_of_the_forgotten && !quests.green_hand_lore) {
+      push(
+        'caldus-green-hand',
+        t('Ask Caldus about the green hand'),
+        t('Learn what the green hand brand on the map fragment means.'),
+        'ask Caldus about the green hand',
+      );
+    }
     if (quests.chapter_one_complete && !quests.caldus_warden_victory_reported) {
       push(
         'caldus-warden-report',

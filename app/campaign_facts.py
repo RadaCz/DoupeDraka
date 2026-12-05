@@ -100,6 +100,32 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_lore",
+        CampaignFact(
+            fact_id="evidence:hero:green_hand_fence_brand",
+            kind="decoded_mark",
+            subject_id="hero",
+            predicate="identified_green_hand_fence_brand",
+            object_value="goblin_market_fence_brand",
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+                "The Bandit Camp",
+            ),
+        ),
+    ),
+    (
+        "green_hand_smudged",
+        CampaignFact(
+            fact_id="evidence:hero:green_hand_smudged",
+            kind="decoded_mark",
+            subject_id="hero",
+            predicate="smudged_green_hand_fragment",
+            object_value="map_fragment",
+            scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
         "bandit_shrine_evidence",
         CampaignFact(
             fact_id="evidence:hero:bandit_ledger_secured",

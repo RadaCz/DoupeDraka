@@ -215,6 +215,31 @@ def resolve_npc_talk(
         altar_tone = _caldus_altar_tone(flags)
         prefix = [altar_tone] if altar_tone else []
 
+        from .discoveries import (
+            FLAG_GREEN_HAND_LORE,
+            green_hand_action_intent,
+            resolve_caldus_green_hand_talk,
+            shrine_clue_logged,
+        )
+
+        folded_action = re.sub(r"\s+", " ", action.casefold())
+        if shrine_clue_logged(flags) and (
+            green_hand_action_intent(folded_action) is not None
+            or (
+                not flags.get(FLAG_GREEN_HAND_LORE)
+                and any(token in folded_action for token in ("green", "fragment", "zelen", "map"))
+            )
+        ):
+            green = resolve_caldus_green_hand_talk(character, action)
+            if green is not None:
+                lines = prefix + list(green.events) + heal_lines
+                return TurnResult(
+                    action,
+                    lines,
+                    green.state_changed or healed,
+                    costs_adventure_mana=False,
+                )
+
         if flags.get("chapter_one_complete"):
             if not flags.get(FLAG_CALDUS_WARDEN_REPORT):
                 flags[FLAG_CALDUS_WARDEN_REPORT] = True
@@ -337,8 +362,15 @@ def resolve_npc_talk(
                 f" Nib mutters that helping bandits costs everyone — healing potions are {price} gp "
                 f"while word of your mercy travels ({BANDIT_OWED_POTION_SURCHARGE_GP} gp above usual)."
             )
+        green_hand_note = ""
+        if flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
+            green_hand_note = (
+                " His eyes flick to the green hand brand you carry — the fence mark for shrine brass — "
+                "and he swallows hard."
+            )
         if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
             line = "Nib keeps his distance. The shrine bell affair is closed."
+            line += green_hand_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
@@ -353,6 +385,7 @@ def resolve_npc_talk(
                 line = (
                     "Nib sells charms and avoids your gaze. Without Caldus's sanction he won't discuss sacred theft."
                 )
+            line += green_hand_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
@@ -364,6 +397,7 @@ def resolve_npc_talk(
             )
         else:
             line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
+        line += green_hand_note
         line += evidence_hint
         if owed_note:
             line += owed_note

@@ -3213,11 +3213,15 @@ class GameEngine:
                 action_rejected=True,
             ), monster
 
-        from .discoveries import try_focused_inspect
+        from .discoveries import try_focused_inspect, try_green_hand_map_action
 
         focused = try_focused_inspect(character, action)
         if focused is not None:
             return focused, monster
+
+        green_hand = try_green_hand_map_action(self, character, action)
+        if green_hand is not None:
+            return green_hand, monster
 
         from .cellar_passage import try_cellar_panel_action
 

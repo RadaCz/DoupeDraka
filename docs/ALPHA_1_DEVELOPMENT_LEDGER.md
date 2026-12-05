@@ -7,35 +7,34 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `403d267` — short rest discoverability + recovery choice clarity |
-| **Working tree** | Uncommitted batch below (not on remote) |
-| **CI** | #298 on `403d267`: **frontend failed** (`i18nCsDiacritics.test.ts` — ASCII Czech recovery strings). Backend / postgres / docker / slow **green**. E2E still **in progress** at last check (cannot claim full CI green). |
+| **Git tip (committed)** | `2b2ac7c` — Czech recovery diacritics, bandit evidence story XP, post-victory Caldus report |
+| **Working tree** | Uncommitted exploration-depth + journey unblock batch (below) |
+| **CI** | #299 on `2b2ac7c` — **all 6 jobs passed**. Regular e2e phase list still **excludes** `chapter-one-complete-ui.spec.ts`. |
 
 ## Completed player-visible capabilities (recent)
 
-- Fair L1 Bandit fail-forward + universal tier gates (`bed53a9`)
+- Fair L1 Bandit fail-forward + tier gates (`bed53a9`)
 - State-aware location atmosphere (`a9cc7cb`)
-- Short vs long rest UX **committed** in `403d267`
+- Short vs long rest UX (`403d267`)
+- Czech recovery diacritics + evidence +50 XP + Caldus victory report (`2b2ac7c`)
 - **This working tree (uncommitted):**
-  1. Czech recovery diacritics fixed (`Krátký`/`Dlouhý odpočinek`, `zraněný`, `dopřej`, …) — diacritics test passes locally
-  2. One-time **+50 story XP** when shrine ledger is secured (stealth / social / captain) — skill paths reach L3 without vault survey grind
-  3. UI journey helpers: travel hop errors no longer swallowed; vault descent avoids survey grind once story award + level ≥ 3
-  4. Post-victory **report to Caldus**: boss text points to shrine; chip + dialogue; no more “Warden still waits” after `chapter_one_complete`; deeper-rhythm tease for continuing
+  1. **Green hand map fragment** follow-up after shrine bowl clue (ask Caldus / Investigation study, fail-forward smudge, Nib reaction, −2 Bandit social DC, chips + campaign facts)
+  2. **Bandit fail-forward chip primacy** — Attack captain priority 95 over wounded-bandit moral chips
+  3. **Combat victory overlay auto-dismiss** (~2.8s + Escape) so victory modal cannot soft-lock adventure chips
 
 ## Important incomplete / broken
 
-- **Integrated Mini App UI journey (`chapter-one-complete-ui`) NOT yet verified** this cycle — fresh-character UI path through reload remains the open P0 for claiming Chapter One complete via UI-only play
-- CI #298 frontend failure unfixed on remote until diacritics (+ related) commit lands
-- `bell-warden-ui.spec.ts` still fixture-prep based
-- Map reference `arrival_beat` remains static catalog text
+- **Integrated Mini App UI journey (`chapter-one-complete-ui`) still unverified green**
+  - Diagnostic run #1: TIMEOUT 720s — Bandit Camp after dual skill fail; moral chips led the row
+  - Retest #2 (after chip primacy): TIMEOUT 720s — screencast end frame was **Victory** modal for Alerted bandit captain still open (Continue adventure). Product auto-dismiss added; **third full journey retest not run** (session budget: one diagnostic + one retest)
 - Physical Telegram WebView: **NOT VERIFIED**
-- Exploration after one-time discoveries still thin (not addressed this batch)
+- Other post-discovery loops outside shrine/bandit still thin
 
 ## Highest-priority remaining work
 
-1. Commit/push when authorized (unblocks CI frontend)
-2. Green `chapter-one-complete-ui` under 720s via product + honest helper efficiency (not timeout inflation / API shortcuts)
-3. Connected pain after journey: prep payoff visibility in boss fight, post-discovery exploration depth
+1. Re-run `chapter-one-complete-ui` after victory auto-dismiss lands (expect past Bandit captain)
+2. Commit when authorized
+3. Prep payoff visibility in live Bell Warden fight
 
 ## Decisions not to repeat
 
@@ -43,27 +42,22 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 - Do not hide short rest behind free-text only
 - Do not weaken `i18nCsDiacritics` to pass CI
 - Do not claim full UI Chapter One completion without a fresh-character UI journey pass
-- Do not leave post-victory Caldus dialogue claiming the Warden still waits
+- Do not bury fail-forward combat under moral chips
+- Do not leave combat victory modal blocking chips indefinitely
+- Do not inflate journey timeouts or replace UI play with API progression shortcuts
 - No commit/push/deploy without user request
 
 ## Last verification (focused)
 
 ```text
-npx vitest run src/i18n/i18nCsDiacritics.test.ts src/quests/questStory.test.ts
-→ 6 passed
+GitHub CI #299 on 2b2ac7c → all 6 jobs passed
 
-npm run typecheck && npm run typecheck:e2e
-→ succeeded
+pytest tests/test_green_hand_map.py → 8 passed
+npx vitest run src/i18n/i18nCsDiacritics.test.ts → 3 passed
+npm run typecheck → succeeded (after victory auto-dismiss)
 
-pytest tests/test_sprint23_skill_challenges.py
-→ 14 passed (incl. stealth evidence → L3 without survey)
-
-pytest tests/test_chapter_one_aftermath.py
-→ 3 passed
-
-pytest tests/test_sprint38_engine_chapter_integration.py
-→ 1 passed
+chapter-one-complete-ui.spec.ts
+  run #1 → TIMEOUT 720s (moral chips led fail-forward)
+  run #2 → TIMEOUT 720s (victory modal soft-lock after alerted captain)
+  run #3 → not executed this cycle
 ```
-
-Integrated Mini App journey **not** yet run to green this cycle.
-GitHub CI #298 **not** green (frontend fail on committed tip; fix local only).

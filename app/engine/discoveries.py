@@ -15,6 +15,12 @@ FLAG_RIVER_CHAIN_SECURED = "river_chain_secured"
 FLAG_RIVER_CHAIN_SLIPPED = "river_chain_slipped"
 RIVER_CHAIN_ATHLETICS_DC = 13
 
+# Shrine map-fragment follow-up after the offering-bowl clue is logged.
+FLAG_GREEN_HAND_LORE = "green_hand_lore"
+FLAG_GREEN_HAND_SMUDGED = "green_hand_smudged"
+GREEN_HAND_INVESTIGATION_DC = 13
+SHRINE_CLUE_FLAG = "disc_clue_shrine_of_the_forgotten"
+
 # Object nouns required when the player uses generic “search/hledej” wording.
 _LOCATION_OBJECT_CUES: dict[str, tuple[str, ...]] = {
     "The Shrine of the Forgotten": ("bowl", "mísa", "misa", "altar", "oltář", "oltar"),
@@ -136,7 +142,18 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
             else:
                 hint = " The waterway work is done — the shrine, vault route, or river crossing await."
     elif loc == "The Shrine of the Forgotten":
-        if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
+        if flags.get(SHRINE_CLUE_FLAG) and not flags.get(FLAG_GREEN_HAND_LORE):
+            if flags.get(FLAG_GREEN_HAND_SMUDGED):
+                hint = (
+                    " The smudged map fragment still waits — ask Caldus about the green hand "
+                    "to finish reading the fence brand."
+                )
+            else:
+                hint = (
+                    " The map fragment's green hand still waits — ask Caldus what it means, "
+                    "or study the mark yourself (Investigation)."
+                )
+        elif not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
             hint = " Caldus still needs someone to recover the stolen shrine bell."
         elif flags.get("bell_acquired") and not flags.get("bell_quest_complete"):
             hint = " Return the shrine bell to Caldus to settle the quest."
@@ -267,9 +284,24 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
         slug = location_slug(loc)
         key = clue_flag(slug)
         if flags.get(key):
+            if flags.get(FLAG_GREEN_HAND_LORE):
+                line = (
+                    "The offering bowl is empty. The green hand brand on the fragment is already clear to you — "
+                    "a Goblin Market fence mark tied to stolen shrine brass."
+                )
+            elif flags.get(FLAG_GREEN_HAND_SMUDGED):
+                line = (
+                    "The offering bowl is empty. Your smudged fragment still needs Caldus "
+                    "to finish naming the green hand brand."
+                )
+            else:
+                line = (
+                    "The offering bowl is empty now; the map fragment sits in your pack. "
+                    "Ask Caldus about the green hand, or study the mark yourself."
+                )
             return TurnResult(
                 action,
-                ["The offering bowl is empty now; you already took the map fragment."],
+                [line],
                 False,
                 costs_adventure_mana=False,
             )
@@ -278,7 +310,7 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             action,
             [
                 "New discovery: An offering bowl hides a map fragment marked with a green hand.",
-                "Caldus might know what the green hand symbol means.",
+                "Caldus might know what the green hand symbol means — or you can study the charcoal mark yourself.",
             ],
             True,
             costs_adventure_mana=False,
@@ -335,22 +367,30 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
 
     if loc == "The Bandit Camp" and ("bounty" in folded or "notice" in folded or "poster" in folded):
         if flags.get("bandit_bounty_read"):
-            return TurnResult(
-                action,
-                ["The bounty notice is singed — you already memorized the reward for stolen shrine goods."],
-                False,
-                costs_adventure_mana=False,
-            )
+            if flags.get(FLAG_GREEN_HAND_LORE):
+                line = (
+                    "The singed bounty still shows the green hand fence brand — "
+                    "the same mark you already read from the shrine map fragment."
+                )
+            else:
+                line = (
+                    "The bounty notice is singed — you already memorized the reward for stolen shrine goods."
+                )
+            return TurnResult(action, [line], False, costs_adventure_mana=False)
         flags["bandit_bounty_read"] = True
-        return TurnResult(
-            action,
-            [
-                "New discovery: A singed bounty notice offers gold for proof that bandits fenced shrine goods to the Goblin Market.",
-                "Try sneaking past sentries, bluffing the captain, or fighting your way to evidence.",
-            ],
-            True,
-            costs_adventure_mana=False,
-        )
+        lines = [
+            "New discovery: A singed bounty notice offers gold for proof that bandits fenced shrine goods to the Goblin Market.",
+        ]
+        if flags.get(FLAG_GREEN_HAND_LORE):
+            lines.append(
+                "The green hand brand on the notice matches the shrine map fragment — "
+                "pressing the captain with that mark should be easier."
+            )
+        else:
+            lines.append(
+                "Try sneaking past sentries, bluffing the captain, or fighting your way to evidence."
+            )
+        return TurnResult(action, lines, True, costs_adventure_mana=False)
 
     if loc == "The Whispering Cellar" and any(
         token in folded for token in ("panel", "stone", "desku", "kamenn", "scratches", "škrab", "skrab")
@@ -463,6 +503,180 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
         )
 
     return None
+
+
+def shrine_clue_logged(flags: dict) -> bool:
+    return bool(flags.get(SHRINE_CLUE_FLAG) or flags.get(clue_flag(location_slug("The Shrine of the Forgotten"))))
+
+
+def green_hand_action_intent(folded: str) -> str | None:
+    """Return 'caldus', 'study', or None for green-hand map follow-ups."""
+    handish = any(
+        token in folded
+        for token in (
+            "green hand",
+            "zelen",
+            "map fragment",
+            "fragment",
+            "útržek",
+            "utrzek",
+            "mapa",
+            "mapu",
+            "značk",
+            "znack",
+            "brand",
+            "pečet",
+            "pecet",
+        )
+    )
+    if not handish:
+        return None
+    if any(
+        token in folded
+        for token in (
+            "caldus",
+            "ask",
+            "show",
+            "tell",
+            "talk",
+            "zeptej",
+            "ukaž",
+            "ukaz",
+            "předlož",
+            "predloz",
+        )
+    ):
+        return "caldus"
+    if any(
+        token in folded
+        for token in (
+            "study",
+            "decipher",
+            "decode",
+            "examine",
+            "inspect",
+            "read",
+            "prostud",
+            "rozlušt",
+            "rozlust",
+            "prozkoum",
+            "přečt",
+            "prect",
+        )
+    ):
+        return "study"
+    # Bare "green hand" / fragment at the shrine defaults to study.
+    return "study"
+
+
+def grant_green_hand_lore(character: CharacterState) -> None:
+    character.quest_flags[FLAG_GREEN_HAND_LORE] = True
+    character.quest_flags.pop(FLAG_GREEN_HAND_SMUDGED, None)
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_GREEN_HAND_LORE)
+
+
+def green_hand_lore_known_lines() -> list[str]:
+    return [
+        "You already know the green hand: a Goblin Market fence brand for stolen shrine brass. "
+        "It points toward Nib's stalls — and the Bandit Camp that supplies them.",
+    ]
+
+
+def resolve_caldus_green_hand_talk(character: CharacterState, action: str) -> TurnResult | None:
+    """Caldus names the green hand brand once the shrine bowl clue is logged."""
+    flags = character.quest_flags
+    if character.location != "The Shrine of the Forgotten":
+        return None
+    if not shrine_clue_logged(flags):
+        return None
+    if flags.get(FLAG_GREEN_HAND_LORE):
+        return TurnResult(action, green_hand_lore_known_lines(), False, costs_adventure_mana=False)
+    was_smudged = bool(flags.get(FLAG_GREEN_HAND_SMUDGED))
+    grant_green_hand_lore(character)
+    smudge_note = (
+        " He reconstructs the charcoal you smudged earlier and names the brand cleanly."
+        if was_smudged
+        else ""
+    )
+    return TurnResult(
+        action,
+        [
+            f"Caldus turns the map fragment toward the altar light.{smudge_note}",
+            "He names the green hand as a fence brand used through the Goblin Market for stolen shrine brass.",
+            "Knowing the mark will make it harder for bandits to dismiss you as a curious pilgrim — "
+            "bluffing or intimidating their captain should come easier.",
+        ],
+        True,
+        costs_adventure_mana=False,
+    )
+
+
+def try_green_hand_map_action(
+    engine: GameEngine,
+    character: CharacterState,
+    action: str,
+) -> TurnResult | None:
+    """Post-bowl follow-up: ask Caldus or Investigation-study the green hand brand."""
+    if character.in_combat:
+        return None
+    if character.location != "The Shrine of the Forgotten":
+        return None
+    flags = character.quest_flags
+    if not shrine_clue_logged(flags):
+        return None
+    folded = _fold_action(action)
+    intent = green_hand_action_intent(folded)
+    if intent is None:
+        return None
+
+    if intent == "caldus":
+        return resolve_caldus_green_hand_talk(character, action)
+
+    if flags.get(FLAG_GREEN_HAND_LORE):
+        return TurnResult(
+            action,
+            green_hand_lore_known_lines(),
+            False,
+            costs_adventure_mana=False,
+        )
+
+    # Investigation study — skill path with fail-forward.
+    check, success, lucky = engine.skill_check(
+        character, "Investigation", GREEN_HAND_INVESTIGATION_DC
+    )
+    if success:
+        grant_green_hand_lore(character)
+        return TurnResult(
+            action,
+            [
+                f"Investigation check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — success.{lucky}",
+                "Under the charcoal you find the same green hand used to brand crates bound for the Goblin Market.",
+                "The mark also smells faintly of camp smoke — bandits fence shrine goods under this brand. "
+                "Pressing their captain with that knowledge should come easier.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    first_smudge = not flags.get(FLAG_GREEN_HAND_SMUDGED)
+    flags[FLAG_GREEN_HAND_SMUDGED] = True
+    if first_smudge:
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_GREEN_HAND_SMUDGED)
+    return TurnResult(
+        action,
+        [
+            f"Investigation check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — failure.{lucky}",
+            "Your thumb smears the charcoal. You only make out that the mark belongs somewhere in the market — "
+            "not which stall forged it.",
+            "Ask Caldus about the green hand to finish the reading, or try studying the fragment again.",
+        ],
+        first_smudge,
+        costs_adventure_mana=False,
+    )
 
 
 def try_river_chain_secure(

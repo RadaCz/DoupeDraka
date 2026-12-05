@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useI18n } from '../i18n';
 import type { LevelUpNotice } from '../game/turnMoments';
 import type { CombatVictoryRewards } from '../combat/combatOutcome';
@@ -102,6 +103,22 @@ export function CombatVictoryOverlay({
   const shareMessage = character
     ? buildVictoryCardMessage(character, rewards.foeName ?? null, rewards.xp ?? 0)
     : null;
+
+  // Celebrate briefly, then clear so exploration chips stay usable (modal must not soft-lock play).
+  useEffect(() => {
+    const timer = window.setTimeout(() => onDismiss(), 2800);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onDismiss();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('keydown', onKey);
+    };
+    // Intentionally mount-once: parent often passes an inline onDismiss.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
       <div className="turn-moment-card victory-moment-card combat-outcome-card">

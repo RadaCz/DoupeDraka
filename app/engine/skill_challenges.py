@@ -226,6 +226,9 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             )
         flags[FLAG_SOCIAL_DONE] = True
         dc = SOCIAL_DC + (2 if flags.get(FLAG_ALERTED) else 0)
+        # Green-hand brand lore from the shrine fragment makes the fence talk easier once.
+        if flags.get("green_hand_lore"):
+            dc = max(8, dc - 2)
         check, success, lucky = engine.skill_check(character, social_skill, dc)
         skill_facts = {
             "challenge_id": CHALLENGE_SOCIAL,
@@ -240,11 +243,16 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             )
             skill_facts.update(reward_facts)
             level_up_facts = reward_facts.get("level_up") or {}
+            brand_line = (
+                "You flash the green hand brand from the shrine fragment — the captain curses and keeps talking."
+                if flags.get("green_hand_lore")
+                else "The captain boasts about fencing shrine goods to Nib's market — you let him talk."
+            )
             return TurnResult(
                 action,
                 [
                     f"{social_skill} check: {check.total} vs DC {dc} — success.{lucky}",
-                    "The captain boasts about fencing shrine goods to Nib's market — you let him talk.",
+                    brand_line,
                     *reward_lines,
                 ],
                 True,

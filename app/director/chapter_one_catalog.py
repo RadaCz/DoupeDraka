@@ -279,6 +279,35 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
+        elif not flags.get("green_hand_lore"):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.ask_green_hand",
+                    label="Ask Caldus about the green hand",
+                    category="talk",
+                    suggested_action_text="ask Caldus about the green hand",
+                    preconditions={
+                        "quest_flags_required": [clue_key],
+                        "quest_flags_absent": ["green_hand_lore"],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.study_map_fragment",
+                    label="Study the map fragment",
+                    category="inspect",
+                    suggested_action_text="study the map fragment",
+                    preconditions={
+                        "quest_flags_required": [clue_key],
+                        "quest_flags_absent": ["green_hand_lore"],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "handler", "handler": "discoveries.try_green_hand_map_action"},
+                )
+            )
         out.append(
             interaction_to_dict(
                 interaction_id="shrine.speak_caldus",
@@ -510,6 +539,24 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     requires_roll=True,
                 )
             )
+        # Fail-forward combat must lead the chip row — moral beats stay available but secondary.
+        if (
+            not flags.get("bandit_shrine_evidence")
+            and flags.get("bandit_stealth_challenge_done")
+            and flags.get("bandit_social_challenge_done")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.attack_captain",
+                    label="Attack the bandit captain",
+                    category="combat",
+                    suggested_action_text="attack the bandit captain",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "attack"},
+                    outcomes_summary="Fight for the shrine goods ledger after stealth and talk failed.",
+                )
+            )
         choice = get_moral_choice_for_location(loc)
         if choice and _moral_choice_surface_eligible(character, choice):
             out.append(
@@ -530,23 +577,6 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="ignore the wounded bandit",
                     preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                     resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
-                )
-            )
-        if (
-            not flags.get("bandit_shrine_evidence")
-            and flags.get("bandit_stealth_challenge_done")
-            and flags.get("bandit_social_challenge_done")
-            and not character.in_combat
-        ):
-            out.append(
-                interaction_to_dict(
-                    interaction_id="bandit.attack_captain",
-                    label="Attack the bandit captain",
-                    category="combat",
-                    suggested_action_text="attack the bandit captain",
-                    preconditions={"not_in_combat": True},
-                    resolution={"type": "engine_intent", "intent_kind": "attack"},
-                    outcomes_summary="Fight for the shrine goods ledger after stealth and talk failed.",
                 )
             )
         if flags.get("bandit_shrine_evidence") and not character.in_combat:
@@ -894,8 +924,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
             )
         slug = location_slug(SHRINE)
-        if flags.get(clue_flag(slug)):
-            facts.append("A map fragment marked with a green hand is missing from the offering bowl.")
+        if flags.get("green_hand_lore"):
+            facts.append(
+                "You know the green hand brand: Goblin Market fence mark for stolen shrine brass."
+            )
+        elif flags.get(clue_flag(slug)):
+            if flags.get("green_hand_smudged"):
+                facts.append(
+                    "Your map fragment's green hand is smudged — Caldus can still finish naming the brand."
+                )
+            else:
+                facts.append(
+                    "A map fragment marked with a green hand waits to be read — ask Caldus, or study it."
+                )
     elif character.location == MARKET:
         if flags.get("bell_market_rumor") and not (
             flags.get("bell_acquired") or flags.get("bell_quest_complete")
@@ -1180,17 +1221,20 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
             continue
         if iid in seen_ids or action.casefold() in seen_actions:
             continue
+        # Fail-forward captain fight outranks moral chips at camp.
+        row_priority = 95 if iid == "bandit.attack_captain" else priority
         suggestions.append(
             UiSuggestion(
                 interaction_id=iid,
                 label_key=row["label"],
                 action=action,
-                priority=priority,
+                priority=row_priority,
             )
         )
         seen_ids.add(iid)
         seen_actions.add(action.casefold())
-        priority -= 5
+        if iid != "bandit.attack_captain":
+            priority -= 5
 
     survey = next((r for r in interactions if r.get("interaction_id") == "explore.survey"), None)
     if survey and survey.get("suggested_action_text"):

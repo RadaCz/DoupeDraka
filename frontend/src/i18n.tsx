@@ -716,6 +716,10 @@ const cs: Record<string, string> = {
   'Take the altar offering': 'Vzít dar z oltáře',
   'Respect the altar': 'Respektovat oltář',
   'Inspect the offering bowl': 'Prohlédnout mísu na dary',
+  'Ask Caldus about the green hand': 'Zeptej se Calduse na zelenou ruku',
+  'Study the map fragment': 'Prostudovat útržek mapy',
+  'Learn what the green hand brand on the map fragment means.':
+    'Zjisti, co znamená značka zelené ruky na útržku mapy.',
   'Sneak past sentries': 'Proklouznout kolem hlídek',
   'Bluff the captain': 'Oklamat velitele',
   'Help the wounded bandit': 'Pomoci zraněnému banditovi',
