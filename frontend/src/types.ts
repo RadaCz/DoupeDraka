@@ -113,11 +113,60 @@ export interface ScenePackageUiSuggestion {
   priority: number;
 }
 
+export interface ScenePackageNpc {
+  npc_id: string;
+  display_name: string;
+  role: string;
+  talk_available: boolean;
+  talk_action_hint?: string | null;
+}
+
+export interface ScenePackageObject {
+  object_id: string;
+  label: string;
+  inspectable: boolean;
+  state: string;
+}
+
+export interface ScenePackageRisk {
+  risk_id: string;
+  summary: string;
+}
+
+export interface ScenePackageInteraction {
+  interaction_id: string;
+  label: string;
+  category: string;
+  suggested_action_text?: string | null;
+  outcomes_summary?: string;
+}
+
+export interface ScenePackageQuestContext {
+  main_quest_step_id?: string | null;
+  active_side_quests?: string[];
+  completed_flags?: string[];
+}
+
+export interface ScenePackageCampaignRecallFact {
+  fact_id?: string;
+  summary?: string;
+  [key: string]: unknown;
+}
+
 export interface ScenePackage {
   schema_version: number;
   content_version: string;
   scene_id: string;
   location_id: string;
+  variant?: string;
+  description_facts?: string[];
+  campaign_recall?: ScenePackageCampaignRecallFact[];
+  npcs_present?: ScenePackageNpc[];
+  objects?: ScenePackageObject[];
+  interactions?: ScenePackageInteraction[];
+  clues?: unknown[];
+  quest_context?: ScenePackageQuestContext;
+  risks?: ScenePackageRisk[];
   ui_suggestions: ScenePackageUiSuggestion[];
 }
 

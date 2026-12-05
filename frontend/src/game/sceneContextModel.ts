@@ -1,0 +1,140 @@
+import type {
+  Character,
+  ScenePackage,
+  ScenePackageInteraction,
+  ScenePackageNpc,
+  ScenePackageObject,
+  ScenePackageRisk,
+} from '../types';
+import { visibleQuestTimeline, type QuestStep } from '../questProgress';
+import { scenePackageForCharacter } from './scenePackage';
+
+export interface SceneContextNpcView {
+  npcId: string;
+  name: string;
+  role: string;
+  talkAction: string | null;
+}
+
+export interface SceneContextObjectView {
+  objectId: string;
+  label: string;
+  state: string;
+  inspectAction: string | null;
+}
+
+export interface SceneContextView {
+  locationId: string;
+  atmosphere: string;
+  extraFacts: string[];
+  npcs: SceneContextNpcView[];
+  objects: SceneContextObjectView[];
+  risks: Array<{ riskId: string; summary: string }>;
+  objective: QuestStep | null;
+}
+
+const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
+  cellar_stone_panel: ['panel', 'stone panel'],
+  river_ferry_chain: ['ferry', 'chain'],
+  vault_captive: ['prisoner', 'captive'],
+  crypt_sarcophagus: ['sarcophagus'],
+  pit_bell_warden: ['bell warden', 'warden'],
+};
+
+function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {
+  if (!npc.talk_available) return null;
+  const hint = (npc.talk_action_hint || '').trim();
+  if (hint) {
+    const match = interactions.find(
+      ix => (ix.suggested_action_text || '').toLowerCase() === hint.toLowerCase(),
+    );
+    if (match?.suggested_action_text) return match.suggested_action_text;
+    // Hint is authored against engine talk intents — safe when talk_available.
+    return hint;
+  }
+  const byNpc = interactions.find(ix => {
+    const action = (ix.suggested_action_text || '').toLowerCase();
+    const name = npc.display_name.toLowerCase();
+    return (
+      (ix.category === 'talk' || ix.category === 'quest' || action.includes('talk') || action.includes('ask'))
+      && action.includes(name)
+    );
+  });
+  return byNpc?.suggested_action_text ?? null;
+}
+
+function inspectActionForObject(
+  object: ScenePackageObject,
+  interactions: ScenePackageInteraction[],
+): string | null {
+  if (!object.inspectable) return null;
+  const hints = OBJECT_INSPECT_HINTS[object.object_id] ?? [object.label.toLowerCase()];
+  const match = interactions.find(ix => {
+    const action = (ix.suggested_action_text || '').toLowerCase();
+    const label = (ix.label || '').toLowerCase();
+    return hints.some(hint => action.includes(hint) || label.includes(hint));
+  });
+  return match?.suggested_action_text ?? null;
+}
+
+function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestStep | null {
+  const { active } = visibleQuestTimeline(character.quest_flags ?? {});
+  if (!active) return null;
+  const stepId = pkg.quest_context?.main_quest_step_id;
+  // Prefer the player-safe visible timeline; package step id is a consistency check only.
+  if (stepId && stepId !== active.id && active.id !== 'bell_quest_accepted') {
+    // Keep visibleQuestTimeline as the sole spoiler-safe objective source.
+  }
+  return active;
+}
+
+/** Compact player-facing scene model derived solely from ScenePackage (+ quest timeline). */
+export function buildSceneContextView(character: Character): SceneContextView | null {
+  if (character.in_combat) return null;
+  const pkg = scenePackageForCharacter(character);
+  if (!pkg) return null;
+
+  const facts = (pkg.description_facts ?? []).map(f => f.trim()).filter(Boolean);
+  const interactions = pkg.interactions ?? [];
+  const npcs = (pkg.npcs_present ?? [])
+    .filter(npc => npc.talk_available || Boolean(npc.display_name))
+    .map(npc => ({
+      npcId: npc.npc_id,
+      name: npc.display_name,
+      role: npc.role,
+      talkAction: talkActionForNpc(npc, interactions),
+    }));
+
+  const objects = (pkg.objects ?? []).map(object => ({
+    objectId: object.object_id,
+    label: object.label,
+    state: object.state,
+    inspectAction: inspectActionForObject(object, interactions),
+  }));
+
+  const risks = (pkg.risks ?? []).map((risk: ScenePackageRisk) => ({
+    riskId: risk.risk_id,
+    summary: risk.summary,
+  }));
+
+  return {
+    locationId: pkg.location_id,
+    atmosphere: facts[0] ?? '',
+    extraFacts: facts.slice(1, 3),
+    npcs,
+    objects,
+    risks,
+    objective: objectiveFromPackage(character, pkg),
+  };
+}
+
+export function sceneContextHasDetails(view: SceneContextView): boolean {
+  return Boolean(
+    view.atmosphere
+    || view.extraFacts.length
+    || view.npcs.length
+    || view.objects.length
+    || view.risks.length
+    || view.objective,
+  );
+}

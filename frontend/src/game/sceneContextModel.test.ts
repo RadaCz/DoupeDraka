@@ -1,0 +1,192 @@
+import { describe, expect, it } from 'vitest';
+import { characterStub } from '../test/characterStub';
+import type { ScenePackage } from '../types';
+import { buildSceneContextView } from './sceneContextModel';
+
+function fullPkg(location: string, overrides: Partial<ScenePackage> = {}): ScenePackage {
+  return {
+    schema_version: 1,
+    content_version: 'chapter_one_v1',
+    scene_id: `${location}.default`,
+    location_id: location,
+    description_facts: ['Damp stone breathes cold air.'],
+    campaign_recall: [],
+    npcs_present: [],
+    objects: [],
+    interactions: [],
+    clues: [],
+    quest_context: { main_quest_step_id: 'bell_quest_accepted', active_side_quests: [], completed_flags: [] },
+    risks: [],
+    ui_suggestions: [
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: `search ${location}`,
+        priority: 10,
+      },
+    ],
+    ...overrides,
+  };
+}
+
+describe('buildSceneContextView', () => {
+  it('returns null outside Chapter One ScenePackage locations', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'Somewhere Else',
+      scene_package: fullPkg('Somewhere Else'),
+    });
+    expect(buildSceneContextView(character)).toBeNull();
+  });
+
+  it('returns null during combat', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      in_combat: true,
+      scene_package: fullPkg('The Whispering Cellar'),
+    });
+    expect(buildSceneContextView(character)).toBeNull();
+  });
+
+  it('maps cellar atmosphere, panel object, and risk from ScenePackage', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      quest_flags: { cellar_panel_marked: true },
+      scene_package: fullPkg('The Whispering Cellar', {
+        description_facts: [
+          'Damp stone breathes cold air.',
+          'Scratches ring a heavy stone panel set into the wall.',
+        ],
+        objects: [
+          {
+            object_id: 'cellar_stone_panel',
+            label: 'Stone panel',
+            inspectable: true,
+            state: 'sealed',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'cellar.inspect_panel',
+            label: 'Inspect the stone panel',
+            category: 'inspect',
+            suggested_action_text: 'inspect the stone panel',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'cellar_panel_force_noise',
+            summary: 'Forcing the panel may alert nearby threats on your next explore.',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.locationId).toBe('The Whispering Cellar');
+    expect(view?.atmosphere).toContain('Damp stone');
+    expect(view?.extraFacts[0]).toContain('stone panel');
+    expect(view?.objects[0]).toMatchObject({
+      label: 'Stone panel',
+      state: 'sealed',
+      inspectAction: 'inspect the stone panel',
+    });
+    expect(view?.risks[0]?.riskId).toBe('cellar_panel_force_noise');
+    expect(view?.objective?.label).toMatch(/shrine bell/i);
+  });
+
+  it('maps shrine Caldus talk from ScenePackage NPC + interaction', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {},
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        description_facts: ['Caldus waits by the cracked altar.'],
+        npcs_present: [
+          {
+            npc_id: 'caldus',
+            display_name: 'Caldus',
+            role: 'caretaker',
+            talk_available: true,
+            talk_action_hint: 'talk to Caldus about the shrine bell',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'shrine.talk_caldus_bell',
+            label: 'Talk to Caldus about the bell',
+            category: 'quest',
+            suggested_action_text: 'talk to Caldus about the shrine bell',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.npcs[0]).toMatchObject({
+      name: 'Caldus',
+      role: 'caretaker',
+      talkAction: 'talk to Caldus about the shrine bell',
+    });
+  });
+
+  it('maps Goblin Market Nib presence without inventing actions', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: fullPkg('The Goblin Market', {
+        description_facts: ['Stall lanterns spit green sparks over mismatched charms.'],
+        npcs_present: [
+          {
+            npc_id: 'nib',
+            display_name: 'Nib',
+            role: 'trader',
+            talk_available: true,
+            talk_action_hint: 'ask Nib about the shrine bell',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'market.ask_nib_bell',
+            label: 'Ask Nib about the shrine bell',
+            category: 'quest',
+            suggested_action_text: 'ask Nib about the shrine bell',
+          },
+        ],
+        quest_context: {
+          main_quest_step_id: 'bell_acquired',
+          active_side_quests: ['crypt_relic'],
+          completed_flags: ['bell_quest_accepted'],
+        },
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.npcs[0]?.talkAction).toBe('ask Nib about the shrine bell');
+    expect(view?.objective?.id).toBe('bell_acquired');
+  });
+
+  it('updates when location_id on package mismatches character (rejected by scenePackageForCharacter)', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      scene_package: fullPkg('The Whispering Cellar'),
+    });
+    expect(buildSceneContextView(character)).toBeNull();
+  });
+});

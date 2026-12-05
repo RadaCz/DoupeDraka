@@ -1,0 +1,228 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { Character } from '../types';
+import { useI18n } from '../i18n';
+import { displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
+import {
+  buildSceneContextView,
+  sceneContextHasDetails,
+  type SceneContextView,
+} from '../game/sceneContextModel';
+
+const ROLE_LABELS: Record<string, string> = {
+  caretaker: 'Caretaker',
+  trader: 'Trader',
+  scavenger: 'Scavenger',
+};
+
+const STATE_LABELS: Record<string, string> = {
+  open: 'open',
+  sealed: 'sealed',
+  secured: 'secured',
+  broken: 'broken',
+  chained: 'chained',
+  claimed: 'claimed',
+  hostile: 'hostile',
+};
+
+function localizeFact(text: string, locale: string, t: (value: string) => string): string {
+  const translated = t(text);
+  if (translated !== text) return translated;
+  return presentEngineEventLine(text, locale as 'en' | 'cs');
+}
+
+function SceneContextBody({
+  view,
+  busy,
+  onAction,
+  t,
+  locale,
+}: {
+  view: SceneContextView;
+  busy: boolean;
+  onAction?: (action: string) => void;
+  t: (value: string) => string;
+  locale: string;
+}) {
+  return (
+    <>
+      {view.atmosphere ? (
+        <p className="adventure-scene-atmosphere">
+          {localizeFact(view.atmosphere, locale, t)}
+        </p>
+      ) : null}
+
+      {view.extraFacts.length > 0 ? (
+        <ul className="adventure-scene-facts">
+          {view.extraFacts.map(fact => (
+            <li key={fact}>{localizeFact(fact, locale, t)}</li>
+          ))}
+        </ul>
+      ) : null}
+
+      {view.npcs.length > 0 ? (
+        <section className="adventure-scene-section" aria-label={t('Nearby')}>
+          <p className="adventure-scene-section-label">{t('Nearby')}</p>
+          <ul className="adventure-scene-npcs">
+            {view.npcs.map(npc => {
+              const roleKey = ROLE_LABELS[npc.role] ?? npc.role;
+              return (
+                <li key={npc.npcId} className="adventure-scene-npc">
+                  <div className="adventure-scene-npc-copy">
+                    <strong>{t(npc.name)}</strong>
+                    {roleKey ? <span>{t(roleKey)}</span> : null}
+                  </div>
+                  {npc.talkAction && onAction ? (
+                    <button
+                      type="button"
+                      className="adventure-scene-inline-action"
+                      disabled={busy}
+                      data-action={npc.talkAction}
+                      onClick={() => onAction(npc.talkAction!)}
+                    >
+                      {t('Talk')}
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {view.objects.length > 0 ? (
+        <section className="adventure-scene-section" aria-label={t('What you see')}>
+          <p className="adventure-scene-section-label">{t('What you see')}</p>
+          <ul className="adventure-scene-objects">
+            {view.objects.map(object => {
+              const stateKey = STATE_LABELS[object.state] ?? object.state;
+              return (
+                <li key={object.objectId} className="adventure-scene-object">
+                  <div className="adventure-scene-object-copy">
+                    <strong>{t(object.label)}</strong>
+                    {stateKey ? <span>{t(stateKey)}</span> : null}
+                  </div>
+                  {object.inspectAction && onAction ? (
+                    <button
+                      type="button"
+                      className="adventure-scene-inline-action"
+                      disabled={busy}
+                      data-action={object.inspectAction}
+                      onClick={() => onAction(object.inspectAction!)}
+                    >
+                      {t('Inspect')}
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {view.risks.length > 0 ? (
+        <section className="adventure-scene-section adventure-scene-risks" aria-label={t('Threats')}>
+          <p className="adventure-scene-section-label">{t('Threats')}</p>
+          <ul>
+            {view.risks.map(risk => (
+              <li key={risk.riskId}>{localizeFact(risk.summary, locale, t)}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {view.objective ? (
+        <section className="adventure-scene-section adventure-scene-objective" aria-label={t('CURRENT OBJECTIVE')}>
+          <p className="adventure-scene-section-label">{t('CURRENT OBJECTIVE')}</p>
+          <p className="adventure-scene-objective-label">{t(view.objective.label)}</p>
+          <p className="adventure-scene-objective-hint">{t(view.objective.hint)}</p>
+        </section>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Persistent adventure scene context from character.scene_package.
+ * Stays visible after the first turn and after reload; updates with location/package.
+ */
+export function AdventureSceneContext({
+  character,
+  busy = false,
+  expandedByDefault = false,
+  onAction,
+  onOpenQuests,
+}: {
+  character: Character;
+  busy?: boolean;
+  /** First visit / empty journal prefers open; later turns stay compact. */
+  expandedByDefault?: boolean;
+  onAction?: (action: string) => void;
+  onOpenQuests?: () => void;
+}) {
+  const { t, locale } = useI18n();
+  const view = useMemo(() => buildSceneContextView(character), [character]);
+  const [open, setOpen] = useState(expandedByDefault);
+
+  useEffect(() => {
+    // New location / package → reset fold so travel never keeps a stale open panel habit.
+    setOpen(expandedByDefault);
+  }, [character.location, character.scene_package?.scene_id, expandedByDefault]);
+
+  if (!view || !sceneContextHasDetails(view)) return null;
+
+  const place = displayLocation(view.locationId, locale);
+  const summaryBits = [
+    view.npcs.length ? t('Nearby') : null,
+    view.objects.length ? t('What you see') : null,
+    view.risks.length ? t('Threats') : null,
+  ].filter(Boolean);
+
+  return (
+    <aside
+      className={`adventure-scene-context${open ? ' is-open' : ' is-collapsed'}`}
+      data-testid="adventure-scene-context"
+      data-location={view.locationId}
+      aria-label={t('Scene')}
+    >
+      <div className="adventure-scene-head">
+        <div className="adventure-scene-head-copy">
+          <p className="eyebrow">{t('Scene')}</p>
+          <h2 className="adventure-scene-place">{place}</h2>
+          {!open && view.atmosphere ? (
+            <p className="adventure-scene-summary-line">
+              {localizeFact(view.atmosphere, locale, t)}
+            </p>
+          ) : null}
+          {!open && summaryBits.length > 0 ? (
+            <p className="adventure-scene-summary-meta">{summaryBits.join(' · ')}</p>
+          ) : null}
+        </div>
+        <button
+          type="button"
+          className="adventure-scene-toggle"
+          aria-expanded={open}
+          onClick={() => setOpen(value => !value)}
+        >
+          {open ? t('Hide scene') : t('Show scene')}
+        </button>
+      </div>
+
+      {open ? (
+        <div className="adventure-scene-body">
+          <SceneContextBody
+            view={view}
+            busy={busy}
+            onAction={onAction}
+            t={t}
+            locale={locale}
+          />
+          {onOpenQuests && view.objective ? (
+            <button type="button" className="text-button adventure-scene-quest-link" onClick={onOpenQuests}>
+              {t('View current quest')}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+    </aside>
+  );
+}

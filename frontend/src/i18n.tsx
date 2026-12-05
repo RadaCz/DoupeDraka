@@ -520,11 +520,43 @@ const cs: Record<string, string> = {
   'Conversation': 'Rozhovor',
   'Conversation topics': 'Témata rozhovoru',
   'Local contacts': 'Místní kontakty',
+  Scene: 'Scéna',
+  Nearby: 'Poblíž',
+  'What you see': 'Co vidíš',
+  Threats: 'Hrozby',
+  'Show scene': 'Zobrazit scénu',
+  'Hide scene': 'Skrýt scénu',
+  Inspect: 'Prozkoumat',
+  Caretaker: 'Správce',
+  Trader: 'Obchodník',
+  Scavenger: 'Sběrač',
+  'Stone panel': 'Kamenná deska',
+  'Broken ferry chain': 'Přetržený přívozní řetěz',
+  'Chained prisoner': 'Spoutaný zajatec',
+  'Cracked sarcophagus': 'Prasklý sarkofág',
+  'Bell Warden': 'Strážce zvonů',
+  open: 'otevřená',
+  sealed: 'zapečetěná',
+  secured: 'zajištěný',
+  broken: 'přetržený',
+  chained: 'spoutaný',
+  claimed: 'vyzvednutý',
+  hostile: 'nepřátelský',
   'Try instead': 'Zkus raději',
   'Completed: {label}': 'Splněno: {label}',
   'Caldus keeps the Shrine of the Forgotten — he knows about the stolen bell.':
     'Caldus střeží Svatyni zapomenutých — ví o ukradeném zvonu.',
+  'Caldus waits by the cracked altar, listening for news of the stolen shrine bell.':
+    'Caldus čeká u popraskaného oltáře a naslouchá zprávám o ukradeném chrámovém zvonu.',
   'Nib runs a stall at the Goblin Market.': 'Nib má stánek na Gobliním trhu.',
+  'Forcing the panel may alert nearby threats on your next explore.':
+    'Násilné otevření desky může při příštím průzkumu přilákat blízká nebezpečí.',
+  'Scratches ring a heavy stone panel set into the wall.':
+    'Kolem těžké kamenné desky ve zdi se táhnou škrábance.',
+  'Damp stone breathes cold air through the Whispering Cellar.':
+    'Vlhké kameny Šeptajícího sklepa dýchají chladným vzduchem.',
+  'Stall lanterns spit green sparks over mismatched charms.':
+    'Lucerny nad stánky prskají zelenými jiskrami na nesourodé talismany.',
   'Choose a topic to speak in this place.': 'Vyber téma rozhovoru na tomto místě.',
   'No one here answers to that. Name an NPC (Caldus, Nib) or use a suggested conversation chip.':
     'Nikdo tady na to neodpoví. Klepni na téma rozhovoru.',

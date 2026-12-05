@@ -98,6 +98,7 @@ export function PlaySceneChrome({
   events,
   combat,
   coaching,
+  suppressQuestStrip = false,
 }: {
   character: Character;
   economy?: Economy | null;
@@ -105,6 +106,8 @@ export function PlaySceneChrome({
   onOpenSheet?: () => void;
   combat?: boolean;
   coaching?: ReactNode;
+  /** When AdventureSceneContext shows the objective, skip the HUD quest strip. */
+  suppressQuestStrip?: boolean;
 }) {
   const { t, locale } = useI18n();
   const enemy = character.combatant;
@@ -170,7 +173,7 @@ export function PlaySceneChrome({
             {playerTurn ? t('Your turn — choose an action.') : t('Enemy turn — wait for the outcome.')}
           </p>
         )}
-        {questObjective && !coaching && (events?.length ?? 0) > 0 && (
+        {questObjective && !coaching && !suppressQuestStrip && (events?.length ?? 0) > 0 && (
           <p className="play-quest-strip" role="status">
             <span className="eyebrow">{t('CURRENT OBJECTIVE')}</span>
             <span>{t(questObjective.label)}</span>
@@ -261,14 +264,19 @@ export function PlayCoachingStrip({
   character,
   events,
   onOpenQuests,
+  suppressScenePrompt = false,
 }: {
   character: Character;
   events: JournalEvent[];
   onOpenQuests?: () => void;
+  /** Persistent Scene Context already covers place / objective coaching. */
+  suppressScenePrompt?: boolean;
 }) {
   const { t } = useI18n();
   const levelNotice = bellWardenLevelGateNotice(character, t);
-  const prompt = events.length === 0 ? null : scenePrompt(character, events, t);
+  const prompt = suppressScenePrompt || events.length === 0
+    ? null
+    : scenePrompt(character, events, t);
   if (events.length === 0) {
     if (!levelNotice) return null;
     return (
@@ -282,7 +290,7 @@ export function PlayCoachingStrip({
     <div className="play-coaching-strip" role="region" aria-label={t('Scene coaching')}>
       {prompt ? <p className="play-coaching-text">{prompt}</p> : null}
       {levelNotice ? <p className="play-coaching-level-gate" role="status">{levelNotice}</p> : null}
-      {onOpenQuests ? (
+      {onOpenQuests && !suppressScenePrompt ? (
         <button type="button" className="play-coaching-quest-link" onClick={onOpenQuests}>
           {t('View current quest')}
         </button>
@@ -308,7 +316,11 @@ export function PlayJournal({
   onOpenQuests,
   onResumePending,
   onCancelTurn,
-}: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'>) {
+  preferPersistentScene = false,
+}: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
+  /** When ScenePackage drives AdventureSceneContext, skip duplicate intro cards. */
+  preferPersistentScene?: boolean;
+}) {
   const { t } = useI18n();
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
   useEffect(() => {
@@ -327,8 +339,12 @@ export function PlayJournal({
       )}
       {events.length === 0 ? (
         <div className="journal-scene journal-presentation-text-first journal-scene-first-visit" role="log" aria-label={t('Adventure journal')}>
-          <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
-          {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
+          {!preferPersistentScene ? (
+            <>
+              <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
+              {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
+            </>
+          ) : null}
           <div className="journal-first-visit-spacer" aria-hidden="true" />
         </div>
       ) : (

@@ -1,0 +1,109 @@
+import type { ReactElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { LocaleProvider } from '../i18n';
+import { characterStub } from '../test/characterStub';
+import type { ScenePackage } from '../types';
+import { AdventureSceneContext } from './AdventureSceneContext';
+import { AdventureScreen } from './AdventureScreen';
+import type { PlayScreenProps } from './sharedPlayUI';
+
+function renderCs(ui: ReactElement) {
+  localStorage.setItem('app_locale', 'cs');
+  return render(<LocaleProvider>{ui}</LocaleProvider>);
+}
+
+afterEach(() => cleanup());
+
+function shrinePkg(): ScenePackage {
+  return {
+    schema_version: 1,
+    content_version: 'chapter_one_v1',
+    scene_id: 'the_shrine_of_the_forgotten.default',
+    location_id: 'The Shrine of the Forgotten',
+    description_facts: ['Caldus waits by the cracked altar, listening for news of the stolen shrine bell.'],
+    npcs_present: [
+      {
+        npc_id: 'caldus',
+        display_name: 'Caldus',
+        role: 'caretaker',
+        talk_available: true,
+        talk_action_hint: 'talk to Caldus about the shrine bell',
+      },
+    ],
+    objects: [],
+    interactions: [
+      {
+        interaction_id: 'shrine.talk_caldus_bell',
+        label: 'Talk to Caldus about the bell',
+        category: 'quest',
+        suggested_action_text: 'talk to Caldus about the shrine bell',
+      },
+    ],
+    clues: [],
+    quest_context: { main_quest_step_id: 'bell_quest_accepted' },
+    risks: [],
+    ui_suggestions: [],
+  };
+}
+
+describe('AdventureSceneContext', () => {
+  it('stays available after journal events and routes Talk through onAction', () => {
+    const onAction = vi.fn();
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      scene_package: shrinePkg(),
+    });
+
+    renderCs(
+      <AdventureSceneContext
+        character={character}
+        expandedByDefault
+        onAction={onAction}
+      />,
+    );
+
+    expect(screen.getByTestId('adventure-scene-context')).toHaveAttribute(
+      'data-location',
+      'The Shrine of the Forgotten',
+    );
+    expect(screen.getByText('Caldus')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Mluvit|Talk/i }));
+    expect(onAction).toHaveBeenCalledWith('talk to Caldus about the shrine bell');
+  });
+
+  it('keeps scene context on AdventureScreen after the first journal event', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      scene_package: shrinePkg(),
+    });
+    const props: PlayScreenProps = {
+      character,
+      events: [
+        {
+          id: 1,
+          action: 'look around',
+          result: 'The cracked altar waits in silence.',
+          created_at: '2026-01-01T00:00:00Z',
+        },
+      ],
+      spells: [],
+      locations: [],
+      busy: false,
+      error: null,
+      narrationStatus: null,
+      onAction: vi.fn(),
+      onOpenSheet: vi.fn(),
+    };
+
+    renderCs(<AdventureScreen {...props} />);
+    expect(screen.getByTestId('adventure-scene-context')).toBeInTheDocument();
+    expect(screen.queryByText(/Kde jsi a co chceš|Where you are and what you want/i)).not.toBeInTheDocument();
+  });
+});

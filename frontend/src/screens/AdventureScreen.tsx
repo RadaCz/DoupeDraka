@@ -9,6 +9,8 @@ import {
   TurnDeltaStrip,
   type PlayScreenProps,
 } from './sharedPlayUI';
+import { AdventureSceneContext } from './AdventureSceneContext';
+import { buildSceneContextView } from '../game/sceneContextModel';
 import { useI18n } from '../i18n';
 
 function extractMoralChoiceOptions(eventResult: string): string[] | null {
@@ -62,6 +64,8 @@ function MoralChoiceCard({
 export function AdventureScreen(props: PlayScreenProps) {
   const { character, events, turnDelta, questToast, onOpenQuests } = props;
   const latestResult = events.length > 0 ? events[events.length - 1].result : '';
+  const sceneContext = useMemo(() => buildSceneContextView(character), [character]);
+  const hasPersistentScene = Boolean(sceneContext);
 
   return (
     <section className="screen game-screen adventure-screen text-first">
@@ -69,10 +73,25 @@ export function AdventureScreen(props: PlayScreenProps) {
         character={character}
         economy={props.economy}
         events={events}
+        suppressQuestStrip={hasPersistentScene}
         coaching={(
-          <PlayCoachingStrip character={character} events={events} onOpenQuests={onOpenQuests} />
+          <PlayCoachingStrip
+            character={character}
+            events={events}
+            onOpenQuests={onOpenQuests}
+            suppressScenePrompt={hasPersistentScene}
+          />
         )}
       />
+      {hasPersistentScene ? (
+        <AdventureSceneContext
+          character={character}
+          busy={props.busy}
+          expandedByDefault={events.length === 0}
+          onAction={props.onAction}
+          onOpenQuests={onOpenQuests}
+        />
+      ) : null}
       <TurnDeltaStrip message={turnDelta} />
       <ActionOutcomePanel
         feedback={props.actionFeedback}
@@ -85,7 +104,7 @@ export function AdventureScreen(props: PlayScreenProps) {
         busy={props.busy}
       />
       <div className="game-play-story">
-        <PlayJournal {...props} />
+        <PlayJournal {...props} preferPersistentScene={hasPersistentScene} />
       </div>
       <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />
       <ActionComposer {...props} />
