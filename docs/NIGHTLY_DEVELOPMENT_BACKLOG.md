@@ -1,0 +1,219 @@
+# Nightly development backlog — Doupě Draka
+
+**Purpose:** Long-lived, player-value backlog for autonomous nightly agents.  
+**Authority:** Verified against code + docs on 2026-12-05. Stale sprint docs are historical only.  
+**Do not** re-list shipped systems as work. Update this file when reality changes.
+
+**Baseline tip (main):** `e78e381`  
+**Last fully green CI:** run **#318** @ `d660330` (all jobs success)  
+**Tip CI:** run **#319** @ `e78e381` was `in_progress` at backlog authoring — do not treat tip as green until #319 completes success.
+
+---
+
+## Already shipped (do not reopen)
+
+| Area | Evidence |
+|------|----------|
+| Engine-owned combat, conditions, saves, action economy | `app/engine/*`, combat E2E suites |
+| Character create → Chapter One path | wizard + first-session / chapter-one E2E |
+| Action Outcome + rejected/clarification visibility | `action_outcome.py`, client feedback |
+| ScenePackage + persistent Scene Context UI | `39bde6b`+ |
+| Mid-adventure reload → continue via UI | `6b33230`+ |
+| Open Intent Cellar vertical slice through M1.3 | `cellar_open_intent.py`, CS listen/force, Lite prose, Mini App playpass |
+| combat_tactics enrichment on settings/list | `d660330` (#318 green) |
+| Lite offline + Normal billing contract | `economy.py`, narrator billing tests |
+| Uncanny Dodge reaction path | engine `_resolve_uncanny_dodge_reaction` + combat chips (REPO_STATUS gap claim is stale) |
+
+Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billing_settlement`, Pro narrator tier.
+
+---
+
+## P0 — Integrita celé hry
+
+### P0-1 — Green tip CI as the honesty bar
+
+| Field | Value |
+|-------|--------|
+| **Current state** | #318 green @ `d660330`. Tip `e78e381` (playtest-7 screenshot path guard) CI #319 not assumed green at writing. |
+| **Missing player experience** | Confidence that what is on `main` is playable without silent E2E breakage. |
+| **Dependencies** | None |
+| **Size** | S (ops / wait / fix only if red) |
+| **Acceptance** | GitHub Actions conclusion `success` for tip SHA; all matrix jobs (`backend`, `backend-slow`, `backend-postgres`, `frontend`, `docker-alembic`, `e2e` × critical/regression/responsive/visual/extended) success or expected skip only. |
+| **Test layer** | Remote CI on exact SHA |
+
+### P0-2 — Rejected / clarification never mutates world
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Contract exists (`Action Outcome`, rejected feedback). Legacy EventRecords may still lack `resolution` beats. |
+| **Missing player experience** | Absolute trust that a clarifying question or rejection does not spend items, advance RNG, or flip quest flags. |
+| **Dependencies** | P0-1 |
+| **Size** | M |
+| **Acceptance** | Targeted pytest: clarification / narrative_only / rejected paths show zero HP/inventory/quest/flag/RNG advance; Mini App shows durable rejection feedback after refresh. |
+| **Test layer** | Backend unit/integration + one critical E2E |
+
+### P0-3 — Save / reload / resume integrity on critical path
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Mid-adventure reload E2E exists; journal + character persist. Physical Telegram resume unverified. |
+| **Missing player experience** | Close Mini App mid-scene, reopen, continue same quest/combat/scene without API helpers. |
+| **Dependencies** | P0-1 |
+| **Size** | M |
+| **Acceptance** | Playwright critical path: create → cellar action → reload → continue; character snapshot + ScenePackage + journal beats match. Document Telegram WebView as still manual. |
+| **Test layer** | E2E critical (+ note WebView gap) |
+
+### P0-4 — Chip / free-text honesty (no false success)
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Cellar Open Intent maps real intents to engine. Outside cellar, free text still often ends in `narrative_only` or EN rejection. |
+| **Missing player experience** | Never hear that something “worked” when world state did not change. |
+| **Dependencies** | Open Intent Phase 2 items |
+| **Size** | M (audit + hardening) |
+| **Acceptance** | For supported mechanics in scope: zero false `narrative_only` successes; unsupported → clarification or honest reject with CS/EN parity. |
+| **Test layer** | Director + engine pytest; spot E2E |
+
+### P0-5 — Idempotent actions / fallen recovery
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Idempotency keys + revive flows exist; Overview can still show confusing 0 HP + Continue. |
+| **Missing player experience** | Clear fallen → revive → continue without double-spend or soft-lock. |
+| **Dependencies** | P0-1 |
+| **Size** | S–M |
+| **Acceptance** | Replay same turn key is safe; fallen UI path reviveable without API bypass; no duplicate gold/XP. |
+| **Test layer** | API concurrency + E2E defeat/revive |
+
+---
+
+## P1 — Skutečně živé dobrodružství
+
+### P1-1 — Open Intent Phase 2: legitimate skill intents → existing `skill_check`
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Cellar panel intents shipped. General skill routing from free text is incomplete; many verbs still stop at Lite `narrative_only`. Roadmap Phase 2 not started. |
+| **Missing player experience** | „proplížím se“, „přesvědčím“, „prozkoumám mechanismus“ (CS/EN) run the real skill resolver with engine DC — not a polite story with no roll. |
+| **Dependencies** | P0-1; reuse `GameEngine.skill_check`, `skill_challenges`, ScenePackage targets |
+| **Size** | M (one location vertical slice first — recommend Bandit Camp or corridor skill challenge already in engine) |
+| **Acceptance** | ≥3 CS + ≥3 EN paraphrases hit the same existing skill path; low confidence → clarification; no new parallel resolver; Lite stays offline. |
+| **Test layer** | `tests/test_open_intent_*` + existing skill challenge tests; optional Mini App playpass |
+
+### P1-2 — Open Intent Phase 3 slice: NPC talk / quest step by natural language outside Cellar
+
+| Field | Value |
+|-------|--------|
+| **Current state** | NPC/quest handlers exist; free-text NPC outside location often EN fail. Cellar talk improved via ScenePackage. |
+| **Missing player experience** | Talk to Caldus/Nib/Mara and advance a quest step in own words when legally present. |
+| **Dependencies** | P1-1 patterns; `npc_interactions`, `quests` |
+| **Size** | M |
+| **Acceptance** | Natural talk/accept/warn phrasing maps to existing handlers; wrong location → clarification; state changes only via engine. |
+| **Test layer** | Director + quest integration + one UI E2E |
+
+### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Roadmap forbids Phase 2 locations until Phase 2 skills land; Cellar is the only vertical free-text slice. |
+| **Missing player experience** | Same quality of free-text agency in the next story-critical room (e.g. Sunken Corridor or Market object). |
+| **Dependencies** | P1-1 |
+| **Size** | M per location |
+| **Acceptance** | 4–5 distinct player intents → distinct engine outcomes or concrete clarifications; screenshots under Playwright output (not dirty PR PNGs unless CI). |
+| **Test layer** | Unit + Mini App playpass |
+
+### P1-4 — Combat ↔ exploration continuity
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Combat deck strong; enter/exit combat from exploration works; distance/tactics strip recently hardened. |
+| **Missing player experience** | Flee/fail, re-engage, and post-combat scene chips feel like one world, not a mode switch that forgets context. |
+| **Dependencies** | P0 ScenePackage persistence |
+| **Size** | M |
+| **Acceptance** | Documented play path: explore → combat → flee/win → scene context + quest chips still correct after reload. |
+| **Test layer** | Combat + chapter E2E |
+
+### P1-5 — CS/EN interpretation parity for supported intents
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Cellar M1.3 improved CS; engine events still often EN; UI CS strong. |
+| **Missing player experience** | Same intent in CS or EN yields same mechanical outcome; player-facing rejects readable in active locale. |
+| **Dependencies** | P1-1 / P1-2 |
+| **Size** | S–M ongoing |
+| **Acceptance** | Paired CS/EN tests for each new intent map; no EN+CS splice in Lite skill prose. |
+| **Test layer** | Pytest localization + Lite narrator tests |
+
+---
+
+## P2 — Vizuální kvalita
+
+### P2-1 — Scene hierarchy readability (320–430 px)
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Scene context card, combat V2, character V2 exist; visual E2E suite green on #318. |
+| **Missing player experience** | Instant read of place, goal, HP/risk without hunting under More. |
+| **Dependencies** | Design reference in `design/direction.md` / fantasy refs — do not invent a second design system |
+| **Size** | M |
+| **Acceptance** | Responsive E2E + screenshots at 320/375/430; no layout overflow; Playwright only — Telegram WebView still manual. |
+| **Test layer** | E2E visual/responsive |
+
+### P2-2 — Location illustration quality (existing assets first)
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Some location art; not a full illustrated chapter. |
+| **Missing player experience** | Each major Chapter One node feels like a place, not a text wall. |
+| **Dependencies** | Art pipeline / assets — agent must not hallucinate binary assets |
+| **Size** | L (content) |
+| **Acceptance** | Nodes with art show consistently; missing art has intentional fallback; no broken image UI. |
+| **Test layer** | Visual smoke + manual review |
+
+### P2-3 — Physical Telegram WebView playtest protocol execution
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Protocols exist (`TELEGRAM_PHONE_QA.md`, Sprint 38). Android/iOS columns **NOT TESTED**. |
+| **Missing player experience** | Proof the Mini App works in real Telegram chrome (safe areas, keyboard, MainButton). |
+| **Dependencies** | Human device + bot URL; **not fully automatable** in Cloud Agent |
+| **Size** | S for agent prep / checklist update; M for human |
+| **Acceptance** | Filled Android + iOS rows with SHA; blockers filed into this backlog. |
+| **Test layer** | Manual WebView (agent prepares build notes only) |
+
+---
+
+## P3 — Alpha 1.0
+
+### P3-1 — Facilitator-led Chapter One playthrough without API helpers
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Engine can complete chapter; full UI-only Bell Warden path historically flaky / helper-assisted. |
+| **Missing player experience** | Finish the adventure as a player: decisions matter, ending visible, reload mid-run safe. |
+| **Dependencies** | P1 Open Intent slices + P0 integrity + green CI |
+| **Size** | L |
+| **Acceptance** | Logged playtest: create → chapter end → consequences; no `__e2e` / engine teleport; fun/clarity notes. |
+| **Test layer** | Extended E2E where honest + human playtest |
+
+### P3-2 — Closed alpha readiness pack
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Closed beta docs exist; Railway SHA unverified; device QA open. |
+| **Missing player experience** | Invite 10–15 players on Lite with known-good build. |
+| **Dependencies** | P3-1, Railway SHA confirm (ops), WebView PASS |
+| **Size** | M (ops + docs) |
+| **Acceptance** | Checklist: green CI SHA = Railway runtime SHA; Lite default; onboarding guide current; known issues listed. |
+| **Test layer** | Ops + CI + human |
+
+---
+
+## Explicit non-goals for nightly agents
+
+- GEN-1 / `CampaignBlueprint`
+- Second action engine or memory store
+- Automatic merge to `main` or production deploy
+- Billing settlement 37.4
+- Rewriting dirty `docs/pr-screenshots/**` from local Windows locks
+- “Documentation-only” nights with no player-facing delta

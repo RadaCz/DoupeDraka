@@ -2,13 +2,15 @@
 
 **Canonical snapshot:** read this file first for HEAD, CI, and milestone status. Other docs should link here instead of competing. Older sprint acceptance docs are **historical** unless they link here.
 
+**Nightly autonomous development:** rules in [`../AGENTS.md`](../AGENTS.md); live handoff in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) + [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md). Agent work branch: `agent/nightly-development` (never auto-merge to `main`).
+
 | Field | Value |
 |-------|--------|
-| **Primary branch** | **`main`** |
-| **Git `main` HEAD** | `4e337f9` — Open Intent M1.2 UI playproof |
-| **Working tree** | **Open Intent M1.3** Intent Quality & Czech Narration (uncommitted) — **not pushed** |
-| **Last remote CI on HEAD** | Tip CI on `4e337f9` — treat as **not assumed green** until re-checked; prior #314 fallen CTA fixed on M1.2. |
-| **Prior CI** | #311 @ `6b33230` (mid-reload E2E) failure; #310 @ `fc35315` failure; last known full green application CI historically @ earlier SHAs — **do not claim green on current tip** |
+| **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
+| **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
+| **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
+| **Last remote CI green** | **#318** @ `d660330` — **success** (all jobs) |
+| **Tip CI** | **#319** @ `e78e381` — verify live; do not assume green while `in_progress` |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
@@ -18,7 +20,8 @@
 
 ## Branch policy
 
-- **`main` is the only active development branch.**
+- **`main`** = stable baseline and intended Railway deploy source (confirm in Railway dashboard).
+- **`agent/nightly-development`** = autonomous nightly commits only; draft PR for human merge; never auto-merge.
 - Do not use `clean-main` (remote removed).
 
 ## Shipped on `main` (recent product)
@@ -28,23 +31,27 @@
 | Action Outcome + rejected visibility + chip priority + complete-ui | `9248f5f` | **ON MAIN** |
 | Lite NPC talk → ScenePackage interactions | `82d51d6` | **ON MAIN** |
 | Scene-aware Lite before talk passthrough | `fc35315` | **ON MAIN** |
-| Mid-adventure reload → continue via UI | `6b33230` | **ON MAIN** (local E2E verified; remote CI not green) |
-| Persistent Adventure Scene Context (Play) | `39bde6b` | **ON MAIN** — uses `character.scene_package`; collapsible card; screenshots under `docs/pr-screenshots/scene-context/` |
+| Mid-adventure reload → continue via UI | `6b33230` | **ON MAIN** |
+| Persistent Adventure Scene Context (Play) | `39bde6b` | **ON MAIN** |
+| Open Intent Cellar through M1.3 | `b3660a5`+ | **ON MAIN** |
+| E2E recovery + parallel CI suites | `1a63140` | **ON MAIN** |
+| combat_tactics on settings/list (visual metres) | `d660330` | **ON MAIN** — CI **#318 green** |
+| playtest-7 screenshot path guard | `e78e381` | **ON MAIN** — tip CI see #319 |
 
-## Working tree — Open Intent M1.3 (Intent Quality & Czech Narration)
+## Open Intent M1.3 (Intent Quality & Czech Narration) — shipped
 
-Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). Baseline main `4e337f9` (M1.2). **Do not start Phase 2 / other locations.**
+Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). **Phase 2 (general skill free-text) is the next product slice** — see nightly backlog P1-1.
 
 | Concern | Status |
 |---------|--------|
-| Czech listen/force without panel/deska wording | **PASS** (classify + engine + API) |
+| Czech listen/force without panel/deska wording | **PASS** (on main) |
 | Crack observation → listen-or-peek clarification | **PASS** |
-| Lite skill-check narration no EN+CS splice (`You try to zkusím…`) | **PASS** |
+| Lite skill-check narration no EN+CS splice | **PASS** |
 | Playwright Mini App UI playpass (composer) | **PASS** — `docs/pr-screenshots/open-intent-m13/` |
-| Playpass log | `reports/open-intent-m13-playpass.json` |
-| Full remote CI green / Telegram WebView | **NOT VERIFIED** |
+| CI #318 @ `d660330` | **GREEN** |
+| Telegram WebView | **NOT VERIFIED** |
 
-**Boundaries (unchanged):** engine owns mechanics; ScenePackage read-only; Lite offline; Normal propose-only + existing billing; **no** second action engine / Phase 2.
+**Boundaries (unchanged):** engine owns mechanics; ScenePackage read-only; Lite offline; Normal propose-only + existing billing; **no** second action engine.
 
 ## Adventure Director (product truth)
 
@@ -55,7 +62,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). B
 | **DM-4.1 / DM-4.2 / DM-4.3** | **IMPLEMENTED** |
 | **Integrated Gameplay Contract** | **ON MAIN** (`9248f5f`+) |
 | **Persistent Scene Context UI** | **ON MAIN** (`39bde6b`) |
-| **Open Intent — Cellar vertical slice** | **ON MAIN** through M1.2 (`4e337f9`); **M1.3 intent quality** in working tree |
+| **Open Intent — Cellar vertical slice** | **ON MAIN** through M1.3 |
 | **GEN-1 — Seed-based generation** | **NOT IMPLEMENTED** |
 
 ## Verification layers (do not conflate)
@@ -73,11 +80,11 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). B
 
 ## Confirmed code-level gaps (still open)
 
-1. **Uncanny Dodge:** frontend reaction chip without matching engine resolver — **UI/engine mismatch**.
-2. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
-3. **GEN-1:** no `CampaignBlueprint` in `app/`.
-4. **Open Intent beyond Cellar:** Chapter One–wide natural language still Phase 2–3 of the roadmap.
-5. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
+1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
+2. **GEN-1:** no `CampaignBlueprint` in `app/`.
+3. **Open Intent beyond Cellar:** general skill free-text (Phase 2) and Chapter One–wide NL (Phase 3) still open — nightly backlog P1-*.
+4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
+5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 
 ## Beta defaults
 
@@ -98,9 +105,9 @@ Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD
 
 ## Next operator actions
 
-1. Review Open Intent Cellar working tree; authorize commit/push when ready.
-2. Confirm CI #312 E2E fix lands green (heading selector + Scene Context).
-3. Confirm Railway deploy SHA matches intended `main` commit.
+1. Confirm tip CI #319 @ `e78e381` (or follow nightly state file).
+2. Confirm Railway deploys **`main` only** before enabling unattended nightly pushes ([`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md)).
+3. Enable Cursor Automation using [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) when ready.
 4. Physical WebView QA ([`SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
 5. Do **not** start GEN-1 until authorized.
 
