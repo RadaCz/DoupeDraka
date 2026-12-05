@@ -203,6 +203,33 @@ def test_settings_patch_updates_a_character(auth):
         ("hard", "grimdark", "comedy", False)
 
 
+def test_settings_patch_preserves_combat_tactics_when_in_combat(auth, monkeypatch):
+    """Locale sync PATCHes settings; response must not strip combat_tactics from clients."""
+    from app import api as api_module
+
+    monkeypatch.setattr(api_module, "e2e_hooks_enabled", lambda: True)
+    character = client.post("/characters/presets/skirmisher", headers=auth).json()
+    cid = character["id"]
+    combat = client.post(f"/characters/{cid}/__e2e/cellar-goblin-combat", headers=auth)
+    assert combat.status_code == 200
+    before = client.get(f"/characters/{cid}", headers=auth).json()
+    assert before.get("in_combat") is True
+    assert before.get("combat_tactics"), "GET must expose combat_tactics in combat"
+    patched = client.patch(
+        f"/characters/{cid}/settings",
+        json={"language": "cs"},
+        headers=auth,
+    )
+    assert patched.status_code == 200
+    body = patched.json()
+    assert body.get("in_combat") is True
+    assert body.get("combat_tactics"), "settings PATCH must return combat_tactics like GET"
+    assert body["combat_tactics"].get("distance_ft") == before["combat_tactics"].get("distance_ft")
+    listed = client.get("/characters", headers=auth).json()
+    row = next(item for item in listed if item["id"] == cid)
+    assert row.get("combat_tactics"), "list characters must include combat_tactics in combat"
+
+
 def test_settings_patch_rejects_unknown_values(auth):
     character = client.post("/characters/presets/healer", headers=auth).json()
     response = client.patch(

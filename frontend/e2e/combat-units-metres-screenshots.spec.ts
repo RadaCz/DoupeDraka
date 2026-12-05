@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -17,11 +17,13 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const OUT = resolve(REPO_ROOT, 'docs/pr-screenshots/combat-units-metres');
+const PR_SHOT_DIR = resolve(REPO_ROOT, 'docs/pr-screenshots/combat-units-metres');
 const WIDTHS = [320, 360, 375, 390, 430] as const;
 const ADVANCE_BTN = /^Advance\b|^Přiblížit|^Priblizit/i;
 
-test.describe.configure({ mode: 'serial' });
+// Viewport cases are independent (unique Telegram IDs + characters). Keep them
+// parallel-safe within one worker so one failure still diagnoses the rest.
+test.describe.configure({ mode: 'default' });
 
 function patchE2ECombatDistance(characterId: string, distanceFt: number) {
   const dbDir = process.env.E2E_DATABASE_DIRECTORY;
@@ -37,10 +39,18 @@ function patchE2ECombatDistance(characterId: string, distanceFt: number) {
   });
 }
 
+/** Avoid clobbering dirty local docs/pr-screenshots unless CI (or explicit) asks. */
+function shotPath(testInfo: { outputPath: (name: string) => string }, name: string) {
+  if (process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1') {
+    mkdirSync(PR_SHOT_DIR, { recursive: true });
+    return `${PR_SHOT_DIR}/${name}`;
+  }
+  return testInfo.outputPath(name);
+}
+
 for (const width of WIDTHS) {
   test(`combat units metres kobold ${width}px`, async ({ page, request }, testInfo) => {
     test.setTimeout(180_000);
-    mkdirSync(OUT, { recursive: true });
     const telegramId = E2E_TELEGRAM_ID.classIdentity + 50_000 + width;
     const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
     await page.setViewportSize({ width, height: 820 });
@@ -66,6 +76,20 @@ for (const width of WIDTHS) {
     await startCellarCombat(request, token, fighter.id, 'goblin scout');
     patchE2ECombatDistance(fighter.id, 60);
 
+    // Authoritative GET after DB patch — must already expose combat_tactics.
+    const afterPatch = await request.get(`${API}/characters/${fighter.id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    await expect(afterPatch).toBeOK();
+    const patchBody = await afterPatch.json() as {
+      in_combat?: boolean;
+      combat_distance_ft?: number;
+      combat_tactics?: { distance_ft?: number } | null;
+    };
+    expect(patchBody.in_combat, `width=${width} after patch`).toBe(true);
+    expect(patchBody.combat_distance_ft ?? patchBody.combat_tactics?.distance_ft).toBe(60);
+    expect(patchBody.combat_tactics?.distance_ft, `width=${width} tactics missing after patch`).toBe(60);
+
     await page.goto('/');
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
     await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
@@ -74,19 +98,23 @@ for (const width of WIDTHS) {
 
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
-    await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('18'));
+    // Locale sync PATCHes settings; strip must survive that hydration (not only first paint).
+    const tactics = combat.locator('.combat-tactics-strip');
+    await expect(tactics).toBeVisible({ timeout: 30_000 });
+    await expect(tactics).toContainText(csMetres('18'));
 
-    await combat.screenshot({ path: `${OUT}/kobold-18m-${width}px.png` });
+    await combat.screenshot({ path: shotPath(testInfo, `kobold-18m-${width}px.png`) });
 
     const advance = page.getByRole('button', { name: ADVANCE_BTN });
     const stream = playStreamResponse(page);
     await advance.click();
     await stream;
     await waitForGameScreenIdle(page);
-    await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('13,5'), { timeout: 20_000 });
-    await combat.screenshot({ path: `${OUT}/kobold-after-advance-${width}px.png` });
+    await expect(tactics).toContainText(csMetres('13,5'), { timeout: 20_000 });
+    const afterAdvance = shotPath(testInfo, `kobold-after-advance-${width}px.png`);
+    await combat.screenshot({ path: afterAdvance });
     await testInfo.attach(`kobold-metres-${width}px`, {
-      path: `${OUT}/kobold-after-advance-${width}px.png`,
+      path: afterAdvance,
       contentType: 'image/png',
     });
   });
@@ -94,7 +122,6 @@ for (const width of WIDTHS) {
 
 test('combat units metres paralyzed 375px (no movement row)', async ({ page, request }, testInfo) => {
   test.setTimeout(180_000);
-  mkdirSync(OUT, { recursive: true });
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.classIdentity + 51_375, { language_code: 'cs' });
   await page.setViewportSize({ width: 375, height: 820 });
   await mockTelegramWebApp(page, initData);
@@ -137,9 +164,10 @@ test('combat units metres paralyzed 375px (no movement row)', async ({ page, req
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
   const tactics = combat.locator('.combat-tactics-strip');
+  await expect(tactics).toBeVisible({ timeout: 30_000 });
   await expect(tactics).toContainText(csMetres('18'));
   await expect(tactics).not.toContainText(/Zbyva pohybu|Zbývá pohybu|Movement left/i);
-  const outfile = `${OUT}/paralyzed-no-movement-375px.png`;
+  const outfile = shotPath(testInfo, 'paralyzed-no-movement-375px.png');
   await combat.screenshot({ path: outfile });
   await testInfo.attach('paralyzed-metres', { path: outfile, contentType: 'image/png' });
 });

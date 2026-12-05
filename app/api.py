@@ -785,7 +785,11 @@ async def list_characters(user: User = Depends(get_user_by_token)) -> list[dict]
             .where(CharacterRecord.owner_id == user.id)
             .order_by(CharacterRecord.updated_at.desc(), CharacterRecord.id.desc())
         )
-        return [asdict(load_character_state(decode_character_state(record.payload))) for record in records]
+        # Same enrichment as GET-by-id — list payloads must include combat_tactics in combat.
+        return [
+            character_api_payload(load_character_state(decode_character_state(record.payload)))
+            for record in records
+        ]
 
 @app.get("/characters/{character_id}/events")
 async def list_character_events(
@@ -1068,7 +1072,9 @@ async def update_settings(character_id: str, request: CharacterSettings, user: U
             raise HTTPException(409, "Character changed while saving settings; retry")
         await session.commit()
     logger.info(f"Settings updated for character {character_id}")
-    return asdict(character)
+    # Must match GET/action enrichment — raw asdict omits combat_tactics and ScenePackage,
+    # and clients apply this payload via updateCharacter (would blank the tactics strip).
+    return character_api_payload(character)
 
 @app.post("/characters/{character_id}/actions", response_model=ActionResponse)
 @limiter.limit(get_settings().action_rate_limit)
