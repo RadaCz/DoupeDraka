@@ -12,16 +12,18 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Tip CI** | [#319](https://github.com/RadaCz/DoupeDraka/actions/runs/47573953306) — **`in_progress` at authoring** — do **not** mark tip green until conclusion is `success` |
 | **Active development branch** | `agent/nightly-development` |
 | **Branch base** | `main` @ `e78e381` (includes green `d660330` + playtest-7 fix) |
-| **Last completed nightly task** | _(none yet — infrastructure prep only)_ |
-| **Current in-progress task** | _(idle)_ |
+| **Last completed nightly task** | Infrastructure: nightly docs + CI branch trigger + `nightly-game-dev` subagent (not a gameplay slice) |
+| **Current in-progress task** | _(idle — automation not enabled yet)_ |
 | **Next priority tasks** | See below |
+| **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
 ## Next priority tasks (ordered)
 
-1. **P0-1** — Confirm tip CI #319 @ `e78e381` (or fix if red). No product work until tip honesty is known.
-2. **P1-1** — Open Intent Phase 2 vertical slice: natural CS/EN skill intents → existing `skill_check` at one engine-backed location (recommended first nightly product task once P0-1 is green).
-3. **P0-2** — Harden clarification/rejected no-mutation proofs if gaps appear during P1-1.
-4. **P1-2** — NPC/quest natural language slice outside Cellar.
+1. **Human gate** — Confirm Railway deploys **`main` only**; enable Cursor Automation only after review (see setup doc).
+2. **P0-1** — Confirm tip CI green on current `main` / nightly base before product push nights.
+3. **Open Intent Phase 2 (P1-1)** — First autonomous product task: CS/EN skill free-text → existing `skill_check` in one non-Cellar engine-backed location + Mini App playpass + green CI.
+4. **Open Intent Phase 3 (P1-2)** — NPC natural language slice.
+5. Continuity / combat↔explore / visual system / Alpha per backlog order.
 
 ## Known blockers
 

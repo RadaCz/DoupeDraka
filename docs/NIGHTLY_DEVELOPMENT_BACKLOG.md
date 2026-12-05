@@ -6,7 +6,20 @@
 
 **Baseline tip (main):** `e78e381`  
 **Last fully green CI:** run **#318** @ `d660330` (all jobs success)  
-**Tip CI:** run **#319** @ `e78e381` was `in_progress` at backlog authoring — do not treat tip as green until #319 completes success.
+**Nightly branch:** `agent/nightly-development`  
+**Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
+**Canonical agent prompt:** `docs/NIGHTLY_AGENT_PROMPT.md` + `.cursor/agents/nightly-game-dev.md`
+
+### Active product order (nightly)
+
+1. Open Intent Phase 2 — skill free-text beyond Cellar (P1-1 below)  
+2. Open Intent Phase 3 — NPC / relationships (P1-2)  
+3. World continuity (P1 / P2 continuity items)  
+4. Combat ↔ exploration continuity (P1-4)  
+5. Fantasy Mini App visual system (P2 visual + reference art)  
+6. Alpha 1.0 (P3)
+
+Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.
 
 ---
 

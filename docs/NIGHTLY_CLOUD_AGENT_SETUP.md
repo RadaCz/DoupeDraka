@@ -96,15 +96,30 @@ These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 4. Install toolchain per §1 (snapshot or setup script).
 5. Inject **only** non-prod secrets if needed (e.g. `GH_TOKEN` / `GITHUB_TOKEN` for push + Actions). Never paste Railway prod URLs/passwords.
 
-### 5.2 Automation schedule
+### 5.2 Automation schedule (recommended — review before enable)
 
-1. Open **Cursor Automations** (Agents Window — use `/automate` skill or Automations editor).
-2. Create automation e.g. **“DoupeDraka Nightly”**.
-3. Trigger: schedule (suggested window: local night, once per 24h).
-4. Tools: git + terminal + GitHub (`gh` or API). No production deploy tools.
-5. Instructions: paste / `@` the committed prompt file `docs/NIGHTLY_AGENT_PROMPT.md` and require reading `AGENTS.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md` first.
-6. Concurrency: **max 1** run; if a run is still active, skip the next schedule.
-7. Save. Do **not** enable until Railway branch filter is confirmed (§4).
+| Setting | Value |
+|---------|--------|
+| Name | DoupeDraka Nightly Game Dev |
+| Trigger | Schedule — 1× daily at night (e.g. cron `0 2 * * *` in your local intent; confirm timezone in editor) |
+| Concurrency | **1** (skip if previous run still active) |
+| Repository | `RadaCz/DoupeDraka` |
+| Checkout branch | `agent/nightly-development` |
+| Instructions | Body of `docs/NIGHTLY_AGENT_PROMPT.md` + project subagent `.cursor/agents/nightly-game-dev.md` |
+| Memory | On (read/write nightly state/backlog) |
+| GitHub | Push to nightly branch, create/update **draft** PR, read Actions |
+| Auto-merge | **Off** |
+| Production deploy | **Forbidden** |
+| Railway / prod `BOT_TOKEN` | **Do not pass** |
+
+Steps:
+
+1. Open **Cursor Automations** (Agents Window).
+2. Create automation with the table above.
+3. Tools: cloud agent + repo git + GitHub Actions read/push. No deploy tools.
+4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical) and require startup reads of `AGENTS.md` + nightly state/backlog.
+5. Concurrency: **max 1**.
+6. **Do not enable** until Railway §4 is confirmed and a human approves the draft config.
 
 ### 5.3 Preventing concurrent nightlies
 
