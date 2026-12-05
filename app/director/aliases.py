@@ -155,6 +155,28 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.follow_waterway",
+        (
+            re.compile(r"travel to The Underground River", re.I),
+            re.compile(
+                r"(?:follow|sleduj|jdi).{0,32}(?:waterway|vodní|vodni|current|proud).{0,40}"
+                r"(?:river|řek|rek)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "river.travel_crypt",
+        (
+            re.compile(r"travel to The Forgotten Crypt", re.I),
+            re.compile(
+                r"(?:take|use|vezmi|použij|pouzij).{0,24}(?:ferry|secured|zajist).{0,40}"
+                r"(?:crypt|krypt)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "market.confront_ledger",
         (
             re.compile(r"confront nib with the bandit ledger", re.I),

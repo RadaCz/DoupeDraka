@@ -37,8 +37,9 @@
 
 | P1 change | Engine | Player effect |
 |-----------|--------|----------------|
-| **Waterway hazard once** | Pattern `try_vault_hazard`: CON or DEX save on `listen` after `heard_waterway_danger` | Failure: 1d4 damage + `corridor_stalker_spooked` (disadvantage on next D6=1 encounter only). Success: `stalker_trail_found` → UI chip “Follow the disturbance toward the shrine”. |
-| **Mara branch** | `resolve_npc_talk` | If `bandit_shrine_evidence`, Mara mentions bandits using the corridor — **does not spawn fight**. |
+| **Waterway hazard once** | Pattern `try_vault_hazard`: CON or DEX save on `listen` after `heard_waterway_danger` | Failure: 1d4 damage + `corridor_stalker_spooked` (disadvantage on next D6=1 encounter only). Success: `stalker_trail_found` → UI chip “Follow the disturbance toward the shrine”. **Still planned (D7).** |
+| **Mara waterway thread (DM-4.1)** | `npc_interactions` + ScenePackage | Warning → `corridor.follow_waterway` → River challenge → Mara acknowledges secured/slipped. **Implemented.** |
+| **Mara branch** | `resolve_npc_talk` | If `bandit_shrine_evidence`, Mara mentions bandits using the corridor — **does not spawn fight**. **Implemented.** |
 
 ---
 
@@ -114,6 +115,7 @@
 | P0 change | Engine | Player effect |
 |-----------|--------|----------------|
 | **Crossing challenge** | New `try_river_crossing` called like `try_skill_challenge` | After clue or Hermit bg: (A) Athletics DC 13 wade; (B) DEX DC 14 balance on chain; (C) use **rope** (future) or **Echo shard** resonance to part water — **C** only if shard held. Failure: 1d6 damage + washed to Cellar **or** stay with ½ HP (pick one in implementation). Success: `river_crossed_safely` → faster travel chip to Crypt. |
+| **Shipped path (Pass 1B + DM-4.1)** | `try_river_chain_secure` | Single Athletics DC 13 secure after chain inspect; fail slips once (no combat); success → `river_chain_secured` + Crypt travel chip + Mara acknowledgement. Multi-path wade/DEX/shard **still planned**. |
 
 ---
 
@@ -316,5 +318,20 @@ Reason: Smallest diff, immediately makes **choices feel real**, uses existing mo
 - Full dialogue trees (>2 branches per NPC per location)
 
 ---
+
+---
+
+## 12. Implementation status — Mara waterway thread (DM-4.1)
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Mara warning (`mara_warned` / `heard_waterway_danger`) | **Implemented** | Talk or listen; Campaign Memory fact; not re-discovered as new |
+| Corridor → River guidance chip | **Implemented** | `corridor.follow_waterway` after warning until chain secured |
+| River chain inspect + Athletics secure | **Implemented** (Pass 1B) | DC 13; failure sets `river_chain_slipped` once; no combat |
+| Success payoff (secured ferry → Crypt travel chip) | **Implemented** | `river.travel_crypt`; Mara + ScenePackage acknowledge |
+| Mara return acknowledgement of secured / slipped | **Implemented** | Engine talk lines from authoritative flags |
+| Campaign Memory facts for river outcomes | **Implemented** | `challenge:river:ferry_chain_*` via existing schema |
+| Corridor waterway save (D7 stalker hazard) | **Still planned** | Optional CON/DEX once — not in DM-4.1 |
+| Multi-path river crossing (wade / balance / shard) | **Partial / superseded** | Design §2.9 broader options; Pass 1B + DM-4.1 ship single Athletics chain path |
 
 *Design document ends. Implementation requires explicit approval per master task §12.*

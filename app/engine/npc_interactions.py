@@ -51,6 +51,26 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
     return lines
 
 
+def _mara_waterway_outcome_lines(flags: dict[str, bool]) -> list[str]:
+    """State-aware Mara lines after the player has already heard her warning."""
+    from .discoveries import FLAG_RIVER_CHAIN_SECURED, FLAG_RIVER_CHAIN_SLIPPED
+
+    if flags.get(FLAG_RIVER_CHAIN_SECURED):
+        return [
+            "Mara's lantern dips toward the black water. "
+            "She heard the ferry line hold — the Underground River crossing is yours to use toward the Forgotten Crypt.",
+        ]
+    if flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+        return [
+            "Mara glances at your wet boots. "
+            "She knows the ferry chain still fought you — the current will not wait forever for another try.",
+        ]
+    return [
+        "Mara adjusts her lantern. She already warned you about the waterway.",
+        "If you mean to face what follows the current, follow it into the Underground River and secure the broken ferry.",
+    ]
+
+
 def _caldus_bandit_ledger_talk(action: str) -> bool:
     folded = re.sub(r"\s+", " ", action.casefold()).strip()
     if "ledger" in folded:
@@ -251,7 +271,7 @@ def resolve_npc_talk(
 
     if npc_id == "mara":
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
-            lines = ["Mara adjusts her lantern. She already warned you about the waterway."]
+            lines = _mara_waterway_outcome_lines(flags)
             lines.extend(_mara_followup_lines(flags))
             return TurnResult(
                 action,
@@ -267,7 +287,8 @@ def resolve_npc_talk(
         return TurnResult(
             action,
             [
-                "Mara lowers her voice: something tracks the flooded corridor. Tread carefully toward the shrine light.",
+                "Mara lowers her voice: something tracks the flooded corridor. "
+                "Follow the current into the Underground River if you mean to see what dragged the ferry chain.",
                 "New discovery: Danger follows the waterway.",
             ],
             True,

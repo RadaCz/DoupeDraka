@@ -117,12 +117,12 @@
 | **Why go** | Reach shrine, vault (gated), river, cellar |
 | **Discoveries** | Track → `shrine_trail_noted`; clue → brass token text |
 | **NPC** | **Mara** — `resolve_npc_talk` or `listen`/`try_focused_inspect` → `mara_warned`, `heard_waterway_danger` (`npc_interactions.py`, `discoveries.py`) |
-| **Actions** | Talk Mara, inspect waterway, travel, D6 |
-| **Skill checks** | None dedicated |
+| **Actions** | Talk Mara, inspect waterway, **follow waterway → River** (DM-4.1), travel, D6 |
+| **Skill checks** | None in Corridor; river Athletics lives at Underground River |
 | **Combat** | kobold, goblin, wolf, skeleton, ghoul, shadow |
 | **Rewards** | One-time gp/clues; **Folk Hero** bg at corridor (`background_features.py` → Mara bond flags) |
-| **Quest** | Transit to shrine quest |
-| **Revisit** | Mara lines repeat after `mara_warned` |
+| **Quest** | Transit to shrine quest; optional waterway side thread |
+| **Revisit** | Mara acknowledges `river_chain_secured` / `river_chain_slipped` (DM-4.1); bandit/panel follow-ups unchanged |
 | **Failure** | Standard combat defeat |
 
 | Score | Value | Reason |
@@ -292,22 +292,22 @@
 
 | Dimension | Evidence |
 |-----------|----------|
-| **Story role** | Flavor connector Crypt ↔ Corridor |
-| **Why go** | Shortcut geography; Hermit background only |
-| **Discoveries** | D6 track/clue; Hermit feature auto-sets river clue flag |
-| **NPC** | None |
-| **Puzzles** | **None** — broken ferry is text only (`locations.clue_discovery`) |
+| **Story role** | Flavor connector Crypt ↔ Corridor; **DM-4.1 ferry challenge** |
+| **Why go** | Follow Mara's waterway warning; secure broken ferry; Crypt travel chip when secured |
+| **Discoveries** | Focused inspect chain → clue; Hermit bg may auto-set river clue |
+| **NPC** | None on-site; Mara at Corridor acknowledges outcomes |
+| **Puzzles** | **Athletics DC 13 secure ferry** (`try_river_chain_secure`) — success `river_chain_secured`, first fail `river_chain_slipped` (no combat) |
 | **Combat** | kobold, ghoul, skeleton, orc, giant_spider |
-| **Rewards** | One-time gp/clue |
+| **Rewards** | One-time gp/clue; secured crossing unlocks Crypt travel suggestion |
 
 | Score | Value | Reason |
 |-------|-------|--------|
-| Gameplay | 1 | Transit + D6 |
-| Exploration | 1 | No mechanics beyond Hermit bg |
-| Story | 2 | Atmosphere beat |
-| Agency | 1 | Travel only |
-| Replay | 1 | |
-| Reward | 1 | |
+| Gameplay | 3 | Focused inspect + skill challenge + travel payoff |
+| Exploration | 3 | Object-focused chain path |
+| Story | 3 | Ties Mara warning to river consequence |
+| Agency | 3 | Secure / retry / return to Mara |
+| Replay | 2 | Idempotent secure; slip once |
+| Reward | 2 | Crypt route chip + Mara acknowledgement |
 
 ---
 
@@ -317,7 +317,7 @@
 |-----|------|--------------|-------------------|-------------------|
 | Caldus | Shrine | accept / return / vault reveal | `bell_*`, `vault_*` | `npc_presence.py` personality blocks |
 | Nib | Market | ask bell (gated) | `bell_market_rumor` softens talk | yes |
-| Mara | Corridor | warn waterway | `mara_warned` | yes |
+| Mara | Corridor | warn waterway | `mara_warned`, `river_chain_secured` / `river_chain_slipped` (DM-4.1) | yes |
 
 **Gap:** No engine reactions to `mc_*`, `bandit_shrine_evidence`, `cellar_panel_marked`, `mc_freed_prisoner`.
 
@@ -388,7 +388,7 @@ Resolution: `try_moral_choice` in `resolve_action` **or** prompt on explore (`mo
 | Exploration skill checks (generic) | **Missing** | dead helpers in `service.py` |
 | Echo shard / ledger use | **Missing** | inventory flavor |
 | Bell Warden phases / setup payoff | **Missing** | single template fight |
-| Underground River puzzle | **Missing** | text only |
+| Underground River puzzle | **Implemented (DM-4.1 / Pass 1B)** | Athletics ferry secure + Mara payoff |
 | Cellar hidden passage | **Missing** | flag `cellar_panel_marked` unused |
 | NPC dialogue trees | **Partial** | 3–5 lines per state |
 

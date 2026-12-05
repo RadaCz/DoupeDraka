@@ -394,7 +394,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
-        if not flags.get("mara_warned"):
+        if not flags.get("mara_warned") and not flags.get("heard_waterway_danger"):
             out.append(
                 interaction_to_dict(
                     interaction_id="corridor.listen_water",
@@ -403,6 +403,22 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="listen to the water",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
+        elif not flags.get(FLAG_RIVER_CHAIN_SECURED):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.follow_waterway",
+                    label="Follow the waterway to the Underground River",
+                    category="travel",
+                    suggested_action_text="travel to The Underground River",
+                    preconditions={
+                        "quest_flags_any": ["mara_warned", "heard_waterway_danger"],
+                        "quest_flags_absent": [FLAG_RIVER_CHAIN_SECURED],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Follow Mara's warning downstream to the broken ferry.",
                 )
             )
         out.append(_survey_ix(loc))
@@ -435,6 +451,21 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
                     requires_roll=True,
                     outcomes_summary=f"Athletics DC 13; failure is slippery but does not start combat.",
+                )
+            )
+        else:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.travel_crypt",
+                    label="Take the secured ferry toward the Forgotten Crypt",
+                    category="travel",
+                    suggested_action_text="travel to The Forgotten Crypt",
+                    preconditions={
+                        "quest_flags_required": [FLAG_RIVER_CHAIN_SECURED],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="The lashed ferry line makes the crypt route usable.",
                 )
             )
         out.append(_survey_ix(loc))
@@ -575,8 +606,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
         facts.append("Mara keeps a lantern moving along the flooded stones.")
         if flags.get(track_flag(location_slug(CORRIDOR))):
             facts.append("Wet footprints lead toward the shrine doors.")
-        if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
-            facts.append("Something dangerous follows the waterway here.")
+        if flags.get(FLAG_RIVER_CHAIN_SECURED):
+            facts.append(
+                "Mara knows the Underground River ferry holds — the waterway warning is answered."
+            )
+        elif flags.get("mara_warned") or flags.get("heard_waterway_danger"):
+            facts.append(
+                "Something dangerous follows the waterway toward the Underground River."
+            )
+            if flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+                facts.append("The ferry chain already slipped once — Mara is waiting for news.")
     elif character.location == SHRINE:
         if flags.get("bell_quest_complete"):
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
@@ -754,7 +793,12 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "display_name": "Mara",
                 "role": "scavenger",
                 "talk_available": True,
-                "talk_action_hint": "talk to Mara",
+                "talk_action_hint": (
+                    "talk to Mara about the river crossing"
+                    if character.quest_flags.get(FLAG_RIVER_CHAIN_SECURED)
+                    or character.quest_flags.get(FLAG_RIVER_CHAIN_SLIPPED)
+                    else "talk to Mara"
+                ),
             }
         )
     return npcs

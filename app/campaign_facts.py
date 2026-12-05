@@ -151,7 +151,29 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="mara",
             predicate="warned_hero_about_stalker",
             object_value="flooded_corridor",
-            scene_locations=("The Sunken Corridor",),
+            scene_locations=("The Sunken Corridor", "The Underground River"),
+        ),
+    ),
+    (
+        "river_chain_secured",
+        CampaignFact(
+            fact_id="challenge:river:ferry_chain_secured",
+            kind="skill_challenge",
+            subject_id="mara",
+            predicate="hero_secured_ferry_chain",
+            object_value="underground_river_crossing",
+            scene_locations=("The Sunken Corridor", "The Underground River", "The Forgotten Crypt"),
+        ),
+    ),
+    (
+        "river_chain_slipped",
+        CampaignFact(
+            fact_id="challenge:river:ferry_chain_slipped",
+            kind="skill_challenge",
+            subject_id="mara",
+            predicate="hero_slipped_securing_ferry_chain",
+            object_value="underground_river_crossing",
+            scene_locations=("The Sunken Corridor", "The Underground River"),
         ),
     ),
 )
@@ -172,6 +194,12 @@ _RECALL_LINES: dict[str, str] = {
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
     "warning:mara:waterway_danger": "Mara already warned you about something stalking the waterway.",
+    "challenge:river:ferry_chain_secured": (
+        "You secured the Underground River ferry chain — Mara knows the crossing holds."
+    ),
+    "challenge:river:ferry_chain_slipped": (
+        "The ferry chain slipped when you tried to secure it — Mara noticed your wet boots."
+    ),
 }
 
 

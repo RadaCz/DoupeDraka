@@ -164,20 +164,32 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
         )
 
     if loc == "The Sunken Corridor" and ("listen" in folded or "water" in folded or "mara" in folded):
-        if flags.get("mara_warned"):
-            return TurnResult(
-                action,
-                ["The waterway still murmurs; Mara has already warned you what follows it."],
-                False,
-                costs_adventure_mana=False,
-            )
+        if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
+            if flags.get(FLAG_RIVER_CHAIN_SECURED):
+                line = (
+                    "The waterway still murmurs, but the crossing below holds — you already secured the ferry chain."
+                )
+            elif flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+                line = (
+                    "The current still tugs downstream toward the Underground River. "
+                    "The ferry chain slipped once; it still needs a secure knot."
+                )
+            else:
+                line = (
+                    "The waterway still murmurs; Mara has already warned you what follows it. "
+                    "Follow the current into the Underground River if you mean to face the broken ferry."
+                )
+            return TurnResult(action, [line], False, costs_adventure_mana=False)
         flags["mara_warned"] = True
         flags["heard_waterway_danger"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, "mara_warned")
         return TurnResult(
             action,
             [
                 "New discovery: Something heavy sloshes against the stones downstream.",
-                "Mara's warning rings true — danger follows the waterway.",
+                "Mara's warning rings true — danger follows the waterway toward the Underground River.",
             ],
             True,
             costs_adventure_mana=False,
@@ -347,14 +359,18 @@ def try_river_chain_secure(
             False,
             costs_adventure_mana=False,
         )
+    from app.campaign_facts import record_fact_for_quest_flag
+
     roll, success, _detail = engine.skill_check(character, "Athletics", RIVER_CHAIN_ATHLETICS_DC)
     if success:
         flags[FLAG_RIVER_CHAIN_SECURED] = True
+        record_fact_for_quest_flag(character, FLAG_RIVER_CHAIN_SECURED)
         return TurnResult(
             action,
             [
                 f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — success.",
                 "You lash the chain to a cracked pillar. The current still whispers, but the ferry line holds.",
+                "The secured crossing opens a safer path toward the Forgotten Crypt — Mara will want to hear this.",
             ],
             True,
             costs_adventure_mana=False,
@@ -362,11 +378,13 @@ def try_river_chain_secure(
     first_slip = not flags.get(FLAG_RIVER_CHAIN_SLIPPED)
     if first_slip:
         flags[FLAG_RIVER_CHAIN_SLIPPED] = True
+        record_fact_for_quest_flag(character, FLAG_RIVER_CHAIN_SLIPPED)
     return TurnResult(
         action,
         [
             f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — failure.",
             "Your knot slips in the wet dark. You pull back soaked and shaken — the chain is still loose in the current.",
+            "You can try again, or return to Mara with the unfinished work.",
         ],
         first_slip,
         costs_adventure_mana=False,
