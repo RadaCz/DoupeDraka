@@ -5,15 +5,15 @@
 | Field | Value |
 |-------|--------|
 | **Primary branch** | **`main`** |
-| **Git `main` HEAD** | `caaf903` — Open Intent Cellar M1 |
-| **Working tree** | **Open Intent M1.1** regression fixes (uncommitted) + unrelated dirty PR screenshots — **not pushed** |
-| **Last remote CI on HEAD** | [#313](https://github.com/RadaCz/DoupeDraka/actions) @ `caaf903` — backend regressions in `test_cellar_panel` (Lite pry→force, Normal fake-id). **M1.1 fixes in working tree**; remote green **not yet re-verified**. |
+| **Git `main` HEAD** | `a61c695` — Open Intent M1.1 stabilize |
+| **Working tree** | **Open Intent M1.2** UI playproof + fallen E2E selector fix (uncommitted) + unrelated dirty PR screenshots — **not pushed** |
+| **Last remote CI on HEAD** | [#314](https://github.com/RadaCz/DoupeDraka/actions) @ `a61c695` — backend/frontend/DB green; E2E failed on `fallen.spec.ts` hub CTA. **Local fix + phases 1–3 PASS**; remote re-run **not yet verified**. |
 | **Prior CI** | #311 @ `6b33230` (mid-reload E2E) failure; #310 @ `fc35315` failure; last known full green application CI historically @ earlier SHAs — **do not claim green on current tip** |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
 | **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) |
-| **Player playtest** | **PARTIAL** — local ASGI API CS free-text Cellar playpass (M1.1); physical Telegram / facilitator **NOT TESTED** |
+| **Player playtest** | **PARTIAL** — Playwright Mini App Open Intent UI playpass (M1.2) + API playpass (M1.1); Telegram WebView / human fun rating **NOT TESTED** |
 | **Normal provider / billing smoke** | **NOT TESTED** on production-like hosting |
 
 ## Branch policy
@@ -31,19 +31,17 @@
 | Mid-adventure reload → continue via UI | `6b33230` | **ON MAIN** (local E2E verified; remote CI not green) |
 | Persistent Adventure Scene Context (Play) | `39bde6b` | **ON MAIN** — uses `character.scene_package`; collapsible card; screenshots under `docs/pr-screenshots/scene-context/` |
 
-## Working tree — Open Intent M1.1 (stabilize)
+## Working tree — Open Intent M1.2 (UI player proof)
 
-Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). M1 shipped on `caaf903`.
+Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). M1+M1.1 on `a61c695`.
 
 | Concern | Status |
 |---------|--------|
-| CI #313 `test_lite_maps_cellar_phrases` (bare pry → force) | **FIXED** locally |
-| CI #313 `test_normal_maps_only_allowed_interaction` | **FIXED** locally (no bare-open bind; Normal upgrades soft narrative) |
-| Lite pry/force/tool honesty | **FIXED** locally |
-| Validator approach / target / item honesty | **FIXED** locally |
-| Related backend pytest | **PASS** locally (104) |
-| Local ASGI API CS playpass | **DONE** (no seeded flags/inventory) |
-| Full remote CI / Telegram WebView / closed-beta READY | **NOT VERIFIED** |
+| CI #314 `fallen.spec.ts` Continue-to-revive CTA | **FIXED** locally |
+| Local E2E phases 1–3 (first-session, chapter-one-quest, fallen) | **PASS** |
+| Playwright Open Intent Cellar UI playpass (composer, no seeding) | **PASS** — screenshots `docs/pr-screenshots/open-intent-m12/` |
+| Playpass log | `reports/open-intent-m12-playpass.json` |
+| Full remote CI green / Telegram WebView | **NOT VERIFIED** |
 
 **Boundaries (unchanged):** engine owns mechanics; ScenePackage read-only; Lite offline; Normal propose-only + existing billing; **no** second action engine.
 
@@ -56,7 +54,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). M
 | **DM-4.1 / DM-4.2 / DM-4.3** | **IMPLEMENTED** |
 | **Integrated Gameplay Contract** | **ON MAIN** (`9248f5f`+) |
 | **Persistent Scene Context UI** | **ON MAIN** (`39bde6b`) |
-| **Open Intent — Cellar vertical slice** | **ON MAIN** (`caaf903`); **M1.1 stabilize** in working tree |
+| **Open Intent — Cellar vertical slice** | **ON MAIN** (`a61c695`); **M1.2 UI proof** in working tree |
 | **GEN-1 — Seed-based generation** | **NOT IMPLEMENTED** |
 
 ## Verification layers (do not conflate)

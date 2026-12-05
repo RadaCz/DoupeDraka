@@ -17,7 +17,8 @@
 | Mid-adventure reload UI proof | `6b33230` | **DONE** locally; remote CI not green |
 | Persistent Scene Context (Play) | `39bde6b` | **DONE** on `main`; CI #312 E2E red (heading fix in WT) |
 | **Open Intent M1 — Whispering Cellar** | `caaf903` | **DONE** on `main` (CI #313 Lite/Normal regressions) |
-| **Open Intent M1.1 — stabilize + playpass** | working tree | **IN PROGRESS** — pry/force split, Normal soft-upgrade, validator honesty, local API playpass |
+| **Open Intent M1.1 — stabilize** | `a61c695` | **DONE** on `main` |
+| **Open Intent M1.2 — UI player proof** | working tree | **IN PROGRESS** — fallen CTA fix; Playwright Cellar composer playpass + screenshots |
 | Open Intent M2 — general skills | — | **NOT STARTED** |
 | Open Intent M3 — Chapter One–wide NL | — | **NOT STARTED** |
 | GEN-1 Seed-based adventures | — | **NOT IMPLEMENTED** (`CampaignBlueprint` absent) |

@@ -34,6 +34,7 @@ const DEDICATED_SMOKE_IGNORE = [
   '**/combat-units-metres-screenshots.spec.ts',
   '**/combat-tiles-320-screenshots.spec.ts',
   '**/adventure-chronicle-screenshots.spec.ts',
+  '**/open-intent-cellar-ui-playpass.spec.ts',
   '**/visual-baseline.spec.ts',
 ];
 
@@ -60,6 +61,8 @@ export default defineConfig({
             '**/chapter-one-complete-ui.spec.ts',
             '**/bell-warden-ui.spec.ts',
             '**/fallen.spec.ts',
+            // Opt-in Open Intent UI playpass (not in required FULL_SUITE_PHASES).
+            '**/open-intent-cellar-ui-playpass.spec.ts',
           ],
           // Per-spec budgets are enforced by run-tests.mjs.
           timeout: 720_000,

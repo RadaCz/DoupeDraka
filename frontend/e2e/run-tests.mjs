@@ -33,6 +33,8 @@ const DEDICATED_SPECS = {
   combatUnitsMetresScreenshots: 'e2e/combat-units-metres-screenshots.spec.ts',
   combatTiles320Screenshots: 'e2e/combat-tiles-320-screenshots.spec.ts',
   adventureChronicleScreenshots: 'e2e/adventure-chronicle-screenshots.spec.ts',
+  /** Manual/local Open Intent UI playpass — not part of required CI matrix. */
+  openIntentCellarUi: 'e2e/open-intent-cellar-ui-playpass.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -66,6 +68,7 @@ const PHASE_TIMEOUT_MS = {
   'e2e/adventure-chronicle-nib-discount.spec.ts': 300_000,
   'e2e/nib-ledger-bargain.spec.ts': 300_000,
   'e2e/cellar-panel-puzzle.spec.ts': 240_000,
+  [DEDICATED_SPECS.openIntentCellarUi]: 420_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
   [DEDICATED_SPECS.adventureChronicleScreenshots]: 240_000,

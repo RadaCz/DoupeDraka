@@ -33,8 +33,10 @@ test('defeat recovery: fallen modal, revive, positive HP, playable UI', async ({
 
   await page.reload();
   await expect(page.getByRole('heading', { name: /Welcome back, Fallen E2E|Vítej zpět, Fallen E2E/i })).toBeVisible();
-  // Overview must not pretend a fallen hero can "continue" as if alive.
-  const hubCta = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu|Continue adventure|Pokračovat/i });
+  // Hub CTA for fallen heroes is "Continue to revive" (not "Continue adventure").
+  const hubCta = page.getByRole('button', {
+    name: /Continue to revive|Přejít k obnovení|Revive hero|Obnovit hrdinu/i,
+  });
   await expect(hubCta).toBeVisible();
   await hubCta.click();
   await expect(page.getByRole('heading', { name: /You have fallen|Padl jsi/i })).toBeVisible();

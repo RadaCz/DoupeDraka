@@ -1,11 +1,16 @@
 # Changelog
 
-## Unreleased — Open Intent M1.1 stabilize (working tree)
+## Unreleased — Open Intent M1.2 UI playproof (working tree)
+
+- **E2E:** `fallen.spec.ts` hub CTA matches `Continue to revive` / `Přejít k obnovení` (CI #314).
+- **UI playpass:** Playwright Mini App Rogue wizard → composer free text in Whispering Cellar; real screenshots under `docs/pr-screenshots/open-intent-m12/`; log `reports/open-intent-m12-playpass.json`.
+- Opt-in spec `frontend/e2e/open-intent-cellar-ui-playpass.spec.ts` (not in required FULL_SUITE phases). No commit yet.
+
+## Released on `main` — Open Intent M1.1 stabilize (`a61c695`, 2026-12-05)
 
 - **Lite pry/force split:** bare “pry/vypáčit” → `cellar.panel_force`; explicit tool pry → dex path; missing claimed tool → unsupported; bare “open the wall” no longer binds the panel.
-- **Normal:** soft Lite `narrative_only` may be upgraded by propose-only LLM; provider failure keeps Lite. Same engine resolver afterward.
+- **Normal:** soft Lite `narrative_only` may be upgraded by propose-only LLM; provider failure keeps Lite.
 - **Validator:** drops unknown approaches / foreign target refs / unowned `item_reference`.
-- **Local API playpass (rogue, CS free text):** inspect → listen → negation → support → force pry → tool pry; fighter tool-less pry rejected; reload keeps marked panel. No commit yet.
 
 ## Released on `main` — Open Intent Milestone 1 (`caaf903`, 2026-12-05)
 
