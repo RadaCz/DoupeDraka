@@ -305,6 +305,10 @@ def try_river_echo_shard(
         return None
     if not (using or parting or "resonate" in folded):
         return None
+    from .intent import keyword_family_refused
+
+    if keyword_family_refused(folded, "shard"):
+        return None
 
     flags = character.quest_flags
     slug = location_slug("The Underground River")

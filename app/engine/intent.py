@@ -72,7 +72,24 @@ TALK_PATTERN = re.compile(
     r"\b(talk|speak|ask|show|explain|tell|mluv|mluvit|zeptej|promluv|předlož|predloz)\b",
     re.IGNORECASE,
 )
-DEFEND_PATTERN = re.compile(r"\b(dodge|defend|brace|on guard|guard up|uhni|bran)\b", re.IGNORECASE)
+UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
+DEFEND_PATTERN = re.compile(
+    r"\b(?:(?<!uncanny\s)dodge|defend|brace|on guard|guard up|uhni|bran)\b",
+    re.IGNORECASE,
+)
+
+# Keyword-handler families for fallthrough negation / contradiction checks (DM-4.3.1).
+KEYWORD_INTENT_FAMILIES: dict[str, tuple[str, ...]] = {
+    "secure": ("secure", "lash", "tie", "zajist", "připev", "pripev"),
+    "balance": ("balance", "acrobatic", "balanc", "přehoup", "prehoup"),
+    "shard": ("shard", "úlomek", "ulomek", "ozvěn", "ozven", "střep", "strep"),
+    "stalker": ("stalker", "pronásledovatel", "pronasledovatel", "disturbance"),
+    "panel": ("panel", "force", "mechanism", "desku", "otevřít", "otevrit"),
+    "inspect": ("inspect", "study", "examine", "zkoum", "prozkoum"),
+    "help": ("help the bandit", "help bandit", "pomoz"),
+    "sneak": ("sneak", "stealth", "plíž", "pliz"),
+    "bluff": ("bluff", "persuade", "intimidate", "přesvědč", "presvedc"),
+}
 SHOP_PATTERN = re.compile(r"\b(buy|purchase|kup|nakup|koupit|koup)\w*\b", re.IGNORECASE)
 USE_ITEM_PATTERN = re.compile(
     r"\b(?:use|drink|pouzij|vypij)\w*\s+(?:a\s+)?(?:healing\s+)?(?:potion|item|lektvar)\b",
@@ -201,7 +218,7 @@ def _clause_negates(clause: str, escaped_term: str) -> bool:
 
 
 def _negated(folded: str, terms: tuple[str, ...]) -> bool:
-    clauses = re.split(r"[,;]", folded)
+    clauses = re.split(r"[,;]|\bbut\b|\bale\b|\bhowever\b|\bnicméně\b|\bnicmene\b", folded)
     for term in terms:
         escaped = re.escape(term)
         for clause in clauses:
@@ -210,6 +227,48 @@ def _negated(folded: str, terms: tuple[str, ...]) -> bool:
             if _clause_negates(clause, escaped):
                 return True
     return False
+
+
+def keyword_family_requested(folded: str, family: str) -> bool:
+    terms = KEYWORD_INTENT_FAMILIES.get(family, ())
+    if not terms:
+        return False
+    if _negated(folded, terms):
+        return False
+    return any(term in folded for term in terms)
+
+
+def keyword_family_refused(folded: str, family: str) -> bool:
+    terms = KEYWORD_INTENT_FAMILIES.get(family, ())
+    return bool(terms) and _negated(folded, terms)
+
+
+def classify_keyword_handler_intents(action: str) -> tuple[set[str], set[str]]:
+    """Return (refused_families, requested_families) for keyword fallthrough handlers."""
+    folded = re.sub(r"\s+", " ", action.casefold())
+    refused: set[str] = set()
+    requested: set[str] = set()
+    for family in KEYWORD_INTENT_FAMILIES:
+        if keyword_family_refused(folded, family):
+            refused.add(family)
+        elif keyword_family_requested(folded, family):
+            requested.add(family)
+    return refused, requested
+
+
+def keyword_handler_gate(action: str) -> ActionIntent | None:
+    """Reject pure refusals; ask for clarification on refusal + alternate request."""
+    refused, requested = classify_keyword_handler_intents(action)
+    if refused and requested and not refused.issubset(requested) and not requested.issubset(refused):
+        return ActionIntent(
+            AMBIGUOUS,
+            action,
+            confidence=0.5,
+            needs_clarification=True,
+        )
+    if refused and not requested:
+        return ActionIntent(REJECTED, action, confidence=0.9, needs_clarification=True)
+    return None
 
 
 def _detect_quest_step(text: str, folded: str) -> tuple[str | None, bool]:
@@ -251,6 +310,7 @@ def _matched_kinds(text: str) -> set[str]:
         or PRESERVE_LIFE_PATTERN.search(text)
         or TURN_UNDEAD_PATTERN.search(text)
         or ACTION_SURGE_PATTERN.search(text)
+        or UNCANNY_DODGE_PATTERN.search(text)
     ):
         found.add(CLASS_FEATURE)
     if END_TURN_PATTERN.search(text):
@@ -335,6 +395,8 @@ def parse_action_intent(action: str) -> ActionIntent:
                     feature = "turn_undead"
                 elif PRESERVE_LIFE_PATTERN.search(text):
                     feature = "preserve_life"
+                elif UNCANNY_DODGE_PATTERN.search(text):
+                    feature = "uncanny_dodge"
                 else:
                     feature = "hide"
             if kind == COMBAT_MOVE:

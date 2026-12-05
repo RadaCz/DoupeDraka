@@ -981,31 +981,49 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
 
 
 def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
-    """UI chips: rich catalog at slice locations, survey + interactions elsewhere."""
-    if character.location in {VAULT, CRYPT, SHRINE}:
-        chips = build_ui_suggestions(character)
-        if chips:
-            return chips
+    """Merge specialized Vault/Crypt/Shrine chips with catalog travel + demoted survey.
+
+    Specialized chapter_one_scenes chips keep their authored priorities. Catalog
+    interactions (including DM-4.3 travel exits) fill gaps. Survey is never the
+    sole highest chip when forward actions exist.
+    """
     interactions = build_available_interactions(character)
     suggestions: list[UiSuggestion] = []
-    priority = 100
+    seen_actions: set[str] = set()
+    seen_ids: set[str] = set()
+
+    if character.location in {VAULT, CRYPT, SHRINE}:
+        for chip in build_ui_suggestions(character):
+            if chip.interaction_id == "explore.survey":
+                continue
+            suggestions.append(chip)
+            seen_ids.add(chip.interaction_id)
+            seen_actions.add(chip.action.casefold())
+
+    priority = 55
     for row in interactions:
         action = row.get("suggested_action_text")
-        if not action or row.get("interaction_id") == "explore.survey":
+        iid = str(row.get("interaction_id") or "")
+        if not action or iid == "explore.survey":
+            continue
+        if iid in seen_ids or action.casefold() in seen_actions:
             continue
         suggestions.append(
             UiSuggestion(
-                interaction_id=row["interaction_id"],
+                interaction_id=iid,
                 label_key=row["label"],
                 action=action,
                 priority=priority,
             )
         )
+        seen_ids.add(iid)
+        seen_actions.add(action.casefold())
         priority -= 5
+
     survey = next((r for r in interactions if r.get("interaction_id") == "explore.survey"), None)
     if survey and survey.get("suggested_action_text"):
         exhausted = primary_discoveries_exhausted(character)
-        has_forward = any(s.interaction_id != "explore.survey" for s in suggestions)
+        has_forward = bool(suggestions)
         suggestions.append(
             UiSuggestion(
                 interaction_id="explore.survey",

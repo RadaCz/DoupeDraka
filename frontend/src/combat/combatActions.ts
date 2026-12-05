@@ -63,6 +63,7 @@ export function buildReactionCombatActions(
   if (!isReactionWindow(character)) return [];
   const pending = character.combat_reaction_pending;
   const offerShield = pending?.kind === 'shield_vs_attack';
+  const offerUncanny = pending?.kind === 'uncanny_dodge_vs_attack';
   const slots = character.spell_slots ?? {};
   const hasSlot = Object.entries(slots).some(([level, count]) => Number(level) >= 1 && Number(count) > 0);
   const knowsShield = [...(character.known_spells ?? []), ...(character.prepared_spells ?? [])].some(
@@ -70,6 +71,12 @@ export function buildReactionCombatActions(
   );
   const reactionSpent = Boolean(character.combat_flags?.reaction_used);
   const canShield = offerShield && knowsShield && hasSlot && !reactionSpent;
+  const canUncanny =
+    offerUncanny
+    && character.character_class === 'rogue'
+    && (character.level ?? 1) >= 5
+    && character.uncanny_dodge_available !== false
+    && !reactionSpent;
   const actions: CombatActionItem[] = [];
   if (canShield) {
     actions.push({
@@ -83,11 +90,25 @@ export function buildReactionCombatActions(
       economySlot: 'reaction',
     });
   }
+  if (canUncanny) {
+    actions.push({
+      id: 'uncanny_dodge',
+      kind: 'class_feature',
+      label: t('Uncanny Dodge'),
+      description: t('Reaction: halve the damage from this attack.'),
+      icon: 'feature',
+      action: 'uncanny dodge',
+      disabled: false,
+      economySlot: 'reaction',
+    });
+  }
   actions.push({
     id: 'decline_reaction',
     kind: 'defend',
     label: t('Decline reaction'),
-    description: t('Let the attack resolve without casting Shield.'),
+    description: offerUncanny
+      ? t('Take the full hit without Uncanny Dodge.')
+      : t('Let the attack resolve without casting Shield.'),
     icon: 'decline',
     action: 'decline reaction',
     disabled: false,
@@ -232,24 +253,7 @@ function buildClassFeatureActions(
       }),
     );
   }
-  if (
-    character.character_class === 'rogue'
-    && (character.level ?? 1) >= 5
-    && character.uncanny_dodge_available !== false
-    && playerTurn
-  ) {
-    featureActions.push(
-      wrap(character, playerTurn, economy, t, {
-        id: 'uncanny_dodge',
-        kind: 'class_feature',
-        label: t('Uncanny Dodge'),
-        description: t('Use your reaction to halve incoming attack damage this turn.'),
-        icon: 'feature',
-        action: 'uncanny dodge',
-        economySlot: 'reaction',
-      }),
-    );
-  }
+  // Uncanny Dodge is offered only in the reaction window (see buildReactionCombatActions).
   return featureActions;
 }
 

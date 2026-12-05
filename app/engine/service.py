@@ -67,6 +67,7 @@ from .intent import (
     UNKNOWN,
     USE_ITEM,
     EQUIP,
+    keyword_handler_gate,
     parse_action_intent,
 )
 from .locations import LOCATIONS, is_travel_action, travel_allowed, travel_destination, visible_connections
@@ -596,7 +597,9 @@ class GameEngine:
             attack_roll_hits,
             build_pending_attack_payload,
             open_shield_reaction_window,
+            open_uncanny_dodge_reaction_window,
             shield_reaction_offer_available,
+            uncanny_dodge_offer_available,
         )
 
         from .turn_resolution import attack_outcome, beat_enemy_attack_roll
@@ -658,6 +661,8 @@ class GameEngine:
         )
         if shield_reaction_offer_available(character):
             return open_shield_reaction_window(character, pending)
+        if uncanny_dodge_offer_available(character):
+            return open_uncanny_dodge_reaction_window(character, pending)
         return apply_pending_attack_damage(self, character, monster, pending)
 
     def _enemy_ranged_strike(
@@ -744,9 +749,12 @@ class GameEngine:
         monster: MonsterState | None,
     ) -> tuple[TurnResult, MonsterState | None]:
         from .reactive_spells import (
+            PENDING_SHIELD_VS_ATTACK,
             apply_pending_attack_damage,
             clear_combat_reaction_pending,
             has_pending_reaction,
+            open_uncanny_dodge_reaction_window,
+            uncanny_dodge_offer_available,
         )
 
         if not has_pending_reaction(character) or monster is None:
@@ -757,6 +765,19 @@ class GameEngine:
         pending = dict(character.combat_reaction_pending)
         clear_combat_reaction_pending(character)
         events = ["You decline the reaction."]
+        # After declining Shield, Rogues may still spend their reaction on Uncanny Dodge.
+        if pending.get("kind") == PENDING_SHIELD_VS_ATTACK and uncanny_dodge_offer_available(character):
+            events.extend(open_uncanny_dodge_reaction_window(character, pending))
+            return (
+                TurnResult(
+                    action,
+                    events,
+                    True,
+                    class_facts={"reaction_shield": {"declined": True}, "uncanny_dodge": {"offered": True}},
+                    costs_adventure_mana=False,
+                ),
+                monster,
+            )
         events.extend(apply_pending_attack_damage(self, character, monster, pending))
         key = monster_template_key(monster)
         save_facts: dict = {}
@@ -769,7 +790,71 @@ class GameEngine:
                 events,
                 True,
                 save_facts=save_facts,
-                class_facts={"reaction_shield": {"declined": True}},
+                class_facts={"reaction_declined": True},
+                costs_adventure_mana=False,
+            ),
+            monster if character.in_combat else None,
+        )
+
+    def _resolve_uncanny_dodge_reaction(
+        self,
+        character: CharacterState,
+        action: str,
+        monster: MonsterState | None,
+    ) -> tuple[TurnResult, MonsterState | None]:
+        from .combat_action_economy import spend_reaction
+        from .reactive_spells import (
+            PENDING_UNCANNY_DODGE,
+            apply_pending_attack_damage,
+            clear_combat_reaction_pending,
+            has_pending_reaction,
+            uncanny_dodge_offer_available,
+        )
+
+        pending = dict(character.combat_reaction_pending or {})
+        if (
+            not has_pending_reaction(character)
+            or monster is None
+            or pending.get("kind") != PENDING_UNCANNY_DODGE
+        ):
+            return (
+                TurnResult(
+                    action,
+                    ["Uncanny Dodge can only be used as a reaction when an attack hits you."],
+                    False,
+                    costs_adventure_mana=False,
+                ),
+                monster,
+            )
+        if not uncanny_dodge_offer_available(character):
+            return (
+                TurnResult(
+                    action,
+                    ["You cannot use Uncanny Dodge right now."],
+                    False,
+                    costs_adventure_mana=False,
+                ),
+                monster,
+            )
+        ok, reason = spend_reaction(character)
+        if not ok:
+            return combat_action_denied(action, reason), monster
+        clear_combat_reaction_pending(character)
+        events = apply_pending_attack_damage(
+            self, character, monster, pending, halve_damage=True
+        )
+        key = monster_template_key(monster)
+        save_facts: dict = {}
+        events, save_facts = self._complete_enemy_turn_after_strike(
+            character, monster, key, events, save_facts,
+        )
+        return (
+            TurnResult(
+                action,
+                events,
+                True,
+                save_facts=save_facts,
+                class_facts={"uncanny_dodge": {"used": True, "halved": True}},
                 costs_adventure_mana=False,
             ),
             monster if character.in_combat else None,
@@ -2425,9 +2510,12 @@ class GameEngine:
             PRESERVE_LIFE_PATTERN,
             SECOND_WIND_PATTERN,
             TURN_UNDEAD_PATTERN,
+            UNCANNY_DODGE_PATTERN,
         )
 
         text = action.casefold()
+        if feature == "uncanny_dodge" or UNCANNY_DODGE_PATTERN.search(text):
+            return self._resolve_uncanny_dodge_reaction(character, action, monster)
         if feature == "dash_action" or SPRINT_COMBAT_PATTERN.search(text):
             return self._resolve_sprint(character, action, monster)
         if feature == "cunning_dash" or DASH_COMBAT_PATTERN.search(text):
@@ -2700,7 +2788,8 @@ class GameEngine:
         intent = parse_action_intent(action)
         from .reactive_spells import pending_blocks_unrelated_action
 
-        if intent.kind not in (CAST, DECLINE_REACTION):
+        uncanny_reaction = intent.kind == CLASS_FEATURE and intent.class_feature == "uncanny_dodge"
+        if intent.kind not in (CAST, DECLINE_REACTION) and not uncanny_reaction:
             blocked, msg = pending_blocks_unrelated_action(character)
             if blocked:
                 return combat_action_denied(action, msg), monster
@@ -3011,28 +3100,19 @@ class GameEngine:
                 costs_adventure_mana=False,
             ), monster
 
-        from .intent import _negated
-
-        # Keyword handlers below run after intent fallthrough — refuse negated phrasing
-        # ("don't secure the chain") so they cannot apply mechanics the player refused.
-        if _negated(
-            action.casefold(),
-            (
-                "secure",
-                "lash",
-                "tie",
-                "balance",
-                "acrobatic",
-                "shard",
-                "stalker",
-                "force",
-                "panel",
-                "use",
-                "help",
-                "sneak",
-                "bluff",
-            ),
-        ):
+        gate = keyword_handler_gate(action)
+        if gate is not None and gate.kind == AMBIGUOUS:
+            return TurnResult(
+                action,
+                [
+                    "That mixes a refusal with another request. "
+                    "Say one clear action — for example inspect the chain, or use the shard — not both."
+                ],
+                False,
+                costs_adventure_mana=False,
+                action_rejected=True,
+            ), monster
+        if gate is not None and gate.kind == REJECTED:
             return TurnResult(
                 action,
                 ["You decide not to do that."],

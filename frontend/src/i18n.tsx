@@ -143,6 +143,9 @@ const cs: Record<string, string> = {
   'Reaction: +5 AC until your next turn; spends a level 1+ slot and your reaction.':
     'Reakce: +5 k AC do začátku tvého příštího tahu; spotřebuje slot 1+ a reakci.',
   'Let the attack resolve without casting Shield.': 'Nech útok proběhnout bez kouzla Shield.',
+  'Uncanny Dodge': 'Neuvěřitelný úhyb',
+  'Reaction: halve the damage from this attack.': 'Reakce: sniž poškození z tohoto útoku na polovinu.',
+  'Take the full hit without Uncanny Dodge.': 'Přijmi plný zásah bez Neuvěřitelného úhybu.',
   spent: 'spotřebováno',
   'You already used your action this turn.': 'V tomto kole jsi už použil hlavní akci.',
   'You already used your bonus action this turn.': 'V tomto kole jsi už použil bonusovou akci.',

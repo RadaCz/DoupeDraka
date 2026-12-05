@@ -204,6 +204,10 @@ def try_cellar_panel_action(
 
     flags = character.quest_flags
     folded = _fold(action)
+    from .intent import keyword_family_refused
+
+    if keyword_family_refused(folded, "panel"):
+        return None
 
     if flags.get(FLAG_OPENED):
         if _panel_tokens(folded) or _force_tokens(folded) or _dex_tokens(folded, panel_ready=True):

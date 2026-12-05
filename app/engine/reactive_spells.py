@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from .service import GameEngine
 
 PENDING_SHIELD_VS_ATTACK = "shield_vs_attack"
+PENDING_UNCANNY_DODGE = "uncanny_dodge_vs_attack"
 SHIELD_SPELL_NAME = "Shield"
 SHIELD_AC_BONUS = 5
 
@@ -62,15 +63,42 @@ def pending_blocks_unrelated_action(character: CharacterState) -> tuple[bool, st
     if not character.in_combat:
         clear_combat_reaction_pending(character)
         return False, ""
+    kind = (character.combat_reaction_pending or {}).get("kind")
+    if kind == PENDING_UNCANNY_DODGE:
+        return True, "Resolve the hit first — use Uncanny Dodge or decline the reaction."
     return True, "Resolve the incoming attack first — cast Shield or decline the reaction."
 
 
 def open_shield_reaction_window(character: CharacterState, pending: dict[str, Any]) -> list[str]:
-    character.combat_reaction_pending = dict(pending)
+    payload = dict(pending)
+    payload["kind"] = PENDING_SHIELD_VS_ATTACK
+    character.combat_reaction_pending = payload
     character.combat_turn = REACTION_TURN
     return [
         "An enemy attack is about to hit you. "
         "You may cast Shield as a reaction (+5 AC until your next turn) or decline."
+    ]
+
+
+def uncanny_dodge_offer_available(character: CharacterState) -> bool:
+    """Rogue L5+ Uncanny Dodge — reaction to halve damage from an attack that hits."""
+    if not character.in_combat or _flag(character, FLAG_REACTION_USED):
+        return False
+    if (character.character_class or "").casefold() != "rogue":
+        return False
+    if int(character.level or 1) < 5:
+        return False
+    return bool(getattr(character, "uncanny_dodge_available", False))
+
+
+def open_uncanny_dodge_reaction_window(character: CharacterState, pending: dict[str, Any]) -> list[str]:
+    payload = dict(pending)
+    payload["kind"] = PENDING_UNCANNY_DODGE
+    character.combat_reaction_pending = payload
+    character.combat_turn = REACTION_TURN
+    return [
+        "An enemy attack hits you. "
+        "You may use Uncanny Dodge as a reaction to halve the damage, or decline."
     ]
 
 
@@ -115,6 +143,8 @@ def apply_pending_attack_damage(
     character: CharacterState,
     monster: MonsterState,
     pending: dict[str, Any],
+    *,
+    halve_damage: bool = False,
 ) -> list[str]:
     from .conditions import player_paralyzed
     from .concentration import concentration_save_after_damage, end_concentration_if_incapacitated
@@ -151,7 +181,8 @@ def apply_pending_attack_damage(
         critical = True
         events.append("Melee hit against a paralyzed foe — critical damage.")
     damage = engine.roll(dice, bonus, critical)
-    character.hp = max(0, character.hp - damage.total)
+    dealt = damage.total // 2 if halve_damage else damage.total
+    character.hp = max(0, character.hp - dealt)
     engine._record_resolution_beat(
         beat_damage_to_player(
             monster_name=name,
@@ -166,10 +197,16 @@ def apply_pending_attack_damage(
             outcome=attack_outcome(natural=natural, hit=True),
         )
     )
-    events.append(
-        f"{name}'s {label} hits you for {damage.total}. Your HP: {character.hp}/{character.max_hp}."
-    )
-    events.extend(concentration_save_after_damage(engine, character, damage.total))
+    if halve_damage:
+        events.append(
+            f"Uncanny Dodge! {name}'s {label} hits for {damage.total}, halved to {dealt}. "
+            f"Your HP: {character.hp}/{character.max_hp}."
+        )
+    else:
+        events.append(
+            f"{name}'s {label} hits you for {dealt}. Your HP: {character.hp}/{character.max_hp}."
+        )
+    events.extend(concentration_save_after_damage(engine, character, dealt))
     events.extend(end_concentration_if_incapacitated(character))
     return events
 

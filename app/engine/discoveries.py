@@ -454,6 +454,10 @@ def try_river_chain_secure(
     )
     if not securing:
         return None
+    from .intent import keyword_family_refused
+
+    if keyword_family_refused(folded, "secure"):
+        return None
     flags = character.quest_flags
     slug = location_slug("The Underground River")
     if not flags.get(clue_flag(slug)):

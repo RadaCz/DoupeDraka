@@ -13,6 +13,7 @@ import { buildTacticalCombatHint } from './combatTacticalHint';
 const csT = (key: string): string => {
   const dict: Record<string, string> = {
     'Cast Shield': 'Seslat Štít',
+    'Uncanny Dodge': 'Neuvěřitelný úhyb',
     'Structured turn facts are unavailable for this entry.':
       'U tohoto staršího záznamu podrobnosti tahu chybí.',
     COMBAT: 'BOJ',
@@ -110,6 +111,21 @@ describe('SPEC-16 follow-up chip texts (points 1–7)', () => {
       csT,
     ).find(a => a.action === 'cast Shield');
     expect(shieldRow?.label).toBe('Seslat Štít');
+  });
+
+  it('2b — uncanny dodge reaction chip for rogue L5', () => {
+    const uncannyRow = buildReactionCombatActions(
+      {
+        ...fighter,
+        character_class: 'rogue',
+        level: 5,
+        uncanny_dodge_available: true,
+        combat_turn: 'reaction',
+        combat_reaction_pending: { kind: 'uncanny_dodge_vs_attack' },
+      },
+      csT,
+    ).find(a => a.action === 'uncanny dodge');
+    expect(uncannyRow?.label).toBe('Neuvěřitelný úhyb');
   });
 
   it('3 — damage chip reads poškození {n}', () => {
