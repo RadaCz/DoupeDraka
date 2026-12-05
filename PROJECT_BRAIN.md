@@ -4,10 +4,10 @@
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
 - **Development branch:** **`main`** only.
-- **Last updated:** 2026-12-05 (Open Intent Cellar + Scene Context docs sync)
-- **Git `main` HEAD:** `39bde6bc4ddda91aeb0d41ae159e4316f239dc2e` — persistent Adventure Scene Context on Play.
-- **Working tree:** **Open Intent Milestone 1** (Whispering Cellar) **locally complete**, uncommitted; E2E heading fix for Scene Context; unrelated dirty screenshots. **Do not claim pushed.**
-- **Adventure Director:** DM-1 → DM-4.3 + Integrated Gameplay Contract + mid-reload proof **on `main`**. Scene Context UI **on `main`**. Open Intent Cellar **local DoD met** (pytest + API approach stamps). **GEN-1** **not implemented**. Product **not READY** — CI #312 E2E red; WebView untested.
+- **Last updated:** 2026-12-05 (Open Intent M1.1 stabilize)
+- **Git `main` HEAD:** `caaf903` — Open Intent Cellar M1.
+- **Working tree:** **Open Intent M1.1** (Lite pry/force + Normal soft-upgrade + validator) uncommitted; unrelated dirty screenshots. **Do not claim pushed.**
+- **Adventure Director:** DM-1 → DM-4.3 + Integrated Gameplay + Scene Context + Open Intent M1 **on `main`**. M1.1 local pytest + API playpass green. **GEN-1** **not implemented**. Product **not READY** — CI #313 regressions fixed locally only; WebView untested.
 - **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified** — confirm in Railway. Optional self-hosted path: [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
 - **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** — separate from Playwright; **not** a blocker for ordinary local development ([`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
 - **Alembic head:** **`v006`** on `main`. **Billing Sprint 37.4** (`billing_settlement`) **deferred**.

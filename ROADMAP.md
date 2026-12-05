@@ -2,8 +2,8 @@
 
 ## Current product arc (2026-12-05)
 
-**Git `main` HEAD:** `39bde6b` (persistent Scene Context). Detail: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).  
-**Open Intent Cellar slice:** working tree (uncommitted) — [`docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`](docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md).
+**Git `main` HEAD:** `caaf903` (Open Intent Cellar M1). Detail: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).  
+**Open Intent M1.1 stabilize:** working tree (uncommitted) — [`docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`](docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md).
 
 | Milestone | Commit / tree | Status |
 |-----------|---------------|--------|
@@ -16,16 +16,17 @@
 | Integrated Gameplay Contract | `9248f5f`+ | **DONE** on `main` |
 | Mid-adventure reload UI proof | `6b33230` | **DONE** locally; remote CI not green |
 | Persistent Scene Context (Play) | `39bde6b` | **DONE** on `main`; CI #312 E2E red (heading fix in WT) |
-| **Open Intent M1 — Whispering Cellar** | working tree | **LOCALLY COMPLETE** — inspect/listen/pry/force/support/negation → existing handlers; API approach stamps; awaiting commit |
+| **Open Intent M1 — Whispering Cellar** | `caaf903` | **DONE** on `main` (CI #313 Lite/Normal regressions) |
+| **Open Intent M1.1 — stabilize + playpass** | working tree | **IN PROGRESS** — pry/force split, Normal soft-upgrade, validator honesty, local API playpass |
 | Open Intent M2 — general skills | — | **NOT STARTED** |
 | Open Intent M3 — Chapter One–wide NL | — | **NOT STARTED** |
 | GEN-1 Seed-based adventures | — | **NOT IMPLEMENTED** (`CampaignBlueprint` absent) |
 
 ### Open Intent — next concrete steps
 
-1. Authorize commit/push of Cellar M1 + Scene Context E2E heading fix.
-2. Confirm green CI including complete-ui / first-session.
-3. Facilitator playtest in Cellar with free Czech/English text (no API seeding).
+1. Authorize commit/push of **M1.1** stabilize fixes.
+2. Confirm green CI on tip (including `test_cellar_panel` + complete-ui).
+3. Facilitator playtest in Cellar / Telegram WebView with free Czech/English text.
 4. Only then expand to general skill intents (roadmap Phase 2).
 
 **Truth doc:** [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md)

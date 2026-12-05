@@ -8,6 +8,18 @@ from app.engine.models import CharacterState
 
 from .models import StructuredActionProposal
 
+_ALLOWED_APPROACHES = frozenset(
+    {
+        "inspect",
+        "listen",
+        "pry",
+        "force",
+        "find_support",
+        "refuse_open",
+        "ambiguous",
+    }
+)
+
 
 def validate_proposal(
     proposal: StructuredActionProposal,
@@ -24,6 +36,29 @@ def validate_proposal(
             unsupported=True,
             unsupported_message="That action is not available in this scene.",
         )
+
+    object_ids = {
+        str(row.get("object_id"))
+        for row in (package.get("objects") or [])
+        if row.get("object_id")
+    }
+    npc_ids = {
+        str(row.get("npc_id"))
+        for row in (package.get("npcs") or [])
+        if row.get("npc_id")
+    }
+    allowed_refs = object_ids | npc_ids
+    target_refs = tuple(ref for ref in proposal.target_refs if ref in allowed_refs)
+
+    approach = proposal.approach if proposal.approach in _ALLOWED_APPROACHES else None
+
+    item_reference = proposal.item_reference
+    if item_reference:
+        owned = {str(item) for item in (character.inventory or [])}
+        if item_reference not in owned:
+            # Do not invent inventory — drop the fake claim; mechanics stay engine-owned.
+            item_reference = None
+
     if proposal.interaction_id:
         row = interactions[proposal.interaction_id]
         canonical = row.get("suggested_action_text") or proposal.normalized_action
@@ -31,10 +66,25 @@ def validate_proposal(
             interaction_id=proposal.interaction_id,
             normalized_action=canonical,
             intent_kind=proposal.intent_kind,
-            target_refs=proposal.target_refs,
-            approach=proposal.approach,
-            item_reference=proposal.item_reference,
+            target_refs=target_refs,
+            approach=approach,
+            item_reference=item_reference,
             ability=proposal.ability,
             confidence=proposal.confidence,
         )
-    return proposal
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=proposal.normalized_action,
+        intent_kind=proposal.intent_kind,
+        target_refs=target_refs,
+        approach=approach,
+        item_reference=item_reference,
+        ability=proposal.ability,
+        confidence=proposal.confidence,
+        needs_clarification=proposal.needs_clarification,
+        clarification_question=proposal.clarification_question,
+        narrative_only=proposal.narrative_only,
+        narrative_hint=proposal.narrative_hint,
+        unsupported=proposal.unsupported,
+        unsupported_message=proposal.unsupported_message,
+    )

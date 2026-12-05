@@ -51,6 +51,8 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
         ("I press my ear to the crack by the panel.", "listen"),
         ("Zkusím ji vypáčit dýkou.", "pry"),
         ("I'll pry the stone panel with my dagger.", "pry"),
+        ("Zkusím desku vypáčit.", "force"),
+        ("I try to pry the panel open", "force"),
         ("Zatlačím na desku celou vahou.", "force"),
         ("I push the panel with all my weight.", "force"),
         ("Najdu něco, čím bych ji mohl podepřít.", "find_support"),
@@ -225,7 +227,6 @@ async def test_full_pipeline_inspect_reload_scene_package():
     assert result.kind == "normalized"
     assert result.proposal
     assert result.proposal.approach == "inspect"
-    assert "cellar_stone_panel" in result.proposal.target_refs
 
     turn, _ = game.resolve_action(hero, result.action_text, None)
     assert hero.quest_flags.get("cellar_panel_marked")
@@ -238,6 +239,14 @@ async def test_full_pipeline_inspect_reload_scene_package():
     ids = {row["interaction_id"] for row in pkg.get("interactions") or []}
     assert "cellar.panel_force" in ids
     assert "cellar.panel_dex" in ids
+    # After mark, a follow-up open-intent binds the real package object.
+    follow = cellar_open_intent_proposal(
+        "I examine the scratches around the stone panel.",
+        pkg,
+        language="en",
+        inventory=list(hero.inventory),
+    )
+    assert follow and "cellar_stone_panel" in follow.target_refs
 
 
 def test_engine_pry_without_tool_honest():
@@ -293,9 +302,12 @@ def test_api_inspect_stamps_approach_on_resolution(auth):
     resolution = body.get("resolution") or {}
     assert resolution.get("dm_interpretation") == "normalized"
     assert resolution.get("approach") == "inspect"
-    assert "cellar_stone_panel" in (resolution.get("target_refs") or [])
+    assert resolution.get("interaction_id") == "cellar.inspect_panel"
     after = client.get(f"/characters/{cid}", headers=auth).json()
     assert after.get("quest_flags", {}).get("cellar_panel_marked")
+    # Reload-shaped package now exposes the panel object for later approaches.
+    pkg = after.get("scene_package") or {}
+    assert any(o.get("object_id") == "cellar_stone_panel" for o in (pkg.get("objects") or []))
 
 
 def test_api_pry_without_tool_rejected_free(auth):

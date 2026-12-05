@@ -5,15 +5,15 @@
 | Field | Value |
 |-------|--------|
 | **Primary branch** | **`main`** |
-| **Git `main` HEAD** | `39bde6bc4ddda91aeb0d41ae159e4316f239dc2e` — `feat: keep ScenePackage context visible on the Play screen` |
-| **Working tree** | **Open Intent Cellar** vertical slice (uncommitted) + unrelated dirty PR screenshots + prior doc edits — **not pushed** |
-| **Last remote CI on HEAD** | [#312](https://github.com/RadaCz/DoupeDraka/actions/runs/47555930419) @ `39bde6b` — backend/frontend/DB green; **E2E failed** (duplicate location heading vs Scene Context). Fix in working tree: Scene place is no longer a heading; helpers prefer `.play-immersive-place`. |
+| **Git `main` HEAD** | `caaf903` — Open Intent Cellar M1 |
+| **Working tree** | **Open Intent M1.1** regression fixes (uncommitted) + unrelated dirty PR screenshots — **not pushed** |
+| **Last remote CI on HEAD** | [#313](https://github.com/RadaCz/DoupeDraka/actions) @ `caaf903` — backend regressions in `test_cellar_panel` (Lite pry→force, Normal fake-id). **M1.1 fixes in working tree**; remote green **not yet re-verified**. |
 | **Prior CI** | #311 @ `6b33230` (mid-reload E2E) failure; #310 @ `fc35315` failure; last known full green application CI historically @ earlier SHAs — **do not claim green on current tip** |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
 | **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) |
-| **Player playtest** | **NOT TESTED** (Open Intent local pytest + preview screenshots only) |
+| **Player playtest** | **PARTIAL** — local ASGI API CS free-text Cellar playpass (M1.1); physical Telegram / facilitator **NOT TESTED** |
 | **Normal provider / billing smoke** | **NOT TESTED** on production-like hosting |
 
 ## Branch policy
@@ -31,20 +31,18 @@
 | Mid-adventure reload → continue via UI | `6b33230` | **ON MAIN** (local E2E verified; remote CI not green) |
 | Persistent Adventure Scene Context (Play) | `39bde6b` | **ON MAIN** — uses `character.scene_package`; collapsible card; screenshots under `docs/pr-screenshots/scene-context/` |
 
-## Working tree — Open Intent Milestone 1 (Whispering Cellar)
+## Working tree — Open Intent M1.1 (stabilize)
 
-Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md).
+Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). M1 shipped on `caaf903`.
 
 | Concern | Status |
 |---------|--------|
-| E2E duplicate location heading (Scene Context) | **FIXED** locally (`adventure-scene-place` is `<p>`; E2E prefers `.play-immersive-place`) |
-| `StructuredActionProposal` + `approach` / `item_reference` / `ability` | **IMPLEMENTED** locally |
-| `cellar_open_intent` Lite mapping (CS/EN inspect/listen/pry/force/support/negation) | **IMPLEMENTED** locally |
-| Normal propose-only: objects roster + optional `approach` | **IMPLEMENTED** locally |
-| API stamps `approach` / `target_refs` / item / ability on `resolution` | **IMPLEMENTED** locally |
-| Engine reuse (`try_focused_inspect`, `try_cellar_panel_action`, tool-aware pry) | **IMPLEMENTED** locally |
-| Critical tests `tests/test_open_intent_cellar.py` (+ related DM) | **PASS** locally (101 related) |
-| Preview screenshots `docs/pr-screenshots/scene-context/cellar-open-intent-*` | **PRESENT** (320/375/430) |
+| CI #313 `test_lite_maps_cellar_phrases` (bare pry → force) | **FIXED** locally |
+| CI #313 `test_normal_maps_only_allowed_interaction` | **FIXED** locally (no bare-open bind; Normal upgrades soft narrative) |
+| Lite pry/force/tool honesty | **FIXED** locally |
+| Validator approach / target / item honesty | **FIXED** locally |
+| Related backend pytest | **PASS** locally (104) |
+| Local ASGI API CS playpass | **DONE** (no seeded flags/inventory) |
 | Full remote CI / Telegram WebView / closed-beta READY | **NOT VERIFIED** |
 
 **Boundaries (unchanged):** engine owns mechanics; ScenePackage read-only; Lite offline; Normal propose-only + existing billing; **no** second action engine.
@@ -58,7 +56,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md).
 | **DM-4.1 / DM-4.2 / DM-4.3** | **IMPLEMENTED** |
 | **Integrated Gameplay Contract** | **ON MAIN** (`9248f5f`+) |
 | **Persistent Scene Context UI** | **ON MAIN** (`39bde6b`) |
-| **Open Intent — Cellar vertical slice** | **LOCALLY COMPLETE** (working tree; awaiting review commit) |
+| **Open Intent — Cellar vertical slice** | **ON MAIN** (`caaf903`); **M1.1 stabilize** in working tree |
 | **GEN-1 — Seed-based generation** | **NOT IMPLEMENTED** |
 
 ## Verification layers (do not conflate)

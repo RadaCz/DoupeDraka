@@ -80,7 +80,7 @@ reprodukovatelný baseline.
 **Nejvyšší priorita.** Jeden prostor, jeden objekt, několik skutečně odlišných
 záměrů.
 
-**Stav (2026-12-05):** **LOCALLY COMPLETE** — `cellar_open_intent` + proposal metadata + Normal approach/objects + API `resolution` stamps (`approach`/`target_refs`/item/ability) + engine pry/listen/support; `tests/test_open_intent_cellar.py` + related DM suite **PASS**. Preview screenshots under `docs/pr-screenshots/scene-context/cellar-open-intent-*`. Awaiting authorized commit/push + remote CI.
+**Stav (2026-12-05):** **ON MAIN** (`caaf903`). **M1.1 stabilize** in working tree — Lite pry≠force (bare pry→Athletics; tool pry→Dex; no fake tools); Normal upgrades soft narrative_only; validator strips invalid refs/items/approaches; local API CS playpass recorded. Awaiting authorized commit + CI green after #313.
 
 Podporované formulace:
 

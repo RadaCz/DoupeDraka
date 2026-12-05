@@ -163,16 +163,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "cellar.panel_force",
         (
-            # pry is handled by cellar_open_intent (tool-aware) — keep force = weight/push.
-            re.compile(r"(?:vynutit|force|push|tlač|tlac|zatlač|zatlac|vahou).{0,32}(?:panel|desku|kamenn|stone)", re.I),
-            re.compile(r"(?:zkus[ií]m|zkus|zkusit).{0,24}(?:otevř|otevr).{0,24}(?:panel|desku)", re.I),
+            # Tool-named pry stays on panel_dex via cellar_open_intent; bare pry = strength.
+            re.compile(r"(?:vynutit|force|push|pry|tlač|tlac|zatlač|zatlac|vahou).{0,32}(?:panel|desku|kamenn|stone)", re.I),
+            re.compile(r"(?:zkus[ií]m|zkus|zkusit).{0,24}(?:otevř|otevr|vypáč|vypac).{0,24}(?:panel|desku)", re.I),
             re.compile(r"force open the stone panel", re.I),
         ),
     ),
     (
         "cellar.panel_dex",
         (
-            re.compile(r"(?:mechanism|pojist|pin|jemn|release|vypáč|vypac|pry).{0,32}(?:panel|desku|mechanism|pin|dýk|dyk|dagger)", re.I),
+            re.compile(r"(?:mechanism|pojist|pin|jemn|release).{0,32}(?:panel|desku|mechanism|pin)", re.I),
+            re.compile(r"(?:vypáč|vypac|pry).{0,32}(?:dýk|dyk|dagger|knife|blade|tools|páčidl|pacidl)", re.I),
             re.compile(r"(?:opatrn|šikovn|sikovn|prsty).{0,32}(?:panel|desku|mechanism)", re.I),
             re.compile(r"work the panel mechanism", re.I),
         ),

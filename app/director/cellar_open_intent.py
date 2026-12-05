@@ -21,7 +21,7 @@ _PANEL_RE = re.compile(
 )
 _NEGATE_OPEN_RE = re.compile(
     r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
-    r"(?:otevř|otevr|open|force|vypáč|vypac|pry|push|tlač|tlac)|"
+    r"(?:otevř|otevr|otvír|otvir|open|force|vypáč|vypac|pry|push|tlač|tlac)|"
     r"(?:only|jen|pouze).{0,24}(?:podív|podiv|look|inspect|safe|bezpeč|bezpec)",
     re.I,
 )
@@ -40,20 +40,23 @@ _INSPECT_RE = re.compile(
     r"behind the (?:panel|stone|desk))",
     re.I,
 )
-_PRY_RE = re.compile(
-    r"(?:vypáč|vypac|páč|pacit|pry|wedge|lever|dýk|dyk|dagger|knife|"
-    r"blade|thieves['’]?\s*tools)",
+# Levering verbs only — tool nouns are tracked separately.
+_PRY_VERB_RE = re.compile(r"(?:vypáč|vypac|páč|pacit|pry|wedge|lever)", re.I)
+_TOOL_MENTION_RE = re.compile(
+    r"(?:dýk|dyk|dagger|knife|blade|thieves['’]?\s*tools|crowbar|páčidl|pacidl)",
     re.I,
 )
 _DEX_MECH_RE = re.compile(
     r"(?:mechanism|pojist|pin|jemn|release|uvoln|prsty|opatrn)",
     re.I,
 )
-_FORCE_RE = re.compile(
+# Strength / weight — not bare "open" (too broad for in-cellar pronoun binding).
+_FORCE_STRONG_RE = re.compile(
     r"(?:zatlač|zatlac|tlač|tlac|vahou|silou|force|push|shoulder|break|"
-    r"vynutit|rozraz|ram |otevř|otevr|open)",
+    r"vynutit|rozraz|ram |might|weight)",
     re.I,
 )
+_OPEN_RE = re.compile(r"(?:otevř|otevr|\bopen\b)", re.I)
 _SUPPORT_RE = re.compile(
     r"(?:podepř|podepr|podpěr|podper|prop|brace|support|crowbar|páčidl|pacidl|"
     r"najdu|find (?:something|a tool|support)|něčím.{0,24}podep)",
@@ -99,17 +102,22 @@ def find_pry_tool(inventory: list[str]) -> str | None:
 def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str | None:
     """Return approach key or None when the utterance is not about the panel.
 
-    When ``in_cellar`` is true, pronoun-only approaches ("pry it", "listen at the crack")
+    When ``in_cellar`` is true, pronoun-only approaches ("pry it", "push it")
     still bind to the scene panel — the ScenePackage location is already the cellar.
+    Bare "open the wall" does **not** bind — too ambiguous.
     """
     folded = _fold(text)
     about_panel = bool(_PANEL_RE.search(folded))
-    about_crack = any(t in folded for t in ("škvír", "škvíř", "skvir", "skvir", "crack", "slit", "spárau", "spar"))
+    about_crack = any(
+        t in folded for t in ("škvír", "škvíř", "skvir", "crack", "slit", "spárau", "spar")
+    )
+    # Do not treat bare open/otevř as actionable without panel nouns.
     actionable = bool(
         _LISTEN_RE.search(folded)
         or _SUPPORT_RE.search(folded)
-        or _PRY_RE.search(folded)
-        or _FORCE_RE.search(folded)
+        or _PRY_VERB_RE.search(folded)
+        or _TOOL_MENTION_RE.search(folded)
+        or _FORCE_STRONG_RE.search(folded)
         or _INSPECT_RE.search(folded)
         or _DEX_MECH_RE.search(folded)
         or _SAFE_LOOK_RE.search(folded)
@@ -131,12 +139,19 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
     if _SUPPORT_RE.search(folded):
         return "find_support"
     if _DEX_MECH_RE.search(folded):
-        return "pry"  # maps to panel_dex when available (careful work / pry path)
-    if _PRY_RE.search(folded) and not any(
-        token in folded for token in ("force", "push", "shoulder", "vahou", "zatlač", "zatlac", "vynutit")
+        return "dex"  # careful pins/mechanism → Dexterity path (no tool required)
+    # Explicit tool-assisted pry stays on the dex/tool path.
+    if (_PRY_VERB_RE.search(folded) or _TOOL_MENTION_RE.search(folded)) and _TOOL_MENTION_RE.search(
+        folded
     ):
-        return "pry"
-    if _FORCE_RE.search(folded) and not _INSPECT_RE.search(folded):
+        if not _FORCE_STRONG_RE.search(folded):
+            return "pry"
+    # General pry / lever without a named tool = strength attempt (historical panel_force).
+    if _PRY_VERB_RE.search(folded) and not _FORCE_STRONG_RE.search(folded):
+        return "force"
+    if (
+        _FORCE_STRONG_RE.search(folded) or (_OPEN_RE.search(folded) and about_panel)
+    ) and not _INSPECT_RE.search(folded):
         return "force"
     if _INSPECT_RE.search(folded) or _SAFE_LOOK_RE.search(folded):
         return "inspect"
@@ -163,7 +178,13 @@ def cellar_open_intent_proposal(
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     inv = _inventory_labels(package, inventory)
     tool = find_pry_tool(inv)
-    target = (PANEL_OBJECT_ID,)
+    known_objects = {
+        str(row.get("object_id"))
+        for row in (package.get("objects") or [])
+        if row.get("object_id")
+    }
+    # Only bind refs that ScenePackage already exposes (no invented targets).
+    target = (PANEL_OBJECT_ID,) if PANEL_OBJECT_ID in known_objects else ()
 
     if approach == "refuse_open":
         question = (
@@ -234,10 +255,9 @@ def cellar_open_intent_proposal(
             confidence=0.88,
         )
 
-    if approach == "pry":
-        folded = _fold(text)
-        needs_tool = bool(_PRY_RE.search(folded)) and not bool(_DEX_MECH_RE.search(folded))
-        if needs_tool and not tool:
+    if approach in ("dex", "pry"):
+        # Explicit tool wording requires a real inventory tool. Bare mechanism work does not.
+        if approach == "pry" and not tool:
             msg = (
                 "Nemáš vhodný nástroj na páčení — v inventáři chybí dýka, zlodějské náčiní nebo páčidlo."
                 if cs
@@ -254,7 +274,7 @@ def cellar_open_intent_proposal(
                 unsupported=True,
                 unsupported_message=msg,
             )
-        # Careful pry / mechanism → existing dexterity panel path when available.
+        # Mechanism / tool-assisted pry → existing dexterity panel path when available.
         row = interactions.get("cellar.panel_dex") or interactions.get("cellar.panel_force")
         if row:
             return StructuredActionProposal(
@@ -263,7 +283,7 @@ def cellar_open_intent_proposal(
                 intent_kind="manipulate",
                 target_refs=target,
                 approach="pry",
-                item_reference=tool,
+                item_reference=tool if approach == "pry" else None,
                 ability="Dexterity",
                 confidence=0.9,
             )
@@ -273,7 +293,7 @@ def cellar_open_intent_proposal(
             intent_kind="manipulate",
             target_refs=target,
             approach="pry",
-            item_reference=tool,
+            item_reference=tool if approach == "pry" else None,
             ability="Dexterity",
             confidence=0.85,
         )

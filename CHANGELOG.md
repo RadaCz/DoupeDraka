@@ -1,14 +1,17 @@
 # Changelog
 
-## Unreleased — Open Intent Milestone 1 (Whispering Cellar, working tree)
+## Unreleased — Open Intent M1.1 stabilize (working tree)
 
-- **Natural-language agency (CS/EN)** for the cellar stone panel: inspect (incl. “what’s behind”), listen at crack, pry with tool, force, find support, negated open → `StructuredActionProposal` → existing `try_focused_inspect` / `try_cellar_panel_action`.
-- **Proposal fields:** `approach`, `item_reference`, `ability` on `StructuredActionProposal`; Lite `cellar_open_intent` before broad aliases; pry ≠ force; missing tool is honest unsupported (no fake success).
-- **Normal interpreter:** objects roster in prompt; optional `approach` on interaction JSON (propose-only).
-- **API:** normalized turns stamp `dm_interpretation` + `approach` / `target_refs` / item / ability onto Action Outcome `resolution` (beside engine beats).
-- **E2E maintenance:** Scene Context place is no longer a heading; helpers prefer `.play-immersive-place` (CI #312 duplicate-heading fix).
-- **Tests:** `tests/test_open_intent_cellar.py` (classify → interpret → engine → API → ScenePackage after “reload”); related DM suite green locally.
-- **Not pushed;** remote CI not re-run as green.
+- **Lite pry/force split:** bare “pry/vypáčit” → `cellar.panel_force`; explicit tool pry → dex path; missing claimed tool → unsupported; bare “open the wall” no longer binds the panel.
+- **Normal:** soft Lite `narrative_only` may be upgraded by propose-only LLM; provider failure keeps Lite. Same engine resolver afterward.
+- **Validator:** drops unknown approaches / foreign target refs / unowned `item_reference`.
+- **Local API playpass (rogue, CS free text):** inspect → listen → negation → support → force pry → tool pry; fighter tool-less pry rejected; reload keeps marked panel. No commit yet.
+
+## Released on `main` — Open Intent Milestone 1 (`caaf903`, 2026-12-05)
+
+- **Natural-language agency (CS/EN)** for the cellar stone panel: inspect/listen/pry/force/support/negation → existing handlers.
+- **Proposal fields** + API approach stamps; Scene Context E2E heading fix; `tests/test_open_intent_cellar.py`.
+- **CI #313:** backend regressions in legacy `test_cellar_panel` Lite/Normal cases — addressed in M1.1 working tree.
 
 ## Released on `main` — Persistent Scene Context (`39bde6b`, 2026-12-05)
 

@@ -81,8 +81,20 @@ async def interpret_player_text(
         language=language,
         inventory=list(character.inventory or []),
     )
-    if proposal is None and narration_tier != "lite":
-        proposal = await interpret_with_llm(stripped, package, settings=settings)
+    # Normal may upgrade soft narrative-only Lite stubs. Provider failure keeps Lite.
+    if narration_tier != "lite":
+        soft_narrative = (
+            proposal is not None
+            and proposal.narrative_only
+            and not proposal.interaction_id
+            and not proposal.approach
+            and not proposal.needs_clarification
+            and not proposal.unsupported
+        )
+        if proposal is None or soft_narrative:
+            llm_proposal = await interpret_with_llm(stripped, package, settings=settings)
+            if llm_proposal is not None:
+                proposal = llm_proposal
 
     if proposal is not None and _proposal_is_scene_bound(proposal):
         proposal = validate_proposal(proposal, package, character)
