@@ -281,6 +281,12 @@ _RECALL_LINES: dict[str, str] = {
     "moral:caldus:respected_altar": "Caldus remembers you left the pilgrims' altar offering untouched.",
     "evidence:caldus:bandit_ledger_shared": "Caldus remembers you shared the Shrine goods ledger and studied the Bell Chorus with him.",
     "evidence:hero:bandit_ledger_secured": "You secured proof that bandits fenced stolen shrine goods.",
+    "evidence:hero:green_hand_fence_brand": (
+        "You identified the green hand as a Goblin Market fence brand for stolen shrine brass."
+    ),
+    "evidence:hero:green_hand_smudged": (
+        "You smudged the shrine map fragment — Caldus can still finish naming the green hand."
+    ),
     "moral:bandit_camp:helped_wounded_bandit": "You helped a wounded bandit at the camp — word of that mercy travels.",
     "moral:bandit_camp:refused_wounded_bandit": "You walked past a wounded bandit without aiding them.",
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
@@ -364,11 +370,30 @@ def record_campaign_fact(
     return True
 
 
+def fulfill_campaign_fact(character: CharacterState, fact_id: str) -> bool:
+    """Mark an existing fact fulfilled without deleting provenance. Returns True if changed."""
+    rows = _fact_rows(character)
+    existing = next((r for r in rows if r.get("fact_id") == fact_id), None)
+    if not existing:
+        return False
+    if existing.get("status") == FACT_STATUS_FULFILLED:
+        return False
+    existing["status"] = FACT_STATUS_FULFILLED
+    return True
+
+
+FACT_GREEN_HAND_SMUDGED = "evidence:hero:green_hand_smudged"
+FACT_GREEN_HAND_LORE = "evidence:hero:green_hand_fence_brand"
+
+
 def reconcile_legacy_campaign_facts(character: CharacterState) -> None:
     """Idempotent backfill from quest flags for older saves (persists into campaign_facts)."""
     flags = character.quest_flags
     for flag_name, template in _LEGACY_FLAG_FACTS:
         if not flags.get(flag_name):
+            continue
+        # Lore supersedes the smudged intermediate — do not re-activate it from flags.
+        if flag_name == "green_hand_smudged" and flags.get("green_hand_lore"):
             continue
         spec = CampaignFact(
             fact_id=template.fact_id,
@@ -381,6 +406,8 @@ def reconcile_legacy_campaign_facts(character: CharacterState) -> None:
             scene_locations=template.scene_locations,
         )
         record_campaign_fact(character, spec, created_turn=0)
+    if flags.get("green_hand_lore"):
+        fulfill_campaign_fact(character, FACT_GREEN_HAND_SMUDGED)
 
 
 def record_fact_for_quest_flag(character: CharacterState, flag_name: str) -> bool:

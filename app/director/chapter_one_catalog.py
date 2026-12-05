@@ -294,20 +294,25 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
-            out.append(
-                interaction_to_dict(
-                    interaction_id="shrine.study_map_fragment",
-                    label="Study the map fragment",
-                    category="inspect",
-                    suggested_action_text="study the map fragment",
-                    preconditions={
-                        "quest_flags_required": [clue_key],
-                        "quest_flags_absent": ["green_hand_lore"],
-                        "not_in_combat": True,
-                    },
-                    resolution={"type": "handler", "handler": "discoveries.try_green_hand_map_action"},
+            # One Investigation attempt only — after a smudge, Caldus finishes the clue.
+            if not flags.get("green_hand_smudged"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="shrine.study_map_fragment",
+                        label="Study the map fragment",
+                        category="inspect",
+                        suggested_action_text="study the map fragment",
+                        preconditions={
+                            "quest_flags_required": [clue_key],
+                            "quest_flags_absent": ["green_hand_lore", "green_hand_smudged"],
+                            "not_in_combat": True,
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "discoveries.try_green_hand_map_action",
+                        },
+                    )
                 )
-            )
         out.append(
             interaction_to_dict(
                 interaction_id="shrine.speak_caldus",

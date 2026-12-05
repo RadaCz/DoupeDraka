@@ -291,12 +291,12 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
                 )
             elif flags.get(FLAG_GREEN_HAND_SMUDGED):
                 line = (
-                    "The offering bowl is empty. Your smudged fragment still needs Caldus "
-                    "to finish naming the green hand brand."
+                    "The offering bowl is empty. The smudged map fragment remains as evidence — "
+                    "ask Caldus to finish naming the green hand brand."
                 )
             else:
                 line = (
-                    "The offering bowl is empty now; the map fragment sits in your pack. "
+                    "The offering bowl is empty now; you logged the map fragment as shrine evidence. "
                     "Ask Caldus about the green hand, or study the mark yourself."
                 )
             return TurnResult(
@@ -572,15 +572,21 @@ def green_hand_action_intent(folded: str) -> str | None:
 def grant_green_hand_lore(character: CharacterState) -> None:
     character.quest_flags[FLAG_GREEN_HAND_LORE] = True
     character.quest_flags.pop(FLAG_GREEN_HAND_SMUDGED, None)
-    from app.campaign_facts import record_fact_for_quest_flag
+    from app.campaign_facts import (
+        FACT_GREEN_HAND_SMUDGED,
+        fulfill_campaign_fact,
+        record_fact_for_quest_flag,
+    )
 
+    fulfill_campaign_fact(character, FACT_GREEN_HAND_SMUDGED)
     record_fact_for_quest_flag(character, FLAG_GREEN_HAND_LORE)
 
 
 def green_hand_lore_known_lines() -> list[str]:
     return [
         "You already know the green hand: a Goblin Market fence brand for stolen shrine brass. "
-        "It points toward Nib's stalls — and the Bandit Camp that supplies them.",
+        "It points toward Nib's stalls — and the Bandit Camp that supplies them. "
+        "Use it before you confront their captain if you still can.",
     ]
 
 
@@ -605,8 +611,8 @@ def resolve_caldus_green_hand_talk(character: CharacterState, action: str) -> Tu
         [
             f"Caldus turns the map fragment toward the altar light.{smudge_note}",
             "He names the green hand as a fence brand used through the Goblin Market for stolen shrine brass.",
-            "Knowing the mark will make it harder for bandits to dismiss you as a curious pilgrim — "
-            "bluffing or intimidating their captain should come easier.",
+            "Learn this before you confront the bandit captain — bluffing or intimidating them "
+            "will come easier once, while talk still matters.",
         ],
         True,
         costs_adventure_mana=False,
@@ -618,7 +624,7 @@ def try_green_hand_map_action(
     character: CharacterState,
     action: str,
 ) -> TurnResult | None:
-    """Post-bowl follow-up: ask Caldus or Investigation-study the green hand brand."""
+    """Post-bowl follow-up: ask Caldus or one Investigation study of the green hand brand."""
     if character.in_combat:
         return None
     if character.location != "The Shrine of the Forgotten":
@@ -642,7 +648,19 @@ def try_green_hand_map_action(
             costs_adventure_mana=False,
         )
 
-    # Investigation study — skill path with fail-forward.
+    # One study attempt only — further charcoal work would just destroy evidence.
+    if flags.get(FLAG_GREEN_HAND_SMUDGED):
+        return TurnResult(
+            action,
+            [
+                "The charcoal is already smeared from your first attempt — another study would ruin what remains.",
+                "Ask Caldus about the green hand to finish identifying the fence brand.",
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    # Investigation study — single skill path with fail-forward to Caldus.
     check, success, lucky = engine.skill_check(
         character, "Investigation", GREEN_HAND_INVESTIGATION_DC
     )
@@ -654,27 +672,25 @@ def try_green_hand_map_action(
                 f"Investigation check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — success.{lucky}",
                 "Under the charcoal you find the same green hand used to brand crates bound for the Goblin Market.",
                 "The mark also smells faintly of camp smoke — bandits fence shrine goods under this brand. "
-                "Pressing their captain with that knowledge should come easier.",
+                "Use that knowledge before you confront their captain; talk will come easier once.",
             ],
             True,
             costs_adventure_mana=False,
         )
 
-    first_smudge = not flags.get(FLAG_GREEN_HAND_SMUDGED)
     flags[FLAG_GREEN_HAND_SMUDGED] = True
-    if first_smudge:
-        from app.campaign_facts import record_fact_for_quest_flag
+    from app.campaign_facts import record_fact_for_quest_flag
 
-        record_fact_for_quest_flag(character, FLAG_GREEN_HAND_SMUDGED)
+    record_fact_for_quest_flag(character, FLAG_GREEN_HAND_SMUDGED)
     return TurnResult(
         action,
         [
             f"Investigation check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — failure.{lucky}",
             "Your thumb smears the charcoal. You only make out that the mark belongs somewhere in the market — "
             "not which stall forged it.",
-            "Ask Caldus about the green hand to finish the reading, or try studying the fragment again.",
+            "Ask Caldus about the green hand to finish the reading — further study would only destroy the evidence.",
         ],
-        first_smudge,
+        True,
         costs_adventure_mana=False,
     )
 

@@ -2,17 +2,28 @@
 
 import random
 
+from app.campaign_facts import (
+    FACT_GREEN_HAND_LORE,
+    FACT_GREEN_HAND_SMUDGED,
+    FACT_STATUS_ACTIVE,
+    FACT_STATUS_FULFILLED,
+    recall_campaign_facts,
+)
 from app.director.scene_package import build_scene_package
 from app.engine.discoveries import (
     FLAG_GREEN_HAND_LORE,
     FLAG_GREEN_HAND_SMUDGED,
     SHRINE_CLUE_FLAG,
-    clue_flag,
     location_slug,
 )
 from app.engine.models import RollResult
 from app.engine.service import GameEngine
-from app.engine.skill_challenges import BANDIT_CAMP, FLAG_EVIDENCE, SOCIAL_DC
+from app.engine.skill_challenges import (
+    BANDIT_CAMP,
+    FLAG_ALERTED,
+    FLAG_EVIDENCE,
+    SOCIAL_DC,
+)
 
 
 def _shrine_with_bowl_clue():
@@ -29,6 +40,7 @@ def test_ask_caldus_identifies_green_hand_once():
     assert first.state_changed
     assert hero.quest_flags[FLAG_GREEN_HAND_LORE]
     assert any("fence brand" in line.casefold() for line in first.events)
+    assert any("before you confront" in line.casefold() for line in first.events)
     again, _ = game.resolve_action(hero, "ask Caldus about the green hand", None)
     assert not again.state_changed
     assert "already know" in " ".join(again.events).casefold()
@@ -36,8 +48,10 @@ def test_ask_caldus_identifies_green_hand_once():
 
 def test_study_map_fragment_fail_forward_then_caldus(monkeypatch):
     game, hero = _shrine_with_bowl_clue()
+    rolls = {"n": 0}
 
     def always_fail(self, character, skill, dc):
+        rolls["n"] += 1
         return RollResult("1d20", (2,), 0, 2), False, ""
 
     monkeypatch.setattr(GameEngine, "skill_check", always_fail)
@@ -46,12 +60,34 @@ def test_study_map_fragment_fail_forward_then_caldus(monkeypatch):
     assert hero.quest_flags[FLAG_GREEN_HAND_SMUDGED]
     assert not hero.quest_flags.get(FLAG_GREEN_HAND_LORE)
     assert any("smear" in line.casefold() for line in fail.events)
+    assert not any("studying the fragment again" in line.casefold() for line in fail.events)
+    assert rolls["n"] == 1
+
+    smudged = next(r for r in hero.campaign_facts if r["fact_id"] == FACT_GREEN_HAND_SMUDGED)
+    assert smudged["status"] == FACT_STATUS_ACTIVE
+
+    # Second study must not re-roll — Caldus remains the fail-forward path.
+    blocked, _ = game.resolve_action(hero, "study the map fragment", None)
+    assert not blocked.state_changed
+    assert rolls["n"] == 1
+    assert any("already smeared" in line.casefold() for line in blocked.events)
+    assert any("ask caldus" in line.casefold() for line in blocked.events)
 
     finish, _ = game.resolve_action(hero, "ask Caldus about the green hand", None)
     assert finish.state_changed
     assert hero.quest_flags[FLAG_GREEN_HAND_LORE]
     assert not hero.quest_flags.get(FLAG_GREEN_HAND_SMUDGED)
     assert any("smudged" in line.casefold() for line in finish.events)
+
+    smudged_after = next(r for r in hero.campaign_facts if r["fact_id"] == FACT_GREEN_HAND_SMUDGED)
+    assert smudged_after["status"] == FACT_STATUS_FULFILLED
+    lore = next(r for r in hero.campaign_facts if r["fact_id"] == FACT_GREEN_HAND_LORE)
+    assert lore["status"] == FACT_STATUS_ACTIVE
+
+    recall = recall_campaign_facts(hero, location="The Shrine of the Forgotten")
+    recall_ids = {r["fact_id"] for r in recall}
+    assert FACT_GREEN_HAND_LORE in recall_ids
+    assert FACT_GREEN_HAND_SMUDGED not in recall_ids
 
 
 def test_study_map_fragment_success_grants_lore(monkeypatch):
@@ -65,6 +101,9 @@ def test_study_map_fragment_success_grants_lore(monkeypatch):
     assert ok.state_changed
     assert hero.quest_flags[FLAG_GREEN_HAND_LORE]
     assert any("investigation" in line.casefold() for line in ok.events)
+    assert any("before you confront" in line.casefold() for line in ok.events)
+    # Clue is structured evidence, not a pack item.
+    assert not any("map fragment" in item.casefold() for item in hero.inventory)
 
 
 def test_green_hand_lowers_bandit_social_dc(monkeypatch):
@@ -83,12 +122,34 @@ def test_green_hand_lowers_bandit_social_dc(monkeypatch):
     assert hero.quest_flags[FLAG_EVIDENCE]
 
 
+def test_green_hand_and_alert_modifiers_combine(monkeypatch):
+    """Alerted camp (+2) and green-hand lore (−2) cancel to base social DC."""
+    game, hero = _shrine_with_bowl_clue()
+    hero.quest_flags[FLAG_GREEN_HAND_LORE] = True
+    hero.quest_flags[FLAG_ALERTED] = True
+    hero.location = BANDIT_CAMP
+    captured = {}
+
+    def capture(self, character, skill, dc):
+        captured["dc"] = dc
+        return RollResult("1d20", (18,), 2, 20), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", capture)
+    game.resolve_action(hero, "intimidate the bandit captain", None)
+    assert captured["dc"] == SOCIAL_DC
+
+
 def test_scene_package_offers_green_hand_chips_after_bowl():
     _, hero = _shrine_with_bowl_clue()
     ids = {s["interaction_id"] for s in build_scene_package(hero)["ui_suggestions"]}
     assert "shrine.ask_green_hand" in ids
     assert "shrine.study_map_fragment" in ids
     assert "shrine.inspect_bowl" not in ids
+
+    hero.quest_flags[FLAG_GREEN_HAND_SMUDGED] = True
+    ids_smudged = {s["interaction_id"] for s in build_scene_package(hero)["ui_suggestions"]}
+    assert "shrine.ask_green_hand" in ids_smudged
+    assert "shrine.study_map_fragment" not in ids_smudged
 
     hero.quest_flags[FLAG_GREEN_HAND_LORE] = True
     ids_after = {s["interaction_id"] for s in build_scene_package(hero)["ui_suggestions"]}
