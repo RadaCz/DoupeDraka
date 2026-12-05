@@ -2043,13 +2043,16 @@ class GameEngine:
         if character.location not in character.visited_locations:
             character.visited_locations.append(character.location)
         character.location = destination
-        location = LOCATIONS[destination]
         first_visit = destination not in character.visited_locations
         if first_visit:
             character.visited_locations.append(destination)
         events = [f"You travel to {destination}."]
-        if first_visit:
-            events.append(location.arrival_beat)
+        from .location_atmosphere import location_arrival_atmosphere
+
+        # Always narrate current atmosphere so returns reflect quest consequences.
+        atmosphere = location_arrival_atmosphere(character)
+        if atmosphere:
+            events.append(atmosphere)
 
         from .chapter_one_progression import begin_vault_first_descent
 

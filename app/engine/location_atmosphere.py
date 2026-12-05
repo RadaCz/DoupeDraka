@@ -1,0 +1,101 @@
+"""State-aware arrival atmosphere for Chapter One locations.
+
+Static ``Location.arrival_beat`` remains the first-visit baseline catalog line.
+When quest state changes the place, the player should hear and see that — on
+return travel and in ScenePackage facts — without inventing mechanical outcomes.
+"""
+
+from __future__ import annotations
+
+from .locations import LOCATIONS
+from .models import CharacterState
+
+BANDIT_CAMP = "The Bandit Camp"
+SHRINE = "The Shrine of the Forgotten"
+MARKET = "The Goblin Market"
+PIT = "The Bell Warden's Pit"
+CELLAR = "The Whispering Cellar"
+
+
+def location_arrival_atmosphere(character: CharacterState) -> str:
+    """Best single atmosphere line for the hero's current location and quest state."""
+    location = character.location
+    catalog = LOCATIONS.get(location)
+    baseline = catalog.arrival_beat if catalog else ""
+    flags = character.quest_flags
+
+    if location == BANDIT_CAMP:
+        if flags.get("bandit_shrine_evidence"):
+            return (
+                "Cookfires smolder untended. The captain's drill-yard is empty — "
+                "whoever held the shrine ledger is gone, and the camp knows it."
+            )
+        if flags.get("bandit_camp_alerted"):
+            return (
+                "Sentries pace with drawn steel. Rough laughter has thinned — "
+                "the camp knows an outsider slipped through."
+            )
+        if flags.get("bandit_stealth_challenge_done") and flags.get("bandit_social_challenge_done"):
+            return (
+                "The captain's tent is still watched. Soft approaches already failed — "
+                "steel may be the only way left to the shrine goods ledger."
+            )
+        return baseline
+
+    if location == SHRINE:
+        if flags.get("chapter_one_complete"):
+            return (
+                "The shrine feels settled. Caldus tends the returned bell with a quieter vigil "
+                "now that the Bell Warden's echo is broken."
+            )
+        if flags.get("bell_quest_complete"):
+            return (
+                "The shrine feels steadier with its brass returned; "
+                "Caldus keeps a quieter vigil by the altar."
+            )
+        if flags.get("bell_quest_accepted"):
+            return (
+                "Caldus waits by the cracked altar, listening for news of the stolen shrine bell."
+            )
+        return baseline
+
+    if location == MARKET:
+        if flags.get("nib_ledger_bargain_resolved"):
+            return (
+                "Nib's stall still glitters with mismatched charms, "
+                "but his eyes track you — the ledger confrontation is not forgotten."
+            )
+        if flags.get("bandit_shrine_evidence"):
+            return (
+                "Market noise continues, yet Nib glances at your pack — "
+                "he can smell trouble when shrine goods proof walks into his stall."
+            )
+        if flags.get("bell_acquired") or flags.get("bell_quest_complete"):
+            return (
+                "Nib minds his stall of mismatched charms. The stolen shrine bell "
+                "is no longer his problem to hawk."
+            )
+        return baseline
+
+    if location == PIT:
+        if flags.get("chapter_one_complete"):
+            return (
+                "The pit is quiet. Shackled bells hang still where the Bell Warden fell."
+            )
+        if flags.get("vault_unlocked"):
+            return baseline
+        return baseline
+
+    if location == CELLAR:
+        if flags.get("chapter_one_complete"):
+            return (
+                "The cellar stairs feel familiar now — a safe refuge after the chapter's storm."
+            )
+        if flags.get("cellar_panel_opened"):
+            return (
+                "A cold draft curls around the old stone stairs; "
+                "the opened panel still breathes toward the sunken corridor."
+            )
+        return baseline
+
+    return baseline

@@ -7,52 +7,48 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `506799b` — Bandit captain fail-forward + Mini App Chapter One UI journey scaffolding |
-| **Working tree** | Uncommitted **hotfix**: restore universal tier gates + `bandit_captain_alerted` fail-forward + `mapTravelTo` import |
-| **CI** | #295 on `506799b` **failed** (Bell Warden tier gate + e2e TS `mapTravelTo` import) |
+| **Git tip (committed)** | `bed53a9` — restore tier gates + fair Bandit fail-forward (`bandit_captain_alerted`) |
+| **Working tree** | Uncommitted **location atmosphere continuity** (state-aware arrival / ScenePackage / DM dossier) |
+| **CI** | #296 FULL GREEN on `bed53a9` (per session directive) |
 
 ## Completed player-visible capabilities (recent)
 
-- Engine Chapter One completable (`0c453b4`)
-- Bandit fail-forward scaffolding + UI journey spec (`506799b`) — **committed path started the full tier-3 captain at L1**
-- **This hotfix (uncommitted):**
-  - Universal tier gate restored in `monster_allowed_for_character` (no early return skips level validation)
-  - Bell Warden requires pit + `vault_unlocked` **and** level 3
-  - L1 fail-forward remaps to `bandit_captain_alerted` (14 HP, AC 12, +2, 1d6, 80 XP); L3+ keeps full captain (28/15/+5/1d8+3/150)
-  - Captain evidence only for captain template keys; no double award
-  - `mapTravelTo` imported in `chapter-one-complete-ui-helpers.ts`
+- Fair L1 Bandit fail-forward via `bandit_captain_alerted`; universal tier gates restored (`bed53a9`)
+- **This batch (uncommitted) — world remembers your deeds:**
+  - Travel always narrates current location atmosphere (not only first visit)
+  - Bandit Camp no longer claims the captain drills recruits after the ledger is taken
+  - Shrine / Market / Pit / Cellar atmosphere shifts with quest state
+  - ScenePackage description facts + narration dossier use the same state-aware line
+  - CS arrival-beat catalog extended for the new lines
 
 ## Important incomplete / broken
 
-- Integrated Mini App UI journey still WIP / times out under 720s — separate task
+- Integrated Mini App UI journey (`chapter-one-complete-ui`) still WIP / times out under 720s — separate task
 - `bell-warden-ui.spec.ts` still fixture-prep based
+- Map reference `arrival_beat` remains static catalog text (play surfaces use state-aware atmosphere)
 - Physical Telegram WebView: **NOT VERIFIED**
 
 ## Highest-priority remaining work
 
-1. Commit this hotfix when authorized
-2. Stabilize `chapter-one-complete-ui` under budget without raising timeout as the primary fix
+1. Commit atmosphere continuity when authorized
+2. **Next gameplay (player-facing):** Short-rest discoverability on vault→pit — injured + `short_rest_allowed` → clear **Short rest** chip; hub **Rest** stays long rest; stop calling explore cooldown “catch your breath” like healing; optional one-line post-combat recovery hint. (Audit after `bed53a9`: AE prep/NPC continuity largely shipped; this is the highest remaining churn before Bell Warden.)
+3. Stabilize continuous Mini App Chapter One UI journey under budget (recovery/combat loops — not timeout inflation)
 
 ## Decisions not to repeat
 
-- Do not claim `bandit_captain_alerted` exists unless committed engine code instantiates it
-- Do not early-return past the universal tier gate for Bell Warden or unrelated monsters
-- Fail-forward may waive the captain tier gate only; creation must remap underleveled fights to the alerted variant
+- Do not claim world continuity if only the static `Location.arrival_beat` catalog changed
+- Do not early-return past universal encounter tier gates
 - No commit/push/deploy without user request
 
-## Last verification (focused + full fast)
+## Last verification (focused)
 
 ```text
-pytest tests/test_sprint23_skill_challenges.py \
-  tests/test_gameplay_integrity.py \
-  tests/test_content_expansion.py -q
-→ 48 passed
+pytest tests/test_location_atmosphere.py \
+  tests/test_narration_dossier.py \
+  tests/test_content_expansion.py \
+  tests/test_sprint23_skill_challenges.py -q
+→ 38 passed
 
-pytest -q -m "not slow"
-→ 1363 passed, 2 skipped, 21 deselected
-
-cd frontend && npm run typecheck && npm run typecheck:e2e && npm run build
-→ all succeeded
+Manual resolve: travel to Bandit Camp with bandit_shrine_evidence
+→ narrates empty drill-yard; ScenePackage facts match
 ```
-
-Integrated Mini App journey **not** re-run (separate WIP).

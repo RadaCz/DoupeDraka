@@ -45,6 +45,7 @@ CHAPTER_ONE_LOCATIONS = frozenset(LOCATIONS.keys())
 CELLAR = "The Whispering Cellar"
 CORRIDOR = "The Sunken Corridor"
 MARKET = "The Goblin Market"
+BANDIT_CAMP = "The Bandit Camp"
 RIVER = "The Underground River"
 PIT = "The Bell Warden's Pit"
 
@@ -789,10 +790,13 @@ def build_available_interactions(character: CharacterState) -> list[dict[str, An
 
 
 def build_description_facts(character: CharacterState) -> list[str]:
+    from app.engine.location_atmosphere import location_arrival_atmosphere
+
     loc = LOCATIONS.get(character.location)
     if not loc:
         return []
-    facts = [loc.arrival_beat]
+    # Lead with state-aware atmosphere so the scene never claims a dead captain still drills.
+    facts = [location_arrival_atmosphere(character)]
     if character.location == VAULT and character.quest_flags.get(VAULT_HAZARD_FLAG):
         facts.append("Falling stones have already shaken this stretch of the vault.")
     flags = character.quest_flags
@@ -837,8 +841,9 @@ def build_description_facts(character: CharacterState) -> list[str]:
         if flags.get(clue_flag(slug)):
             facts.append("A map fragment marked with a green hand is missing from the offering bowl.")
     elif character.location == MARKET:
-        facts.append("Nib's stall smells of tarnished charms and overheard bargains.")
-        if flags.get("bell_market_rumor"):
+        if flags.get("bell_market_rumor") and not (
+            flags.get("bell_acquired") or flags.get("bell_quest_complete")
+        ):
             facts.append("Gossip still circles the stolen shrine brass.")
         if flags.get("nib_ledger_bargain_gold"):
             facts.append("Nib already paid you for silence about the bandit ledger — the stall feels colder toward you.")
@@ -861,6 +866,11 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "The Shrine goods ledger still waits for Caldus at the Shrine of the Forgotten."
             )
+    elif character.location == BANDIT_CAMP:
+        if flags.get("bandit_shrine_evidence"):
+            facts.append("A return path to the Goblin Market is open if you mean to press Nib — or Caldus — with the ledger.")
+        elif flags.get("bandit_camp_alerted"):
+            facts.append("Soft approaches here are harder while the camp stays on alert.")
     elif character.location == RIVER:
         if flags.get(FLAG_RIVER_CHAIN_SECURED):
             facts.append("The ferry chain is lashed to the stone despite the current.")
@@ -873,10 +883,11 @@ def build_description_facts(character: CharacterState) -> list[str]:
         elif flags.get(clue_flag(location_slug(RIVER))):
             facts.append("A broken ferry chain drags in the black water.")
     elif character.location == PIT:
-        facts.append("Shackled bells rattle on rusted chains across the pit.")
-        facts.extend(vault_approach_prep_facts(character))
         if flags.get("chapter_one_complete"):
             facts.append("The Bell Warden's silence marks the end of this chapter.")
+        else:
+            facts.append("Shackled bells rattle on rusted chains across the pit.")
+            facts.extend(vault_approach_prep_facts(character))
     elif character.location == VAULT:
         if flags.get("mc_freed_prisoner"):
             facts.append("Broken chains hang where the captive was freed.")
