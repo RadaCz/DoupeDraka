@@ -63,13 +63,14 @@ def _moral_choice_surface_eligible(character: CharacterState, choice: MoralChoic
             return True
         return False
     if choice.location == "The Bandit Camp":
-        if flags.get("bandit_shrine_evidence"):
-            return False
+        # Evidence must not hide an unresolved moral beat — the ledger loop and
+        # the wounded-bandit choice are independent player decisions.
         slug = location_slug("The Bandit Camp")
         return bool(
             flags.get(track_flag(slug))
             or flags.get(clue_flag(slug))
             or flags.get("bandit_bounty_read")
+            or flags.get("bandit_shrine_evidence")
         )
     return False
 

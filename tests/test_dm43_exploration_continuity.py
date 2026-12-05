@@ -56,7 +56,8 @@ def test_exhausted_bandit_offers_market_travel_not_only_survey():
     pkg = build_scene_package(hero)
     ids = {i["interaction_id"] for i in pkg["interactions"]}
     assert "explore.survey" in ids
-    assert any(i.startswith("travel.to_") for i in ids)
+    # Labeled ledger return replaces generic travel.to_* for the same Market action.
+    assert "bandit.return_with_ledger" in ids or any(i.startswith("travel.to_") for i in ids)
     suggestions = pkg["ui_suggestions"]
     actions = [s["action"] for s in suggestions]
     assert any("Goblin Market" in a for a in actions)

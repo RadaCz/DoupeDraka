@@ -435,6 +435,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
                 )
             )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.refuse_wounded",
+                    label="Refuse the wounded bandit",
+                    category="manipulate",
+                    suggested_action_text="ignore the wounded bandit",
+                    preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                )
+            )
+        if flags.get("bandit_shrine_evidence") and not character.in_combat:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.return_with_ledger",
+                    label="Return to the Goblin Market with the ledger",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={"not_in_combat": True, "quest_flags_required": ["bandit_shrine_evidence"]},
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Take the shrine goods ledger to Nib or onward to Caldus.",
+                )
+            )
         out.append(_survey_ix(loc))
 
     elif loc == CORRIDOR:

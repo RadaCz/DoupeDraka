@@ -284,6 +284,33 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "bandit.help_wounded",
+        (
+            re.compile(r"(?:help|heal|give|pomoz|vylec|dej).{0,32}(?:bandit|wounded|zraněn|zranen)", re.I),
+            re.compile(r"help the bandit", re.I),
+        ),
+    ),
+    (
+        "bandit.refuse_wounded",
+        (
+            re.compile(
+                r"(?:ignore|refuse|walk past|leave him|nech ho|odmit).{0,40}(?:wounded|bandit|him|pomoc)?",
+                re.I,
+            ),
+            re.compile(r"ignore the wounded bandit", re.I),
+        ),
+    ),
+    (
+        "bandit.return_with_ledger",
+        (
+            re.compile(
+                r"(?:return|take|bring|vra[tť]|odnes).{0,40}(?:ledger|market|nib|doklad)",
+                re.I,
+            ),
+            re.compile(r"travel to The Goblin Market", re.I),
+        ),
+    ),
+    (
         "corridor.talk_mara",
         (
             re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[ao]", re.I),

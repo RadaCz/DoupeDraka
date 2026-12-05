@@ -709,6 +709,9 @@ const cs: Record<string, string> = {
   'Inspect the offering bowl': 'Prohlédnout mísu na dary',
   'Sneak past sentries': 'Proklouznout kolem hlídek',
   'Bluff the captain': 'Oklamat velitele',
+  'Help the wounded bandit': 'Pomoci zraněnému banditovi',
+  'Refuse the wounded bandit': 'Odmítnout zraněného banditu',
+  'Return to the Goblin Market with the ledger': 'Vrátit se s dokladem na Gobliní trh',
   'Return the shrine bell': 'Vraťit chrámový zvon',
   'At the Shrine of the Forgotten, talk to Caldus about the bell.':
     'Ve Svatyni zapomenutých promluv s Caldusem o zvonu.',

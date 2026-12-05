@@ -7,57 +7,52 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `8f0c79a092e223e4142456fc31a6413598e6c689` — DM-4.3.1 |
-| **Shipped app feature commit** | `8f0c79a` — DM-4.3.1 |
-| **Working tree** | Uncommitted **DM-4.3.2** (+ CI stale-test fix for crypt travel chips) |
-| **CI** | Run [47495541773](https://github.com/RadaCz/DoupeDraka/actions/runs/47495541773) for `8f0c79a` **failed** — stale `test_crypt_claimed_only_survey` expected survey-only; DM-4.3.1 correctly also offers `travel.to_underground_river`. Fixed in working tree (test renamed/updated). Do not claim CI green until a new push passes. |
+| **Git tip (committed)** | `4a2edba5c67aae99b4ab33192ddb108efba71145` — DM-4.3.2 |
+| **Shipped app feature commit** | `4a2edba` — DM-4.3.2 |
+| **Working tree** | Uncommitted **Bandit moral + main-path clarity** |
+| **CI** | Tip `4a2edba` — confirm GitHub run separately; local focused suites green for this batch |
 
 ## Completed player-visible capabilities (recent)
 
-- DM-4.1 / DM-4.2 / DM-4.3: waterway arc, stalker, exhausted-location continuity
-- **DM-4.3.1 (committed `8f0c79a`):** Vault/Crypt/Shrine UI merge; keyword gate; Uncanny Dodge reaction window
-- **DM-4.3.2 (this batch, uncommitted):**
-  - Clause-aware keyword classification: same-family refuse+request → clarify; refusal-then-alternate → clarify; request-then-constraint → allow positive (handlers still block refused family)
-  - Uncanny damage beats keep rolled total and record `damage.applied` (halved, round down); structured `uncanny_dodge` reaction beat; frontend chips show applied damage
-  - Shield → Uncanny decline chain still applies damage once
-  - Stale ScenePackage crypt assertion updated to expect survey + travel after relic claim
+- DM-4.1…DM-4.3.2: waterway arc, continuity, ScenePackage merge, clause-aware negation, Uncanny applied damage
+- **This batch (uncommitted) — Bandit moral / main-path clarity:**
+  - Unresolved wounded-bandit moral stays visible after `bandit_shrine_evidence` (Help + Refuse chips)
+  - Phrase-level refuse keywords (no bare `leave`/`walk` hijacking travel)
+  - Labeled `bandit.return_with_ledger` → Market (dedupes generic travel chip)
+  - Aliases + CS i18n for new labels
 
 ## Important incomplete / broken
 
-- CI green for tip+DM-4.3.2 not yet proven on GitHub (failure on `8f0c79a` is understood and locally addressed)
-- Bandit moral choice / main-path clarity still the next player-visible priority (not started)
-- Uncanny live-combat playtest still pending
-- Darkvision / Destroy Undead: deferred until Bandit path reviewed
+- Refuse still has no NPC/economy consequence beyond campaign fact (by design for now)
+- Help-without-potion still leaves Help chip sticky until potion or refuse (intentional)
+- Live Uncanny Dodge combat playtest still pending
+- Darkvision / Destroy Undead deferred
 - Physical Telegram WebView / billing smoke: **NOT VERIFIED**
 
 ## Highest-priority remaining work
 
-1. Commit/push DM-4.3.2 when approved; confirm new CI SUCCESS
-2. **Bandit moral choice and main-path clarity** — options, refusal, consequences, next objective
-3. Live combat smoke of Shield / Uncanny windows
+1. Commit/push Bandit moral clarity when approved
+2. **Market→Shrine ledger presentation clarity** or **live combat smoke (Uncanny)** — next player-visible friction after Bandit camp
+3. Real player playtest of Chapter One main path end-to-end
 
 ## Decisions not to repeat
 
-- Do not reimplement DM-4.3 / DM-4.3.1
-- Do not remove valid travel chips to satisfy stale survey-only assertions
-- Do not “fix” same-family contradiction by expanding a global keyword exception list
-- Uncanny remains reaction-on-hit only; structured beats must show applied damage
-- No Darkvision / Destroy Undead before Bandit path review
+- Do not hide Bandit moral UI when evidence is found
+- Do not remove travel to satisfy survey-only assertions; update tests to the new contract
+- Do not use bare travel verbs as moral decline keywords
+- No Darkvision / Destroy Undead before main-path polish continues
 - No commit/push/deploy without user request
 
-## Last verification (DM-4.3.2 CI-fix batch)
+## Last verification (Bandit moral batch — focused)
 
 ```text
-Focused ScenePackage + DM-4.3.x / intent / combat:
-  113 passed
-
-Full backend: pytest tests -q
-  1348 passed, 2 skipped
-
-Vitest combatResolution + chips-followup:
-  12 passed
+pytest tests/test_bandit_moral_main_path.py tests/test_moral_choices.py \
+  tests/test_exploration_pass1b.py::test_bandit_help_chip_waits_for_camp_engagement \
+  tests/test_ae1_consequences.py tests/test_dm43_exploration_continuity.py \
+  tests/test_bandit_evidence_payoff.py -q
+→ focused suites green (see session)
 
 git diff --check → clean
 ```
 
-GitHub CI for `8f0c79a` failed (stale crypt survey-only test). Local full backend suite is green with the updated assertion; remote CI green only after push of this batch.
+Full backend suite / Playwright E2E not re-run this cycle (proportionate verification).

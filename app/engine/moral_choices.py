@@ -42,10 +42,25 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
             "A wounded bandit lies against the wall, too hurt to fight. "
             "He begs for a healing potion. "
             "You can help him ('help the bandit' / 'give potion') if you carry a healing potion, "
-            "or leave him ('ignore' / 'walk past')."
+            "or refuse him ('ignore the wounded bandit' / 'walk past')."
         ),
         accept_keywords=("help", "give", "heal", "pomoc", "dej", "vylec"),
-        decline_keywords=("ignore", "leave", "walk", "refuse", "nech", "odej", "odmit"),
+        # Phrase-level declines only — bare "leave"/"walk" used to hijack travel.
+        decline_keywords=(
+            "ignore the wounded",
+            "ignore him",
+            "ignore the bandit",
+            "walk past",
+            "refuse to help",
+            "refuse help",
+            "leave him",
+            "leave the bandit",
+            "leave the wounded",
+            "nech ho",
+            "odej od něj",
+            "odmitnout pomoc",
+            "odmit pomoc",
+        ),
         accept_flag="mc_helped_bandit",
         accept_reward_xp=20,
         accept_message=(

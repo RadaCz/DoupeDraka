@@ -293,9 +293,11 @@ def test_bandit_help_chip_waits_for_camp_engagement():
     _, hero = _hero(location="The Bandit Camp")
     pkg = build_scene_package(hero)
     assert "bandit.help_wounded" not in _ui_ids(pkg)
+    assert "bandit.refuse_wounded" not in _ui_ids(pkg)
     hero.quest_flags["bandit_bounty_read"] = True
     pkg2 = build_scene_package(hero)
     assert "bandit.help_wounded" in _ui_ids(pkg2)
+    assert "bandit.refuse_wounded" in _ui_ids(pkg2)
 
 
 def test_free_text_focused_inspect_refreshes_scene_package_payload():
