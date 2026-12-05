@@ -7,58 +7,47 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `5dc78f7` — green-hand one-attempt study, smudged-fact fulfill, fragment fiction, Bandit prep copy, victory overlay verify |
-| **Working tree** | Uncommitted Vault-entry UI journey sync fix (`mapHopToNamed` combat-before-journal) |
-| **CI** | #301 on `5dc78f7` — **all jobs passed** (verified). Regular e2e phase list still **excludes** `chapter-one-complete-ui.spec.ts`. |
+| **Git tip (committed)** | `965a8d6` — Vault-entry hop resolves combat before Adventure Journal asserts |
+| **Working tree** | Uncommitted combat-UI automation audit/repair (below) |
+| **CI** | #302 on `965a8d6` was **in_progress** at last check (not claimed green here). #301 on `5dc78f7` passed. Regular e2e phase list still **excludes** `chapter-one-complete-ui.spec.ts`. |
 
 ## Completed player-visible capabilities (recent)
 
-- Fair L1 Bandit fail-forward + tier gates (`bed53a9`)
-- State-aware location atmosphere (`a9cc7cb`)
-- Short vs long rest UX (`403d267`)
-- Czech recovery diacritics + evidence +50 XP + Caldus victory report (`2b2ac7c`)
-- Green-hand shrine follow-up + Bandit chip primacy + victory overlay auto-dismiss (`7483d27`)
-- Green-hand study one-attempt + campaign-fact fulfill + fragment-as-evidence + Bandit prep narration (`5dc78f7`)
-- **This working tree (uncommitted):** `mapHopToNamed` fetches state after Set out; if `in_combat`, `syncPlayScreen` + `resolveOpenCombatViaUi` **before** any `backToAdventure` / Adventure Journal assert
+- Green-hand one-attempt + fact fulfill + Bandit prep (`5dc78f7`)
+- Vault-entry `mapHopToNamed` combat-before-journal sync (`965a8d6`)
+- **This working tree (uncommitted):**
+  1. `resolveOpenCombatViaUi` uses `data-combat-action-id`, handles **Sprint**, 120s combat wall, structured decision logs, stream-failure diagnostics
+  2. `syncCombatOrAdventurePlay` prefers already-visible combat/adventure — reload only when neither is present
+  3. Runner phase for chapter-one-complete = Playwright 720s + 45s teardown buffer
+  4. Focused `combat-ui-resolve.spec.ts` (UI explore → deck fight → terminate; no e2e combat seeds)
 
 ## Important incomplete / broken
 
-- **Integrated Mini App UI journey (`chapter-one-complete-ui`) still unverified green**
-  - Prior: Bandit moral-chip bury → Victory soft-lock → fixed in `7483d27`
-  - After `5dc78f7` (pre-sync): FAIL ~60s — journal assert during Vault Kobold combat (**test sync**)
-  - After sync fix (this tree): **TIMEOUT 721s** — got past journal assert; last captured UI was Vault Kobold fight (Action available, movement spent at 30 ft, Sprint offered). Runner killed Playwright before a dump; **no further `/actions/stream` after ~23s of play**. Next blocker: combat-UI automation stall inside/after vault-entry fight (not journal sync). `chapter_one_complete` **NOT** verified.
-- **Action-already-spent on Vault arrival (observed, not fixed here):** killing blow leaves `combat_flags.action_used=true`; `_exit_combat` does **not** call `clear_economy_on_combat_end`; `begin_vault_first_descent` does **not** call `mark_player_turn_start`. Leftover flag can carry into the next fight. Not an intentional “travel spends Action” rule. Separate engine fix if authorized. This honesty-run frame showed Action **available** (clean path).
+- **Integrated Mini App UI journey (`chapter-one-complete-ui`) still unverified green** — do not re-run until combat driver focused check is green
+- **Action-already-spent leftover across fights** (engine): `_exit_combat` omits `clear_economy_on_combat_end`; scripted starts omit `mark_player_turn_start` — documented, not fixed in this patch
 - Physical Telegram WebView: **NOT VERIFIED**
-- Other post-discovery loops outside shrine/bandit still thin
 
 ## Highest-priority remaining work
 
-1. Diagnose vault-entry / early-combat UI automation stall (stream or deck wait) after sync fix — one focused pass, no timeout inflation
-2. Optionally fix leftover `action_used` across combat end / scripted encounter start
+1. Confirm focused `combat-ui-resolve` green, then one honest chapter-one-complete journey
+2. Optional engine fix for leftover `action_used`
 3. Commit when authorized
 
 ## Decisions not to repeat
 
-- Do not present explore cooldown as healing language
-- Do not hide short rest behind free-text only
-- Do not weaken `i18nCsDiacritics` to pass CI
-- Do not claim full UI Chapter One completion without a fresh-character UI journey pass
-- Do not bury fail-forward combat under moral chips
-- Do not leave combat victory modal blocking chips indefinitely
-- Do not allow free Investigation re-rolls after a smudged fragment
-- Do not assert Adventure Journal while authoritative state says `in_combat`
-- Do not inflate journey timeouts or replace UI play with API progression shortcuts
-- Do not mix unrelated combat-economy engine fixes into pure test-sync patches without authorization
+- Do not assert Adventure Journal while `in_combat`
+- Do not reload the Mini App when the combat deck is already visible
+- Do not omit Sprint when out of melee with 0 movement remaining
+- Do not let outer runner kill Playwright at the same deadline as the test timeout (no dumps)
+- Do not burn 12 minutes waiting on a stuck combat click without diagnostics
 - No commit/push/deploy without user request
 
 ## Last verification (focused)
 
 ```text
-Committed baseline: 5dc78f7
-GitHub CI #301 on 5dc78f7 → all jobs passed (verified)
-
+Committed baseline: 965a8d6
 npm run typecheck:e2e → passed
-chapter-one-complete-ui.spec.ts (after mapHopToNamed sync) → TIMEOUT 721s (NOT GREEN)
-  past prior journal sync failure; last UI: Vault Kobold combat
-  chapter_one_complete → NOT verified
+pytest tests/test_e2e_runner_phase_timeouts.py → 2 passed
+npm run test:e2e -- e2e/combat-ui-resolve.spec.ts → passed (~32s)
+chapter_one_complete → NOT verified (full journey deferred on purpose)
 ```

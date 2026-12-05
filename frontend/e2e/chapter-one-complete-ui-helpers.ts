@@ -23,14 +23,7 @@ import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts
 
 const ADVENTURE_JOURNAL = /adventure journal|dobrodružn[yý] den[ií]k|den[ií]k dobrodružstv/i;
 const COMBAT_DECK = /combat actions|bojové akce/i;
-const ATTACK_BTN = /^Attack\b|^Útok\b/i;
-const ADVANCE_BTN = /^Advance\b|^Přiblížit|^Priblizit/i;
 const END_TURN_BTN = /^End turn\b|^Konec tahu\b/i;
-const DEFEND_BTN = /^Defend\b|^Obrana\b|^Bránit se\b/i;
-const ITEMS_HUB = /^Items\b|^Předměty\b/i;
-const ABILITIES_HUB = /^Combat abilities\b|^Schopnosti\b/i;
-const POTION_BTN = /healing potion|léčivý lektvar|Lecivy lektvar/i;
-const DECLINE_REACTION = /decline reaction|odmítnout reakci/i;
 const MELEE_REACH_FT = 5;
 
 function distanceFt(state: CharacterSnapshot): number {
@@ -86,38 +79,153 @@ export async function submitAdventureAction(page: Page, text: string) {
   await waitForUiActionSettled(page);
 }
 
-async function openCombatHub(page: Page, hub: RegExp, hubId: string) {
+const COMBAT_STREAM_MS = 25_000;
+/** Fail the fight driver before the 12-minute journey budget is burned. */
+const COMBAT_WALL_MS = 120_000;
+
+async function listCombatDeckActions(page: Page): Promise<string[]> {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
-  const btn = deck.locator(`[data-combat-action-id="${hubId}"]`);
-  if ((await btn.count()) > 0) {
-    if ((await btn.getAttribute('aria-expanded')) !== 'true') await btn.click();
-    return;
+  if (!(await deck.isVisible().catch(() => false))) return [];
+  const buttons = deck.locator('[data-combat-action-id]');
+  const count = await buttons.count();
+  const rows: string[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const btn = buttons.nth(i);
+    const id = (await btn.getAttribute('data-combat-action-id')) ?? '?';
+    const enabled = await btn.isEnabled().catch(() => false);
+    const label = ((await btn.innerText().catch(() => '')) || '').replace(/\s+/g, ' ').trim();
+    rows.push(`${id}:${enabled ? 'on' : 'off'}:${label.slice(0, 40)}`);
   }
-  const labeled = deck.getByRole('button', { name: hub });
-  if ((await labeled.getAttribute('aria-expanded')) !== 'true') await labeled.click();
+  const end = deck.getByRole('button', { name: END_TURN_BTN });
+  if (await end.count()) {
+    rows.push(`end_turn:${(await end.isEnabled().catch(() => false)) ? 'on' : 'off'}`);
+  }
+  return rows;
 }
 
-async function clickDeck(
-  page: Page,
-  name: RegExp,
-  hub?: RegExp,
-) {
+function combatDecisionLog(
+  state: CharacterSnapshot,
+  round: number,
+  choice: string,
+  deckRows: string[],
+  extra = '',
+): string {
+  const flags = state.combat_flags ?? {};
+  return [
+    `[combat-ui] r=${round}`,
+    `turn=${state.combat_turn ?? '-'}`,
+    `hp=${state.hp}/${state.max_hp}`,
+    `foe=${state.combatant?.name ?? '-'} ${state.combatant?.hp ?? '-'}/${state.combatant?.max_hp ?? '-'}`,
+    `dist=${distanceFt(state)}ft`,
+    `move=${moveLeftFt(state)}ft`,
+    `act=${flags.action_used ? 1 : 0}/bon=${flags.bonus_action_used ? 1 : 0}/rea=${flags.reaction_used ? 1 : 0}`,
+    `choice=${choice}`,
+    `deck=[${deckRows.join(' | ')}]`,
+    extra,
+  ].filter(Boolean).join(' ');
+}
+
+async function ensureCombatHub(page: Page, hubId: 'items' | 'abilities', open: boolean) {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
-  await expect(deck).toBeVisible({ timeout: 20_000 });
-  if (hub === ITEMS_HUB) await openCombatHub(page, hub, 'items');
-  if (hub === ABILITIES_HUB) await openCombatHub(page, hub, 'abilities');
-  const button = deck.getByRole('button', { name }).first();
-  await expect(button).toBeEnabled({ timeout: 10_000 });
-  const streamDone = page.waitForResponse(
-    response => response.url().includes('/actions/stream')
-      && response.request().method() === 'POST'
-      && response.status() === 200,
-    { timeout: 30_000 },
-  );
-  await button.click();
-  await streamDone;
+  const btn = deck.locator(`[data-combat-action-id="${hubId}"]`);
+  if ((await btn.count()) === 0) return;
+  const expanded = (await btn.getAttribute('aria-expanded')) === 'true';
+  if (expanded === open) return;
+  await btn.click();
+}
+
+async function clickCombatActionId(
+  page: Page,
+  actionId: string,
+  meta: { round: number; state: CharacterSnapshot; choice: string },
+): Promise<void> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  await expect(deck, `combat deck missing before ${actionId}`).toBeVisible({ timeout: 10_000 });
+  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+  await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
+  const enabled = await button.isEnabled();
+  const deckRows = await listCombatDeckActions(page);
+  console.info(combatDecisionLog(meta.state, meta.round, meta.choice, deckRows, `click=${actionId}`));
+  if (!enabled) {
+    const reason = (await button.getAttribute('title')) || (await button.innerText().catch(() => ''));
+    throw new Error(
+      `Refusing disabled combat action ${actionId} (${reason}). `
+      + `${bossLoopSnapshot(meta.state, meta.round, meta.choice)} deck=[${deckRows.join(' | ')}]`,
+    );
+  }
+
+  let streamReceived = false;
+  const awaiting = `/actions/stream POST for ${actionId}`;
+  try {
+    const streamDone = page.waitForResponse(
+      response => response.url().includes('/actions/stream')
+        && response.request().method() === 'POST'
+        && response.ok(),
+      { timeout: COMBAT_STREAM_MS },
+    ).then(response => {
+      streamReceived = true;
+      return response;
+    });
+    await button.click();
+    await streamDone;
+  } catch (error) {
+    const afterRows = await listCombatDeckActions(page);
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Combat UI click failed actionId=${actionId} awaited=${awaiting} streamReceived=${streamReceived} `
+      + `url=${page.url()} ${bossLoopSnapshot(meta.state, meta.round, meta.choice)} `
+      + `deck=[${afterRows.join(' | ')}] detail=${detail}`,
+    );
+  }
+
   const screen = page.locator('section.game-screen, section.combat-screen').first();
   await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
+  await dismissTurnMomentIfPresent(page);
+}
+
+async function clickEndTurnIfOffered(
+  page: Page,
+  meta: { round: number; state: CharacterSnapshot; choice: string },
+): Promise<boolean> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  // end_turn uses data-combat-action-id when rendered as CombatActionButton; footer button also exists.
+  const byId = deck.locator('[data-combat-action-id="end_turn"]');
+  const byRole = deck.getByRole('button', { name: END_TURN_BTN });
+  const button = (await byId.count()) > 0 ? byId.first() : byRole.first();
+  if ((await button.count()) === 0) return false;
+  if (!(await button.isEnabled().catch(() => false))) return false;
+
+  const deckRows = await listCombatDeckActions(page);
+  console.info(combatDecisionLog(meta.state, meta.round, 'end_turn', deckRows));
+  let streamReceived = false;
+  try {
+    const streamDone = page.waitForResponse(
+      response => response.url().includes('/actions/stream')
+        && response.request().method() === 'POST'
+        && response.ok(),
+      { timeout: COMBAT_STREAM_MS },
+    ).then(response => {
+      streamReceived = true;
+      return response;
+    });
+    await button.click();
+    await streamDone;
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `End turn failed streamReceived=${streamReceived} url=${page.url()} `
+      + `${bossLoopSnapshot(meta.state, meta.round, 'end_turn')} detail=${detail}`,
+    );
+  }
+  await dismissTurnMomentIfPresent(page);
+  return true;
+}
+
+async function actionIdEnabled(page: Page, actionId: string): Promise<boolean> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+  if ((await button.count()) === 0) return false;
+  return button.isEnabled().catch(() => false);
 }
 
 /** Fight until out of combat or chapter complete. Returns whether still alive enough to continue. */
@@ -131,8 +239,19 @@ export async function resolveOpenCombatViaUi(
   let activeToken = token;
   let priorSig: string | undefined;
   let stall = 0;
+  const wallStarted = Date.now();
 
   for (let round = 0; round < maxRounds; round += 1) {
+    if (Date.now() - wallStarted > COMBAT_WALL_MS) {
+      const state = await fetchCharacterState(request, activeToken, characterId).catch(() => null);
+      const deckRows = await listCombatDeckActions(page);
+      throw new Error(
+        `UI combat wall ${COMBAT_WALL_MS}ms exceeded. `
+        + (state ? bossLoopSnapshot(state, round, 'wall') : 'state unavailable')
+        + ` deck=[${deckRows.join(' | ')}] url=${page.url()}`,
+      );
+    }
+
     const state = await fetchCharacterState(request, activeToken, characterId);
     if (state.quest_flags?.chapter_one_complete) {
       return { token: activeToken, completedChapter: true };
@@ -145,10 +264,14 @@ export async function resolveOpenCombatViaUi(
       return { token: activeToken, completedChapter: false };
     }
 
-    const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-    if (await continueAdventure.isVisible().catch(() => false)) {
-      await continueAdventure.click();
-      return { token: activeToken, completedChapter: false };
+    const overlayContinue = page.locator('.turn-moment-overlay').getByRole('button', {
+      name: /Continue adventure|Pokračovat/i,
+    });
+    if (await overlayContinue.isVisible().catch(() => false)) {
+      await overlayContinue.click();
+      await dismissTurnMomentIfPresent(page);
+      // Victory overlay may clear while engine already left combat — re-check next loop.
+      continue;
     }
 
     const sig = combatProgressSignature(state);
@@ -157,32 +280,43 @@ export async function resolveOpenCombatViaUi(
     expect(stall, `UI combat stall. ${bossLoopSnapshot(state, round, 'stall')}`).toBeLessThan(14);
 
     const deck = page.getByRole('group', { name: COMBAT_DECK });
-    await expect(deck).toBeVisible({ timeout: 15_000 });
+    if (!(await deck.isVisible().catch(() => false))) {
+      await syncPlayScreen(page);
+    }
+    await expect(deck, `combat deck not visible. ${bossLoopSnapshot(state, round, 'no_deck')}`).toBeVisible({
+      timeout: 10_000,
+    });
+
+    const meta = { round, state, choice: 'decide' };
 
     if (state.combat_turn !== 'player') {
-      if (isCombatReactionPending(state)) {
-        const decline = deck.getByRole('button', { name: DECLINE_REACTION });
-        if (await decline.isEnabled().catch(() => false)) {
-          await clickDeck(page, DECLINE_REACTION);
-          continue;
-        }
+      if (isCombatReactionPending(state) && await actionIdEnabled(page, 'decline_reaction')) {
+        await clickCombatActionId(page, 'decline_reaction', { ...meta, choice: 'decline_reaction' });
+        continue;
       }
-      await expect.poll(async () => {
-        const probe = await fetchCharacterState(request, activeToken, characterId);
-        return probe.combat_turn === 'player'
-          || !probe.in_combat
-          || Boolean(probe.quest_flags?.chapter_one_complete)
-          || isCombatReactionPending(probe);
-      }, { timeout: 12_000, intervals: [200, 400, 800] }).toBeTruthy();
+      try {
+        await expect.poll(async () => {
+          const probe = await fetchCharacterState(request, activeToken, characterId);
+          return probe.combat_turn === 'player'
+            || !probe.in_combat
+            || Boolean(probe.quest_flags?.chapter_one_complete)
+            || isCombatReactionPending(probe);
+        }, { timeout: 12_000, intervals: [200, 400, 800] }).toBeTruthy();
+      } catch (error) {
+        const probe = await fetchCharacterState(request, activeToken, characterId).catch(() => state);
+        const deckRows = await listCombatDeckActions(page);
+        throw new Error(
+          `Enemy turn did not resolve within 12s. ${bossLoopSnapshot(probe, round, 'enemy_wait')} `
+          + `deck=[${deckRows.join(' | ')}] url=${page.url()} `
+          + `detail=${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
       continue;
     }
 
-    if (isCombatReactionPending(state)) {
-      const decline = deck.getByRole('button', { name: DECLINE_REACTION });
-      if (await decline.isEnabled().catch(() => false)) {
-        await clickDeck(page, DECLINE_REACTION);
-        continue;
-      }
+    if (isCombatReactionPending(state) && await actionIdEnabled(page, 'decline_reaction')) {
+      await clickCombatActionId(page, 'decline_reaction', { ...meta, choice: 'decline_reaction' });
+      continue;
     }
 
     const flags = state.combat_flags ?? {};
@@ -190,61 +324,66 @@ export async function resolveOpenCombatViaUi(
     const move = moveLeftFt(state);
     const maxHp = state.max_hp ?? 12;
     const lowHp = (state.hp ?? maxHp) < Math.max(8, Math.floor(maxHp * 0.4));
+    const deckRows = await listCombatDeckActions(page);
 
-    await openCombatHub(page, ITEMS_HUB, 'items');
-    const potion = deck.getByRole('button', { name: POTION_BTN });
-    if (lowHp && await potion.isEnabled().catch(() => false)) {
-      await clickDeck(page, POTION_BTN, ITEMS_HUB);
-      continue;
+    // Survive first when hurt — expand hubs only when we intend to use them.
+    if (lowHp) {
+      await ensureCombatHub(page, 'items', true);
+      if (await actionIdEnabled(page, 'potion')) {
+        await clickCombatActionId(page, 'potion', { ...meta, choice: 'potion' });
+        continue;
+      }
+      await ensureCombatHub(page, 'abilities', true);
+      if (
+        flags.action_used
+        && !flags.bonus_action_used
+        && await actionIdEnabled(page, 'second_wind')
+      ) {
+        await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+        continue;
+      }
+      await ensureCombatHub(page, 'abilities', false);
+      await ensureCombatHub(page, 'items', false);
     }
 
-    await openCombatHub(page, ABILITIES_HUB, 'abilities');
-    const secondWind = deck.getByRole('button', { name: /Second Wind|Druhý dech/i });
-    if (lowHp && flags.action_used && !flags.bonus_action_used && await secondWind.isEnabled().catch(() => false)) {
-      await clickDeck(page, /Second Wind|Druhý dech/i, ABILITIES_HUB);
-      continue;
+    if (flags.action_used || flags.bonus_action_used) {
+      if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn' })) continue;
     }
 
-    if (flags.action_used) {
-      const end = deck.getByRole('button', { name: END_TURN_BTN });
-      if (await end.isEnabled().catch(() => false)) {
-        await clickDeck(page, END_TURN_BTN);
+    // Close distance: spend movement, then Sprint (Action) when still out of melee.
+    if (dist > MELEE_REACH_FT) {
+      if (move > 0 && await actionIdEnabled(page, 'advance')) {
+        await clickCombatActionId(page, 'advance', { ...meta, choice: 'advance' });
+        continue;
+      }
+      if (!flags.action_used && await actionIdEnabled(page, 'sprint')) {
+        await clickCombatActionId(page, 'sprint', { ...meta, choice: 'sprint' });
         continue;
       }
     }
 
-    if (dist > MELEE_REACH_FT && move > 0) {
-      const advance = deck.getByRole('button', { name: ADVANCE_BTN });
-      if (await advance.isEnabled().catch(() => false)) {
-        await clickDeck(page, ADVANCE_BTN);
-        continue;
-      }
-    }
-
-    const attack = deck.getByRole('button', { name: ATTACK_BTN });
-    if (await attack.isEnabled().catch(() => false)) {
-      await clickDeck(page, ATTACK_BTN);
+    if (!flags.action_used && await actionIdEnabled(page, 'attack')) {
+      await clickCombatActionId(page, 'attack', { ...meta, choice: 'attack' });
       const after = await fetchCharacterState(request, activeToken, characterId);
       if (after.in_combat && after.combat_turn === 'player' && after.combat_flags?.action_used) {
-        const end = page.getByRole('group', { name: COMBAT_DECK }).getByRole('button', { name: END_TURN_BTN });
-        if (await end.isEnabled().catch(() => false)) await clickDeck(page, END_TURN_BTN);
+        await clickEndTurnIfOffered(page, { round, state: after, choice: 'end_turn_after_attack' });
       }
       continue;
     }
 
-    const end = deck.getByRole('button', { name: END_TURN_BTN });
-    if (await end.isEnabled().catch(() => false)) {
-      await clickDeck(page, END_TURN_BTN);
+    if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn' })) continue;
+
+    // Last resort: Defend spends Action so End turn can appear next loop.
+    if (!flags.action_used && await actionIdEnabled(page, 'defend')) {
+      console.info(combatDecisionLog(state, round, 'defend_fallback', deckRows));
+      await clickCombatActionId(page, 'defend', { ...meta, choice: 'defend' });
       continue;
     }
 
-    const defend = deck.getByRole('button', { name: DEFEND_BTN });
-    if (await defend.isEnabled().catch(() => false)) {
-      await clickDeck(page, DEFEND_BTN);
-      continue;
-    }
-
-    throw new Error(`UI combat: no legal deck button. ${bossLoopSnapshot(state, round, 'no_btn')}`);
+    throw new Error(
+      `UI combat: no legal enabled action. ${bossLoopSnapshot(state, round, 'no_btn')} `
+      + `deck=[${deckRows.join(' | ')}] url=${page.url()}`,
+    );
   }
 
   const final = await fetchCharacterState(request, activeToken, characterId);

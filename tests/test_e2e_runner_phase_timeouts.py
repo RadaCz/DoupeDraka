@@ -27,3 +27,18 @@ def test_ghoul_runner_phase_timeout_covers_playwright_budget():
         f"run-tests ghoul phase {phase_ms}ms must be >= Playwright {playwright_ms}ms + "
         f"{RUNNER_TEARDOWN_BUFFER_MS}ms buffer (trace/teardown)"
     )
+
+
+def test_chapter_one_complete_runner_phase_has_teardown_buffer():
+    run_src = RUN_TESTS.read_text(encoding="utf-8")
+    assert re.search(
+        r"\[DEDICATED_SPECS\.chapterOneComplete\]:\s*"
+        r"CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS\s*\+\s*RUNNER_PHASE_TEARDOWN_BUFFER_MS",
+        run_src,
+    ), "chapter-one-complete phase must outlive Playwright timeout for dumps/traces"
+    pw_raw = re.search(r"CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS\s*=\s*([\d_]+)", run_src).group(1)
+    buf_raw = re.search(r"RUNNER_PHASE_TEARDOWN_BUFFER_MS\s*=\s*([\d_]+)", run_src).group(1)
+    playwright_ms = int(pw_raw.replace("_", ""))
+    buffer_ms = int(buf_raw.replace("_", ""))
+    assert buffer_ms >= RUNNER_TEARDOWN_BUFFER_MS
+    assert playwright_ms == 720_000

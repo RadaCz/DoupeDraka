@@ -1583,17 +1583,40 @@ export async function ensureLevelAtLeast(
 const COMBAT_ACTIONS = /combat actions|bojové akce/i;
 
 export async function syncCombatOrAdventurePlay(page: Page) {
+  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+  // Prefer the already-visible play surface — full reload mid-combat previously hung
+  // waitForAdventureComposerReady (90s) when the deck was momentarily absent after reload.
+  if (await combatDeck.isVisible().catch(() => false)) {
+    return 'combat' as const;
+  }
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  if (await journal.isVisible().catch(() => false)) {
+    return 'adventure' as const;
+  }
+
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueBtn.isVisible({ timeout: 15_000 }).catch(() => false)) {
+  if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
     await continueBtn.click();
   } else {
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    if (await nav.isVisible().catch(() => false)) {
+      await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    }
   }
-  const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
+
+  await expect
+    .poll(
+      async () => {
+        if (await combatDeck.isVisible().catch(() => false)) return 'combat';
+        if (await journal.isVisible().catch(() => false)) return 'adventure';
+        return '';
+      },
+      { timeout: 30_000, intervals: [200, 400, 800] },
+    )
+    .not.toBe('');
+
   if (await combatDeck.isVisible().catch(() => false)) {
-    await expect(combatDeck).toBeVisible({ timeout: 30_000 });
     return 'combat' as const;
   }
   await waitForAdventureComposerReady(page);

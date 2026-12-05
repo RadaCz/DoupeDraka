@@ -37,12 +37,16 @@ const DEDICATED_SPECS = {
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
 const GHOUL_PLAYWRIGHT_TEST_TIMEOUT_MS = 180_000;
+/** Matches chapter-one-complete-ui.spec.ts / chapter-journey project timeout. */
+const CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS = 720_000;
 const RUNNER_PHASE_TEARDOWN_BUFFER_MS = 45_000;
 
 const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.firstSession]: 120_000,
   [DEDICATED_SPECS.chapterOne]: 180_000,
-  [DEDICATED_SPECS.chapterOneComplete]: 720_000,
+  // Outer kill must outlive Playwright so failure dumps/traces can flush.
+  [DEDICATED_SPECS.chapterOneComplete]:
+    CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
   [DEDICATED_SPECS.bellWarden]: 240_000,
   [DEDICATED_SPECS.defeatRecovery]: 90_000,
   [DEDICATED_SPECS.combatReactions]: 120_000,
