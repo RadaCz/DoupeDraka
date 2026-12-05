@@ -8,6 +8,7 @@ from typing import Any
 from app.engine.intent import AMBIGUOUS, TALK, UNKNOWN, parse_action_intent
 
 from .aliases import match_interaction_ids
+from .bandit_open_intent import bandit_open_intent_proposal
 from .cellar_open_intent import cellar_open_intent_proposal
 from .impossible import is_clearly_impossible
 from .models import StructuredActionProposal
@@ -173,6 +174,11 @@ def lite_interpret(
     )
     if cellar:
         return cellar
+
+    # Bandit Camp open-intent: natural stealth/social → existing skill challenges.
+    bandit = bandit_open_intent_proposal(text, package, language=language)
+    if bandit:
+        return bandit
 
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.

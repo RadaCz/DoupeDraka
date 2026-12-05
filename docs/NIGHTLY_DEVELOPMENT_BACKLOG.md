@@ -106,12 +106,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Cellar panel intents shipped. General skill routing from free text is incomplete; many verbs still stop at Lite `narrative_only`. Roadmap Phase 2 not started. |
-| **Missing player experience** | „proplížím se“, „přesvědčím“, „prozkoumám mechanismus“ (CS/EN) run the real skill resolver with engine DC — not a polite story with no roll. |
-| **Dependencies** | P0-1; reuse `GameEngine.skill_check`, `skill_challenges`, ScenePackage targets |
-| **Size** | M (one location vertical slice first — recommend Bandit Camp or corridor skill challenge already in engine) |
-| **Acceptance** | ≥3 CS + ≥3 EN paraphrases hit the same existing skill path; low confidence → clarification; no new parallel resolver; Lite stays offline. |
-| **Test layer** | `tests/test_open_intent_*` + existing skill challenge tests; optional Mini App playpass |
+| **Current state** | **IMPLEMENTED on `agent/nightly-development`** — Bandit Camp open intent (`app/director/bandit_open_intent.py`) maps CS/EN stealth/social paraphrases onto `bandit.sneak_sentries` / `bandit.bluff_captain` → `skill_challenges.try_skill_challenge`. Clarification for vague camp acts. Tests: `tests/test_open_intent_bandit.py`; E2E natural Czech sneak in `bandit-camp-skill.spec.ts`. **Mark complete only after green CI on the shipping tip.** |
+| **Missing player experience** | _(Phase 2 Bandit slice done pending CI)_ Further locations still lack the same free-text quality. |
+| **Dependencies** | Green CI on tip |
+| **Size** | M (Bandit Camp vertical slice) |
+| **Acceptance** | ≥3 CS + ≥3 EN paraphrases → same existing skill path; clarification without mutation; Lite offline; no parallel resolver; E2E Czech sneak persists after reload. |
+| **Test layer** | `tests/test_open_intent_bandit.py` + `bandit-camp-skill.spec.ts` |
 
 ### P1-2 — Open Intent Phase 3 slice: NPC talk / quest step by natural language outside Cellar
 

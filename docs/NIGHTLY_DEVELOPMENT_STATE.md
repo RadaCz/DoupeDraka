@@ -6,48 +6,40 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `d660330` — combat_tactics on settings/list |
-| **Last green CI run** | [#318](https://github.com/RadaCz/DoupeDraka/actions/runs/47573471140) — `success` (all jobs) @ `d660330` |
-| **main tip at authoring** | `e78e381` — playtest-7 local screenshot path guard |
-| **Tip CI** | [#319](https://github.com/RadaCz/DoupeDraka/actions/runs/47573953306) — **`in_progress` at authoring** — do **not** mark tip green until conclusion is `success` |
+| **Last verified green commit** | `b7248f3` — nightly infra (#321 success); prior product green `e78e381` / `d660330` |
+| **Last green CI run** | [#321](https://github.com/RadaCz/DoupeDraka/actions/runs/) — `success` @ `b7248f3` (nightly); [#319](https://github.com/RadaCz/DoupeDraka/actions/runs/47573953306) — `success` @ `e78e381` (main) |
 | **Active development branch** | `agent/nightly-development` |
-| **Branch base** | `main` @ `e78e381` (includes green `d660330` + playtest-7 fix) |
-| **Last completed nightly task** | Infrastructure: nightly docs + CI branch trigger + `nightly-game-dev` subagent (not a gameplay slice) |
-| **Current in-progress task** | _(idle — automation not enabled yet)_ |
+| **Last completed nightly task** | **Open Intent Phase 2 (Bandit Camp)** — natural CS/EN stealth/social → existing `skill_challenges.try_skill_challenge` (pending CI on this commit) |
+| **Current in-progress task** | Waiting for CI on Open Intent Phase 2 tip after push |
 | **Next priority tasks** | See below |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
 ## Next priority tasks (ordered)
 
-1. **Human gate** — Confirm Railway deploys **`main` only**; enable Cursor Automation only after review (see setup doc).
-2. **P0-1** — Confirm tip CI green on current `main` / nightly base before product push nights.
-3. **Open Intent Phase 2 (P1-1)** — First autonomous product task: CS/EN skill free-text → existing `skill_check` in one non-Cellar engine-backed location + Mini App playpass + green CI.
-4. **Open Intent Phase 3 (P1-2)** — NPC natural language slice.
-5. Continuity / combat↔explore / visual system / Alpha per backlog order.
+1. Confirm CI green on Open Intent Phase 2 tip SHA (this push).
+2. **Open Intent Phase 3** — free NPC talk/negotiate outside Cellar (presence + quest-aware).
+3. World continuity / combat↔explore / visual system / Alpha per backlog.
 
 ## Known blockers
 
 | Blocker | Impact | Owner |
 |---------|--------|-------|
-| Railway deploy branch / runtime SHA **not verified from repo** | Cannot prove nightly pushes never deploy; ops must confirm Railway tracks **`main` only** before trusting unattended pushes | Human (Railway dashboard) |
-| `gh` CLI may be missing in some agent environments | CI wait loop needs `gh` **or** GitHub API token | Cloud env setup |
-| Physical Telegram WebView **NOT TESTED** | Playwright green ≠ ship gate for alpha | Human device QA |
-| Dirty local `docs/pr-screenshots/**` on operator machines | Local visual runs can lock PNGs; agents must use CI/`outputPath` patterns | Agents |
-| Concurrent nightly runs | Risk of colliding commits on `agent/nightly-development` | Automations concurrency = 1 |
+| Railway deploy branch / runtime SHA **not verified from repo** | Confirm Railway tracks **`main` only** before unattended Automations | Human |
+| Physical Telegram WebView **NOT TESTED** | Playwright ≠ ship gate | Human |
+| Dirty local `docs/pr-screenshots/**` | Agents must use CI/`outputPath` patterns | Agents |
 
 ## Last verified player paths (automated)
 
 | Path | Evidence |
 |------|----------|
-| Cellar Open Intent free text (Mini App) | M1.3 playpass + unit/API tests on main |
-| Combat units metres + tactics strip survives locale settings PATCH | #318 e2e visual / metres path @ `d660330` |
-| Chapter One / first-session / combat suites | Part of CI e2e matrix when green |
+| Cellar Open Intent free text (Mini App) | M1.3 playpass + unit/API |
+| Bandit Camp natural Czech sneak → Stealth challenge | `tests/test_open_intent_bandit.py` + `bandit-camp-skill.spec.ts` (CS phrase) |
+| Combat tactics strip survives settings PATCH | #318 @ `d660330` |
 | Physical Telegram Android/iOS | **NOT VERIFIED** |
 
 ## Telegram WebView limitations (persistent)
 
-- Playwright Chromium mock ≠ Telegram WebView (theme, MainButton, viewport-fit, keyboard).
-- Safe-area and font scaling differ by OS.
+- Playwright Chromium mock ≠ Telegram WebView.
 - Never claim WebView PASS from CI alone.
 
 ## Update protocol
