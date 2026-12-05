@@ -1,26 +1,45 @@
 # Roadmap
 
-## Adventure Director — current (`main` @ `c7c2e16`, 2026-12-04)
+## Adventure Director — current (`main` @ `617c8ac`, 2026-12-05)
 
 | Milestone | Commit | Status |
 |-----------|--------|--------|
-| DM-1 ScenePackage + NL | `01c70ee` | **DONE** — CI green on arc |
+| DM-1 ScenePackage + NL | `01c70ee` | **DONE** |
 | DM-1.1 Narrative / engine-first | `52239be` | **DONE** |
 | DM-2A Cellar panel puzzle | `3b7eedf` | **DONE** |
-| DM-2B Living first session | `c7c2e16` | **DONE** — CI [47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479) |
-| DM-3 Campaign Memory | — | **PLANNED** (structured memory; not journal-only) |
-| GEN-1 Seed-based adventures | — | **PLANNED** (`CampaignBlueprint`; not implemented) |
+| DM-2B Living first session | `c7c2e16` | **DONE** |
+| DM-3 Structured Campaign Memory | `991ce85` | **DONE** — facts + provenance; Lite NPC talk remains flag templates |
+| DM-4 Exploration continuity (milestone) | — | **INCOMPLETE** — generic D6 still runs after one-shots |
+| DM-4.1 Mara Waterway Thread | `617c8ac` | **DONE** — vertical slice only; CI [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
+| DM-4.2 Waterway Arc Completion | — | **PROPOSED, NOT IMPLEMENTED** |
+| GEN-1 Seed-based adventures | — | **NOT IMPLEMENTED** (`CampaignBlueprint` absent) |
+
+### DM-4.2 — Waterway Arc Completion (PROPOSED)
+
+**Objective:** finish the Corridor/River adventure thread as a coherent player-facing experience.
+
+**Candidate scope (not authorization to implement):**
+
+- Corridor Stalker one-time challenge/payoff from the existing waterway warning
+- Meaningful alternative approaches to the River challenge (DEX/Acrobatics, Echo shard) while Athletics ferry-chain remains valid
+- Persistent, truthful outcomes; Mara return dialogue reflects actual outcome
+- Context-sensitive ScenePackage chips; Lite and Normal share identical authoritative engine state
+
+**Broader remaining DM-4 gap:** exploration continuity after one-time discoveries; repeated visits still fall back to generic D6.
 
 **Truth doc:** [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md)
 
-## Release gates (unchanged)
+## Release gates (unchanged categories)
 
 | Item | Status |
 |------|--------|
-| **Railway deploy** | **EXISTS** (GitHub-connected); **running SHA not verified** in docs audit — confirm in Railway |
-| **Target deploy SHA** | Latest **`main`** with green CI (app DM-2B: **`c7c2e16`**, docs: **`09ed283`**) |
+| **GitHub CI** | **Verified** 6/6 @ `617c8ac` — [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
+| **Playwright E2E** | **Verified** in CI (not physical Telegram) |
+| **Railway deploy** | **EXISTS**; **running SHA not verified** — confirm in Railway |
+| **Target deploy SHA** | Latest **`main`** with green CI (**`617c8ac`** or newer) |
 | **Physical Telegram WebView QA** | **NOT TESTED** (not a blocker for local dev) |
 | **Player playtest** | **NOT TESTED** |
+| **Normal provider / billing smoke** | **NOT TESTED** |
 | **Billing Sprint 37.4 settlement** | **DEFERRED** (Alembic **`v006`** schema is on `main`) |
 
 ## Combat Feel P0 @ `1401898` (HISTORICAL snapshot 2026-12-03)
@@ -36,7 +55,7 @@ Merged on `main` as `9fa1001` before the DM arc; rows below are not current WIP.
 
 ## Sprint 39 — status (HISTORICAL snapshot 2026-11-13)
 
-Superseded for HEAD/CI by **Adventure Director** table above. Staging checklist SHAs (`37d9c88`, `eebfe61`) are **out of date** — deploy from **`c7c2e16`** or newer green CI on `main`.
+Superseded for HEAD/CI by **Adventure Director** table above. Staging checklist SHAs (`37d9c88`, `eebfe61`) are **out of date** — deploy from **`617c8ac`** or newer green CI on `main`.
 
 ---
 

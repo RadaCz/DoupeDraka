@@ -1,14 +1,14 @@
 # Master plan — stav (sync s DOUPEDRAKA_MASTER_PLAN.md v1.0)
 
-> **Canonical project status:** [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) and [`../PROJECT_BRAIN.md`](../PROJECT_BRAIN.md).
-> This file keeps the **historical master-plan etapa table** (Sprint 39 era). Do not treat its old SHAs as deploy baselines.
+> **Canonical project status:** [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
+> This file keeps the **historical master-plan etapa table** (Sprint 39 era) plus a thin current pointer. Do not treat old SHAs in the historical block as deploy baselines.
 
-**Last etapa-table revision:** 2026-11-13 (Sprint 39 + repo audit).
+**Current pointer revision:** 2026-12-05 (Alpha 1.0 Phase A rebaseline).
 
 | Current field | Value |
 |---------------|--------|
-| **`main` HEAD** | `c7c2e16b722827198d5dcadf7b6964506e7f3a1b` — DM-2B |
-| **CI** | [47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479) @ `c7c2e16` — 6/6 SUCCESS |
+| **`main` HEAD** | `617c8ac385b9669630d2c568e52cd52a6b4709f7` — DM-4.1 Mara waterway |
+| **CI** | [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) @ `617c8ac` — 6/6 SUCCESS |
 | **Railway** | **EXISTS**; runtime SHA **not verified** here |
 | **Closed beta** | **NOT READY** — physical Telegram WebView **NOT TESTED**, playtest **NOT TESTED** |
 
@@ -20,8 +20,11 @@
 | DM-1.1 Narrative / engine-first | `52239be` | Shipped |
 | DM-2A Cellar panel | `3b7eedf` | Shipped |
 | DM-2B Living first session | `c7c2e16` | Shipped |
-| DM-3 Campaign Memory | — | **Planned** (structured memory; not `campaign_memory.py` LTM only) |
-| GEN-1 Seed-based generation | — | **Planned** (`CampaignBlueprint` not in code) |
+| DM-3 Structured Campaign Memory | `991ce85` | **Shipped** (Lite NPC talk remains flag templates) |
+| DM-4 Exploration continuity | — | **Incomplete** (D6 fallback remains) |
+| DM-4.1 Mara Waterway Thread | `617c8ac` | **Shipped** (vertical slice; not full DM-4) |
+| DM-4.2 Waterway Arc Completion | — | **Proposed, not implemented** |
+| GEN-1 Seed-based generation | — | **Not implemented** (`CampaignBlueprint` absent) |
 
 ---
 
@@ -29,16 +32,16 @@
 
 The block below is **not updated** for every sprint. Etapy 7–9 remain blocked on staging + physical QA.
 
-**Obsolete pointers in this snapshot:** `HEAD` `2f0669c`, CI `#43493374882` — superseded by `c7c2e16` / run `47348334479`.
+**Obsolete pointers in this snapshot:** older `HEAD` / CI values — superseded by `617c8ac` / run `47487730761` (see table above).
 
 | Etapa | Název | Stav (snapshot) | Poznámka |
 |------:|-------|-----------------|----------|
 | 0 | Security & clean package | Hotovo (uživatel) | Secret scan v CI, clean export script; token rotován |
 | 1 | P0 correctness | Hotovo v kódu | Idempotence, atomická energie, pending klíč ve frontendu; spell testy sjednocené s kontraktem `resolve_action` |
 | 2 | Deploy & DB lifecycle | Hotovo v kódu | Alembic chain through **`v006`** in CI; Docker, health 503, PG job |
-| 3 | Ruleset v1 | Průběžně | SRD 5.1 AC + saving throws; Action/Bonus; rasové vlastnosti; OA + Disengage; reaction spells backlog |
-| 4 | First campaign slice | Průběžně | `quests.py` + `/reference` katalog; DM-2A/2B chapter-one agency on `main` |
-| 5 | AI DM CZ | P2 + P2.1 + P3 + DM arc | ScenePackage / Lite-Normal interpret; narrator prose only; **not** full autonomous DM |
+| 3 | Ruleset v1 | Průběžně | SRD 5.1 AC + saving throws; Action/Bonus; rasové vlastnosti; OA + Disengage; reaction spells backlog; MVP level cap **5** in code |
+| 4 | First campaign slice | Průběžně | `quests.py` + `/reference` katalog; DM-2A/2B/3/4.1 chapter-one agency on `main` |
+| 5 | AI DM CZ | P2 + P2.1 + P3 + DM arc | ScenePackage / Lite-Normal interpret; Campaign Memory facts; narrator prose only; **not** full autonomous DM |
 | 6 | Mini App & Telegram QA | Kód připraven; fyzicky NOT TESTED | `TELEGRAM_MOBILE_QA_V1.md` |
 | 7 | Closed beta | E2E boss verified; playtest PENDING | Blocker = staging + fyzický Telegram |
 | 8 | Co-op MP | Nezačato | Po sólo kapitole |
@@ -67,4 +70,4 @@ python scripts/secret_scan.py
 cd frontend; npm run test -- --run; npm run build; npm run test:e2e
 ```
 
-Deploy baseline: latest **`main`** commit with green CI (now **`c7c2e16`**).
+Deploy baseline: latest **`main`** commit with green CI (now **`617c8ac`**).

@@ -22,7 +22,8 @@ cannot change dice, HP, XP, spell slots, encounters, locations, or economy.
 
 For Chapter One locations, `app/director/scene_package.build_scene_package` builds a
 read-only snapshot: `interactions`, `ui_suggestions`, `npcs_present`, `description_facts`,
-and quest context from the live `CharacterState`. It does not mutate game state.
+`campaign_recall`, and quest context from the live `CharacterState`. It does not mutate
+game state.
 
 - **Lite (`narration_tier=lite`):** `app/director/lite_interpreter.py` matches player
   text to allowed `interaction_id` values via `aliases.py` (offline). Unknown phrasing
@@ -32,8 +33,13 @@ and quest context from the live `CharacterState`. It does not mutate game state.
   ad-hoc mechanics.
 - Resolved interactions run the engine (handlers, quest steps, `engine_intent` talk/travel).
 
+This is **intent interpretation + prose narration**, not a fully autonomous AI Dungeon
+Master. Engine owns rolls, HP, inventory, quest flags, progression, and legal actions.
+
 The narrator still receives facts **after** the engine commit; ScenePackage informs
-interpretation and UI chips only.
+interpretation and UI chips only. Structured Campaign Memory (`app/campaign_facts.py`)
+feeds ScenePackage recall, `narration_dossier`, and the narrator system prompt; Lite NPC
+talk templates remain quest-flag driven in parallel.
 
 ## Turn transaction
 
@@ -56,5 +62,6 @@ remain enforced for both standard and streamed actions.
 - `users.energy_tenths` is the Adventure Mana ledger, represented as integer tenths.
 - Gold is in-world currency; chapter-one **Nib shop** spends gold on engine-priced items (no payment gateway).
 
-See [ENGINE.md](./ENGINE.md), [DEPLOYMENT.md](./DEPLOYMENT.md), and
+See [REPO_STATUS_CURRENT.md](./REPO_STATUS_CURRENT.md) for HEAD/CI,
+[ENGINE.md](./ENGINE.md), [DEPLOYMENT.md](./DEPLOYMENT.md), and
 [DECISIONS.md](../DECISIONS.md) for detailed contracts.

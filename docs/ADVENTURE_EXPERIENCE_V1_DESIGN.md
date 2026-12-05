@@ -1,7 +1,7 @@
 # Adventure Experience V1 — Design & Implementation Plan
 
-**Based on:** `docs/ADVENTURE_EXPERIENCE_V1_AUDIT.md` @ `9fa1001`  
-**Status:** **Design only** — awaits approval before code changes  
+**Based on:** `docs/ADVENTURE_EXPERIENCE_V1_AUDIT.md` (historical @ `9fa1001`)
+**Status:** **Mixed** — many AE items shipped on `main` through `617c8ac`; remaining rows below are still design/proposed. Canonical HEAD: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
 **Principles:** Engine owns state; smallest safe extensions; no new random frameworks; Lite must remain fully playable offline.
 
 ---
@@ -26,7 +26,7 @@
 | **Panel puzzle (3 paths)** | Extend `try_focused_inspect` or new `cellar_passage.py` hooked from `resolve_action` **before** UNKNOWN | After `cellar_panel_marked` or inspect panel: (A) STR DC 14 force → alert noise flag; (B) Thieves' tools / DEX DC 12 → `cellar_panel_opened` (shortcut **lore XP 15**, not new map edge); (C) already found track → auto-success recall. **No fake edges** — shortcut is faster **narrative travel hint** to Corridor chip only. |
 | **Narrator dossier** | Set flag consumed by `npc_presence` (optional) | Caldus mentions panel if hero brings `shrine_trail_noted`. |
 
-**Dependencies:** `discoveries.location_slug`, existing `skill_check`.  
+**Dependencies:** `discoveries.location_slug`, existing `skill_check`.
 **Risk:** Players expect real map shortcut — UI must say “you know a faster path” = travel chip emphasis, not new node.
 
 ---
@@ -309,12 +309,12 @@ Reason: Smallest diff, immediately makes **choices feel real**, uses existing mo
 
 ## 11. Explicit non-goals (V1 design)
 
-- New locations or map edges  
-- WebSockets / multiplayer  
-- Mandatory LLM calls on actions  
-- Generic “exploration framework”  
-- Removing Normal paid narration  
-- Changing MVP level cap or Bell Warden minimum level  
+- New locations or map edges
+- WebSockets / multiplayer
+- Mandatory LLM calls on actions
+- Generic “exploration framework”
+- Removing Normal paid narration
+- Changing MVP level cap or Bell Warden minimum level
 - Full dialogue trees (>2 branches per NPC per location)
 
 ---
@@ -334,4 +334,44 @@ Reason: Smallest diff, immediately makes **choices feel real**, uses existing mo
 | Corridor waterway save (D7 stalker hazard) | **Still planned** | Optional CON/DEX once — not in DM-4.1 |
 | Multi-path river crossing (wade / balance / shard) | **Partial / superseded** | Design §2.9 broader options; Pass 1B + DM-4.1 ship single Athletics chain path |
 
-*Design document ends. Implementation requires explicit approval per master task §12.*
+### Shipped AE / chapter depth (summary @ `617c8ac`)
+
+| Design ID | Status |
+|-----------|--------|
+| D1 Altar + Caldus economic branch | **Implemented** |
+| D2 Bell Warden phases + prep | **Implemented** |
+| D3 Echo shard vault use + crypt chain | **Implemented** |
+| D4 Bandit moral potion + Nib price | **Implemented** |
+| D5 River Athletics ferry path | **Implemented** (single path) |
+| D6 Cellar panel multi-path | **Implemented** |
+| D7 Corridor stalker hazard | **Not implemented** (candidate DM-4.2) |
+| D8 Nib ledger bargain | **Implemented** |
+| Broader multi-path river (DEX/shard) | **Not implemented** (candidate DM-4.2) |
+
+---
+
+## 13. Proposed next — DM-4.2 Waterway Arc Completion (NOT IMPLEMENTED)
+
+**Objective:** finish the Corridor/River adventure thread as a coherent player-facing experience.
+
+**Candidate scope:**
+
+- Corridor Stalker one-time challenge/payoff from the existing waterway warning (D7)
+- Meaningful alternative approaches to the River challenge; Athletics ferry-chain remains valid
+- Investigate DEX/Acrobatics and Echo shard approaches
+- Persistent, truthful outcomes; Mara return dialogue reflects actual outcome
+- Context-sensitive ScenePackage chips; Lite and Normal use identical authoritative engine state
+
+**Acceptance criteria (proposed):**
+
+1. After Mara warning, Corridor offers a stalker/waterway beat that sets a persistent flag used later.
+2. At the River, at least one non-Athletics approach can secure/cross with its own success/fail persistence.
+3. Failed attempts remain retryable where designed; success cannot be undone.
+4. Mara never claims success when the chain/crossing was not secured.
+5. ScenePackage chips appear/disappear with prerequisites; no new hard map gate unless explicitly approved.
+6. Focused tests cover success, fail, retry, reload, and Mara acknowledgement for each approach.
+7. Generic D6 exploration remains available after focused content — not silently removed.
+
+**Also remaining under DM-4 (broader):** exploration continuity after one-time discoveries; revisits still fall back to generic D6.
+
+*Do not start DM-5 or GEN-1 from this document alone — requires explicit authorization.*

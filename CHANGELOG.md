@@ -1,5 +1,25 @@
 # Changelog
 
+## Released on `main` — DM-4.1 (`617c8ac`, 2026-12-05)
+
+- **Mara waterway thread:** warning → Corridor waterway guidance chip → Underground River ferry inspect/secure (Athletics DC 13) → success/slip persistence → Mara acknowledgement; Crypt travel **suggestion** after secure (no new map gate).
+- **Campaign facts** for waterway warning / ferry secured / slipped; ScenePackage context chips.
+- **Tests:** `tests/test_dm41_mara_waterway.py`.
+- **CI:** GitHub Actions run [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) @ `617c8ac` — 6/6 SUCCESS.
+
+## Released on `main` — DM-3 / DM-3.2 (`991ce85`)
+
+- **Structured Campaign Memory:** `app/campaign_facts.py` stable fact IDs on `CharacterState`; legacy flag backfill; bounded retention/dedupe.
+- **Provenance:** pending `source_event_id=-1` stamped after `EventRecord` flush in `commit_action_turn`.
+- **Recall:** ScenePackage `campaign_recall`, narration dossier, narrator system prompt. Lite NPC dialogue remains quest-flag templates.
+- **Tests:** `tests/test_campaign_facts.py`, `tests/test_campaign_fact_provenance_persistence.py`.
+
+## Released on `main` — Chapter One depth (Pass 1B / AE consequences, pre–DM-3)
+
+- Pass 1B exploration/discovery loop; river ferry secure path; crypt relic chain; Echo shard vault use.
+- Bandit evidence → Caldus prep / Nib ledger bargain; altar + wounded-bandit economic consequences; Bell Warden phase + prep modifiers.
+- E2E/CI integrity fixes (cellar panel, flee, Nib, chronicle, artifacts).
+
 ## Released on `main` — DM-2B (`c7c2e16`, 2026-12-04)
 
 - **Living first session:** Mara, Caldus, and Nib contextual engine talk beside bell quest steps; `npc_presence` + `description_facts` follow quest flags.

@@ -1,9 +1,15 @@
 # Adventure Experience V1 — Gameplay Audit (Whispering Cellar)
 
-**Repository:** `RadaCz/DoupeDraka`  
-**Audit baseline:** `9fa1001722868f4a0ea4c38c220c566231a36b39` on `main`  
-**Audit date:** 2026-12-03  
-**Scope:** Chapter one — nine locations in `app/engine/locations.py`  
+> **HISTORICAL SNAPSHOT** — original audit baseline `9fa1001` (2026-12-03).
+> **Do not treat §4 scores or “Missing” rows as current HEAD truth.**
+> Canonical status: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
+> Current reconcile: **§15 Status addendum @ `617c8ac`** below. Some body rows were
+> later patched for DM-4.1; prefer §15 when claims conflict.
+
+**Repository:** `RadaCz/DoupeDraka`
+**Audit baseline:** `9fa1001722868f4a0ea4c38c220c566231a36b39` on `main`
+**Audit date:** 2026-12-03
+**Scope:** Chapter one — nine locations in `app/engine/locations.py`
 **Method:** Code-backed inventory only (engine, quests, UI chips, tests). No new gameplay implemented in this step.
 
 ---
@@ -88,10 +94,10 @@
 |-----------|----------|
 | **Story role** | Safe spawn (`SAFE_RESPAWN_LOCATION` in `models.py`), long-rest allowed (`economy_balance.SAFE_LONG_REST_LOCATIONS`) |
 | **Why go** | Start; only route to chapter is Sunken Corridor |
-| **Discoveries** | Track/clue strings in `locations.py`; clue sets `cellar_panel_marked` (`discoveries.py`) — **no further engine use of panel flag** |
+| **Discoveries** | Track/clue strings in `locations.py`; clue sets `cellar_panel_marked` (`discoveries.py`) — **HISTORICAL:** later DM-2A `cellar_passage.py` consumes panel (see §15) |
 | **NPC** | None (`npc_presence.py`) |
-| **Actions** | D6 explore, travel, combat from pool, rest |
-| **Skill checks** | None location-specific |
+| **Actions** | D6 explore, travel, combat from pool, rest — **HISTORICAL:** panel paths added later |
+| **Skill checks** | None location-specific — **HISTORICAL:** panel Athletics/DEX later |
 | **Combat** | Pool: kobold, goblin, wolf, skeleton, bandit, giant_spider |
 | **Rewards** | One-time 1d4 gp; combat XP |
 | **Quest tie-in** | UI `scenePrompt` nudges toward shrine (`gameActions.ts`) |
@@ -221,7 +227,7 @@
 | **Story role** | Chapter finale |
 | **Why go** | Only `bell_warden` in pool; `monster_allowed_for_character` requires pit + `vault_unlocked` |
 | **Discoveries** | D6 track/clue text only |
-| **Boss** | `bell_warden` tier 3, 38 HP, AC 15 (`encounters.py`); **no phase script** in engine |
+| **Boss** | `bell_warden` tier 3, 38 HP, AC 15 (`encounters.py`); **HISTORICAL:** phase script added later (`bell_warden_boss.py`, §15) |
 | **Combat profile** | Range 30 ft (`combat_positioning.py`) — standard melee loop |
 | **Rewards** | Boss XP 180 (scaled); `chapter_one_complete` + 25 gp (`_chapter_one_boss_rewards`) |
 | **Gates** | UI + engine level 3 minimum |
@@ -249,7 +255,7 @@
 | **NPC** | None |
 | **Skill checks** | None — **deterministic** loot on first qualifying explore |
 | **Combat** | skeleton, ghoul, wolf, hobgoblin, shadow, giant_spider |
-| **Items** | Echo shard in inventory — **no `use` handler in engine** (see `docs/SPRINT_14_GAMEPLAY_FUN_AUDIT.md`) |
+| **Items** | Echo shard in inventory — **HISTORICAL:** vault use added later (`chapter_one_prep.py`, §15) |
 | **Quest UI** | Side quest in `quest_catalog` |
 
 | Score | Value | Reason |
@@ -399,7 +405,7 @@ Resolution: `try_moral_choice` in `resolve_action` **or** prompt on explore (`mo
 1. **Explore loop dominates** after one-shots — D6 search is repeat primary activity (`_explore`).
 2. **Clues and tracks rarely change rules** — mostly journal + narrator fodder (exceptions: `bell_market_rumor`, quest gates).
 3. **Finale ignores preparation** — no read of evidence, moral flags, shard, or sage lore in Bell Warden fight.
-4. **Underground River & Whispering Cellar lack identity** — no puzzles; same D6 as everywhere.
+4. **Underground River & Whispering Cellar lack identity** — **HISTORICAL at `9fa1001`**; later panel + ferry secure (see §15). D6 revisit loop after one-shots **still** true.
 5. **Moral choices feel cosmetic** — `mc_*` flags not consumed elsewhere (`moral_choices.py` only).
 6. **Side loot without function** — Echo shard, Shrine goods ledger (`quests.py`, `skill_challenges.py`).
 7. **NPC depth shallow** — Caldus/Nib/Mara do not branch on discoveries or ethics (`npc_interactions.py`).
@@ -449,4 +455,30 @@ pytest tests/test_chapter_one_journey.py tests/test_quests_engine.py tests/test_
 
 ---
 
-*End of audit. Design response: `docs/ADVENTURE_EXPERIENCE_V1_DESIGN.md`.*
+*End of historical audit body. Design response: `docs/ADVENTURE_EXPERIENCE_V1_DESIGN.md`.*
+
+---
+
+## 15. Status addendum @ `617c8ac` (2026-12-05)
+
+Rebaseline against code/tests on `main` tip
+`617c8ac385b9669630d2c568e52cd52a6b4709f7`. CI:
+[47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) 6/6.
+
+| Location / system | Classification | Notes |
+|-------------------|----------------|-------|
+| Whispering Cellar panel | **IMPLEMENTED** | `cellar_passage.py` multi-path; travel **chip** only (no new edge) |
+| Corridor / Mara waterway (DM-4.1) | **IMPLEMENTED** | Warn → River secure → Mara payoff; stalker hazard still planned |
+| Shrine altar + Caldus | **IMPLEMENTED** | Bell gold penalty / respect heal; ledger brief |
+| Nib bargain + owed price | **IMPLEMENTED** | `nib_ledger_bargain.py`; `mc_bandit_owed` potion +10 gp |
+| Vault hazard + prisoner prep | **IMPLEMENTED** | Hazard; freed prisoner blocks Warden reaction R1 |
+| Bell Warden phases + prep | **IMPLEMENTED** | Phase II chorus; brief/weakness modifiers |
+| Crypt relic chain + Echo shard | **IMPLEMENTED** | Inspect→skill→loot; shard use in Vault |
+| Bandit Camp paths + downstream | **IMPLEMENTED** | Evidence feeds Nib/Caldus/Mara/prep |
+| Underground River ferry | **PARTIAL** | Athletics secure **yes**; DEX/Acrobatics/Echo river paths **no**; Crypt travel always legal |
+| Generic D6 explore | **IMPLEMENTED (still present)** | After one-shots — not eliminated |
+| Campaign Memory (DM-3) | **IMPLEMENTED** | Facts + provenance + recall; Lite NPC = flag templates |
+| GEN-1 CampaignBlueprint | **NOT IMPLEMENTED** | — |
+| DM-4 full milestone | **PARTIAL** | DM-4.1 slice shipped; revisit continuity remains |
+
+**Top problems from §11 that remain true:** D6 revisit loop after one-shots; some moral/UI affordances still thin; Uncanny Dodge UI/engine mismatch and Darkvision-without-lighting are combat/exploration gaps outside the original AE table.

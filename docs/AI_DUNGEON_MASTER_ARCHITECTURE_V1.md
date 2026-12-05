@@ -1,8 +1,12 @@
 # AI Dungeon Master Architecture V1
 
-**Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka)  
-**Audit baseline (verified):** `e9651fc0f34690cbdae0b99fdbf6e1884a719304` — `Fix crypt relic E2E XP assertion across level-ups`  
-**Audit date:** 2026-12-03  
+> **HISTORICAL ARCHITECTURE AUDIT** @ `e9651fc` (2026-12-03).
+> Current HEAD/CI/milestones: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) (`617c8ac`).
+> Since this audit: **DM-1…DM-3** and **DM-4.1** shipped (ScenePackage, Lite/Normal interpret, structured campaign facts, Mara waterway). **GEN-1** (`CampaignBlueprint`) remains **NOT IMPLEMENTED**. Product is still **not** a fully autonomous AI DM.
+
+**Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka)
+**Audit baseline (verified):** `e9651fc0f34690cbdae0b99fdbf6e1884a719304` — `Fix crypt relic E2E XP assertion across level-ups`
+**Audit date:** 2026-12-03
 **Scope:** Architecture and product audit only — no implementation in this document.
 
 ---
@@ -11,11 +15,11 @@
 
 Doupe Draka already enforces a **strong mechanical authority boundary** (Decision **D1/D16**): the engine resolves every roll, reward, and flag before narration streams. That invariant must survive any “AI Dungeon Master” pivot.
 
-What is **missing** for the target product is not another combat module — it is a **campaign cognition layer** (Adventure Director), a **safe free-form intent pipeline** that does not treat regex as permanent UX, and **seed-based adventure blueprints** distinct from per-character dice RNG and prose `variety_seed()`.
+What was **missing** at audit time — and partially delivered since — is a **campaign cognition layer** (Adventure Director), a **safe free-form intent pipeline**, and eventually **seed-based adventure blueprints**.
 
-The current chapter-one loop is **hand-authored data in Python modules**, with **D6 exploration** as the default out-of-combat verb. That pattern will not scale to procedural campaigns or DM-style agency without structural change. Several AE (Adventure Experience) designs exist on paper (`docs/ADVENTURE_EXPERIENCE_V1_DESIGN.md`); partial AE-2/AE-3 engine work landed on `main`, but most location “identities” from design remain unimplemented.
+**Shipped since audit (see REPO_STATUS_CURRENT):** ScenePackage + Lite/Normal interpretation (DM-1/1.1), living NPCs (DM-2B), structured Campaign Memory facts with provenance (DM-3), Mara waterway vertical slice (DM-4.1). Chapter One location identities are far richer than the 2026-12-03 AE audit claimed. **Still open:** full DM-4 exploration continuity (D6 fallback remains), DM-4.2 waterway alternatives, and GEN-1 blueprints.
 
-**Recommended first implementation phase (see §9):** *Director-ready scene contracts + context chips* — smallest step that unlocks exploration UX and later NL intent without rewriting combat.
+**§13 “recommended first phase” (ScenePackage & chips) is HISTORICALLY COMPLETE** on `main`. Next proposed gameplay slice: **DM-4.2** (not GEN-1) — see Roadmap / AE design.
 
 ---
 
@@ -63,7 +67,7 @@ The current chapter-one loop is **hand-authored data in Python modules**, with *
 | E2E deterministic dice | **Implemented** | `e2e_rng.py` + identity hash |
 | Narration after commit | **Implemented** | SSE `actions/stream`; offline fallback |
 | Scene dossier | **Implemented (read-only)** | `narration_dossier.scene_dossier_for_character` |
-| Memory | **Partial** | Journal archive → `long_term_memory` (`memory_summarizer.py`); not structured facts |
+| Memory | **Partial at audit; DM-3 since** | Journal LTM remains; structured `campaign_facts` + provenance now on `main` (see REPO_STATUS_CURRENT) |
 | Billing | **Implemented** | `energy_tenths`, tier selection; charge on delivered narration |
 
 ### 1.4 AI & narration (`app/narrator.py`, `app/ai/`)
@@ -73,7 +77,7 @@ The current chapter-one loop is **hand-authored data in Python modules**, with *
 | LLM role | **Prose only** | `FACT_RULE` in narrator prompt; no mechanical authority |
 | Providers | **Implemented** | `registry.py`: Ollama, NVIDIA NIM, Groq, Cerebras, OpenRouter (OpenAI-compatible chat) |
 | Gateway / fallback | **Implemented** | `gateway.py`, chain order, offline builtin |
-| Intent / DM reasoning | **Missing** | No model call parses player text into proposals |
+| Intent / DM reasoning | **Partial since audit** | Normal tier may propose one allowed ScenePackage `interaction_id`; still not open-ended mechanical authority |
 | `variety_seed()` | **Implemented** | `offline_variety.py` — hashes events/memories for **phrase variation only** |
 | Pro tier | **Disabled in product** | D33; API/UI reject until OpenRouter adapter trusted |
 
@@ -580,10 +584,10 @@ Prioritized **small phases** — each shippable alone.
 
 ## 12. Inspected files (primary)
 
-**Backend:** `app/engine/service.py`, `intent.py`, `locations.py`, `encounters.py`, `models.py`, `quests.py`, `discoveries.py`, `crypt_relic.py`, `npc_interactions.py`, `rng_state.py`, `skill_challenges.py`, `bell_warden_boss.py`  
-**API / narration:** `app/api.py`, `app/narrator.py`, `app/narration_dossier.py`, `app/memory_summarizer.py`, `app/campaign_memory.py`  
-**AI:** `app/ai/registry.py`, `gateway.py`, `offline_variety.py`, `offline.py`  
-**Frontend:** `frontend/src/game/gameActions.ts`, `frontend/src/combat/CombatUI.tsx`, `frontend/src/combat/combatActions.ts`  
+**Backend:** `app/engine/service.py`, `intent.py`, `locations.py`, `encounters.py`, `models.py`, `quests.py`, `discoveries.py`, `crypt_relic.py`, `npc_interactions.py`, `rng_state.py`, `skill_challenges.py`, `bell_warden_boss.py`
+**API / narration:** `app/api.py`, `app/narrator.py`, `app/narration_dossier.py`, `app/memory_summarizer.py`, `app/campaign_memory.py`
+**AI:** `app/ai/registry.py`, `gateway.py`, `offline_variety.py`, `offline.py`
+**Frontend:** `frontend/src/game/gameActions.ts`, `frontend/src/combat/CombatUI.tsx`, `frontend/src/combat/combatActions.ts`
 **Docs:** `DECISIONS.md`, `PROJECT_BRAIN.md`, `docs/ARCHITECTURE.md`, `docs/ADVENTURE_EXPERIENCE_V1_AUDIT.md`, `docs/ADVENTURE_EXPERIENCE_V1_DESIGN.md`, `docs/COMBAT_FEEL_P0_REPORT.md`
 
 ---
@@ -592,6 +596,8 @@ Prioritized **small phases** — each shippable alone.
 
 **Phase 1 — Scene package & contextual chips** on top of **Phase 0 router hygiene**.
 
-**Why first:** Delivers visible “AI DM direction” (situational choices) without waiting for LLM intent, without campaign generator risk, and without combat UI rewrite. It creates the **`ScenePackage` contract** that later phases (NL intent, procedural blueprints) plug into.
+> **Status @ `617c8ac`:** Phase 1 **shipped** (DM-1…DM-2B + catalog chips). Explore/D6 remains available after focused content — not fully displaced. Next proposed slice: **DM-4.2 Waterway Arc Completion** (Roadmap / AE design). **GEN-1** remains out of scope until authorized.
 
-**Success metric:** In chapter one, a playtester at Shrine/Crypt/Vault sees different primary actions driven by flags — and **Explore** is no longer the default dominant loop.
+**Why first (historical rationale):** Delivers visible “AI DM direction” (situational choices) without waiting for LLM intent, without campaign generator risk, and without combat UI rewrite. It creates the **`ScenePackage` contract** that later phases (NL intent, procedural blueprints) plug into.
+
+**Success metric (historical):** In chapter one, a playtester at Shrine/Crypt/Vault sees different primary actions driven by flags — and **Explore** is no longer the default dominant loop.

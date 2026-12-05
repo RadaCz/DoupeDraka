@@ -5,8 +5,8 @@ zranění, HP a mana provádí deterministický Python engine.
 
 ## Projektová dokumentace
 
-- [Project brain](./PROJECT_BRAIN.md) — aktuální stav a invarianty.
-- [Repo status (current)](./docs/REPO_STATUS_CURRENT.md) — `main`, HEAD, CI, staging.
+- [Repo status (current)](./docs/REPO_STATUS_CURRENT.md) — **kanonický** `main` HEAD, CI, milníky (DM-3, DM-4.1, …).
+- [Project brain](./PROJECT_BRAIN.md) — shrnutí invariantů (odkazuje na repo status).
 - **Branch:** aktivní vývoj výhradně na **`main`**.
 - [Roadmap](./ROADMAP.md) · [Decision log](./DECISIONS.md) · [session history](./CHANGELOG.md).
 - Technické příručky: [architecture](./docs/ARCHITECTURE.md), [engine](./docs/ENGINE.md),
@@ -69,10 +69,12 @@ Skutečný efekt mají pouze tato kouzla:
 - **Magic Missile**: tři automaticky zasahující šipky;
 - **Burning Hands**: záchrana Obratností, při úspěchu poloviční poškození;
 - **Shield**: reakce při příchozím útoku (+5 AC do začátku dalšího tahu); v UI zvolit seslání nebo odmítnutí;
+- **Bless** / **Shield of Faith** / **Mage Armor**: modelované buffy (viz `MODELED_SPELL_EFFECTS`);
 - **Cure Wounds**: léčení `1k8 + modifikátor sesílací vlastnosti`;
 - **Healing Word**: léčení `1k4 + modifikátor sesílací vlastnosti`. SRD z něj dělá
   bonusovou akci, ale toto MVP ho řeší jako hlavní akci.
 - **Scorching Ray** (2. úroveň): tři samostatné útoky, každý za `2k6` poškození;
+- **Fireball** (3. úroveň): záchrana Obratností, při úspěchu poloviční poškození (proti jednomu cíli v duelu);
 - **Misty Step** (2. úroveň): v boji funguje jako únik ze střetu (ne plný teleport na jinou lokaci);
   mimo boj není cíl přesunu modelován, takže kouzlo neodečte slot;
 - **Invisibility** (2. úroveň): nastaví stav neviditelnosti, který skončí při útoku nebo
@@ -108,10 +110,10 @@ kontextové engine rozhovory vedle questových kroků (zvon u Calda/Niba); Scene
 nabízí chipy a Lite mapuje české/anglické fráze na povolené interakce. Není to otevřený
 dialogový systém pro celou kampaň.
 
-Volné akce jako `inspect the door`, `sneak past the guard` nebo `persuade the guard`
-vyhodnocují hod vlastnosti odpovídající záměru (Intelligence, Dexterity, Charisma atd.),
-nikoli vždy stejný hod na Obratnost. V Mini App jsou příklady vlastností zobrazeny pod
-herním vstupem.
+Volný text mimo známé intent vzory je **fail-closed** (upřesnění / ScenePackage Lite
+aliasy / Normal návrh povolené interakce) — není to obecný ability-check fallback.
+Kapitola jedna nabízí kontextové chipy (ScenePackage); průzkum D6 zůstává po vyčerpání
+jednorázových objevů. V Mini App jsou příklady akcí zobrazeny pod herním vstupem.
 
 Combat balance kalkulačka je oddělená plánovací pomůcka: odhaduje obtížnost ručně
 zvolených nestvůr podle XP prahů 5e, ale sama nezačne souboj ani nehází náhodné
