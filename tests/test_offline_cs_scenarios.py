@@ -101,7 +101,8 @@ def test_czech_check_failure():
     )
     text = narrate_offline(context)
     assert "failure" not in text.lower()
-    assert any(word in text.lower() for word in ("nepoved", "zkouší", "bez"))
+    assert "you try" not in text.lower()
+    assert any(word in text.lower() for word in ("selže", "nepoved", "úsilí", "zkouška", "neúspěš"))
 
 
 def test_czech_defeat_rest():

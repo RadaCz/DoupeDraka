@@ -80,7 +80,7 @@ reprodukovatelný baseline.
 **Nejvyšší priorita.** Jeden prostor, jeden objekt, několik skutečně odlišných
 záměrů.
 
-**Stav (2026-12-05):** **ON MAIN** (`caaf903`). **M1.1 stabilize** in working tree — Lite pry≠force (bare pry→Athletics; tool pry→Dex; no fake tools); Normal upgrades soft narrative_only; validator strips invalid refs/items/approaches; local API CS playpass recorded. Awaiting authorized commit + CI green after #313.
+**Stav (2026-12-05):** **ON MAIN** through **M1.2** (`4e337f9`). **M1.3 Intent Quality & Czech Narration** in working tree (not committed): natural CS listen/force without panel nouns; crack `observe` clarification (listen vs peek); Lite skill-check prose without splicing player action into EN/CS templates; Mini App playpass + screenshots `docs/pr-screenshots/open-intent-m13/`. **Phase 2 not started.**
 
 Podporované formulace:
 

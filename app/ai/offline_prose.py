@@ -19,7 +19,64 @@ __all__ = [
     "rest_recovery_prose",
     "combat_prose_from_events",
     "combat_opening_prose",
+    "skill_check_prose",
 ]
+
+_SKILL_CHECK_RE = re.compile(r"([A-Za-z]+)\s+check:", re.IGNORECASE)
+
+
+def skill_check_prose(context: NarrationContext, *, language: str) -> str:
+    """Describe a skill-check outcome without splicing raw player action text.
+
+    Avoids mixed-language lines like \"You try to zkusím…\" when the action
+    string is Czech but narration_language is English (or the reverse).
+    Mechanical success/failure still comes only from engine events.
+    """
+    seed = variety_seed(context)
+    succeeded = any("— success" in event.lower() for event in context.events)
+    skill = None
+    for event in context.events:
+        match = _SKILL_CHECK_RE.search(event)
+        if match:
+            skill = match.group(1)
+            break
+
+    if language == "cs":
+        if succeeded:
+            options = (
+                "Zkouška vyjde — okamžik ti přeje.",
+                "Úsilí se vyplatí; překážka povolí.",
+                "Podaří se ti to bez zbytečných komplikací.",
+            )
+            if skill:
+                options = options + (f"Zkouška ({skill}) dopadne úspěšně.",)
+            return choose(options, seed)
+        options = (
+            "Zkouška selže; nic z toho nemáš.",
+            "Snažení se nepovede podle plánu.",
+            "Úsilí nepřinese výhodu.",
+        )
+        if skill:
+            options = options + (f"Zkouška ({skill}) dopadne neúspěšně.",)
+        return choose(options, seed)
+
+    if succeeded:
+        options = (
+            "Your check succeeds; the moment goes your way.",
+            "Careful effort pays off without mishap.",
+            "You make progress — the obstacle yields.",
+        )
+        if skill:
+            options = options + (f"Your {skill} check succeeds.",)
+        return choose(options, seed)
+    options = (
+        "Your check fails; the moment slips away.",
+        "The attempt does not go as planned.",
+        "You make the effort, but gain no advantage.",
+    )
+    if skill:
+        options = options + (f"Your {skill} check falls short.",)
+    return choose(options, seed)
 
 # Player-facing narration must not read like internal tooling copy.
 META_TERM_PATTERN = re.compile(

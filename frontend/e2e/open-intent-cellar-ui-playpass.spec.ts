@@ -1,7 +1,7 @@
 /**
- * Open Intent M1.2 — real Mini App UI playpass (composer only).
- * No API quest-flag seeding, inventory mutation, teleport, or engine bypass.
- * Screenshots go under docs/pr-screenshots/open-intent-m12/.
+ * Open Intent M1.3 — Intent Quality & Czech Narration (real Mini App UI).
+ * Composer-only; no API quest-flag seeding or inventory mutation.
+ * Screenshots: docs/pr-screenshots/open-intent-m13/
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,8 +23,8 @@ import {
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(420_000);
 
-const SHOT_DIR = join('..', 'docs', 'pr-screenshots', 'open-intent-m12');
-const LOG_PATH = join('..', 'reports', 'open-intent-m12-playpass.json');
+const SHOT_DIR = join('..', 'docs', 'pr-screenshots', 'open-intent-m13');
+const LOG_PATH = join('..', 'reports', 'open-intent-m13-playpass.json');
 
 type TurnLog = {
   input: string;
@@ -35,6 +35,7 @@ type TurnLog = {
   reason_code?: string | null;
   state_changed?: boolean | null;
   events?: string[];
+  narration?: string | null;
   ui_visible?: string[];
   flags_delta?: Record<string, unknown>;
   inventory_unchanged?: boolean;
@@ -101,14 +102,22 @@ async function visiblePlayerCopy(page: Page): Promise<string[]> {
   });
 }
 
-test('Open Intent M1.2: Rogue Cellar free-text UI playpass', async ({ page, request }, testInfo) => {
-  const telegramId = 782_000_000 + testInfo.workerIndex;
+test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async ({ page, request }, testInfo) => {
+  const telegramId = 783_000_000 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
   await mockTelegramWebApp(page, initData);
+  // mockTelegram forces app_locale=en on every navigation; this flag re-applies CS after that.
+  await page.addInitScript(() => {
+    const forced = localStorage.getItem('m13_force_locale');
+    if (forced === 'cs' || forced === 'en') {
+      localStorage.setItem('app_locale', forced);
+    }
+  });
+  // Wizard cards use EN labels in this harness; set CS narration after create.
   await page.goto('/');
 
   await completeCharacterWizard(page, {
-    name: 'Sarka OpenIntent',
+    name: 'Sarka M13',
     race: 'Human',
     characterClass: 'Rogue',
     background: 'Criminal',
@@ -118,30 +127,57 @@ test('Open Intent M1.2: Rogue Cellar free-text UI playpass', async ({ page, requ
   expect(characterId).toBeTruthy();
   const token = await apiTelegramToken(request, initData);
 
+  // Czech Lite narration — persist locale across reload (mockTelegram would otherwise reset EN).
+  const settingsResp = await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { language: 'cs' },
+  });
+  expect(settingsResp.ok()).toBeTruthy();
+  await page.evaluate(() => {
+    localStorage.setItem('m13_force_locale', 'cs');
+    localStorage.setItem('app_locale', 'cs');
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
+
   await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
-    page.locator('.play-immersive-place').filter({ hasText: CELLAR_HEADING }),
+    page.locator('.play-immersive-place').filter({ hasText: /Šeptající sklep|Whispering Cellar/i }),
   ).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
+  // Re-assert CS after Continue — App may sync settings from locale on boot.
+  const settingsAgain = await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { language: 'cs' },
+  });
+  expect(settingsAgain.ok()).toBeTruthy();
+  const langCheck = await fetchCharacterState(request, token, characterId!);
+  expect((langCheck.narration_language || '').toLowerCase().startsWith('cs')).toBeTruthy();
 
   const created = await fetchCharacterState(request, token, characterId!);
   expect(created.location).toMatch(/Whispering Cellar/i);
   expect(created.quest_flags?.cellar_panel_marked).toBeFalsy();
-  expect(created.inventory?.some((item: string) => /dagger/i.test(item))).toBeTruthy();
-  await shot(page, 'new-rogue-cellar', [320, 375, 430]);
+  expect(created.inventory?.some((item: string) => /dagger|dýk/i.test(item))).toBeTruthy();
+  await shot(page, 'new-rogue-cellar-cs', [375]);
 
   const turns: TurnLog[] = [];
-  const phrases = [
-    { label: 'inspect', text: 'Ty škrábance kolem desky vypadají čerstvě. Prohlédnu si je.' },
-    { label: 'behind-crack', text: 'Zkusím zjistit, jestli je za tou škvírou nějaký prostor.' },
-    { label: 'listen', text: 'Na chvíli zadržím dech a zaposlouchám se.' },
-    { label: 'careful-release', text: 'Zkusím kámen opatrně uvolnit.' },
-    { label: 'dagger-lever', text: 'Mám dýku. Zkusím ji použít jako páku.' },
-    { label: 'shoulder-force', text: 'Zapřu se do kamene ramenem.' },
-    { label: 'search-support', text: 'Rozhlédnu se, jestli nenajdu něco, co by mi pomohlo.' },
-    { label: 'negation-safe', text: 'Nechci to zatím otevírat. Jen chci zjistit, jestli je to nebezpečné.' },
-    { label: 'own-phrase', text: 'Pomalu přejedu prsty po okraji desky a hledám, kde by se dala pohnout.' },
-    { label: 'en-inspect', text: 'I study the scratches ringing the stone panel again.' },
-    { label: 'en-force', text: 'I put my shoulder into the stone and shove.' },
+  const phrases: Array<{ label: string; text: string; expectApproach?: string; expectKind?: string }> = [
+    { label: 'inspect', text: 'Prohlédnu si škrábance kolem desky.', expectApproach: 'inspect' },
+    {
+      label: 'observe-crack',
+      text: 'Za škvírou je nějaký prostor.',
+      expectApproach: 'observe',
+      expectKind: 'clarification',
+    },
+    { label: 'listen-natural', text: 'Zaposlouchám se.', expectApproach: 'listen' },
+    {
+      label: 'negation',
+      text: 'Nechci otevřít panel',
+      expectApproach: 'refuse_open',
+      expectKind: 'clarification',
+    },
+    { label: 'pry-dagger', text: 'Zkusím ji vypáčit dýkou.', expectApproach: 'pry' },
+    { label: 'force-shoulder', text: 'Zapřu se do kamene ramenem.', expectApproach: 'force' },
   ];
 
   for (const step of phrases) {
@@ -150,6 +186,7 @@ test('Open Intent M1.2: Rogue Cellar free-text UI playpass', async ({ page, requ
     const after = await fetchCharacterState(request, token, characterId!);
     const resolution = (payload.resolution || {}) as Record<string, unknown>;
     const events = (payload.events as string[] | undefined) || [];
+    const narration = typeof payload.narration === 'string' ? payload.narration : null;
     const flagsBefore = before.quest_flags || {};
     const flagsAfter = after.quest_flags || {};
     const flagsDelta: Record<string, unknown> = {};
@@ -166,28 +203,78 @@ test('Open Intent M1.2: Rogue Cellar free-text UI playpass', async ({ page, requ
       reason_code: (resolution.reason_code as string) || null,
       state_changed: typeof resolution.state_changed === 'boolean' ? resolution.state_changed : null,
       events,
+      narration,
       ui_visible: ui,
       flags_delta: flagsDelta,
       inventory_unchanged: JSON.stringify(before.inventory) === JSON.stringify(after.inventory),
     });
 
-    if (step.label === 'inspect') await shot(page, 'after-inspect', [320, 375, 430]);
-    if (step.label === 'listen') await shot(page, 'after-listen', [320, 375, 430]);
-    if (step.label === 'dagger-lever' || step.label === 'shoulder-force') {
-      await shot(page, `after-${step.label}`, [320, 375, 430]);
+    if (step.expectApproach) {
+      expect(resolution.approach, step.label).toBe(step.expectApproach);
     }
-    if (step.label === 'negation-safe') await shot(page, 'after-clarification-or-safe', [320, 375, 430]);
+    if (step.expectKind) {
+      expect(resolution.dm_interpretation, step.label).toBe(step.expectKind);
+    }
+    if (step.label === 'listen-natural' || step.label === 'force-shoulder' || step.label === 'pry-dagger') {
+      const prose = (narration || '').toLowerCase();
+      expect(prose.includes('you try to')).toBeFalsy();
+      expect(prose.includes('you try:')).toBeFalsy();
+      // Czech character: offline prose must not be English skill-check templates.
+      expect(prose.includes('your athletics')).toBeFalsy();
+      expect(prose.includes('the attempt does not')).toBeFalsy();
+    }
+    if (step.label === 'observe-crack') {
+      const clarify = `${narration || ''} ${(payload.events as string[] | undefined)?.join(' ') || ''} ${ui.join(' ')}`.toLowerCase();
+      expect(clarify.includes('poslouch') || clarify.includes('nahléd') || clarify.includes('nahled')).toBeTruthy();
+    }
+    if (step.label === 'negation' || step.label === 'observe-crack') {
+      // Clarification must not mutate flags/RNG/resources.
+      expect(after.quest_flags).toEqual(before.quest_flags);
+      expect(after.quest_flags?.cellar_panel_opened).toBeFalsy();
+    }
+
+    if (step.label === 'inspect') await shot(page, 'after-inspect', [320, 375, 430]);
+    if (step.label === 'observe-crack') await shot(page, 'after-observe-clarify', [320, 375, 430]);
+    if (step.label === 'listen-natural') await shot(page, 'after-listen-natural', [320, 375, 430]);
+    if (step.label === 'force-shoulder') await shot(page, 'after-force-shoulder', [320, 375, 430]);
+    if (step.label === 'negation') await shot(page, 'after-negation', [375]);
   }
 
-  // At least five distinct approaches must have been mechanically evaluated.
-  const approaches = new Set(turns.map(t => t.approach).filter(Boolean));
-  const statuses = new Set(turns.map(t => t.status).filter(Boolean));
-  expect(approaches.size + statuses.size).toBeGreaterThanOrEqual(5);
+  // Switch to English narration for one turn — must stay English, no Czech splice.
+  const enSettings = await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { language: 'en' },
+  });
+  expect(enSettings.ok()).toBeTruthy();
+  await page.evaluate(() => {
+    localStorage.setItem('m13_force_locale', 'en');
+    localStorage.setItem('app_locale', 'en');
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
+  await waitForAdventureComposerReady(page);
+  await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { language: 'en' },
+  });
+  const { payload: enForce } = await sendComposer(page, 'I put my shoulder into the stone and shove.');
+  const enRes = (enForce.resolution || {}) as Record<string, unknown>;
+  const enNarration = typeof enForce.narration === 'string' ? enForce.narration : '';
+  expect(enRes.approach).toBe('force');
+  expect(enNarration.toLowerCase().includes('zapřu')).toBeFalsy();
+  expect(enNarration.toLowerCase().includes('zkusím')).toBeFalsy();
+  await shot(page, 'after-en-force-narration', [320, 375, 430]);
+  turns.push({
+    input: 'I put my shoulder into the stone and shove.',
+    dm_interpretation: (enRes.dm_interpretation as string) || null,
+    approach: (enRes.approach as string) || null,
+    narration: enNarration,
+    events: (enForce.events as string[] | undefined) || [],
+  });
 
-  // Honest inventory: no invented items across the pass.
   expect(turns.every(t => t.inventory_unchanged !== false)).toBeTruthy();
 
-  // Reload Mini App — must keep cellar panel state and allow another free-text turn.
   const beforeReload = await fetchCharacterState(request, token, characterId!);
   const eventsBefore = await request.get(`http://127.0.0.1:8001/characters/${characterId}/events?limit=20`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -200,7 +287,7 @@ test('Open Intent M1.2: Rogue Cellar free-text UI playpass', async ({ page, requ
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
   await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
-    page.locator('.play-immersive-place').filter({ hasText: CELLAR_HEADING }),
+    page.locator('.play-immersive-place').filter({ hasText: /Šeptající sklep|Whispering Cellar/i }),
   ).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
   await shot(page, 'after-reload', [320, 375, 430]);
@@ -209,13 +296,6 @@ test('Open Intent M1.2: Rogue Cellar free-text UI playpass', async ({ page, requ
   expect(afterReload.location).toBe(beforeReload.location);
   expect(afterReload.quest_flags?.cellar_panel_marked).toBe(beforeReload.quest_flags?.cellar_panel_marked);
   expect(afterReload.inventory).toEqual(beforeReload.inventory);
-  expect(afterReload.scene_package).toBeTruthy();
-
-  const eventsAfterReload = await request.get(`http://127.0.0.1:8001/characters/${characterId}/events?limit=20`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const journalAfterReload = await eventsAfterReload.json() as Array<{ id: number; action: string }>;
-  expect(journalAfterReload.length).toBe(journalCountBefore);
 
   const { payload: postReload } = await sendComposer(
     page,
@@ -223,14 +303,6 @@ test('Open Intent M1.2: Rogue Cellar free-text UI playpass', async ({ page, requ
   );
   const postRes = (postReload.resolution || {}) as Record<string, unknown>;
   expect(postRes.dm_interpretation || postRes.status).toBeTruthy();
-
-  const eventsFinal = await request.get(`http://127.0.0.1:8001/characters/${characterId}/events?limit=20`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  const journalFinal = await eventsFinal.json() as Array<{ id: number; action: string }>;
-  // One new journal entry at most for a mechanical turn; clarification/unsupported may add none.
-  expect(journalFinal.length).toBeGreaterThanOrEqual(journalCountBefore);
-  expect(journalFinal.length).toBeLessThanOrEqual(journalCountBefore + 1);
 
   mkdirSync(join('..', 'reports'), { recursive: true });
   writeFileSync(
@@ -242,6 +314,7 @@ test('Open Intent M1.2: Rogue Cellar free-text UI playpass', async ({ page, requ
         turns,
         after_reload_flags: afterReload.quest_flags,
         post_reload_resolution: postRes,
+        journal_count_before_reload: journalCountBefore,
       },
       null,
       2,

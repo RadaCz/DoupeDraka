@@ -1,10 +1,16 @@
 # Changelog
 
-## Unreleased — Open Intent M1.2 UI playproof (working tree)
+## Unreleased — Open Intent M1.3 Intent Quality & Czech Narration (working tree)
+
+- Natural Czech **listen** / **force** without requiring panel/deska wording; crack **observe** clarification (listen vs peek).
+- Lite skill-check narration no longer splices raw player action into EN/CS templates (`You try to zkusím…` fixed).
+- Critical unit/API tests + Mini App UI playpass; screenshots `docs/pr-screenshots/open-intent-m13/`.
+
+## Released on `main` — Open Intent M1.2 UI playproof (`4e337f9`, 2026-12-05)
 
 - **E2E:** `fallen.spec.ts` hub CTA matches `Continue to revive` / `Přejít k obnovení` (CI #314).
-- **UI playpass:** Playwright Mini App Rogue wizard → composer free text in Whispering Cellar; real screenshots under `docs/pr-screenshots/open-intent-m12/`; log `reports/open-intent-m12-playpass.json`.
-- Opt-in spec `frontend/e2e/open-intent-cellar-ui-playpass.spec.ts` (not in required FULL_SUITE phases). No commit yet.
+- **UI playpass:** Playwright Mini App Rogue wizard → composer free text in Whispering Cellar; screenshots `docs/pr-screenshots/open-intent-m12/`.
+- Opt-in spec `frontend/e2e/open-intent-cellar-ui-playpass.spec.ts` (not in required FULL_SUITE phases).
 
 ## Released on `main` — Open Intent M1.1 stabilize (`a61c695`, 2026-12-05)
 

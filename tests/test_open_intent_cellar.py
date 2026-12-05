@@ -5,6 +5,8 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
+from app.ai.base import NarrationContext
+from app.ai.offline import narrate_offline
 from app.api import app
 from app.director.cellar_open_intent import cellar_open_intent_proposal, classify_cellar_panel_approach
 from app.director.interpret import interpret_player_text
@@ -63,6 +65,19 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
         ("What's behind the stone panel?", "inspect"),
         ("I want to figure out what's behind the panel.", "inspect"),
         ("Zjistit, co je za deskou.", "inspect"),
+        # M1.3 — natural Czech listen / force without requiring panel/deska wording.
+        ("Zaposlouchám se.", "listen"),
+        ("Na chvíli zadržím dech a poslouchám.", "listen"),
+        ("Zkusím zjistit, co se ozývá za kamenem.", "listen"),
+        ("Přiložím ucho blíž.", "listen"),
+        ("Nastražím uši a poslouchám.", "listen"),
+        ("Zapřu se do kamene ramenem.", "force"),
+        ("Zkusím desku odsunout silou.", "force"),
+        ("Opřu se o ni a zatlačím.", "force"),
+        ("Zkusím s ní pohnout vlastní vahou.", "force"),
+        ("Zatlačím oběma rukama.", "force"),
+        ("Za škvírou je nějaký prostor.", "observe"),
+        ("Zkusím s kamenem něco udělat.", "ambiguous"),
     ],
 )
 def test_classify_cellar_approaches_cs_en(phrase, approach):
@@ -156,6 +171,65 @@ async def test_czech_listen_gives_passage_info():
     joined = " ".join(turn.events).casefold()
     assert "draft" in joined or "passage" in joined or "drip" in joined
     assert not hero.quest_flags.get(FLAG_OPENED)
+
+
+@pytest.mark.asyncio
+async def test_czech_listen_without_panel_word():
+    """M1.3: natural listen phrasing binds without saying panel/deska."""
+    game, hero = _hero()
+    result = await interpret_player_text(
+        "Zaposlouchám se.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal and result.proposal.approach == "listen"
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    joined = " ".join(turn.events).casefold()
+    assert "draft" in joined or "passage" in joined or "drip" in joined
+    assert not hero.quest_flags.get(FLAG_OPENED)
+
+
+@pytest.mark.asyncio
+async def test_czech_force_without_panel_word():
+    """M1.3: natural force phrasing binds Athletics path without panel/deska."""
+    game, hero = _hero()
+    hero.abilities["strength"] = 20
+    result = await interpret_player_text(
+        "Zapřu se do kamene ramenem.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal and result.proposal.approach == "force"
+    assert result.proposal.ability == "Athletics"
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert turn.state_changed or "Athletics" in " ".join(turn.events)
+
+
+@pytest.mark.asyncio
+async def test_crack_observation_asks_listen_or_peek():
+    """M1.3: describing space behind the crack clarifies — does not open."""
+    game, hero = _hero()
+    before = dict(hero.quest_flags)
+    result = await interpret_player_text(
+        "Za škvírou je nějaký prostor.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "clarification"
+    assert result.proposal and result.proposal.approach == "observe"
+    msg = result.player_message.casefold()
+    assert "poslouch" in msg or "listen" in msg
+    assert "nahléd" in msg or "peer" in msg or "nahled" in msg
+    assert not hero.quest_flags.get(FLAG_OPENED)
+    assert hero.quest_flags == before
 
 
 @pytest.mark.asyncio
@@ -339,3 +413,87 @@ def test_api_pry_without_tool_rejected_free(auth):
     assert after.get("quest_flags") == flags_before
     if energy_before is not None:
         assert after.get("energy_tenths") == energy_before
+
+
+def test_lite_check_narration_cs_has_no_english_prefix():
+    """M1.3: Czech offline skill-check prose must not splice EN 'You try to…'."""
+    context = NarrationContext(
+        action="Zapřu se do kamene ramenem.",
+        events=("Athletics check: 8 vs DC 14 — failure.",),
+        location="The Whispering Cellar",
+        memories=(),
+        language="cs",
+    )
+    text = narrate_offline(context)
+    lowered = text.lower()
+    assert "you try" not in lowered
+    assert "your attempt" not in lowered
+    assert "zkusím" not in lowered  # raw player verb not pasted into template
+    assert any(w in lowered for w in ("zkouška", "selže", "úsilí", "nepoved", "neúspěš"))
+
+
+def test_lite_check_narration_en_stays_english():
+    """M1.3: English offline skill-check prose stays English and ignores CS action."""
+    context = NarrationContext(
+        action="Zapřu se do kamene ramenem.",
+        events=("Athletics check: 8 vs DC 14 — failure.",),
+        location="The Whispering Cellar",
+        memories=(),
+        language="en",
+    )
+    text = narrate_offline(context)
+    lowered = text.lower()
+    assert "you try to zkus" not in lowered
+    assert "zapřu" not in lowered and "zapru" not in lowered
+    assert any(w in lowered for w in ("check", "attempt", "effort", "fails", "falls short"))
+
+
+def test_api_czech_listen_and_force_roundtrip(auth):
+    """M1.3 integration: real API listen → force; reload keeps engine flags."""
+    created = client.post(
+        "/characters/presets/tank",
+        headers=auth,
+        params={"language": "cs"},
+    ).json()
+    cid = created["id"]
+    assert "Whispering Cellar" in created["location"]
+    settings = client.patch(
+        f"/characters/{cid}/settings",
+        headers=auth,
+        json={"language": "cs"},
+    )
+    assert settings.status_code == 200
+
+    client.post(
+        f"/characters/{cid}/actions",
+        headers=auth,
+        json={"action": "Prohlédnu si škrábance kolem desky."},
+    )
+    listen = client.post(
+        f"/characters/{cid}/actions",
+        headers=auth,
+        json={"action": "Zaposlouchám se."},
+    )
+    assert listen.status_code == 200
+    listen_body = listen.json()
+    assert listen_body.get("resolution", {}).get("approach") == "listen"
+    assert listen_body.get("resolution", {}).get("dm_interpretation") == "normalized"
+    narration = (listen_body.get("narration") or "").lower()
+    assert "you try to" not in narration
+
+    force = client.post(
+        f"/characters/{cid}/actions",
+        headers=auth,
+        json={"action": "Zatlačím oběma rukama."},
+    )
+    assert force.status_code == 200
+    force_body = force.json()
+    assert force_body.get("resolution", {}).get("approach") == "force"
+    assert "Athletics" in " ".join(force_body.get("events") or []) or force_body.get(
+        "resolution", {}
+    ).get("status")
+
+    after = client.get(f"/characters/{cid}", headers=auth).json()
+    pkg = after.get("scene_package") or {}
+    assert any(o.get("object_id") == "cellar_stone_panel" for o in (pkg.get("objects") or []))
+    assert after.get("quest_flags", {}).get("cellar_panel_marked")

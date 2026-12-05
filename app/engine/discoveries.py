@@ -58,9 +58,15 @@ def _focused_inspect_allowed(character: CharacterState, folded: str) -> bool:
         "prozkoumej",
         "poslouch",
         "naslouchej",
+        "zaposlouch",
+        "nastraž",
+        "nastraz",
         "ucho",
+        "uši",
         "ear to",
         "ear against",
+        "ozýv",
+        "ozyv",
     )
     if any(token in folded for token in direct_verbs):
         return True
@@ -427,7 +433,20 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
     ):
         listen = any(
             token in folded
-            for token in ("listen", "poslouch", "naslouch", "ucho", "ear to", "ear against")
+            for token in (
+                "listen",
+                "poslouch",
+                "naslouch",
+                "zaposlouch",
+                "nastraž",
+                "nastraz",
+                "ucho",
+                "uši",
+                "ear to",
+                "ear against",
+                "ozýv",
+                "ozyv",
+            )
         )
         find_support = any(
             token in folded

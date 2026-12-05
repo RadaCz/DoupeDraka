@@ -9,6 +9,7 @@ from .offline_prose import (
     empty_search_prose,
     rest_recovery_prose,
     shrine_bell_return_prose,
+    skill_check_prose,
 )
 from .offline_cs_narration import combat_prose_v2_cs, npc_talk_prose_v2_cs
 from .offline_variety import generic_scene_prose, variety_seed
@@ -16,7 +17,6 @@ from .offline_variety import generic_scene_prose, variety_seed
 
 def narrate_offline_cs(context: NarrationContext) -> str:
     facts = " ".join(context.events).lower()
-    action = context.action.strip().rstrip(".!?")
     seed = variety_seed(context)
 
     def choose(options: tuple[str, ...]) -> str:
@@ -128,16 +128,5 @@ def narrate_offline_cs(context: NarrationContext) -> str:
         if flee:
             return flee
     if "check:" in facts:
-        succeeded = any("— success" in event.lower() for event in context.events)
-        if succeeded:
-            return choose((
-                f"Tvůj pokus ({action.lower()}) vyjde dobře.",
-                f"Pozorně {action.lower()} — okamžik ti přeje.",
-                f"Podaří se ti {action.lower()} bez komplikací.",
-            ))
-        return choose((
-            f"Zkoušíš {action.lower()}, ale nic z toho nemáš.",
-            f"Pokus o {action.lower()} se nepovede podle plánu.",
-            f"Snažíš se {action.lower()}, ale bez výhody.",
-        ))
+        return skill_check_prose(context, language="cs")
     return generic_scene_prose(context, language="cs")

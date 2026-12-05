@@ -17,6 +17,7 @@ _ALLOWED_APPROACHES = frozenset(
         "find_support",
         "refuse_open",
         "ambiguous",
+        "observe",
     }
 )
 

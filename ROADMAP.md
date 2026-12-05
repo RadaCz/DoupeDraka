@@ -2,8 +2,8 @@
 
 ## Current product arc (2026-12-05)
 
-**Git `main` HEAD:** `caaf903` (Open Intent Cellar M1). Detail: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).  
-**Open Intent M1.1 stabilize:** working tree (uncommitted) — [`docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`](docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md).
+**Git `main` HEAD:** `4e337f9` (Open Intent M1.2). Detail: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).  
+**Open Intent M1.3 Intent Quality:** working tree (uncommitted) — [`docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`](docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md).
 
 | Milestone | Commit / tree | Status |
 |-----------|---------------|--------|
@@ -18,14 +18,15 @@
 | Persistent Scene Context (Play) | `39bde6b` | **DONE** on `main`; CI #312 E2E red (heading fix in WT) |
 | **Open Intent M1 — Whispering Cellar** | `caaf903` | **DONE** on `main` (CI #313 Lite/Normal regressions) |
 | **Open Intent M1.1 — stabilize** | `a61c695` | **DONE** on `main` |
-| **Open Intent M1.2 — UI player proof** | working tree | **IN PROGRESS** — fallen CTA fix; Playwright Cellar composer playpass + screenshots |
-| Open Intent M2 — general skills | — | **NOT STARTED** |
+| **Open Intent M1.2 — UI player proof** | `4e337f9` | **DONE** on `main` |
+| **Open Intent M1.3 — Intent Quality & Czech Narration** | working tree | **DONE locally** — await authorize commit/push |
+| Open Intent M2 — general skills | — | **NOT STARTED** (do not start without mandate) |
 | Open Intent M3 — Chapter One–wide NL | — | **NOT STARTED** |
 | GEN-1 Seed-based adventures | — | **NOT IMPLEMENTED** (`CampaignBlueprint` absent) |
 
 ### Open Intent — next concrete steps
 
-1. Authorize commit/push of **M1.1** stabilize fixes.
+1. Authorize commit/push of **M1.3** Intent Quality (no Phase 2).
 2. Confirm green CI on tip (including `test_cellar_panel` + complete-ui).
 3. Facilitator playtest in Cellar / Telegram WebView with free Czech/English text.
 4. Only then expand to general skill intents (roadmap Phase 2).

@@ -10,6 +10,7 @@ from .offline_prose import (
     empty_search_prose,
     rest_recovery_prose,
     shrine_bell_return_prose,
+    skill_check_prose,
 )
 from .offline_variety import generic_scene_prose, variety_seed
 
@@ -43,7 +44,6 @@ def narrate_offline(context: NarrationContext) -> str:
 
         return embed_catalog_names(narrate_offline_cs(context), "cs")
     facts = " ".join(context.events).lower()
-    action = context.action.strip().rstrip(".!?")
     seed = variety_seed(context)
 
     def choose(options: tuple[str, ...]) -> str:
@@ -157,17 +157,5 @@ def narrate_offline(context: NarrationContext) -> str:
     if "fail to break away" in facts:
         return "The enemy holds its ground, and you cannot get clear."
     if "check:" in facts:
-        succeeded = any("— success" in event.lower() for event in context.events)
-        if succeeded:
-            return choose((
-                f"Your attempt to {action.lower()} goes well; you make progress.",
-                f"Careful and quick, you {action.lower()} without mishap.",
-                f"You manage to {action.lower()}, and the moment goes your way.",
-                f"Your effort pays off: {action.lower()} succeeds.",
-            ))
-        return choose((
-            f"You try to {action.lower()}, but the moment slips away from you.",
-            f"Your attempt to {action.lower()} does not go as planned.",
-            f"You make the effort to {action.lower()}, but gain no advantage.",
-        ))
+        return skill_check_prose(context, language="en")
     return generic_scene_prose(context, language="en")
