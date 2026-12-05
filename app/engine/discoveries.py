@@ -24,7 +24,18 @@ SHRINE_CLUE_FLAG = "disc_clue_shrine_of_the_forgotten"
 # Object nouns required when the player uses generic “search/hledej” wording.
 _LOCATION_OBJECT_CUES: dict[str, tuple[str, ...]] = {
     "The Shrine of the Forgotten": ("bowl", "mísa", "misa", "altar", "oltář", "oltar"),
-    "The Whispering Cellar": ("panel", "stone", "desku", "kamenn", "scratches", "škrab", "skrab"),
+    "The Whispering Cellar": (
+        "panel",
+        "stone",
+        "desku",
+        "kamenn",
+        "scratches",
+        "škrab",
+        "skrab",
+        "prop",
+        "brace",
+        "support",
+    ),
     "The Sunken Corridor": ("track", "footprint", "stop", "stopy", "stoup", "water", "vodu"),
     "The Goblin Market": ("stall", "stánek", "stanek", "nib"),
     "The Bandit Camp": ("bounty", "notice", "poster", "plakát", "plakat"),
@@ -43,13 +54,17 @@ def _focused_inspect_allowed(character: CharacterState, folded: str) -> bool:
         "examine",
         "prohléd",
         "prohlédn",
+        "prohled",
         "prozkoumej",
         "poslouch",
         "naslouchej",
+        "ucho",
+        "ear to",
+        "ear against",
     )
     if any(token in folded for token in direct_verbs):
         return True
-    if any(token in folded for token in ("search", "hledej", "prohledej")):
+    if any(token in folded for token in ("search", "hledej", "prohledej", "najdu")):
         cues = _LOCATION_OBJECT_CUES.get(character.location, ())
         return any(cue in folded for cue in cues)
     return False
@@ -393,9 +408,56 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
         return TurnResult(action, lines, True, costs_adventure_mana=False)
 
     if loc == "The Whispering Cellar" and any(
-        token in folded for token in ("panel", "stone", "desku", "kamenn", "scratches", "škrab", "skrab")
+        token in folded
+        for token in (
+            "panel",
+            "stone",
+            "desku",
+            "kamenn",
+            "scratches",
+            "škrab",
+            "skrab",
+            "škvír",
+            "skvir",
+            "crack",
+            "brace",
+            "podep",
+            "support",
+        )
     ):
+        listen = any(
+            token in folded
+            for token in ("listen", "poslouch", "naslouch", "ucho", "ear to", "ear against")
+        )
+        find_support = any(
+            token in folded
+            for token in (
+                "brace",
+                "support",
+                "prop",
+                "podep",
+                "crowbar",
+                "páčidl",
+                "pacidl",
+                "najdu něco",
+                "find something",
+                "find a tool",
+                "search for a brace",
+                "search for a prop",
+            )
+        )
+
         if flags.get("cellar_panel_opened"):
+            if listen:
+                return TurnResult(
+                    action,
+                    [
+                        "Through the open gap you hear the damp corridor beyond — "
+                        "water drips somewhere ahead, and air moves freely now.",
+                    ],
+                    False,
+                    costs_adventure_mana=False,
+                )
             return TurnResult(
                 action,
                 [
@@ -404,6 +466,33 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
                 False,
                 costs_adventure_mana=False,
             )
+
+        if find_support:
+            from .cellar_passage import try_cellar_find_support
+
+            support = try_cellar_find_support(character, action)
+            if support is not None:
+                return support
+
+        if listen:
+            marked = bool(flags.get("cellar_panel_marked"))
+            if not marked:
+                flags["cellar_panel_marked"] = True
+            return TurnResult(
+                action,
+                [
+                    "You press an ear to the crack. Beyond the stone: hollow space, "
+                    "a faint draft, and distant dripping — a narrow passage, not a solid wall.",
+                    (
+                        "The panel itself is already marked by the scratches around its edge."
+                        if marked
+                        else "Scratches around the panel confirm this is the cellar's hidden passage."
+                    ),
+                ],
+                not marked,
+                costs_adventure_mana=False,
+            )
+
         if flags.get("cellar_panel_marked"):
             return TurnResult(
                 action,

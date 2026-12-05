@@ -1763,10 +1763,10 @@ export async function refreshAdventureUiAfterFixtureMutation(
   // Combat deck must not appear — we reloaded out of combat on purpose.
   await expect(page.getByRole('group', { name: COMBAT_ACTIONS })).toHaveCount(0);
 
-  // Location often renders as the adventure banner heading (not always .play-scene-place).
+  // Immersive location title (Scene Context place is not a heading — avoids strict duplicates).
   if (options?.expectLocation) {
     await expect(
-      page.getByRole('heading', { name: options.expectLocation }).first(),
+      page.locator('.play-immersive-place').filter({ hasText: options.expectLocation }).first(),
     ).toBeVisible({ timeout: 20_000 });
   }
 

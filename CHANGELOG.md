@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased — Open Intent Milestone 1 (Whispering Cellar, working tree)
+
+- **Natural-language agency (CS/EN)** for the cellar stone panel: inspect (incl. “what’s behind”), listen at crack, pry with tool, force, find support, negated open → `StructuredActionProposal` → existing `try_focused_inspect` / `try_cellar_panel_action`.
+- **Proposal fields:** `approach`, `item_reference`, `ability` on `StructuredActionProposal`; Lite `cellar_open_intent` before broad aliases; pry ≠ force; missing tool is honest unsupported (no fake success).
+- **Normal interpreter:** objects roster in prompt; optional `approach` on interaction JSON (propose-only).
+- **API:** normalized turns stamp `dm_interpretation` + `approach` / `target_refs` / item / ability onto Action Outcome `resolution` (beside engine beats).
+- **E2E maintenance:** Scene Context place is no longer a heading; helpers prefer `.play-immersive-place` (CI #312 duplicate-heading fix).
+- **Tests:** `tests/test_open_intent_cellar.py` (classify → interpret → engine → API → ScenePackage after “reload”); related DM suite green locally.
+- **Not pushed;** remote CI not re-run as green.
+
+## Released on `main` — Persistent Scene Context (`39bde6b`, 2026-12-05)
+
+- Play screen keeps a collapsible **Scéna** card from `character.scene_package` after turns and reload (location atmosphere, NPCs, objects, risks, objective).
+- Composer + action chips unchanged; coaching strip / intro cards de-duplicated when ScenePackage is present.
+- Preview harness + screenshots: `docs/pr-screenshots/scene-context/`.
+- **CI:** [#312](https://github.com/RadaCz/DoupeDraka/actions/runs/47555930419) E2E failed (duplicate location heading) — fix follows in Open Intent working tree.
+
+## Released on `main` — Mid-adventure reload UI proof (`6b33230`, 2026-12-05)
+
+- Chapter One complete-ui journey reloads after vault unlock and continues via real Mini App travel to Goblin Market; asserts character/state/journal continuity without duplicate events.
+
+## Released on `main` — Lite talk / interpret wiring (`fc35315`, `82d51d6`)
+
+- Scene-aware Lite runs before talk intent passthrough; generic NPC talk maps onto available ScenePackage interactions.
+
+## Released on `main` — Integrated Gameplay Contract (`9248f5f`, 2026-12-05)
+
+- Unified Action Outcome envelope; rejected/clarification visible in UI; quest chip prioritization; natural Chapter One complete-ui journey.
+
 ## Released on `main` — DM-4.1 (`617c8ac`, 2026-12-05)
 
 - **Mara waterway thread:** warning → Corridor waterway guidance chip → Underground River ferry inspect/secure (Athletics DC 13) → success/slip persistence → Mara acknowledgement; Crypt travel **suggestion** after secure (no new map gate).

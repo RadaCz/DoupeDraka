@@ -1,0 +1,329 @@
+"""Open Intent Milestone 1 — Whispering Cellar panel approaches."""
+
+from __future__ import annotations
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.api import app
+from app.director.cellar_open_intent import cellar_open_intent_proposal, classify_cellar_panel_approach
+from app.director.interpret import interpret_player_text
+from app.director.lite_interpreter import lite_interpret
+from app.director.normal_interpreter import _proposal_from_llm_content
+from app.director.scene_package import build_scene_package
+from app.engine.cellar_passage import FLAG_NOISE, FLAG_OPENED, try_cellar_panel_action
+from app.engine.discoveries import try_focused_inspect
+from app.engine.models import CharacterState
+from app.engine.service import GameEngine
+from app.settings import get_settings
+
+client = TestClient(app)
+
+
+@pytest.fixture
+def auth():
+    client.post("/auth/register", json={"username": "open_intent_user", "password": "password123"})
+    token = client.post(
+        "/auth/login", json={"username": "open_intent_user", "password": "password123"}
+    ).json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+
+def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, CharacterState]:
+    game = GameEngine()
+    hero = game.create_character(1, "Open Intent", "human", "rogue")
+    hero.location = "The Whispering Cellar"
+    if marked:
+        hero.quest_flags["cellar_panel_marked"] = True
+    if dagger and not any("dagger" in str(i).casefold() for i in hero.inventory):
+        hero.inventory.append("dagger")
+    if not dagger:
+        hero.inventory = [i for i in hero.inventory if not any(t in str(i).casefold() for t in ("dagger", "dýk", "knife", "crowbar", "thieves"))]
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,approach",
+    [
+        ("Prohlédnu si škrábance kolem desky.", "inspect"),
+        ("I examine the scratches around the panel.", "inspect"),
+        ("Přiložím ucho ke škvíře.", "listen"),
+        ("I press my ear to the crack by the panel.", "listen"),
+        ("Zkusím ji vypáčit dýkou.", "pry"),
+        ("I'll pry the stone panel with my dagger.", "pry"),
+        ("Zatlačím na desku celou vahou.", "force"),
+        ("I push the panel with all my weight.", "force"),
+        ("Najdu něco, čím bych ji mohl podepřít.", "find_support"),
+        ("I'll find something to brace the panel.", "find_support"),
+        ("Nechci desku otevřít, jen se podívám, jestli je bezpečná.", "inspect"),
+        ("I don't want to open the panel — just check if it's safe.", "inspect"),
+        ("Nechci otevřít panel", "refuse_open"),
+        ("What's behind the stone panel?", "inspect"),
+        ("I want to figure out what's behind the panel.", "inspect"),
+        ("Zjistit, co je za deskou.", "inspect"),
+    ],
+)
+def test_classify_cellar_approaches_cs_en(phrase, approach):
+    assert classify_cellar_panel_approach(phrase, in_cellar=True) == approach
+
+
+@pytest.mark.parametrize(
+    "phrase,expected_approach",
+    [
+        ("Prohlédnu si škrábance kolem desky.", "inspect"),
+        ("Přiložím ucho ke škvíře u desky.", "listen"),
+        ("Zkusím ji vypáčit dýkou.", "pry"),
+        ("Zatlačím na desku celou vahou.", "force"),
+        ("Najdu něco, čím bych ji mohl podepřít.", "find_support"),
+    ],
+)
+def test_lite_maps_czech_approaches(phrase, expected_approach):
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(phrase, pkg, language="cs", inventory=list(hero.inventory))
+    assert proposal is not None
+    assert proposal.approach == expected_approach
+    assert not proposal.narrative_only
+    if expected_approach == "pry":
+        assert proposal.item_reference
+        assert proposal.interaction_id in {"cellar.panel_dex", "cellar.panel_force"}
+    if expected_approach == "force":
+        assert proposal.interaction_id == "cellar.panel_force"
+
+
+@pytest.mark.asyncio
+async def test_pry_without_tool_is_unsupported_no_state_change():
+    _, hero = _hero(dagger=False)
+    before = dict(hero.quest_flags)
+    result = await interpret_player_text(
+        "Zkusím ji vypáčit dýkou.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "unsupported"
+    assert "nástroj" in result.player_message.casefold() or "tool" in result.player_message.casefold()
+    assert hero.quest_flags == before
+
+
+@pytest.mark.asyncio
+async def test_ambiguous_panel_asks_concrete_clarification():
+    _, hero = _hero()
+    result = await interpret_player_text(
+        "ta kamenná deska",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "clarification"
+    assert "prohlédnout" in result.player_message.casefold() or "inspect" in result.player_message.casefold()
+
+
+@pytest.mark.asyncio
+async def test_czech_inspect_reaches_engine_and_marks_panel():
+    game, hero = _hero(marked=False, dagger=False)
+    result = await interpret_player_text(
+        "Prohlédnu si škrábance kolem desky.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert hero.quest_flags.get("cellar_panel_marked")
+    joined = " ".join(turn.events).casefold()
+    assert "panel" in joined or "scratch" in joined
+
+
+@pytest.mark.asyncio
+async def test_czech_listen_gives_passage_info():
+    game, hero = _hero()
+    result = await interpret_player_text(
+        "Přiložím ucho ke škvíře.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal and result.proposal.approach == "listen"
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    joined = " ".join(turn.events).casefold()
+    assert "draft" in joined or "passage" in joined or "drip" in joined
+    assert not hero.quest_flags.get(FLAG_OPENED)
+
+
+@pytest.mark.asyncio
+async def test_english_force_can_open_and_set_noise():
+    game, hero = _hero()
+    # Seed RNG path: skill_check uses engine seed; force success depends on roll.
+    # Retry a few seeds by resolving through panel action with high athletics.
+    hero.abilities["strength"] = 20
+    result = await interpret_player_text(
+        "I push the panel with all my weight.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal and result.proposal.approach == "force"
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert turn.state_changed or "Athletics" in " ".join(turn.events)
+    if hero.quest_flags.get(FLAG_OPENED):
+        assert hero.quest_flags.get(FLAG_NOISE)
+
+
+@pytest.mark.asyncio
+async def test_find_support_does_not_invent_item():
+    game, hero = _hero(dagger=False)
+    before_inv = list(hero.inventory)
+    result = await interpret_player_text(
+        "Najdu něco, čím bych ji mohl podepřít.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "normalized"
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert hero.inventory == before_inv
+    joined = " ".join(turn.events).casefold()
+    assert "nothing" in joined or "crumble" in joined or "tool" in joined
+
+
+@pytest.mark.asyncio
+async def test_negation_does_not_open_panel():
+    game, hero = _hero()
+    result = await interpret_player_text(
+        "Nechci otevřít panel",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="cs",
+    )
+    assert result.kind == "clarification"
+    turn, _ = game.resolve_action(hero, "Nechci otevřít panel", None)
+    assert not hero.quest_flags.get(FLAG_OPENED)
+    assert not turn.state_changed
+
+
+@pytest.mark.asyncio
+async def test_full_pipeline_inspect_reload_scene_package():
+    """Player text → proposal → engine → flags → ScenePackage reflects change."""
+    game, hero = _hero(marked=False)
+    result = await interpret_player_text(
+        "I examine the scratches around the stone panel.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+    assert result.kind == "normalized"
+    assert result.proposal
+    assert result.proposal.approach == "inspect"
+    assert "cellar_stone_panel" in result.proposal.target_refs
+
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert hero.quest_flags.get("cellar_panel_marked")
+    assert turn.state_changed
+
+    # Simulate reload: rebuild package from persisted character state.
+    pkg = build_scene_package(hero)
+    assert pkg
+    assert any(o.get("object_id") == "cellar_stone_panel" for o in pkg.get("objects") or [])
+    ids = {row["interaction_id"] for row in pkg.get("interactions") or []}
+    assert "cellar.panel_force" in ids
+    assert "cellar.panel_dex" in ids
+
+
+def test_engine_pry_without_tool_honest():
+    game, hero = _hero(dagger=False)
+    turn = try_cellar_panel_action(game, hero, "pry the stone panel with a dagger", game._level_up)
+    assert turn is not None
+    assert not hero.quest_flags.get(FLAG_OPENED)
+    assert "tool" in " ".join(turn.events).casefold()
+
+
+def test_engine_pry_with_dagger_uses_dex_path():
+    game, hero = _hero(dagger=True)
+    turn = try_cellar_panel_action(game, hero, "pry the stone panel with my dagger", game._level_up)
+    assert turn is not None
+    joined = " ".join(turn.events)
+    assert "Dexterity" in joined or hero.quest_flags.get(FLAG_OPENED) or "pins" in joined.casefold()
+
+
+def test_listen_via_focused_inspect():
+    _, hero = _hero()
+    turn = try_focused_inspect(hero, "listen at the stone panel crack")
+    assert turn is not None
+    assert "draft" in " ".join(turn.events).casefold() or "passage" in " ".join(turn.events).casefold()
+
+
+def test_normal_llm_json_preserves_approach():
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    allowed = {row["interaction_id"] for row in pkg["interactions"]}
+    assert "cellar.panel_force" in allowed
+    proposal = _proposal_from_llm_content(
+        "I carefully force the panel",
+        '{"interaction_id":"cellar.panel_force","confidence":0.8,"needs_clarification":false,"approach":"force"}',
+        allowed=allowed,
+        package=pkg,
+    )
+    assert proposal is not None
+    assert proposal.interaction_id == "cellar.panel_force"
+    assert proposal.approach == "force"
+
+
+def test_api_inspect_stamps_approach_on_resolution(auth):
+    created = client.post("/characters/presets/tank", headers=auth).json()
+    cid = created["id"]
+    assert "Whispering Cellar" in created["location"]
+    resp = client.post(
+        f"/characters/{cid}/actions",
+        headers=auth,
+        json={"action": "What's behind the stone panel?"},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    resolution = body.get("resolution") or {}
+    assert resolution.get("dm_interpretation") == "normalized"
+    assert resolution.get("approach") == "inspect"
+    assert "cellar_stone_panel" in (resolution.get("target_refs") or [])
+    after = client.get(f"/characters/{cid}", headers=auth).json()
+    assert after.get("quest_flags", {}).get("cellar_panel_marked")
+
+
+def test_api_pry_without_tool_rejected_free(auth):
+    created = client.post("/characters/presets/tank", headers=auth).json()
+    cid = created["id"]
+    # Mark panel first so pry is a known approach, then strip tools via unsupported path.
+    client.post(
+        f"/characters/{cid}/actions",
+        headers=auth,
+        json={"action": "I examine the scratches around the stone panel."},
+    )
+    # Fighter preset may lack dagger — pry should reject without inventing tools.
+    before = client.get(f"/characters/{cid}", headers=auth).json()
+    flags_before = dict(before.get("quest_flags") or {})
+    inv = [str(i).casefold() for i in (before.get("inventory") or [])]
+    if any(t in " ".join(inv) for t in ("dagger", "dýk", "knife", "crowbar", "thieves")):
+        pytest.skip("preset carries a pry tool; unsupported-pry path not exercised")
+    energy_before = before.get("energy_tenths")
+    resp = client.post(
+        f"/characters/{cid}/actions",
+        headers=auth,
+        json={"action": "I'll pry the stone panel with my dagger."},
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body.get("resolution", {}).get("dm_interpretation") == "unsupported"
+    assert body.get("resolution", {}).get("approach") == "pry"
+    after = client.get(f"/characters/{cid}", headers=auth).json()
+    assert after.get("quest_flags") == flags_before
+    if energy_before is not None:
+        assert after.get("energy_tenths") == energy_before

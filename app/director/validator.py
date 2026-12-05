@@ -32,6 +32,9 @@ def validate_proposal(
             normalized_action=canonical,
             intent_kind=proposal.intent_kind,
             target_refs=proposal.target_refs,
+            approach=proposal.approach,
+            item_reference=proposal.item_reference,
+            ability=proposal.ability,
             confidence=proposal.confidence,
         )
     return proposal

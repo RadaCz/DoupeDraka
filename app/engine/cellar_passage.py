@@ -57,27 +57,74 @@ def _panel_tokens(folded: str) -> bool:
     )
 
 
+_PRY_TOOLS = (
+    "dagger",
+    "dýka",
+    "dyka",
+    "knife",
+    "thieves' tools",
+    "thieves’ tools",
+    "thieves tools",
+    "crowbar",
+    "páčidlo",
+    "pacidlo",
+)
+
+
+def _has_pry_tool(character: CharacterState) -> str | None:
+    for item in character.inventory:
+        folded = item.casefold()
+        for tool in _PRY_TOOLS:
+            if tool in folded:
+                return item
+    return None
+
+
+def _pry_tokens(folded: str) -> bool:
+    return any(
+        token in folded
+        for token in (
+            "pry",
+            "vypáč",
+            "vypac",
+            "páč",
+            "wedge",
+            "dagger",
+            "dýk",
+            "dyk",
+            "knife",
+            "blade",
+        )
+    )
+
+
 def _force_tokens(folded: str) -> bool:
     if "force open the stone panel" in folded:
         return True
     if not _panel_tokens(folded):
+        return False
+    # Tool-assisted pry is handled as dex, not brute force.
+    if _pry_tokens(folded) and not any(
+        token in folded for token in ("force", "push", "shoulder", "tlač", "tlac", "vahou", "vynutit")
+    ):
         return False
     return any(
         token in folded
         for token in (
             "force",
             "push",
-            "pry",
             "break",
-            "wedge",
             "shoulder",
             "síl",
             "sil",
             "tlač",
             "tlac",
+            "vahou",
             "vyrvat",
             "rozlomit",
             "vynutit",
+            "zatlač",
+            "zatlac",
         )
     )
 
@@ -129,19 +176,59 @@ def _detect_approach(folded: str, flags: dict) -> str | None:
     slug = _slug()
     has_track = bool(flags.get(track_flag(slug)))
     ready = panel_known(flags)
-    dex = _dex_tokens(folded, panel_ready=ready)
+    pry = _pry_tokens(folded)
+    dex = _dex_tokens(folded, panel_ready=ready) or (pry and ready)
     force = _force_tokens(folded)
     if has_track and _recall_tokens(folded):
         return "recall"
+    if pry and not force:
+        return "pry"
     if dex and not force:
         return "dex"
-    if force and not dex:
+    if force and not dex and not pry:
         return "force"
     if dex and force:
         return None
     if _recall_tokens(folded) and has_track:
         return "recall"
     return None
+
+
+def try_cellar_find_support(character: CharacterState, action: str) -> TurnResult | None:
+    """Honest search for a brace — never invents a new inventory item."""
+    if character.location != CELLAR_LOCATION or character.in_combat:
+        return None
+    tool = _has_pry_tool(character)
+    if tool and "crowbar" in tool.casefold():
+        return TurnResult(
+            action,
+            [
+                f"You already carry a {tool}. It could brace or lever the stone panel — "
+                "try forcing the panel or working its mechanism with that tool.",
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if tool:
+        return TurnResult(
+            action,
+            [
+                f"Nothing in the cellar makes a better brace than what you already carry ({tool}). "
+                "You could carefully pry the panel with it, or push with raw strength.",
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    return TurnResult(
+        action,
+        [
+            "You search the cellar for a brace or lever. Loose rubble and damp timber "
+            "crumble in your hands — nothing here will hold the stone panel. "
+            "You would need a real tool from your pack, or another approach.",
+        ],
+        False,
+        costs_adventure_mana=False,
+    )
 
 
 def _open_panel(
@@ -219,6 +306,11 @@ def try_cellar_panel_action(
             )
         return None
 
+    if "search for a prop" in folded or "search for a brace" in folded or (
+        any(t in folded for t in ("brace", "support", "prop", "podep", "najdu")) and _panel_tokens(folded)
+    ):
+        return try_cellar_find_support(character, action)
+
     approach = _detect_approach(folded, flags)
     if approach is None:
         if _recall_tokens(folded) and not flags.get(track_flag(_slug())):
@@ -228,9 +320,11 @@ def try_cellar_panel_action(
                 False,
                 costs_adventure_mana=False,
             )
-        if (_force_tokens(folded) or _dex_tokens(folded, panel_ready=panel_known(flags))) and not panel_known(
-            flags
-        ):
+        if (
+            _force_tokens(folded)
+            or _pry_tokens(folded)
+            or _dex_tokens(folded, panel_ready=panel_known(flags))
+        ) and not panel_known(flags):
             return TurnResult(
                 action,
                 ["You notice scratches on the wall, but have not found the stone panel yet — inspect it first."],
@@ -257,6 +351,22 @@ def try_cellar_panel_action(
             False,
             costs_adventure_mana=False,
         )
+
+    if approach == "pry":
+        tool = _has_pry_tool(character)
+        if not tool:
+            return TurnResult(
+                action,
+                [
+                    "You have no suitable prying tool — no dagger, thieves' tools, or crowbar in your pack. "
+                    "Try raw strength, the hidden pins, or find another approach.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        # Fall through to dexterity check with the tool noted in events.
+        approach = "dex"
+        action = f"{action} (using {tool})"
 
     if approach == "force":
         check, success, lucky = engine.skill_check(character, "Athletics", STR_DC, stonework=True)

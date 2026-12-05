@@ -8,6 +8,7 @@ from typing import Any
 from app.engine.intent import AMBIGUOUS, TALK, UNKNOWN, parse_action_intent
 
 from .aliases import match_interaction_ids
+from .cellar_open_intent import cellar_open_intent_proposal
 from .impossible import is_clearly_impossible
 from .models import StructuredActionProposal
 
@@ -156,11 +157,22 @@ def lite_interpret(
     package: dict[str, Any],
     *,
     language: str = "en",
+    inventory: list[str] | None = None,
 ) -> StructuredActionProposal | None:
     interactions = package.get("interactions") or []
     exact = _exact_interaction_match(text, interactions)
     if exact:
         return exact
+
+    # Cellar open-intent before broad aliases so pry ≠ force and listen ≠ survey.
+    cellar = cellar_open_intent_proposal(
+        text,
+        package,
+        language=language,
+        inventory=inventory,
+    )
+    if cellar:
+        return cellar
 
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.

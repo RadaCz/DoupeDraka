@@ -4,15 +4,16 @@
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
 - **Development branch:** **`main`** only.
-- **Last updated:** 2026-12-05 (Integrated Gameplay Contract — local verification)
-- **Git `main` HEAD:** `fac5a1c0572e4c004285045e717ae6840e71d36c` — Overview E2E + Czech combat copy.
-- **Working tree:** Uncommitted Integrated Gameplay Contract (action outcome, rejected feedback, quest chip priority, complete-ui CI). **CI #307** on HEAD failed quest chip; fixed locally, **not pushed**.
-- **Adventure Director:** DM-1 → DM-4.3 on `main`. Action Outcome + rejected visibility + quest chip priority **IMPLEMENTED** in working tree. Natural Chapter One UI journey **VERIFIED** locally ×2. **GEN-1** **not implemented**. Product **not READY** until CI green on this batch.
+- **Last updated:** 2026-12-05 (Open Intent Cellar + Scene Context docs sync)
+- **Git `main` HEAD:** `39bde6bc4ddda91aeb0d41ae159e4316f239dc2e` — persistent Adventure Scene Context on Play.
+- **Working tree:** **Open Intent Milestone 1** (Whispering Cellar) **locally complete**, uncommitted; E2E heading fix for Scene Context; unrelated dirty screenshots. **Do not claim pushed.**
+- **Adventure Director:** DM-1 → DM-4.3 + Integrated Gameplay Contract + mid-reload proof **on `main`**. Scene Context UI **on `main`**. Open Intent Cellar **local DoD met** (pytest + API approach stamps). **GEN-1** **not implemented**. Product **not READY** — CI #312 E2E red; WebView untested.
 - **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified** — confirm in Railway. Optional self-hosted path: [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
 - **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** — separate from Playwright; **not** a blocker for ordinary local development ([`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
 - **Alembic head:** **`v006`** on `main`. **Billing Sprint 37.4** (`billing_settlement`) **deferred**.
 - **Normal paid narration (debit/refund):** **NOT TESTED** without an operational provider on staging.
 - **External verification:** real Telegram visual QA and production-like deploy SHA remain **UNVERIFIED**.
+- **Canonical status:** [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md). Open Intent plan: [`docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`](docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md).
 
 ## 1. Directives
 
@@ -44,20 +45,23 @@ Do not conflate resources:
 - Spell MVP supports 8 caster classes, cantrips, selected level-1/2/3 modeled effects (e.g. Fireball, Bless, Mage Armor), **Shield reaction** (+5 AC), rest recovery, **MVP level cap 5**.
 - Combat V2 UI: arena, battlefield track (ft/m), action economy chips, Sprint (Action Dash), weapon/spell range denial, flee/disengage — engine authoritative via `combat_tactics` on API. **Uncanny Dodge UI chip is currently a mismatch** (no backend resolver) — see REPO_STATUS_CURRENT.
 - Six engine-owned main locations + three optional sites; travel gating for vault/pit; bell quest with persistent `bell_acquired`; Bell Warden boss with phase script + prep modifiers; quest intents require explicit player commands to Caldus/Nib.
-- **Chapter One ScenePackage** (`app/director/scene_package.py`): deterministic interactions, UI chips, NPC presence, description facts, **campaign_recall**. **Lite** maps NL via aliases; **Normal** proposes allowed `interaction_id` only.
+- **Chapter One ScenePackage** (`app/director/scene_package.py`): deterministic interactions, UI chips, NPC presence, objects, risks, description facts, **campaign_recall**. **Lite** maps NL via aliases + cellar open-intent; **Normal** proposes allowed `interaction_id` only.
+- **Play Scene Context UI** (`AdventureSceneContext`): persistent collapsible card from `character.scene_package` (place, NPCs, objects, risks, objective) after turns and reload — not only on first visit.
+- **Action Outcome:** rejected/clarification visible in UI; engine remains sole mechanical authority.
 - **DM-3 Campaign Memory:** `app/campaign_facts.py` stable facts on `CharacterState`, provenance stamp in API, ScenePackage/dossier/narrator recall. Lite NPC lines remain quest-flag templates.
 - **DM-4.1:** Mara waterway warning → River Athletics ferry secure → Mara acknowledgement + Crypt travel **suggestion** (no new map gate).
+- **Open Intent (Cellar, local complete):** natural CS/EN approaches (inspect / listen / pry+tool / force / find support / negation / behind-panel) → `StructuredActionProposal` → existing handlers; API keeps `approach` on Action Outcome `resolution`.
 - Exploration: focused discoveries/handlers first; **generic D6 `_explore` still runs** after one-shots are exhausted.
 - Historical patch scripts are preserved under `tools/archive/` and are not maintained utilities.
 
 ## 4. Current priorities
 
-1. Keep **Railway** deploy aligned with green `main` CI; record deploy SHA in ops notes (dashboard).
-2. **Fyzické Telegram WebView QA** Android + iOS when validating launcher UX (`docs/TELEGRAM_MOBILE_QA_V1.md`) — not required for everyday local dev.
-3. Closed beta playtest (10–15 players, Czech UI, Lite default) after deploy + device PASS.
-4. Ship from **`main`** (CI green on commit; device QA before closed beta sign-off).
-5. **Next gameplay:** remaining **DM-4** exploration continuity after one-shots (D6 revisit loop). **GEN-1** only after explicit authorization.
-6. Campaign depth after chapter one: optional sites polish, longer routes, balance (30+ minutes).
+1. Land **Open Intent Cellar** + Scene Context E2E heading fix (authorized commit); get **CI green** on tip.
+2. Keep **Railway** deploy aligned with green `main` CI; record deploy SHA in ops notes (dashboard).
+3. **Fyzické Telegram WebView QA** Android + iOS when validating launcher UX (`docs/TELEGRAM_MOBILE_QA_V1.md`) — not required for everyday local dev.
+4. Closed beta playtest (10–15 players, Czech UI, Lite default) after deploy + device PASS.
+5. Expand Open Intent across Chapter One handlers (roadmap Phases 2–3) only after Cellar playtest.
+6. **GEN-1** only after explicit authorization.
 7. OpenRouter provider and re-enable Pro tier only with a real adapter (**Pro NOT AVAILABLE** in API/UI today).
 8. Real-money payments **NOT ENABLED**; multiplayer and Redis remain deferred.
 
@@ -66,9 +70,11 @@ See [ROADMAP.md](./ROADMAP.md) for statuses, [docs/MASTER_PLAN_STATUS.md](./docs
 ## 5. Documentation map
 
 - [docs/REPO_STATUS_CURRENT.md](./docs/REPO_STATUS_CURRENT.md) — **canonical HEAD / CI / milestones**.
-- [DECISIONS.md](./DECISIONS.md) - D1-D27+.
+- [docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md](./docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md) — natural-language agency plan + Cellar slice.
+- [DECISIONS.md](./DECISIONS.md) - D1–D39+.
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) - runtime, boundaries, transaction flow.
 - [docs/ENGINE.md](./docs/ENGINE.md) - game rules and modeled limits.
 - [docs/CONTENT.md](./docs/CONTENT.md) - location/campaign content.
 - [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) - local, Telegram, database, Docker, CI.
 - [README.md](./README.md) - player-facing scope and quickstart.
+- Keep **ROADMAP.md**, **PROJECT_BRAIN.md**, **DECISIONS.md**, **CHANGELOG.md**, and **docs/REPO_STATUS_CURRENT.md** in sync on every product milestone (committed or working-tree).

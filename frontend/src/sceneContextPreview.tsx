@@ -51,7 +51,83 @@ const afterTurn: JournalEvent[] = [
   },
 ];
 
+const openIntentEvents: JournalEvent[] = [
+  {
+    id: 21,
+    action: 'Prohlédnu si škrábance kolem desky.',
+    result: 'New discovery: Scratches around a stone panel mark the cellar\'s hidden passage.',
+    created_at: '2026-03-21T12:05:00Z',
+  },
+  {
+    id: 22,
+    action: 'Přiložím ucho ke škvíře.',
+    result: 'You press an ear to the crack. Beyond the stone: hollow space, a faint draft, and distant dripping.',
+    created_at: '2026-03-21T12:06:00Z',
+  },
+];
+
 const fixtures: Array<{ id: string; label: string; character: Character; events: JournalEvent[] }> = [
+  {
+    id: 'cellar-open-intent',
+    label: 'Cellar after open-intent inspect + listen',
+    events: openIntentEvents,
+    character: characterStub({
+      id: 'open-intent',
+      name: 'Mira',
+      character_class: 'rogue',
+      location: 'The Whispering Cellar',
+      inventory: ['dagger', "thieves' tools"],
+      quest_flags: { cellar_panel_marked: true },
+      scene_package: pkg('The Whispering Cellar', {
+        description_facts: [
+          'Damp stone breathes cold air through the Whispering Cellar.',
+          'Scratches ring a heavy stone panel set into the wall.',
+        ],
+        objects: [
+          {
+            object_id: 'cellar_stone_panel',
+            label: 'Stone panel',
+            inspectable: true,
+            state: 'sealed',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'cellar.panel_force',
+            label: 'Force the stone panel',
+            category: 'manipulate',
+            suggested_action_text: 'force open the stone panel',
+          },
+          {
+            interaction_id: 'cellar.panel_dex',
+            label: 'Work the panel mechanism',
+            category: 'manipulate',
+            suggested_action_text: 'work the panel mechanism',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'cellar_panel_force_noise',
+            summary: 'Forcing the panel may alert nearby threats on your next explore.',
+          },
+        ],
+        ui_suggestions: [
+          {
+            interaction_id: 'cellar.panel_dex',
+            label_key: 'Work the panel mechanism',
+            action: 'work the panel mechanism',
+            priority: 80,
+          },
+          {
+            interaction_id: 'cellar.panel_force',
+            label_key: 'Force the stone panel',
+            action: 'force open the stone panel',
+            priority: 70,
+          },
+        ],
+      }),
+    }),
+  },
   {
     id: 'cellar-after-turn',
     label: 'Whispering Cellar after first turn',

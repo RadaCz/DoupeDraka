@@ -1,33 +1,32 @@
 # Roadmap
 
-## Adventure Director — current (2026-12-05)
+## Current product arc (2026-12-05)
 
-**Git `main` HEAD:** `67348f0` (docs-only). **Application feature baseline:** `617c8ac`. Detail: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).
+**Git `main` HEAD:** `39bde6b` (persistent Scene Context). Detail: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).  
+**Open Intent Cellar slice:** working tree (uncommitted) — [`docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`](docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md).
 
-| Milestone | Commit | Status |
-|-----------|--------|--------|
+| Milestone | Commit / tree | Status |
+|-----------|---------------|--------|
 | DM-1 ScenePackage + NL | `01c70ee` | **DONE** |
 | DM-1.1 Narrative / engine-first | `52239be` | **DONE** |
 | DM-2A Cellar panel puzzle | `3b7eedf` | **DONE** |
 | DM-2B Living first session | `c7c2e16` | **DONE** |
-| DM-3 Structured Campaign Memory | `991ce85` | **DONE** — facts + provenance; Lite NPC talk remains flag templates |
-| DM-4 Exploration continuity (milestone) | — | **INCOMPLETE** — generic D6 still runs after one-shots |
-| DM-4.1 Mara Waterway Thread | `617c8ac` | **DONE** — vertical slice only; application CI [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
-| DM-4.2 Waterway Arc Completion | (pending commit) | **DONE** — stalker + Acrobatics/Echo river paths; see AE design §13 |
+| DM-3 Structured Campaign Memory | `991ce85` | **DONE** |
+| DM-4.1 / DM-4.2 / DM-4.3 | on `main` | **DONE** (generic D6 still runs after one-shots) |
+| Integrated Gameplay Contract | `9248f5f`+ | **DONE** on `main` |
+| Mid-adventure reload UI proof | `6b33230` | **DONE** locally; remote CI not green |
+| Persistent Scene Context (Play) | `39bde6b` | **DONE** on `main`; CI #312 E2E red (heading fix in WT) |
+| **Open Intent M1 — Whispering Cellar** | working tree | **LOCALLY COMPLETE** — inspect/listen/pry/force/support/negation → existing handlers; API approach stamps; awaiting commit |
+| Open Intent M2 — general skills | — | **NOT STARTED** |
+| Open Intent M3 — Chapter One–wide NL | — | **NOT STARTED** |
 | GEN-1 Seed-based adventures | — | **NOT IMPLEMENTED** (`CampaignBlueprint` absent) |
 
-### DM-4.2 — Waterway Arc Completion (PROPOSED)
+### Open Intent — next concrete steps
 
-**Objective:** finish the Corridor/River adventure thread as a coherent player-facing experience.
-
-**Candidate scope (not authorization to implement):**
-
-- Corridor Stalker one-time challenge/payoff from the existing waterway warning
-- Meaningful alternative approaches to the River challenge (DEX/Acrobatics, Echo shard) while Athletics ferry-chain remains valid
-- Persistent, truthful outcomes; Mara return dialogue reflects actual outcome
-- Context-sensitive ScenePackage chips; Lite and Normal share identical authoritative engine state
-
-**Broader remaining DM-4 gap:** exploration continuity after one-time discoveries; repeated visits still fall back to generic D6.
+1. Authorize commit/push of Cellar M1 + Scene Context E2E heading fix.
+2. Confirm green CI including complete-ui / first-session.
+3. Facilitator playtest in Cellar with free Czech/English text (no API seeding).
+4. Only then expand to general skill intents (roadmap Phase 2).
 
 **Truth doc:** [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md)
 
@@ -35,11 +34,10 @@
 
 | Item | Status |
 |------|--------|
-| **GitHub CI (application baseline)** | **Verified** 6/6 @ `617c8ac` — [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
-| **GitHub CI (docs HEAD `67348f0`)** | [47490036399](https://github.com/RadaCz/DoupeDraka/actions/runs/47490036399) — **not verified green** until run completes SUCCESS |
-| **Playwright E2E** | **Verified** on application baseline CI (not physical Telegram) |
+| **GitHub CI (`39bde6b`)** | [#312](https://github.com/RadaCz/DoupeDraka/actions/runs/47555930419) — **E2E FAILED** (duplicate location heading); fix in working tree |
+| **Playwright E2E** | Local proofs exist; tip CI **not** verified green |
 | **Railway deploy** | **EXISTS**; **running SHA not verified** — confirm in Railway |
-| **Target deploy SHA** | Latest **`main`** with green CI (app features through **`617c8ac`**; docs tip **`67348f0`**) |
+| **Target deploy SHA** | Latest **`main`** with green CI after Open Intent / Scene Context fix lands |
 | **Physical Telegram WebView QA** | **NOT TESTED** (not a blocker for local dev) |
 | **Player playtest** | **NOT TESTED** |
 | **Normal provider / billing smoke** | **NOT TESTED** |

@@ -155,15 +155,16 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "cellar.inspect_panel",
         (
-            re.compile(r"(?:prohl[eé]d|inspect|examine).{0,32}(?:panel|desku|kamenn)", re.I),
-            re.compile(r"(?:co je|pod[ií]vej).{0,24}(?:panel|desku|kamenn)", re.I),
+            re.compile(r"(?:prohl[eé]d|inspect|examine).{0,32}(?:panel|desku|kamenn|škrab|skrab)", re.I),
+            re.compile(r"(?:co je|pod[ií]vej).{0,24}(?:panel|desku|kamenn|za desk)", re.I),
             re.compile(r"inspect the stone panel", re.I),
         ),
     ),
     (
         "cellar.panel_force",
         (
-            re.compile(r"(?:vynutit|force|push|pry|tlač|tlac).{0,32}(?:panel|desku|kamenn|stone)", re.I),
+            # pry is handled by cellar_open_intent (tool-aware) — keep force = weight/push.
+            re.compile(r"(?:vynutit|force|push|tlač|tlac|zatlač|zatlac|vahou).{0,32}(?:panel|desku|kamenn|stone)", re.I),
             re.compile(r"(?:zkus[ií]m|zkus|zkusit).{0,24}(?:otevř|otevr).{0,24}(?:panel|desku)", re.I),
             re.compile(r"force open the stone panel", re.I),
         ),
@@ -171,7 +172,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "cellar.panel_dex",
         (
-            re.compile(r"(?:mechanism|pojist|pin|jemn|release).{0,32}(?:panel|desku|mechanism|pin)", re.I),
+            re.compile(r"(?:mechanism|pojist|pin|jemn|release|vypáč|vypac|pry).{0,32}(?:panel|desku|mechanism|pin|dýk|dyk|dagger)", re.I),
             re.compile(r"(?:opatrn|šikovn|sikovn|prsty).{0,32}(?:panel|desku|mechanism)", re.I),
             re.compile(r"work the panel mechanism", re.I),
         ),

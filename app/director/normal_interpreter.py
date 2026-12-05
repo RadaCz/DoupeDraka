@@ -76,9 +76,11 @@ def _proposal_from_llm_content(
         return None
     row = next(r for r in package["interactions"] if r["interaction_id"] == iid)
     action = row.get("suggested_action_text") or text.strip()
+    approach = data.get("approach")
     return StructuredActionProposal(
         interaction_id=iid,
         normalized_action=action,
+        approach=str(approach).strip() if approach else None,
         confidence=float(data.get("confidence") or 0.7),
     )
 
@@ -99,14 +101,22 @@ async def interpret_with_llm(
     system = (
         "Classify player roleplay for a tabletop scene. Respond with JSON only. "
         "Use exactly one outcome: "
-        '(1) {"interaction_id":"<id from list>","confidence":0-1,"needs_clarification":false} '
+        '(1) {"interaction_id":"<id from list>","confidence":0-1,"needs_clarification":false,'
+        '"approach":"inspect|listen|pry|force|find_support|optional"} '
         '(2) {"narrative_only":true,"narrative_hint":"short in-scene description, no dice or rewards"} '
         '(3) {"needs_clarification":true,"clarification_question":"..."} '
         '(4) {"unsupported":true,"unsupported_message":"why impossible"}. '
-        "Never invent interaction_id not in the list. Never claim rolls, HP, loot, or quest flags changed."
+        "Never invent interaction_id not in the list. Never claim rolls, HP, loot, or quest flags changed. "
+        "Prefer a listed interaction over narrative_only when the player targets a scene object or NPC."
     )
+    objects = package.get("objects") or []
+    object_lines = "\n".join(
+        f"- {row.get('object_id')}: {row.get('label')} ({row.get('state')})"
+        for row in objects
+    ) or "- (none)"
     user = (
         f"Scene: {package.get('location_id')}\n"
+        f"Objects present:\n{object_lines}\n"
         f"Allowed interactions:\n{_interaction_roster(package)}\n"
         f"Player text: {text}"
     )

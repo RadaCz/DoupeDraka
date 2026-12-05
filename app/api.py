@@ -1363,6 +1363,23 @@ async def commit_action_turn(
                 settings=get_settings(),
                 language=language,
             )
+            def _proposal_resolution_fields() -> dict:
+                proposal = interpreted.proposal
+                if proposal is None:
+                    return {"dm_interpretation": interpreted.kind}
+                fields: dict = {"dm_interpretation": interpreted.kind}
+                if proposal.approach:
+                    fields["approach"] = proposal.approach
+                if proposal.interaction_id:
+                    fields["interaction_id"] = proposal.interaction_id
+                if proposal.item_reference:
+                    fields["item_reference"] = proposal.item_reference
+                if proposal.target_refs:
+                    fields["target_refs"] = list(proposal.target_refs)
+                if proposal.ability:
+                    fields["ability"] = proposal.ability
+                return fields
+
             if interpreted.kind in ("clarification", "unsupported"):
                 from app.engine.action_outcome import (
                     STATUS_CLARIFICATION,
@@ -1377,7 +1394,7 @@ async def commit_action_turn(
                     action_rejected=True,
                     costs_adventure_mana=False,
                     resolution={
-                        "dm_interpretation": interpreted.kind,
+                        **_proposal_resolution_fields(),
                         "status": (
                             STATUS_CLARIFICATION
                             if interpreted.kind == "clarification"
@@ -1416,7 +1433,7 @@ async def commit_action_turn(
                         costs_adventure_mana=False,
                         action_rejected=False,
                         resolution={
-                            "dm_interpretation": "narrative",
+                            **_proposal_resolution_fields(),
                             "status": STATUS_NARRATIVE_ONLY,
                             "reason_code": "narrative_only",
                             "player_message": interpreted.player_message,
@@ -1424,6 +1441,11 @@ async def commit_action_turn(
                         },
                     )
                     result = attach_action_outcome(result)
+                elif interpreted.kind == "normalized":
+                    # Preserve open-intent metadata beside engine beats / skill facts.
+                    merged = dict(result.resolution or {})
+                    merged.update(_proposal_resolution_fields())
+                    result.resolution = merged
             result = game._finalize_turn_result(result, character=character, monster=monster)
             bill_narration = narration_charge_applies(
                 billing_tier=billing_tier,

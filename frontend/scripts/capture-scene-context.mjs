@@ -14,7 +14,7 @@ const root = path.resolve(__dirname, '..');
 const outDir = path.resolve(root, '../docs/pr-screenshots/scene-context');
 fs.mkdirSync(outDir, { recursive: true });
 
-const fixtures = ['cellar-after-turn', 'shrine-caldus', 'market-nib', 'cellar-reload'];
+const fixtures = ['cellar-open-intent', 'cellar-after-turn', 'shrine-caldus', 'market-nib', 'cellar-reload'];
 const widths = [320, 375, 430];
 const port = 5179;
 const base = `http://127.0.0.1:${port}/scene-context-preview.html`;

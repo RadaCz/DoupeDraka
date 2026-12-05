@@ -47,6 +47,7 @@ def _proposal_is_scene_bound(proposal: StructuredActionProposal) -> bool:
     """True when Lite/Normal produced a scene decision (not a bare intent stub)."""
     return bool(
         proposal.interaction_id
+        or proposal.approach
         or proposal.needs_clarification
         or proposal.unsupported
         or proposal.narrative_only
@@ -74,7 +75,12 @@ async def interpret_player_text(
 
     intent = parse_action_intent(stripped)
 
-    proposal = lite_interpret(stripped, package, language=language)
+    proposal = lite_interpret(
+        stripped,
+        package,
+        language=language,
+        inventory=list(character.inventory or []),
+    )
     if proposal is None and narration_tier != "lite":
         proposal = await interpret_with_llm(stripped, package, settings=settings)
 

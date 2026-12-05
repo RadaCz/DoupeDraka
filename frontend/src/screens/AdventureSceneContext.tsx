@@ -187,7 +187,7 @@ export function AdventureSceneContext({
       <div className="adventure-scene-head">
         <div className="adventure-scene-head-copy">
           <p className="eyebrow">{t('Scene')}</p>
-          <h2 className="adventure-scene-place">{place}</h2>
+          <p className="adventure-scene-place">{place}</p>
           {!open && view.atmosphere ? (
             <p className="adventure-scene-summary-line">
               {localizeFact(view.atmosphere, locale, t)}

@@ -12,6 +12,9 @@ class StructuredActionProposal:
     normalized_action: str
     intent_kind: str | None = None
     target_refs: tuple[str, ...] = ()
+    approach: str | None = None
+    item_reference: str | None = None
+    ability: str | None = None
     confidence: float = 0.0
     needs_clarification: bool = False
     clarification_question: str | None = None
