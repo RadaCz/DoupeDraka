@@ -352,17 +352,34 @@ export async function fetchCharacterState(
   return response.json() as Promise<CharacterSnapshot>;
 }
 
+export type JournalEventSnapshot = {
+  id: number;
+  action: string;
+  result: string;
+  created_at?: string;
+  resolution?: Record<string, unknown> | null;
+};
+
+export async function fetchCharacterEvents(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  limit = 40,
+): Promise<JournalEventSnapshot[]> {
+  const response = await request.get(`${E2E_API_BASE}/characters/${characterId}/events?limit=${limit}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  await expect(response).toBeOK();
+  return response.json() as Promise<JournalEventSnapshot[]>;
+}
+
 export async function fetchCharacterJournalText(
   request: APIRequestContext,
   token: string,
   characterId: string,
   limit = 8,
 ): Promise<string> {
-  const response = await request.get(`${E2E_API_BASE}/characters/${characterId}/events?limit=${limit}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  await expect(response).toBeOK();
-  const rows = (await response.json()) as Array<{ result?: string }>;
+  const rows = await fetchCharacterEvents(request, token, characterId, limit);
   return rows.map(row => row.result ?? '').join('\n');
 }
 

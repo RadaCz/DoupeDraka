@@ -12,6 +12,7 @@ import {
   presentLedgerToCaldusViaUi,
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
+  reloadMidAdventureAndContinueToMarket,
 } from './chapter-one-complete-ui-helpers.ts';
 import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
@@ -26,9 +27,10 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
  *
  * Integrity checkpoints covered by helpers:
  * A free-text Caldus accept → flag + journal
- * B bandit skill/social/combat evidence → resolved engine flags
- * C Bell Warden combat UI → victory journal + chapter_one_complete
- * D reload → flags/inventory/HP/journal continuity
+ * B mid-adventure reload after vault_unlocked → real UI travel to Goblin Market
+ * C bandit skill/social/combat evidence → resolved engine flags
+ * D Bell Warden combat UI → victory journal + chapter_one_complete
+ * E final reload → flags/inventory/HP/journal continuity
  *
  * Optional Vault prep (Echo shard / prisoner) is intentionally skipped — still completable.
  */
@@ -72,6 +74,14 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     phase('vault_unlocked');
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.quest_flags?.vault_unlocked).toBe(true);
+
+    // Mid-adventure resume: reload after vault unlock, then continue with real UI travel.
+    const mid = await reloadMidAdventureAndContinueToMarket(page, request, initData, characterId!);
+    token = mid.token;
+    phase('mid_reload_continue');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.vault_unlocked).toBe(true);
+    expect(/Goblin Market|Gobliní trh/i.test(state.location ?? '')).toBeTruthy();
 
     await completeBanditEvidenceAndRefuseViaUi(page, request, token, characterId!);
     phase('bandit_moral');

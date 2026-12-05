@@ -10,6 +10,7 @@ import {
   backToAdventure,
   bossLoopSnapshot,
   combatProgressSignature,
+  fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
   isCombatReactionPending,
@@ -18,6 +19,7 @@ import {
   syncPlayScreen,
   waitForQuestFlag,
   type CharacterSnapshot,
+  type JournalEventSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
 
@@ -952,6 +954,130 @@ export async function defeatBellWardenViaUiOnly(
   return activeToken;
 }
 
+async function resumeAdventureAfterReload(page: Page) {
+  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
+    await continueBtn.click();
+  } else {
+    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  }
+  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
+}
+
+/**
+ * Mid-chapter proof: after vault_unlocked, reload Mini App, then continue via real UI travel
+ * to Goblin Market (the natural next step before the bandit evidence path).
+ */
+export async function reloadMidAdventureAndContinueToMarket(
+  page: Page,
+  request: APIRequestContext,
+  initData: string,
+  characterId: string,
+): Promise<{ token: string; state: CharacterSnapshot; continuedAction: string }> {
+  let token = await apiTelegramToken(request, initData);
+  const before = await fetchCharacterState(request, token, characterId);
+  expect(before.quest_flags?.vault_unlocked, 'Mid-reload requires vault_unlocked').toBe(true);
+  expect(before.quest_flags?.bell_quest_complete).toBe(true);
+  expect(before.quest_flags?.chapter_one_complete).toBeFalsy();
+  expect(inventoryHasBell(before)).toBe(false);
+
+  const beforeLocation = before.location;
+  const beforeHp = before.hp;
+  const beforeLevel = before.level;
+  const beforeXp = before.xp;
+  const beforeGold = before.gold;
+  const beforeInventory = inventoryFingerprint(before);
+  const beforeFlags = {
+    bell_quest_accepted: Boolean(before.quest_flags?.bell_quest_accepted),
+    bell_acquired: Boolean(before.quest_flags?.bell_acquired),
+    bell_quest_complete: Boolean(before.quest_flags?.bell_quest_complete),
+    vault_unlocked: Boolean(before.quest_flags?.vault_unlocked),
+    vault_hint_given: Boolean(before.quest_flags?.vault_hint_given),
+  };
+  const beforeEvents = await fetchCharacterEvents(request, token, characterId, 40);
+  const beforeIds = beforeEvents.map(event => event.id);
+  const newestBefore = beforeEvents[beforeEvents.length - 1];
+  expect(newestBefore, 'Journal must already contain events before mid-reload').toBeTruthy();
+
+  await page.reload();
+  // Telegram initData is injected via addInitScript — reload must restore the same character.
+  await resumeAdventureAfterReload(page);
+  const activeAfterReload = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(activeAfterReload).toBe(characterId);
+
+  token = await apiTelegramToken(request, initData);
+  const afterReload = await fetchCharacterState(request, token, characterId);
+  expect(afterReload.location).toBe(beforeLocation);
+  expect(afterReload.hp).toBe(beforeHp);
+  expect(afterReload.level).toBe(beforeLevel);
+  expect(afterReload.xp).toBe(beforeXp);
+  expect(afterReload.gold).toBe(beforeGold);
+  expect(inventoryFingerprint(afterReload)).toEqual(beforeInventory);
+  expect(Boolean(afterReload.quest_flags?.vault_unlocked)).toBe(true);
+  expect(Boolean(afterReload.quest_flags?.bell_quest_complete)).toBe(true);
+  expect(Boolean(afterReload.quest_flags?.chapter_one_complete)).toBe(false);
+  for (const [key, value] of Object.entries(beforeFlags)) {
+    expect(Boolean(afterReload.quest_flags?.[key])).toBe(value);
+  }
+
+  const eventsAfterReload = await fetchCharacterEvents(request, token, characterId, 40);
+  const idsAfterReload = eventsAfterReload.map(event => event.id);
+  expect(idsAfterReload).toEqual(beforeIds);
+  expect(new Set(idsAfterReload).size).toBe(idsAfterReload.length);
+
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(/Vault|Krypt|bell|zvon|Caldus/i, { timeout: 45_000 });
+
+  // Scene chips must match restored vault-unlocked shrine (or current restored location).
+  const row = page.locator('.suggested-actions-row button');
+  await expect(row.first()).toBeVisible({ timeout: 20_000 });
+  const chipTexts = (await row.allTextContents()).map(text => text.trim()).filter(Boolean);
+  expect(chipTexts.length).toBeGreaterThan(0);
+
+  // Real post-reload gameplay: travel toward Goblin Market (next existing journey step).
+  const marketChip = row.filter({ hasText: /Goblin Market|Gobliní trh/i });
+  let continuedAction = 'travel to The Goblin Market';
+  if (await marketChip.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /Goblin Market|Gobliní trh/i);
+  } else {
+    await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+    continuedAction = 'map travel to The Goblin Market';
+  }
+
+  const afterAction = await fetchCharacterState(request, token, characterId);
+  expect(
+    /Goblin Market|Gobliní trh/i.test(afterAction.location ?? ''),
+    `Post-reload travel must reach Goblin Market. ${bossLoopSnapshot(afterAction, 0, 'mid_reload')}`,
+  ).toBeTruthy();
+  expect(afterAction.quest_flags?.vault_unlocked).toBe(true);
+  expect(inventoryFingerprint(afterAction)).toEqual(beforeInventory);
+
+  const eventsAfterAction = await fetchCharacterEvents(request, token, characterId, 40);
+  const idsAfterAction = eventsAfterAction.map(event => event.id);
+  expect(idsAfterAction.length).toBeGreaterThan(beforeIds.length);
+  // Prior events stay; reload must not have duplicated them when the new action landed.
+  for (const id of beforeIds) {
+    expect(idsAfterAction).toContain(id);
+  }
+  expect(new Set(idsAfterAction).size).toBe(idsAfterAction.length);
+  const newest = eventsAfterAction[eventsAfterAction.length - 1] as JournalEventSnapshot;
+  expect(newest.id).not.toBe(newestBefore!.id);
+  expect(newest.action.toLowerCase()).toMatch(/travel|goblin market/);
+  await expect(journal).toContainText(/Goblin Market|Gobliní|travel|cest/i, { timeout: 45_000 });
+
+  // Refresh must not replay the post-reload action.
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  token = await apiTelegramToken(request, initData);
+  const afterSecondReload = await fetchCharacterState(request, token, characterId);
+  expect(/Goblin Market|Gobliní trh/i.test(afterSecondReload.location ?? '')).toBeTruthy();
+  const eventsAfterSecondReload = await fetchCharacterEvents(request, token, characterId, 40);
+  expect(eventsAfterSecondReload.map(event => event.id)).toEqual(idsAfterAction);
+
+  return { token, state: afterSecondReload, continuedAction };
+}
+
 export async function reloadAndAssertChapterComplete(
   page: Page,
   request: APIRequestContext,
@@ -967,15 +1093,8 @@ export async function reloadAndAssertChapterComplete(
   const beforeLevel = before.level;
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
-    await continueBtn.click();
-  } else {
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
-  }
+  await resumeAdventureAfterReload(page);
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  await expect(journal).toBeVisible({ timeout: 60_000 });
   // UI must still surface completion — not only the API payload.
   await expect(journal).toContainText(/Bell Warden|Strážce|chapter|kapitol|complete|dokončen|victory|vítěz/i, {
     timeout: 60_000,
