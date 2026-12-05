@@ -7,51 +7,47 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `5ed48e3` — fixture UI refresh + combat hint clarity |
-| **Working tree** | Uncommitted gameplay milestone batch (below) |
-| **CI** | Recovery commit `5ed48e3` on `origin/main`. This batch not pushed. |
+| **Git tip (committed)** | `082ebb0` — combat economy + continuous Chapter One UI |
+| **Working tree** | Uncommitted Product Experience Revamp 1.0 batch (below) |
+| **CI** | #305 green on `082ebb0`. Revamp batch not pushed. |
 
 ## Completed this session (uncommitted)
 
-1. **Continuous UI Chapter One journey PASS** — `chapter-one-complete-ui.spec.ts` (53.9s): fresh wizard → vault → bandit → Caldus ledger → vault descent → Bell Warden UI combat → `chapter_one_complete` → reload preserved.
-2. **Map recovery fix** — after vault descent, hub recovery uses connected hops (`mapTravelHandlingCombat`), not unreachable Cellar teleports; exact-name map hops with bounded click timeouts.
-3. **Combat economy lifecycle fix** — `_exit_combat` clears encounter-scoped economy; scripted/explore encounter starts call `mark_player_turn_start`. Focused pytest regression covered.
-4. **Natural intent vertical slice** — Czech clarification/unsupported strings in lite interpreter; expanded Chapter One Czech aliases (panel, Mara, green hand, bandit bluff); focused DM-1 tests.
-5. **Czech unresolved-command feedback** — engine unknown/unresolved action messages respect `narration_language`.
+1. **Audit + redesign spec** — `docs/PRODUCT_EXPERIENCE_REVAMP_1_AUDIT.md`
+2. **Combat P0** — `resolve_action` now finalizes structured resolution beats (hit/miss chips can populate)
+3. **Combat P1** — enemy HP in turn delta; live SSE event carries `resolution`
+4. **Narration P0** — Czech fact-lock for Nib closed-bell; journal CS pattern
+5. **Overview slice** — campaign-home focus (location/objective/beat/Continue; demoted dashboard chrome)
 
 ## Important incomplete / broken
 
-- **Physical Telegram WebView**: NOT VERIFIED
-- **Remote CI on this working tree**: NOT run (no push)
-- Broader free-text coverage still limited to known scene interactions (not open-world)
+- Adventure travel/chip dominance not fully redesigned
+- Broader English NPC engine lines still need fact-locked CS
+- **New mobile screenshots of redesigned Overview/Combat** — NOT captured this session
+- **Physical Telegram WebView** — NOT VERIFIED
 
 ## Highest-priority remaining work
 
-1. Commit/push when authorized → confirm GitHub CI green
-2. Expand natural intent to more Chapter One scenes without keyword sprawl (scene-package-driven)
-3. Physical Telegram WebView pass
-4. Player-facing Czech polish on remaining English engine strings along the critical path
+1. Capture 320–430 Overview + Combat screenshots after UI settle
+2. Adventure free-text dominance + scene-relevant chips
+3. Remaining Czech NPC fact locks without regex sprawl
+4. Commit/push when authorized
 
 ## Decisions not to repeat
 
-- Do not treat a visible Adventure Journal as proof of post-fixture React sync
-- Continuous `chapter-one-complete-ui` is the honesty bar for Chapter One — fixture Bell Warden ≠ full journey
-- Clear encounter economy on combat end; initialize player turn on encounter start
-- Chips stay suggestions; free-text must resolve through interpreter → engine
+- Never ship Combat V2 UI that depends on `resolution.beats` without finalizing on `resolve_action`
+- Offline CS variety talk must not override fact-locked outcomes
+- Continuous `chapter-one-complete-ui` remains the honesty bar for Chapter One completion
 - No commit/push/deploy without user request
-- Do not rerun the full 12-phase E2E matrix for reassurance
 
 ## Last verification (evidence)
 
 ```text
-Committed tip: 5ed48e3
-Working tree: uncommitted economy + journey helpers + natural intent
-npm run typecheck:e2e → passed (before journey)
-npm run test:e2e -- --project=chapter-journey e2e/chapter-one-complete-ui.spec.ts
-  → ok 1 (53.9s); Suite result: ALL PHASES PASS; exit 0
-  timings: wizard=4.3s vault_unlocked=9.0s bandit_moral=2.2s caldus_ledger=10.9s
-           vault_descent=19.8s boss=1.1s reload=0.0s
-pytest focused intent + economy + CS unresolved → 24 passed (latest focused subset)
-Full 12-phase matrix → not re-run (Rule Zero)
+Committed tip: 082ebb0
+pytest resolve_action resolution + Nib CS → 2 passed
+vitest turnDelta + gameDisplay + combatV2 + ac15 → 37 passed
+frontend tsc --noEmit → OK
+chapter-one-complete-ui / full E2E matrix → not re-run
 Physical Telegram WebView → NOT verified
+New redesign screenshots → NOT captured
 ```

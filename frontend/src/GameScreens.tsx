@@ -76,45 +76,54 @@ export function HomeScreen({
   : null;
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
+  const resumePlace = character ? displayLocation(character.location, locale) : '';
   return (
-    <section className="screen home-screen">
+    <section className="screen home-screen home-screen-campaign">
       <div className="welcome-banner">
         <div>
           <p className="eyebrow">{t('YOUR NEXT CHAPTER')}</p>
           <h1>{character ? `${t('Welcome back,')} ${character.name}.` : t('An adventure awaits.')}</h1>
-          <p>{character ? t('The Whispering Cellar is waiting. What will you do next?') : t('Step into a world of danger, discovery and dice.')}</p>
+          <p>
+            {character
+              ? (resumePlace
+                ? `${t('You are in')} ${resumePlace}.`
+                : t('Your campaign is ready. What will you do next?'))
+              : t('Step into a world of danger, discovery and dice.')}
+          </p>
         </div>
         <span className="banner-mark" aria-hidden="true">✦</span>
       </div>
 
-      <div className="home-stat-grid">
-        {economy && economy.tiers.length === 1 && economy.tiers[0]?.key === 'lite' ? (
-          <article className="stat-card mana-card mana-card-lite-hint">
-            <span className="stat-icon" aria-hidden="true">✧</span>
-            <div>
-              <small>{t('Lite storyteller')}</small>
-              <p className="home-lite-hint">{t('Story turns use the free offline narrator. Credits apply only if you enable paid narration in Settings.')}</p>
-            </div>
+      {!character && (
+        <div className="home-stat-grid">
+          {economy && economy.tiers.length === 1 && economy.tiers[0]?.key === 'lite' ? (
+            <article className="stat-card mana-card mana-card-lite-hint">
+              <span className="stat-icon" aria-hidden="true">✧</span>
+              <div>
+                <small>{t('Lite storyteller')}</small>
+                <p className="home-lite-hint">{t('Story turns use the free offline narrator. This closed beta build uses Lite only — paid narration cannot be enabled in Settings.')}</p>
+              </div>
+            </article>
+          ) : (
+            <article className="stat-card mana-card">
+              <span className="stat-icon" aria-hidden="true">✧</span>
+              <div className="mana-stat-copy"><small>{t('NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><ManaHelp /></div>
+              <small>
+                {economy?.tier === 'lite' ? t('Lite') : economy?.tier === 'normal' ? t('Normal') : economy?.tier === 'pro' ? t('Pro') : t('Normal')}
+                {' '}{t('tier')}
+              </small>
+            </article>
+          )}
+          <article className="stat-card">
+            <span className="stat-icon" aria-hidden="true">◈</span>
+            <div><small>{t('YOUR ADVENTURERS')}</small><strong>{characters.length}</strong></div>
+            <small>{t('Ready when you are')}</small>
           </article>
-        ) : (
-          <article className="stat-card mana-card">
-            <span className="stat-icon" aria-hidden="true">✧</span>
-            <div className="mana-stat-copy"><small>{t('NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><ManaHelp /></div>
-            <small>
-              {economy?.tier === 'lite' ? t('Lite') : economy?.tier === 'normal' ? t('Normal') : economy?.tier === 'pro' ? t('Pro') : t('Normal')}
-              {' '}{t('tier')}
-            </small>
-          </article>
-        )}
-        <article className="stat-card">
-          <span className="stat-icon" aria-hidden="true">◈</span>
-          <div><small>{t('YOUR ADVENTURERS')}</small><strong>{characters.length}</strong></div>
-          <small>{character ? `${t('Active:')} ${character.name}` : t('Ready when you are')}</small>
-        </article>
-      </div>
+        </div>
+      )}
 
       {character ? (
-        <article className="active-hero-card">
+        <article className="active-hero-card active-hero-card-focus">
           <div className="active-hero-top">
             <div className="hero-portrait">{character.name.charAt(0).toUpperCase()}</div>
             <div className="active-hero-copy">
@@ -127,14 +136,20 @@ export function HomeScreen({
           <HpBar character={character} />
           <article className="home-resume-card" aria-labelledby="home-resume-title">
             <p className="eyebrow">{t('Resume where you left off')}</p>
-            <h2 id="home-resume-title">{displayLocation(character.location, locale)}</h2>
+            <h2 id="home-resume-title">{resumePlace}</h2>
             {questTimeline?.active && (
               <p className="home-resume-goal">
                 <strong>{t(questTimeline.active.label)}</strong>
                 <span> — {t(questTimeline.active.hint)}</span>
               </p>
             )}
-            {lastBeat && <p className="home-resume-beat">{lastBeat}</p>}
+            {questStakes && <p className="hub-quest-stakes">{t(questStakes)}</p>}
+            {lastBeat && (
+              <blockquote className="hub-last-beat home-resume-beat-block">
+                <p className="eyebrow">{t('LAST STORY BEAT')}</p>
+                <p>{lastBeat}</p>
+              </blockquote>
+            )}
           </article>
           <div className="hero-card-footer">
             <span>{t('AC')} {character.armor_class}</span>
@@ -146,41 +161,20 @@ export function HomeScreen({
                 t,
               )}
             </span>
-            <span>{displayLocation(character.location, locale)}</span>
           </div>
           {character.hp <= 0 ? (
             <button type="button" className="primary continue-button" onClick={onContinue}>
-              {t('Revive hero')} <span aria-hidden="true">→</span>
+              {t('Continue to revive')} <span aria-hidden="true">→</span>
             </button>
           ) : (
             <button type="button" className="primary continue-button" onClick={onContinue}>
               {t('Continue adventure')} <span aria-hidden="true">→</span>
             </button>
           )}
-          {(questTimeline?.active || lastBeat) && (
-            <div className="hub-campaign-pulse">
-              {questTimeline?.active && (
-                <div className="hub-quest-teaser">
-                  <p className="eyebrow">{t('MAIN QUEST')}</p>
-                  <strong>{t(questTimeline.active.label)}</strong>
-                  <p>{t(questTimeline.active.hint)}</p>
-                  {questStakes && <p className="hub-quest-stakes">{t(questStakes)}</p>}
-                </div>
-              )}
-              {lastBeat && (
-                <blockquote className="hub-last-beat">
-                  <p className="eyebrow">{t('LAST STORY BEAT')}</p>
-                  <p>{lastBeat}</p>
-                  {onOpenJournal && (
-                    <button type="button" className="text-button hub-open-journal" onClick={onOpenJournal}>
-                      {t('Open full journal')} →
-                    </button>
-                  )}
-                </blockquote>
-              )}
-            </div>
-          )}
           <div className="home-shortcut-row">
+            {onOpenJournal && (
+              <button type="button" className="home-shortcut" onClick={onOpenJournal}>{t('Journal')}</button>
+            )}
             <button type="button" className="home-shortcut" onClick={onOpenMap}>{t('Map')}</button>
             <button type="button" className="home-shortcut" onClick={onOpenQuests}>{t('Quests')}</button>
           </div>

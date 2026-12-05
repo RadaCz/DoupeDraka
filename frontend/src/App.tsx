@@ -325,14 +325,14 @@ function AppContent() {
       const text = readDraft().trim();
       if (text && !busyRef.current) void takeAction(text);
     };
-    const paint = () => syncTelegramMainButton(readDraft, sendDraft, !busyRef.current);
+    const paint = () => syncTelegramMainButton(readDraft, sendDraft, !busyRef.current, t('Send'));
     paint();
     input?.addEventListener('input', paint);
     return () => {
       input?.removeEventListener('input', paint);
       teardownTelegramMainButton();
     };
-  }, [screen, character?.id, character?.hp, busy]);
+  }, [screen, character?.id, character?.hp, busy, t, locale]);
 
   const bootstrapSession = useCallback((token: string, viaBrowser = false): Promise<BootstrapOutcome> => {
     if (bootstrapPromiseRef.current) {
@@ -647,7 +647,7 @@ function AppContent() {
           setTurnPhase('resolved');
           const result = event.data as unknown as ActionResponse;
           resolvedFacts = result.events;
-          const delta = formatTurnDelta(snapshot, result.character);
+          const delta = formatTurnDelta(snapshot, result.character, locale);
           if (delta) setTurnDelta(delta);
           if (
             result.character.hp === 0
@@ -685,6 +685,9 @@ function AppContent() {
             action,
             result: '',
             created_at: new Date().toISOString(),
+            // Attach structured beats immediately so CombatMoment can show hit/miss
+            // before journal refresh completes after narration.
+            ...(result.resolution ? { resolution: result.resolution } : {}),
           }]);
           updatePendingNarration(streamedNarration, resolvedFacts);
         } else if (event.type === 'delta' && typeof event.data.text === 'string') {

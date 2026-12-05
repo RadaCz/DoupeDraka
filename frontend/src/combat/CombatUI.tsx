@@ -12,7 +12,7 @@ import {
   lastCombatBeat,
   playerParalyzed,
 } from './combatActions';
-import { displayCreature, displayInventoryLabel } from '../i18n/gameDisplay';
+import { displayCreature, displayInventoryLabel, displayLocation } from '../i18n/gameDisplay';
 import { buildTacticalCombatHint } from './combatTacticalHint';
 import { combatAtmosphereLine, canonicalPlayLocation, combatIntroProse, isPreStrikeCombatBeat } from './combatDisplay';
 import { CombatIcon, EnemySilhouette } from './combatIcons';
@@ -192,11 +192,12 @@ export function CombatArena({
 }
 
 export function CombatHeroStrip({ character }: { character: Character }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const location = canonicalPlayLocation(character);
+  const locationRaw = canonicalPlayLocation(character);
+  const location = locationRaw ? displayLocation(locationRaw, locale) : null;
 
   return (
     <div className="combat-hero-strip" role="group" aria-label={t('Your hero')}>

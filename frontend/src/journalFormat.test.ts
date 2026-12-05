@@ -3,8 +3,8 @@ import type { JournalEvent } from './types';
 import { dedupeJournalEvents, formatJournalStreamResult, mergeJournalAfterRefresh } from './journalFormat';
 
 describe('formatJournalStreamResult', () => {
-  it('hides mechanics until narration prose exists', () => {
-    expect(formatJournalStreamResult('', ['Attack roll: 18 — hit.'])).toBe('');
+  it('shows mechanics immediately when narration prose is still empty', () => {
+    expect(formatJournalStreamResult('', ['Attack roll: 18 — hit.'])).toContain('Attack roll');
   });
 
   it('orders story before mechanics', () => {

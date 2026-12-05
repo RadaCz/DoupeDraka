@@ -332,12 +332,44 @@ NPC_MARA: Final[dict[str, tuple[str, ...]]] = {
         "Lucerna vydrží do večera. Ty možná ne.",
         "Nestůj na místě. Voda nosí zvuky daleko.",
     ),
+    "warned": (
+        "Už jsem tě varovala. Voda si pamatuje.",
+        "Drž se varování — po proudu to není bezpečnější.",
+        "Slyšela jsi mě. Teď je na tobě, jestli půjdeš dál.",
+        "Neptám se znovu. Víš, co jde po vodě.",
+    ),
+    "impressed": (
+        "Viděla jsem, že jsi stopu označil. To chtělo odvahu.",
+        "Stopy ke svatyni — dobře. Aspoň víme, kam se stíny táhnou.",
+        "Pronásledovatel tě nezaskočil naprázdno. To si pamatuju.",
+        "Značka na stopě platí. Já už nemusím opakovat to samé.",
+    ),
+    "concerned": (
+        "Vypadáš, jako by tě ta věc pořádně vylekala.",
+        "Když tě to v chodbě vyděsilo, nechoď sám znovu.",
+        "Dech se ti ještě třese. Voda na to čeká.",
+        "Neber to na lehkou váhu. Já bych nešla.",
+    ),
+    "respectful": (
+        "Řetěz drží. Díky tobě jde přechod znovu použít.",
+        "Otevřel jsi řeku — to si zaslouží respekt.",
+        "Přechod je tvůj. Já už vím, že to umíš.",
+        "Když se vrátíš k vodě, jdu s tebou o něco klidněji.",
+    ),
+    "watchful": (
+        "Málem tě to stáhlo. Příště chytni pevněji.",
+        "Viděla jsem, jak jsi málem uklouzl. Buď opatrný.",
+        "Řeka tě skoro vzala. Já budu hlídat.",
+        "Příští krok už musí sedět. Já to vím.",
+    ),
 }
 
 CALDUS_RELATIONSHIP_KEY: Final[dict[str, str]] = {
     "Cautious but welcoming to respectful guests.": "cautious",
     "Hopeful the hero will recover the bell.": "hopeful",
     "Grateful; trusts the hero after the bell was returned.": "grateful",
+    # Must not fall back to cautious ("Zvon tu chybí") after ledger/vault briefing.
+    "Grateful and attentive; trusts the hero with vault lore after studying the bandit ledger.": "vault",
 }
 
 NIB_RELATIONSHIP_KEY: Final[dict[str, str]] = {
@@ -348,6 +380,11 @@ NIB_RELATIONSHIP_KEY: Final[dict[str, str]] = {
 
 MARA_RELATIONSHIP_KEY: Final[dict[str, str]] = {
     "Neutral; shares warnings freely, owes no favors.": "neutral",
+    "Cautious; waiting to see if the hero follows the waterway warning.": "warned",
+    "Impressed; the hero faced the corridor stalker and marked its trail.": "impressed",
+    "Concerned; the corridor stalker rattled the hero.": "concerned",
+    "Respectful; trusts the hero who opened the river crossing.": "respectful",
+    "Watchful; knows the hero nearly lost footing on the ferry.": "watchful",
 }
 
 ALL_CS_LITE_PROSE_TEMPLATES: Final[tuple[str, ...]] = tuple(

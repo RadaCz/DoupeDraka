@@ -10,10 +10,12 @@ export function formatJournalStreamResult(
   locale: Locale = 'en',
 ): string {
   const prose = presentNarrationProse(narration.trim(), locale);
-  if (!prose) {
-    return '';
-  }
   const mechanics = facts.map(fact => presentEngineEventLine(fact.trim(), locale)).join('\n').trim();
+  // Show engine facts immediately even while narration is still empty so combat
+  // miss/hit lines are visible before the storyteller finishes streaming.
+  if (!prose) {
+    return mechanics;
+  }
   return mechanics ? `${prose}\n\n${mechanics}` : prose;
 }
 

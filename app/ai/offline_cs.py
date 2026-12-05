@@ -91,6 +91,29 @@ def narrate_offline_cs(context: NarrationContext) -> str:
         or "pause to watch and listen" in facts
     ):
         return breath_pause_prose(context, language="cs")
+    # Fact-locked NPC outcomes must win over variety talk (avoids English leaks + wrong shopping beats).
+    if "shrine bell affair is closed" in facts or (
+        "keeps his distance" in facts and "nib" in facts
+    ):
+        return choose((
+            "Nib si drží odstup. Záležitost s chrámovým zvonem je uzavřená.",
+            "Nib už o zvonu nemluví — ta věc je pro něj hotová.",
+            "Kupec Nib uhýbá pohledem. Obchod se zvonem je uzavřený.",
+        ))
+    if "vault route is open" in facts or "bell warden still waits" in facts:
+        return choose((
+            "Caldus se tiše usměje. Cesta do krypta je otevřená — Strážce zvonu stále čeká v jámě.",
+            "Caldus přikývne: Komnata ozvěn je přístupná, ale Strážce zvonu ještě nesložil zbraň.",
+            "Ve svatyni je klid. Caldus připomíná, že Strážce zvonu čeká v jámě pod kryptou.",
+        ))
+    if "ready to reveal the vault" in facts or "ask him about the vault of echoes" in facts:
+        return choose((
+            "Caldus je připraven odhalit kryptu — zeptej se ho na Komnatu ozvěn.",
+            "Caldus čeká, až se zeptáš na Komnatu ozvěn, aby ti ukázal cestu.",
+            "Zvon je vrácený. Caldus teď může promluvit o Komnatě ozvěn — stačí se zeptat.",
+        ))
+    if "you rest and recover" in facts:
+        return rest_recovery_prose(context, language="cs")
     npc_beat = npc_talk_prose_v2_cs(context)
     if npc_beat:
         return npc_beat
@@ -100,8 +123,6 @@ def narrate_offline_cs(context: NarrationContext) -> str:
     combat = combat_prose_from_events(context, language="cs")
     if combat:
         return combat
-    if "you rest and recover" in facts:
-        return rest_recovery_prose(context, language="cs")
     if "break away and escape" in facts or "fail to break away" in facts:
         flee = combat_prose_v2_cs(context)
         if flee:

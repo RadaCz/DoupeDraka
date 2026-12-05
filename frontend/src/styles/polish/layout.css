@@ -31,6 +31,40 @@
   flex-direction: column;
 }
 
+/* Revamp 1 — campaign home: one focus card, less dashboard chrome */
+.home-screen-campaign .welcome-banner {
+  margin-bottom: 0.75rem;
+}
+
+.home-screen-campaign .active-hero-card-focus {
+  gap: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--accent-verb) 22%, var(--border-subtle));
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--accent-verb) 8%, var(--surface-deep)) 0%,
+      var(--surface-deep) 55%
+    );
+}
+
+.home-screen-campaign .home-resume-card {
+  margin-top: 0.15rem;
+}
+
+.home-screen-campaign .home-resume-beat-block {
+  margin: 0.55rem 0 0;
+  padding: 0.55rem 0.65rem;
+  border-left: 2px solid color-mix(in srgb, var(--accent-verb) 55%, transparent);
+  background: color-mix(in srgb, var(--surface-deep) 70%, transparent);
+}
+
+.home-screen-campaign .home-shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
 .home-shortcut {
   border-color: var(--border-subtle);
   background: var(--surface-deep);

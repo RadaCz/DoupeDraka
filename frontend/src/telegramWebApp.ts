@@ -101,6 +101,7 @@ export function syncTelegramMainButton(
   getDraft: () => string,
   onSend: () => void,
   active: boolean,
+  sendLabel = 'Send',
 ) {
   mainButtonState.getDraft = getDraft;
   mainButtonState.onSend = onSend;
@@ -112,7 +113,7 @@ export function syncTelegramMainButton(
   const text = getDraft().trim();
   const show = active && text.length > 0;
   if (show) {
-    btn.setText?.('Send');
+    btn.setText?.(sendLabel);
     btn.color?.('#2d6b3a');
     btn.show?.();
     btn.enable?.();

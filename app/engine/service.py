@@ -2887,6 +2887,9 @@ class GameEngine:
         result, out_monster = self._resolve_action_core(character, action, monster)
         if result.state_changed:
             character.total_turns = getattr(character, "total_turns", 0) + 1
+        # Combat V2 UI chips / enemy HP outcomes depend on structured beats recorded
+        # during the turn — always attach them on the public resolve path.
+        result = self._finalize_turn_result(result, character=character, monster=out_monster)
         return result, out_monster
 
     def _resolve_action_core(

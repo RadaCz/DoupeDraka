@@ -85,3 +85,72 @@ def test_czech_defeat_rest():
         word in text.lower()
         for word in ("dech", "zastav", "klid", "srdce", "sud", "oči", "chlad", "schod")
     )
+
+
+def test_czech_nib_closed_bell_affair_not_english():
+    context = _cs(
+        action="promluvit s Nibem",
+        location="The Goblin Market",
+        events=("Nib keeps his distance. The shrine bell affair is closed.",),
+        scene_kind="talk",
+        scene_dossier={"npcs_present": [{"id": "nib", "name": "Nib", "relationship_to_hero": "Wary"}]},
+    )
+    text = narrate_offline(context)
+    assert "keeps his distance" not in text.lower()
+    assert "shrine bell affair" not in text.lower()
+    assert "nib" in text.lower()
+    assert any(word in text.lower() for word in ("odstup", "uzavřen", "zvon"))
+    assert "koupit" not in text.lower()
+
+
+def test_czech_caldus_vault_open_does_not_claim_bell_missing():
+    context = _cs(
+        action="promluvit s Caldusem",
+        location="The Shrine of the Forgotten",
+        events=(
+            "Caldus smiles quietly. The vault route is open; the Bell Warden still waits in the pit.",
+        ),
+        scene_kind="talk",
+        scene_dossier={
+            "npcs_present": [
+                {
+                    "id": "caldus",
+                    "name": "Caldus",
+                    "relationship_to_hero": (
+                        "Grateful and attentive; trusts the hero with vault lore "
+                        "after studying the bandit ledger."
+                    ),
+                }
+            ],
+            "quest_flags": {"bell_quest_complete": True, "vault_hint_given": True},
+        },
+    )
+    text = narrate_offline(context)
+    assert "zvon tu chybí" not in text.lower()
+    assert "keeps his distance" not in text.lower()
+    assert any(word in text.lower() for word in ("krypt", "strážce", "ozvěn", "jáma"))
+
+
+def test_czech_mara_warned_does_not_reissue_first_warning():
+    context = _cs(
+        action="promluvit s Marou",
+        location="The Sunken Corridor",
+        events=("Mara already warned you about the waterway danger.",),
+        scene_kind="talk",
+        scene_dossier={
+            "npcs_present": [
+                {
+                    "id": "mara",
+                    "name": "Mara",
+                    "relationship_to_hero": (
+                        "Cautious; waiting to see if the hero follows the waterway warning."
+                    ),
+                }
+            ],
+            "quest_flags": {"mara_warned": True},
+        },
+    )
+    text = narrate_offline(context)
+    # First-warning pool line must not reappear once she has already warned the hero.
+    assert "něco jde po vodě. nevím co" not in text.lower()
+    assert "mara" in text.lower() or "řekne" in text.lower()

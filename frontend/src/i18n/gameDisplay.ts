@@ -214,6 +214,18 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Tento krok úkolu tady nejde vyřešit.',
   ],
   [
+    /^Nib keeps his distance\. The shrine bell affair is closed\.(.*)$/i,
+    (_rest) => `Nib si drží odstup. Záležitost s chrámovým zvonem je uzavřená.${_rest || ''}`,
+  ],
+  [
+    /^Caldus smiles quietly\. The vault route is open; the Bell Warden still waits in the pit\.$/i,
+    'Caldus se tiše usměje. Cesta do krypta je otevřená; Strážce zvonu stále čeká v jámě.',
+  ],
+  [
+    /^Caldus is ready to reveal the vault — ask him about the vault of echoes to hear the path\.$/i,
+    'Caldus je připraven odhalit kryptu — zeptej se ho na Komnatu ozvěn, ať uslyšíš cestu.',
+  ],
+  [
     /^That action cannot be resolved here\. Try a clearer command or a UI chip\.?$/i,
     'Tuhle akci tady nejde provést. Zkus jasnější příkaz nebo čip v UI.',
   ],

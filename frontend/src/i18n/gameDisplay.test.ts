@@ -63,6 +63,12 @@ describe('gameDisplay', () => {
     ).toMatch(/Nikdo tady/i);
     expect(presentEngineEventLine('That quest step cannot be resolved here.', 'cs')).toMatch(/úkolu/i);
     expect(
+      presentEngineEventLine('Nib keeps his distance. The shrine bell affair is closed.', 'cs'),
+    ).toMatch(/odstup|uzavřen/i);
+    expect(
+      presentEngineEventLine('Nib keeps his distance. The shrine bell affair is closed.', 'cs'),
+    ).not.toMatch(/keeps his distance/i);
+    expect(
       presentEngineEventLine('No enemy is in front of you. Explore the area or wait for a threat to appear.', 'cs'),
     ).toMatch(/nepřítel/i);
   });

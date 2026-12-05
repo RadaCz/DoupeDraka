@@ -379,3 +379,50 @@ def test_idempotent_action_returns_identical_resolution(setup_db):
     assert first.status_code == 200 and second.status_code == 200
     assert first.json().get("resolution") == second.json().get("resolution")
     assert first.json()["events"] == second.json()["events"]
+
+
+def test_public_resolve_action_attaches_attack_resolution_without_manual_finalize():
+    """Combat V2 chips require resolution on the public resolve_action path."""
+    game = GameEngine(random.Random(2))
+    game.rng.randint = lambda a, b: 18 if b == 20 else 4
+    hero, monster = _melee(game)
+    start_hp = monster.hp
+    result, monster = game.resolve_action(hero, "attack goblin", monster)
+    assert result.resolution, "resolve_action must finalize structured beats"
+    beat = _attack_beat(result.resolution)
+    assert beat["outcome"] in {"hit", "critical_hit"}
+    assert monster.hp < start_hp
+    assert beat["enemy"]["hp_current"] == monster.hp
+
+
+def test_weapon_miss_spends_action_and_leaves_enemy_hp_unchanged():
+    """Cleric-style open turn: miss spends Action, HP stays put, player turn continues."""
+    game = GameEngine(random.Random(1))
+    game.rng.randint = lambda a, b: 2 if b == 20 else 1
+    hero = game.create_character(1, "Chulimanga", "halfling", "cleric")
+    while hero.level < 3:
+        game._grant_xp(hero, 1000)
+    hero.hp = max(1, hero.max_hp - 4)
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_distance_ft = MELEE_REACH_FT
+    hero.combat_movement_remaining_ft = 30
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+    monster = MonsterState(
+        name="Dire wolf",
+        hp=22,
+        max_hp=22,
+        armor_class=14,
+        attack_bonus=5,
+        damage="1d8+3",
+        template_key="dire_wolf",
+    )
+    result, monster = game.resolve_action(hero, "attack Dire wolf", monster)
+    assert result.resolution
+    beat = _attack_beat(result.resolution)
+    assert beat["outcome"] in {"miss", "critical_miss"}
+    assert monster is not None and monster.hp == 22
+    assert hero.combat_flags.get("action_used") is True
+    assert hero.combat_turn == "player"

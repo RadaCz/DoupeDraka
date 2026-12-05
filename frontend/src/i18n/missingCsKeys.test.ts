@@ -26,6 +26,9 @@ const SPRINT41_EXTRA_KEYS = [
   'Pick a spell',
   'Lite storyteller',
   'Story turns use the free offline narrator. Credits apply only if you enable paid narration in Settings.',
+  'Story turns use the free offline narrator. This closed beta build uses Lite only — paid narration cannot be enabled in Settings.',
+  'Continue to revive',
+  'Send',
 ];
 
 function extractCsKeys(i18nSource: string): Set<string> {
