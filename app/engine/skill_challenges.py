@@ -101,8 +101,16 @@ def _award_bandit_evidence(character) -> tuple[list[str], dict]:
     )
 
 
-def bandit_captain_defeat_rewards(character) -> list[str]:
+def bandit_captain_defeat_rewards(
+    character,
+    defeated_key: str | None = None,
+) -> list[str]:
+    """Award shrine-ledger evidence only when a captain template was defeated at camp."""
+    from .encounters import BANDIT_CAPTAIN_TEMPLATE_KEYS
+
     if character.location != BANDIT_CAMP:
+        return []
+    if defeated_key is not None and defeated_key not in BANDIT_CAPTAIN_TEMPLATE_KEYS:
         return []
     if character.quest_flags.get(FLAG_EVIDENCE):
         return []

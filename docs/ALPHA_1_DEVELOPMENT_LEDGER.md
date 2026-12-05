@@ -7,48 +7,52 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `0c453b4` — Chapter One engine playtest + NL friction |
-| **Working tree** | Uncommitted **Mini App continuous Chapter One UI journey** (product fixes + WIP Playwright) |
-| **CI** | Confirm GitHub for `0c453b4`; this batch focused-verified only |
+| **Git tip (committed)** | `506799b` — Bandit captain fail-forward + Mini App Chapter One UI journey scaffolding |
+| **Working tree** | Uncommitted **hotfix**: restore universal tier gates + `bandit_captain_alerted` fail-forward + `mapTravelTo` import |
+| **CI** | #295 on `506799b` **failed** (Bell Warden tier gate + e2e TS `mapTravelTo` import) |
 
 ## Completed player-visible capabilities (recent)
 
 - Engine Chapter One completable (`0c453b4`)
-- **This batch (uncommitted) — Bandit fail-forward + Mini App journey scaffolding:**
-  - After both Bandit Camp skill paths fail, captain fight is allowed below L2 (story fail-forward) + ScenePackage chip
-  - `monster_key_from_phrase` prefers longest match (`bandit captain` ≠ `bandit`)
-  - Map travel E2E hops follow location graph; `Set out` accepts CS `Vydat se`
-  - New `chapter-one-complete-ui.spec.ts` (UI chips/map/combat deck only; no `__e2e` / flag seeds)
+- Bandit fail-forward scaffolding + UI journey spec (`506799b`) — **committed path started the full tier-3 captain at L1**
+- **This hotfix (uncommitted):**
+  - Universal tier gate restored in `monster_allowed_for_character` (no early return skips level validation)
+  - Bell Warden requires pit + `vault_unlocked` **and** level 3
+  - L1 fail-forward remaps to `bandit_captain_alerted` (14 HP, AC 12, +2, 1d6, 80 XP); L3+ keeps full captain (28/15/+5/1d8+3/150)
+  - Captain evidence only for captain template keys; no double award
+  - `mapTravelTo` imported in `chapter-one-complete-ui-helpers.ts`
 
 ## Important incomplete / broken
 
-- **Integrated Mini App UI journey not yet green end-to-end** — reaches vault unlock + bandit evidence/combat via UI; full run to `chapter_one_complete` still times out under 12m (combat/recovery length). Spec is dedicated/scoped, **not** in full CI matrix yet.
-- Existing `bell-warden-ui.spec.ts` still uses engine fixture prep (`prepareBellWardenUiFight`, vault descent via API) — combat deck portion is UI; do not cite as continuous player journey.
-- Physical Telegram WebView / device: **NOT VERIFIED**
-- Live Uncanny Dodge combat playtest still pending
+- Integrated Mini App UI journey still WIP / times out under 720s — separate task
+- `bell-warden-ui.spec.ts` still fixture-prep based
+- Physical Telegram WebView: **NOT VERIFIED**
 
 ## Highest-priority remaining work
 
-1. Stabilize `chapter-one-complete-ui` through vault descent + Bell Warden + reload under budget, then enable in CI matrix
-2. Root-cause remaining boss UI flakiness without mid-fight API teleport/heal fixtures
-3. Commit this batch when authorized
+1. Commit this hotfix when authorized
+2. Stabilize `chapter-one-complete-ui` under budget without raising timeout as the primary fix
 
 ## Decisions not to repeat
 
-- Do not claim full Mini App completion when only vault_unlock or fixture-prep boss passed
-- Do not put a timing-out integrated journey into the full CI matrix
-- Fail-forward captain fight is intentional story design after spent skill paths — do not re-gate by level without an alternate L1 path
+- Do not claim `bandit_captain_alerted` exists unless committed engine code instantiates it
+- Do not early-return past the universal tier gate for Bell Warden or unrelated monsters
+- Fail-forward may waive the captain tier gate only; creation must remap underleveled fights to the alerted variant
 - No commit/push/deploy without user request
 
-## Last verification (focused)
+## Last verification (focused + full fast)
 
 ```text
-pytest tests/test_sprint23_skill_challenges.py::test_bandit_captain_fail_forward_allows_level_one_attack \
-  tests/test_locations.py -q
-→ 10 passed
+pytest tests/test_sprint23_skill_challenges.py \
+  tests/test_gameplay_integrity.py \
+  tests/test_content_expansion.py -q
+→ 48 passed
 
-npm run test:e2e -- e2e/chapter-one-complete-ui.spec.ts
-→ TIMEOUT at 720s (WIP — not CI-blocking)
+pytest -q -m "not slow"
+→ 1363 passed, 2 skipped, 21 deselected
+
+cd frontend && npm run typecheck && npm run typecheck:e2e && npm run build
+→ all succeeded
 ```
 
-Full backend suite not re-run this cycle.
+Integrated Mini App journey **not** re-run (separate WIP).

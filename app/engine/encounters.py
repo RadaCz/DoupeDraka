@@ -61,6 +61,12 @@ MONSTERS = {
     "bandit_captain": MonsterTemplate(
         "bandit_captain", "Bandit captain", 3, 28, 15, 5, "1d8", 3, 150,
     ),
+    # Fail-forward under the tier-3 gate: rattled captain after spent stealth+social paths.
+    # Tuned so a level-one party can win with healing (~75% across classes in Monte Carlo),
+    # while the full captain remains the L3+ threat.
+    "bandit_captain_alerted": MonsterTemplate(
+        "bandit_captain_alerted", "Alerted bandit captain", 1, 14, 12, 2, "1d6", 0, 80,
+    ),
     "ogre": MonsterTemplate("ogre", "Cellar ogre", 3, 44, 11, 6, "2d8", 4, 200),
     "bell_warden": MonsterTemplate(
         "bell_warden", "Bell Warden", 3, 38, 15, 6, "1d10", 4, 180,
@@ -88,6 +94,7 @@ DEX_SAVE_MODIFIERS = {
     "ghoul": 2,
     "orc": 1,
     "bandit_captain": 2,
+    "bandit_captain_alerted": 2,
     "ogre": -1,
     "bell_warden": 0,
     "giant_spider": 2,
@@ -149,8 +156,21 @@ def bandit_camp_captain_fail_forward(character: CharacterState) -> bool:
     return bool(flags.get("bandit_stealth_challenge_done") and flags.get("bandit_social_challenge_done"))
 
 
+BANDIT_CAPTAIN_TEMPLATE_KEYS = frozenset({"bandit_captain", "bandit_captain_alerted"})
+
+
+def resolve_bandit_captain_encounter_key(character: CharacterState) -> str:
+    """Pick full vs alerted captain. Underleveled fail-forward uses the weaker alerted fight."""
+    full = MONSTERS["bandit_captain"]
+    if bandit_camp_captain_fail_forward(character) and not tier_allowed_for_level(
+        full, character.level
+    ):
+        return "bandit_captain_alerted"
+    return "bandit_captain"
+
+
 def attack_block_message(character: CharacterState, key: str) -> str:
-    """Why a named attack cannot start — distinct from 'monster not present' when level is the blocker."""
+    """Why a named attack cannot start — must agree with monster_allowed_for_character()."""
     if key not in MONSTERS:
         return "No enemy is in front of you. Explore the area or wait for a threat to appear."
     template = MONSTERS[key]
@@ -167,19 +187,6 @@ def attack_block_message(character: CharacterState, key: str) -> str:
                 "The Bell Warden's Pit is sealed until you unlock the Vault route with Caldus."
             )
 
-    if (
-        key == "bandit_captain"
-        and not tier_allowed_for_level(template, character.level)
-        and bandit_camp_captain_fail_forward(character)
-    ):
-        # Fall through to pool/location checks — fail-forward fight is allowed below L2.
-        pass
-    elif not tier_allowed_for_level(template, character.level):
-        return (
-            f"{template.name} is beyond your current experience (you are level {character.level}; "
-            f"reach at least level {min_level} by winning fights and exploring before you attack)."
-        )
-
     location = LOCATIONS.get(character.location)
     pool = location.encounter_pool if location else ()
     if key not in pool:
@@ -190,9 +197,12 @@ def attack_block_message(character: CharacterState, key: str) -> str:
             )
         return f"No {template.name.lower()} is here for you to fight."
 
-    if key == "bell_warden" and not character.quest_flags.get("vault_unlocked"):
+    # Universal tier gate. Fail-forward captain is allowed by monster_allowed_for_character
+    # and remapped to bandit_captain_alerted at encounter build — this branch is denial-only.
+    if not tier_allowed_for_level(template, character.level):
         return (
-            "The Bell Warden's Pit is sealed until you unlock the Vault route with Caldus."
+            f"{template.name} is beyond your current experience (you are level {character.level}; "
+            f"reach at least level {min_level} by winning fights and exploring before you attack)."
         )
 
     return f"No {template.name.lower()} is here for you to fight."
@@ -241,6 +251,9 @@ def monster_key_from_phrase(phrase: str) -> str | None:
 
 
 def monster_template_key(monster: MonsterState) -> str:
+    stored = (monster.template_key or "").strip()
+    if stored in MONSTERS:
+        return stored
     for key, template in MONSTERS.items():
         if template.name == monster.name:
             return key
@@ -257,23 +270,33 @@ def enemy_attack_is_melee(template_key: str) -> bool:
 
 
 def monster_allowed_for_character(character: CharacterState, key: str) -> bool:
-    """Whether this monster may appear in combat for the hero's current chapter state."""
+    """Whether this monster may appear in combat for the hero's current chapter state.
+
+    Order is intentional and audit-friendly:
+    1) catalog + location pool
+    2) encounter-specific prerequisites (Bell Warden pit + vault)
+    3) universal tier/level gate
+    4) single fail-forward waiver: Bandit Camp captain after both skill paths are spent
+       (creation remaps underleveled fights to bandit_captain_alerted)
+    """
     if key not in MONSTERS:
         return False
     location = LOCATIONS.get(character.location)
     pool = location.encounter_pool if location else ()
     if key not in pool:
         return False
+
     if key == "bell_warden":
-        return (
-            character.location == "The Bell Warden's Pit"
-            and bool(character.quest_flags.get("vault_unlocked"))
-        )
-    if key == "bandit_captain" and bandit_camp_captain_fail_forward(character):
+        if character.location != "The Bell Warden's Pit":
+            return False
+        if not character.quest_flags.get("vault_unlocked"):
+            return False
+
+    if tier_allowed_for_level(MONSTERS[key], character.level):
         return True
-    if not tier_allowed_for_level(MONSTERS[key], character.level):
-        return False
-    return True
+
+    # Only the Bandit Camp captain fail-forward may waive the tier gate.
+    return key == "bandit_captain" and bandit_camp_captain_fail_forward(character)
 
 
 def resolve_template(target: str | None) -> MonsterTemplate:

@@ -13,6 +13,7 @@ import {
   fetchCharacterState,
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
+  mapTravelTo,
   openMap,
   syncPlayScreen,
   waitForQuestFlag,

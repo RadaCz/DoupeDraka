@@ -371,6 +371,10 @@ class GameEngine:
     def _named_spell_target(self, character: CharacterState, target: str) -> MonsterState | None:
         key = monster_key_from_phrase(target)
         if key and monster_allowed_for_character(character, key):
+            if key == "bandit_captain":
+                from .encounters import resolve_bandit_captain_encounter_key
+
+                key = resolve_bandit_captain_encounter_key(character)
             return build_monster(character.difficulty, key)
         return None
 
@@ -1057,7 +1061,7 @@ class GameEngine:
         events.extend(self._chapter_one_boss_rewards(character, defeated_key))
         from .skill_challenges import bandit_captain_defeat_rewards
 
-        events.extend(bandit_captain_defeat_rewards(character))
+        events.extend(bandit_captain_defeat_rewards(character, defeated_key))
         from .chapter_one_progression import (
             award_vault_first_descent_story_xp,
             on_vault_descent_victory,
@@ -1937,7 +1941,7 @@ class GameEngine:
             events.extend(self._chapter_one_boss_rewards(character, defeated_key))
             from .skill_challenges import bandit_captain_defeat_rewards
 
-            events.extend(bandit_captain_defeat_rewards(character))
+            events.extend(bandit_captain_defeat_rewards(character, defeated_key))
             from .chapter_one_progression import (
                 award_vault_first_descent_story_xp,
                 on_vault_descent_victory,
@@ -2664,10 +2668,19 @@ class GameEngine:
                     ),
                     None,
                 )
+            if target_key == "bandit_captain":
+                from .encounters import resolve_bandit_captain_encounter_key
+
+                target_key = resolve_bandit_captain_encounter_key(character)
             monster = build_monster(character.difficulty, target_key)
             from .combat_positioning import ensure_encounter_distance
 
             events.extend(ensure_encounter_distance(character, monster_template_key(monster)))
+            if target_key == "bandit_captain_alerted":
+                events.append(
+                    "The captain is already rattled from the failed infiltration — "
+                    "he fights without his full guard."
+                )
         elif monster is None:
             return (
                 TurnResult(action, ["No enemy is in front of you."], False),
@@ -2753,7 +2766,7 @@ class GameEngine:
             events.extend(self._chapter_one_boss_rewards(character, defeated_key))
             from .skill_challenges import bandit_captain_defeat_rewards
 
-            events.extend(bandit_captain_defeat_rewards(character))
+            events.extend(bandit_captain_defeat_rewards(character, defeated_key))
             from .chapter_one_progression import (
                 award_vault_first_descent_story_xp,
                 on_vault_descent_victory,

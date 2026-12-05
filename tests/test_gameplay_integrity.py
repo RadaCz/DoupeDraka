@@ -44,16 +44,17 @@ def test_cannot_complete_chapter_by_named_attack_in_cellar():
     assert not hero.quest_flags.get("chapter_one_complete")
 
 
-def test_bell_warden_blocked_below_tier_level():
+@pytest.mark.parametrize("level", [1, 2])
+def test_bell_warden_blocked_below_tier_level(level):
     game, hero = _fighter()
-    hero.level = 2
+    hero.level = level
     hero.quest_flags = {"vault_unlocked": True}
     hero.location = "The Bell Warden's Pit"
     assert not monster_allowed_for_character(hero, "bell_warden")
     result, monster = game.resolve_action(hero, "attack the Bell Warden", None)
     assert not result.state_changed
     assert monster is None
-    assert any("level 2" in event for event in result.events)
+    assert any(f"level {level}" in event for event in result.events)
     assert any("at least level 3" in event for event in result.events)
     assert not any("is here for you to fight" in event for event in result.events)
 
@@ -66,9 +67,29 @@ def test_bell_warden_attack_allowed_at_required_level():
     assert monster_allowed_for_character(hero, "bell_warden")
     result, monster = game.resolve_action(hero, "attack the Bell Warden", None)
     assert result.state_changed
+    assert monster is not None
+    assert monster.template_key == "bell_warden"
     assert any("Initiative" in event and "Bell Warden" in event for event in result.events)
     assert not any("beyond your current experience" in event for event in result.events)
     assert not any("is here for you to fight" in event for event in result.events)
+
+
+def test_other_tier_three_monsters_remain_level_gated():
+    game, hero = _fighter()
+    hero.level = 1
+    hero.location = "The Bandit Camp"
+    assert not monster_allowed_for_character(hero, "bandit_captain")
+    result, monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert not result.state_changed
+    assert monster is None
+    assert any("beyond your current experience" in event for event in result.events)
+
+    hero.location = "The Vault of Echoes"
+    assert not monster_allowed_for_character(hero, "animated_armor")
+    armor_result, armor = game.resolve_action(hero, "attack the animated armor", None)
+    assert not armor_result.state_changed
+    assert armor is None
+    assert any("beyond your current experience" in event for event in armor_result.events)
 
 
 def test_bell_warden_wrong_location_explains_pit_not_missing():

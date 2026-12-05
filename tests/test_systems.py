@@ -2,7 +2,14 @@ import pytest
 
 from app.engine import economy
 from app.engine.catalog import ABILITY_ORDER, CLASSES, RACES, standard_abilities
-from app.engine.encounters import DIFFICULTY_PROFILES, MONSTERS, build_monster, parse_damage, resolve_template
+from app.engine.encounters import (
+    DIFFICULTY_PROFILES,
+    MONSTERS,
+    build_monster,
+    format_damage,
+    parse_damage,
+    resolve_template,
+)
 from app.engine.models import DIFFICULTIES, HUMORS, TONES
 from app.engine.reference import (
     BACKGROUNDS,
@@ -45,7 +52,7 @@ def test_normal_profile_matches_the_template():
         monster = build_monster("normal", template.key)
         assert (monster.hp, monster.armor_class, monster.attack_bonus) == (
             template.hp, template.armor_class, template.attack_bonus)
-        assert monster.damage == f"{template.damage_dice}+{template.damage_bonus}"
+        assert monster.damage == format_damage(template.damage_dice, template.damage_bonus)
         assert monster.reward_xp == template.reward_xp
 
 

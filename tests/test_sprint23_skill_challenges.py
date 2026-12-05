@@ -86,9 +86,9 @@ def test_bandit_stealth_fail_allows_social_path(monkeypatch):
 
 
 def test_bandit_captain_fail_forward_allows_level_one_attack():
-    """Both skill paths spent → captain fight is legal even below tier-2 level gate."""
+    """Both skill paths spent → underleveled fail-forward starts the alerted captain."""
     from app.director.scene_package import build_scene_package
-    from app.engine.encounters import monster_allowed_for_character
+    from app.engine.encounters import MONSTERS, monster_allowed_for_character
 
     game, hero = _camp_hero("fighter")
     assert hero.level == 1
@@ -101,6 +101,57 @@ def test_bandit_captain_fail_forward_allows_level_one_attack():
     assert result.state_changed
     assert hero.in_combat
     assert monster is not None
+    assert monster.template_key == "bandit_captain_alerted"
+    assert monster.name == "Alerted bandit captain"
+    assert monster.max_hp == 14
+    assert monster.armor_class == 12
+    assert monster.attack_bonus == 2
+    assert monster.damage == "1d6"
+    assert monster.reward_xp == 80
+    assert MONSTERS["bandit_captain"].hp == 28
+    assert MONSTERS["bandit_captain"].armor_class == 15
+    assert any("rattled" in line.casefold() for line in result.events)
+
+
+def test_bandit_fail_forward_requires_both_paths_and_camp():
+    from app.engine.encounters import monster_allowed_for_character
+
+    game, hero = _camp_hero("fighter")
+    assert hero.level == 1
+    assert not monster_allowed_for_character(hero, "bandit_captain")
+    blocked, monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert not blocked.state_changed
+    assert monster is None
+
+    hero.quest_flags[FLAG_STEALTH_DONE] = True
+    assert not monster_allowed_for_character(hero, "bandit_captain")
+    hero.quest_flags[FLAG_SOCIAL_DONE] = True
+    assert monster_allowed_for_character(hero, "bandit_captain")
+
+    hero.location = "The Whispering Cellar"
+    assert not monster_allowed_for_character(hero, "bandit_captain")
+    away, away_monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert not away.state_changed
+    assert away_monster is None
+
+
+def test_bandit_captain_fail_forward_uses_full_captain_at_tier_gate():
+    game, hero = _camp_hero("fighter")
+    hero.quest_flags[FLAG_STEALTH_DONE] = True
+    hero.quest_flags[FLAG_SOCIAL_DONE] = True
+    for _ in range(5):
+        game._grant_xp(hero, 100)
+    assert hero.level >= 3
+    result, monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert result.state_changed
+    assert monster is not None
+    assert monster.template_key == "bandit_captain"
+    assert monster.name == "Bandit captain"
+    assert monster.max_hp == 28
+    assert monster.armor_class == 15
+    assert monster.attack_bonus == 5
+    assert monster.damage == "1d8+3"
+    assert monster.reward_xp == 150
 
 
 def test_bandit_captain_combat_awards_without_duplication():
@@ -133,6 +184,92 @@ def test_bandit_captain_combat_awards_without_duplication():
 
     assert not bandit_captain_defeat_rewards(hero)
     assert hero.gold == before_gold
+
+
+def test_alerted_captain_defeat_awards_evidence_once():
+    from app.engine.encounters import build_monster
+    from app.engine.skill_challenges import bandit_captain_defeat_rewards
+
+    game, hero = _camp_hero("fighter")
+    hero.quest_flags[FLAG_STEALTH_DONE] = True
+    hero.quest_flags[FLAG_SOCIAL_DONE] = True
+    hero.in_combat = True
+    alerted = build_monster("normal", "bandit_captain_alerted")
+    assert alerted.template_key == "bandit_captain_alerted"
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, alerted, events)
+    assert hero.quest_flags[FLAG_EVIDENCE]
+    assert "Shrine goods ledger" in hero.inventory
+    assert hero.gold >= BANDIT_CAMP_EVIDENCE_GOLD_GP
+    assert any("bandit captain falls" in line.casefold() for line in events)
+    before_gold = hero.gold
+    assert not bandit_captain_defeat_rewards(hero, defeated_key="bandit_captain_alerted")
+    assert hero.gold == before_gold
+
+
+def test_camp_bandit_kill_does_not_award_captain_evidence():
+    """Any camp kill used to grant the ledger — only captain templates may."""
+    from app.engine.encounters import build_monster
+    from app.engine.skill_challenges import bandit_captain_defeat_rewards
+
+    game, hero = _camp_hero("fighter")
+    hero.in_combat = True
+    bandit = build_monster("normal", "bandit")
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, bandit, events)
+    assert not hero.quest_flags.get(FLAG_EVIDENCE)
+    assert "Shrine goods ledger" not in hero.inventory
+    assert "bandit captain falls" not in " ".join(events).casefold()
+    assert not bandit_captain_defeat_rewards(hero, defeated_key="bandit")
+
+
+def test_alerted_captain_fail_forward_fair_for_level_one_fighter():
+    """Monte Carlo: L1 fighter should usually win the alerted fail-forward captain."""
+    from tests.combat_turn_helpers import resolve_combat_action_for_simulation
+
+    wins = 0
+    trials = 40
+    for seed in range(trials):
+        game = GameEngine(random.Random(seed))
+        hero = game.create_character(1, "A", "human", "fighter")
+        hero.location = BANDIT_CAMP
+        hero.quest_flags[FLAG_STEALTH_DONE] = True
+        hero.quest_flags[FLAG_SOCIAL_DONE] = True
+        _, monster = resolve_combat_action_for_simulation(
+            game, hero, "attack the bandit captain", None
+        )
+        if hero.quest_flags.get(FLAG_EVIDENCE) and hero.hp > 0:
+            wins += 1
+            continue
+        assert hero.in_combat
+        assert monster is not None
+        assert monster.template_key == "bandit_captain_alerted"
+        for _ in range(80):
+            if not hero.in_combat or hero.location != BANDIT_CAMP or hero.hp <= 0:
+                break
+            mon = MonsterState(**hero.combatant) if hero.combatant else None
+            if mon is None:
+                break
+            if hero.second_wind_available and hero.hp <= max(4, hero.max_hp // 2) and hero.combat_turn == "player":
+                resolve_combat_action_for_simulation(game, hero, "use second wind", mon)
+                if not hero.in_combat or hero.location != BANDIT_CAMP:
+                    break
+                mon = MonsterState(**hero.combatant) if hero.combatant else mon
+            if (
+                hero.hp <= 4
+                and hero.combat_turn == "player"
+                and any("potion" in item.casefold() for item in hero.inventory)
+            ):
+                resolve_combat_action_for_simulation(game, hero, "drink healing potion", mon)
+                if not hero.in_combat or hero.location != BANDIT_CAMP:
+                    break
+                mon = MonsterState(**hero.combatant) if hero.combatant else mon
+            if hero.combat_turn != "player":
+                break
+            resolve_combat_action_for_simulation(game, hero, f"attack {mon.name}", mon)
+        if hero.quest_flags.get(FLAG_EVIDENCE) and hero.hp > 0:
+            wins += 1
+    assert wins >= 32, f"alerted captain too hard for L1 fighter: {wins}/{trials}"
 
 
 def test_evidence_persists_reload(monkeypatch):
