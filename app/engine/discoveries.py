@@ -184,13 +184,26 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         else:
             hint = " You have what you came for — return to the Goblin Market with the ledger."
     elif loc == "The Vault of Echoes":
+        from .chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS, vault_approach_prep_facts
+
+        prep_bits = vault_approach_prep_facts(character)
         if not flags.get("vault_first_descent_story_awarded"):
             hint = " Survive the vault's first descent, then press toward the Bell Warden's Pit."
+        elif any("Optional:" in line for line in prep_bits) or (
+            any(item.casefold() == "echo shard" for item in character.inventory)
+            and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+        ):
+            hint = (
+                " Optional prep still waits here — Echo shard on the bells, or the chained captive — "
+                "before you descend to the Bell Warden's Pit (level 3+)."
+            )
         else:
             hint = " The Bell Warden's Pit waits below when you are at least level 3."
     elif loc == "The Bell Warden's Pit":
         if not flags.get("chapter_one_complete"):
-            hint = " Face the Bell Warden when ready — surveying the pit will not finish the chapter."
+            from .chapter_one_prep import vault_pit_risk_summary
+
+            hint = " " + vault_pit_risk_summary(character)
         else:
             hint = " The chapter's toll is paid; the vault corridor remains open behind you."
     elif loc == "The Forgotten Crypt":

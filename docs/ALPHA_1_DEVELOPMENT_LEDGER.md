@@ -7,51 +7,51 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `270d041f175e5b224a076a57b21c1b042e8f7444` — Bandit moral clarity |
-| **Shipped app feature commit** | `270d041` — Bandit moral + ledger return |
-| **Working tree** | Uncommitted **Market → Shrine ledger continuity** |
-| **CI** | Confirm GitHub for `270d041` separately; this batch verified with focused suites only |
+| **Git tip (committed)** | `a5dcd0fd5cc9d882a568048803c19e2ab00c489d` — Market→Shrine ledger continuity |
+| **Shipped app feature commit** | `a5dcd0f` |
+| **Working tree** | Uncommitted **Vault / Bell Warden prep clarity** |
+| **CI** | Confirm GitHub for `a5dcd0f` separately; this batch focused-verified only |
 
 ## Completed player-visible capabilities (recent)
 
-- DM-4.3.x continuity / negation / Uncanny applied damage
-- Bandit Help/Refuse + labeled Market return (`270d041`)
-- **This batch (uncommitted) — Market → Shrine ledger continuity:**
-  - Nib bargain outcomes keep the ledger and name Caldus/Shrine as next step
-  - Post-bargain (and skip-Nib when Caldus-ready) Market chip `market.take_ledger_to_shrine`
-  - Exhausted Market guidance + description facts point at Caldus
-  - Existing Caldus briefing / Nib invalid paths unchanged (ledger never silently consumed)
+- Bandit moral + Market→Shrine ledger continuity
+- **This batch (uncommitted) — Vault approach / Bell Warden prep clarity:**
+  - Existing mechanics unchanged (Caldus DC 11 once; Echo shard first-strike advantage; freed prisoner blocks round-1 reaction; abandon → hazard DC +2)
+  - ScenePackage Vault/Pit facts + Pit risk/attack outcomes now name ready vs optional prep
+  - Prisoner free/abandon and Caldus briefing prose state consequences; Vault exhausted guidance points at remaining optional prep
+  - Prep remains skippable — no forced chips or invented combat bonuses
 
 ## Important incomplete / broken
 
-- Refuse-bandit still has no NPC economy consequence beyond campaign fact
 - Live Uncanny Dodge combat playtest still pending
+- Bandit refuse still has no economy bite
 - Darkvision / Destroy Undead deferred
 - Physical Telegram WebView / billing smoke: **NOT VERIFIED**
+- Full Chapter One playtest still needed
 
 ## Highest-priority remaining work
 
-1. Commit/push Market→Shrine continuity when approved
-2. **Vault approach / Bell Warden prep clarity** (player understands Echo shard, prisoner, Caldus briefing payoffs before the pit) or live Uncanny smoke
-3. End-to-end Chapter One player playtest
+1. Commit/push Vault prep clarity when approved
+2. **End-to-end Chapter One playtest** (Telegram Mini App path) or live Uncanny smoke
+3. Polish only where playtest finds real friction
 
 ## Decisions not to repeat
 
-- Do not consume the Shrine goods ledger on Nib bargain or Caldus briefing
-- Do not hide Caldus next-step after Nib settles
-- Do not remove travel chips to satisfy stale survey-only tests
+- Do not invent new boss bonuses to “sell” prep that already has mechanics
+- Do not force every optional prep step
+- Communicate consequences in ScenePackage/narrative when mechanics already exist
 - No commit/push/deploy without user request
 
-## Last verification (Market→Shrine batch — focused)
+## Last verification (Vault prep clarity — focused)
 
 ```text
-pytest tests/test_market_shrine_ledger_continuity.py \
-  tests/test_nib_ledger_bargain.py \
+pytest tests/test_vault_warden_prep_clarity.py \
   tests/test_bandit_evidence_payoff.py \
-  tests/test_bandit_moral_main_path.py -q
-→ 43 passed
+  tests/test_ae2_relic_prisoner.py \
+  tests/test_market_shrine_ledger_continuity.py -q
+→ 42 passed
 
 git diff --check → clean
 ```
 
-Full backend suite not re-run this cycle (proportionate verification; CI after push).
+Full backend suite not re-run this cycle.

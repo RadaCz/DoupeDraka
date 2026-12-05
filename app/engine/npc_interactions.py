@@ -201,6 +201,8 @@ def resolve_npc_talk(
                     "He traces how stolen shrine brass was fenced through the Goblin Market and ties it to the Vault's bell-magic.",
                     "He warns that when the Bell Warden rings the chorus, the sound tries to overwhelm your focus — but its rhythm can be anticipated.",
                     "This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.",
+                    "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, "
+                    "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
                 ] + heal_lines
                 return TurnResult(
                     action,

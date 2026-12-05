@@ -110,10 +110,12 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
             "The chains give way. The figure gasps and pulls back the hood — a young scribe "
             "who was documenting the vault for the city archive. They vanish into the corridor "
             "with a grateful nod. You gain 30 XP."
+            " Their gratitude still echoes — when you face the Bell Warden, it cannot use a reaction in round one."
         ),
         decline_flag="mc_abandoned_prisoner",
         decline_message=(
             "You move on. The figure watches you go, saying nothing."
+            " Guilt settles into the stone — vault falling-stone hazards will be harder to resist (Wisdom DC +2)."
         ),
     ),
 )

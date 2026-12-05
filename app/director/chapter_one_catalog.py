@@ -8,6 +8,8 @@ from app.engine.chapter_one_prep import (
     ECHO_SHARD_LABEL,
     FLAG_VAULT_BRIEFED_BANDITS,
     FLAG_WARDEN_BELL_WEAKNESS,
+    vault_approach_prep_facts,
+    vault_pit_risk_summary,
 )
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.discoveries import (
@@ -250,6 +252,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         suggested_action_text="free the prisoner",
                         preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                         resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                        outcomes_summary=(
+                            "Optional mercy: blocks the Bell Warden's reaction in round one of the pit fight."
+                        ),
                     ),
                     interaction_to_dict(
                         interaction_id="vault.abandon_prisoner",
@@ -258,6 +263,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         suggested_action_text="leave them",
                         preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                         resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                        outcomes_summary=(
+                            "Optional refusal: vault falling-stone Wisdom saves become 2 harder (DC +2)."
+                        ),
                     ),
                 ]
             )
@@ -272,6 +280,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="use echo shard on the bells",
                     preconditions={"inventory_any": ["Echo shard"], "not_in_combat": True},
                     resolution={"type": "handler", "handler": "chapter_one_prep.try_echo_shard_vault"},
+                    outcomes_summary=(
+                        "Optional: consume the Echo shard for advantage on your first attack vs the Bell Warden."
+                    ),
                 )
             )
         out.append(_survey_ix(VAULT))
@@ -744,6 +755,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "not_in_combat": True,
                     },
                     resolution={"type": "engine_intent", "intent_kind": "attack"},
+                    outcomes_summary=vault_pit_risk_summary(character),
                 )
             )
         if not flags.get("chapter_one_complete"):
@@ -800,6 +812,10 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Caldus keeps the bandit ledger nearby — he has already coached you on resisting the Bell Chorus."
             )
+            if not flags.get("chapter_one_complete"):
+                facts.append(
+                    "The Vault still offers optional Echo-shard and captive choices before the Bell Warden's Pit."
+                )
         slug = location_slug(SHRINE)
         if flags.get(clue_flag(slug)):
             facts.append("A map fragment marked with a green hand is missing from the offering bowl.")
@@ -841,8 +857,7 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("A broken ferry chain drags in the black water.")
     elif character.location == PIT:
         facts.append("Shackled bells rattle on rusted chains across the pit.")
-        if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
-            facts.append("You marked a hairline flaw in the Warden's bells — your first strike may have advantage.")
+        facts.extend(vault_approach_prep_facts(character))
         if flags.get("chapter_one_complete"):
             facts.append("The Bell Warden's silence marks the end of this chapter.")
     elif character.location == VAULT:
@@ -850,6 +865,7 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Broken chains hang where the captive was freed.")
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")
+        facts.extend(vault_approach_prep_facts(character))
     return facts
 
 
@@ -956,9 +972,18 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
         risks.append(
             {
                 "risk_id": "pit_bell_warden_fight",
-                "summary": "The Bell Warden is a level 3+ boss fight — prepare before you attack.",
+                "summary": vault_pit_risk_summary(character),
             }
         )
+    elif loc == VAULT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
+        prep = vault_approach_prep_facts(character)
+        if prep:
+            risks.append(
+                {
+                    "risk_id": "vault_warden_prep",
+                    "summary": " ".join(prep),
+                }
+            )
     return risks
 
 

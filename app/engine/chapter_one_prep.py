@@ -121,3 +121,90 @@ def consume_bell_warden_weakness(character: CharacterState, monster_key: str) ->
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
         flags[FLAG_WARDEN_WEAKNESS_SPENT] = True
         character.combat_flags.pop(COMBAT_FLAG_BELL_WARDEN_WEAKNESS_ADVANTAGE, None)
+
+
+def vault_approach_prep_facts(character: CharacterState) -> list[str]:
+    """Read-only status lines so Vault/Pit prep feels intentional without forcing every option."""
+    flags = character.quest_flags
+    lines: list[str] = []
+
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+        lines.append(
+            "Caldus's Bell Chorus coaching is spent — the first Wisdom save already used the easier DC."
+        )
+    elif flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+        lines.append(
+            "Caldus's ledger briefing still holds: the first Bell Chorus Wisdom save will be DC 11 instead of 13."
+        )
+    elif flags.get("bandit_shrine_evidence") and flags.get("bell_quest_complete") and (
+        flags.get("vault_hint_given") or flags.get("vault_unlocked")
+    ):
+        if any("shrine goods ledger" in item.casefold() for item in character.inventory):
+            lines.append(
+                "Optional: show Caldus the Shrine goods ledger at the shrine for easier Bell Chorus resistance."
+            )
+
+    if flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+        lines.append("The Echo shard's bell flaw was already spent on your first strike.")
+    elif flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+        lines.append(
+            "Echo-shard insight ready: your first attack against the Bell Warden will have advantage."
+        )
+    elif _has_echo_shard(character):
+        lines.append(
+            "Optional: use the Echo shard on the vault bells once — it is consumed, but the first Warden strike gains advantage."
+        )
+
+    if flags.get(PRISONER_FREED_FLAG):
+        lines.append(
+            "The freed vault scribe still echoes here — the Bell Warden cannot use a reaction in round one."
+        )
+    elif flags.get(PRISONER_ABANDONED_FLAG):
+        lines.append(
+            "Leaving the prisoner chained hardens this vault — falling-stone Wisdom saves are 2 harder (DC +2)."
+        )
+    elif flags.get("vault_hazard_triggered") or character.location == VAULT_LOCATION:
+        # Pending moral only once the captive is in play; avoid spoiling before hazard.
+        from .combat_effects import VAULT_HAZARD_FLAG
+        from .moral_choices import get_moral_choice_for_location
+
+        choice = get_moral_choice_for_location(VAULT_LOCATION)
+        if choice and not flags.get(choice.flag_key) and flags.get(VAULT_HAZARD_FLAG):
+            lines.append(
+                "Optional: free or leave the chained captive — mercy can blunt the Warden's first reaction; abandonment worsens vault hazards."
+            )
+
+    return lines
+
+
+def vault_pit_risk_summary(character: CharacterState) -> str:
+    """One-line Pit risk that names ready prep without inventing new combat math."""
+    flags = character.quest_flags
+    ready: list[str] = []
+    open_opts: list[str] = []
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+        ready.append("Bell Chorus DC 11 once")
+    elif (
+        flags.get("bandit_shrine_evidence")
+        and flags.get("bell_quest_complete")
+        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+        and any("shrine goods ledger" in item.casefold() for item in character.inventory)
+        and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+    ):
+        open_opts.append("Caldus ledger briefing")
+    if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+        ready.append("first-strike advantage")
+    elif _has_echo_shard(character) and not flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+        open_opts.append("Echo shard on vault bells")
+    if flags.get(PRISONER_FREED_FLAG):
+        ready.append("no Warden reaction in round 1")
+    elif flags.get(PRISONER_ABANDONED_FLAG):
+        ready.append("vault hazards DC +2")
+    parts: list[str] = ["Level 3+ boss fight."]
+    if ready:
+        parts.append("Ready: " + "; ".join(ready) + ".")
+    if open_opts:
+        parts.append("Still optional before you strike: " + "; ".join(open_opts) + ".")
+    if not ready and not open_opts:
+        parts.append("No special preparation recorded — you can still fight.")
+    return " ".join(parts)
