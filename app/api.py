@@ -1747,7 +1747,8 @@ async def revive_character(character_id: str, user: User = Depends(get_user_by_t
         if claimed.rowcount != 1:
             raise HTTPException(409, "Character changed while reviving; retry")
         await session.commit()
-        return {"character": asdict(character), "gold_lost": lost}
+        # Same enrichment as GET/action — ScenePackage must be present for play UI.
+        return {"character": character_api_payload(character), "gold_lost": lost}
 
 
 from .frontend_static import mount_frontend_app, resolve_frontend_dist

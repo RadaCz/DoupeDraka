@@ -27,6 +27,7 @@ export function FallenScreen({
         <button
           type="button"
           className="primary"
+          data-action="revive-hero"
           disabled={busy || reviving}
           onClick={async () => {
             setReviving(true);

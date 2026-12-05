@@ -33,10 +33,8 @@ test('defeat recovery: fallen modal, revive, positive HP, playable UI', async ({
 
   await page.reload();
   await expect(page.getByRole('heading', { name: /Welcome back, Fallen E2E|Vítej zpět, Fallen E2E/i })).toBeVisible();
-  // Hub CTA for fallen heroes is "Continue to revive" (not "Continue adventure").
-  const hubCta = page.getByRole('button', {
-    name: /Continue to revive|Přejít k obnovení|Revive hero|Obnovit hrdinu/i,
-  });
+  // Stable action id — translation must not break revive entry.
+  const hubCta = page.locator('[data-action="continue-to-revive"]');
   await expect(hubCta).toBeVisible();
   await hubCta.click();
   await expect(page.getByRole('heading', { name: /You have fallen|Padl jsi/i })).toBeVisible();
@@ -44,14 +42,18 @@ test('defeat recovery: fallen modal, revive, positive HP, playable UI', async ({
 
   const revivePromise = page.waitForResponse(response =>
     response.url().includes('/revive') && response.request().method() === 'POST');
-  await page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i }).click();
+  await page.locator('[data-action="revive-hero"]').click();
   const revive = await revivePromise;
   expect(revive.ok()).toBeTruthy();
 
   const after = await fetchCharacterState(request, token, characterId!);
   expect(after.hp).toBeGreaterThan(0);
 
-  await expect(page.getByRole('heading', { name: /Whispering Cellar|Šeptající sklep/i })).toBeVisible({ timeout: 20_000 });
+  await expect(
+    page.getByRole('banner').getByRole('heading', { name: /Whispering Cellar|Šeptající sklep/i }),
+  ).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
   await expect(page.getByRole('textbox', { name: /Your action|tvoje akce|Co uděláš/i })).toBeEnabled();
+  // Scene package can land a beat after revive refresh.
+  await expect(page.getByTestId('adventure-scene-context')).toBeVisible({ timeout: 15_000 });
 });

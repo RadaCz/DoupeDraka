@@ -69,14 +69,16 @@ export async function assertPlayStoryFillsMiddle(page: Page) {
   await expect.poll(async () => page.evaluate(() => {
     const story = document.querySelector('.game-play-story');
     const bar = document.querySelector('.play-immersive-bar');
+    const scene = document.querySelector('[data-testid="adventure-scene-context"]');
     const composer = document.querySelector('.action-composer-wrap');
     const nav = document.querySelector('.bottom-nav');
     if (!story || !bar || !composer || !nav) return false;
-    const barBox = bar.getBoundingClientRect();
+    // Scene Context sits between the immersive bar and the story column when present.
+    const upper = scene || bar;
+    const upperBox = upper.getBoundingClientRect();
     const storyBox = story.getBoundingClientRect();
     const composerBox = composer.getBoundingClientRect();
-    const navBox = nav.getBoundingClientRect();
-    const gapAbove = storyBox.top - barBox.bottom;
+    const gapAbove = storyBox.top - upperBox.bottom;
     const gapBelow = composerBox.top - storyBox.bottom;
     return storyBox.height >= 80 && gapAbove >= -2 && gapBelow >= -4 && storyBox.bottom <= composerBox.top + 2;
   })).toBe(true);

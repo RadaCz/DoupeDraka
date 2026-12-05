@@ -3,12 +3,15 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  ACTION_TEXTBOX,
   HOME_HEADING,
+  SEND_ACTION_BTN,
   mockTelegramWebApp,
   signedTelegramInitData,
+  waitForAdventureComposerReady,
   waitForGameScreenIdle,
+  apiTelegramToken,
 } from './telegram.ts';
-import { apiTelegramToken } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const API = 'http://127.0.0.1:8001';
@@ -69,16 +72,21 @@ for (const width of WIDTHS) {
     const hero = await response.json() as { id: string };
 
     await page.goto('/');
+    await page.evaluate(id => {
+      localStorage.setItem('active_character_id', id);
+    }, hero.id);
+    await page.reload();
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-    await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+    await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
     await waitForGameScreenIdle(page);
+    await waitForAdventureComposerReady(page);
 
-    const composer = page.getByRole('textbox', { name: /your action|tvoje akce/i });
+    const composer = page.getByRole('textbox', { name: ACTION_TEXTBOX });
     await composer.fill('prozkoumat sklep');
-    await page.getByRole('button', { name: /send action|odeslat akci/i }).click();
+    await page.getByRole('button', { name: SEND_ACTION_BTN }).click();
 
-    await expect(page.getByText('Poslední akce se možná nedokončila. Zkus to znovu – nic se nezapočítá dvakrát.')).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole('button', { name: 'Zkusit znovu' }).first()).toBeVisible();
+    await expect(page.getByText(/Poslední akce se možná nedokončila|Last action may not have finished/i)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole('button', { name: /Zkusit znovu|Try again/i }).first()).toBeVisible();
     await expect(page.getByText(/stejným klíčem|idempotenc/i)).toHaveCount(0);
 
     const panel = page.locator('.game-play-journal .pending-turn-recovery');
@@ -88,7 +96,7 @@ for (const width of WIDTHS) {
     await testInfo.attach(`action-retry-error-${width}px`, { path: outfile, contentType: 'image/png' });
 
     if (width === 375) {
-      await page.getByRole('button', { name: 'Zkusit znovu' }).first().click();
+      await page.getByRole('button', { name: /Zkusit znovu|Try again/i }).first().click();
       await expect.poll(() => seenKeys.length, { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
       expect(seenKeys[0]).toBe(seenKeys[1]);
     }

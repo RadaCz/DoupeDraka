@@ -23,14 +23,44 @@ __all__ = [
 ]
 
 _SKILL_CHECK_RE = re.compile(r"([A-Za-z]+)\s+check:", re.IGNORECASE)
+_CS_ACTION_MARK_RE = re.compile(
+    r"[áčďéěíňóřšťúůýž]|zkusím|zkus|přilož|priloz|zaposlouch|zatlač|zatlac|"
+    r"opřu|opru|nastraž|nastraz|prohléd|prohled|poslouch|vypáč|vypac|"
+    r"nechci|najdu|podep|dveř",
+    re.I,
+)
+_EN_ACTION_MARK_RE = re.compile(
+    r"\b(?:i'll|i |try|push|listen|pry|inspect|examine|force|open|look around|"
+    r"with my|the panel|the old|search|study)\b",
+    re.I,
+)
+
+
+def _action_phrase_for_narration(action: str, *, language: str) -> str | None:
+    """Return a short action phrase only when it matches the narration language.
+
+    Never splice Czech player text into English templates (or the reverse).
+    """
+    text = action.strip().rstrip(".!?")
+    if not text or len(text) > 80:
+        return None
+    has_cs = bool(_CS_ACTION_MARK_RE.search(text))
+    has_en = bool(_EN_ACTION_MARK_RE.search(text))
+    if language == "cs":
+        if has_en and not has_cs:
+            return None
+        return text
+    if has_cs and not has_en:
+        return None
+    return text
 
 
 def skill_check_prose(context: NarrationContext, *, language: str) -> str:
-    """Describe a skill-check outcome without splicing raw player action text.
+    """Describe a skill-check outcome from engine events, with safe action context.
 
-    Avoids mixed-language lines like \"You try to zkusím…\" when the action
-    string is Czech but narration_language is English (or the reverse).
-    Mechanical success/failure still comes only from engine events.
+    Keeps language consistent: never builds \"You try to zkusím…\". When the
+    action phrase matches the narration language, include it; otherwise describe
+    the check outcome without pasting mismatched player text.
     """
     seed = variety_seed(context)
     succeeded = any("— success" in event.lower() for event in context.events)
@@ -40,26 +70,68 @@ def skill_check_prose(context: NarrationContext, *, language: str) -> str:
         if match:
             skill = match.group(1)
             break
+    phrase = _action_phrase_for_narration(context.action, language=language)
 
     if language == "cs":
+        if phrase:
+            lowered = phrase.casefold()
+            if succeeded:
+                return choose(
+                    (
+                        f"Podaří se ti {lowered} bez komplikací.",
+                        f"Tvůj pokus ({lowered}) vyjde dobře.",
+                        f"Pozorně {lowered} — okamžik ti přeje.",
+                    ),
+                    seed,
+                )
+            return choose(
+                (
+                    f"Zkoušíš {lowered}, ale pokus se nepovede.",
+                    f"Pokus o {lowered} selže.",
+                    f"Snažíš se {lowered}, ale bez výhody — zkouška neúspěšná.",
+                ),
+                seed,
+            )
         if succeeded:
-            options = (
+            options: tuple[str, ...] = (
                 "Zkouška vyjde — okamžik ti přeje.",
-                "Úsilí se vyplatí; překážka povolí.",
-                "Podaří se ti to bez zbytečných komplikací.",
+                "Úsilí při pokusu se vyplatí; překážka povolí.",
+                "Podaří se ti pokus bez zbytečných komplikací.",
+                "Tvůj pokus vyjde dobře.",
             )
             if skill:
-                options = options + (f"Zkouška ({skill}) dopadne úspěšně.",)
+                options = options + (f"Zkouška ({skill}) — tvůj pokus dopadne úspěšně.",)
             return choose(options, seed)
         options = (
             "Zkouška selže; nic z toho nemáš.",
+            "Pokus se nepovede podle plánu.",
+            "Úsilí při pokusu nepřinese výhodu.",
             "Snažení se nepovede podle plánu.",
-            "Úsilí nepřinese výhodu.",
         )
         if skill:
             options = options + (f"Zkouška ({skill}) dopadne neúspěšně.",)
         return choose(options, seed)
 
+    if phrase:
+        lowered = phrase.casefold()
+        if succeeded:
+            return choose(
+                (
+                    f"You manage to {lowered}, and the moment goes your way.",
+                    f"Careful and quick, you {lowered} without mishap.",
+                    f"Your attempt to {lowered} goes well; you make progress.",
+                    f"Your effort pays off: {lowered} succeeds.",
+                ),
+                seed,
+            )
+        return choose(
+            (
+                f"You try to {lowered}, but the moment slips away from you.",
+                f"Your attempt to {lowered} does not go as planned.",
+                f"You make the effort to {lowered}, but gain no advantage.",
+            ),
+            seed,
+        )
     if succeeded:
         options = (
             "Your check succeeds; the moment goes your way.",

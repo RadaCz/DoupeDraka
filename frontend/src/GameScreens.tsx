@@ -166,11 +166,21 @@ export function HomeScreen({
             </span>
           </div>
           {character.hp <= 0 ? (
-            <button type="button" className="primary continue-button" onClick={onContinue}>
+            <button
+              type="button"
+              className="primary continue-button"
+              data-action="continue-to-revive"
+              onClick={onContinue}
+            >
               {t('Continue to revive')} <span aria-hidden="true">→</span>
             </button>
           ) : (
-            <button type="button" className="primary continue-button" onClick={onContinue}>
+            <button
+              type="button"
+              className="primary continue-button"
+              data-action="continue-adventure"
+              onClick={onContinue}
+            >
               {t('Continue adventure')} <span aria-hidden="true">→</span>
             </button>
           )}

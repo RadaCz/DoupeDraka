@@ -50,22 +50,27 @@ for (const width of WIDTHS) {
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
     await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i }).click();
 
-    await expect(page.getByText(/Kde jsi a co chceš/i)).toBeVisible({ timeout: 20_000 });
-    const questHint = page.locator('.play-scene-quest-hint').first();
-    await expect(questHint).toBeVisible();
-    const hintMetrics = await questHint.evaluate(el => {
+    // Product contract: persistent Scene Context (not the retired intro quest-hint card).
+    const scene = page.getByTestId('adventure-scene-context');
+    await expect(scene).toBeVisible({ timeout: 20_000 });
+    await expect(scene.locator('.adventure-scene-place')).toBeVisible();
+    const placeMetrics = await scene.locator('.adventure-scene-place').evaluate(el => {
       const style = getComputedStyle(el);
       return {
         fontSize: parseFloat(style.fontSize),
-        scrollHeight: el.scrollHeight,
-        clientHeight: el.clientHeight,
-        lineClamp: style.webkitLineClamp || style.getPropertyValue('-webkit-line-clamp'),
-        overflow: style.overflow,
+        text: (el.textContent || '').trim(),
       };
     });
-    expect(hintMetrics.fontSize).toBeGreaterThanOrEqual(14);
-    expect(hintMetrics.scrollHeight).toBeLessThanOrEqual(hintMetrics.clientHeight + 1);
-    expect(hintMetrics.lineClamp).not.toBe('2');
+    expect(placeMetrics.fontSize).toBeGreaterThanOrEqual(13);
+    expect(placeMetrics.text.length).toBeGreaterThan(0);
+    // Scene card exposes location; expand once for NPC/object/risk cues without spoilers.
+    const showScene = scene.getByRole('button', { name: /Show scene|Zobrazit scénu/i });
+    if (await showScene.isVisible().catch(() => false)) {
+      await showScene.click();
+    }
+    await expect(
+      scene.getByText(/Co vidíš|What you see|Hrozby|Threats|Nearby|V okolí|Šeptající|Whispering/i).first(),
+    ).toBeVisible();
     await waitForAdventureComposerReady(page);
     await page.screenshot({
       path: `${ARTIFACTS}/ac15-play-scene-${width}px.png`,

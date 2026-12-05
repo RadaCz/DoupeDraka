@@ -1640,7 +1640,8 @@ summary:focus-visible {
 
 .game-screen.text-first .game-play-story {
   flex: 1 1 auto;
-  min-height: 0;
+  /* Keep a usable narrative column even when Scene Context opens on first visit. */
+  min-height: max(80px, 28dvh);
   display: flex;
   flex-direction: column;
   overflow: hidden;

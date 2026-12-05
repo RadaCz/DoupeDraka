@@ -78,6 +78,9 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
         ("Zatlačím oběma rukama.", "force"),
         ("Za škvírou je nějaký prostor.", "observe"),
         ("Zkusím s kamenem něco udělat.", "ambiguous"),
+        # Ambient / room-wide phrasing must not steal the panel open-intent path.
+        ("listen for movement", None),
+        ("inspect the room", None),
     ],
 )
 def test_classify_cellar_approaches_cs_en(phrase, approach):

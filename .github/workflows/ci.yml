@@ -188,9 +188,15 @@ jobs:
       - run: npm run typecheck:e2e
       - run: npm run build
 
+  # Parallel Mini App UI jobs — each owns an isolated DB via run-tests.mjs.
+  # Visual must not block Critical; other suites still report independently.
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [critical, regression, responsive, visual, extended]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -224,19 +230,21 @@ jobs:
       - name: Playwright cache status
         run: |
           echo "Playwright cache hit: ${{ steps.playwright-cache.outputs.cache-hit }}"
-      - name: Playwright E2E
+          echo "E2E suite: ${{ matrix.suite }}"
+      - name: Playwright E2E suite
         env:
-          # setup-python puts a clean interpreter on PATH; run-tests pins it via E2E_PYTHON.
           E2E_PYTHON: python
-        run: cd frontend && npm run test:e2e
+          E2E_JOB_SUITE: ${{ matrix.suite }}
+        run: cd frontend && npm run test:e2e -- --suite=${{ matrix.suite }}
         timeout-minutes: 23
       - name: List E2E diagnostic artifacts
         if: failure()
         run: |
-          set -euo pipefail
+          # Best-effort listing only — must not fail the job (find|head SIGPIPE under pipefail).
+          set -eu
           echo "Playwright output (configured: frontend/.playwright-results):"
           if [ -d frontend/.playwright-results ]; then
-            find frontend/.playwright-results -maxdepth 3 -type f | head -n 40
+            find frontend/.playwright-results -maxdepth 3 -type f 2>/dev/null | head -n 40 || true
           else
             echo "::warning::Missing frontend/.playwright-results"
           fi
@@ -246,11 +254,12 @@ jobs:
           else
             echo "::warning::No reports/e2e-matrix-*.json"
           fi
+          echo "Upload step below preserves full traces/screenshots/error-context."
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-e2e-diagnostics
+          name: playwright-e2e-${{ matrix.suite }}
           path: |
             frontend/.playwright-results/
             reports/e2e-matrix-*.json

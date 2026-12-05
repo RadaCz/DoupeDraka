@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startCellarCombat, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
@@ -125,7 +125,18 @@ for (const width of WIDTHS) {
     }
 
     const outfile = `${OUT}/combat-sprint-tactics-${width}px.png`;
-    await combat.screenshot({ path: outfile });
+    // Buffer + retry: Windows can briefly lock dirty docs/pr-screenshots paths mid-suite.
+    const png = await combat.screenshot();
+    let written = false;
+    for (let attempt = 0; attempt < 4 && !written; attempt += 1) {
+      try {
+        writeFileSync(outfile, png);
+        written = true;
+      } catch (error) {
+        if (attempt === 3) throw error;
+        await page.waitForTimeout(200 * (attempt + 1));
+      }
+    }
     await testInfo.attach(`combat-sprint-${width}px`, { path: outfile, contentType: 'image/png' });
   });
 }

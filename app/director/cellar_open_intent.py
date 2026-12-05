@@ -86,6 +86,13 @@ _SAFE_LOOK_RE = re.compile(
     r"(?:bezpečn|bezpecn|safe|whether.{0,12}safe|jestli.{0,16}bezpeč)",
     re.I,
 )
+# Ambient exploration listen — not the cellar panel crack.
+_AMBIENT_LISTEN_RE = re.compile(
+    r"(?:listen for|for movement|hear (?:for )?movement|"
+    r"poslouch\w*\s+(?:po\s+)?(?:pohyb|hluk|zvuk\w*|movement)|"
+    r"slyš\w*\s+pohyb)",
+    re.I,
+)
 # Vague "do something with the stone" — ask, do not open.
 _VAGUE_ACT_RE = re.compile(
     r"(?:něco (?:s |se )?(?:tím|ni|ní|ním|kamen)|"
@@ -166,7 +173,8 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
         return "refuse_open"
 
     # Listen before observe/inspect so "zjistit, co se ozývá…" stays hearing.
-    if listen_hit and (
+    # Do not steal ambient "listen for movement" into the panel crack path.
+    if listen_hit and not _AMBIENT_LISTEN_RE.search(folded) and (
         about_panel
         or about_crack
         or "ucho" in folded
@@ -216,7 +224,11 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
         _FORCE_STRONG_RE.search(folded) or (_OPEN_RE.search(folded) and about_panel)
     ) and not _INSPECT_RE.search(folded):
         return "force"
-    if _INSPECT_RE.search(folded) or _SAFE_LOOK_RE.search(folded):
+    # Inspect binds only with panel/scratch/crack cues — not bare "inspect the room".
+    panel_inspect_cues = about_panel or about_crack or any(
+        token in folded for token in ("škrab", "skrab", "scratch", "behind", "za desk", "za kamen")
+    )
+    if (_INSPECT_RE.search(folded) or _SAFE_LOOK_RE.search(folded)) and panel_inspect_cues:
         return "inspect"
     if about_panel or about_crack:
         return "ambiguous"

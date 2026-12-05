@@ -112,6 +112,8 @@ export type CharacterSnapshot = {
   max_hp?: number;
   inventory?: string[];
   armor_class?: number;
+  /** Mirrors character.narration_language from the API payload when present. */
+  narration_language?: string;
   quest_flags?: Record<string, boolean>;
   location: string;
   in_combat?: boolean;

@@ -245,7 +245,9 @@
 
 /* Persistent Adventure Scene Context (ScenePackage-backed) */
 .adventure-scene-context {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  max-height: min(36dvh, 240px);
+  overflow: auto;
   margin: 0;
   padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--border-subtle, #2a382d) 80%, transparent);

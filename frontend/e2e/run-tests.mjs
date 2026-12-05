@@ -13,7 +13,11 @@ const reportsDir = join(repoRoot, 'reports');
 const argv = process.argv.slice(2);
 const visualMode = argv.includes('--visual') || process.env.E2E_SUITE === 'visual';
 const continueOnError = argv.includes('--continue-on-error') || process.env.E2E_CONTINUE_ON_ERROR === '1';
-const forwardedArgs = argv.filter(arg => arg !== '--visual' && arg !== '--continue-on-error');
+const suiteArg = argv.find(arg => arg.startsWith('--suite=')) || (process.env.E2E_JOB_SUITE ? `--suite=${process.env.E2E_JOB_SUITE}` : null);
+const suiteName = suiteArg ? suiteArg.slice('--suite='.length) : (visualMode ? 'visual' : 'full');
+const forwardedArgs = argv.filter(
+  arg => arg !== '--visual' && arg !== '--continue-on-error' && !arg.startsWith('--suite='),
+);
 
 const isScopedRun = forwardedArgs.some(
   arg => arg.includes('.spec.') || arg.startsWith('--grep') || arg.startsWith('--project='),
@@ -100,23 +104,126 @@ function expandCombatSavesPhases(phases) {
   return out;
 }
 
-const FULL_SUITE_PHASES = expandCombatSavesPhases(
-  visualMode
-    ? [['--project=visual']]
-    : [
-      ['--project=chapter-journey', DEDICATED_SPECS.firstSession],
-      ['--project=chapter-journey', DEDICATED_SPECS.chapterOne],
-      ['--project=chapter-journey', DEDICATED_SPECS.defeatRecovery],
-      ['--project=chapter-journey', DEDICATED_SPECS.bellWarden],
-      // Natural UI journey — retries disabled (same failure would only burn budget).
-      ['--project=chapter-journey', DEDICATED_SPECS.chapterOneComplete, '--retries=0'],
-      ['--project=combat-saves'],
-      ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
-      ['--project=combat-screenshots', DEDICATED_SPECS.combatTiles320Screenshots],
-      ['--project=adventure-visuals', DEDICATED_SPECS.adventureChronicleScreenshots],
-      ['--project=e2e-smoke'],
-    ],
-);
+/** Job A — Critical gameplay UI journeys (real Mini App paths). */
+const CRITICAL_PHASES = [
+  ['--project=chapter-journey', DEDICATED_SPECS.firstSession],
+  ['--project=chapter-journey', DEDICATED_SPECS.chapterOne],
+  ['--project=chapter-journey', DEDICATED_SPECS.defeatRecovery],
+  ['--project=chapter-journey', DEDICATED_SPECS.bellWarden],
+  // Natural UI journey — retries disabled (same failure would only burn budget).
+  ['--project=chapter-journey', DEDICATED_SPECS.chapterOneComplete, '--retries=0'],
+];
+
+/** Job B — Gameplay regression (UI↔engine coupling without repeating Chapter One). */
+const REGRESSION_PHASES = expandCombatSavesPhases([
+  ['--project=combat-saves'],
+  ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/bandit-camp-skill.spec.ts'],
+]);
+
+/** Job C — Responsive layout usability 320–430. */
+const RESPONSIVE_PHASES = [
+  ['--project=e2e-smoke', 'e2e/play-layout.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/mobile-text-first.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/ac15-screenshots.spec.ts'],
+];
+
+/** Screenshot / visual QA specs (Job D) — not extended gameplay smoke. */
+const VISUAL_SMOKE_SPECS = [
+  'ac18-before-snapshot.spec.ts',
+  'ac18-character-screenshots.spec.ts',
+  'ac18-pr-screenshots.spec.ts',
+  'combat-p0a-spell-range-screenshots.spec.ts',
+  'combat-paralyzed-screenshots.spec.ts',
+  'combat-pr3-screenshots.spec.ts',
+  'combat-result-card-screenshots.spec.ts',
+  'combat-sprint-screenshots.spec.ts',
+  'combat-text-batch-2-screenshots.spec.ts',
+  'combat-v2-screenshots.spec.ts',
+  'loc-tvorba-screenshots.spec.ts',
+  'playtest-5-screenshots.spec.ts',
+  'playtest-6-screenshots.spec.ts',
+  'playtest-7-screenshots.spec.ts',
+  'text-batch-1-screenshots.spec.ts',
+];
+
+/** Job D — Visual screenshots (parallel; must not gate Critical). */
+const VISUAL_PHASES = [
+  ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
+  ['--project=combat-screenshots', DEDICATED_SPECS.combatTiles320Screenshots],
+  ['--project=adventure-visuals', DEDICATED_SPECS.adventureChronicleScreenshots],
+  ...VISUAL_SMOKE_SPECS.map(name => ['--project=e2e-smoke', `e2e/${name}`]),
+  ['--project=visual'],
+];
+
+/** Specs owned by other suites — excluded from extended smoke batch. */
+const SMOKE_OWNED_ELSEWHERE = new Set([
+  'cellar-panel-puzzle.spec.ts',
+  'inventory-gameplay.spec.ts',
+  'playtest-4-action-retry.spec.ts',
+  'combat-flee-failed-turn.spec.ts',
+  'bandit-camp-skill.spec.ts',
+  'play-layout.spec.ts',
+  'mobile-text-first.spec.ts',
+  'ac15-screenshots.spec.ts',
+  ...VISUAL_SMOKE_SPECS,
+]);
+
+function listSmokeSpecs() {
+  const dedicatedBasenames = new Set([
+    ...Object.values(DEDICATED_SPECS).map(s => basename(s)),
+    'visual-baseline.spec.ts',
+    ...SMOKE_OWNED_ELSEWHERE,
+  ]);
+  return readdirSync(join(frontendRoot, 'e2e'))
+    .filter(name => name.endsWith('.spec.ts') && !dedicatedBasenames.has(name))
+    .sort();
+}
+
+/** Job E — Extended smoke leftovers (not sole coverage of critical paths). */
+function extendedSmokePhases() {
+  const leftovers = listSmokeSpecs();
+  if (leftovers.length === 0) return [];
+  // Chunk so Windows argv / phase budgets stay sane.
+  const chunkSize = 6;
+  const phases = [];
+  for (let i = 0; i < leftovers.length; i += chunkSize) {
+    phases.push([
+      '--project=e2e-smoke',
+      ...leftovers.slice(i, i + chunkSize).map(name => `e2e/${name}`),
+    ]);
+  }
+  return phases;
+}
+
+const EXTENDED_PHASES = extendedSmokePhases();
+
+const SUITE_PHASES = {
+  critical: CRITICAL_PHASES,
+  regression: REGRESSION_PHASES,
+  responsive: RESPONSIVE_PHASES,
+  // `--visual` alone = baseline only; `--suite=visual` = combat + adventure + baseline.
+  visual: visualMode && !suiteArg ? [['--project=visual']] : VISUAL_PHASES,
+  extended: EXTENDED_PHASES,
+  full: [
+    ...CRITICAL_PHASES,
+    ...REGRESSION_PHASES,
+    ...RESPONSIVE_PHASES,
+    ...VISUAL_PHASES.filter(phase => !phase.includes('--project=visual')),
+    ...EXTENDED_PHASES,
+  ],
+};
+
+if (!SUITE_PHASES[suiteName] && !isScopedRun) {
+  throw new Error(
+    `[e2e] Unknown suite "${suiteName}". Expected one of: ${Object.keys(SUITE_PHASES).join(', ')}`,
+  );
+}
+
+const FULL_SUITE_PHASES = SUITE_PHASES[suiteName] || CRITICAL_PHASES;
 
 function phaseTimeoutMs(phaseArgs) {
   const specs = phaseArgs.filter(arg => arg.includes('.spec.'));
@@ -138,16 +245,6 @@ function phaseSpecLabel(phaseArgs) {
   if (phaseArgs.includes('--project=e2e-smoke')) return listSmokeSpecs();
   if (phaseArgs.includes('--project=visual')) return ['visual-baseline.spec.ts'];
   return phaseArgs;
-}
-
-function listSmokeSpecs() {
-  const dedicatedBasenames = new Set([
-    ...Object.values(DEDICATED_SPECS).map(s => basename(s)),
-    'visual-baseline.spec.ts',
-  ]);
-  return readdirSync(join(frontendRoot, 'e2e'))
-    .filter(name => name.endsWith('.spec.ts') && !dedicatedBasenames.has(name))
-    .sort();
 }
 
 function assertNoDedicatedInSmoke(smokeSpecs) {
@@ -269,7 +366,9 @@ function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
         ...process.env,
         E2E_PYTHON: e2ePython,
         E2E_DATABASE_DIRECTORY: databaseDirectory,
-        ...(visualMode ? { E2E_SUITE: 'visual' } : {}),
+        // visual-baseline project is only registered when E2E_SUITE=visual; screenshot
+        // projects need the normal multi-project config (do not set for suite=visual wholesale).
+        ...(extraArgs.includes('--project=visual') ? { E2E_SUITE: 'visual' } : {}),
       },
       stdio: 'inherit',
       ...(process.platform === 'win32' ? {} : { detached: true }),
@@ -333,7 +432,7 @@ async function main() {
     : FULL_SUITE_PHASES.map(phase => [...phase, ...forwardedArgs.filter(a => !a.startsWith('--project='))]);
   const phases = expandCombatSavesPhases(rawPhases);
 
-  console.info(`[e2e] continue-on-error=${continueOnError ? 'yes' : 'no'} phases=${phases.length}`);
+  console.info(`[e2e] suite=${suiteName} continue-on-error=${continueOnError ? 'yes' : 'no'} phases=${phases.length}`);
   for (let i = 0; i < phases.length; i += 1) {
     const specs = phaseSpecLabel(phases[i]);
     const smokeBatch = phases[i].includes('--project=e2e-smoke')

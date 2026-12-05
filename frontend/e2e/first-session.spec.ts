@@ -28,7 +28,14 @@ test('first session: create → overview → travel chip → Caldus → explore'
   expect(characterId).toBeTruthy();
   const token = await apiTelegramToken(request, initData);
 
-  await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 20_000 });
+  // Play chrome heading (unique) + Scene Context card (place is a paragraph, not a heading).
+  await expect(page.getByRole('banner').getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({
+    timeout: 20_000,
+  });
+  const scene = page.getByTestId('adventure-scene-context');
+  await expect(scene).toBeVisible();
+  await expect(scene.locator('.adventure-scene-place')).toContainText(CELLAR_HEADING);
+  await expect(scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
   await waitForAdventureComposerReady(page);
 
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
@@ -45,10 +52,15 @@ test('first session: create → overview → travel chip → Caldus → explore'
   if (await lastBeat.count()) {
     await expect(lastBeat).toHaveCount(1);
   }
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible();
   await continueBtn.click();
-  await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('banner').getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({
+    timeout: 15_000,
+  });
+  await expect(page.getByTestId('adventure-scene-context').locator('.adventure-scene-place')).toContainText(
+    CELLAR_HEADING,
+  );
   await waitForAdventureComposerReady(page);
 
   const travelChip = page.locator('.suggested-actions-row button').filter({

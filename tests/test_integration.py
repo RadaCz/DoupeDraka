@@ -321,3 +321,4 @@ def test_e2e_fallen_hook_sets_hp_and_revive_works(setup_db, monkeypatch):
     body = revived.json()
     assert body["character"]["hp"] == 1
     assert body["gold_lost"] >= 1
+    assert body["character"].get("scene_package"), "revive must return ScenePackage for play UI"
