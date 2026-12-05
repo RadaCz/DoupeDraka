@@ -176,6 +176,61 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             scene_locations=("The Sunken Corridor", "The Underground River"),
         ),
     ),
+    (
+        "stalker_trail_found",
+        CampaignFact(
+            fact_id="challenge:corridor:stalker_trail_found",
+            kind="skill_challenge",
+            subject_id="mara",
+            predicate="hero_marked_stalker_trail",
+            object_value="flooded_corridor_stalker",
+            scene_locations=("The Sunken Corridor", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "corridor_stalker_spooked",
+        CampaignFact(
+            fact_id="challenge:corridor:stalker_spooked",
+            kind="skill_challenge",
+            subject_id="mara",
+            predicate="hero_rattled_by_corridor_stalker",
+            object_value="flooded_corridor_stalker",
+            scene_locations=("The Sunken Corridor",),
+        ),
+    ),
+    (
+        "river_acrobatics_crossed",
+        CampaignFact(
+            fact_id="challenge:river:acrobatics_crossed",
+            kind="skill_challenge",
+            subject_id="mara",
+            predicate="hero_balanced_ferry_crossing",
+            object_value="underground_river_crossing",
+            scene_locations=("The Sunken Corridor", "The Underground River", "The Forgotten Crypt"),
+        ),
+    ),
+    (
+        "river_acrobatics_slipped",
+        CampaignFact(
+            fact_id="challenge:river:acrobatics_slipped",
+            kind="skill_challenge",
+            subject_id="mara",
+            predicate="hero_slipped_balancing_ferry",
+            object_value="underground_river_crossing",
+            scene_locations=("The Sunken Corridor", "The Underground River"),
+        ),
+    ),
+    (
+        "river_shard_parted",
+        CampaignFact(
+            fact_id="challenge:river:echo_shard_parted",
+            kind="skill_challenge",
+            subject_id="mara",
+            predicate="hero_parted_river_with_echo_shard",
+            object_value="underground_river_crossing",
+            scene_locations=("The Sunken Corridor", "The Underground River", "The Forgotten Crypt"),
+        ),
+    ),
 )
 
 _NPC_HOME: dict[str, str] = {
@@ -199,6 +254,21 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "challenge:river:ferry_chain_slipped": (
         "The ferry chain slipped when you tried to secure it — Mara noticed your wet boots."
+    ),
+    "challenge:corridor:stalker_trail_found": (
+        "You marked the flooded stalker's trail toward the shrine — Mara knows you faced it."
+    ),
+    "challenge:corridor:stalker_spooked": (
+        "The corridor stalker rattled you once — Mara can read that tension."
+    ),
+    "challenge:river:acrobatics_crossed": (
+        "You balanced across the Underground River ferry chain without lashing it down."
+    ),
+    "challenge:river:acrobatics_slipped": (
+        "You slipped while balancing the ferry chain — the current still waits."
+    ),
+    "challenge:river:echo_shard_parted": (
+        "You spent an Echo shard parting the Underground River — Mara knows that cost."
     ),
 }
 

@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.engine.chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS, FLAG_WARDEN_BELL_WEAKNESS
+from app.engine.chapter_one_prep import (
+    ECHO_SHARD_LABEL,
+    FLAG_VAULT_BRIEFED_BANDITS,
+    FLAG_WARDEN_BELL_WEAKNESS,
+)
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.discoveries import (
     FLAG_RIVER_CHAIN_SECURED,
@@ -12,6 +16,11 @@ from app.engine.discoveries import (
     clue_flag,
     location_slug,
     track_flag,
+)
+from app.engine.waterway_arc import (
+    FLAG_STALKER_TRAIL_FOUND,
+    river_crossing_complete,
+    stalker_challenge_resolved,
 )
 from app.engine.locations import LOCATIONS
 from app.engine.models import CharacterState
@@ -405,22 +414,53 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
-        elif not flags.get(FLAG_RIVER_CHAIN_SECURED):
-            out.append(
-                interaction_to_dict(
-                    interaction_id="corridor.follow_waterway",
-                    label="Follow the waterway to the Underground River",
-                    category="travel",
-                    suggested_action_text="travel to The Underground River",
-                    preconditions={
-                        "quest_flags_any": ["mara_warned", "heard_waterway_danger"],
-                        "quest_flags_absent": [FLAG_RIVER_CHAIN_SECURED],
-                        "not_in_combat": True,
-                    },
-                    resolution={"type": "engine_intent", "intent_kind": "travel"},
-                    outcomes_summary="Follow Mara's warning downstream to the broken ferry.",
+        else:
+            if not stalker_challenge_resolved(flags):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="corridor.face_stalker",
+                        label="Listen for the waterway stalker",
+                        category="investigate",
+                        suggested_action_text="listen for the waterway stalker",
+                        preconditions={
+                            "quest_flags_any": ["mara_warned", "heard_waterway_danger"],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "waterway_arc.try_corridor_stalker"},
+                        requires_roll=True,
+                        outcomes_summary="DEX save DC 13; failure deals 1d4 and rattles you once.",
+                    )
                 )
-            )
+            elif flags.get(FLAG_STALKER_TRAIL_FOUND):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="corridor.follow_stalker_trail",
+                        label="Follow the stalker's trail toward the shrine",
+                        category="travel",
+                        suggested_action_text="travel to The Shrine of the Forgotten",
+                        preconditions={
+                            "quest_flags_required": [FLAG_STALKER_TRAIL_FOUND],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary="The wet trail leads to the shrine doors.",
+                    )
+                )
+            if not river_crossing_complete(flags):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="corridor.follow_waterway",
+                        label="Follow the waterway to the Underground River",
+                        category="travel",
+                        suggested_action_text="travel to The Underground River",
+                        preconditions={
+                            "quest_flags_any": ["mara_warned", "heard_waterway_danger"],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary="Follow Mara's warning downstream to the broken ferry.",
+                    )
+                )
         out.append(_survey_ix(loc))
 
     elif loc == RIVER:
@@ -437,7 +477,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
-        elif not flags.get(FLAG_RIVER_CHAIN_SECURED):
+        elif not river_crossing_complete(flags):
             out.append(
                 interaction_to_dict(
                     interaction_id="river.secure_chain",
@@ -450,22 +490,49 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
                     requires_roll=True,
-                    outcomes_summary=f"Athletics DC 13; failure is slippery but does not start combat.",
+                    outcomes_summary="Athletics DC 13; failure is slippery but does not start combat.",
                 )
             )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="river.balance_chain",
+                    label="Carefully balance along the chain",
+                    category="investigate",
+                    suggested_action_text="carefully balance along the ferry chain",
+                    preconditions={
+                        "quest_flags_required": [clue_key],
+                        "not_in_combat": True,
+                    },
+                    resolution={"type": "handler", "handler": "waterway_arc.try_river_acrobatics_cross"},
+                    requires_roll=True,
+                    outcomes_summary="Acrobatics DC 14; failure deals 1d6, no combat, retry allowed.",
+                )
+            )
+            if any(item.casefold() == ECHO_SHARD_LABEL.casefold() for item in character.inventory):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.use_echo_shard",
+                        label="Part the water with the Echo shard",
+                        category="investigate",
+                        suggested_action_text="use the Echo shard to part the water",
+                        preconditions={
+                            "quest_flags_required": [clue_key],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "waterway_arc.try_river_echo_shard"},
+                        outcomes_summary="Consumes the Echo shard; opens the crypt-side crossing.",
+                    )
+                )
         else:
             out.append(
                 interaction_to_dict(
                     interaction_id="river.travel_crypt",
-                    label="Take the secured ferry toward the Forgotten Crypt",
+                    label="Take the river crossing toward the Forgotten Crypt",
                     category="travel",
                     suggested_action_text="travel to The Forgotten Crypt",
-                    preconditions={
-                        "quest_flags_required": [FLAG_RIVER_CHAIN_SECURED],
-                        "not_in_combat": True,
-                    },
+                    preconditions={"not_in_combat": True},
                     resolution={"type": "engine_intent", "intent_kind": "travel"},
-                    outcomes_summary="The lashed ferry line makes the crypt route usable.",
+                    outcomes_summary="A successful approach makes the crypt route usable.",
                 )
             )
         out.append(_survey_ix(loc))
@@ -606,16 +673,20 @@ def build_description_facts(character: CharacterState) -> list[str]:
         facts.append("Mara keeps a lantern moving along the flooded stones.")
         if flags.get(track_flag(location_slug(CORRIDOR))):
             facts.append("Wet footprints lead toward the shrine doors.")
-        if flags.get(FLAG_RIVER_CHAIN_SECURED):
+        if flags.get(FLAG_STALKER_TRAIL_FOUND):
+            facts.append("You marked the flooded stalker's trail racing toward the shrine.")
+        elif flags.get("corridor_stalker_spooked") or flags.get("_corridor_stalker_spook_consumed"):
+            facts.append("The flooded stalker already rattled you once in this corridor.")
+        if river_crossing_complete(flags):
             facts.append(
-                "Mara knows the Underground River ferry holds — the waterway warning is answered."
+                "Mara knows the Underground River crossing is open — the waterway warning is answered."
             )
         elif flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             facts.append(
                 "Something dangerous follows the waterway toward the Underground River."
             )
-            if flags.get(FLAG_RIVER_CHAIN_SLIPPED):
-                facts.append("The ferry chain already slipped once — Mara is waiting for news.")
+            if flags.get(FLAG_RIVER_CHAIN_SLIPPED) or flags.get("river_acrobatics_slipped"):
+                facts.append("The ferry already fought you once — Mara is waiting for news.")
     elif character.location == SHRINE:
         if flags.get("bell_quest_complete"):
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
@@ -648,8 +719,12 @@ def build_description_facts(character: CharacterState) -> list[str]:
     elif character.location == RIVER:
         if flags.get(FLAG_RIVER_CHAIN_SECURED):
             facts.append("The ferry chain is lashed to the stone despite the current.")
-        elif flags.get(FLAG_RIVER_CHAIN_SLIPPED):
-            facts.append("The wet chain slipped once — it still needs a secure knot.")
+        elif flags.get("river_shard_parted"):
+            facts.append("An Echo shard's silence still lingers over the parted current.")
+        elif flags.get("river_acrobatics_crossed"):
+            facts.append("You already balanced across these slick ferry links.")
+        elif flags.get(FLAG_RIVER_CHAIN_SLIPPED) or flags.get("river_acrobatics_slipped"):
+            facts.append("The wet chain fought you once — another approach may still work.")
         elif flags.get(clue_flag(location_slug(RIVER))):
             facts.append("A broken ferry chain drags in the black water.")
     elif character.location == PIT:
@@ -686,8 +761,8 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             {
                 "object_id": "river_ferry_chain",
                 "label": "Broken ferry chain",
-                "inspectable": not flags.get(FLAG_RIVER_CHAIN_SECURED),
-                "state": "secured" if flags.get(FLAG_RIVER_CHAIN_SECURED) else "broken",
+                "inspectable": not river_crossing_complete(flags),
+                "state": "secured" if river_crossing_complete(flags) else "broken",
             }
         )
     elif loc == VAULT and flags.get(VAULT_HAZARD_FLAG):
@@ -744,13 +819,25 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     "summary": "Forcing the panel may alert nearby threats on your next explore.",
                 }
             )
-    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not flags.get(
-        FLAG_RIVER_CHAIN_SECURED
+    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_crossing_complete(
+        flags
     ):
         risks.append(
             {
                 "risk_id": "river_chain_slip",
-                "summary": f"Securing the chain requires Athletics DC 13; a slip is wet and dangerous.",
+                "summary": (
+                    "Athletics DC 13 to secure, Acrobatics DC 14 to balance, "
+                    "or spend an Echo shard — slips hurt but do not start combat."
+                ),
+            }
+        )
+    elif loc == CORRIDOR and (
+        flags.get("mara_warned") or flags.get("heard_waterway_danger")
+    ) and not stalker_challenge_resolved(flags):
+        risks.append(
+            {
+                "risk_id": "corridor_stalker",
+                "summary": "Listening for the stalker triggers a DEX save DC 13 (1d4 on failure).",
             }
         )
     elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
@@ -795,8 +882,10 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "talk_available": True,
                 "talk_action_hint": (
                     "talk to Mara about the river crossing"
-                    if character.quest_flags.get(FLAG_RIVER_CHAIN_SECURED)
+                    if river_crossing_complete(character.quest_flags)
                     or character.quest_flags.get(FLAG_RIVER_CHAIN_SLIPPED)
+                    or character.quest_flags.get("river_acrobatics_slipped")
+                    or stalker_challenge_resolved(character.quest_flags)
                     else "talk to Mara"
                 ),
             }

@@ -32,7 +32,7 @@
 | **DM-3 — Structured Campaign Memory** | Stable `campaign_facts`, CharacterState persistence, event provenance, ScenePackage/dossier/narrator recall — **IMPLEMENTED** (`991ce85` and related). Lite NPC talk remains **flag-driven templates** (does not iterate every recall fact). |
 | **DM-4 — Exploration continuity (milestone)** | **NOT COMPLETE** — broader revisit/agency work remains (generic D6 still runs after one-shots). |
 | **DM-4.1 — Mara Waterway Thread** | Warn → Corridor guidance → River ferry secure → Mara acknowledgement — **IMPLEMENTED** (`617c8ac`). One vertical slice, not the whole DM-4 milestone. |
-| **DM-4.2 — Waterway Arc Completion** | **PROPOSED, NOT IMPLEMENTED** — see Roadmap / AE design. |
+| **DM-4.2 — Waterway Arc Completion** | Corridor stalker + River Acrobatics/Echo-shard alternatives — **IMPLEMENTED** (local / pending commit; see AE design §13). |
 | **GEN-1 — Seed-based generation** | Persistent `CampaignBlueprint` / procedural adventures — **NOT IMPLEMENTED** |
 
 **Boundaries (unchanged):** engine owns mechanics and persisted state; ScenePackage is read-only context; Lite interpreter stays offline; Normal uses configured provider + existing billing contract. This is **not** a fully autonomous AI Dungeon Master.
@@ -63,7 +63,7 @@ Player journey: Mara warning → Corridor `follow_waterway` chip → Underground
 
 - Campaign facts recorded for warning / slip / secure transitions.
 - **No new map edge** and **no hard travel gate** on Crypt↔River (`travel_allowed` unchanged).
-- Alternative crossings (DEX/Acrobatics, Echo shard at river, etc.) — **NOT IMPLEMENTED**.
+- Alternative crossings: Acrobatics DC 14 + Echo shard consume — **IMPLEMENTED** (DM-4.2); Athletics path retained.
 
 ## Verification layers (do not conflate)
 
@@ -105,4 +105,4 @@ Sprint acceptance reports under `docs/SPRINT_*`, the original AE audit baseline 
 1. Confirm Railway deploy SHA matches intended `main` commit (dashboard / deploy hook).
 2. Physical WebView QA when validating Telegram UX ([`SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
 3. Pilot playtest (3–5), then cohort 10–15.
-4. Proposed gameplay next: **DM-4.2 Waterway Arc Completion** (not started) — then remaining DM-4 exploration continuity; **do not** start GEN-1 until authorized.
+4. Next gameplay: remaining **DM-4** exploration continuity (D6 revisit loop); **do not** start GEN-1 until authorized.

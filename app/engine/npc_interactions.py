@@ -54,20 +54,58 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
 def _mara_waterway_outcome_lines(flags: dict[str, bool]) -> list[str]:
     """State-aware Mara lines after the player has already heard her warning."""
     from .discoveries import FLAG_RIVER_CHAIN_SECURED, FLAG_RIVER_CHAIN_SLIPPED
+    from .waterway_arc import (
+        FLAG_CORRIDOR_STALKER_SPOOKED,
+        FLAG_RIVER_ACROBATICS_CROSSED,
+        FLAG_RIVER_ACROBATICS_SLIPPED,
+        FLAG_RIVER_SHARD_PARTED,
+        FLAG_STALKER_TRAIL_FOUND,
+        river_crossing_complete,
+    )
 
+    lines: list[str] = []
     if flags.get(FLAG_RIVER_CHAIN_SECURED):
-        return [
+        lines.append(
             "Mara's lantern dips toward the black water. "
-            "She heard the ferry line hold — the Underground River crossing is yours to use toward the Forgotten Crypt.",
-        ]
-    if flags.get(FLAG_RIVER_CHAIN_SLIPPED):
-        return [
+            "She heard the ferry line hold — the Underground River crossing is yours to use toward the Forgotten Crypt."
+        )
+    elif flags.get(FLAG_RIVER_SHARD_PARTED):
+        lines.append(
+            "Mara eyes the empty place at your belt where an Echo shard once hung. "
+            "She knows you parted the river with that resonance — costly, but the crypt side is open."
+        )
+    elif flags.get(FLAG_RIVER_ACROBATICS_CROSSED):
+        lines.append(
+            "Mara notes you are still mostly dry. "
+            "She knows you balanced the ferry chain rather than lashing it — the crypt route is still open to you."
+        )
+    elif flags.get(FLAG_RIVER_CHAIN_SLIPPED) or flags.get(FLAG_RIVER_ACROBATICS_SLIPPED):
+        lines.append(
             "Mara glances at your wet boots. "
-            "She knows the ferry chain still fought you — the current will not wait forever for another try.",
+            "She knows the ferry still fought you — try securing it, balancing the links, or another approach."
+        )
+
+    if flags.get(FLAG_STALKER_TRAIL_FOUND):
+        lines.append(
+            "She also saw you mark the stalker's trail toward the shrine — that disturbance will not fool you twice."
+        )
+    elif flags.get(FLAG_CORRIDOR_STALKER_SPOOKED) or flags.get("_corridor_stalker_spook_consumed"):
+        lines.append(
+            "She can tell the flooded stalker rattled you once — stay sharp if something springs in this corridor."
+        )
+
+    if lines:
+        return lines
+
+    if river_crossing_complete(flags):
+        return [
+            "Mara's lantern dips toward the black water. The Underground River crossing is already yours.",
         ]
+
     return [
         "Mara adjusts her lantern. She already warned you about the waterway.",
-        "If you mean to face what follows the current, follow it into the Underground River and secure the broken ferry.",
+        "Listen for the stalker in this corridor, or follow the current to the Underground River — "
+        "secure the ferry, balance the chain, or spend an Echo shard if you carry one.",
     ]
 
 

@@ -25,7 +25,7 @@
 | DM-3 Structured Campaign Memory | `991ce85` | **Shipped** (Lite NPC talk remains flag templates) |
 | DM-4 Exploration continuity | — | **Incomplete** (D6 fallback remains) |
 | DM-4.1 Mara Waterway Thread | `617c8ac` | **Shipped** (vertical slice; not full DM-4) |
-| DM-4.2 Waterway Arc Completion | — | **Proposed, not implemented** |
+| DM-4.2 Waterway Arc Completion | (pending commit) | **Shipped** — stalker + Acrobatics/Echo river paths |
 | GEN-1 Seed-based generation | — | **Not implemented** (`CampaignBlueprint` absent) |
 
 ---

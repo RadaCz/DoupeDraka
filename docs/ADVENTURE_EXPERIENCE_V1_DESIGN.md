@@ -37,7 +37,7 @@
 
 | P1 change | Engine | Player effect |
 |-----------|--------|----------------|
-| **Waterway hazard once** | Pattern `try_vault_hazard`: CON or DEX save on `listen` after `heard_waterway_danger` | Failure: 1d4 damage + `corridor_stalker_spooked` (disadvantage on next D6=1 encounter only). Success: `stalker_trail_found` → UI chip “Follow the disturbance toward the shrine”. **Still planned (D7).** |
+| **Waterway hazard once (DM-4.2)** | `waterway_arc.try_corridor_stalker` (DEX save DC 13) | Failure: 1d4 + `corridor_stalker_spooked` (consumed on next corridor D6=1 → first attack disadv). Success: `stalker_trail_found` → shrine trail chip. **Implemented.** |
 | **Mara waterway thread (DM-4.1)** | `npc_interactions` + ScenePackage | Warning → `corridor.follow_waterway` → River challenge → Mara acknowledges secured/slipped. **Implemented.** |
 | **Mara branch** | `resolve_npc_talk` | If `bandit_shrine_evidence`, Mara mentions bandits using the corridor — **does not spawn fight**. **Implemented.** |
 
@@ -115,7 +115,7 @@
 | P0 change | Engine | Player effect |
 |-----------|--------|----------------|
 | **Crossing challenge** | New `try_river_crossing` called like `try_skill_challenge` | After clue or Hermit bg: (A) Athletics DC 13 wade; (B) DEX DC 14 balance on chain; (C) use **rope** (future) or **Echo shard** resonance to part water — **C** only if shard held. Failure: 1d6 damage + washed to Cellar **or** stay with ½ HP (pick one in implementation). Success: `river_crossed_safely` → faster travel chip to Crypt. |
-| **Shipped path (Pass 1B + DM-4.1)** | `try_river_chain_secure` | Single Athletics DC 13 secure after chain inspect; fail slips once (no combat); success → `river_chain_secured` + Crypt travel chip + Mara acknowledgement. Multi-path wade/DEX/shard **still planned**. |
+| **Shipped paths (Pass 1B + DM-4.1 + DM-4.2)** | `try_river_chain_secure` / `try_river_acrobatics_cross` / `try_river_echo_shard` | Athletics DC 13 secure; Acrobatics DC 14 balance (1d6 fail); Echo shard consume to part water. Any success → Crypt travel chip + Mara acknowledgement. No new map gate. |
 
 ---
 
@@ -331,8 +331,8 @@ Reason: Smallest diff, immediately makes **choices feel real**, uses existing mo
 | Success payoff (secured ferry → Crypt travel chip) | **Implemented** | `river.travel_crypt`; Mara + ScenePackage acknowledge |
 | Mara return acknowledgement of secured / slipped | **Implemented** | Engine talk lines from authoritative flags |
 | Campaign Memory facts for river outcomes | **Implemented** | `challenge:river:ferry_chain_*` via existing schema |
-| Corridor waterway save (D7 stalker hazard) | **Still planned** | Optional CON/DEX once — not in DM-4.1 |
-| Multi-path river crossing (wade / balance / shard) | **Partial / superseded** | Design §2.9 broader options; Pass 1B + DM-4.1 ship single Athletics chain path |
+| Corridor waterway save (D7 stalker hazard) | **Implemented (DM-4.2)** | DEX save DC 13; 1d4 + bounded spook on fail |
+| Multi-path river crossing (balance / shard) | **Implemented (DM-4.2)** | Acrobatics DC 14 + Echo shard consume; Athletics path retained |
 
 ### Shipped AE / chapter depth (summary vs application feature baseline; see REPO_STATUS_CURRENT)
 
@@ -344,34 +344,16 @@ Reason: Smallest diff, immediately makes **choices feel real**, uses existing mo
 | D4 Bandit moral potion + Nib price | **Implemented** |
 | D5 River Athletics ferry path | **Implemented** (single path) |
 | D6 Cellar panel multi-path | **Implemented** |
-| D7 Corridor stalker hazard | **Not implemented** (candidate DM-4.2) |
+| D7 Corridor stalker hazard | **Implemented (DM-4.2)** |
 | D8 Nib ledger bargain | **Implemented** |
-| Broader multi-path river (DEX/shard) | **Not implemented** (candidate DM-4.2) |
+| Broader multi-path river (DEX/shard) | **Implemented (DM-4.2)** — Acrobatics + Echo shard; no rope/wade |
 
 ---
 
-## 13. Proposed next — DM-4.2 Waterway Arc Completion (NOT IMPLEMENTED)
+## 13. DM-4.2 Waterway Arc Completion — **IMPLEMENTED** (engine + tests)
 
-**Objective:** finish the Corridor/River adventure thread as a coherent player-facing experience.
+Shipped in `app/engine/waterway_arc.py` with ScenePackage/aliases/Mara/Campaign Memory wiring.
 
-**Candidate scope:**
-
-- Corridor Stalker one-time challenge/payoff from the existing waterway warning (D7)
-- Meaningful alternative approaches to the River challenge; Athletics ferry-chain remains valid
-- Investigate DEX/Acrobatics and Echo shard approaches
-- Persistent, truthful outcomes; Mara return dialogue reflects actual outcome
-- Context-sensitive ScenePackage chips; Lite and Normal use identical authoritative engine state
-
-**Acceptance criteria (proposed):**
-
-1. After Mara warning, Corridor offers a stalker/waterway beat that sets a persistent flag used later.
-2. At the River, at least one non-Athletics approach can secure/cross with its own success/fail persistence.
-3. Failed attempts remain retryable where designed; success cannot be undone.
-4. Mara never claims success when the chain/crossing was not secured.
-5. ScenePackage chips appear/disappear with prerequisites; no new hard map gate unless explicitly approved.
-6. Focused tests cover success, fail, retry, reload, and Mara acknowledgement for each approach.
-7. Generic D6 exploration remains available after focused content — not silently removed.
-
-**Also remaining under DM-4 (broader):** exploration continuity after one-time discoveries; revisits still fall back to generic D6.
+**Remaining under broader DM-4:** exploration continuity after one-time discoveries; revisits still fall back to generic D6.
 
 *Do not start DM-5 or GEN-1 from this document alone — requires explicit authorization.*

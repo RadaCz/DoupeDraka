@@ -8,7 +8,7 @@
 - **Git `main` HEAD:** `67348f0239d24c30dc1e2dace860e2f28a948a4a` — documentation-only rebaseline.
 - **Application feature baseline:** `617c8ac385b9669630d2c568e52cd52a6b4709f7` — DM-4.1 Mara waterway; application CI **[47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761)** 6/6 SUCCESS.
 - **Documentation commit CI:** [47490036399](https://github.com/RadaCz/DoupeDraka/actions/runs/47490036399) @ `67348f0` — **not verified green** at last check (run still in progress).
-- **Adventure Director on `main`:** DM-1 → DM-1.1 → DM-2A → DM-2B → **DM-3 Campaign Memory** → **DM-4.1 Mara waterway** shipped. **DM-4** (full exploration continuity) **not complete**. **DM-4.2** proposed. **GEN-1** (`CampaignBlueprint`) **not implemented**.
+- **Adventure Director on `main`:** DM-1 → DM-1.1 → DM-2A → DM-2B → **DM-3 Campaign Memory** → **DM-4.1** → **DM-4.2 Waterway Arc** (stalker + multi-path river) shipped locally pending commit. **DM-4** (full exploration continuity) **not complete**. **GEN-1** (`CampaignBlueprint`) **not implemented**.
 - **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified** — confirm in Railway. Optional self-hosted path: [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
 - **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** — separate from Playwright; **not** a blocker for ordinary local development ([`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
 - **Alembic head:** **`v006`** on `main`. **Billing Sprint 37.4** (`billing_settlement`) **deferred**.
@@ -57,7 +57,7 @@ Do not conflate resources:
 2. **Fyzické Telegram WebView QA** Android + iOS when validating launcher UX (`docs/TELEGRAM_MOBILE_QA_V1.md`) — not required for everyday local dev.
 3. Closed beta playtest (10–15 players, Czech UI, Lite default) after deploy + device PASS.
 4. Ship from **`main`** (CI green on commit; device QA before closed beta sign-off).
-5. **Proposed next gameplay:** **DM-4.2 Waterway Arc Completion** (Corridor stalker, alternative River approaches) — then remaining **DM-4** exploration continuity. **GEN-1** only after explicit authorization.
+5. **Next gameplay:** remaining **DM-4** exploration continuity after one-shots (D6 revisit loop). **GEN-1** only after explicit authorization.
 6. Campaign depth after chapter one: optional sites polish, longer routes, balance (30+ minutes).
 7. OpenRouter provider and re-enable Pro tier only with a real adapter (**Pro NOT AVAILABLE** in API/UI today).
 8. Real-money payments **NOT ENABLED**; multiplayer and Redis remain deferred.

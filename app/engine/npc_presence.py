@@ -118,12 +118,28 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
             facts_when_all=(
                 (("mara_warned",), ("Already warned the hero about the flooded stalker.",)),
                 (
+                    ("stalker_trail_found",),
+                    ("Knows the hero marked the corridor stalker's trail toward the shrine.",),
+                ),
+                (
+                    ("corridor_stalker_spooked",),
+                    ("Knows the corridor stalker rattled the hero once.",),
+                ),
+                (
                     ("river_chain_secured",),
                     ("Knows the hero secured the Underground River ferry chain.",),
                 ),
                 (
                     ("river_chain_slipped",),
                     ("Knows the hero failed once while securing the ferry chain.",),
+                ),
+                (
+                    ("river_acrobatics_crossed",),
+                    ("Knows the hero balanced across the ferry chain.",),
+                ),
+                (
+                    ("river_shard_parted",),
+                    ("Knows the hero spent an Echo shard parting the river.",),
                 ),
                 (
                     ("bandit_shrine_evidence",),
@@ -156,10 +172,16 @@ def _relationship_to_hero(npc_id: str, flags: dict[str, bool]) -> str:
                 return "Defensive; avoids the bell topic unless pressed."
             return "Indifferent merchant until given a reason to talk."
         case "mara":
-            if flags.get("river_chain_secured"):
-                return "Respectful; trusts the hero who secured the river crossing."
-            if flags.get("river_chain_slipped"):
-                return "Watchful; knows the hero nearly lost the ferry chain to the current."
+            if flags.get("river_chain_secured") or flags.get("river_acrobatics_crossed") or flags.get(
+                "river_shard_parted"
+            ):
+                return "Respectful; trusts the hero who opened the river crossing."
+            if flags.get("river_chain_slipped") or flags.get("river_acrobatics_slipped"):
+                return "Watchful; knows the hero nearly lost footing on the ferry."
+            if flags.get("stalker_trail_found"):
+                return "Impressed; the hero faced the corridor stalker and marked its trail."
+            if flags.get("corridor_stalker_spooked") or flags.get("_corridor_stalker_spook_consumed"):
+                return "Concerned; the corridor stalker rattled the hero."
             if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
                 return "Cautious; waiting to see if the hero follows the waterway warning."
             return "Neutral; shares warnings freely, owes no favors."

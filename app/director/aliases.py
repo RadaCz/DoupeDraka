@@ -148,10 +148,32 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.face_stalker",
+        (
+            re.compile(r"listen for the waterway stalker", re.I),
+            re.compile(
+                r"(?:poslouch|listen|face|naslouchej|čel|cel).{0,32}"
+                r"(?:stalker|pronásledovatel|pronasledovatel|disturbance|stopě|stope)",
+                re.I,
+            ),
+            re.compile(r"face the waterway stalker", re.I),
+        ),
+    ),
+    (
+        "corridor.follow_stalker_trail",
+        (
+            re.compile(r"travel to The Shrine of the Forgotten", re.I),
+            re.compile(
+                r"(?:follow|sleduj).{0,32}(?:stalker|trail|stop).{0,40}(?:shrine|svatyn)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "corridor.listen_water",
         (
-            re.compile(r"(?:poslouch|listen).{0,24}(?:water|vodu|waterway)", re.I),
-            re.compile(r"listen to the water", re.I),
+            re.compile(r"listen to the water\b", re.I),
+            re.compile(r"(?:poslouch|listen).{0,24}(?:water|vodu)(?!way stalker)", re.I),
         ),
     ),
     (
@@ -170,7 +192,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"travel to The Forgotten Crypt", re.I),
             re.compile(
-                r"(?:take|use|vezmi|použij|pouzij).{0,24}(?:ferry|secured|zajist).{0,40}"
+                r"(?:take|use|vezmi|použij|pouzij).{0,24}(?:ferry|secured|zajist|crossing|přechod|prechod).{0,40}"
                 r"(?:crypt|krypt)",
                 re.I,
             ),
@@ -226,6 +248,32 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"(?:zajist|secure|lash|tie).{0,32}(?:chain|řetěz|retez|ferry)", re.I),
             re.compile(r"secure the ferry chain", re.I),
+        ),
+    ),
+    (
+        "river.balance_chain",
+        (
+            re.compile(r"carefully balance along the ferry chain", re.I),
+            re.compile(
+                r"(?:balance|balanc|walk the chain|opatrn).{0,40}(?:chain|řetěz|retez|ferry)",
+                re.I,
+            ),
+            re.compile(r"(?:acrobatic|přehoup|prehoup).{0,32}(?:chain|ferry|řek|rek)", re.I),
+        ),
+    ),
+    (
+        "river.use_echo_shard",
+        (
+            re.compile(r"use the Echo shard to part the water", re.I),
+            re.compile(
+                r"(?:use|použij|pouzij|press|resonate).{0,32}(?:echo )?shard.{0,40}"
+                r"(?:water|river|part|vod)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:part|rozhrň|rozhrn).{0,24}(?:water|vod).{0,32}(?:echo )?shard",
+                re.I,
+            ),
         ),
     ),
     (

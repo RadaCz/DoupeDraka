@@ -164,10 +164,27 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
         )
 
     if loc == "The Sunken Corridor" and ("listen" in folded or "water" in folded or "mara" in folded):
+        # Defer to waterway_arc.try_corridor_stalker for the explicit stalker challenge phrasing.
+        stalker_cue = any(
+            token in folded
+            for token in (
+                "stalker",
+                "disturbance",
+                "waterway stalker",
+                "flooded stalker",
+                "something follows",
+                "pronásledovatel",
+                "pronasledovatel",
+            )
+        )
+        if stalker_cue:
+            return None
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
-            if flags.get(FLAG_RIVER_CHAIN_SECURED):
+            from .waterway_arc import river_crossing_complete
+
+            if river_crossing_complete(flags):
                 line = (
-                    "The waterway still murmurs, but the crossing below holds — you already secured the ferry chain."
+                    "The waterway still murmurs, but the crossing below is already open to you."
                 )
             elif flags.get(FLAG_RIVER_CHAIN_SLIPPED):
                 line = (
@@ -177,7 +194,7 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             else:
                 line = (
                     "The waterway still murmurs; Mara has already warned you what follows it. "
-                    "Follow the current into the Underground River if you mean to face the broken ferry."
+                    "Listen for the stalker here, or follow the current to the Underground River."
                 )
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         flags["mara_warned"] = True
@@ -291,18 +308,22 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
                 True,
                 costs_adventure_mana=False,
             )
-        if flags.get(FLAG_RIVER_CHAIN_SECURED):
-            return TurnResult(
-                action,
-                ["The ferry chain is lashed tight to the stones — the current tugs but cannot pull it free."],
-                False,
-                costs_adventure_mana=False,
-            )
+        from .waterway_arc import river_crossing_complete
+
+        if river_crossing_complete(flags):
+            if flags.get(FLAG_RIVER_CHAIN_SECURED):
+                line = "The ferry chain is lashed tight to the stones — the current tugs but cannot pull it free."
+            elif flags.get("river_shard_parted"):
+                line = "The water still remembers the Echo shard's silence — the crypt side stays reachable."
+            else:
+                line = "You already crossed these links — the crypt side remains open to you."
+            return TurnResult(action, [line], False, costs_adventure_mana=False)
         return TurnResult(
             action,
             [
                 "The broken chain vanishes into the black water. "
-                "Try to secure the far end before the current claims more of it.",
+                "You could secure the far end (Athletics), carefully balance along it (Acrobatics), "
+                "or — if you carry an Echo shard — resonate it to part the current.",
             ],
             False,
             costs_adventure_mana=False,
@@ -352,10 +373,19 @@ def try_river_chain_secure(
     slug = location_slug("The Underground River")
     if not flags.get(clue_flag(slug)):
         return None
+    from .waterway_arc import river_crossing_complete
+
     if flags.get(FLAG_RIVER_CHAIN_SECURED):
         return TurnResult(
             action,
             ["The ferry chain is already secured to the stone."],
+            False,
+            costs_adventure_mana=False,
+        )
+    if river_crossing_complete(flags):
+        return TurnResult(
+            action,
+            ["The crossing is already open; lashing the ferry again will not change it."],
             False,
             costs_adventure_mana=False,
         )

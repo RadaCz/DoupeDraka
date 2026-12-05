@@ -2024,6 +2024,9 @@ class GameEngine:
                 encounter_lines.append(
                     f"Exploration roll: {encounter_roll.total} on a six-sided die."
                 )
+            from .waterway_arc import consume_corridor_stalker_spook_on_encounter
+
+            spook_line = consume_corridor_stalker_spook_on_encounter(character)
             encounter_lines.extend(
                 [
                     f"An enemy appears: {monster.name} ({monster.hp} HP).",
@@ -2031,6 +2034,8 @@ class GameEngine:
                     *open_lines,
                 ]
             )
+            if spook_line:
+                encounter_lines.append(spook_line)
             return TurnResult(
                 action,
                 encounter_lines,
@@ -3023,6 +3028,24 @@ class GameEngine:
         river_chain = try_river_chain_secure(self, character, action)
         if river_chain is not None:
             return river_chain, monster
+
+        from .waterway_arc import (
+            try_corridor_stalker,
+            try_river_acrobatics_cross,
+            try_river_echo_shard,
+        )
+
+        river_acro = try_river_acrobatics_cross(self, character, action)
+        if river_acro is not None:
+            return river_acro, monster
+
+        river_shard = try_river_echo_shard(character, action)
+        if river_shard is not None:
+            return river_shard, monster
+
+        stalker = try_corridor_stalker(self, character, action)
+        if stalker is not None:
+            return stalker, monster
 
         from .skill_challenges import try_skill_challenge
 

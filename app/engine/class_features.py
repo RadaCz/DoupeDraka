@@ -645,14 +645,21 @@ def attack_advantage_roll(
     )
     from .conditions import player_attacks_with_disadvantage_from_conditions
 
+    from .waterway_arc import COMBAT_FLAG_STALKER_SPOOK_DISADV
+
+    stalker_spook = _combat_flag(character, COMBAT_FLAG_STALKER_SPOOK_DISADV)
     disadvantage = (
         _combat_flag(character, "attack_disadvantage")
+        or stalker_spook
         or range_disadvantage
         or player_attacks_with_disadvantage_from_conditions(character)
     )
     if advantage and disadvantage:
         advantage = False
         disadvantage = False
+        if stalker_spook:
+            character.combat_flags[COMBAT_FLAG_STALKER_SPOOK_DISADV] = False
+            stalker_spook = False
     from .models import RollResult
 
     if advantage:
@@ -683,7 +690,12 @@ def attack_advantage_roll(
             bonus,
             chosen.total,
         )
-        return combined, chosen.values[0], note + " (disadvantage)"
+        if stalker_spook:
+            character.combat_flags[COMBAT_FLAG_STALKER_SPOOK_DISADV] = False
+            note = note + " (disadvantage — corridor stalker)"
+        else:
+            note = note + " (disadvantage)"
+        return combined, chosen.values[0], note
     roll, note = engine._d20_check(character, bonus)
     return roll, roll.values[0], note
 

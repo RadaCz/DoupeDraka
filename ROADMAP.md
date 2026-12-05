@@ -13,7 +13,7 @@
 | DM-3 Structured Campaign Memory | `991ce85` | **DONE** — facts + provenance; Lite NPC talk remains flag templates |
 | DM-4 Exploration continuity (milestone) | — | **INCOMPLETE** — generic D6 still runs after one-shots |
 | DM-4.1 Mara Waterway Thread | `617c8ac` | **DONE** — vertical slice only; application CI [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
-| DM-4.2 Waterway Arc Completion | — | **PROPOSED, NOT IMPLEMENTED** |
+| DM-4.2 Waterway Arc Completion | (pending commit) | **DONE** — stalker + Acrobatics/Echo river paths; see AE design §13 |
 | GEN-1 Seed-based adventures | — | **NOT IMPLEMENTED** (`CampaignBlueprint` absent) |
 
 ### DM-4.2 — Waterway Arc Completion (PROPOSED)
