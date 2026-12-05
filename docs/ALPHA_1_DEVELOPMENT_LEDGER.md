@@ -7,62 +7,57 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `6cd521bf1a4115fbe6a1ad706b2bc3a199141487` — DM-4.3 |
-| **Shipped app feature commit** | `6cd521bf1a4115fbe6a1ad706b2bc3a199141487` — DM-4.3 |
-| **Working tree** | Uncommitted **DM-4.3.1** (+ Uncanny Dodge reaction slice) on top of tip |
-| **CI** | Run [47494639199](https://github.com/RadaCz/DoupeDraka/actions/runs/47494639199) for `6cd521b` was **in_progress** at ledger write — do not claim green until conclusion is SUCCESS |
+| **Git tip (committed)** | `8f0c79a092e223e4142456fc31a6413598e6c689` — DM-4.3.1 |
+| **Shipped app feature commit** | `8f0c79a` — DM-4.3.1 |
+| **Working tree** | Uncommitted **DM-4.3.2** (+ CI stale-test fix for crypt travel chips) |
+| **CI** | Run [47495541773](https://github.com/RadaCz/DoupeDraka/actions/runs/47495541773) for `8f0c79a` **failed** — stale `test_crypt_claimed_only_survey` expected survey-only; DM-4.3.1 correctly also offers `travel.to_underground_river`. Fixed in working tree (test renamed/updated). Do not claim CI green until a new push passes. |
 
 ## Completed player-visible capabilities (recent)
 
-- DM-1…DM-3: ScenePackage, living NPCs, structured campaign facts + provenance
-- DM-4.1: Mara waterway warn → River Athletics ferry → Mara ack
-- DM-4.2: Corridor Stalker (DEX DC 13); River Acrobatics DC 14; Echo shard river consume
-- **DM-4.3 (committed `6cd521b`):** exhausted-location continuity
-  - Authored revisit guidance when track+clue are spent
-  - Legal travel exits injected into ScenePackage; survey demoted when forward chips exist
-  - Random encounters on D6=1 retained
-  - Initial keyword negation guard before fallthrough handlers
-- **DM-4.3.1 (this batch, uncommitted):**
-  - Vault/Crypt/Shrine `build_ui_suggestions_all` merges specialized chips with catalog travel + demoted survey (no early return bypass)
-  - Keyword family gate: pure refusal → reject; refusal + alternate request → clarification; handlers also refuse locally (secure/shard/panel)
-  - **Uncanny Dodge** implemented as real reaction (Shield-window pattern): engine pending `uncanny_dodge_vs_attack`, halves damage, UI chip only in reaction window
+- DM-4.1 / DM-4.2 / DM-4.3: waterway arc, stalker, exhausted-location continuity
+- **DM-4.3.1 (committed `8f0c79a`):** Vault/Crypt/Shrine UI merge; keyword gate; Uncanny Dodge reaction window
+- **DM-4.3.2 (this batch, uncommitted):**
+  - Clause-aware keyword classification: same-family refuse+request → clarify; refusal-then-alternate → clarify; request-then-constraint → allow positive (handlers still block refused family)
+  - Uncanny damage beats keep rolled total and record `damage.applied` (halved, round down); structured `uncanny_dodge` reaction beat; frontend chips show applied damage
+  - Shield → Uncanny decline chain still applies damage once
+  - Stale ScenePackage crypt assertion updated to expect survey + travel after relic claim
 
 ## Important incomplete / broken
 
-- Broader DM-4: revisit can still roll encounters; guidance + travel chips reduce grind but do not eliminate danger loops
-- Uncanny Dodge: reaction UX wired; not fully playtested in live combat; MVP level cap may still gate Rogue L5 in char creation UI notes
-- Darkvision: data contract only
-- Physical Telegram WebView / player playtest / Normal billing smoke: **NOT VERIFIED**
-- GEN-1 CampaignBlueprint: not implemented
+- CI green for tip+DM-4.3.2 not yet proven on GitHub (failure on `8f0c79a` is understood and locally addressed)
+- Bandit moral choice / main-path clarity still the next player-visible priority (not started)
+- Uncanny live-combat playtest still pending
+- Darkvision / Destroy Undead: deferred until Bandit path reviewed
+- Physical Telegram WebView / billing smoke: **NOT VERIFIED**
 
 ## Highest-priority remaining work
 
-1. Commit/push DM-4.3.1 when approved; confirm CI for `6cd521b` then for the new tip
-2. Main-path clarity / moral refuse chips (Bandit) and any remaining survey-only dead ends
-3. Live combat playtest of Shield → Uncanny chain (casters who are also Rogues are rare; Rogue-only path is the primary case)
-4. Real player playtest after Railway SHA confirmed
+1. Commit/push DM-4.3.2 when approved; confirm new CI SUCCESS
+2. **Bandit moral choice and main-path clarity** — options, refusal, consequences, next objective
+3. Live combat smoke of Shield / Uncanny windows
 
 ## Decisions not to repeat
 
-- Do not reimplement DM-4.1 / DM-4.2 / DM-4.3 content
-- Do not remove D6 encounters entirely to “fix” continuity
-- Do not replace Vault/Crypt/Shrine specialized chips with generic-only interactions
-- Uncanny Dodge is a **reaction on hit**, not a player-turn Defend substitute — keep it reaction-window only
-- River Echo shard consumption vs Vault use is intentional competition
-- No GEN-1 without explicit authorization
-- No commit/push/deploy from autonomous agent without user request
+- Do not reimplement DM-4.3 / DM-4.3.1
+- Do not remove valid travel chips to satisfy stale survey-only assertions
+- Do not “fix” same-family contradiction by expanding a global keyword exception list
+- Uncanny remains reaction-on-hit only; structured beats must show applied damage
+- No Darkvision / Destroy Undead before Bandit path review
+- No commit/push/deploy without user request
 
-## Last verification (DM-4.3.1 batch — focused only)
+## Last verification (DM-4.3.2 CI-fix batch)
 
 ```text
-pytest tests/test_dm431_scenepackage_negation.py \
-  tests/test_dm431_uncanny_dodge.py \
-  tests/test_dm43_exploration_continuity.py \
-  tests/test_dm41_mara_waterway.py tests/test_dm42_waterway_arc.py \
-  tests/test_intent_negation.py tests/test_sprint33_reactive_spellcasting.py -q
-→ 66 passed
+Focused ScenePackage + DM-4.3.x / intent / combat:
+  113 passed
+
+Full backend: pytest tests -q
+  1348 passed, 2 skipped
+
+Vitest combatResolution + chips-followup:
+  12 passed
 
 git diff --check → clean
 ```
 
-Not run this batch: full pytest suite, full Vitest, Playwright E2E. Do not claim full regression success.
+GitHub CI for `8f0c79a` failed (stale crypt survey-only test). Local full backend suite is green with the updated assertion; remote CI green only after push of this batch.

@@ -55,4 +55,28 @@ describe('AC16-4 resolution chips', () => {
     expect(chips.some(c => c.label.includes(moveLabel))).toBe(true);
     expect(chips.some(c => c.label.includes('Štít seslán, OČ 19'))).toBe(true);
   });
+
+  it('shows Uncanny Dodge applied damage, not the unhalved roll', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'enemy',
+      attack_roll: { natural: 18, modifier: 4, total: 22 },
+      target_ac: 14,
+      outcome: 'hit',
+      damage: { total: 7, applied: 3, dice: '1d8' },
+    };
+    const chips = beatToChips(beat, 'cs');
+    expect(chips.some(c => c.label === 'poškození 3')).toBe(true);
+    expect(chips.some(c => c.label === 'poškození 7')).toBe(false);
+
+    const reaction: TurnResolutionBeat = {
+      kind: 'reaction',
+      name: 'uncanny_dodge',
+      used: true,
+      damage_rolled: 7,
+      damage_applied: 3,
+    };
+    expect(beatToChips(reaction, 'cs')[0]?.label).toContain('Neuvěřitelný úhyb');
+    expect(beatToChips(reaction, 'cs')[0]?.label).toContain('3');
+  });
 });

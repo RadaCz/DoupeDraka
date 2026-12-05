@@ -128,12 +128,17 @@ def test_crypt_inspect_then_investigate_stages():
     assert "crypt.inspect_sarcophagus" not in _ids(pkg2)
 
 
-def test_crypt_claimed_only_survey():
+def test_crypt_claimed_offers_survey_and_travel():
+    """After the relic is claimed, local crypt chips are gone but travel exits remain (DM-4.3.1)."""
     _, hero = _hero()
     hero.location = CRYPT
     hero.quest_flags["crypt_relic_claimed"] = True
     pkg = build_scene_package(hero)
-    assert _ids(pkg) == {"explore.survey"}
+    ids = _ids(pkg)
+    assert "explore.survey" in ids
+    assert "travel.to_underground_river" in ids
+    assert "crypt.inspect_sarcophagus" not in ids
+    assert "crypt.investigate_relic" not in ids
 
 
 def test_shrine_talk_before_bell_accepted():

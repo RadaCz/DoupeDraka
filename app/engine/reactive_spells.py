@@ -145,7 +145,8 @@ def apply_pending_attack_damage(
     pending: dict[str, Any],
     *,
     halve_damage: bool = False,
-) -> list[str]:
+) -> tuple[list[str], dict[str, int]]:
+    """Apply pending hit damage. Returns (events, {damage_rolled, damage_applied})."""
     from .conditions import player_paralyzed
     from .concentration import concentration_save_after_damage, end_concentration_if_incapacitated
 
@@ -170,7 +171,10 @@ def apply_pending_attack_damage(
                 label=label,
             )
         )
-        return [f"{name}'s {label} misses after your defenses (attack {attack_total} vs AC {ac})."]
+        return (
+            [f"{name}'s {label} misses after your defenses (attack {attack_total} vs AC {ac})."],
+            {"damage_rolled": 0, "damage_applied": 0},
+        )
 
     dice = str(pending["damage_dice"])
     bonus = int(pending.get("damage_bonus") or 0)
@@ -181,6 +185,7 @@ def apply_pending_attack_damage(
         critical = True
         events.append("Melee hit against a paralyzed foe — critical damage.")
     damage = engine.roll(dice, bonus, critical)
+    # 5e: Uncanny Dodge halves, round down.
     dealt = damage.total // 2 if halve_damage else damage.total
     character.hp = max(0, character.hp - dealt)
     engine._record_resolution_beat(
@@ -195,6 +200,7 @@ def apply_pending_attack_damage(
             monster=monster,
             label=label,
             outcome=attack_outcome(natural=natural, hit=True),
+            damage_applied=dealt if halve_damage else None,
         )
     )
     if halve_damage:
@@ -208,7 +214,7 @@ def apply_pending_attack_damage(
         )
     events.extend(concentration_save_after_damage(engine, character, dealt))
     events.extend(end_concentration_if_incapacitated(character))
-    return events
+    return events, {"damage_rolled": damage.total, "damage_applied": dealt}
 
 
 def build_pending_attack_payload(

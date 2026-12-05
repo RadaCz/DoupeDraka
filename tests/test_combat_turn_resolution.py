@@ -221,7 +221,7 @@ def test_low_hp_visible_in_participant_facts():
         damage_dice="1d6",
         damage_bonus=1,
     )
-    events = apply_pending_attack_damage(game, hero, monster, pending)
+    events, _dmg = apply_pending_attack_damage(game, hero, monster, pending)
     result = _finalize(game, hero, monster, TurnResult("enemy hit", events, True))
     beat = next(b for b in result.resolution["beats"] if b.get("damage"))
     assert beat["hero"]["hp_current"] == hero.hp

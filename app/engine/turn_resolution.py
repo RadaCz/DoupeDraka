@@ -133,7 +133,12 @@ def beat_damage_to_player(
     monster: MonsterState | None = None,
     label: str = "attack",
     outcome: str = "hit",
+    damage_applied: int | None = None,
 ) -> dict[str, Any]:
+    damage_payload = {**roll_beat(damage), "dice": damage_dice}
+    # Keep roll total for audit; applied is what HP actually lost (e.g. Uncanny Dodge).
+    if damage_applied is not None:
+        damage_payload["applied"] = int(damage_applied)
     beat = {
         "kind": "attack",
         "actor": "enemy",
@@ -146,7 +151,7 @@ def beat_damage_to_player(
         },
         "target_ac": target_ac,
         "outcome": outcome,
-        "damage": {**roll_beat(damage), "dice": damage_dice},
+        "damage": damage_payload,
     }
     return attach_participant_hp(beat, character=character, monster=monster)
 
@@ -222,6 +227,29 @@ def beat_reaction_shield(
     }
     if ac is not None:
         beat["ac"] = ac
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def beat_reaction_uncanny_dodge(
+    *,
+    used: bool,
+    declined: bool,
+    damage_rolled: int | None = None,
+    damage_applied: int | None = None,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    beat: dict[str, Any] = {
+        "kind": "reaction",
+        "actor": "hero",
+        "name": "uncanny_dodge",
+        "used": used,
+        "declined": declined,
+    }
+    if damage_rolled is not None:
+        beat["damage_rolled"] = int(damage_rolled)
+    if damage_applied is not None:
+        beat["damage_applied"] = int(damage_applied)
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
@@ -376,6 +404,19 @@ def finalize_turn_resolution(
                 monster=monster,
             )
         )
+    if result.class_facts.get("uncanny_dodge"):
+        uncanny = result.class_facts["uncanny_dodge"]
+        if uncanny.get("used") or uncanny.get("declined"):
+            beats.append(
+                beat_reaction_uncanny_dodge(
+                    used=bool(uncanny.get("used")),
+                    declined=bool(uncanny.get("declined")),
+                    damage_rolled=uncanny.get("damage_rolled"),
+                    damage_applied=uncanny.get("damage_applied"),
+                    character=character,
+                    monster=monster,
+                )
+            )
     if not beats:
         return result
     result.resolution = {"beats": beats}

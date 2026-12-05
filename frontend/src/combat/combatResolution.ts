@@ -90,8 +90,12 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         : `${src}: roll ${roll} vs AC ${ac} — ${out}`;
       chips.push({ id: `${kind}-roll`, label: rollLabel, tone: outcomeTone(beat.outcome) });
     }
-    const dmg = typeof beat.damage === 'object' && beat.damage !== null
-      ? (beat.damage as { total?: number }).total
+    const dmgObj = typeof beat.damage === 'object' && beat.damage !== null
+      ? (beat.damage as { total?: number; applied?: number })
+      : null;
+    // Prefer applied (e.g. Uncanny Dodge half) over rolled total for player-facing damage.
+    const dmg = dmgObj
+      ? (dmgObj.applied ?? dmgObj.total)
       : typeof beat.damage === 'number'
         ? beat.damage
         : undefined;
@@ -167,6 +171,23 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         chips.push(shieldCastChip(beat, locale));
       } else if (beat.declined) {
         chips.push({ id: 'shield-no', label: locale === 'cs' ? 'Reakce nevyužita' : 'Reaction declined', tone: 'neutral' });
+      }
+    } else if (beat.name === 'uncanny_dodge') {
+      if (beat.used) {
+        const applied = typeof beat.damage_applied === 'number' ? beat.damage_applied : undefined;
+        chips.push({
+          id: 'uncanny',
+          label: locale === 'cs'
+            ? (applied != null ? `Neuvěřitelný úhyb — poškození ${applied}` : 'Neuvěřitelný úhyb')
+            : (applied != null ? `Uncanny Dodge — ${applied} damage` : 'Uncanny Dodge'),
+          tone: 'hit',
+        });
+      } else if (beat.declined) {
+        chips.push({
+          id: 'uncanny-no',
+          label: locale === 'cs' ? 'Neuvěřitelný úhyb nevyužit' : 'Uncanny Dodge declined',
+          tone: 'neutral',
+        });
       }
     } else if (beat.name === 'opportunity_attack') {
       chips.push({

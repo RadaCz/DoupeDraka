@@ -663,7 +663,8 @@ class GameEngine:
             return open_shield_reaction_window(character, pending)
         if uncanny_dodge_offer_available(character):
             return open_uncanny_dodge_reaction_window(character, pending)
-        return apply_pending_attack_damage(self, character, monster, pending)
+        events, _dmg = apply_pending_attack_damage(self, character, monster, pending)
+        return events
 
     def _enemy_ranged_strike(
         self,
@@ -778,19 +779,29 @@ class GameEngine:
                 ),
                 monster,
             )
-        events.extend(apply_pending_attack_damage(self, character, monster, pending))
+        dmg_events, _dmg = apply_pending_attack_damage(self, character, monster, pending)
+        events.extend(dmg_events)
         key = monster_template_key(monster)
         save_facts: dict = {}
         events, save_facts = self._complete_enemy_turn_after_strike(
             character, monster, key, events, save_facts,
         )
+        class_facts: dict = {"reaction_declined": True}
+        if pending.get("kind") == "uncanny_dodge_vs_attack":
+            class_facts = {
+                "uncanny_dodge": {
+                    "declined": True,
+                    "damage_rolled": _dmg.get("damage_rolled"),
+                    "damage_applied": _dmg.get("damage_applied"),
+                }
+            }
         return (
             TurnResult(
                 action,
                 events,
                 True,
                 save_facts=save_facts,
-                class_facts={"reaction_declined": True},
+                class_facts=class_facts,
                 costs_adventure_mana=False,
             ),
             monster if character.in_combat else None,
@@ -840,7 +851,7 @@ class GameEngine:
         if not ok:
             return combat_action_denied(action, reason), monster
         clear_combat_reaction_pending(character)
-        events = apply_pending_attack_damage(
+        events, dmg = apply_pending_attack_damage(
             self, character, monster, pending, halve_damage=True
         )
         key = monster_template_key(monster)
@@ -854,7 +865,14 @@ class GameEngine:
                 events,
                 True,
                 save_facts=save_facts,
-                class_facts={"uncanny_dodge": {"used": True, "halved": True}},
+                class_facts={
+                    "uncanny_dodge": {
+                        "used": True,
+                        "halved": True,
+                        "damage_rolled": dmg.get("damage_rolled"),
+                        "damage_applied": dmg.get("damage_applied"),
+                    }
+                },
                 costs_adventure_mana=False,
             ),
             monster if character.in_combat else None,
@@ -897,7 +915,8 @@ class GameEngine:
         events.extend(activate_shield_buff(character))
         pending = dict(character.combat_reaction_pending)
         clear_combat_reaction_pending(character)
-        events.extend(apply_pending_attack_damage(self, character, monster, pending))
+        dmg_events, _dmg = apply_pending_attack_damage(self, character, monster, pending)
+        events.extend(dmg_events)
         key = monster_template_key(monster)
         save_facts: dict = {}
         events, save_facts = self._complete_enemy_turn_after_strike(

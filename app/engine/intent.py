@@ -205,6 +205,21 @@ class ActionIntent:
     move_delta_ft: int = 0
 
 
+_CLAUSE_SPLIT = re.compile(
+    r"[,;]|\bbut\b|\bale\b|\bhowever\b|\bnicméně\b|\bnicmene\b",
+    re.IGNORECASE,
+)
+# Positive anaphora after a refused family ("ale chci ho použít" / "but I want to use it").
+_ANAPHORIC_POSITIVE = re.compile(
+    r"(?:"
+    r"\b(?:i\s+)?(?:do\s+)?want\s+to\s+(?:use|do|secure)\b"
+    r"|\bchci\b.{0,24}\b(?:použ|pouzij|použit|pouzit|zajist|otev)"
+    r"|\b(?:use|použij|použít|pouzit|secure)\s+(?:it|ho|jej|ji|that)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+
 def _clause_negates(clause: str, escaped_term: str) -> bool:
     if re.search(rf"\b(?:no|not|never|don't|dont)\b.{{0,32}}{escaped_term}\b", clause):
         return True
@@ -217,11 +232,15 @@ def _clause_negates(clause: str, escaped_term: str) -> bool:
     return False
 
 
+def _split_intent_clauses(folded: str) -> list[str]:
+    return [part.strip() for part in _CLAUSE_SPLIT.split(folded) if part and part.strip()]
+
+
 def _negated(folded: str, terms: tuple[str, ...]) -> bool:
-    clauses = re.split(r"[,;]|\bbut\b|\bale\b|\bhowever\b|\bnicméně\b|\bnicmene\b", folded)
+    """True if any clause refuses a matching term (quest/kind guards; whole-utterance style)."""
     for term in terms:
         escaped = re.escape(term)
-        for clause in clauses:
+        for clause in _split_intent_clauses(folded):
             if not re.search(rf"{escaped}", clause):
                 continue
             if _clause_negates(clause, escaped):
@@ -229,43 +248,101 @@ def _negated(folded: str, terms: tuple[str, ...]) -> bool:
     return False
 
 
+def _clause_refuses_terms(clause: str, terms: tuple[str, ...]) -> bool:
+    for term in terms:
+        if term in clause and _clause_negates(clause, re.escape(term)):
+            return True
+    return False
+
+
+def _clause_requests_terms(clause: str, terms: tuple[str, ...]) -> bool:
+    """Positive mention of a family term in this clause (ignores other clauses)."""
+    if _clause_refuses_terms(clause, terms):
+        return False
+    return any(term in clause for term in terms)
+
+
 def keyword_family_requested(folded: str, family: str) -> bool:
+    """True if any clause positively requests the family (refusal elsewhere does not suppress)."""
     terms = KEYWORD_INTENT_FAMILIES.get(family, ())
     if not terms:
         return False
-    if _negated(folded, terms):
-        return False
-    return any(term in folded for term in terms)
+    return any(_clause_requests_terms(clause, terms) for clause in _split_intent_clauses(folded))
 
 
 def keyword_family_refused(folded: str, family: str) -> bool:
+    """True if any clause refuses the family (positive clauses elsewhere do not clear it)."""
     terms = KEYWORD_INTENT_FAMILIES.get(family, ())
-    return bool(terms) and _negated(folded, terms)
+    if not terms:
+        return False
+    return any(_clause_refuses_terms(clause, terms) for clause in _split_intent_clauses(folded))
 
 
-def classify_keyword_handler_intents(action: str) -> tuple[set[str], set[str]]:
-    """Return (refused_families, requested_families) for keyword fallthrough handlers."""
+def _clause_has_refusal_cue(clause: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(?:no|not|never|don't|dont|nechci|nechce|nebud|nesmi|nemam|nemůžu|nemuzu)\b",
+            clause,
+        )
+    )
+
+
+def classify_keyword_handler_intents(
+    action: str,
+) -> tuple[set[str], set[str], dict[str, int], dict[str, int]]:
+    """Return refused/requested families plus earliest clause index per family."""
     folded = re.sub(r"\s+", " ", action.casefold())
+    clauses = _split_intent_clauses(folded)
     refused: set[str] = set()
     requested: set[str] = set()
-    for family in KEYWORD_INTENT_FAMILIES:
-        if keyword_family_refused(folded, family):
-            refused.add(family)
-        elif keyword_family_requested(folded, family):
-            requested.add(family)
-    return refused, requested
+    earliest_refuse: dict[str, int] = {}
+    earliest_request: dict[str, int] = {}
+
+    for index, clause in enumerate(clauses):
+        for family, terms in KEYWORD_INTENT_FAMILIES.items():
+            if _clause_refuses_terms(clause, terms):
+                refused.add(family)
+                earliest_refuse.setdefault(family, index)
+            elif _clause_requests_terms(clause, terms):
+                requested.add(family)
+                earliest_request.setdefault(family, index)
+
+        # Anaphora: positive "use it / chci ho použít" after an earlier refusal.
+        if _ANAPHORIC_POSITIVE.search(clause) and not _clause_has_refusal_cue(clause):
+            for family in list(refused):
+                if family not in requested and earliest_refuse.get(family, 10**9) < index:
+                    requested.add(family)
+                    earliest_request.setdefault(family, index)
+
+    return refused, requested, earliest_refuse, earliest_request
 
 
 def keyword_handler_gate(action: str) -> ActionIntent | None:
-    """Reject pure refusals; ask for clarification on refusal + alternate request."""
-    refused, requested = classify_keyword_handler_intents(action)
-    if refused and requested and not refused.issubset(requested) and not requested.issubset(refused):
+    """Reject pure refusals; clarify same-family or refusal-then-alternate contradictions."""
+    refused, requested, earliest_refuse, earliest_request = classify_keyword_handler_intents(action)
+
+    if refused & requested:
         return ActionIntent(
             AMBIGUOUS,
             action,
             confidence=0.5,
             needs_clarification=True,
         )
+
+    if refused and requested:
+        # Refusal-then-alternate ("don't X, but Y") → clarify.
+        # Request-then-constraint ("Y, but don't X") → allow Y; handlers block X.
+        first_refuse = min(earliest_refuse[f] for f in refused)
+        first_request = min(earliest_request[f] for f in requested)
+        if first_refuse <= first_request:
+            return ActionIntent(
+                AMBIGUOUS,
+                action,
+                confidence=0.5,
+                needs_clarification=True,
+            )
+        return None
+
     if refused and not requested:
         return ActionIntent(REJECTED, action, confidence=0.9, needs_clarification=True)
     return None
