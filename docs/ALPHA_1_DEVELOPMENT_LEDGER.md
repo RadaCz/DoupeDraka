@@ -7,58 +7,48 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `6238e7d` — Vault / Bell Warden prep clarity |
-| **Working tree** | Uncommitted **Chapter One full playtest** (engine journey + NL friction fixes) |
-| **CI** | Confirm GitHub for `6238e7d` separately; this batch focused-verified only |
+| **Git tip (committed)** | `0c453b4` — Chapter One engine playtest + NL friction |
+| **Working tree** | Uncommitted **Mini App continuous Chapter One UI journey** (product fixes + WIP Playwright) |
+| **CI** | Confirm GitHub for `0c453b4`; this batch focused-verified only |
 
 ## Completed player-visible capabilities (recent)
 
-- Bandit moral, Market→Shrine ledger continuity, Vault prep clarity (committed through `6238e7d`)
-- **This batch (uncommitted) — Full Chapter One playtest:**
-  - Engine `resolve_action` journey: fresh cellar → chapter_one_complete (help+prep and refuse+skip-prep paths)
-  - NL friction fixes: `present … to Caldus` routes as talk; `leave for <place>` is travel (not moral refuse)
-  - Fresh cellar ScenePackage already exposes panel + corridor travel (verified, not broken)
-  - Playwright Mini App: chapter-one-quest to vault_unlock; bandit ledger chip; Nib gold bargain
+- Engine Chapter One completable (`0c453b4`)
+- **This batch (uncommitted) — Bandit fail-forward + Mini App journey scaffolding:**
+  - After both Bandit Camp skill paths fail, captain fight is allowed below L2 (story fail-forward) + ScenePackage chip
+  - `monster_key_from_phrase` prefers longest match (`bandit captain` ≠ `bandit`)
+  - Map travel E2E hops follow location graph; `Set out` accepts CS `Vydat se`
+  - New `chapter-one-complete-ui.spec.ts` (UI chips/map/combat deck only; no `__e2e` / flag seeds)
 
 ## Important incomplete / broken
 
-- No single Playwright spec drives cellar → chapter_one_complete in the Mini App UI (boss is engine/pytest + flaky `bell-warden-ui`)
+- **Integrated Mini App UI journey not yet green end-to-end** — reaches vault unlock + bandit evidence/combat via UI; full run to `chapter_one_complete` still times out under 12m (combat/recovery length). Spec is dedicated/scoped, **not** in full CI matrix yet.
+- Existing `bell-warden-ui.spec.ts` still uses engine fixture prep (`prepareBellWardenUiFight`, vault descent via API) — combat deck portion is UI; do not cite as continuous player journey.
 - Physical Telegram WebView / device: **NOT VERIFIED**
 - Live Uncanny Dodge combat playtest still pending
-- Bandit refuse still has no economy bite
-- Chapter-one Mini App E2E is slow around Caldus journal waits (~2–3 min) — UX/timing smell, not a blocker for completion
 
 ## Highest-priority remaining work
 
-1. Commit/push this playtest batch when approved
-2. **Mini App UI continuity past vault_unlock** (or a thin Playwright path that finishes chapter_one_complete without claiming Telegram WebView)
-3. Live Uncanny Dodge smoke / refuse economy only if playtest shows player pain
+1. Stabilize `chapter-one-complete-ui` through vault descent + Bell Warden + reload under budget, then enable in CI matrix
+2. Root-cause remaining boss UI flakiness without mid-fight API teleport/heal fixtures
+3. Commit this batch when authorized
 
 ## Decisions not to repeat
 
-- Do not reopen Vault prep clarity without a concrete defect
-- Do not invent new boss bonuses to “sell” prep that already has mechanics
-- Do not force every optional prep step
-- Do not claim Telegram WebView playtest when only Playwright ran
+- Do not claim full Mini App completion when only vault_unlock or fixture-prep boss passed
+- Do not put a timing-out integrated journey into the full CI matrix
+- Fail-forward captain fight is intentional story design after spent skill paths — do not re-gate by level without an alternate L1 path
 - No commit/push/deploy without user request
 
-## Last verification (Chapter One playtest — focused)
+## Last verification (focused)
 
 ```text
-pytest tests/test_chapter_one_full_playtest.py \
-  tests/test_chapter_one_playtest_friction.py \
-  tests/test_vault_warden_prep_clarity.py -q
-→ 16 passed
+pytest tests/test_sprint23_skill_challenges.py::test_bandit_captain_fail_forward_allows_level_one_attack \
+  tests/test_locations.py -q
+→ 10 passed
 
-pytest tests/test_locations.py tests/test_market_shrine_ledger_continuity.py \
-  tests/test_bandit_moral_main_path.py tests/test_sprint38_engine_chapter_integration.py -q
-→ related green
-
-npm run test:e2e -- e2e/chapter-one-quest.spec.ts
-→ PASS (vault_unlock only; ~167s)
-
-npm run test:e2e -- e2e/bandit-ledger-payoff.spec.ts e2e/nib-ledger-bargain.spec.ts
-→ PASS
+npm run test:e2e -- e2e/chapter-one-complete-ui.spec.ts
+→ TIMEOUT at 720s (WIP — not CI-blocking)
 ```
 
-Full backend suite not re-run this cycle. Bell Warden Mini App UI combat not re-run (known flaky; engine boss covered).
+Full backend suite not re-run this cycle.

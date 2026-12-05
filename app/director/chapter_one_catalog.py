@@ -481,6 +481,23 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
                 )
             )
+        if (
+            not flags.get("bandit_shrine_evidence")
+            and flags.get("bandit_stealth_challenge_done")
+            and flags.get("bandit_social_challenge_done")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.attack_captain",
+                    label="Attack the bandit captain",
+                    category="combat",
+                    suggested_action_text="attack the bandit captain",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "attack"},
+                    outcomes_summary="Fight for the shrine goods ledger after stealth and talk failed.",
+                )
+            )
         if flags.get("bandit_shrine_evidence") and not character.in_combat:
             out.append(
                 interaction_to_dict(

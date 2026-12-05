@@ -1,0 +1,121 @@
+import { expect, test } from '@playwright/test';
+import {
+  apiTelegramToken,
+  bossLoopSnapshot,
+  fetchCharacterState,
+} from './chapter-one-e2e-helpers.ts';
+import {
+  completeBanditEvidenceAndRefuseViaUi,
+  completeBellQuestViaUi,
+  completeVaultDescentViaUi,
+  defeatBellWardenViaUiOnly,
+  presentLedgerToCaldusViaUi,
+  recoverAtSafeHubViaUi,
+  reloadAndAssertChapterComplete,
+} from './chapter-one-complete-ui-helpers.ts';
+import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
+import { E2E_TELEGRAM_ID } from './test-config.ts';
+
+/**
+ * Continuous Mini App Chapter One journey — UI chips, map, composer, combat deck only.
+ *
+ * Read-only API: auth token + character state polling.
+ * Forbidden here: __e2e seeds, postGameAction progression, inventory/flag mutation,
+ * forced skill rolls, prepareBellWardenUiFight / completeVaultDescentViaEngine fixtures.
+ *
+ * Optional Vault prep (Echo shard / prisoner) is intentionally skipped — still completable.
+ */
+test.describe.configure({ mode: 'serial' });
+test.setTimeout(720_000);
+
+test('UI journey: fresh character to chapter_one_complete', async ({ page, request }, testInfo) => {
+  const marks: Record<string, number> = {};
+  const phase = (label: string) => {
+    marks[label] = Date.now();
+  };
+  const dump = (reason: string) => {
+    const order = Object.keys(marks);
+    const timings = order.map((key, index) => {
+      const end = index + 1 < order.length ? marks[order[index + 1]!]! : Date.now();
+      return `${key}=${((end - marks[key]!) / 1000).toFixed(1)}s`;
+    });
+    console.error(`[chapter-one-complete-ui] FAIL ${reason} | ${timings.join(' ')}`);
+  };
+
+  const telegramId = E2E_TELEGRAM_ID.chapterOneComplete + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  phase('start');
+
+  try {
+    await mockTelegramWebApp(page, initData);
+    await page.goto('/');
+    await completeWizardFighter(page, 'Chapter Complete UI');
+    phase('wizard');
+
+    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+    expect(characterId).toBeTruthy();
+    let token = await apiTelegramToken(request, initData);
+
+    let state = await fetchCharacterState(request, token, characterId!);
+    expect(state.location).toMatch(/Whispering Cellar|Šeptající/i);
+    expect(state.quest_flags?.chapter_one_complete).toBeFalsy();
+
+    await completeBellQuestViaUi(page, request, token, characterId!);
+    phase('vault_unlocked');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.vault_unlocked).toBe(true);
+
+    await completeBanditEvidenceAndRefuseViaUi(page, request, token, characterId!);
+    phase('bandit_moral');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
+    expect(state.quest_flags?.mc_refused_bandit).toBe(true);
+
+    await presentLedgerToCaldusViaUi(page, request, token, characterId!);
+    phase('caldus_ledger');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.vault_briefed_bandits).toBe(true);
+
+    // Optional prep skipped on purpose — Caldus briefing alone is enough continuity.
+    await recoverAtSafeHubViaUi(page, request, token, characterId!);
+    await completeVaultDescentViaUi(page, request, token, characterId!);
+    phase('vault_descent');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.level).toBeGreaterThanOrEqual(3);
+    expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
+
+    await recoverAtSafeHubViaUi(page, request, token, characterId!);
+    token = await defeatBellWardenViaUiOnly(page, request, token, characterId!, initData);
+    phase('boss');
+
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(
+      state.quest_flags?.chapter_one_complete,
+      bossLoopSnapshot(state, 0, 'pre_reload'),
+    ).toBe(true);
+
+    const sameId = characterId!;
+    await reloadAndAssertChapterComplete(page, request, initData, sameId);
+    phase('reload');
+
+    const order = Object.keys(marks);
+    const timings = order.map((key, index) => {
+      const end = index + 1 < order.length ? marks[order[index + 1]!]! : Date.now();
+      return `${key}=${((end - marks[key]!) / 1000).toFixed(1)}s`;
+    });
+    console.info(`[chapter-one-complete-ui] ${timings.join(' ')}`);
+  } catch (error) {
+    dump(error instanceof Error ? error.message : String(error));
+    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+    if (characterId) {
+      try {
+        const token = await apiTelegramToken(request, initData);
+        const snap = await fetchCharacterState(request, token, characterId);
+        console.error(`[chapter-one-complete-ui] ${bossLoopSnapshot(snap, 0, 'fail')}`);
+      } catch (diagErr) {
+        console.error(`[chapter-one-complete-ui] state dump failed: ${diagErr}`);
+      }
+    }
+    throw error;
+  }
+});

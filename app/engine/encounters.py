@@ -139,6 +139,16 @@ def minimum_level_for_tier(tier: int) -> int:
     return 4
 
 
+def bandit_camp_captain_fail_forward(character: CharacterState) -> bool:
+    """After both Bandit Camp skill paths fail, fighting the captain is the story way to the ledger."""
+    if character.location != "The Bandit Camp":
+        return False
+    flags = character.quest_flags
+    if flags.get("bandit_shrine_evidence"):
+        return False
+    return bool(flags.get("bandit_stealth_challenge_done") and flags.get("bandit_social_challenge_done"))
+
+
 def attack_block_message(character: CharacterState, key: str) -> str:
     """Why a named attack cannot start — distinct from 'monster not present' when level is the blocker."""
     if key not in MONSTERS:
@@ -157,7 +167,14 @@ def attack_block_message(character: CharacterState, key: str) -> str:
                 "The Bell Warden's Pit is sealed until you unlock the Vault route with Caldus."
             )
 
-    if not tier_allowed_for_level(template, character.level):
+    if (
+        key == "bandit_captain"
+        and not tier_allowed_for_level(template, character.level)
+        and bandit_camp_captain_fail_forward(character)
+    ):
+        # Fall through to pool/location checks — fail-forward fight is allowed below L2.
+        pass
+    elif not tier_allowed_for_level(template, character.level):
         return (
             f"{template.name} is beyond your current experience (you are level {character.level}; "
             f"reach at least level {min_level} by winning fights and exploring before you attack)."
@@ -203,13 +220,22 @@ def monster_key_from_phrase(phrase: str) -> str | None:
     text = re.sub(r"\s+", " ", phrase.strip()).casefold()
     if not text:
         return None
-    for key, template in MONSTERS.items():
-        if key == text:
+    # Longest key/name first so "bandit captain" does not collapse to "bandit".
+    by_specificity = sorted(
+        MONSTERS.items(),
+        key=lambda item: max(len(item[0]), len(item[1].name)),
+        reverse=True,
+    )
+    for key, template in by_specificity:
+        if key == text or template.name.casefold() == text:
             return key
-    for key, template in MONSTERS.items():
+    for key, template in by_specificity:
         name = template.name.casefold()
-        first = name.split(" ", 1)[0]
-        if key in text or first in text or name in text:
+        if key in text or name in text:
+            return key
+    for key, template in by_specificity:
+        first = template.name.casefold().split(" ", 1)[0]
+        if len(first) >= 4 and first in text:
             return key
     return None
 
@@ -234,8 +260,6 @@ def monster_allowed_for_character(character: CharacterState, key: str) -> bool:
     """Whether this monster may appear in combat for the hero's current chapter state."""
     if key not in MONSTERS:
         return False
-    if not tier_allowed_for_level(MONSTERS[key], character.level):
-        return False
     location = LOCATIONS.get(character.location)
     pool = location.encounter_pool if location else ()
     if key not in pool:
@@ -245,6 +269,10 @@ def monster_allowed_for_character(character: CharacterState, key: str) -> bool:
             character.location == "The Bell Warden's Pit"
             and bool(character.quest_flags.get("vault_unlocked"))
         )
+    if key == "bandit_captain" and bandit_camp_captain_fail_forward(character):
+        return True
+    if not tier_allowed_for_level(MONSTERS[key], character.level):
+        return False
     return True
 
 

@@ -24,6 +24,7 @@ const apiCommand = process.platform === 'win32'
 const DEDICATED_SMOKE_IGNORE = [
   '**/first-session.spec.ts',
   '**/chapter-one-quest.spec.ts',
+  '**/chapter-one-complete-ui.spec.ts',
   '**/bell-warden-ui.spec.ts',
   '**/fallen.spec.ts',
   '**/combat-reactions.spec.ts',
@@ -56,11 +57,12 @@ export default defineConfig({
           testMatch: [
             '**/first-session.spec.ts',
             '**/chapter-one-quest.spec.ts',
+            '**/chapter-one-complete-ui.spec.ts',
             '**/bell-warden-ui.spec.ts',
             '**/fallen.spec.ts',
           ],
           // Per-spec budgets are enforced by run-tests.mjs.
-          timeout: 240_000,
+          timeout: 720_000,
         },
         {
           name: 'combat-saves',

@@ -305,6 +305,13 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "bandit.attack_captain",
+        (
+            re.compile(r"attack the bandit captain", re.I),
+            re.compile(r"(?:attack|strike|fight|útok|zaútoč).{0,24}(?:bandit )?captain", re.I),
+        ),
+    ),
+    (
         "bandit.return_with_ledger",
         (
             re.compile(

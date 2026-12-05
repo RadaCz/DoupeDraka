@@ -177,11 +177,17 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             )
         flags[FLAG_ALERTED] = True
         skill_facts["success"] = False
+        both_spent = bool(flags.get(FLAG_STEALTH_DONE) and flags.get(FLAG_SOCIAL_DONE))
+        next_hint = (
+            "Stealth and talk both failed — attack the bandit captain for the shrine goods ledger."
+            if both_spent
+            else "A sentry shouts — the camp is alerted. Try bluffing the captain or fight your way to answers."
+        )
         return TurnResult(
             action,
             [
                 f"Stealth check: {check.total} vs DC {STEALTH_DC} — failure.{lucky}{mod_note}",
-                "A sentry shouts — the camp is alerted. Try bluffing the captain or fight your way to answers.",
+                next_hint,
             ],
             True,
             save_facts={"skill": skill_facts},
@@ -223,11 +229,17 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             )
         flags[FLAG_ALERTED] = True
         skill_facts["success"] = False
+        both_spent = bool(flags.get(FLAG_STEALTH_DONE) and flags.get(FLAG_SOCIAL_DONE))
+        next_hint = (
+            "Stealth and talk both failed — attack the bandit captain for the shrine goods ledger."
+            if both_spent
+            else "The bandits don't buy it. Sentries scatter — try stealth from another angle or attack the bandit captain."
+        )
         return TurnResult(
             action,
             [
                 f"{social_skill} check: {check.total} vs DC {dc} — failure.{lucky}",
-                "The bandits don't buy it. Sentries scatter — try stealth from another angle or attack.",
+                next_hint,
             ],
             True,
             save_facts={"skill": skill_facts},

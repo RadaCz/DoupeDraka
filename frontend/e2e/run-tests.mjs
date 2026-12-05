@@ -23,6 +23,7 @@ const isScopedRun = forwardedArgs.some(
 const DEDICATED_SPECS = {
   firstSession: 'e2e/first-session.spec.ts',
   chapterOne: 'e2e/chapter-one-quest.spec.ts',
+  chapterOneComplete: 'e2e/chapter-one-complete-ui.spec.ts',
   bellWarden: 'e2e/bell-warden-ui.spec.ts',
   defeatRecovery: 'e2e/fallen.spec.ts',
   combatReactions: 'e2e/combat-reactions.spec.ts',
@@ -41,6 +42,7 @@ const RUNNER_PHASE_TEARDOWN_BUFFER_MS = 45_000;
 const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.firstSession]: 120_000,
   [DEDICATED_SPECS.chapterOne]: 180_000,
+  [DEDICATED_SPECS.chapterOneComplete]: 720_000,
   [DEDICATED_SPECS.bellWarden]: 240_000,
   [DEDICATED_SPECS.defeatRecovery]: 90_000,
   [DEDICATED_SPECS.combatReactions]: 120_000,
@@ -99,6 +101,9 @@ const FULL_SUITE_PHASES = expandCombatSavesPhases(
       ['--project=chapter-journey', DEDICATED_SPECS.chapterOne],
       ['--project=chapter-journey', DEDICATED_SPECS.defeatRecovery],
       ['--project=chapter-journey', DEDICATED_SPECS.bellWarden],
+      // Integrated fresh→chapter_one_complete UI journey: run scoped until reliably under budget.
+      // npm run test:e2e -- e2e/chapter-one-complete-ui.spec.ts
+      // ['--project=chapter-journey', DEDICATED_SPECS.chapterOneComplete],
       ['--project=combat-saves'],
       ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
       ['--project=combat-screenshots', DEDICATED_SPECS.combatTiles320Screenshots],

@@ -5,6 +5,7 @@ export const E2E_API_BASE = 'http://127.0.0.1:8001';
 /** Telegram user ID bands (must not overlap between spec files in one run). */
 export const E2E_TELEGRAM_ID = {
   chapterOne: 755_000_000,
+  chapterOneComplete: 755_200_000,
   bellWardenUI: 755_500_000,
   adventure: 700_000_000,
   fallen: 710_000_000,

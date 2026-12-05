@@ -966,7 +966,7 @@ export async function mapTravelTo(page: Page, place: RegExp) {
   const destination = page.getByRole('button', { name: place }).first();
   await expect(destination).toBeVisible({ timeout: 45_000 });
   await destination.click();
-  const setOut = page.getByRole('button', { name: /Set out|Vyrazit/i });
+  const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
   await expect(setOut).toBeVisible({ timeout: 45_000 });
   await setOut.click();
   await waitForActionRound(page);

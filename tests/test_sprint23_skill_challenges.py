@@ -85,6 +85,24 @@ def test_bandit_stealth_fail_allows_social_path(monkeypatch):
     assert hero.quest_flags[FLAG_SOCIAL_DONE]
 
 
+def test_bandit_captain_fail_forward_allows_level_one_attack():
+    """Both skill paths spent → captain fight is legal even below tier-2 level gate."""
+    from app.director.scene_package import build_scene_package
+    from app.engine.encounters import monster_allowed_for_character
+
+    game, hero = _camp_hero("fighter")
+    assert hero.level == 1
+    hero.quest_flags[FLAG_STEALTH_DONE] = True
+    hero.quest_flags[FLAG_SOCIAL_DONE] = True
+    assert monster_allowed_for_character(hero, "bandit_captain")
+    ids = {s["interaction_id"] for s in build_scene_package(hero)["ui_suggestions"]}
+    assert "bandit.attack_captain" in ids
+    result, monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert result.state_changed
+    assert hero.in_combat
+    assert monster is not None
+
+
 def test_bandit_captain_combat_awards_without_duplication():
     game, hero = _camp_hero("fighter")
     hero.quest_flags[FLAG_STEALTH_DONE] = True
