@@ -388,11 +388,27 @@ async function mapHopToNamed(
   await setOut.click();
   await streamDone;
   await waitForUiActionSettled(page);
-  await backToAdventure(page);
-  const state = await fetchCharacterState(request, token, characterId);
+
+  // Authoritative state first: vault/scripted arrivals can open combat before the
+  // adventure journal remounts. Never require journal while in_combat.
+  let state = await fetchCharacterState(request, token, characterId);
   if (state.in_combat) {
+    await syncPlayScreen(page);
     await resolveOpenCombatViaUi(page, request, token, characterId);
+    state = await fetchCharacterState(request, token, characterId);
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      // Parent travel loop handles hub recovery; do not assert journal here.
+      return;
+    }
+    expect(
+      state.in_combat,
+      `Combat still open after UI resolve. ${bossLoopSnapshot(state, 0, 'map_hop_combat')}`,
+    ).toBeFalsy();
+    await syncPlayScreen(page);
+    return;
   }
+
+  await backToAdventure(page);
 }
 
 export async function mapTravelHandlingCombat(
