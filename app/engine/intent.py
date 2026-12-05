@@ -65,11 +65,11 @@ TRAVEL_EXPLORE_PATTERN = re.compile(
     re.IGNORECASE,
 )
 TRAVEL_PATTERN = re.compile(
-    r"\b(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj|jdi|vydej se)\s+(?:to|do|k)\s+",
+    r"\b(?:(?:travel(?:ing)?|go(?:ing)?|head(?:ing)?|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+",
     re.IGNORECASE,
 )
 TALK_PATTERN = re.compile(
-    r"\b(talk|speak|ask|show|explain|tell|mluv|mluvit|zeptej|promluv|předlož|predloz)\b",
+    r"\b(talk|speak|ask|show|explain|tell|present|mluv|mluvit|zeptej|promluv|předlož|predloz)\b",
     re.IGNORECASE,
 )
 UNCANNY_DODGE_PATTERN = re.compile(r"\buncanny\s+dodge\b", re.IGNORECASE)
@@ -178,7 +178,7 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     ),
     DEFEND: ("dodge", "defend", "brace", "uhni", "bran"),
     TRAVEL: ("travel", "cestuj", "jdi", "vydej"),
-    TALK: ("talk", "speak", "ask", "mluv", "mluvit", "zeptej", "promluv"),
+    TALK: ("talk", "speak", "ask", "show", "tell", "present", "mluv", "mluvit", "zeptej", "promluv"),
     SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup"),
     USE_ITEM: ("use", "drink", "pouzij", "vypij", "potion", "lektvar"),
     EQUIP: ("equip", "wield", "draw", "vybav", "vzít", "unequip", "remove", "sundat", "sejmout"),

@@ -24,7 +24,7 @@ NPC_HOME = {
 def npc_id_from_action(action: str) -> str | None:
     folded = re.sub(r"\s+", " ", action.casefold())
     if not re.search(
-        r"\b(talk|speak|ask|greet|show|explain|tell|mluv|zeptej|promluv|předlož|predloz)\b",
+        r"\b(talk|speak|ask|greet|show|explain|tell|present|mluv|zeptej|promluv|předlož|predloz)\b",
         folded,
     ):
         return None
@@ -113,7 +113,10 @@ def _caldus_bandit_ledger_talk(action: str) -> bool:
     folded = re.sub(r"\s+", " ", action.casefold()).strip()
     if "ledger" in folded:
         return True
-    if not re.search(r"\b(talk|speak|tell|show|explain|say|předlož|predloz|řeknu|reknu)\b", folded):
+    if not re.search(
+        r"\b(talk|speak|tell|show|explain|say|present|předlož|predloz|řeknu|reknu)\b",
+        folded,
+    ):
         return False
     return any(
         token in folded

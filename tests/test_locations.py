@@ -29,15 +29,19 @@ def test_location_graph_is_connected():
     ("action", "expected"),
     [
         ("travel to The Sunken Corridor", "The Sunken Corridor"),
+        ("leave for The Sunken Corridor", "The Sunken Corridor"),
         ("go to the shrine of the forgotten", None),
         ("cestuj do The Sunken Corridor", "The Sunken Corridor"),
         ("attack the goblin", None),
+        ("leave him", None),
     ],
 )
 def test_travel_destination_parsing(action, expected):
     assert travel_destination("The Whispering Cellar", action) == expected
     if expected:
         assert is_travel_action(action)
+    elif action.startswith("leave him"):
+        assert not is_travel_action(action)
 
 
 def test_vault_route_requires_story_unlock():

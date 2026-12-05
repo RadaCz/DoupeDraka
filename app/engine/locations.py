@@ -113,9 +113,9 @@ def visible_connections(current_location: str, quest_flags: dict) -> tuple[str, 
 
 
 def travel_destination(current_location: str, action: str) -> str | None:
-    """Return a connected destination for explicit 'travel/go/head to' actions."""
+    """Return a connected destination for explicit 'travel/go/head to' / 'leave for' actions."""
     match = re.match(
-        r"^\s*(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)\s+(.+?)\s*[.!?]*\s*$",
+        r"^\s*(?:(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+(.+?)\s*[.!?]*\s*$",
         action,
         re.IGNORECASE,
     )
@@ -134,7 +134,7 @@ def travel_destination(current_location: str, action: str) -> str | None:
 
 def is_travel_action(action: str) -> bool:
     return re.match(
-        r"^\s*(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)\s+.+",
+        r"^\s*(?:(?:travel|go|head|move|cestuj|jdi|vydej se)\s+(?:to|do|k)|leave\s+for)\s+.+",
         action,
         re.IGNORECASE,
     ) is not None

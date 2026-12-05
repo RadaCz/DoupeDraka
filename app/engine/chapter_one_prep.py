@@ -163,7 +163,7 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
         lines.append(
             "Leaving the prisoner chained hardens this vault — falling-stone Wisdom saves are 2 harder (DC +2)."
         )
-    elif flags.get("vault_hazard_triggered") or character.location == VAULT_LOCATION:
+    elif character.location == VAULT_LOCATION:
         # Pending moral only once the captive is in play; avoid spoiling before hazard.
         from .combat_effects import VAULT_HAZARD_FLAG
         from .moral_choices import get_moral_choice_for_location

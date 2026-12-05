@@ -34,7 +34,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"talk to caldus about the bandit ledger", re.I),
             re.compile(
-                r"(?:show|předlož|predloz|tell|explain).{0,32}caldus.{0,48}(?:ledger|bandit|camp)",
+                r"(?:show|present|předlož|predloz|tell|explain).{0,32}caldus.{0,48}(?:ledger|bandit|camp)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:show|present|předlož|predloz).{0,48}(?:ledger|shrine goods).{0,32}caldus",
                 re.I,
             ),
             re.compile(
