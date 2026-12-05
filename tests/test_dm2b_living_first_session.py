@@ -107,7 +107,8 @@ def test_npc_flags_survive_reload():
     [
         ("talk to Mara", CORRIDOR, "corridor.talk_mara"),
         ("Promluvím s Marou", CORRIDOR, "corridor.talk_mara"),
-        ("talk to Caldus", SHRINE, "shrine.speak_caldus"),
+        # Fresh shrine hides speak_caldus in favor of the active bell quest talk.
+        ("talk to Caldus", SHRINE, "shrine.talk_caldus_bell"),
         ("talk to Nib", MARKET, "market.speak_nib"),
     ],
 )
@@ -116,6 +117,8 @@ def test_lite_maps_npc_talk(phrase, location, interaction_id):
     pkg = build_scene_package(hero)
     proposal = lite_interpret(phrase, pkg)
     assert proposal and proposal.interaction_id == interaction_id
+    assert proposal.interaction_id in {i["interaction_id"] for i in pkg["interactions"]}
+    assert not proposal.narrative_only
 
 
 @pytest.mark.asyncio

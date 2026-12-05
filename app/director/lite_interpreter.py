@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from app.engine.intent import AMBIGUOUS, UNKNOWN, parse_action_intent
+from app.engine.intent import AMBIGUOUS, TALK, UNKNOWN, parse_action_intent
 
 from .aliases import match_interaction_ids
 from .impossible import is_clearly_impossible
@@ -17,6 +17,19 @@ _CLARIFY_AMBIGUOUS_EN = "Your action mixes conflicting goals — what do you wan
 _CLARIFY_AMBIGUOUS_CS = "Ta akce míchá několik cílů — co chceš udělat jako první?"
 _UNSUPPORTED_WORLD_EN = "That request is not possible in this world."
 _UNSUPPORTED_WORLD_CS = "Tohle v tomto světě nejde."
+
+# Generic talk phrasing — topic keywords mean the player already named a specific thread.
+_GENERIC_TALK_RE = re.compile(
+    r"(?:talk|speak|ask|mluv|mluvit|promluv|promluv[ií]m|zept|zeptat|"
+    r"chci\s+(?:si\s+)?(?:promluvit|mluvit)|I'd like to talk)",
+    re.I,
+)
+_SPECIFIC_TOPIC_RE = re.compile(
+    r"\b(?:about|o|na|regarding|concerning)\b|"
+    r"\b(?:bell|zvon|vault|krypt|echo|ledger|doklad|bandit|green\s+hand|zelen|"
+    r"fragment|útržek|utrzek|altar|mísa|misa)\b",
+    re.I,
+)
 
 
 def _exact_interaction_match(text: str, interactions: list[dict[str, Any]]) -> StructuredActionProposal | None:
@@ -32,6 +45,112 @@ def _exact_interaction_match(text: str, interactions: list[dict[str, Any]]) -> S
     return None
 
 
+def _proposal_from_hits(
+    text: str,
+    interactions: list[dict[str, Any]],
+    hits: list[tuple[str, float]],
+    *,
+    language: str,
+) -> StructuredActionProposal | None:
+    if not hits:
+        return None
+    cs = language == "cs"
+    if len(hits) > 1:
+        by_id = {row["interaction_id"]: row for row in interactions}
+        labels = [by_id.get(iid, {}).get("label", iid) for iid, _ in hits[:3]]
+        template = _CLARIFY_MULTI_CS if cs else _CLARIFY_MULTI_EN
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=template.format(labels=", ".join(labels)),
+            confidence=0.4,
+        )
+    iid, conf = hits[0]
+    row = next(r for r in interactions if r["interaction_id"] == iid)
+    action = row.get("suggested_action_text") or text.strip()
+    return StructuredActionProposal(
+        interaction_id=iid,
+        normalized_action=action,
+        confidence=conf,
+    )
+
+
+def _npc_tokens(package: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return (match_token, display_name) for NPCs present in the scene package."""
+    tokens: list[tuple[str, str]] = []
+    for npc in package.get("npcs_present") or []:
+        npc_id = str(npc.get("npc_id") or "").strip()
+        name = str(npc.get("name") or "").strip()
+        for raw in (name, npc_id):
+            token = raw.casefold().strip()
+            if token and (token, name or npc_id) not in tokens:
+                tokens.append((token, name or npc_id))
+    return tokens
+
+
+def _mentioned_npc_token(text: str, package: dict[str, Any]) -> str | None:
+    folded = text.casefold()
+    # Prefer longer tokens (e.g. full name over short id) when multiple match.
+    hits = sorted(
+        (token for token, _ in _npc_tokens(package) if token and token in folded),
+        key=len,
+        reverse=True,
+    )
+    return hits[0] if hits else None
+
+
+def _is_generic_npc_talk(text: str, intent_kind: str | None) -> bool:
+    """True when the player asks to talk without naming a specific quest topic."""
+    if _SPECIFIC_TOPIC_RE.search(text):
+        return False
+    if intent_kind == TALK:
+        return True
+    return bool(_GENERIC_TALK_RE.search(text))
+
+
+def _interactions_for_npc(interactions: list[dict[str, Any]], npc_token: str) -> list[dict[str, Any]]:
+    token = npc_token.casefold()
+    out: list[dict[str, Any]] = []
+    for row in interactions:
+        blob = " ".join(
+            [
+                str(row.get("interaction_id") or ""),
+                str(row.get("label") or ""),
+                str(row.get("suggested_action_text") or ""),
+            ]
+        ).casefold()
+        if token not in blob:
+            continue
+        category = str(row.get("category") or "").casefold()
+        iid = str(row.get("interaction_id") or "").casefold()
+        # Talk / quest dialogue with the NPC — never travel/survey/inspect clutter.
+        if category in {"talk", "quest"} or "talk" in iid or "speak" in iid or "ask" in iid:
+            out.append(row)
+    return out
+
+
+def _bind_generic_npc_talk(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str,
+    intent_kind: str | None,
+) -> StructuredActionProposal | None:
+    """Map plain 'talk to <NPC>' onto the single safe available scene interaction."""
+    if not _is_generic_npc_talk(text, intent_kind):
+        return None
+    npc_token = _mentioned_npc_token(text, package)
+    if not npc_token:
+        return None
+    interactions = package.get("interactions") or []
+    candidates = _interactions_for_npc(interactions, npc_token)
+    if not candidates:
+        return None
+    hits = [(row["interaction_id"], 0.8) for row in candidates]
+    return _proposal_from_hits(text, interactions, hits, language=language)
+
+
 def lite_interpret(
     text: str,
     package: dict[str, Any],
@@ -43,7 +162,24 @@ def lite_interpret(
     if exact:
         return exact
 
+    # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
+    # never reaches contextual matching when speak_caldus is intentionally hidden.
+    allowed = [row["interaction_id"] for row in interactions]
+    alias_hits = match_interaction_ids(text, allowed)
+    alias_proposal = _proposal_from_hits(text, interactions, alias_hits, language=language)
+    if alias_proposal:
+        return alias_proposal
+
     intent = parse_action_intent(text)
+    npc_talk = _bind_generic_npc_talk(
+        text,
+        package,
+        language=language,
+        intent_kind=intent.kind,
+    )
+    if npc_talk:
+        return npc_talk
+
     if intent.kind not in (UNKNOWN, AMBIGUOUS) and not intent.needs_clarification:
         return StructuredActionProposal(
             interaction_id=None,
@@ -52,38 +188,12 @@ def lite_interpret(
             confidence=intent.confidence,
         )
 
-    cs = language == "cs"
-    allowed = [row["interaction_id"] for row in interactions]
-    hits = match_interaction_ids(text, allowed)
-    if len(hits) > 1:
-        labels = []
-        by_id = {row["interaction_id"]: row for row in interactions}
-        for iid, _ in hits[:3]:
-            labels.append(by_id.get(iid, {}).get("label", iid))
-        template = _CLARIFY_MULTI_CS if cs else _CLARIFY_MULTI_EN
-        return StructuredActionProposal(
-            interaction_id=None,
-            normalized_action=text.strip(),
-            needs_clarification=True,
-            clarification_question=template.format(labels=", ".join(labels)),
-            confidence=0.4,
-        )
-    if len(hits) == 1:
-        iid, conf = hits[0]
-        row = next(r for r in interactions if r["interaction_id"] == iid)
-        action = row.get("suggested_action_text") or text.strip()
-        return StructuredActionProposal(
-            interaction_id=iid,
-            normalized_action=action,
-            confidence=conf,
-        )
-
     if intent.kind == AMBIGUOUS:
         return StructuredActionProposal(
             interaction_id=None,
             normalized_action=text.strip(),
             needs_clarification=True,
-            clarification_question=_CLARIFY_AMBIGUOUS_CS if cs else _CLARIFY_AMBIGUOUS_EN,
+            clarification_question=_CLARIFY_AMBIGUOUS_CS if language == "cs" else _CLARIFY_AMBIGUOUS_EN,
             confidence=intent.confidence,
         )
     if is_clearly_impossible(text):
@@ -91,7 +201,7 @@ def lite_interpret(
             interaction_id=None,
             normalized_action=text.strip(),
             unsupported=True,
-            unsupported_message=_UNSUPPORTED_WORLD_CS if cs else _UNSUPPORTED_WORLD_EN,
+            unsupported_message=_UNSUPPORTED_WORLD_CS if language == "cs" else _UNSUPPORTED_WORLD_EN,
         )
     return StructuredActionProposal(
         interaction_id=None,

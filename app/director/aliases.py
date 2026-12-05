@@ -26,7 +26,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "shrine.talk_caldus_vault",
         (
-            re.compile(r"(?:zept|promluv|mluv|ask).{0,24}caldus.{0,40}(?:vault|krypt|ech)", re.I),
+            re.compile(
+                r"(?:zept|promluv|mluv|ask|talk|speak).{0,24}caldus.{0,40}(?:vault|krypt|ech)",
+                re.I,
+            ),
+            re.compile(r"talk to caldus about the vault(?: of echoes)?", re.I),
         ),
     ),
     (
