@@ -3,12 +3,14 @@
 > **Canonical project status:** [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
 > This file keeps the **historical master-plan etapa table** (Sprint 39 era) plus a thin current pointer. Do not treat old SHAs in the historical block as deploy baselines.
 
-**Current pointer revision:** 2026-12-05 (Alpha 1.0 Phase A rebaseline).
+**Current pointer revision:** 2026-12-05 (Alpha 1.0 Phase A.1 consistency).
 
 | Current field | Value |
 |---------------|--------|
-| **`main` HEAD** | `617c8ac385b9669630d2c568e52cd52a6b4709f7` — DM-4.1 Mara waterway |
-| **CI** | [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) @ `617c8ac` — 6/6 SUCCESS |
+| **Git `main` HEAD** | `67348f0239d24c30dc1e2dace860e2f28a948a4a` — documentation-only |
+| **Application feature baseline** | `617c8ac385b9669630d2c568e52cd52a6b4709f7` — DM-4.1 Mara waterway |
+| **Application CI** | [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) @ `617c8ac` — 6/6 SUCCESS |
+| **Documentation commit CI** | [47490036399](https://github.com/RadaCz/DoupeDraka/actions/runs/47490036399) @ `67348f0` — **not verified green** at last check |
 | **Railway** | **EXISTS**; runtime SHA **not verified** here |
 | **Closed beta** | **NOT READY** — physical Telegram WebView **NOT TESTED**, playtest **NOT TESTED** |
 
@@ -32,7 +34,7 @@
 
 The block below is **not updated** for every sprint. Etapy 7–9 remain blocked on staging + physical QA.
 
-**Obsolete pointers in this snapshot:** older `HEAD` / CI values — superseded by `617c8ac` / run `47487730761` (see table above).
+**Obsolete pointers in this snapshot:** older `HEAD` / CI values — superseded by the current pointer table above (and [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md)).
 
 | Etapa | Název | Stav (snapshot) | Poznámka |
 |------:|-------|-----------------|----------|
@@ -70,4 +72,4 @@ python scripts/secret_scan.py
 cd frontend; npm run test -- --run; npm run build; npm run test:e2e
 ```
 
-Deploy baseline: latest **`main`** commit with green CI (now **`617c8ac`**).
+Deploy baseline: latest **`main`** commit with green CI (application features through **`617c8ac`**; see [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) for Git HEAD vs app baseline).

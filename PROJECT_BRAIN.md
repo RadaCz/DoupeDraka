@@ -4,8 +4,10 @@
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
 - **Development branch:** **`main`** only.
-- **Last updated:** 2026-12-05 (Alpha 1.0 Phase A docs rebaseline)
-- **Verified `main` HEAD:** `617c8ac385b9669630d2c568e52cd52a6b4709f7` — DM-4.1 Mara waterway thread; CI run **[47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761)** 6/6 SUCCESS.
+- **Last updated:** 2026-12-05 (Alpha 1.0 Phase A.1 docs consistency)
+- **Git `main` HEAD:** `67348f0239d24c30dc1e2dace860e2f28a948a4a` — documentation-only rebaseline.
+- **Application feature baseline:** `617c8ac385b9669630d2c568e52cd52a6b4709f7` — DM-4.1 Mara waterway; application CI **[47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761)** 6/6 SUCCESS.
+- **Documentation commit CI:** [47490036399](https://github.com/RadaCz/DoupeDraka/actions/runs/47490036399) @ `67348f0` — **not verified green** at last check (run still in progress).
 - **Adventure Director on `main`:** DM-1 → DM-1.1 → DM-2A → DM-2B → **DM-3 Campaign Memory** → **DM-4.1 Mara waterway** shipped. **DM-4** (full exploration continuity) **not complete**. **DM-4.2** proposed. **GEN-1** (`CampaignBlueprint`) **not implemented**.
 - **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified** — confirm in Railway. Optional self-hosted path: [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
 - **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** — separate from Playwright; **not** a blocker for ordinary local development ([`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).

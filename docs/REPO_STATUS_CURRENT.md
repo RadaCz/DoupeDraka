@@ -5,9 +5,10 @@
 | Field | Value |
 |-------|--------|
 | **Primary branch** | **`main`** |
-| **Git `main` tip** | `617c8ac385b9669630d2c568e52cd52a6b4709f7` — `feat: DM-4.1 Mara waterway warn-to-secure payoff thread` |
-| **Parent** | `991ce854454e572ad1b907a9ea9dc7358f673eb8` (DM-3.2 provenance) |
-| **CI evidence** | [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) @ `617c8ac` — **6/6 SUCCESS** (`backend`, `backend-slow`, `backend-postgres`, `docker-alembic`, `frontend`, `e2e`) |
+| **Git `main` HEAD** | `67348f0239d24c30dc1e2dace860e2f28a948a4a` — `docs: rebaseline status to 617c8ac (DM-3, DM-4.1)` (documentation-only) |
+| **Application feature baseline** | `617c8ac385b9669630d2c568e52cd52a6b4709f7` — `feat: DM-4.1 Mara waterway warn-to-secure payoff thread` |
+| **Application CI** | [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) @ `617c8ac` — **6/6 SUCCESS** (`backend`, `backend-slow`, `backend-postgres`, `docker-alembic`, `frontend`, `e2e`) |
+| **Documentation commit CI** | [47490036399](https://github.com/RadaCz/DoupeDraka/actions/runs/47490036399) @ `67348f0` — **not completed successfully at last check** (run still in progress / e2e unfinished); do **not** treat as verified green until the run finishes SUCCESS |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified** — confirm in Railway dashboard or deploy logs. Do **not** infer Railway SHA from GitHub CI. |
@@ -22,7 +23,7 @@
 
 ## Adventure Director (product truth)
 
-| Milestone | Status on `617c8ac` |
+| Milestone | Status (application feature baseline `617c8ac`) |
 |-----------|---------------------|
 | **DM-1** | ScenePackage + scene-aware NL actions (Chapter One) — **IMPLEMENTED** (`01c70ee`) |
 | **DM-1.1** | Free-form narrative turns; engine-first mechanical resolution — **IMPLEMENTED** (`52239be`) |
@@ -68,7 +69,7 @@ Player journey: Mara warning → Corridor `follow_waterway` chip → Underground
 
 | Layer | Status from repo evidence |
 |-------|---------------------------|
-| **GitHub Actions (6 jobs)** | **Verified** green @ `617c8ac` — run [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
+| **GitHub Actions (6 jobs)** | **Application baseline verified** green @ `617c8ac` — [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761). Docs commit `67348f0` CI [47490036399](https://github.com/RadaCz/DoupeDraka/actions/runs/47490036399) — **not verified green** until that run completes SUCCESS. |
 | **Playwright E2E** | **Verified** in CI (Chromium Mini App + isolated API; synthetic Telegram `initData`) — **not** real Telegram WebView |
 | **Physical Telegram WebView** | **NOT VERIFIED** |
 | **Real player pilot** | **NOT VERIFIED** |

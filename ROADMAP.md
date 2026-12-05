@@ -1,6 +1,8 @@
 # Roadmap
 
-## Adventure Director — current (`main` @ `617c8ac`, 2026-12-05)
+## Adventure Director — current (2026-12-05)
+
+**Git `main` HEAD:** `67348f0` (docs-only). **Application feature baseline:** `617c8ac`. Detail: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).
 
 | Milestone | Commit | Status |
 |-----------|--------|--------|
@@ -10,7 +12,7 @@
 | DM-2B Living first session | `c7c2e16` | **DONE** |
 | DM-3 Structured Campaign Memory | `991ce85` | **DONE** — facts + provenance; Lite NPC talk remains flag templates |
 | DM-4 Exploration continuity (milestone) | — | **INCOMPLETE** — generic D6 still runs after one-shots |
-| DM-4.1 Mara Waterway Thread | `617c8ac` | **DONE** — vertical slice only; CI [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
+| DM-4.1 Mara Waterway Thread | `617c8ac` | **DONE** — vertical slice only; application CI [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
 | DM-4.2 Waterway Arc Completion | — | **PROPOSED, NOT IMPLEMENTED** |
 | GEN-1 Seed-based adventures | — | **NOT IMPLEMENTED** (`CampaignBlueprint` absent) |
 
@@ -33,10 +35,11 @@
 
 | Item | Status |
 |------|--------|
-| **GitHub CI** | **Verified** 6/6 @ `617c8ac` — [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
-| **Playwright E2E** | **Verified** in CI (not physical Telegram) |
+| **GitHub CI (application baseline)** | **Verified** 6/6 @ `617c8ac` — [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) |
+| **GitHub CI (docs HEAD `67348f0`)** | [47490036399](https://github.com/RadaCz/DoupeDraka/actions/runs/47490036399) — **not verified green** until run completes SUCCESS |
+| **Playwright E2E** | **Verified** on application baseline CI (not physical Telegram) |
 | **Railway deploy** | **EXISTS**; **running SHA not verified** — confirm in Railway |
-| **Target deploy SHA** | Latest **`main`** with green CI (**`617c8ac`** or newer) |
+| **Target deploy SHA** | Latest **`main`** with green CI (app features through **`617c8ac`**; docs tip **`67348f0`**) |
 | **Physical Telegram WebView QA** | **NOT TESTED** (not a blocker for local dev) |
 | **Player playtest** | **NOT TESTED** |
 | **Normal provider / billing smoke** | **NOT TESTED** |
@@ -55,7 +58,7 @@ Merged on `main` as `9fa1001` before the DM arc; rows below are not current WIP.
 
 ## Sprint 39 — status (HISTORICAL snapshot 2026-11-13)
 
-Superseded for HEAD/CI by **Adventure Director** table above. Staging checklist SHAs (`37d9c88`, `eebfe61`) are **out of date** — deploy from **`617c8ac`** or newer green CI on `main`.
+Superseded for HEAD/CI by **Adventure Director** table above. Staging checklist SHAs (`37d9c88`, `eebfe61`) are **out of date** — deploy from current green `main` (see [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md)).
 
 ---
 

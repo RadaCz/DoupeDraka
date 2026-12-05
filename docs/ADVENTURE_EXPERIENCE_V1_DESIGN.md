@@ -1,7 +1,7 @@
 # Adventure Experience V1 — Design & Implementation Plan
 
 **Based on:** `docs/ADVENTURE_EXPERIENCE_V1_AUDIT.md` (historical @ `9fa1001`)
-**Status:** **Mixed** — many AE items shipped on `main` through `617c8ac`; remaining rows below are still design/proposed. Canonical HEAD: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
+**Status:** **Mixed** — many AE items shipped on `main` (application feature baseline and later docs tip: see [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md)); remaining rows below are still design/proposed.
 **Principles:** Engine owns state; smallest safe extensions; no new random frameworks; Lite must remain fully playable offline.
 
 ---
@@ -334,7 +334,7 @@ Reason: Smallest diff, immediately makes **choices feel real**, uses existing mo
 | Corridor waterway save (D7 stalker hazard) | **Still planned** | Optional CON/DEX once — not in DM-4.1 |
 | Multi-path river crossing (wade / balance / shard) | **Partial / superseded** | Design §2.9 broader options; Pass 1B + DM-4.1 ship single Athletics chain path |
 
-### Shipped AE / chapter depth (summary @ `617c8ac`)
+### Shipped AE / chapter depth (summary vs application feature baseline; see REPO_STATUS_CURRENT)
 
 | Design ID | Status |
 |-----------|--------|

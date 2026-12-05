@@ -3,8 +3,7 @@
 > **HISTORICAL SNAPSHOT** — original audit baseline `9fa1001` (2026-12-03).
 > **Do not treat §4 scores or “Missing” rows as current HEAD truth.**
 > Canonical status: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
-> Current reconcile: **§15 Status addendum @ `617c8ac`** below. Some body rows were
-> later patched for DM-4.1; prefer §15 when claims conflict.
+> Current reconcile: **§15** below (addendum relative to application feature baseline). Prefer §15 / REPO_STATUS when claims conflict with the historical body.
 
 **Repository:** `RadaCz/DoupeDraka`
 **Audit baseline:** `9fa1001722868f4a0ea4c38c220c566231a36b39` on `main`
@@ -459,11 +458,11 @@ pytest tests/test_chapter_one_journey.py tests/test_quests_engine.py tests/test_
 
 ---
 
-## 15. Status addendum @ `617c8ac` (2026-12-05)
+## 15. Status addendum — application feature baseline (2026-12-05)
 
-Rebaseline against code/tests on `main` tip
-`617c8ac385b9669630d2c568e52cd52a6b4709f7`. CI:
-[47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) 6/6.
+Reconcile against application feature baseline
+`617c8ac385b9669630d2c568e52cd52a6b4709f7` (not necessarily current Git HEAD). Application CI:
+[47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) 6/6. For Git HEAD vs app baseline, see [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
 
 | Location / system | Classification | Notes |
 |-------------------|----------------|-------|

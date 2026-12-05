@@ -202,9 +202,9 @@ cd DoupeDraka
 python -m pytest -q
 ```
 
-Ověřený app HEAD `c7c2e16` na `main` (CI run [47348334479](https://github.com/RadaCz/DoupeDraka/actions/runs/47348334479), 6/6 SUCCESS).
-Lokálně `python -m pytest --collect-only` aktuálně sbírá **~1209** testů; přesné joby a Vitest/E2E počty viz GitHub Actions log na tomto commitu.
-Viz [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) a [docs/REPO_STATUS_CURRENT.md](./docs/REPO_STATUS_CURRENT.md).
+Ověřený **application feature baseline** `617c8ac` (CI run [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761), 6/6 SUCCESS). Aktuální Git `main` HEAD a oddělený docs-commit CI viz [docs/REPO_STATUS_CURRENT.md](./docs/REPO_STATUS_CURRENT.md).
+Lokálně `python -m pytest --collect-only` aktuálně sbírá **~1209** testů; přesné joby a Vitest/E2E počty viz GitHub Actions log na ověřeném baseline commitu.
+Viz [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ### Volitelný LLM chain (vývoj / budoucí DM)
 

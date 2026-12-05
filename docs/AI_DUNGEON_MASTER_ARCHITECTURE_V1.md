@@ -1,7 +1,7 @@
 # AI Dungeon Master Architecture V1
 
 > **HISTORICAL ARCHITECTURE AUDIT** @ `e9651fc` (2026-12-03).
-> Current HEAD/CI/milestones: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) (`617c8ac`).
+> Current HEAD/CI/milestones: [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
 > Since this audit: **DM-1…DM-3** and **DM-4.1** shipped (ScenePackage, Lite/Normal interpret, structured campaign facts, Mara waterway). **GEN-1** (`CampaignBlueprint`) remains **NOT IMPLEMENTED**. Product is still **not** a fully autonomous AI DM.
 
 **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka)
@@ -596,7 +596,7 @@ Prioritized **small phases** — each shippable alone.
 
 **Phase 1 — Scene package & contextual chips** on top of **Phase 0 router hygiene**.
 
-> **Status @ `617c8ac`:** Phase 1 **shipped** (DM-1…DM-2B + catalog chips). Explore/D6 remains available after focused content — not fully displaced. Next proposed slice: **DM-4.2 Waterway Arc Completion** (Roadmap / AE design). **GEN-1** remains out of scope until authorized.
+> **Status (see REPO_STATUS_CURRENT):** Phase 1 **shipped** (DM-1…DM-2B + catalog chips). Explore/D6 remains available after focused content — not fully displaced. Next proposed slice: **DM-4.2 Waterway Arc Completion** (Roadmap / AE design). **GEN-1** remains out of scope until authorized.
 
 **Why first (historical rationale):** Delivers visible “AI DM direction” (situational choices) without waiting for LLM intent, without campaign generator risk, and without combat UI rewrite. It creates the **`ScenePackage` contract** that later phases (NL intent, procedural blueprints) plug into.
 

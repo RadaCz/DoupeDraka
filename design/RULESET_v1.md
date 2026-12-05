@@ -1,10 +1,12 @@
 # Ruleset v1 — SRD 5.1, kapitola 1 (closed beta)
 
-**Rozhodnutí (DoupěDraka Designer, 20. 11. 2026):** Ruleset v1 končí na **úrovni 3**. L4–5 se v kapitole 1 nenabízí. Důvod: engine má `MAX_MVP_LEVEL = 3`, testy pokrývají jen L1–3 a L4–5 by vyžadovaly ASI, Extra Attack (L5 Fighter), Uncanny Dodge (L5 Rogue), Destroy Undead (L5 Cleric) a kouzla 3. úrovně, které nejsou modelované.
+> **Level-cap update:** engine contract is now `MAX_MVP_LEVEL = 5` (`app/engine/ruleset_v1.py`). The 2026-11-20 “ends at level 3” product decision below is **historical**. Bell Warden pit access remains a **separate** minimum character **level 3** gate — not the MVP cap. See [`docs/RULESET_v1.md`](../docs/RULESET_v1.md) and [`docs/REPO_STATUS_CURRENT.md`](../docs/REPO_STATUS_CURRENT.md).
 
-**Ověřeno proti:** `main` @ `b46f85e` (CI run #98 zelený).
+**Historické rozhodnutí (DoupěDraka Designer, 20. 11. 2026):** tehdy Ruleset v1 končil na **úrovni 3** (důvody ASI / Extra Attack / Uncanny Dodge / Destroy Undead / L3 slots — část z toho je dnes v enginu částečně modelovaná; Uncanny Dodge UI/engine mismatch stále platí).
+
+**Ověřeno proti (historický SHA):** `main` @ `b46f85e` (CI run #98 zelený) — ne aktuální HEAD.
 **Autorita:** o pravidlech a výsledcích rozhoduje engine. AI vypravěč smí jen vyprávět výsledky enginu, nesmí si domýšlet hody, zásahy, poškození ani efekty.
-**Kód:** `app/engine/ruleset_v1.py` (`MAX_MVP_LEVEL`, `MVP_RACES`, `MVP_CLASSES`, `validate_mvp_creation`, `public_summary`); `/reference` vrací `mvp_playable`.
+**Kód:** `app/engine/ruleset_v1.py` (`MAX_MVP_LEVEL = 5`, `MVP_RACES`, `MVP_CLASSES`, `validate_mvp_creation`, `public_summary`); `/reference` vrací `mvp_playable` / `ruleset.max_level`.
 
 ## 1. Hratelné volby postavy
 
@@ -12,7 +14,7 @@
 |---|---|---|
 | Rasy | Human, Elf, Dwarf, Halfling | `MVP_RACES` |
 | Povolání | Fighter, Rogue, Cleric, Wizard | `MVP_CLASSES` |
-| Úrovně | 1–3 | `MAX_MVP_LEVEL = 3`, `tests/test_sprint35_level_progression.py` |
+| Úrovně | 1–5 (MVP cap) | `MAX_MVP_LEVEL = 5`; Bell Warden access min L3 separately |
 | Fighting Style | Defense, Dueling | `class_features.py` |
 | Cleric doména | jen Life | `class_features.py` |
 | Rogue Expertise | 2 dovednosti z profesí | `class_features.py` |
@@ -22,10 +24,10 @@ Ostatní rasy a povolání z katalogu SRD jsou jen referenční (`mvp_playable: 
 
 ## 2. Postup úrovní
 
-- Prahy XP dle `XP_THRESHOLD`; XP se může přenést přes více úrovní (pokryto testem do L3).
+- Prahy XP dle `XP_THRESHOLD`; XP se může přenést přes více úrovní (testy historicky do L3; cap dnes L5).
 - HP při level-upu: průměr kostky životů zaokrouhlený nahoru + CON, minimálně 1 (`level_progression.py`).
-- Proficiency bonus +2 na L1–3.
-- Na L3 se XP zastaví pod prahem L4 (test level cap); sheet podle `docs/RULESET_v1.md` XP na stropu skrývá.
+- Proficiency bonus dle úrovně (MVP do L5).
+- Na `MAX_MVP_LEVEL` (5) se XP zastaví pod dalším prahem; sheet podle `docs/RULESET_v1.md` XP na stropu skrývá.
 
 ## 3. Schopnosti povolání (modelované)
 
