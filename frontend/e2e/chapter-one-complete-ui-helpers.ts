@@ -269,22 +269,33 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
   }
 
   state = await fetchCharacterState(request, token, characterId);
+  // Prefer an on-site short rest before forcing a hub trek (real product path).
+  if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
+    const shortRestChip = page.locator('.suggested-actions-row button').filter({
+      hasText: /^Short rest$|^Krátký odpočinek$|^Kratky odpocinek$/i,
+    });
+    if (await shortRestChip.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /^Short rest$|^Krátký odpočinek$|^Kratky odpocinek$/i);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+  }
+
   const safe = /Whispering Cellar|Shrine of the Forgotten|Goblin Market|Šeptající|Svatyn|Goblin/i;
-  if (!safe.test(state.location ?? '')) {
+  if ((state.hp ?? 0) < (state.max_hp ?? 1) && !safe.test(state.location ?? '')) {
     await openMap(page);
     await mapTravelTo(page, /Whispering Cellar|Šeptající/i);
     await backToAdventure(page);
+    state = await fetchCharacterState(request, token, characterId);
   }
 
-  state = await fetchCharacterState(request, token, characterId);
-  if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
+  if ((state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
     const restChip = page.locator('.suggested-actions-row button').filter({
-      hasText: /Rest|Recover|Odpoc|Odpoč|sílu/i,
+      hasText: /Long rest|Rest|Recover|Odpoc|Odpoč|sílu|Dlouh/i,
     });
     if (await restChip.first().isVisible().catch(() => false)) {
-      await clickChipFast(page, /Rest|Recover|Odpoc|Odpoč|sílu/i);
+      await clickChipFast(page, /Long rest|Rest|Recover|Odpoc|Odpoč|sílu|Dlouh/i);
     } else {
-      await submitAdventureAction(page, 'long rest');
+      await submitAdventureAction(page, 'rest');
     }
   }
   await syncPlayScreen(page);

@@ -268,6 +268,26 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Na chvíli zastavíš a oddychneš. Žádná nová hrozba se neobjeví.',
   ],
   [
+    /^You pause to watch and listen\. Searching again so soon reveals nothing new\.?$/i,
+    'Zastavíš se a nasloucháš. Hledat znovu tak brzy nic nového neodhalí.',
+  ],
+  [
+    /^You are hurt — take a short rest here, or a long rest at the Cellar, shrine, or market\.?$/i,
+    'Jsi zraněný — dopřej si zde krátký odpočinek, nebo dlouhý odpočinek ve sklepě, svatyni či na trhu.',
+  ],
+  [
+    /^You are hurt — take a long rest here to recover fully\.?$/i,
+    'Jsi zraněný — dopřej si zde dlouhý odpočinek a obnov se plně.',
+  ],
+  [
+    /^You are hurt — retreat to the Cellar, shrine, or market for a long rest before pressing deeper\.?$/i,
+    'Jsi zraněný — stáhni se do sklepa, svatyně nebo na trh na dlouhý odpočinek, než půjdeš hlouběji.',
+  ],
+  [
+    /^You already took a short rest\. Take a long rest at the Cellar, shrine, or market before another short rest\.?$/i,
+    'Už jsi měl krátký odpočinek. Dopřej si dlouhý odpočinek ve sklepě, svatyni či na trhu, než znovu krátce odpočineš.',
+  ],
+  [
     /^(.+) hits you for (\d+)\. Your HP: (\d+)\/(\d+)\.?$/i,
     (name, dmg, hp, max) => `${displayCreature(name, 'cs')} tě zasáhne za ${dmg}. Tvoje HP: ${hp}/${max}.`,
   ],
@@ -288,6 +308,10 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Nedávno jsi už oddychoval. Pro plné obnovení si dopřej dlouhý odpočinek v bezpečném táboře.',
   ],
   [
+    /^You finish a short rest\. (.+)$/i,
+    'Dokončíš krátký odpočinek. $1',
+  ],
+  [
     /^You are already at full health — a short rest changes nothing\.?$/i,
     'Máš plné zdraví — krátký odpočinek nic nezmění.',
   ],
@@ -302,6 +326,10 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [
     /^You cannot take a long rest here — the ruins are too exposed\. Retreat to the Whispering Cellar, the shrine, or Nib's market\.?$/i,
     'Tady nelze dlouhý odpočinek — ruiny jsou příliš vystavené. Vrať se do Šeptajícího sklepa, ke svatyni nebo na Gobliní trh.',
+  ],
+  [
+    /^You cannot take a long rest here — the ruins are too exposed\. Take a short rest if you still can, or retreat to the Whispering Cellar, the shrine, or Nib's market for a long rest\.?$/i,
+    'Tady nelze dlouhý odpočinek — ruiny jsou příliš vystavené. Dopřej si krátký odpočinek, pokud ještě můžeš, nebo se vrať do Šeptajícího sklepa, ke svatyni či na Gobliní trh na dlouhý odpočinek.',
   ],
   [
     /^You are already at full health and all spell slots are restored\.?$/i,

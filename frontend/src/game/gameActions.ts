@@ -13,8 +13,17 @@ export const SAFE_LONG_REST_LOCATIONS = new Set([
   'The Goblin Market',
 ]);
 
+/** Mirrors `SHORT_REST_FLAG` in `app/engine/economy_balance.py`. */
+export const SHORT_REST_FLAG = 'short_rest_since_shelter';
+
 export function longRestChipAllowed(location: string): boolean {
   return SAFE_LONG_REST_LOCATIONS.has(location);
+}
+
+export function shortRestChipAllowed(character: Character): boolean {
+  if (character.in_combat) return false;
+  if (character.hp <= 0 || character.hp >= character.max_hp) return false;
+  return !Boolean(character.quest_flags?.[SHORT_REST_FLAG]);
 }
 
 export interface SuggestedAction {
@@ -299,8 +308,11 @@ export function suggestedActions(
   const actions: SuggestedAction[] = [];
   const npcTalk = resolveNpcTalkAction(character, t);
   if (npcTalk) actions.push(npcTalk);
+  if (shortRestChipAllowed(character)) {
+    actions.push({ label: t('Short rest'), action: 'take a short rest' });
+  }
   if (injured && longRestChipAllowed(character.location)) {
-    actions.push({ label: t('Recover your strength'), action: 'rest' });
+    actions.push({ label: t('Long rest'), action: 'rest' });
   }
 
   if (latest.includes('tracks')) {
@@ -445,6 +457,16 @@ export function playActionChips(
     }
   }
 
+  if (shortRestChipAllowed(character)) {
+    push('short_rest', t('Short rest'), 'take a short rest');
+  }
+  if (
+    character.hp < character.max_hp
+    && !character.in_combat
+    && longRestChipAllowed(character.location)
+  ) {
+    push('rest', t('Long rest'), 'rest');
+  }
   push('travel', t('Travel'), undefined, 'map');
   if (
     character.character_class === 'wizard'
@@ -454,15 +476,11 @@ export function playActionChips(
   ) {
     push('arcane_recovery', t('Arcane Recovery'), 'arcane recovery');
   }
-  if (
-    character.hp < character.max_hp
-    && !character.in_combat
-    && longRestChipAllowed(character.location)
-  ) {
-    push('rest', t('Rest'), 'rest');
-  }
   if (useScenePackage) return out;
-  return out.slice(0, 4);
+  // Cap clutter chips but never drop discoverable recovery.
+  const recovery = out.filter(chip => chip.key === 'short_rest' || chip.key === 'rest');
+  const other = out.filter(chip => chip.key !== 'short_rest' && chip.key !== 'rest');
+  return [...recovery, ...other].slice(0, Math.max(4, recovery.length + 2));
 }
 
 /** First chip that best matches the current scene (for visual emphasis, not a different rules path). */
@@ -496,6 +514,8 @@ export function primaryPlayChipKey(
   const questBoss = resolveQuestBossAction(character, t);
   if (questBoss) return chips.find(c => c.action === questBoss.action)?.key ?? chips[0].key;
   if (character.hp < character.max_hp) {
+    const shortRest = chips.find(c => c.key === 'short_rest' || c.action === 'take a short rest');
+    if (shortRest) return shortRest.key;
     const rest = chips.find(c => c.action === 'rest');
     if (rest) return rest.key;
   }
@@ -527,7 +547,15 @@ export function scenePrompt(character: Character, events: JournalEvent[], t: (va
   if (active && !character.quest_flags?.bell_quest_accepted && character.location === 'The Whispering Cellar') {
     return t('A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.');
   }
-  if (character.hp < character.max_hp) return t('The immediate danger has passed. Catch your breath or press on.');
+  if (character.hp < character.max_hp) {
+    if (shortRestChipAllowed(character)) {
+      return t('You are hurt — take a short rest here, or a long rest at a safe refuge.');
+    }
+    if (longRestChipAllowed(character.location)) {
+      return t('You are hurt — take a long rest here to recover fully.');
+    }
+    return t('You are hurt — retreat to the Cellar, shrine, or market before pressing on.');
+  }
 
   const latest = events[events.length - 1]?.result.toLowerCase() ?? '';
   if (latest.includes('tracks')) {

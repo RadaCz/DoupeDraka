@@ -100,12 +100,47 @@ def _inject_missing_travel_exits(out: list[dict[str, Any]], character: Character
         )
 
 
+def _recovery_interactions(character: CharacterState) -> list[dict[str, Any]]:
+    """Surface short/long rest as first-class choices when the hero is hurt."""
+    if character.in_combat or character.hp >= character.max_hp:
+        return []
+    from app.engine.economy_balance import long_rest_allowed, short_rest_allowed
+
+    rows: list[dict[str, Any]] = []
+    if short_rest_allowed(character):
+        rows.append(
+            interaction_to_dict(
+                interaction_id="rest.short",
+                label="Take a short rest",
+                category="rest",
+                suggested_action_text="take a short rest",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "rest"},
+                outcomes_summary="Recover 1d6+CON HP once; refresh again after a long rest at a safe hub.",
+            )
+        )
+    if long_rest_allowed(character):
+        rows.append(
+            interaction_to_dict(
+                interaction_id="rest.long",
+                label="Take a long rest",
+                category="rest",
+                suggested_action_text="rest",
+                preconditions={"not_in_combat": True},
+                resolution={"type": "engine_intent", "intent_kind": "rest"},
+                outcomes_summary="Full HP and spell slots at the Cellar, shrine, or market.",
+            )
+        )
+    return rows
+
+
 def _finalize_location_interactions(
     out: list[dict[str, Any]], character: CharacterState
 ) -> list[dict[str, Any]]:
     """Inject travel exits and demote survey when primary discoveries are spent."""
     _inject_missing_travel_exits(out, character)
     exhausted = primary_discoveries_exhausted(character)
+    recovery = _recovery_interactions(character)
     non_survey = [row for row in out if row.get("interaction_id") != "explore.survey"]
     surveys = [row for row in out if row.get("interaction_id") == "explore.survey"]
     if not surveys:
@@ -114,8 +149,8 @@ def _finalize_location_interactions(
         surveys = [_survey_ix(character.location, priority=1, exhausted=True)]
     elif non_survey:
         surveys = [_survey_ix(character.location, priority=5, exhausted=False)]
-    # Travel / talk / investigate first; survey last when other chips exist.
-    return non_survey + surveys
+    # Recovery and travel/talk first; survey last when other chips exist.
+    return recovery + non_survey + surveys
 
 
 def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, Any]]:

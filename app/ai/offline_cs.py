@@ -85,7 +85,11 @@ def narrate_offline_cs(context: NarrationContext) -> str:
         ))
     if "no immediate threat" in facts or "find no immediate threat" in facts:
         return empty_search_prose(context, language="cs")
-    if "catch your breath" in facts:
+    if (
+        "catch your breath" in facts
+        or "searching again so soon" in facts
+        or "pause to watch and listen" in facts
+    ):
         return breath_pause_prose(context, language="cs")
     npc_beat = npc_talk_prose_v2_cs(context)
     if npc_beat:

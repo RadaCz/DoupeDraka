@@ -30,8 +30,16 @@ def infer_scene_kind(
         if _TALK.search(action):
             return "talk"
         return "story_moment"
-    if _REST.search(action) or "rest" in joined or "catch your breath" in joined:
+    if (
+        _REST.search(action)
+        or "short rest" in joined
+        or "long rest" in joined
+        or "you rest and recover" in joined
+        or "take a long rest" in joined
+    ):
         return "rest"
+    if "searching again so soon" in joined or "pause to watch and listen" in joined:
+        return "explore"
     if _TRAVEL.search(action) or "you arrive" in joined or "you travel" in joined:
         return "travel"
     if _TALK.search(action):

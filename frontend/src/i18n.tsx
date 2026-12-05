@@ -668,6 +668,14 @@ const cs: Record<string, string> = {
   'The narrator is shaping the moment…': 'Vypravěč právě popisuje, co se děje…',
   'Look around': 'Rozhlednout se',
   'Rest': 'Odpocinout si',
+  'Short rest': 'Kratky odpocinek',
+  'Long rest': 'Dlouhy odpocinek',
+  'You are hurt — take a short rest here, or a long rest at a safe refuge.':
+    'Jsi zraneny — doprej si zde kratky odpocinek, nebo dlouhy odpocinek v bezpecnem utočišti.',
+  'You are hurt — take a long rest here to recover fully.':
+    'Jsi zraneny — doprej si zde dlouhy odpocinek a obnov se plne.',
+  'You are hurt — retreat to the Cellar, shrine, or market before pressing on.':
+    'Jsi zraneny — stahni se do sklepa, svatyne nebo na trh, nez pujdes dal.',
   'Try to escape': 'Pokusit se o útěk',
   'Recover your strength': 'Naber sily',
   'Study the fresh tracks': 'Prozkoumat čerstvé stopy',

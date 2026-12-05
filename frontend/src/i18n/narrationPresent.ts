@@ -3,7 +3,7 @@ import { CREATURE_CS, displayCreature, displayInventoryLabel, LOCATION_CS } from
 
 /** Engine cooldown lines that must never appear as player-facing prose in CS. */
 const ENGINE_LINES_IN_PROSE =
-  /^(You take a moment to catch your breath|You pause to steady your breathing|No new threat appears)/i;
+  /^(You take a moment to catch your breath|You pause to watch and listen|You pause to steady your breathing|Searching again so soon|No new threat appears)/i;
 
 const EN_PROSE_LINE =
   /^(You\s|A quieter beat|Steel flashes|You probe|You commit to search|You explore the area)/i;

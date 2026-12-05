@@ -107,7 +107,14 @@ ATTACK_TARGET_PATTERN = re.compile(
 )
 CAST_VERBS = ("cast", "kouzl")
 REST_VERBS = ("rest", "sleep", "odpočiň", "odpočívat")
-SHORT_REST_VERBS = ("short rest", "take a breather", "brief rest", "kratky odpocinek", "kratky oddech")
+SHORT_REST_VERBS = (
+    "short rest",
+    "take a short rest",
+    "take a breather",
+    "brief rest",
+    "kratky odpocinek",
+    "kratky oddech",
+)
 DEFEND_VERBS = ("dodge", "defend", "brace", "uhni", "bran", "on guard", "guard up")
 ITEM_VERBS = ("use potion", "drink potion", "use item", "pouzij lektvar", "vypij lektvar")
 SHOP_VERBS = ("buy", "purchase", "kup", "nakup")
@@ -1046,6 +1053,24 @@ class GameEngine:
         )
         return events, save_facts
 
+    @staticmethod
+    def _post_combat_recovery_hint(character: CharacterState) -> list[str]:
+        """Player-facing guidance after a fight — never invents healing."""
+        if character.hp <= 0 or character.hp >= character.max_hp:
+            return []
+        from .economy_balance import long_rest_allowed, short_rest_allowed
+
+        if short_rest_allowed(character):
+            return [
+                "You are hurt — take a short rest here, or a long rest at the Cellar, shrine, or market."
+            ]
+        if long_rest_allowed(character):
+            return ["You are hurt — take a long rest here to recover fully."]
+        return [
+            "You are hurt — retreat to the Cellar, shrine, or market for a long rest "
+            "before pressing deeper."
+        ]
+
     def _on_monster_killed_in_combat(
         self,
         character: CharacterState,
@@ -1075,6 +1100,7 @@ class GameEngine:
         if story_facts:
             level_up_facts = {**level_up_facts, **story_facts}
         events.extend(level_events)
+        events.extend(self._post_combat_recovery_hint(character))
         return level_up_facts
 
     def _enemy_opportunity_attack_on_player(
@@ -1955,6 +1981,7 @@ class GameEngine:
             if story_facts:
                 level_up_facts = {**level_up_facts, **story_facts}
             events.extend(level_events)
+            events.extend(self._post_combat_recovery_hint(character))
             combat_over = True
             monster = None
         elif monster and character.in_combat:
@@ -2090,7 +2117,9 @@ class GameEngine:
             character.exploration_cooldown -= 1
             return TurnResult(
                 action,
-                ["You take a moment to catch your breath. No new threat appears."],
+                [
+                    "You pause to watch and listen. Searching again so soon reveals nothing new."
+                ],
                 True,
             ), None
 
@@ -2783,6 +2812,7 @@ class GameEngine:
             if story_facts:
                 level_up_facts = {**level_up_facts, **story_facts}
             events.extend(level_events)
+            events.extend(self._post_combat_recovery_hint(character))
             return TurnResult(
                 action,
                 events,
@@ -2950,7 +2980,10 @@ class GameEngine:
                 if not short_rest_allowed(character):
                     return TurnResult(
                         action,
-                        ["You already caught your breath recently. Take a long rest in a safe camp to recover fully."],
+                        [
+                            "You already took a short rest. Take a long rest at the Cellar, shrine, "
+                            "or market before another short rest."
+                        ],
                         False,
                         costs_adventure_mana=False,
                     ), monster
@@ -2964,7 +2997,7 @@ class GameEngine:
                         mark_short_rest(character)
                         return TurnResult(
                             action,
-                            ["You catch your breath. " + " ".join(feature_notes)],
+                            ["You finish a short rest. " + " ".join(feature_notes)],
                             True,
                             costs_adventure_mana=False,
                             rest_facts={"kind": "short", "hp_restored": 0},
@@ -2998,7 +3031,8 @@ class GameEngine:
                     action,
                     [
                         "You cannot take a long rest here — the ruins are too exposed. "
-                        "Retreat to the Whispering Cellar, the shrine, or Nib's market.",
+                        "Take a short rest if you still can, or retreat to the Whispering Cellar, "
+                        "the shrine, or Nib's market for a long rest.",
                     ],
                     False,
                     costs_adventure_mana=False,

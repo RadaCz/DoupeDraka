@@ -217,7 +217,8 @@ def test_exploration_cooldown_prevents_back_to_back_encounter_checks():
     assert result.state_changed
     assert monster is None
     assert hero.exploration_cooldown == 0
-    assert "catch your breath" in result.events[0]
+    assert "searching again so soon" in result.events[0].casefold()
+    assert "catch your breath" not in result.events[0].casefold()
 
 def test_empty_action():
     game = GameEngine(random.Random(42))

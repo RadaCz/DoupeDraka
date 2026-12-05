@@ -26,7 +26,7 @@ describe('PR #17 review — long rest chips (engine safe hubs)', () => {
     ]);
   });
 
-  it('offers rest chip when injured at a safe hub', () => {
+  it('offers long rest chip when injured at a safe hub', () => {
     const hero = characterStub({
       id: '1',
       name: 'A',
@@ -38,9 +38,10 @@ describe('PR #17 review — long rest chips (engine safe hubs)', () => {
     expect(longRestChipAllowed(hero.location)).toBe(true);
     const chips = playActionChips(hero, [], locations, t, false, false);
     expect(chips.some(c => c.action === 'rest')).toBe(true);
+    expect(chips.some(c => c.action === 'take a short rest')).toBe(true);
   });
 
-  it('does not offer rest chip when injured elsewhere', () => {
+  it('offers short rest but not long rest when injured outside hubs', () => {
     const hero = characterStub({
       id: '1',
       name: 'A',
@@ -52,23 +53,24 @@ describe('PR #17 review — long rest chips (engine safe hubs)', () => {
     expect(longRestChipAllowed(hero.location)).toBe(false);
     const chips = playActionChips(hero, [], locations, t, false, false);
     expect(chips.some(c => c.action === 'rest')).toBe(false);
+    expect(chips.some(c => c.action === 'take a short rest')).toBe(true);
   });
 
-  it('primary chip still prefers rest for hp < max_hp at a safe hub', () => {
+  it('primary chip prefers short rest for hp < max_hp outside hubs', () => {
     const hero = characterStub({
       id: '1',
       name: 'A',
       character_class: 'fighter',
-      location: 'The Goblin Market',
+      location: 'The Vault of Echoes',
       hp: 12,
       max_hp: 20,
-      quest_flags: { bell_quest_accepted: true, bell_acquired: true },
+      quest_flags: { vault_unlocked: true },
     });
     const key = primaryPlayChipKey(hero, [], locations, t, false, false);
     const chips = playActionChips(hero, [], locations, t, false, false);
-    const rest = chips.find(c => c.action === 'rest');
-    expect(rest).toBeDefined();
-    expect(key).toBe(rest!.key);
+    const shortRest = chips.find(c => c.action === 'take a short rest');
+    expect(shortRest).toBeDefined();
+    expect(key).toBe(shortRest!.key);
   });
 });
 
