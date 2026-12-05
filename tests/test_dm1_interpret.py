@@ -88,6 +88,67 @@ def test_lite_clarification_when_two_interactions_match():
     assert proposal.clarification_question
 
 
+def test_lite_clarification_is_czech_when_language_cs():
+    _, hero = _hero("The Bandit Camp")
+    pkg = build_scene_package(hero)
+    with patch(
+        "app.director.lite_interpreter.match_interaction_ids",
+        return_value=[("bandit.sneak_sentries", 0.9), ("bandit.bluff_captain", 0.9)],
+    ):
+        proposal = lite_interpret("ambiguous bandit approach", pkg, language="cs")
+    assert proposal and proposal.needs_clarification
+    assert proposal.clarification_question
+    assert proposal.clarification_question.startswith("Které z toho myslíš:")
+
+
+@pytest.mark.parametrize(
+    "location,flags,phrase,expected_id",
+    [
+        ("The Whispering Cellar", {}, "Co je to za kamennou desku?", "cellar.inspect_panel"),
+        (
+            "The Whispering Cellar",
+            {"cellar_panel_marked": True},
+            "Zkusím otevřít panel",
+            "cellar.panel_force",
+        ),
+        ("The Sunken Corridor", {}, "Zeptám se Mary na nebezpečí ve vodě", "corridor.talk_mara"),
+        ("The Bandit Camp", {}, "Přesvědčím velitele, že jsem spojenec", "bandit.bluff_captain"),
+        (
+            SHRINE,
+            {"disc_clue_shrine_of_the_forgotten": True},
+            "Zeptám se Calduse na zelenou ruku",
+            "shrine.ask_green_hand",
+        ),
+    ],
+)
+def test_lite_natural_czech_vertical_slice(location, flags, phrase, expected_id):
+    _, hero = _hero(location)
+    hero.quest_flags.update(flags)
+    pkg = build_scene_package(hero)
+    assert pkg
+    proposal = lite_interpret(phrase, pkg, language="cs")
+    assert proposal is not None
+    assert proposal.interaction_id == expected_id
+
+
+@pytest.mark.asyncio
+async def test_interpret_czech_clarification_reaches_player_message():
+    _, hero = _hero("The Bandit Camp")
+    with patch(
+        "app.director.lite_interpreter.match_interaction_ids",
+        return_value=[("bandit.sneak_sentries", 0.9), ("bandit.bluff_captain", 0.9)],
+    ):
+        result = await interpret_player_text(
+            "ambiguous bandit approach",
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language="cs",
+        )
+    assert result.kind == "clarification"
+    assert result.player_message.startswith("Které z toho myslíš:")
+
+
 @pytest.mark.asyncio
 async def test_interpret_listen_for_movement_returns_narrative_kind():
     _, hero = _hero(SHRINE)
@@ -377,3 +438,14 @@ def test_vault_free_prisoner_nl_with_hazard():
     pkg = build_scene_package(hero)
     proposal = lite_interpret("Chci osvobodit vězně.", pkg)
     assert proposal and proposal.interaction_id == "vault.free_prisoner"
+
+
+def test_engine_unknown_command_is_czech_when_language_cs():
+    game, hero = _hero("The Whispering Cellar")
+    hero.narration_language = "cs"
+    result, _ = game.resolve_action(hero, "do the impossible xyzzy ritual", None)
+    assert result.events
+    assert "příkaz" in result.events[0]
+    hero.narration_language = "en"
+    result_en, _ = game.resolve_action(hero, "do the impossible xyzzy ritual", None)
+    assert "does not understand" in result_en.events[0]

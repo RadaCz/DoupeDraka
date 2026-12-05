@@ -129,6 +129,24 @@ FLEE_DC = 10
 ENCOUNTER_TRIGGER = 1
 NARRATION_LANGUAGES = ("en", "cs")
 
+_UNRESOLVED_QUEST_EN = "That quest step cannot be resolved here."
+_UNRESOLVED_QUEST_CS = "Tento úkol tady právě teď nejde dokončit."
+_UNKNOWN_COMMAND_EN = (
+    "The game does not understand that command yet. "
+    "Try travel, explore, attack, an NPC chip, or a suggested action."
+)
+_UNKNOWN_COMMAND_CS = (
+    "Tenhle příkaz hra zatím nezná. "
+    "Zkus cestování, průzkum, útok, čip u NPC nebo navrhovanou akci."
+)
+_UNRESOLVED_ACTION_EN = "That action cannot be resolved here. Try a clearer command or a UI chip."
+_UNRESOLVED_ACTION_CS = "Tuto akci tady nelze vyhodnotit. Zkus jasnější příkaz nebo čip v rozhraní."
+
+
+def _player_lang(character: CharacterState) -> str:
+    lang = getattr(character, "narration_language", None) or "en"
+    return "cs" if lang == "cs" else "en"
+
 
 def _mentions_token(text: str, tokens: tuple[str, ...]) -> bool:
     return any(re.search(rf"\b{re.escape(token)}\b", text) for token in tokens)
@@ -495,6 +513,10 @@ class GameEngine:
         from .bell_warden_boss import clear_bell_warden_combat_state
 
         clear_bell_warden_combat_state(character)
+        # Encounter-scoped Action/Bonus/Reaction must not leak into the next fight.
+        from .combat_action_economy import clear_economy_on_combat_end
+
+        clear_economy_on_combat_end(character)
 
     def _close_player_combat_turn(self, character: CharacterState) -> list[str]:
         if not character.in_combat:
@@ -2164,8 +2186,10 @@ class GameEngine:
             character.combat_turn = "player"
             character.combat_round = 0
             character.exploration_cooldown = 1
+            from .class_features import mark_player_turn_start
             from .combat_positioning import ensure_encounter_distance
 
+            mark_player_turn_start(character)
             open_lines = ensure_encounter_distance(character, monster_template_key(monster))
             encounter_lines: list[str] = []
             if primary_discovery:
@@ -2931,7 +2955,8 @@ class GameEngine:
             quest_result = self._resolve_quest_action(character, action, intent.quest_step)
             if quest_result is not None:
                 return quest_result, monster
-            return TurnResult(action, ["That quest step cannot be resolved here."], False, costs_adventure_mana=False), monster
+            msg = _UNRESOLVED_QUEST_CS if _player_lang(character) == "cs" else _UNRESOLVED_QUEST_EN
+            return TurnResult(action, [msg], False, costs_adventure_mana=False), monster
 
         if intent.kind == SHOP:
             return self._shop(character, action), monster
@@ -3269,8 +3294,9 @@ class GameEngine:
             return TurnResult(
                 action,
                 [
-                    "The game does not understand that command yet. "
-                    "Try travel, explore, attack, an NPC chip, or a suggested action.",
+                    _UNKNOWN_COMMAND_CS
+                    if _player_lang(character) == "cs"
+                    else _UNKNOWN_COMMAND_EN
                 ],
                 False,
                 costs_adventure_mana=False,
@@ -3278,7 +3304,11 @@ class GameEngine:
 
         return TurnResult(
             action,
-            ["That action cannot be resolved here. Try a clearer command or a UI chip."],
+            [
+                _UNRESOLVED_ACTION_CS
+                if _player_lang(character) == "cs"
+                else _UNRESOLVED_ACTION_EN
+            ],
             False,
             costs_adventure_mana=False,
         ), monster

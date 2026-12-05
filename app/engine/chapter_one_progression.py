@@ -143,6 +143,9 @@ def begin_vault_first_descent(
     character.combat_turn = "player"
     character.combat_round = 0
     character.exploration_cooldown = 1
+    from .class_features import mark_player_turn_start
+
+    mark_player_turn_start(character)
     distance_lines = ensure_encounter_distance(character, FIRST_DESCENT_MONSTER_KEY)
 
     lead = (

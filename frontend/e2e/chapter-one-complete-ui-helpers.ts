@@ -13,7 +13,6 @@ import {
   fetchCharacterState,
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
-  mapTravelTo,
   openMap,
   syncPlayScreen,
   waitForQuestFlag,
@@ -421,9 +420,8 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
 
   const safe = /Whispering Cellar|Shrine of the Forgotten|Goblin Market|Šeptající|Svatyn|Goblin/i;
   if ((state.hp ?? 0) < (state.max_hp ?? 1) && !safe.test(state.location ?? '')) {
-    await openMap(page);
-    await mapTravelTo(page, /Whispering Cellar|Šeptající/i);
-    await backToAdventure(page);
+    // Map only allows connected hops — never jump straight to the Cellar from the Vault.
+    await mapTravelHandlingCombat(page, request, token, characterId, /Whispering Cellar|Šeptající/i);
     state = await fetchCharacterState(request, token, characterId);
   }
 
@@ -511,20 +509,24 @@ async function mapHopToNamed(
 ) {
   const place = LOCATION_BUTTON[destName]!;
   await openMap(page);
-  const destination = page.getByRole('button', { name: place }).first();
-  await expect(destination).toBeVisible({ timeout: 45_000 });
-  await destination.click();
+  // Prefer exact full name (Reachable / Known lists) over abbreviated map-graph tiles.
+  const exactName = page.getByRole('button', { name: destName, exact: true });
+  const hopBtn = (await exactName.count().catch(() => 0)) > 0
+    ? exactName.first()
+    : page.getByRole('button', { name: place }).first();
+  await expect(hopBtn).toBeVisible({ timeout: 20_000 });
+  await hopBtn.click({ timeout: 20_000 });
   const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
   const unreachable = page.getByText(/cannot reach this place|nelze se sem dostat|connected location/i);
-  if (await unreachable.isVisible().catch(() => false)) {
+  if (await unreachable.isVisible({ timeout: 2_000 }).catch(() => false)) {
     const close = page.getByRole('button', { name: /Close|Zavřít/i }).first();
     if (await close.isVisible().catch(() => false)) await close.click();
     await backToAdventure(page);
     throw new Error(`Map hop unreachable for ${destName}`);
   }
-  await expect(setOut).toBeVisible({ timeout: 45_000 });
+  await expect(setOut).toBeVisible({ timeout: 20_000 });
   const streamDone = playStreamResponse(page);
-  await setOut.click();
+  await setOut.click({ timeout: 15_000 });
   await streamDone;
   await waitForUiActionSettled(page);
 

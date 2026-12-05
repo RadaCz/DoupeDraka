@@ -199,8 +199,10 @@ def try_crypt_relic_action(
             character.combat_turn = "player"
             character.combat_round = 0
             character.exploration_cooldown = 1
+            from .class_features import mark_player_turn_start
             from .combat_positioning import ensure_encounter_distance
 
+            mark_player_turn_start(character)
             open_lines = ensure_encounter_distance(character, monster_template_key(monster))
             events.extend(
                 [

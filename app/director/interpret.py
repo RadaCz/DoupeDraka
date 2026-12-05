@@ -18,6 +18,8 @@ _UNSUPPORTED_CS = (
     "Tuto akci tady právě teď nelze provést — zkus něco, co odpovídá tomu, co vidíš ve scéně."
 )
 _UNSUPPORTED_EN = "That action is not available in this scene right now."
+_CLARIFY_FALLBACK_CS = "Co přesně chceš udělat?"
+_CLARIFY_FALLBACK_EN = "What do you want to do?"
 
 
 def _narrative_result(
@@ -59,7 +61,7 @@ async def interpret_player_text(
     if intent.kind not in (UNKNOWN, AMBIGUOUS) and not intent.needs_clarification:
         return InterpretResult(kind="passthrough", action_text=stripped)
 
-    proposal = lite_interpret(stripped, package)
+    proposal = lite_interpret(stripped, package, language=language)
     if proposal is None and narration_tier != "lite":
         proposal = await interpret_with_llm(stripped, package, settings=settings)
 
@@ -81,7 +83,8 @@ async def interpret_player_text(
 
     proposal = validate_proposal(proposal, package, character)
     if proposal.needs_clarification:
-        question = proposal.clarification_question or "What do you want to do?"
+        fallback = _CLARIFY_FALLBACK_CS if language == "cs" else _CLARIFY_FALLBACK_EN
+        question = proposal.clarification_question or fallback
         return InterpretResult(
             kind="clarification",
             action_text=stripped,

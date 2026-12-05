@@ -7,67 +7,51 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 | Field | Value |
 |-------|--------|
 | **Branch** | `main` |
-| **Git tip (committed)** | `9b4e3c4` — E2E combat driver Sprint + diagnostics |
-| **Working tree** | Uncommitted Alpha 1.0 recovery (below) — **local E2E matrix ALL PHASES PASS** |
-| **CI** | Run **47532811875** (#303) on `9b4e3c4`: **failure**. Passed: `docker-alembic`, `frontend`, `backend`, `backend-postgres`, `backend-slow`. Failed: **`e2e`** (`bell-warden-ui.spec.ts` — engage chip missing after API fixture). No new CI run (not pushed). |
+| **Git tip (committed)** | `5ed48e3` — fixture UI refresh + combat hint clarity |
+| **Working tree** | Uncommitted gameplay milestone batch (below) |
+| **CI** | Recovery commit `5ed48e3` on `origin/main`. This batch not pushed. |
 
-## Root cause fixed this session (not yet committed)
+## Completed this session (uncommitted)
 
-`syncCombatOrAdventurePlay()` treated a visible Adventure Journal as synchronized. That only proved an old screen was mounted — **not** that React refreshed after out-of-band API fixture mutations.
-
-Also: Czech journal `aria-label` did not match the E2E journal regex (ASCII vs `dobrodružn…`), so sync reloaded off a live Adventure screen and stalled on Overview for `cs` specs.
-
-Correction:
-
-1. **`refreshAdventureUiAfterFixtureMutation`** — after fixture while `in_combat === false`.
-2. **`refreshCombatUiAfterFixtureMutation`** — after fixture while `in_combat === true` (keep visible deck; else reload).
-3. **`ADVENTURE_JOURNAL` regex** accepts ASCII and diacritic Czech; i18n → `Dobrodružný deník`.
-4. **`syncCombatOrAdventurePlay`** — no blind reload when Overview chrome present; Continue + Adventure-tab fallback while polling.
-
-## Completed player-visible capabilities (recent)
-
-- Green-hand / Bandit / vault hop / Sprint driver (`5dc78f7` → `965a8d6` → `9b4e3c4`)
-- **This working tree:**
-  1. Combat tactical short hints are player-readable EN (+ Czech maps)
-  2. Czech combat movement tooltips + Adventure journal diacritics
-  3. Bell Warden UI fixture refresh + hardened readiness/chip asserts (victory still UI combat deck)
-  4. Sprint path asserted in `combat-ui-resolve` via Step-back → Sprint
+1. **Continuous UI Chapter One journey PASS** — `chapter-one-complete-ui.spec.ts` (53.9s): fresh wizard → vault → bandit → Caldus ledger → vault descent → Bell Warden UI combat → `chapter_one_complete` → reload preserved.
+2. **Map recovery fix** — after vault descent, hub recovery uses connected hops (`mapTravelHandlingCombat`), not unreachable Cellar teleports; exact-name map hops with bounded click timeouts.
+3. **Combat economy lifecycle fix** — `_exit_combat` clears encounter-scoped economy; scripted/explore encounter starts call `mark_player_turn_start`. Focused pytest regression covered.
+4. **Natural intent vertical slice** — Czech clarification/unsupported strings in lite interpreter; expanded Chapter One Czech aliases (panel, Mara, green hand, bandit bluff); focused DM-1 tests.
+5. **Czech unresolved-command feedback** — engine unknown/unresolved action messages respect `narration_language`.
 
 ## Important incomplete / broken
 
-- **Continuous UI Chapter One journey (`chapter-one-complete-ui`)**: NOT verified; not in regular CI e2e phase list
-- **Engine leftover `action_used` across fights**: documented, not fixed
 - **Physical Telegram WebView**: NOT VERIFIED
 - **Remote CI on this working tree**: NOT run (no push)
+- Broader free-text coverage still limited to known scene interactions (not open-world)
 
 ## Highest-priority remaining work
 
-1. Commit/push when authorized → confirm GitHub CI green on the recovery patch
-2. Honest continuous `chapter-one-complete-ui`
-3. Optional engine `action_used` clear on combat end
-4. Physical Telegram WebView pass
+1. Commit/push when authorized → confirm GitHub CI green
+2. Expand natural intent to more Chapter One scenes without keyword sprawl (scene-package-driven)
+3. Physical Telegram WebView pass
+4. Player-facing Czech polish on remaining English engine strings along the critical path
 
 ## Decisions not to repeat
 
 - Do not treat a visible Adventure Journal as proof of post-fixture React sync
-- Do not reload when the combat deck is already visible
-- Match Czech journal labels with and without diacritics in E2E locators
-- Do not weaken Bell Warden chip gates or victory asserts
+- Continuous `chapter-one-complete-ui` is the honesty bar for Chapter One — fixture Bell Warden ≠ full journey
+- Clear encounter economy on combat end; initialize player turn on encounter start
+- Chips stay suggestions; free-text must resolve through interpreter → engine
 - No commit/push/deploy without user request
+- Do not rerun the full 12-phase E2E matrix for reassurance
 
 ## Last verification (evidence)
 
 ```text
-Committed baseline: 9b4e3c4
-CI #303 / 47532811875: FAILED (e2e / bell-warden-ui); other jobs passed
-npm run typecheck:e2e → passed
-vitest combatTacticalHint + chips-followup + combatV2.acceptance → 22 passed
-npm run test:e2e → ALL PHASES PASS (~17m)
-  1–4 chapter-journey PASS (incl. bell-warden-ui ~51s; chapter_one_complete on fixture+UI boss path)
-  5–8 combat-saves PASS
-  9–10 combat-screenshots PASS
-  11 adventure-visuals PASS
-  12 e2e-smoke PASS (441s)
-chapter_one_complete via continuous UI journey → NOT verified
+Committed tip: 5ed48e3
+Working tree: uncommitted economy + journey helpers + natural intent
+npm run typecheck:e2e → passed (before journey)
+npm run test:e2e -- --project=chapter-journey e2e/chapter-one-complete-ui.spec.ts
+  → ok 1 (53.9s); Suite result: ALL PHASES PASS; exit 0
+  timings: wizard=4.3s vault_unlocked=9.0s bandit_moral=2.2s caldus_ledger=10.9s
+           vault_descent=19.8s boss=1.1s reload=0.0s
+pytest focused intent + economy + CS unresolved → 24 passed (latest focused subset)
+Full 12-phase matrix → not re-run (Rule Zero)
 Physical Telegram WebView → NOT verified
 ```

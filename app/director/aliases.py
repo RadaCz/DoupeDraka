@@ -99,7 +99,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "bandit.bluff_captain",
         (
-            re.compile(r"(?:bluff|oklam|lž).{0,24}(?:captain|velitel)", re.I),
+            re.compile(r"(?:bluff|oklam|lž|přesvěd|presved|distrakt).{0,24}(?:captain|velitel)", re.I),
+            re.compile(r"(?:přesvěd|presved|oklam).{0,32}(?:bandit|lupič|lupi)", re.I),
             re.compile(r"bluff the bandit captain", re.I),
         ),
     ),
@@ -118,6 +119,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:green hand|zelen|fragment|útržek|utrzek)",
                 re.I,
             ),
+            re.compile(
+                r"(?:zept|promluv|mluv|chci se).{0,24}caldus.{0,40}"
+                r"(?:zelen|green hand|útržek|utrzek|fragment)",
+                re.I,
+            ),
             re.compile(r"ask Caldus about the green hand", re.I),
         ),
     ),
@@ -127,6 +133,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(
                 r"(?:study|decipher|decode|prostud|rozlušt|rozlust).{0,32}"
                 r"(?:map|fragment|útržek|utrzek|green hand|zelen)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:co znamen|prohl[eé]d).{0,24}(?:útržek|utrzek|fragment|zelen)",
                 re.I,
             ),
             re.compile(r"study the map fragment", re.I),
@@ -142,6 +152,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "cellar.inspect_panel",
         (
             re.compile(r"(?:prohl[eé]d|inspect|examine).{0,32}(?:panel|desku|kamenn)", re.I),
+            re.compile(r"(?:co je|pod[ií]vej).{0,24}(?:panel|desku|kamenn)", re.I),
             re.compile(r"inspect the stone panel", re.I),
         ),
     ),
@@ -149,6 +160,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "cellar.panel_force",
         (
             re.compile(r"(?:vynutit|force|push|pry|tlač|tlac).{0,32}(?:panel|desku|kamenn|stone)", re.I),
+            re.compile(r"(?:zkus[ií]m|zkus|zkusit).{0,24}(?:otevř|otevr).{0,24}(?:panel|desku)", re.I),
             re.compile(r"force open the stone panel", re.I),
         ),
     ),
@@ -156,6 +168,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "cellar.panel_dex",
         (
             re.compile(r"(?:mechanism|pojist|pin|jemn|release).{0,32}(?:panel|desku|mechanism|pin)", re.I),
+            re.compile(r"(?:opatrn|šikovn|sikovn|prsty).{0,32}(?:panel|desku|mechanism)", re.I),
             re.compile(r"work the panel mechanism", re.I),
         ),
     ),
@@ -163,6 +176,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "cellar.panel_recall",
         (
             re.compile(r"(?:stopy|track|recall|vzpom).{0,40}(?:panel|otevř|otevr|open)", re.I),
+            re.compile(r"(?:podle stop|ze stop).{0,40}(?:panel|desku|otevř|otevr)", re.I),
             re.compile(r"use the tracks to open the panel", re.I),
         ),
     ),
@@ -357,7 +371,12 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "corridor.talk_mara",
         (
-            re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[ao]", re.I),
+            re.compile(r"(?:talk|speak|mluv|promluv|zept).{0,24}mar[aoy]", re.I),
+            re.compile(
+                r"(?:zept|promluv|mluv|chci se).{0,24}mar[aoy].{0,40}"
+                r"(?:nebezpeč|nebezpec|stopy|vod|stalker|pronásledovatel|pronasledovatel)",
+                re.I,
+            ),
             re.compile(r"talk to mara", re.I),
         ),
     ),
@@ -365,7 +384,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.speak_caldus",
         (
             re.compile(
-                r"(?:talk|speak|mluv|promluv|zept).{0,40}caldus(?!.*(?:bell|zvon|vault|krypt|ech))",
+                r"(?:talk|speak|mluv|promluv|zept).{0,40}caldus"
+                r"(?!.*(?:bell|zvon|vault|krypt|ech|zelen|green hand|útržek|utrzek|fragment))",
                 re.I,
             ),
             re.compile(r"^talk to caldus$", re.I),

@@ -247,3 +247,51 @@ def test_denied_spell_does_not_consume_slot():
     result, _ = game.resolve_action(cleric, "cast Sacred Flame", monster)
     assert not result.state_changed
     assert cleric.spell_slots == {1: 1}
+
+
+def test_exit_combat_clears_encounter_economy_flags():
+    """Victory/_exit_combat must not leave action_used for the next fight."""
+    game = GameEngine(random.Random(11))
+    hero = create_hero("fighter")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_flags = {
+        **hero.combat_flags,
+        "action_used": True,
+        "bonus_action_used": True,
+        "reaction_used": True,
+    }
+    game._exit_combat(hero)
+    assert hero.in_combat is False
+    assert "action_used" not in hero.combat_flags
+    assert "bonus_action_used" not in hero.combat_flags
+    assert "reaction_used" not in hero.combat_flags
+
+
+def test_scripted_explore_encounter_starts_fresh_player_economy(monkeypatch):
+    """Explore-triggered fights must mark player turn start (clear stale spend)."""
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("fighter")
+    hero.location = "The Whispering Cellar"
+    hero.combat_flags = {
+        **hero.combat_flags,
+        "action_used": True,
+        "bonus_action_used": True,
+    }
+
+    class _Fixed:
+        total = 1
+        values = [1]
+        modifier = 0
+
+    monkeypatch.setattr(game, "roll", lambda *args, **kwargs: _Fixed())
+    result, monster = game.resolve_action(hero, "explore", None)
+    assert result.state_changed
+    assert monster is not None
+    assert hero.in_combat is True
+    assert hero.combat_turn == "player"
+    assert hero.combat_flags.get("action_used") is False
+    assert hero.combat_flags.get("bonus_action_used") is False
+    ok, reason = spend_action(hero)
+    assert ok, reason
