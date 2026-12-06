@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 15.3.1 — Staging Documentation Truth Sync
 
 **Cíl:** Sjednotit repo baseline vs runtime staging v hlavních staging dokumentech a propojit výstup Sprintu 15.3 s runbookem. Žádné změny herního kódu ani infrastruktury.

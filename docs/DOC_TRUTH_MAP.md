@@ -3,7 +3,19 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-06 — Closed Alpha RC sole lead (friends-ready gates), Open Intent room expansion **STOPPED**.
+**Last aligned:** 2026-12-06 — Closed Alpha RC sole lead; added [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
+
+---
+
+## Začni tady (≈10 minut)
+
+1. **Tento soubor** — živá vs historická hierarchie (níže).
+2. [`CORE_LOOP.md`](CORE_LOOP.md) — co hráč opakuje každý tah.
+3. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — kde jsme (tip SHA + CI + lead).
+4. Minulost? → [`HISTORY_INDEX.md`](HISTORY_INDEX.md) nebo `git log` / konkrétní commit — **ne** 100 sprint MD najednou.
+5. UI práce? → **otevři PNG/JPG** v `docs/product-reality-check-screenshots/`, relevantní `docs/pr-screenshots/`, a `design/visual-reference/play-screen-fantasy-target.jpg` (cesta v markdownu nestačí).
+
+**Pravidlo:** kód + CI + STATE > všechno ostatní.
 
 ---
 
@@ -23,26 +35,37 @@ Alpha Stage A–C Mini App slices are **DONE** on `main` @ `48bfe37` (merge CI g
 
 ## Living control docs (read / update these)
 
+Hard living set for agents (always):
+
 | Doc | Role |
 |-----|------|
 | [`../AGENTS.md`](../AGENTS.md) | Immutable architecture + agent hard rules |
+| [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
 | [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) | Prioritized player-value backlog |
-| [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) | Full nightly operating prompt |
-| [`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) | Cloud/CI/Railway safety |
 | [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) | Canonical HEAD / CI / milestone snapshot |
 | [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) | Invite + WebView checklist |
-| [`PRODUCT_FUN_THESIS.md`](PRODUCT_FUN_THESIS.md) | Fun/retention thesis + RC feel checklist (not a room backlog) |
-| [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) | CS+EN friends invite handout (post-WebView/Railway) |
 | [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) | Device QA table |
+| [`PRODUCT_FUN_THESIS.md`](PRODUCT_FUN_THESIS.md) | Fun/retention thesis + RC feel checklist |
+| [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) | CS+EN friends invite handout |
+| [`HISTORY_INDEX.md`](HISTORY_INDEX.md) | Chronology spine (not a backlog) |
+| This file | Living vs historical map + visual gates |
+
+Also living (update when touching that area):
+
+| Doc | Role |
+|-----|------|
+| [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) | Full nightly operating prompt |
+| [`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) | Cloud/CI/Railway safety |
 | [`ALPHA_1_DEVELOPMENT_LEDGER.md`](ALPHA_1_DEVELOPMENT_LEDGER.md) | Concise Alpha/RC handoff ledger |
 | [`../ROADMAP.md`](../ROADMAP.md) | Thin current arc + historical snapshots |
-| [`../PROJECT_BRAIN.md`](../PROJECT_BRAIN.md) | Owner summary of invariants (points here) |
-| [`../README.md`](../README.md) | Player/quickstart entry |
+| [`../PROJECT_BRAIN.md`](../PROJECT_BRAIN.md) | Owner summary of invariants |
+| [`../README.md`](../README.md) | Player/quickstart entry (“Začni tady”) |
 | [`../DECISIONS.md`](../DECISIONS.md) | Decision log |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Session history |
 | [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md) | Append-only nightly run log |
-| This file | Living vs historical map + visual gates |
+
+**Hierarchy (avoid five “current” statuses):** STATE tip + CI → REPO_STATUS → this map → ROADMAP / LEDGER / MASTER_PLAN (pointers only). Do not invent a sixth status doc.
 
 ---
 
@@ -52,8 +75,8 @@ Agents **must open and look at** the image files — not only paths in markdown 
 
 | Gate | Path | When |
 |------|------|------|
-| **Product reality baseline** | `docs/product-reality-check-screenshots/` | Before/after UI work that changes Overview / Play / Character / More chrome; compare feel vs known mobile shell |
-| **PR / slice screenshots** | `docs/pr-screenshots/` | Every UI vertical slice: open the relevant subfolder (e.g. `rc-responsive/`, `alpha-chapter-ui/`, `fantasy-combat-character/`, `play-fantasy-visual/`) at **320 / 375 / 430** when present |
+| **Product reality baseline** | `docs/product-reality-check-screenshots/` | Before/after UI work that changes Overview / Play / Character / More chrome |
+| **PR / slice screenshots** | `docs/pr-screenshots/` | Relevant subfolder at **320 / 375 / 430** when present |
 | **Fantasy target** | `design/visual-reference/play-screen-fantasy-target.jpg` | Fantasy Play / Combat / Character / hub feel work |
 
 **Rules**
@@ -64,25 +87,27 @@ Agents **must open and look at** the image files — not only paths in markdown 
 
 ---
 
-## Historical / frozen (banner required; do not drive nightly priority)
+## Historical / frozen (museum — do not drive nightly priority)
 
 | Doc / glob | Status |
 |------------|--------|
-| [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) | **Architecture contract still valid**; room-expansion phases **FROZEN** (coverage STOP). Not the sole lead. |
-| [`MASTER_PLAN_STATUS.md`](MASTER_PLAN_STATUS.md) | Historical master-plan etapy + thin pointer — SHAs inside are often stale |
+| [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) | **Architecture contract still valid**; room-expansion phases **FROZEN** |
+| [`MASTER_PLAN_STATUS.md`](MASTER_PLAN_STATUS.md) | Historical master-plan + thin pointer — SHAs often stale |
 | [`PRODUCT_REALITY_CHECK.md`](PRODUCT_REALITY_CHECK.md) | Nov 2025 audit — historical; screenshots folder still a **living visual gate** |
-| `docs/SPRINT_*` | Sprint acceptance / RC archives — historical |
-| `docs/*_ACCEPTANCE*.md`, old combat audits, AE audits | Historical unless linked from REPO_STATUS as still open |
-| `docs/CLOSED_BETA_*`, Sprint 37/38 release packs | Historical closed-beta wording; prefer `CLOSED_ALPHA_PLAYTEST_NOTES.md` for current RC |
+| `docs/SPRINT_*` | Sprint archives — **HISTORICAL**; use [`HISTORY_INDEX.md`](HISTORY_INDEX.md) then open one file if needed |
+| `docs/*_ACCEPTANCE*.md`, old combat/AE audits | Historical unless REPO_STATUS marks open |
+| `docs/CLOSED_BETA_*`, Sprint 37/38 release packs | Prefer `CLOSED_ALPHA_PLAYTEST_NOTES.md` for current RC |
 | `design/miniapp-*.md`, older design briefs | Design archive unless REPO_STATUS says otherwise |
 
-When editing a historical file, add or keep a one-line banner: **HISTORICAL — prefer STATE / REPO_STATUS / this truth map.**
+When editing a historical file, keep banner: **HISTORICAL — prefer STATE / REPO_STATUS / DOC_TRUTH_MAP / HISTORY_INDEX.**
+
+**Do not** mega-rewrite or delete sprint history. **Do not** invent a parallel “mega status” doc.
 
 ---
 
 ## Remaining doc debt (honest, non-blocking)
 
-- Many `SPRINT_*` reports still claim old HEAD/CI inside the body (banner redirect is enough for agents).
+- Many `SPRINT_*` bodies still claim old HEAD/CI (banner + HISTORY_INDEX is enough).
 - `CHANGELOG.md` “Unreleased” can lag tip; STATE is authoritative for nightly tip.
-- Deep README spell-effect prose may drift from `SPELLCASTING_CONTRACT_V1.md` — fix when touching casting UX, not as a docs-only rewrite of the whole README.
-- Czech diacritics policy: `DECISIONS.md` D19 vs `PROJECT_BRAIN` / README (diacritics **on** in current UI) — reconcile when next editing locale docs.
+- Deep README spell-effect prose may drift from casting contracts — fix when touching casting UX.
+- Czech diacritics policy drift (DECISIONS D19 vs current UI) — reconcile when next editing locale docs.

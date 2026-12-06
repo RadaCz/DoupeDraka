@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Closed Beta Playtest Guide — Chapter One
 
 **Verze:** 1.1 (Sprint 37.1)  

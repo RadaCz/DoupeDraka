@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 35.1.1 — Ghoul paralysis E2E fix
 
 **Root cause:** After Sprint 33 reactive Shield, a ghoul hit against an elf wizard can open `combat_reaction_pending` (`combat_turn: reaction`). The ghoul spec sent `defend` on non-player turns without declining the reaction, so the enemy attack never completed and CON save → `paralyzed` never applied.

@@ -2,9 +2,10 @@
 
 ## Unreleased — nightly `agent/nightly-development` (await tip CI)
 
-- **Docs truth hygiene:** `docs/DOC_TRUTH_MAP.md` marks living vs historical docs; sole lead = friends-ready Closed Alpha RC (not more Open Intent rooms); mandatory open-image gates for `docs/product-reality-check-screenshots/` + `docs/pr-screenshots/`; control docs aligned (AGENTS, STATE/BACKLOG, REPO_STATUS, ROADMAP, PROJECT_BRAIN, Open Intent roadmap frozen banner).
-- **RC Play UX repair** @ `091afaa` (prior): Scene/composer mobile caps after tip red @ `89e4d33`.
-- Historical continuity notes remain below; tip truth is always `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
+- **Docs orientation system:** README/AGENTS/DOC_TRUTH_MAP “Začni tady”; new [`docs/HISTORY_INDEX.md`](docs/HISTORY_INDEX.md) chronology spine; HISTORICAL banners on `SPRINT_*` + CLOSED_BETA; hard living set (CORE_LOOP + STATE + truth map) — no mega-rewrite.
+- **Docs truth hygiene (prior):** living vs historical map; Closed Alpha RC sole lead; open-image screenshot gates.
+- **Core loop feel + chip CI** @ `757988f` green [#47651108207](https://github.com/RadaCz/DoupeDraka/actions/runs/47651108207).
+- Tip truth is always `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
 
 ## Released on `main` — Open Intent M1.3 Intent Quality & Czech Narration
 

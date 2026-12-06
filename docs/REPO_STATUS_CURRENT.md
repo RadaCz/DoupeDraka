@@ -1,6 +1,6 @@
 # Repository status — current truth
 
-**Canonical snapshot:** read this file first for HEAD, CI, and milestone status. Other docs should link here instead of competing. Older sprint acceptance docs are **historical** unless they link here. Living vs archival map + **mandatory UI screenshot gates:** [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
+**Canonical snapshot:** read this file first for HEAD, CI, and milestone status. Other docs should link here instead of competing. Older sprint acceptance docs are **historical** unless they link here. Living vs archival map + **mandatory UI screenshot gates:** [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md). Chronology spine (not a backlog): [`HISTORY_INDEX.md`](HISTORY_INDEX.md).
 
 **Nightly autonomous development:** rules in [`../AGENTS.md`](../AGENTS.md); live handoff in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) + [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md). Agent work branch: `agent/nightly-development` (never auto-merge to `main`).
 
@@ -98,7 +98,7 @@ Closed beta still needs: green CI on current tip (including Scene Context + Open
 
 ## Historical docs
 
-Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD claims in other markdown files are **historical**. Prefer this file + [`ALPHA_1_DEVELOPMENT_LEDGER.md`](ALPHA_1_DEVELOPMENT_LEDGER.md) + [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
+Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD claims in other markdown files are **historical**. Prefer this file + [`ALPHA_1_DEVELOPMENT_LEDGER.md`](ALPHA_1_DEVELOPMENT_LEDGER.md) + [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) + [`HISTORY_INDEX.md`](HISTORY_INDEX.md).
 
 ## Next operator actions
 

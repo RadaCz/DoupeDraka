@@ -13,7 +13,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Current in-progress task** | None — tip green; next SUCCESS gate may pick RC playtest readiness / feel blockers |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
-| **Doc truth map** | `docs/DOC_TRUTH_MAP.md` |
+| **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
 
 ### Owner product decisions (2026-12-06) — RC phase
 

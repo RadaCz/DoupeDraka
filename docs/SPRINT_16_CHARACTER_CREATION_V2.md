@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 16 — Character Creation V2 & RPG Foundation
 
 **Baseline HEAD:** `50a88900756792d72284b40fb162f5639a5c29e9` (`clean-main`, synced with `origin`)  

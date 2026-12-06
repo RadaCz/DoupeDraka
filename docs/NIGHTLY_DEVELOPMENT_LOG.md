@@ -1,3 +1,10 @@
+## 2026-12-06 — Docs system: Začni tady + HISTORY_INDEX
+
+- Added `docs/HISTORY_INDEX.md` (chronology spine from git/CHANGELOG/CI — not a mega-doc).
+- README + AGENTS + `DOC_TRUTH_MAP` “Začni tady” (≈10 min): truth map → CORE_LOOP → STATE → history/git.
+- HISTORICAL banners on all `docs/SPRINT_*` (51) + CLOSED_BETA guides; living hierarchy clarified (STATE > REPO_STATUS > map; no fifth parallel status).
+- No sprint rewrite/delete. Code + CI + STATE remain authoritative.
+
 ## 2026-12-06 — Docs truth hygiene (Closed Alpha RC sole lead)
 
 - Added `docs/DOC_TRUTH_MAP.md`: living vs historical markdown; **mandatory** open-image gates for `docs/product-reality-check-screenshots/` + `docs/pr-screenshots/`.

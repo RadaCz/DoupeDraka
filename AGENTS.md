@@ -1,6 +1,11 @@
 # AGENTS.md — Doupě Draka
 
-Canonical rules for any coding agent (local or Cursor Cloud). Product truth also lives in `docs/REPO_STATUS_CURRENT.md`, the nightly handoff files under `docs/NIGHTLY_*`, and the living vs historical map in `docs/DOC_TRUTH_MAP.md`.
+Canonical rules for any coding agent (local or Cursor Cloud).
+
+**Orientation (≈10 min):** `docs/DOC_TRUTH_MAP.md` → `docs/CORE_LOOP.md` → `docs/NIGHTLY_DEVELOPMENT_STATE.md`.  
+Past milestones → `docs/HISTORY_INDEX.md` or `git log` / a concrete commit — **not** every `docs/SPRINT_*`.  
+Product snapshot: `docs/REPO_STATUS_CURRENT.md` + nightly handoff under `docs/NIGHTLY_*`.  
+**Code + CI + STATE beat every other markdown.**
 
 ## Produktový cíl
 
