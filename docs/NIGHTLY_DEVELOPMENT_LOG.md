@@ -1,3 +1,9 @@
+## 2026-12-06 — Single-writer limit on nightly branch
+
+- Owner: “Sasaž limity, jaksi” — set limits on agent behavior.
+- Only one worker may edit or commit on branch `agent/nightly-development` at a time. Any other agent must stop and report rather than touch the same files. No agent may start a new parallel stream without the owner explicitly asking.
+- Durable copy: `docs/NIGHTLY_DEVELOPMENT_STATE.md` § Single-writer limit. Pointer: `AGENTS.md` (Git a CI).
+
 ## 2026-12-06 — Captive bare leave asks first; Chapter One spine E2E
 
 - Bare vault `leave` / `walk` / `ignore` (CS and EN) no longer sets `mc_abandoned_prisoner`. After the chained figure is in play, vault Open Intent asks a confirmation and does not mutate flags. Explicit "leave them" still abandons. Altar bare `leave` is unchanged.

@@ -62,6 +62,7 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 - Vývojová větev: `agent/nightly-development` only.
 - Autonomní běh je **CI-event-driven** (dokončení workflow CI na `agent/nightly-development`): při FAILURE jen oprava; při SUCCESS **přesného tip SHA** jeden produktový úkol → push → **stop**. Žádný denní cron / čekání na 02:00.
 - Jen **jeden** aktivní agentní běh; ignoruj starší CI, `main` a cizí workflow.
+- **Single-writer limit:** Only one worker may edit or commit on branch `agent/nightly-development` at a time. Any other agent must stop and report rather than touch the same files. No agent may start a new parallel stream without the owner explicitly asking. Section: `docs/NIGHTLY_DEVELOPMENT_STATE.md` § Single-writer limit.
 - Neopakuj stejnou práci na SHA, které už je ověřeně zelené.
 - Žádné prázdné commity jen kvůli retriggeru CI.
 - Jeden reviewable úkol = jeden commit; CI fix = samostatný commit.
