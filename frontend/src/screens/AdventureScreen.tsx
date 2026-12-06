@@ -6,6 +6,7 @@ import {
   PlayJournal,
   PlayErrorPanel,
   PlaySceneChrome,
+  PlayWorldShortcuts,
   PlayMarketTradeCard,
   TurnDeltaStrip,
   type PlayScreenProps,
@@ -115,7 +116,7 @@ function roughlySameLine(a: string, b: string): boolean {
 }
 
 export function AdventureScreen(props: PlayScreenProps) {
-  const { character, events, turnDelta, questToast, onOpenQuests, locations } = props;
+  const { character, events, turnDelta, questToast, onOpenQuests, onOpenMap, locations } = props;
   const { t, locale } = useI18n();
   const latestResult = events.length > 0 ? events[events.length - 1].result : '';
   const sceneContext = useMemo(() => buildSceneContextView(character), [character]);
@@ -155,9 +156,16 @@ export function AdventureScreen(props: PlayScreenProps) {
 
       {!character.in_combat ? (
         <div className="play-world-stage" data-testid="play-world-stage">
-          <h1 className="play-world-location" id="play-scene-title" data-testid="play-world-location">
-            {placeName}
-          </h1>
+          <div className="play-world-stage-head">
+            <h1 className="play-world-location" id="play-scene-title" data-testid="play-world-location">
+              {placeName}
+            </h1>
+            <PlayWorldShortcuts
+              onOpenQuests={onOpenQuests}
+              onOpenMap={onOpenMap}
+              busy={props.busy}
+            />
+          </div>
           <PlaySceneIllustration
             location={character.location || 'The Whispering Cellar'}
             atmosphere={atmosphereBeat}

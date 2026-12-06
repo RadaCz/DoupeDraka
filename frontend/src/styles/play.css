@@ -408,9 +408,47 @@
   overflow-x: clip;
 }
 
+.play-world-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px 10px;
+  margin: 0 10px 4px;
+  min-width: 0;
+}
+
+.play-world-shortcuts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.play-world-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c9a45c) 42%, transparent);
+  background: color-mix(in srgb, var(--fantasy-stone-elevated, #1a222c) 88%, transparent);
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 92%, var(--text));
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.play-world-shortcut:disabled {
+  opacity: 0.55;
+}
+
 .play-world-location {
-  margin: 0 10px 6px;
+  margin: 0;
   padding: 0;
+  flex: 1 1 8rem;
+  min-width: 0;
   font-family: var(--font-display, Literata, Georgia, serif);
   font-size: clamp(1.15rem, 4.6vw, 1.45rem);
   font-weight: 650;
@@ -493,8 +531,8 @@
 
 /* Situation — what matters now (not a parchment dashboard card). */
 .play-situation.adventure-scene-context {
-  margin: 2px 10px 4px;
-  padding: 8px 2px 4px;
+  margin: 0 10px 6px;
+  padding: 6px 2px 4px;
   border: none;
   border-radius: 0;
   background: transparent;

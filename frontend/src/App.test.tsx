@@ -689,6 +689,15 @@ describe('Telegram Mini App', () => {
     ).toHaveTextContent(/shrine|chip/i);
   });
 
+  it('opens the Map screen from play world shortcuts on Adventure', async () => {
+    setupApp([mockCharacter]);
+    render(<App />);
+    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Map$/i }));
+    expect(await screen.findByRole('heading', { name: /^Map$/i })).toBeInTheDocument();
+  });
+
   it('opens the Quests screen from View current quest on Adventure', async () => {
     setupApp([mockCharacter]);
     render(<App />);

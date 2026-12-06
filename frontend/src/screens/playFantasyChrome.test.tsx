@@ -77,6 +77,7 @@ describe('Fantasy Play chrome hierarchy', () => {
       onAction: vi.fn(),
       onOpenSheet: vi.fn(),
       onOpenQuests: vi.fn(),
+      onOpenMap: vi.fn(),
     };
 
     renderCs(<AdventureScreen {...props} />);
@@ -87,6 +88,9 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(location).toHaveTextContent(/Šeptající sklep|Whispering Cellar/i);
     expect(location).not.toHaveClass('play-location-badge');
     expect(screen.getByTestId('play-world-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('play-world-shortcuts')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Úkoly|Quests/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Mapa|Map/i })).toBeInTheDocument();
     expect(screen.getByTestId('play-scene-illustration')).toHaveAttribute(
       'data-location',
       'The Whispering Cellar',
@@ -126,6 +130,7 @@ describe('Fantasy Play chrome hierarchy', () => {
       onAction: vi.fn(),
       onOpenSheet: vi.fn(),
       onOpenQuests: vi.fn(),
+      onOpenMap: vi.fn(),
     };
     renderCs(<AdventureScreen {...props} />);
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();

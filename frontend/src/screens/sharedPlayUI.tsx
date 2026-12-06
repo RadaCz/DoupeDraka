@@ -122,6 +122,36 @@ export function ActionOutcomePanel({
   );
 }
 
+/** Quest + map affordances on the world stage (not buried in the ⋮ menu). */
+export function PlayWorldShortcuts({
+  onOpenQuests,
+  onOpenMap,
+  busy = false,
+}: {
+  onOpenQuests?: () => void;
+  onOpenMap?: () => void;
+  busy?: boolean;
+}) {
+  const { t } = useI18n();
+  if (!onOpenQuests && !onOpenMap) return null;
+  return (
+    <nav className="play-world-shortcuts" aria-label={t('Chapter navigation')} data-testid="play-world-shortcuts">
+      {onOpenQuests ? (
+        <button type="button" className="play-world-shortcut" disabled={busy} onClick={onOpenQuests}>
+          <span aria-hidden="true">🎯</span>
+          {t('Quests')}
+        </button>
+      ) : null}
+      {onOpenMap ? (
+        <button type="button" className="play-world-shortcut" disabled={busy} onClick={onOpenMap}>
+          <span aria-hidden="true">⌖</span>
+          {t('Map')}
+        </button>
+      ) : null}
+    </nav>
+  );
+}
+
 export function PlaySceneChrome({
   character,
   economy,

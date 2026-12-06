@@ -382,6 +382,7 @@ const cs: Record<string, string> = {
   'Spells & abilities': 'Kouzla a schopnosti',
   'Castable spells': 'Kouzla k seslání',
   'Story-only catalog': 'Jen katalog (příběh)',
+  'Chapter navigation': 'Navigace kapitolou',
   'Class features': 'Schopnosti povolání',
   'Fighting Style': 'Bojový styl',
   'Defense (+1 AC in armor)': 'Obrana (+1 k OČ ve zbroji)',
