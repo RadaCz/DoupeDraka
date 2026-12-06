@@ -3,6 +3,30 @@
 from __future__ import annotations
 
 from app.engine.intent import AMBIGUOUS, UNKNOWN, parse_action_intent
+
+# UI chips / combat deck / inventory verbs must reach engine resolvers — not soft narrative ack.
+_MECHANICAL_PASSTHROUGH = frozenset(
+    {
+        "attack",
+        "cast_spell",
+        "rest",
+        "explore",
+        "travel",
+        "talk",
+        "flee",
+        "defend",
+        "shop",
+        "use_item",
+        "equip",
+        "quest",
+        "class_feature",
+        "end_turn",
+        "combat_move",
+        "disengage",
+        "decline_reaction",
+        "ability_check",
+    }
+)
 from app.engine.models import CharacterState
 from app.settings import Settings
 
@@ -116,6 +140,12 @@ async def interpret_player_text(
                 proposal=proposal,
             )
         if proposal.narrative_only:
+            mechanical = proposal.intent_kind or intent.kind
+            if mechanical in _MECHANICAL_PASSTHROUGH and not intent.needs_clarification:
+                return InterpretResult(
+                    kind="passthrough",
+                    action_text=proposal.normalized_action or stripped,
+                )
             return _narrative_result(
                 stripped,
                 package,

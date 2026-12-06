@@ -832,15 +832,19 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <ul className="composer-spell-sheet-list">
-              {characterSpells.map(spell => (
+              {characterSpells.map(spell => {
+                const modeled = spell.effect_modeled;
+                return (
                 <li key={spell.name}>
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={busy || !modeled}
                     className={selectedSpell === spell.name ? 'selected' : undefined}
+                    title={!modeled ? t('This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.') : undefined}
                     onClick={() => {
+                      if (!modeled) return;
                       setSelectedSpell(spell.name);
-                      const target = enemy && spell.effect_modeled && DAMAGE_TARGET_SPELLS.has(spell.name)
+                      const target = enemy && modeled && DAMAGE_TARGET_SPELLS.has(spell.name)
                         ? ` at ${enemy.name}`
                         : '';
                       setAction(`cast ${spell.name}${target}`);
@@ -850,10 +854,11 @@ export function ActionComposer(props: PlayScreenProps) {
                   >
                     <strong>{displaySpellName(spell.name, locale, t)}</strong>
                     <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
-                    {!spell.effect_modeled && <SpellNarrativeOnlyTag className="char-v2-tag warn composer-spell-tag" />}
+                    {!modeled && <SpellNarrativeOnlyTag className="char-v2-tag warn composer-spell-tag" />}
                   </button>
                 </li>
-              ))}
+              );
+              })}
             </ul>
           </div>
         </>

@@ -343,8 +343,6 @@ export function suggestedActions(
   }
 
   actions.push({ label: t('Search the area'), action: `search ${character.location}` });
-  actions.push({ label: t('Listen for movement'), action: 'listen for movement' });
-  actions.push({ label: t('Inspect the stonework'), action: 'inspect the stonework' });
   const node = locations.find(location => location.name === character.location);
   const questsFlags = character.quest_flags ?? {};
   const nextLocation = node?.connections.find(route => routeOpen(route, questsFlags));
