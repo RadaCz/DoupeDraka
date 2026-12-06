@@ -80,6 +80,8 @@ from .schemas import (
     CombatCalculatorRequest,
     DeleteGameDataRequest,
     DeleteGameDataResponse,
+    PlaytestFeedbackRequest,
+    PlaytestFeedbackResponse,
     TelegramAuthRequest,
     Token,
     TopUpRequest,
@@ -114,6 +116,7 @@ game = (
 )
 narrator = Narrator()
 security = HTTPBearer()
+optional_security = HTTPBearer(auto_error=False)
 
 def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
@@ -876,6 +879,64 @@ async def delete_all_game_data(
 async def legal_privacy() -> dict:
     """Public draft privacy policy (CS + EN) for Mini App and static clients."""
     return privacy_policy_payload()
+
+
+async def _optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(optional_security),
+) -> User | None:
+    if credentials is None:
+        return None
+    try:
+        return await get_user_by_token(credentials)
+    except HTTPException:
+        return None
+
+
+@app.post("/playtest/feedback", response_model=PlaytestFeedbackResponse)
+@limiter.limit("30/minute")
+async def submit_playtest_feedback(
+    request: Request,
+    body: PlaytestFeedbackRequest,
+    user: User | None = Depends(_optional_user),
+) -> PlaytestFeedbackResponse:
+    """Closed friends playtest — store lightweight feedback in first-party analytics."""
+    from urllib.parse import quote
+
+    settings = get_settings()
+    issue_url = settings.privacy_contact_url.strip() or "https://github.com/RadaCz/DoupeDraka/issues"
+    if not any((body.rating, body.broke, body.fun, body.confusing)):
+        raise HTTPException(422, "Provide a rating or at least one note field.")
+    metadata = {
+        "rating": body.rating,
+        "broke": (body.broke or "").strip() or None,
+        "fun": (body.fun or "").strip() or None,
+        "confusing": (body.confusing or "").strip() or None,
+        "locale": (body.locale or "").strip() or None,
+        "screen": (body.screen or "").strip() or None,
+        "user_id": user.id if user else None,
+        "username": user.username if user else None,
+    }
+    character_id = (body.character_id or "").strip() or None
+    if character_id and user:
+        async with Session() as session:
+            record = await session.get(CharacterRecord, character_id)
+            if not record or record.owner_id != user.id:
+                character_id = None
+    async with Session() as session:
+        session.add(
+            AnalyticsEvent(
+                event_type="playtest_feedback",
+                character_id=character_id,
+                metadata_json=metadata,
+            )
+        )
+        await session.commit()
+    title = quote("[Friends playtest] feedback", safe="")
+    body_parts = [p for p in (body.broke, body.confusing, body.fun) if p and p.strip()]
+    body_text = quote("\n\n".join(body_parts)[:1500] if body_parts else "See in-app survey.", safe="")
+    deep_link = f"{issue_url.rstrip('/')}/new?title={title}&body={body_text}"
+    logger.info("Playtest feedback from user=%s rating=%s", user.username if user else "anon", body.rating)
+    return PlaytestFeedbackResponse(accepted=True, issue_url=deep_link)
 
 
 @app.get("/characters/{character_id}/run-summary")

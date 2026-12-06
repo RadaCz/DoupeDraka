@@ -3683,6 +3683,38 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 30%, transparent);
 }
 
+.playtest-feedback-screen .playtest-feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.playtest-rating-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.playtest-rating {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 34%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-weight: 600;
+}
+
+.playtest-rating.active {
+  border-color: var(--fantasy-gold, #c9a45c);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 28%, transparent);
+}
+
+.playtest-field textarea {
+  width: 100%;
+  margin-top: 4px;
+}
+
 .inventory-fantasy-pack {
   display: flex;
   flex-direction: column;

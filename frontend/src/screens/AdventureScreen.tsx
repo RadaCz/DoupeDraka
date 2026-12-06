@@ -116,7 +116,7 @@ function roughlySameLine(a: string, b: string): boolean {
 }
 
 export function AdventureScreen(props: PlayScreenProps) {
-  const { character, events, turnDelta, questToast, onOpenQuests, onOpenMap, locations } = props;
+  const { character, events, turnDelta, questToast, onOpenQuests, onOpenMap, onOpenFeedback, locations } = props;
   const { t, locale } = useI18n();
   const latestResult = events.length > 0 ? events[events.length - 1].result : '';
   const sceneContext = useMemo(() => buildSceneContextView(character), [character]);
@@ -163,6 +163,7 @@ export function AdventureScreen(props: PlayScreenProps) {
             <PlayWorldShortcuts
               onOpenQuests={onOpenQuests}
               onOpenMap={onOpenMap}
+              onOpenFeedback={onOpenFeedback}
               busy={props.busy}
             />
           </div>

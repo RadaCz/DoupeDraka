@@ -93,6 +93,21 @@ class DeleteGameDataRequest(BaseModel):
 class DeleteGameDataResponse(BaseModel):
     deleted_characters: int
 
+
+class PlaytestFeedbackRequest(BaseModel):
+    rating: int | None = Field(default=None, ge=1, le=5)
+    broke: str | None = Field(default=None, max_length=2000)
+    fun: str | None = Field(default=None, max_length=2000)
+    confusing: str | None = Field(default=None, max_length=2000)
+    locale: str | None = Field(default=None, max_length=8)
+    screen: str | None = Field(default=None, max_length=32)
+    character_id: str | None = Field(default=None, max_length=36)
+
+
+class PlaytestFeedbackResponse(BaseModel):
+    accepted: bool = True
+    issue_url: str
+
 class CombatCalculatorRequest(BaseModel):
     party_levels: list[int] = Field(min_length=1, max_length=8)
     monsters: list[str] = Field(min_length=1, max_length=12)

@@ -13,6 +13,7 @@ import {
   SettingsScreen,
   ToolsScreen,
 } from './GameScreens';
+import { PlaytestFeedbackScreen } from './screens/PlaytestFeedbackScreen';
 import type {
   AppScreen,
   Character,
@@ -1213,6 +1214,7 @@ function AppContent() {
             onOpenMap={() => navigate('map')}
             onOpenSettings={() => navigate('settings')}
             onOpenQuests={() => navigate('quests')}
+            onOpenFeedback={() => navigate('feedback')}
             onDismissActionFeedback={() => setActionFeedback(null)}
             onRetryError={
               lastRetryableAction
@@ -1316,7 +1318,17 @@ function AppContent() {
           />
         )}
         {screen === 'privacy' && (
-          <PrivacyScreen onBack={() => navigate('settings')} />
+          <PrivacyScreen
+            onBack={() => navigate('settings')}
+            onOpenFeedback={() => navigate('feedback')}
+          />
+        )}
+        {screen === 'feedback' && (
+          <PlaytestFeedbackScreen
+            character={character}
+            authToken={sessionToken}
+            onBack={() => navigate(character ? 'game' : 'settings')}
+          />
         )}
         {screen === 'game' && !character && <div className="empty-screen"><p role="alert">{t('Choose or create an adventurer before beginning the story.')}</p><button className="primary" onClick={() => navigate('home')}>{t('Back to home')}</button></div>}
       </main>

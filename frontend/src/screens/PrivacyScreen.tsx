@@ -20,7 +20,13 @@ interface PrivacyPayload {
   locales: Record<'en' | 'cs', PrivacyLocale>;
 }
 
-export function PrivacyScreen({ onBack }: { onBack: () => void }) {
+export function PrivacyScreen({
+  onBack,
+  onOpenFeedback,
+}: {
+  onBack: () => void;
+  onOpenFeedback?: () => void;
+}) {
   const { t, locale } = useI18n();
   const [payload, setPayload] = useState<PrivacyPayload | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -69,6 +75,11 @@ export function PrivacyScreen({ onBack }: { onBack: () => void }) {
           <a href={contact.url} target="_blank" rel="noopener noreferrer">{contact.label}</a>
         </p>
       )}
+      {onOpenFeedback ? (
+        <button type="button" className="text-button" onClick={onOpenFeedback} data-testid="privacy-open-feedback">
+          {t('Playtest feedback')}
+        </button>
+      ) : null}
       <button type="button" className="primary" onClick={onBack}>{t('Back to settings')}</button>
     </section>
   );

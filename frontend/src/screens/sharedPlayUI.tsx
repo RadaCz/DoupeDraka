@@ -51,6 +51,7 @@ export interface PlayScreenProps {
   onCancelTurn?: () => void;
   onRetryError?: () => void;
   onOpenQuests?: () => void;
+  onOpenFeedback?: () => void;
   onDismissActionFeedback?: () => void;
 }
 
@@ -126,14 +127,16 @@ export function ActionOutcomePanel({
 export function PlayWorldShortcuts({
   onOpenQuests,
   onOpenMap,
+  onOpenFeedback,
   busy = false,
 }: {
   onOpenQuests?: () => void;
   onOpenMap?: () => void;
+  onOpenFeedback?: () => void;
   busy?: boolean;
 }) {
   const { t } = useI18n();
-  if (!onOpenQuests && !onOpenMap) return null;
+  if (!onOpenQuests && !onOpenMap && !onOpenFeedback) return null;
   return (
     <nav className="play-world-shortcuts" aria-label={t('Chapter navigation')} data-testid="play-world-shortcuts">
       {onOpenQuests ? (
@@ -146,6 +149,17 @@ export function PlayWorldShortcuts({
         <button type="button" className="play-world-shortcut" disabled={busy} onClick={onOpenMap}>
           <span aria-hidden="true">⌖</span>
           {t('Map')}
+        </button>
+      ) : null}
+      {onOpenFeedback ? (
+        <button
+          type="button"
+          className="play-world-shortcut play-world-shortcut-feedback"
+          disabled={busy}
+          onClick={onOpenFeedback}
+          data-testid="play-feedback-shortcut"
+        >
+          {t('Support')}
         </button>
       ) : null}
     </nav>

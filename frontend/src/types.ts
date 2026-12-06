@@ -395,10 +395,11 @@ export type AppScreen =
   | 'tools'
   | 'settings'
   | 'privacy'
+  | 'feedback'
   | 'map'
   | 'quests'
   | 'journal'
   | 'more';
 
 /** Screens that highlight the More bottom-nav tab (not a back-stack parent). */
-export const MORE_HUB_SCREENS: AppScreen[] = ['more', 'journal', 'settings', 'privacy', 'tools', 'campaign', 'map', 'quests'];
+export const MORE_HUB_SCREENS: AppScreen[] = ['more', 'journal', 'settings', 'privacy', 'feedback', 'tools', 'campaign', 'map', 'quests'];

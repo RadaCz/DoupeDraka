@@ -271,6 +271,7 @@ export function GameScreen(props: {
   onOpenMap?: () => void;
   onOpenSettings?: () => void;
   onOpenQuests?: () => void;
+  onOpenFeedback?: () => void;
   onCancelTurn?: () => void;
   onRetryError?: () => void;
   onDismissActionFeedback?: () => void;
