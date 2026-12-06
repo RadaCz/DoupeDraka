@@ -9,8 +9,8 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
 | **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
-| **Last remote CI green (nightly tip)** | [#47626635722](https://github.com/RadaCz/DoupeDraka/actions/runs/47626635722) @ `e3366c0` — **success** (all 10 jobs) |
-| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Corridor Open Intent shipping (CI pending on new tip) |
+| **Last remote CI green (nightly tip)** | [#47627927114](https://github.com/RadaCz/DoupeDraka/actions/runs/47627927114) @ `6ba5615` — **success** (all 10 jobs) |
+| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Corridor Open Intent **DONE** @ `6ba5615`; next Market/Crypt or Fantasy P2-1 |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |

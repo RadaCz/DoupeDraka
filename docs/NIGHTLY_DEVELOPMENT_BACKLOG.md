@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47626635722](https://github.com/RadaCz/DoupeDraka/actions/runs/47626635722) @ `e3366c0` (all jobs success)  
+**Last fully green CI:** run [#47627927114](https://github.com/RadaCz/DoupeDraka/actions/runs/47627927114) @ `6ba5615` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -15,12 +15,12 @@
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
 2. ~~NPC relationships + cross-location world continuity~~ Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **DONE** (`965d725`+, green via `e3366c0`)  
-3. Location-scoped Open Intent — **Sunken Corridor shipping**  
+3. ~~Location-scoped Open Intent (Corridor)~~ **DONE** @ `6ba5615`; next: Market/Crypt  
 4. Fantasy Mini App visual system — first Play slice **DONE** @ `91c2440` (layout repair in `e3366c0`); further P2-1/P2-2 remain  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
-**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`).
+**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`); Corridor Open Intent (`6ba5615`).
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.  
 Quality gates: tests ≠ game quality; green CI ≠ acceptance; API ≠ Mini App; Playwright ≠ Telegram WebView; docs ≠ product.
@@ -157,12 +157,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Cellar + Bandit skill + Mara talk done. **Corridor Open Intent shipping:** tracks / listen water / stalker / waterway travel → existing handlers (`corridor_open_intent.py`). |
-| **Missing player experience** | Mini App composer playpass for Corridor CS/EN; then next room (Market object / Crypt). Mark Corridor DONE only after tip CI green. |
+| **Current state** | Cellar + Bandit skill + Mara talk done. **Corridor Open Intent DONE** @ `6ba5615`. tracks / listen water / stalker / waterway travel → existing handlers. |
+| **Missing player experience** | Next room (Market object / Crypt) free-text agency at the same quality. |
 | **Dependencies** | P1-1 |
 | **Size** | M per location |
-| **Acceptance** | 4–5 distinct player intents → distinct engine outcomes or concrete clarifications; CS/EN paraphrases; clarification without mutation. **Local pytest met; CI pending.** |
-| **Test layer** | `tests/test_open_intent_corridor.py` (+ Mini App playpass follow-up) |
+| **Acceptance** | 4–5 distinct player intents → distinct engine outcomes or concrete clarifications; CS/EN paraphrases; clarification without mutation. **Met** (pytest + API E2E + green CI). |
+| **Test layer** | `tests/test_open_intent_corridor.py` + `corridor-open-intent.spec.ts` |
 
 ### P1-4 — Combat ↔ exploration continuity
 
