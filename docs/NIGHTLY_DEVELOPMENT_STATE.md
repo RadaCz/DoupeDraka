@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | **GREEN** @ `ed46804` ([#47705268954](https://github.com/RadaCz/DoupeDraka/actions/runs/47705268954)) — L1 rogue attack then Hide. Prior tip `d153c94` ([#47703238040](https://github.com/RadaCz/DoupeDraka/actions/runs/47703238040)) also green (XP multi-threshold flush; `9b6cbbf` red was the stale one-level assertion). Hybrid combat **ACTIVE evaluate-only** @ `cf84805` |
-| **Last green CI run (nightly tip)** | **GREEN** @ `ed46804` ([#47705268954](https://github.com/RadaCz/DoupeDraka/actions/runs/47705268954)) — all jobs. Tip after that (`c9247ee` SRD cantrip/monster fields) awaits CI |
-| **Branch tip (pushed)** | *(this commit)* — handoff only. Product commits: `ed46804` Hide turn-hold (CI green), `c9247ee` SRD cantrip dice + monster fields (CI pending on this tip) |
+| **Last verified green commit** | **GREEN** @ `9cfc175` ([#47706565845](https://github.com/RadaCz/DoupeDraka/actions/runs/47706565845)) — includes L1 Hide `ed46804` and SRD cantrip/monster fields `c9247ee`. Prior `d153c94` ([#47703238040](https://github.com/RadaCz/DoupeDraka/actions/runs/47703238040)) green (XP flush). Hybrid combat **ACTIVE evaluate-only** @ `cf84805` |
+| **Last green CI run (nightly tip)** | **GREEN** @ `9cfc175` ([#47706565845](https://github.com/RadaCz/DoupeDraka/actions/runs/47706565845)) — all jobs |
+| **Branch tip (pushed)** | *(this commit)* — records green CI @ `9cfc175` (Hide turn-hold + SRD cantrip/monster fields) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | L1 Hide remains available after the action is spent (engine turn check + combat deck). CI green @ `ed46804` |
-| **Current in-progress task** | **Await CI** on the tip that includes `c9247ee`. Uncommitted sibling WIP — do not clobber: captive bare-leave clarification + Ch1 spine E2E. Next free gap after that CI: Cleric Sanctuary ward, or altar bare `leave` once `moral_choices.py` is free |
+| **Last completed nightly task** | L1 Hide remains available after the action is spent. CI green through `9cfc175` |
+| **Current in-progress task** | Uncommitted sibling WIP — do not clobber: captive bare-leave clarification + Ch1 spine E2E. Next gap: Cleric Sanctuary ward, or altar bare `leave` once `moral_choices.py` is free |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
