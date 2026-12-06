@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | **Await CI** on quick-generate cantrip fix (this push); prior tip `e70e534` / repair `a6ce1fc`; last full nightly green slice `7ced714` |
-| **Last green CI run (nightly tip)** | **Await** tip CI after cantrip fix; `4c4b341` **failed** [#47694225816](https://github.com/RadaCz/DoupeDraka/actions/runs/47694225816) (`quick generate` → 422 Choose exactly 3 cantrips when RNG picked wizard/cleric) |
-| **Branch tip (pushed)** | pending push — quick-generate cantrip race + pool-safe defaults |
+| **Last verified green commit** | **Await CI** on combat restore tip `7e57003`; prior product tips include Step A `03a2643` + cantrip fix line |
+| **Last green CI run (nightly tip)** | **Await** tip CI after combat portrait plate; local combat e2e green (tiles-320 + class-mandate) |
+| **Branch tip (pushed)** | `7e57003` — dominant enemy portrait plate (Step B) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Fix character-creation quick-generate: seed legal cantrips (no useEffect wipe to `[]`); FE mirrors engine preferred kit; regression tests |
-| **Current in-progress task** | **Await CI** on this push |
+| **Last completed nightly task** | Combat screen restore: Cast/tile CSS (Step A `03a2643`) + dominant enemy portrait plate (Step B `7e57003`) |
+| **Current in-progress task** | **Await CI** on tip `7e57003` |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
