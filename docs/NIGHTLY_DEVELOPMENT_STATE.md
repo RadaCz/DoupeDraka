@@ -8,7 +8,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `7ced714` — fix(e2e): seed cellar goblin for class-mandate combat deck |
 | **Last green CI run (nightly tip)** | [#47689249684](https://github.com/RadaCz/DoupeDraka/actions/runs/47689249684) — queued/in-progress @ `7ced714` (verify conclusion before next agent run) |
-| **Branch tip (pushed)** | *(this commit)* — first-party onboarding funnel telemetry + admin funnel view |
+| **Branch tip (pushed)** | `4466ea8` — first-party onboarding funnel telemetry + admin funnel view (**await CI**) |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Funnel telemetry (`analytics_events`): client batch + engine milestones + admin funnel |
 | **Current in-progress task** | **Await CI** on tip push |
