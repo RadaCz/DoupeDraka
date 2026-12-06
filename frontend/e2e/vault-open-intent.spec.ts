@@ -42,9 +42,11 @@ async function reachVaultAfterBell(
 ) {
   await completeBellQuestViaEngine(request, token, characterId);
   await unlockVaultViaCaldusAfterBell(request, token, characterId);
+  // Shrine is not adjacent to Vault — hop Corridor first (locations.py graph).
+  await travelToLocation(request, token, characterId, 'The Sunken Corridor');
   await travelToLocation(request, token, characterId, 'The Vault of Echoes');
   const state = await fetchCharacterState(request, token, characterId);
-  expect(/Vault of Echoes|Trezor|Echoes/i.test(state.location ?? '')).toBeTruthy();
+  expect(/Vault of Echoes|Trezor|Echoes|Krypt echa/i.test(state.location ?? '')).toBeTruthy();
   return state;
 }
 
