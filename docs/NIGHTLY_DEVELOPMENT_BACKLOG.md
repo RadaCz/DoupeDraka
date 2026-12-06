@@ -147,12 +147,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara→river **DONE**. Bandit/altar aftermaths **DONE**. Caldus chapter-end path echoes **DONE** @ `7b24bb9`. Mara post-chapter coda **DONE** @ `99beb52`. Captive pre-Pit **DONE** @ `f8d0c3b` (CI green). Nib post-chapter ledger/moral coda shipping on tip. |
-| **Missing player experience** | Optional further Nib/Caldus condensation only if a proven continuity gap remains after Nib coda greens. |
+| **Current state** | Mara→river **DONE**. Bandit/altar aftermaths **DONE**. Caldus chapter-end **DONE** @ `7b24bb9`. Mara coda **DONE** @ `99beb52`. Captive pre-Pit **DONE** @ `f8d0c3b`. Nib post-chapter **DONE** @ `ef8fa56` (CI green). Bandit Camp post-chapter moral echo shipping. |
+| **Missing player experience** | Optional further location coda only if a proven continuity gap remains after Bandit Camp chapter echo greens. |
 | **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | Bandit/altar/Caldus ending/Mara coda/captive pre-Pit: **Met** (`f8d0c3b` green). Nib post-chapter: in flight. |
-| **Test layer** | Ending + Nib coda: `tests/test_chapter_one_aftermath.py`. Mara coda: `tests/test_world_continuity_mara_river.py` |
+| **Acceptance** | Nib post-chapter: **Met** (`ef8fa56` green). Bandit Camp chapter echo: in flight. |
+| **Test layer** | Ending + Nib coda: `tests/test_chapter_one_aftermath.py`. Bandit echo: `tests/test_bandit_moral_aftermath_branches.py`. Mara coda: `tests/test_world_continuity_mara_river.py` |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 

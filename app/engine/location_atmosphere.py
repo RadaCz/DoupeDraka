@@ -25,6 +25,26 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
     flags = character.quest_flags
 
     if location == BANDIT_CAMP:
+        if flags.get("chapter_one_complete"):
+            if flags.get("mc_helped_bandit"):
+                return (
+                    "Ash cools in abandoned cookfires. The runner you spared is long gone — "
+                    "only the empty drill-yard remembers that mercy after the Bell Warden fell."
+                )
+            if flags.get("mc_refused_bandit"):
+                return (
+                    "Ash cools where hard justice left a colder camp. The corner that held a wounded "
+                    "runner stays empty under the quiet after the Vault."
+                )
+            if flags.get("bandit_shrine_evidence"):
+                return (
+                    "Cookfires are dead. The ledger is gone from this yard — the market and shrine "
+                    "already felt that theft, and the Warden's silence seals the chapter."
+                )
+            return (
+                "The bandit yard is quiet under the chapter's end. Wind picks at cold ash where "
+                "drills once rattled."
+            )
         if flags.get("bandit_shrine_evidence"):
             return (
                 "Cookfires smolder untended. The captain's drill-yard is empty — "

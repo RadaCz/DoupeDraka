@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
+
+from app.db import decode_character_state, encode_character_state
 from app.director.scene_package import build_scene_package
 from app.engine.bandit_moral_aftermath import (
     BLOODSTAINED_IOU_ITEM,
@@ -12,6 +15,8 @@ from app.engine.bandit_moral_aftermath import (
     PACKING_SLIP_ITEM,
     REFUSE_IOU_GP,
 )
+from app.engine.equipment import load_character_state
+from app.engine.location_atmosphere import location_arrival_atmosphere
 from app.engine.service import GameEngine
 
 BANDIT = "The Bandit Camp"
@@ -147,3 +152,44 @@ def test_ambiguous_search_does_not_take_refuse_scrap_without_decision():
     assert not hero.quest_flags.get(FLAG_REFUSE_SCRAP_TAKEN)
     assert not any(BLOODSTAINED_IOU_ITEM.casefold() == i.casefold() for i in hero.inventory)
     assert result is not None
+
+
+def test_bandit_camp_chapter_coda_echoes_help_path_after_reload():
+    game, hero = _hero_at_camp(helped=True)
+    hero.quest_flags.update(
+        {
+            "bandit_shrine_evidence": True,
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "mc_bandit_slip_pressed": True,
+        }
+    )
+    atmosphere = location_arrival_atmosphere(hero)
+    assert "spared" in atmosphere.casefold() or "mercy" in atmosphere.casefold()
+    assert "steel may be the only way" not in atmosphere.casefold()
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "mercy" in facts or "helped" in facts
+    assert "warden" in facts or "cookfire" in facts
+    assert "loose fence board" not in facts
+
+    restored = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
+    restored_facts = " ".join(build_scene_package(restored)["description_facts"]).casefold()
+    assert "mercy" in restored_facts or "helped" in restored_facts
+    assert restored.quest_flags.get("mc_helped_bandit")
+
+
+def test_bandit_camp_chapter_coda_echoes_refuse_path():
+    _, hero = _hero_at_camp(refused=True)
+    hero.quest_flags.update(
+        {
+            "chapter_one_complete": True,
+            "mc_bandit_refuse_iou_collected": True,
+        }
+    )
+    atmosphere = location_arrival_atmosphere(hero)
+    assert "hard justice" in atmosphere.casefold() or "colder" in atmosphere.casefold()
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "hard justice" in facts or "refused" in facts
+    assert "hush gold" in facts or "iou" in facts
+    assert "search it before the camp clears" not in facts

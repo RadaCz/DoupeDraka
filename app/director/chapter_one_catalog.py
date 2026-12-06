@@ -1329,25 +1329,63 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
             )
     elif character.location == BANDIT_CAMP:
-        if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
-            facts.append(
-                "The wounded bandit you helped is gone — he tipped you to a loose fence board behind Nib's stall."
-            )
-        elif flags.get("mc_refused_bandit") and not flags.get("chapter_one_complete"):
-            if flags.get("mc_bandit_refuse_scrap_taken"):
+        if flags.get("chapter_one_complete"):
+            if flags.get("mc_helped_bandit"):
                 facts.append(
-                    "The corner where you refused the wounded bandit is empty — you already took the bloodstained IOU."
+                    "The wounded bandit you helped is long gone — camp mercy still echoes here after the Warden fell."
+                )
+                if flags.get("mc_bandit_slip_pressed"):
+                    facts.append(
+                        "The green-hand packing slip already forced Nib's admission; this yard has nothing left to give."
+                    )
+                elif flags.get("mc_bandit_runner_cache_found"):
+                    facts.append(
+                        "You already pulled the runner's packing slip from Nib's fence board — the tip from this camp is spent."
+                    )
+            elif flags.get("mc_refused_bandit"):
+                facts.append(
+                    "Hard justice left this corner empty — the refused runner's trail cooled when the chapter ended."
+                )
+                if flags.get("mc_bandit_refuse_iou_collected"):
+                    facts.append(
+                        "Nib already paid hush gold for the bloodstained IOU you took from this camp."
+                    )
+                elif flags.get("mc_bandit_refuse_scrap_taken"):
+                    facts.append(
+                        "You already lifted the bloodstained IOU; only ash marks where the scrap lay."
+                    )
+            if flags.get("bandit_shrine_evidence"):
+                facts.append(
+                    "The shrine goods ledger left this yard for the market and Caldus — the Warden's silence closes the trail."
+                )
+            if flags.get("caldus_warden_victory_reported"):
+                facts.append(
+                    "Word of the Bell Warden's fall reached even these abandoned cookfires."
                 )
             else:
                 facts.append(
-                    "The wounded bandit you refused left a bloodstained scrap here — search it before the camp clears it away."
+                    "Caldus at the shrine still waits to hear how the Bell Warden fell."
                 )
-            if flags.get("bandit_camp_alerted"):
-                facts.append("His dying shout put the camp on alert.")
-        if flags.get("bandit_shrine_evidence"):
-            facts.append("A return path to the Goblin Market is open if you mean to press Nib — or Caldus — with the ledger.")
-        elif flags.get("bandit_camp_alerted"):
-            facts.append("Soft approaches here are harder while the camp stays on alert.")
+        else:
+            if flags.get("mc_helped_bandit"):
+                facts.append(
+                    "The wounded bandit you helped is gone — he tipped you to a loose fence board behind Nib's stall."
+                )
+            elif flags.get("mc_refused_bandit"):
+                if flags.get("mc_bandit_refuse_scrap_taken"):
+                    facts.append(
+                        "The corner where you refused the wounded bandit is empty — you already took the bloodstained IOU."
+                    )
+                else:
+                    facts.append(
+                        "The wounded bandit you refused left a bloodstained scrap here — search it before the camp clears it away."
+                    )
+                if flags.get("bandit_camp_alerted"):
+                    facts.append("His dying shout put the camp on alert.")
+            if flags.get("bandit_shrine_evidence"):
+                facts.append("A return path to the Goblin Market is open if you mean to press Nib — or Caldus — with the ledger.")
+            elif flags.get("bandit_camp_alerted"):
+                facts.append("Soft approaches here are harder while the camp stays on alert.")
     elif character.location == RIVER:
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             if river_crossing_complete(flags):
