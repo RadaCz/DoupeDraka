@@ -8,7 +8,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
 | **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
-| **Branch tip (current HEAD)** | `d366bc8` — follow `git rev-parse --short HEAD`; last **product** CI green @ `2baae73` until newer tip greens |
+| **Branch tip (current HEAD)** | `62bd2cd` — docs hygiene + playability mandate sync; last **product** CI green @ `2baae73` until newer tip greens |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
 | **Current in-progress task** | Mini App crash/recovery UX (`AppErrorBoundary`, Overview unfinished-turn hint, Play error reload) — **awaiting CI** on new tip (Vitest green locally) |
@@ -98,13 +98,13 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 | 4 | Privacy policy (missing) | **Code** — static page or Settings/More link; **docs** — `docs/PRIVACY.md` (or legal stub) for facilitators | Open — worker assigned |
 | 5 | Data deletion paths (missing) | **Code** — account/character delete API + UI affordance; **docs** — facilitator steps in playtest guides | Open — worker assigned |
 | 6 | Broken tutorial flows | **Code** — combat/first-fight guidance chips per product audit | Open — worker assigned |
-| 7 | Playtest guide sync (`FRIENDS_PLAYTEST_GUIDE`, `CLOSED_ALPHA_PLAYTEST_NOTES`, `TELEGRAM_PHONE_QA`) with tip + mandate | **Docs** | **In progress** this pass (`ba247ab`, playability order) |
-| 8 | Living-doc contradictions (STATE vs REPO_STATUS vs BACKLOG vs AGENTS; freeze vs playability) | **Docs** — D43 + DOC_TRUTH_MAP stale-pointer note | **In progress** this pass |
-| 9 | Invite SHA truth vs REPO_STATUS (stale RED `b3ba284` vs green `main`) | **Docs** — friends guide + CLOSED_ALPHA | **Fixed** this pass |
+| 7 | Playtest guide sync (`FRIENDS_PLAYTEST_GUIDE`, `CLOSED_ALPHA_PLAYTEST_NOTES`, `TELEGRAM_PHONE_QA`) with tip + mandate | **Docs** | **Done** @ `62bd2cd` (`ba247ab`, playability order) |
+| 8 | Living-doc contradictions (STATE vs REPO_STATUS vs BACKLOG vs AGENTS; freeze vs playability) | **Docs** — D43 + DOC_TRUTH_MAP stale-pointer note | **Done** @ `62bd2cd` |
+| 9 | Invite SHA truth vs REPO_STATUS (stale RED `b3ba284` vs green `main`) | **Docs** — friends guide + CLOSED_ALPHA | **Done** @ `62bd2cd` |
 | 10 | Telegram kill/reopen + SSE mid-stream recovery | **Human gate** — fill TELEGRAM_PHONE_QA **N3–N6** on Android + iOS | Open |
 | 11 | Production action rate-limit honesty (**30/min** vs E2E **2000/min**) | **Docs** (+ optional prod tune) — warn facilitators; see `app/settings.py` `action_rate_limit` | Noted in friends guide |
 | 12 | CS-first friends: EN journal mechanic-line leak risk | **Docs** — invite blurb honesty; optional **code** localization pass later | Noted in friends guide |
-| 13 | First-session length honesty (**45–90 min** slice vs **~2 h** Ch1; **~25 s**/turn Lite) | **Docs** — CLOSED_ALPHA + friends guide | **Fixed** this pass |
+| 13 | First-session length honesty (**45–90 min** slice vs **~2 h** Ch1; **~25 s**/turn Lite) | **Docs** — CLOSED_ALPHA + friends guide | **Done** @ `62bd2cd` |
 | 14 | Facilitator screenshots / SHA staleness | **Docs** — trust STATE/REPO_STATUS SHA; `product-reality-check-screenshots/` historical | Noted in friends guide |
 
 **Privacy/deletion stub contract (when workers ship):** add `docs/PRIVACY.md` + Mini App link from Settings/More; wire [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) to those URLs; deletion = engine-owned wipe of user rows + Telegram id mapping (implementation in API, not docs-only).
