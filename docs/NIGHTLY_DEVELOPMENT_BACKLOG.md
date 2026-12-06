@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47629526893](https://github.com/RadaCz/DoupeDraka/actions/runs/47629526893) @ `58e5815` (all jobs success)  
+**Last fully green CI:** run [#47630195360](https://github.com/RadaCz/DoupeDraka/actions/runs/47630195360) @ `c1b9c67` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -15,12 +15,12 @@
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
 2. ~~NPC relationships + cross-location world continuity~~ Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **DONE** (`965d725`+, green via `e3366c0`)  
-3. ~~Location-scoped Open Intent~~ Corridor + Market **DONE**; **Crypt shipping**; then Alpha UI honesty  
-4. Fantasy Mini App visual system — first Play slice **DONE** @ `91c2440`; P2-2 Combat+Character chrome shipping (screenshots `fantasy-combat-character/`); P2-1 polish remains  
+3. ~~Location-scoped Open Intent~~ Corridor + Market + Crypt **DONE**; **Vault shipping**; then Alpha UI honesty  
+4. Fantasy Mini App visual — Play **DONE** @ `91c2440`; Combat/Character **DONE** @ `7bc413b`; P2-1 polish remains  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
-**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`); Corridor Open Intent (`6ba5615`); Fantasy Combat/Character visual (`7bc413b`); Market Open Intent (`58e5815`).
+**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`); Corridor Open Intent (`6ba5615`); Fantasy Combat/Character visual (`7bc413b`); Market Open Intent (`58e5815`); Crypt Open Intent (`c1b9c67`).
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.  
 Quality gates: tests ≠ game quality; green CI ≠ acceptance; API ≠ Mini App; Playwright ≠ Telegram WebView; docs ≠ product.
@@ -157,12 +157,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Cellar + Bandit skill + Mara talk done. **Market DONE** @ `58e5815`. **Crypt Open Intent shipping:** sarcophagus inspect / relic study (`crypt_open_intent.py`). |
-| **Missing player experience** | After Crypt tip greens → Alpha chapter UI honesty / remaining visual polish. |
+| **Current state** | Cellar + Bandit skill + Mara talk done. **Crypt DONE** @ `c1b9c67`. **Vault Open Intent shipping:** free/leave captive + echo shard (`vault_open_intent.py`). |
+| **Missing player experience** | After Vault tip greens → Alpha chapter UI honesty / remaining visual polish. |
 | **Dependencies** | P1-1 |
 | **Size** | M per location |
-| **Acceptance** | 4–5 distinct player intents → distinct engine outcomes or concrete clarifications; CS/EN paraphrases; clarification without mutation. Market: **Met** @ `58e5815`. Crypt: local pytest + API E2E authored; **CI pending**. |
-| **Test layer** | Market: `tests/test_open_intent_market.py` + `market-open-intent.spec.ts`. Crypt: `tests/test_open_intent_crypt.py` + `crypt-open-intent.spec.ts` |
+| **Acceptance** | 4–5 distinct player intents → distinct engine outcomes or concrete clarifications; CS/EN paraphrases; clarification without mutation. Crypt: **Met** @ `c1b9c67`. Vault: local pytest + API E2E authored; **CI pending**. |
+| **Test layer** | Crypt: `tests/test_open_intent_crypt.py` + `crypt-open-intent.spec.ts`. Vault: `tests/test_open_intent_vault.py` + `vault-open-intent.spec.ts` |
 
 ### P1-4 — Combat ↔ exploration continuity
 

@@ -1,0 +1,98 @@
+/**
+ * Vault of Echoes Open Intent — natural CS/EN free text → existing handlers via API.
+ */
+import { expect, test } from '@playwright/test';
+import {
+  claimCryptRelicViaEngine,
+  completeBellQuestViaEngine,
+  fetchCharacterState,
+  postGameAction,
+  travelToLocation,
+  unlockVaultViaCaldusAfterBell,
+} from './chapter-one-e2e-helpers.ts';
+import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
+import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+
+async function createFighter(request: Parameters<typeof fetchCharacterState>[0], token: string, name: string) {
+  const response = await request.post(`${E2E_API_BASE}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name,
+      race: 'human',
+      character_class: 'fighter',
+      abilities: {
+        strength: 15,
+        dexterity: 12,
+        constitution: 14,
+        intelligence: 12,
+        wisdom: 12,
+        charisma: 10,
+      },
+    },
+  });
+  expect(response.ok()).toBeTruthy();
+  const body = await response.json() as { id: string };
+  return body.id;
+}
+
+async function reachVaultAfterBell(
+  request: Parameters<typeof fetchCharacterState>[0],
+  token: string,
+  characterId: string,
+) {
+  await completeBellQuestViaEngine(request, token, characterId);
+  await unlockVaultViaCaldusAfterBell(request, token, characterId);
+  await travelToLocation(request, token, characterId, 'The Vault of Echoes');
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(/Vault of Echoes|Trezor|Echoes/i.test(state.location ?? '')).toBeTruthy();
+  return state;
+}
+
+test('Vault: natural Czech free-prisoner after hazard maps to mercy flag', async ({ request }, testInfo) => {
+  test.setTimeout(240_000);
+  const telegramId = E2E_TELEGRAM_ID.vaultOpenIntent + testInfo.workerIndex;
+  const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
+  const id = await createFighter(request, token, 'Vault Open Intent CS');
+
+  await reachVaultAfterBell(request, token, id);
+  await postGameAction(request, token, id, 'search the vault carefully');
+  let state = await fetchCharacterState(request, token, id);
+  expect(
+    state.quest_flags?.vault_falling_stones_triggered,
+    'First vault search should trigger falling-stones hazard',
+  ).toBeTruthy();
+
+  await postGameAction(request, token, id, 'Osvobodím vězně z řetězů.');
+  state = await fetchCharacterState(request, token, id);
+  expect(state.quest_flags?.mc_freed_prisoner, 'Czech free should set mc_freed_prisoner').toBeTruthy();
+
+  const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(verify.ok()).toBeTruthy();
+  const reloaded = await verify.json() as typeof state;
+  expect(reloaded.quest_flags?.mc_freed_prisoner).toBeTruthy();
+});
+
+test('Vault: English echo-shard use hits bell weakness prep', async ({ request }, testInfo) => {
+  test.setTimeout(240_000);
+  const telegramId = E2E_TELEGRAM_ID.vaultOpenIntent + 40 + testInfo.workerIndex;
+  const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
+  const id = await createFighter(request, token, 'Vault Open Intent EN');
+
+  await reachVaultAfterBell(request, token, id);
+  await claimCryptRelicViaEngine(request, token, id);
+  let state = await fetchCharacterState(request, token, id);
+  expect(state.inventory?.some(item => /echo shard/i.test(item))).toBeTruthy();
+
+  if (!/Vault of Echoes|Trezor|Echoes/i.test(state.location ?? '')) {
+    await travelToLocation(request, token, id, 'The Vault of Echoes');
+  }
+
+  await postGameAction(request, token, id, 'Use the echo shard on the bells.');
+  state = await fetchCharacterState(request, token, id);
+  expect(
+    state.quest_flags?.warden_bell_weakness,
+    'EN echo-shard use should set warden_bell_weakness',
+  ).toBeTruthy();
+});

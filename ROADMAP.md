@@ -5,14 +5,14 @@
 ## Current product arc (2026-12-06)
 
 **Stable branch:** `main` (human merge only).  
-**Nightly work branch:** `agent/nightly-development` — last green tip `58e5815` (Market Open Intent).  
+**Nightly work branch:** `agent/nightly-development` — last green tip `c1b9c67` (Crypt Open Intent).  
 **Visual target:** `design/visual-reference/play-screen-fantasy-target.jpg`.
 
 | Priority | Milestone | Status |
 |----------|-----------|--------|
 | 1 | Combat ↔ exploration continuity | **DONE** (CI #329 @ `f59ff29`) |
 | 2 | NPC / cross-location continuity (Caldus, Nib, Mara) | Mara→river + Bandit/altar Market aftermath **DONE** |
-| 3 | Location-scoped Open Intent (more rooms) | Cellar + Bandit + Mara + Corridor + Market **DONE**; Crypt shipping |
+| 3 | Location-scoped Open Intent (more rooms) | Cellar … Crypt **DONE**; Vault shipping |
 | 4 | Fantasy Mini App visual system | Play + Combat/Character **DONE** @ `7bc413b`; polish remain |
 | 5 | Alpha 1.0 chapter without API shortcuts | Not started as acceptance gate |
 | 6 | Closed alpha → Normal DM monetization | Later; Lite free contract unchanged |

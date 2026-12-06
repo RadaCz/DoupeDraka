@@ -1,3 +1,21 @@
+## 2026-12-06 — Crypt Open Intent green + Vault Open Intent shipping
+
+### Gate
+- Tip `c1b9c67` CI [#47630195360](https://github.com/RadaCz/DoupeDraka/actions/runs/47630195360) — **all jobs success**. Crypt Open Intent **DONE**.
+- Market remains **DONE** @ `58e5815`; Fantasy P2-2 @ `7bc413b`.
+
+### Player value (shipping)
+- Vault of Echoes free text (CS/EN): free/leave the captive after falling-stones hazard; use Echo shard on bells → existing moral_choices / chapter_one_prep handlers.
+- Ambiguous / premature vault phrasing clarifies without mutation.
+
+### Proof
+- `tests/test_open_intent_vault.py`
+- `frontend/e2e/vault-open-intent.spec.ts` (regression)
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After tip green → Alpha chapter UI honesty checklist or River Open Intent / visual polish.
+
 ## 2026-12-06 — Market Open Intent green + Crypt Open Intent shipping
 
 ### Gate

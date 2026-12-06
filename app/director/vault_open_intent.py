@@ -1,0 +1,173 @@
+"""Vault of Echoes open-intent: natural language → existing ScenePackage handlers.
+
+Maps free-text onto free/leave prisoner and echo-shard bell weakness.
+Never rolls dice or mutates world state — only proposes interaction IDs.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from .models import StructuredActionProposal
+
+VAULT = "The Vault of Echoes"
+
+_FREE = "vault.free_prisoner"
+_ABANDON = "vault.abandon_prisoner"
+_ECHO = "vault.echo_shard_weakness"
+
+_FREE_RE = re.compile(
+    r"(?:free|release|rescue|osvobo[dď]|rozbij|open|otevř|otevr).{0,40}"
+    r"(?:prisoner|captive|v[eě]ze[nň]|řetěz|retez|chains)|"
+    r"(?:break|rozbij).{0,24}(?:chain|řetěz|retez)|"
+    r"(?:help|pomoz).{0,24}(?:prisoner|captive|v[eě]zn)",
+    re.I,
+)
+
+_ABANDON_RE = re.compile(
+    r"(?:leave|abandon|ignore|walk (?:away|on)|nech(?:ám|am)?|"
+    r"odejdi|jdi dál|jdi dal|move on).{0,40}"
+    r"(?:prisoner|captive|them|him|her|v[eě]zn|je)|"
+    r"(?:leave them|nech(?:ám|am)? (?:ho|ji|je)|ignore the captive)",
+    re.I,
+)
+
+_ECHO_RE = re.compile(
+    r"(?:use|hold|press|přilož|priloz|přiložím|prilozim|použij|pouzij).{0,40}"
+    r"(?:echo )?shard.{0,40}(?:bell|zvon)|"
+    r"(?:echo shard|útržek echa|utrzek echa).{0,40}"
+    r"(?:bell|zvon|weak|slab)|"
+    r"(?:shard|útrž|utrz).{0,24}(?:on|na|proti).{0,24}(?:bell|zvon)",
+    re.I,
+)
+
+_AMBIGUOUS_RE = re.compile(
+    r"(?:něco (?:s |se )?(?:v[eě]zn|zvon|trezor|vault)|"
+    r"zkusím (?:tu |tady )?(?:něco|neco)|"
+    r"what should i do.{0,24}(?:vault|prisoner|bell)|"
+    r"co (?:mám|mam) (?:udělat|udelat).{0,24}(?:trezor|v[eě]zn|zvon))",
+    re.I,
+)
+
+_NEGATE_RE = re.compile(
+    r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
+    r"(?:free|osvobo|leave|nech|use|použij|touch|sahat)",
+    re.I,
+)
+
+
+def _fold(text: str) -> str:
+    return re.sub(r"\s+", " ", text.casefold()).strip()
+
+
+def classify_vault_approach(text: str) -> str | None:
+    """Return free|abandon|echo_shard|ambiguous|None."""
+    folded = _fold(text)
+    if not folded:
+        return None
+    if _NEGATE_RE.search(folded):
+        return "ambiguous"
+
+    hits: list[str] = []
+    if _FREE_RE.search(folded):
+        hits.append("free")
+    if _ABANDON_RE.search(folded):
+        hits.append("abandon")
+    if _ECHO_RE.search(folded):
+        hits.append("echo_shard")
+
+    if len(hits) > 1:
+        return "ambiguous"
+    if len(hits) == 1:
+        return hits[0]
+    if _AMBIGUOUS_RE.search(folded):
+        return "ambiguous"
+    return None
+
+
+def vault_open_intent_proposal(
+    text: str,
+    package: dict[str, Any],
+    *,
+    language: str = "en",
+) -> StructuredActionProposal | None:
+    if package.get("location_id") != VAULT:
+        return None
+
+    approach = classify_vault_approach(text)
+    if approach is None:
+        return None
+
+    cs = language == "cs"
+    interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
+    id_by_approach = {
+        "free": _FREE,
+        "abandon": _ABANDON,
+        "echo_shard": _ECHO,
+    }
+
+    if approach == "ambiguous":
+        options: list[str] = []
+        if _FREE in interactions:
+            options.append("osvobodit vězně" if cs else "free the prisoner")
+        if _ABANDON in interactions:
+            options.append("nechat vězně" if cs else "leave the prisoner")
+        if _ECHO in interactions:
+            options.append("použít útržek echa na zvony" if cs else "use the echo shard on the bells")
+        if not options:
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                narrative_only=True,
+                confidence=0.3,
+            )
+        question = (
+            "Co přesně chceš v trezoru zkusit: " + ", nebo ".join(options) + "?"
+            if cs
+            else "What exactly do you want to try in the vault: " + ", or ".join(options) + "?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.45,
+        )
+
+    interaction_id = id_by_approach[approach]
+    row = interactions.get(interaction_id)
+    if not row:
+        labels = {
+            "free": (
+                "Osvobození vězně tu teď není nabízené — nejdřív prozkoumej trezor (padající kameny)."
+                if cs
+                else "Freeing the prisoner is not available yet — explore the vault first (falling stones)."
+            ),
+            "abandon": (
+                "Opuštění vězně tu teď není nabízené — nejdřív prozkoumej trezor."
+                if cs
+                else "Leaving the prisoner is not available yet — explore the vault first."
+            ),
+            "echo_shard": (
+                "Použití útržku echa tu teď není k dispozici — potřebuješ shard a nevyužitou slabinu."
+                if cs
+                else "Using the echo shard is not available — you need the shard and an unused bell weakness."
+            ),
+        }
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=labels[approach],
+            confidence=0.5,
+        )
+
+    intent_kind = "use_item" if approach == "echo_shard" else "manipulate"
+    return StructuredActionProposal(
+        interaction_id=interaction_id,
+        normalized_action=row.get("suggested_action_text") or text.strip(),
+        intent_kind=intent_kind,
+        confidence=0.88,
+        target_refs=(),
+    )
