@@ -45,6 +45,8 @@ describe('MapScreen', () => {
       <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,
     );
     expect(screen.getByRole('heading', { level: 2, name: /Whispering Cellar/i })).toBeInTheDocument();
+    expect(screen.getByTestId('map-node-current')).toBeInTheDocument();
+    expect(screen.getByTestId('map-explored-count')).toHaveTextContent(/1|Explored/i);
     expect(screen.getByRole('heading', { name: /Reachable from here/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
   });
