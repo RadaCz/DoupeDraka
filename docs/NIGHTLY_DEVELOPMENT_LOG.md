@@ -1,3 +1,40 @@
+## 2026-12-06 — Complete experience: Cellar scene-dominant Play composition
+
+- **Priority:** Play first viewport (verified): illustration CSS crushed to 48–64px on short phones; SVG silhouette + gradient only; journal floor competed with scene.
+- **Slice:** Whispering Cellar reference — scenic plate (torch/arches/slab crest), scene-dominant layout, journal peek (latest beat), wrapping recommended chips + free-text.
+- Proof: `play-layout` asserts plate ≥100px; screenshots `docs/pr-screenshots/play-composition/` when E2E_WRITE/CI.
+- WebView/Railway still unverified. Rest-chip merge still gating invites on `main`.
+
+## 2026-12-06 — CI repair 4: remount Play after defeat before rest
+
+- **Context:** Tip `0f69d5c` CI [#47660593436](https://github.com/RadaCz/DoupeDraka/actions/runs/47660593436) still **RED** — Stage C; even composer submit after rest chip never POSTed.
+- **Cause:** After Bell Warden MVP respawn, React Play state could disagree with API so `takeAction` no-opped; silent hp≤0 return hid the failure.
+- **Fix:** `refreshAdventureUiAfterFixtureMutation` before recover rest; composer `pressSequentially` + fail-fast if no stream request; `takeAction` surfaces fallen error instead of silent return.
+- Awaiting tip CI; merge to main authorized once green.
+
+## 2026-12-06 — CI repair 3: dead-hero rest no-op + composer recovery
+
+- **Context:** Tip `0ecf0c3` CI [#47659261270](https://github.com/RadaCz/DoupeDraka/actions/runs/47659261270) still **RED** — Stage C; `clickRecoveryChipByIds` click + no POST (no server log).
+- **Cause:** ScenePackage offered `rest.*` at hp≤0 while `takeAction` silently returns; Defeat overlay dismiss was soft-fail so chip clicks could no-op.
+- **Fix:** catalog + frontend hide rest at hp≤0; strict overlay clear; recover submits chip `data-action` via composer; wait for hp>0 before rest. Stage C assertions unchanged.
+- Awaiting tip CI; no merge until green.
+
+## 2026-12-06 — CI repair 2: rest chip click race after uncapping
+
+- **Context:** Tip `b591009` (rest.* outside chip cap) CI [#47658201054](https://github.com/RadaCz/DoupeDraka/actions/runs/47658201054) still **RED** — Stage C only.
+- **Failure:** `recoverAtSafeHubViaUi` found `rest.short` visible, then `clickChipFast` timed out 120s on `/actions/stream` (click succeeded, no POST).
+- **Cause:** After Continue/Revive overlays, chip row re-renders; pattern+`nth(index)` can click a stale slot / arm the stream waiter before the chip is enabled and settled.
+- **Fix:** settle UI after overlays; click recovery by `data-interaction-id`; require enabled + non-empty `data-action` before arming the stream waiter. Do not soften Stage C assertions.
+- Awaiting tip CI; no merge until green.
+
+## 2026-12-06 — CI+docs repair after PR #50 merge RED
+
+- **Context:** PR #50 merged to `main` as `b3ba284`. Pre-merge tip `5be9a50` was 10/10 green; merge CI [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **9/10 RED** — only `e2e (regression)`.
+- **Failure:** `alpha-chapter-ui-stage-finale` Stage C — after Bell Warden defeat, `recoverAtSafeHubViaUi` → `submitAdventureAction('rest')` timed out 120s on `/actions/stream` (no backend POST).
+- **Cause:** ScenePackage recovery chips use ids `rest.short` / `rest.long`, but `playActionChips` only uncapped legacy `short_rest` / `rest` — catalog rest chips competed in the contextual cap and could vanish; harness then fell through to free-text `rest` which armed a stream waiter with no POST.
+- **Fix:** treat `rest.*` as recovery chips (always visible when present); harness matches interaction ids + “Take a short/long rest”; harden free-text submit enablement check.
+- Docs: REPO_STATUS / STATE / CLOSED_ALPHA / FRIENDS synced to `b3ba284` + honest RED merge CI. WebView/Railway still **NOT VERIFIED**. No merge to `main`.
+
 ## 2026-12-06 — Table-feel Play slice (agency / tension / consequence / tomorrow)
 
 - Gate: tip `be66406` CI [#47651969649](https://github.com/RadaCz/DoupeDraka/actions/runs/47651969649) green → one product slice.
@@ -7,6 +44,16 @@
 - **Tomorrow:** Play + Overview objective kickers mark quest as “Still open”.
 - Focused Vitest: `resolutionStakes`, `clarifyOptions`, `sceneContextModel`. Awaiting tip CI after push.
 - Human blockers unchanged: Telegram WebView + Railway SHA.
+
+## 2026-12-06 — Complete RPG Experience #1: Cellar scene-dominant (stub kill)
+
+### Player beat
+- Whispering Cellar first viewport: world plate stays ≥100px on short phones (removed FINAL `52px !important` / 36–44px stub cascade).
+- Hierarchy: chrome → scenic plate → Scene Context → DM peek → composer + free text; sticky composer must clear world peek (mobile-text-first).
+- Screenshots: `docs/pr-screenshots/play-composition/cellar-scene-dominant-*.png` (+ refreshed rc-responsive).
+
+### Not claimed
+- Painted art vs fantasy target still SVG/CSS; Telegram WebView / Railway unverified; main merge pending tip CI green.
 
 ## 2026-12-06 — Docs system: Začni tady + HISTORY_INDEX
 

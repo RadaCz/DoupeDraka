@@ -102,7 +102,9 @@ def _inject_missing_travel_exits(out: list[dict[str, Any]], character: Character
 
 def _recovery_interactions(character: CharacterState) -> list[dict[str, Any]]:
     """Surface short/long rest as first-class choices when the hero is hurt."""
-    if character.in_combat or character.hp >= character.max_hp:
+    # Match frontend takeAction / shortRestChipAllowed: dead heroes cannot act — never
+    # advertise rest chips that click into a silent no-op (Stage C stream hang).
+    if character.in_combat or character.hp <= 0 or character.hp >= character.max_hp:
         return []
     from app.engine.economy_balance import long_rest_allowed, short_rest_allowed
 

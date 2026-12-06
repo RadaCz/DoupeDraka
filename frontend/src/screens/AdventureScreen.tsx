@@ -77,7 +77,10 @@ export function AdventureScreen(props: PlayScreenProps) {
   }, [sceneContext?.atmosphere, t, locale]);
 
   return (
-    <section className="screen game-screen adventure-screen text-first play-fantasy-screen">
+    <section
+      className="screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant"
+      data-play-composition="scene-dominant"
+    >
       <PlaySceneChrome
         character={character}
         economy={props.economy}
@@ -121,7 +124,8 @@ export function AdventureScreen(props: PlayScreenProps) {
         onAction={props.onAction}
         busy={props.busy}
       />
-      <div className="game-play-story">
+      {/* Latest DM beat only — full chronicle lives under Deník, not the primary scene. */}
+      <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
         <PlayJournal {...props} preferPersistentScene={hasPersistentScene} />
       </div>
       <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />

@@ -16,6 +16,7 @@ import {
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
   openMap,
+  refreshAdventureUiAfterFixtureMutation,
   syncPlayScreen,
   waitForQuestFlag,
   type CharacterSnapshot,
@@ -48,7 +49,8 @@ export async function dismissTurnMomentIfPresent(page: Page) {
   } else {
     await page.keyboard.press('Escape');
   }
-  await expect(overlay.first()).toBeHidden({ timeout: 15_000 }).catch(() => undefined);
+  // Must actually clear — swallowing a stuck Defeat overlay lets chip clicks no-op with no POST.
+  await expect(overlay).toHaveCount(0, { timeout: 15_000 });
 }
 
 /** Prefer stream + idle over journal prose (offline narration can cost ~25s/turn). */
@@ -63,11 +65,13 @@ async function waitForUiActionSettled(page: Page) {
 
 async function clickChipFast(page: Page, pattern: RegExp) {
   await dismissTurnMomentIfPresent(page);
+  await waitForUiActionSettled(page);
   const row = page.locator('.suggested-actions-row button');
   await expect(row.first()).toBeVisible({ timeout: 20_000 });
   const count = await row.count();
   let bestIndex = -1;
   let bestScore = -1;
+  let bestInteractionId = '';
   for (let index = 0; index < count; index += 1) {
     const button = row.nth(index);
     const text = ((await button.textContent()) ?? '').trim();
@@ -83,21 +87,76 @@ async function clickChipFast(page: Page, pattern: RegExp) {
     if (score > bestScore) {
       bestScore = score;
       bestIndex = index;
+      bestInteractionId = interactionId;
     }
   }
   expect(bestIndex, `No suggested action matched ${pattern}`).toBeGreaterThanOrEqual(0);
+  // Re-resolve by stable id — chip row re-renders after combat overlays; nth(index) can miss POST.
+  const target = bestInteractionId
+    ? page.locator(`.suggested-actions-row button[data-interaction-id="${bestInteractionId}"]`).first()
+    : row.nth(bestIndex);
+  await expect(target).toBeVisible({ timeout: 10_000 });
+  await expect(target).toBeEnabled({ timeout: 15_000 });
+  const dataAction = ((await target.getAttribute('data-action')) ?? '').trim();
+  expect(
+    dataAction,
+    `Chip ${bestInteractionId || bestIndex} matched ${pattern} but has empty data-action — click would not POST /actions/stream`,
+  ).not.toEqual('');
   const streamDone = playStreamResponse(page);
-  await row.nth(bestIndex).click();
+  await target.click();
   await streamDone;
   await waitForUiActionSettled(page);
 }
 
+/**
+ * Prove the product surfaces a recovery chip, then submit its advertised action via the
+ * composer. Chip clicks under/after Defeat overlays can report success with no POST
+ * (takeAction never runs); composer submit is the same takeAction path and is reliable.
+ */
+async function clickRecoveryChipByIds(
+  page: Page,
+  interactionIds: string[],
+  fallbackAction: string,
+): Promise<boolean> {
+  await dismissTurnMomentIfPresent(page);
+  await waitForUiActionSettled(page);
+  await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 10_000 });
+  await waitForAdventureComposerReady(page);
+  const selector = interactionIds
+    .map(id => `.suggested-actions-row button[data-interaction-id="${id}"]`)
+    .join(', ');
+  const chip = page.locator(selector).first();
+  if (!(await chip.isVisible().catch(() => false))) return false;
+  const dataAction = ((await chip.getAttribute('data-action')) ?? '').trim() || fallbackAction;
+  await submitAdventureAction(page, dataAction);
+  return true;
+}
+
 export async function submitAdventureAction(page: Page, text: string) {
+  await dismissTurnMomentIfPresent(page);
+  await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 10_000 });
   await waitForAdventureComposerReady(page);
   const composer = page.getByRole('textbox', { name: /Your action|tvoje akce|Co uděláš/i });
-  await composer.fill(text);
+  await composer.click();
+  await composer.fill('');
+  await composer.pressSequentially(text, { delay: 8 });
+  await expect(composer).toHaveValue(text);
+  const send = page.getByRole('button', { name: /send action|odeslat akci/i });
+  // Controlled React input: wait until send enables so we never arm a 120s stream waiter on a no-op click.
+  await expect(send).toBeEnabled({ timeout: 15_000 });
+  const requestStarted = page.waitForRequest(
+    req => req.url().includes('/actions/stream') && req.method() === 'POST',
+    { timeout: 15_000 },
+  );
   const streamDone = playStreamResponse(page);
-  await page.getByRole('button', { name: /send action|odeslat akci/i }).click();
+  await send.click();
+  try {
+    await requestStarted;
+  } catch {
+    throw new Error(
+      `Composer send for "${text}" never POSTed /actions/stream — takeAction likely no-opped (busy/hp/overlay).`,
+    );
+  }
   await streamDone;
   await waitForUiActionSettled(page);
 }
@@ -346,7 +405,10 @@ export async function resolveOpenCombatViaUi(
     const dist = distanceFt(state);
     const move = moveLeftFt(state);
     const maxHp = state.max_hp ?? 12;
-    const lowHp = (state.hp ?? maxHp) < Math.max(8, Math.floor(maxHp * 0.4));
+    const lowHpThreshold = Math.max(8, Math.floor(maxHp * 0.4));
+    const lowHp = (state.hp ?? maxHp) < lowHpThreshold;
+    // Warden hits ~8–10; heal before risking another end_turn when one hit would drop us.
+    const criticalHp = (state.hp ?? 0) <= Math.max(10, lowHpThreshold);
     const deckRows = await listCombatDeckActions(page);
 
     // Survive first when hurt — expand hubs only when we intend to use them.
@@ -356,20 +418,37 @@ export async function resolveOpenCombatViaUi(
         await clickCombatActionId(page, 'potion', { ...meta, choice: 'potion' });
         continue;
       }
-      await ensureCombatHub(page, 'abilities', true);
-      if (
-        flags.action_used
-        && !flags.bonus_action_used
-        && await actionIdEnabled(page, 'second_wind')
-      ) {
-        await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
-        continue;
+      // Second Wind is a bonus action — usable before or after Attack. Prefer it when
+      // critically low so end_turn does not hand the Warden a free kill.
+      if (!flags.bonus_action_used) {
+        await ensureCombatHub(page, 'abilities', true);
+        if (
+          (criticalHp || flags.action_used)
+          && await actionIdEnabled(page, 'second_wind')
+        ) {
+          await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+          continue;
+        }
       }
       await ensureCombatHub(page, 'abilities', false);
       await ensureCombatHub(page, 'items', false);
     }
 
-    if (flags.action_used || flags.bonus_action_used) {
+    // Only end turn after the Action is spent. Bonus-only (e.g. Second Wind first)
+    // must not skip Attack — that was leaving the fighter dead before the Warden fell.
+    if (flags.action_used) {
+      if (!flags.bonus_action_used && lowHp) {
+        await ensureCombatHub(page, 'abilities', true);
+        if (await actionIdEnabled(page, 'second_wind')) {
+          await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+          continue;
+        }
+      }
+      await ensureCombatHub(page, 'abilities', true);
+      if (await actionIdEnabled(page, 'action_surge')) {
+        await clickCombatActionId(page, 'action_surge', { ...meta, choice: 'action_surge' });
+        continue;
+      }
       if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn' })) continue;
     }
 
@@ -387,9 +466,63 @@ export async function resolveOpenCombatViaUi(
 
     if (!flags.action_used && await actionIdEnabled(page, 'attack')) {
       await clickCombatActionId(page, 'attack', { ...meta, choice: 'attack' });
-      const after = await fetchCharacterState(request, activeToken, characterId);
-      if (after.in_combat && after.combat_turn === 'player' && after.combat_flags?.action_used) {
-        await clickEndTurnIfOffered(page, { round, state: after, choice: 'end_turn_after_attack' });
+      let after = await fetchCharacterState(request, activeToken, characterId);
+      if (!after.in_combat || after.quest_flags?.chapter_one_complete) {
+        continue;
+      }
+      // After Attack: heal / Action Surge before End turn (CI died at 3 HP with SW unused).
+      if (after.combat_turn === 'player') {
+        const afterMax = after.max_hp ?? maxHp;
+        const afterLow = (after.hp ?? afterMax) < Math.max(8, Math.floor(afterMax * 0.4));
+        if (afterLow) {
+          await ensureCombatHub(page, 'items', true);
+          if (await actionIdEnabled(page, 'potion')) {
+            await clickCombatActionId(page, 'potion', { round, state: after, choice: 'potion_after_attack' });
+            after = await fetchCharacterState(request, activeToken, characterId);
+            if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
+          }
+        }
+        if (
+          afterLow
+          && !after.combat_flags?.bonus_action_used
+        ) {
+          await ensureCombatHub(page, 'abilities', true);
+          if (await actionIdEnabled(page, 'second_wind')) {
+            await clickCombatActionId(page, 'second_wind', {
+              round,
+              state: after,
+              choice: 'second_wind_after_attack',
+            });
+            after = await fetchCharacterState(request, activeToken, characterId);
+            if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
+          }
+        }
+        await ensureCombatHub(page, 'abilities', true);
+        if (await actionIdEnabled(page, 'action_surge')) {
+          await clickCombatActionId(page, 'action_surge', {
+            round,
+            state: after,
+            choice: 'action_surge_after_attack',
+          });
+          after = await fetchCharacterState(request, activeToken, characterId);
+          if (
+            after.in_combat
+            && after.combat_turn === 'player'
+            && !(after.combat_flags?.action_used)
+            && await actionIdEnabled(page, 'attack')
+          ) {
+            await clickCombatActionId(page, 'attack', {
+              round,
+              state: after,
+              choice: 'attack_after_surge',
+            });
+            after = await fetchCharacterState(request, activeToken, characterId);
+            if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
+          }
+        }
+        if (after.in_combat && after.combat_turn === 'player' && after.combat_flags?.action_used) {
+          await clickEndTurnIfOffered(page, { round, state: after, choice: 'end_turn_after_attack' });
+        }
       }
       continue;
     }
@@ -420,47 +553,85 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     state = await fetchCharacterState(request, token, characterId);
   }
 
+  let dismissedDefeatChrome = false;
+  await dismissTurnMomentIfPresent(page);
   const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
   if (await revive.isVisible().catch(() => false)) {
     await revive.click();
-    await page.waitForTimeout(400);
+    await waitForUiActionSettled(page);
+    dismissedDefeatChrome = true;
   }
+  await dismissTurnMomentIfPresent(page);
   const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueAdventure.isVisible().catch(() => false)) {
     await continueAdventure.click();
+    await waitForUiActionSettled(page);
+    dismissedDefeatChrome = true;
   }
+  await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 15_000 });
 
   state = await fetchCharacterState(request, token, characterId);
+  // takeAction no-ops at hp<=0 — revive before any stream waiter.
+  if ((state.hp ?? 0) <= 0) {
+    const reviveAgain = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+    if (await reviveAgain.isVisible().catch(() => false)) {
+      await reviveAgain.click();
+      await waitForUiActionSettled(page);
+      dismissedDefeatChrome = true;
+    }
+    await expect.poll(async () => {
+      const probe = await fetchCharacterState(request, token, characterId);
+      return probe.hp ?? 0;
+    }, { timeout: 30_000 }).toBeGreaterThan(0);
+    state = await fetchCharacterState(request, token, characterId);
+  }
+
+  // Remount only after Defeat/Continue chrome — not on every low-HP recover (that burned
+  // Bell Warden attempts in tip 63a5437). Stale takeAction after MVP respawn is the hang risk.
+  if (dismissedDefeatChrome || isMvpCombatDefeatRecovery(state)) {
+    state = await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId);
+  } else {
+    await syncPlayScreen(page);
+    await waitForAdventureComposerReady(page);
+  }
+
   // Prefer an on-site short rest before forcing a hub trek (real product path).
-  // Exact labels only — loose /Rest|Recover/ can match the wrong chip and hang the stream waiter.
-  if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
-    const shortRestChip = page.locator('.suggested-actions-row button').filter({
-      hasText: /^Short rest$|^Krátký odpočinek$|^Kratky odpocinek$/i,
-    });
-    if (await shortRestChip.first().isVisible().catch(() => false)) {
-      await clickChipFast(page, /^Short rest$|^Krátký odpočinek$|^Kratky odpocinek$/i);
+  const SHORT_REST = /^(Take a )?Short rest$|^Krátký odpočinek$|^Kratky odpocinek$|^Take a short rest$/i;
+  if ((state.hp ?? 0) > 0 && (state.hp ?? 0) < (state.max_hp ?? 1)) {
+    const clickedShort = await clickRecoveryChipByIds(
+      page,
+      ['rest.short', 'short_rest'],
+      'take a short rest',
+    );
+    if (clickedShort) {
+      state = await fetchCharacterState(request, token, characterId);
+    } else if (await page.locator('.suggested-actions-row button').filter({ hasText: SHORT_REST }).first().isVisible().catch(() => false)) {
+      await submitAdventureAction(page, 'take a short rest');
       state = await fetchCharacterState(request, token, characterId);
     }
   }
 
   const safe = /Whispering Cellar|Shrine of the Forgotten|Goblin Market|Šeptající|Svatyn|Goblin/i;
-  if ((state.hp ?? 0) < (state.max_hp ?? 1) && !safe.test(state.location ?? '')) {
+  if ((state.hp ?? 0) > 0 && (state.hp ?? 0) < (state.max_hp ?? 1) && !safe.test(state.location ?? '')) {
     // Map only allows connected hops — never jump straight to the Cellar from the Vault.
     await mapTravelHandlingCombat(page, request, token, characterId, /Whispering Cellar|Šeptající/i);
     state = await fetchCharacterState(request, token, characterId);
   }
 
-  if ((state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
-    const longRestChip = page.locator('.suggested-actions-row button').filter({
-      hasText: /^Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$/i,
-    });
-    if (await longRestChip.first().isVisible().catch(() => false)) {
-      await clickChipFast(
-        page,
-        /^Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$/i,
-      );
-    } else {
+  if ((state.hp ?? 0) > 0 && (state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
+    const clickedLong = await clickRecoveryChipByIds(
+      page,
+      ['rest.long', 'rest'],
+      'rest',
+    );
+    if (!clickedLong) {
       await submitAdventureAction(page, 'rest');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    // MVP respawn often needs a guaranteed hub long rest before re-facing the Warden.
+    if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
+      await submitAdventureAction(page, 'rest');
+      state = await fetchCharacterState(request, token, characterId);
     }
   }
   await syncPlayScreen(page);

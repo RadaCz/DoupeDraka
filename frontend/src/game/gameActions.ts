@@ -400,6 +400,11 @@ export function playActionChips(
     let added = 0;
     for (const suggestion of orderedSceneSuggestions(scenePkg)) {
       if (added >= maxSceneSuggestions) break;
+      // takeAction no-ops at hp<=0 — never show catalog rest chips that cannot POST.
+      const iid = suggestion.interaction_id.toLowerCase();
+      if ((iid === 'rest.short' || iid === 'rest.long' || iid.startsWith('rest.')) && character.hp <= 0) {
+        continue;
+      }
       push(suggestion.interaction_id, suggestion.label_key, suggestion.action);
       added += 1;
     }
@@ -501,11 +506,17 @@ export function playActionChips(
     push('arcane_recovery', t('Arcane Recovery'), 'arcane recovery');
   }
   // Adventure UX: keep composer primary — small row, but never drop the active quest step.
-  const recovery = out.filter(chip => chip.key === 'short_rest' || chip.key === 'rest');
-  const mapTravel = out.filter(chip => chip.key === 'travel' || chip.run === 'map');
-  const contextual = out.filter(
-    chip => chip.key !== 'short_rest' && chip.key !== 'rest' && chip.key !== 'travel' && chip.run !== 'map',
-  );
+  // ScenePackage recovery ids are rest.short / rest.long (catalog); legacy uses short_rest / rest.
+  // Those must stay outside the contextual cap so post-defeat heal remains player-visible.
+  const isRecoveryChip = (chip: PlayActionChip) => {
+    const key = chip.key.toLowerCase();
+    if (key === 'short_rest' || key === 'rest' || key === 'rest.short' || key === 'rest.long') return true;
+    return key.startsWith('rest.');
+  };
+  const isMapTravelChip = (chip: PlayActionChip) => chip.key === 'travel' || chip.run === 'map';
+  const recovery = out.filter(isRecoveryChip);
+  const mapTravel = out.filter(isMapTravelChip);
+  const contextual = out.filter(chip => !isRecoveryChip(chip) && !isMapTravelChip(chip));
   const scored = contextual
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));

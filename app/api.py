@@ -1614,6 +1614,10 @@ async def e2e_seed_bandit_ledger_evidence(
         if not record or record.owner_id != user.id:
             raise HTTPException(404, "Character not found")
         character = load_character_state(decode_character_state(record.payload))
+        # Idempotent seed already applied (or a loser of a concurrent race that
+        # re-reads after the winner committed) must 409 — not a second 200.
+        if character.quest_flags.get(FLAG_EVIDENCE):
+            raise HTTPException(409, "Character changed while updating; retry")
         character.quest_flags[FLAG_EVIDENCE] = True
         if not any("shrine goods ledger" in item.casefold() for item in character.inventory):
             character.inventory.append("Shrine goods ledger")

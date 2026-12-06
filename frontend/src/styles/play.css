@@ -131,11 +131,9 @@
   }
 
   .play-scene-illustration {
-    height: 64px;
-  }
-
-  .play-scene-illustration-atmosphere {
-    display: none;
+    min-height: 112px;
+    height: clamp(112px, 26vh, 160px);
+    max-height: min(32vh, 168px);
   }
 
   .adventure-scene-context {
@@ -143,7 +141,7 @@
   }
 
   .adventure-scene-context.is-collapsed {
-    max-height: 64px;
+    max-height: 72px;
   }
 
   .adventure-scene-thumb {
@@ -367,11 +365,13 @@
   color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, var(--text));
 }
 
-/* Scene illustration band — CSS atmosphere, location-keyed (no stock/binary art) */
+/* Scene illustration — world-dominant scenic plate (never a 44–48px stub). */
 .play-scene-illustration {
   position: relative;
-  flex: 0 0 auto;
-  height: clamp(88px, 16vh, 128px);
+  flex: 1 1 auto;
+  min-height: clamp(120px, 28vh, 200px);
+  height: clamp(132px, 30vh, 220px);
+  max-height: min(38vh, 240px);
   margin: 0;
   overflow: hidden;
   border: 1.5px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 42%, transparent));
@@ -382,10 +382,25 @@
     0 10px 22px color-mix(in srgb, #000 38%, transparent);
 }
 
-/* Tall phones can afford a more cinematic place band. */
+.play-scene-dominant .play-scene-illustration {
+  flex: 1 1 32%;
+}
+
+.play-scene-silhouette.play-scene-plate {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #9eb6c8;
+  pointer-events: none;
+}
+
+/* Tall phones: more cinematic plate. */
 @media (min-height: 800px) and (min-width: 361px) {
   .play-scene-illustration {
-    height: clamp(120px, 22vh, 168px);
+    min-height: clamp(148px, 32vh, 240px);
+    height: clamp(160px, 34vh, 260px);
+    max-height: min(42vh, 280px);
   }
 }
 
@@ -623,33 +638,33 @@
     gap: 6px 8px;
   }
 
-  /* Keep journal middle ≥80px on short phones (play-layout 320×568). */
+  /* Scene stays dominant — journal peeks; do not crush the plate to ~48px. */
   .play-scene-illustration {
-    height: 48px;
-  }
-
-  .play-scene-silhouette {
-    height: 92%;
+    min-height: 108px;
+    height: clamp(108px, 26vh, 148px);
+    max-height: min(30vh, 156px);
   }
 
   .play-scene-illustration-copy {
-    padding: 12px 8px 3px;
+    padding: 10px 8px 4px;
   }
 
   .play-scene-illustration-caption {
-    font-size: 0.58rem;
-  }
-
-  .play-scene-illustration-atmosphere {
-    display: none;
+    font-size: 0.62rem;
   }
 
   .adventure-scene-context.is-collapsed {
-    max-height: min(22dvh, 120px);
+    max-height: min(18dvh, 88px);
   }
 
   .adventure-scene-context.is-open {
-    max-height: min(24dvh, 132px);
+    max-height: min(28dvh, 140px);
+  }
+
+  .play-scene-dominant .game-play-story-peek {
+    flex: 0 1 auto;
+    min-height: 52px;
+    max-height: min(16vh, 96px);
   }
 
   .adventure-scene-context {
@@ -683,13 +698,11 @@
 }
 
 @media (max-height: 600px) and (max-width: 360px) {
-  /* Keep a thin place band — hiding it made short phones feel like a form again. */
+  /* Short phones still get a world plate — never collapse back to a ~40px stub. */
   .play-scene-illustration {
-    height: 40px;
-  }
-
-  .play-scene-illustration-atmosphere {
-    display: none;
+    min-height: 100px;
+    height: clamp(100px, 22vh, 128px);
+    max-height: min(28vh, 136px);
   }
 
   .adventure-scene-context.is-collapsed {
@@ -1135,8 +1148,11 @@
     max-height: min(26dvh, 150px);
   }
 
-  .play-scene-illustration {
-    height: clamp(84px, 14vh, 112px);
+  .play-scene-illustration,
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    min-height: 100px;
+    height: clamp(100px, 16vh, 128px);
+    max-height: min(24vh, 136px);
   }
 
   .play-scene-silhouette {
@@ -1175,40 +1191,44 @@
     padding-bottom: calc(6px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
   }
 
-  /*
-   * One scrollable chip row (protects journal height). Drop the fade mask so
-   * off-screen chips are honestly scrolled, not visually amputated.
-   */
-  .action-composer-immersive .suggested-actions-scroll {
-    overflow-x: auto;
-    overflow-y: hidden;
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-
   .action-composer-immersive .suggested-actions-scroll::after {
     display: none;
-  }
-
-  .action-composer-immersive .suggested-actions,
-  .action-composer-immersive .suggested-actions-row {
-    flex-wrap: nowrap;
-  }
-
-  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip {
-    flex: 0 0 auto;
-    max-width: none;
-    white-space: nowrap;
-    line-height: 1.3;
-    min-height: 46px;
-    padding: 10px 14px;
-    font-size: 0.9rem;
   }
 }
 
 /*
- * Short+narrow phones: this block MUST follow ≤430 width rules so chip/composer
- * growth does not steal the ≥80px journal column (play-layout 320×568).
+ * Tall narrow phones: wrap recommended chips (verbs stay visible).
+ * Short phones keep a single horizontal row so the scenic plate + sticky composer fit.
+ */
+@media (max-width: 430px) and (min-height: 641px) {
+  .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
+    overflow-x: visible;
+    overflow-y: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .play-scene-dominant .action-composer-immersive .suggested-actions,
+  .play-scene-dominant .action-composer-immersive .suggested-actions-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .play-scene-dominant .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
+  .play-fantasy-screen.play-scene-dominant .action-composer-immersive .suggested-actions-row button.suggested-chip {
+    flex: 1 1 calc(50% - 6px);
+    max-width: calc(50% - 4px);
+    white-space: normal;
+    line-height: 1.25;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+}
+
+/*
+ * Short+narrow phones: scene plate stays ≥100px; journal peeks; chips stay one row.
+ * (Former rule starved illustration to ~36–48px to feed an 80px journal floor.)
  */
 @media (max-height: 640px) and (max-width: 430px) {
   .play-immersive-bar {
@@ -1216,8 +1236,32 @@
     padding-bottom: 6px;
   }
 
-  .play-scene-illustration {
-    height: 36px;
+  .play-scene-illustration,
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    flex: 1 1 auto;
+    min-height: 100px;
+    height: clamp(100px, 22vh, 128px);
+    max-height: min(28vh, 136px);
+  }
+
+  .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .play-scene-dominant .action-composer-immersive .suggested-actions,
+  .play-scene-dominant .action-composer-immersive .suggested-actions-row {
+    flex-wrap: nowrap;
+  }
+
+  .play-scene-dominant .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
+  .play-fantasy-screen.play-scene-dominant .action-composer-immersive .suggested-actions-row button.suggested-chip {
+    flex: 0 0 auto;
+    max-width: none;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
   }
 
   .play-scene-illustration-atmosphere {
@@ -1303,10 +1347,37 @@
     padding-bottom: calc(2px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
   }
 
-  .game-screen.text-first .game-play-story {
-    flex: 1 1 80px;
-    min-height: 80px !important;
+  .play-scene-dominant .game-play-story-peek,
+  .game-screen.text-first.play-scene-dominant .game-play-story {
+    flex: 0 1 auto;
+    min-height: 48px;
+    max-height: min(14vh, 88px);
   }
+}
+
+/* Latest DM reaction peek — chronicle does not own the first viewport. */
+.play-scene-dominant .game-play-story-peek {
+  flex: 0 1 auto;
+  min-height: 56px;
+  max-height: min(18vh, 112px);
+  overflow: hidden;
+}
+
+.play-scene-dominant .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
+  display: none;
+}
+
+.play-scene-dominant .game-play-story-peek .journal-first-visit-spacer {
+  display: none;
+}
+
+.play-scene-dominant .game-play-story-peek .journal-narration-prose {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 0.92rem;
+  line-height: 1.45;
 }
 
 @media (max-width: 360px) {
@@ -1340,7 +1411,8 @@
 
 /*
  * LAST Play responsive budget — must follow ≤430 / short-phone blocks.
- * Playwright iPhone 13 CSS viewport is 390×664; journal must clear >180px / 25%.
+ * Playwright iPhone 13 CSS viewport is 390×664: world plate + peek >180px / 25%,
+ * and sticky composer must stay below the peek (no journal-under-composer overlap).
  */
 @media (max-height: 720px) and (max-width: 430px) {
   .play-immersive-bar {
@@ -1363,8 +1435,12 @@
     gap: 8px;
   }
 
-  .play-scene-illustration {
-    height: 44px;
+  .play-scene-illustration,
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    flex: 1 1 auto;
+    min-height: 108px;
+    height: clamp(108px, 20vh, 140px);
+    max-height: min(26vh, 148px);
   }
 
   .play-scene-illustration-copy {
@@ -1443,9 +1519,11 @@
     margin: 2px 2px 2px 0;
   }
 
-  .game-screen.text-first .game-play-story {
-    flex: 1 1 0%;
-    min-height: 80px;
+  .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek,
+  .play-scene-dominant .game-play-story-peek {
+    flex: 0 1 auto;
+    min-height: 52px;
+    max-height: min(14vh, 96px);
   }
 }
 
@@ -3387,8 +3465,7 @@
 
 /*
  * FINAL cascade: Telegram-sized CSS viewports (iPhone 13 Playwright = 390×664).
- * Earlier ≤430 width rules inflate illustration/scene; this block must win so the
- * journal column can claim >25% (mobile-text-first) while keeping one visible goal.
+ * Scene-dominant: plate stays ≥100px (never 40–52px stubs); peek stays above sticky composer.
  */
 @media (max-height: 720px) {
   .play-immersive-bar {
@@ -3438,11 +3515,28 @@
     line-height: 1.15;
   }
 
-  .play-scene-illustration {
-    height: 52px !important;
+  .play-scene-illustration,
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    flex: 0 0 auto;
+    min-height: 108px !important;
+    height: clamp(108px, 18vh, 132px) !important;
+    max-height: min(24vh, 140px) !important;
   }
 
-  .play-scene-illustration-atmosphere,
+  .play-scene-dominant .game-play-story-peek,
+  .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
+    flex: 0 1 auto;
+    min-height: 52px;
+    max-height: min(12vh, 88px);
+  }
+
+  .play-scene-illustration-atmosphere {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
   .play-scene-illustration-caption {
     display: none !important;
   }

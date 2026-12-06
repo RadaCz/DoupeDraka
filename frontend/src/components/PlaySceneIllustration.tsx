@@ -31,25 +31,50 @@ function sceneKindFromLocation(location: string): SceneKind {
 /** Dense place silhouette — reads as a dungeon/market/river even in a short band. */
 function SceneSilhouette({ kind }: { kind: SceneKind }) {
   if (kind === 'cellar') {
+    // Scenic plate (not a tiny icon band): arches, torch glow, sealed slab, barrels, chains.
     return (
-      <svg className="play-scene-silhouette" viewBox="0 0 400 140" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
-        {/* Stone arches */}
-        <path d="M8 132 V48 Q48 8 88 48 V132 Z" fill="currentColor" opacity="0.18" />
-        <path d="M312 132 V48 Q352 8 392 48 V132 Z" fill="currentColor" opacity="0.18" />
-        <path d="M78 132 V62 Q120 22 162 62 V132" fill="currentColor" opacity="0.12" />
-        <path d="M238 132 V62 Q280 22 322 62 V132" fill="currentColor" opacity="0.12" />
-        {/* Barrels */}
-        <ellipse cx="54" cy="118" rx="22" ry="14" fill="currentColor" opacity="0.28" />
-        <ellipse cx="54" cy="108" rx="22" ry="10" fill="currentColor" opacity="0.2" />
-        <ellipse cx="86" cy="122" rx="16" ry="10" fill="currentColor" opacity="0.22" />
-        {/* Sealed stone slab with crest */}
-        <rect x="148" y="58" width="104" height="62" rx="4" fill="currentColor" opacity="0.42" />
-        <rect x="156" y="66" width="88" height="46" rx="2" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.55" />
-        <circle cx="200" cy="88" r="12" fill="none" stroke="currentColor" strokeWidth="2.2" opacity="0.7" />
-        <path d="M200 78c4 5 9 8 13 9-5 2-9 7-11 13-2-6-6-11-11-13 4-1 9-4 9-9Z" fill="currentColor" opacity="0.55" />
-        <path d="M148 58 L200 34 L252 58" fill="none" stroke="currentColor" strokeWidth="3" opacity="0.45" />
+      <svg className="play-scene-silhouette play-scene-plate" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="cellar-torch" cx="18%" cy="42%" r="35%">
+            <stop offset="0%" stopColor="#d4a574" stopOpacity="0.55" />
+            <stop offset="55%" stopColor="#6a4a28" stopOpacity="0.12" />
+            <stop offset="100%" stopColor="#000" stopOpacity="0" />
+          </radialGradient>
+          <linearGradient id="cellar-floor" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="currentColor" stopOpacity="0" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity="0.35" />
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="400" height="200" fill="url(#cellar-torch)" />
+        {/* Deep wall courses */}
+        <path d="M0 168 H400" stroke="currentColor" strokeWidth="2" opacity="0.08" />
+        <path d="M0 148 H400" stroke="currentColor" strokeWidth="1.5" opacity="0.06" />
+        {/* Side arches */}
+        <path d="M4 188 V62 Q52 10 100 62 V188 Z" fill="currentColor" opacity="0.2" />
+        <path d="M300 188 V62 Q348 10 396 62 V188 Z" fill="currentColor" opacity="0.2" />
+        <path d="M88 188 V78 Q140 28 190 78 V188" fill="currentColor" opacity="0.1" />
+        <path d="M210 188 V78 Q260 28 312 78 V188" fill="currentColor" opacity="0.1" />
+        {/* Hanging chains */}
+        <path d="M118 28 v52 M122 28 v48" stroke="currentColor" strokeWidth="1.6" opacity="0.35" />
+        <path d="M278 22 v58 M282 22 v54" stroke="currentColor" strokeWidth="1.6" opacity="0.32" />
+        <circle cx="120" cy="84" r="3" fill="currentColor" opacity="0.4" />
+        <circle cx="280" cy="84" r="3" fill="currentColor" opacity="0.38" />
+        {/* Barrels left */}
+        <ellipse cx="58" cy="168" rx="26" ry="16" fill="currentColor" opacity="0.32" />
+        <ellipse cx="58" cy="154" rx="26" ry="12" fill="currentColor" opacity="0.22" />
+        <ellipse cx="92" cy="174" rx="18" ry="11" fill="currentColor" opacity="0.26" />
+        {/* Sealed stone slab with dragon crest — hero of the plate */}
+        <rect x="132" y="72" width="136" height="88" rx="5" fill="currentColor" opacity="0.48" />
+        <rect x="142" y="82" width="116" height="68" rx="3" fill="none" stroke="currentColor" strokeWidth="2.4" opacity="0.65" />
+        <path d="M132 72 L200 42 L268 72" fill="none" stroke="currentColor" strokeWidth="3.2" opacity="0.5" />
+        <circle cx="200" cy="112" r="18" fill="none" stroke="currentColor" strokeWidth="2.6" opacity="0.78" />
+        <path d="M200 96c6 7 14 12 20 14-8 3-14 10-17 20-3-10-9-17-17-20 6-2 14-7 14-14Z" fill="currentColor" opacity="0.62" />
+        <path d="M188 128 h24 M194 136 h12" stroke="currentColor" strokeWidth="2" opacity="0.45" />
+        {/* Fresh scratch marks on the seal */}
+        <path d="M156 150 l18 -8 M162 156 l22 -6" stroke="currentColor" strokeWidth="1.4" opacity="0.55" />
         {/* Floor mist */}
-        <path d="M20 132 C90 118 140 138 200 124 C260 110 320 136 380 122" fill="none" stroke="currentColor" strokeWidth="6" opacity="0.12" />
+        <rect x="0" y="160" width="400" height="40" fill="url(#cellar-floor)" />
+        <path d="M16 178 C90 162 150 188 210 170 C270 152 330 186 392 168" fill="none" stroke="currentColor" strokeWidth="7" opacity="0.14" />
       </svg>
     );
   }

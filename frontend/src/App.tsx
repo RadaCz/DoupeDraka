@@ -611,7 +611,12 @@ function AppContent() {
   };
 
   const takeAction = async (action: string) => {
-    if (!character || busy || character.hp <= 0) return;
+    if (!character || busy) return;
+    // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
+    if (character.hp <= 0) {
+      setError(t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.'));
+      return;
+    }
     setBusy(true);
     setError(null);
     setLastRetryableAction(null);

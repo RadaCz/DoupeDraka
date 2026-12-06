@@ -1656,6 +1656,50 @@ summary:focus-visible {
   align-self: stretch;
 }
 
+/*
+ * Scene-dominant Play (must follow the journal-grow rule above — play.css imports earlier).
+ * World plate claims leftover height; latest DM beat only peeks; sticky composer stays clear.
+ */
+.game-screen.text-first.play-scene-dominant .play-scene-illustration {
+  flex: 1 1 32%;
+  min-height: clamp(120px, 22vh, 180px);
+}
+
+.game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
+  flex: 0 1 auto;
+  min-height: 56px;
+  max-height: min(18vh, 112px);
+}
+
+/* Telegram-sized CSS viewport (Playwright iPhone 13 = 390×664): keep plate ≥100px without overflow under sticky composer. */
+@media (max-height: 720px) and (max-width: 430px) {
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    flex: 1 1 auto;
+    min-height: 108px;
+    height: clamp(108px, 20vh, 140px);
+    max-height: min(26vh, 148px);
+  }
+
+  .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
+    flex: 0 1 auto;
+    min-height: 52px;
+    max-height: min(14vh, 96px);
+  }
+}
+
+@media (max-height: 640px) and (max-width: 430px) {
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    min-height: 100px;
+    height: clamp(100px, 22vh, 128px);
+    max-height: min(28vh, 136px);
+  }
+
+  .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
+    min-height: 48px;
+    max-height: min(14vh, 88px);
+  }
+}
+
 .game-screen.text-first .game-play-story .journal-scene {
   flex: 1 1 auto;
   min-height: 0;
