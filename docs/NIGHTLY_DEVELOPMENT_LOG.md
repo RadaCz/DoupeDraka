@@ -1,3 +1,14 @@
+﻿## 2026-12-06 — Corridor Open Intent tip green + API E2E playpass
+
+### Gate
+- Tip `2701476` CI [#47627427025](https://github.com/RadaCz/DoupeDraka/actions/runs/47627427025) — **all jobs success**.
+
+### Player value
+- API play path: Czech `Poslouchám vodu…` sets waterway danger; English stalker listen after Mara warning resolves stalker challenge. Reload retains flags.
+
+### Proof
+- `frontend/e2e/corridor-open-intent.spec.ts` in regression
+- Telegram WebView **NOT VERIFIED**
 # Nightly development log
 
 Chronological append-only notes for autonomous nightly runs. Do not rewrite older entries.
@@ -157,3 +168,4 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 - **CI:** pending after this repair push (repair ≤2; stop after push).
 - Do **not** mark P1-2c DONE until green on the repair SHA.
 - **Telegram WebView:** NOT VERIFIED.
+

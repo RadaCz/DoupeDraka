@@ -35,4 +35,5 @@ export const E2E_TELEGRAM_ID = {
   banditMercyNibContinuity: 779_500_000,
   banditMoralAftermathUi: 779_600_000,
   altarMoralAftermathUi: 779_700_000,
+  corridorOpenIntent: 779_800_000,
 } as const;

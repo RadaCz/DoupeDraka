@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `e3366c0` — CI repair (Nib UnboundLocalError + short Play chrome) |
-| **Last green CI run** | [#47626635722](https://github.com/RadaCz/DoupeDraka/actions/runs/47626635722) — `success` (all 10 jobs) @ `e3366c0` |
+| **Last verified green commit** | `2701476` — Sunken Corridor Open Intent |
+| **Last green CI run** | [#47627427025](https://github.com/RadaCz/DoupeDraka/actions/runs/47627427025) — `success` (all 10 jobs) @ `2701476` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Bandit aftermath, altar Market aftermath, Fantasy Play first visual slice — tip green via repair `e3366c0` |
-| **Current in-progress task** | P1-3 — Sunken Corridor location-scoped Open Intent (shipping; CI pending on new tip) |
+| **Last completed nightly task** | Sunken Corridor Open Intent (**DONE** on green tip `2701476`) |
+| **Current in-progress task** | Corridor Open Intent API E2E playpass (shipping; CI pending) |
 | **Orchestration** | Continuous CI-wait loop (no idle stop after push). See `docs/NIGHTLY_AGENT_PROMPT.md` |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` + `design/FANTASY_PLAY_VISUAL_SYSTEM.md` |
 
@@ -23,15 +23,15 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 5. **Bandit Camp moral branches (playable)** — help → Market fence tip → packing slip → green-hand lore; refuse → camp alert + scrap IOU → Market hush gold.
 6. **Shrine altar moral branches (playable)** — respect → Market pilgrim charity gold; take → washable potion heat at Nib.
 7. **Fantasy Play chrome** — hero/HP/location hierarchy, CSS atmosphere band, parchment Scene Context (short phones compress illustration).
-8. **Sunken Corridor free text (local)** — tracks / listen water / stalker / waterway travel → existing handlers. **Tip CI pending.**
+8. **Sunken Corridor free text** — tracks / listen water / stalker / waterway travel → existing handlers (green @ `2701476`). API E2E CS/EN playpass **shipping**.
 
 ### Verification honesty
 
 | Layer | Status |
 |-------|--------|
-| Local pytest for corridor open intent | PASS (`tests/test_open_intent_corridor.py`) |
-| GitHub Actions on tip SHA | Prior tip `e3366c0` **GREEN**; corridor product tip **pending CI after push** |
-| Playwright Mini App | Fantasy + altar on prior tips; Corridor composer playpass follow-up |
+| Local pytest for corridor open intent | PASS (`tests/test_open_intent_corridor.py`); tip `2701476` **GREEN** |
+| GitHub Actions on tip SHA | `2701476` **GREEN**; API E2E tip **pending after push** |
+| Playwright Mini App | Fantasy + altar on prior tips; Corridor API free-text E2E shipping |
 | Physical Telegram WebView | **NOT TESTED** |
 
 ## Canonical product order (after green tip)
