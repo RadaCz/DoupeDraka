@@ -3062,14 +3062,21 @@
 
 .combat-action-grid-main {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
 }
 
 .combat-action-grid-main .combat-action-card {
   align-self: stretch;
+  height: 100%;
 }
 
-.combat-action-grid-main .combat-action-label {
-  display: block;
+.combat-action-grid-main .combat-action-label,
+.combat-action-grid-tactics .combat-action-label {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
   max-width: 100%;
   line-height: 1.15;
   overflow-wrap: normal;
@@ -3119,11 +3126,17 @@
 .combat-action-grid-tactics,
 .combat-action-grid-sub {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+
+.combat-action-grid-tactics .combat-action-card,
+.combat-action-grid-sub .combat-action-card {
+  align-self: stretch;
+  height: 100%;
 }
 
 .combat-action-grid-tactics .combat-action-label {
-  max-width: 100%;
-  line-height: 1.15;
   overflow-wrap: anywhere;
   hyphens: auto;
 }
@@ -3302,12 +3315,18 @@
     grid-column: 2;
   }
 
-  /* Fixed tile height so Attack (main) matches Defend (tactics) when cs labels wrap. */
+  /* Equalized stretch tiles: shared min-height + row stretch; labels clamp to 2 lines (no fixed height). */
+  .combat-action-grid-main,
+  .combat-action-grid-tactics {
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+  }
+
   .combat-action-grid-main .combat-action-card,
   .combat-action-grid-tactics .combat-action-card {
     box-sizing: border-box;
     min-height: 58px;
-    height: 58px;
+    height: auto;
     padding: 8px 6px;
   }
 

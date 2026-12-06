@@ -284,8 +284,8 @@ const cs: Record<string, string> = {
   'Brace against the next hit': 'Chran se pred dalším hitrim',
   Flee: 'Útěk',
   'Try to break away': 'Pokusit se uniknout',
-  'Cast spell': 'Seslat kouzlo',
-  'Use item': 'Použít předmět',
+  'Cast spell': 'Seslat',
+  'Use item': 'Předmět',
   'Pick a modeled spell or class feature.': 'Vyber modelované kouzlo nebo schopnost povolání.',
   'No modeled combat spells — class features may still be available.':
     'Žádná modelovaná bojová kouzla — schopnosti povolání mohou být dostupné.',

@@ -1095,8 +1095,8 @@ const ATTACK_BTN = /^Attack\b|^Útok\b/i;
 const ADVANCE_BTN = /^Advance\b|^Přiblížit|^Priblizit/i;
 const END_TURN_BTN = /^End turn\b|^Konec tahu\b/i;
 const DEFEND_BTN = /^Defend\b|^Obrana\b|^Bránit se\b/i;
-const ABILITIES_HUB = /^Combat abilities\b|^Schopnosti\b/i;
-const ITEMS_HUB = /^Items\b|^Předměty\b/i;
+const ABILITIES_HUB = /^Cast spell\b|^Seslat\b|^Combat abilities\b|^Schopnosti\b/i;
+const ITEMS_HUB = /^Use item\b|^Předmět\b|^Items\b|^Předměty\b/i;
 const POTION_BTN = /healing potion|léčivý lektvar|Lecivy lektvar/i;
 const DECLINE_REACTION = /decline reaction|odmítnout reakci/i;
 
