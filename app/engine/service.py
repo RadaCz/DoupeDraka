@@ -39,11 +39,10 @@ from .combat_effects import ENEMY_SAVE_ABILITIES, try_vault_hazard, resolve_save
 from .saving_throws import SavingThrowRequest, perform_saving_throw, roll_result_compat, spell_save_dc
 from .spell_saves import resolve_spell_save_damage
 from .conditions import (
-    attacks_against_player_have_advantage,
     consume_monster_disadvantage,
-    monster_attacks_with_disadvantage,
     player_action_blocked,
     player_paralyzed,
+    strike_modifiers_against_player,
     tick_condition_durations,
     try_player_repeat_saves,
 )
@@ -613,6 +612,9 @@ class GameEngine:
         attack_advantage: bool,
         attack_disadvantage: bool,
     ) -> tuple[int, int]:
+        if attack_advantage and attack_disadvantage:
+            attack_advantage = False
+            attack_disadvantage = False
         if attack_advantage:
             enemy = self.roll("2d20", monster.attack_bonus)
             chosen = max(enemy.values[0], enemy.values[1])
@@ -1030,18 +1032,7 @@ class GameEngine:
         if character.hp <= 0:
             return events, save_facts
 
-        attack_disadvantage = (
-            disadvantage
-            or consume_monster_disadvantage(monster)
-            or monster_attacks_with_disadvantage(monster)
-        )
-        # Invisible player: nepřítel útočí s disadvantage (SRD 5e pravidlo)
-        if getattr(character, "invisible", False):
-            attack_disadvantage = True
-        attack_advantage = attacks_against_player_have_advantage(character)
-        if attack_advantage and attack_disadvantage:
-            attack_advantage = False
-            attack_disadvantage = False
+        consumed_disadvantage = consume_monster_disadvantage(monster)
 
         melee_ok = enemy_can_melee_attack(character)
         ranged_ok = enemy_can_ranged_attack(character, profile)
@@ -1061,6 +1052,12 @@ class GameEngine:
                 events.extend(enemy_movement_toward(character, profile))
             melee_ok = enemy_can_melee_attack(character)
             ranged_ok = enemy_can_ranged_attack(character, profile)
+
+        attack_advantage, attack_disadvantage = strike_modifiers_against_player(
+            character,
+            monster,
+            extra_disadvantage=bool(disadvantage) or consumed_disadvantage,
+        )
 
         use_ranged = ranged_ok and (not profile.preferred_melee or not melee_ok)
 
@@ -1177,13 +1174,16 @@ class GameEngine:
         events = [
             opportunity_attack_preamble(attacker_is_player=False, defender_name=monster.name),
         ]
+        oa_advantage, oa_disadvantage = strike_modifiers_against_player(
+            character, monster, extra_disadvantage=False,
+        )
         events.extend(
             self._enemy_melee_strike(
                 character,
                 monster,
                 key,
-                attack_advantage=False,
-                attack_disadvantage=False,
+                attack_advantage=oa_advantage,
+                attack_disadvantage=oa_disadvantage,
             )
         )
         if character.hp <= 0:
@@ -1928,6 +1928,7 @@ class GameEngine:
                     ability_bonus,
                     range_disadvantage=spell_range_disadv,
                     target_advantage=monster_grants_advantage_to_attackers(monster),
+                    monster=monster,
                 )
                 hit = natural == 20 or (
                     natural != 1 and attack_roll.total >= monster.armor_class
@@ -1944,7 +1945,19 @@ class GameEngine:
                         f"{damage_count}d{damage_die}",
                         critical=critical,
                     )
-                    total_damage += rolled.total
+                    dealt = rolled.total
+                    from .encounters import apply_damage_type_modifiers
+                    from .spell_saves import spell_damage_type
+
+                    dtype = spell_damage_type(selected)
+                    if dtype and dealt > 0:
+                        dealt, type_lines, type_extras = apply_damage_type_modifiers(
+                            monster, dealt, dtype
+                        )
+                        events.extend(type_lines)
+                        if type_extras:
+                            effect_facts.update(type_extras)
+                    total_damage += dealt
                     attack_facts["damage_roll"] = self._roll_facts(rolled)
                 attacks.append(attack_facts)
                 self._record_resolution_beat(
@@ -2594,6 +2607,7 @@ class GameEngine:
             bonus,
             range_disadvantage=range_disadvantage,
             target_advantage=guiding_adv or monster_grants_advantage_to_attackers(monster),
+            monster=monster,
         )
         if guiding_adv:
             consume_monster_advantage(monster)

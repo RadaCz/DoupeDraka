@@ -175,7 +175,8 @@ def test_frightened_blinded_and_poisoned_use_existing_attack_hooks():
     game = GameEngine(random.Random(1))
     hero = create_hero("fighter")
     apply_player_condition(hero, "frightened", "srd-test", applied_at_round=1)
-    assert player_attacks_with_disadvantage_from_conditions(hero)
+    # No creature in sight matches this source — frightened is not a blanket penalty.
+    assert not player_attacks_with_disadvantage_from_conditions(hero)
     assert not attacks_against_player_have_advantage(hero)
     assert clear_condition(hero, "frightened")
     assert not player_attacks_with_disadvantage_from_conditions(hero)

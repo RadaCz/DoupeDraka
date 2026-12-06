@@ -88,11 +88,12 @@ def test_sacred_flame_doubles_vs_crypt_shadow_at_level_one():
     result, monster = game.resolve_action(cleric, "cast Sacred Flame", shadow)
     assert result.state_changed
     effect = (result.spell_facts or {}).get("effect") or {}
-    assert effect.get("undead_vulnerability") is True
-    assert effect.get("damage") == 2  # 1d8→1 doubled
+    assert effect.get("vulnerability") == "radiant"
+    assert effect.get("undead_vulnerability") is None
+    assert effect.get("damage") == 2  # 1d8→1, shadow is vulnerable to radiant
     assert monster is not None
     assert monster.hp == 38
-    assert any("vulnerable undead" in line for line in result.events)
+    assert any("vulnerable to radiant" in line for line in result.events)
 
 
 def test_destroy_undead_flag_gates_destruction():

@@ -43,9 +43,10 @@ SRD_CONDITION_RULES: dict[str, dict[str, object]] = {
         "unmapped": ("six stacked levels; condition records have no exhaustion level",),
     },
     "frightened": {
-        "attack_disadvantage": True,
+        # Attack disadvantage is not this flag. It applies only while the fear
+        # source is in line of sight (see player/monster frightened helpers).
         "unmapped": (
-            "disadvantage on ability checks while the source is in sight",
+            "disadvantage on ability checks while the source of fear is in line of sight",
             "cannot willingly move closer to the source of fear",
         ),
     },
@@ -75,10 +76,11 @@ SRD_CONDITION_RULES: dict[str, dict[str, object]] = {
         "unmapped": ("disadvantage on ability checks",),
     },
     "prone": {
-        "attack_disadvantage": True,
+        # Not generic attack disadvantage. Own attack rolls are disadvantaged.
+        # Attacks against a prone creature depend on distance (within 5 feet:
+        # advantage; otherwise disadvantage). Crawl/stand is still unmapped.
         "unmapped": (
-            "only movement is crawl until standing",
-            "melee attacks within 5 feet have advantage; ranged attacks have disadvantage",
+            "only movement is crawl until standing; standing costs half movement",
         ),
     },
     "restrained": {
@@ -228,6 +230,120 @@ def monster_grants_advantage_to_attackers(monster: MonsterState) -> bool:
         lambda condition_id: monster_has_condition(monster, condition_id),
         "attacks_against_advantage",
     )
+
+
+PRONE_ID = "prone"
+FRIGHTENED_ID = "frightened"
+
+
+def _condition_record(entries: list[dict], condition_id: str) -> dict | None:
+    for cond in entries:
+        if cond.get("condition_id") == condition_id:
+            return cond
+    return None
+
+
+def prone_target_roll_flags(distance_ft: int) -> tuple[bool, bool]:
+    """Attack rolls against a prone creature: (advantage, disadvantage).
+
+    SRD: advantage if the attacker is within 5 feet; otherwise disadvantage.
+    This is not a blanket disadvantage on every roll involving prone.
+    """
+    from .combat_positioning import MELEE_REACH_FT
+
+    if max(0, int(distance_ft)) <= MELEE_REACH_FT:
+        return True, False
+    return False, True
+
+
+def _fear_source_in_sight(
+    source_id: str,
+    present_ids: set[str],
+    *,
+    viewer_blinded: bool,
+    source_unseen: bool,
+) -> bool:
+    if viewer_blinded or source_unseen:
+        return False
+    token = (source_id or "").strip().casefold()
+    if not token:
+        return False
+    return token in {item.strip().casefold() for item in present_ids if item and str(item).strip()}
+
+
+def player_frightened_attack_disadvantage(
+    character: CharacterState,
+    monster: MonsterState | None,
+) -> bool:
+    """Disadvantage on the frightened creature's attacks only while the source is visible."""
+    if monster is None or not has_condition(character, FRIGHTENED_ID):
+        return False
+    record = _condition_record(_conditions(character), FRIGHTENED_ID)
+    if record is None:
+        return False
+    from .encounters import monster_template_key
+
+    present = {
+        str(getattr(monster, "template_key", "") or ""),
+        str(getattr(monster, "name", "") or ""),
+        monster_template_key(monster),
+    }
+    return _fear_source_in_sight(
+        str(record.get("source_id") or ""),
+        present,
+        viewer_blinded=has_condition(character, "blinded"),
+        source_unseen=False,
+    )
+
+
+def monster_frightened_attack_disadvantage(
+    monster: MonsterState,
+    character: CharacterState,
+) -> bool:
+    if not monster_has_condition(monster, FRIGHTENED_ID):
+        return False
+    record = _condition_record(monster_conditions(monster), FRIGHTENED_ID)
+    if record is None:
+        return False
+    present = {"player", "hero", str(getattr(character, "name", "") or "")}
+    flags = getattr(character, "combat_flags", {}) or {}
+    return _fear_source_in_sight(
+        str(record.get("source_id") or ""),
+        present,
+        viewer_blinded=monster_has_condition(monster, "blinded"),
+        source_unseen=bool(getattr(character, "invisible", False) or flags.get("hidden")),
+    )
+
+
+def strike_modifiers_against_player(
+    character: CharacterState,
+    monster: MonsterState,
+    *,
+    extra_disadvantage: bool = False,
+) -> tuple[bool, bool]:
+    """Advantage and disadvantage for one monster attack roll against the player.
+
+    Any advantage and any disadvantage cancel to a straight roll.
+    A prone attacker has disadvantage on its own attack. A prone defender
+    grants advantage within 5 feet and disadvantage beyond that.
+    Frightened disadvantages the attacker only while the fear source is in sight.
+    """
+    distance = max(0, int(getattr(character, "combat_distance_ft", 0) or 0))
+    disadvantage = bool(extra_disadvantage) or monster_attacks_with_disadvantage(monster)
+    if monster_has_condition(monster, PRONE_ID):
+        disadvantage = True
+    if monster_frightened_attack_disadvantage(monster, character):
+        disadvantage = True
+    if getattr(character, "invisible", False):
+        disadvantage = True
+    advantage = attacks_against_player_have_advantage(character)
+    if has_condition(character, PRONE_ID):
+        prone_advantage, prone_disadvantage = prone_target_roll_flags(distance)
+        advantage = advantage or prone_advantage
+        disadvantage = disadvantage or prone_disadvantage
+    if advantage and disadvantage:
+        return False, False
+    return advantage, disadvantage
 
 
 def monster_incapacitated(monster: MonsterState) -> bool:

@@ -542,30 +542,6 @@ def destroy_undead_applies(character: CharacterState, template_key: str) -> bool
     return template.tier <= 1 and template_key in UNDEAD_MONSTER_KEYS
 
 
-def apply_sacred_flame_undead_vulnerability(
-    character: CharacterState,
-    monster,
-    damage: int,
-) -> tuple[int, list[str], dict]:
-    """L1 cleric identity: Sacred Flame is radiant; undead (incl. crypt shadow) take double."""
-    from .encounters import monster_template_key
-
-    if damage <= 0 or monster is None or character.character_class != "cleric":
-        return damage, [], {}
-    key = monster_template_key(monster)
-    if not is_undead_template(key):
-        return damage, [], {}
-    doubled = damage * 2
-    return (
-        doubled,
-        [
-            f"Sacred Flame sears with radiant light — {monster.name} "
-            f"is vulnerable undead ({damage} → {doubled} damage)."
-        ],
-        {"damage_type": "radiant", "undead_vulnerability": True, "damage_before_vulnerability": damage},
-    )
-
-
 def use_preserve_life(engine: GameEngine, character: CharacterState) -> tuple[bool, list[str], dict]:
     if character.character_class != "cleric" or character.level < 2:
         return False, ["Preserve Life requires a level 2+ Life cleric with Channel Divinity."], {}
@@ -668,9 +644,19 @@ def use_turn_undead(
 
 
 def try_hide_in_combat(engine: GameEngine, character: CharacterState) -> tuple[bool, list[str], dict]:
-    from .combat_action_economy import spend_bonus_action
+    """Hide in combat. Success grants advantage on the next attack.
 
-    # L1 Hide is a bonus-action identity beat for Sneak Attack setup; L2+ is Cunning Action.
+    Intentional Chapter One deviation from SRD 5.1:
+    - Level 1 rogues Hide as a bonus action. In the SRD, Hide is an action
+      until Cunning Action at rogue level 2. The level-1 bonus action is a
+      solo Sneak Attack setup; level 2+ spends the same bonus action and is
+      labeled Cunning Action.
+    - Success is a Stealth total of 12 or higher, not a contest against the
+      foe's passive Perception.
+    - Failure does not apply prone or frightened. It sets attack_disadvantage
+      until the next turn economy reset (homebrew "exposed").
+    """
+    from .combat_action_economy import spend_bonus_action
     if character.character_class != "rogue":
         return False, ["Only a rogue can Hide as a bonus action in combat."], {}
     if not character.in_combat:
@@ -725,6 +711,7 @@ def attack_advantage_roll(
     *,
     range_disadvantage: bool = False,
     target_advantage: bool = False,
+    monster=None,
 ) -> tuple[object, int, str]:
     """Roll attack d20; use advantage when hidden."""
     advantage = (
@@ -733,7 +720,13 @@ def attack_advantage_roll(
         or _combat_flag(character, "hidden")
         or _combat_flag(character, "bell_warden_weakness_advantage")
     )
-    from .conditions import player_attacks_with_disadvantage_from_conditions
+    from .conditions import (
+        has_condition,
+        monster_has_condition,
+        player_attacks_with_disadvantage_from_conditions,
+        player_frightened_attack_disadvantage,
+        prone_target_roll_flags,
+    )
 
     from .waterway_arc import COMBAT_FLAG_STALKER_SPOOK_DISADV
 
@@ -744,6 +737,15 @@ def attack_advantage_roll(
         or range_disadvantage
         or player_attacks_with_disadvantage_from_conditions(character)
     )
+    if has_condition(character, "prone"):
+        disadvantage = True
+    if monster is not None and monster_has_condition(monster, "prone"):
+        distance = max(0, int(getattr(character, "combat_distance_ft", 0) or 0))
+        prone_advantage, prone_disadvantage = prone_target_roll_flags(distance)
+        advantage = advantage or prone_advantage
+        disadvantage = disadvantage or prone_disadvantage
+    if player_frightened_attack_disadvantage(character, monster):
+        disadvantage = True
     if advantage and disadvantage:
         advantage = False
         disadvantage = False

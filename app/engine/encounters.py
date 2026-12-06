@@ -26,6 +26,10 @@ class MonsterTemplate:
     damage_dice: str
     damage_bonus: int
     reward_xp: int
+    # Applied only by apply_damage_type_modifiers. Empty means that trait is not modeled.
+    damage_vulnerabilities: tuple[str, ...] = ()
+    damage_resistances: tuple[str, ...] = ()
+    damage_immunities: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -77,7 +81,10 @@ MONSTERS = {
     # Giant Spider: pomalý ale jedovatý, pavučinová past
     "giant_spider": MonsterTemplate("giant_spider", "Giant spider", 2, 16, 14, 4, "1d6", 2, 100),
     # SRD 5.1 Shadow: AC 12, HP 16, Strength Drain +4 to hit, 2d6+2 necrotic. Strength loss is unmapped.
-    "shadow": MonsterTemplate("shadow", "Shadow", 2, 16, 12, 4, "2d6", 2, 110),
+    "shadow": MonsterTemplate(
+        "shadow", "Shadow", 2, 16, 12, 4, "2d6", 2, 110,
+        damage_vulnerabilities=("radiant",),
+    ),
     # Cultist: fanatický, přivolává posilu
     "cultist": MonsterTemplate("cultist", "Fanatical cultist", 2, 9, 12, 4, "1d6", 1, 80),
     # Animated Armor: velmi vysoké AC, ale pomalý
@@ -126,7 +133,7 @@ SRD_UNMAPPED_MONSTER_TRAITS: dict[str, tuple[str, ...]] = {
     "shadow": (
         "Strength Drain reduces Strength by 1d4 (no ability-drain field); death at Strength 0 can spawn a shadow",
         "the attack deals necrotic damage; the engine does not track damage type on monster swings",
-        "resistances, immunities, radiant vulnerability, and condition immunities",
+        "nonmagical weapon resistances, damage immunities, and condition immunities are not applied",
         "Amorphous, Shadow Stealth, Sunlight Weakness",
         "Challenge XP is 100 in the SRD; this chapter awards 110",
     ),
@@ -281,6 +288,50 @@ def monster_template_key(monster: MonsterState) -> str:
             return key
     matched = monster_key_from_phrase(monster.name)
     return matched if matched else DEFAULT_MONSTER
+
+
+def apply_damage_type_modifiers(
+    monster: MonsterState,
+    damage: int,
+    damage_type: str,
+) -> tuple[int, list[str], dict]:
+    """Apply one catalog vulnerability, resistance, or immunity.
+
+    Only tuples stored on the monster template are applied. Weapon swings do
+    not call this — monster attack damage types are not tracked. Immunity wins.
+    Resistance and vulnerability on the same type cancel to normal damage.
+    """
+    if damage <= 0 or not (damage_type or "").strip():
+        return damage, [], {}
+    template = MONSTERS.get(monster_template_key(monster))
+    if template is None:
+        return damage, [], {}
+    dtype = damage_type.casefold()
+    extras: dict = {"damage_type": dtype, "damage_before_traits": damage}
+    if dtype in template.damage_immunities:
+        extras["immunity"] = dtype
+        return 0, [f"{monster.name} is immune to {dtype} damage."], extras
+    vulnerable = dtype in template.damage_vulnerabilities
+    resistant = dtype in template.damage_resistances
+    if vulnerable and resistant:
+        return damage, [], extras
+    if resistant:
+        reduced = damage // 2
+        extras["resistance"] = dtype
+        return (
+            reduced,
+            [f"{monster.name} resists {dtype} damage ({damage} → {reduced})."],
+            extras,
+        )
+    if vulnerable:
+        doubled = damage * 2
+        extras["vulnerability"] = dtype
+        return (
+            doubled,
+            [f"{monster.name} is vulnerable to {dtype} damage ({damage} → {doubled})."],
+            extras,
+        )
+    return damage, [], {}
 
 
 # MVP catalog attacks are melee weapon swings unless listed here (future ranged foes).

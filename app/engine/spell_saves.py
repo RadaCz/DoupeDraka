@@ -12,6 +12,34 @@ if TYPE_CHECKING:
     from .service import GameEngine
 
 
+# Damage types for modeled spells. Unlisted spells are untyped here, so monster
+# vulnerability does not apply to them.
+SPELL_DAMAGE_TYPES: dict[str, str] = {
+    "Sacred Flame": "radiant",
+    "Guiding Bolt": "radiant",
+    "Inflict Wounds": "necrotic",
+    "Fire Bolt": "fire",
+    "Burning Hands": "fire",
+    "Fireball": "fire",
+    "Scorching Ray": "fire",
+    "Vicious Mockery": "psychic",
+    "Thunderwave": "thunder",
+    "Call Lightning": "lightning",
+    "Lightning Bolt": "lightning",
+    "Acid Splash": "acid",
+    "Poison Spray": "poison",
+    "Chill Touch": "necrotic",
+    "Ray of Frost": "cold",
+    "Shocking Grasp": "lightning",
+    "Eldritch Blast": "force",
+    "Magic Missile": "force",
+}
+
+
+def spell_damage_type(spell_name: str) -> str:
+    return SPELL_DAMAGE_TYPES.get(spell_name, "")
+
+
 def resolve_spell_save_damage(
     engine: "GameEngine",
     character: CharacterState,
@@ -62,11 +90,12 @@ def resolve_spell_save_damage(
         extras["disadvantage_next_attack"] = False
 
     vuln_lines: list[str] = []
-    if spell_name == "Sacred Flame" and damage > 0 and monster is not None:
-        from .class_features import apply_sacred_flame_undead_vulnerability
+    damage_type = spell_damage_type(spell_name)
+    if damage > 0 and monster is not None and damage_type:
+        from .encounters import apply_damage_type_modifiers
 
-        damage, vuln_lines, vuln_extras = apply_sacred_flame_undead_vulnerability(
-            character, monster, damage
+        damage, vuln_lines, vuln_extras = apply_damage_type_modifiers(
+            monster, damage, damage_type
         )
         extras.update(vuln_extras)
 
