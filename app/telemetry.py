@@ -124,11 +124,19 @@ async def drain_scheduled_analytics_events() -> None:
 
 
 def record_character_created(session: AsyncSession, character_id: str, race: str, character_class: str) -> None:
+    meta = _metadata({"race": race, "character_class": character_class})
     session.add(
         AnalyticsEvent(
             event_type="character_created",
             character_id=character_id,
-            metadata_json=_metadata({"race": race, "character_class": character_class}),
+            metadata_json=meta,
+        )
+    )
+    session.add(
+        AnalyticsEvent(
+            event_type="character_creation_completed",
+            character_id=character_id,
+            metadata_json=meta,
         )
     )
 

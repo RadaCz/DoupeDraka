@@ -129,6 +129,33 @@ class AdminStatsResponse(BaseModel):
     llm_fallback_rate: float
 
 
+class FunnelTelemetryEventIn(BaseModel):
+    event_type: str = Field(min_length=1, max_length=64)
+    character_id: str | None = Field(default=None, max_length=36)
+    session_id: str | None = Field(default=None, max_length=64)
+    client_ts: str | None = Field(default=None, max_length=64)
+
+
+class FunnelTelemetryBatchRequest(BaseModel):
+    events: list[FunnelTelemetryEventIn] = Field(min_length=1, max_length=32)
+
+
+class FunnelTelemetryBatchResponse(BaseModel):
+    accepted: int
+
+
+class FunnelStageStat(BaseModel):
+    event_type: str
+    count: int
+    drop_from_prior_stage: int
+
+
+class FunnelStatsResponse(BaseModel):
+    stages: list[FunnelStageStat]
+    biggest_drop_off_stage: str | None
+    biggest_drop_off_count: int
+
+
 class RunSummaryResponse(BaseModel):
     """Shareable run statistics — safe to expose publicly via link sharing."""
     character_id: str

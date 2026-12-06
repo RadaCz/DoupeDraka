@@ -22,6 +22,7 @@ import {
   formatWizardSpeedFt,
 } from './character/wizardDisplay';
 import { displaySpellName } from './spells/spellDisplay';
+import { trackFunnelClientEvent } from './telemetry/funnel';
 
 export interface CharacterDraft {
   name: string;
@@ -81,6 +82,12 @@ export function CharacterWizard({
   onCancel,
 }: CharacterWizardProps) {
   const { t, locale } = useI18n();
+  useEffect(() => {
+    const flag = 'funnel_creation_started';
+    if (sessionStorage.getItem(flag)) return;
+    sessionStorage.setItem(flag, '1');
+    trackFunnelClientEvent('character_creation_started');
+  }, []);
   const abilityText = useMemo(
     () => (values: Record<string, number>) => formatAbilityIncreases(values, t),
     [t],

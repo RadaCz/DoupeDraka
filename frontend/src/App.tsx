@@ -88,6 +88,7 @@ import {
   type TurnPhase,
 } from './pendingTurn';
 import { AppErrorBoundary } from './AppErrorBoundary';
+import { trackFunnelClientEvent } from './telemetry/funnel';
 import './styles.css';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
@@ -385,6 +386,14 @@ function AppContent() {
         }
         setAuthViaBrowser(viaBrowser);
         setBootstrapPhase('authenticated');
+        if (!sessionStorage.getItem('funnel_app_open')) {
+          sessionStorage.setItem('funnel_app_open', '1');
+          trackFunnelClientEvent('app_open', {
+            token,
+            apiUrl: API_URL,
+            characterId: active?.id ?? null,
+          });
+        }
         return 'ok';
       } catch (reason) {
         const kind = classifyBootstrapFailure(reason);
@@ -468,7 +477,17 @@ function AppContent() {
       }
     });
 
+    const onSessionEnd = () => {
+      trackFunnelClientEvent('session_end', {
+        apiUrl: API_URL,
+        token: sessionToken,
+        characterId: characterRef.current?.id ?? null,
+      });
+    };
+    window.addEventListener('pagehide', onSessionEnd);
+
     return () => {
+      window.removeEventListener('pagehide', onSessionEnd);
       unbindChrome();
       teardownTelegramMainButton();
     };
