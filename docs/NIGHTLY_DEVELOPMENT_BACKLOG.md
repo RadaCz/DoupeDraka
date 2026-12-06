@@ -13,13 +13,15 @@
 
 ### Active product order (nightly) — canonical
 
-**Sole lead = Closed Alpha 1.0 RC.** STOP new systems / rooms / Open Intent.
+**Coding agents — sole lead:** playability gap closure on existing Chapter One (see numbered list in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) owner mandate 2026-12-06): Bandit Camp echo finish → four-class gaps (cleric Destroy Undead + L2 spells, rogue holes) → combat-spell coverage (reuse resolvers/D21) → Nib sell-loop skeleton → inventory verbs + no false `narrative_only` on supported Ch1 free text.
 
-1. **MAIN — Closed playtest readiness** — WebView Android+iOS + Railway SHA (Stages A–C **DONE** on `main` @ `48bfe37`)  
-2. Closed alpha invites → Normal DM monetization (Lite free unchanged)  
-3. Fantasy visual polish — hub feel overhaul shipped (screenshots `docs/pr-screenshots/feel-overhaul/`); tip CI green @ `757988f`; still short of painted location art / photoreal mock
+**Humans — invite gate (does not block dev):** WebView Android+iOS + Railway SHA before closed invites (Stages A–C Mini App slices **DONE** on `main`).
 
-~~Prior continuity / Open Intent room work~~ **DONE** (Combat↔exploration; Bandit/altar aftermaths; Mara→River; Corridor…River Open Intent — **STOP**)
+**Then:** feel blockers → merge discipline → closed alpha invites → Normal DM monetization (Lite free unchanged) → fantasy visual polish as Alpha-path blockers only.
+
+**Freeze (rooms/non-goals only):** STOP new locations, further Open Intent room modules, GEN-1, parallel engines — **not** class/spell/economy/inventory MVP playability.
+
+~~Prior continuity / Open Intent room work~~ **DONE** (Combat↔exploration; Bandit/altar aftermaths; Mara→River; Corridor…River Open Intent — **STOP** expanding rooms)
 
 **DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`); Corridor Open Intent (`6ba5615`); Fantasy Combat/Character visual (`7bc413b`); Market Open Intent (`58e5815`); Crypt Open Intent (`c1b9c67`); Vault Open Intent (`cc28baa`); River Open Intent (`9bcb0f6` — do not expand further rooms).
 

@@ -8,18 +8,40 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
 | **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
+| **Branch tip (docs may trail)** | `87172ea` — docs handoff only; CI verified on product SHA `2baae73` |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
-| **Current in-progress task** | Idle — tip green; next Phase 2/3 continuity gap or human WebView/Railway invite gates |
-| **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel). Stop new systems / rooms / Open Intent. |
+| **Current in-progress task** | Idle — tip green; **next coding task = active playability mandate #1–5** (see below), not WebView/Railway |
+| **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
 
-### Owner product decisions (2026-12-06) — RC phase
+### Owner product decisions (2026-12-06) — active development mandate
 
-1. **STOP** new game systems, locations, Open Intent modules, parallel infra.
-2. Goal: get **existing** Chapter One safely in front of first real players.
-3. PR #52 merged to **`main` as `ba247ab`** (Play world-stage + E2E migration). Agent work remains on `agent/nightly-development` only (no auto-deploy).
+Strategic review is now the **ordering** for autonomous nightly work. WebView/Railway SHA remain the **final gate before closed invites** — they must **not** block the next coding tasks.
+
+**Active development priorities (in order):**
+
+1. **Finish Bandit Camp post-chapter continuity echo** — core echo shipped CI green @ `2baae73`; close any **proven** remaining help/refuse/ledger gaps only (no new rooms).
+2. **Close four-class mechanical gaps** — cleric Destroy Undead + level-two spells; rogue holes (and peers as evidenced in code/tests).
+3. **Expand combat-spell coverage** beyond ~20 modeled spells — reuse existing resolvers / D21; **no** new casting engine.
+4. **Add Nib sell-loop skeleton** to partial economy (Market reuse).
+5. **Harden inventory verbs** + eliminate false `narrative_only` on free text for supported Chapter One intents.
+
+**Then (later, not the next coding lead):** Alpha feel blockers → owner WebView/Railway confirm → merge discipline → Lite invites → Normal monetization.
+
+**Freeze clarification:** “Freeze new systems” still applies to **room sprawl**, new locations, further Open Intent modules, GEN-1, parallel engines, and other non-goals below. It **no longer** steers agents away from finishing MVP **class / spell / economy / inventory** playability on the existing Chapter One path.
+
+**Still forbidden (unchanged — do not lift in docs as “now allowed”):**
+
+- New locations / new Open Intent room modules
+- GEN-1 / CampaignBlueprint
+- Parallel OpenActionEngine / second memory layer
+- Billing settlement 37.4 without explicit owner approval
+- Auto-merge to `main` / production deploy from agent runs
+- Weakening Lite free or the Normal billing contract
+
+**RC context (unchanged):** PR #52 merged to **`main` as `ba247ab`** (Play world-stage + E2E migration). Agent work remains on `agent/nightly-development` only (no auto-deploy).
 
 ### What a player can do now (Mini App, CI-verified)
 
@@ -41,19 +63,21 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **`origin/main` HEAD** | `ba247ab` — Merge PR #52 (Play world-stage Hra + E2E migration) |
 | **Merge-commit CI @ `ba247ab`** | **GREEN** — [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) (main push) |
 | Nightly tip CI @ `ba247ab` | **GREEN** — [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) |
+| Nightly product tip CI @ `2baae73` | **GREEN** — [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) |
 | Cellar painted plate screenshots | `docs/pr-screenshots/play-composition/` (refreshed) + provenance `design/location-art/` |
-| Physical Telegram WebView | **NOT TESTED** |
-| Railway runtime SHA | **NOT VERIFIED** — confirm equals `ba247ab` / tip before invites |
-| Closed human playtest | Invites **CONDITIONAL** on WebView + Railway SHA |
-| Next Complete Experience | **Dev continues** on nightly Phase 2/3 continuity as gaps appear. Human WebView/Railway still required before **invites**, not before further development. |
+| Physical Telegram WebView | **NOT TESTED** — invite ops gate, not next coding task |
+| Railway runtime SHA | **NOT VERIFIED** — confirm equals `ba247ab` / deploy tip before invites |
+| Closed human playtest | Invites **CONDITIONAL** on WebView + Railway SHA (after playability mandate progress) |
 
 ## Canonical product order
 
-**Sole lead:** Friends-ready Closed Alpha RC — Android+iOS WebView + Railway SHA confirm (+ feel blockers) → invites → Normal monetization. Open Intent rooms **STOPPED**. See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
+**Coding agents — sole lead:** playability mandate #1–5 above (reuse engine/director; no room/OI sprawl).  
+**Humans — sole lead before invites:** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`CLOSED_ALPHA_PLAYTEST_NOTES.md`, `TELEGRAM_PHONE_QA.md`).  
+**Then:** closed invites (Lite free) → Normal DM monetization. Open Intent rooms **STOPPED** for new modules. Detail: [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md), [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
 
 ## Known blockers
 
 | Blocker | Impact | Owner |
 |---------|--------|-------|
-| Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha | Human |
-| Railway runtime SHA unverified | Confirm build players receive matches `main` | Human |
+| Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha / send invites | Human (invite ops) |
+| Railway runtime SHA unverified | Confirm build players receive matches intended deploy SHA | Human (invite ops) |
