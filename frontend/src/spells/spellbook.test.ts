@@ -4,7 +4,9 @@ import {
   buildCastAction,
   castBlockReasonKey,
   castSpellAction,
+  heroModeledSpellRows,
   heroSpellRows,
+  heroStoryOnlySpellRows,
   isCasterClass,
   modeledCombatSpells,
   slotAvailableForSpell,
@@ -74,5 +76,10 @@ describe('spellbook', () => {
   it('lists hero spell rows', () => {
     expect(heroSpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Fire Bolt', 'Magic Missile', 'Shield']);
     expect(heroSpellRows(fighter, spells)).toHaveLength(0);
+  });
+
+  it('splits modeled vs story-only spell rows', () => {
+    expect(heroModeledSpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Fire Bolt', 'Magic Missile']);
+    expect(heroStoryOnlySpellRows(wizard, spells).map(r => r.spell.name)).toEqual(['Shield']);
   });
 });

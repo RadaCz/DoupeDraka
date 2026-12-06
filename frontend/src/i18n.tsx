@@ -380,6 +380,8 @@ const cs: Record<string, string> = {
   'Travel gear': 'Cestovní výbava',
   'Adventuring clothes. No armor bonus.': 'Cestovní oblečení. Bez bonusu zbroje.',
   'Spells & abilities': 'Kouzla a schopnosti',
+  'Castable spells': 'Kouzla k seslání',
+  'Story-only catalog': 'Jen katalog (příběh)',
   'Class features': 'Schopnosti povolání',
   'Fighting Style': 'Bojový styl',
   'Defense (+1 AC in armor)': 'Obrana (+1 k OČ ve zbroji)',

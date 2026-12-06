@@ -26,7 +26,7 @@ import { backgroundFeatureFor, backgroundFeatureUsed } from '../character/backgr
 import { classFeatureLines } from '../character/classFeatures';
 import { resolveMarketShopChips } from '../game/gameActions';
 import { characterRaceFeatureRows, displayRaceTraits, raceTraitStatus } from '../character/raceTraits';
-import { heroSpellRows } from '../spells/spellbook';
+import { heroModeledSpellRows, heroSpellRows, heroStoryOnlySpellRows } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { MVP_RULESET_DISPLAY_FALLBACK } from '../game/mvpRulesetDisplay';
 
@@ -61,6 +61,14 @@ export function CharacterScreen({
 
   const spellRows = useMemo(
     () => (character ? heroSpellRows(character, spells) : []),
+    [character, spells],
+  );
+  const castableSpellRows = useMemo(
+    () => (character ? heroModeledSpellRows(character, spells) : []),
+    [character, spells],
+  );
+  const storySpellRows = useMemo(
+    () => (character ? heroStoryOnlySpellRows(character, spells) : []),
     [character, spells],
   );
   const features = useMemo(
@@ -405,22 +413,55 @@ export function CharacterScreen({
             )}
           </div>
         ) : (
-          <ul className="char-v2-spell-list">
-            {spellRows.map(({ spell, known, prepared }) => (
-              <li key={spell.name} className={`char-v2-spell-row${spell.effect_modeled ? '' : ' muted'}`}>
-                <div className="char-v2-spell-head">
-                  <strong>{displaySpellName(spell.name, locale, t)}</strong>
-                  <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
-                </div>
-                <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
-                <div className="char-v2-spell-tags">
-                  {known && <span className="char-v2-tag">{t('Known')}</span>}
-                  {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
-                  {!spell.effect_modeled && <SpellNarrativeOnlyTag />}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="char-v2-section-lead">
+              {t('Only spells marked “Engine modeled” spend slots and change HP or combat through the game engine.')}
+            </p>
+            {castableSpellRows.length > 0 ? (
+              <>
+                <h3 className="char-v2-subsection-title">{t('Castable spells')}</h3>
+                <ul className="char-v2-spell-list">
+                  {castableSpellRows.map(({ spell, known, prepared }) => (
+                    <li key={spell.name} className="char-v2-spell-row">
+                      <div className="char-v2-spell-head">
+                        <strong>{displaySpellName(spell.name, locale, t)}</strong>
+                        <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
+                      </div>
+                      <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                      <div className="char-v2-spell-tags">
+                        {known && <span className="char-v2-tag">{t('Known')}</span>}
+                        {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
+                        <span className="char-v2-tag">{t('Engine modeled')}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="empty-note">{t('No modeled combat spells are ready.')}</p>
+            )}
+            {storySpellRows.length > 0 ? (
+              <details className="char-v2-spell-story-details">
+                <summary>{t('Story-only catalog')} ({storySpellRows.length})</summary>
+                <ul className="char-v2-spell-list">
+                  {storySpellRows.map(({ spell, known, prepared }) => (
+                    <li key={spell.name} className="char-v2-spell-row muted">
+                      <div className="char-v2-spell-head">
+                        <strong>{displaySpellName(spell.name, locale, t)}</strong>
+                        <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
+                      </div>
+                      <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                      <div className="char-v2-spell-tags">
+                        {known && <span className="char-v2-tag">{t('Known')}</span>}
+                        {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
+                        <SpellNarrativeOnlyTag />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
+          </>
         )}
       </section>
 

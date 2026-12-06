@@ -87,12 +87,13 @@ describe('Story-only spell label (task 22)', () => {
         <SpellbookPanel character={baseHero} spells={wizardSpells} />
       </LocaleProvider>,
     );
+    expect(screen.getByText('Magická střela').closest('button')?.textContent).not.toContain(STORY_LABEL);
+    expect(screen.getByText('Ohnivá střela').closest('button')?.textContent).not.toContain(STORY_LABEL);
+    fireEvent.click(screen.getByText(/Jen katalog \(příběh\) \(3\)/));
     const storyTags = screen.getAllByText(STORY_LABEL);
     expect(storyTags).toHaveLength(3);
     expect(screen.getByText('Mágova ruka').closest('button')?.textContent).toContain(STORY_LABEL);
     expect(screen.getByText('Sleep').closest('button')?.textContent).toContain(STORY_LABEL);
-    expect(screen.getByText('Magická střela').closest('button')?.textContent).not.toContain(STORY_LABEL);
-    expect(screen.getByText('Ohnivá střela').closest('button')?.textContent).not.toContain(STORY_LABEL);
   });
 
   it('shows the label for Cleric Guidance but not Cure Wounds on the character sheet', () => {
@@ -107,9 +108,10 @@ describe('Story-only spell label (task 22)', () => {
         />
       </LocaleProvider>,
     );
-    expect(screen.getByText('Vedení').closest('li')?.textContent).toContain(STORY_LABEL);
     expect(screen.getByText('Léčení ran').closest('li')?.textContent).not.toContain(STORY_LABEL);
     expect(screen.getByText('Požehnání').closest('li')?.textContent).not.toContain(STORY_LABEL);
+    fireEvent.click(screen.getByText(/Jen katalog \(příběh\) \(1\)/));
+    expect(screen.getByText('Vedení').closest('li')?.textContent).toContain(STORY_LABEL);
   });
 
   it('omits unmodeled spells from the combat abilities panel', () => {

@@ -116,6 +116,16 @@ export function heroSpellRows(character: Character, spells: Spell[]): HeroSpellR
     }));
 }
 
+/** Engine-modeled spells the hero knows — combat/sheet “available” list. */
+export function heroModeledSpellRows(character: Character, spells: Spell[]): HeroSpellRow[] {
+  return heroSpellRows(character, spells).filter(row => row.spell.effect_modeled);
+}
+
+/** Story / SRD catalog entries the hero knows but the engine does not cast yet. */
+export function heroStoryOnlySpellRows(character: Character, spells: Spell[]): HeroSpellRow[] {
+  return heroSpellRows(character, spells).filter(row => !row.spell.effect_modeled);
+}
+
 export type CastBlockReasonKey =
   | 'not_modeled'
   | 'not_learned'

@@ -5,7 +5,9 @@ import { SpellSlots } from '../components/characterVitals';
 import { titleCase } from '../components/characterVitals';
 import {
   castBlockReasonKey,
+  heroModeledSpellRows,
   heroSpellRows,
+  heroStoryOnlySpellRows,
   isCasterClass,
   modeledCombatSpells,
   spellEngineKind,
@@ -28,19 +30,23 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<Spell | null>(null);
   const rows = useMemo(() => heroSpellRows(character, spells), [character, spells]);
+  const modeledRows = useMemo(() => heroModeledSpellRows(character, spells), [character, spells]);
+  const storyRows = useMemo(() => heroStoryOnlySpellRows(character, spells), [character, spells]);
   const modeledReady = useMemo(() => modeledCombatSpells(character, spells), [character, spells]);
-  const filtered = useMemo(() => {
+  const filterRows = (list: typeof rows) => {
     const q = search.trim().toLowerCase();
-    if (!q) return rows;
-    return rows.filter(({ spell }) =>
+    if (!q) return list;
+    return list.filter(({ spell }) =>
       `${spell.name} ${spell.school} ${spell.text}`.toLowerCase().includes(q));
-  }, [rows, search]);
+  };
+  const filteredModeled = useMemo(() => filterRows(modeledRows), [modeledRows, search]);
+  const filteredStory = useMemo(() => filterRows(storyRows), [storyRows, search]);
 
-  const preparedRows = filtered.filter(row => row.prepared);
-  const knownRows = filtered.filter(row => row.known && !row.prepared);
+  const preparedRows = filteredModeled.filter(row => row.prepared);
+  const knownRows = filteredModeled.filter(row => row.known && !row.prepared);
   const spontaneousRows = usesPreparedSpells(character.character_class)
     ? []
-    : filtered.filter(row => row.known);
+    : filteredModeled.filter(row => row.known);
 
   if (!isCasterClass(character.character_class)) {
     return (
@@ -59,7 +65,39 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
     );
   }
 
-  const renderGroup = (title: string, items: typeof filtered) => {
+  const renderStoryGroup = (title: string, items: typeof rows) => {
+    if (!items.length) return null;
+    return (
+      <section className="spellbook-group spellbook-group-story" aria-label={title}>
+        <ul className="spellbook-list">
+          {items.map(({ spell, known, prepared }) => (
+            <li key={spell.name}>
+              <button
+                type="button"
+                className="spellbook-row catalog-only"
+                onClick={() => setSelected(spell)}
+              >
+                <span className="spellbook-level">{spell.level === 0 ? 'C' : spell.level}</span>
+                <span className="spellbook-row-copy">
+                  <strong>{displaySpellName(spell.name, locale, t)}</strong>
+                  <small>
+                    {t(titleCase(spell.school))} · {spell.range}
+                  </small>
+                </span>
+                <span className="spellbook-badges">
+                  {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
+                  {known && !prepared && <span className="char-v2-tag">{t('Known')}</span>}
+                  <SpellNarrativeOnlyTag />
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  };
+
+  const renderGroup = (title: string, items: typeof rows) => {
     if (!items.length) return null;
     return (
       <section className="spellbook-group" aria-label={title}>
@@ -85,9 +123,7 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
                   <span className="spellbook-badges">
                     {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
                     {known && !prepared && <span className="char-v2-tag">{t('Known')}</span>}
-                    {spell.effect_modeled
-                      ? <span className="char-v2-tag">{t('Engine modeled')}</span>
-                      : <SpellNarrativeOnlyTag />}
+                    <span className="char-v2-tag">{t('Engine modeled')}</span>
                     {ready && <span className="char-v2-tag">{t('Ready to cast')}</span>}
                   </span>
                 </button>
@@ -126,9 +162,17 @@ export function SpellbookPanel({ character, spells, busy = false, onCast, lastCa
           {renderGroup(t('Known spells'), knownRows)}
         </>
       ) : (
-        renderGroup(t('Known spells'), spontaneousRows.length ? spontaneousRows : filtered)
+        renderGroup(t('Castable spells'), spontaneousRows.length ? spontaneousRows : filteredModeled)
       )}
-      {!filtered.length && <p className="empty-note">{t('No spells match that search.')}</p>}
+      {filteredStory.length > 0 ? (
+        <details className="spellbook-story-details">
+          <summary>{t('Story-only catalog')} ({filteredStory.length})</summary>
+          {renderStoryGroup(t('Story-only catalog'), filteredStory)}
+        </details>
+      ) : null}
+      {!filteredModeled.length && !filteredStory.length && (
+        <p className="empty-note">{t('No spells match that search.')}</p>
+      )}
       {selected && (
         <SpellDetailSheet
           spell={selected}
