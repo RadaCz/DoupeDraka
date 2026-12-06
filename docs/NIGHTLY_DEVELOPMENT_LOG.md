@@ -1,3 +1,21 @@
+## 2026-12-06 — Market Open Intent green + Crypt Open Intent shipping
+
+### Gate
+- Tip `58e5815` CI [#47629526893](https://github.com/RadaCz/DoupeDraka/actions/runs/47629526893) — **all jobs success**. Market Open Intent **DONE**.
+- Fantasy P2-2 Combat/Character remains **DONE** @ `7bc413b`.
+
+### Player value (shipping)
+- Forgotten Crypt free text (CS/EN): inspect cracked sarcophagus → study echo relic → existing `crypt_relic` handlers (Echo shard / shadow fail) — no parallel engine.
+- Ambiguous / out-of-order crypt phrasing clarifies without mutation.
+
+### Proof
+- `tests/test_open_intent_crypt.py`
+- `frontend/e2e/crypt-open-intent.spec.ts` (regression)
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After tip green → Alpha chapter UI honesty checklist or remaining visual polish.
+
 ## 2026-12-06 — Fantasy Combat/Character green + Market Open Intent
 
 ### Gate

@@ -11,6 +11,7 @@ from .aliases import match_interaction_ids
 from .bandit_open_intent import bandit_open_intent_proposal
 from .cellar_open_intent import cellar_open_intent_proposal
 from .corridor_open_intent import corridor_open_intent_proposal
+from .crypt_open_intent import crypt_open_intent_proposal
 from .impossible import is_clearly_impossible
 from .market_open_intent import market_open_intent_proposal
 from .models import StructuredActionProposal
@@ -192,6 +193,11 @@ def lite_interpret(
     market = market_open_intent_proposal(text, package, language=language)
     if market:
         return market
+
+    # Forgotten Crypt open-intent: sarcophagus inspect / echo relic study.
+    crypt = crypt_open_intent_proposal(text, package, language=language)
+    if crypt:
+        return crypt
 
     # NPC open-intent: topical ask/warn + absent-NPC honesty before broad aliases.
     npc_open = npc_open_intent_proposal(text, package, language=language)

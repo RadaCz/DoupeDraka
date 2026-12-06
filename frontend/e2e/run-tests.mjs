@@ -55,6 +55,8 @@ const DEDICATED_SPECS = {
   corridorOpenIntent: 'e2e/corridor-open-intent.spec.ts',
   /** Goblin Market Open Intent free text (CS ask-bell / EN stall inspect). */
   marketOpenIntent: 'e2e/market-open-intent.spec.ts',
+  /** Forgotten Crypt Open Intent free text (CS inspect / EN relic study). */
+  cryptOpenIntent: 'e2e/crypt-open-intent.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -96,6 +98,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.altarMoralAftermathUi]: 420_000,
   [DEDICATED_SPECS.corridorOpenIntent]: 240_000,
   [DEDICATED_SPECS.marketOpenIntent]: 240_000,
+  [DEDICATED_SPECS.cryptOpenIntent]: 240_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
   [DEDICATED_SPECS.adventureChronicleScreenshots]: 240_000,
@@ -150,6 +153,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.altarMoralAftermathUi],
   ['--project=e2e-smoke', DEDICATED_SPECS.corridorOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.marketOpenIntent],
+  ['--project=e2e-smoke', DEDICATED_SPECS.cryptOpenIntent],
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],

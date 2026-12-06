@@ -1,0 +1,101 @@
+"""Location-scoped Open Intent — Forgotten Crypt free text → existing handlers."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.director.crypt_open_intent import classify_crypt_approach, crypt_open_intent_proposal
+from app.director.lite_interpreter import lite_interpret
+from app.director.scene_package import build_scene_package
+from app.engine.models import CharacterState
+from app.engine.service import GameEngine
+
+CRYPT = "The Forgotten Crypt"
+
+
+def _hero_at_crypt(**flags: bool) -> tuple[GameEngine, CharacterState]:
+    game = GameEngine()
+    hero = game.create_character(1, "Crypt Intent", "human", "wizard")
+    hero.location = CRYPT
+    for key, value in flags.items():
+        hero.quest_flags[key] = value
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,approach",
+    [
+        ("Prohlédnu si prasklý sarkofág.", "inspect"),
+        ("Prozkoumám tu hrobku.", "inspect"),
+        ("I'll inspect the cracked sarcophagus.", "inspect"),
+        ("Examine the niche in the crypt.", "inspect"),
+        ("Studuju echo relikvii za ochranami.", "investigate"),
+        ("Zkusím získat útržek echa.", "investigate"),
+        ("I'll investigate the relic wards.", "investigate"),
+        ("Study the echo shard with History.", "investigate"),
+        ("Decipher the warding on the relic.", "investigate"),
+        ("Zkusím tu něco udělat.", "ambiguous"),
+        ("What should I do about the relic?", "ambiguous"),
+        ("Nechci sahat na sarkofág.", "ambiguous"),
+        ("travel to The Underground River", None),
+        ("talk to Caldus", None),
+    ],
+)
+def test_classify_crypt_approaches_cs_en(phrase, approach):
+    assert classify_crypt_approach(phrase) == approach
+
+
+def test_lite_maps_inspect_when_sarcophagus_available():
+    _, hero = _hero_at_crypt()
+    pkg = build_scene_package(hero)
+    inspect = lite_interpret("Prohlédnu si prasklý sarkofág.", pkg, language="cs")
+    assert inspect is not None
+    assert inspect.interaction_id == "crypt.inspect_sarcophagus"
+    assert inspect.needs_clarification is False
+
+
+def test_lite_maps_investigate_after_inspect_flag():
+    _, hero = _hero_at_crypt(crypt_sarcophagus_inspected=True)
+    pkg = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in pkg["interactions"]}
+    assert "crypt.investigate_relic" in ids
+
+    study = lite_interpret("I'll investigate the relic wards.", pkg, language="en")
+    assert study is not None
+    assert study.interaction_id == "crypt.investigate_relic"
+
+
+def test_investigate_before_inspect_clarifies_without_mutation():
+    game, hero = _hero_at_crypt()
+    before = dict(hero.quest_flags)
+    pkg = build_scene_package(hero)
+    proposal = crypt_open_intent_proposal("Study the echo relic.", pkg, language="en")
+    assert proposal is not None
+    assert proposal.needs_clarification is True
+    assert proposal.interaction_id is None
+    assert hero.quest_flags == before
+    assert game is not None
+
+
+def test_ambiguous_crypt_intent_asks_without_mutation():
+    game, hero = _hero_at_crypt()
+    before = dict(hero.quest_flags)
+    pkg = build_scene_package(hero)
+    proposal = crypt_open_intent_proposal("Zkusím tu něco udělat.", pkg, language="cs")
+    assert proposal is not None
+    assert proposal.needs_clarification is True
+    assert proposal.interaction_id is None
+    assert hero.quest_flags == before
+    assert game is not None
+
+
+def test_claimed_relic_clarifies_without_mutation():
+    game, hero = _hero_at_crypt(crypt_relic_claimed=True, crypt_sarcophagus_inspected=True)
+    before = dict(hero.quest_flags)
+    pkg = build_scene_package(hero)
+    proposal = crypt_open_intent_proposal("I'll inspect the cracked sarcophagus.", pkg, language="en")
+    assert proposal is not None
+    assert proposal.needs_clarification is True
+    assert proposal.interaction_id is None
+    assert hero.quest_flags == before
+    assert game is not None
