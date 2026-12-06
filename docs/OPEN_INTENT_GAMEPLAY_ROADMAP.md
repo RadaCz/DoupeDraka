@@ -1,6 +1,6 @@
 # Open Intent Gameplay Roadmap
 
-> **FROZEN / HISTORICAL for priority — not the sole lead.** Architecture contract below remains valid. Cellar→River location coverage is **DONE**; **do not** expand Open Intent into more rooms. Current product lead = friends-ready Closed Alpha RC (WebView + Railway SHA + feel blockers). See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) + [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md).
+> **FROZEN / HISTORICAL for priority — not the coding sole lead.** Architecture contract below remains valid. Cellar→River location coverage is **DONE**; **do not** expand Open Intent into more rooms. **Coding agents:** playability mandate #1–5 in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). **Humans before invites:** WebView + Railway SHA. See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md). **DECISIONS D43** clarifies freeze vs playability.
 
 **Datum:** 2026-12-05 (banner aligned 2026-12-06)  
 **Produktový cíl:** Doupě Draka má přijímat přirozeně napsané záměry v češtině i angličtině a smysluplně je vyhodnocovat v existujícím deterministickém enginu.

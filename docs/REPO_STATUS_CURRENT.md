@@ -80,7 +80,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
 2. **GEN-1:** no `CampaignBlueprint` in `app/`.
-3. **Nightly product order (canonical):** (1) **Closed Alpha RC human gates** (WebView + Railway SHA) (2) friends-feel fantasy polish as blockers only (3) Normal monetization after invites. Open Intent rooms / Stage A–C journey **DONE — STOP**. Detail: [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md).
+3. **Nightly product order (canonical):** **Coding agents** — playability mandate #1–5 in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). **Humans before invites** — WebView + Railway SHA (does not block coding). **Freeze** — rooms/OI/GEN-1/parallel engines only. Open Intent rooms / Stage A–C journey **DONE — STOP**. Detail: [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md).
 4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
 5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 
@@ -103,11 +103,11 @@ Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD
 
 ## Next operator actions
 
-1. Confirm Railway runtime SHA matches **`main` `b1f8fe8`** before invites.
+1. Confirm Railway runtime SHA matches **`main` `ba247ab`** (or current green merge tip) before invites.
 2. Run Android + iOS Telegram WebView smoke from [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) / [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md).
 3. Follow nightly RC tip CI in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — no auto-merge to `main`.
 4. Do **not** start GEN-1 / new rooms / Open Intent expansion until authorized.
 
 ## Product direction — canonical nightly order
 
-See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) / [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) / [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md). **Sole lead = friends-ready Closed Alpha RC.** Open Intent remains the agency *architecture* ([`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) — room expansion **FROZEN**): ScenePackage → StructuredActionProposal → validator → engine resolver; **no** parallel action engine. Fantasy polish only as Alpha-path blockers vs `design/visual-reference/play-screen-fantasy-target.jpg`.
+See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) / [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) / [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md). **Coding sole lead** = playability mandate #1–5 (STATE). **Human sole lead before invites** = WebView + Railway SHA. **DECISIONS D43.** Open Intent remains the agency *architecture* ([`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) — room expansion **FROZEN**): ScenePackage → StructuredActionProposal → validator → engine resolver; **no** parallel action engine. Fantasy polish only as Alpha-path blockers vs `design/visual-reference/play-screen-fantasy-target.jpg`.

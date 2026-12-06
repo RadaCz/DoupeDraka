@@ -98,11 +98,15 @@ Then inspect **code**, not only docs.
 
 ## Product order (after green tip) — canonical
 
-**Sole lead = friends-ready Closed Alpha 1.0 RC.** Do **not** expand Open Intent into more rooms. Do **not** start new systems/locations.
+**Coding agents — sole lead:** playability mandate #1–5 in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (Bandit echo → four-class gaps → combat spells → Nib sell-loop → inventory verbs). Reuse engine/director; no room/OI sprawl.
 
-1. **MAIN — Closed playtest readiness** — Android + iOS Telegram WebView + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`) → invites (Lite free) → **Normal DM monetization**. Playwright ≠ WebView.
-2. **Fantasy visual polish** from `design/visual-reference/play-screen-fantasy-target.jpg` — only friends-feel / Alpha-path blockers.
-3. Chapter One Mini App Stages A–C are **DONE** on `main` — fix regressions only; do not re-ship the journey as “new product.”
+**Humans — invite gate (does not block dev):** Android + iOS Telegram WebView + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`). Playwright ≠ WebView.
+
+**Freeze (rooms/non-goals only):** STOP new locations, further Open Intent room modules, GEN-1, parallel engines — **not** class/spell/economy/inventory MVP playability.
+
+**Then:** fantasy visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — friends-feel / Alpha-path blockers only → Lite invites → Normal DM monetization.
+
+Chapter One Mini App Stages A–C are **DONE** on `main` — fix regressions only; do not re-ship the journey as “new product.”
 
 **Already DONE (do not reopen without proven regression):** Combat ↔ exploration continuity; Bandit/altar moral aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (confirm tip CI in STATE).
 

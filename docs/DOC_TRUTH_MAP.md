@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-06 — Closed Alpha RC sole lead; added [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
+**Last aligned:** 2026-12-06 — playability mandate sole lead for coding agents; WebView/Railway human gate before invites; [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
 
 ---
 
@@ -21,15 +21,17 @@
 
 ## Sole product lead (do not invent a parallel track)
 
-**Friends-ready Closed Alpha 1.0 RC** — get the **existing** Chapter One Mini App safely in front of first real players.
+**Coding agents:** playability mandate #1–5 in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — finish Chapter One mechanical/playability gaps on the **existing** path (no new rooms).
 
-1. **MAIN** — Human gates: Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`CLOSED_ALPHA_PLAYTEST_NOTES.md`, `TELEGRAM_PHONE_QA.md`)
-2. Closed invites (Lite free) → then Normal DM monetization
-3. Fantasy UI feel polish — only as Alpha-path blockers vs `design/visual-reference/play-screen-fantasy-target.jpg`
+**Humans (before closed invites):** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`CLOSED_ALPHA_PLAYTEST_NOTES.md`, `TELEGRAM_PHONE_QA.md`). Does **not** block nightly coding.
 
-**STOP:** new game systems, new locations, further Open Intent room modules, GEN-1, parallel action engines.
+**Then:** closed invites (Lite free) → Normal DM monetization → fantasy UI feel polish only as Alpha-path blockers vs `design/visual-reference/play-screen-fantasy-target.jpg`.
 
-Alpha Stage A–C Mini App slices are **DONE** on `main` @ `48bfe37` (merge CI green). They are not the next coding lead.
+**Freeze (rooms/non-goals only):** new locations, further Open Intent room modules, GEN-1, parallel action engines — **not** class/spell/economy/inventory MVP playability.
+
+Alpha Stage A–C Mini App slices are **DONE** on `main` @ `ba247ab` (PR #52 merge CI green). They are not the next **coding** lead. Friends-play blind spots: tracked in STATE § Urgent / Soon-after / Later.
+
+**Stale pointers:** sprint `SPRINT_*` bodies may cite old HEAD/CI (e.g. `b3ba284` RED) — prefer STATE + REPO_STATUS + this map; do not mass-delete sprint history.
 
 ---
 

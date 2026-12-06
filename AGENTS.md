@@ -73,11 +73,15 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 ### Kanonické produktové pořadí (po zeleném tipu)
 
-**Sole lead = friends-ready Closed Alpha 1.0 RC** (UI feel blockers + human WebView/Railway gates). Do **not** expand Open Intent into more rooms. Do **not** start new systems/locations.
+**Coding agents — sole lead:** playability mandate #1–5 in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (Bandit echo finish → four-class gaps → combat-spell coverage → Nib sell-loop → inventory verbs / no false `narrative_only` on supported Ch1 free text). Reuse engine/director only.
 
-1. **MAIN — Closed playtest readiness** — Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`) → then invites (Lite free) → Normal DM monetization.  
-2. Fantasy Mini App visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — **only** as Alpha-path / friends-feel blockers (not a parallel room track).  
-3. Chapter One Mini App Stages A–C are **DONE** on `main` — do not re-implement the journey; only fix proven regressions.
+**Humans — sole lead before closed invites:** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`). WebView/Railway **must not** block the next coding tasks.
+
+**Freeze (rooms/non-goals only):** STOP new locations, further Open Intent room modules, GEN-1, parallel engines — **not** class/spell/economy/inventory MVP playability on the existing Chapter One path.
+
+**Then:** fantasy Mini App visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — **only** as Alpha-path / friends-feel blockers → Lite invites → Normal DM monetization.
+
+Chapter One Mini App Stages A–C are **DONE** on `main` — do not re-implement the journey; only fix proven regressions.
 
 **Already DONE (do not reopen without proven regression):** Combat ↔ exploration continuity; Bandit/altar moral aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
 

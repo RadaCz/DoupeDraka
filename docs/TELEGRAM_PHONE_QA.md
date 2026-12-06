@@ -2,8 +2,8 @@
 
 Otestuj na **Android** a **iOS** v oficiálním Telegramu (ne jen prohlížeč).
 
-**Closed Alpha RC baseline (2026-12-06):** `origin/main` = `48bfe37` (PR #49 merge). Merge CI green [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403).  
-**Railway runtime SHA:** **NOT VERIFIED** — before phone QA, record the SHA Railway is actually serving; do not assume it equals `48bfe37`.  
+**Closed Alpha RC baseline (2026-12-06):** `origin/main` = `ba247ab` (PR #52 merge). Merge CI green [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900).  
+**Railway runtime SHA:** **NOT VERIFIED** — before phone QA, record the SHA Railway is actually serving; do not assume it equals `ba247ab`.  
 **Canonical RC smoke:** also [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) (W1–W11).  
 **Friends invite (CS+EN short):** [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md).  
 **Checklist V1 (obrazovky 1–11):** [`docs/PHYSICAL_TELEGRAM_QA_V1.md`](PHYSICAL_TELEGRAM_QA_V1.md).  

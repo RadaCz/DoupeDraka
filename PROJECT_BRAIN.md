@@ -4,9 +4,9 @@
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
 - **Stable branch:** **`main`** (human merge only). **Nightly work:** `agent/nightly-development`.
-- **Last updated:** 2026-12-06 (Closed Alpha RC sole lead; docs truth map).
+- **Last updated:** 2026-12-06 (playability mandate sole lead for coding; WebView/Railway human gate before invites).
 - **Nightly tip:** follow [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md).
-- **Sole product lead:** **Friends-ready Closed Alpha 1.0 RC** (WebView + Railway SHA + feel blockers). Stage A–C Mini App **DONE** on `main` @ `48bfe37`. Open Intent room expansion **STOPPED**. Combat↔exploration + moral aftermaths + Fantasy chrome + Ch1 Open Intent rooms shipped. **GEN-1** not implemented. Living doc map: [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md).
+- **Coding sole lead:** playability mandate #1–5 in STATE (class/spell/economy/inventory on existing Ch1). **Human sole lead before invites:** WebView + Railway SHA. **Freeze:** rooms/OI/GEN-1/parallel engines only. Stage A–C Mini App **DONE** on `main` @ `ba247ab`. Open Intent room expansion **STOPPED**. **GEN-1** not implemented. Living doc map: [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md). Deferred NFT/shard economy vision: STATE § Future vision.
 - **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified**.
 - **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** (Playwright ≠ WebView).
 - **Alembic head:** **`v006`**. **Billing Sprint 37.4** deferred. Lite free + Normal paid narration contract unchanged.
@@ -53,11 +53,11 @@ Do not conflate resources:
 
 ## 4. Current priorities
 
-1. **MAIN — Closed Alpha RC human gates** — Android + iOS Telegram WebView + Railway SHA; then 10–15 Lite invites. See `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
-2. Fantasy visual polish only as friends-feel / Alpha-path blockers (`design/visual-reference/play-screen-fantasy-target.jpg`). **Open images** in `docs/product-reality-check-screenshots/` + `docs/pr-screenshots/` on every UI change.
-3. Keep **Railway** deploy aligned with green `main` after human merge; record deploy SHA.
-4. **Do not** expand Open Intent into more rooms; Stages A–C are shipped — regression fixes only.
-5. **GEN-1** / OpenRouter Pro / real-money payments — only with explicit authorization (deferred).
+1. **Coding agents — playability mandate #1–5** — see `docs/NIGHTLY_DEVELOPMENT_STATE.md` owner mandate (Bandit echo → four-class → spells → Nib sell-loop → inventory verbs).
+2. **Humans — before invites** — Android + iOS Telegram WebView + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`); does not block nightly coding.
+3. Fantasy visual polish only as friends-feel / Alpha-path blockers (`design/visual-reference/play-screen-fantasy-target.jpg`). **Open images** in `docs/product-reality-check-screenshots/` + `docs/pr-screenshots/` on every UI change.
+4. Keep **Railway** deploy aligned with green `main` after human merge; record deploy SHA (`ba247ab` until superseded).
+5. **Do not** expand Open Intent into more rooms; Stages A–C are shipped — regression fixes only. **GEN-1** / NFT auction / shard ladder / real-money payments — deferred (see STATE Future vision).
 
 See [docs/DOC_TRUTH_MAP.md](./docs/DOC_TRUTH_MAP.md), [ROADMAP.md](./ROADMAP.md), [docs/MASTER_PLAN_STATUS.md](./docs/MASTER_PLAN_STATUS.md) (historical etapy), and [CHANGELOG.md](./CHANGELOG.md).
 

@@ -70,12 +70,16 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 ## Product order (player value) — canonical
 
-**Sole lead = friends-ready Closed Alpha 1.0 RC.** Do **not** expand Open Intent into more rooms. Do **not** start new systems/locations.
+**Coding agents — sole lead:** playability mandate #1–5 in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (Bandit echo → four-class gaps → combat spells → Nib sell-loop → inventory verbs). Reuse engine/director only.
 
-1. **MAIN — Closed playtest readiness** — WebView Android+iOS + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`) → invites (Lite free) → Normal DM monetization. Playwright ≠ Telegram WebView.  
-2. **Fantasy visual polish** from `design/visual-reference/play-screen-fantasy-target.jpg` — only friends-feel / Alpha-path blockers.  
-3. Chapter One Mini App Stages A–C **DONE** on `main` — regression fixes only.
+**Humans — invite gate (does not block dev):** WebView Android+iOS + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`). Playwright ≠ Telegram WebView.
+
+**Freeze (rooms/non-goals only):** STOP new locations, further Open Intent room modules, GEN-1, parallel engines — **not** class/spell/economy/inventory MVP playability.
+
+**Then:** fantasy visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — friends-feel / Alpha-path blockers → Lite invites → Normal DM monetization.
+
+Chapter One Mini App Stages A–C **DONE** on `main` — regression fixes only.
 
 Already shipped (do not reopen without regression): Combat ↔ exploration; Bandit/altar aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
 
-Success metric: each run one **verified** step toward a friends-ready closed alpha — human gates and honest feel first; no more room-coverage work.
+Success metric: each run one **verified** step on the playability mandate; friends invites stay human-gated (WebView + Railway SHA).

@@ -396,3 +396,20 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 - Do **not** mark P1-2c DONE until green on the repair SHA.
 - **Telegram WebView:** NOT VERIFIED.
 
+## 2026-12-06 — Docs hygiene: playability mandate + friends-play blind spots
+
+### Product / owner
+- Canonical order rewrite: **coding** = playability mandate #1–5; **humans** = WebView/Railway before invites; **freeze** = rooms/OI/GEN-1/parallel engines only.
+- **DECISIONS D43** clarifies/supersedes D42 for nightly ordering; NFT/shard vision stays in STATE § Future vision.
+
+### Docs fixed (this pass)
+- Align AGENTS, DOC_TRUTH_MAP, NIGHTLY_AGENT_PROMPT, nightly-game-dev, ROADMAP, PROJECT_BRAIN, README sole-lead bullets.
+- REPO_STATUS: Railway SHA `ba247ab`; product order; operator actions.
+- STATE: tip SHA honesty + urgent/soon-after/later blind-spot tables.
+- BACKLOG P3-2 labeled human ops MAIN; friends guides synced off stale `b3ba284` RED.
+- OPEN_INTENT frozen banner → D43 + playability lead.
+
+### Queued in STATE only
+- Code: crash/ErrorBoundary, onboarding, privacy/deletion, tutorials (workers assigned).
+- Repo hygiene later: temp backups, ledger SHA, LOG append, ECONOMY_MODEL pointer.
+

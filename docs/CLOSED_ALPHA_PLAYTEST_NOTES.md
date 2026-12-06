@@ -53,7 +53,7 @@ Record **PASS / FAIL / BLOCKED / NOT TESTED** per platform. One Android PASS ≠
 ### Preflight (facilitator)
 
 - [ ] Railway dashboard: deploy branch is **`main` only** (not `agent/nightly-development`)
-- [ ] Railway runtime SHA recorded: `________` (must match invited `main` tip with **green** merge CI; currently `b3ba284` is RED)
+- [ ] Railway runtime SHA recorded: `________` (must match invited `main` tip with **green** merge CI; current `main` = `ba247ab` green)
 - [ ] BotFather Mini App URL points at that Railway host
 - [ ] Lite is default; no paid provider required for this invite
 
@@ -95,4 +95,6 @@ Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 
 ## Ready for human playtest?
 
-**BLOCKED** — `main` @ `b3ba284` merge CI **RED** (regression Stage C); also **block invites** until Railway SHA + Android/iOS WebView smoke are filled. See [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md).
+**CONDITIONAL** — `main` @ `ba247ab` merge CI **GREEN**; **block invites** until Railway runtime SHA is confirmed and Android/iOS WebView smoke (W1–W11, N3–N6) are filled. Friends-play blind spots tracked in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). See [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md).
+
+**Session expectations for facilitators:** plan **45–90 minutes** for a focused first-session slice; full Chapter One can approach **~2 hours** with exploration. Lite offline turns are typically **~25 s** per action (narration generation) — set friend expectations accordingly.

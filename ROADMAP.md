@@ -7,14 +7,15 @@
 **Stable branch:** `main` (human merge only).  
 **Nightly work branch:** `agent/nightly-development` — tip truth in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md).  
 **Visual target:** `design/visual-reference/play-screen-fantasy-target.jpg`.  
-**Sole lead:** **Friends-ready Closed Alpha 1.0 RC** (no further Open Intent rooms / new systems). Living map: [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md).
+**Coding sole lead:** playability mandate #1–5 in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). **Human sole lead before invites:** WebView + Railway SHA. **Freeze:** rooms/OI/GEN-1/parallel engines only. Living map: [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md).
 
 | Priority | Milestone | Status |
 |----------|-----------|--------|
-| **MAIN** | Closed alpha playtest readiness | Notes ready; **WebView + Railway SHA open** (human gates) |
-| 2 | Fantasy visual polish (friends-feel blockers only) | Play/Combat/Character chrome **DONE**; feel polish may continue as blockers |
-| — | Alpha 1.0 continuous Mini App Chapter One | Stages A–C **DONE** on `main` @ `48bfe37` |
-| — | Combat ↔ exploration / NPC continuity / Open Intent rooms | **DONE** — do not reopen / do not expand rooms |
+| **Coding** | Playability #1–5 (class/spell/economy/inventory on Ch1) | Active nightly lead — see STATE owner mandate |
+| **Human MAIN** | Closed alpha invite gates | Notes ready; **WebView + Railway SHA open** (does not block coding) |
+| 2 | Fantasy visual polish (friends-feel blockers only) | Play/Combat/Character chrome **DONE**; polish as blockers only |
+| — | Alpha 1.0 continuous Mini App Chapter One | Stages A–C **DONE** on `main` @ `ba247ab` (PR #52) |
+| — | Combat ↔ exploration / NPC continuity / Open Intent rooms | **DONE** — do not expand rooms |
 | Later | Normal DM monetization | After closed alpha; Lite free unchanged |
 
 **Shipped (do not reopen without regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara→River; Combat↔exploration; Corridor/Market/Crypt/Vault/River Open Intent (**STOP**); Alpha Stage A–C Mini App.

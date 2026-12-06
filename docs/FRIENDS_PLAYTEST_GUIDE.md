@@ -1,8 +1,9 @@
 # Friends playtest guide / Průvodce pro kamarády
 
-**Status:** **BLOCKED** — `main` @ `b3ba284` merge CI RED (Stage C); invite only after green `main` + facilitator gates below.  
+**Status:** **CONDITIONAL** — `main` @ `ba247ab` merge CI **GREEN** (PR #52); invites only after facilitator gates below (Railway SHA + Android/iOS WebView).  
 **Lite only.** Free narration. Do **not** ask friends to buy Normal / credits.  
-**Playwright ≠ Telegram WebView.** Human phone smoke is still required.
+**Playwright ≠ Telegram WebView.** Human phone smoke is still required.  
+**Canonical SHA/CI:** [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) + [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — not stale sprint docs.
 
 ---
 
@@ -10,7 +11,7 @@
 
 | Gate | Status |
 |------|--------|
-| `origin/main` Chapter One / RC merge | `b3ba284` — merge CI **RED** (9/10; Stage C regression) |
+| `origin/main` Chapter One / RC merge | `ba247ab` — merge CI **GREEN** [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) |
 | Railway deploy branch = **`main` only** | Confirm in Railway dashboard |
 | Railway **runtime SHA** recorded | **NOT VERIFIED** — fill here: `________` |
 | BotFather Mini App URL → that Railway host | Confirm |
@@ -25,14 +26,24 @@ Full facilitator checklist: [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAY
 
 ## What friends play (Railway / `main`)
 
-**EN:** Friends on production would get **`main` @ `b3ba284`** — **do not invite** while merge CI is RED.  
-**CS:** Kamarádi na Railway by hráli **`main` @ `b3ba284`** — **nezvi** dokud není merge CI zelené.
+**EN:** Friends on production should get **`main` @ `ba247ab`** once Railway runtime SHA matches — **do not invite** until SHA + device smoke pass.  
+**CS:** Kamarádi na Railway by měli hrát **`main` @ `ba247ab`** — **nezvi**, dokud Railway SHA nesedí a telefony neprojdou smoke.
 
 | Build | SHA | What it is |
 |-------|-----|------------|
-| **Friends / Railway** | `b3ba284` | PR #50 merge — Alpha 1.0 + RC polish; **merge CI RED** (Stage C rest stream) |
-| **Nightly tip** (not deployed) | Follow `NIGHTLY_DEVELOPMENT_STATE.md` | Rest-chip CI repair + prior RC UX — **not** on Railway until owner merges |
-| Prior Alpha merge | `48bfe37` | PR #49 Alpha 1.0 Chapter One Mini App (superseded as `main` HEAD) |
+| **Friends / Railway** | `ba247ab` | PR #52 merge — Play world-stage + E2E migration; merge CI **GREEN** |
+| **Nightly tip** (not deployed) | Follow `NIGHTLY_DEVELOPMENT_STATE.md` | Playability mandate work — **not** on Railway until owner merges |
+| Prior RC merge | `b3ba284` | PR #50 — **historical**; superseded by `ba247ab` |
+
+**Time honesty:** first focused session **45–90 min**; full Chapter One can be **~2 h** with exploration. Lite turns often **~25 s** each (offline narration) — warn friends upfront.
+
+**CS-first invite:** UI can be Czech, but **journal mechanic lines may still appear in English** — note when recruiting Czech-speaking testers.
+
+**Rate limits:** production `/actions` default **30/minute** per client IP (`app/settings.py`); E2E uses **2000/minute**. Fast chip-spam during combat can hit **429** — pace friends or expect retries.
+
+**Privacy / data deletion:** policy page and in-app deletion path **not shipped yet** — tracked in STATE; link here once stubs exist.
+
+**SSE / kill app:** fill Telegram scenarios **N3–N6** in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) on Android + iOS before trusting mid-stream recovery.
 
 Owner must merge feel / RC polish later if players should see nightly visuals. **No auto-merge / no agent deploy.**
 
@@ -130,17 +141,18 @@ E2E does **not** regenerate `product-reality-check-screenshots/`. Agents looking
 
 ## Ready to invite friends?
 
-**NO / BLOCKED** (until merge CI green + device gates)
+**CONDITIONAL** (merge CI green; device + ops gates open)
 
 | Verdict | Meaning |
 |---------|---------|
-| **YES** | Railway SHA matches invited **green** `main` tip **and** Android + iOS WebView smoke PASS |
-| **CONDITIONAL** | CI-green `main` path; human device + Railway SHA still open |
-| **NO** ← **now** | Soft-lock / blank WebView / wrong deploy / **`main` merge CI RED** |
+| **YES** | Railway SHA matches invited **green** `main` tip **and** Android + iOS WebView smoke PASS (W1–W11, N3–N6) |
+| **CONDITIONAL** ← **now** | `main` @ `ba247ab` CI green; Railway SHA + human device rows still open |
+| **NO** | Soft-lock / blank WebView / wrong deploy / merge CI red on invited SHA |
 
 Exact open blockers:
 
-1. `main` merge CI RED @ `b3ba284`; Railway runtime SHA unverified vs green `main` tip  
+1. Railway runtime SHA unverified vs `main` @ `ba247ab`  
 2. Android Telegram WebView smoke not filled  
-3. iOS Telegram WebView smoke not filled  
-4. Friends will **not** see nightly rest-chip repair / RC UX until owner merges to `main`
+3. iOS Telegram WebView smoke not filled (incl. N3–N6 SSE/kill recovery)  
+4. Privacy policy + data-deletion UX not shipped (owner decision before broad invite)  
+5. Screenshot evidence in `docs/pr-screenshots/` may lag nightly tip — trust CI SHA, not stale PNG captions alone

@@ -7,7 +7,7 @@ zranění, HP a mana provádí deterministický Python engine.
 
 1. [**Doc truth map**](./docs/DOC_TRUTH_MAP.md) — živé vs historické docs + screenshot gates.
 2. [**Core loop**](./docs/CORE_LOOP.md) — co hráč opakuje každý tah.
-3. [**Nightly state**](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA, CI, sole lead (Closed Alpha RC).
+3. [**Nightly state**](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA, CI, coding sole lead (playability #1–5), human WebView gate before invites.
 4. Minulost → [**History index**](./docs/HISTORY_INDEX.md) nebo `git log` / konkrétní commit — ne všechny `SPRINT_*`.
 
 **Pravda:** kód + GitHub Actions CI + STATE > markdown. Screenshoty **otevírej**, nestačí cesta.
@@ -16,7 +16,7 @@ zranění, HP a mana provádí deterministický Python engine.
 
 - [Repo status (current)](./docs/REPO_STATUS_CURRENT.md) — **kanonický** HEAD/CI/milníky.
 - [Doc truth map](./docs/DOC_TRUTH_MAP.md) · [History index](./docs/HISTORY_INDEX.md) · [Core loop](./docs/CORE_LOOP.md).
-- [Nightly state](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + Closed Alpha RC handoff (**sole lead**).
+- [Nightly state](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + playability mandate (**coding sole lead**); WebView/Railway = human invite gate.
 - [Product fun thesis](./docs/PRODUCT_FUN_THESIS.md) · [Friends playtest guide](./docs/FRIENDS_PLAYTEST_GUIDE.md) · [Closed alpha notes](./docs/CLOSED_ALPHA_PLAYTEST_NOTES.md).
 - [Project brain](./PROJECT_BRAIN.md) — shrnutí invariantů (odkazuje na repo status).
 - **Branch:** stabilní **`main`** (human merge); agentní vývoj na **`agent/nightly-development`**.
