@@ -3104,12 +3104,14 @@
     gap: 8px 6px;
   }
 
-  .combat-action-grid-main .combat-action-label {
+  .combat-action-grid-main .combat-action-label,
+  .combat-action-grid-tactics .combat-action-label {
     font-size: 0.7rem;
     letter-spacing: -0.02em;
   }
 
-  .combat-action-grid-main .combat-action-card {
+  .combat-action-grid-main .combat-action-card,
+  .combat-action-grid-tactics .combat-action-card {
     padding: 8px 3px;
   }
 }
@@ -3300,8 +3302,12 @@
     grid-column: 2;
   }
 
-  .combat-action-card {
-    min-height: 48px;
+  /* Fixed tile height so Attack (main) matches Defend (tactics) when cs labels wrap. */
+  .combat-action-grid-main .combat-action-card,
+  .combat-action-grid-tactics .combat-action-card {
+    box-sizing: border-box;
+    min-height: 58px;
+    height: 58px;
     padding: 8px 6px;
   }
 
