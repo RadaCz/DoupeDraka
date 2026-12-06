@@ -8,9 +8,9 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `7ced714` — fix(e2e): seed cellar goblin for class-mandate combat deck |
 | **Last green CI run (nightly tip)** | [#47689249684](https://github.com/RadaCz/DoupeDraka/actions/runs/47689249684) — queued/in-progress @ `7ced714` (verify conclusion before next agent run) |
-| **Branch tip (pushed)** | `baeca9e` — location art inventory + WebView resume E2E/docs; **awaiting CI** |
+| **Branch tip (pushed)** | *(this commit)* — bow equip, Nib gear sell-back, combat class-power strip, pack-item honesty |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Pre-friends #2 audit (commission list) + #3 automated resume coverage + TELEGRAM N3–N6 steps |
+| **Last completed nightly task** | Inventory/combat sheet gaps: wieldable bows, Nib sell gear, class abilities on combat deck |
 | **Current in-progress task** | **Await CI** on tip push |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |

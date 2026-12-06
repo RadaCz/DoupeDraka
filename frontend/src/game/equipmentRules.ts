@@ -1,6 +1,7 @@
 /** Client-side hints for armor/shield equip — engine is authoritative on actions. */
 
 import type { Character } from '../types';
+import { isWieldableInventoryLabel } from './inventoryGearKeys';
 
 export type ArmorCategory = 'light' | 'medium' | 'heavy' | 'shield';
 
@@ -66,20 +67,14 @@ export function armorRuleForLabel(label: string): ArmorRule | null {
 
 export function isEquippableGear(label: string): boolean {
   const key = label.toLowerCase().trim();
-  return (
-    key in ARMOR_RULES
-    || ['shortsword +1', 'shortsword', 'longsword', 'rapier', 'mace', 'dagger'].includes(key)
-  );
+  return key in ARMOR_RULES || isWieldableInventoryLabel(label);
 }
 
 export function gearKind(label: string): 'weapon' | 'armor' | 'shield' | 'other' {
   const rule = armorRuleForLabel(label);
   if (rule?.category === 'shield') return 'shield';
   if (rule) return 'armor';
-  const key = label.toLowerCase().trim();
-  if (['shortsword +1', 'shortsword', 'longsword', 'rapier', 'mace', 'dagger'].some(w => key.includes(w))) {
-    return 'weapon';
-  }
+  if (isWieldableInventoryLabel(label)) return 'weapon';
   return 'other';
 }
 

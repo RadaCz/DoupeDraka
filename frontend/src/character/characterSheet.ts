@@ -1,6 +1,7 @@
 import type { Character, ItemInstance } from '../types';
-import { gearKind } from '../game/equipmentRules';
+import { gearKind, isEquippableGear } from '../game/equipmentRules';
 import { inventoryItemMeta, inventoryItemCategory } from '../game/inventoryCatalog';
+import { isWieldableInventoryLabel } from '../game/inventoryGearKeys';
 
 /** Mirrors `app/engine/equipment.proficiency_bonus` — sheet display only. */
 export function proficiencyBonus(level: number): number {
@@ -63,18 +64,18 @@ export const ABILITY_HINT_KEYS: Record<AbilityKey, string> = {
   charisma: 'Force of personality and leadership.',
 };
 
-/** Inventory labels the engine can wield (app/engine/equipment.INVENTORY_GEAR). */
-const WIELDABLE_INVENTORY_KEYS = new Set([
-  'shortsword +1',
-  'shortsword',
-  'longsword',
-  'rapier',
-  'mace',
-  'dagger',
-]);
-
 export function canWieldInventoryItem(label: string): boolean {
-  return WIELDABLE_INVENTORY_KEYS.has(label.toLowerCase().trim());
+  return isWieldableInventoryLabel(label);
+}
+
+/** Pack items with no equip / potion verb — show honest copy instead of a dead action. */
+export function inventoryPackItemNote(label: string): string | null {
+  const key = label.toLowerCase().trim();
+  if (isEquippableGear(label) || key.includes('potion')) return null;
+  if (key.includes('arrow')) {
+    return 'Ammunition for bows and crossbows. Loaded automatically when you attack with a ranged weapon.';
+  }
+  return 'Adventure gear — read the description above. No equip or use action on this item in chapter one.';
 }
 
 function slotForEntry(entry: ItemInstance): 'weapon' | 'armor' | 'shield' | null {

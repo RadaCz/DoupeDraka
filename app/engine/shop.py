@@ -6,6 +6,7 @@ import re
 from .economy_balance import (
     HEALING_POTION_PRICE_GP,
     SHORTSWORD_PLUS_ONE_PRICE_GP,
+    gear_sellback_gp,
     healing_potion_price_gp,
     healing_potion_sellback_gp,
 )
@@ -46,6 +47,46 @@ SHOP_LISTINGS: tuple[ShopListing, ...] = (
     ),
 )
 
+# Sell-back only — Nib buys used gear the hero carries (no buy row in SHOP_LISTINGS).
+SELL_BACK_LISTINGS: tuple[ShopListing, ...] = (
+    ShopListing("shortsword", ("shortsword", "short sword"), 0, "shortsword", "Shortsword", sellable=True),
+    ShopListing("longsword", ("longsword", "long sword"), 0, "longsword", "Longsword", sellable=True),
+    ShopListing("rapier", ("rapier",), 0, "rapier", "Rapier", sellable=True),
+    ShopListing("mace", ("mace",), 0, "mace", "Mace", sellable=True),
+    ShopListing("dagger", ("dagger",), 0, "dagger", "Dagger", sellable=True),
+    ShopListing("longbow", ("longbow", "long bow"), 0, "longbow", "Longbow", sellable=True),
+    ShopListing("shortbow", ("shortbow", "short bow"), 0, "shortbow", "Shortbow", sellable=True),
+    ShopListing(
+        "light_crossbow",
+        ("light crossbow", "light_crossbow"),
+        0,
+        "light crossbow",
+        "Light crossbow",
+        sellable=True,
+    ),
+    ShopListing(
+        "heavy_crossbow",
+        ("heavy crossbow", "heavy_crossbow"),
+        0,
+        "heavy crossbow",
+        "Heavy crossbow",
+        sellable=True,
+    ),
+    ShopListing("javelin", ("javelin",), 0, "javelin", "Javelin", sellable=True),
+    ShopListing("spear", ("spear",), 0, "spear", "Spear", sellable=True),
+    ShopListing("handaxe", ("handaxe", "hand axe"), 0, "handaxe", "Handaxe", sellable=True),
+    ShopListing("quarterstaff", ("quarterstaff", "quarter staff"), 0, "quarterstaff", "Quarterstaff", sellable=True),
+    ShopListing("leather_armor", ("leather armor",), 0, "leather armor", "Leather armor", sellable=True),
+    ShopListing("studded_leather", ("studded leather",), 0, "studded leather", "Studded leather", sellable=True),
+    ShopListing("scale_mail", ("scale mail",), 0, "scale mail", "Scale mail", sellable=True),
+    ShopListing("chain_mail", ("chain mail",), 0, "chain mail", "Chain mail", sellable=True),
+    ShopListing("shield", ("shield",), 0, "shield", "Shield", sellable=True),
+)
+
+_ALL_SELL_MATCH_LISTINGS: tuple[ShopListing, ...] = tuple(
+    listing for listing in (*SHOP_LISTINGS, *SELL_BACK_LISTINGS) if listing.sellable
+)
+
 
 def listing_price_for_character(character: CharacterState, listing: ShopListing) -> int:
     if listing.key == "healing_potion":
@@ -58,7 +99,7 @@ def listing_sellback_gp(listing: ShopListing) -> int | None:
         return None
     if listing.key == "healing_potion":
         return healing_potion_sellback_gp()
-    return None
+    return gear_sellback_gp(listing.inventory_label)
 
 
 def shop_catalog_message(character: CharacterState | None = None) -> str:
@@ -66,19 +107,31 @@ def shop_catalog_message(character: CharacterState | None = None) -> str:
     for item in SHOP_LISTINGS:
         price = listing_price_for_character(character, item) if character else item.price_gp
         lines.append(f"{item.shelf_name} — {price} gp")
-    sell_line = ""
+    sell_examples = []
     potion = next((item for item in SHOP_LISTINGS if item.key == "healing_potion"), None)
     if potion and potion.sellable:
-        sell_line = f" Nib buys back {potion.shelf_name} for {healing_potion_sellback_gp()} gp."
+        sell_examples.append(f"{potion.shelf_name} ({healing_potion_sellback_gp()} gp)")
+    gear_example = next((item for item in SELL_BACK_LISTINGS if item.key == "shortsword"), None)
+    if gear_example:
+        gp = gear_sellback_gp(gear_example.inventory_label)
+        if gp is not None:
+            sell_examples.append(f"used gear such as {gear_example.shelf_name} ({gp} gp)")
+    sell_line = ""
+    if sell_examples:
+        sell_line = f" Nib buys back: {'; '.join(sell_examples)}."
     return "Nib's wares: " + "; ".join(lines) + f". Say buy <item> or sell <item>.{sell_line}"
 
 
-def _best_listing_match(text: str, verbs: tuple[str, ...]) -> ShopListing | None:
+def _best_listing_match(
+    text: str,
+    verbs: tuple[str, ...],
+    listings: tuple[ShopListing, ...],
+) -> ShopListing | None:
     if not any(verb in text for verb in verbs):
         return None
     best: ShopListing | None = None
     best_len = 0
-    for listing in SHOP_LISTINGS:
+    for listing in listings:
         for alias in listing.aliases:
             if alias in text and len(alias) > best_len:
                 best = listing
@@ -88,12 +141,15 @@ def _best_listing_match(text: str, verbs: tuple[str, ...]) -> ShopListing | None
 
 def match_shop_listing(action: str) -> ShopListing | None:
     text = re.sub(r"\s+", " ", action.casefold().strip())
-    return _best_listing_match(text, _BUY_VERBS)
+    return _best_listing_match(text, _BUY_VERBS, SHOP_LISTINGS)
 
 
 def match_sell_listing(action: str) -> ShopListing | None:
     text = re.sub(r"\s+", " ", action.casefold().strip())
-    listing = _best_listing_match(text, _SELL_VERBS)
+    buy_only = tuple(listing for listing in SHOP_LISTINGS if not listing.sellable)
+    if _best_listing_match(text, _SELL_VERBS, buy_only) is not None:
+        return None
+    listing = _best_listing_match(text, _SELL_VERBS, _ALL_SELL_MATCH_LISTINGS)
     if listing is None or not listing.sellable:
         return None
     return listing

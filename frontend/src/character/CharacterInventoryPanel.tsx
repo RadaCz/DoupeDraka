@@ -3,7 +3,7 @@ import { useOverlayDismiss } from '../hooks/useOverlayDismiss';
 import type { Character } from '../types';
 import { useI18n } from '../i18n';
 import { displayInventoryLabel } from '../i18n/gameDisplay';
-import { inventoryItemCategory, inventoryItemMeta } from '../game/inventoryCatalog';
+import { inventoryItemMeta } from '../game/inventoryCatalog';
 import { armorImpactHint, equipBlockReason, gearKind, isEquippableGear } from '../game/equipmentRules';
 import {
   canWieldInventoryItem,
@@ -11,6 +11,7 @@ import {
   equipBlocked,
   inventoryCounts,
   itemDetailDescription,
+  inventoryPackItemNote,
   itemEquippedSlot,
   potionUseBlocked,
 } from './characterSheet';
@@ -65,6 +66,7 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
   const isPotion = activeLabel?.toLowerCase().includes('potion');
   const acHint = activeLabel ? armorImpactHint(character, activeLabel) : null;
   const adventureCallout = activeLabel ? inventoryAdventureCallout(character, activeLabel) : null;
+  const packNote = activeLabel ? inventoryPackItemNote(activeLabel) : null;
 
   const fire = (action: string) => {
     if (busy || !onInventoryAction || !action.trim()) return;
@@ -148,8 +150,8 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
             {proficiencyBlock && (
               <p className="char-v2-item-note" role="note">{t(proficiencyBlock)}</p>
             )}
-            {!wieldable && inventoryItemCategory(activeLabel) === 'weapon' && gearKind(activeLabel) !== 'weapon' && (
-              <p className="char-v2-item-note">{t('This item cannot be wielded as a weapon.')}</p>
+            {packNote && (
+              <p className="char-v2-item-note" role="note">{t(packNote)}</p>
             )}
             <div className="inventory-detail-actions">
               {equippable && onInventoryAction && !equippedSlot && (

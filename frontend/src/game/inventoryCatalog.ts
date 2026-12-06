@@ -117,7 +117,18 @@ export type InventoryCategory = 'weapon' | 'consumable' | 'gear';
 export function inventoryItemCategory(rawLabel: string): InventoryCategory {
   const key = rawLabel.toLowerCase().trim();
   if (key.includes('potion') || key.includes('lektvar')) return 'consumable';
-  if (key.includes('sword') || key.includes('dagger') || key.includes('mace') || key.includes('rapier') || key.includes('bow')) {
+  if (
+    key.includes('sword')
+    || key.includes('dagger')
+    || key.includes('mace')
+    || key.includes('rapier')
+    || key.includes('bow')
+    || key.includes('crossbow')
+    || key.includes('javelin')
+    || key.includes('spear')
+    || key.includes('handaxe')
+    || key.includes('quarterstaff')
+  ) {
     return 'weapon';
   }
   return 'gear';

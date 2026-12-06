@@ -84,7 +84,8 @@ describe('characterSheet', () => {
 
   it('knows wieldable vs decorative weapons', () => {
     expect(canWieldInventoryItem('Longsword')).toBe(true);
-    expect(canWieldInventoryItem('Longbow')).toBe(false);
+    expect(canWieldInventoryItem('Longbow')).toBe(true);
+    expect(canWieldInventoryItem('light crossbow')).toBe(true);
   });
 
   it('groups duplicate inventory labels', () => {

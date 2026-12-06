@@ -7,7 +7,7 @@ import pytest
 from app.director.lite_interpreter import lite_interpret
 from app.director.market_open_intent import classify_market_approach
 from app.director.scene_package import build_scene_package
-from app.engine.economy_balance import HEALING_POTION_SELLBACK_GP
+from app.engine.economy_balance import GEAR_SELLBACK_GP, HEALING_POTION_SELLBACK_GP
 from app.engine.equipment import default_item_instances, equipped_weapon
 from app.engine.intent import EQUIP, SHOP, USE_ITEM, parse_action_intent
 from app.engine.service import GameEngine
@@ -28,6 +28,18 @@ def test_match_sell_and_buy_listings():
     assert match_shop_listing("buy healing potion") is not None
     assert match_sell_listing("sell healing potion to Nib") is not None
     assert match_sell_listing("sell shortsword +1") is None
+
+
+def test_sell_shortsword_credits_gold_and_debits_inventory(market_hero):
+    game, hero = market_hero
+    hero.inventory = ["shortsword", "mace"]
+    hero.item_instances = default_item_instances(hero.inventory)
+    before_gold = hero.gold
+    result, _ = game.resolve_action(hero, "sell shortsword", None)
+    assert result.state_changed
+    assert hero.gold == before_gold + GEAR_SELLBACK_GP["shortsword"]
+    assert "shortsword" not in [i.casefold() for i in hero.inventory]
+    assert "mace" in [i.casefold() for i in hero.inventory]
 
 
 def test_sell_potion_credits_gold_and_debits_inventory(market_hero):

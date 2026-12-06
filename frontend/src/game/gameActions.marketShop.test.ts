@@ -46,6 +46,11 @@ describe('resolveMarketShopChips', () => {
     expect(chips.some(c => c.action === 'sell healing potion')).toBe(true);
   });
 
+  it('offers sell for owned gear such as shortsword', () => {
+    const chips = resolveMarketShopChips({ ...base, inventory: ['shortsword'] }, t);
+    expect(chips.some(c => c.action === 'sell shortsword')).toBe(true);
+  });
+
   it('hides during combat', () => {
     expect(resolveMarketShopChips({ ...base, in_combat: true }, t)).toEqual([]);
   });

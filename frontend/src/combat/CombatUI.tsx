@@ -574,6 +574,26 @@ export function CombatActionDeck({
               />
             ))}
           </div>
+          {deck.classPowerActions.length > 0 && (
+            <>
+              <p className="combat-tactics-heading">{t('Class abilities')}</p>
+              <div
+                className="combat-action-grid combat-action-grid-class-powers"
+                data-testid="combat-class-powers"
+              >
+                {deck.classPowerActions.map(item => (
+                  <CombatActionButton
+                    key={item.id}
+                    item={item}
+                    busy={busy}
+                    pendingId={pendingId}
+                    primary={item.id === 'second_wind' || item.id === 'turn_undead'}
+                    onPress={() => item.action && fire(item.action, item.id)}
+                  />
+                ))}
+              </div>
+            </>
+          )}
           {mainDenialLine && !suppressRangeDenial ? (
             <div className="combat-deck-denial-wrap">
               <p

@@ -5,6 +5,7 @@ import type { Character, JournalEvent, LocationReference } from '../types';
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, visibleQuestTimeline } from '../questProgress';
+import { displayInventoryLabel } from '../i18n/gameDisplay';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
 export const SAFE_LONG_REST_LOCATIONS = new Set([
@@ -41,18 +42,46 @@ export interface QuickAction {
 }
 
 /** Engine-backed NPC dialogue for the current location and quest flags only. */
+/** Labels Nib will buy back — mirrors `app/engine/shop.SELL_BACK_LISTINGS` + potion. */
+const NIB_SELL_INVENTORY_LABELS = [
+  'healing potion',
+  'shortsword',
+  'longsword',
+  'rapier',
+  'mace',
+  'dagger',
+  'longbow',
+  'shortbow',
+  'light crossbow',
+  'heavy crossbow',
+  'javelin',
+  'spear',
+  'handaxe',
+  'quarterstaff',
+  'leather armor',
+  'studded leather',
+  'scale mail',
+  'chain mail',
+  'shield',
+] as const;
+
 /** Nib stall buy/sell chips — engine verbs only (exploration, not combat). */
 export function resolveMarketShopChips(
   character: Character,
   t: (value: string) => string,
+  locale: Locale = 'en',
 ): SuggestedAction[] {
   if (character.in_combat || character.location !== 'The Goblin Market') return [];
   const chips: SuggestedAction[] = [
     { label: t('Buy healing potion'), action: 'buy healing potion' },
   ];
-  const hasPotion = (character.inventory ?? []).some(item => item.toLowerCase().includes('healing potion'));
-  if (hasPotion) {
-    chips.push({ label: t('Sell healing potion'), action: 'sell healing potion' });
+  const inv = (character.inventory ?? []).map(item => item.toLowerCase().trim());
+  for (const label of NIB_SELL_INVENTORY_LABELS) {
+    if (!inv.includes(label)) continue;
+    const sellLabel = label === 'healing potion'
+      ? t('Sell healing potion')
+      : `${t('Sell')} ${displayInventoryLabel(label, locale)}`;
+    chips.push({ label: sellLabel, action: `sell ${label}` });
   }
   return chips;
 }

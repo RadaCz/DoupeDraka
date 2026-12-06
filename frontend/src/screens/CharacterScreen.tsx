@@ -26,7 +26,12 @@ import { backgroundFeatureFor, backgroundFeatureUsed } from '../character/backgr
 import { classFeatureLines } from '../character/classFeatures';
 import { resolveMarketShopChips } from '../game/gameActions';
 import { characterRaceFeatureRows, displayRaceTraits, raceTraitStatus } from '../character/raceTraits';
-import { heroModeledSpellRows, heroSpellRows, heroStoryOnlySpellRows } from '../spells/spellbook';
+import {
+  castBlockReasonKey,
+  heroModeledSpellRows,
+  heroSpellRows,
+  heroStoryOnlySpellRows,
+} from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { MVP_RULESET_DISPLAY_FALLBACK } from '../game/mvpRulesetDisplay';
 
@@ -63,9 +68,21 @@ export function CharacterScreen({
     () => (character ? heroSpellRows(character, spells) : []),
     [character, spells],
   );
-  const castableSpellRows = useMemo(
+  const modeledSpellRows = useMemo(
     () => (character ? heroModeledSpellRows(character, spells) : []),
     [character, spells],
+  );
+  const castableSpellRows = useMemo(
+  () => (character
+    ? modeledSpellRows.filter(row => castBlockReasonKey(character, row.spell, false) === null)
+    : []),
+    [character, modeledSpellRows],
+  );
+  const modeledNotReadyRows = useMemo(
+    () => (character
+      ? modeledSpellRows.filter(row => castBlockReasonKey(character, row.spell, false) !== null)
+      : []),
+    [character, modeledSpellRows],
   );
   const storySpellRows = useMemo(
     () => (character ? heroStoryOnlySpellRows(character, spells) : []),
@@ -115,7 +132,7 @@ export function CharacterScreen({
   const hasSpellcasting = Object.values(character.max_spell_slots ?? {}).some(count => count > 0);
   const vitalsXp = formatExperienceVitalsValue(character.xp, resolvedXpPerLevel, atLevelCap);
   const experienceDisplay = formatExperienceDisplay(character.xp, resolvedXpPerLevel, atLevelCap, t);
-  const marketShop = resolveMarketShopChips(character, t);
+  const marketShop = resolveMarketShopChips(character, t, locale);
 
   return (
     <section
@@ -242,7 +259,7 @@ export function CharacterScreen({
       {marketShop.length > 0 && onInventoryAction && (
         <section className="char-v2-section char-market-trade" aria-labelledby="char-market-trade-heading" data-testid="char-market-trade">
           <h2 id="char-market-trade-heading" className="char-v2-section-title">{t('Buy & sell')}</h2>
-          <p className="char-v2-section-lead">{t('Trade healing potions with Nib at the Goblin Market.')}</p>
+          <p className="char-v2-section-lead">{t('Buy potions or sell gear you carry — Nib trades at the Goblin Market.')}</p>
           <div className="play-npc-topics">
             {marketShop.map(chip => (
               <button
@@ -437,9 +454,36 @@ export function CharacterScreen({
                   ))}
                 </ul>
               </>
+            ) : modeledNotReadyRows.length > 0 ? (
+              <p className="empty-note">{t('No modeled spells are ready to cast right now (check slots or combat turn).')}</p>
             ) : (
               <p className="empty-note">{t('No modeled combat spells are ready.')}</p>
             )}
+            {modeledNotReadyRows.length > 0 ? (
+              <details className="char-v2-spell-story-details">
+                <summary>{t('Modeled spells (not ready)')} ({modeledNotReadyRows.length})</summary>
+                <ul className="char-v2-spell-list">
+                  {modeledNotReadyRows.map(({ spell, known, prepared }) => {
+                    const block = character ? castBlockReasonKey(character, spell, false) : null;
+                    return (
+                      <li key={spell.name} className="char-v2-spell-row muted">
+                        <div className="char-v2-spell-head">
+                          <strong>{displaySpellName(spell.name, locale, t)}</strong>
+                          <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
+                        </div>
+                        <p className="char-v2-spell-text">{spell.text || t('No description in the reference yet.')}</p>
+                        <div className="char-v2-spell-tags">
+                          {known && <span className="char-v2-tag">{t('Known')}</span>}
+                          {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
+                          <span className="char-v2-tag">{t('Engine modeled')}</span>
+                          {block && <span className="char-v2-tag warn">{t('Not ready')}</span>}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </details>
+            ) : null}
             {storySpellRows.length > 0 ? (
               <details className="char-v2-spell-story-details">
                 <summary>{t('Story-only catalog')} ({storySpellRows.length})</summary>

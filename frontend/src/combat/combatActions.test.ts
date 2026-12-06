@@ -108,7 +108,7 @@ describe('combatActions', () => {
       destroy_undead_available: true,
       combatant: { name: 'Skeleton', hp: 10, max_hp: 13, armor_class: 13 },
     };
-    const turn = buildCombatActionDeck(cleric, spells, t).abilityActions.find(a => a.id === 'turn_undead');
+    const turn = buildCombatActionDeck(cleric, spells, t).classPowerActions.find(a => a.id === 'turn_undead');
     expect(turn?.label).toBe('Destroy Undead');
     expect(turn?.action).toBe('turn undead');
   });
@@ -125,7 +125,7 @@ describe('combatActions', () => {
       level: 2,
     };
     const deck = buildCombatActionDeck(rogue, spells, t);
-    expect(deck.abilityActions.some(a => a.id === 'cunning_dash' && a.economySlot === 'bonus')).toBe(true);
+    expect(deck.classPowerActions.some(a => a.id === 'cunning_dash' && a.economySlot === 'bonus')).toBe(true);
     expect(deck.tactics.some(a => a.id === 'sprint')).toBe(true);
   });
 
@@ -219,6 +219,17 @@ describe('combatActions', () => {
     expect(deck.paralyzedTurn?.continue.action).toBe('end turn');
     expect(deck.paralyzedTurn?.continue.disabled).toBe(false);
     expect(deck.tactics.some(a => a.id === 'sprint')).toBe(false);
+  });
+
+  it('surfaces Second Wind on class power strip without opening spell panel', () => {
+    const wind = {
+      ...fighter,
+      level: 3,
+      second_wind_available: true,
+    };
+    const deck = buildCombatActionDeck(wind, spells, t);
+    expect(deck.classPowerActions.some(a => a.id === 'second_wind' && !a.disabled)).toBe(true);
+    expect(deck.abilityActions.every(a => a.kind === 'spell')).toBe(true);
   });
 
   it('Czech paralyzed turn copy', () => {

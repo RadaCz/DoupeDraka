@@ -58,6 +58,33 @@ def healing_potion_sellback_gp() -> int:
     """Gold Nib pays for a healing potion sell-back."""
     return HEALING_POTION_SELLBACK_GP
 
+
+# Sell-back for gear the hero already owns (fraction of typical value — Nib's stall).
+GEAR_SELLBACK_GP: dict[str, int] = {
+    "shortsword": 5,
+    "longsword": 8,
+    "rapier": 8,
+    "mace": 4,
+    "dagger": 2,
+    "longbow": 12,
+    "shortbow": 10,
+    "light crossbow": 8,
+    "heavy crossbow": 10,
+    "javelin": 2,
+    "spear": 3,
+    "handaxe": 3,
+    "quarterstaff": 1,
+    "leather armor": 4,
+    "studded leather": 6,
+    "scale mail": 12,
+    "chain mail": 20,
+    "shield": 5,
+}
+
+
+def gear_sellback_gp(inventory_label: str) -> int | None:
+    return GEAR_SELLBACK_GP.get(inventory_label.casefold())
+
 # --- Exploration scavenging: one 1d4 haul per location, not a farm loop ---
 def gold_scavenge_flag(location_name: str) -> str:
     return f"gold_scavenge_{location_slug(location_name)}"

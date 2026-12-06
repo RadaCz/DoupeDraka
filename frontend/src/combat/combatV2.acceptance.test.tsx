@@ -47,6 +47,19 @@ const spells: Spell[] = [
   { name: 'Mage Hand', level: 0, school: 'transmutation', text: '', effect_modeled: false },
 ];
 
+describe('AC16-2b class powers visible', () => {
+  it('shows Second Wind on the class abilities strip', () => {
+    const windFighter = {
+      ...fighter,
+      level: 3,
+      second_wind_available: true,
+    };
+    render(<CombatActionDeck character={windFighter} spells={spells} busy={false} onAction={vi.fn()} />);
+    const strip = screen.getByTestId('combat-class-powers');
+    expect(within(strip).getByRole('button', { name: /^Second Wind/ })).toBeInTheDocument();
+  });
+});
+
 describe('AC16-2 action deck layout', () => {
   it('exposes four main buttons without permanent hint list', () => {
     const onAction = vi.fn();

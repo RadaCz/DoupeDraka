@@ -51,11 +51,22 @@ describe('CharacterInventoryPanel', () => {
     expect(onAction).toHaveBeenCalledWith('equip Longsword');
   });
 
-  it('does not show equip for unsupported weapons like longbow', () => {
-    wrap(<CharacterInventoryPanel character={base} onInventoryAction={vi.fn()} />);
+  it('offers equip for ranged weapons like longbow', () => {
+    const onAction = vi.fn();
+    wrap(<CharacterInventoryPanel character={base} onInventoryAction={onAction} />);
     fireEvent.click(screen.getByRole('button', { name: /Longbow/i }));
-    expect(screen.queryByRole('button', { name: /^Equip$/i })).not.toBeInTheDocument();
-    expect(screen.getByText(/cannot be wielded/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /^Equip$/i }));
+    expect(onAction).toHaveBeenCalledWith('equip Longbow');
+  });
+
+  it('shows honest copy for pack gear without engine verbs', () => {
+    const scout = {
+      ...base,
+      inventory: ["thieves' tools", '20 arrows'],
+    };
+    wrap(<CharacterInventoryPanel character={scout} onInventoryAction={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /arrows/i }));
+    expect(screen.getByText(/Ammunition for bows/i)).toBeInTheDocument();
   });
 
   it('ignores duplicate fire while busy', () => {

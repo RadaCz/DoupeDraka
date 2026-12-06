@@ -328,14 +328,14 @@ export function PlayMarketTradeCard({
   busy: boolean;
   onAction: (action: string) => void;
 }) {
-  const { t } = useI18n();
-  const chips = resolveMarketShopChips(character, t);
+  const { t, locale } = useI18n();
+  const chips = resolveMarketShopChips(character, t, locale);
   if (!chips.length || character.in_combat) return null;
   return (
     <article className="play-market-card play-npc-compact" aria-labelledby="play-market-title" data-testid="play-market-trade">
       <p className="eyebrow">{t('Nib\'s stall')}</p>
       <h2 id="play-market-title" className="play-npc-title">{t('Buy & sell')}</h2>
-      <p className="play-npc-blurb">{t('Trade healing potions with Nib at the Goblin Market.')}</p>
+      <p className="play-npc-blurb">{t('Buy potions or sell gear you carry — Nib trades at the Goblin Market.')}</p>
       <div className="play-npc-topics" role="group" aria-label={t('Market trade')}>
         {chips.map(chip => (
           <button

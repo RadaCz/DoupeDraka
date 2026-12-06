@@ -40,6 +40,8 @@ export interface CombatActionItem {
 
 export interface CombatActionDeckModel {
   main: CombatActionItem[];
+  /** Class features surfaced on the combat deck (not buried in the spell panel). */
+  classPowerActions: CombatActionItem[];
   tactics: CombatActionItem[];
   abilityActions: CombatActionItem[];
   itemActions: CombatActionItem[];
@@ -274,6 +276,7 @@ export function buildCombatActionDeck(
   if (paralyzed && playerTurn) {
     return {
       main: [],
+      classPowerActions: [],
       tactics: [],
       abilityActions: [],
       itemActions: [],
@@ -481,8 +484,9 @@ export function buildCombatActionDeck(
     );
   }
 
+  const classPowerActions = buildClassFeatureActions(character, playerTurn, economy, t);
+
   const abilityActions: CombatActionItem[] = [
-    ...buildClassFeatureActions(character, playerTurn, economy, t),
     ...modeled.map(spell => {
       const rangeRow = spellRangeRow(character, spell.name);
       const outOfRange = rangeRow?.can_cast === false;
@@ -543,6 +547,7 @@ export function buildCombatActionDeck(
 
   return {
     main: [attack, castHub, itemsHub, fleeMain],
+    classPowerActions,
     tactics: tacticActions,
     abilityActions,
     itemActions,
@@ -560,6 +565,7 @@ export function buildCombatActions(
   const deck = buildCombatActionDeck(character, spells, t, locale);
   return [
     ...deck.main,
+    ...deck.classPowerActions,
     ...deck.tactics,
     ...deck.abilityActions,
     ...deck.itemActions,

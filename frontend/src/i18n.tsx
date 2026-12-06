@@ -314,6 +314,18 @@ const cs: Record<string, string> = {
   'Market trade': 'Obchod na trhu',
   'Trade healing potions with Nib at the Goblin Market.':
     'Obchoduj s lečivými lektvary u Niba na Gobliním trhu.',
+  'Buy potions or sell gear you carry — Nib trades at the Goblin Market.':
+    'Kup lektvary nebo prodej vybavení z batohu — Nib obchoduje na Gobliním trhu.',
+  Sell: 'Prodat',
+  'Class abilities': 'Třídní schopnosti',
+  'Adventure gear — read the description above. No equip or use action on this item in chapter one.':
+    'Dobrodružné vybavení — přečti popis výše. V první kapitole na tento předmět není akce vybavení ani použití.',
+  'Ammunition for bows and crossbows. Loaded automatically when you attack with a ranged weapon.':
+    'Střelivo pro luky a kuše. Při útoku střelnou zbraní se nabije automaticky.',
+  'Modeled spells (not ready)': 'Modelovaná kouzla (nejsou připravená)',
+  'No modeled spells are ready to cast right now (check slots or combat turn).':
+    'Žádné modelované kouzlo teď nelze seslat (zkontroluj sloty nebo tah v boji).',
+  'Not ready': 'Nepřipraveno',
   'Pick your starting spells — they appear in combat and on your character sheet.':
     'Vyber počáteční kouzla — objeví se v boji i na listu postavy.',
   'Choose a spell to cast': 'Vyber kouzlo k seslani',
