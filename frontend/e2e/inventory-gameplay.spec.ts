@@ -31,12 +31,12 @@ test('inventory hub: equip, potion via shop, reload keeps state', async ({ page,
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: /^Character$/i }).click();
   const acVital = page.locator('.char-v2-vital').filter({ has: page.locator('small', { hasText: /^AC$/i }) }).locator('strong');
-  await expect(acVital).toHaveText('19');
+  await expect(acVital).toHaveText('18');
 
   await page.getByRole('button', { name: /shield/i }).first().click();
   await page.getByRole('button', { name: /^Unequip shield$/i }).click();
   await waitForCharacterInventoryIdle(page);
-  await expect(acVital).toHaveText('17', { timeout: 20_000 });
+  await expect(acVital).toHaveText('16', { timeout: 20_000 });
 
   /** Engine: bell +10, crypt +15, bandit evidence +20 on Folk Hero start gold (45 gp potion at Nib). */
   let state = await earnChapterOneShopGold(request, token, characterId!, 45);

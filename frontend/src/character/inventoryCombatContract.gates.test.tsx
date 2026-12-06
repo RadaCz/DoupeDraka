@@ -225,7 +225,8 @@ describe('inventory combat contract — CharacterInventoryPanel action audit', (
       }
       fireEvent.click(btn);
       if (onAction.mock.calls.length) {
-        expect(onAction.mock.calls.at(-1)?.[0]?.trim().length ?? 0).toBeGreaterThan(0);
+        const lastCall = onAction.mock.calls[onAction.mock.calls.length - 1];
+        expect(lastCall?.[0]?.trim().length ?? 0).toBeGreaterThan(0);
       }
     }
   });
