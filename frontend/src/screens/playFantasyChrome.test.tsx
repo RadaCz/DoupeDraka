@@ -82,7 +82,9 @@ describe('Fantasy Play chrome hierarchy', () => {
 
     expect(screen.getByTestId('play-hero-name')).toHaveTextContent('Chulimanga');
     expect(screen.getByTestId('play-hero-hp')).toHaveTextContent(/18\s*\/\s*22/);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Šeptající sklep|Whispering Cellar/i);
+    const location = screen.getByRole('heading', { level: 1 });
+    expect(location).toHaveTextContent(/Šeptající sklep|Whispering Cellar/i);
+    expect(location).toHaveClass('play-location-badge');
     expect(screen.getByTestId('play-scene-illustration')).toHaveAttribute(
       'data-location',
       'The Whispering Cellar',
@@ -91,5 +93,6 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(scene).toHaveClass('adventure-scene-parchment');
     expect(scene).toHaveTextContent(/Kamenná deska|Stone panel/i);
     expect(scene).toHaveTextContent(/Noise may draw|hluk|hroz/i);
+    expect(screen.getByPlaceholderText(/Co uděláš\?|What do you do\?/i)).toBeInTheDocument();
   });
 });

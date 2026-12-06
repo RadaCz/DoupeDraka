@@ -1,5 +1,11 @@
 import type { Locale } from '../i18n';
-import { CREATURE_CS, displayCreature, displayInventoryLabel, LOCATION_CS } from './gameDisplay';
+import {
+  CREATURE_CS,
+  displayCreature,
+  displayInventoryLabel,
+  LOCATION_CS,
+  presentEngineEventLine,
+} from './gameDisplay';
 
 /** Engine cooldown lines that must never appear as player-facing prose in CS. */
 const ENGINE_LINES_IN_PROSE =
@@ -43,12 +49,13 @@ export function presentNarrationProse(text: string, locale: Locale): string {
   if (!text.trim()) return text;
   if (locale !== 'cs') return text;
   const lines = text.split('\n');
-  const filtered = lines.filter(line => {
+  const filtered = lines.flatMap(line => {
     const trimmed = line.trim();
-    if (!trimmed) return true;
-    if (ENGINE_LINES_IN_PROSE.test(trimmed)) return false;
-    if (EN_PROSE_LINE.test(trimmed)) return false;
-    return true;
+    if (!trimmed) return [line];
+    if (/^New discovery:/i.test(trimmed)) return [presentEngineEventLine(trimmed, locale)];
+    if (ENGINE_LINES_IN_PROSE.test(trimmed)) return [];
+    if (EN_PROSE_LINE.test(trimmed)) return [];
+    return [line];
   });
   const joined = filtered.join('\n').trim();
   if (!joined && lines.some(line => EN_PROSE_LINE.test(line.trim()))) {

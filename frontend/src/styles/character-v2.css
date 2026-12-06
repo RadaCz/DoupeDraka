@@ -74,7 +74,9 @@
   margin: 6px 0 0;
   font-size: 0.78rem;
   color: var(--muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .char-v2-vitals-primary,
@@ -480,15 +482,17 @@
 
 .character-fantasy-screen .char-v2-location {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 4px;
+  max-width: 100%;
   margin-top: 8px;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
   border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
   background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 80%, transparent);
   color: var(--fantasy-gold-bright, #e8d5a3);
   font-size: 0.72rem;
+  line-height: 1.35;
   letter-spacing: 0.02em;
 }
 
