@@ -22,8 +22,6 @@ test('Sunken Corridor: natural Czech ask Mara warns about waterway', async ({ re
       name: 'Mara Open Intent E2E',
       race: 'human',
       character_class: 'fighter',
-      background: 'soldier',
-      class_skills: ['Athletics', 'Perception', 'Intimidation', 'Survival'],
       abilities: { strength: 15, dexterity: 12, constitution: 14, intelligence: 10, wisdom: 12, charisma: 10 },
     },
   });
@@ -61,12 +59,12 @@ test('Sunken Corridor: English warn Mara maps to same engine talk', async ({ req
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     data: {
       name: 'Mara Warn E2E',
-      race: 'human',
+      race: 'halfling',
       character_class: 'rogue',
       background: 'criminal',
-      class_skills: ['Stealth', 'Perception', 'Deception', 'Sleight of Hand'],
-      expertise_skills: ['Stealth', 'Perception'],
-      abilities: { strength: 10, dexterity: 15, constitution: 12, intelligence: 12, wisdom: 14, charisma: 12 },
+      class_skills: ['Acrobatics', 'Perception', 'Sleight of Hand', 'Investigation'],
+      expertise_skills: ['Stealth', 'Deception'],
+      abilities: { strength: 8, dexterity: 15, constitution: 14, intelligence: 12, wisdom: 10, charisma: 13 },
     },
   });
   expect(response.ok()).toBeTruthy();
