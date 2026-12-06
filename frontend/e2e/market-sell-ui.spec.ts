@@ -5,11 +5,10 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   postGameAction,
-  travelToLocation,
+  refreshAdventureUiAfterFixtureMutation,
+  travelChapterOneRouteToGoblinMarket,
 } from './chapter-one-e2e-helpers.ts';
 import {
-  ACTION_TEXTBOX,
-  SEND_ACTION_BTN,
   completeWizardFighter,
   mockTelegramWebApp,
   signedTelegramInitData,
@@ -17,6 +16,10 @@ import {
 } from './telegram.ts';
 import { apiTelegramToken } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+
+/** Engine list 45 gp minus Nib ledger discount 5 gp (`healing_potion_price_gp`). */
+const DISCOUNTED_HEALING_POTION_GP = 40;
+const DISCOUNT_ACTION = 'negotiate a 5 gp healing potion discount with Nib';
 
 test('Market: sell healing potion chip survives page reload', async ({ page, request }, testInfo) => {
   test.setTimeout(300_000);
@@ -34,17 +37,32 @@ test('Market: sell healing potion chip survives page reload', async ({ page, req
   const characterId = characters[0]?.id;
   expect(characterId).toBeTruthy();
 
-  await travelToLocation(request, token, characterId, 'The Sunken Corridor');
-  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
-  await postGameAction(request, token, characterId, 'talk to Caldus about the shrine bell');
-  await travelToLocation(request, token, characterId, 'The Goblin Market');
+  /** Deterministic shop budget: E2E ledger seed tops gold to discounted potion price. */
+  const seed = await request.post(
+    `${E2E_API_BASE}/characters/${characterId}/__e2e/bandit-ledger-evidence`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  expect(seed.ok()).toBeTruthy();
+  await travelChapterOneRouteToGoblinMarket(request, token, characterId);
+  await postGameAction(request, token, characterId, DISCOUNT_ACTION);
+  let funded = await fetchCharacterState(request, token, characterId);
+  expect(
+    funded.gold ?? 0,
+    `Need ≥${DISCOUNTED_HEALING_POTION_GP} gp after ledger seed; have ${funded.gold ?? 0}`,
+  ).toBeGreaterThanOrEqual(DISCOUNTED_HEALING_POTION_GP);
   await postGameAction(request, token, characterId, 'buy healing potion');
 
   let state = await fetchCharacterState(request, token, characterId);
-  expect(state.inventory?.some(item => /healing potion/i.test(item))).toBeTruthy();
+  expect(
+    state.inventory?.some(item => /healing potion/i.test(item)),
+    `Expected potion after buy; gold=${state.gold ?? 0} inventory=${JSON.stringify(state.inventory ?? [])}`,
+  ).toBeTruthy();
   const goldBefore = state.gold ?? 0;
 
-  await page.getByRole('button', { name: /^Adventure$/i }).click();
+  // API travel/buy left the Mini App on Cellar — reload into Market before asserting chips.
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Goblin Market|Gobliní tržiště|Gobliní trziste/i,
+  });
   await waitForAdventureComposerReady(page);
   await expect(page.getByTestId('play-market-trade')).toBeVisible({ timeout: 30_000 });
   const sellBtn = page.getByRole('button', { name: /Sell healing potion|Prodat lečivý lektvar/i });
@@ -54,8 +72,9 @@ test('Market: sell healing potion chip survives page reload', async ({ page, req
     return fresh.gold ?? 0;
   }, { timeout: 90_000 }).toBeGreaterThan(goldBefore);
 
-  await page.reload();
-  await waitForAdventureComposerReady(page);
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Goblin Market|Gobliní tržiště|Gobliní trziste/i,
+  });
   const afterReload = await fetchCharacterState(request, token, characterId);
   expect(afterReload.gold ?? 0).toBeGreaterThan(goldBefore);
   expect(afterReload.inventory?.some(item => /healing potion/i.test(item))).toBeFalsy();
