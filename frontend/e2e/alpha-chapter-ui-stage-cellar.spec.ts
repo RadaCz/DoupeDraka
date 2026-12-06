@@ -10,7 +10,9 @@ import { expect, test, type Page, type Response } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen, waitForQuestFlag, type CharacterSnapshot } from './chapter-one-e2e-helpers.ts';
 import {
   completeBanditEvidenceAndRefuseViaUi,
+  completeVaultDescentViaUi,
   presentLedgerToCaldusViaUi,
+  recoverAtSafeHubViaUi,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
   resumeAdventureAfterReload,
@@ -121,10 +123,10 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 });
 
 /**
- * Sequential slice: cellar through the bandit refusal, then the ledger shown to Caldus.
+ * Sequential slice through the ledger, then the vault's first descent to level 3.
  * Not the captive or the Warden. Auth/state reads only. No API story fixtures.
  */
-test('Wizard: bandit refusal, then the ledger shown to Caldus, reload', async ({ page, request }) => {
+test('Wizard: ledger to Caldus, then the vault descent, reload', async ({ page, request }) => {
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
@@ -302,7 +304,26 @@ test('Wizard: bandit refusal, then the ledger shown to Caldus, reload', async ({
   expect(briefed.quest_flags?.mc_refused_bandit).toBeTruthy();
   expect(briefed.quest_flags?.vault_unlocked).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
-  await shot(page, 'wizard-ledger-caldus');
+
+  await recoverAtSafeHubViaUi(page, request, readToken, characterId!);
+  await completeVaultDescentViaUi(page, request, readToken, characterId!);
+  state = await fetchCharacterState(request, readToken, characterId!);
+  expect(state.level).toBeGreaterThanOrEqual(3);
+  expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
+  expect(state.quest_flags?.chapter_one_complete).not.toBe(true);
+  expect(state.in_combat).toBeFalsy();
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  const descended = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
+  expect(descended.character_class).toBe('wizard');
+  expect(descended.level).toBeGreaterThanOrEqual(3);
+  expect(descended.quest_flags?.vault_first_descent_story_awarded).toBe(true);
+  expect(descended.quest_flags?.vault_briefed_bandits).toBeTruthy();
+  expect(descended.quest_flags?.chapter_one_complete).not.toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-vault-descent');
 });
 
 function inventoryHasShrineBell(state: CharacterSnapshot): boolean {

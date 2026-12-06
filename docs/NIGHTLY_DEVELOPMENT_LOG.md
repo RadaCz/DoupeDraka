@@ -1,3 +1,10 @@
+## 2026-12-07 — Wizard survives the vault's first descent (not the whole chapter)
+
+- Same Mini App wizard, after the ledger briefing: she rests at a safe hub, enters the Vault of Echoes, and fights the kobold scout on the combat deck. Reload keeps level 3, the descent award, and the ledger briefing. The chapter is not complete.
+- Auth and character reads only. No API story fixtures. Reuses the existing vault-descent helper.
+- Proof: `e2e/alpha-chapter-ui-stage-cellar.spec.ts` vault-descent (local Playwright 1 passed, ~39s). Playwright ≠ Telegram WebView. CI pending on this commit.
+- Next: the chained captive, still not the Bell Warden.
+
 ## 2026-12-06 — Wizard shows the bandit ledger to Caldus (not the whole chapter)
 
 - Same Mini App wizard, after refusing the wounded bandit: she brings the ledger to Caldus. Reload keeps the wizard, the refusal, the vault unlock, and `vault_briefed_bandits`.
