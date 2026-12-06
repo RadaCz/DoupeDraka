@@ -36,6 +36,7 @@ const DEDICATED_SMOKE_IGNORE = [
   '**/adventure-chronicle-screenshots.spec.ts',
   '**/play-fantasy-visual-slice.spec.ts',
   '**/fantasy-combat-character-visual-slice.spec.ts',
+  '**/fantasy-hub-feel.spec.ts',
   '**/open-intent-cellar-ui-playpass.spec.ts',
   '**/visual-baseline.spec.ts',
 ];
@@ -98,6 +99,7 @@ export default defineConfig({
             '**/adventure-chronicle-screenshots.spec.ts',
             '**/play-fantasy-visual-slice.spec.ts',
             '**/fantasy-combat-character-visual-slice.spec.ts',
+            '**/fantasy-hub-feel.spec.ts',
           ],
           timeout: 240_000,
         },

@@ -455,6 +455,25 @@ export function PlayErrorPanel({
   );
 }
 
+function chipGlyph(key: string, label: string): string {
+  const hay = `${key} ${label}`.toLowerCase();
+  if (hay.includes('travel') || hay.includes('map') || hay.includes('cest')) return '⌖';
+  if (hay.includes('listen') || hay.includes('ear') || hay.includes('ucho') || hay.includes('naslouch')) return '◔';
+  if (hay.includes('inspect') || hay.includes('look') || hay.includes('prohl') || hay.includes('survey')) return '⌕';
+  if (hay.includes('talk') || hay.includes('ask') || hay.includes('mluv') || hay.includes('zeptej')) return '✎';
+  if (hay.includes('force') || hay.includes('lift') || hay.includes('open') || hay.includes('vynut') || hay.includes('nadzved')) return '⇑';
+  if (hay.includes('sneak') || hay.includes('stealth') || hay.includes('plíž')) return '☾';
+  if (hay.includes('attack') || hay.includes('útok') || hay.includes('fight')) return '⚔';
+  if (hay.includes('rest') || hay.includes('odpoč')) return '◎';
+  if (hay.includes('potion') || hay.includes('lektvar')) return '⚗';
+  return '✦';
+}
+
+function isTravelChip(chip: { key: string; action?: string; run?: string; label: string }): boolean {
+  const hay = `${chip.key} ${chip.label} ${chip.action ?? ''} ${chip.run ?? ''}`.toLowerCase();
+  return hay.includes('travel') || chip.run === 'map' || hay.startsWith('cest');
+}
+
 export function ActionComposer(props: PlayScreenProps) {
   const {
     character, events, spells, locations, busy, error, onAction, onOpenMap, onOpenSheet,
@@ -474,7 +493,14 @@ export function ActionComposer(props: PlayScreenProps) {
     .filter(spell => accessibleSpells.has(spell.name))
     .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name));
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
-  const chips = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
+  const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
+  // Keep travel available but never lead the row — local scene verbs should feel primary.
+  const chips = [...chipsRaw].sort((left, right) => {
+    const leftTravel = isTravelChip(left);
+    const rightTravel = isTravelChip(right);
+    if (leftTravel === rightTravel) return 0;
+    return leftTravel ? 1 : -1;
+  });
   const primaryChip = primaryPlayChipKey(
     character,
     events,
@@ -575,11 +601,14 @@ export function ActionComposer(props: PlayScreenProps) {
                 data-interaction-id={chip.key}
                 data-action={chip.action ?? ''}
                 title={chip.action ? t(chip.action) : undefined}
-                className={chip.key === primaryChip ? 'suggested-chip-primary' : undefined}
+                className={`suggested-chip${chip.key === primaryChip ? ' suggested-chip-primary' : ''}`}
                 disabled={busy}
                 onClick={() => handleChip(chip)}
               >
-                {t(chip.label)}
+                <span className="suggested-chip-glyph" aria-hidden="true">
+                  {chipGlyph(chip.key, chip.label)}
+                </span>
+                <span className="suggested-chip-label">{t(chip.label)}</span>
               </button>
             ))}
           </div>
@@ -597,7 +626,12 @@ export function ActionComposer(props: PlayScreenProps) {
             aria-haspopup="dialog"
             onClick={() => setActionMenuOpen(open => !open)}
           >
-            <span aria-hidden="true">🎲</span>
+            <svg className="composer-menu-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M6 19c4-1 6-5 7-9l2-1 1 2c-1 4-4 8-9 10l-1-2Zm8.5-12.5 1.2-2.4 2.3.2-1.5 2.1 1.6 2.1-2.4-.4-1.6 1.8.4-3.4Z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
           <input
             ref={actionInputRef}
@@ -608,7 +642,7 @@ export function ActionComposer(props: PlayScreenProps) {
                 setSelectedSpell('');
               }
             }}
-            placeholder={busy ? t('The narrator is writing…') : t('What do you do?')}
+            placeholder={busy ? t('The narrator is writing…') : t('What will you do? Describe it in your own words…')}
             disabled={busy}
             aria-label={t('Your action')}
             id="adventure-action-input"
@@ -676,7 +710,7 @@ export function ActionComposer(props: PlayScreenProps) {
                     setHelpOpen(true);
                   }}
                 >
-                  ? {t('How actions and exploration work')}
+                  ? {t('How to play')}
                 </button>
               </li>
             </ul>
@@ -725,15 +759,15 @@ export function ActionComposer(props: PlayScreenProps) {
       {helpOpen && (
         <>
           <button type="button" className="composer-sheet-backdrop" aria-label={t('Close help')} onClick={closeHelp} />
-          <div className="composer-help-popover" role="dialog" aria-modal="true" aria-label={t('How actions and exploration work')}>
+          <div className="composer-help-popover" role="dialog" aria-modal="true" aria-label={t('How to play')}>
             <div className="composer-help-head">
-              <p className="composer-action-sheet-title">{t('How actions and exploration work')}</p>
+              <p className="composer-action-sheet-title">{t('How to play')}</p>
               <button type="button" className="composer-help-close" aria-label={t('Close help')} onClick={closeHelp}>
                 ×
               </button>
             </div>
-            <p>{t('Each search uses one six-sided die: a 1 brings an enemy; other results may reveal clues, quiet, or 1–4 gold coins. After a fight or escape, your next search is safe. Rejected actions cost no narrator credits.')}</p>
-            <p>{t('Action words guide ability checks: strength for force, dexterity for stealth, constitution to endure, intelligence to inspect, wisdom to notice, and charisma to persuade.')}</p>
+            <p>{t('Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.')}</p>
+            <p>{t('Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).')}</p>
           </div>
         </>
       )}

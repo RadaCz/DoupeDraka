@@ -13,6 +13,7 @@ import { AdventureSceneContext } from './AdventureSceneContext';
 import { PlaySceneIllustration } from '../components/PlaySceneIllustration';
 import { buildSceneContextView } from '../game/sceneContextModel';
 import { useI18n } from '../i18n';
+import { presentEngineEventLine } from '../i18n/gameDisplay';
 
 function extractMoralChoiceOptions(eventResult: string): string[] | null {
   const matches = [...eventResult.matchAll(/'([^']+)'/g)].map(m => m[1]);
@@ -64,9 +65,16 @@ function MoralChoiceCard({
 
 export function AdventureScreen(props: PlayScreenProps) {
   const { character, events, turnDelta, questToast, onOpenQuests } = props;
+  const { t, locale } = useI18n();
   const latestResult = events.length > 0 ? events[events.length - 1].result : '';
   const sceneContext = useMemo(() => buildSceneContextView(character), [character]);
   const hasPersistentScene = Boolean(sceneContext);
+  const atmosphereBeat = useMemo(() => {
+    if (!sceneContext?.atmosphere) return null;
+    const translated = t(sceneContext.atmosphere);
+    if (translated !== sceneContext.atmosphere) return translated;
+    return presentEngineEventLine(sceneContext.atmosphere, locale);
+  }, [sceneContext?.atmosphere, t, locale]);
 
   return (
     <section className="screen game-screen adventure-screen text-first play-fantasy-screen">
@@ -85,13 +93,17 @@ export function AdventureScreen(props: PlayScreenProps) {
         )}
       />
       {!character.in_combat ? (
-        <PlaySceneIllustration location={character.location || 'The Whispering Cellar'} />
+        <PlaySceneIllustration
+          location={character.location || 'The Whispering Cellar'}
+          atmosphere={atmosphereBeat}
+        />
       ) : null}
       {hasPersistentScene ? (
         <AdventureSceneContext
           character={character}
           busy={props.busy}
-          expandedByDefault={events.length === 0}
+          expandedByDefault={false}
+          atmosphereOnIllustration={Boolean(atmosphereBeat)}
           onAction={props.onAction}
           onOpenQuests={onOpenQuests}
         />

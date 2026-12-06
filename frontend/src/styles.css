@@ -1647,6 +1647,13 @@ summary:focus-visible {
   overflow: hidden;
 }
 
+/* Must follow the 28dvh floor — short phones cannot afford it (play-layout 320×568). */
+@media (max-height: 640px) and (max-width: 430px) {
+  .game-screen.text-first .game-play-story {
+    min-height: 80px;
+  }
+}
+
 .game-screen.text-first .game-play-story .journal-scene {
   flex: 1 1 auto;
   min-height: 0;

@@ -149,13 +149,16 @@ export function AdventureSceneContext({
   character,
   busy = false,
   expandedByDefault = false,
+  atmosphereOnIllustration = false,
   onAction,
   onOpenQuests,
 }: {
   character: Character;
   busy?: boolean;
-  /** First visit / empty journal prefers open; later turns stay compact. */
+  /** Prefer compact parchment — illustration + journal own the story beat. */
   expandedByDefault?: boolean;
+  /** When Play already paints atmosphere on the scene band, skip duplicating it here. */
+  atmosphereOnIllustration?: boolean;
   onAction?: (action: string) => void;
   onOpenQuests?: () => void;
 }) {
@@ -176,7 +179,8 @@ export function AdventureSceneContext({
     ? `${t(focalObject.label)}${focalObject.state ? ` · ${t(STATE_LABELS[focalObject.state] ?? focalObject.state)}` : ''}`
     : place;
   const riskSummary = view.risks[0]?.summary ?? null;
-  const factSummary = view.extraFacts[0] || (focalObject ? view.atmosphere : null) || null;
+  const rawFact = view.extraFacts[0] || (focalObject && !atmosphereOnIllustration ? view.atmosphere : null) || null;
+  const factSummary = rawFact && !(atmosphereOnIllustration && rawFact === view.atmosphere) ? rawFact : null;
   const hasStatusRow = Boolean(riskSummary || view.objective || factSummary);
 
   return (
@@ -193,7 +197,7 @@ export function AdventureSceneContext({
         <div className="adventure-scene-head-copy">
           <p className="eyebrow">{t('Scene')}</p>
           <p className="adventure-scene-place">{sceneTitle}</p>
-          {!open && view.atmosphere ? (
+          {!open && view.atmosphere && !atmosphereOnIllustration ? (
             <p className="adventure-scene-summary-line">
               {localizeFact(view.atmosphere, locale, t)}
             </p>

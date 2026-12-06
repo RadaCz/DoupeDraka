@@ -858,11 +858,20 @@ const cs: Record<string, string> = {
   'Suggested next moves': 'Navrhované další tahy',
   'Play actions': 'Herní akce',
   'How actions and exploration work': 'Jak funguji akce a průzkum',
+  'How to play': 'Jak hrát',
+  'YOUR PACK': 'TVŮJ BATOH',
+  'Tap an item to read it. Equip weapons and armor, or drink a potion when wounded.':
+    'Klepni na předmět a přečti si ho. Vyzbroj zbraně a zbroj, nebo vypij lektvar, když jsi zraněný.',
   'or describe anything': 'nebo popis vlastní akci',
   'The narrator is writing…': 'Vypravěč pise…',
   'What do you do?': 'Co uděláš?',
+  'What will you do? Describe it in your own words…': 'Co uděláš? Popiš to vlastními slovy…',
   'Your action': 'Tvoje akce',
   'Send action': 'Odeslat akci',
+  'Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.':
+    'Klepni na navrhovanou akci, nebo vlastními slovy popiš, co zkusíš — česky i anglicky. Herní pravidla rozhodnou výsledek; nejasný záměr se jen doptá.',
+  'Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).':
+    'Odmítnuté nebo upřesňující tahy nestojí kredity vypravěče, předměty ani štěstí. Slova v akci stále pomáhají u hodů: síla, plížení (obratnost), výdrž (odolnost), prohlížení (inteligence), všímání (moudrost), přesvědčování (charisma).',
   Map: 'Mapa',
   Journal: 'Deník',
   'You are here': 'Jsi tady',

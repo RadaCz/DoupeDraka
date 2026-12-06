@@ -35,7 +35,19 @@ Scope (Souboj + Postava):
 
 Out of scope: mechanics changes, billing/Lite, bottom-nav IA change, new location art.
 
+## Hub feel slice (Overview / Map / Inventory)
+
+Same `--fantasy-*` language as Play:
+
+- Overview campaign home: stone wash + gold hero chrome + parchment resume card
+- Map: parchment “you are here” + stone known-places list
+- Inventory: pack header, larger readable item cards, parchment detail sheet
+- Play: location silhouette vignettes (not abstract seal), free-text help (no d6 explore tutorial), larger chips + composer
+
+Screenshots: `docs/pr-screenshots/fantasy-hub-feel/`
+
 ## Follow-on slices
 
 - P2-1 polish overflow/clipping across denser ScenePackages
 - P2-3 real location illustrations when assets exist
+- Spell UX / journal presentation polish when they block Alpha fun

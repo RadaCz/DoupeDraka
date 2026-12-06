@@ -51,7 +51,7 @@ export function MapScreen({
 
   if (!character) {
     return (
-      <section className="screen map-screen map-screen-v2">
+      <section className="screen map-screen map-screen-v2 map-fantasy-screen" data-testid="map-fantasy-screen">
         <p>{t('Choose or create an adventurer to see the map.')}</p>
       </section>
     );
@@ -59,9 +59,9 @@ export function MapScreen({
 
   if (locations.length === 0) {
     return (
-      <section className="screen map-screen map-screen-v2">
+      <section className="screen map-screen map-screen-v2 map-fantasy-screen" data-testid="map-fantasy-screen">
         <div className="page-title">
-          <p className="eyebrow">{t('WORLD')}</p>
+          <p className="eyebrow">{t('CHAPTER ONE')}</p>
           <h1>{t('Map')}</h1>
         </div>
         <p className="map-empty-state">{t('Location data is not available yet. Continue your adventure and try again.')}</p>
@@ -101,13 +101,13 @@ export function MapScreen({
   };
 
   return (
-    <section className="screen map-screen map-screen-v2">
+    <section className="screen map-screen map-screen-v2 map-fantasy-screen" data-testid="map-fantasy-screen">
       <div className="page-title">
         <p className="eyebrow">{t('CHAPTER ONE')}</p>
         <h1>{t('Map')}</h1>
       </div>
 
-      <article className="map-current-card">
+      <article className="map-current-card map-fantasy-current">
         <p className="eyebrow">{t('You are here')}</p>
         <h2>
           <span aria-hidden="true">{mapLocationEmoji(character.location)}</span>{' '}

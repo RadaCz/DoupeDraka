@@ -104,7 +104,13 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
   };
 
   return (
-    <>
+    <div className="inventory-fantasy-pack" data-testid="inventory-fantasy-pack">
+      <header className="inventory-fantasy-head">
+        <p className="eyebrow">{t('YOUR PACK')}</p>
+        <p className="inventory-fantasy-blurb">
+          {t('Tap an item to read it. Equip weapons and armor, or drink a potion when wounded.')}
+        </p>
+      </header>
       {renderGrid(t('Weapons'), grouped.weapons)}
       {renderGrid(t('Armor & shields'), grouped.armorShields)}
       {renderGrid(t('Consumables'), grouped.consumables)}
@@ -118,7 +124,7 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
           aria-labelledby="inventory-detail-title"
           onClick={() => !busy && setSelected(null)}
         >
-          <div className="inventory-detail-card char-v2-item-dialog" onClick={event => event.stopPropagation()}>
+          <div className="inventory-detail-card char-v2-item-dialog inventory-fantasy-detail" onClick={event => event.stopPropagation()}>
             <span className="inventory-detail-icon" aria-hidden="true">{meta.icon}</span>
             <h3 id="inventory-detail-title">{displayInventoryLabel(activeLabel, locale)}</h3>
             <p className="char-v2-item-type">{describeItemType(activeLabel, t)}</p>
@@ -200,6 +206,6 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
