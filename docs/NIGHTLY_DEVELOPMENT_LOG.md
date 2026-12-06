@@ -1,3 +1,13 @@
+## 2026-12-06 — Table-feel Play slice (agency / tension / consequence / tomorrow)
+
+- Gate: tip `be66406` CI [#47651969649](https://github.com/RadaCz/DoupeDraka/actions/runs/47651969649) green → one product slice.
+- **Agency:** clarification Action Outcome offers concrete listen/peek (or inspect/listen/pry) chips instead of vague noop hint.
+- **Tension:** skill-check / attack stakes surface in TurnDelta strip (dice + DC/AC), not prose-only.
+- **Consequence:** campaign_recall moral/NPC echo promoted on collapsed Scene parchment (“They remember”).
+- **Tomorrow:** Play + Overview objective kickers mark quest as “Still open”.
+- Focused Vitest: `resolutionStakes`, `clarifyOptions`, `sceneContextModel`. Awaiting tip CI after push.
+- Human blockers unchanged: Telegram WebView + Railway SHA.
+
 ## 2026-12-06 — Docs system: Začni tady + HISTORY_INDEX
 
 - Added `docs/HISTORY_INDEX.md` (chronology spine from git/CHANGELOG/CI — not a mega-doc).

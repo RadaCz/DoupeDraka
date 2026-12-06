@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `757988f` — CI repair: uncap focused Play chips (Chapter One verbs stay visible) |
-| **Last green CI run (nightly tip)** | [#47651108207](https://github.com/RadaCz/DoupeDraka/actions/runs/47651108207) — `success` @ `757988f` (all 10 jobs) |
+| **Last verified green commit** | `be66406` — docs: HISTORY_INDEX + Začni tady orientation |
+| **Last green CI run (nightly tip)** | [#47651969649](https://github.com/RadaCz/DoupeDraka/actions/runs/47651969649) — `success` @ `be66406` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Feel overhaul `034c86d` + gold `c3fc267`; repairs through `bd78fba` (chip re-cap RED); follow-on repair `757988f` uncapped focused chips — **tip CI GREEN** |
-| **Current in-progress task** | None — tip green; next SUCCESS gate may pick RC playtest readiness / feel blockers |
+| **Last completed nightly task** | (prior) Feel overhaul + chip uncap through `757988f` / docs through `be66406` |
+| **Current in-progress task** | Table-feel Play slice (agency clarify chips + dice stakes + moral echo + still-open quest) — **awaiting tip CI** |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -34,11 +34,10 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | Layer | Status |
 |-------|--------|
 | **`origin/main` HEAD** | `48bfe37` — Merge branch `agent/nightly-development` (Alpha 1.0 Chapter One Mini App) |
-| **Merge-commit CI @ `48bfe37`** | **GREEN** — [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) all **10** jobs (`backend`, `backend-postgres`, `backend-slow`, `docker-alembic`, `frontend`, `e2e` × critical/regression/responsive/visual/extended) |
+| **Merge-commit CI @ `48bfe37`** | **GREEN** — [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) all **10** jobs |
 | Alpha Stage A–C Mini App | **In critical CI path:** `chapter-one-complete-ui` (critical); Stage A/B/C specs in **regression** suite — both green on merge run |
 | Critical `chapter-one-complete-ui` | **PASS** on merge CI |
-| Nightly tip CI @ `757988f` | **GREEN** — all 10 jobs ([#47651108207](https://github.com/RadaCz/DoupeDraka/actions/runs/47651108207)) |
-| RC Play UX (chip fade / Scene Context / scenic CSS) | **CI GREEN** @ `757988f` (Survey demoted; focused chips uncapped so Chapter verbs remain) |
+| Nightly tip CI @ `be66406` | **GREEN** — [#47651969649](https://github.com/RadaCz/DoupeDraka/actions/runs/47651969649) |
 | Physical Telegram WebView | **NOT TESTED** — checklist ready in `CLOSED_ALPHA_PLAYTEST_NOTES.md` + `TELEGRAM_PHONE_QA.md` |
 | Railway runtime SHA | **NOT VERIFIED** — do not claim equals `48bfe37` / tip |
 | Closed human playtest | Notes + [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md); invites **CONDITIONAL** on WebView + Railway SHA |
@@ -53,4 +52,4 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |---------|--------|-------|
 | Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha | Human |
 | Railway runtime SHA unverified | Confirm build players receive matches `main` | Human |
-| (cleared) Chip re-cap tip CI | Was red @ `bd78fba` (e2e critical/regression/extended); green @ `757988f` | — |
+| Table-feel Play tip CI | Pending after this push | Agent / CI |

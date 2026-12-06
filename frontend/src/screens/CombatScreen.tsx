@@ -23,6 +23,8 @@ export function CombatScreen(props: PlayScreenProps) {
       <ActionOutcomePanel
         feedback={props.actionFeedback}
         onDismiss={props.onDismissActionFeedback}
+        onAction={props.onAction}
+        busy={busy}
       />
       <CombatActionDeck
         character={character}

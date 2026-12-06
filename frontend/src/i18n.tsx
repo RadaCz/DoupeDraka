@@ -1200,6 +1200,8 @@ const cs: Record<string, string> = {
     'Strážce zvonu vyžaduje alespoň {minLevel}. úroveň. Jsi na úrovni {level}. Získej zkušenost v bojích a průzkumu, než v jámě vyzveš bosse.',
   'CURRENT OBJECTIVE': 'AKTUÁLNÍ CÍL',
   'What next?': 'Co dál?',
+  'Still open': 'Stále otevřené',
+  'They remember': 'Pamatují si',
   'Find out what happened to the shrine bell': 'Zjisti, co se stalo se chrámovým zvonem',
   'Further objectives unlock as you meet people along the way.': 'Další cíle se odemknou, až potkáš lidi na cestě.',
   'Locked — complete the shrine bell quest first.': 'Zamčeno — nejdřív dokonči úkol se zvonem u svatyně.',

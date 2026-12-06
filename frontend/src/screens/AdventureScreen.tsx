@@ -112,6 +112,8 @@ export function AdventureScreen(props: PlayScreenProps) {
       <ActionOutcomePanel
         feedback={props.actionFeedback}
         onDismiss={props.onDismissActionFeedback}
+        onAction={props.onAction}
+        busy={props.busy}
       />
       {questToast ? <p className="quest-step-toast" role="status">{questToast}</p> : null}
       <MoralChoiceCard

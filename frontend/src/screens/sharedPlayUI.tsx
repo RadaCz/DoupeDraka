@@ -13,6 +13,7 @@ import {
   resolveNpcTopicChips,
   scenePrompt,
 } from '../game/gameActions';
+import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
@@ -69,16 +70,25 @@ export interface PlayScreenProps {
 
 export function TurnDeltaStrip({ message }: { message: string | null | undefined }) {
   if (!message) return null;
-  return <p className="turn-delta-strip" role="status">{message}</p>;
+  return (
+    <p className="turn-delta-strip" role="status" data-testid="turn-delta-strip">
+      <span className="turn-delta-die" aria-hidden="true">⚄</span>
+      <span>{message}</span>
+    </p>
+  );
 }
 
 /** Player-facing outcome for rejected / clarification turns (not a journal EventRecord). */
 export function ActionOutcomePanel({
   feedback,
   onDismiss,
+  onAction,
+  busy = false,
 }: {
   feedback: ActionOutcomeFeedback | null | undefined;
   onDismiss?: () => void;
+  onAction?: (action: string) => void;
+  busy?: boolean;
 }) {
   const { t, locale } = useI18n();
   if (!feedback?.message) return null;
@@ -88,6 +98,9 @@ export function ActionOutcomePanel({
       ? t('Story moment')
       : t('Action not performed');
   const message = presentEngineEventLine(feedback.message, locale);
+  const clarifyChoices = feedback.status === 'clarification'
+    ? clarifyOptionsFromMessage(feedback.message, locale)
+    : [];
   return (
     <aside
       className={`action-outcome-panel action-outcome-${feedback.status}`}
@@ -97,7 +110,23 @@ export function ActionOutcomePanel({
     >
       <p className="eyebrow">{title}</p>
       <p className="action-outcome-message">{message}</p>
-      {feedback.suggestion ? <p className="action-outcome-hint">{feedback.suggestion}</p> : null}
+      {clarifyChoices.length > 0 && onAction ? (
+        <div className="action-outcome-clarify-chips" data-testid="action-outcome-clarify-chips">
+          {clarifyChoices.map(choice => (
+            <button
+              key={choice.action}
+              type="button"
+              className="action-outcome-clarify-chip"
+              disabled={busy}
+              onClick={() => onAction(choice.action)}
+            >
+              {choice.label}
+            </button>
+          ))}
+        </div>
+      ) : feedback.suggestion ? (
+        <p className="action-outcome-hint">{feedback.suggestion}</p>
+      ) : null}
       {onDismiss ? (
         <button type="button" className="text-button" onClick={onDismiss}>
           {t('Dismiss')}

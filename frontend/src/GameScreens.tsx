@@ -143,8 +143,8 @@ export function HomeScreen({
             <p className="eyebrow">{t('Resume where you left off')}</p>
             <h2 id="home-resume-title" data-testid="overview-location">{resumePlace}</h2>
             {questTimeline?.active && (
-              <div className="home-resume-goal" data-testid="overview-objective">
-                <p className="eyebrow">{t('CURRENT OBJECTIVE')}</p>
+              <div className="home-resume-goal" data-testid="overview-objective" data-still-open="true">
+                <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
                 <p>
                   <strong>{t(questTimeline.active.label)}</strong>
                   <span> — {t(questTimeline.active.hint)}</span>

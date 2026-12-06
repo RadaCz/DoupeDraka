@@ -547,14 +547,24 @@
 }
 
 .turn-delta-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
   margin: 2px 0 4px;
-  padding: 4px 0;
-  border: 0;
-  border-left: 2px solid var(--gold);
-  padding-left: 8px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.82rem;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 70%, transparent);
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e6d3a0) 78%, #fff);
+  font: 600 0.82rem/1.35 var(--font-ui, Manrope, system-ui, sans-serif);
+}
+
+.turn-delta-die {
+  flex: 0 0 auto;
+  color: var(--gold);
+  font-size: 0.95rem;
+  line-height: 1.2;
 }
 
 .play-coaching-strip {
@@ -932,6 +942,45 @@
 
 .adventure-scene-status-fact .adventure-scene-status-glyph {
   color: var(--fantasy-info, #4a7a9a);
+}
+
+.adventure-scene-status-echo {
+  border-color: color-mix(in srgb, #6a4a8a 28%, transparent);
+  background: color-mix(in srgb, #6a4a8a 10%, color-mix(in srgb, #fff 18%, transparent));
+}
+
+.adventure-scene-status-echo .adventure-scene-status-glyph {
+  color: color-mix(in srgb, #7a5a9a 75%, #000);
+}
+
+.adventure-scene-echo-kicker {
+  display: block;
+  margin: 0 0 2px;
+  font: 700 10px/1.2 var(--font-ui, Manrope, system-ui, sans-serif);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, #5a3f70 70%, #000);
+}
+
+.action-outcome-clarify-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+
+.action-outcome-clarify-chip {
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--accent-verb, #6fcf7f) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-verb, #6fcf7f) 14%, transparent);
+  color: var(--text);
+  font: 600 0.78rem/1.2 var(--font-ui, Manrope, system-ui, sans-serif);
+}
+
+.action-outcome-clarify-chip:disabled {
+  opacity: 0.55;
 }
 
 .adventure-scene-toggle {

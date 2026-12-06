@@ -30,6 +30,20 @@ function localizeFact(text: string, locale: string, t: (value: string) => string
   return presentEngineEventLine(text, locale as 'en' | 'cs');
 }
 
+function roughlySameFact(a: string, b: string): boolean {
+  const tokens = (text: string) => new Set(
+    text.toLowerCase().split(/\W+/).filter(token => token.length > 3),
+  );
+  const left = tokens(a);
+  const right = tokens(b);
+  let overlap = 0;
+  for (const token of left) {
+    if (right.has(token)) overlap += 1;
+    if (overlap >= 2) return true;
+  }
+  return false;
+}
+
 function SceneContextBody({
   view,
   busy,
@@ -179,9 +193,14 @@ export function AdventureSceneContext({
     ? `${t(focalObject.label)}${focalObject.state ? ` · ${t(STATE_LABELS[focalObject.state] ?? focalObject.state)}` : ''}`
     : place;
   const riskSummary = view.risks[0]?.summary ?? null;
+  const echoSummary = view.echoLine;
   const rawFact = view.extraFacts[0] || (focalObject && !atmosphereOnIllustration ? view.atmosphere : null) || null;
-  const factSummary = rawFact && !(atmosphereOnIllustration && rawFact === view.atmosphere) ? rawFact : null;
-  const hasSecondaryStatus = Boolean(riskSummary || factSummary);
+  const factSummary = rawFact
+    && !(atmosphereOnIllustration && rawFact === view.atmosphere)
+    && !(echoSummary && roughlySameFact(rawFact, echoSummary))
+    ? rawFact
+    : null;
+  const hasSecondaryStatus = Boolean(riskSummary || echoSummary || factSummary);
 
   return (
     <aside
@@ -219,10 +238,15 @@ export function AdventureSceneContext({
           aria-label={t('CURRENT OBJECTIVE')}
           data-testid="adventure-scene-objective"
           data-what-next="true"
+          data-still-open="true"
         >
           <span className="adventure-scene-status-glyph" aria-hidden="true">◎</span>
           <span className="adventure-scene-objective-label">
-            <span className="adventure-scene-objective-kicker">{t('What next?')}</span>
+            <span className="adventure-scene-objective-kicker">
+              {t('Still open')}
+              <span aria-hidden="true"> · </span>
+              {t('What next?')}
+            </span>
             {t(view.objective.label)}
           </span>
         </section>
@@ -233,6 +257,18 @@ export function AdventureSceneContext({
             <li className="adventure-scene-status adventure-scene-status-risk">
               <span className="adventure-scene-status-glyph" aria-hidden="true">⚠</span>
               <span>{localizeFact(riskSummary, locale, t)}</span>
+            </li>
+          ) : null}
+          {echoSummary ? (
+            <li
+              className="adventure-scene-status adventure-scene-status-echo"
+              data-testid="adventure-scene-echo"
+            >
+              <span className="adventure-scene-status-glyph" aria-hidden="true">◉</span>
+              <span>
+                <span className="adventure-scene-echo-kicker">{t('They remember')}</span>
+                {localizeFact(echoSummary, locale, t)}
+              </span>
             </li>
           ) : null}
           {factSummary ? (
