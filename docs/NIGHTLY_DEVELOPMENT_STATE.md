@@ -11,7 +11,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Branch tip (pushed)** | `6686b70` on `agent/nightly-development` only (SRD prone / frightened sight / radiant vulnerability). Not a release. Not on `main` |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | SRD combat rules @ `6686b70`: prone is distance-based, frightened disadvantage only while the source is visible, Sacred Flame doubles only for catalog radiant vulnerability (Shadow). Local pytest green. CI pending |
-| **Current in-progress task** | Chapter One opening slice only: wizard create → cellar panel → corridor → reload. Not the Bell Warden and not the whole chapter. Single-writer limit still applies. Sanctuary / four-hole files remain unstaged |
+| **Current in-progress task** | Chapter One slice: wizard create → cellar → corridor → shrine → Nib's bell → reload still holding the bell. Not the return, the vault, or the Warden. Single-writer limit still applies. Sanctuary / four-hole files remain unstaged |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Single-writer:** § Single-writer limit. **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -24,7 +24,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 - Hybrid combat: **evaluate-only**. Owner cancelled implementation. Do not build hybrid UI or a second combat engine.
 - Single-writer limit is unchanged (section below).
 - Still-open UI queue (not this commit): vault overlap, corridor crack, portrait.
-- Next coding lead: Chapter One player journey on the existing spine. Opening slice (wizard create → cellar panel → corridor → reload) is a Mini App playpass, not the whole chapter. Do not present an API-seeded path as the whole chapter.
+- Next coding lead: Chapter One player journey on the existing spine. Wizard now reaches the shrine and holds Nib's bell after reload. That is not the return, the vault, or the whole chapter. Do not present an API-seeded path as the whole chapter. SRD combat tip `6686b70` CI is green.
 
 ## Single-writer limit (owner 2026-12-06)
 

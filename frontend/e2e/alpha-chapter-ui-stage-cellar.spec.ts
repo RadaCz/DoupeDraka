@@ -7,8 +7,13 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type Response } from '@playwright/test';
-import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
-import { dismissTurnMomentIfPresent, resumeAdventureAfterReload } from './chapter-one-complete-ui-helpers.ts';
+import { fetchCharacterState, syncPlayScreen, waitForQuestFlag, type CharacterSnapshot } from './chapter-one-e2e-helpers.ts';
+import {
+  dismissTurnMomentIfPresent,
+  mapTravelHandlingCombat,
+  resumeAdventureAfterReload,
+  submitAdventureAction,
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   ACTION_TEXTBOX,
   CELLAR_HEADING,
@@ -114,11 +119,11 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 });
 
 /**
- * Opening slice of the owner chapter list only: wizard create → cellar panel →
- * hidden passage → reload in the corridor. Not the Bell Warden, not the whole chapter.
+ * Sequential slice after the corridor: the same wizard reaches the shrine, accepts
+ * the bell from Caldus, and gets it from Nib. Not the return, the vault, or the Warden.
  * Auth/state reads only. No API story fixtures.
  */
-test('Wizard opening: create, open the cellar panel, reach the corridor, reload', async ({ page, request }) => {
+test('Wizard: cellar to corridor, then shrine and the bell, reload', async ({ page, request }) => {
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
@@ -182,5 +187,52 @@ test('Wizard opening: create, open the cellar panel, reach the corridor, reload'
   expect(/Sunken Corridor|Potopen/i.test(reloaded.location ?? '')).toBeTruthy();
   expect(reloaded.quest_flags?.cellar_panel_opened).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
-  await shot(page, 'wizard-opening-corridor');
+
+  await mapTravelHandlingCombat(page, request, token, characterId!, /Shrine|Forgotten|Svatyn/i);
+  await syncPlayScreen(page);
+  await submitAdventureAction(page, 'talk to Caldus');
+  await waitForQuestFlag(request, token, characterId!, 'bell_quest_accepted');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.bell_quest_accepted).toBe(true);
+  expect(inventoryHasShrineBell(state)).toBe(false);
+  await expect(page.getByRole('log', { name: /adventure journal|dobrodru/i })).toContainText(
+    /Caldus|zvon|bell|Goblin Market|quest|úkol/i,
+  );
+
+  await mapTravelHandlingCombat(page, request, token, characterId!, /Goblin Market|Gobliní trh/i);
+  const nib = page.locator('[data-interaction-id="market.ask_nib_bell"]');
+  if (await nib.isVisible().catch(() => false)) {
+    await dismissTurnMomentIfPresent(page);
+    const stream = playStreamResponse(page);
+    await nib.click();
+    await stream;
+    await waitForAdventureComposerIdle(page);
+  } else {
+    await submitAdventureAction(page, 'ask Nib about the shrine bell');
+  }
+  await waitForQuestFlag(request, token, characterId!, 'bell_acquired');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(inventoryHasShrineBell(state), 'Nib should hand the shrine bell to the wizard').toBe(true);
+  expect(/Goblin Market|Gobliní trh/i.test(state.location ?? '')).toBeTruthy();
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  const withBell = await fetchCharacterState(request, token, characterId!);
+  expect(withBell.character_class).toBe('wizard');
+  expect(withBell.quest_flags?.bell_quest_accepted).toBe(true);
+  expect(withBell.quest_flags?.bell_acquired).toBe(true);
+  expect(inventoryHasShrineBell(withBell)).toBe(true);
+  expect(withBell.quest_flags?.bell_quest_complete).not.toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-shrine-bell');
 });
+
+function inventoryHasShrineBell(state: CharacterSnapshot): boolean {
+  return (state.inventory ?? []).some(item => {
+    const label = typeof item === 'string'
+      ? item
+      : String((item as { name?: unknown }).name ?? '');
+    return /shrine bell|chrámový zvon|chramovy zvon/i.test(label);
+  });
+}

@@ -1,3 +1,10 @@
+## 2026-12-06 — Wizard reaches the shrine and holds the bell (not the whole chapter)
+
+- Same Mini App wizard: cellar panel, corridor, reload, then the shrine, Caldus's errand, and Nib's bell. Reload still has the wizard, the accepted quest, and the bell in inventory. The bell is not returned. The vault stays locked.
+- Auth and character reads only. No API story fixtures. Travel uses the existing map helper.
+- Proof: `e2e/alpha-chapter-ui-stage-cellar.spec.ts` wizard shrine-and-bell (local Playwright 1 passed, ~11s). Cellar phase budget raised to 480s so the longer playpass fits. Playwright ≠ Telegram WebView. CI pending on this commit.
+- Next: return the bell and unlock the vault through the same UI, still not the Warden.
+
 ## 2026-12-06 — Wizard opening of Chapter One (not the whole chapter)
 
 - A wizard created in the Mini App inspects the cellar panel in her own words, works the mechanism, takes the hidden passage to the Sunken Corridor, and keeps class, Fire Bolt, and the open panel after reload.
