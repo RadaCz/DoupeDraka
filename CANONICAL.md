@@ -94,13 +94,15 @@ A **read-only** hygiene / contradiction audit was delivered **2026-12-06** for R
 
 ## 6) Hybrid combat model (proposal) — 2026-12-06 call
 
-**Status:** **REJECTED** by Rada on **2026-12-06**. Design proposal from the **2026-12-06 owner call**. **Not implemented** — do not ship combat UI from this section alone.
+**Status:** **ACTIVE design direction — evaluate only** (restored 2026-12-06; prior REJECTED-by-Rada marking removed). Design proposal from the **2026-12-06 owner call**. **Not a second combat engine.** **No UI implementation yet** — do not ship combat UI from this section alone.
 
 **Concept:** Combine **Heroes of Might and Magic III–style positioning** (distance, reach, engage vs shoot from range) with the **existing card-based action model**.
 
 **Sketch:** Cast / Attack / Flee on the main bar; dominant enemy portrait; hero strip with HP and spell slots; **no fixed pixel heights on mobile**.
 
 **Do not:** invent a parallel combat engine, or conflict with in-flight combat label/CSS work landing separately.
+
+**Evaluation note (2026-12-06):** Current stack can already surface a range/position indicator **without** a second engine. Engine owns `combat_distance_ft`, weapon reach, and spell-range checks (`combat_spell_range`, combat tactics / weapon_range). Frontend `CombatBattlefieldTrack` + `combatBattlefield.battlefieldLayout` already map distance → foe token %, weapon-reach band, and movement band from `readCombatTactics`; `CombatUI` already shows Distance and range denials on the card action model. Gap to evaluate: Heroes-3 “engage vs shoot from range” clarity and polish of the existing track/indicator — not new positioning math or a parallel combat resolver.
 
 ---
 
@@ -110,7 +112,7 @@ A **read-only** hygiene / contradiction audit was delivered **2026-12-06** for R
 
 | Topic | Read (in order) | Winner on conflicts |
 |-------|-----------------|---------------------|
-| **Combat / fight UI & layout** | design/miniapp-screens.md → docs/COMBAT_OVERHAUL_BRIEF.md → design/direction.md → this file §6 (proposal only) | **code + CI**; proposal §6 is not shipped UI |
+| **Combat / fight UI & layout** | design/miniapp-screens.md → docs/COMBAT_OVERHAUL_BRIEF.md → design/direction.md → this file §6 (active evaluation; no UI yet) | **code + CI**; §6 is design direction to evaluate, not shipped UI |
 | **Class balance & difficulty** | docs/DESIGN_RESEARCH.md → docs/CORE_LOOP.md → docs/NIGHTLY_DEVELOPMENT_STATE.md | **STATE** playability mandate + engine |
 | **Rate limiting & API gates** | AGENTS.md (same-change rule) → pp/rate_limit_policy.py → docs/DESIGN_RESEARCH.md §5 | **AGENTS.md** + policy inventory / gate tests |
 | **Telemetry & funnel** | docs/NIGHTLY_DEVELOPMENT_STATE.md → docs/REPO_STATUS_CURRENT.md → docs/DEPLOYMENT.md (admin telemetry) | **STATE** + code |
