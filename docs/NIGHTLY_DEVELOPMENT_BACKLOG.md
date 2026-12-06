@@ -4,8 +4,7 @@
 **Authority:** Verified against code + docs on 2026-12-05. Stale sprint docs are historical only.  
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
-**Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) @ `71afd4c` (all 10 jobs; Stage C product @ `f150683`)  
+**Baseline tip (main):** `48bfe37` (PR #49 merge) — merge CI [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) **GREEN**  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -13,11 +12,11 @@
 
 ### Active product order (nightly) — canonical
 
-**Sole lead = Alpha 1.0.** Do not expand Open Intent rooms.
+**Sole lead = Closed Alpha 1.0 RC.** STOP new systems / rooms / Open Intent.
 
-1. **MAIN — Alpha 1.0** — Stages A–C **DONE** @ `f150683` (CI green) → closed playtest human gates (WebView + Railway SHA)  
-2. Closed alpha playtest → Normal DM monetization (Lite free unchanged)  
-3. Fantasy visual polish — only Alpha-path blockers (Play/Combat/Character chrome already shipped)
+1. **MAIN — Closed playtest readiness** — WebView Android+iOS + Railway SHA (Stages A–C **DONE** on `main` @ `48bfe37`)  
+2. Closed alpha invites → Normal DM monetization (Lite free unchanged)  
+3. Fantasy visual polish — only Alpha-path blockers (RC chip/Scene Context pass pending tip CI)
 
 ~~Prior continuity / Open Intent room work~~ **DONE** (Combat↔exploration; Bandit/altar aftermaths; Mara→River; Corridor…River Open Intent — **STOP**)
 

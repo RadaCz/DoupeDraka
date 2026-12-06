@@ -6,52 +6,48 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 
 | Field | Value |
 |-------|--------|
-| **Branch** | `main` |
-| **Git tip (committed)** | `fac5a1c` — Overview E2E + Czech combat copy |
-| **Working tree** | Uncommitted Integrated Gameplay Contract batch (below) |
-| **CI** | #307 on `fac5a1c` failed (Goblin Market chip buried). Local fixes pending push. |
+| **Branch (stable)** | `main` @ **`48bfe37`** (PR #49 merge — Alpha 1.0 Chapter One Mini App) |
+| **Merge CI** | [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) **GREEN** (10/10) on merge SHA |
+| **Agent branch** | `agent/nightly-development` — RC UX/docs; never auto-merge |
+| **Phase** | Closed Alpha **1.0 RC** — stop new systems/rooms; human WebView + Railway SHA |
 
-## Completed this session (uncommitted)
+## Completed (on main via merge)
 
-1. **Action Outcome contract** — `app/engine/action_outcome.py`; every turn gets `resolution.schema_version/status/reason_code`; combat beats preserved
-2. **Rejected / clarification visibility** — `ActionResponse.action_rejected` + client `actionFeedback` panel (not erased by journal refresh)
-3. **Quest chip priority** — score-then-cap; quest-travel key promotion over ScenePackage exits; demote generic speak/survey; Caldus accept label fixed
-4. **Free-text interpret** — unknown/unresolved use structured `reason_code` (EN/CS parity); Lite/Normal clarification path unchanged
-5. **World consistency tests** — bell chain + Mara warning + bandit refusal across serialize/reload
-6. **Journal typing** — `JournalResultBody` prefers `resolution.beats` over English regex when present; dialogue kind retained
-7. **Chapter One complete UI** — 2× green (~47–49s); enabled in `run-tests.mjs` with `--retries=0` and 240s budget
+1. Alpha Stage A/B/C Mini App vertical slices + `chapter-one-complete-ui` critical gate
+2. Open Intent Ch1 rooms through River (**STOP further rooms**)
+3. Fantasy Play / Combat / Character chrome
+4. Combat↔exploration continuity; bandit/altar moral aftermaths; Mara→River
+5. Lite free + Normal billing contract preserved
 
-## Important incomplete / broken
+## RC batch (nightly — CI pending on tip)
 
-- Full CI matrix not re-run end-to-end on this working tree (local scoped E2E only)
-- Physical Telegram WebView — NOT VERIFIED
-- Normal provider / billing smoke — NOT VERIFIED
-- Some journal paths still fall back to regex when events lack resolution beats (legacy EventRecords)
+1. Verified merge-commit CI on `48bfe37` (not only prior PR tip)
+2. Play UX: Scene Context min-height / no fade-amputated chips / location-keyed scenic CSS
+3. Responsive play-layout asserts + `docs/pr-screenshots/rc-responsive/` @ 320/375/430
+4. Docs honesty: REPO_STATUS / STATE / CLOSED_ALPHA / TELEGRAM_PHONE_QA
 
 ## Highest-priority remaining work
 
-1. Commit/push when authorized; confirm CI # includes complete-ui phase green
-2. Capture fresh PR screenshots if UI chrome changed for reviewers
-3. Optional: richer outcome fields (resource spend / next_hint) without parallel systems
+1. Human: Railway SHA confirm vs `main`
+2. Human: Android + iOS WebView smoke (CLOSED_ALPHA W1–W11)
+3. Then closed invites (Lite); Normal monetization later
 
 ## Decisions not to repeat
 
-- Do not raise contextual chip cap to hide priority bugs — score quest steps above ScenePackage travel exits
-- Longest-label chip click must not prefer "Speak with Caldus" over quest talk — score `data-action` / interaction id
-- Rejected actions stay out of EventRecord but must survive refresh via dedicated feedback state
-- Continuous `chapter-one-complete-ui` is the honesty bar; keep it in CI once stable
-- No commit/push/deploy without user request
+- Do not expand Open Intent into more rooms for coverage
+- Do not invent parallel action engines / GEN-1 without approval
+- Green PR CI ≠ green merge-commit CI until verified on merge SHA
+- Playwright ≠ Telegram WebView; do not claim device PASS from Chromium
+- Railway EXISTS ≠ runtime SHA verified
 
 ## Last verification (evidence)
 
 ```text
-Committed tip: fac5a1c
-Working tree: Integrated Gameplay Contract (uncommitted)
-pytest action_outcome + world_consistency + dm1_interpret + scene_package → green
-vitest gameActions.scenePackage (19) + gameDisplay → green
-tsc --noEmit → OK
-first-session + chapter-one-quest E2E → PASS
-chapter-one-complete-ui ×2 → PASS (~47s / ~49s), --retries=0
-Physical Telegram WebView → NOT verified
-Full CI matrix on this tree → NOT run
+origin/main: 48bfe37
+merge CI: #47641720403 success (10 jobs)
+chapter-one-complete-ui: in critical suite — PASS on merge
+alpha stage A/B/C: in regression suite — PASS on merge
+Railway runtime SHA: NOT VERIFIED
+Physical Telegram WebView: NOT TESTED
+Ready for human playtest: CONDITIONAL
 ```

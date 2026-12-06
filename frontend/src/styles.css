@@ -1986,14 +1986,7 @@ summary:focus-visible {
 }
 
 .suggested-actions-scroll::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 32px;
-  pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--tg-bg, #0d120e));
+  content: none;
 }
 
 .suggested-actions-row {

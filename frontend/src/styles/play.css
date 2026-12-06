@@ -265,7 +265,7 @@
   color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, var(--text));
 }
 
-/* Scene illustration band — CSS atmosphere, location-keyed */
+/* Scene illustration band — CSS atmosphere, location-keyed (no stock/binary art) */
 .play-scene-illustration {
   position: relative;
   flex: 0 0 auto;
@@ -280,35 +280,82 @@
     0 8px 18px color-mix(in srgb, #000 35%, transparent);
 }
 
-.play-scene-illustration[data-location-key*='cellar'],
-.play-scene-illustration[data-location-key*='crypt'],
-.play-scene-illustration[data-location-key*='vault'] {
-  background: linear-gradient(165deg, #1a2c3c 0%, #0a1016 52%, #121018 100%);
+.play-scene-illustration[data-location-key*='cellar'] {
+  background:
+    radial-gradient(70% 55% at 18% 78%, rgba(70, 110, 130, 0.28) 0%, transparent 62%),
+    linear-gradient(165deg, #1a2c3c 0%, #0a1016 52%, #121018 100%);
 }
 
-.play-scene-illustration[data-location-key*='market'],
+.play-scene-illustration[data-location-key*='crypt'],
+.play-scene-illustration[data-location-key*='vault'],
+.play-scene-illustration[data-location-key*='pit'],
+.play-scene-illustration[data-location-key*='warden'] {
+  background:
+    radial-gradient(65% 50% at 72% 30%, rgba(90, 70, 130, 0.22) 0%, transparent 60%),
+    linear-gradient(168deg, #161828 0%, #090b12 54%, #141018 100%);
+}
+
+.play-scene-illustration[data-location-key*='market'] {
+  background:
+    radial-gradient(55% 45% at 30% 35%, rgba(180, 120, 50, 0.28) 0%, transparent 65%),
+    linear-gradient(165deg, #2c2416 0%, #14100a 52%, #1c160f 100%);
+}
+
 .play-scene-illustration[data-location-key*='shrine'] {
-  background: linear-gradient(165deg, #2a2418 0%, #12100c 50%, #1a160f 100%);
+  background:
+    radial-gradient(60% 50% at 55% 40%, rgba(150, 130, 80, 0.26) 0%, transparent 68%),
+    linear-gradient(165deg, #262218 0%, #100e0a 50%, #1a160f 100%);
 }
 
 .play-scene-illustration[data-location-key*='bandit'],
-.play-scene-illustration[data-location-key*='camp'],
-.play-scene-illustration[data-location-key*='river'] {
-  background: linear-gradient(165deg, #1a2420 0%, #0c1210 50%, #14181a 100%);
+.play-scene-illustration[data-location-key*='camp'] {
+  background:
+    radial-gradient(60% 48% at 40% 70%, rgba(90, 120, 70, 0.22) 0%, transparent 65%),
+    linear-gradient(165deg, #1a2420 0%, #0c1210 50%, #14181a 100%);
+}
+
+.play-scene-illustration[data-location-key*='river'],
+.play-scene-illustration[data-location-key*='corridor'] {
+  background:
+    radial-gradient(70% 55% at 65% 55%, rgba(60, 110, 130, 0.24) 0%, transparent 62%),
+    linear-gradient(170deg, #152028 0%, #0a1014 52%, #12161a 100%);
 }
 
 .play-scene-illustration-wash {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(80% 70% at 50% 40%, rgba(120, 160, 190, 0.18) 0%, transparent 70%),
+    radial-gradient(80% 70% at 50% 40%, rgba(120, 160, 190, 0.14) 0%, transparent 70%),
     repeating-linear-gradient(
       115deg,
-      transparent 0 10px,
-      color-mix(in srgb, #fff 2.5%, transparent) 10px 11px
+      transparent 0 11px,
+      color-mix(in srgb, #fff 2%, transparent) 11px 12px
     );
-  opacity: 0.9;
+  opacity: 0.85;
   pointer-events: none;
+}
+
+.play-scene-illustration[data-location-key*='market'] .play-scene-illustration-wash,
+.play-scene-illustration[data-location-key*='shrine'] .play-scene-illustration-wash {
+  background:
+    radial-gradient(75% 65% at 45% 38%, rgba(210, 150, 70, 0.16) 0%, transparent 70%),
+    repeating-linear-gradient(
+      125deg,
+      transparent 0 12px,
+      color-mix(in srgb, #d4a85a 4%, transparent) 12px 13px
+    );
+}
+
+.play-scene-illustration[data-location-key*='cellar'] .play-scene-illustration-wash,
+.play-scene-illustration[data-location-key*='crypt'] .play-scene-illustration-wash,
+.play-scene-illustration[data-location-key*='vault'] .play-scene-illustration-wash {
+  background:
+    radial-gradient(70% 60% at 50% 55%, rgba(90, 140, 170, 0.16) 0%, transparent 68%),
+    repeating-linear-gradient(
+      105deg,
+      transparent 0 9px,
+      color-mix(in srgb, #7aa0b8 3.5%, transparent) 9px 10px
+    );
 }
 
 .play-scene-illustration-seal {
@@ -321,6 +368,19 @@
   color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 55%, #7aa0b8);
   filter: drop-shadow(0 0 10px color-mix(in srgb, #7aa0b8 25%, transparent));
   pointer-events: none;
+}
+
+.play-scene-illustration[data-location-key*='market'] .play-scene-illustration-seal,
+.play-scene-illustration[data-location-key*='shrine'] .play-scene-illustration-seal {
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 72%, #c47a3a);
+  filter: drop-shadow(0 0 12px color-mix(in srgb, #c47a3a 28%, transparent));
+}
+
+.play-scene-illustration[data-location-key*='bandit'] .play-scene-illustration-seal,
+.play-scene-illustration[data-location-key*='camp'] .play-scene-illustration-seal,
+.play-scene-illustration[data-location-key*='river'] .play-scene-illustration-seal {
+  color: color-mix(in srgb, #9ec89a 55%, var(--fantasy-gold, #c9a45c));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, #6a9a68 22%, transparent));
 }
 
 .play-scene-illustration-vignette {
@@ -402,8 +462,15 @@
     height: min(52px, 22vw);
   }
 
-  .adventure-scene-context {
+  .adventure-scene-context.is-collapsed {
+    max-height: min(28dvh, 160px);
+  }
+
+  .adventure-scene-context.is-open {
     max-height: min(26dvh, 148px);
+  }
+
+  .adventure-scene-context {
     padding: 7px 8px;
   }
 
@@ -423,7 +490,11 @@
     display: none;
   }
 
-  .adventure-scene-context {
+  .adventure-scene-context.is-collapsed {
+    max-height: min(24dvh, 132px);
+  }
+
+  .adventure-scene-context.is-open {
     max-height: min(22dvh, 120px);
   }
 }
@@ -464,10 +535,15 @@
 
 /* Persistent Adventure Scene Context — parchment card (ScenePackage-backed) */
 .adventure-scene-context {
+  /* May shrink under composer pressure, but never below a readable header. */
   flex: 0 1 auto;
-  /* Leave vertical room for journal + composer on short phones. */
-  max-height: min(34dvh, 220px);
-  overflow: auto;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
   margin: 0;
   padding: 10px 12px;
   border: 1px solid color-mix(in srgb, #5a3f24 55%, #2a1c10);
@@ -479,10 +555,18 @@
       var(--fantasy-parchment-deep, #b8965f) 100%
     );
   color: var(--fantasy-parchment-ink, #2a1f14);
-  max-width: 100%;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, #fff 22%, transparent),
     0 10px 22px color-mix(in srgb, #000 40%, transparent);
+}
+
+/* Collapsed stays compact but scrollable; open keeps room for journal ≥80px. */
+.adventure-scene-context.is-collapsed {
+  max-height: min(36dvh, 200px);
+}
+
+.adventure-scene-context.is-open {
+  max-height: min(34dvh, 220px);
 }
 
 .adventure-scene-context .eyebrow {
@@ -490,10 +574,11 @@
 }
 
 .adventure-scene-head {
-  display: flex;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
   gap: 8px;
-  justify-content: space-between;
+  min-width: 0;
 }
 
 .adventure-scene-thumb {
@@ -760,6 +845,34 @@
     font-size: 0.7rem;
     letter-spacing: 0.025em;
   }
+
+  /*
+   * One scrollable chip row (protects journal height). Drop the fade mask so
+   * off-screen chips are honestly scrolled, not visually amputated.
+   */
+  .action-composer-immersive .suggested-actions-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .action-composer-immersive .suggested-actions-scroll::after {
+    display: none;
+  }
+
+  .action-composer-immersive .suggested-actions,
+  .action-composer-immersive .suggested-actions-row {
+    flex-wrap: nowrap;
+  }
+
+  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button {
+    flex: 0 0 auto;
+    max-width: none;
+    white-space: nowrap;
+    line-height: 1.25;
+    padding: 8px 12px;
+  }
 }
 
 @media (max-width: 360px) {
@@ -773,6 +886,16 @@
 
   .play-immersive-vitals {
     justify-content: flex-start;
+  }
+
+  .adventure-scene-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .adventure-scene-toggle {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    white-space: normal;
   }
 
   .adventure-scene-npc,
@@ -1104,8 +1227,9 @@
   overflow-y: hidden;
   margin-bottom: 4px;
   opacity: 1;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+  /* No fade mask — truncated chips looked broken; swipe reveals full labels. */
+  mask-image: none;
+  -webkit-mask-image: none;
   scrollbar-width: thin;
 }
 
@@ -1128,29 +1252,10 @@
 }
 
 .action-composer-immersive .suggested-actions-scroll::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 28px;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--fantasy-stone-0, #07090c) 92%, transparent) 78%
-  );
+  content: none;
 }
 
-@media (max-width: 360px) {
-  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button {
-    max-width: min(72vw, 260px);
-    white-space: normal;
-    text-align: left;
-    line-height: 1.25;
-    padding: 8px 12px;
-  }
-}
+/* Narrow chip wrapping handled in the ≤430px / ≤360px blocks above. */
 
 .composer-sheet-backdrop {
   position: fixed;

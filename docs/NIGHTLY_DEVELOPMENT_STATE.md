@@ -6,21 +6,21 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `71afd4c` — Alpha 1.0 sole-lead control docs + Overview fallen setback clarity |
-| **Last green CI run** | [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) — `success` all 10 jobs @ `71afd4c` |
+| **Last verified green commit** | `a53a5b4` — Alpha tip docs (pre-RC); **pending CI** for this RC push |
+| **Last green CI run (nightly tip)** | [#47641143479](https://github.com/RadaCz/DoupeDraka/actions/runs/47641143479) — `success` @ `a53a5b4` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Alpha Stage C product @ `f150683` + control-doc/sole-lead alignment @ `71afd4c` |
-| **Current in-progress task** | None — Alpha Mini App path CI-complete; waiting human WebView + Railway SHA for closed alpha |
-| **Orchestration** | **Sole lead = Alpha 1.0.** Stop Open Intent room expansion. |
+| **Last completed nightly task** | Closed Alpha **1.0 RC** prep: merge-commit CI verified on `main`, Play UX release blockers, responsive gate, WebView checklist |
+| **Current in-progress task** | RC UX + docs pushed — **awaiting CI on exact new tip SHA** |
+| **Orchestration** | **Sole lead = Alpha 1.0 closed-playtest readiness.** Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
-### Owner product decisions (2026-12-06)
+### Owner product decisions (2026-12-06) — RC phase
 
-1. **Achieved (do not reopen):** Bandit/altar morals; Mara→River; Combat→exploration; Fantasy chrome; Ch1 Open Intent rooms; Alpha Stage A–C.
-2. **Stop** more location Open Intent modules for coverage.
-3. **Sole lead:** Alpha 1.0 continuous Mini App chapter + closed playtest readiness.
+1. **STOP** new game systems, locations, Open Intent modules, parallel infra.
+2. Goal: get **existing** Chapter One safely in front of first real players.
+3. PR #49 merged to **`main` as `48bfe37`**. Agent work remains on `agent/nightly-development` only (no auto-merge / deploy).
 
-### What a player can do now (Mini App, CI-verified)
+### What a player can do now (Mini App, CI-verified on merge)
 
 1. Create a hero → Whispering Cellar free-text (Stage A).
 2. Mara → Caldus → altar respect → Market Nib + pilgrim favor → vault unlock (Stage B).
@@ -32,20 +32,24 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Layer | Status |
 |-------|--------|
-| GitHub Actions tip | `71afd4c` **GREEN** [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) |
-| Alpha Stage A–C Mini App | **PASS** (local + CI) |
-| Critical `chapter-one-complete-ui` | **PASS** in critical suite |
-| Physical Telegram WebView | **NOT TESTED** — required before closed alpha claim |
-| Railway runtime SHA | **NOT VERIFIED** |
-| Closed human playtest | Notes ready (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`); invites blocked on WebView + Railway |
+| **`origin/main` HEAD** | `48bfe37` — Merge branch `agent/nightly-development` (Alpha 1.0 Chapter One Mini App) |
+| **Merge-commit CI @ `48bfe37`** | **GREEN** — [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) all **10** jobs (`backend`, `backend-postgres`, `backend-slow`, `docker-alembic`, `frontend`, `e2e` × critical/regression/responsive/visual/extended) |
+| Alpha Stage A–C Mini App | **In critical CI path:** `chapter-one-complete-ui` (critical); Stage A/B/C specs in **regression** suite — both green on merge run |
+| Critical `chapter-one-complete-ui` | **PASS** on merge CI |
+| Nightly tip CI @ `a53a5b4` | **GREEN** (docs-only ahead of merge parent) |
+| RC Play UX (chip fade / Scene Context / scenic CSS) | **Local PASS** play-layout 320/375/430 — **CI pending** on push tip |
+| Physical Telegram WebView | **NOT TESTED** — checklist ready in `CLOSED_ALPHA_PLAYTEST_NOTES.md` + `TELEGRAM_PHONE_QA.md` |
+| Railway runtime SHA | **NOT VERIFIED** — do not claim equals `48bfe37` / tip |
+| Closed human playtest | Notes ready; invites **CONDITIONAL** on WebView + Railway SHA |
 
 ## Canonical product order
 
-**Sole lead:** Alpha closed-playtest human gates (WebView + Railway SHA) → Normal monetization later. Open Intent rooms **STOPPED**. Do not invent new rooms/infra for Alpha scope.
+**Sole lead:** Closed Alpha RC human gates (Android+iOS WebView + Railway SHA confirm) → then Normal monetization. Open Intent rooms **STOPPED**. No new locations/systems for Alpha scope.
 
 ## Known blockers
 
 | Blocker | Impact | Owner |
 |---------|--------|-------|
 | Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha | Human |
-| Railway runtime SHA unverified | Confirm build players receive | Human |
+| Railway runtime SHA unverified | Confirm build players receive matches `main` | Human |
+| Nightly RC tip CI pending after this push | Next agent run waits for exact SHA | CI |

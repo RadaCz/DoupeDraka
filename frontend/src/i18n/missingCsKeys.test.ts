@@ -10,6 +10,7 @@ const T_CALL = /\bt\(\s*['"]([^'"]+)['"]\s*\)/g;
 /** UI surfaces covered by Sprint 41 polish — full Czech required here. */
 const SPRINT41_REL_PATHS = [
   'screens/sharedPlayUI.tsx',
+  'screens/AdventureSceneContext.tsx',
   'GameScreens.tsx',
   'map/MapScreen.tsx',
   'character/CharacterInventoryPanel.tsx',
