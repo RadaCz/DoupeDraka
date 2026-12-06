@@ -6,15 +6,25 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | **GREEN** @ `3bf4823` ([#47709461672](https://github.com/RadaCz/DoupeDraka/actions/runs/47709461672)) — released to `main` by fast-forward (`d2cb9f7..3bf4823`). No Railway deploy. Prior green `9cfc175` includes L1 Hide `ed46804` and SRD fields `c9247ee`. Hybrid combat stays **evaluate-only; do not implement** @ `cf84805` |
-| **Last green CI run (nightly tip)** | **GREEN** @ `3bf4823` ([#47709461672](https://github.com/RadaCz/DoupeDraka/actions/runs/47709461672)) — workflow CI success |
-| **Branch tip (pushed)** | Docs follow-up on `agent/nightly-development` only. Released product SHA is `3bf4823` on `main` (last green CI). This docs commit is not a new release. |
+| **Last verified green commit** | **GREEN** @ `3bf4823` ([#47709461672](https://github.com/RadaCz/DoupeDraka/actions/runs/47709461672)) — released to `main` by fast-forward (`d2cb9f7..3bf4823`). No Railway deploy. Tip `6686b70` CI [#47712158621](https://github.com/RadaCz/DoupeDraka/actions/runs/47712158621) was **in progress** when this note was written — not verified green. Hybrid combat stays **evaluate-only; do not implement** @ `cf84805` |
+| **Last green CI run (nightly tip)** | **GREEN** @ `3bf4823` ([#47709461672](https://github.com/RadaCz/DoupeDraka/actions/runs/47709461672)). Newer tip `6686b70` is not green until [#47712158621](https://github.com/RadaCz/DoupeDraka/actions/runs/47712158621) finishes |
+| **Branch tip (pushed)** | `6686b70` on `agent/nightly-development` only (SRD prone / frightened sight / radiant vulnerability). Not a release. Not on `main` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Market refuse IOU chip stays on the suggestion row. CI green @ `3bf4823`; that SHA is `origin/main` |
-| **Current in-progress task** | None on the released tip. Single-writer limit still applies. Local Sanctuary / four-hole SRD files were left unstaged and are **not** on `3bf4823` |
+| **Last completed nightly task** | SRD combat rules @ `6686b70`: prone is distance-based, frightened disadvantage only while the source is visible, Sacred Flame doubles only for catalog radiant vulnerability (Shadow). Local pytest green. CI pending |
+| **Current in-progress task** | Chapter One player-journey slices after this handoff. Single-writer limit still applies. Local Sanctuary / four-hole files remain unstaged and are **not** on `6686b70` |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Single-writer:** § Single-writer limit. **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
+
+## Cycle since `3bf4823` (2026-12-06 night)
+
+- `4c11ecb` — docs only: recorded green `3bf4823` released to `main`. No product change.
+- `6686b70` — engine: prone attack rolls depend on distance (advantage within 5 feet, disadvantage beyond; the prone creature still has disadvantage on its own attacks). Frightened attack disadvantage applies only while the fear source is in sight. Sacred Flame no longer doubles against every undead; Shadow carries radiant vulnerability on the monster template. Level-1 rogue Hide stays a bonus action (homebrew; SRD Hide is an action until Cunning Action) — noted in `tests/test_srd_condition_attack_rules.py`. CI [#47712158621](https://github.com/RadaCz/DoupeDraka/actions/runs/47712158621) was in progress at this note.
+- Already done — do not reopen: Destroy Undead (`210b731`), cleric level-two spells (`1952d22`), Nib potion and gear sell-back (`8f71ff4`, `79cf84c`).
+- Hybrid combat: **evaluate-only**. Owner cancelled implementation. Do not build hybrid UI or a second combat engine.
+- Single-writer limit is unchanged (section below).
+- Still-open UI queue (not this commit): vault overlap, corridor crack, portrait.
+- Next coding lead: Chapter One player journey on the existing spine. Do not present an API-seeded path as the whole chapter.
 
 ## Single-writer limit (owner 2026-12-06)
 

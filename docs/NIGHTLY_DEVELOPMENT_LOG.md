@@ -1,3 +1,14 @@
+## 2026-12-06 — SRD prone, frightened sight, radiant vulnerability
+
+- Prone is not a generic attack penalty. Attacks against a prone creature have advantage within 5 feet and disadvantage farther away. The prone creature still has disadvantage on its own attack rolls. Crawl and standing stay unmapped.
+- Frightened no longer disadvantages every attack. The penalty applies only while the fear source is in sight (present foe, not blinded, not an unseen or absent source).
+- Sacred Flame no longer doubles against every undead. Radiant vulnerability is on the Shadow template. Skeleton and ghoul take normal radiant damage.
+- Level-1 rogue Hide remains a bonus action on purpose (SRD Hide is an action until Cunning Action). Success is Stealth ≥ 12, not opposed Perception. Failure marks the rogue exposed; it does not apply prone or frightened.
+- Proof: `tests/test_srd_condition_attack_rules.py`, `tests/test_mvp_class_mechanics.py`, `tests/test_srd51_chapter_one.py` (local pytest green). Tip `6686b70`. CI [#47712158621](https://github.com/RadaCz/DoupeDraka/actions/runs/47712158621) in progress at push — not claimed green.
+- Already closed, not reopened: Destroy Undead, cleric L2 spells, Nib sell-back. Hybrid combat stays evaluate-only (implementation cancelled). Single-writer limit unchanged.
+- Still-open UI queue: vault overlap, corridor crack, portrait. Sanctuary and four-hole SRD files stayed unstaged.
+- Next: Chapter One player-journey slices on the existing spine.
+
 ## 2026-12-06 — Market refuse IOU chip stays in the suggestion row
 
 - CI e2e-smoke on the refuse branch could not see `market.press_refuse_iou` after camp scrap → Market. The chip was still in the scene package. Quest travel to the shrine (objective location after `1563e09`) plus the three Nib ledger verbs filled the four-chip cap, so the IOU hush (score 925) dropped.
