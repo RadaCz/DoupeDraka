@@ -1,8 +1,11 @@
 # Closed alpha playtest notes — Chapter One (RC)
 
+**Living.** This is the owner checklist for friends-ready closed alpha. Doc map: [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
+
 **Phase:** Closed Alpha **1.0 release candidate** after PR #49 → `main` @ `48bfe37`.  
 **Physical Telegram WebView is still NOT VERIFIED** (Playwright ≠ WebView).  
-**Railway runtime SHA is NOT VERIFIED** — do not claim production matches `main` until checked in Railway.
+**Railway runtime SHA is NOT VERIFIED** — do not claim production matches `main` until checked in Railway.  
+**UI agents:** open `docs/product-reality-check-screenshots/` and `docs/pr-screenshots/` images when changing Play chrome — paths alone are not a visual gate.
 
 ## Merge / CI honesty
 

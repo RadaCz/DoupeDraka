@@ -2,8 +2,9 @@
 
 ## Unreleased — nightly `agent/nightly-development` (await tip CI)
 
-- **P1-4 DONE** @ `f59ff29` / CI #329: combat ↔ exploration ScenePackage continuity after flee/win.
-- **P1-2c shipping:** Bandit Camp mercy → Goblin Market (Nib) + Shrine (Caldus) Scene Context / talk echo via existing quest flags + campaign facts; pytest + API E2E + Vitest.
+- **Docs truth hygiene:** `docs/DOC_TRUTH_MAP.md` marks living vs historical docs; sole lead = friends-ready Closed Alpha RC (not more Open Intent rooms); mandatory open-image gates for `docs/product-reality-check-screenshots/` + `docs/pr-screenshots/`; control docs aligned (AGENTS, STATE/BACKLOG, REPO_STATUS, ROADMAP, PROJECT_BRAIN, Open Intent roadmap frozen banner).
+- **RC Play UX repair** @ `091afaa` (prior): Scene/composer mobile caps after tip red @ `89e4d33`.
+- Historical continuity notes remain below; tip truth is always `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
 
 ## Released on `main` — Open Intent M1.3 Intent Quality & Czech Narration
 

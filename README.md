@@ -6,7 +6,8 @@ zranění, HP a mana provádí deterministický Python engine.
 ## Projektová dokumentace
 
 - [Repo status (current)](./docs/REPO_STATUS_CURRENT.md) — **kanonický** HEAD/CI/milníky.
-- [Nightly state](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + Alpha 1.0 handoff (**sole lead**).
+- [Doc truth map](./docs/DOC_TRUTH_MAP.md) — living vs historical docs + **povinné** screenshot gates.
+- [Nightly state](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + Closed Alpha RC handoff (**sole lead**).
 - [Project brain](./PROJECT_BRAIN.md) — shrnutí invariantů (odkazuje na repo status).
 - **Branch:** stabilní **`main`** (human merge); agentní vývoj na **`agent/nightly-development`**.
 - [Roadmap](./ROADMAP.md) · [Decision log](./DECISIONS.md) · [session history](./CHANGELOG.md) · [Closed alpha notes](./docs/CLOSED_ALPHA_PLAYTEST_NOTES.md).

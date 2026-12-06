@@ -1,3 +1,10 @@
+## 2026-12-06 — Docs truth hygiene (Closed Alpha RC sole lead)
+
+- Added `docs/DOC_TRUTH_MAP.md`: living vs historical markdown; **mandatory** open-image gates for `docs/product-reality-check-screenshots/` + `docs/pr-screenshots/`.
+- Aligned AGENTS / nightly prompt / agent / ROADMAP / PROJECT_BRAIN / README / REPO_STATUS / STATE / BACKLOG / Open Intent roadmap (FROZEN banner) / MASTER_PLAN pointer / PRODUCT_REALITY_CHECK historical banner / DECISIONS D41–D42.
+- Sole lead clarified: friends-ready Closed Alpha RC (WebView + Railway + feel) — **not** more Open Intent rooms. Stages A–C remain DONE on `main` @ `48bfe37`.
+- Left UI agent frontend WIP unstaged; docs-only commit.
+
 ## 2026-12-06 — Alpha Stage C green + control-doc Alpha sole lead
 
 ### Gate

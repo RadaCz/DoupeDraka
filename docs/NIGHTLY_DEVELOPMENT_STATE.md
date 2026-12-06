@@ -10,9 +10,10 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Last green CI run (nightly tip)** | [#47645493147](https://github.com/RadaCz/DoupeDraka/actions/runs/47645493147) — `success` @ `091afaa` (all 10 jobs) |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | CI repair 1/2 green: Array.from NodeList + ≤430 Scene/illustration caps |
-| **Current in-progress task** | None — tip green; next SUCCESS run resumes Closed Alpha RC human gates |
-| **Orchestration** | **Sole lead = Alpha 1.0 closed-playtest readiness.** Stop new systems / rooms / Open Intent. |
+| **Current in-progress task** | Docs truth hygiene (living vs historical + mandatory screenshot gates) — CI pending after push |
+| **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
+| **Doc truth map** | `docs/DOC_TRUTH_MAP.md` |
 
 ### Owner product decisions (2026-12-06) — RC phase
 
@@ -44,7 +45,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 ## Canonical product order
 
-**Sole lead:** Closed Alpha RC human gates (Android+iOS WebView + Railway SHA confirm) → then Normal monetization. Open Intent rooms **STOPPED**. No new locations/systems for Alpha scope.
+**Sole lead:** Friends-ready Closed Alpha RC — Android+iOS WebView + Railway SHA confirm (+ feel blockers) → invites → Normal monetization. Open Intent rooms **STOPPED**. No new locations/systems. Stages A–C Mini App **DONE** on `main`. See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
 
 ## Known blockers
 

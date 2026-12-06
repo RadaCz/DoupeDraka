@@ -1,6 +1,6 @@
 # AGENTS.md — Doupě Draka
 
-Canonical rules for any coding agent (local or Cursor Cloud). Product truth also lives in `docs/REPO_STATUS_CURRENT.md` and the nightly handoff files under `docs/NIGHTLY_*`.
+Canonical rules for any coding agent (local or Cursor Cloud). Product truth also lives in `docs/REPO_STATUS_CURRENT.md`, the nightly handoff files under `docs/NIGHTLY_*`, and the living vs historical map in `docs/DOC_TRUTH_MAP.md`.
 
 ## Produktový cíl
 
@@ -46,6 +46,7 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 - Každá změna musí mít konkrétní hráčský přínos.
 - Preferuj několik hodnotných testů před nafukováním počtu testů.
 - U UI změn ověř reálný browser flow a mobilní šířky (320–430 px).
+- U každé UI změny **povinně otevři a prohlédni** obrázky v `docs/product-reality-check-screenshots/` a relevantní podsložku `docs/pr-screenshots/` (+ fantasy target JPG) — viz `docs/DOC_TRUTH_MAP.md`. Cesta v markdownu nestačí.
 - Nikdy nevydávej Playwright za skutečný Telegram WebView.
 - Neprováděj dokumentační sprint bez návaznosti na skutečnou změnu produktu.
 - Nepokračuj na další úkol, dokud není aktuální commit ověřený zeleným CI na **přesném SHA**.
@@ -67,15 +68,15 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 ### Kanonické produktové pořadí (po zeleném tipu)
 
-**Sole lead = Alpha 1.0.** Do not expand Open Intent into more rooms for coverage.
+**Sole lead = friends-ready Closed Alpha 1.0 RC** (UI feel blockers + human WebView/Railway gates). Do **not** expand Open Intent into more rooms. Do **not** start new systems/locations.
 
-1. **MAIN — Alpha 1.0** — continuous Mini App Chapter One: create → Cellar → explore/talk/free-text → lasting decisions → combat → important Ch1 locations → save/reload → Bell Warden → meaningful chapter end (no API journey faking; reuse existing systems).  
-2. Closed alpha playtest readiness (notes + human Telegram WebView + Railway SHA) → then Normal DM monetization (Lite free unchanged).  
-3. Fantasy Mini App visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — only as blockers on the Alpha path (not a parallel room-expansion track).
+1. **MAIN — Closed playtest readiness** — Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`) → then invites (Lite free) → Normal DM monetization.  
+2. Fantasy Mini App visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — **only** as Alpha-path / friends-feel blockers (not a parallel room track).  
+3. Chapter One Mini App Stages A–C are **DONE** on `main` — do not re-implement the journey; only fix proven regressions.
 
 **Already DONE (do not reopen without proven regression):** Combat ↔ exploration continuity; Bandit/altar moral aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
 
-Podrobnosti: `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
+Podrobnosti: `docs/DOC_TRUTH_MAP.md`, `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
 
 ## Zakázané zkratky
 

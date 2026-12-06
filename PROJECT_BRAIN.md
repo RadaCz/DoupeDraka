@@ -4,9 +4,9 @@
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
 - **Stable branch:** **`main`** (human merge only). **Nightly work:** `agent/nightly-development`.
-- **Last updated:** 2026-12-06 (Alpha 1.0 sole lead; Stage A–C Mini App slices shipping/CI).
-- **Nightly tip:** follow [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) — Stage C green @ `f150683`.
-- **Sole product lead:** **Alpha 1.0** continuous Mini App Chapter One. Open Intent room expansion **STOPPED**. Combat↔exploration + moral aftermaths + Fantasy chrome + Ch1 Open Intent rooms shipped. **GEN-1** not implemented. Closed alpha blocked on human Telegram WebView + Railway SHA.
+- **Last updated:** 2026-12-06 (Closed Alpha RC sole lead; docs truth map).
+- **Nightly tip:** follow [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md).
+- **Sole product lead:** **Friends-ready Closed Alpha 1.0 RC** (WebView + Railway SHA + feel blockers). Stage A–C Mini App **DONE** on `main` @ `48bfe37`. Open Intent room expansion **STOPPED**. Combat↔exploration + moral aftermaths + Fantasy chrome + Ch1 Open Intent rooms shipped. **GEN-1** not implemented. Living doc map: [`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md).
 - **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified**.
 - **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** (Playwright ≠ WebView).
 - **Alembic head:** **`v006`**. **Billing Sprint 37.4** deferred. Lite free + Normal paid narration contract unchanged.
@@ -40,7 +40,7 @@ Do not conflate resources:
 - Narration: `app/narrator.py` + `app/ai/` (Ollama when configured). **Pro tier is disabled** in API/UI until an OpenRouter adapter exists.
 - **Lite** narration is free and uses the offline narrator only (no paid external API). **Normal** requires a configured external provider and debits ⚡ only when paid narration lands. New accounts start with 100.0 ⚡. No payment gateway is connected. **E3** (dice v1.1, `explore_track`) is **paused** — not in the engine.
 - Spell MVP supports 8 caster classes, cantrips, selected level-1/2/3 modeled effects (e.g. Fireball, Bless, Mage Armor), **Shield reaction** (+5 AC), rest recovery, **MVP level cap 5**.
-- Combat V2 UI: arena, battlefield track (ft/m), action economy chips, Sprint (Action Dash), weapon/spell range denial, flee/disengage — engine authoritative via `combat_tactics` on API. **Uncanny Dodge UI chip is currently a mismatch** (no backend resolver) — see REPO_STATUS_CURRENT.
+- Combat V2 UI: arena, battlefield track (ft/m), action economy chips, Sprint (Action Dash), weapon/spell range denial, flee/disengage — engine authoritative via `combat_tactics` on API. **Uncanny Dodge** has an engine reaction path (`_resolve_uncanny_dodge_reaction`); do not reopen without a proven regression.
 - Six engine-owned main locations + three optional sites; travel gating for vault/pit; bell quest with persistent `bell_acquired`; Bell Warden boss with phase script + prep modifiers; quest intents require explicit player commands to Caldus/Nib.
 - **Chapter One ScenePackage** (`app/director/scene_package.py`): deterministic interactions, UI chips, NPC presence, objects, risks, description facts, **campaign_recall**. **Lite** maps NL via aliases + cellar open-intent; **Normal** proposes allowed `interaction_id` only.
 - **Play Scene Context UI** (`AdventureSceneContext`): persistent collapsible card from `character.scene_package` (place, NPCs, objects, risks, objective) after turns and reload — not only on first visit.
@@ -53,19 +53,19 @@ Do not conflate resources:
 
 ## 4. Current priorities
 
-1. **MAIN — Alpha 1.0** — finishable Chapter One via Mini App UI (Stages A–C; tip CI + human WebView gates). See `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
-2. Closed human playtest (10–15 players, Czech UI, Lite default) after tip CI + Railway SHA + device WebView PASS.
-3. Fantasy visual polish only as Alpha-path blockers (`design/visual-reference/play-screen-fantasy-target.jpg`).
-4. Keep **Railway** deploy aligned with green `main` after human merge; record deploy SHA.
-5. **Do not** expand Open Intent into more rooms for coverage.
-6. **GEN-1** / OpenRouter Pro / real-money payments — only with explicit authorization (deferred).
+1. **MAIN — Closed Alpha RC human gates** — Android + iOS Telegram WebView + Railway SHA; then 10–15 Lite invites. See `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
+2. Fantasy visual polish only as friends-feel / Alpha-path blockers (`design/visual-reference/play-screen-fantasy-target.jpg`). **Open images** in `docs/product-reality-check-screenshots/` + `docs/pr-screenshots/` on every UI change.
+3. Keep **Railway** deploy aligned with green `main` after human merge; record deploy SHA.
+4. **Do not** expand Open Intent into more rooms; Stages A–C are shipped — regression fixes only.
+5. **GEN-1** / OpenRouter Pro / real-money payments — only with explicit authorization (deferred).
 
-See [ROADMAP.md](./ROADMAP.md) for statuses, [docs/MASTER_PLAN_STATUS.md](./docs/MASTER_PLAN_STATUS.md) for master-plan etapy, [docs/SPRINT_38_RELEASE_CANDIDATE_STATUS.md](./docs/SPRINT_38_RELEASE_CANDIDATE_STATUS.md) for Alpha RC historical truth, and [CHANGELOG.md](./CHANGELOG.md) for session history.
+See [docs/DOC_TRUTH_MAP.md](./docs/DOC_TRUTH_MAP.md), [ROADMAP.md](./ROADMAP.md), [docs/MASTER_PLAN_STATUS.md](./docs/MASTER_PLAN_STATUS.md) (historical etapy), and [CHANGELOG.md](./CHANGELOG.md).
 
 ## 5. Documentation map
 
 - [docs/REPO_STATUS_CURRENT.md](./docs/REPO_STATUS_CURRENT.md) — **canonical HEAD / CI / milestones**.
-- [docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md](./docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md) — natural-language agency plan + Cellar slice.
+- [docs/DOC_TRUTH_MAP.md](./docs/DOC_TRUTH_MAP.md) — living vs historical docs + mandatory screenshot gates.
+- [docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md](./docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md) — agency architecture (room expansion **FROZEN**).
 - [DECISIONS.md](./DECISIONS.md) - D1–D39+.
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) - runtime, boundaries, transaction flow.
 - [docs/ENGINE.md](./docs/ENGINE.md) - game rules and modeled limits.

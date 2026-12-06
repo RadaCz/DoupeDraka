@@ -18,9 +18,10 @@ Act as game director + gameplay/backend/frontend engineer + UX + QA: ship **veri
 3. `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md` — priorities  
 4. `docs/NIGHTLY_AGENT_PROMPT.md` — full operating prompt (canonical; **CI-event orchestration**)  
 5. `docs/REPO_STATUS_CURRENT.md` — project truth (verify vs code)  
-6. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` — free-text agency roadmap  
-7. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` — env/CI/Railway safety  
-8. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg` (P4 redesign)
+6. `docs/DOC_TRUTH_MAP.md` — living vs historical + **mandatory screenshot gates**  
+7. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` — free-text agency contract (room expansion **FROZEN**)  
+8. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` — env/CI/Railway safety  
+9. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg` (P4 redesign)
 
 If docs disagree with code or GitHub, **believe code + CI**, then fix only the relevant doc.
 
@@ -48,6 +49,7 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 - One reviewable vertical slice = one commit; CI fix = separate commit. No force push / hard reset / clean / stash-as-cleanup.
 - Max **2** CI repair commits per change line; then stop + report.
 - Do not clobber dirty `docs/pr-screenshots/**` unless `CI=true` or `E2E_WRITE_PR_SCREENSHOTS=1`.
+- Every UI change: **open and inspect** `docs/product-reality-check-screenshots/` + relevant `docs/pr-screenshots/**` (+ fantasy target). Markdown paths alone are not enough.
 - Playwright ≠ Telegram WebView. Never claim physical WebView PASS from Chromium.
 - Engine owns mechanics; AI proposes intent only. No second action engine / memory store / GEN-1.
 - Preserve Lite free + Normal billing contract. Rejected/clarification must not mutate world/RNG/resources.
@@ -68,12 +70,12 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 ## Product order (player value) — canonical
 
-**Sole lead = Alpha 1.0.** Do **not** expand Open Intent into more rooms for coverage.
+**Sole lead = friends-ready Closed Alpha 1.0 RC.** Do **not** expand Open Intent into more rooms. Do **not** start new systems/locations.
 
-1. **MAIN — Alpha 1.0** — continuous Mini App Chapter One (create → Cellar → explore/talk/intent → lasting decisions → combat → important Ch1 locations → save/reload → Bell Warden → meaningful end). No API journey faking. Reuse existing systems. Defeat = clear non-permanent setback with return path.  
-2. **Closed alpha playtest readiness** (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`) → Normal DM monetization (Lite free unchanged). Playwright ≠ Telegram WebView.  
-3. **Fantasy visual polish** from `design/visual-reference/play-screen-fantasy-target.jpg` — only as Alpha-path blockers.
+1. **MAIN — Closed playtest readiness** — WebView Android+iOS + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`) → invites (Lite free) → Normal DM monetization. Playwright ≠ Telegram WebView.  
+2. **Fantasy visual polish** from `design/visual-reference/play-screen-fantasy-target.jpg` — only friends-feel / Alpha-path blockers.  
+3. Chapter One Mini App Stages A–C **DONE** on `main` — regression fixes only.
 
 Already shipped (do not reopen without regression): Combat ↔ exploration; Bandit/altar aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
 
-Success metric: each run one **verified** step toward a finishable Chapter One players want to return to — hratelnost first, then continuity, then presentation.
+Success metric: each run one **verified** step toward a friends-ready closed alpha — human gates and honest feel first; no more room-coverage work.

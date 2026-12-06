@@ -1,8 +1,9 @@
 # Nightly development backlog — Doupě Draka
 
 **Purpose:** Long-lived, player-value backlog for autonomous nightly agents.  
-**Authority:** Verified against code + docs on 2026-12-05. Stale sprint docs are historical only.  
-**Do not** re-list shipped systems as work. Update this file when reality changes.
+**Authority:** Verified against code + docs on 2026-12-06. Stale sprint docs are historical only — see [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).  
+**Do not** re-list shipped systems as work. Update this file when reality changes.  
+**UI gate:** every UI change must **open** images in `docs/product-reality-check-screenshots/` + relevant `docs/pr-screenshots/**`.
 
 **Baseline tip (main):** `48bfe37` (PR #49 merge) — merge CI [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) **GREEN**  
 **Nightly branch:** `agent/nightly-development`  
@@ -54,8 +55,8 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | #318 green @ `d660330`. Tip `e78e381` (playtest-7 screenshot path guard) CI #319 not assumed green at writing. |
-| **Missing player experience** | Confidence that what is on `main` is playable without silent E2E breakage. |
+| **Current state** | **Met for merge:** `main` @ `48bfe37` CI [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) green. Nightly tip last verified green: `091afaa` ([#47645493147](https://github.com/RadaCz/DoupeDraka/actions/runs/47645493147)) — always re-check STATE. |
+| **Missing player experience** | Ongoing confidence that tip/`main` stay playable without silent E2E breakage. |
 | **Dependencies** | None |
 | **Size** | S (ops / wait / fix only if red) |
 | **Acceptance** | GitHub Actions conclusion `success` for tip SHA; all matrix jobs (`backend`, `backend-slow`, `backend-postgres`, `frontend`, `docker-alembic`, `e2e` × critical/regression/responsive/visual/extended) success or expected skip only. |
@@ -196,34 +197,34 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **Plan + first Play slice shipped locally** — `design/FANTASY_PLAY_VISUAL_SYSTEM.md` + `--fantasy-*` tokens in `theme-dark.css`; Play chrome / illustration / parchment Scene Context / composer / play-active bottom nav. Screenshots `docs/pr-screenshots/play-fantasy-visual/` @ 320/375/430. **CI pending on tip.** |
-| **Missing player experience** | Same language on Combat / Character; denser ScenePackage polish; real location art later (P2-3). |
-| **Dependencies** | Prefer after P1-4 (**DONE**); parallel OK with NPC continuity |
-| **Size** | S (plan doc + CSS variable map) then M slices |
-| **Acceptance** | Short plan naming: (1) atmosphere wash / parchment panels vs chrome, (2) display + body type pairing, (3) HP/risk hierarchy, (4) first Play-screen slice scope at 375px; no second design system. **Met locally; mark DONE after tip CI green.** |
-| **Concrete next visual slice** | P2-1 polish (overflow/clipping denser packages) or P2-2 Combat restyle onto same tokens. |
-| **Test layer** | Doc + `playFantasyChrome.test.tsx` + `play-fantasy-visual-slice.spec.ts` |
+| **Current state** | **DONE** on `main` — `design/FANTASY_PLAY_VISUAL_SYSTEM.md` + `--fantasy-*` tokens; Play chrome shipped; screenshots `docs/pr-screenshots/play-fantasy-visual/`. |
+| **Missing player experience** | Friends-feel polish only as RC blockers (see P2-1); real location art later (P2-3). |
+| **Dependencies** | — |
+| **Size** | — |
+| **Acceptance** | Plan + first Play slice **Met**. |
+| **Concrete next visual slice** | Only Alpha-path feel blockers — open target JPG + pr-screenshots before claiming done. |
+| **Test layer** | Doc + `playFantasyChrome.test.tsx` + visual/responsive E2E |
 
 ### P2-1 — Play screen hierarchy (320–430 px) vs fantasy target
 
 | Field | Value |
 |-------|--------|
-| **Current state** | First hierarchy slice present (hero/HP/location + parchment place→threat→objective + illustration band). Further polish vs reference still open. |
+| **Current state** | Hierarchy + RC Scene/chip polish CI-green on nightly tip `091afaa`; further friends-feel polish may remain. |
 | **Missing player experience** | Instant read under denser ScenePackages; illustration quality beyond CSS seal. |
-| **Dependencies** | P2-0 plan (**shipped**) |
-| **Size** | M |
-| **Acceptance** | Responsive E2E + screenshots at 320/375/430; no layout overflow; Playwright only — Telegram WebView still manual. |
+| **Dependencies** | P2-0 (**DONE**) |
+| **Size** | M (blocker-only) |
+| **Acceptance** | Responsive E2E + screenshots at 320/375/430; agents **open** PNGs; Telegram WebView still manual. |
 | **Test layer** | E2E visual/responsive |
 
 ### P2-2 — Combat / Character screen visual slices
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Combat deck and character sheet functional; not yet restyled to fantasy target as one system. |
-| **Missing player experience** | Combat and sheet feel like the same fantasy product as Play. |
-| **Dependencies** | P2-0 / P2-1 |
-| **Size** | M each |
-| **Acceptance** | One vertical visual slice per screen with before/after Playwright shots; no gameplay regression. |
+| **Current state** | **First chrome slice DONE** (`fantasy-combat-character/` screenshots). Further feel polish only if it blocks closed alpha. |
+| **Missing player experience** | Optional denser parity with fantasy target — not a room-expansion track. |
+| **Dependencies** | P2-0 |
+| **Size** | M (blocker-only) |
+| **Acceptance** | Screenshots opened + no gameplay regression; Playwright ≠ WebView. |
 | **Test layer** | Visual E2E + existing combat/character specs |
 
 ### P2-3 — Location illustration quality (existing assets first)
@@ -256,22 +257,22 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **MAIN TASK nearly CI-complete.** Stages A–C **DONE** @ `f150683` (CI green). Continuous Mini App path to Caldus ending verified. Control docs aligned to Alpha sole lead. |
-| **Missing player experience** | Human Telegram WebView + Railway SHA before closed invites; optional Overview fallen banner polish shipping with this tip. |
-| **Dependencies** | Green tip CI; reuse existing resolvers only |
-| **Size** | L (chained UI stages) |
-| **Acceptance** | Create → chapter end → consequences via Mini App; Stage A–C **CI green** @ `f150683`. Playtest notes: `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`. |
+| **Current state** | **DONE on `main` @ `48bfe37`.** Stages A–C + `chapter-one-complete-ui` critical gate green on merge CI. |
+| **Missing player experience** | Human Telegram WebView + Railway SHA before closed invites (see P3-2). |
+| **Dependencies** | — |
+| **Size** | — |
+| **Acceptance** | Create → chapter end → consequences via Mini App — **Met** (automated). Playtest notes: `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`. |
 | **Test layer** | `chapter-one-complete-ui.spec.ts` (critical) + alpha Stage A/B/C specs (regression) + human playtest |
 
 ### P3-2 — Closed alpha readiness pack
 
 | Field | Value |
 |-------|--------|
-| **Current state** | `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md` drafted after Stage C local PASS. Railway SHA unverified; device QA open. |
+| **Current state** | **MAIN TASK.** Notes drafted; merge CI green. Railway SHA unverified; Android/iOS WebView **NOT TESTED**. |
 | **Missing player experience** | Invite 10–15 players on Lite with known-good build after WebView smoke. |
-| **Dependencies** | P3-1, Railway SHA confirm (ops), WebView PASS |
-| **Size** | M (ops + docs) |
-| **Acceptance** | Checklist: green CI SHA = Railway runtime SHA; Lite default; onboarding guide current; known issues listed. |
+| **Dependencies** | P3-1 (**DONE**), Railway SHA confirm (ops), WebView PASS |
+| **Size** | M (ops + human; agents prep honesty only) |
+| **Acceptance** | Checklist: green CI SHA = Railway runtime SHA; Lite default; known issues listed; Android + iOS rows filled. |
 | **Test layer** | Ops + CI + human |
 
 ### P3-3 — Normal DM monetization (after closed alpha)
@@ -293,5 +294,6 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 - Second action engine or memory store
 - Automatic merge to `main` or production deploy
 - Billing settlement 37.4
+- Further Open Intent **rooms** / new locations / new systems for coverage
 - Rewriting dirty `docs/pr-screenshots/**` from local Windows locks
-- “Documentation-only” nights with no player-facing delta
+- Busywork doc rewrites that do not remove contradictions or update living truth — **exception:** owner-requested hygiene / truth-map alignment (this backlog + STATE + REPO_STATUS)

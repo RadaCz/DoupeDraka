@@ -1,11 +1,14 @@
 # PRODUCT REALITY CHECK — Doupě Draka
 
+> **HISTORICAL audit (2026-11-13).** Do **not** treat HEAD/CI/verdicts below as current product truth. Prefer [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) + [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) + [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).  
+> **Living visual gate:** the folder `docs/product-reality-check-screenshots/` remains a **MANDATORY** baseline for UI work — agents must open the images on every UI change (alongside `docs/pr-screenshots/`).
+
 **Datum:** 2026-11-13  
 **Baseline Git:** `clean-main` @ `8dc78d1` (zadání) · **aktuální HEAD:** `38aa768` (E2E harness checkpoint) · **pracovní strom:** dirty (P1/P2 + BW helper/spec změny + audit artefakty) — vše zahrnuto, nic necommitnuto.  
 **Metoda:** dokumenty + kód + izolovaná temp SQLite (`…/doupedraka-product-audit-6370610a`) + živé screenshoty 390×844.  
 **Screenshoty:** `docs/product-reality-check-screenshots/` (reálný Vite+API běh, Telegram `initData` mock). Full JSON state dumps (`_*.json`) were removed from the repo — regenerate locally if needed for debug only.
 
-**Verdikt:** Nový hráč dnes dostane **skutečnou mobilní Mini App s RPG shell** (Přehled → Hra s combat deckem → Postava → Více), ne holý chatbot. Kapitola 1 (zvon → vault → Bell Warden) je v enginu hotová, ale **první session je chip-driven hybrid** s anglickými systémovými hláškami a volným textem, který často selže. Closed beta **není** připravená.
+**Verdikt (historical):** Nový hráč tehdy dostal **mobilní Mini App s RPG shell**; closed beta **nebyla** připravená. For 2026-12 RC status see Closed Alpha notes (automated Mini App green; human WebView + Railway still open).
 
 ---
 

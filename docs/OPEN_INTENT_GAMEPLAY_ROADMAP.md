@@ -1,6 +1,8 @@
 # Open Intent Gameplay Roadmap
 
-**Datum:** 2026-12-05  
+> **FROZEN / HISTORICAL for priority — not the sole lead.** Architecture contract below remains valid. Cellar→River location coverage is **DONE**; **do not** expand Open Intent into more rooms. Current product lead = friends-ready Closed Alpha RC (WebView + Railway SHA + feel blockers). See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) + [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md).
+
+**Datum:** 2026-12-05 (banner aligned 2026-12-06)  
 **Produktový cíl:** Doupě Draka má přijímat přirozeně napsané záměry v češtině i angličtině a smysluplně je vyhodnocovat v existujícím deterministickém enginu.
 
 ## 1. Produktová teze
@@ -71,16 +73,16 @@ reprodukovatelný baseline.
 - zachovat existující `chapter-one-complete-ui` jako release gate;
 - zaznamenat přesné testované cesty, ne pouze počet zelených testů.
 
-**Stav (2026-12-05):** CI #312 @ `39bde6b` E2E **failed** (duplicate heading). **Local fix applied** in working tree (`adventure-scene-place` → non-heading; E2E uses `.play-immersive-place`). Full remote green **not yet verified**.
+**Stav (2026-12-06):** Historical CI #312 failure was fixed later; `main` @ `48bfe37` merge CI is **green**. Fáze 0 is **complete** for Alpha RC purposes.
 
-**Hotovo, když:** CI je zelené a první kapitolu lze otevřít bez API helperů.
+**Hotovo, když:** CI je zelené a první kapitolu lze otevřít bez API helperů — **met**.
 
 ### Fáze 1 — Open Intent vertical slice: Whispering Cellar
 
 **Nejvyšší priorita.** Jeden prostor, jeden objekt, několik skutečně odlišných
 záměrů.
 
-**Stav (2026-12-06):** Cellar **M1.3 ON MAIN**. **Phase 2 Bandit** (#322) + **Phase 3 Mara** (#326) + **Mara→river** (#327) **DONE**. Corridor/Market/Crypt/Vault/River Open Intent shipped on nightly. **Owner stop:** no further location Open Intent expansion for coverage. Canonical next: Alpha Stage C CI verify → closed human playtest (WebView + Railway SHA) → Normal monetization.
+**Stav (2026-12-06):** Cellar **M1.3 ON MAIN**. **Phase 2 Bandit** (#322) + **Phase 3 Mara** (#326) + **Mara→river** (#327) **DONE**. Corridor/Market/Crypt/Vault/River Open Intent shipped (also on `main` via PR #49). **Owner stop:** no further location Open Intent expansion for coverage. Canonical next: **Closed Alpha RC human gates** (WebView + Railway SHA) → invites → Normal monetization. Stage A–C Mini App **DONE**.
 
 Podporované formulace:
 
@@ -232,14 +234,9 @@ Interpretace nesmí obsahovat:
 
 ## 8. Nejbližší konkrétní sprint
 
-1. Opravit E2E regres z posledního Scene Context UI.
-2. Zmapovat pět cellar formulací na existující handlers a napsat acceptance testy.
-3. Doplnit pouze chybějící proposal metadata a aliases.
-4. Spustit stejný scénář v Lite a Normal režimu.
-5. Ověřit persistenci, reload a journal `resolution_json`.
-6. Teprve podle playtestu rozhodnout, zda je potřeba další interpreter logika.
+> **Superseded for nightly priority.** Cellar→River Open Intent + Stage A–C are shipped. Do not treat this section as the next agent task. Prefer [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md).
 
-**Definition of Done:** Hráč napíše vlastní český nebo anglický záměr ve Whispering
+**Historical Definition of Done (Cellar slice — met):** Hráč napíše vlastní český nebo anglický záměr ve Whispering
 Cellar, systém ho buď spojí s existující mechanikou a engine vrátí skutečný
 výsledek, nebo položí konkrétní doplňující otázku. Nikdy nesmí předstírat
 mechanický úspěch pouze pomocí narace.

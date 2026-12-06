@@ -72,10 +72,11 @@ player intent → interpretation → validation → engine → real outcome
 2. `docs/NIGHTLY_DEVELOPMENT_STATE.md`
 3. `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`
 4. `docs/REPO_STATUS_CURRENT.md` (verify vs code)
-5. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`
-6. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`
-7. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg`
-8. `.cursor/agents/nightly-game-dev.md`
+5. `docs/DOC_TRUTH_MAP.md` (living vs historical + **mandatory screenshot gates**)
+6. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` (architecture contract; room expansion **FROZEN**)
+7. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`
+8. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg`
+9. `.cursor/agents/nightly-game-dev.md`
 
 Then inspect **code**, not only docs.
 
@@ -93,14 +94,15 @@ Then inspect **code**, not only docs.
 10. No destructive git cleanup. Preserve `docs/pr-screenshots/**` unless CI/`E2E_WRITE_PR_SCREENSHOTS=1`.
 11. Playwright ≠ Telegram WebView.
 12. Never weaken assertions to greenwash CI.
+13. **UI visual gate:** for every UI change, **open and inspect** images under `docs/product-reality-check-screenshots/` and the relevant `docs/pr-screenshots/**` folder (+ fantasy target). Paths in markdown alone do not count (`docs/DOC_TRUTH_MAP.md`).
 
 ## Product order (after green tip) — canonical
 
-**Sole lead = Alpha 1.0.** Do **not** expand Open Intent into more rooms for coverage.
+**Sole lead = friends-ready Closed Alpha 1.0 RC.** Do **not** expand Open Intent into more rooms. Do **not** start new systems/locations.
 
-1. **MAIN — Alpha 1.0** — continuous Mini App Chapter One without API journey faking: create → Cellar → explore/talk/free-text → lasting decisions → combat → important Ch1 locations → save/reload → Bell Warden → meaningful chapter end. Reuse existing systems (bandit/altar aftermath, Mara/Caldus/Nib, Crypt/Vault/River, combat continuity, fantasy chrome). Defeat = clear non-permanent setback with return path + real consequences.
-2. **Closed alpha playtest readiness** (see `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`) — then **Normal DM monetization** (Lite free unchanged). Human Telegram WebView + Railway SHA remain manual gates (Playwright ≠ WebView).
-3. **Fantasy visual polish** from `design/visual-reference/play-screen-fantasy-target.jpg` — only as Alpha-path blockers, not a parallel track.
+1. **MAIN — Closed playtest readiness** — Android + iOS Telegram WebView + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`) → invites (Lite free) → **Normal DM monetization**. Playwright ≠ WebView.
+2. **Fantasy visual polish** from `design/visual-reference/play-screen-fantasy-target.jpg` — only friends-feel / Alpha-path blockers.
+3. Chapter One Mini App Stages A–C are **DONE** on `main` — fix regressions only; do not re-ship the journey as “new product.”
 
 **Already DONE (do not reopen without proven regression):** Combat ↔ exploration continuity; Bandit/altar moral aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (confirm tip CI in STATE).
 

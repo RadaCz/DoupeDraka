@@ -19,12 +19,12 @@ Handoff between autonomous development sessions. Keep concise. Update after mean
 4. Combat↔exploration continuity; bandit/altar moral aftermaths; Mara→River
 5. Lite free + Normal billing contract preserved
 
-## RC batch (nightly — CI pending on tip)
+## RC batch (nightly)
 
-1. Verified merge-commit CI on `48bfe37` (not only prior PR tip)
-2. Play UX: Scene Context min-height / no fade-amputated chips / location-keyed scenic CSS
+1. Verified merge-commit CI on `48bfe37` (not only prior PR tip) — **DONE**
+2. Play UX: Scene Context min-height / no fade-amputated chips / location-keyed scenic CSS — CI green via `091afaa`
 3. Responsive play-layout asserts + `docs/pr-screenshots/rc-responsive/` @ 320/375/430
-4. Docs honesty: REPO_STATUS / STATE / CLOSED_ALPHA / TELEGRAM_PHONE_QA
+4. Docs honesty: REPO_STATUS / STATE / CLOSED_ALPHA / TELEGRAM_PHONE_QA + [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) (living vs historical; mandatory screenshot gates)
 
 ## Highest-priority remaining work
 
