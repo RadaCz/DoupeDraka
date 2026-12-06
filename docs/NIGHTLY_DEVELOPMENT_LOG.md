@@ -1,3 +1,10 @@
+## 2026-12-06 — Wizard gathers bandit evidence and refuses (not the whole chapter)
+
+- Same Mini App wizard, after the vault is unlocked: market, bandit camp, shrine evidence, then she refuses the wounded bandit. Reload keeps the wizard, the vault unlock, the evidence, and the refusal.
+- Auth and character reads only. No API story fixtures. Reuses the existing bandit UI helper.
+- Proof: `e2e/alpha-chapter-ui-stage-cellar.spec.ts` bandit-refuse (local Playwright 1 passed, ~19s). Cellar phase budget is 720s. Playwright ≠ Telegram WebView. CI pending on this commit.
+- Next: show the ledger to Caldus, still not the captive or the Warden.
+
 ## 2026-12-06 — Wizard returns the bell and unlocks the vault (not the whole chapter)
 
 - Same Mini App wizard: after holding Nib's bell through a reload, she returns it to Caldus and hears about the Vault of Echoes. Reload keeps the wizard, the completed bell quest, and `vault_unlocked`. The bell is gone from the pack. Bandit camp, captive, and Warden are still ahead.

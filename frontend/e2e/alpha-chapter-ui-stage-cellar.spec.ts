@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen, waitForQuestFlag, type CharacterSnapshot } from './chapter-one-e2e-helpers.ts';
 import {
+  completeBanditEvidenceAndRefuseViaUi,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
   resumeAdventureAfterReload,
@@ -30,7 +31,7 @@ import {
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 test.describe.configure({ mode: 'serial' });
-test.setTimeout(300_000);
+test.setTimeout(420_000);
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'alpha-chapter-ui');
@@ -119,10 +120,10 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 });
 
 /**
- * Sequential slice: cellar, corridor, shrine, Nib's bell, return it, unlock the vault.
- * Not the bandit camp, the captive, or the Warden. Auth/state reads only. No API story fixtures.
+ * Sequential slice: cellar through the unlocked vault, then bandit evidence and a refusal.
+ * Not the captive or the Warden. Auth/state reads only. No API story fixtures.
  */
-test('Wizard: shrine bell returned and the vault unlocked, reload', async ({ page, request }) => {
+test('Wizard: vault unlocked, then bandit evidence refused, reload', async ({ page, request }) => {
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
@@ -265,7 +266,23 @@ test('Wizard: shrine bell returned and the vault unlocked, reload', async ({ pag
   expect(unlocked.quest_flags?.vault_unlocked).toBe(true);
   expect(inventoryHasShrineBell(unlocked)).toBe(false);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
-  await shot(page, 'wizard-vault-unlocked');
+
+  await completeBanditEvidenceAndRefuseViaUi(page, request, token, characterId!);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.bandit_shrine_evidence).toBeTruthy();
+  expect(state.quest_flags?.mc_refused_bandit).toBeTruthy();
+  expect(state.quest_flags?.vault_unlocked).toBe(true);
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  const refused = await fetchCharacterState(request, token, characterId!);
+  expect(refused.character_class).toBe('wizard');
+  expect(refused.quest_flags?.bandit_shrine_evidence).toBeTruthy();
+  expect(refused.quest_flags?.mc_refused_bandit).toBeTruthy();
+  expect(refused.quest_flags?.vault_unlocked).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-bandit-refuse');
 });
 
 function inventoryHasShrineBell(state: CharacterSnapshot): boolean {
