@@ -54,9 +54,21 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await expect(page.locator('[data-play-composition="scene-dominant"]')).toBeVisible();
     const illustration = page.getByTestId('play-scene-illustration');
     await expect(illustration).toBeVisible();
+    // Fresh fighter starts in Whispering Cellar — painted WebP, not SVG-only.
+    await expect(illustration).toHaveAttribute('data-has-photo', 'true');
+    await expect(page.getByTestId('play-scene-photo')).toHaveAttribute(
+      'src',
+      /\/locations\/whispering-cellar\.webp$/,
+    );
     const artBox = await illustration.boundingBox();
     expect(artBox, 'scene plate must be world-dominant, not a ~48px stub').toBeTruthy();
     expect(artBox!.height).toBeGreaterThanOrEqual(100);
+    // Typical phone heights: plate must read as a place (~140px+), not a decorative strip.
+    if (viewport.height >= 800) {
+      expect(artBox!.height).toBeGreaterThanOrEqual(140);
+    } else if (viewport.height >= 700) {
+      expect(artBox!.height).toBeGreaterThanOrEqual(120);
+    }
 
     await assertPlayStoryFillsMiddle(page);
     await assertComposerAboveBottomNav(page);

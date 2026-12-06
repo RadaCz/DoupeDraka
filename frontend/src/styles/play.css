@@ -369,8 +369,9 @@
 .play-scene-illustration {
   position: relative;
   flex: 1 1 auto;
-  min-height: clamp(120px, 28vh, 200px);
-  height: clamp(132px, 30vh, 220px);
+  /* Common phones: ~140–180px so the place reads as a dungeon, not a strip. */
+  min-height: clamp(140px, 28vh, 200px);
+  height: clamp(152px, 30vh, 220px);
   max-height: min(38vh, 240px);
   margin: 0;
   overflow: hidden;
@@ -380,6 +381,34 @@
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, #000 40%, transparent),
     0 10px 22px color-mix(in srgb, #000 38%, transparent);
+}
+
+.play-scene-illustration-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Keep sealed slab / hero object in frame on cover crops. */
+  object-position: center 40%;
+  pointer-events: none;
+}
+
+.play-scene-illustration.has-photo {
+  background: #0a1016;
+}
+
+.play-scene-illustration.has-photo .play-scene-illustration-wash,
+.play-scene-illustration.has-photo .play-scene-illustration-depth,
+.play-scene-illustration.has-photo .play-scene-silhouette {
+  display: none;
+}
+
+.play-scene-illustration.has-photo .play-scene-illustration-vignette {
+  background:
+    linear-gradient(180deg, transparent 35%, color-mix(in srgb, #000 72%, transparent) 100%),
+    radial-gradient(120% 80% at 50% 20%, transparent 40%, color-mix(in srgb, #000 45%, transparent) 100%);
+  opacity: 1;
 }
 
 .play-scene-dominant .play-scene-illustration {
@@ -1148,11 +1177,12 @@
     max-height: min(26dvh, 150px);
   }
 
+  /* Typical mobile widths: keep a readable painted plate (~140–180). Short-height rules below shrink further. */
   .play-scene-illustration,
   .game-screen.text-first.play-scene-dominant .play-scene-illustration {
-    min-height: 100px;
-    height: clamp(100px, 16vh, 128px);
-    max-height: min(24vh, 136px);
+    min-height: clamp(140px, 22vh, 180px);
+    height: clamp(148px, 24vh, 190px);
+    max-height: min(32vh, 200px);
   }
 
   .play-scene-silhouette {
@@ -1438,9 +1468,9 @@
   .play-scene-illustration,
   .game-screen.text-first.play-scene-dominant .play-scene-illustration {
     flex: 1 1 auto;
-    min-height: 108px;
-    height: clamp(108px, 20vh, 140px);
-    max-height: min(26vh, 148px);
+    min-height: 128px;
+    height: clamp(128px, 20vh, 156px);
+    max-height: min(26vh, 164px);
   }
 
   .play-scene-illustration-copy {
@@ -3518,9 +3548,19 @@
   .play-scene-illustration,
   .game-screen.text-first.play-scene-dominant .play-scene-illustration {
     flex: 0 0 auto;
-    min-height: 108px !important;
-    height: clamp(108px, 18vh, 132px) !important;
-    max-height: min(24vh, 140px) !important;
+    /* Telegram CSS ~664px tall: still a place, not a strip. */
+    min-height: 128px !important;
+    height: clamp(128px, 20vh, 156px) !important;
+    max-height: min(26vh, 164px) !important;
+  }
+
+  @media (max-height: 640px) {
+    .play-scene-illustration,
+    .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+      min-height: 100px !important;
+      height: clamp(100px, 22vh, 128px) !important;
+      max-height: min(28vh, 136px) !important;
+    }
   }
 
   .play-scene-dominant .game-play-story-peek,

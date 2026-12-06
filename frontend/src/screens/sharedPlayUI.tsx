@@ -550,7 +550,8 @@ export function ActionComposer(props: PlayScreenProps) {
     .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name));
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
   const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
-  // Local scene verbs first; travel next; generic survey/explore last (CORE_LOOP fallback only).
+  // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
+  // Context verbs (inspect/listen/NPC/quest) before travel; survey last. Free-text always separate.
   const chipsSorted = [...chipsRaw].sort((left, right) => {
     const leftExplore = isGenericExploreChip(left) ? 1 : 0;
     const rightExplore = isGenericExploreChip(right) ? 1 : 0;
@@ -558,6 +559,10 @@ export function ActionComposer(props: PlayScreenProps) {
     const leftTravel = isTravelChip(left) ? 1 : 0;
     const rightTravel = isTravelChip(right) ? 1 : 0;
     if (leftTravel !== rightTravel) return leftTravel - rightTravel;
+    // Bare map "Travel" opener after concrete scene/quest chips.
+    const leftMap = left.run === 'map' || left.key === 'travel' ? 1 : 0;
+    const rightMap = right.run === 'map' || right.key === 'travel' ? 1 : 0;
+    if (leftMap !== rightMap) return leftMap - rightMap;
     return 0;
   });
   // Keep all engine-curated scene/quest chips visible (Chapter One E2E + play).

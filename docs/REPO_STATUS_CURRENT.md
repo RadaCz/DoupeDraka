@@ -9,7 +9,7 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `b1f8fe8` — **PR #51 merge**: Complete RPG Experience #1 (Cellar scene-dominant) + CI repairs |
 | **Merge-commit CI** | [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) — **GREEN** 10/10 (tip `07cdf2d`) |
-| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — aligned with `main` after PR #51 |
+| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Cellar painted WebP on nightly (tip CI pending); `main` still PR #51 scene-dominant |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
