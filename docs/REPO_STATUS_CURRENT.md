@@ -9,7 +9,7 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `ba247ab` — **PR #52 merge**: Play world-stage Hra composition + E2E migration |
 | **Merge-commit CI** | [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) — **GREEN** (main @ `ba247ab`) |
-| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — tip `99beb52` (Caldus ending + Mara chapter coda) CI green |
+| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — last green `f8d0c3b` (captive pre-Pit); Nib post-chapter coda in flight |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |

@@ -65,6 +65,26 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == MARKET:
+        if flags.get("chapter_one_complete"):
+            if flags.get("nib_ledger_bargain_gold"):
+                return (
+                    "Nib's stall still glitters, but he flinches when you approach — "
+                    "hush gold from the ledger silence still cools the counter."
+                )
+            if flags.get("nib_ledger_bargain_resolved"):
+                return (
+                    "Market noise goes on. Nib sells charms under the quiet after the Vault, "
+                    "still measuring you for the ledger bargain he closed."
+                )
+            if flags.get("caldus_warden_victory_reported"):
+                return (
+                    "Market noise goes on; Nib hawks charms under the quiet after Caldus "
+                    "heard the Bell Warden fell."
+                )
+            return (
+                "Market noise goes on, but Nib keeps glancing toward the shrine — "
+                "news of the Vault silence has reached him."
+            )
         if flags.get("nib_ledger_bargain_resolved"):
             return (
                 "Nib's stall still glitters with mismatched charms, "

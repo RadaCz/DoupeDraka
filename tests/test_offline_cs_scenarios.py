@@ -134,6 +134,26 @@ def test_czech_nib_closed_bell_affair_not_english():
     assert "koupit" not in text.lower()
 
 
+def test_czech_nib_chapter_coda_ledger_hush_not_english():
+    context = _cs(
+        action="promluvit s Nibem",
+        location="The Goblin Market",
+        events=(
+            "Nib's claws fidget over his charms. Word reached the market that Caldus already knows "
+            "the Bell Warden fell.",
+            "He still flinches when you near the counter — the hush gold he paid for ledger silence "
+            "has not warmed.",
+        ),
+        scene_kind="talk",
+        scene_dossier={"npcs_present": [{"id": "nib", "name": "Nib", "relationship_to_hero": "Wary"}]},
+    )
+    text = narrate_offline(context)
+    assert "hush gold" not in text.lower()
+    assert "ledger silence" not in text.lower()
+    assert "nib" in text.lower()
+    assert any(word in text.lower() for word in ("ledger", "tich", "trh", "stráž"))
+
+
 def test_czech_caldus_vault_open_does_not_claim_bell_missing():
     context = _cs(
         action="promluvit s Caldusem",

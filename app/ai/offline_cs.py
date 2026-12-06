@@ -92,6 +92,22 @@ def narrate_offline_cs(context: NarrationContext) -> str:
     ):
         return breath_pause_prose(context, language="cs")
     # Fact-locked NPC outcomes must win over variety talk (avoids English leaks + wrong shopping beats).
+    if "hush gold he paid for ledger silence" in facts or (
+        "ledger potion discount" in facts and "nib" in facts
+    ):
+        return choose((
+            "Nib se stále stahuje — tiché zlato za ledger mu nepřišlo vhod, ani po pádu Strážce.",
+            "Kupec Nib si pamatuje ledgerovou smlouvu. Trh o tom nemluví nahlas, ale on ano.",
+            "Nib měří každý tvůj krok. Obchod s ledgerem mu zůstal v drápech.",
+        ))
+    if "word reached the market that caldus already knows" in facts or (
+        "vault's silence reached even this stall" in facts
+    ):
+        return choose((
+            "Nib už ví, že ticho z Komnaty ozvěn došlo i na trh — Caldus čeká na zprávu o Strážci.",
+            "Na trhu se šeptá o pádu Strážce zvonu. Nib se dívá směrem ke svatyni.",
+            "Nib přejíždí drápy po amuletech. Zpráva o jámě došla i sem.",
+        ))
     if "shrine bell affair is closed" in facts or (
         "keeps his distance" in facts and "nib" in facts
     ):

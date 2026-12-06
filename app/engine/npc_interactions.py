@@ -164,6 +164,81 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
     return lines
 
 
+def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
+    """Post–Chapter One Nib talk: ledger bargain + moral path using existing flags only."""
+    lines: list[str] = []
+    if flags.get(FLAG_CALDUS_WARDEN_REPORT):
+        lines.append(
+            "Nib's claws fidget over his charms. Word reached the market that Caldus already knows "
+            "the Bell Warden fell."
+        )
+    else:
+        lines.append(
+            "Nib glances toward the shrine road. The Vault's silence reached even this stall — "
+            "Caldus still waits to hear how the Bell Warden fell."
+        )
+
+    if flags.get("nib_ledger_bargain_gold"):
+        lines.append(
+            "He still flinches when you near the counter — the hush gold he paid for ledger silence "
+            "has not warmed."
+        )
+    elif flags.get("nib_ledger_bargain_discount"):
+        if flags.get("nib_ledger_discount_consumed") or not flags.get(
+            "nib_ledger_discount_available"
+        ):
+            lines.append(
+                "He mutters that the ledger potion discount is spent — and that fence-lines stay closed."
+            )
+        else:
+            lines.append(
+                "He scowls that your ledger potion discount still stands — "
+                "buy a healing potion if you mean to collect."
+            )
+    elif flags.get("nib_ledger_bargain_resolved"):
+        lines.append(
+            "He reminds you the ledger bargain is closed — he will not reopen fence talk."
+        )
+    elif flags.get("bandit_shrine_evidence"):
+        lines.append(
+            "He eyes your pack warily — shrine-goods proof from the bandit camp still hangs over "
+            "this stall, even with the Warden gone."
+        )
+    else:
+        lines.append(
+            "The shrine bell affair is closed for him, yet he still measures every traveler who "
+            "walked the Vault path."
+        )
+
+    if flags.get("mc_freed_prisoner"):
+        lines.append(
+            "Market gossip says a freed vault scribe fled past the stalls — "
+            "Nib hates witnesses more than bells."
+        )
+    elif flags.get("mc_abandoned_prisoner"):
+        lines.append(
+            "He shrugs at vault-chain rumors: abandoned prisoners are not his brass, "
+            "so long as the Warden stays quiet."
+        )
+    elif flags.get("mc_helped_bandit"):
+        lines.append(
+            "He still remembers the camp mercy rumor — potion surcharges ended with the chapter, "
+            "but trust has not returned."
+        )
+    elif flags.get("mc_refused_bandit"):
+        if flags.get("mc_bandit_refuse_iou_collected"):
+            lines.append(
+                "He still flinches at the hush gold he paid for that bloodstained IOU — "
+                "the chapter ending did not buy him peace."
+            )
+        else:
+            lines.append(
+                "Hard justice from the bandit camp still cools his greeting, even with the Warden gone."
+            )
+
+    return lines
+
+
 def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
     """Post–Chapter One Mara talk: Warden aftermath + prior waterway/moral path (existing flags)."""
     from .discoveries import FLAG_RIVER_CHAIN_SECURED, FLAG_RIVER_CHAIN_SLIPPED
@@ -504,6 +579,13 @@ def resolve_npc_talk(
         bargain = try_nib_ledger_bargain(character, action)
         if bargain is not None:
             return bargain
+        if flags.get("chapter_one_complete"):
+            return TurnResult(
+                action,
+                _nib_chapter_coda_lines(flags),
+                False,
+                costs_adventure_mana=False,
+            )
         carries_ledger = any(
             "shrine goods ledger" in item.casefold() for item in character.inventory
         )

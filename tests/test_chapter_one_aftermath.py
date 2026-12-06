@@ -105,3 +105,82 @@ def test_shrine_chip_and_atmosphere_for_warden_report():
     hero.quest_flags[FLAG_CALDUS_WARDEN_REPORT] = True
     ids_after = {s["interaction_id"] for s in build_scene_package(hero)["ui_suggestions"]}
     assert "shrine.report_warden_victory" not in ids_after
+
+
+def _market_after_victory(**extra_flags):
+    game = GameEngine(random.Random(17))
+    hero = game.create_character(1, "Fence", "human", "rogue")
+    hero.location = "The Goblin Market"
+    hero.quest_flags = {
+        "bell_quest_complete": True,
+        "vault_unlocked": True,
+        "chapter_one_complete": True,
+        **extra_flags,
+    }
+    return game, hero
+
+
+def test_nib_chapter_coda_echoes_ledger_hush_and_freed_scribe():
+    game, hero = _market_after_victory(
+        caldus_warden_victory_reported=True,
+        nib_ledger_bargain_resolved=True,
+        nib_ledger_bargain_gold=True,
+        mc_freed_prisoner=True,
+    )
+    talk, _ = game.resolve_action(hero, "talk to Nib", None)
+    assert talk is not None
+    assert not talk.state_changed
+    joined = " ".join(talk.events).casefold()
+    assert "caldus" in joined and "warden" in joined
+    assert "hush gold" in joined and "ledger" in joined
+    assert "scribe" in joined or "witness" in joined
+    assert "shrine bell affair is closed" not in joined
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "hush" in facts or "ledger" in facts
+    assert "scribe" in facts or "witness" in facts
+    atmosphere = location_arrival_atmosphere(hero)
+    assert "hush gold" in atmosphere.casefold() or "ledger" in atmosphere.casefold()
+
+    again, _ = game.resolve_action(hero, "talk to Nib", None)
+    assert not again.state_changed
+    assert "hush gold" in " ".join(again.events).casefold()
+
+
+def test_nib_chapter_coda_echoes_discount_and_abandoned_prisoner():
+    game, hero = _market_after_victory(
+        nib_ledger_bargain_resolved=True,
+        nib_ledger_bargain_discount=True,
+        nib_ledger_discount_consumed=True,
+        mc_abandoned_prisoner=True,
+    )
+    talk, _ = game.resolve_action(hero, "talk to Nib", None)
+    joined = " ".join(talk.events).casefold()
+    assert "caldus still waits" in joined or "warden fell" in joined
+    assert "discount" in joined and ("spent" in joined or "closed" in joined)
+    assert "abandoned" in joined or "chain" in joined
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "discount" in facts or "ledger" in facts
+    assert "abandoned" in facts or "chain" in facts
+
+
+def test_nib_chapter_coda_persists_after_reload():
+    from dataclasses import asdict
+
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.equipment import load_character_state
+
+    game, hero = _market_after_victory(
+        caldus_warden_victory_reported=True,
+        nib_ledger_bargain_resolved=True,
+        nib_ledger_bargain_gold=True,
+        mc_helped_bandit=True,
+    )
+    first, _ = game.resolve_action(hero, "talk to Nib", None)
+    restored = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
+    again, _ = game.resolve_action(restored, "talk to Nib", None)
+    assert "hush gold" in " ".join(first.events).casefold()
+    assert "hush gold" in " ".join(again.events).casefold()
+    assert restored.quest_flags.get("nib_ledger_bargain_gold")
+    assert not again.state_changed

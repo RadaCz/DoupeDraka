@@ -1297,10 +1297,33 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "The Shrine goods ledger still waits for Caldus at the Shrine of the Forgotten."
             )
-        if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
-            facts.append(
-                "Caldus at the Shrine of the Forgotten still waits to hear how the Bell Warden fell."
-            )
+        if flags.get("chapter_one_complete"):
+            if flags.get("caldus_warden_victory_reported"):
+                facts.append(
+                    "Nib already heard that Caldus knows the Bell Warden fell — "
+                    "a deeper rhythm still waits beyond this chapter."
+                )
+            else:
+                facts.append(
+                    "Nib keeps glancing toward the shrine — Caldus still waits to hear how the Bell Warden fell."
+                )
+            if flags.get("mc_freed_prisoner"):
+                facts.append(
+                    "Market gossip says a freed vault scribe fled past Nib's stalls — he hates witnesses."
+                )
+            elif flags.get("mc_abandoned_prisoner"):
+                facts.append(
+                    "Nib shrugs at vault-chain rumors: abandoned prisoners are not his brass."
+                )
+            elif flags.get("mc_helped_bandit"):
+                facts.append(
+                    "Nib still remembers the camp mercy rumor, though potion surcharges ended with the chapter."
+                )
+            elif flags.get("mc_refused_bandit") and flags.get("mc_bandit_refuse_iou_collected"):
+                facts.append(
+                    "Nib still flinches at the hush gold he paid for the bloodstained IOU — "
+                    "the chapter ending did not buy him peace."
+                )
         elif flags.get("caldus_warden_victory_reported"):
             facts.append(
                 "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
