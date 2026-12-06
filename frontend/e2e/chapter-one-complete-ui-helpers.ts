@@ -479,17 +479,20 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     state = await fetchCharacterState(request, token, characterId);
   }
 
+  let dismissedDefeatChrome = false;
   await dismissTurnMomentIfPresent(page);
   const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
   if (await revive.isVisible().catch(() => false)) {
     await revive.click();
     await waitForUiActionSettled(page);
+    dismissedDefeatChrome = true;
   }
   await dismissTurnMomentIfPresent(page);
   const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueAdventure.isVisible().catch(() => false)) {
     await continueAdventure.click();
     await waitForUiActionSettled(page);
+    dismissedDefeatChrome = true;
   }
   await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 15_000 });
 
@@ -500,6 +503,7 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     if (await reviveAgain.isVisible().catch(() => false)) {
       await reviveAgain.click();
       await waitForUiActionSettled(page);
+      dismissedDefeatChrome = true;
     }
     await expect.poll(async () => {
       const probe = await fetchCharacterState(request, token, characterId);
@@ -508,13 +512,9 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     state = await fetchCharacterState(request, token, characterId);
   }
 
-  // After Bell Warden defeat/respawn, remount Play from API so React character/busy
-  // match server state — stale closures were arming 120s stream waiters with no POST.
-  if (
-    !state.in_combat
-    && (state.hp ?? 0) > 0
-    && ((state.hp ?? 0) < (state.max_hp ?? 1) || isMvpCombatDefeatRecovery(state))
-  ) {
+  // Remount only after Defeat/Continue chrome — not on every low-HP recover (that burned
+  // Bell Warden attempts in tip 63a5437). Stale takeAction after MVP respawn is the hang risk.
+  if (dismissedDefeatChrome || isMvpCombatDefeatRecovery(state)) {
     state = await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId);
   } else {
     await syncPlayScreen(page);
@@ -532,10 +532,6 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     if (clickedShort) {
       state = await fetchCharacterState(request, token, characterId);
     } else if (await page.locator('.suggested-actions-row button').filter({ hasText: SHORT_REST }).first().isVisible().catch(() => false)) {
-      await submitAdventureAction(page, 'take a short rest');
-      state = await fetchCharacterState(request, token, characterId);
-    } else {
-      // Product may hide rest chips briefly after remount — still heal via free text.
       await submitAdventureAction(page, 'take a short rest');
       state = await fetchCharacterState(request, token, characterId);
     }
@@ -556,6 +552,12 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     );
     if (!clickedLong) {
       await submitAdventureAction(page, 'rest');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    // MVP respawn often needs a guaranteed hub long rest before re-facing the Warden.
+    if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
+      await submitAdventureAction(page, 'rest');
+      state = await fetchCharacterState(request, token, characterId);
     }
   }
   await syncPlayScreen(page);
