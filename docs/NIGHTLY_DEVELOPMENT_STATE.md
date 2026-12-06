@@ -82,6 +82,12 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 | Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha / send invites | Human (invite ops) |
 | Railway runtime SHA unverified | Confirm build players receive matches intended deploy SHA | Human (invite ops) |
 
+## Architecture assessment (2026-12-06 call)
+
+Strategic review of **test layers and structural honesty** — conclusions + reasoning (backend strength, frontend/E2E adequacy, contract gates, castable-spell UI split, GEN-1 deferral). Full text: [`ARCHITECTURE_ASSESSMENT.md`](ARCHITECTURE_ASSESSMENT.md).
+
+**Snapshot:** Backend strongest (HTTP + DB reload tests). Frontend/E2E adequate; tip @ `0de9cf7`+ includes market sell API reload + `CombatActionDeck` cast-string tests; residual gap = Tools/Character cast → `onCastAction` integration. Playwright market sell uses API poll + reload. Contract gates useful but duplicate-maintained specs. **GEN-1:** wait for green merge + class balance.
+
 ## Friends-play blind spots (tracked — 2026-12-06 hygiene audit)
 
 **Decision log:** [`DECISIONS.md`](../DECISIONS.md) **D43** (playability vs freeze; WebView invite-only). NFT/shard deferred vision below. Run log: append [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md).

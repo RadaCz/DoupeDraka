@@ -67,6 +67,7 @@ Also living (update when touching that area):
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Session history |
 | [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md) | Append-only nightly run log |
 | [`LOCATION_ART_BRIEFS.md`](LOCATION_ART_BRIEFS.md) | Chapter One missing location plate commission pack (style: `whispering-cellar.webp`) |
+| [`ARCHITECTURE_ASSESSMENT.md`](ARCHITECTURE_ASSESSMENT.md) | 2026-12-06 test-layer / structural honesty assessment (STATE § Architecture assessment) |
 
 **Hierarchy (avoid five “current” statuses):** STATE tip + CI → REPO_STATUS → this map → ROADMAP / LEDGER / MASTER_PLAN (pointers only). Do not invent a sixth status doc.
 
