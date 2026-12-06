@@ -1,3 +1,21 @@
+## 2026-12-06 — Vault Open Intent green + River Open Intent shipping
+
+### Gate
+- Tip `cc28baa` CI [#47634078023](https://github.com/RadaCz/DoupeDraka/actions/runs/47634078023) — **all jobs success**. Vault Open Intent **DONE**.
+- Repair: EN E2E switched from flaky echo-shard crypt short-path to abandon-prisoner (same hazard gate as CS free). Echo-shard remains pytest-covered.
+
+### Player value (shipping)
+- Underground River free text (CS/EN): inspect broken ferry chain → secure / balance / echo-shard crossing → crypt travel → existing discoveries / waterway_arc handlers.
+- Ambiguous / premature river phrasing clarifies without mutation.
+
+### Proof
+- `tests/test_open_intent_river.py`
+- `frontend/e2e/river-open-intent.spec.ts` (regression)
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After tip green → Alpha chapter UI honesty checklist or Shrine Open Intent / visual polish.
+
 ## 2026-12-06 — Crypt Open Intent green + Vault Open Intent shipping
 
 ### Gate

@@ -16,6 +16,7 @@ from .impossible import is_clearly_impossible
 from .market_open_intent import market_open_intent_proposal
 from .models import StructuredActionProposal
 from .npc_open_intent import npc_open_intent_proposal
+from .river_open_intent import river_open_intent_proposal
 from .vault_open_intent import vault_open_intent_proposal
 
 _CLARIFY_MULTI_EN = "Which do you mean: {labels}?"
@@ -199,6 +200,11 @@ def lite_interpret(
     crypt = crypt_open_intent_proposal(text, package, language=language)
     if crypt:
         return crypt
+
+    # Underground River open-intent: ferry chain / crossing / crypt travel.
+    river = river_open_intent_proposal(text, package, language=language)
+    if river:
+        return river
 
     # Vault of Echoes open-intent: prisoner mercy / echo shard on bells.
     vault = vault_open_intent_proposal(text, package, language=language)

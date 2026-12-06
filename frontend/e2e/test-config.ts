@@ -39,4 +39,5 @@ export const E2E_TELEGRAM_ID = {
   marketOpenIntent: 779_900_000,
   cryptOpenIntent: 780_000_000,
   vaultOpenIntent: 780_100_000,
+  riverOpenIntent: 780_200_000,
 } as const;
