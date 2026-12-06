@@ -88,9 +88,34 @@ describe('combatActions', () => {
     expect(sprint?.icon).toBe('sprint');
   });
 
-  it('orders tactics advance, step back, sprint, disengage', () => {
+  it('orders tactics advance, step back, sprint, disengage, defend', () => {
     const ids = buildCombatActionDeck(fighter, spells, t).tactics.map(a => a.id);
-    expect(ids.slice(0, 4)).toEqual(['advance', 'step_back', 'sprint', 'disengage']);
+    expect(ids.slice(0, 5)).toEqual(['advance', 'step_back', 'sprint', 'disengage', 'defend']);
+  });
+
+  it('puts flee on the main combat row', () => {
+    const deck = buildCombatActionDeck(fighter, spells, t);
+    expect(deck.main.map(a => a.id)).toEqual(['attack', 'abilities', 'items', 'flee']);
+    expect(deck.tactics.some(a => a.id === 'flee')).toBe(false);
+  });
+
+  it('labels Destroy Undead for level 5+ cleric against undead', () => {
+    const cleric = {
+      ...fighter,
+      character_class: 'cleric',
+      level: 5,
+      channel_divinity_available: true,
+      destroy_undead_available: true,
+      combatant: { name: 'Skeleton', hp: 10, max_hp: 13, armor_class: 13 },
+    };
+    const turn = buildCombatActionDeck(cleric, spells, t).abilityActions.find(a => a.id === 'turn_undead');
+    expect(turn?.label).toBe('Destroy Undead');
+    expect(turn?.action).toBe('turn undead');
+  });
+
+  it('uses explicit combat target in attack action', () => {
+    const deck = buildCombatActionDeck(fighter, spells, t, 'en', 'Custom foe');
+    expect(deck.main.find(a => a.id === 'attack')?.action).toBe('attack Custom foe');
   });
 
   it('rogue keeps bonus Dash in abilities and Sprint in tactics', () => {

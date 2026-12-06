@@ -53,9 +53,9 @@ describe('AC16-2 action deck layout', () => {
     render(<CombatActionDeck character={fighter} spells={spells} busy={false} onAction={onAction} />);
     const deck = screen.getByRole('group', { name: 'Combat actions' });
     expect(within(deck).getByRole('button', { name: /^Attack/ })).toBeInTheDocument();
-    expect(within(deck).getByRole('button', { name: /^Defend/ })).toBeInTheDocument();
-    expect(within(deck).getByRole('button', { name: /^Combat abilities/ })).toBeInTheDocument();
-    expect(within(deck).getByRole('button', { name: /^Items/ })).toBeInTheDocument();
+    expect(within(deck).getByRole('button', { name: /^Cast spell/ })).toBeInTheDocument();
+    expect(within(deck).getByRole('button', { name: /^Use item/ })).toBeInTheDocument();
+    expect(within(deck).getByRole('button', { name: /^Flee/ })).toBeInTheDocument();
   expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
   expect(deck.querySelector('.combat-action-hints')).toBeNull();
   });
@@ -106,7 +106,7 @@ describe('AC16-6 modeled spells only', () => {
     };
     expect(modeledCombatSpells(wizard, spells).map(s => s.name)).toEqual(['Fire Bolt']);
     render(<CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: /Combat abilities/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Cast spell/ }));
     expect(screen.getByRole('button', { name: 'Fire Bolt' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Shield' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mage Hand' })).not.toBeInTheDocument();

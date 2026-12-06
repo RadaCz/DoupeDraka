@@ -31,10 +31,29 @@ export function defaultEquipmentPackage(classKey: string, meta: CreationMeta): s
   return packages ? Object.keys(packages)[0] : '';
 }
 
-export function defaultSpellPicks(classKey: string, meta: CreationMeta): { cantrips: string[]; level_one_spells: string[] } {
+export function defaultSpellPicks(
+  classKey: string,
+  meta: CreationMeta,
+): { cantrips: string[]; level_one_spells: string[] } {
   const limits = meta.spell_pick_limits[classKey];
-  if (!limits) return { cantrips: [], level_one_spells: [] };
-  return { cantrips: [], level_one_spells: [] };
+  const options = meta.spell_options?.[classKey];
+  if (!limits || !options) return { cantrips: [], level_one_spells: [] };
+  const cantrips = options.cantrips.slice(0, limits.cantrips);
+  const levelKey = classKey === 'wizard' ? 'level_one_known' : 'level_one_prepared';
+  const need = limits[levelKey] ?? 0;
+  let level_one_spells = options.level_one.slice(0, need);
+  if (classKey === 'wizard') {
+    const preferred = [
+      'Magic Missile',
+      'Shield',
+      'Burning Hands',
+      'Detect Magic',
+    ].filter(spell => options.level_one.includes(spell));
+    if (preferred.length >= need) {
+      level_one_spells = preferred.slice(0, need);
+    }
+  }
+  return { cantrips, level_one_spells };
 }
 
 export function isStandardArrayAssignment(scores: Record<AbilityKey, number>): boolean {

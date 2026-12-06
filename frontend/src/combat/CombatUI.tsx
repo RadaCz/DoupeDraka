@@ -26,6 +26,7 @@ import { formatWeaponRangeFromFt, formatWizardSpeedFt } from '../character/wizar
 import { formatWeaponRangeDenialDetail } from './combatWeaponRange';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 import type { CombatActionItem } from './combatActions';
+import { sneakAttackCombatStatus } from './combatSneakAttack';
 
 function economyChipLabel(
   available: boolean,
@@ -137,6 +138,7 @@ export function CombatArena({
   const enemyHpPct = enemy && enemy.max_hp > 0
     ? Math.max(0, Math.min(100, (enemy.hp / enemy.max_hp) * 100))
     : 0;
+  const sneakStatus = sneakAttackCombatStatus(character, t);
 
   return (
     <header className="combat-arena combat-fantasy-arena" role="banner" data-busy={busy || undefined}>
@@ -157,7 +159,12 @@ export function CombatArena({
             <CombatBattlefieldTrack character={character} />
           </>
         )}
-        <div className="combat-enemy-card" aria-labelledby="combat-enemy-name">
+        <div
+          className="combat-enemy-card combat-target-selected"
+          aria-labelledby="combat-enemy-name"
+          data-testid="combat-target-card"
+        >
+          <p className="combat-target-eyebrow">{t('Target')}</p>
           <span className="combat-enemy-glyph" aria-hidden="true">
             {enemy ? <EnemySilhouette foeType={enemy.name} /> : <CombatIcon name="attack" />}
           </span>
@@ -184,6 +191,16 @@ export function CombatArena({
             )}
           </div>
         </div>
+        {sneakStatus ? (
+          <p
+            className={`combat-sneak-attack-banner${sneakStatus.ready ? ' ready' : ''}`}
+            role="status"
+            data-testid="combat-sneak-attack-status"
+            title={sneakStatus.detail}
+          >
+            {sneakStatus.label}
+          </p>
+        ) : null}
         {character.in_combat && <CombatTacticsStrip character={character} />}
       </div>
       <p className="combat-atmosphere combat-atmosphere-compact">{atmosphere}</p>
@@ -419,8 +436,13 @@ export function CombatActionDeck({
   const [lastSent, setLastSent] = useState('');
   const [pendingId, setPendingId] = useState('');
   const [openPanel, setOpenPanel] = useState<'abilities' | 'items' | null>(null);
+  const defaultTarget = character.combatant?.name ?? '';
+  const [targetName, setTargetName] = useState(defaultTarget);
+  useEffect(() => {
+    if (character.combatant?.name) setTargetName(character.combatant.name);
+  }, [character.combatant?.name]);
   const reactionActions = buildReactionCombatActions(character, t);
-  const deck = buildCombatActionDeck(character, spells, t, locale);
+  const deck = buildCombatActionDeck(character, spells, t, locale, targetName);
   const economy = readCombatEconomy(character);
 
   useEffect(() => {
@@ -570,12 +592,24 @@ export function CombatActionDeck({
               ) : null}
             </div>
           ) : null}
-          {openPanel && panelActions.length > 0 && (
+          {openPanel && (
             <div
               className="combat-subpanel"
               role="region"
-              aria-label={openPanel === 'abilities' ? t('Combat abilities') : t('Items')}
+              aria-label={openPanel === 'abilities' ? t('Cast spell') : t('Items')}
             >
+              {openPanel === 'abilities' && targetName ? (
+                <p className="combat-cast-target-line" role="status">
+                  {t('Target')}: <strong>{displayCreature(targetName, locale)}</strong>
+                </p>
+              ) : null}
+              {panelActions.length === 0 ? (
+                <p className="combat-spell-panel-empty" role="status">
+                  {openPanel === 'abilities'
+                    ? t('No modeled combat spells right now — try Attack or a class feature when available.')
+                    : t('No usable items in combat right now.')}
+                </p>
+              ) : (
               <div className="combat-action-grid combat-action-grid-sub">
                 {panelActions.map(item => {
                   const spellBlocked = item.kind === 'spell' && item.action
@@ -595,6 +629,7 @@ export function CombatActionDeck({
                   );
                 })}
               </div>
+              )}
             </div>
           )}
           {deck.tactics.length > 0 && (

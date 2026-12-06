@@ -2296,6 +2296,55 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
+  position: relative;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.combat-target-eyebrow {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  margin: 0;
+  font: 700 0.6rem var(--font-mono, monospace);
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.combat-enemy-card.combat-target-selected {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.combat-sneak-attack-banner {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: color-mix(in srgb, var(--panel) 88%, #1a1020);
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+}
+
+.combat-sneak-attack-banner.ready {
+  border-color: color-mix(in srgb, #6ecf9a 45%, var(--gold));
+  color: color-mix(in srgb, #b8f0d0 80%, var(--text));
+}
+
+.combat-cast-target-line {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+}
+
+.combat-spell-panel-empty {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  color: color-mix(in srgb, var(--text-muted) 90%, var(--text));
+}
+
+.play-market-card {
+  margin: 0 12px 8px;
 }
 
 .combat-enemy-glyph {

@@ -271,8 +271,7 @@ class GameEngine:
         character.visited_locations = [character.location]
         apply_starting_equipment(character)
         initialize_spellcasting(character)
-        if cantrips is not None or level_one_spells is not None:
-            apply_creation_spell_choices(character, choices.cantrips, choices.level_one_spells)
+        apply_creation_spell_choices(character, choices.cantrips, choices.level_one_spells)
         from .class_features import (
             apply_life_domain_prepared_spells,
             rebuild_wizard_spellbook,

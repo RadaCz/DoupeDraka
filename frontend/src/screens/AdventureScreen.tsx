@@ -6,6 +6,7 @@ import {
   PlayJournal,
   PlayErrorPanel,
   PlaySceneChrome,
+  PlayMarketTradeCard,
   TurnDeltaStrip,
   type PlayScreenProps,
 } from './sharedPlayUI';
@@ -188,6 +189,9 @@ export function AdventureScreen(props: PlayScreenProps) {
         </div>
       ) : null}
       <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />
+      {props.onAction ? (
+        <PlayMarketTradeCard character={character} busy={props.busy} onAction={props.onAction} />
+      ) : null}
       <ActionComposer {...props} />
     </section>
   );

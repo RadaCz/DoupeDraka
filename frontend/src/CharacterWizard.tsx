@@ -8,6 +8,7 @@ import {
   defaultBackground,
   defaultClassSkills,
   defaultEquipmentPackage,
+  defaultSpellPicks,
   emptyAbilityAssignment,
   remainingArrayValues,
   reviewAbilityRow,
@@ -152,29 +153,8 @@ export function CharacterWizard({
     setExpertiseSkills(defaultClassSkills(classKey, bg, meta).slice(0, 2));
     setFightingStyle('defense');
     setEquipmentPackage(defaultEquipmentPackage(classKey, meta));
-    const limits = meta.spell_pick_limits[classKey];
-    const options = meta.spell_options?.[classKey];
-    if (limits && options) {
-      setCantrips(options.cantrips.slice(0, limits.cantrips));
-      const spellKey = classKey === 'wizard' ? 'level_one_known' : 'level_one_prepared';
-      const need = limits[spellKey] ?? 0;
-      if (classKey === 'wizard') {
-        const defaults = [
-          'Magic Missile',
-          'Shield',
-          'Burning Hands',
-          'Detect Magic',
-          'Sleep',
-          'Charm Person',
-        ].filter(spell => options.level_one.includes(spell));
-        setLevelOneSpells(defaults.length >= need ? defaults.slice(0, need) : options.level_one.slice(0, need));
-      } else {
-        setLevelOneSpells(options.level_one.slice(0, need));
-      }
-    } else {
-      setCantrips([]);
-      setLevelOneSpells([]);
-    }
+    setCantrips([]);
+    setLevelOneSpells([]);
   }, [classKey, backgroundKey, meta]);
 
   const spellCaster = Boolean(meta?.spell_pick_limits[classKey]);
@@ -278,7 +258,8 @@ export function CharacterWizard({
   const quickStart = (pickRace: string, pickClass: string) => {
     setRaceKey(pickRace);
     setClassKey(pickClass);
-    setBackgroundKey(defaultBackground(pickClass));
+    const bg = defaultBackground(pickClass);
+    setBackgroundKey(bg);
     const order = (meta?.ability_order ?? [...ABILITY_KEYS]) as AbilityKey[];
     const scores = [...STANDARD_ARRAY];
     const map = emptyAbilityAssignment();
@@ -286,9 +267,21 @@ export function CharacterWizard({
       map[key] = scores[index] ?? 10;
     });
     setAbilityMap(map);
+    if (meta) {
+      setClassSkills(defaultClassSkills(pickClass, bg, meta));
+      setEquipmentPackage(defaultEquipmentPackage(pickClass, meta));
+      const spellDefaults = defaultSpellPicks(pickClass, meta);
+      setCantrips(spellDefaults.cantrips);
+      setLevelOneSpells(spellDefaults.level_one_spells);
+    }
     setName(t('Adventurer'));
     setStep(8);
   };
+
+  const cantripLimit = meta?.spell_pick_limits[classKey]?.cantrips ?? 0;
+  const levelOneLimit = classKey === 'wizard'
+    ? meta?.spell_pick_limits[classKey]?.level_one_known ?? 0
+    : meta?.spell_pick_limits[classKey]?.level_one_prepared ?? 0;
 
   return (
     <section className="wizard-page" aria-labelledby="wizard-title">
@@ -511,8 +504,13 @@ export function CharacterWizard({
           <p className="eyebrow">{t('STEP 7 · SPELLS')}</p>
           <h1 id="wizard-title">{t('Cantrips and level-1 magic')}</h1>
           <p className="wizard-note">{t('Only spells with modeled combat effects are fully playable.')}</p>
+          <p className="wizard-note" role="status">
+            {t('Pick your starting spells — they appear in combat and on your character sheet.')}
+          </p>
           <fieldset className="option-fieldset">
-            <legend>{t('Cantrips')}</legend>
+            <legend>
+              {t('Cantrips')} ({cantrips.length}/{cantripLimit})
+            </legend>
             <div className="option-row compact-options">
               {(meta.spell_options?.[classKey]?.cantrips ?? []).map(spell => (
                 <button
@@ -528,7 +526,9 @@ export function CharacterWizard({
             </div>
           </fieldset>
           <fieldset className="option-fieldset">
-            <legend>{t('Level 1')}</legend>
+            <legend>
+              {t('Level 1')} ({levelOneSpells.length}/{levelOneLimit})
+            </legend>
             <div className="option-row compact-options">
               {(meta.spell_options?.[classKey]?.level_one ?? []).map(spell => (
                 <button

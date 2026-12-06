@@ -272,6 +272,37 @@ const cs: Record<string, string> = {
   Flee: 'Útěk',
   'Try to break away': 'Pokusit se uniknout',
   'Cast spell': 'Seslat kouzlo',
+  'Use item': 'Použít předmět',
+  'Pick a modeled spell or class feature.': 'Vyber modelované kouzlo nebo schopnost povolání.',
+  'No modeled combat spells — class features may still be available.':
+    'Žádná modelovaná bojová kouzla — schopnosti povolání mohou být dostupné.',
+  'No modeled combat spells right now — try Attack or a class feature when available.':
+    'Teď nemáš modelovaná bojová kouzla — zkus Útok nebo schopnost povolání.',
+  'No usable items in combat right now.': 'Teď nemáš v boji použitelné předměty.',
+  Target: 'Cíl',
+  'Destroy Undead': 'Zničit nemrtvé',
+  'Channel Divinity: weak undead fail their save and are destroyed.':
+    'Channel Divinity: slabí nemrtví neuspějí v záchraně a jsou zničeni.',
+  'Channel Divinity: undead foes must resist or flee.':
+    'Channel Divinity: nemrtví musí uspět v záchraně nebo utečou.',
+  'Sneak Attack ready': 'Sneak Attack připraven',
+  'Sneak Attack spent': 'Sneak Attack spotřebován',
+  'Sneak Attack': 'Sneak Attack',
+  '{dice} extra on a hit with a finesse weapon — strike to apply.':
+    '{dice} navíc při zásahu finesse zbraní — udeř pro uplatnění.',
+  '{dice} when you attack with advantage or while hidden — Hide or gain advantage first.':
+    '{dice} při útoku s výhodou nebo ve skrytu — nejdřív se schovej nebo získej výhodu.',
+  'Extra damage from Sneak Attack already applied this turn.':
+    'Extra poškození ze Sneak Attack už bylo v tomto tahu uplatněno.',
+  'Buy healing potion': 'Koupit lečivý lektvar',
+  'Sell healing potion': 'Prodat lečivý lektvar',
+  'Buy & sell': 'Koupit a prodat',
+  "Nib's stall": 'Nibův stánek',
+  'Market trade': 'Obchod na trhu',
+  'Trade healing potions with Nib at the Goblin Market.':
+    'Obchoduj s lečivými lektvary u Niba na Gobliním trhu.',
+  'Pick your starting spells — they appear in combat and on your character sheet.':
+    'Vyber počáteční kouzla — objeví se v boji i na listu postavy.',
   'Choose a spell to cast': 'Vyber kouzlo k seslani',
   'Use potion': 'Pouzit lektvar',
   'Drink a healing potion': 'Vypij lecivy lektvar',

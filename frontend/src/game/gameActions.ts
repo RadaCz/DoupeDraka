@@ -41,6 +41,22 @@ export interface QuickAction {
 }
 
 /** Engine-backed NPC dialogue for the current location and quest flags only. */
+/** Nib stall buy/sell chips — engine verbs only (exploration, not combat). */
+export function resolveMarketShopChips(
+  character: Character,
+  t: (value: string) => string,
+): SuggestedAction[] {
+  if (character.in_combat || character.location !== 'The Goblin Market') return [];
+  const chips: SuggestedAction[] = [
+    { label: t('Buy healing potion'), action: 'buy healing potion' },
+  ];
+  const hasPotion = (character.inventory ?? []).some(item => item.toLowerCase().includes('healing potion'));
+  if (hasPotion) {
+    chips.push({ label: t('Sell healing potion'), action: 'sell healing potion' });
+  }
+  return chips;
+}
+
 export function resolveNpcTalkAction(
   character: Character,
   t: (value: string) => string,
@@ -441,6 +457,9 @@ export function playActionChips(
     if (bgFeature) push(bgFeature.action, bgFeature.label, bgFeature.action);
     const questBoss = resolveQuestBossAction(character, t);
     if (questBoss) push(questBoss.action, questBoss.label, questBoss.action);
+    for (const shop of resolveMarketShopChips(character, t)) {
+      push(shop.action, shop.label, shop.action);
+    }
   } else {
     const npcTalk = resolveNpcTalkAction(character, t);
     if (npcTalk) push(npcTalk.action, npcTalk.label, npcTalk.action);
@@ -466,6 +485,10 @@ export function playActionChips(
 
     for (const vault of resolveVaultPrepChips(character, t)) {
       push(vault.action, vault.label, vault.action);
+    }
+
+    for (const shop of resolveMarketShopChips(character, t)) {
+      push(shop.action, shop.label, shop.action);
     }
 
     const latest = events[events.length - 1]?.result.toLowerCase() ?? '';

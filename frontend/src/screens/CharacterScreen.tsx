@@ -24,6 +24,7 @@ import {
 } from '../character/characterSheet';
 import { backgroundFeatureFor, backgroundFeatureUsed } from '../character/backgroundFeatures';
 import { classFeatureLines } from '../character/classFeatures';
+import { resolveMarketShopChips } from '../game/gameActions';
 import { characterRaceFeatureRows, displayRaceTraits, raceTraitStatus } from '../character/raceTraits';
 import { heroSpellRows } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
@@ -106,6 +107,7 @@ export function CharacterScreen({
   const hasSpellcasting = Object.values(character.max_spell_slots ?? {}).some(count => count > 0);
   const vitalsXp = formatExperienceVitalsValue(character.xp, resolvedXpPerLevel, atLevelCap);
   const experienceDisplay = formatExperienceDisplay(character.xp, resolvedXpPerLevel, atLevelCap, t);
+  const marketShop = resolveMarketShopChips(character, t);
 
   return (
     <section
@@ -228,6 +230,27 @@ export function CharacterScreen({
           ) : null}
         </div>
       </section>
+
+      {marketShop.length > 0 && onInventoryAction && (
+        <section className="char-v2-section char-market-trade" aria-labelledby="char-market-trade-heading" data-testid="char-market-trade">
+          <h2 id="char-market-trade-heading" className="char-v2-section-title">{t('Buy & sell')}</h2>
+          <p className="char-v2-section-lead">{t('Trade healing potions with Nib at the Goblin Market.')}</p>
+          <div className="play-npc-topics">
+            {marketShop.map(chip => (
+              <button
+                key={chip.action}
+                type="button"
+                className="play-npc-topic"
+                disabled={busy}
+                data-action={chip.action}
+                onClick={() => onInventoryAction(chip.action)}
+              >
+                <strong>{chip.label}</strong>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="char-v2-section" aria-labelledby="char-inventory-heading">
         <h2 id="char-inventory-heading" className="char-v2-section-title">{t('Inventory')}</h2>

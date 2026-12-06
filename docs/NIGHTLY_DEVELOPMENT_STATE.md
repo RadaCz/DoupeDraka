@@ -11,7 +11,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Branch tip (docs may trail)** | `87172ea` — docs handoff only; CI verified on product SHA `2baae73` |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
-| **Current in-progress task** | Idle — tip green; **next coding task = active playability mandate #1–5** (see below), not WebView/Railway |
+| **Current in-progress task** | Combat UI rebuild + creation spell picks pushed — **awaiting CI** on new tip (Vitest/pytest green locally; Playwright E2E in CI) |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |

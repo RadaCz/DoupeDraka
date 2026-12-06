@@ -192,12 +192,15 @@ function buildClassFeatureActions(
     && playerTurn
   ) {
     if (undeadFoe) {
+      const destroyCapable = Boolean(character.destroy_undead_available);
       featureActions.push(
         wrap(character, playerTurn, economy, t, {
           id: 'turn_undead',
           kind: 'class_feature',
-          label: t('Turn Undead'),
-          description: t('Channel Divinity: undead foes must resist or be destroyed.'),
+          label: destroyCapable ? t('Destroy Undead') : t('Turn Undead'),
+          description: destroyCapable
+            ? t('Channel Divinity: weak undead fail their save and are destroyed.')
+            : t('Channel Divinity: undead foes must resist or flee.'),
           icon: 'feature',
           action: 'turn undead',
           economySlot: 'action',
@@ -262,8 +265,9 @@ export function buildCombatActionDeck(
   spells: Spell[],
   t: (value: string) => string,
   locale: Locale = 'en',
+  targetName?: string,
 ): CombatActionDeckModel {
-  const enemy = character.combatant?.name ?? t('the enemy');
+  const enemy = targetName?.trim() || character.combatant?.name || t('the enemy');
   const playerTurn = isPlayerCombatTurn(character);
   const paralyzed = playerParalyzed(character);
 
@@ -327,30 +331,16 @@ export function buildCombatActionDeck(
     paralysisReason ?? rangeReason ?? t('Out of weapon reach.'),
   );
 
-  const defend = wrap(
-    character,
-    playerTurn,
-    economy,
-    t,
-    {
-      id: 'defend',
-      kind: 'defend',
-      label: t('Defend'),
-      description: t('Brace yourself and soften the next blow.'),
-      icon: 'defend',
-      action: 'defend',
-      economySlot: 'action',
-    },
-    paralyzed,
-    paralysisReason,
-  );
-
-  const abilitiesHub: CombatActionItem = {
+  const modeledCount = modeled.length;
+  const castHub: CombatActionItem = {
     id: 'abilities',
     kind: 'panel',
-    label: t('Combat abilities'),
-    description: t('Class features and modeled combat spells.'),
-    icon: 'abilities',
+    label: t('Cast spell'),
+    description:
+      modeledCount > 0
+        ? t('Pick a modeled spell or class feature.')
+        : t('No modeled combat spells — class features may still be available.'),
+    icon: 'spell',
     disabled: !playerTurn || paralyzed,
     disabledReason: paralysisReason ?? (!playerTurn ? t('Wait for the enemy to act.') : undefined),
     panelTarget: 'abilities',
@@ -359,7 +349,7 @@ export function buildCombatActionDeck(
   const itemsHub: CombatActionItem = {
     id: 'items',
     kind: 'panel',
-    label: t('Items'),
+    label: t('Use item'),
     description: potion
       ? t('Drink a potion from your pack.')
       : t('No healing potion in your inventory.'),
@@ -375,6 +365,24 @@ export function buildCombatActionDeck(
   const sprintDescription = t('Action: gain {distance} more movement this turn.').replace(
     '{distance}',
     sprintDistance,
+  );
+
+  const fleeMain = wrap(
+    character,
+    playerTurn,
+    economy,
+    t,
+    {
+      id: 'flee',
+      kind: 'flee',
+      label: t('Flee'),
+      description: t('Look for a chance to break away.'),
+      icon: 'flee',
+      action: 'flee',
+      economySlot: 'action',
+    },
+    paralyzed,
+    paralysisReason,
   );
 
   const tacticActions: CombatActionItem[] = [];
@@ -459,12 +467,12 @@ export function buildCombatActionDeck(
         economy,
         t,
         {
-          id: 'flee',
-          kind: 'flee',
-          label: t('Flee'),
-          description: t('Look for a chance to break away.'),
-          icon: 'flee',
-          action: 'flee',
+          id: 'defend',
+          kind: 'defend',
+          label: t('Defend'),
+          description: t('Brace yourself and soften the next blow.'),
+          icon: 'defend',
+          action: 'defend',
           economySlot: 'action',
         },
         paralyzed,
@@ -534,7 +542,7 @@ export function buildCombatActionDeck(
   }
 
   return {
-    main: [attack, defend, abilitiesHub, itemsHub],
+    main: [attack, castHub, itemsHub, fleeMain],
     tactics: tacticActions,
     abilityActions,
     itemActions,

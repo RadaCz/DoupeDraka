@@ -208,6 +208,32 @@ async function wizardContinue(page: Page) {
   await page.getByRole('button', { name: WIZARD_CONTINUE_BTN }).click();
 }
 
+/** Fill spell step when visible (wizard/cleric step-by-step creation). */
+export async function completeCreationSpellPicksIfVisible(page: Page) {
+  const spellStep = page.getByRole('heading', { name: /Cantrips and level-1|Kouzla a magie/i });
+  if (!(await spellStep.isVisible().catch(() => false))) return;
+  const fieldsets = page.locator('.wizard-content fieldset.option-fieldset');
+  const fieldCount = await fieldsets.count();
+  for (let f = 0; f < fieldCount; f += 1) {
+    const fs = fieldsets.nth(f);
+    const legend = ((await fs.locator('legend').innerText()) ?? '').trim();
+    const match = legend.match(/\((\d+)\/(\d+)\)/);
+    if (!match) continue;
+    let current = Number.parseInt(match[1], 10);
+    const need = Number.parseInt(match[2], 10);
+    const buttons = fs.locator('button.option-pill');
+    const buttonCount = await buttons.count();
+    for (let b = 0; b < buttonCount && current < need; b += 1) {
+      const btn = buttons.nth(b);
+      const cls = (await btn.getAttribute('class')) ?? '';
+      if (!cls.includes('selected')) {
+        await btn.click();
+        current += 1;
+      }
+    }
+  }
+}
+
 function wizardCard(page: Page, label: string) {
   return page.getByRole('button', { name: new RegExp(`^${label}\\b`, 'i') });
 }
@@ -236,8 +262,12 @@ export async function completeCharacterWizard(page: Page, options: WizardBuildOp
   await wizardContinue(page);
   await wizardCard(page, background).click();
   const caster = /^(wizard|cleric)$/i.test(characterClass);
-  const continueCount = caster ? 5 : 4;
+  const continueCount = caster ? 4 : 4;
   for (let index = 0; index < continueCount; index += 1) {
+    await wizardContinue(page);
+  }
+  if (caster) {
+    await completeCreationSpellPicksIfVisible(page);
     await wizardContinue(page);
   }
   await page.getByLabel(/character name|jméno postavy/i).fill(options.name);
@@ -255,10 +285,10 @@ export async function completeWizardWizardCaster(page: Page, name: string) {
   await wizardCard(page, 'Wizard').click();
   await wizardContinue(page);
   await wizardCard(page, 'Sage').click();
-  await wizardContinue(page);
-  await wizardContinue(page);
-  await wizardContinue(page);
-  await wizardContinue(page);
+  for (let index = 0; index < 4; index += 1) {
+    await wizardContinue(page);
+  }
+  await completeCreationSpellPicksIfVisible(page);
   await wizardContinue(page);
   await page.getByLabel(/character name|jméno postavy/i).fill(name);
   await wizardContinue(page);
@@ -270,6 +300,14 @@ export async function completeWizardWizardCaster(page: Page, name: string) {
 /** Default fighter manual wizard — used by legacy chapter E2E specs. */
 export async function completeWizardFighter(page: Page, name: string) {
   await completeCharacterWizard(page, { name, race: 'Human', characterClass: 'Fighter', background: 'Folk Hero' });
+}
+
+export async function completeWizardRogue(page: Page, name: string) {
+  await completeCharacterWizard(page, { name, race: 'Halfling', characterClass: 'Rogue', background: 'Criminal' });
+}
+
+export async function completeWizardCleric(page: Page, name: string) {
+  await completeCharacterWizard(page, { name, race: 'Human', characterClass: 'Cleric', background: 'Acolyte' });
 }
 
 export async function waitForAdventureComposerReady(page: Page) {

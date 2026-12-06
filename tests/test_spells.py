@@ -4,6 +4,7 @@ import random
 from app.db import decode_character_state
 from app.engine.models import CharacterState, MonsterState, RollResult
 from app.engine.reference import SPELLS
+from app.engine.character_creation import default_spell_picks
 from app.engine.service import GameEngine
 from app.engine.spells import (
     CLASS_SPELL_LISTS,
@@ -67,11 +68,13 @@ def test_character_initialization_assigns_class_ability_and_selected_spells():
     wizard = create_hero("wizard", intelligence=16)
     cleric = create_hero("cleric", wisdom=16)
     assert wizard.spellcasting_ability == "int"
-    assert {"Fire Bolt", "Mage Hand", "Light"} <= set(wizard.known_spells)
-    leveled = [s for s in wizard.known_spells if s not in {"Fire Bolt", "Mage Hand", "Light"}]
+    w_cantrips, w_level_one = default_spell_picks("wizard")
+    assert set(w_cantrips + w_level_one) <= set(wizard.known_spells)
+    leveled = [s for s in wizard.known_spells if s not in set(w_cantrips)]
     # G-09 / character_creation: wizard knows 4 level-1 spells at creation (not 6).
     assert len(leveled) == 4
-    assert {"Sacred Flame", "Cure Wounds"} <= set(cleric.prepared_spells)
+    c_cantrips, c_level_one = default_spell_picks("cleric")
+    assert set(c_cantrips + c_level_one) <= set(cleric.prepared_spells)
     assert cleric.known_spells == []
 
 
@@ -248,6 +251,8 @@ def test_sacred_flame_successful_save_deals_no_damage():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)
     hero = create_hero("cleric", wisdom=16)
+    if "Sacred Flame" not in hero.prepared_spells:
+        hero.prepared_spells = ["Sacred Flame", *(hero.prepared_spells or [])]
     monster = MonsterState(hp=50, max_hp=50, saving_throws={"dexterity": 0})
     result, _ = game.resolve_action(hero, "cast Sacred Flame", monster)
     assert result.spell_facts["save_result"]["succeeded"]

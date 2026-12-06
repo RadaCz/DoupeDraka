@@ -375,7 +375,7 @@ describe('Telegram Mini App', () => {
 
     expect(await screen.getByText('L1: 2/2')).toBeInTheDocument();
     const combatActions = screen.getByRole('group', { name: 'Combat actions' });
-    fireEvent.click(within(combatActions).getByRole('button', { name: /^Combat abilities\b/i }));
+    fireEvent.click(within(combatActions).getByRole('button', { name: /^Cast spell\b/i }));
     expect(screen.getByRole('button', { name: 'Fire Bolt' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Magic Missile' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Cure Wounds' })).not.toBeInTheDocument();
