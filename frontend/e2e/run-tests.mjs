@@ -57,7 +57,7 @@ const DEDICATED_SPECS = {
   marketOpenIntent: 'e2e/market-open-intent.spec.ts',
   /** Forgotten Crypt Open Intent free text (CS inspect / EN relic study). */
   cryptOpenIntent: 'e2e/crypt-open-intent.spec.ts',
-  /** Vault of Echoes Open Intent free text (CS free prisoner / EN echo shard). */
+  /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
 };
 

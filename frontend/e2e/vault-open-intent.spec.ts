@@ -3,7 +3,6 @@
  */
 import { expect, test } from '@playwright/test';
 import {
-  claimCryptRelicViaEngine,
   completeBellQuestViaEngine,
   fetchCharacterState,
   leaveCombatIfNeeded,
@@ -85,26 +84,35 @@ test('Vault: natural Czech free-prisoner after hazard maps to mercy flag', async
   expect(reloaded.quest_flags?.mc_freed_prisoner).toBeTruthy();
 });
 
-test('Vault: English echo-shard use hits bell weakness prep', async ({ request }, testInfo) => {
+test('Vault: English abandon-prisoner after hazard maps to abandon flag', async ({ request }, testInfo) => {
   test.setTimeout(240_000);
   const telegramId = E2E_TELEGRAM_ID.vaultOpenIntent + 40 + testInfo.workerIndex;
   const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
   const id = await createFighter(request, token, 'Vault Open Intent EN');
 
   await reachVaultAfterBell(request, token, id);
-  await claimCryptRelicViaEngine(request, token, id);
+  // Same hazard gate as Czech free — prove EN abandon Open Intent without crypt relic travel.
+  await postGameAction(request, token, id, 'look around the vault');
   let state = await fetchCharacterState(request, token, id);
-  expect(state.inventory?.some(item => /echo shard/i.test(item))).toBeTruthy();
-
-  if (!/Vault of Echoes|Trezor|Echoes|Krypt echa/i.test(state.location ?? '')) {
-    await travelToLocation(request, token, id, 'The Vault of Echoes');
+  if (!state.quest_flags?.vault_falling_stones_triggered) {
+    await leaveCombatIfNeeded(request, token, id, 40);
+    await postGameAction(request, token, id, 'search The Vault of Echoes');
+    state = await fetchCharacterState(request, token, id);
   }
-  await leaveCombatIfNeeded(request, token, id, 40);
-
-  await postGameAction(request, token, id, 'Use the echo shard on the bells.');
-  state = await fetchCharacterState(request, token, id);
   expect(
-    state.quest_flags?.warden_bell_weakness,
-    'EN echo-shard use should set warden_bell_weakness',
+    state.quest_flags?.vault_falling_stones_triggered,
+    'Vault survey/look should trigger falling-stones hazard before captive abandon',
   ).toBeTruthy();
+
+  await leaveCombatIfNeeded(request, token, id, 40);
+  await postGameAction(request, token, id, 'Leave them and move on.');
+  state = await fetchCharacterState(request, token, id);
+  expect(state.quest_flags?.mc_abandoned_prisoner, 'EN abandon should set mc_abandoned_prisoner').toBeTruthy();
+
+  const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(verify.ok()).toBeTruthy();
+  const reloaded = await verify.json() as typeof state;
+  expect(reloaded.quest_flags?.mc_abandoned_prisoner).toBeTruthy();
 });
