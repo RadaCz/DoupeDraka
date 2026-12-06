@@ -210,6 +210,8 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "walked the Vault path."
         )
 
+    # Prisoner fate and bandit mercy/refuse are independent Chapter One decisions.
+    # Do not elif across those axes — stacking matches Caldus's chapter-path echoes.
     if flags.get("mc_freed_prisoner"):
         lines.append(
             "Market gossip says a freed vault scribe fled past the stalls — "
@@ -220,11 +222,18 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "He shrugs at vault-chain rumors: abandoned prisoners are not his brass, "
             "so long as the Warden stays quiet."
         )
-    elif flags.get("mc_helped_bandit"):
-        lines.append(
-            "He still remembers the camp mercy rumor — potion surcharges ended with the chapter, "
-            "but trust has not returned."
-        )
+
+    if flags.get("mc_helped_bandit"):
+        if flags.get("mc_bandit_slip_pressed"):
+            lines.append(
+                "He still remembers the green-hand proof you wrung from him after camp mercy — "
+                "potion surcharges ended with the chapter, but trust has not returned."
+            )
+        else:
+            lines.append(
+                "He still remembers the camp mercy rumor — potion surcharges ended with the chapter, "
+                "but trust has not returned."
+            )
     elif flags.get("mc_refused_bandit"):
         if flags.get("mc_bandit_refuse_iou_collected"):
             lines.append(

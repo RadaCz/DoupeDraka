@@ -165,6 +165,54 @@ def test_nib_chapter_coda_echoes_discount_and_abandoned_prisoner():
     assert "abandoned" in facts or "chain" in facts
 
 
+def test_nib_chapter_coda_stacks_ledger_prisoner_and_bandit_mercy():
+    """Ledger bargain, vault prisoner, and camp mercy must all remain readable (no elif discard)."""
+    game, hero = _market_after_victory(
+        caldus_warden_victory_reported=True,
+        nib_ledger_bargain_resolved=True,
+        nib_ledger_bargain_gold=True,
+        mc_freed_prisoner=True,
+        mc_helped_bandit=True,
+        mc_bandit_slip_pressed=True,
+    )
+    talk, _ = game.resolve_action(hero, "talk to Nib", None)
+    assert talk is not None
+    assert not talk.state_changed
+    joined = " ".join(talk.events).casefold()
+    assert "hush gold" in joined and "ledger" in joined
+    assert "scribe" in joined or "witness" in joined
+    assert "green-hand" in joined or "mercy" in joined
+    assert "trust has not returned" in joined or "surcharge" in joined
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "hush" in facts or "ledger" in facts
+    assert "scribe" in facts or "witness" in facts
+    assert "mercy" in facts or "green-hand" in facts
+
+
+def test_nib_chapter_coda_stacks_discount_abandon_and_refuse_iou():
+    """Discount path + abandoned prisoner + refuse IOU must stack; refuse must not hide behind chains."""
+    game, hero = _market_after_victory(
+        nib_ledger_bargain_resolved=True,
+        nib_ledger_bargain_discount=True,
+        nib_ledger_discount_available=True,
+        mc_abandoned_prisoner=True,
+        mc_refused_bandit=True,
+        mc_bandit_refuse_iou_collected=True,
+    )
+    talk, _ = game.resolve_action(hero, "talk to Nib", None)
+    joined = " ".join(talk.events).casefold()
+    assert "discount" in joined
+    assert "abandoned" in joined or "chain" in joined
+    assert "iou" in joined or "bloodstained" in joined
+    assert "hard justice" not in joined  # IOU path owns the refuse echo
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "discount" in facts or "markdown" in facts
+    assert "abandoned" in facts or "chain" in facts
+    assert "iou" in facts or "hush" in facts
+
+
 def test_nib_chapter_coda_persists_after_reload():
     from dataclasses import asdict
 

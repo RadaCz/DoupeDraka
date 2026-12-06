@@ -1307,6 +1307,7 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Nib keeps glancing toward the shrine — Caldus still waits to hear how the Bell Warden fell."
                 )
+            # Stack independent moral axes (prisoner ≠ bandit) — same contract as Nib talk coda.
             if flags.get("mc_freed_prisoner"):
                 facts.append(
                     "Market gossip says a freed vault scribe fled past Nib's stalls — he hates witnesses."
@@ -1315,15 +1316,26 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Nib shrugs at vault-chain rumors: abandoned prisoners are not his brass."
                 )
-            elif flags.get("mc_helped_bandit"):
-                facts.append(
-                    "Nib still remembers the camp mercy rumor, though potion surcharges ended with the chapter."
-                )
-            elif flags.get("mc_refused_bandit") and flags.get("mc_bandit_refuse_iou_collected"):
-                facts.append(
-                    "Nib still flinches at the hush gold he paid for the bloodstained IOU — "
-                    "the chapter ending did not buy him peace."
-                )
+            if flags.get("mc_helped_bandit"):
+                if flags.get("mc_bandit_slip_pressed"):
+                    facts.append(
+                        "Nib still remembers the green-hand proof after camp mercy, "
+                        "though potion surcharges ended with the chapter."
+                    )
+                else:
+                    facts.append(
+                        "Nib still remembers the camp mercy rumor, though potion surcharges ended with the chapter."
+                    )
+            elif flags.get("mc_refused_bandit"):
+                if flags.get("mc_bandit_refuse_iou_collected"):
+                    facts.append(
+                        "Nib still flinches at the hush gold he paid for the bloodstained IOU — "
+                        "the chapter ending did not buy him peace."
+                    )
+                else:
+                    facts.append(
+                        "Hard justice from the bandit camp still cools Nib's greeting after the Warden fell."
+                    )
         elif flags.get("caldus_warden_victory_reported"):
             facts.append(
                 "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."

@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | **Await CI** on combat restore tip `7e57003`; prior product tips include Step A `03a2643` + cantrip fix line |
-| **Last green CI run (nightly tip)** | **Await** tip CI after combat portrait plate; local combat e2e green (tiles-320 + class-mandate) |
-| **Branch tip (pushed)** | `7e57003` — dominant enemy portrait plate (Step B) |
+| **Last verified green commit** | Product green @ `d2cb9f7` ([#47700875887](https://github.com/RadaCz/DoupeDraka/actions/runs/47700875887)); docs tip `f569467` marked hybrid combat **REJECTED** |
+| **Last green CI run (nightly tip)** | **GREEN** @ `d2cb9f7`; tip after this push awaits CI (Nib moral-stack slice) |
+| **Branch tip (pushed)** | *(this commit)* — Nib post-chapter ledger + moral axes stack (no elif discard) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Combat screen restore: Cast/tile CSS (Step A `03a2643`) + dominant enemy portrait plate (Step B `7e57003`) |
-| **Current in-progress task** | **Await CI** on tip `7e57003` |
+| **Last completed nightly task** | Nib post-chapter coda stacks ledger + prisoner + bandit independently (existing flags only; hybrid combat **not** implemented — owner cancel 2026-12-06) |
+| **Current in-progress task** | **Await CI** on Nib moral-stack tip |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -37,6 +37,7 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 - New locations / new Open Intent room modules
 - GEN-1 / CampaignBlueprint
 - Parallel OpenActionEngine / second memory layer
+- Heroes3 / hybrid combat (owner-rejected 2026-12-06)
 - Billing settlement 37.4 without explicit owner approval
 - Auto-merge to `main` / production deploy from agent runs
 - Weakening Lite free or the Normal billing contract
@@ -53,8 +54,10 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 6. Caldus’s Warden report + Scene Context echo altar / bandit / captive / ledger-hush path (CI green @ `7b24bb9`).
 7. Mara corridor coda after chapter complete — Warden/waterway/captive path (CI green @ `99beb52`).
 8. Captive fate readable before the Pit (atmosphere + ScenePackage) — CI green @ `f8d0c3b`.
-9. Nib post-chapter talk/Scene Context echoes ledger hush/discount + captive/bandit path — CI green @ `ef8fa56`.
+9. Nib post-chapter talk/Scene Context echoes ledger hush/discount + captive/bandit path — CI green @ `ef8fa56`; **stacking fix** (prisoner ≠ bandit axes) awaiting tip CI.
 10. Bandit Camp after chapter complete still echoes help/refuse + ledger trail — CI green @ `2baae73`.
+
+**Owner cancel (2026-12-06):** Heroes3 / hybrid combat proposal is **REJECTED** — do not implement (see tip `f569467`).
 
 ### Verification honesty
 
