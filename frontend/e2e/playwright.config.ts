@@ -34,6 +34,7 @@ const DEDICATED_SMOKE_IGNORE = [
   '**/combat-units-metres-screenshots.spec.ts',
   '**/combat-tiles-320-screenshots.spec.ts',
   '**/adventure-chronicle-screenshots.spec.ts',
+  '**/play-fantasy-visual-slice.spec.ts',
   '**/open-intent-cellar-ui-playpass.spec.ts',
   '**/visual-baseline.spec.ts',
 ];
@@ -92,7 +93,10 @@ export default defineConfig({
         },
         {
           name: 'adventure-visuals',
-          testMatch: ['**/adventure-chronicle-screenshots.spec.ts'],
+          testMatch: [
+            '**/adventure-chronicle-screenshots.spec.ts',
+            '**/play-fantasy-visual-slice.spec.ts',
+          ],
           timeout: 240_000,
         },
         {

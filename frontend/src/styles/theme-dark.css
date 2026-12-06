@@ -42,6 +42,28 @@
   --gold: #d4c07d;
   --safe-bottom: var(--tg-safe-bottom, env(safe-area-inset-bottom, 0px));
 
+  /* Fantasy Play language — design/visual-reference/play-screen-fantasy-target.jpg
+     Scoped aliases used by Play chrome / Scene Context / composer. Do not fork a second theme. */
+  --fantasy-stone-0: #07090c;
+  --fantasy-stone-1: #10141a;
+  --fantasy-stone-2: #1a212b;
+  --fantasy-metal: #242b36;
+  --fantasy-gold: #c9a45c;
+  --fantasy-gold-bright: #e8d5a3;
+  --fantasy-gold-dim: color-mix(in srgb, var(--fantasy-gold) 38%, transparent);
+  --fantasy-parchment: #cbb07a;
+  --fantasy-parchment-deep: #b8965f;
+  --fantasy-parchment-ink: #2a1f14;
+  --fantasy-parchment-muted: #5a4632;
+  --fantasy-hp: #a8322a;
+  --fantasy-hp-critical: #d45a4a;
+  --fantasy-risk: #c45a48;
+  --fantasy-info: #4a7a9a;
+  --fantasy-display: Literata, 'Source Serif 4', Georgia, serif;
+  --fantasy-wash:
+    radial-gradient(120% 80% at 50% -10%, rgba(201, 164, 92, 0.08) 0%, transparent 55%),
+    linear-gradient(180deg, #0c1016 0%, #080a0e 100%);
+
   /* Typography */
   --font-ui: Manrope, system-ui, sans-serif;
   --font-mono: 'DM Mono', ui-monospace, monospace;

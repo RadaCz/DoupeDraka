@@ -37,6 +37,7 @@ const DEDICATED_SPECS = {
   combatUnitsMetresScreenshots: 'e2e/combat-units-metres-screenshots.spec.ts',
   combatTiles320Screenshots: 'e2e/combat-tiles-320-screenshots.spec.ts',
   adventureChronicleScreenshots: 'e2e/adventure-chronicle-screenshots.spec.ts',
+  playFantasyVisualSlice: 'e2e/play-fantasy-visual-slice.spec.ts',
   /** Manual/local Open Intent UI playpass — not part of required CI matrix. */
   openIntentCellarUi: 'e2e/open-intent-cellar-ui-playpass.spec.ts',
   /** Phase 3 Mara composer UI — regression suite (wizard → corridor → talk). */
@@ -91,6 +92,7 @@ const PHASE_TIMEOUT_MS = {
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
   [DEDICATED_SPECS.adventureChronicleScreenshots]: 240_000,
+  [DEDICATED_SPECS.playFantasyVisualSlice]: 120_000,
   'e2e-smoke': 600_000,
   visual: 180_000,
 };
@@ -175,6 +177,7 @@ const VISUAL_PHASES = [
   ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
   ['--project=combat-screenshots', DEDICATED_SPECS.combatTiles320Screenshots],
   ['--project=adventure-visuals', DEDICATED_SPECS.adventureChronicleScreenshots],
+  ['--project=adventure-visuals', DEDICATED_SPECS.playFantasyVisualSlice],
   ...VISUAL_SMOKE_SPECS.map(name => ['--project=e2e-smoke', `e2e/${name}`]),
   ['--project=visual'],
 ];

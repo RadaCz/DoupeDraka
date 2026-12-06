@@ -127,46 +127,69 @@ export function PlaySceneChrome({
   const questObjective = !combat
     ? visibleQuestTimeline(character.quest_flags ?? {}, undefined).active
     : null;
+  const classKey = character.character_class || '';
+  const classLabel = t(classKey) !== classKey
+    ? t(classKey)
+    : t(classKey.charAt(0).toUpperCase() + classKey.slice(1));
+  const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
 
   return (
-    <header className="play-immersive-bar" role="banner">
+    <header className="play-immersive-bar play-fantasy-chrome" role="banner">
       <div className="play-immersive-bar-inner">
-        <h1 className="play-immersive-place" id="play-scene-title">
-          {combat && <span className="play-immersive-combat-glyph" aria-hidden="true">⚔</span>}
-          <span className="play-immersive-place-text">{placeLine}</span>
-        </h1>
-        <div className="play-immersive-vitals" role="group" aria-label={t('Hit points')}>
-          <span className="play-immersive-stat play-immersive-hp">
-            <span className="play-immersive-hp-track" aria-hidden="true">
-              <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
-            </span>
-            <span className="play-immersive-stat-label">{t('HP')}</span>
-            <span className="play-immersive-num tabular-nums">
-              {character.hp}<span className="play-immersive-num-dim">/{character.max_hp}</span>
-            </span>
-          </span>
-          <span className="play-immersive-stat play-immersive-ac" title={t('ARMOR CLASS')}>
-            <span className="play-immersive-stat-glyph" aria-hidden="true">🛡️</span>
-            <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
-          </span>
-          {(character.known_spells?.length ?? 0) > 0 && (
-            <span className="play-immersive-stat play-immersive-slots tabular-nums" title={t('Spell slots')}>
-              <span className="play-immersive-stat-glyph" aria-hidden="true">✨</span>
-              <SpellSlots character={character} t={t} />
-            </span>
-          )}
-          {showHudCredits && (
-            <span className="play-immersive-stat play-immersive-mana" title={t('NARRATOR CREDITS')}>
-              <span className="play-immersive-stat-glyph" aria-hidden="true">⚡</span>
-              <span className="play-immersive-num tabular-nums">{manaLabel}</span>
-            </span>
-          )}
-          {combat && enemy && (
-            <span className="play-immersive-stat play-immersive-enemy-hp tabular-nums" title={enemy.name}>
-              <span className="play-immersive-stat-label">{t('vs')}</span>
-              <span className="play-immersive-num">{enemy.hp}/{enemy.max_hp}</span>
-            </span>
-          )}
+        <div className="play-hero-row">
+          <div className="play-hero-identity">
+            <span className="play-hero-monogram" aria-hidden="true">{monogram}</span>
+            <div className="play-hero-copy">
+              <p className="play-hero-name" data-testid="play-hero-name">{character.name}</p>
+              <p className="play-hero-meta">
+                <span>{classLabel}</span>
+                <span aria-hidden="true"> · </span>
+                <span>{t('Level')} {character.level}</span>
+              </p>
+              <div
+                className="play-immersive-stat play-immersive-hp play-hero-hp"
+                role="group"
+                aria-label={t('Hit points')}
+              >
+                <span className="play-immersive-hp-track" aria-hidden="true">
+                  <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
+                </span>
+                <span className="play-immersive-num tabular-nums" data-testid="play-hero-hp">
+                  {character.hp}<span className="play-immersive-num-dim"> / {character.max_hp}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="play-hero-side">
+            <h1 className="play-immersive-place play-location-badge" id="play-scene-title">
+              {combat && <span className="play-immersive-combat-glyph" aria-hidden="true">⚔</span>}
+              <span className="play-immersive-place-text">{placeLine}</span>
+            </h1>
+            <div className="play-immersive-vitals" role="group" aria-label={t('ARMOR CLASS')}>
+              <span className="play-immersive-stat play-immersive-ac" title={t('ARMOR CLASS')}>
+                <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
+                <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
+              </span>
+              {(character.known_spells?.length ?? 0) > 0 && (
+                <span className="play-immersive-stat play-immersive-slots tabular-nums" title={t('Spell slots')}>
+                  <span className="play-immersive-stat-glyph" aria-hidden="true">✦</span>
+                  <SpellSlots character={character} t={t} />
+                </span>
+              )}
+              {showHudCredits && (
+                <span className="play-immersive-stat play-immersive-mana" title={t('NARRATOR CREDITS')}>
+                  <span className="play-immersive-stat-glyph" aria-hidden="true">⚡</span>
+                  <span className="play-immersive-num tabular-nums">{manaLabel}</span>
+                </span>
+              )}
+              {combat && enemy && (
+                <span className="play-immersive-stat play-immersive-enemy-hp tabular-nums" title={enemy.name}>
+                  <span className="play-immersive-stat-label">{t('vs')}</span>
+                  <span className="play-immersive-num">{enemy.hp}/{enemy.max_hp}</span>
+                </span>
+              )}
+            </div>
+          </div>
         </div>
         {combat && (
           <p className="combat-turn-banner" role="status">

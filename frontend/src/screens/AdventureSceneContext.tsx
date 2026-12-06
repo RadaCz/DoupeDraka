@@ -171,30 +171,32 @@ export function AdventureSceneContext({
   if (!view || !sceneContextHasDetails(view)) return null;
 
   const place = displayLocation(view.locationId, locale);
-  const summaryBits = [
-    view.npcs.length ? t('Nearby') : null,
-    view.objects.length ? t('What you see') : null,
-    view.risks.length ? t('Threats') : null,
-  ].filter(Boolean);
+  const focalObject = view.objects[0] ?? null;
+  const sceneTitle = focalObject
+    ? `${t(focalObject.label)}${focalObject.state ? ` · ${t(STATE_LABELS[focalObject.state] ?? focalObject.state)}` : ''}`
+    : place;
+  const riskSummary = view.risks[0]?.summary ?? null;
+  const factSummary = view.extraFacts[0] || (focalObject ? view.atmosphere : null) || null;
+  const hasStatusRow = Boolean(riskSummary || view.objective || factSummary);
 
   return (
     <aside
-      className={`adventure-scene-context${open ? ' is-open' : ' is-collapsed'}`}
+      className={`adventure-scene-context adventure-scene-parchment${open ? ' is-open' : ' is-collapsed'}`}
       data-testid="adventure-scene-context"
       data-location={view.locationId}
       aria-label={t('Scene')}
     >
       <div className="adventure-scene-head">
+        <div className="adventure-scene-thumb" aria-hidden="true">
+          <span className="adventure-scene-thumb-seal" />
+        </div>
         <div className="adventure-scene-head-copy">
           <p className="eyebrow">{t('Scene')}</p>
-          <p className="adventure-scene-place">{place}</p>
+          <p className="adventure-scene-place">{sceneTitle}</p>
           {!open && view.atmosphere ? (
             <p className="adventure-scene-summary-line">
               {localizeFact(view.atmosphere, locale, t)}
             </p>
-          ) : null}
-          {!open && summaryBits.length > 0 ? (
-            <p className="adventure-scene-summary-meta">{summaryBits.join(' · ')}</p>
           ) : null}
         </div>
         <button
@@ -206,6 +208,29 @@ export function AdventureSceneContext({
           {open ? t('Hide scene') : t('Show scene')}
         </button>
       </div>
+
+      {hasStatusRow ? (
+        <ul className="adventure-scene-status-row" aria-label={t('Scene')}>
+          {riskSummary ? (
+            <li className="adventure-scene-status adventure-scene-status-risk">
+              <span className="adventure-scene-status-glyph" aria-hidden="true">⚠</span>
+              <span>{localizeFact(riskSummary, locale, t)}</span>
+            </li>
+          ) : null}
+          {view.objective ? (
+            <li className="adventure-scene-status adventure-scene-status-objective">
+              <span className="adventure-scene-status-glyph" aria-hidden="true">◎</span>
+              <span>{t(view.objective.label)}</span>
+            </li>
+          ) : null}
+          {factSummary ? (
+            <li className="adventure-scene-status adventure-scene-status-fact">
+              <span className="adventure-scene-status-glyph" aria-hidden="true">ℹ</span>
+              <span>{localizeFact(factSummary, locale, t)}</span>
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
 
       {open ? (
         <div className="adventure-scene-body">

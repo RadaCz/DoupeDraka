@@ -16,7 +16,7 @@
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
 2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **shipping**  
 3. Location-scoped Open Intent in remaining important rooms  
-4. Fantasy Mini App visual system — sibling **P2-0 plan + first Play slice** WIP (do not clobber); further P2-1/P2-2 remain  
+4. Fantasy Mini App visual system — **P2-0 plan + first Play slice shipping** (mark DONE after tip CI green); further P2-1/P2-2 remain  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 

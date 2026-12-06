@@ -10,7 +10,7 @@
 | **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
 | **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
 | **Last remote CI green (nightly tip)** | [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493) @ `39500c1` — **success** (CI #333) |
-| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — altar → Market playable aftermath shipping (CI pending on new tip); bandit aftermath **DONE** @ `39500c1` |
+| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — altar tip `965d725` CI pending; Fantasy Play visual slice shipping next; bandit aftermath **DONE** @ `39500c1` |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
