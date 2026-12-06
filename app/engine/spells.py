@@ -76,7 +76,7 @@ LEVEL_THREE_SPELL_LISTS: dict[str, tuple[str, ...]] = {
 
 LEVEL_TWO_SPELL_LISTS: dict[str, tuple[str, ...]] = {
     "bard": ("Invisibility",),
-    "cleric": (),
+    "cleric": ("Prayer of Healing", "Aid"),
     "druid": (),
     "paladin": (),
     "ranger": (),
@@ -116,7 +116,13 @@ MODELED_SPELL_EFFECTS = {
     "Lightning Bolt": ("save_damage", "8d6", "dexterity", "half"),
     "Call Lightning": ("save_damage", "3d10", "dexterity", "half"),
     "Mass Healing Word": ("heal", "1d4", None, None),
+    "Prayer of Healing": ("heal", "2d8", None, None),
+    "Aid": ("aid_hp", "5", None, None),
     "Hunger of Hadar": ("save_damage", "2d6", "dexterity", "none"),
+    "Guiding Bolt": ("spell_attack", "4d6", None, None),
+    "Inflict Wounds": ("spell_attack", "3d10", None, None),
+    "Thunderwave": ("save_damage", "2d8", "constitution", "half"),
+    "Sleep": ("sleep", "5d8", None, None),
 }
 
 SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
@@ -127,6 +133,8 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Healing Word": {"concentration": False, "casting_time": "bonus"},
     "Misty Step": {"concentration": False, "casting_time": "bonus"},
     "Invisibility": {"concentration": True, "casting_time": "action"},
+    "Prayer of Healing": {"concentration": False, "casting_time": "action"},
+    "Aid": {"concentration": False, "casting_time": "action"},
 }
 
 _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for spell in SPELLS}
@@ -280,7 +288,24 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
         prepared = list(character.prepared_spells)
         candidates = [spell for spell in available if spell not in prepared]
         prepared_count = sum((spell_level(spell) or 0) > 0 for spell in prepared)
-        additions = candidates[:max(0, prepared_limit - prepared_count)]
+        room = max(0, prepared_limit - prepared_count)
+        additions: list[str] = []
+        for unlock_level in (3, 2, 1):
+            if room <= 0 or max_spell_level < unlock_level:
+                continue
+            tier = [
+                spell
+                for spell in candidates
+                if (spell_level(spell) or 0) == unlock_level
+            ]
+            take = tier[:room]
+            additions.extend(take)
+            room -= len(take)
+            if take:
+                taken = set(take)
+                candidates = [spell for spell in candidates if spell not in taken]
+        if room:
+            additions.extend(candidates[:room])
         character.prepared_spells.extend(additions)
         return additions
 

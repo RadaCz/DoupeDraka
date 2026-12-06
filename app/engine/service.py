@@ -996,8 +996,13 @@ class GameEngine:
         if character.hp <= 0:
             return [], {}
         from .combat_reactions import reset_enemy_reaction_for_new_enemy_turn
-        from .conditions import clear_monster_turned, monster_is_turned
+        from .conditions import clear_monster_turned, monster_is_turned, monster_unconscious
 
+        if monster_unconscious(monster):
+            return (
+                [f"{monster.name} sleeps through the round, oblivious to the fight."],
+                {},
+            )
         if monster_is_turned(monster):
             clear_monster_turned(monster)
             return (
@@ -1639,7 +1644,7 @@ class GameEngine:
                     return combat_action_denied(action, denial, spell_facts=facts), monster
                 return TurnResult(action, [denial], False, spell_facts=facts), monster
 
-        damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage"}
+        damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep"}
         if damage_kind:
             if monster and target_name and not self._enemy_matches_target(monster, target_name):
                 facts = {
@@ -1903,6 +1908,34 @@ class GameEngine:
                 events.append(f"{selected} hits {monster.name} for {damage} damage.")
             else:
                 events.append(f"{selected} misses {monster.name}.")
+            if selected == "Guiding Bolt" and damage > 0:
+                from .conditions import apply_guiding_bolt_advantage
+
+                events.extend(
+                    apply_guiding_bolt_advantage(monster, "guiding_bolt", character.combat_round)
+                )
+                effect_facts["advantage_next_attack"] = True
+        elif kind == "sleep":
+            pool_faces = 5 + 2 * upcast
+            pool_roll = self.roll(f"{pool_faces}d8", 0)
+            pool = pool_roll.total
+            effect_facts.update(
+                {"sleep_pool": pool, "pool_roll": self._roll_facts(pool_roll), "type": "sleep"}
+            )
+            if monster.hp <= pool:
+                from .conditions import apply_sleep_unconscious
+
+                events.extend(apply_sleep_unconscious(monster, "sleep", character.combat_round))
+                effect_facts["asleep"] = True
+                events.append(
+                    f"Sleep claims {monster.name} within the {pool} HP pool of slumber."
+                )
+            else:
+                effect_facts["asleep"] = False
+                events.append(
+                    f"Sleep rolls {pool} HP of slumber — not enough for {monster.name} "
+                    f"({monster.hp} current HP)."
+                )
         elif kind in ("escape", "teleport"):
             # SRD Misty Step: bonus-action teleport up to 30 ft — does not end the fight.
             distance_ft = 30
@@ -2004,6 +2037,10 @@ class GameEngine:
             merged_save_facts = {"save": save_result, "spell": selected}
 
         if monster and damage_kind:
+            if damage > 0:
+                from .conditions import wake_monster_on_damage
+
+                events.extend(wake_monster_on_damage(monster, damage))
             monster.hp = max(0, monster.hp - max(0, damage))
             if monster.hp > 0:
                 from .bell_warden_boss import maybe_bell_warden_phase_transition
@@ -2483,9 +2520,20 @@ class GameEngine:
             if not spent:
                 return [f"You have no ammunition for {weapon.name}."], {}
         range_disadvantage = weapon_melee_ranged_disadvantage(character, monster, range_ctx)
+        from .conditions import consume_monster_advantage, monster_next_attack_advantage
+
+        guiding_adv = monster_next_attack_advantage(monster)
         attack_roll, natural, lucky_note = attack_advantage_roll(
-            self, character, bonus, range_disadvantage=range_disadvantage
+            self,
+            character,
+            bonus,
+            range_disadvantage=range_disadvantage,
+            target_advantage=guiding_adv,
         )
+        if guiding_adv:
+            consume_monster_advantage(monster)
+            if "(advantage)" not in lucky_note:
+                lucky_note = (lucky_note + " (advantage — guiding light)").strip()
         if weakness_prep:
             lucky_note += " (bell weakness — advantage)"
         consume_bell_warden_weakness(character, monster_key)

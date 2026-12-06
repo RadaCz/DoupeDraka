@@ -15,6 +15,8 @@ PARALYZED_ID = "paralyzed"
 DAZED_ID = "dazed"
 TURNED_ID = "turned"
 DISADVANTAGE_NEXT_ATTACK = "disadvantage_next_attack"
+ADVANTAGE_NEXT_ATTACK = "advantage_next_attack"
+UNCONSCIOUS_ID = "unconscious"
 
 REPEAT_SAVE_END_OF_TURN = frozenset({PARALYZED_ID})
 
@@ -119,7 +121,40 @@ def attacks_against_player_have_advantage(character: CharacterState) -> bool:
 
 def monster_incapacitated(monster: MonsterState) -> bool:
     """Incapacitated hostiles within 5 ft do not impose ranged-in-melee disadvantage."""
-    return monster_has_condition(monster, PARALYZED_ID)
+    return monster_has_condition(monster, PARALYZED_ID) or monster_has_condition(monster, UNCONSCIOUS_ID)
+
+
+def monster_unconscious(monster: MonsterState) -> bool:
+    return monster_has_condition(monster, UNCONSCIOUS_ID)
+
+
+def clear_monster_unconscious(monster: MonsterState) -> bool:
+    if not monster_unconscious(monster):
+        return False
+    monster.conditions = [
+        c for c in monster_conditions(monster) if c.get("condition_id") != UNCONSCIOUS_ID
+    ]
+    return True
+
+
+def wake_monster_on_damage(monster: MonsterState, damage: int) -> list[str]:
+    if damage <= 0 or not monster_unconscious(monster):
+        return []
+    clear_monster_unconscious(monster)
+    return [f"{monster.name} jolts awake from the pain."]
+
+
+def monster_next_attack_advantage(monster: MonsterState) -> bool:
+    return monster_has_condition(monster, ADVANTAGE_NEXT_ATTACK)
+
+
+def consume_monster_advantage(monster: MonsterState) -> bool:
+    if not monster_has_condition(monster, ADVANTAGE_NEXT_ATTACK):
+        return False
+    monster.conditions = [
+        c for c in monster_conditions(monster) if c.get("condition_id") != ADVANTAGE_NEXT_ATTACK
+    ]
+    return True
 
 
 def monster_next_attack_disadvantage(monster: MonsterState) -> bool:
@@ -229,6 +264,28 @@ def apply_paralysis_on_failed_save(
         repeat_save_dc=10,
     )
     return ["You fail the save. You are paralyzed (incapacitated)."]
+
+
+def apply_guiding_bolt_advantage(monster: MonsterState, source_id: str, round_no: int) -> list[str]:
+    apply_monster_condition(
+        monster,
+        ADVANTAGE_NEXT_ATTACK,
+        source_id,
+        applied_at_round=round_no,
+    )
+    return [
+        f"The next attack roll against {monster.name} has advantage from Guiding Bolt's light."
+    ]
+
+
+def apply_sleep_unconscious(monster: MonsterState, source_id: str, round_no: int) -> list[str]:
+    apply_monster_condition(
+        monster,
+        UNCONSCIOUS_ID,
+        source_id,
+        applied_at_round=round_no,
+    )
+    return [f"{monster.name} falls into a magical slumber and cannot act."]
 
 
 def apply_mockery_disadvantage(monster: MonsterState, source_id: str, round_no: int) -> list[str]:

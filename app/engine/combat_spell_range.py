@@ -18,10 +18,12 @@ SPELLS_SKIP_ENEMY_RANGE = frozenset(
         "Shield of Faith",
         "Shield",
         "Misty Step",
+        "Prayer of Healing",
+        "Aid",
     }
 )
 
-ENEMY_DAMAGE_KINDS = frozenset({"spell_attack", "multi_attack", "auto_damage", "save_damage"})
+ENEMY_DAMAGE_KINDS = frozenset({"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep"})
 
 _SPELL_RANGE_RAW = {spell["name"]: spell.get("range", "") for spell in SPELLS}
 
@@ -47,6 +49,9 @@ def parse_srd_range_ft(range_text: str) -> int | None:
         cone = re.search(r"(\d+)-foot cone", lowered)
         if cone:
             return int(cone.group(1))
+        cube = re.search(r"(\d+)-foot cube", lowered)
+        if cube:
+            return int(cube.group(1))
         return None
     feet = re.search(r"(\d+)\s*feet", lowered)
     if feet:
