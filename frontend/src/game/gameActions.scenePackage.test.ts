@@ -762,4 +762,20 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => c.action === 'take a short rest')).toBe(true);
     expect(chips.some(c => c.action === 'rest')).toBe(true);
   });
+
+  it('hides ScenePackage rest chips when the hero is at 0 HP', () => {
+    const crowded: ScenePackage['ui_suggestions'] = [
+      { interaction_id: 'rest.short', label_key: 'Take a short rest', action: 'take a short rest', priority: 5 },
+      { interaction_id: 'rest.long', label_key: 'Take a long rest', action: 'rest', priority: 5 },
+      { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Whispering Cellar', priority: 10 },
+    ];
+    const character = stub({
+      location: 'The Whispering Cellar',
+      hp: 0,
+      max_hp: 28,
+      scene_package: pkgFor('The Whispering Cellar', crowded),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'rest.short' || c.key === 'rest.long' || c.key.startsWith('rest.'))).toBe(false);
+  });
 });

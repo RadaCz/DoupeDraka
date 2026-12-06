@@ -400,6 +400,11 @@ export function playActionChips(
     let added = 0;
     for (const suggestion of orderedSceneSuggestions(scenePkg)) {
       if (added >= maxSceneSuggestions) break;
+      // takeAction no-ops at hp<=0 — never show catalog rest chips that cannot POST.
+      const iid = suggestion.interaction_id.toLowerCase();
+      if ((iid === 'rest.short' || iid === 'rest.long' || iid.startsWith('rest.')) && character.hp <= 0) {
+        continue;
+      }
       push(suggestion.interaction_id, suggestion.label_key, suggestion.action);
       added += 1;
     }

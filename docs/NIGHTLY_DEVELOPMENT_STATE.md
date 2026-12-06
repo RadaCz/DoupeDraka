@@ -9,8 +9,8 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Last verified green commit** | `5be9a50` — table-feel Play slice (pre-PR #50 tip; 10/10) |
 | **Last green CI run (nightly tip)** | Pre-merge tip green on push/PR @ `5be9a50` (see GitHub Actions for that SHA) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | CI repair 2: rest chip click-by-id + settle after Continue/Revive |
-| **Current in-progress task** | Awaiting tip CI after rest-click repair (do not merge to `main` until green) |
+| **Last completed nightly task** | CI repair 3: hide rest at 0 HP + composer recover after Defeat overlay |
+| **Current in-progress task** | Awaiting tip CI after dead-rest / overlay repair (do not merge until green) |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -37,7 +37,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Merge-commit CI @ `b3ba284`** | **RED** — [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **9/10**; only `e2e (regression)` failed |
 | **Failure detail** | Stage C after Bell Warden defeat: `recoverAtSafeHubViaUi` → free-text `rest` waited 120s for `/actions/stream` (no POST hit the server) |
 | **Pre-merge tip @ `5be9a50`** | **GREEN** 10/10 (push + PR CI) |
-| **Repair on nightly** | Cap uncap @ `b591009` still RED [#47658201054](https://github.com/RadaCz/DoupeDraka/actions/runs/47658201054); follow-up: click rest by id after UI settle — tip CI pending |
+| **Repair on nightly** | `0ecf0c3` still RED [#47659261270](https://github.com/RadaCz/DoupeDraka/actions/runs/47659261270); follow-up: no rest at hp≤0 + composer recover — tip CI pending |
 | Physical Telegram WebView | **NOT TESTED** — checklist ready in `CLOSED_ALPHA_PLAYTEST_NOTES.md` + `TELEGRAM_PHONE_QA.md` |
 | Railway runtime SHA | **NOT VERIFIED** — do not claim equals `b3ba284` / tip |
 | Closed human playtest | Notes + [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md); invites **BLOCKED** while merge regression is RED + WebView/Railway open |

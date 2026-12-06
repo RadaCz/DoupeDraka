@@ -1,3 +1,10 @@
+## 2026-12-06 — CI repair 3: dead-hero rest no-op + composer recovery
+
+- **Context:** Tip `0ecf0c3` CI [#47659261270](https://github.com/RadaCz/DoupeDraka/actions/runs/47659261270) still **RED** — Stage C; `clickRecoveryChipByIds` click + no POST (no server log).
+- **Cause:** ScenePackage offered `rest.*` at hp≤0 while `takeAction` silently returns; Defeat overlay dismiss was soft-fail so chip clicks could no-op.
+- **Fix:** catalog + frontend hide rest at hp≤0; strict overlay clear; recover submits chip `data-action` via composer; wait for hp>0 before rest. Stage C assertions unchanged.
+- Awaiting tip CI; no merge until green.
+
 ## 2026-12-06 — CI repair 2: rest chip click race after uncapping
 
 - **Context:** Tip `b591009` (rest.* outside chip cap) CI [#47658201054](https://github.com/RadaCz/DoupeDraka/actions/runs/47658201054) still **RED** — Stage C only.

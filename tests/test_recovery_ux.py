@@ -44,6 +44,18 @@ def test_scene_package_offers_both_rests_at_hub():
     assert "rest.long" in ids
 
 
+def test_scene_package_hides_rest_when_dead():
+    game = GameEngine(random.Random(7))
+    hero = game.create_character(1, "A", "human", "fighter")
+    hero.location = "The Whispering Cellar"
+    hero.hp = 0
+    hero.death_state = "fallen"
+    package = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in package["ui_suggestions"]}
+    assert "rest.short" not in ids
+    assert "rest.long" not in ids
+
+
 def test_post_combat_hint_points_to_short_rest():
     from app.engine.encounters import build_monster
 

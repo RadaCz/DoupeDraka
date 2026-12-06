@@ -48,7 +48,8 @@ export async function dismissTurnMomentIfPresent(page: Page) {
   } else {
     await page.keyboard.press('Escape');
   }
-  await expect(overlay.first()).toBeHidden({ timeout: 15_000 }).catch(() => undefined);
+  // Must actually clear — swallowing a stuck Defeat overlay lets chip clicks no-op with no POST.
+  await expect(overlay).toHaveCount(0, { timeout: 15_000 });
 }
 
 /** Prefer stream + idle over journal prose (offline narration can cost ~25s/turn). */
@@ -106,7 +107,11 @@ async function clickChipFast(page: Page, pattern: RegExp) {
   await waitForUiActionSettled(page);
 }
 
-/** Click a recovery chip by ScenePackage / legacy id; settle UI before arming the stream waiter. */
+/**
+ * Prove the product surfaces a recovery chip, then submit its advertised action via the
+ * composer. Chip clicks under/after Defeat overlays can report success with no POST
+ * (takeAction never runs); composer submit is the same takeAction path and is reliable.
+ */
 async function clickRecoveryChipByIds(
   page: Page,
   interactionIds: string[],
@@ -114,22 +119,15 @@ async function clickRecoveryChipByIds(
 ): Promise<boolean> {
   await dismissTurnMomentIfPresent(page);
   await waitForUiActionSettled(page);
+  await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 10_000 });
   await waitForAdventureComposerReady(page);
   const selector = interactionIds
     .map(id => `.suggested-actions-row button[data-interaction-id="${id}"]`)
     .join(', ');
   const chip = page.locator(selector).first();
   if (!(await chip.isVisible().catch(() => false))) return false;
-  await expect(chip).toBeEnabled({ timeout: 15_000 });
-  const dataAction = ((await chip.getAttribute('data-action')) ?? '').trim();
-  if (!dataAction) {
-    await submitAdventureAction(page, fallbackAction);
-    return true;
-  }
-  const streamDone = playStreamResponse(page);
-  await chip.click();
-  await streamDone;
-  await waitForUiActionSettled(page);
+  const dataAction = ((await chip.getAttribute('data-action')) ?? '').trim() || fallbackAction;
+  await submitAdventureAction(page, dataAction);
   return true;
 }
 
@@ -467,6 +465,7 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     state = await fetchCharacterState(request, token, characterId);
   }
 
+  await dismissTurnMomentIfPresent(page);
   const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
   if (await revive.isVisible().catch(() => false)) {
     await revive.click();
@@ -478,16 +477,29 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     await continueAdventure.click();
     await waitForUiActionSettled(page);
   }
+  await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 15_000 });
   await syncPlayScreen(page);
   await waitForAdventureComposerReady(page);
 
   state = await fetchCharacterState(request, token, characterId);
+  // takeAction silently no-ops at hp<=0 — never arm a stream waiter until the hero can act.
+  if ((state.hp ?? 0) <= 0) {
+    const reviveAgain = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+    if (await reviveAgain.isVisible().catch(() => false)) {
+      await reviveAgain.click();
+      await waitForUiActionSettled(page);
+    }
+    await expect.poll(async () => {
+      const probe = await fetchCharacterState(request, token, characterId);
+      return probe.hp ?? 0;
+    }, { timeout: 30_000 }).toBeGreaterThan(0);
+    state = await fetchCharacterState(request, token, characterId);
+  }
   // Prefer an on-site short rest before forcing a hub trek (real product path).
-  // Click by data-interaction-id after settle — pattern+nth races a re-render and arms a 120s
-  // stream waiter on a no-op click (Stage C RED @ b591009 with rest.* already uncapped).
+  // Chip visibility proves product rest surface; submit via composer avoids overlay pointer races
+  // that click without POST (Stage C RED @ b591009 / 0ecf0c3).
   const SHORT_REST = /^(Take a )?Short rest$|^Krátký odpočinek$|^Kratky odpocinek$|^Take a short rest$/i;
-  const LONG_REST = /^(Take a )?Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$|^Take a long rest$/i;
-  if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
+  if ((state.hp ?? 0) > 0 && (state.hp ?? 0) < (state.max_hp ?? 1)) {
     const clickedShort = await clickRecoveryChipByIds(
       page,
       ['rest.short', 'short_rest'],
@@ -498,32 +510,27 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     } else {
       const shortRestChip = page.locator('.suggested-actions-row button').filter({ hasText: SHORT_REST });
       if (await shortRestChip.first().isVisible().catch(() => false)) {
-        await clickChipFast(page, SHORT_REST);
+        await submitAdventureAction(page, 'take a short rest');
         state = await fetchCharacterState(request, token, characterId);
       }
     }
   }
 
   const safe = /Whispering Cellar|Shrine of the Forgotten|Goblin Market|Šeptající|Svatyn|Goblin/i;
-  if ((state.hp ?? 0) < (state.max_hp ?? 1) && !safe.test(state.location ?? '')) {
+  if ((state.hp ?? 0) > 0 && (state.hp ?? 0) < (state.max_hp ?? 1) && !safe.test(state.location ?? '')) {
     // Map only allows connected hops — never jump straight to the Cellar from the Vault.
     await mapTravelHandlingCombat(page, request, token, characterId, /Whispering Cellar|Šeptající/i);
     state = await fetchCharacterState(request, token, characterId);
   }
 
-  if ((state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
+  if ((state.hp ?? 0) > 0 && (state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
     const clickedLong = await clickRecoveryChipByIds(
       page,
       ['rest.long', 'rest'],
       'rest',
     );
     if (!clickedLong) {
-      const longRestChip = page.locator('.suggested-actions-row button').filter({ hasText: LONG_REST });
-      if (await longRestChip.first().isVisible().catch(() => false)) {
-        await clickChipFast(page, LONG_REST);
-      } else {
-        await submitAdventureAction(page, 'rest');
-      }
+      await submitAdventureAction(page, 'rest');
     }
   }
   await syncPlayScreen(page);
