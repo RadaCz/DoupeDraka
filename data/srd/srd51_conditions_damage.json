@@ -1,0 +1,155 @@
+{
+  "source_pdf": "SRD_CC_v5.1.pdf",
+  "source_note": "Creative Commons SRD 5.1 at the repo root. Gitignored (.gitignore: SRD_CC_v5.1.pdf); CI checks the JSON, not the PDF.",
+  "extractor": "scripts/extract_srd51_conditions.py",
+  "heuristics": [
+    "pypdf text only; this PDF has no outline",
+    "Damage types: headed list 'Damage Types', entries 'Name. definition', stop before 'Damage Resistance' (printed page 97)",
+    "Conditions: Appendix PH-A, one Capitalized word per heading, stop before Appendix PH-B (printed pages 358-359)",
+    "Intra-word spaces from line breaks are repaired from a fixed list in the extractor (no generic join)"
+  ],
+  "conditions": {
+    "blinded": {
+      "name": "Blinded",
+      "definition": "A blinded creature can't see and automatically fails any ability check that requires sight. Attack rolls against the creature have advantage, and the creature's attack rolls have disadvantage.",
+      "pdf_page": 358
+    },
+    "charmed": {
+      "name": "Charmed",
+      "definition": "A charmed creature can't attack the charmer or target the charmer with harmful abilities or magical effects. The charmer has advantage on any ability check to interact socially with the creature.",
+      "pdf_page": 358
+    },
+    "deafened": {
+      "name": "Deafened",
+      "definition": "A deafened creature can'thear and automatically fails any ability check that requires hearing.",
+      "pdf_page": 358
+    },
+    "exhaustion": {
+      "name": "Exhaustion",
+      "definition": "Some special abilities and environmental hazards, such as starvation and the long-term effects of freezing or scorching temperatures, can lead to a special condition called exhaustion. Exhaustion is measured in six levels. An effect can give a creature one or more levels of exhaustion, as specified in the effect's description. Level Effect 1 Disadvantage on ability checks 2 Speed halved 3 Disadvantage on attack rolls and saving throws 4 Hit point maximum halved 5 Speed reduced to 0 6 Death If an already exhausted creature suffers another effect that causes exhaustion, its current level of exhaustion increases by the amount specified in the effect's description. A creature suffers the effect of its current level of exhaustion as well as all lower levels. For example, a creature suffering level 2 exhaustion has its speed halved and has disadvantage on ability checks. An effect that removes exhaustion reduces its level as specified in the effect's description, with all exhaustion effects ending if a creature's exhaustion level is reduced below 1. Finishing a long rest reduces a creature's exhaustion level by 1, provided that the creature has also ingested some food and drink.",
+      "pdf_page": 358
+    },
+    "frightened": {
+      "name": "Frightened",
+      "definition": "A frightened creature has disadvantage on ability checks and attack rolls while the source of its fear is within line of sight. The creature can't willingly move closer to the source of its fear.",
+      "pdf_page": 358
+    },
+    "grappled": {
+      "name": "Grappled",
+      "definition": "A grappled creature's speed becomes 0, and it can't benefit from any bonus to its speed. The condition ends if the grappler is incapacitated (see the condition). The condition also ends if an effect removes the grappled creature from the reach of the grappler or grappling effect, such as when a creature is hurled away by the thunderwave spell.",
+      "pdf_page": 358
+    },
+    "incapacitated": {
+      "name": "Incapacitated",
+      "definition": "An incapacitated creature can't take actions or reactions.",
+      "pdf_page": 358
+    },
+    "invisible": {
+      "name": "Invisible",
+      "definition": "An invisible creature is impossible to see without the aid of magic or a special sense. For the purpose of hiding, the creature is heavily obscured. The creature's location can be detected by any noise it makes or any tracks it leaves. Attack rolls against the creature have disadvantage, and the creature's attack rolls have advantage.",
+      "pdf_page": 358
+    },
+    "paralyzed": {
+      "name": "Paralyzed",
+      "definition": "A paralyzed creature is incapacitated (see the condition) and can't move or speak. The creature automatically fails Strength and Dexterity saving throws. Attack rolls against the creature have advantage. Any attack that hits the creature is a critical hit if the attacker is within 5 feet of the creature.",
+      "pdf_page": 358
+    },
+    "petrified": {
+      "name": "Petrified",
+      "definition": "A petrified creature is transformed, along with any nonmagical object it is wearing or carrying, into a solid inanimate substance (usually stone). Its weight increases by a factor of ten, and it ceases aging. The creature is incapacitated (see the condition), can't move or speak, and is unaware of its surroundings. Attack rolls against the creature have advantage. The creature automatically fails Strength and Dexterity saving throws. The creature has resistance to all damage. The creature is immune to poison and disease, although a poison or disease already in its system is suspended, not neutralized.",
+      "pdf_page": 358
+    },
+    "poisoned": {
+      "name": "Poisoned",
+      "definition": "A poisoned creature has disadvantage on attack rolls and ability checks.",
+      "pdf_page": 358
+    },
+    "prone": {
+      "name": "Prone",
+      "definition": "A prone creature's only movement option is to crawl, unless it stands up and thereby ends the condition. The creature has disadvantage on attack rolls. An attack roll against the creature has advantage if the attacker is within 5 feet of the creature. Otherwise, the attack roll has disadvantage.",
+      "pdf_page": 358
+    },
+    "restrained": {
+      "name": "Restrained",
+      "definition": "A restrained creature's speed becomes 0, and it can't benefit from any bonus to its speed. Attack rolls against the creature have advantage, and the creature's attack rolls have disadvantage. The creature has disadvantage on Dexterity saving throws.",
+      "pdf_page": 358
+    },
+    "stunned": {
+      "name": "Stunned",
+      "definition": "A stunned creature is incapacitated (see the condition), can't move, and can speak only falteringly. The creature automatically fails Strength and Dexterity saving throws. Attack rolls against the creature have advantage.",
+      "pdf_page": 358
+    },
+    "unconscious": {
+      "name": "Unconscious",
+      "definition": "An unconscious creature is incapacitated (see the condition), can't move or speak, and is unaware of its surroundings The creature drops whatever it's holding and falls prone. The creature automatically fails Strength and Dexterity saving throws. Attack rolls against the creature have advantage. Any attack that hits the creature is a critical hit if the attacker is within 5 feet of the creature.",
+      "pdf_page": 358
+    }
+  },
+  "damage_types": {
+    "acid": {
+      "name": "Acid",
+      "definition": "The corrosive spray of a black dragon's breath and the dissolving enzymes secreted by a black pudding deal acid damage.",
+      "pdf_page": 97
+    },
+    "bludgeoning": {
+      "name": "Bludgeoning",
+      "definition": "Blunt force attacks —hammers, falling, constriction, and the like —deal bludgeoning damage.",
+      "pdf_page": 97
+    },
+    "cold": {
+      "name": "Cold",
+      "definition": "The infernal chill radiating from an ice devil's spear and the frigid blast of a white dragon's breath deal cold damage.",
+      "pdf_page": 97
+    },
+    "fire": {
+      "name": "Fire",
+      "definition": "Red dragons breathe fire, and many spells conjure flames to deal fire damage.",
+      "pdf_page": 97
+    },
+    "force": {
+      "name": "Force",
+      "definition": "Force is pure magical energy focused into a damaging form. Most effects that deal force damage are spells, including magic missile and spiritual weapon.",
+      "pdf_page": 97
+    },
+    "lightning": {
+      "name": "Lightning",
+      "definition": "A lightning bolt spell and a blue dragon's breath deal lightning damage.",
+      "pdf_page": 97
+    },
+    "necrotic": {
+      "name": "Necrotic",
+      "definition": "Necrotic damage, dealt by certain undead and a spell such as chill touch, withers matter and even the soul.",
+      "pdf_page": 97
+    },
+    "piercing": {
+      "name": "Piercing",
+      "definition": "Puncturing and impaling attacks, including spears and monsters' bites, deal piercing damage.",
+      "pdf_page": 97
+    },
+    "poison": {
+      "name": "Poison",
+      "definition": "Venomous stings and the toxic gas of a green dragon's breath deal poison damage.",
+      "pdf_page": 97
+    },
+    "psychic": {
+      "name": "Psychic",
+      "definition": "Mental abilities such as a mind flayer's psionic blast deal psychic damage.",
+      "pdf_page": 97
+    },
+    "radiant": {
+      "name": "Radiant",
+      "definition": "Radiant damage, dealt by a cleric's flame strike spell or an angel's smiting weapon, sears the flesh like fire and overloads the spirit with power.",
+      "pdf_page": 97
+    },
+    "slashing": {
+      "name": "Slashing",
+      "definition": "Swords, axes, and monsters' claws deal slashing damage.",
+      "pdf_page": 97
+    },
+    "thunder": {
+      "name": "Thunder",
+      "definition": "A concussive burst of sound, such as the effect of the thunderwave spell, deals thunder damage.",
+      "pdf_page": 97
+    }
+  }
+}

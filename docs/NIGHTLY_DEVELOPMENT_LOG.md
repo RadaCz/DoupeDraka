@@ -1,3 +1,23 @@
+## 2026-12-07 — SRD 5.1 condition and damage-type gate
+
+- Source PDF: `SRD_CC_v5.1.pdf` at the repo root (`d:\DoupeDraka\SRD_CC_v5.1.pdf`). Gitignored. CI does not have the file.
+- Extractor: `scripts/extract_srd51_conditions.py` (pypdf, declared in `requirements-dev.txt`). Checked-in output: `data/srd/srd51_conditions_damage.json`.
+- JSON holds Appendix PH-A conditions (printed pages 358–359) and the Damage Types list (printed page 97). Each entry is `name`, `definition`, `pdf_page`.
+- CI gate: `tests/test_srd_extract_gate.py` in the existing backend pytest step (`python -m pytest -q -m "not slow"`). It fails if an engine condition id or damage type is outside the JSON, except a frozen allowlist of tokens already in the engine that the SRD does not name: conditions `dazed`, `turned`, `advantage_next_attack`, `disadvantage_next_attack`; damage alias `poisoned` (Dwarven Resilience). When the PDF is on disk, the same test re-extracts and requires the JSON to match. No combat behavior change.
+
+## 2026-12-07 — SRD condition and damage-type extract is now a CI gate
+
+Data-first enforcement for conditions and damage types. No combat resolution change.
+
+- **PDF:** `SRD_CC_v5.1.pdf` at the repo root (403 pages, no outline). Gitignored (`.gitignore` line `SRD_CC_v5.1.pdf`). CI never sees the file. Local extract used pypdf 5.9.0, which is not a requirements dependency.
+- **Extract:** `scripts/extract_srd51_conditions.py` writes `data/srd/srd51_conditions_damage.json`.
+- **Heuristics:** pypdf separates words with tab + carriage return + nbsp, so carriage returns are turned into spaces before lines are split. Damage types are the headed list on printed page 97 (`Name. definition`, stop before "Damage Resistance"): acid, bludgeoning, cold, fire, force, lightning, necrotic, piercing, poison, psychic, radiant, slashing, thunder. Conditions are Appendix PH-A on printed page 358, one Capitalized word per heading, stop before Appendix PH-B: blinded, charmed, deafened, exhaustion, frightened, grappled, incapacitated, invisible, paralyzed, petrified, poisoned, prone, restrained, stunned, unconscious. Word splits such as `condit ion` are repaired from a fixed list in the script. A generic join was rejected because it glued real words (`creature have`).
+- **First-run mismatches** (engine token, not in that extract). Behavior was not changed. They are a narrow allowlist in `tests/test_srd_extract_gate.py`, same idea as `RATE_LIMIT_ALLOWLIST`. A new combat token does not get an allowlist entry.
+  - Conditions already in the engine and not SRD conditions: `dazed`, `turned`, `disadvantage_next_attack`, `advantage_next_attack`.
+  - Damage: `poisoned` is not a damage type. Dwarven Resilience also accepts that condition name beside `poison`.
+  - Unstaged sanctuary work references `sanctuary`. It is not allowlisted and is not in this commit. A local run of this gate fails until that work is dropped or lands with its own record. CI on this commit does not see it.
+- **CI:** `.github/workflows/ci.yml` job `backend`, step `Pytest (fast layer, no slow sims)`, `python -m pytest -q -m "not slow"`. Gate file `tests/test_srd_extract_gate.py` (`pytest.mark.regress`, not slow). No new workflow step. When the PDF is on disk the same file also requires the JSON to match a fresh extract; CI skips that half because the PDF is gitignored.
+
 ## 2026-12-07 — Data first, then functions
 
 - Core engineering principle, recorded beside the other standing rules in `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
