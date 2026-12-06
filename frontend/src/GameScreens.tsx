@@ -53,6 +53,7 @@ export function HomeScreen({
   onOpenJournal,
   xpPerLevel,
   maxLevel,
+  unfinishedTurn = false,
 }: {
   character: Character | null;
   characters: Character[];
@@ -62,6 +63,7 @@ export function HomeScreen({
   questCatalog?: QuestCatalog;
   xpPerLevel?: number;
   maxLevel?: number;
+  unfinishedTurn?: boolean;
   onContinue: () => void;
   onCreate: () => void;
   onPreset: (key: string) => void;
@@ -138,6 +140,18 @@ export function HomeScreen({
             <p className="home-fallen-banner" role="status" data-testid="overview-fallen-banner">
               {t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}
             </p>
+          )}
+          {unfinishedTurn && character.hp > 0 && (
+            <div
+              className="home-session-recovery"
+              role="status"
+              data-testid="home-unfinished-turn"
+            >
+              <p>{t('You rejoined while a turn was still in flight. Continue adventure — your hero and journal are still saved.')}</p>
+              <button type="button" className="ghost" onClick={onContinue}>
+                {t('Continue adventure')} <span aria-hidden="true">→</span>
+              </button>
+            </div>
           )}
           <article className="home-resume-card home-fantasy-resume" aria-labelledby="home-resume-title">
             <p className="eyebrow">{t('Resume where you left off')}</p>
@@ -438,6 +452,11 @@ export function SettingsScreen({
   onLanguageChange,
   onUpdateCampaign,
   onOpenTools,
+  onOpenPrivacy,
+  onDeleteActiveCharacter,
+  onDeleteAllGameData,
+  dataDeleteBusy,
+  dataDeleteNotice,
   accountAuth,
   showTelegramLink,
   telegramLinkBusy,
@@ -452,6 +471,11 @@ export function SettingsScreen({
   onLanguageChange?: (language: 'en' | 'cs') => void;
   onUpdateCampaign?: (settings: Record<string, string | boolean>) => void;
   onOpenTools?: () => void;
+  onOpenPrivacy?: () => void;
+  onDeleteActiveCharacter?: () => void;
+  onDeleteAllGameData?: (confirm: string) => void;
+  dataDeleteBusy?: boolean;
+  dataDeleteNotice?: string | null;
   accountAuth?: AccountAuthPresentation;
   showTelegramLink?: boolean;
   telegramLinkBusy?: boolean;
@@ -459,6 +483,7 @@ export function SettingsScreen({
   onLinkTelegram?: () => void;
 }) {
   const { t, locale, setLocale } = useI18n();
+  const [wipeConfirm, setWipeConfirm] = useState('');
   const accountStatusLabel =
     accountAuth === 'telegram'
       ? t('Signed in with Telegram')
@@ -574,6 +599,59 @@ export function SettingsScreen({
           </p>
         </div>
       </article>
+      {(onOpenPrivacy || onDeleteActiveCharacter || onDeleteAllGameData) && (
+        <section className="section-block privacy-data-section" aria-labelledby="privacy-data-heading">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{t('YOUR DATA')}</p>
+              <h2 id="privacy-data-heading">{t('Privacy & data')}</h2>
+            </div>
+          </div>
+          <p>{t('Draft privacy notice for the closed friends playtest. You can delete saved heroes here; contact the operator for a full account wipe.')}</p>
+          {onOpenPrivacy && (
+            <button type="button" className="text-button" onClick={onOpenPrivacy}>{t('Open privacy policy (draft)')}</button>
+          )}
+          {character && onDeleteActiveCharacter && (
+            <button
+              type="button"
+              className="danger-button"
+              disabled={busy || dataDeleteBusy}
+              onClick={() => {
+                if (window.confirm(t('Delete this hero and all saved progress for them? This cannot be undone.'))) {
+                  onDeleteActiveCharacter();
+                }
+              }}
+            >
+              {t('Delete active hero')}
+            </button>
+          )}
+          {onDeleteAllGameData && (
+            <motion-free wipe-form>
+              <label className="field-label" htmlFor="wipe-confirm">{t('Type DELETE to remove every hero on this account')}</label>
+              <input
+                id="wipe-confirm"
+                className="form-input"
+                autoComplete="off"
+                value={wipeConfirm}
+                disabled={busy || dataDeleteBusy}
+                onChange={event => setWipeConfirm(event.target.value)}
+              />
+              <button
+                type="button"
+                className="danger-button"
+                disabled={busy || dataDeleteBusy || wipeConfirm.trim() !== 'DELETE'}
+                onClick={() => {
+                  onDeleteAllGameData(wipeConfirm.trim());
+                  setWipeConfirm('');
+                }}
+              >
+                {t('Delete all heroes on this account')}
+              </button>
+            </motion-free wipe-form>
+          )}
+          {dataDeleteNotice && <p className="notice" role="status">{dataDeleteNotice}</p>}
+        </section>
+      )}
       <section className="section-block license-section">
         <div className="section-heading"><div><p className="eyebrow">{t('CONTENT CREDITS')}</p><h2>{t('SRD 5.1 license')}</h2></div></div>
         <details>

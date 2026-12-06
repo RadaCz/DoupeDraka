@@ -8,10 +8,10 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
 | **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
-| **Branch tip (docs may trail)** | `87172ea` — docs handoff only; CI verified on product SHA `2baae73` |
+| **Branch tip (current HEAD)** | `d366bc8` — follow `git rev-parse --short HEAD`; last **product** CI green @ `2baae73` until newer tip greens |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
-| **Current in-progress task** | Combat UI rebuild + creation spell picks pushed — **awaiting CI** on new tip (Vitest/pytest green locally; Playwright E2E in CI) |
+| **Current in-progress task** | Mini App crash/recovery UX (`AppErrorBoundary`, Overview unfinished-turn hint, Play error reload) — **awaiting CI** on new tip (Vitest green locally) |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -81,6 +81,61 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 |---------|--------|-------|
 | Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha / send invites | Human (invite ops) |
 | Railway runtime SHA unverified | Confirm build players receive matches intended deploy SHA | Human (invite ops) |
+
+## Friends-play blind spots (tracked — 2026-12-06 hygiene audit)
+
+**Decision log:** [`DECISIONS.md`](../DECISIONS.md) **D43** (playability vs freeze; WebView invite-only). NFT/shard deferred vision below. Run log: append [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md).
+
+**Assigned elsewhere (track only in this doc pass — do not re-implement here):** crash handling / `ErrorBoundary` + recovery UX · brand-new onboarding · privacy policy + data-deletion paths · broken tutorial flows · living-doc contradiction sweep.
+
+### Urgent before friends play (tracked)
+
+| # | Item | Owner / ship surface | Status |
+|---|------|----------------------|--------|
+| 1 | Crash handling / unhandled Mini App errors + recovery UX | **Code** — global error boundary, user-visible retry, no silent white screen | Open — worker assigned |
+| 2 | Brand-new player onboarding gaps | **Code** — first-session hints / creation→cellar flow | Open — worker assigned |
+| 3 | Session tracking / mid-session crash-recovery honesty | **Code + docs** — pending turn, reload, journal continuity; align with TELEGRAM N4–N5 | Open |
+| 4 | Privacy policy (missing) | **Code** — static page or Settings/More link; **docs** — `docs/PRIVACY.md` (or legal stub) for facilitators | Open — worker assigned |
+| 5 | Data deletion paths (missing) | **Code** — account/character delete API + UI affordance; **docs** — facilitator steps in playtest guides | Open — worker assigned |
+| 6 | Broken tutorial flows | **Code** — combat/first-fight guidance chips per product audit | Open — worker assigned |
+| 7 | Playtest guide sync (`FRIENDS_PLAYTEST_GUIDE`, `CLOSED_ALPHA_PLAYTEST_NOTES`, `TELEGRAM_PHONE_QA`) with tip + mandate | **Docs** | **In progress** this pass (`ba247ab`, playability order) |
+| 8 | Living-doc contradictions (STATE vs REPO_STATUS vs BACKLOG vs AGENTS; freeze vs playability) | **Docs** — D43 + DOC_TRUTH_MAP stale-pointer note | **In progress** this pass |
+| 9 | Invite SHA truth vs REPO_STATUS (stale RED `b3ba284` vs green `main`) | **Docs** — friends guide + CLOSED_ALPHA | **Fixed** this pass |
+| 10 | Telegram kill/reopen + SSE mid-stream recovery | **Human gate** — fill TELEGRAM_PHONE_QA **N3–N6** on Android + iOS | Open |
+| 11 | Production action rate-limit honesty (**30/min** vs E2E **2000/min**) | **Docs** (+ optional prod tune) — warn facilitators; see `app/settings.py` `action_rate_limit` | Noted in friends guide |
+| 12 | CS-first friends: EN journal mechanic-line leak risk | **Docs** — invite blurb honesty; optional **code** localization pass later | Noted in friends guide |
+| 13 | First-session length honesty (**45–90 min** slice vs **~2 h** Ch1; **~25 s**/turn Lite) | **Docs** — CLOSED_ALPHA + friends guide | **Fixed** this pass |
+| 14 | Facilitator screenshots / SHA staleness | **Docs** — trust STATE/REPO_STATUS SHA; `product-reality-check-screenshots/` historical | Noted in friends guide |
+
+**Privacy/deletion stub contract (when workers ship):** add `docs/PRIVACY.md` + Mini App link from Settings/More; wire [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) to those URLs; deletion = engine-owned wipe of user rows + Telegram id mapping (implementation in API, not docs-only).
+
+### Soon-after (queued — not nightly sole lead)
+
+| # | Item |
+|---|------|
+| 1 | Branch deployment doc sync (Railway/`main`-only vs scattered SHAs in DEPLOYMENT, TELEGRAM, ledger) |
+| 2 | Player feedback loops (no structured in-app/report funnel yet) |
+| 3 | Playtest telemetry / session funnel (creation → quit) beyond anecdotal notes |
+| 4 | Referral attribution (if invite links matter) |
+
+### Later (queued — not nightly sole lead)
+
+| # | Item |
+|---|------|
+| 1 | Backups / rollback runbook |
+| 2 | Server infra gaps |
+| 3 | Economy balance / deadlock |
+| 4 | Account management (beyond deletion) |
+| 5 | Content warnings |
+| 6 | Temp-file cleanup (`app/*.pre-ledger*.bak`, `andromity-snapshots`, etc.) |
+| 7 | Offline mobile support for playtests |
+| 8 | Accessibility (a11y) pass |
+| 9 | Darkvision / lighting exploration mechanic |
+| 10 | Normal provider / billing smoke on production-like hosting |
+| 11 | Hardcore UX edges |
+| 12 | `ALPHA_1_DEVELOPMENT_LEDGER.md` SHA refresh |
+| 13 | `NIGHTLY_DEVELOPMENT_LOG.md` append discipline |
+| 14 | `design/ECONOMY_MODEL_V1.md` pointer sync with STATE NFT/shard deferral |
 
 ## Future vision / deferred (not backlog)
 

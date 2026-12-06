@@ -85,6 +85,7 @@ import {
   type StoredPendingAction,
   type TurnPhase,
 } from './pendingTurn';
+import { AppErrorBoundary } from './AppErrorBoundary';
 import './styles.css';
 
 const API_URL = import.meta.env.VITE_API_URL ?? '';
@@ -201,7 +202,13 @@ function LoadingScreen({ message }: { message: string }) {
 }
 
 function App() {
-  return <LocaleProvider><AppContent /></LocaleProvider>;
+  return (
+    <LocaleProvider>
+      <AppErrorBoundary>
+        <AppContent />
+      </AppErrorBoundary>
+    </LocaleProvider>
+  );
 }
 
 function AppContent() {
@@ -1094,6 +1101,9 @@ function AppContent() {
             questCatalog={catalog?.quests}
             xpPerLevel={catalog?.ruleset?.xp_per_level ?? MVP_RULESET_DISPLAY_FALLBACK.xpPerLevel}
             maxLevel={catalog?.ruleset?.max_level ?? MVP_RULESET_DISPLAY_FALLBACK.maxLevel}
+            unfinishedTurn={Boolean(
+              pendingTurn && character && pendingTurn.characterId === character.id,
+            )}
             onContinue={() => navigate('game')}
             onCreate={() => navigate('create')}
             onPreset={createPreset}

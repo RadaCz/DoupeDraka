@@ -506,6 +506,9 @@ export function PlayErrorPanel({
         {onOpenSettings && (
           <button type="button" className="primary" onClick={onOpenSettings}>{t('Open settings')}</button>
         )}
+        <button type="button" className="ghost" onClick={() => window.location.reload()}>
+          {t('Reload app')}
+        </button>
         <button type="button" className="ghost" onClick={handleRetry}>
           {onRetry ? t('Try again') : t('Dismiss')}
         </button>

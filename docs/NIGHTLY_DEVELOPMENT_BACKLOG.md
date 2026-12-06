@@ -79,8 +79,8 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mid-adventure reload E2E exists; journal + character persist. Physical Telegram resume unverified. |
-| **Missing player experience** | Close Mini App mid-scene, reopen, continue same quest/combat/scene without API helpers. |
+| **Current state** | Mid-adventure reload E2E exists; journal + character persist; `pendingTurn` idempotency + Play recovery strip; **new:** `AppErrorBoundary` + Overview unfinished-turn banner + Play error **Reload app** (no second save layer). Physical Telegram resume unverified. |
+| **Missing player experience** | Close Mini App mid-scene, reopen, continue same quest/combat/scene without API helpers; global `unhandledrejection` overlay still not wired (render errors covered). |
 | **Dependencies** | P0-1 |
 | **Size** | M |
 | **Acceptance** | Playwright critical path: create → cellar action → reload → continue; character snapshot + ScenePackage + journal beats match. Document Telegram WebView as still manual. |
@@ -270,7 +270,7 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **MAIN TASK.** Notes drafted; merge CI green. Railway SHA unverified; Android/iOS WebView **NOT TESTED**. |
+| **Current state** | **Human ops MAIN (invite gate).** Notes drafted; `main` merge CI green @ `ba247ab`. Railway SHA unverified; Android/iOS WebView **NOT TESTED**. **Coding agents:** playability mandate #1–5 in STATE — not blocked by this pack. |
 | **Missing player experience** | Invite 10–15 players on Lite with known-good build after WebView smoke. |
 | **Dependencies** | P3-1 (**DONE**), Railway SHA confirm (ops), WebView PASS |
 | **Size** | M (ops + human; agents prep honesty only) |

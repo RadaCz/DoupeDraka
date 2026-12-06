@@ -3802,6 +3802,56 @@ summary:focus-visible {
   .error-panel { padding: 20px; }
 }
 
+.app-fatal-error {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 20px 32px;
+  max-width: 430px;
+  margin: 0 auto;
+  text-align: center;
+  background: var(--bg);
+  color: var(--text);
+}
+.app-fatal-error h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.app-fatal-error-body {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.app-fatal-error-actions {
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.home-session-recovery {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-1));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.home-session-recovery p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.home-session-recovery .ghost {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
 .map-graph-wrap {
   position: relative;
   margin: 12px 0 16px;
