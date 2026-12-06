@@ -8,7 +8,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
 | **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
-| **Branch tip (pushed)** | CI-fix commit pending push after local repair (was red on spell/economy/UI stack @ `d366bc8` / `71abc72` docs tip) |
+| **Branch tip (pushed)** | `f0fc05a` — CI repair (Nib sell-back, cleric Sacred Flame defaults, frontend typecheck fixture); **awaiting CI** |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
 | **Current in-progress task** | **CI repair** — Nib sell-back wiring, cleric default Sacred Flame, frontend `tsc` fixture; push then **await CI** (gh unavailable in agent shell) |
