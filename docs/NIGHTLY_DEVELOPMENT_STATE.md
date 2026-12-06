@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `f76bd42` — Alpha 1.0 Stage A (cellar Mini App UI) |
-| **Last green CI run** | [#47635683611](https://github.com/RadaCz/DoupeDraka/actions/runs/47635683611) — `success` (all 10 jobs) @ `f76bd42` |
+| **Last verified green commit** | `64a5341` — docs mark Stage A green (product tip `f76bd42`) |
+| **Last green CI run** | [#47636233942](https://github.com/RadaCz/DoupeDraka/actions/runs/47636233942) — `success` @ `64a5341` (owner-authorized gate) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | **Alpha Stage A DONE** @ `f76bd42`; Crypt @ `c1b9c67`; Vault @ `cc28baa`; River @ `9bcb0f6` (no further Open Intent rooms) |
-| **Current in-progress task** | **Alpha 1.0** — next UI stage toward chapter complete (Market / decisions / Vault / Bell Warden) |
+| **Last completed nightly task** | **Alpha Stage A DONE** @ `f76bd42` / docs `64a5341`. Open Intent rooms stopped. |
+| **Current in-progress task** | **Alpha Stage B shipping** — Market NPCs + altar moral → vault unlock (CI pending on tip after push) |
 | **Orchestration** | Owner pivot active: **MAIN = Alpha chapter UI**. Stop Open Intent room expansion. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
@@ -22,28 +22,30 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 ### What a player can do now
 
-1. Create a character and play the Whispering Cellar in the real Mini App.
+1. Create a character and play the Whispering Cellar in the real Mini App (Stage A).
 2. Free-text inspect the stone panel; clue persists after reload.
-3. See Scene Context + composer + location badge on phone widths 320–430.
-4. Continue prior shipped content (Mara, Bandit morals, Market, Crypt, Vault, River free text where already built).
+3. **Stage B (local PASS, CI pending):** wizard → Mara warning → Caldus bell quest → altar respect → Market ask Nib (CS) + pilgrim favor gold → return bell → vault unlock → reload keeps decisions.
+4. Scene Context at Market now guides the Nib bell ask; shrine after unlock points toward Vault / Bell Warden prep.
+5. Continue prior shipped content (Bandit morals, Crypt/Vault/River free text where already built).
 
 ### Verification honesty
 
 | Layer | Status |
 |-------|--------|
-| GitHub Actions tip | `f76bd42` **GREEN** [#47635683611](https://github.com/RadaCz/DoupeDraka/actions/runs/47635683611) |
+| GitHub Actions tip | `64a5341` **GREEN** (gate); Stage B tip **CI PENDING** after push |
 | Alpha Stage A Mini App playpass | **PASS** (local + CI regression) |
-| Full chapter UI end-to-end | Critical gate exists; not yet claimed as finished adventure |
+| Alpha Stage B Mini App playpass | **PASS locally** (~30s); screenshots 320/375/430 written |
+| Full chapter UI end-to-end | Critical gate exists; Stage C (Vault → Warden → complete) not yet staged as Alpha UI |
 | Physical Telegram WebView | **NOT TESTED** |
 
 ## Canonical product order
 
-1–2 DONE · 3 Open Intent **STOP expanding** · 4 Fantasy chrome + Stage A polish · **5 Alpha 1.0 MAIN (Stage A done)** · 6 Closed alpha
+1–2 DONE · 3 Open Intent **STOP expanding** · 4 Fantasy chrome + Stage A polish · **5 Alpha 1.0 MAIN (Stage B shipping)** · 6 Closed alpha
 
 ## Known blockers
 
 | Blocker | Impact | Owner |
 |---------|--------|-------|
-| Later Alpha stages (Market→Vault→Warden) not yet staged as Mini App playpasses | Adventure not yet “finishable” as a guided Alpha product | Next agent run |
+| Stage C (Vault descent → Bell Warden → chapter complete + reload) not yet Alpha Mini App staged | Adventure not yet “finishable” as guided Alpha product | Next agent run after Stage B CI green |
 | Railway runtime SHA unverified | Confirm `main`-only deploy | Human |
 | Physical Telegram WebView **NOT TESTED** | Playwright ≠ ship gate | Human |

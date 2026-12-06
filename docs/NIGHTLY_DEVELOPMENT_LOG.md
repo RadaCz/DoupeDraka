@@ -1,3 +1,23 @@
+## 2026-12-06 — Alpha Stage B: Market NPCs + altar moral → vault unlock
+
+### Gate
+- Tip `64a5341` CI [#47636233942](https://github.com/RadaCz/DoupeDraka/actions/runs/47636233942) — **success** (owner-authorized). Stage A remains **DONE** @ `f76bd42`.
+- Open Intent room expansion stays **stopped**.
+
+### Player value (shipping)
+- Continuous Mini App path: wizard → cellar inspect → Mara CS warning → Caldus accept → altar respect → Market ask Nib (CS) + pilgrim favor gold → return bell → vault unlock → reload keeps flags.
+- Scene Context fill: Market guides Nib bell ask when quest accepted; Shrine after unlock points toward Vault / Bell Warden prep (CS i18n).
+- No API teleports / `__e2e` seeds on the Stage B path.
+
+### Proof
+- `frontend/e2e/alpha-chapter-ui-stage-market.spec.ts` — local PASS ~30s
+- `tests/test_alpha_stage_b_market_facts.py`
+- Screenshots `docs/pr-screenshots/alpha-chapter-ui/alpha-{shrine,market,vault}-*.png` @ 320/375/430
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After Stage B tip CI green → Alpha Stage C (Vault descent → Bell Warden → chapter complete + reload).
+
 ## 2026-12-06 — Vault Open Intent green + River Open Intent shipping
 
 ### Gate

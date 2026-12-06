@@ -1281,6 +1281,10 @@ const cs: Record<string, string> = {
     'Vrátil jsi zvon Caldovi; svatyně zase utichne.',
   'Caldus revealed the path to the Vault of Echoes beneath the cellar.':
     'Caldus odkryl cestu do Komnaty ozvěn pod sklepem.',
+  "Nib's stall may know where the stolen shrine brass went — ask him about the shrine bell.":
+    'Nibův stánek možná ví, kam zmizela ukradená chrámová mosaz — zeptej se ho na chrámový zvon.',
+  "The Vault of Echoes stands open through the Sunken Corridor — prepare before the Bell Warden's Pit.":
+    'Komnata ozvěn je otevřená přes Potopenou chodbu — připrav se, než vstoupíš do Jámy Strážce zvonu.',
   'The sealed route to the Vault of Echoes is open.':
     'Zapečetěná cesta do Komnaty ozvěn je otevřená.',
   'You defeated the Bell Warden and ended the echo-threat for now.':

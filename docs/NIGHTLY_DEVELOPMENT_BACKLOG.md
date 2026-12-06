@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47635683611](https://github.com/RadaCz/DoupeDraka/actions/runs/47635683611) @ `f76bd42` (all jobs success)  
+**Last fully green CI:** run [#47636233942](https://github.com/RadaCz/DoupeDraka/actions/runs/47636233942) @ `64a5341` (Stage A verified; Stage B tip CI pending after push)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -17,7 +17,7 @@
 2. ~~NPC relationships + cross-location world continuity~~ Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **DONE** (`965d725`+, green via `e3366c0`)  
 3. ~~Location-scoped Open Intent~~ Corridor + Market + Crypt + Vault + River **shipped**; **STOP further Open Intent room expansion** (owner 2026-12-06)  
 4. Fantasy Mini App visual — Play **DONE** @ `91c2440`; Combat/Character **DONE** @ `7bc413b`; chrome polish @ `0cbdabc` + Alpha Stage A readability  
-5. **MAIN — Alpha 1.0** — full chapter through Mini App UI without API shortcuts (Stage A shipping)  
+5. **MAIN — Alpha 1.0** — Stage A **DONE**; Stage B (Market/NPC/moral → vault) **shipping**; Stage C next  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
 **DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`); Corridor Open Intent (`6ba5615`); Fantasy Combat/Character visual (`7bc413b`); Market Open Intent (`58e5815`); Crypt Open Intent (`c1b9c67`); Vault Open Intent (`cc28baa`); River Open Intent (`9bcb0f6` — do not expand further rooms).
@@ -256,12 +256,12 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **MAIN TASK.** `chapter-one-complete-ui` is the critical UI gate. **Stage A shipping:** real Mini App cellar free-text inspect + reload + 320/375/430 screenshots (`alpha-chapter-ui-stage-cellar.spec.ts`). |
-| **Missing player experience** | Continuous UI stages through Market → Bandit/Shrine decisions → Vault → Bell Warden → chapter complete with satisfying consequences; visual hierarchy polish along the path. |
+| **Current state** | **MAIN TASK.** `chapter-one-complete-ui` is the critical UI gate. **Stage A DONE** @ `f76bd42`. **Stage B shipping:** Mara → Caldus → altar respect → Market Nib + pilgrim favor → vault unlock + reload (`alpha-chapter-ui-stage-market.spec.ts`); Market/Shrine ScenePackage facts filled for Nib ask + Vault prep. |
+| **Missing player experience** | Stage C: Vault descent → Bell Warden → chapter complete + reload as Alpha Mini App stage (no API shortcuts). |
 | **Dependencies** | Green tip CI; reuse existing resolvers only |
 | **Size** | L (chained UI stages) |
-| **Acceptance** | Logged playtest: create → chapter end → consequences; no `__e2e` / engine teleport; fun/clarity notes. Stage A: cellar inspect + reload **DONE** @ `f76bd42` (CI green). |
-| **Test layer** | `chapter-one-complete-ui.spec.ts` (critical) + `alpha-chapter-ui-stage-cellar.spec.ts` (regression) + human playtest |
+| **Acceptance** | Logged playtest: create → chapter end → consequences; no `__e2e` / engine teleport; fun/clarity notes. Stage A **DONE**. Stage B local PASS; tip CI pending. |
+| **Test layer** | `chapter-one-complete-ui.spec.ts` (critical) + `alpha-chapter-ui-stage-cellar.spec.ts` + `alpha-chapter-ui-stage-market.spec.ts` (regression) + human playtest |
 
 ### P3-2 — Closed alpha readiness pack
 

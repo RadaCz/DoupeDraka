@@ -1073,6 +1073,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
         elif flags.get("bell_quest_accepted"):
             facts.append("Caldus watches the road toward the Goblin Market.")
+        if (
+            flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+        ):
+            facts.append(
+                "The Vault of Echoes stands open through the Sunken Corridor — "
+                "prepare before the Bell Warden's Pit."
+            )
         if flags.get("mc_respected_altar") and not flags.get("chapter_one_complete"):
             if flags.get("mc_altar_favor_claimed"):
                 facts.append(
@@ -1145,6 +1154,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
             flags.get("bell_acquired") or flags.get("bell_quest_complete")
         ):
             facts.append("Gossip still circles the stolen shrine brass.")
+        if (
+            flags.get("bell_quest_accepted")
+            and not flags.get("bell_acquired")
+            and not flags.get("bell_found")
+            and not flags.get("bell_quest_complete")
+        ):
+            facts.append(
+                "Nib's stall may know where the stolen shrine brass went — "
+                "ask him about the shrine bell."
+            )
         if (
             flags.get("mc_respected_altar")
             and not flags.get("mc_altar_favor_claimed")
