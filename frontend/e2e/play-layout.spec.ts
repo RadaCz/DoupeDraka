@@ -59,7 +59,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     // scroller frame must stay within the viewport; labels size to their text.
     const chipMetrics = await page.evaluate(() => {
       const scroller = document.querySelector('.suggested-actions-scroll') as HTMLElement | null;
-      const buttons = [...document.querySelectorAll('.suggested-actions-row button')] as HTMLButtonElement[];
+      const buttons = Array.from(document.querySelectorAll('.suggested-actions-row button')) as HTMLButtonElement[];
       const fadeMask = scroller ? getComputedStyle(scroller).webkitMaskImage || getComputedStyle(scroller).maskImage : '';
       return {
         pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,

@@ -823,6 +823,24 @@
     padding: 8px 9px;
   }
 
+  /* Tall phones (e.g. 390×844) skip the max-height:640 block — still cap Scene. */
+  .adventure-scene-context.is-collapsed {
+    max-height: min(28dvh, 160px);
+  }
+
+  .adventure-scene-context.is-open {
+    max-height: min(24dvh, 140px);
+  }
+
+  .play-scene-illustration {
+    height: 56px;
+  }
+
+  .play-scene-illustration-seal {
+    width: min(56px, 20vw);
+    height: min(56px, 20vw);
+  }
+
   .adventure-scene-place {
     font-size: 14px;
   }
@@ -844,6 +862,11 @@
   .game-screen.text-first .play-immersive-bar h1.play-location-badge {
     font-size: 0.7rem;
     letter-spacing: 0.025em;
+  }
+
+  .game-screen.text-first .action-composer-wrap {
+    padding-top: 6px;
+    padding-bottom: calc(6px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
   }
 
   /*

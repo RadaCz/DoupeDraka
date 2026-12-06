@@ -1640,7 +1640,7 @@ summary:focus-visible {
 
 .game-screen.text-first .game-play-story {
   flex: 1 1 auto;
-  /* Keep a usable narrative column even when Scene Context opens on first visit. */
+  /* Usable narrative column when Scene opens; safe once Scene is capped on ≤430px widths. */
   min-height: max(80px, 28dvh);
   display: flex;
   flex-direction: column;
