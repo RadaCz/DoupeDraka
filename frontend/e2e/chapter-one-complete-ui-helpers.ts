@@ -29,6 +29,11 @@ const COMBAT_DECK = /combat actions|bojové akce/i;
 const END_TURN_BTN = /^End turn\b|^Konec tahu\b/i;
 const MELEE_REACH_FT = 5;
 
+function spellSlotsRemaining(state: CharacterSnapshot): number {
+  const slots = state.spell_slots ?? {};
+  return Object.values(slots).reduce((sum, count) => sum + Number(count || 0), 0);
+}
+
 function distanceFt(state: CharacterSnapshot): number {
   return state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
 }
@@ -303,6 +308,13 @@ async function clickEndTurnIfOffered(
   return true;
 }
 
+async function firstEnabledCombatAction(page: Page, actionIds: string[]): Promise<string | null> {
+  for (const actionId of actionIds) {
+    if (await actionIdEnabled(page, actionId)) return actionId;
+  }
+  return null;
+}
+
 async function actionIdEnabled(page: Page, actionId: string): Promise<boolean> {
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
@@ -372,6 +384,10 @@ export async function resolveOpenCombatViaUi(
     const meta = { round, state, choice: 'decide' };
 
     if (state.combat_turn !== 'player') {
+      if (isCombatReactionPending(state) && await actionIdEnabled(page, 'cast_shield')) {
+        await clickCombatActionId(page, 'cast_shield', { ...meta, choice: 'cast_shield' });
+        continue;
+      }
       if (isCombatReactionPending(state) && await actionIdEnabled(page, 'decline_reaction')) {
         await clickCombatActionId(page, 'decline_reaction', { ...meta, choice: 'decline_reaction' });
         continue;
@@ -396,6 +412,10 @@ export async function resolveOpenCombatViaUi(
       continue;
     }
 
+    if (isCombatReactionPending(state) && await actionIdEnabled(page, 'cast_shield')) {
+      await clickCombatActionId(page, 'cast_shield', { ...meta, choice: 'cast_shield' });
+      continue;
+    }
     if (isCombatReactionPending(state) && await actionIdEnabled(page, 'decline_reaction')) {
       await clickCombatActionId(page, 'decline_reaction', { ...meta, choice: 'decline_reaction' });
       continue;
@@ -452,6 +472,27 @@ export async function resolveOpenCombatViaUi(
       if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn' })) continue;
     }
 
+    // A wizard's action is a spell. Fighters never enter this branch.
+    // The Bell Warden starts in melee. Mage Armor and Shield are how she lives;
+    // Magic Missile is the reliable damage while one slot stays for Shield.
+    if (state.character_class === 'wizard' && !flags.action_used) {
+      await ensureCombatHub(page, 'abilities', true);
+      if (!state.mage_armor_active && await actionIdEnabled(page, 'spell-Mage Armor')) {
+        await clickCombatActionId(page, 'spell-Mage Armor', { ...meta, choice: 'spell-Mage Armor' });
+        continue;
+      }
+      const rangedSpell = await firstEnabledCombatAction(
+        page,
+        spellSlotsRemaining(state) > 1
+          ? ['spell-Magic Missile', 'spell-Fire Bolt']
+          : ['spell-Fire Bolt'],
+      );
+      if (rangedSpell) {
+        await clickCombatActionId(page, rangedSpell, { ...meta, choice: rangedSpell });
+        continue;
+      }
+    }
+
     // Close distance: spend movement, then Sprint (Action) when still out of melee.
     if (dist > MELEE_REACH_FT) {
       if (move > 0 && await actionIdEnabled(page, 'advance')) {
@@ -460,6 +501,18 @@ export async function resolveOpenCombatViaUi(
       }
       if (!flags.action_used && await actionIdEnabled(page, 'sprint')) {
         await clickCombatActionId(page, 'sprint', { ...meta, choice: 'sprint' });
+        continue;
+      }
+    }
+
+    if (state.character_class === 'wizard' && !flags.action_used) {
+      await ensureCombatHub(page, 'abilities', true);
+      const closeSpell = await firstEnabledCombatAction(page, [
+        'spell-Thunderwave',
+        'spell-Burning Hands',
+      ]);
+      if (closeSpell) {
+        await clickCombatActionId(page, closeSpell, { ...meta, choice: closeSpell });
         continue;
       }
     }

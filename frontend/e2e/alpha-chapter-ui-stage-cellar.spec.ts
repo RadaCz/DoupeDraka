@@ -11,7 +11,9 @@ import { fetchCharacterState, syncPlayScreen, waitForQuestFlag, type CharacterSn
 import {
   completeBanditEvidenceAndRefuseViaUi,
   completeVaultDescentViaUi,
+  defeatBellWardenViaUiOnly,
   presentLedgerToCaldusViaUi,
+  reloadAndAssertChapterComplete,
   recoverAtSafeHubViaUi,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
@@ -34,7 +36,7 @@ import {
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 test.describe.configure({ mode: 'serial' });
-test.setTimeout(420_000);
+test.setTimeout(600_000);
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'alpha-chapter-ui');
@@ -123,10 +125,12 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 });
 
 /**
- * Sequential slice through the vault descent, then the chained captive is freed.
- * Not the Bell Warden. Auth/state reads only. No API story fixtures.
+ * Sequential slice through the freed captive, then the Bell Warden on the combat deck.
+ * Chapter complete survives reload. Not a claim that every class is finished.
+ * Auth/state reads only. No API story fixtures.
  */
-test('Wizard: vault descent, then the captive is freed, reload', async ({ page, request }) => {
+test('Wizard: frees the captive, defeats the Bell Warden, reload', async ({ page, request }) => {
+  test.setTimeout(720_000);
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
@@ -367,7 +371,22 @@ test('Wizard: vault descent, then the captive is freed, reload', async ({ page, 
   expect(freed.quest_flags?.vault_first_descent_story_awarded).toBe(true);
   expect(freed.quest_flags?.chapter_one_complete).not.toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
-  await shot(page, 'wizard-captive-freed');
+
+  await recoverAtSafeHubViaUi(page, request, playToken, characterId!);
+  playToken = await defeatBellWardenViaUiOnly(page, request, playToken, characterId!, initData);
+  state = await fetchCharacterState(request, playToken, characterId!);
+  expect(state.quest_flags?.chapter_one_complete).toBe(true);
+  expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(state.in_combat).toBeFalsy();
+  expect(state.character_class).toBe('wizard');
+
+  await reloadAndAssertChapterComplete(page, request, initData, characterId!);
+  const finished = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
+  expect(finished.character_class).toBe('wizard');
+  expect(finished.quest_flags?.chapter_one_complete).toBe(true);
+  expect(finished.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-chapter-complete');
 });
 
 function inventoryHasShrineBell(state: CharacterSnapshot): boolean {

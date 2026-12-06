@@ -119,7 +119,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.marketOpenIntent]: 240_000,
   [DEDICATED_SPECS.cryptOpenIntent]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
-  [DEDICATED_SPECS.alphaChapterUiStageCellar]: 720_000,
+  [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
   [DEDICATED_SPECS.alphaChapterUiStageFinale]:
     CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
