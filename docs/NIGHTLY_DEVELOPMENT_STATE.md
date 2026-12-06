@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `ef8fa56` — Nib post–Chapter One ledger/moral coda |
-| **Last green CI run (nightly tip)** | [#47684635028](https://github.com/RadaCz/DoupeDraka/actions/runs/47684635028) — `success` @ `ef8fa56` |
+| **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
+| **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Nib post–Chapter One ledger/moral coda — CI green @ `ef8fa56` |
-| **Current in-progress task** | Bandit Camp post-chapter moral echo shipping (tip CI pending after push); WebView/Railway remain human invite gates only |
+| **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
+| **Current in-progress task** | Idle — tip green; next Phase 2/3 continuity gap or human WebView/Railway invite gates |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -32,6 +32,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 7. Mara corridor coda after chapter complete — Warden/waterway/captive path (CI green @ `99beb52`).
 8. Captive fate readable before the Pit (atmosphere + ScenePackage) — CI green @ `f8d0c3b`.
 9. Nib post-chapter talk/Scene Context echoes ledger hush/discount + captive/bandit path — CI green @ `ef8fa56`.
+10. Bandit Camp after chapter complete still echoes help/refuse + ledger trail — CI green @ `2baae73`.
 
 ### Verification honesty
 
@@ -44,7 +45,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | Physical Telegram WebView | **NOT TESTED** |
 | Railway runtime SHA | **NOT VERIFIED** — confirm equals `ba247ab` / tip before invites |
 | Closed human playtest | Invites **CONDITIONAL** on WebView + Railway SHA |
-| Next Complete Experience | **Dev continues** on nightly (Bandit Camp post-chapter echo + Phase 2/3 continuity). Human WebView/Railway still required before **invites**, not before further development. |
+| Next Complete Experience | **Dev continues** on nightly Phase 2/3 continuity as gaps appear. Human WebView/Railway still required before **invites**, not before further development. |
 
 ## Canonical product order
 
