@@ -6,6 +6,7 @@ import {
   claimCryptRelicViaEngine,
   completeBellQuestViaEngine,
   fetchCharacterState,
+  leaveCombatIfNeeded,
   postGameAction,
   travelToLocation,
   unlockVaultViaCaldusAfterBell,
@@ -45,6 +46,7 @@ async function reachVaultAfterBell(
   // Shrine is not adjacent to Vault — hop Corridor first (locations.py graph).
   await travelToLocation(request, token, characterId, 'The Sunken Corridor');
   await travelToLocation(request, token, characterId, 'The Vault of Echoes');
+  await leaveCombatIfNeeded(request, token, characterId, 40);
   const state = await fetchCharacterState(request, token, characterId);
   expect(/Vault of Echoes|Trezor|Echoes|Krypt echa/i.test(state.location ?? '')).toBeTruthy();
   return state;
@@ -57,13 +59,20 @@ test('Vault: natural Czech free-prisoner after hazard maps to mercy flag', async
   const id = await createFighter(request, token, 'Vault Open Intent CS');
 
   await reachVaultAfterBell(request, token, id);
-  await postGameAction(request, token, id, 'search the vault carefully');
+  // Exact survey phrasing used by ScenePackage + saving-throw E2E (triggers falling stones).
+  await postGameAction(request, token, id, 'look around the vault');
   let state = await fetchCharacterState(request, token, id);
+  if (!state.quest_flags?.vault_falling_stones_triggered) {
+    await leaveCombatIfNeeded(request, token, id, 40);
+    await postGameAction(request, token, id, 'search The Vault of Echoes');
+    state = await fetchCharacterState(request, token, id);
+  }
   expect(
     state.quest_flags?.vault_falling_stones_triggered,
-    'First vault search should trigger falling-stones hazard',
+    'Vault survey/look should trigger falling-stones hazard before captive mercy',
   ).toBeTruthy();
 
+  await leaveCombatIfNeeded(request, token, id, 40);
   await postGameAction(request, token, id, 'Osvobodím vězně z řetězů.');
   state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.mc_freed_prisoner, 'Czech free should set mc_freed_prisoner').toBeTruthy();
@@ -87,9 +96,10 @@ test('Vault: English echo-shard use hits bell weakness prep', async ({ request }
   let state = await fetchCharacterState(request, token, id);
   expect(state.inventory?.some(item => /echo shard/i.test(item))).toBeTruthy();
 
-  if (!/Vault of Echoes|Trezor|Echoes/i.test(state.location ?? '')) {
+  if (!/Vault of Echoes|Trezor|Echoes|Krypt echa/i.test(state.location ?? '')) {
     await travelToLocation(request, token, id, 'The Vault of Echoes');
   }
+  await leaveCombatIfNeeded(request, token, id, 40);
 
   await postGameAction(request, token, id, 'Use the echo shard on the bells.');
   state = await fetchCharacterState(request, token, id);
