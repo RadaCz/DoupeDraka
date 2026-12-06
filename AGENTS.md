@@ -87,6 +87,18 @@ Chapter One Mini App Stages A–C are **DONE** on `main` — do not re-implement
 
 Podrobnosti: `docs/DOC_TRUTH_MAP.md`, `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
 
+## HTTP rate limits (same-change rule)
+
+New or changed HTTP endpoints/routes must ship **in the same PR/commit** with:
+
+1. SlowAPI registration matching the existing pattern in `app/api.py` / `app/settings.py`, **and**
+2. An inventory entry in `app/rate_limit_policy.py`, **and**
+3. Contract coverage in `tests/test_api_rate_limits.py`.
+
+Incomplete vertical slices (tests without API parity, or routes without limits) are forbidden. CI gate: `tests/test_rate_limit_route_gate.py` (fails when a required route lacks a SlowAPI entry, when a new route is unclassified, or when the named contract test is missing). Intentional exemptions belong only in the narrow `RATE_LIMIT_ALLOWLIST`.
+
+PR reviewers: use `.github/PULL_REQUEST_TEMPLATE.md` blast-radius + rate-limit checkboxes (inventory, spells, classes, telemetry, rate limits / billing / Open Intent).
+
 ## Zakázané zkratky
 
 - Měnit produkční secrets / Railway konfiguraci z agentního běhu
@@ -94,3 +106,4 @@ Podrobnosti: `docs/DOC_TRUTH_MAP.md`, `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGH
 - `git reset --hard`, `git clean`, stash jako „uklid“, force push
 - Oslabovat test assertions jen kvůli zelenému CI
 - Spouštět GEN-1 / nový action engine / billing settlement 37.4 bez výslovného schválení
+- Shipovat nové HTTP route bez rate-limit inventory + contract test ve stejném commitu (viz výše)

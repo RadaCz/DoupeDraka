@@ -119,6 +119,8 @@ Strategic review of **test layers and structural honesty** — conclusions + rea
 
 **Snapshot:** Backend strongest (HTTP + DB reload tests). Frontend/E2E adequate; tip @ `0de9cf7`+ includes market sell API reload + `CombatActionDeck` cast-string tests; residual gap = Tools/Character cast → `onCastAction` integration. Playwright market sell uses API poll + reload. Contract gates useful but duplicate-maintained specs. **GEN-1:** wait for green merge + class balance.
 
+**CI hygiene:** HTTP rate-limit inventory gate — `app/rate_limit_policy.py` + `tests/test_rate_limit_route_gate.py` (blocks incomplete rate-limit slices).
+
 ## Friends-play blind spots (tracked — 2026-12-06 hygiene audit)
 
 **Decision log:** [`DECISIONS.md`](../DECISIONS.md) **D43** (playability vs freeze; WebView invite-only). NFT/shard deferred vision below. Run log: append [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md).

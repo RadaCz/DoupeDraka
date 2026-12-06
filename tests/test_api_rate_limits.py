@@ -1,4 +1,9 @@
-"""API rate limits return 429 with a stable JSON error shape."""
+"""API rate limits return 429 with a stable JSON error shape.
+
+Contract coverage for routes in ``app.rate_limit_policy.REQUIRED_RATE_LIMITED_ROUTES``.
+New rate-limited endpoints must extend this module in the same change as the
+``@limiter.limit`` wiring (see ``tests/test_rate_limit_route_gate.py``).
+"""
 
 import asyncio
 
@@ -8,6 +13,7 @@ from sqlalchemy import text
 
 from app.api import app, limiter
 from app.db import Session, init_db
+from app.rate_limit_policy import slowapi_route_key
 
 client = TestClient(app)
 
@@ -41,6 +47,26 @@ def _register_and_login(username: str) -> dict[str, str]:
     limiter.reset()
     token = client.post("/auth/login", json={"username": username, "password": password}).json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
+
+
+def test_auth_register_rate_limited(setup_db):
+    """Auth family (register/login/telegram/link) shares ``auth_rate_limit``."""
+    limiter.reset()
+    for i in range(10):
+        response = client.post(
+            "/auth/register",
+            json={"username": f"auth-rate-{i}", "password": "password123"},
+        )
+        assert response.status_code == 200
+
+    limited = client.post(
+        "/auth/register",
+        json={"username": "auth-rate-blocked", "password": "password123"},
+    )
+    assert limited.status_code == 429
+    body = limited.json()
+    assert body["error"] == "rate_limit_exceeded"
+    assert "detail" in body
 
 
 def test_playtest_feedback_rate_limited(setup_db):
@@ -112,3 +138,16 @@ def test_economy_tier_rate_limited(setup_db):
     limited = client.post("/economy/tier", json={"tier": "lite"}, headers=auth)
     assert limited.status_code == 429
     assert limited.json()["error"] == "rate_limit_exceeded"
+
+
+def test_telemetry_funnel_rate_limit_registered():
+    """Telemetry uses a high ceiling (120/min); assert SlowAPI registration parity.
+
+    Full 429 burn-in is intentionally avoided here; inventory gate still requires
+    the decorator, and abuse ceilings stay covered by the shared 429 JSON shape
+    tests on cheaper routes.
+    """
+    key = slowapi_route_key("ingest_funnel_telemetry")
+    limits = limiter._route_limits.get(key)
+    assert limits, f"missing SlowAPI limit for {key}"
+    assert any("120" in str(lim.limit) for lim in limits)

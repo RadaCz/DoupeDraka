@@ -41,7 +41,9 @@ Hard living set for agents (always):
 
 | Doc | Role |
 |-----|------|
-| [`../AGENTS.md`](../AGENTS.md) | Immutable architecture + agent hard rules |
+| [`../AGENTS.md`](../AGENTS.md) | Immutable architecture + agent hard rules (incl. HTTP rate-limit same-change rule) |
+| [`../app/rate_limit_policy.py`](../app/rate_limit_policy.py) | Canonical SlowAPI route inventory + allowlist (CI: `tests/test_rate_limit_route_gate.py`) |
+| [`../.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) | PR blast-radius + rate-limit slice checklist |
 | [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
 | [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) | Prioritized player-value backlog |
