@@ -34,3 +34,38 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 - Files: `chapter_one_catalog.py`, `scene_package.py`, `sceneContextModel.ts`, `test_world_continuity_mara_river.py`, Mara EN E2E river asserts.
 - **No new memory architecture** — reuses quest_flags + campaign_facts.
 - Tip `0e54461` CI [#47616270301](https://github.com/RadaCz/DoupeDraka/actions/runs/47616270301) — **all jobs success**. Continuity slice complete.
+
+## 2026-12-06 — Docs tip green + P1-4 Combat ↔ exploration continuity
+
+### Gate
+- Tip `8db7ebf` (docs record for Mara river) CI [#47616727853](https://github.com/RadaCz/DoupeDraka/actions/runs/47616727853) — **all jobs success**.
+- Prior product greens: Phase 3 Mara UI `677a644` (#326), Mara→river `0e54461` (#327).
+
+### Product slice (shipping with this tip)
+- Gap: after flee/win, exploration chips returned but ScenePackage ignored the fight (felt like a mode switch); successful flee also skipped the hurt→rest hint winners already get.
+- Fix (reuse only): `exploration_cooldown` + ephemeral `_post_combat_fled` → ScenePackage description_facts + `post_combat_breath` risk; flee calls `_post_combat_recovery_hint`; attack/spell kills share `_on_monster_killed_in_combat`.
+- Tests: `tests/test_combat_exploration_continuity.py` (flee + win + reload); Mini App `combat-exploration-continuity.spec.ts` (panel noise → UI combat → scene + reload) in regression.
+- **Telegram WebView:** NOT VERIFIED (Playwright ≠ WebView).
+- P1-4 **DONE only after green CI** on the shipping SHA.
+
+## 2026-12-06 — Priority docs + CI orchestration unification
+
+### Why
+- Product order drifted across prompt / subagent / backlog / STATE / REPO_STATUS (Phase 3 listed as “current next” after it shipped; visual work risked being deferred forever).
+- Interrupted combat-continuity WIP preserved and folded into the same tip so cloud agents do not lose it.
+
+### Canonical order now (all handoff files)
+1. Combat ↔ exploration continuity  
+2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara)  
+3. Location-scoped Open Intent  
+4. Fantasy visual system (plan → vertical slices)  
+5. Alpha 1.0  
+6. Closed alpha → Normal DM monetization  
+
+**DONE:** Cellar M1.3; Bandit Phase 2; Mara Phase 3; Mara→River.
+
+### Orchestration hardened
+- One active run; SUCCESS tip only; FAILURE fix-only ≤2; push → stop; no empty commits; no redo on same green SHA; quality-gate table (tests/CI/API/Playwright/docs).
+
+### Next
+- Await CI on this tip. Red → repair P1-4 only. Green → mark P1-4 DONE, then NPC/cross-location continuity.

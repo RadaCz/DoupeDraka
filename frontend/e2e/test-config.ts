@@ -31,4 +31,5 @@ export const E2E_TELEGRAM_ID = {
   clericChannel: 779_100_000,
   idempotencyRetry: 779_200_000,
   combatUiResolve: 779_300_000,
+  combatExplorationContinuity: 779_400_000,
 } as const;

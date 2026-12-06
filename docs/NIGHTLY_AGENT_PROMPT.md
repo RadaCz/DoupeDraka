@@ -17,31 +17,47 @@ This automation is **event-driven**. There is **NO** daily schedule and **NO** w
 
 **Trigger:** GitHub Actions workflow run **completed** for `RadaCz/DoupeDraka` on branch **`agent/nightly-development`** (workflow **CI** / `.github/workflows/ci.yml` only).
 
-On every trigger:
+### One active run
+
+- Only **one** product (or repair) agent run should act on the branch at a time.
+- If `docs/NIGHTLY_DEVELOPMENT_STATE.md` marks another task **in-progress** on a *different* tip SHA still awaiting CI, **stop** and report — do not start a parallel feature.
+
+### On every trigger
 
 1. Identify the exact Actions run, branch, and commit SHA that caused this trigger.
 2. Read its final `conclusion`.
-3. If `FAILURE`, `CANCELLED`, or `TIMED_OUT`:
+3. Ignore older CI runs, `main`, other branches, and unrelated workflows.
+4. If `FAILURE`, `CANCELLED`, or `TIMED_OUT` on the **exact tip** SHA:
    - Do **not** start a new feature.
-   - Inspect failing jobs and logs.
-   - Fix only if the failure is caused by our branch changes.
-   - Run relevant tests, commit and push the fix to `agent/nightly-development`.
-   - Never claim success until Actions is green for the **exact new SHA**.
-4. If `SUCCESS`:
+   - Inspect failing jobs and logs; fix only the cause on `agent/nightly-development`.
+   - Max **2** repair commits on the same change line; then stop + blocker report.
+   - Never claim success until Actions is green for the **exact new repair SHA**.
+5. If `SUCCESS`:
    - Verify branch is `agent/nightly-development`.
-   - Verify the successful run tested the **exact latest** commit SHA on that branch.
-   - Only then start the next highest-priority player-facing backlog task.
-5. Complete **one** coherent feature, test it, commit and push to `agent/nightly-development`.
-6. **Stop after the push.** The next Actions completion triggers the next run.
+   - Verify the successful run tested the **exact latest** tip SHA (not a parent).
+   - Do **not** redo the same product work already verified on that SHA.
+   - Only then start the **next** unfinished player-facing backlog task (see Product order).
+6. Complete **one** coherent feature (or one repair), test it, **one** reviewable commit, push to `agent/nightly-development`.
+7. **Stop after the push.** The next Actions completion triggers the next run. Do not wait in-process for CI, do not chain a second feature.
 
 Also:
 
 - Never use a timer or daily schedule to continue.
-- Never start a new feature after a failed CI run.
-- Never run two development tasks concurrently.
-- Ignore workflow runs from `main` and unrelated branches / workflows.
-- Do not create commits just to trigger another run.
+- Never start a new feature after a failed CI run on tip.
+- Never create empty commits / no-op pushes just to re-trigger CI.
 - Never merge or deploy.
+
+## Quality gates (do not conflate)
+
+| Gate | Meaning |
+|------|---------|
+| Targeted tests | Catch regressions; **≠** game quality by themselves |
+| Green CI | Required honesty bar for the SHA; **≠** “feature done” without acceptance |
+| API / pytest path | Proves engine truth; **≠** Mini App playpass |
+| Playwright Chromium | Mini App browser proof; **≠** Telegram WebView |
+| Docs / backlog | Handoff only; **≠** shipped product |
+
+Each gameplay slice needs: clear **player benefit**; map to an **existing engine resolver**; **CS/EN** where the slice is player-facing language; real **Action Outcome**; **persistence / journal**; **Mini App browser playpass + reload** when the player action surface changes; **targeted** tests (no redundant churn) + green CI on the tip SHA before marking DONE.
 
 ## Chain that must never lie
 
@@ -71,30 +87,31 @@ Then inspect **code**, not only docs.
 4. Rejected/clarification → no world/RNG/resource mutation.
 5. Action Outcome, EventRecord, save, journal, next scene stay consistent.
 6. No second action engine, parallel rules, or extra memory store.
-7. Do not rewrite working mechanics; do not re-ship Cellar M1.3, Bandit Camp Phase 2, or Uncanny Dodge without a proven bug.
+7. Do not rewrite working mechanics; do not re-ship Cellar M1.3, Bandit Camp Phase 2, Mara Phase 3, Mara→River continuity, or Uncanny Dodge without a proven bug.
 8. Lite stays free; keep Normal paid narration billing contract.
 9. Branch **`agent/nightly-development` only**. Never push/merge to `main`. Never deploy.
 10. No destructive git cleanup. Preserve `docs/pr-screenshots/**` unless CI/`E2E_WRITE_PR_SCREENSHOTS=1`.
 11. Playwright ≠ Telegram WebView.
 12. Never weaken assertions to greenwash CI.
 
-## Product order (after green tip)
+## Product order (after green tip) — canonical
 
-1. Open Intent Phase 3 — NPC talk/negotiate (presence + quest-aware) — **current next** if Phase 2 Bandit is green.
-2. World continuity.
-3. Combat ↔ exploration continuity.
-4. Fantasy Mini App visual system (`design/visual-reference/play-screen-fantasy-target.jpg`).
-5. Alpha 1.0.
+1. **Combat ↔ exploration continuity** — flee/win/injury → ScenePackage / quest chips / journal → reload.
+2. **NPC relationships + cross-location world continuity** — Caldus, Nib, Mara (reuse flags/facts/ScenePackage; no parallel memory).
+3. **Location-scoped Open Intent** in remaining important Chapter One rooms (one room at a time).
+4. **Fantasy Mini App visual system** from `design/visual-reference/play-screen-fantasy-target.jpg` — explicit plan, then real vertical UI slices (not deferred to project end).
+5. **Alpha 1.0** — full chapter playable in Mini App without API shortcuts.
+6. **Closed alpha playtest**, then **Normal DM monetization** (preserve Lite free + current Normal billing contract).
 
-Already shipped (do not reopen without regression): Cellar Open Intent M1.3; Bandit Camp Open Intent Phase 2.
+**Already DONE (do not reopen without proven regression):** Cellar Open Intent M1.3; Bandit Camp Open Intent Phase 2; Mara Open Intent Phase 3; Mara → Underground River world continuity.
 
 ## One-run loop (after SUCCESS gate)
 
-1. Pick one small vertical slice with clear player benefit.
+1. Pick one small vertical slice with clear player benefit from the order above.
 2. Study existing director → validator → engine → UI.
 3. Implement the full player-visible path needed for that slice.
-4. Run targeted pytest / Vitest / relevant E2E.
-5. Update state/backlog only for verified facts.
+4. Run targeted pytest / Vitest / relevant E2E (browser playpass + reload when UI/action changes).
+5. Update state/backlog/REPO_STATUS only for verified facts (CI green still pending after push).
 6. One reviewable commit + push to `agent/nightly-development`.
 7. **Stop.** Do not wait for CI in-process; the next trigger handles green/red.
 
@@ -110,5 +127,6 @@ On FAILURE trigger: fix only; max 2 repair commits on the same line; then stop +
 **F.** Triggering CI run that authorized this work (if SUCCESS) or was fixed (if FAILURE)  
 **G.** Gaps  
 **H.** Next backlog item  
+**I.** Known limits (WebView, Railway SHA, etc.)
 
 **Order of value:** hratelnost → kontinuita → prezentace — always one coherent product.

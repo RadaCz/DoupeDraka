@@ -551,6 +551,12 @@ const cs: Record<string, string> = {
   'Nib runs a stall at the Goblin Market.': 'Nib má stánek na Gobliním trhu.',
   'Forcing the panel may alert nearby threats on your next explore.':
     'Násilné otevření desky může při příštím průzkumu přilákat blízká nebezpečí.',
+  'You broke away from the fight — surveying again so soon will not find a new threat.':
+    'Unikl jsi z boje — prohledávat znovu tak brzy žádnou novou hrozbu neodhalí.',
+  'The fight just ended — surveying again so soon will not find a new threat.':
+    'Souboj právě skončil — prohledávat znovu tak brzy žádnou novou hrozbu neodhalí.',
+  'Surveying again so soon will not check for a new threat.':
+    'Prohledávat znovu tak brzy neověří novou hrozbu.',
   'Scratches ring a heavy stone panel set into the wall.':
     'Kolem těžké kamenné desky ve zdi se táhnou škrábance.',
   'Damp stone breathes cold air through the Whispering Cellar.':

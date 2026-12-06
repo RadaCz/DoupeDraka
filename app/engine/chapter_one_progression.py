@@ -139,6 +139,9 @@ def begin_vault_first_descent(
         character.quest_flags[FLAG_VAULT_DESCENT_SPAWNED] = True
 
     monster = build_monster(difficulty, FIRST_DESCENT_MONSTER_KEY)
+    from .combat_continuity import clear_post_combat_continuity
+
+    clear_post_combat_continuity(character)
     character.in_combat = True
     character.combat_turn = "player"
     character.combat_round = 0

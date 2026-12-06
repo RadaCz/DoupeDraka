@@ -9,8 +9,8 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
 | **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
-| **Last remote CI green** | **#318** @ `d660330` — **success** (all jobs) |
-| **Tip CI** | **#319** @ `e78e381` — verify live; do not assume green while `in_progress` |
+| **Last remote CI green (nightly tip)** | **#328** @ `8db7ebf` — **success** (all jobs) on `agent/nightly-development` |
+| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — do not assume green while `in_progress` |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
@@ -82,7 +82,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
 2. **GEN-1:** no `CampaignBlueprint` in `app/`.
-3. **Open Intent beyond Cellar:** Phase 2+3 done on nightly; world continuity (Mara→river) shipping — nightly backlog.
+3. **Nightly product order:** (1) Combat↔exploration continuity (2) NPC/cross-location continuity (3) location Open Intent (4) fantasy visual system (5) Alpha 1.0 (6) closed alpha → Normal monetization. Mara Phase 3 + Mara→river **DONE** on nightly.
 4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
 5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 
@@ -105,12 +105,12 @@ Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD
 
 ## Next operator actions
 
-1. Confirm tip CI #319 @ `e78e381` (or follow nightly state file).
+1. Follow nightly tip CI in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (last green #328 @ `8db7ebf`).
 2. Confirm Railway deploys **`main` only** before enabling unattended nightly pushes ([`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md)).
-3. Enable Cursor Automation using [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) when ready.
+3. Enable Cursor Automation using [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) when ready (CI-event trigger only).
 4. Physical WebView QA ([`SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
 5. Do **not** start GEN-1 until authorized.
 
-## Product direction — Open Intent Gameplay
+## Product direction — canonical nightly order
 
-Natural-language player agency is the current gameplay priority. Implementation roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). Extends ScenePackage → StructuredActionProposal → validator → engine resolver; forbids a parallel action engine.
+See [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) / [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md). Open Intent remains the agency path ([`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md)): ScenePackage → StructuredActionProposal → validator → engine resolver; **no** parallel action engine. Visual rebuild follows critical continuity — plan then vertical slices from `design/visual-reference/play-screen-fantasy-target.jpg`.

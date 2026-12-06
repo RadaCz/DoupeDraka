@@ -28,9 +28,18 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 - **No daily schedule.** React to CI workflow **completed** on `agent/nightly-development` (workflow CI only).
 - Identify exact run / branch / SHA / conclusion.
-- **FAILURE / CANCELLED / TIMED_OUT** → fix only; never start a new feature.
-- **SUCCESS** → only if SHA is the tip of `agent/nightly-development` → one backlog feature → push → **stop**.
-- Ignore `main` and unrelated workflows. Never merge or deploy.
+- **One active agent run** — refuse if STATE marks another tip still in-progress awaiting CI.
+- **FAILURE / CANCELLED / TIMED_OUT** on tip → fix cause only; max **2** repair commits; then stop + blocker report. Never start a new feature.
+- **SUCCESS** → only if SHA is the **exact tip** of `agent/nightly-development` → one unfinished backlog feature → push → **stop**.
+- Do **not** redo work already verified green on that same SHA.
+- Do **not** create empty commits to re-trigger CI.
+- Ignore older CI, `main`, and unrelated workflows. Never merge or deploy.
+
+## Quality gates (do not conflate)
+
+- Tests ≠ game quality; green CI ≠ acceptance without player path.
+- API/pytest ≠ Mini App playpass; Playwright ≠ Telegram WebView; docs ≠ product.
+- Gameplay slices need: player benefit, existing engine resolver, CS/EN when relevant, Action Outcome, persistence/journal, Mini App playpass+reload when changing player action, targeted tests + green CI. No redundant tests.
 
 ## Hard limits
 
@@ -42,15 +51,14 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 - Playwright ≠ Telegram WebView. Never claim physical WebView PASS from Chromium.
 - Engine owns mechanics; AI proposes intent only. No second action engine / memory store / GEN-1.
 - Preserve Lite free + Normal billing contract. Rejected/clarification must not mutate world/RNG/resources.
-- Do not reopen Cellar Open Intent M1.3, Bandit Camp Phase 2, or Uncanny Dodge without a proven regression.
+- Do not reopen Cellar M1.3, Bandit Camp Phase 2, Mara Phase 3, Mara→River continuity, or Uncanny Dodge without a proven regression.
 - Never weaken assertions to greenwash CI.
-- Do not create empty commits just to re-trigger CI.
 
 ## Run loop
 
 1. `git fetch`; checkout `agent/nightly-development`; verify HEAD vs remote; refuse if another run marked in-progress.
 2. Resolve the triggering Actions run; apply SUCCESS vs FAILURE gate above.
-3. On SUCCESS tip: pick highest unfinished player-value backlog item.
+3. On SUCCESS tip: pick highest unfinished player-value backlog item from **Product order**.
 4. Study real implementation (director → validator → engine → UI → persistence).
 5. Implement a **complete vertical slice** the player can feel.
 6. Run targeted pytest / Vitest / relevant E2E; browser playpass + reload when gameplay/UI changes.
@@ -58,14 +66,15 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 8. One commit + push → **stop**. Next Actions completion triggers the next run.
 9. On FAILURE trigger: diagnose, fix, new commit, push, stop (≤2 repairs).
 
-## Product order (player value)
+## Product order (player value) — canonical
 
-1. **Open Intent Phase 3** — free NPC talk/negotiate tied to real presence/quests/history *(current if Phase 2 Bandit green)*.  
-2. **World continuity** — reuse campaign_memory/facts/flags/ScenePackage; no parallel memory.  
-3. **Combat ↔ exploration** — flee/win/injury/resources/quests persist into next scene + reload.  
-4. **Visual rebuild** — fantasy design system from `design/visual-reference/play-screen-fantasy-target.jpg`.  
-5. **Alpha 1.0** — full chapter UI playthrough without API cheats.
+1. **Combat ↔ exploration continuity** — flee/win/injury → ScenePackage / quest chips / journal → reload.  
+2. **NPC relationships + cross-location world continuity** — Caldus, Nib, Mara (reuse flags/facts/ScenePackage).  
+3. **Location-scoped Open Intent** in remaining important rooms (one at a time).  
+4. **Fantasy Mini App visual system** from `design/visual-reference/play-screen-fantasy-target.jpg` — plan, then vertical UI slices (not project-end only).  
+5. **Alpha 1.0** — full chapter playable without API shortcuts.  
+6. **Closed alpha playtest**, then **Normal DM monetization** (Lite free unchanged).
 
-Already shipped (do not reopen without regression): Cellar Open Intent M1.3; Bandit Camp Open Intent Phase 2.
+Already shipped (do not reopen without regression): Cellar Open Intent M1.3; Bandit Camp Open Intent Phase 2; Mara Open Intent Phase 3; Mara → River world continuity.
 
 Success metric: each run one **verified** step toward a game players want to return to — hratelnost first, then continuity, then presentation.

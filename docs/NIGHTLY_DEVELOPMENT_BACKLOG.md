@@ -5,21 +5,25 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run **#327** @ `0e54461` (all jobs success)  
+**Last fully green CI:** run **#328** @ `8db7ebf` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
-**Orchestration:** CI-event on `agent/nightly-development` (no daily schedule)  
+**Orchestration:** CI-event on `agent/nightly-development` (no daily schedule). One active run; SUCCESS tip → one task → push → stop; FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
 **Canonical agent prompt:** `docs/NIGHTLY_AGENT_PROMPT.md` + `.cursor/agents/nightly-game-dev.md`
 
-### Active product order (nightly)
+### Active product order (nightly) — canonical
 
-1. ~~Open Intent Phase 3 — NPC / relationships (P1-2)~~ **DONE** (#326 @ `677a644`)  
-2. ~~World continuity (Mara → river ScenePackage)~~ **DONE** (#327 @ `0e54461`)  
-3. Combat ↔ exploration continuity (P1-4)  
-4. Fantasy Mini App visual system (P2 visual + reference art)  
-5. Alpha 1.0 (P3)
+1. Combat ↔ exploration continuity (P1-4) — **shipping this tip; DONE only after green CI**  
+2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara)  
+3. Location-scoped Open Intent in remaining important rooms  
+4. Fantasy Mini App visual system (plan → vertical UI slices; not project-end only)  
+5. Alpha 1.0 — full chapter without API shortcuts  
+6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
-Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.
+**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327).
+
+Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.  
+Quality gates: tests ≠ game quality; green CI ≠ acceptance; API ≠ Mini App; Playwright ≠ Telegram WebView; docs ≠ product.
 
 ---
 
@@ -35,6 +39,7 @@ Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substi
 | Open Intent Cellar vertical slice through M1.3 | `cellar_open_intent.py`, CS listen/force, Lite prose, Mini App playpass |
 | Open Intent Phase 2 — Bandit Camp skill free-text | `bandit_open_intent.py`, `test_open_intent_bandit.py`, Czech sneak E2E; CI #322 @ `8db9373` |
 | Open Intent Phase 3 — Mara NPC talk (composer UI) | `npc_open_intent.py`, `open-intent-npc-mara-ui-playpass.spec.ts`; CI #326 @ `677a644` |
+| Mara → River world continuity | `test_world_continuity_mara_river.py` + Mara EN E2E; CI #327 @ `0e54461` |
 | combat_tactics enrichment on settings/list | `d660330` (#318 green) |
 | Lite offline + Normal billing contract | `economy.py`, narrator billing tests |
 | Uncanny Dodge reaction path | engine `_resolve_uncanny_dodge_reaction` + combat chips (REPO_STATUS gap claim is stale) |
@@ -131,11 +136,22 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 | Field | Value |
 |-------|--------|
 | **Current state** | **DONE** — CI **#327** @ `0e54461`. River ScenePackage/UI recalls Mara's warning via existing quest_flags + campaign_facts. |
-| **Missing player experience** | Further NPC cross-location callbacks (Caldus/Nib) beyond this Mara→river chain. |
+| **Missing player experience** | Further NPC cross-location callbacks (Caldus/Nib) beyond this Mara→river chain — see P1-2c. |
 | **Dependencies** | — |
 | **Size** | S |
 | **Acceptance** | Talk Mara → travel river → ScenePackage/UI show warning → journal/flags persist after reload; no parallel memory store. **Met.** |
 | **Test layer** | `tests/test_world_continuity_mara_river.py` + Mara EN E2E river asserts + Vitest scene context |
+
+### P1-2c — NPC relationships + cross-location continuity (Caldus / Nib / Mara)
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Mara talk + Mara→river shipped. Caldus/Nib have quest chips; cross-location recall beyond Mara→river is thin. |
+| **Missing player experience** | Decisions with Caldus/Nib/Mara echo later in ScenePackage, journal, and chips without a second memory system. |
+| **Dependencies** | P1-4 combat continuity preferred first so fight aftermath does not erase NPC context |
+| **Size** | M per NPC chain |
+| **Acceptance** | One documented NPC chain (beyond Mara→river): action → flag/fact → later location ScenePackage/UI → reload; clarification never mutates. |
+| **Test layer** | Pytest + Mini App playpass |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 
@@ -152,12 +168,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Combat deck strong; enter/exit combat from exploration works; distance/tactics strip recently hardened. |
-| **Missing player experience** | Flee/fail, re-engage, and post-combat scene chips feel like one world, not a mode switch that forgets context. |
+| **Current state** | **Shipping** — post-combat ScenePackage facts/risks + flee recovery hint parity; pytest + Mini App E2E. Await green CI on tip. |
+| **Missing player experience** | Broader re-engage quest payoffs beyond breath/rest chips; physical Telegram still unverified. |
 | **Dependencies** | P0 ScenePackage persistence |
 | **Size** | M |
-| **Acceptance** | Documented play path: explore → combat → flee/win → scene context + quest chips still correct after reload. |
-| **Test layer** | Combat + chapter E2E |
+| **Acceptance** | Documented play path: explore → combat → flee/win → scene context + quest chips still correct after reload. **Local met; CI pending.** |
+| **Test layer** | `tests/test_combat_exploration_continuity.py` + `combat-exploration-continuity.spec.ts` (regression) |
 
 ### P1-5 — CS/EN interpretation parity for supported intents
 
@@ -172,20 +188,44 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 ---
 
-## P2 — Vizuální kvalita
+## P2 — Vizuální kvalita (after critical continuity — not project-end only)
 
-### P2-1 — Scene hierarchy readability (320–430 px)
+Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan → vertical slices**; do not park all visual work until Alpha.
+
+### P2-0 — Fantasy design-system plan (explicit)
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Target art + scattered V2 screens; no single token/CSS contract tied to the fantasy reference. |
+| **Missing player experience** | One readable visual language for Play / Combat / Character on mobile widths. |
+| **Dependencies** | P1-4 + key NPC continuity preferred so art is not painted on a broken loop |
+| **Size** | S (plan doc + CSS variable map) then M slices |
+| **Acceptance** | Short plan in backlog/STATE naming tokens (color, type, atmosphere) and first screen slice; no second design system. |
+| **Test layer** | Doc + follow-up visual E2E per slice |
+
+### P2-1 — Play screen hierarchy (320–430 px) vs fantasy target
 
 | Field | Value |
 |-------|--------|
 | **Current state** | Scene context card, combat V2, character V2 exist; visual E2E suite green on #318. |
-| **Missing player experience** | Instant read of place, goal, HP/risk without hunting under More. |
-| **Dependencies** | Design reference in `design/direction.md` / fantasy refs — do not invent a second design system |
+| **Missing player experience** | Instant read of place, goal, HP/risk matching fantasy reference hierarchy. |
+| **Dependencies** | P2-0 plan |
 | **Size** | M |
 | **Acceptance** | Responsive E2E + screenshots at 320/375/430; no layout overflow; Playwright only — Telegram WebView still manual. |
 | **Test layer** | E2E visual/responsive |
 
-### P2-2 — Location illustration quality (existing assets first)
+### P2-2 — Combat / Character screen visual slices
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Combat deck and character sheet functional; not yet restyled to fantasy target as one system. |
+| **Missing player experience** | Combat and sheet feel like the same fantasy product as Play. |
+| **Dependencies** | P2-0 / P2-1 |
+| **Size** | M each |
+| **Acceptance** | One vertical visual slice per screen with before/after Playwright shots; no gameplay regression. |
+| **Test layer** | Visual E2E + existing combat/character specs |
+
+### P2-3 — Location illustration quality (existing assets first)
 
 | Field | Value |
 |-------|--------|
@@ -196,7 +236,7 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 | **Acceptance** | Nodes with art show consistently; missing art has intentional fallback; no broken image UI. |
 | **Test layer** | Visual smoke + manual review |
 
-### P2-3 — Physical Telegram WebView playtest protocol execution
+### P2-4 — Physical Telegram WebView playtest protocol execution
 
 | Field | Value |
 |-------|--------|
@@ -232,6 +272,17 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 | **Size** | M (ops + docs) |
 | **Acceptance** | Checklist: green CI SHA = Railway runtime SHA; Lite default; onboarding guide current; known issues listed. |
 | **Test layer** | Ops + CI + human |
+
+### P3-3 — Normal DM monetization (after closed alpha)
+
+| Field | Value |
+|-------|--------|
+| **Current state** | Lite free + Normal paid narration contract exists; production billing smoke **NOT TESTED**. |
+| **Missing player experience** | Paying for Normal narration is trustworthy and unchanged for Lite. |
+| **Dependencies** | P3-2 closed alpha; **no** Sprint 37.4 settlement without approval |
+| **Size** | M |
+| **Acceptance** | Documented Normal path on known-good build; Lite remains free; no parallel billing engine. |
+| **Test layer** | Billing contract tests + human smoke |
 
 ---
 

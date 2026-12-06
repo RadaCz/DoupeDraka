@@ -54,12 +54,27 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 - Stabilní základ: `main` (žádný agentní commit ani force-push na `main`).
 - Vývojová větev: `agent/nightly-development` only.
-- Autonomní běh je **CI-event-driven** (dokončení workflow CI na `agent/nightly-development`): při FAILURE jen oprava; při SUCCESS tip SHA jeden produktový úkol → push → stop. Žádný denní cron / čekání na 02:00.
+- Autonomní běh je **CI-event-driven** (dokončení workflow CI na `agent/nightly-development`): při FAILURE jen oprava; při SUCCESS **přesného tip SHA** jeden produktový úkol → push → **stop**. Žádný denní cron / čekání na 02:00.
+- Jen **jeden** aktivní agentní běh; ignoruj starší CI, `main` a cizí workflow.
+- Neopakuj stejnou práci na SHA, které už je ověřeně zelené.
+- Žádné prázdné commity jen kvůli retriggeru CI.
 - Jeden reviewable úkol = jeden commit; CI fix = samostatný commit.
 - Push na vývojovou větev; další běh spouští až zelené/červené CI **stejného** `head_sha`.
 - Maximálně 2 opravné iterace na jedno CI selhání; pak stop + report.
 - **Nikdy** automaticky neslučuj do `main`. **Nikdy** nenasazuj produkci.
+- Kvalita: testy ≠ kvalita hry; zelené CI ≠ acceptance; API ≠ Mini App playpass; Playwright ≠ Telegram WebView; docs ≠ produkt.
 - Playwright ≠ Telegram WebView; fyzické QA zůstává manuální gate.
+
+### Kanonické produktové pořadí (po zeleném tipu)
+
+1. Combat ↔ exploration continuity  
+2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara)  
+3. Location-scoped Open Intent v dalších důležitých lokacích  
+4. Fantasy Mini App visual system (`design/visual-reference/play-screen-fantasy-target.jpg`) — plán a vertikální UI řezy  
+5. Alpha 1.0 — celá kapitola bez API zkratek  
+6. Closed alpha playtest → Normal DM monetizace (Lite zdarma beze změny)
+
+**Hotovo (neotevírat bez regrese):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara → River continuity.
 
 Podrobnosti: `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
 

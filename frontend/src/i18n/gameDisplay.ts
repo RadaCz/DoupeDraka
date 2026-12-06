@@ -284,6 +284,18 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Zastavíš se a nasloucháš. Hledat znovu tak brzy nic nového neodhalí.',
   ],
   [
+    /^You broke away from the fight — surveying again so soon will not find a new threat\.?$/i,
+    'Unikl jsi z boje — prohledávat znovu tak brzy žádnou novou hrozbu neodhalí.',
+  ],
+  [
+    /^The fight just ended — surveying again so soon will not find a new threat\.?$/i,
+    'Souboj právě skončil — prohledávat znovu tak brzy žádnou novou hrozbu neodhalí.',
+  ],
+  [
+    /^Surveying again so soon will not check for a new threat\.?$/i,
+    'Prohledávat znovu tak brzy neověří novou hrozbu.',
+  ],
+  [
     /^You are hurt — take a short rest here, or a long rest at the Cellar, shrine, or market\.?$/i,
     'Jsi zraněný — dopřej si zde krátký odpočinek, nebo dlouhý odpočinek ve sklepě, svatyni či na trhu.',
   ],

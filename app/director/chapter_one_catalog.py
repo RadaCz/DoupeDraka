@@ -1027,6 +1027,11 @@ def build_description_facts(character: CharacterState) -> list[str]:
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")
         facts.extend(vault_approach_prep_facts(character))
+    from app.engine.combat_continuity import post_combat_description_fact
+
+    post_combat = post_combat_description_fact(character)
+    if post_combat:
+        facts.append(post_combat)
     return facts
 
 
@@ -1097,6 +1102,11 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
     flags = character.quest_flags
     loc = character.location
     risks: list[dict[str, Any]] = []
+    from app.engine.combat_continuity import post_combat_risk
+
+    breath = post_combat_risk(character)
+    if breath:
+        risks.append(breath)
     if loc == CELLAR:
         slug = location_slug(CELLAR)
         if not flags.get("cellar_panel_opened") and (
