@@ -46,7 +46,8 @@ def try_echo_shard_vault(character: CharacterState, action: str) -> TurnResult |
         )
     ):
         return None
-    if not any(verb in folded for verb in ("use", "hold", "resonate", "study", "použij", "vyslechn")):
+    # Word boundaries so "fuse" does not count as "use" and eat the Echo shard.
+    if not any(re.search(rf"\b{re.escape(verb)}\b", folded) for verb in ("use", "hold", "resonate", "study", "použij", "vyslechn")):
         return None
 
     flags = character.quest_flags

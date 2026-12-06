@@ -18,6 +18,8 @@ REJECTED = "rejected"
 SHOP = "shop"
 USE_ITEM = "use_item"
 EQUIP = "equip"
+CRAFT = "craft"
+IMBUE = "imbue"
 QUEST = "quest"
 CLASS_FEATURE = "class_feature"
 END_TURN = "end_turn"
@@ -98,6 +100,19 @@ USE_ITEM_PATTERN = re.compile(
     r"\b(?:use|drink|pouzij|vypij)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:healing\s+)?(?:potion|item|lektvar)\b",
     re.IGNORECASE,
 )
+_CRAFT_VERB = (
+    r"(?:fuse|recombine|combine|smelt|craft|"
+    r"slou[cč]\w*|slo[zž]\w*|spoj\w*|p[rř]ekov\w*|p[rř]ekuj\w*)"
+)
+_SHARD_WORD = r"(?:green\s+shards?|shards?|st[rř]ep\w*|[uú]lom\w*)"
+CRAFT_PATTERN = re.compile(
+    rf"\b{_CRAFT_VERB}\b.{{0,48}}\b{_SHARD_WORD}\b|\b{_SHARD_WORD}\b.{{0,48}}\b{_CRAFT_VERB}\b",
+    re.IGNORECASE,
+)
+IMBUE_PATTERN = re.compile(
+    r"\b(?:imbue\w*|enchant\w*|o[cč]ar\w*|napus[tť]\w*|zaklej\w*|zakli\w*|zakl[ií]t\w*)\b",
+    re.IGNORECASE,
+)
 EQUIP_PATTERN = re.compile(
     r"\b(?:equip|wield|draw|ready|wear|don|vybav\w*|vzít do ruky|obleč|oblec)\s+(?:the\s+|a\s+|my\s+)?(.+)",
     re.IGNORECASE,
@@ -134,6 +149,8 @@ _KIND_ORDER = (
     DECLINE_REACTION,
     SHOP,
     USE_ITEM,
+    CRAFT,
+    IMBUE,
     EQUIP,
     END_TURN,
     COMBAT_MOVE,
@@ -161,6 +178,8 @@ _PATTERNS: dict[str, re.Pattern[str]] = {
     SHOP: SHOP_PATTERN,
     USE_ITEM: USE_ITEM_PATTERN,
     EQUIP: EQUIP_PATTERN,
+    CRAFT: CRAFT_PATTERN,
+    IMBUE: IMBUE_PATTERN,
 }
 
 _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
@@ -185,6 +204,8 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup", "sell", "prodej", "prodat", "odprodat"),
     USE_ITEM: ("use", "drink", "pouzij", "vypij", "potion", "lektvar"),
     EQUIP: ("equip", "wield", "draw", "wear", "don", "vybav", "vzít", "obleč", "oblec", "unequip", "remove", "sundat", "sejmout"),
+    CRAFT: ("fuse", "recombine", "combine", "smelt", "craft", "sloučit", "sloucit", "slož", "sloz", "spojit", "překov", "prekov", "shards", "střepy", "strepy"),
+    IMBUE: ("imbue", "enchant", "očar", "ocar", "napusť", "napust", "zaklej", "zakli"),
     EXPLORE: ("explore", "search", "investigate", "prozkoumej", "prohledej"),
 }
 
@@ -453,6 +474,13 @@ def parse_action_intent(action: str) -> ActionIntent:
         {TRAVEL, CAST},
         {REST, CAST},
         {SHOP, USE_ITEM},
+        {CRAFT, IMBUE},
+        {CRAFT, ATTACK},
+        {CRAFT, CAST},
+        {CRAFT, SHOP},
+        {IMBUE, ATTACK},
+        {IMBUE, CAST},
+        {IMBUE, SHOP},
     )
     if len(kinds) >= 2 and any(pair <= kinds for pair in conflict_pairs):
         return ActionIntent(AMBIGUOUS, text, confidence=0.4, needs_clarification=True)

@@ -18,6 +18,8 @@ _MECHANICAL_PASSTHROUGH = frozenset(
         "shop",
         "use_item",
         "equip",
+        "craft",
+        "imbue",
         "quest",
         "class_feature",
         "end_turn",

@@ -63,6 +63,14 @@ class ArmorDefinition:
 SHIELD_KEY = "shield"
 SHIELD_AC_BONUS = 2
 
+# Economy shards are ordinary inventory rows. The story Echo shard is not one of them.
+WHITE_SHARD_LABEL = "White shard"
+GREEN_SHARD_LABEL = "Green shard"
+_ECONOMY_SHARD_TIERS = {
+    WHITE_SHARD_LABEL.casefold(): "white",
+    GREEN_SHARD_LABEL.casefold(): "green",
+}
+
 
 ARMORS: dict[str, ArmorDefinition] = {
     "leather_armor": ArmorDefinition("leather_armor", "leather armor", "light", 11),
@@ -214,6 +222,9 @@ def gear_definition_key(label: str) -> str | None:
 
 
 def item_kind(label: str) -> str:
+    key = label.casefold().strip()
+    if key in _ECONOMY_SHARD_TIERS:
+        return "shard"
     def_key = gear_definition_key(label)
     if def_key in WEAPONS:
         return "weapon"
@@ -253,7 +264,10 @@ def _set_slot(instances: list[dict], label_key: str, slot: str | None, *, attack
             entry["equipped_slot"] = slot
             if slot == "weapon":
                 entry["equipped"] = True
-                entry["attack_bonus"] = attack_bonus
+                gear = INVENTORY_GEAR.get(name_key)
+                catalog = gear[1] if gear else attack_bonus
+                ench = entry.get("enchantment") if isinstance(entry.get("enchantment"), dict) else {}
+                entry["attack_bonus"] = catalog + int(ench.get("attack_bonus") or 0)
             else:
                 entry["equipped"] = False
                 if slot != "weapon":
@@ -407,6 +421,51 @@ def resolve_inventory_label(inventory: list[str], query: str) -> str | None:
     return None
 
 
+def _take_preserved_extra(preserve_extras: dict[str, list[dict]] | None, key: str) -> dict:
+    if not preserve_extras:
+        return {}
+    queue = preserve_extras.get(key)
+    if not queue:
+        return {}
+    extra = queue.pop(0)
+    return dict(extra) if isinstance(extra, dict) else {}
+
+
+def row_extras_from_instances(instances: list[dict]) -> dict[str, list[dict]]:
+    """Per-name queues so sync can keep enchantment and craft flags on each row."""
+    queues: dict[str, list[dict]] = {}
+    for entry in instances:
+        name = str(entry.get("name", "")).casefold().strip()
+        if not name:
+            continue
+        extra: dict = {}
+        ench = entry.get("enchantment")
+        if isinstance(ench, dict) and (ench.get("spell") or ench.get("attack_bonus") or ench.get("damage_dice")):
+            extra["enchantment"] = {
+                "spell": str(ench.get("spell") or ""),
+                "attack_bonus": int(ench.get("attack_bonus") or 0),
+                "damage_dice": str(ench.get("damage_dice") or ""),
+                "damage_type": str(ench.get("damage_type") or ""),
+            }
+        if entry.get("crafted_from_green"):
+            extra["crafted_from_green"] = True
+        tier = entry.get("shard_tier")
+        if tier in {"white", "green"}:
+            extra["shard_tier"] = tier
+        queues.setdefault(name, []).append(extra)
+    return queues
+
+
+def equipped_weapon_enchantment(character: CharacterState) -> dict | None:
+    for entry in character.item_instances:
+        if _equipped_slot(entry) != "weapon":
+            continue
+        ench = entry.get("enchantment")
+        if isinstance(ench, dict) and (ench.get("damage_dice") or ench.get("spell")):
+            return ench
+    return None
+
+
 def _rebuild_instances_preserve_slots(character: CharacterState) -> list[dict]:
     preserve_slots: dict[str, str] = {}
     preserve_attack: dict[str, int] = {}
@@ -421,6 +480,7 @@ def _rebuild_instances_preserve_slots(character: CharacterState) -> list[dict]:
         character,
         preserve_slots=preserve_slots or None,
         preserve_attack=preserve_attack or None,
+        preserve_extras=row_extras_from_instances(character.item_instances),
     )
 
 
@@ -606,6 +666,7 @@ def default_item_instances(
     preserve_attack: dict[str, int] | None = None,
     preserve_equipped: dict[str, int] | None = None,
     preserve_instance_ids: dict[str, str] | None = None,
+    preserve_extras: dict[str, list[dict]] | None = None,
 ) -> list[dict]:
     instances: list[dict] = []
     equipped_weapon_set = False
@@ -614,7 +675,8 @@ def default_item_instances(
         def_key = gear_definition_key(label)
         kind = item_kind(label)
         gear = INVENTORY_GEAR.get(key)
-        attack_bonus = gear[1] if gear else 0
+        catalog_bonus = gear[1] if gear else 0
+        attack_bonus = catalog_bonus
         slot: str | None = None
         if preserve_slots and key in preserve_slots:
             slot = preserve_slots[key]
@@ -628,8 +690,16 @@ def default_item_instances(
                 slot = "weapon"
                 equipped_weapon_set = True
 
+        extra = _take_preserved_extra(preserve_extras, key)
+        ench = extra.get("enchantment") if isinstance(extra.get("enchantment"), dict) else {}
+        ench_attack = int(ench.get("attack_bonus") or 0) if ench else 0
+        if key in _ECONOMY_SHARD_TIERS:
+            extra.setdefault("shard_tier", _ECONOMY_SHARD_TIERS[key])
+        if slot == "weapon" and ench_attack:
+            attack_bonus = catalog_bonus + ench_attack
+
         instance_id = (preserve_instance_ids or {}).get(key, f"gear-{index}")
-        instances.append({
+        row = {
             "instance_id": instance_id,
             "definition_id": def_key or key.replace(" ", "_"),
             "name": label,
@@ -637,7 +707,14 @@ def default_item_instances(
             "equipped_slot": slot,
             "equipped": slot == "weapon",
             "attack_bonus": attack_bonus if slot == "weapon" else 0,
-        })
+        }
+        if isinstance(extra.get("enchantment"), dict):
+            row["enchantment"] = dict(extra["enchantment"])
+        if extra.get("crafted_from_green"):
+            row["crafted_from_green"] = True
+        if extra.get("shard_tier") in {"white", "green"}:
+            row["shard_tier"] = extra["shard_tier"]
+        instances.append(row)
     return instances
 
 
@@ -662,5 +739,25 @@ def sync_item_instances(character: CharacterState) -> None:
         preserve_slots=preserve_slots or None,
         preserve_attack=preserve_attack or None,
         preserve_instance_ids=preserve_instance_ids or None,
+        preserve_extras=row_extras_from_instances(character.item_instances),
     )
     refresh_armor_class(character)
+
+
+def add_carried_item(character: CharacterState, label: str) -> None:
+    """Layer 2 add: append one inventory row and rebuild instances."""
+    character.inventory.append(label)
+    sync_item_instances(character)
+
+
+def remove_carried_item(character: CharacterState, label: str) -> bool:
+    """Layer 2 remove: drop one exact label and rebuild instances."""
+    needle = label.casefold().strip()
+    if not needle:
+        return False
+    for index, item in enumerate(character.inventory):
+        if str(item).casefold().strip() == needle:
+            del character.inventory[index]
+            sync_item_instances(character)
+            return True
+    return False

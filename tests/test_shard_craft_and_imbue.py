@@ -1,0 +1,215 @@
+"""Five green shards craft one signed loot item; imbue flags that gear."""
+
+from __future__ import annotations
+
+import copy
+import random
+from collections import Counter
+
+import pytest
+
+from app.director.lite_interpreter import lite_interpret
+from app.director.scene_package import build_scene_package
+from app.engine.chapter_one_prep import ECHO_SHARD_LABEL
+from app.engine.equipment import (
+    GREEN_SHARD_LABEL,
+    INVENTORY_GEAR,
+    item_attack_bonus,
+    set_equipped_weapon,
+    sync_item_instances,
+)
+from app.engine.intent import CRAFT, IMBUE, REJECTED, parse_action_intent
+from app.engine.item_crafting import GREEN_CRAFT_LOOT, REAGENT_LABEL
+from app.engine.service import GameEngine
+
+VAULT = "The Vault of Echoes"
+
+
+def _hero(seed: int = 1):
+    game = GameEngine(random.Random(seed))
+    hero = game.create_character(1, "Smith", "human", "fighter")
+    hero.location = VAULT
+    return game, hero
+
+
+def _gained_label(before: Counter, after: Counter) -> str:
+    gained = [name for name in set(before) | set(after) if after[name] > before[name]]
+    assert len(gained) == 1
+    return gained[0]
+
+
+@pytest.mark.parametrize(
+    "phrase,kind",
+    [
+        ("fuse the green shards", CRAFT),
+        ("recombine the green shards", CRAFT),
+        ("slouč zelené střepy", CRAFT),
+        ("slož zelené střepy", CRAFT),
+        ("imbue the longsword with magic weapon", IMBUE),
+        ("očaruj longsword kouzlem magická zbraň", IMBUE),
+        ("enchant the longsword with fire bolt", IMBUE),
+    ],
+)
+def test_open_intent_craft_and_imbue_phrases(phrase, kind):
+    assert parse_action_intent(phrase).kind == kind
+
+
+def test_echo_shard_use_is_not_craft_or_imbue():
+    kind = parse_action_intent("use the echo shard on the bells").kind
+    assert kind not in {CRAFT, IMBUE}
+
+
+def test_refused_fuse_does_not_craft():
+    assert parse_action_intent("don't fuse the shards").kind == REJECTED
+
+
+def test_lite_fuse_at_vault_stays_mechanical():
+    _game, hero = _hero()
+    package = build_scene_package(hero)
+    proposal = lite_interpret("fuse the green shards", package, language="en")
+    assert proposal is not None
+    assert proposal.intent_kind == CRAFT
+    assert not proposal.narrative_only
+    assert proposal.interaction_id is None
+
+
+def test_signed_loot_pool_is_mundane_catalog():
+    assert "shortsword +1" not in GREEN_CRAFT_LOOT
+    assert "healing potion" not in GREEN_CRAFT_LOOT
+    assert ECHO_SHARD_LABEL.casefold() not in {item.casefold() for item in GREEN_CRAFT_LOOT}
+    for label in GREEN_CRAFT_LOOT:
+        assert label in INVENTORY_GEAR
+
+
+def test_fuse_five_green_is_seeded_and_spares_echo():
+    def rolled(seed: int) -> str:
+        game, hero = _hero(seed)
+        hero.inventory.extend([GREEN_SHARD_LABEL] * 5)
+        hero.inventory.append(ECHO_SHARD_LABEL)
+        sync_item_instances(hero)
+        before = Counter(hero.inventory)
+        result, _ = game.resolve_action(hero, "fuse the green shards", None)
+        assert result.state_changed
+        after = Counter(hero.inventory)
+        assert after[ECHO_SHARD_LABEL] == before[ECHO_SHARD_LABEL] == 1
+        assert after[GREEN_SHARD_LABEL] == 0
+        label = _gained_label(before, after)
+        assert label in GREEN_CRAFT_LOOT
+        crafted = [
+            entry
+            for entry in hero.item_instances
+            if entry.get("name") == label and entry.get("crafted_from_green")
+        ]
+        assert crafted
+        return label
+
+    assert rolled(11) == rolled(11)
+
+
+def test_fuse_with_fewer_than_five_green_does_not_mutate():
+    game, hero = _hero()
+    hero.inventory.extend([GREEN_SHARD_LABEL] * 4)
+    hero.inventory.append(ECHO_SHARD_LABEL)
+    hero.inventory.append("dagger")
+    sync_item_instances(hero)
+    before_inv = list(hero.inventory)
+    before_gold = hero.gold
+    before_instances = copy.deepcopy(hero.item_instances)
+    result, _ = game.resolve_action(hero, "recombine the green shards", None)
+    assert not result.state_changed
+    assert hero.inventory == before_inv
+    assert hero.gold == before_gold
+    assert hero.item_instances == before_instances
+    assert ECHO_SHARD_LABEL in hero.inventory
+
+
+def test_fuse_czech_and_combat_refusal():
+    game, hero = _hero()
+    hero.inventory.extend([GREEN_SHARD_LABEL] * 5)
+    sync_item_instances(hero)
+    hero.in_combat = True
+    before = list(hero.inventory)
+    result, _ = game.resolve_action(hero, "slouč zelené střepy", None)
+    assert not result.state_changed
+    assert hero.inventory == before
+
+
+def test_imbue_magic_weapon_sets_bonus_and_survives_sync():
+    game, hero = _hero()
+    hero.inventory = ["longsword", GREEN_SHARD_LABEL, ECHO_SHARD_LABEL]
+    sync_item_instances(hero)
+    for entry in hero.item_instances:
+        if str(entry.get("name", "")).casefold() == "longsword":
+            entry["crafted_from_green"] = True
+    result, _ = game.resolve_action(hero, "imbue the longsword with magic weapon", None)
+    assert result.state_changed
+    assert GREEN_SHARD_LABEL not in hero.inventory
+    assert ECHO_SHARD_LABEL in hero.inventory
+    enchanted = next(entry for entry in hero.item_instances if entry.get("name") == "longsword")
+    assert enchanted["enchantment"]["spell"] == "magic weapon"
+    assert enchanted["enchantment"]["attack_bonus"] == 1
+    assert enchanted.get("crafted_from_green") is True
+    set_equipped_weapon(hero, "longsword")
+    assert item_attack_bonus(hero) == 1
+    sync_item_instances(hero)
+    assert item_attack_bonus(hero) == 1
+    kept = next(entry for entry in hero.item_instances if entry.get("name") == "longsword")
+    assert kept["enchantment"]["spell"] == "magic weapon"
+
+
+def test_imbue_rejects_without_cost_and_spares_echo():
+    game, hero = _hero()
+    hero.inventory = ["longsword", ECHO_SHARD_LABEL]
+    sync_item_instances(hero)
+    for entry in hero.item_instances:
+        if str(entry.get("name", "")).casefold() == "longsword":
+            entry["crafted_from_green"] = True
+    before_inv = list(hero.inventory)
+    before_gold = hero.gold
+    before_instances = copy.deepcopy(hero.item_instances)
+    result, _ = game.resolve_action(hero, "imbue the longsword with magic weapon", None)
+    assert not result.state_changed
+    assert hero.inventory == before_inv
+    assert hero.gold == before_gold
+    assert hero.item_instances == before_instances
+
+
+def test_imbue_does_not_enchant_or_spend_echo_shard():
+    game, hero = _hero()
+    hero.inventory = ["longsword", GREEN_SHARD_LABEL, ECHO_SHARD_LABEL]
+    sync_item_instances(hero)
+    for entry in hero.item_instances:
+        if str(entry.get("name", "")).casefold() == "longsword":
+            entry["crafted_from_green"] = True
+    before = list(hero.inventory)
+    result, _ = game.resolve_action(hero, "očaruj útržek echa kouzlem magická zbraň", None)
+    assert not result.state_changed
+    assert hero.inventory == before
+    assert all(not entry.get("enchantment") for entry in hero.item_instances)
+
+
+def test_imbue_can_pay_with_reagent_instead_of_shard():
+    game, hero = _hero()
+    hero.inventory = ["longsword", REAGENT_LABEL, ECHO_SHARD_LABEL]
+    sync_item_instances(hero)
+    for entry in hero.item_instances:
+        if str(entry.get("name", "")).casefold() == "longsword":
+            entry["crafted_from_green"] = True
+    result, _ = game.resolve_action(hero, "enchant the longsword with fire bolt", None)
+    assert result.state_changed
+    assert REAGENT_LABEL not in hero.inventory
+    assert ECHO_SHARD_LABEL in hero.inventory
+    enchanted = next(entry for entry in hero.item_instances if entry.get("name") == "longsword")
+    assert enchanted["enchantment"]["spell"] == "fire bolt"
+    assert enchanted["enchantment"]["damage_dice"] == "1d4"
+    assert enchanted["enchantment"]["damage_type"] == "fire"
+
+
+def test_mundane_gear_is_not_an_imbue_target():
+    game, hero = _hero()
+    hero.inventory = ["longsword", GREEN_SHARD_LABEL, ECHO_SHARD_LABEL]
+    sync_item_instances(hero)
+    before = list(hero.inventory)
+    result, _ = game.resolve_action(hero, "imbue the longsword with magic weapon", None)
+    assert not result.state_changed
+    assert hero.inventory == before

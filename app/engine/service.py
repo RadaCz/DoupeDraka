@@ -24,6 +24,7 @@ from .equipment import (
     set_equipped_weapon,
     sync_item_instances,
     unequip_item,
+    equipped_weapon_enchantment,
 )
 from .character_creation import (
     CreationChoices,
@@ -68,6 +69,8 @@ from .intent import (
     UNKNOWN,
     USE_ITEM,
     EQUIP,
+    CRAFT,
+    IMBUE,
     keyword_handler_gate,
     parse_action_intent,
 )
@@ -1431,6 +1434,20 @@ class GameEngine:
             events, save_payload = self._maybe_advance_enemy_after_player_action(character, monster, events)
         return TurnResult(action, events, True, save_facts=save_payload), None if not character.in_combat else monster
 
+    def _craft_shards(
+        self, character: CharacterState, action: str
+    ) -> TurnResult:
+        from .item_crafting import craft_green_shards
+
+        ok, message = craft_green_shards(character, self.rng, in_combat=bool(character.in_combat))
+        return TurnResult(action, [message], ok, costs_adventure_mana=False)
+
+    def _imbue_gear(self, character: CharacterState, action: str) -> TurnResult:
+        from .item_crafting import imbue_crafted_gear
+
+        ok, message = imbue_crafted_gear(character, action, in_combat=bool(character.in_combat))
+        return TurnResult(action, [message], ok, costs_adventure_mana=False)
+
     def _equip_item(
         self, character: CharacterState, action: str, monster: MonsterState | None
     ) -> tuple[TurnResult, MonsterState | None]:
@@ -2670,6 +2687,19 @@ class GameEngine:
             f"Attack with {weapon_label}: {attack_roll.total} (d20 +{bonus}) — hit.{lucky_note}{ammo_note}",
             f"Damage {damage.total} ({weapon.damage} + modifier); {monster.name} has {monster.hp}/{monster.max_hp} HP.",
         ]
+        ench = equipped_weapon_enchantment(character)
+        extra_dice = str((ench or {}).get("damage_dice") or "").strip()
+        if extra_dice:
+            extra = self.roll(extra_dice, 0, natural == 20)
+            dealt = max(0, int(extra.total))
+            if dealt:
+                monster.hp = max(0, monster.hp - dealt)
+                dtype = str((ench or {}).get("damage_type") or "force")
+                spell_name = str((ench or {}).get("spell") or "spell")
+                events.append(
+                    f"Imbued {spell_name} deals {dealt} {dtype} damage; "
+                    f"{monster.name} has {monster.hp}/{monster.max_hp} HP."
+                )
         eligible, reason = sneak_attack_eligible(character, weapon, hit=True)
         if eligible:
             extra, sneak_facts = apply_sneak_attack(self, character, weapon, critical=natural == 20)
@@ -3004,6 +3034,13 @@ class GameEngine:
                 False,
                 costs_adventure_mana=False,
             ), monster
+
+        # Before story handlers. "fuse" contains "use", and the vault echo check
+        # would otherwise consume the Echo shard on a craft phrase.
+        if intent.kind == CRAFT:
+            return self._craft_shards(character, action), monster
+        if intent.kind == IMBUE:
+            return self._imbue_gear(character, action), monster
 
         if monster is None and not character.in_combat:
             from .moral_choices import try_moral_choice
