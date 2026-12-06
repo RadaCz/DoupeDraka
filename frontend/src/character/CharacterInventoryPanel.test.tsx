@@ -41,9 +41,11 @@ function wrap(ui: ReactNode): RenderResult {
 }
 
 describe('CharacterInventoryPanel', () => {
-  it('offers equip only for engine-wieldable weapons', () => {
+  it('shows fantasy pack chrome and offers equip for wieldable weapons', () => {
     const onAction = vi.fn();
     wrap(<CharacterInventoryPanel character={base} onInventoryAction={onAction} />);
+    expect(screen.getByTestId('inventory-fantasy-pack')).toBeInTheDocument();
+    expect(screen.getByText(/YOUR PACK|TVŮJ BATOH/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Longsword/i }));
     fireEvent.click(screen.getByRole('button', { name: /^Equip$/i }));
     expect(onAction).toHaveBeenCalledWith('equip Longsword');

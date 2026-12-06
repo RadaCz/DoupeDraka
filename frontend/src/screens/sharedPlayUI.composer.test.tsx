@@ -71,11 +71,13 @@ describe('ActionComposer mobile UX', () => {
   it('opens help from action sheet and closes with Close help', () => {
     renderComposer();
     fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
-    fireEvent.click(screen.getByRole('button', { name: /How actions and exploration work/i }));
-    const help = screen.getByRole('dialog', { name: /How actions and exploration work/i });
+    fireEvent.click(screen.getByRole('button', { name: /How to play/i }));
+    const help = screen.getByRole('dialog', { name: /How to play/i });
     expect(help).toBeInTheDocument();
+    expect(help).toHaveTextContent(/own words|vlastními slovy/i);
+    expect(help).not.toHaveTextContent(/six-sided die|šestistrannou kostkou/i);
     fireEvent.click(within(help).getByRole('button', { name: /Close help/i }));
-    expect(screen.queryByRole('dialog', { name: /How actions and exploration work/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: /How to play/i })).not.toBeInTheDocument();
   });
 
   it('closes action sheet on Escape', () => {

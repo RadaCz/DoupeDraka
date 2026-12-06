@@ -111,7 +111,7 @@ describe('Telegram back navigation', () => {
     fireEvent.click(screen.getByRole('button', { name: /^quests$/i }));
     await waitFor(() => expect(screen.getByRole('heading', { name: /quest/i })).toBeInTheDocument());
     pressTelegramBack(backHandlers);
-    await waitFor(() => expect(screen.getByText(/adventure awaits|your next chapter/i)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('overview-fantasy-screen')).toBeInTheDocument());
   });
 
   it('returns Adventure → Quests → Adventure', async () => {

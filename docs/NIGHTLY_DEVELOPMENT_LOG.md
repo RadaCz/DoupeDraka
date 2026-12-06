@@ -1,3 +1,27 @@
+## 2026-12-06 — Table-feel Play slice (agency / tension / consequence / tomorrow)
+
+- Gate: tip `be66406` CI [#47651969649](https://github.com/RadaCz/DoupeDraka/actions/runs/47651969649) green → one product slice.
+- **Agency:** clarification Action Outcome offers concrete listen/peek (or inspect/listen/pry) chips instead of vague noop hint.
+- **Tension:** skill-check / attack stakes surface in TurnDelta strip (dice + DC/AC), not prose-only.
+- **Consequence:** campaign_recall moral/NPC echo promoted on collapsed Scene parchment (“They remember”).
+- **Tomorrow:** Play + Overview objective kickers mark quest as “Still open”.
+- Focused Vitest: `resolutionStakes`, `clarifyOptions`, `sceneContextModel`. Awaiting tip CI after push.
+- Human blockers unchanged: Telegram WebView + Railway SHA.
+
+## 2026-12-06 — Docs system: Začni tady + HISTORY_INDEX
+
+- Added `docs/HISTORY_INDEX.md` (chronology spine from git/CHANGELOG/CI — not a mega-doc).
+- README + AGENTS + `DOC_TRUTH_MAP` “Začni tady” (≈10 min): truth map → CORE_LOOP → STATE → history/git.
+- HISTORICAL banners on all `docs/SPRINT_*` (51) + CLOSED_BETA guides; living hierarchy clarified (STATE > REPO_STATUS > map; no fifth parallel status).
+- No sprint rewrite/delete. Code + CI + STATE remain authoritative.
+
+## 2026-12-06 — Docs truth hygiene (Closed Alpha RC sole lead)
+
+- Added `docs/DOC_TRUTH_MAP.md`: living vs historical markdown; **mandatory** open-image gates for `docs/product-reality-check-screenshots/` + `docs/pr-screenshots/`.
+- Aligned AGENTS / nightly prompt / agent / ROADMAP / PROJECT_BRAIN / README / REPO_STATUS / STATE / BACKLOG / Open Intent roadmap (FROZEN banner) / MASTER_PLAN pointer / PRODUCT_REALITY_CHECK historical banner / DECISIONS D41–D42.
+- Sole lead clarified: friends-ready Closed Alpha RC (WebView + Railway + feel) — **not** more Open Intent rooms. Stages A–C remain DONE on `main` @ `48bfe37`.
+- Left UI agent frontend WIP unstaged; docs-only commit.
+
 ## 2026-12-06 — Alpha Stage C green + control-doc Alpha sole lead
 
 ### Gate

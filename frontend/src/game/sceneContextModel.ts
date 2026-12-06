@@ -27,6 +27,8 @@ export interface SceneContextView {
   locationId: string;
   atmosphere: string;
   extraFacts: string[];
+  /** Moral / NPC memory line promoted for collapsed Play (consequence). */
+  echoLine: string | null;
   npcs: SceneContextNpcView[];
   objects: SceneContextObjectView[];
   risks: Array<{ riskId: string; summary: string }>;
@@ -109,9 +111,16 @@ export function buildSceneContextView(character: Character): SceneContextView | 
     }
     return false;
   };
+  let echoLine: string | null = null;
   for (const row of pkg.campaign_recall ?? []) {
     const summary = String(row.summary || '').trim();
     if (!summary) continue;
+    const factId = String(row.fact_id || '').toLowerCase();
+    const isEcho = /^(moral|warning|promise|debt|favor):/.test(factId)
+      || /mercy|refused|warned|altar|helped|nib|caldus|mara/i.test(summary);
+    if (isEcho && !echoLine) {
+      echoLine = summary;
+    }
     const key = summary.toLowerCase();
     if (seen.has(key)) continue;
     // Skip paraphrases of beats already present in description_facts.
@@ -120,6 +129,18 @@ export function buildSceneContextView(character: Character): SceneContextView | 
     }
     seen.add(key);
     facts.push(summary);
+  }
+  // Prefer a distinct recall echo even when description_facts already paraphrase it.
+  if (!echoLine) {
+    for (const row of pkg.campaign_recall ?? []) {
+      const summary = String(row.summary || '').trim();
+      const factId = String(row.fact_id || '').toLowerCase();
+      if (!summary) continue;
+      if (/^(moral|warning|promise|debt|favor):/.test(factId)) {
+        echoLine = summary;
+        break;
+      }
+    }
   }
   const interactions = pkg.interactions ?? [];
   const npcs = (pkg.npcs_present ?? [])
@@ -147,6 +168,7 @@ export function buildSceneContextView(character: Character): SceneContextView | 
     locationId: pkg.location_id,
     atmosphere: facts[0] ?? '',
     extraFacts: facts.slice(1, 3),
+    echoLine,
     npcs,
     objects,
     risks,
@@ -158,6 +180,7 @@ export function sceneContextHasDetails(view: SceneContextView): boolean {
   return Boolean(
     view.atmosphere
     || view.extraFacts.length
+    || view.echoLine
     || view.npcs.length
     || view.objects.length
     || view.risks.length

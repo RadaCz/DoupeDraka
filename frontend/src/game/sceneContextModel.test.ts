@@ -132,6 +132,7 @@ describe('buildSceneContextView', () => {
     // Near-duplicate Mara warning recall is skipped; distinct ferry payoff still surfaces.
     expect(view?.extraFacts.join(' ')).not.toMatch(/already warned you/i);
     expect(view?.extraFacts.join(' ')).toMatch(/ferry chain/i);
+    expect(view?.echoLine).toMatch(/Mara already warned|stalking the waterway/i);
   });
 
   it('maps shrine Caldus talk from ScenePackage NPC + interaction', () => {
@@ -245,6 +246,8 @@ describe('buildSceneContextView', () => {
     expect(view?.atmosphere).toMatch(/mercy|Nib|fence/i);
     // Near-duplicate recall of the same mercy beat should not double the atmosphere line.
     expect(view?.extraFacts.join(' ')).not.toMatch(/helped a wounded bandit/i);
+    // Collapsed Play still gets a distinct NPC/moral echo callback.
+    expect(view?.echoLine).toMatch(/helped a wounded bandit|mercy reaches Nib/i);
   });
 
   it('surfaces bandit-refuse market aftermath facts for Scene Context', () => {

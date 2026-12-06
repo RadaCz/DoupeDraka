@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 13 — Czech Narration & Immersion V1 (QA report)
 
 **Baseline:** `b8c2efb` on `clean-main` (local implementation, **no commit/push** in sprint)  

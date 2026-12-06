@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 31 — Spellcasting rules integrity V1
 
 **Baseline (committed):** `b124063` = `origin/clean-main` (Sprint 30).  

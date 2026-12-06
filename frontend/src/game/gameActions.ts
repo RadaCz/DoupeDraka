@@ -647,7 +647,10 @@ export function primaryPlayChipKey(
   if (latest.includes('panel') || latest.includes('scratches')) {
     return chips.find(c => c.key === 'panel')?.key ?? chips[0].key;
   }
-  return chips.find(c => c.key === 'explore')?.key ?? chips[0].key;
+  // Generic survey/explore is fallback only — never the hero verb for first glance.
+  const focused = chips.find(c => c.key !== 'explore' && c.key !== 'explore.survey' && !c.key.startsWith('explore.'));
+  if (focused) return focused.key;
+  return chips.find(c => c.key === 'explore' || c.key === 'explore.survey')?.key ?? chips[0].key;
 }
 
 /** Coaching notice when the Bell Warden quest is active but the hero is under the minimum level. */

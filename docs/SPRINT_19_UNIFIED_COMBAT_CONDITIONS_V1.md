@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 19 / 19.1 — Unified Combat, Monster Saves & Conditions
 
 **Baseline HEAD:** `0f1dd12` (`clean-main`)  

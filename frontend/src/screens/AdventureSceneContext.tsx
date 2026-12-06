@@ -30,6 +30,20 @@ function localizeFact(text: string, locale: string, t: (value: string) => string
   return presentEngineEventLine(text, locale as 'en' | 'cs');
 }
 
+function roughlySameFact(a: string, b: string): boolean {
+  const tokens = (text: string) => new Set(
+    text.toLowerCase().split(/\W+/).filter(token => token.length > 3),
+  );
+  const left = tokens(a);
+  const right = tokens(b);
+  let overlap = 0;
+  for (const token of left) {
+    if (right.has(token)) overlap += 1;
+    if (overlap >= 2) return true;
+  }
+  return false;
+}
+
 function SceneContextBody({
   view,
   busy,
@@ -149,13 +163,16 @@ export function AdventureSceneContext({
   character,
   busy = false,
   expandedByDefault = false,
+  atmosphereOnIllustration = false,
   onAction,
   onOpenQuests,
 }: {
   character: Character;
   busy?: boolean;
-  /** First visit / empty journal prefers open; later turns stay compact. */
+  /** Prefer compact parchment — illustration + journal own the story beat. */
   expandedByDefault?: boolean;
+  /** When Play already paints atmosphere on the scene band, skip duplicating it here. */
+  atmosphereOnIllustration?: boolean;
   onAction?: (action: string) => void;
   onOpenQuests?: () => void;
 }) {
@@ -176,8 +193,14 @@ export function AdventureSceneContext({
     ? `${t(focalObject.label)}${focalObject.state ? ` · ${t(STATE_LABELS[focalObject.state] ?? focalObject.state)}` : ''}`
     : place;
   const riskSummary = view.risks[0]?.summary ?? null;
-  const factSummary = view.extraFacts[0] || (focalObject ? view.atmosphere : null) || null;
-  const hasStatusRow = Boolean(riskSummary || view.objective || factSummary);
+  const echoSummary = view.echoLine;
+  const rawFact = view.extraFacts[0] || (focalObject && !atmosphereOnIllustration ? view.atmosphere : null) || null;
+  const factSummary = rawFact
+    && !(atmosphereOnIllustration && rawFact === view.atmosphere)
+    && !(echoSummary && roughlySameFact(rawFact, echoSummary))
+    ? rawFact
+    : null;
+  const hasSecondaryStatus = Boolean(riskSummary || echoSummary || factSummary);
 
   return (
     <aside
@@ -193,7 +216,7 @@ export function AdventureSceneContext({
         <div className="adventure-scene-head-copy">
           <p className="eyebrow">{t('Scene')}</p>
           <p className="adventure-scene-place">{sceneTitle}</p>
-          {!open && view.atmosphere ? (
+          {!open && view.atmosphere && !atmosphereOnIllustration ? (
             <p className="adventure-scene-summary-line">
               {localizeFact(view.atmosphere, locale, t)}
             </p>
@@ -209,7 +232,26 @@ export function AdventureSceneContext({
         </button>
       </div>
 
-      {hasStatusRow ? (
+      {view.objective ? (
+        <section
+          className="adventure-scene-objective-compact"
+          aria-label={t('CURRENT OBJECTIVE')}
+          data-testid="adventure-scene-objective"
+          data-what-next="true"
+          data-still-open="true"
+        >
+          <span className="adventure-scene-status-glyph" aria-hidden="true">◎</span>
+          <span className="adventure-scene-objective-label">
+            <span className="adventure-scene-objective-kicker">
+              {t('Still open')}
+              <span aria-hidden="true"> · </span>
+              {t('What next?')}
+            </span>
+            {t(view.objective.label)}
+          </span>
+        </section>
+      ) : null}
+      {hasSecondaryStatus ? (
         <ul className="adventure-scene-status-row" aria-label={t('Scene')}>
           {riskSummary ? (
             <li className="adventure-scene-status adventure-scene-status-risk">
@@ -217,10 +259,16 @@ export function AdventureSceneContext({
               <span>{localizeFact(riskSummary, locale, t)}</span>
             </li>
           ) : null}
-          {view.objective ? (
-            <li className="adventure-scene-status adventure-scene-status-objective">
-              <span className="adventure-scene-status-glyph" aria-hidden="true">◎</span>
-              <span>{t(view.objective.label)}</span>
+          {echoSummary ? (
+            <li
+              className="adventure-scene-status adventure-scene-status-echo"
+              data-testid="adventure-scene-echo"
+            >
+              <span className="adventure-scene-status-glyph" aria-hidden="true">◉</span>
+              <span>
+                <span className="adventure-scene-echo-kicker">{t('They remember')}</span>
+                {localizeFact(echoSummary, locale, t)}
+              </span>
             </li>
           ) : null}
           {factSummary ? (

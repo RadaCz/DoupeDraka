@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 18 — Saving Throws & Combat Effects V1
 
 **Git HEAD (start):** `def6a938a48105a84c1cd8576600bc4f017e1182` (`clean-main`)  

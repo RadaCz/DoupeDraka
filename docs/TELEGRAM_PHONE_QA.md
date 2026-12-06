@@ -2,10 +2,13 @@
 
 Otestuj na **Android** a **iOS** v oficiálním Telegramu (ne jen prohlížeč).
 
-**Kódová baseline (audit):** `git rev-parse --short HEAD` na `clean-main` (po V3: ověř SHA v repu); fyzické položky v [`PHYSICAL_TELEGRAM_QA_V2.md`](PHYSICAL_TELEGRAM_QA_V2.md) §N zůstávají **NOT TESTED** do nového telefonního běhu.  
+**Closed Alpha RC baseline (2026-12-06):** `origin/main` = `48bfe37` (PR #49 merge). Merge CI green [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403).  
+**Railway runtime SHA:** **NOT VERIFIED** — before phone QA, record the SHA Railway is actually serving; do not assume it equals `48bfe37`.  
+**Canonical RC smoke:** also [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) (W1–W11).  
+**Friends invite (CS+EN short):** [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md).  
 **Checklist V1 (obrazovky 1–11):** [`docs/PHYSICAL_TELEGRAM_QA_V1.md`](PHYSICAL_TELEGRAM_QA_V1.md).  
 **Checklist V2 (UX POLISH V1 + 15–20 min scénář):** [`docs/PHYSICAL_TELEGRAM_QA_V2.md`](PHYSICAL_TELEGRAM_QA_V2.md).  
-**Stav tohoto dokumentu:** šablona pro reálný playtest — sloupce níže jsou **prázdné**, dokud tester nevyplní výsledek na zařízení.
+**Stav tohoto dokumentu:** šablona pro reálný playtest — sloupce níže jsou **prázdné**, dokud tester nevyplní výsledek na zařízení. Playwright ≠ Telegram WebView.
 
 **Lokální UX sprint (necommitnutý):** `--app-safe-top` = max(device, content safe area); bottom-nav aktivní stav = pilulka (`::after` jen v `polish/layout.css`); redundantní search nadpis v Play deníku skrytý, pokud akce opakuje lokaci.
 

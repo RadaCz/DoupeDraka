@@ -3,13 +3,24 @@
 Asynchronní sólová textová hra pro Telegram. AI je pouze vypravěč: hody, útoky,
 zranění, HP a mana provádí deterministický Python engine.
 
+## Začni tady (dokumentace ≈10 min)
+
+1. [**Doc truth map**](./docs/DOC_TRUTH_MAP.md) — živé vs historické docs + screenshot gates.
+2. [**Core loop**](./docs/CORE_LOOP.md) — co hráč opakuje každý tah.
+3. [**Nightly state**](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA, CI, sole lead (Closed Alpha RC).
+4. Minulost → [**History index**](./docs/HISTORY_INDEX.md) nebo `git log` / konkrétní commit — ne všechny `SPRINT_*`.
+
+**Pravda:** kód + GitHub Actions CI + STATE > markdown. Screenshoty **otevírej**, nestačí cesta.
+
 ## Projektová dokumentace
 
 - [Repo status (current)](./docs/REPO_STATUS_CURRENT.md) — **kanonický** HEAD/CI/milníky.
-- [Nightly state](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + Alpha 1.0 handoff (**sole lead**).
+- [Doc truth map](./docs/DOC_TRUTH_MAP.md) · [History index](./docs/HISTORY_INDEX.md) · [Core loop](./docs/CORE_LOOP.md).
+- [Nightly state](./docs/NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + Closed Alpha RC handoff (**sole lead**).
+- [Product fun thesis](./docs/PRODUCT_FUN_THESIS.md) · [Friends playtest guide](./docs/FRIENDS_PLAYTEST_GUIDE.md) · [Closed alpha notes](./docs/CLOSED_ALPHA_PLAYTEST_NOTES.md).
 - [Project brain](./PROJECT_BRAIN.md) — shrnutí invariantů (odkazuje na repo status).
 - **Branch:** stabilní **`main`** (human merge); agentní vývoj na **`agent/nightly-development`**.
-- [Roadmap](./ROADMAP.md) · [Decision log](./DECISIONS.md) · [session history](./CHANGELOG.md) · [Closed alpha notes](./docs/CLOSED_ALPHA_PLAYTEST_NOTES.md).
+- [Roadmap](./ROADMAP.md) · [Decision log](./DECISIONS.md) · [session history](./CHANGELOG.md).
 - Technické příručky: [architecture](./docs/ARCHITECTURE.md), [engine](./docs/ENGINE.md),
   [campaign content](./docs/CONTENT.md), [deployment](./docs/DEPLOYMENT.md),
   [narrator V2 + paměť (P2/P2.1)](./docs/NARRATOR_V2.md).

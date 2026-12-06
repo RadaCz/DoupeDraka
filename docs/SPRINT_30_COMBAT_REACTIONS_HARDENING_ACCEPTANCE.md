@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 30 — Combat reactions V1.1: rules integrity & E2E stability
 
 **Baseline (committed):** `44066e3` = `origin/clean-main` (Sprint 29 combat reactions).  

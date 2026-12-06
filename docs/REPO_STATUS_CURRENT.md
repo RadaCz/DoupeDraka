@@ -1,22 +1,21 @@
 # Repository status — current truth
 
-**Canonical snapshot:** read this file first for HEAD, CI, and milestone status. Other docs should link here instead of competing. Older sprint acceptance docs are **historical** unless they link here.
+**Canonical snapshot:** read this file first for HEAD, CI, and milestone status. Other docs should link here instead of competing. Older sprint acceptance docs are **historical** unless they link here. Living vs archival map + **mandatory UI screenshot gates:** [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md). Chronology spine (not a backlog): [`HISTORY_INDEX.md`](HISTORY_INDEX.md).
 
 **Nightly autonomous development:** rules in [`../AGENTS.md`](../AGENTS.md); live handoff in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) + [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md). Agent work branch: `agent/nightly-development` (never auto-merge to `main`).
 
 | Field | Value |
 |-------|--------|
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
-| **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
-| **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
-| **Last remote CI green (nightly tip)** | [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) @ `71afd4c` — Alpha sole-lead docs + fallen Overview clarity (Stage C product @ `f150683`) |
-| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — **Alpha 1.0 sole lead**; Mini App path CI-complete; Open Intent rooms **stopped**; WebView still human gate |
+| **Git `main` HEAD** | `48bfe37` — **PR #49 merge**: Alpha 1.0 Chapter One Mini App (Stages A–C) |
+| **Merge-commit CI** | [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) @ `48bfe37` — **GREEN** all 10 jobs (verified on merge SHA, not only prior PR tip) |
+| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Closed Alpha **RC** phase (UX polish + playtest readiness; no new rooms/systems) |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
-| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
-| **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) |
-| **Player playtest** | **PARTIAL** — Playwright Mini App Open Intent UI (M1.3 + Mara Phase 3 CI #326); Telegram WebView / human fun rating **NOT TESTED** |
+| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `48bfe37`. |
+| **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) — smoke checklist in `CLOSED_ALPHA_PLAYTEST_NOTES.md` / `TELEGRAM_PHONE_QA.md` |
+| **Player playtest** | **RC READY (CONDITIONAL)** — automated Mini App green on merge; human WebView + Railway SHA still open |
 | **Normal provider / billing smoke** | **NOT TESTED** on production-like hosting |
 
 ## Branch policy
@@ -29,15 +28,12 @@
 
 | Concern | Commit | Status |
 |---------|--------|--------|
-| Action Outcome + rejected visibility + chip priority + complete-ui | `9248f5f` | **ON MAIN** |
-| Lite NPC talk → ScenePackage interactions | `82d51d6` | **ON MAIN** |
-| Scene-aware Lite before talk passthrough | `fc35315` | **ON MAIN** |
-| Mid-adventure reload → continue via UI | `6b33230` | **ON MAIN** |
-| Persistent Adventure Scene Context (Play) | `39bde6b` | **ON MAIN** |
-| Open Intent Cellar through M1.3 | `b3660a5`+ | **ON MAIN** |
-| E2E recovery + parallel CI suites | `1a63140` | **ON MAIN** |
-| combat_tactics on settings/list (visual metres) | `d660330` | **ON MAIN** — CI **#318 green** |
-| playtest-7 screenshot path guard | `e78e381` | **ON MAIN** — tip CI see #319 |
+| **Alpha 1.0 Chapter One Mini App (Stages A–C)** | `48bfe37` (merge) | **ON MAIN** — merge CI green |
+| Action Outcome + rejected visibility + chip priority + complete-ui | included via merge | **ON MAIN** |
+| Persistent Adventure Scene Context (Play) | included via merge | **ON MAIN** |
+| Open Intent Cellar→River (coverage **STOPPED**) | included via merge | **ON MAIN** |
+| Fantasy Play / Combat / Character chrome | included via merge | **ON MAIN** |
+| Mid-adventure reload → continue via UI | included via merge | **ON MAIN** |
 
 ## Open Intent M1.3 (Intent Quality & Czech Narration) — shipped
 
@@ -70,20 +66,20 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 | Layer | Status |
 |-------|--------|
-| **GitHub Actions on `39bde6b`** | E2E **FAILED** (#312) — not green |
-| **Local Open Intent pytest** | `tests/test_open_intent_cellar.py` + related DM tests — **PASS** |
-| **Local frontend typecheck / build / Scene Context Vitest** | **PASS** |
+| **`main` merge CI @ `48bfe37`** | **GREEN** — [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) (10/10) |
+| **Nightly tip CI** | Follow [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (last verified green `091afaa`) |
 | **Playwright ≠ physical Telegram WebView** | Chromium Mini App only |
 | **Physical Telegram WebView** | **NOT VERIFIED** |
-| **Real player pilot** | **NOT VERIFIED** |
+| **Real player pilot / closed invites** | **BLOCKED** until WebView + Railway SHA |
 | **Normal provider / billing smoke** | **NOT VERIFIED** |
 | **Railway runtime SHA** | **NOT VERIFIED** from CI |
+| **UI screenshot gates** | Agents must **open** `docs/product-reality-check-screenshots/` + relevant `docs/pr-screenshots/**` on UI changes ([`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md)) |
 
 ## Confirmed code-level gaps (still open)
 
 1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
 2. **GEN-1:** no `CampaignBlueprint` in `app/`.
-3. **Nightly product order:** (1) Combat↔exploration **DONE** (#329) (2) NPC/cross-location continuity (Bandit playable aftermath shipping) (3) location Open Intent (4) fantasy visual system — **P2-0 plan + first Play slice shipping** (`design/FANTASY_PLAY_VISUAL_SYSTEM.md`, screenshots `play-fantasy-visual/`) (5) Alpha 1.0 (6) closed alpha → Normal monetization. Mara Phase 3 + Mara→river + mercy dialogue echo **DONE** on nightly.
+3. **Nightly product order (canonical):** (1) **Closed Alpha RC human gates** (WebView + Railway SHA) (2) friends-feel fantasy polish as blockers only (3) Normal monetization after invites. Open Intent rooms / Stage A–C journey **DONE — STOP**. Detail: [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md).
 4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
 5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 
@@ -102,16 +98,15 @@ Closed beta still needs: green CI on current tip (including Scene Context + Open
 
 ## Historical docs
 
-Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD claims in other markdown files are **historical**. Prefer this file + [`ALPHA_1_DEVELOPMENT_LEDGER.md`](ALPHA_1_DEVELOPMENT_LEDGER.md).
+Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD claims in other markdown files are **historical**. Prefer this file + [`ALPHA_1_DEVELOPMENT_LEDGER.md`](ALPHA_1_DEVELOPMENT_LEDGER.md) + [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) + [`HISTORY_INDEX.md`](HISTORY_INDEX.md).
 
 ## Next operator actions
 
-1. Follow nightly tip CI in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (last green #328 @ `8db7ebf`).
-2. Confirm Railway deploys **`main` only** before enabling unattended nightly pushes ([`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md)).
-3. Enable Cursor Automation using [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) when ready (CI-event trigger only).
-4. Physical WebView QA ([`SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
-5. Do **not** start GEN-1 until authorized.
+1. Confirm Railway runtime SHA matches **`main` `48bfe37`** (or later intentional main tip) before invites.
+2. Run Android + iOS Telegram WebView smoke from [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) / [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md).
+3. Follow nightly RC tip CI in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — no auto-merge to `main`.
+4. Do **not** start GEN-1 / new rooms / Open Intent expansion until authorized.
 
 ## Product direction — canonical nightly order
 
-See [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) / [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md). Open Intent remains the agency path ([`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md)): ScenePackage → StructuredActionProposal → validator → engine resolver; **no** parallel action engine. Visual rebuild follows critical continuity — plan then vertical slices from `design/visual-reference/play-screen-fantasy-target.jpg`.
+See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) / [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) / [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md). **Sole lead = friends-ready Closed Alpha RC.** Open Intent remains the agency *architecture* ([`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) — room expansion **FROZEN**): ScenePackage → StructuredActionProposal → validator → engine resolver; **no** parallel action engine. Fantasy polish only as Alpha-path blockers vs `design/visual-reference/play-screen-fantasy-target.jpg`.

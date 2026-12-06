@@ -2,8 +2,10 @@
 
 ## Unreleased — nightly `agent/nightly-development` (await tip CI)
 
-- **P1-4 DONE** @ `f59ff29` / CI #329: combat ↔ exploration ScenePackage continuity after flee/win.
-- **P1-2c shipping:** Bandit Camp mercy → Goblin Market (Nib) + Shrine (Caldus) Scene Context / talk echo via existing quest flags + campaign facts; pytest + API E2E + Vitest.
+- **Table-feel Play slice:** concrete clarify chips (listen vs peek); TurnDelta dice/stakes from resolution beats; moral/NPC “They remember” echo on Scene; “Still open” quest cue on Play + Overview.
+- **Docs orientation system:** README/AGENTS/DOC_TRUTH_MAP “Začni tady”; [`docs/HISTORY_INDEX.md`](docs/HISTORY_INDEX.md); HISTORICAL banners on `SPRINT_*` + CLOSED_BETA.
+- Prior feel/chip CI green @ `757988f` / docs tip `be66406` [#47651969649](https://github.com/RadaCz/DoupeDraka/actions/runs/47651969649).
+- Tip truth is always `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
 
 ## Released on `main` — Open Intent M1.3 Intent Quality & Czech Narration
 

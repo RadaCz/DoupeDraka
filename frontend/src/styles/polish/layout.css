@@ -4,26 +4,29 @@
   width: auto;
   max-width: 100%;
   align-self: flex-start;
-  min-height: 44px;
+  min-height: 48px;
   margin-top: 8px;
-  padding: 10px 22px;
-  font-size: 0.94rem;
+  padding: 12px 22px;
+  font-size: 0.96rem;
   font-weight: 700;
-  background: var(--accent-verb);
-  border-color: var(--accent-verb);
-  color: var(--accent-ink, #0d120e);
-  border-radius: 999px;
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent-verb) 35%, transparent),
-    0 6px 22px color-mix(in srgb, var(--accent-verb) 38%, transparent);
+  border-radius: 12px;
 }
 
-.home-screen .active-hero-card .continue-button:not(:disabled):hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+.home-fantasy-screen .active-hero-card .continue-button {
+  background: linear-gradient(160deg, var(--fantasy-gold-bright, #e8d5a3), var(--fantasy-gold, #c9a45c));
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 55%, transparent);
+  color: #1a140c;
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent-verb) 45%, transparent),
-    0 8px 26px color-mix(in srgb, var(--accent-verb) 45%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 35%, transparent),
+    0 6px 22px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 28%, transparent);
+}
+
+.home-fantasy-screen .active-hero-card .continue-button:not(:disabled):hover {
+  background: linear-gradient(160deg, #f0e2b8, var(--fantasy-gold-bright, #e8d5a3));
+  border-color: var(--fantasy-gold, #c9a45c);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 45%, transparent),
+    0 8px 26px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 35%, transparent);
 }
 
 .home-screen .active-hero-card {

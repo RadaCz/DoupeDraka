@@ -93,6 +93,10 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(scene).toHaveClass('adventure-scene-parchment');
     expect(scene).toHaveTextContent(/Kamenná deska|Stone panel/i);
     expect(scene).toHaveTextContent(/Noise may draw|hluk|hroz/i);
-    expect(screen.getByPlaceholderText(/Co uděláš\?|What do you do\?/i)).toBeInTheDocument();
+    expect(
+      screen.getByPlaceholderText(/Co uděláš\? Popiš to vlastními slovy|What will you do\? Describe it in your own words/i),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId('play-scene-illustration')).toHaveAttribute('data-scene-kind', 'cellar');
+    expect(screen.getByTestId('play-scene-atmosphere')).toBeInTheDocument();
   });
 });

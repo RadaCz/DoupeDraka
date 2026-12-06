@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 36 / 36.1 — Class Identity & Real Class Features V1 (acceptance)
 
 Last updated: **2026-11-12** (Sprint **36.1** E2E + gates; **uncommitted** on `clean-main` @ `354e510`).

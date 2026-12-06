@@ -13,6 +13,7 @@ import {
   resolveNpcTopicChips,
   scenePrompt,
 } from '../game/gameActions';
+import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
@@ -20,6 +21,21 @@ import { visibleQuestTimeline } from '../questProgress';
 import { DAMAGE_TARGET_SPELLS } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { displaySpellName } from '../spells/spellDisplay';
+/** First-visit journal beat when Scene parchment owns place chrome — fills the void without repeating atmosphere. */
+function JournalOpeningBeat() {
+  const { t } = useI18n();
+  return (
+    <article className="journal-opening-beat" data-testid="journal-opening-beat">
+      <p className="eyebrow">{t('The tale begins')}</p>
+      <p className="journal-opening-prose">
+        {t('Your moves will be written here as the world answers.')}
+      </p>
+      <p className="journal-opening-invite">
+        {t('Act in your own words below — or tap a suggestion.')}
+      </p>
+    </article>
+  );
+}
 
 export interface ActionOutcomeFeedback {
   status: 'rejected' | 'clarification' | 'narrative_only';
@@ -54,16 +70,25 @@ export interface PlayScreenProps {
 
 export function TurnDeltaStrip({ message }: { message: string | null | undefined }) {
   if (!message) return null;
-  return <p className="turn-delta-strip" role="status">{message}</p>;
+  return (
+    <p className="turn-delta-strip" role="status" data-testid="turn-delta-strip">
+      <span className="turn-delta-die" aria-hidden="true">⚄</span>
+      <span>{message}</span>
+    </p>
+  );
 }
 
 /** Player-facing outcome for rejected / clarification turns (not a journal EventRecord). */
 export function ActionOutcomePanel({
   feedback,
   onDismiss,
+  onAction,
+  busy = false,
 }: {
   feedback: ActionOutcomeFeedback | null | undefined;
   onDismiss?: () => void;
+  onAction?: (action: string) => void;
+  busy?: boolean;
 }) {
   const { t, locale } = useI18n();
   if (!feedback?.message) return null;
@@ -73,6 +98,9 @@ export function ActionOutcomePanel({
       ? t('Story moment')
       : t('Action not performed');
   const message = presentEngineEventLine(feedback.message, locale);
+  const clarifyChoices = feedback.status === 'clarification'
+    ? clarifyOptionsFromMessage(feedback.message, locale)
+    : [];
   return (
     <aside
       className={`action-outcome-panel action-outcome-${feedback.status}`}
@@ -82,7 +110,23 @@ export function ActionOutcomePanel({
     >
       <p className="eyebrow">{title}</p>
       <p className="action-outcome-message">{message}</p>
-      {feedback.suggestion ? <p className="action-outcome-hint">{feedback.suggestion}</p> : null}
+      {clarifyChoices.length > 0 && onAction ? (
+        <div className="action-outcome-clarify-chips" data-testid="action-outcome-clarify-chips">
+          {clarifyChoices.map(choice => (
+            <button
+              key={choice.action}
+              type="button"
+              className="action-outcome-clarify-chip"
+              disabled={busy}
+              onClick={() => onAction(choice.action)}
+            >
+              {choice.label}
+            </button>
+          ))}
+        </div>
+      ) : feedback.suggestion ? (
+        <p className="action-outcome-hint">{feedback.suggestion}</p>
+      ) : null}
       {onDismiss ? (
         <button type="button" className="text-button" onClick={onDismiss}>
           {t('Dismiss')}
@@ -365,7 +409,9 @@ export function PlayJournal({
               <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
               {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
             </>
-          ) : null}
+          ) : (
+            <JournalOpeningBeat />
+          )}
           <div className="journal-first-visit-spacer" aria-hidden="true" />
         </div>
       ) : (
@@ -455,6 +501,35 @@ export function PlayErrorPanel({
   );
 }
 
+function chipGlyph(key: string, label: string): string {
+  const hay = `${key} ${label}`.toLowerCase();
+  if (hay.includes('travel') || hay.includes('map') || hay.includes('cest')) return '⌖';
+  if (hay.includes('listen') || hay.includes('ear') || hay.includes('ucho') || hay.includes('naslouch')) return '◔';
+  if (hay.includes('inspect') || hay.includes('look') || hay.includes('prohl') || hay.includes('survey')) return '⌕';
+  if (hay.includes('talk') || hay.includes('ask') || hay.includes('mluv') || hay.includes('zeptej')) return '✎';
+  if (hay.includes('force') || hay.includes('lift') || hay.includes('open') || hay.includes('vynut') || hay.includes('nadzved')) return '⇑';
+  if (hay.includes('sneak') || hay.includes('stealth') || hay.includes('plíž')) return '☾';
+  if (hay.includes('attack') || hay.includes('útok') || hay.includes('fight')) return '⚔';
+  if (hay.includes('rest') || hay.includes('odpoč')) return '◎';
+  if (hay.includes('potion') || hay.includes('lektvar')) return '⚗';
+  return '✦';
+}
+
+function isTravelChip(chip: { key: string; action?: string; run?: string; label: string }): boolean {
+  const hay = `${chip.key} ${chip.label} ${chip.action ?? ''} ${chip.run ?? ''}`.toLowerCase();
+  return hay.includes('travel') || chip.run === 'map' || hay.startsWith('cest');
+}
+
+/** Generic d6 survey/explore — keep as fallback, never lead the chip row. */
+function isGenericExploreChip(chip: { key: string; action?: string; label: string }): boolean {
+  const key = chip.key.toLowerCase();
+  const action = (chip.action ?? '').toLowerCase();
+  if (key === 'explore' || key === 'explore.survey' || key.startsWith('explore.')) return true;
+  if (action === 'explore' || action.startsWith('search the area') || action.startsWith('survey')) return true;
+  const label = chip.label.toLowerCase();
+  return label === 'survey the area' || label === 'prozkoumat okolí';
+}
+
 export function ActionComposer(props: PlayScreenProps) {
   const {
     character, events, spells, locations, busy, error, onAction, onOpenMap, onOpenSheet,
@@ -474,7 +549,24 @@ export function ActionComposer(props: PlayScreenProps) {
     .filter(spell => accessibleSpells.has(spell.name))
     .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name));
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
-  const chips = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
+  const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
+  // Local scene verbs first; travel next; generic survey/explore last (CORE_LOOP fallback only).
+  const chipsSorted = [...chipsRaw].sort((left, right) => {
+    const leftExplore = isGenericExploreChip(left) ? 1 : 0;
+    const rightExplore = isGenericExploreChip(right) ? 1 : 0;
+    if (leftExplore !== rightExplore) return leftExplore - rightExplore;
+    const leftTravel = isTravelChip(left) ? 1 : 0;
+    const rightTravel = isTravelChip(right) ? 1 : 0;
+    if (leftTravel !== rightTravel) return leftTravel - rightTravel;
+    return 0;
+  });
+  // Keep all engine-curated scene/quest chips visible (Chapter One E2E + play).
+  // Generic survey/explore stays last with fallback styling — never displace focused verbs.
+  const focusedChips = chipsSorted.filter(chip => !isGenericExploreChip(chip));
+  const exploreFallback = chipsSorted.filter(isGenericExploreChip).slice(0, 1);
+  const chips = focusedChips.length > 0
+    ? [...focusedChips, ...exploreFallback]
+    : exploreFallback;
   const primaryChip = primaryPlayChipKey(
     character,
     events,
@@ -565,26 +657,6 @@ export function ActionComposer(props: PlayScreenProps) {
           )}
         </div>
       )}
-      {chips.length > 0 && (
-        <div className="suggested-actions-scroll">
-          <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {chips.map(chip => (
-              <button
-                type="button"
-                key={chip.key}
-                data-interaction-id={chip.key}
-                data-action={chip.action ?? ''}
-                title={chip.action ? t(chip.action) : undefined}
-                className={chip.key === primaryChip ? 'suggested-chip-primary' : undefined}
-                disabled={busy}
-                onClick={() => handleChip(chip)}
-              >
-                {t(chip.label)}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       <form className="composer-input-shell composer-input-immersive" onSubmit={handleSubmit}>
         <div className="composer-field composer-field-immersive">
           <button
@@ -597,7 +669,12 @@ export function ActionComposer(props: PlayScreenProps) {
             aria-haspopup="dialog"
             onClick={() => setActionMenuOpen(open => !open)}
           >
-            <span aria-hidden="true">🎲</span>
+            <svg className="composer-menu-glyph" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M6 19c4-1 6-5 7-9l2-1 1 2c-1 4-4 8-9 10l-1-2Zm8.5-12.5 1.2-2.4 2.3.2-1.5 2.1 1.6 2.1-2.4-.4-1.6 1.8.4-3.4Z"
+                fill="currentColor"
+              />
+            </svg>
           </button>
           <input
             ref={actionInputRef}
@@ -608,7 +685,7 @@ export function ActionComposer(props: PlayScreenProps) {
                 setSelectedSpell('');
               }
             }}
-            placeholder={busy ? t('The narrator is writing…') : t('What do you do?')}
+            placeholder={busy ? t('The narrator is writing…') : t('What will you do? Describe it in your own words…')}
             disabled={busy}
             aria-label={t('Your action')}
             id="adventure-action-input"
@@ -624,6 +701,29 @@ export function ActionComposer(props: PlayScreenProps) {
           </button>
         </div>
       </form>
+      {chips.length > 0 && (
+        <div className="suggested-actions-scroll">
+          <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
+            {chips.map(chip => (
+              <button
+                type="button"
+                key={chip.key}
+                data-interaction-id={chip.key}
+                data-action={chip.action ?? ''}
+                title={chip.action ? t(chip.action) : undefined}
+                className={`suggested-chip${chip.key === primaryChip ? ' suggested-chip-primary' : ''}${isGenericExploreChip(chip) ? ' suggested-chip-fallback' : ''}`}
+                disabled={busy}
+                onClick={() => handleChip(chip)}
+              >
+                <span className="suggested-chip-glyph" aria-hidden="true">
+                  {chipGlyph(chip.key, chip.label)}
+                </span>
+                <span className="suggested-chip-label">{t(chip.label)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {actionMenuOpen && (
         <>
           <button type="button" className="composer-sheet-backdrop" aria-label={t('Close')} onClick={closeActionMenu} />
@@ -676,7 +776,7 @@ export function ActionComposer(props: PlayScreenProps) {
                     setHelpOpen(true);
                   }}
                 >
-                  ? {t('How actions and exploration work')}
+                  ? {t('How to play')}
                 </button>
               </li>
             </ul>
@@ -725,15 +825,15 @@ export function ActionComposer(props: PlayScreenProps) {
       {helpOpen && (
         <>
           <button type="button" className="composer-sheet-backdrop" aria-label={t('Close help')} onClick={closeHelp} />
-          <div className="composer-help-popover" role="dialog" aria-modal="true" aria-label={t('How actions and exploration work')}>
+          <div className="composer-help-popover" role="dialog" aria-modal="true" aria-label={t('How to play')}>
             <div className="composer-help-head">
-              <p className="composer-action-sheet-title">{t('How actions and exploration work')}</p>
+              <p className="composer-action-sheet-title">{t('How to play')}</p>
               <button type="button" className="composer-help-close" aria-label={t('Close help')} onClick={closeHelp}>
                 ×
               </button>
             </div>
-            <p>{t('Each search uses one six-sided die: a 1 brings an enemy; other results may reveal clues, quiet, or 1–4 gold coins. After a fight or escape, your next search is safe. Rejected actions cost no narrator credits.')}</p>
-            <p>{t('Action words guide ability checks: strength for force, dexterity for stealth, constitution to endure, intelligence to inspect, wisdom to notice, and charisma to persuade.')}</p>
+            <p>{t('Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.')}</p>
+            <p>{t('Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).')}</p>
           </div>
         </>
       )}

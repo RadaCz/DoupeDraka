@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Closed beta onboarding — 10–15 hráčů (V1)
 
 **Baseline kódu:** `339271d` na `clean-main` (ověř `git rev-parse HEAD` před startem; CI run `42824720654` 4/4 SUCCESS).  

@@ -78,10 +78,10 @@ export function HomeScreen({
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const resumePlace = character ? displayLocation(character.location, locale) : '';
   return (
-    <section className="screen home-screen home-screen-campaign">
-      <div className="welcome-banner">
+    <section className="screen home-screen home-screen-campaign home-fantasy-screen" data-testid="overview-fantasy-screen">
+      <div className="welcome-banner home-fantasy-banner">
         <div>
-          <p className="eyebrow">{t('YOUR NEXT CHAPTER')}</p>
+          <p className="eyebrow">{t('CHAPTER ONE')}</p>
           <h1>{character ? `${t('Welcome back,')} ${character.name}.` : t('An adventure awaits.')}</h1>
           <p>
             {character
@@ -123,15 +123,15 @@ export function HomeScreen({
       )}
 
       {character ? (
-        <article className="active-hero-card active-hero-card-focus">
+        <article className="active-hero-card active-hero-card-focus home-fantasy-hero">
           <div className="active-hero-top">
-            <div className="hero-portrait">{character.name.charAt(0).toUpperCase()}</div>
+            <div className="hero-portrait home-fantasy-portrait">{character.name.charAt(0).toUpperCase()}</div>
             <div className="active-hero-copy">
               <span className="eyebrow">{t('CURRENT ADVENTURER')}</span>
               <h2>{character.name}</h2>
               <p>{t(titleCase(character.race))} {t(titleCase(character.character_class))} <span>·</span> {t('Level')} {character.level}</p>
             </div>
-            <span className="level-chip">{t('LV.')} {character.level}</span>
+            <span className="level-chip home-fantasy-level">{t('LV.')} {character.level}</span>
           </div>
           <HpBar character={character} />
           {character.hp <= 0 && (
@@ -139,12 +139,12 @@ export function HomeScreen({
               {t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}
             </p>
           )}
-          <article className="home-resume-card" aria-labelledby="home-resume-title">
+          <article className="home-resume-card home-fantasy-resume" aria-labelledby="home-resume-title">
             <p className="eyebrow">{t('Resume where you left off')}</p>
             <h2 id="home-resume-title" data-testid="overview-location">{resumePlace}</h2>
             {questTimeline?.active && (
-              <div className="home-resume-goal" data-testid="overview-objective">
-                <p className="eyebrow">{t('CURRENT OBJECTIVE')}</p>
+              <div className="home-resume-goal" data-testid="overview-objective" data-still-open="true">
+                <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
                 <p>
                   <strong>{t(questTimeline.active.label)}</strong>
                   <span> — {t(questTimeline.active.hint)}</span>

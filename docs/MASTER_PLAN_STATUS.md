@@ -1,18 +1,17 @@
 # Master plan — stav (sync s DOUPEDRAKA_MASTER_PLAN.md v1.0)
 
-> **Canonical project status:** [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md).
-> This file keeps the **historical master-plan etapa table** (Sprint 39 era) plus a thin current pointer. Do not treat old SHAs in the historical block as deploy baselines.
+> **HISTORICAL — prefer [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) + [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) + [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md).**  
+> This file keeps the **historical master-plan etapa table** (Sprint 39 era) plus a thin current pointer. Do not treat SHAs below as deploy baselines or nightly leads.
 
-**Current pointer revision:** 2026-12-05 (Alpha 1.0 Phase A.1 consistency).
+**Current pointer revision:** 2026-12-06 (redirect only; etapy body unchanged).
 
 | Current field | Value |
 |---------------|--------|
-| **Git `main` HEAD** | `67348f0239d24c30dc1e2dace860e2f28a948a4a` — documentation-only |
-| **Application feature baseline** | `617c8ac385b9669630d2c568e52cd52a6b4709f7` — DM-4.1 Mara waterway |
-| **Application CI** | [47487730761](https://github.com/RadaCz/DoupeDraka/actions/runs/47487730761) @ `617c8ac` — 6/6 SUCCESS |
-| **Documentation commit CI** | [47490036399](https://github.com/RadaCz/DoupeDraka/actions/runs/47490036399) @ `67348f0` — **not verified green** at last check |
-| **Railway** | **EXISTS**; runtime SHA **not verified** here |
-| **Closed beta** | **NOT READY** — physical Telegram WebView **NOT TESTED**, playtest **NOT TESTED** |
+| **Git `main` HEAD** | See [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) — `48bfe37` (Alpha 1.0 Chapter One Mini App merge) |
+| **Sole product lead** | Friends-ready Closed Alpha RC (WebView + Railway SHA) — **not** further Open Intent rooms |
+| **Nightly tip** | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) |
+| **Railway** | **EXISTS**; runtime SHA **not verified** |
+| **Closed alpha invites** | **CONDITIONAL** — WebView + Railway SHA still open |
 
 ## Adventure Director (on `main`; detail in REPO_STATUS_CURRENT)
 

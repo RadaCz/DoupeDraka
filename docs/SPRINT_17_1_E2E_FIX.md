@@ -1,3 +1,5 @@
+﻿> **HISTORICAL** — prefer `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/REPO_STATUS_CURRENT.md`, `docs/DOC_TRUTH_MAP.md`, `docs/HISTORY_INDEX.md`. Do not drive nightly priority from this file.
+
 # Sprint 17.1 — E2E failure diagnosis & equipment acceptance fix
 
 **Baseline commit:** `102c1a65a0d308e06229fb32c7accf5dff641dee` (`clean-main`)  

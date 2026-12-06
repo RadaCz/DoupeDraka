@@ -40,6 +40,8 @@ import { canGoBackFrom, goBackScreen, navigateScreen } from './navigationHistory
 import { MVP_RULESET_DISPLAY_FALLBACK } from './game/mvpRulesetDisplay';
 import { isFallenError, questStepCompletionLine } from './game/gameActions';
 import { formatTurnDelta } from './game/turnDelta';
+import { formatResolutionStakes, mergeTurnDeltaWithStakes } from './game/resolutionStakes';
+import { clarifyOptionsFromMessage } from './game/clarifyOptions';
 import { formatJournalStreamResult, mergeJournalAfterRefresh } from './journalFormat';
 import {
   CombatVictoryOverlay,
@@ -665,6 +667,8 @@ function AppContent() {
               || result.narration
               || ''
             ).trim();
+            const hasConcreteClarify = outcomeStatus === 'clarification'
+              && clarifyOptionsFromMessage(message, locale).length > 0;
             setActionFeedback({
               status: (outcomeStatus === 'clarification'
                 ? 'clarification'
@@ -674,14 +678,20 @@ function AppContent() {
               message,
               reasonCode: result.resolution?.reason_code,
               suggestion: outcomeStatus === 'clarification'
-                ? (locale === 'cs' ? 'Upřesni cíl nebo zvol kontextový čip.' : 'Clarify the target or pick a suggested chip.')
+                ? (hasConcreteClarify
+                  ? null
+                  : (locale === 'cs'
+                    ? 'Zvol konkrétní postup — například poslouchat, nahlédnout, nebo prohlédnout objekt.'
+                    : 'Pick a concrete approach — for example listen, peek, or inspect the object.'))
                 : result.resolution?.reason_code === 'range_denied'
                   ? (locale === 'cs' ? 'Nejdřív se přibliž k nepříteli.' : 'Move closer to the enemy first.')
                   : null,
             });
           }
           const delta = formatTurnDelta(snapshot, result.character, locale);
-          if (delta && !rejectedOutcome) setTurnDelta(delta);
+          const stakes = formatResolutionStakes(result.resolution, locale);
+          const combined = mergeTurnDeltaWithStakes(delta, stakes);
+          if (combined && !rejectedOutcome) setTurnDelta(combined);
           if (
             result.character.hp === 0
             && result.character.death_state === 'fallen'
