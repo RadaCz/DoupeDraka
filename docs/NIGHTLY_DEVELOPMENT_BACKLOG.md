@@ -5,19 +5,19 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run **#318** @ `d660330` (all jobs success)  
+**Last fully green CI:** run **#324** @ `9aa8d6e` (all jobs success; Phase 3 tip pending)  
 **Nightly branch:** `agent/nightly-development`  
+**Orchestration:** CI-event on `agent/nightly-development` (no daily schedule)  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
 **Canonical agent prompt:** `docs/NIGHTLY_AGENT_PROMPT.md` + `.cursor/agents/nightly-game-dev.md`
 
 ### Active product order (nightly)
 
-1. Open Intent Phase 2 — skill free-text beyond Cellar (P1-1 below)  
-2. Open Intent Phase 3 — NPC / relationships (P1-2)  
-3. World continuity (P1 / P2 continuity items)  
-4. Combat ↔ exploration continuity (P1-4)  
-5. Fantasy Mini App visual system (P2 visual + reference art)  
-6. Alpha 1.0 (P3)
+1. Open Intent Phase 3 — NPC / relationships (P1-2) — **implementing / await tip CI**  
+2. World continuity (P1 / P2 continuity items)  
+3. Combat ↔ exploration continuity (P1-4)  
+4. Fantasy Mini App visual system (P2 visual + reference art)  
+5. Alpha 1.0 (P3)
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.
 
@@ -33,6 +33,7 @@ Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substi
 | ScenePackage + persistent Scene Context UI | `39bde6b`+ |
 | Mid-adventure reload → continue via UI | `6b33230`+ |
 | Open Intent Cellar vertical slice through M1.3 | `cellar_open_intent.py`, CS listen/force, Lite prose, Mini App playpass |
+| Open Intent Phase 2 — Bandit Camp skill free-text | `bandit_open_intent.py`, `test_open_intent_bandit.py`, Czech sneak E2E; CI #322 @ `8db9373` |
 | combat_tactics enrichment on settings/list | `d660330` (#318 green) |
 | Lite offline + Normal billing contract | `economy.py`, narrator billing tests |
 | Uncanny Dodge reaction path | engine `_resolve_uncanny_dodge_reaction` + combat chips (REPO_STATUS gap claim is stale) |
@@ -106,23 +107,23 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **IMPLEMENTED on `agent/nightly-development`** — Bandit Camp open intent (`app/director/bandit_open_intent.py`) maps CS/EN stealth/social paraphrases onto `bandit.sneak_sentries` / `bandit.bluff_captain` → `skill_challenges.try_skill_challenge`. Clarification for vague camp acts. Tests: `tests/test_open_intent_bandit.py`; E2E natural Czech sneak in `bandit-camp-skill.spec.ts`. **Mark complete only after green CI on the shipping tip.** |
-| **Missing player experience** | _(Phase 2 Bandit slice done pending CI)_ Further locations still lack the same free-text quality. |
-| **Dependencies** | Green CI on tip |
+| **Current state** | **DONE** — Bandit Camp open intent (`app/director/bandit_open_intent.py`) → `bandit.sneak_sentries` / `bandit.bluff_captain`. CI **#322** @ `8db9373` green. |
+| **Missing player experience** | Further locations can reuse the same pattern when prioritized. |
+| **Dependencies** | — |
 | **Size** | M (Bandit Camp vertical slice) |
-| **Acceptance** | ≥3 CS + ≥3 EN paraphrases → same existing skill path; clarification without mutation; Lite offline; no parallel resolver; E2E Czech sneak persists after reload. |
+| **Acceptance** | ≥3 CS + ≥3 EN paraphrases → same existing skill path; clarification without mutation; Lite offline; no parallel resolver; E2E Czech sneak persists after reload. **Met.** |
 | **Test layer** | `tests/test_open_intent_bandit.py` + `bandit-camp-skill.spec.ts` |
 
 ### P1-2 — Open Intent Phase 3 slice: NPC talk / quest step by natural language outside Cellar
 
 | Field | Value |
 |-------|--------|
-| **Current state** | NPC/quest handlers exist; free-text NPC outside location often EN fail. Cellar talk improved via ScenePackage. |
-| **Missing player experience** | Talk to Caldus/Nib/Mara and advance a quest step in own words when legally present. |
-| **Dependencies** | P1-1 patterns; `npc_interactions`, `quests` |
+| **Current state** | **IMPLEMENTED on tip (await CI)** — `app/director/npc_open_intent.py` maps CS/EN topical Mara ask/warn onto `corridor.talk_mara` → `resolve_npc_talk`; absent NPC → clarification without mutation. Tests: `tests/test_open_intent_npc.py`; E2E `open-intent-npc-mara.spec.ts`. |
+| **Missing player experience** | Broader negotiate/lie topics with Nib/Caldus beyond presence + single-thread Mara. |
+| **Dependencies** | P1-1 patterns; `npc_interactions` |
 | **Size** | M |
-| **Acceptance** | Natural talk/accept/warn phrasing maps to existing handlers; wrong location → clarification; state changes only via engine. |
-| **Test layer** | Director + quest integration + one UI E2E |
+| **Acceptance** | Natural talk/ask/warn phrasing maps to existing handlers; wrong location → clarification; state changes only via engine. **Mark complete only after green CI on shipping tip.** |
+| **Test layer** | `tests/test_open_intent_npc.py` + `open-intent-npc-mara.spec.ts` |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 

@@ -40,7 +40,7 @@
 
 ## Open Intent M1.3 (Intent Quality & Czech Narration) — shipped
 
-Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). **Phase 2 (general skill free-text) is the next product slice** — see nightly backlog P1-1.
+Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). **Phase 2 Bandit Camp shipped** on nightly (#322). **Phase 3 Mara NPC open intent** is the current tip slice — see nightly backlog P1-2 / `NIGHTLY_DEVELOPMENT_STATE.md`.
 
 | Concern | Status |
 |---------|--------|
@@ -82,7 +82,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
 2. **GEN-1:** no `CampaignBlueprint` in `app/`.
-3. **Open Intent beyond Cellar:** general skill free-text (Phase 2) and Chapter One–wide NL (Phase 3) still open — nightly backlog P1-*.
+3. **Open Intent beyond Cellar:** Phase 2 Bandit done; Phase 3 Mara NPC on nightly tip (await CI); world continuity next — nightly backlog P1-*.
 4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
 5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 

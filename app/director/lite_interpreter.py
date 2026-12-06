@@ -12,6 +12,7 @@ from .bandit_open_intent import bandit_open_intent_proposal
 from .cellar_open_intent import cellar_open_intent_proposal
 from .impossible import is_clearly_impossible
 from .models import StructuredActionProposal
+from .npc_open_intent import npc_open_intent_proposal
 
 _CLARIFY_MULTI_EN = "Which do you mean: {labels}?"
 _CLARIFY_MULTI_CS = "Které z toho myslíš: {labels}?"
@@ -83,7 +84,7 @@ def _npc_tokens(package: dict[str, Any]) -> list[tuple[str, str]]:
     tokens: list[tuple[str, str]] = []
     for npc in package.get("npcs_present") or []:
         npc_id = str(npc.get("npc_id") or "").strip()
-        name = str(npc.get("name") or "").strip()
+        name = str(npc.get("name") or npc.get("display_name") or "").strip()
         for raw in (name, npc_id):
             token = raw.casefold().strip()
             if token and (token, name or npc_id) not in tokens:
@@ -179,6 +180,11 @@ def lite_interpret(
     bandit = bandit_open_intent_proposal(text, package, language=language)
     if bandit:
         return bandit
+
+    # NPC open-intent: topical ask/warn + absent-NPC honesty before broad aliases.
+    npc_open = npc_open_intent_proposal(text, package, language=language)
+    if npc_open:
+        return npc_open
 
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.

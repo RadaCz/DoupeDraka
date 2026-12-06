@@ -80,7 +80,7 @@ reprodukovatelný baseline.
 **Nejvyšší priorita.** Jeden prostor, jeden objekt, několik skutečně odlišných
 záměrů.
 
-**Stav (2026-12-05):** **ON MAIN** through **M1.2** (`4e337f9`). **M1.3 Intent Quality & Czech Narration** in working tree (not committed): natural CS listen/force without panel nouns; crack `observe` clarification (listen vs peek); Lite skill-check prose without splicing player action into EN/CS templates; Mini App playpass + screenshots `docs/pr-screenshots/open-intent-m13/`. **Phase 2 not started.**
+**Stav (2026-12-06):** Cellar **M1.3 ON MAIN**. **Phase 2 Bandit Camp** on `agent/nightly-development` (CI #322 @ `8db9373`). **Phase 3 Mara NPC talk** on tip via `npc_open_intent.py` (await CI). Next after green: world continuity.
 
 Podporované formulace:
 

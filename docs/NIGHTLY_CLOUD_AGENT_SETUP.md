@@ -96,12 +96,16 @@ These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 4. Install toolchain per §1 (snapshot or setup script).
 5. Inject **only** non-prod secrets if needed (e.g. `GH_TOKEN` / `GITHUB_TOKEN` for push + Actions). Never paste Railway prod URLs/passwords.
 
-### 5.2 Automation schedule (recommended — review before enable)
+### 5.2 Automation trigger (CI event — not a daily schedule)
+
+There is **no** 02:00 cron and **no** “wait until night” loop. Development continues when CI finishes.
 
 | Setting | Value |
 |---------|--------|
 | Name | DoupeDraka Nightly Game Dev |
-| Trigger | Schedule — 1× daily at night (e.g. cron `0 2 * * *` in your local intent; confirm timezone in editor) |
+| Trigger | **GitHub Actions workflow completed** for `RadaCz/DoupeDraka`, branch **`agent/nightly-development`**, workflow **CI** (`.github/workflows/ci.yml`) |
+| On FAILURE / CANCELLED / TIMED_OUT | Fix only — no new feature |
+| On SUCCESS | Only if run SHA == tip of `agent/nightly-development` → one player-facing backlog task → commit → push → **stop** |
 | Concurrency | **1** (skip if previous run still active) |
 | Repository | `RadaCz/DoupeDraka` |
 | Checkout branch | `agent/nightly-development` |
@@ -115,10 +119,10 @@ These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 Steps:
 
 1. Open **Cursor Automations** (Agents Window).
-2. Create automation with the table above.
+2. Create automation with the table above (event = Actions completed, not schedule).
 3. Tools: cloud agent + repo git + GitHub Actions read/push. No deploy tools.
 4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical) and require startup reads of `AGENTS.md` + nightly state/backlog.
-5. Concurrency: **max 1**.
+5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
 6. **Do not enable** until Railway §4 is confirmed and a human approves the draft config.
 
 ### 5.3 Preventing concurrent nightlies

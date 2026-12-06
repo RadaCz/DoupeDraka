@@ -54,8 +54,9 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 - Stabilní základ: `main` (žádný agentní commit ani force-push na `main`).
 - Vývojová větev: `agent/nightly-development` only.
+- Autonomní běh je **CI-event-driven** (dokončení workflow CI na `agent/nightly-development`): při FAILURE jen oprava; při SUCCESS tip SHA jeden produktový úkol → push → stop. Žádný denní cron / čekání na 02:00.
 - Jeden reviewable úkol = jeden commit; CI fix = samostatný commit.
-- Push na vývojovou větev; sleduj GitHub Actions run pro **stejný** `head_sha`.
+- Push na vývojovou větev; další běh spouští až zelené/červené CI **stejného** `head_sha`.
 - Maximálně 2 opravné iterace na jedno CI selhání; pak stop + report.
 - **Nikdy** automaticky neslučuj do `main`. **Nikdy** nenasazuj produkci.
 - Playwright ≠ Telegram WebView; fyzické QA zůstává manuální gate.
