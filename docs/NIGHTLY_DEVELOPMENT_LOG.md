@@ -32,6 +32,9 @@
 - Screenshots `docs/pr-screenshots/alpha-chapter-ui/` @ 320/375/430
 - Telegram WebView **NOT VERIFIED**
 
+### Gate (after push)
+- Tip `f76bd42` CI [#47635683611](https://github.com/RadaCz/DoupeDraka/actions/runs/47635683611) — **all jobs success**. Alpha Stage A **DONE**.
+
 ### Next
 - Alpha Stage B+: continuous UI stages toward Market / decisions / Vault / Bell Warden / chapter complete.
 

@@ -6,45 +6,44 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `0cbdabc` — Play chrome polish (after Vault `cc28baa` + River `9bcb0f6`) |
-| **Last green CI run** | [#47634990540](https://github.com/RadaCz/DoupeDraka/actions/runs/47634990540) — `success` (all 10 jobs) @ `0cbdabc` |
+| **Last verified green commit** | `f76bd42` — Alpha 1.0 Stage A (cellar Mini App UI) |
+| **Last green CI run** | [#47635683611](https://github.com/RadaCz/DoupeDraka/actions/runs/47635683611) — `success` (all 10 jobs) @ `f76bd42` |
 | **Active development branch** | `agent/nightly-development` |
-| **Tip (CI pending)** | Alpha 1.0 Stage A — cellar Mini App UI + Play chrome readability |
-| **Last completed nightly task** | Crypt Open Intent **DONE** @ `c1b9c67`; Vault **DONE** @ `cc28baa`; River shipped @ `9bcb0f6` (no further Open Intent expansion) |
-| **Current in-progress task** | **Alpha 1.0** — complete Chapter One through Mini App UI (Stage A shipping) |
-| **Orchestration** | Owner pivot: stop auto-expanding location Open Intent; main task = Alpha chapter UI. See `docs/NIGHTLY_AGENT_PROMPT.md` |
+| **Last completed nightly task** | **Alpha Stage A DONE** @ `f76bd42`; Crypt @ `c1b9c67`; Vault @ `cc28baa`; River @ `9bcb0f6` (no further Open Intent rooms) |
+| **Current in-progress task** | **Alpha 1.0** — next UI stage toward chapter complete (Market / decisions / Vault / Bell Warden) |
+| **Orchestration** | Owner pivot active: **MAIN = Alpha chapter UI**. Stop Open Intent room expansion. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
 ### Owner product decisions (2026-12-06)
 
-1. **Achieved (do not reopen):** Bandit help/refuse aftermath; Shrine respect/take → market; Mara→River; Combat→exploration; Fantasy Play/Combat/Character; Corridor + Market Open Intent; Crypt Open Intent.
-2. **Stop** shipping more location Open Intent regex modules for coverage (Vault/River already on tip; no further rooms).
-3. **Main task:** Alpha 1.0 — continuous Mini App path new character → chapter complete (real UI, not API shortcuts).
+1. **Achieved (do not reopen):** Bandit help/refuse; Shrine respect/take → market; Mara→River; Combat→exploration; Fantasy Play/Combat/Character; Corridor + Market Open Intent; Crypt Open Intent.
+2. **Stop** more location Open Intent modules for coverage (Vault/River already shipped).
+3. **Main task:** Alpha 1.0 continuous Mini App path to chapter complete.
 
 ### What a player can do now
 
-1. Cellar → Bandit / Mara / Corridor / Market / Crypt / Vault / River free text where already shipped.
-2. Moral branches (Bandit, altar) with Market/Shrine consequences.
-3. Fantasy Play + Combat + Character chrome.
-4. **Alpha Stage A (this tip):** create character → Whispering Cellar → free-text panel inspect → Scene Context + composer + reload keep clue (screenshots `docs/pr-screenshots/alpha-chapter-ui/`).
+1. Create a character and play the Whispering Cellar in the real Mini App.
+2. Free-text inspect the stone panel; clue persists after reload.
+3. See Scene Context + composer + location badge on phone widths 320–430.
+4. Continue prior shipped content (Mara, Bandit morals, Market, Crypt, Vault, River free text where already built).
 
 ### Verification honesty
 
 | Layer | Status |
 |-------|--------|
-| GitHub Actions last green | `0cbdabc` **GREEN** |
-| Alpha Stage A tip | **CI pending** after push |
-| Full chapter UI journey (`chapter-one-complete-ui`) | Exists as critical gate; CI green on `0cbdabc`; local Windows can still flake under timeout |
+| GitHub Actions tip | `f76bd42` **GREEN** [#47635683611](https://github.com/RadaCz/DoupeDraka/actions/runs/47635683611) |
+| Alpha Stage A Mini App playpass | **PASS** (local + CI regression) |
+| Full chapter UI end-to-end | Critical gate exists; not yet claimed as finished adventure |
 | Physical Telegram WebView | **NOT TESTED** |
 
 ## Canonical product order
 
-1–2 DONE · 3 Location Open Intent **STOP expanding** (Crypt+) · 4 Fantasy chrome + polish in flight · **5 Alpha 1.0 MAIN** · 6 Closed alpha
+1–2 DONE · 3 Open Intent **STOP expanding** · 4 Fantasy chrome + Stage A polish · **5 Alpha 1.0 MAIN (Stage A done)** · 6 Closed alpha
 
 ## Known blockers
 
 | Blocker | Impact | Owner |
 |---------|--------|-------|
-| Full UI chapter path still long / can flake locally | Alpha not “player-finished” until continuous UI journey is reliable end-to-end | Agent (next stages) |
+| Later Alpha stages (Market→Vault→Warden) not yet staged as Mini App playpasses | Adventure not yet “finishable” as a guided Alpha product | Next agent run |
 | Railway runtime SHA unverified | Confirm `main`-only deploy | Human |
 | Physical Telegram WebView **NOT TESTED** | Playwright ≠ ship gate | Human |

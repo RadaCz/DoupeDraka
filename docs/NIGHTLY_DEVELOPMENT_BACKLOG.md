@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47634990540](https://github.com/RadaCz/DoupeDraka/actions/runs/47634990540) @ `0cbdabc` (all jobs success)  
+**Last fully green CI:** run [#47635683611](https://github.com/RadaCz/DoupeDraka/actions/runs/47635683611) @ `f76bd42` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -260,7 +260,7 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 | **Missing player experience** | Continuous UI stages through Market → Bandit/Shrine decisions → Vault → Bell Warden → chapter complete with satisfying consequences; visual hierarchy polish along the path. |
 | **Dependencies** | Green tip CI; reuse existing resolvers only |
 | **Size** | L (chained UI stages) |
-| **Acceptance** | Logged playtest: create → chapter end → consequences; no `__e2e` / engine teleport; fun/clarity notes. Stage A: cellar inspect + reload **local PASS**. |
+| **Acceptance** | Logged playtest: create → chapter end → consequences; no `__e2e` / engine teleport; fun/clarity notes. Stage A: cellar inspect + reload **DONE** @ `f76bd42` (CI green). |
 | **Test layer** | `chapter-one-complete-ui.spec.ts` (critical) + `alpha-chapter-ui-stage-cellar.spec.ts` (regression) + human playtest |
 
 ### P3-2 — Closed alpha readiness pack
