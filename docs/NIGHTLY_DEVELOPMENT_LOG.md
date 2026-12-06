@@ -33,3 +33,4 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 - Player action (Mara warn) → `mara_warned` + campaign fact → travel to Underground River → ScenePackage `description_facts` + `campaign_recall.summary` reflect Mara's warning → Scene Context UI merges recall without duplicate paraphrase → reload preserves.
 - Files: `chapter_one_catalog.py`, `scene_package.py`, `sceneContextModel.ts`, `test_world_continuity_mara_river.py`, Mara EN E2E river asserts.
 - **No new memory architecture** — reuses quest_flags + campaign_facts.
+- Tip `0e54461` CI [#47616270301](https://github.com/RadaCz/DoupeDraka/actions/runs/47616270301) — **all jobs success**. Continuity slice complete.

@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run **#326** @ `677a644` (all jobs success; Phase 3 UI complete)  
+**Last fully green CI:** run **#327** @ `0e54461` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** CI-event on `agent/nightly-development` (no daily schedule)  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -14,7 +14,7 @@
 ### Active product order (nightly)
 
 1. ~~Open Intent Phase 3 — NPC / relationships (P1-2)~~ **DONE** (#326 @ `677a644`)  
-2. World continuity (Mara → river ScenePackage) — **shipping; await tip CI**  
+2. ~~World continuity (Mara → river ScenePackage)~~ **DONE** (#327 @ `0e54461`)  
 3. Combat ↔ exploration continuity (P1-4)  
 4. Fantasy Mini App visual system (P2 visual + reference art)  
 5. Alpha 1.0 (P3)
@@ -130,11 +130,11 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **Shipping** — river `description_facts` + ScenePackage `campaign_recall.summary` + Scene Context merge; tests local PASS; await tip CI. |
+| **Current state** | **DONE** — CI **#327** @ `0e54461`. River ScenePackage/UI recalls Mara's warning via existing quest_flags + campaign_facts. |
 | **Missing player experience** | Further NPC cross-location callbacks (Caldus/Nib) beyond this Mara→river chain. |
-| **Dependencies** | P1-2 |
+| **Dependencies** | — |
 | **Size** | S |
-| **Acceptance** | Talk Mara → travel river → ScenePackage/UI show warning → journal/flags persist after reload; no parallel memory store. |
+| **Acceptance** | Talk Mara → travel river → ScenePackage/UI show warning → journal/flags persist after reload; no parallel memory store. **Met.** |
 | **Test layer** | `tests/test_world_continuity_mara_river.py` + Mara EN E2E river asserts + Vitest scene context |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
