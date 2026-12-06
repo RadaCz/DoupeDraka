@@ -95,6 +95,32 @@ export function buildSceneContextView(character: Character): SceneContextView | 
   if (!pkg) return null;
 
   const facts = (pkg.description_facts ?? []).map(f => f.trim()).filter(Boolean);
+  const seen = new Set(facts.map(f => f.toLowerCase()));
+  const significantTokens = (text: string) => new Set(
+    text.toLowerCase().split(/\W+/).filter(token => token.length > 3),
+  );
+  const roughlyDuplicates = (a: string, b: string) => {
+    const left = significantTokens(a);
+    const right = significantTokens(b);
+    let overlap = 0;
+    for (const token of left) {
+      if (right.has(token)) overlap += 1;
+      if (overlap >= 2) return true;
+    }
+    return false;
+  };
+  for (const row of pkg.campaign_recall ?? []) {
+    const summary = String(row.summary || '').trim();
+    if (!summary) continue;
+    const key = summary.toLowerCase();
+    if (seen.has(key)) continue;
+    // Skip paraphrases of beats already present in description_facts.
+    if ([...seen].some(existing => roughlyDuplicates(existing, key))) {
+      continue;
+    }
+    seen.add(key);
+    facts.push(summary);
+  }
   const interactions = pkg.interactions ?? [];
   const npcs = (pkg.npcs_present ?? [])
     .filter(npc => npc.talk_available || Boolean(npc.display_name))

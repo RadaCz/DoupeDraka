@@ -75,4 +75,31 @@ test('Sunken Corridor: English warn Mara maps to same engine talk', async ({ req
 
   const state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.mara_warned).toBeTruthy();
+
+  // World continuity: Mara's warning must shape the next river ScenePackage + survive reload.
+  await travelToLocation(request, token, id, 'The Underground River');
+  const river = await fetchCharacterState(request, token, id) as typeof state & {
+    scene_package?: {
+      description_facts?: string[];
+      campaign_recall?: Array<{ fact_id?: string; summary?: string }>;
+    } | null;
+  };
+  expect(/Underground River|Podzemní řeka/i.test(river.location ?? '')).toBeTruthy();
+  const factBlob = (river.scene_package?.description_facts || []).join(' ').toLowerCase();
+  expect(factBlob.includes('mara')).toBeTruthy();
+  expect(
+    (river.scene_package?.campaign_recall || []).some(
+      row => row.fact_id === 'warning:mara:waterway_danger',
+    ),
+  ).toBeTruthy();
+
+  const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(verify.ok()).toBeTruthy();
+  const reloaded = await verify.json() as typeof river;
+  expect(reloaded.quest_flags?.mara_warned).toBeTruthy();
+  expect(
+    (reloaded.scene_package?.description_facts || []).join(' ').toLowerCase().includes('mara'),
+  ).toBeTruthy();
 });

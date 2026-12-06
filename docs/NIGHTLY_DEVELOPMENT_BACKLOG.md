@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run **#325** @ `5285207` (all jobs success; Phase 3 UI tip pending)  
+**Last fully green CI:** run **#326** @ `677a644` (all jobs success; Phase 3 UI complete)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** CI-event on `agent/nightly-development` (no daily schedule)  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -13,10 +13,10 @@
 
 ### Active product order (nightly)
 
-1. Open Intent Phase 3 — NPC / relationships (P1-2) — **UI playpass shipping; await tip CI**  
-2. World continuity (P1 / P2 continuity items)  
+1. ~~Open Intent Phase 3 — NPC / relationships (P1-2)~~ **DONE** (#326 @ `677a644`)  
+2. World continuity (Mara → river ScenePackage) — **shipping; await tip CI**  
 3. Combat ↔ exploration continuity (P1-4)  
-4. Fantasy Mini App visual system (P2 visual + reference art) — **after** Phase 3 + continuity slice  
+4. Fantasy Mini App visual system (P2 visual + reference art)  
 5. Alpha 1.0 (P3)
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.
@@ -34,6 +34,7 @@ Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substi
 | Mid-adventure reload → continue via UI | `6b33230`+ |
 | Open Intent Cellar vertical slice through M1.3 | `cellar_open_intent.py`, CS listen/force, Lite prose, Mini App playpass |
 | Open Intent Phase 2 — Bandit Camp skill free-text | `bandit_open_intent.py`, `test_open_intent_bandit.py`, Czech sneak E2E; CI #322 @ `8db9373` |
+| Open Intent Phase 3 — Mara NPC talk (composer UI) | `npc_open_intent.py`, `open-intent-npc-mara-ui-playpass.spec.ts`; CI #326 @ `677a644` |
 | combat_tactics enrichment on settings/list | `d660330` (#318 green) |
 | Lite offline + Normal billing contract | `economy.py`, narrator billing tests |
 | Uncanny Dodge reaction path | engine `_resolve_uncanny_dodge_reaction` + combat chips (REPO_STATUS gap claim is stale) |
@@ -118,12 +119,23 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **API+unit green** on #325 @ `5285207`. **Composer UI playpass** added (`open-intent-npc-mara-ui-playpass.spec.ts`: wizard → cellar → corridor → CS/EN talk + clarify + reload) — mark **DONE** only after green CI on that tip. |
+| **Current state** | **DONE** — CI **#326** @ `677a644`. `npc_open_intent.py` + API E2E + Mini App composer playpass (wizard → cellar → corridor → CS/EN talk + clarify + reload). |
 | **Missing player experience** | Broader negotiate/lie topics with Nib/Caldus beyond presence + single-thread Mara. |
-| **Dependencies** | P1-1 patterns; `npc_interactions` |
+| **Dependencies** | — |
 | **Size** | M |
-| **Acceptance** | Natural talk/ask/warn via Mini App composer maps to existing handlers; wrong location / ambiguous → clarification without mutation; engine-only state; journal + reload agree. **Mark complete only after green CI on UI tip.** |
+| **Acceptance** | Natural talk/ask/warn via Mini App composer maps to existing handlers; wrong location / ambiguous → clarification without mutation; engine-only state; journal + reload agree. **Met.** |
 | **Test layer** | `tests/test_open_intent_npc.py` + `open-intent-npc-mara.spec.ts` + `open-intent-npc-mara-ui-playpass.spec.ts` (regression) |
+
+### P1-2b — World continuity: Mara warning → later river scene
+
+| Field | Value |
+|-------|--------|
+| **Current state** | **Shipping** — river `description_facts` + ScenePackage `campaign_recall.summary` + Scene Context merge; tests local PASS; await tip CI. |
+| **Missing player experience** | Further NPC cross-location callbacks (Caldus/Nib) beyond this Mara→river chain. |
+| **Dependencies** | P1-2 |
+| **Size** | S |
+| **Acceptance** | Talk Mara → travel river → ScenePackage/UI show warning → journal/flags persist after reload; no parallel memory store. |
+| **Test layer** | `tests/test_world_continuity_mara_river.py` + Mara EN E2E river asserts + Vitest scene context |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 

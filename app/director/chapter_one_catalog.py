@@ -996,6 +996,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
         elif flags.get("bandit_camp_alerted"):
             facts.append("Soft approaches here are harder while the camp stays on alert.")
     elif character.location == RIVER:
+        if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
+            if river_crossing_complete(flags):
+                facts.append(
+                    "Mara's waterway warning brought you here — the crossing itself is already open."
+                )
+            else:
+                facts.append(
+                    "Mara's warning still hangs in the damp air: something tracks this flooded path."
+                )
         if flags.get(FLAG_RIVER_CHAIN_SECURED):
             facts.append("The ferry chain is lashed to the stone despite the current.")
         elif flags.get("river_shard_parted"):

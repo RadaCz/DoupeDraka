@@ -103,6 +103,37 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.label).toMatch(/shrine bell/i);
   });
 
+  it('surfaces campaign_recall summaries as scene facts without duplicating description_facts', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Underground River',
+      quest_flags: { mara_warned: true },
+      scene_package: fullPkg('The Underground River', {
+        description_facts: [
+          "Mara's warning still hangs in the damp air: something tracks this flooded path.",
+        ],
+        campaign_recall: [
+          {
+            fact_id: 'warning:mara:waterway_danger',
+            summary: 'Mara already warned you about something stalking the waterway.',
+          },
+          {
+            fact_id: 'challenge:river:ferry_chain_secured',
+            summary: 'You secured the Underground River ferry chain — Mara knows the crossing holds.',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.atmosphere).toMatch(/Mara's warning/i);
+    // Near-duplicate Mara warning recall is skipped; distinct ferry payoff still surfaces.
+    expect(view?.extraFacts.join(' ')).not.toMatch(/already warned you/i);
+    expect(view?.extraFacts.join(' ')).toMatch(/ferry chain/i);
+  });
+
   it('maps shrine Caldus talk from ScenePackage NPC + interaction', () => {
     const character = characterStub({
       id: '1',

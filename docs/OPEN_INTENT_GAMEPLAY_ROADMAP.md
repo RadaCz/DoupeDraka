@@ -80,7 +80,7 @@ reprodukovatelný baseline.
 **Nejvyšší priorita.** Jeden prostor, jeden objekt, několik skutečně odlišných
 záměrů.
 
-**Stav (2026-12-06):** Cellar **M1.3 ON MAIN**. **Phase 2 Bandit Camp** on `agent/nightly-development` (CI #322 @ `8db9373`). **Phase 3 Mara NPC talk** — API/unit green (#325 @ `5285207`); Mini App composer UI playpass shipping (await tip CI). Next after green: world continuity.
+**Stav (2026-12-06):** Cellar **M1.3 ON MAIN**. **Phase 2 Bandit Camp** on nightly (CI #322). **Phase 3 Mara NPC talk** — **DONE** (CI #326 @ `677a644`, including Mini App composer playpass). Next: world continuity (Mara → river scene).
 
 Podporované formulace:
 
