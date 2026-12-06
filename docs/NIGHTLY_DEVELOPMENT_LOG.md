@@ -9,7 +9,7 @@
 
 Data-first enforcement for conditions and damage types. No combat resolution change.
 
-- **PDF:** `SRD_CC_v5.1.pdf` at the repo root (403 pages, no outline). Gitignored (`.gitignore` line `SRD_CC_v5.1.pdf`). CI never sees the file. Local extract used pypdf 5.9.0, which is not a requirements dependency.
+- **PDF:** `SRD_CC_v5.1.pdf` at the repo root (403 pages, no outline). Gitignored (`.gitignore` line `SRD_CC_v5.1.pdf`). CI never sees the file. Local extract used pypdf 5.9.0. `requirements-dev.txt` pins `pypdf>=5.1,<6` so a checkout that has the PDF can re-extract.
 - **Extract:** `scripts/extract_srd51_conditions.py` writes `data/srd/srd51_conditions_damage.json`.
 - **Heuristics:** pypdf separates words with tab + carriage return + nbsp, so carriage returns are turned into spaces before lines are split. Damage types are the headed list on printed page 97 (`Name. definition`, stop before "Damage Resistance"): acid, bludgeoning, cold, fire, force, lightning, necrotic, piercing, poison, psychic, radiant, slashing, thunder. Conditions are Appendix PH-A on printed page 358, one Capitalized word per heading, stop before Appendix PH-B: blinded, charmed, deafened, exhaustion, frightened, grappled, incapacitated, invisible, paralyzed, petrified, poisoned, prone, restrained, stunned, unconscious. Word splits such as `condit ion` are repaired from a fixed list in the script. A generic join was rejected because it glued real words (`creature have`).
 - **First-run mismatches** (engine token, not in that extract). Behavior was not changed. They are a narrow allowlist in `tests/test_srd_extract_gate.py`, same idea as `RATE_LIMIT_ALLOWLIST`. A new combat token does not get an allowlist entry.
