@@ -46,13 +46,16 @@ test('Bandit mercy shapes Market and Shrine ScenePackage after travel + reload',
   expect(response.ok()).toBeTruthy();
   const { id } = await response.json() as { id: string };
 
-  // Fixture only: ledger seed tops gold to base potion price (buy before mercy surcharge).
+  // Ledger seed tops gold to the *discounted* potion price (40 gp). Activate Nib's
+  // one-time markdown, then buy — full list price is 45 gp and would leave the bag empty.
   await seedBanditLedgerEvidence(request, token, id);
   await travelChapterOneRouteToGoblinMarket(request, token, id);
+  await postGameAction(request, token, id, 'negotiate a 5 gp healing potion discount with Nib');
   await postGameAction(request, token, id, 'buy healing potion');
   let state = await fetchCharacterState(request, token, id);
   expect(
     (state.inventory || []).some((item: string) => item.toLowerCase().includes('potion')),
+    `Need a healing potion before mercy; gold=${state.gold ?? 0} inventory=${JSON.stringify(state.inventory ?? [])}`,
   ).toBeTruthy();
 
   await travelToLocation(request, token, id, 'The Bandit Camp');

@@ -43,6 +43,8 @@ const DEDICATED_SPECS = {
   openIntentMaraUi: 'e2e/open-intent-npc-mara-ui-playpass.spec.ts',
   /** P1-4 combat ↔ exploration continuity (explore → fight → scene + reload). */
   combatExplorationContinuity: 'e2e/combat-exploration-continuity.spec.ts',
+  /** P1-2c bandit mercy → Market/Shrine Nib+Caldus continuity. */
+  banditMercyNibContinuity: 'e2e/bandit-mercy-nib-continuity.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -79,6 +81,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.openIntentCellarUi]: 420_000,
   [DEDICATED_SPECS.openIntentMaraUi]: 420_000,
   [DEDICATED_SPECS.combatExplorationContinuity]: 300_000,
+  [DEDICATED_SPECS.banditMercyNibContinuity]: 300_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
   [DEDICATED_SPECS.adventureChronicleScreenshots]: 240_000,
@@ -126,6 +129,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
   ['--project=e2e-smoke', DEDICATED_SPECS.openIntentMaraUi],
   ['--project=e2e-smoke', DEDICATED_SPECS.combatExplorationContinuity],
+  ['--project=e2e-smoke', DEDICATED_SPECS.banditMercyNibContinuity],
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],

@@ -10,7 +10,7 @@
 | **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
 | **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
 | **Last remote CI green (nightly tip)** | **#329** @ `f59ff29` — **success** (all 10 jobs) on `agent/nightly-development` |
-| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Bandit mercy→Nib/Caldus tip pending after push |
+| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — `e4ea20b` e2e extended failed; mercy E2E potion-prep repair pending green |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
@@ -82,7 +82,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
 2. **GEN-1:** no `CampaignBlueprint` in `app/`.
-3. **Nightly product order:** (1) Combat↔exploration **DONE** (#329) (2) NPC/cross-location continuity (Bandit mercy→Nib/Caldus shipping) (3) location Open Intent (4) fantasy visual system (5) Alpha 1.0 (6) closed alpha → Normal monetization. Mara Phase 3 + Mara→river **DONE** on nightly.
+3. **Nightly product order:** (1) Combat↔exploration **DONE** (#329) (2) NPC/cross-location continuity (Bandit mercy→Nib/Caldus CI repair) (3) location Open Intent (4) fantasy visual system (5) Alpha 1.0 (6) closed alpha → Normal monetization. Mara Phase 3 + Mara→river **DONE** on nightly.
 4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
 5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 

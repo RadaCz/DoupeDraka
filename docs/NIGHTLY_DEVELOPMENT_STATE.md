@@ -10,7 +10,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Last green CI run** | [#329](https://github.com/RadaCz/DoupeDraka/actions/runs/47617913923) — `success` (all 10 jobs) @ `f59ff29` |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | P1-4 Combat ↔ exploration continuity (**DONE** on green tip) |
-| **Current in-progress task** | P1-2c Bandit mercy → Nib/Caldus continuity (shipping this tip; **DONE only after green CI**) |
+| **Current in-progress task** | P1-2c Bandit mercy → Nib/Caldus — product @ `e4ea20b` red on e2e extended; **CI repair** for potion prep (await green) |
 | **Orchestration** | CI-event only (no 02:00 schedule). See `docs/NIGHTLY_AGENT_PROMPT.md` |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
@@ -20,21 +20,21 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 2. **Bandit Camp free text** — Czech sneak → Stealth challenge; ledger path toward Market/Shrine.
 3. **Talk to Mara** — warn about the waterway; later **Underground River** Scene Context remembers it.
 4. **Combat → exploration** — after flee/win, Scene Context + quest chips still make sense after reload.
-5. **Mercy consequence (this tip, CI pending)** — help a wounded bandit → Market/Shrine Scene Context + Nib/Caldus echo the choice (existing flags only).
+5. **Mercy consequence (CI repair pending)** — help a wounded bandit → Market/Shrine Scene Context + Nib/Caldus echo the choice (existing flags only).
 
 ### Verification honesty
 
 | Layer | Status |
 |-------|--------|
-| Local pytest / Vitest for current tip | Expected PASS before push |
-| GitHub Actions on tip SHA | **Pending** after this push; previous tip `f59ff29` **GREEN** |
-| Playwright Mini App | Chromium only |
+| Local pytest / Vitest for current tip | pytest mercy continuity PASS; E2E mercy continuity PASS after potion-prep fix |
+| GitHub Actions on tip SHA | `e4ea20b` **FAILED** e2e extended (#47619165860); repair push pending green |
+| Playwright Mini App | Chromium API/smoke only (not full UI playpass for mercy) |
 | Physical Telegram WebView | **NOT TESTED** |
 
 ## Canonical product order (after green tip)
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** @ `f59ff29` / CI #329  
-2. **NPC relationships + cross-location world continuity** (Caldus / Nib / Mara) — **shipping Bandit mercy → Nib/Caldus now**  
+2. **NPC relationships + cross-location world continuity** (Caldus / Nib / Mara) — Bandit mercy → Nib/Caldus **awaiting CI repair green**  
 3. Location-scoped Open Intent in remaining important rooms  
 4. Fantasy Mini App visual system (explicit plan → vertical UI slices)  
 5. Alpha 1.0 — full chapter without API shortcuts  
@@ -61,7 +61,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | Mara warning → Underground River ScenePackage/journal continuity | `test_world_continuity_mara_river.py` + Mara EN E2E; CI #327 @ `0e54461` |
 | Combat tactics / metres | #318 @ `d660330` |
 | Combat ↔ exploration continuity (post-combat ScenePackage) | `test_combat_exploration_continuity.py` + `combat-exploration-continuity.spec.ts`; CI #329 @ `f59ff29` |
-| Bandit mercy → Market/Shrine Nib+Caldus continuity | Local pytest + API E2E this tip — **CI pending** |
+| Bandit mercy → Market/Shrine Nib+Caldus continuity | Local pytest + fixed API E2E PASS; tip `e4ea20b` CI failed (potion gold); repair pending |
 | Physical Telegram | **NOT VERIFIED** |
 
 ## Telegram WebView limitations (persistent)

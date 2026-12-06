@@ -83,3 +83,17 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 - Docs: owner-readable STATE snapshot; P2-0 concrete first visual slice named for after this chain greens.
 - **Telegram WebView:** NOT VERIFIED.
 - P1-2c mercy chain **DONE only after green CI** on the shipping SHA.
+
+## 2026-12-06 — CI repair: bandit mercy E2E potion prep
+
+### Trigger
+- Tip `e4ea20b` (Bandit mercy → Nib/Caldus) CI [#47619165860](https://github.com/RadaCz/DoupeDraka/actions/runs/47619165860) **FAILURE**.
+- Sole red job: `e2e (extended)` — `bandit-mercy-nib-continuity.spec.ts` asserted a healing potion after buy, but ledger seed only tops gold to the **discounted** 40 gp while full list price is 45 gp.
+
+### Repair
+- Negotiate Nib's 5 gp ledger discount before `buy healing potion` (same pattern as chronicle Nib E2E).
+- Register the spec as dedicated regression coverage (sibling of combat↔exploration continuity) so it is not only an extended leftover.
+- **Local:** pytest mercy continuity PASS; fixed E2E PASS.
+- **CI:** pending after this repair push (repair ≤2; stop after push).
+- Do **not** mark P1-2c DONE until green on the repair SHA.
+- **Telegram WebView:** NOT VERIFIED.

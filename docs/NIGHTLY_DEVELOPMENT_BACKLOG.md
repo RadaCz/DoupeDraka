@@ -14,7 +14,7 @@
 ### Active product order (nightly) — canonical
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
-2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — **shipping Bandit mercy → Nib/Caldus this tip**  
+2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — Bandit mercy → Nib/Caldus **CI repair** (potion prep)  
 3. Location-scoped Open Intent in remaining important rooms  
 4. Fantasy Mini App visual system (plan → vertical UI slices; not project-end only)  
 5. Alpha 1.0 — full chapter without API shortcuts  
@@ -146,12 +146,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara→river **DONE**. **Shipping** Bandit Camp mercy → Market (Nib) + Shrine (Caldus) ScenePackage/talk echo via existing `mc_helped_bandit` / `mc_bandit_owed` + campaign fact. Await green CI. |
-| **Missing player experience** | Further Caldus/Nib chains (e.g. altar respect felt at Market; ledger hush money echoed at Shrine beyond chips). |
+| **Current state** | Mara→river **DONE**. Bandit Camp mercy → Market (Nib) + Shrine (Caldus) shipped @ `e4ea20b` but **e2e extended FAILED** (buy potion underfunded). CI repair: activate Nib discount before buy; wire spec into regression. |
+| **Missing player experience** | Further Caldus/Nib chains (e.g. altar respect felt at Market; ledger hush money echoed at Shrine beyond chips). Mini App UI playpass for mercy still optional after API E2E greens. |
 | **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | One documented NPC chain (beyond Mara→river): action → flag/fact → later location ScenePackage/UI → reload; clarification never mutates. **Local met for mercy→Nib/Caldus; CI pending.** |
-| **Test layer** | `tests/test_world_continuity_bandit_mercy_nib.py` + `bandit-mercy-nib-continuity.spec.ts` + Vitest scene context |
+| **Acceptance** | One documented NPC chain (beyond Mara→river): action → flag/fact → later location ScenePackage/UI → reload; clarification never mutates. **Local met; mark DONE only after repair CI green.** |
+| **Test layer** | `tests/test_world_continuity_bandit_mercy_nib.py` + `bandit-mercy-nib-continuity.spec.ts` (regression) + Vitest scene context |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 
