@@ -1,3 +1,10 @@
+## 2026-12-06 — Wizard returns the bell and unlocks the vault (not the whole chapter)
+
+- Same Mini App wizard: after holding Nib's bell through a reload, she returns it to Caldus and hears about the Vault of Echoes. Reload keeps the wizard, the completed bell quest, and `vault_unlocked`. The bell is gone from the pack. Bandit camp, captive, and Warden are still ahead.
+- Auth and character reads only. No API story fixtures.
+- Proof: `e2e/alpha-chapter-ui-stage-cellar.spec.ts` vault-unlocked (local Playwright 1 passed, ~16s). Playwright ≠ Telegram WebView. CI pending on this commit.
+- Next: bandit evidence through the same UI.
+
 ## 2026-12-06 — Three standing design principles
 
 - Recorded beside the Chapter One template rule in `docs/NIGHTLY_DEVELOPMENT_STATE.md`.

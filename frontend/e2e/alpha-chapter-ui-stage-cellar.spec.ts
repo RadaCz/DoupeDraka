@@ -119,11 +119,10 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 });
 
 /**
- * Sequential slice after the corridor: the same wizard reaches the shrine, accepts
- * the bell from Caldus, and gets it from Nib. Not the return, the vault, or the Warden.
- * Auth/state reads only. No API story fixtures.
+ * Sequential slice: cellar, corridor, shrine, Nib's bell, return it, unlock the vault.
+ * Not the bandit camp, the captive, or the Warden. Auth/state reads only. No API story fixtures.
  */
-test('Wizard: cellar to corridor, then shrine and the bell, reload', async ({ page, request }) => {
+test('Wizard: shrine bell returned and the vault unlocked, reload', async ({ page, request }) => {
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
@@ -225,7 +224,48 @@ test('Wizard: cellar to corridor, then shrine and the bell, reload', async ({ pa
   expect(inventoryHasShrineBell(withBell)).toBe(true);
   expect(withBell.quest_flags?.bell_quest_complete).not.toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
-  await shot(page, 'wizard-shrine-bell');
+
+  await mapTravelHandlingCombat(page, request, token, characterId!, /Shrine|Forgotten|Svatyn/i);
+  const returnBell = page.locator('[data-interaction-id="shrine.return_bell"]');
+  if (await returnBell.isVisible().catch(() => false)) {
+    await dismissTurnMomentIfPresent(page);
+    const stream = playStreamResponse(page);
+    await returnBell.click();
+    await stream;
+    await waitForAdventureComposerIdle(page);
+  } else {
+    await submitAdventureAction(page, 'return the shrine bell to Caldus');
+  }
+  await waitForQuestFlag(request, token, characterId!, 'bell_quest_complete');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(inventoryHasShrineBell(state), 'Returning the bell should take it out of the pack').toBe(false);
+  expect(state.quest_flags?.vault_unlocked).not.toBe(true);
+
+  const vaultTalk = page.locator('[data-interaction-id="shrine.talk_caldus_vault"]');
+  if (await vaultTalk.isVisible().catch(() => false)) {
+    await dismissTurnMomentIfPresent(page);
+    const stream = playStreamResponse(page);
+    await vaultTalk.click();
+    await stream;
+    await waitForAdventureComposerIdle(page);
+  } else {
+    await submitAdventureAction(page, 'talk to Caldus about the vault of echoes');
+  }
+  await waitForQuestFlag(request, token, characterId!, 'vault_unlocked');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.vault_hint_given).toBe(true);
+  expect(/Shrine|Forgotten|Svatyn/i.test(state.location ?? '')).toBeTruthy();
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  const unlocked = await fetchCharacterState(request, token, characterId!);
+  expect(unlocked.character_class).toBe('wizard');
+  expect(unlocked.quest_flags?.bell_quest_complete).toBe(true);
+  expect(unlocked.quest_flags?.vault_unlocked).toBe(true);
+  expect(inventoryHasShrineBell(unlocked)).toBe(false);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-vault-unlocked');
 });
 
 function inventoryHasShrineBell(state: CharacterSnapshot): boolean {
