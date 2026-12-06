@@ -1,3 +1,10 @@
+## 2026-12-07 — Wizard frees the chained captive (not the whole chapter)
+
+- Same Mini App wizard, after the vault descent: she searches the vault, the stones fall, and she frees the prisoner from the chip. Reload keeps level 3, the descent, and `mc_freed_prisoner`. She does not abandon them. The chapter is not complete.
+- Auth and character reads only. No API story fixtures.
+- Proof: `e2e/alpha-chapter-ui-stage-cellar.spec.ts` captive-freed (local Playwright 1 passed, ~41s). Playwright ≠ Telegram WebView. CI pending on this commit.
+- Next: Bell Warden on the combat deck, then the ending reload.
+
 ## 2026-12-07 — Wizard survives the vault's first descent (not the whole chapter)
 
 - Same Mini App wizard, after the ledger briefing: she rests at a safe hub, enters the Vault of Echoes, and fights the kobold scout on the combat deck. Reload keeps level 3, the descent award, and the ledger briefing. The chapter is not complete.

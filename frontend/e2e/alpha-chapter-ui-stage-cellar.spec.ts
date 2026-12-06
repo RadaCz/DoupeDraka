@@ -123,10 +123,10 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 });
 
 /**
- * Sequential slice through the ledger, then the vault's first descent to level 3.
- * Not the captive or the Warden. Auth/state reads only. No API story fixtures.
+ * Sequential slice through the vault descent, then the chained captive is freed.
+ * Not the Bell Warden. Auth/state reads only. No API story fixtures.
  */
-test('Wizard: ledger to Caldus, then the vault descent, reload', async ({ page, request }) => {
+test('Wizard: vault descent, then the captive is freed, reload', async ({ page, request }) => {
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
@@ -316,14 +316,58 @@ test('Wizard: ledger to Caldus, then the vault descent, reload', async ({ page, 
   await page.reload();
   await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
-  const descended = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
+  let playToken = await apiTelegramToken(request, initData);
+  const descended = await fetchCharacterState(request, playToken, characterId!);
   expect(descended.character_class).toBe('wizard');
   expect(descended.level).toBeGreaterThanOrEqual(3);
   expect(descended.quest_flags?.vault_first_descent_story_awarded).toBe(true);
   expect(descended.quest_flags?.vault_briefed_bandits).toBeTruthy();
   expect(descended.quest_flags?.chapter_one_complete).not.toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
-  await shot(page, 'wizard-vault-descent');
+
+  if (!/Vault of Echoes|Krypt echa/i.test(descended.location ?? '')) {
+    await mapTravelHandlingCombat(page, request, playToken, characterId!, /Vault of Echoes|Krypt echa/i);
+  }
+  await syncPlayScreen(page);
+  if (!descended.quest_flags?.vault_falling_stones_triggered) {
+    await submitAdventureAction(page, 'search the vault');
+  }
+  state = await fetchCharacterState(request, playToken, characterId!);
+  if ((state.hp ?? 1) <= 0 || state.in_combat) {
+    await recoverAtSafeHubViaUi(page, request, playToken, characterId!);
+    playToken = await apiTelegramToken(request, initData);
+    await mapTravelHandlingCombat(page, request, playToken, characterId!, /Vault of Echoes|Krypt echa/i);
+    state = await fetchCharacterState(request, playToken, characterId!);
+  }
+  expect(state.quest_flags?.vault_falling_stones_triggered, 'Searching the vault should drop the stones').toBeTruthy();
+  expect(state.quest_flags?.mc_freed_prisoner).not.toBe(true);
+  await syncPlayScreen(page);
+
+  const freeChip = page.locator('[data-interaction-id="vault.free_prisoner"]');
+  await expect(freeChip, 'Falling stones should surface the captive choice').toBeVisible({ timeout: 20_000 });
+  await dismissTurnMomentIfPresent(page);
+  const stream = playStreamResponse(page);
+  await freeChip.click();
+  await stream;
+  await waitForAdventureComposerIdle(page);
+  await waitForQuestFlag(request, playToken, characterId!, 'mc_freed_prisoner');
+  state = await fetchCharacterState(request, playToken, characterId!);
+  expect(state.quest_flags?.mc_abandoned_prisoner).not.toBe(true);
+  expect(state.quest_flags?.chapter_one_complete).not.toBe(true);
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  playToken = await apiTelegramToken(request, initData);
+  const freed = await fetchCharacterState(request, playToken, characterId!);
+  expect(freed.character_class).toBe('wizard');
+  expect(freed.level).toBeGreaterThanOrEqual(3);
+  expect(freed.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(freed.quest_flags?.mc_abandoned_prisoner).not.toBe(true);
+  expect(freed.quest_flags?.vault_first_descent_story_awarded).toBe(true);
+  expect(freed.quest_flags?.chapter_one_complete).not.toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-captive-freed');
 });
 
 function inventoryHasShrineBell(state: CharacterSnapshot): boolean {
