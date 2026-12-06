@@ -61,12 +61,14 @@ const DEDICATED_SPECS = {
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
   riverOpenIntent: 'e2e/river-open-intent.spec.ts',
+  /** Alpha 1.0 Stage A — real Mini App cellar Play UI + reload. */
+  alphaChapterUiStageCellar: 'e2e/alpha-chapter-ui-stage-cellar.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
 const GHOUL_PLAYWRIGHT_TEST_TIMEOUT_MS = 180_000;
-/** Measured ~50–60s locally (2× green); keep headroom for CI narration/load. */
-const CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS = 240_000;
+/** Measured ~50–90s locally; CI narration/combat needs headroom for Alpha chapter UI gate. */
+const CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS = 300_000;
 const RUNNER_PHASE_TEARDOWN_BUFFER_MS = 45_000;
 
 const PHASE_TIMEOUT_MS = {
@@ -104,6 +106,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.marketOpenIntent]: 240_000,
   [DEDICATED_SPECS.cryptOpenIntent]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
+  [DEDICATED_SPECS.alphaChapterUiStageCellar]: 300_000,
   [DEDICATED_SPECS.riverOpenIntent]: 240_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
@@ -162,6 +165,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.cryptOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
+  ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],

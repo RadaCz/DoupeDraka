@@ -16,6 +16,25 @@
 ### Next
 - After tip green → Alpha chapter UI honesty checklist or Shrine Open Intent / visual polish.
 
+## 2026-12-06 — Owner pivot: Alpha 1.0 Stage A (stop Open Intent expansion)
+
+### Gate
+- Tip `0cbdabc` CI [#47634990540](https://github.com/RadaCz/DoupeDraka/actions/runs/47634990540) — **all jobs success** (Play chrome polish after Vault `cc28baa` + River `9bcb0f6`).
+- Crypt remains **DONE** @ `c1b9c67`. **No further Open Intent rooms.**
+
+### Player value (shipping)
+- Alpha Stage A: real Mini App wizard → Whispering Cellar → free-text panel inspect → Scene Context + composer readable → reload keeps clue.
+- Play chrome: location badge wraps as rounded box; Scene Context height budget; suggested chips scroll/wrap on narrow phones; discovery lines localizable as quest blocks.
+- Chapter-complete UI Playwright budget raised to 300s for Alpha gate headroom.
+
+### Proof
+- `frontend/e2e/alpha-chapter-ui-stage-cellar.spec.ts` (regression)
+- Screenshots `docs/pr-screenshots/alpha-chapter-ui/` @ 320/375/430
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- Alpha Stage B+: continuous UI stages toward Market / decisions / Vault / Bell Warden / chapter complete.
+
 ## 2026-12-06 — Crypt Open Intent green + Vault Open Intent shipping
 
 ### Gate

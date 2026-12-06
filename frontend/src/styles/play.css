@@ -151,17 +151,22 @@
 .game-screen.text-first .play-immersive-bar h1.play-location-badge {
   grid-area: location;
   justify-self: start;
+  box-sizing: border-box;
   width: fit-content;
   max-width: 100%;
+  min-width: 0;
   padding: 6px 11px;
   border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 45%, transparent));
-  border-radius: 999px;
+  /* Rounded box (not pill) so multi-line long CS/EN names stay readable at 320px. */
+  border-radius: 10px;
   background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 80%, transparent);
   color: var(--fantasy-gold-bright, #e8d5a3);
   font: 650 0.72rem/1.35 var(--font-ui, Manrope, system-ui, sans-serif);
   letter-spacing: 0.03em;
   text-transform: uppercase;
   text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 35%, transparent);
 }
 
@@ -181,7 +186,8 @@
 .play-immersive-place-text {
   flex: 1 1 auto;
   min-width: 0;
-  overflow-wrap: break-word;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   word-break: normal;
   hyphens: auto;
 }
@@ -459,7 +465,8 @@
 /* Persistent Adventure Scene Context — parchment card (ScenePackage-backed) */
 .adventure-scene-context {
   flex: 0 1 auto;
-  max-height: min(42dvh, 280px);
+  /* Leave vertical room for journal + composer on short phones. */
+  max-height: min(34dvh, 220px);
   overflow: auto;
   margin: 0;
   padding: 10px 12px;
@@ -1093,11 +1100,13 @@
 
 .action-composer-immersive .suggested-actions-scroll {
   position: relative;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   margin-bottom: 4px;
   opacity: 1;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+  scrollbar-width: thin;
 }
 
 /* Latest story beat reads louder than prior chronicle noise. */
@@ -1124,9 +1133,23 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 44px;
+  width: 28px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--tg-bg, #0d120e) 72%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--fantasy-stone-0, #07090c) 92%, transparent) 78%
+  );
+}
+
+@media (max-width: 360px) {
+  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button {
+    max-width: min(72vw, 260px);
+    white-space: normal;
+    text-align: left;
+    line-height: 1.25;
+    padding: 8px 12px;
+  }
 }
 
 .composer-sheet-backdrop {

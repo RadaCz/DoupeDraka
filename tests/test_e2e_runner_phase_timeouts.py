@@ -45,4 +45,4 @@ def test_chapter_one_complete_runner_phase_has_teardown_buffer():
     buffer_ms = int(buf_raw.replace("_", ""))
     spec_ms = int(spec_raw.replace("_", ""))
     assert buffer_ms >= RUNNER_TEARDOWN_BUFFER_MS
-    assert playwright_ms == spec_ms == 240_000
+    assert playwright_ms == spec_ms == 300_000

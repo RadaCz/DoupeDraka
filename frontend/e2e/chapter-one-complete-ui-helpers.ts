@@ -954,7 +954,8 @@ export async function defeatBellWardenViaUiOnly(
   return activeToken;
 }
 
-async function resumeAdventureAfterReload(page: Page) {
+/** After Mini App reload: Overview → Continue adventure (or Adventure nav). */
+export async function resumeAdventureAfterReload(page: Page) {
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
     await continueBtn.click();

@@ -74,6 +74,12 @@ export function splitJournalResult(result: string, locale: 'en' | 'cs') {
           kind: 'state',
           text: locale === 'cs' ? presentEngineEventLine(trimmed, locale) : trimmed,
         });
+      } else if (DISCOVERY_LINE.test(trimmed)) {
+        flushProse();
+        blocks.push({
+          kind: 'quest',
+          text: locale === 'cs' ? presentEngineEventLine(trimmed, locale) : trimmed,
+        });
       } else if (DIALOGUE_LINE.test(trimmed)) {
         flushProse();
         blocks.push({

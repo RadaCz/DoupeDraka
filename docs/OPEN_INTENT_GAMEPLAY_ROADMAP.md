@@ -80,7 +80,7 @@ reprodukovatelný baseline.
 **Nejvyšší priorita.** Jeden prostor, jeden objekt, několik skutečně odlišných
 záměrů.
 
-**Stav (2026-12-06):** Cellar **M1.3 ON MAIN**. **Phase 2 Bandit** (#322) + **Phase 3 Mara** (#326) + **Mara→river** (#327) **DONE** on nightly (do not reopen without regression). Canonical next order: combat↔exploration → NPC/cross-location continuity → location Open Intent → fantasy visual slices → Alpha 1.0 → closed alpha / Normal monetization.
+**Stav (2026-12-06):** Cellar **M1.3 ON MAIN**. **Phase 2 Bandit** (#322) + **Phase 3 Mara** (#326) + **Mara→river** (#327) **DONE**. Corridor/Market/Crypt/Vault/River Open Intent shipped on nightly. **Owner stop:** no further location Open Intent expansion for coverage. Canonical next: **Alpha 1.0 Mini App chapter UI** → closed alpha / Normal monetization.
 
 Podporované formulace:
 

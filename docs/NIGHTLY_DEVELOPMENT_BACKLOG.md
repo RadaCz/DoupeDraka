@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47634078023](https://github.com/RadaCz/DoupeDraka/actions/runs/47634078023) @ `cc28baa` (all jobs success)  
+**Last fully green CI:** run [#47634990540](https://github.com/RadaCz/DoupeDraka/actions/runs/47634990540) @ `0cbdabc` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -15,12 +15,12 @@
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
 2. ~~NPC relationships + cross-location world continuity~~ Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **DONE** (`965d725`+, green via `e3366c0`)  
-3. ~~Location-scoped Open Intent~~ Corridor + Market + Crypt + Vault **DONE** @ `cc28baa`; **River shipping**; then Alpha UI honesty  
-4. Fantasy Mini App visual — Play **DONE** @ `91c2440`; Combat/Character **DONE** @ `7bc413b`; P2-1 polish remains  
-5. Alpha 1.0 — full chapter without API shortcuts  
+3. ~~Location-scoped Open Intent~~ Corridor + Market + Crypt + Vault + River **shipped**; **STOP further Open Intent room expansion** (owner 2026-12-06)  
+4. Fantasy Mini App visual — Play **DONE** @ `91c2440`; Combat/Character **DONE** @ `7bc413b`; chrome polish @ `0cbdabc` + Alpha Stage A readability  
+5. **MAIN — Alpha 1.0** — full chapter through Mini App UI without API shortcuts (Stage A shipping)  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
-**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`); Corridor Open Intent (`6ba5615`); Fantasy Combat/Character visual (`7bc413b`); Market Open Intent (`58e5815`); Crypt Open Intent (`c1b9c67`); Vault Open Intent (`cc28baa`).
+**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`); Corridor Open Intent (`6ba5615`); Fantasy Combat/Character visual (`7bc413b`); Market Open Intent (`58e5815`); Crypt Open Intent (`c1b9c67`); Vault Open Intent (`cc28baa`); River Open Intent (`9bcb0f6` — do not expand further rooms).
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.  
 Quality gates: tests ≠ game quality; green CI ≠ acceptance; API ≠ Mini App; Playwright ≠ Telegram WebView; docs ≠ product.
@@ -157,12 +157,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Cellar + Bandit skill + Mara talk done. **Crypt DONE** @ `c1b9c67`. **Vault DONE** @ `cc28baa` (CS free / EN abandon + echo-shard pytest). **River Open Intent shipping:** ferry inspect/secure/balance + echo shard / crypt travel (`river_open_intent.py`). |
-| **Missing player experience** | After River tip greens → Alpha chapter UI honesty / remaining visual polish (Shrine optional). |
+| **Current state** | Cellar + Bandit + Mara + Corridor + Market + Crypt + Vault + River shipped. **Owner stop:** no more location Open Intent modules for coverage. |
+| **Missing player experience** | Alpha chapter UI continuity (see P3-1), not more Open Intent rooms. |
 | **Dependencies** | P1-1 |
-| **Size** | M per location |
-| **Acceptance** | 4–5 distinct player intents → distinct engine outcomes or concrete clarifications; CS/EN paraphrases; clarification without mutation. Crypt: **Met** @ `c1b9c67`. Vault: **Met** @ `cc28baa`. River: local pytest + API E2E authored; **CI pending**. |
-| **Test layer** | Crypt: `tests/test_open_intent_crypt.py` + `crypt-open-intent.spec.ts`. Vault: `tests/test_open_intent_vault.py` + `vault-open-intent.spec.ts`. River: `tests/test_open_intent_river.py` + `river-open-intent.spec.ts` |
+| **Size** | — (frozen) |
+| **Acceptance** | Crypt **Met** @ `c1b9c67`; Vault **Met** @ `cc28baa`; River **Met** @ `9bcb0f6` / green tip `0cbdabc`. Further rooms: **out of scope**. |
+| **Test layer** | Existing per-location pytest + regression E2E only |
 
 ### P1-4 — Combat ↔ exploration continuity
 
@@ -256,12 +256,12 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Engine can complete chapter; full UI-only Bell Warden path historically flaky / helper-assisted. |
-| **Missing player experience** | Finish the adventure as a player: decisions matter, ending visible, reload mid-run safe. |
-| **Dependencies** | P1 Open Intent slices + P0 integrity + green CI |
-| **Size** | L |
-| **Acceptance** | Logged playtest: create → chapter end → consequences; no `__e2e` / engine teleport; fun/clarity notes. |
-| **Test layer** | Extended E2E where honest + human playtest |
+| **Current state** | **MAIN TASK.** `chapter-one-complete-ui` is the critical UI gate. **Stage A shipping:** real Mini App cellar free-text inspect + reload + 320/375/430 screenshots (`alpha-chapter-ui-stage-cellar.spec.ts`). |
+| **Missing player experience** | Continuous UI stages through Market → Bandit/Shrine decisions → Vault → Bell Warden → chapter complete with satisfying consequences; visual hierarchy polish along the path. |
+| **Dependencies** | Green tip CI; reuse existing resolvers only |
+| **Size** | L (chained UI stages) |
+| **Acceptance** | Logged playtest: create → chapter end → consequences; no `__e2e` / engine teleport; fun/clarity notes. Stage A: cellar inspect + reload **local PASS**. |
+| **Test layer** | `chapter-one-complete-ui.spec.ts` (critical) + `alpha-chapter-ui-stage-cellar.spec.ts` (regression) + human playtest |
 
 ### P3-2 — Closed alpha readiness pack
 
