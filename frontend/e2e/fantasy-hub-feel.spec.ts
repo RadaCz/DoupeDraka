@@ -63,6 +63,8 @@ for (const [index, width] of WIDTHS.entries()) {
     await expect(illustration).toBeVisible();
     await expect(illustration).toHaveAttribute('data-scene-kind', /cellar|default/);
     await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
+    await expect(page.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
+    await expect(page.getByTestId('journal-opening-beat')).toBeVisible();
     await expect(
       page.getByPlaceholder(/What will you do\? Describe it in your own words|Co uděláš\? Popiš to vlastními slovy/i),
     ).toBeVisible();

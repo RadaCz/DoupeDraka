@@ -2,7 +2,8 @@
 
 **Living brief.** Actionable fun/retention thesis for Closed Alpha RC.  
 **Not** a feature backlog and **not** permission to expand rooms/systems.  
-Code + `REPO_STATUS_CURRENT.md` + `NIGHTLY_DEVELOPMENT_STATE.md` beat this file.
+Code + `REPO_STATUS_CURRENT.md` + `NIGHTLY_DEVELOPMENT_STATE.md` beat this file.  
+**Core loop (owner one-pager):** [`CORE_LOOP.md`](CORE_LOOP.md) — actual verbs, verdict, stop-doing list.
 
 **Job:** beat chatbot RPGs by feeling like a real solo fantasy RPG in Telegram — agency, drama, continuity — in the first session and again tomorrow.
 

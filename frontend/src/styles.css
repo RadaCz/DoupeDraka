@@ -1625,33 +1625,35 @@ summary:focus-visible {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  /* Grid track already sizes this row; lock it so Play's flex column can allocate leftover. */
+  height: 100%;
+  max-height: 100%;
 }
 
+.screen.game-screen.text-first,
 .game-screen.text-first {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   display: flex;
   flex-direction: column;
   gap: 6px;
   width: min(calc(100% - 24px), 700px);
+  /* Override `.screen { min-height: 100% }` — percentage min-height + content-sized flex
+     left the story column stuck at its 80px floor (mobile-text-first storyShare ~0.13). */
+  height: auto;
+  max-height: 100%;
   min-height: 0;
   padding: 6px 0 8px;
   overflow: hidden;
 }
 
 .game-screen.text-first .game-play-story {
-  flex: 1 1 auto;
-  /* Usable narrative column when Scene opens; safe once Scene is capped on ≤430px widths. */
-  min-height: max(80px, 28dvh);
+  /* flex-basis 0 so leftover column height is claimed after scene/chips chrome. */
+  flex: 1 1 0%;
+  min-height: 80px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-/* Must follow the 28dvh floor — short phones cannot afford it (play-layout 320×568). */
-@media (max-height: 640px) and (max-width: 430px) {
-  .game-screen.text-first .game-play-story {
-    min-height: 80px;
-  }
+  align-self: stretch;
 }
 
 .game-screen.text-first .game-play-story .journal-scene {

@@ -885,6 +885,11 @@ const cs: Record<string, string> = {
   Complete: 'Hotovo',
   'In progress or not started': 'Probíhá nebo ještě nezačalo',
   'Your story has not begun yet.': 'Příběh ještě nezacal.',
+  'The tale begins': 'Příběh začíná',
+  'Your moves will be written here as the world answers.':
+    'Tvoje tahy se tady zapíšou, jakmile svět odpoví.',
+  'Act in your own words below — or tap a suggestion.':
+    'Jednej vlastními slovy dole — nebo klepni na návrh.',
   WORLD: 'SVĚT',
   HISTORY: 'HISTORIE',
   CAMPAIGN: 'KAMPAN',
@@ -1194,6 +1199,7 @@ const cs: Record<string, string> = {
   'The Bell Warden requires at least level {minLevel}. You are level {level}. Gain experience through fights and exploration before you challenge the boss in the pit.':
     'Strážce zvonu vyžaduje alespoň {minLevel}. úroveň. Jsi na úrovni {level}. Získej zkušenost v bojích a průzkumu, než v jámě vyzveš bosse.',
   'CURRENT OBJECTIVE': 'AKTUÁLNÍ CÍL',
+  'What next?': 'Co dál?',
   'Find out what happened to the shrine bell': 'Zjisti, co se stalo se chrámovým zvonem',
   'Further objectives unlock as you meet people along the way.': 'Další cíle se odemknou, až potkáš lidi na cestě.',
   'Locked — complete the shrine bell quest first.': 'Zamčeno — nejdřív dokonči úkol se zvonem u svatyně.',

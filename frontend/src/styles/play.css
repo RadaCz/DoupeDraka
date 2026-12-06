@@ -1,12 +1,27 @@
 /* Immersive text-first Play tab — fantasy stone/metal language */
 
-.app-shell.play-active .app-header {
-  display: none;
-}
-
+/*
+ * Keep the header as a zero-height grid item so `.main-content` stays on the
+ * `minmax(0,1fr)` track. `display:none` shifted main into the first `auto` row,
+ * collapsed `.bottom-nav` to 0px, and crushed the journal (mobile-text-first).
+ */
 .app-shell.play-active {
   padding-top: 0;
   background: var(--fantasy-wash, var(--tg-bg, #0d120e));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.app-shell.play-active .app-header {
+  display: block;
+  visibility: hidden;
+  overflow: hidden;
+  height: 0;
+  min-height: 0 !important;
+  max-height: 0;
+  margin: 0;
+  padding: 0 !important;
+  border: 0;
+  pointer-events: none;
 }
 
 .app-shell.play-active .main-content {
@@ -17,6 +32,7 @@
 }
 
 .app-shell.play-active .bottom-nav {
+  min-height: calc(56px + var(--safe-bottom, 0px));
   border-top-color: var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 35%, transparent));
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, #000) 0%, var(--fantasy-stone-0, #07090c) 100%);
@@ -35,6 +51,9 @@
   max-width: 720px;
   padding: 0 18px 4px;
   gap: 8px;
+  /* Keep Play column height under the shell; do not reintroduce `.screen` min-height fight. */
+  min-height: 0;
+  max-height: 100%;
 }
 
 .game-screen.play-fantasy-screen {
@@ -45,8 +64,9 @@
   position: sticky;
   top: 0;
   z-index: 6;
+  flex: 0 0 auto;
   margin: 0 -18px;
-  padding: calc(10px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 10px;
+  padding: calc(6px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 6px;
   border-bottom: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
   background:
     linear-gradient(
@@ -62,7 +82,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 8px;
+  gap: 4px;
 }
 
 .play-hero-row {
@@ -71,8 +91,90 @@
   grid-template-areas:
     'identity vitals'
     'location location';
-  gap: 8px 12px;
-  align-items: start;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+/* Telegram-sized CSS viewport (Playwright iPhone 13 = 390×664): one hero band. */
+@media (max-height: 720px) {
+  .play-hero-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'identity vitals location';
+    gap: 6px 8px;
+    align-items: center;
+  }
+
+  .play-hero-monogram {
+    width: 34px;
+    height: 34px;
+    font-size: 0.85rem;
+  }
+
+  .play-hero-name {
+    font-size: 0.92rem;
+  }
+
+  .play-hero-meta {
+    font-size: 0.65rem;
+  }
+
+  .play-hero-hp {
+    margin-top: 2px;
+  }
+
+  .game-screen.text-first .play-immersive-bar h1.play-location-badge {
+    justify-self: end;
+    max-width: 9.5rem;
+    padding: 4px 8px;
+    font-size: 0.62rem;
+    line-height: 1.2;
+  }
+
+  .play-scene-illustration {
+    height: 64px;
+  }
+
+  .play-scene-illustration-atmosphere {
+    display: none;
+  }
+
+  .adventure-scene-context {
+    padding: 5px 7px;
+  }
+
+  .adventure-scene-context.is-collapsed {
+    max-height: 64px;
+  }
+
+  .adventure-scene-thumb {
+    width: 32px;
+    height: 32px;
+  }
+
+  .adventure-scene-objective-compact {
+    margin-top: 2px;
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+
+  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip {
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+
+  .composer-field-immersive {
+    min-height: 44px;
+  }
+
+  .composer-field-immersive input {
+    padding: 8px 6px 8px 2px;
+    font-size: 15px;
+  }
+
+  .action-composer-immersive {
+    gap: 6px;
+  }
 }
 
 .play-hero-identity {
@@ -269,7 +371,7 @@
 .play-scene-illustration {
   position: relative;
   flex: 0 0 auto;
-  height: clamp(112px, 28vw, 168px);
+  height: clamp(88px, 16vh, 128px);
   margin: 0;
   overflow: hidden;
   border: 1.5px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 42%, transparent));
@@ -281,9 +383,9 @@
 }
 
 /* Tall phones can afford a more cinematic place band. */
-@media (min-height: 740px) and (min-width: 361px) {
+@media (min-height: 800px) and (min-width: 361px) {
   .play-scene-illustration {
-    height: clamp(140px, 32vw, 196px);
+    height: clamp(120px, 22vh, 168px);
   }
 }
 
@@ -485,13 +587,20 @@
   font-size: 0.82rem;
 }
 
+@media (max-height: 720px) {
+  /* Prefer journal share over coaching chrome on Telegram-sized viewports. */
+  .play-immersive-bar .play-coaching-strip {
+    display: none;
+  }
+}
+
 @media (max-height: 640px) {
   .play-immersive-bar {
-    padding-bottom: 6px;
+    padding-bottom: 4px;
   }
 
   .play-immersive-bar .play-coaching-strip {
-    padding-top: 4px;
+    display: none;
   }
 
   .play-hero-monogram {
@@ -584,6 +693,12 @@
   .adventure-scene-status-row {
     display: none;
   }
+
+  .adventure-scene-objective-compact {
+    margin-top: 4px;
+    padding: 5px 6px;
+    font-size: 11px;
+  }
 }
 
 .play-coaching-text,
@@ -649,11 +764,11 @@
 
 /* Collapsed stays compact but scrollable; open keeps room for journal ≥80px. */
 .adventure-scene-context.is-collapsed {
-  max-height: min(36dvh, 200px);
+  max-height: min(22dvh, 120px);
 }
 
 .adventure-scene-context.is-open {
-  max-height: min(34dvh, 220px);
+  max-height: min(30dvh, 180px);
 }
 
 .adventure-scene-context .eyebrow {
@@ -724,6 +839,58 @@
   color: var(--fantasy-parchment-muted, #5a4632);
   font: 600 10px/1.3 var(--font-ui, Manrope, system-ui, sans-serif);
   letter-spacing: 0.02em;
+}
+
+.adventure-scene-objective-compact {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  margin: 8px 0 0;
+  padding: 7px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #fff 22%, transparent);
+  border: 1px solid color-mix(in srgb, #5a3f24 22%, transparent);
+  color: var(--fantasy-parchment-ink, #2a1f14);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+
+.journal-opening-beat {
+  margin: 0 2px 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c4a15a) 28%, transparent);
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, #1a2418 88%, #000),
+      color-mix(in srgb, #10160f 92%, #000)
+    );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+}
+
+.journal-opening-beat .eyebrow {
+  margin: 0 0 4px;
+  color: color-mix(in srgb, var(--fantasy-gold, #c4a15a) 82%, #fff);
+  letter-spacing: 0.08em;
+}
+
+.journal-opening-prose {
+  margin: 0;
+  color: color-mix(in srgb, #f3ead7 88%, #fff);
+  font: 400 14px/1.45 var(--font-story, "Cormorant Garamond", Georgia, serif);
+}
+
+.journal-opening-invite {
+  margin: 8px 0 0;
+  color: color-mix(in srgb, #d7c7a4 70%, transparent);
+  font: 500 11.5px/1.35 var(--font-ui, Manrope, system-ui, sans-serif);
+}
+
+.adventure-scene-objective-compact .adventure-scene-status-glyph {
+  color: color-mix(in srgb, #7a5a18 70%, #000);
 }
 
 .adventure-scene-status-row {
@@ -912,15 +1079,15 @@
 
   /* Tall phones (e.g. 390×844) skip the max-height:640 block — still cap Scene. */
   .adventure-scene-context.is-collapsed {
-    max-height: min(28dvh, 160px);
+    max-height: min(22dvh, 132px);
   }
 
   .adventure-scene-context.is-open {
-    max-height: min(24dvh, 140px);
+    max-height: min(26dvh, 150px);
   }
 
   .play-scene-illustration {
-    height: 88px;
+    height: clamp(84px, 14vh, 112px);
   }
 
   .play-scene-silhouette {
@@ -984,9 +1151,9 @@
     max-width: none;
     white-space: nowrap;
     line-height: 1.3;
-    min-height: 52px;
-    padding: 12px 16px;
-    font-size: 0.92rem;
+    min-height: 46px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
   }
 }
 
@@ -1026,30 +1193,60 @@
     display: none;
   }
 
+  .adventure-scene-objective-compact {
+    margin-top: 2px;
+    padding: 4px 6px;
+    font-size: 10.5px;
+    line-height: 1.3;
+  }
+
+  .adventure-scene-head {
+    gap: 4px;
+  }
+
+  .adventure-scene-place {
+    font-size: 12px;
+  }
+
   .adventure-scene-toggle {
     padding: 3px 6px;
     font-size: 9px;
-    min-height: 32px;
+    min-height: 28px;
+  }
+
+  .journal-opening-beat {
+    margin: 0;
+    padding: 6px 8px;
+  }
+
+  .journal-opening-prose {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .journal-opening-invite {
+    margin-top: 4px;
+    font-size: 10.5px;
   }
 
   .composer-field-immersive {
-    min-height: 44px;
+    min-height: 40px;
   }
 
   .composer-field-immersive input {
-    padding: 8px 6px 8px 2px;
+    padding: 6px 6px 6px 2px;
     font-size: 14px;
   }
 
   .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip {
-    min-height: 40px;
-    padding: 6px 10px;
-    font-size: 0.82rem;
-    gap: 5px;
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    gap: 4px;
   }
 
   .action-composer-immersive {
-    padding-bottom: calc(4px + var(--app-safe-bottom, var(--tg-safe-bottom, 0px)));
+    padding-bottom: calc(2px + var(--app-safe-bottom, var(--tg-safe-bottom, 0px)));
   }
 
   .game-screen.text-first .action-composer-wrap {
@@ -1089,6 +1286,117 @@
   .adventure-scene-npc,
   .adventure-scene-object {
     flex-wrap: wrap;
+  }
+}
+
+/*
+ * LAST Play responsive budget — must follow ≤430 / short-phone blocks.
+ * Playwright iPhone 13 CSS viewport is 390×664; journal must clear >180px / 25%.
+ */
+@media (max-height: 720px) and (max-width: 430px) {
+  .play-immersive-bar {
+    padding-top: calc(2px + var(--app-safe-top, env(safe-area-inset-top, 0px)));
+    padding-bottom: 2px;
+  }
+
+  .play-immersive-bar-inner {
+    gap: 2px;
+  }
+
+  .play-hero-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'identity vitals location';
+    gap: 4px 6px;
+  }
+
+  .play-hero-identity {
+    align-items: center;
+    gap: 8px;
+  }
+
+  .play-scene-illustration {
+    height: 44px;
+  }
+
+  .play-scene-illustration-copy {
+    padding: 8px 8px 2px;
+  }
+
+  .play-scene-illustration-atmosphere {
+    display: none;
+  }
+
+  .adventure-scene-context {
+    padding: 3px 6px;
+  }
+
+  .adventure-scene-context.is-collapsed {
+    max-height: 48px;
+  }
+
+  .adventure-scene-context.is-open {
+    max-height: min(28dvh, 140px);
+  }
+
+  .adventure-scene-thumb,
+  .adventure-scene-status-row,
+  .adventure-scene-toggle {
+    display: none;
+  }
+
+  .adventure-scene-objective-compact {
+    margin-top: 0;
+    padding: 2px 5px;
+    font-size: 10px;
+  }
+
+  .game-screen.text-first {
+    gap: 4px;
+    padding-bottom: 2px;
+  }
+
+  .game-screen.text-first .action-composer-wrap {
+    padding-top: 0;
+    padding-bottom: calc(2px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+  }
+
+  .action-composer-immersive {
+    gap: 4px;
+    padding-bottom: calc(2px + var(--app-safe-bottom, var(--tg-safe-bottom, 0px)));
+  }
+
+  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+
+  .composer-field-immersive {
+    min-height: 40px;
+  }
+
+  .composer-field-immersive input {
+    padding: 6px 6px 6px 2px;
+    font-size: 15px;
+  }
+
+  .composer-menu-toggle {
+    width: 36px;
+    min-height: 36px;
+    margin: 2px 0;
+  }
+
+  .composer-send-immersive,
+  .play-fantasy-screen .composer-send-immersive {
+    width: 36px;
+    height: 36px;
+    margin: 2px 2px 2px 0;
+  }
+
+  .game-screen.text-first .game-play-story {
+    flex: 1 1 0%;
+    min-height: 80px;
   }
 }
 
@@ -1385,9 +1693,9 @@
   line-height: 1.3;
   text-align: left;
   height: auto;
-  min-height: 52px;
-  padding: 12px 16px;
-  font: 650 0.95rem/1.3 var(--font-ui, Manrope, system-ui, sans-serif);
+  min-height: 48px;
+  padding: 10px 14px;
+  font: 650 0.92rem/1.3 var(--font-ui, Manrope, system-ui, sans-serif);
 }
 
 .play-fantasy-screen .suggested-chip-glyph {
@@ -3017,5 +3325,165 @@
 
 .inventory-fantasy-detail p {
   color: color-mix(in srgb, var(--fantasy-parchment-ink, #2a1f14) 82%, #5a4632);
+}
+
+/* Survey/explore fallback chip — available, not the hero verb. */
+.play-fantasy-screen .suggested-actions-row button.suggested-chip-fallback {
+  opacity: 0.72;
+  border-style: dashed;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+}
+
+/*
+ * FINAL cascade: Telegram-sized CSS viewports (iPhone 13 Playwright = 390×664).
+ * Earlier ≤430 width rules inflate illustration/scene; this block must win so the
+ * journal column can claim >25% (mobile-text-first) while keeping one visible goal.
+ */
+@media (max-height: 720px) {
+  .play-immersive-bar {
+    padding-top: calc(4px + var(--app-safe-top, env(safe-area-inset-top, 0px)));
+    padding-bottom: 4px;
+  }
+
+  .play-immersive-bar-inner {
+    gap: 2px;
+  }
+
+  .play-hero-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'identity vitals location';
+    gap: 4px 6px;
+    align-items: center;
+  }
+
+  .play-hero-monogram {
+    width: 32px;
+    height: 32px;
+    font-size: 0.8rem;
+  }
+
+  .play-hero-name {
+    font-size: 0.88rem;
+  }
+
+  .play-hero-meta {
+    font-size: 0.62rem;
+  }
+
+  .play-hero-hp {
+    margin-top: 0;
+  }
+
+  .play-immersive-bar .play-coaching-strip,
+  .play-quest-strip {
+    display: none !important;
+  }
+
+  .game-screen.text-first .play-immersive-bar h1.play-location-badge {
+    justify-self: end;
+    max-width: 8.5rem;
+    padding: 3px 7px;
+    font-size: 0.58rem;
+    line-height: 1.15;
+  }
+
+  .play-scene-illustration {
+    height: 52px !important;
+  }
+
+  .play-scene-illustration-atmosphere,
+  .play-scene-illustration-caption {
+    display: none !important;
+  }
+
+  .adventure-scene-context {
+    padding: 4px 6px !important;
+    overflow: hidden;
+  }
+
+  .adventure-scene-context.is-collapsed {
+    max-height: 68px !important;
+  }
+
+  .adventure-scene-context.is-open {
+    max-height: min(28dvh, 140px) !important;
+  }
+
+  .adventure-scene-thumb,
+  .adventure-scene-status-row,
+  .adventure-scene-summary-line {
+    display: none !important;
+  }
+
+  .adventure-scene-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+
+  .adventure-scene-place {
+    font-size: 12px;
+  }
+
+  .adventure-scene-toggle {
+    padding: 2px 6px;
+    font-size: 9px;
+    min-height: 28px;
+  }
+
+.adventure-scene-objective-compact {
+  margin-top: 2px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+  .adventure-scene-objective-kicker {
+    display: inline;
+    margin-right: 0.35em;
+    color: color-mix(in srgb, var(--fantasy-parchment-muted, #5a4632) 88%, #000);
+    font-size: 0.92em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .game-screen.text-first {
+    gap: 4px;
+    padding-bottom: 2px;
+  }
+
+  .game-screen.text-first .action-composer-wrap {
+    padding-top: 2px;
+    padding-bottom: calc(2px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+    gap: 4px;
+  }
+
+  .action-composer-immersive {
+    gap: 4px;
+    padding-bottom: calc(2px + var(--app-safe-bottom, var(--tg-safe-bottom, 0px)));
+  }
+
+  .composer-field-immersive {
+    min-height: 42px;
+  }
+
+  .composer-field-immersive input {
+    padding: 8px 6px 8px 2px;
+    font-size: 15px;
+  }
+
+  .composer-send-immersive,
+  .play-fantasy-screen .composer-send-immersive {
+    width: 40px;
+    height: 40px;
+  }
+
+  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip {
+    min-height: 40px;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+  }
 }
 

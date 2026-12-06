@@ -181,7 +181,7 @@ export function AdventureSceneContext({
   const riskSummary = view.risks[0]?.summary ?? null;
   const rawFact = view.extraFacts[0] || (focalObject && !atmosphereOnIllustration ? view.atmosphere : null) || null;
   const factSummary = rawFact && !(atmosphereOnIllustration && rawFact === view.atmosphere) ? rawFact : null;
-  const hasStatusRow = Boolean(riskSummary || view.objective || factSummary);
+  const hasSecondaryStatus = Boolean(riskSummary || factSummary);
 
   return (
     <aside
@@ -213,18 +213,26 @@ export function AdventureSceneContext({
         </button>
       </div>
 
-      {hasStatusRow ? (
+      {view.objective ? (
+        <section
+          className="adventure-scene-objective-compact"
+          aria-label={t('CURRENT OBJECTIVE')}
+          data-testid="adventure-scene-objective"
+          data-what-next="true"
+        >
+          <span className="adventure-scene-status-glyph" aria-hidden="true">◎</span>
+          <span className="adventure-scene-objective-label">
+            <span className="adventure-scene-objective-kicker">{t('What next?')}</span>
+            {t(view.objective.label)}
+          </span>
+        </section>
+      ) : null}
+      {hasSecondaryStatus ? (
         <ul className="adventure-scene-status-row" aria-label={t('Scene')}>
           {riskSummary ? (
             <li className="adventure-scene-status adventure-scene-status-risk">
               <span className="adventure-scene-status-glyph" aria-hidden="true">⚠</span>
               <span>{localizeFact(riskSummary, locale, t)}</span>
-            </li>
-          ) : null}
-          {view.objective ? (
-            <li className="adventure-scene-status adventure-scene-status-objective">
-              <span className="adventure-scene-status-glyph" aria-hidden="true">◎</span>
-              <span>{t(view.objective.label)}</span>
             </li>
           ) : null}
           {factSummary ? (

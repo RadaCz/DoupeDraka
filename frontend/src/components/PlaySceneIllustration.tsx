@@ -149,12 +149,14 @@ export function PlaySceneIllustration({
       <SceneSilhouette kind={kind} />
       <div className="play-scene-illustration-vignette" aria-hidden="true" />
       <div className="play-scene-illustration-copy">
-        <p className="play-scene-illustration-caption">{place}</p>
+        {/* Location already lives in the chrome badge — avoid triple place-name stacking. */}
         {atmosphere ? (
           <p className="play-scene-illustration-atmosphere" data-testid="play-scene-atmosphere">
             {atmosphere}
           </p>
-        ) : null}
+        ) : (
+          <p className="play-scene-illustration-caption">{place}</p>
+        )}
       </div>
     </div>
   );

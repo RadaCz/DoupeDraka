@@ -20,6 +20,21 @@ import { visibleQuestTimeline } from '../questProgress';
 import { DAMAGE_TARGET_SPELLS } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { displaySpellName } from '../spells/spellDisplay';
+/** First-visit journal beat when Scene parchment owns place chrome — fills the void without repeating atmosphere. */
+function JournalOpeningBeat() {
+  const { t } = useI18n();
+  return (
+    <article className="journal-opening-beat" data-testid="journal-opening-beat">
+      <p className="eyebrow">{t('The tale begins')}</p>
+      <p className="journal-opening-prose">
+        {t('Your moves will be written here as the world answers.')}
+      </p>
+      <p className="journal-opening-invite">
+        {t('Act in your own words below — or tap a suggestion.')}
+      </p>
+    </article>
+  );
+}
 
 export interface ActionOutcomeFeedback {
   status: 'rejected' | 'clarification' | 'narrative_only';
@@ -365,7 +380,9 @@ export function PlayJournal({
               <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
               {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
             </>
-          ) : null}
+          ) : (
+            <JournalOpeningBeat />
+          )}
           <div className="journal-first-visit-spacer" aria-hidden="true" />
         </div>
       ) : (
@@ -474,6 +491,16 @@ function isTravelChip(chip: { key: string; action?: string; run?: string; label:
   return hay.includes('travel') || chip.run === 'map' || hay.startsWith('cest');
 }
 
+/** Generic d6 survey/explore — keep as fallback, never lead the chip row. */
+function isGenericExploreChip(chip: { key: string; action?: string; label: string }): boolean {
+  const key = chip.key.toLowerCase();
+  const action = (chip.action ?? '').toLowerCase();
+  if (key === 'explore' || key === 'explore.survey' || key.startsWith('explore.')) return true;
+  if (action === 'explore' || action.startsWith('search the area') || action.startsWith('survey')) return true;
+  const label = chip.label.toLowerCase();
+  return label === 'survey the area' || label === 'prozkoumat okolí';
+}
+
 export function ActionComposer(props: PlayScreenProps) {
   const {
     character, events, spells, locations, busy, error, onAction, onOpenMap, onOpenSheet,
@@ -494,13 +521,20 @@ export function ActionComposer(props: PlayScreenProps) {
     .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name));
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
   const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
-  // Keep travel available but never lead the row — local scene verbs should feel primary.
-  const chips = [...chipsRaw].sort((left, right) => {
-    const leftTravel = isTravelChip(left);
-    const rightTravel = isTravelChip(right);
-    if (leftTravel === rightTravel) return 0;
-    return leftTravel ? 1 : -1;
+  // Local scene verbs first; travel next; generic survey/explore last (CORE_LOOP fallback only).
+  const chipsSorted = [...chipsRaw].sort((left, right) => {
+    const leftExplore = isGenericExploreChip(left) ? 1 : 0;
+    const rightExplore = isGenericExploreChip(right) ? 1 : 0;
+    if (leftExplore !== rightExplore) return leftExplore - rightExplore;
+    const leftTravel = isTravelChip(left) ? 1 : 0;
+    const rightTravel = isTravelChip(right) ? 1 : 0;
+    if (leftTravel !== rightTravel) return leftTravel - rightTravel;
+    return 0;
   });
+  // Prefer up to 3 distinct-outcome chips; allow one survey fallback if nothing else remains.
+  const focusedChips = chipsSorted.filter(chip => !isGenericExploreChip(chip));
+  const exploreFallback = chipsSorted.filter(isGenericExploreChip).slice(0, 1);
+  const chips = (focusedChips.length > 0 ? [...focusedChips.slice(0, 3), ...exploreFallback] : exploreFallback).slice(0, 4);
   const primaryChip = primaryPlayChipKey(
     character,
     events,
@@ -591,29 +625,6 @@ export function ActionComposer(props: PlayScreenProps) {
           )}
         </div>
       )}
-      {chips.length > 0 && (
-        <div className="suggested-actions-scroll">
-          <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {chips.map(chip => (
-              <button
-                type="button"
-                key={chip.key}
-                data-interaction-id={chip.key}
-                data-action={chip.action ?? ''}
-                title={chip.action ? t(chip.action) : undefined}
-                className={`suggested-chip${chip.key === primaryChip ? ' suggested-chip-primary' : ''}`}
-                disabled={busy}
-                onClick={() => handleChip(chip)}
-              >
-                <span className="suggested-chip-glyph" aria-hidden="true">
-                  {chipGlyph(chip.key, chip.label)}
-                </span>
-                <span className="suggested-chip-label">{t(chip.label)}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
       <form className="composer-input-shell composer-input-immersive" onSubmit={handleSubmit}>
         <div className="composer-field composer-field-immersive">
           <button
@@ -658,6 +669,29 @@ export function ActionComposer(props: PlayScreenProps) {
           </button>
         </div>
       </form>
+      {chips.length > 0 && (
+        <div className="suggested-actions-scroll">
+          <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
+            {chips.map(chip => (
+              <button
+                type="button"
+                key={chip.key}
+                data-interaction-id={chip.key}
+                data-action={chip.action ?? ''}
+                title={chip.action ? t(chip.action) : undefined}
+                className={`suggested-chip${chip.key === primaryChip ? ' suggested-chip-primary' : ''}${isGenericExploreChip(chip) ? ' suggested-chip-fallback' : ''}`}
+                disabled={busy}
+                onClick={() => handleChip(chip)}
+              >
+                <span className="suggested-chip-glyph" aria-hidden="true">
+                  {chipGlyph(chip.key, chip.label)}
+                </span>
+                <span className="suggested-chip-label">{t(chip.label)}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {actionMenuOpen && (
         <>
           <button type="button" className="composer-sheet-backdrop" aria-label={t('Close')} onClick={closeActionMenu} />
