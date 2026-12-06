@@ -94,7 +94,7 @@ A **read-only** hygiene / contradiction audit was delivered **2026-12-06** for R
 
 ## 6) Hybrid combat model (proposal) — 2026-12-06 call
 
-**Status:** Design proposal from the **2026-12-06 owner call**. **Not implemented** — awaiting Rada review. Do not ship combat UI from this section alone.
+**Status:** **REJECTED** by Rada on **2026-12-06**. Design proposal from the **2026-12-06 owner call**. **Not implemented** — do not ship combat UI from this section alone.
 
 **Concept:** Combine **Heroes of Might and Magic III–style positioning** (distance, reach, engage vs shoot from range) with the **existing card-based action model**.
 
