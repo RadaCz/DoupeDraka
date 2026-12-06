@@ -7,13 +7,13 @@
 | Field | Value |
 |-------|--------|
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
-| **Git `main` HEAD** | `b1f8fe8` — **PR #51 merge**: Complete RPG Experience #1 (Cellar scene-dominant) + CI repairs |
-| **Merge-commit CI** | [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) — **GREEN** 10/10 (tip `07cdf2d`) |
-| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Cellar painted WebP on nightly (tip CI pending); `main` still PR #51 scene-dominant |
+| **Git `main` HEAD** | `ba247ab` — **PR #52 merge**: Play world-stage Hra composition + E2E migration |
+| **Merge-commit CI** | [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) — **GREEN** (main @ `ba247ab`) |
+| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — synced to `ba247ab`; Caldus chapter-end path echoes pending tip CI |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
-| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `b1f8fe8`. |
+| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `ba247ab`. |
 | **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) — smoke checklist in `CLOSED_ALPHA_PLAYTEST_NOTES.md` / `TELEGRAM_PHONE_QA.md` |
 | **Player playtest** | **CONDITIONAL** — merge CI green; invites still need WebView + Railway SHA |
 | **Normal provider / billing smoke** | **NOT TESTED** on production-like hosting |

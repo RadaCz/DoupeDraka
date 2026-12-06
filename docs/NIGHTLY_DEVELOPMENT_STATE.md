@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `07cdf2d` — tip before PR #51; later tips pending CI (`6918c87` plate, Play redesign next) |
-| **Last green CI run (nightly tip)** | [#47667480855](https://github.com/RadaCz/DoupeDraka/actions/runs/47667480855) — `success` @ `07cdf2d` |
+| **Last verified green commit** | `ba247ab` — sync `main` → nightly after PR #52 (Play world-stage + E2E migration); CI [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) **GREEN** |
+| **Last green CI run (nightly tip)** | [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) — `success` @ `ba247ab` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Complete Play screen redesign (Hra world stage — local E2E green; tip CI pending) |
-| **Current in-progress task** | Wait tip CI for Play redesign; **do not** paint next locations until composition judged |
+| **Last completed nightly task** | Step A: fast-forward nightly to `origin/main` (`ba247ab` / PR #52). Step B in flight: Caldus chapter-end moral-path echoes |
+| **Current in-progress task** | Push Caldus ending-path echoes; await tip CI (do not paint next locations; do not redesign Play) |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -19,7 +19,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 1. **STOP** new game systems, locations, Open Intent modules, parallel infra.
 2. Goal: get **existing** Chapter One safely in front of first real players.
-3. PR #51 merged to **`main` as `b1f8fe8`**. Agent work remains on `agent/nightly-development` only (no auto-deploy).
+3. PR #52 merged to **`main` as `ba247ab`** (Play world-stage + E2E migration). Agent work remains on `agent/nightly-development` only (no auto-deploy).
 
 ### What a player can do now (Mini App, CI-verified)
 
@@ -28,19 +28,20 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 3. Bandit refuse → ledger → vault descent → Bell Warden → chapter complete → reload → tell Caldus (Stage C).
 4. On Overview at 0 HP: clear setback banner + Continue to revive (not “chapter over”).
 5. Free text CS/EN on supported intents; engine owns outcomes; Lite free.
+6. **Pending tip CI:** Caldus’s Warden report + Scene Context echo altar / bandit / captive / ledger-hush path (not a generic coda).
 
 ### Verification honesty
 
 | Layer | Status |
 |-------|--------|
-| **`origin/main` HEAD** | `b1f8fe8` — Merge PR #51 (Complete RPG Experience #1 + CI repairs) |
-| **Merge-commit CI @ `b1f8fe8` / tip `07cdf2d`** | **GREEN** — [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) all **10** jobs |
-| Nightly tip CI @ `07cdf2d` | **GREEN** — [#47667480855](https://github.com/RadaCz/DoupeDraka/actions/runs/47667480855) |
+| **`origin/main` HEAD** | `ba247ab` — Merge PR #52 (Play world-stage Hra + E2E migration) |
+| **Merge-commit CI @ `ba247ab`** | **GREEN** — [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) (main push) |
+| Nightly tip CI @ `ba247ab` | **GREEN** — [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) |
 | Cellar painted plate screenshots | `docs/pr-screenshots/play-composition/` (refreshed) + provenance `design/location-art/` |
 | Physical Telegram WebView | **NOT TESTED** |
-| Railway runtime SHA | **NOT VERIFIED** — confirm equals `b1f8fe8` / tip before invites |
+| Railway runtime SHA | **NOT VERIFIED** — confirm equals `ba247ab` / tip before invites |
 | Closed human playtest | Invites **CONDITIONAL** on WebView + Railway SHA |
-| Next Complete Experience | **Judge Cellar XP first** — prefer human WebView/Railway; else Mara/Caldus/Nib consequence **or** Corridor plate (owner pick) |
+| Next Complete Experience | After Caldus ending echoes tip CI: human WebView/Railway, or next NPC aftermath (Mara post-chapter / captive felt earlier) |
 
 ## Canonical product order
 

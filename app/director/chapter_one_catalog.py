@@ -1084,8 +1084,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "The Vault of Echoes stands open through the Sunken Corridor — "
                 "prepare before the Bell Warden's Pit."
             )
-        if flags.get("mc_respected_altar") and not flags.get("chapter_one_complete"):
-            if flags.get("mc_altar_favor_claimed"):
+        if flags.get("mc_respected_altar"):
+            if flags.get("caldus_warden_victory_reported"):
+                facts.append(
+                    "Caldus thanked you again for leaving the altar offering untouched through the chapter's end."
+                )
+            elif flags.get("chapter_one_complete"):
+                facts.append(
+                    "Your respect for the altar still steadies the shrine as Caldus waits for your Warden report."
+                )
+            elif flags.get("mc_altar_favor_claimed"):
                 facts.append(
                     "Caldus knows Nib already paid pilgrim charity for the offering you left untouched."
                 )
@@ -1094,8 +1102,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "Leaving the pilgrims' offering untouched earns Caldus's trust — "
                     "claim pilgrim charity at Nib's market stall."
                 )
-        elif flags.get("mc_took_altar_gold") and not flags.get("chapter_one_complete"):
-            if flags.get("mc_altar_coins_washed"):
+        elif flags.get("mc_took_altar_gold"):
+            if flags.get("caldus_warden_victory_reported"):
+                facts.append(
+                    "Caldus still feels the colder offering bowl even after hearing the Warden fell."
+                )
+            elif flags.get("chapter_one_complete"):
+                facts.append(
+                    "The lighter altar still troubles Caldus while he waits to hear how the Warden fell."
+                )
+            elif flags.get("mc_altar_coins_washed"):
                 facts.append(
                     "Caldus still feels the lighter altar, though Nib washed the pilgrim marks from your coin."
                 )
@@ -1103,26 +1119,54 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Pilgrim-marked coin from the cracked altar will draw heat at Nib's stall until washed."
                 )
-        if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
-            facts.append(
-                "Caldus has heard that you spared a wounded bandit — mercy that will sour Nib's prices at the market."
-            )
-            if flags.get("mc_bandit_slip_pressed"):
+        if flags.get("mc_helped_bandit"):
+            if flags.get("caldus_warden_victory_reported"):
+                facts.append(
+                    "Caldus weighed your mercy toward the wounded bandit when you told him the Warden fell."
+                )
+            elif flags.get("chapter_one_complete"):
+                facts.append(
+                    "Caldus still waits to weigh your bandit-camp mercy against the Warden's fall."
+                )
+            else:
+                facts.append(
+                    "Caldus has heard that you spared a wounded bandit — mercy that will sour Nib's prices at the market."
+                )
+            if flags.get("mc_bandit_slip_pressed") and not flags.get("chapter_one_complete"):
                 facts.append(
                     "Caldus nods at the green hand proof you wrung from Nib with the runner's packing slip."
                 )
-            elif flags.get("mc_bandit_runner_cache_found"):
+            elif flags.get("mc_bandit_runner_cache_found") and not flags.get("chapter_one_complete"):
                 facts.append(
                     "Caldus expects you to press Nib with the runner's packing slip before the rumor cools."
                 )
-        elif flags.get("mc_refused_bandit") and not flags.get("chapter_one_complete"):
-            facts.append(
-                "Caldus has heard you refused a wounded bandit — hard justice that still left a debt trail to Nib."
-            )
-            if flags.get("mc_bandit_refuse_iou_collected"):
+        elif flags.get("mc_refused_bandit"):
+            if flags.get("caldus_warden_victory_reported"):
+                facts.append(
+                    "Caldus weighed your hard justice toward the wounded bandit when you reported the Warden's fall."
+                )
+            elif flags.get("chapter_one_complete"):
+                facts.append(
+                    "Caldus still waits to weigh your bandit-camp hard justice against the Warden's fall."
+                )
+            else:
+                facts.append(
+                    "Caldus has heard you refused a wounded bandit — hard justice that still left a debt trail to Nib."
+                )
+            if flags.get("mc_bandit_refuse_iou_collected") and not flags.get(
+                "caldus_warden_victory_reported"
+            ):
                 facts.append(
                     "Word reached him that Nib paid hush gold for a bloodstained IOU from that refusal."
                 )
+        if flags.get("mc_freed_prisoner") and flags.get("caldus_warden_victory_reported"):
+            facts.append(
+                "Caldus praised freeing the Vault scribe — mercy that blunted the Warden's first reaction."
+            )
+        elif flags.get("mc_abandoned_prisoner") and flags.get("caldus_warden_victory_reported"):
+            facts.append(
+                "Caldus noted you left the Vault prisoner chained — guilt that still stains that stone."
+            )
         if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
             facts.append(
                 "Caldus keeps the bandit ledger nearby — he has already coached you on resisting the Bell Chorus."

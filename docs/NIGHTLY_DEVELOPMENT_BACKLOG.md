@@ -147,12 +147,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara→river **DONE**. Dialogue echo @ `239ea4d` **DONE**. Bandit help/refuse aftermath **DONE** @ `39500c1`. Altar Market aftermath **DONE** (`965d725`+, tip green via `e3366c0`). |
-| **Missing player experience** | Optional further chains (ledger hush echoed at Shrine beyond chips; vault captive payoffs felt earlier). |
+| **Current state** | Mara→river **DONE**. Dialogue echo @ `239ea4d` **DONE**. Bandit help/refuse aftermath **DONE** @ `39500c1`. Altar Market aftermath **DONE** (`965d725`+, tip green via `e3366c0`). **In flight:** Caldus chapter-end report weaves altar/bandit/captive/ledger-hush path echoes + Scene Context (await tip CI). |
+| **Missing player experience** | Optional further chains (vault captive payoffs felt *before* the Pit; Mara post-chapter coda). |
 | **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | Bandit help/refuse: **Met**. Altar respect/take Market payoffs: **Met** (green tip includes `965d725` + repair). |
-| **Test layer** | Bandit: `tests/test_bandit_moral_aftermath_branches.py` + `bandit-moral-aftermath-ui-playpass.spec.ts`. Altar: `tests/test_altar_moral_aftermath_branches.py` + `altar-moral-aftermath-ui-playpass.spec.ts` |
+| **Acceptance** | Bandit help/refuse: **Met**. Altar respect/take Market payoffs: **Met**. Caldus ending path echoes: local pytest + Stage C asserts; tip CI pending. |
+| **Test layer** | Bandit/altar playpasses as before. Ending: `tests/test_chapter_one_aftermath.py` + `alpha-chapter-ui-stage-finale.spec.ts` |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 

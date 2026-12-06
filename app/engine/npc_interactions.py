@@ -48,6 +48,7 @@ def _caldus_altar_tone(flags: dict[str, bool]) -> str:
 
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
     """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
+    # Chapter-end report weaves these beats via `_caldus_chapter_path_echoes` instead.
     if flags.get("chapter_one_complete"):
         return ""
     if flags.get("mc_helped_bandit"):
@@ -67,7 +68,66 @@ def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
             "Caldus has heard you refused a wounded bandit — hard justice that still left a debt trail to Nib."
         )
     return ""
-    return ""
+
+
+def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
+    """Moral/path lines woven into Caldus's chapter-end Warden report (existing flags only)."""
+    lines: list[str] = []
+
+    if flags.get("mc_respected_altar"):
+        lines.append(
+            "He thanks you again for leaving the altar offering untouched — that respect steadied the shrine through the fight."
+        )
+    elif flags.get("mc_took_altar_gold"):
+        lines.append(
+            "He does not scold you for the empty offering bowl, but the coldness there still troubles him."
+        )
+
+    if flags.get("mc_helped_bandit"):
+        if flags.get("mc_bandit_slip_pressed"):
+            lines.append(
+                "He weighs the green-hand proof you wrung from Nib after sparing that wounded runner — mercy with teeth."
+            )
+        else:
+            lines.append(
+                "He has not forgotten you spared a wounded bandit before the Vault — mercy that still ripples at the market."
+            )
+    elif flags.get("mc_refused_bandit"):
+        if flags.get("mc_bandit_refuse_iou_collected"):
+            lines.append(
+                "He notes Nib's hush gold for the IOU after you refused the wounded runner — hard justice with a paper trail."
+            )
+        else:
+            lines.append(
+                "He has not forgotten you refused a wounded bandit — hard justice that still left a debt trail to Nib."
+            )
+
+    if flags.get("mc_freed_prisoner"):
+        lines.append(
+            "When you mention freeing the chained scribe in the Vault, he smiles — "
+            "that mercy, he says, bought you a breath against the Warden's first strike."
+        )
+    elif flags.get("mc_abandoned_prisoner"):
+        lines.append(
+            "When you admit leaving the chained prisoner, his face hardens — "
+            "guilt, he warns, still stains the vault stone."
+        )
+
+    if flags.get("nib_ledger_bargain_gold"):
+        lines.append(
+            "He knows Nib paid you hush gold over the ledger — the brass trail is still recorded here."
+        )
+    elif flags.get("nib_ledger_bargain_discount"):
+        if flags.get("nib_ledger_discount_consumed"):
+            lines.append(
+                "He knows Nib honored your ledger potion discount — proof enough that the fence felt the pressure."
+            )
+        else:
+            lines.append(
+                "He knows Nib still owes you a ledger potion discount — and that the evidence remains yours."
+            )
+
+    return lines
 
 
 def _caldus_warden_report_talk(action: str) -> bool:
@@ -267,6 +327,7 @@ def resolve_npc_talk(
                 )
 
         if flags.get("chapter_one_complete"):
+            path_echoes = _caldus_chapter_path_echoes(flags)
             if not flags.get(FLAG_CALDUS_WARDEN_REPORT):
                 flags[FLAG_CALDUS_WARDEN_REPORT] = True
                 from app.campaign_facts import record_fact_for_quest_flag
@@ -278,18 +339,28 @@ def resolve_npc_talk(
                     if topical
                     else "Caldus reads the quiet in your face before you finish speaking — he knows the Warden fell."
                 )
-                lines = prefix + [
-                    lead,
-                    "He says the shrine can finally breathe — yet a deeper rhythm still travels through the stone, "
-                    "older than the Warden and not yet named.",
-                    "Rest in the Whispering Cellar when you need refuge. When the next chapter opens, "
-                    "that buried pulse will be waiting for someone who already silenced one echo.",
-                ] + heal_lines
+                lines = (
+                    prefix
+                    + [lead]
+                    + path_echoes
+                    + [
+                        "He says the shrine can finally breathe — yet a deeper rhythm still travels through the stone, "
+                        "older than the Warden and not yet named.",
+                        "Rest in the Whispering Cellar when you need refuge. When the next chapter opens, "
+                        "that buried pulse will be waiting for someone who already silenced one echo.",
+                    ]
+                    + heal_lines
+                )
                 return TurnResult(action, lines, True, costs_adventure_mana=False)
-            lines = prefix + [
+            follow_up = [
                 "Caldus tends the quiet shrine. He already knows the Warden fell — "
                 "and that something deeper still stirs beyond this chapter.",
-            ] + heal_lines
+            ]
+            if path_echoes:
+                follow_up.append(
+                    "He still measures your path — the choices that shaped how you reached the Pit."
+                )
+            lines = prefix + follow_up + heal_lines
             return TurnResult(action, lines, healed, costs_adventure_mana=False)
 
         if _caldus_bandit_ledger_talk(action):

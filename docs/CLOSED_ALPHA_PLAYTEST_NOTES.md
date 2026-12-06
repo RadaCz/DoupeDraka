@@ -2,7 +2,7 @@
 
 **Living.** This is the owner checklist for friends-ready closed alpha. Doc map: [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
 
-**Phase:** Closed Alpha **1.0 release candidate** after PR #50 → `main` @ `b3ba284`.  
+**Phase:** Closed Alpha **1.0 release candidate** after PR #52 → `main` @ `ba247ab` (Play world-stage + E2E migration).  
 **Physical Telegram WebView is still NOT VERIFIED** (Playwright ≠ WebView).  
 **Railway runtime SHA is NOT VERIFIED** — do not claim production matches `main` until checked in Railway.  
 **UI agents:** open `docs/product-reality-check-screenshots/` and `docs/pr-screenshots/` images when changing Play chrome — paths alone are not a visual gate.
@@ -11,12 +11,11 @@
 
 | Fact | Value |
 |------|--------|
-| `origin/main` | `b3ba284` Merge PR #50 (Closed Alpha RC table-feel + docs + Play UX) |
-| Merge-commit CI | [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **RED** (9/10) — `e2e (regression)` Stage C |
-| Pre-merge tip `5be9a50` | **GREEN** 10/10 (push + PR) |
-| Critical gate | `chapter-one-complete-ui` in **critical** suite — PASS on merge run |
-| Alpha Stage C regression | **FAIL** on merge — rest stream after Bell Warden defeat (repair on nightly; do not soften assertions) |
-| Green PR tip ≠ merge CI | Tip was green; **merge SHA** `b3ba284` is the release blocker until repaired + re-merged |
+| `origin/main` | `ba247ab` Merge PR #52 (Play world-stage Hra + E2E migration) |
+| Merge-commit CI | [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) **GREEN** |
+| Nightly sync @ `ba247ab` | [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) **GREEN** |
+| Critical gate | `chapter-one-complete-ui` + Alpha Stage A–C — green on tip |
+| Railway / WebView | Still **NOT VERIFIED** — invites remain conditional |
 
 ## What to invite players to do
 

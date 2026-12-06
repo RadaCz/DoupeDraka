@@ -193,9 +193,17 @@ test('Alpha stage C: Vault descent → Bell Warden → chapter complete (real st
   await waitForQuestFlag(request, token, characterId!, 'caldus_warden_victory_reported');
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.caldus_warden_victory_reported).toBe(true);
+  expect(state.quest_flags?.mc_refused_bandit).toBeTruthy();
   await expandSceneContext(page);
   const endingText = await page.getByTestId('adventure-scene-context').innerText();
   expect(endingText).toMatch(/Caldus|rhythm|rytmus|deeper|hlubš|chapter|kapitol/i);
+  // Stage C refuse path must still shape the ending Scene Context (not a generic coda).
+  expect(endingText).toMatch(/hard justice|odmít|refused|bandit|merc(y|i)|debt|spravedln/i);
+  const journalAfterReport = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journalAfterReport).toContainText(
+    /hard justice|refused a wounded|debt trail|Nib|odmít|bandit/i,
+    { timeout: 30_000 },
+  );
   await shot(page, 'alpha-finale-caldus-ending');
 
   // Ending survives another reload.

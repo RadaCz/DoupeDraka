@@ -1,3 +1,10 @@
+## 2026-12-06 — Step A sync + Caldus chapter-end moral path echoes
+
+- Verified HEADs: nightly was `b350d9a` (green); `main` at `ba247ab` (PR #52 merge, green). Fast-forward synced nightly → `ba247ab`; tip CI [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) **GREEN**.
+- **Player beat:** After Bell Warden, telling Caldus no longer yields a generic coda — altar / bandit help|refuse / vault captive / Nib ledger hush shape the report dialogue and Shrine Scene Context (existing flags only; no new memory store).
+- Proof: `tests/test_chapter_one_aftermath.py` path-echo cases; Stage C asserts refuse-path text in Scene Context + journal.
+- WebView / Railway still unverified. Do not redesign Play; do not paint next locations as next slice.
+
 ## 2026-12-06 — Complete experience: Cellar scene-dominant Play composition
 
 - **Priority:** Play first viewport (verified): illustration CSS crushed to 48–64px on short phones; SVG silhouette + gradient only; journal floor competed with scene.

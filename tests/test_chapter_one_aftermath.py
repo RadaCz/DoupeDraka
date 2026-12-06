@@ -8,7 +8,7 @@ from app.engine.npc_interactions import FLAG_CALDUS_WARDEN_REPORT
 from app.engine.service import GameEngine
 
 
-def _shrine_after_victory():
+def _shrine_after_victory(**extra_flags):
     game = GameEngine(random.Random(11))
     hero = game.create_character(1, "Closer", "human", "fighter")
     hero.location = "The Shrine of the Forgotten"
@@ -17,6 +17,7 @@ def _shrine_after_victory():
         "vault_unlocked": True,
         "vault_hint_given": True,
         "chapter_one_complete": True,
+        **extra_flags,
     }
     return game, hero
 
@@ -33,6 +34,50 @@ def test_caldus_no_longer_claims_warden_still_waits_after_victory():
     again, _ = game.resolve_action(hero, "talk to Caldus about the Bell Warden", None)
     assert not again.state_changed
     assert "already knows" in " ".join(again.events).casefold()
+
+
+def test_caldus_ending_echoes_refuse_bandit_and_freed_prisoner():
+    game, hero = _shrine_after_victory(
+        mc_refused_bandit=True,
+        mc_freed_prisoner=True,
+        mc_respected_altar=True,
+    )
+    result, _ = game.resolve_action(hero, "talk to Caldus about the Bell Warden", None)
+    joined = " ".join(result.events).casefold()
+    assert "hard justice" in joined
+    assert "debt trail" in joined or "nib" in joined
+    assert "scribe" in joined or "prisoner" in joined or "freeing" in joined
+    assert "offering" in joined or "altar" in joined
+    assert hero.quest_flags[FLAG_CALDUS_WARDEN_REPORT]
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "hard justice" in facts
+    assert "scribe" in facts or "prisoner" in facts
+    assert "deeper rhythm" in facts
+
+    again, _ = game.resolve_action(hero, "talk to Caldus", None)
+    again_joined = " ".join(again.events).casefold()
+    assert "already knows" in again_joined
+    assert "choices that shaped" in again_joined or "measures your path" in again_joined
+
+
+def test_caldus_ending_echoes_helped_bandit_abandon_and_ledger_hush():
+    game, hero = _shrine_after_victory(
+        mc_helped_bandit=True,
+        mc_abandoned_prisoner=True,
+        mc_took_altar_gold=True,
+        nib_ledger_bargain_gold=True,
+    )
+    result, _ = game.resolve_action(hero, "talk to Caldus about the Bell Warden", None)
+    joined = " ".join(result.events).casefold()
+    assert "spared" in joined or "mercy" in joined
+    assert "leaving the chained" in joined or "guilt" in joined
+    assert "hush gold" in joined and "ledger" in joined
+    assert "offering bowl" in joined or "coldness" in joined
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "mercy" in facts
+    assert "prisoner" in facts or "guilt" in facts
 
 
 def test_boss_reward_points_player_to_caldus_report():
