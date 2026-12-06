@@ -8,10 +8,10 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | **GREEN** @ `9cfc175` ([#47706565845](https://github.com/RadaCz/DoupeDraka/actions/runs/47706565845)) — includes L1 Hide `ed46804` and SRD cantrip/monster fields `c9247ee`. Prior `d153c94` ([#47703238040](https://github.com/RadaCz/DoupeDraka/actions/runs/47703238040)) green (XP flush). Hybrid combat **ACTIVE evaluate-only** @ `cf84805` |
 | **Last green CI run (nightly tip)** | **GREEN** @ `9cfc175` ([#47706565845](https://github.com/RadaCz/DoupeDraka/actions/runs/47706565845)) — all jobs |
-| **Branch tip (pushed)** | *(this commit)* — single-writer limit on `agent/nightly-development`. Last verified green remains `9cfc175` |
+| **Branch tip (pushed)** | *(this commit)* — Market refuse IOU chip stays beside quest travel and the Nib ledger row. Last verified green remains `9cfc175`. Prior commit `f00d8d2` is the single-writer limit. |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | L1 Hide remains available after the action is spent. CI green through `9cfc175` |
-| **Current in-progress task** | Sole coding stream after this docs commit: Market refuse IOU chip (`market.press_refuse_iou`) is local and not in this commit. Other agents stop. Sanctuary / SRD spell files stay unstaged |
+| **Current in-progress task** | Awaiting CI on this commit: `market.press_refuse_iou` stays on the Market row after refuse scrap. Single-writer limit still applies. Sanctuary / SRD spell files stay unstaged |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Single-writer:** § Single-writer limit. **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |

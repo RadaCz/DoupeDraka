@@ -578,6 +578,66 @@ describe('playActionChips quest priority contract', () => {
     expect(market?.key.startsWith('quest-travel-')).toBe(true);
   });
 
+  it('keeps the refuse IOU chip when quest travel and the ledger row fill the cap', () => {
+    const character = stub({
+      location: 'The Goblin Market',
+      visited_locations: [
+        'The Whispering Cellar',
+        'The Sunken Corridor',
+        'The Shrine of the Forgotten',
+        'The Goblin Market',
+        'The Bandit Camp',
+      ],
+      quest_flags: {
+        bandit_shrine_evidence: true,
+        mc_refused_bandit: true,
+        mc_bandit_refuse_scrap_taken: true,
+      },
+      scene_package: pkgFor('The Goblin Market', [
+        {
+          interaction_id: 'market.confront_ledger',
+          label_key: 'Confront Nib with the bandit ledger',
+          action: 'confront Nib with the bandit ledger',
+          priority: 55,
+        },
+        {
+          interaction_id: 'market.ledger_demand_gold',
+          label_key: 'Demand 5 gp compensation',
+          action: 'demand 5 gp compensation from Nib for the ledger',
+          priority: 50,
+        },
+        {
+          interaction_id: 'market.ledger_potion_discount',
+          label_key: 'Negotiate 5 gp potion discount',
+          action: 'negotiate a 5 gp healing potion discount with Nib',
+          priority: 45,
+        },
+        {
+          interaction_id: 'market.press_refuse_iou',
+          label_key: 'Press Nib with the bloodstained IOU',
+          action: 'press Nib with the bloodstained IOU',
+          priority: 40,
+        },
+        {
+          interaction_id: 'market.speak_nib',
+          label_key: 'Speak with Nib',
+          action: 'talk to Nib',
+          priority: 35,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    expect(chips.some(c => c.key === 'market.press_refuse_iou')).toBe(true);
+    expect(chips.some(c => c.key.startsWith('quest-travel-'))).toBe(true);
+    expect(chips.some(c => c.key === 'market.confront_ledger')).toBe(true);
+    expect(chips.some(c => c.key === 'market.ledger_demand_gold')).toBe(true);
+    expect(chips.some(c => c.key === 'market.ledger_potion_discount')).toBe(true);
+    const iouIdx = chips.findIndex(c => c.key === 'market.press_refuse_iou');
+    const speakIdx = chips.findIndex(c => c.key === 'market.speak_nib');
+    expect(iouIdx).toBeGreaterThanOrEqual(0);
+    if (speakIdx >= 0) expect(iouIdx).toBeLessThan(speakIdx);
+  });
+
   it('Goblin Market keeps Ask Nib about the shrine bell', () => {
     const character = stub({
       location: 'The Goblin Market',

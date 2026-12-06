@@ -558,6 +558,8 @@ export function playActionChips(
   // Adventure UX: keep composer primary — small row, but never drop the active quest step.
   // ScenePackage recovery ids are rest.short / rest.long (catalog); legacy uses short_rest / rest.
   // Those must stay outside the contextual cap so post-defeat heal remains player-visible.
+  // Moral aftermath (IOU hush, fence cache, help/refuse) also stays: quest-travel plus the
+  // three Nib ledger verbs already fill the cap of 4 after the shrine objective is known.
   const isRecoveryChip = (chip: PlayActionChip) => {
     const key = chip.key.toLowerCase();
     if (key === 'short_rest' || key === 'rest' || key === 'rest.short' || key === 'rest.long') return true;
@@ -571,8 +573,30 @@ export function playActionChips(
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));
   const contextualCap = useScenePackage ? 4 : 3;
-  const selected = scored.slice(0, contextualCap).map(entry => entry.chip);
+  const moral = scored.filter(entry => isMoralAftermathPlayChip(entry.chip));
+  const capped = scored
+    .filter(entry => !isMoralAftermathPlayChip(entry.chip))
+    .slice(0, contextualCap);
+  const selected = [...moral, ...capped]
+    .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
+    .map(entry => entry.chip);
   return [...selected, ...recovery, ...mapTravel];
+}
+
+function isMoralAftermathPlayChip(chip: { key: string }): boolean {
+  switch (chip.key.toLowerCase()) {
+    case 'market.search_runner_cache':
+    case 'market.press_runner_slip':
+    case 'market.press_refuse_iou':
+    case 'market.claim_pilgrim_favor':
+    case 'market.wash_pilgrim_coins':
+    case 'bandit.search_refuse_scrap':
+    case 'bandit.help_wounded':
+    case 'bandit.refuse_wounded':
+      return true;
+    default:
+      return false;
+  }
 }
 
 /** Higher = more important for the capped Adventure suggestion row. */
@@ -613,16 +637,8 @@ export function scorePlayChip(
     return 930;
   }
   // Bandit / altar moral aftermath — playable consequences must beat Speak/Inspect clutter.
-  if (
-    key === 'market.search_runner_cache'
-    || key === 'market.press_runner_slip'
-    || key === 'market.press_refuse_iou'
-    || key === 'market.claim_pilgrim_favor'
-    || key === 'market.wash_pilgrim_coins'
-    || key === 'bandit.search_refuse_scrap'
-    || key === 'bandit.help_wounded'
-    || key === 'bandit.refuse_wounded'
-  ) {
+  // The row also keeps these chips outside the contextual cap (see playActionChips).
+  if (isMoralAftermathPlayChip(chip)) {
     return 925;
   }
   if (
