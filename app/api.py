@@ -8,9 +8,9 @@ from fastapi import FastAPI, HTTPException, Depends, Header, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
-from .rate_limit_client import client_ip_for_rate_limit
+from .rate_limit_client import client_ip_for_rate_limit, session_or_client_ip_key
 from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import IntegrityError
 import bcrypt
@@ -110,7 +110,16 @@ from .http_middleware import strip_api_and_v1_prefix
 app.middleware("http")(strip_api_and_v1_prefix)
 limiter = Limiter(key_func=client_ip_for_rate_limit)
 app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+
+
+async def _structured_rate_limit_handler(request: Request, exc: RateLimitExceeded) -> JSONResponse:
+    return JSONResponse(
+        status_code=429,
+        content={"error": "rate_limit_exceeded", "detail": exc.detail},
+    )
+
+
+app.add_exception_handler(RateLimitExceeded, _structured_rate_limit_handler)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().origins,
@@ -444,10 +453,11 @@ def build_character(
     creation: dict | None = None,
 ) -> CharacterState:
     """Create and validate a character, applying any campaign settings."""
-    from .engine.character_creation import CreationChoices
+    from .engine.character_creation import CreationChoices, default_creation_choices
     from .engine.ruleset_v1 import validate_mvp_creation
 
     validate_mvp_creation(race, character_class)
+    creation_defaults = default_creation_choices(character_class)
     personality = None
     extra: dict = {}
     if creation:
@@ -458,7 +468,7 @@ def build_character(
             bond=creation.get("bond") or "",
             flaw=creation.get("flaw") or "",
             backstory=creation.get("backstory") or "",
-            fighting_style=creation.get("fighting_style") or "defense",
+            fighting_style=creation.get("fighting_style") or creation_defaults.fighting_style,
             expertise_skills=list(creation.get("expertise_skills") or []),
             divine_domain=creation.get("divine_domain") or "life",
         )
@@ -746,29 +756,34 @@ async def get_economy(user: User = Depends(get_user_by_token)) -> dict:
     }
 
 @app.post("/economy/tier")
-async def set_tier(request: CharacterTier, user: User = Depends(get_user_by_token)) -> dict:
+@limiter.limit(get_settings().economy_tier_rate_limit, key_func=session_or_client_ip_key)
+async def set_tier(
+    request: Request,
+    tier_request: CharacterTier,
+    user: User = Depends(get_user_by_token),
+) -> dict:
     """Switch the model tier that prices each turn (lite / normal / pro)."""
-    if request.tier not in economy.MODEL_TIERS:
-        raise HTTPException(422, f"Unknown tier: {request.tier}")
-    if request.tier == "pro":
+    if tier_request.tier not in economy.MODEL_TIERS:
+        raise HTTPException(422, f"Unknown tier: {tier_request.tier}")
+    if tier_request.tier == "pro":
         raise HTTPException(422, "Pro tier is not available in this build.")
     settings = get_settings()
-    if settings.closed_beta_lite_only and request.tier != "lite":
+    if settings.closed_beta_lite_only and tier_request.tier != "lite":
         raise HTTPException(
             422,
             "Paid narration tiers are disabled during closed beta; use lite.",
         )
     from .ai.registry import has_external_paid_narration_provider
 
-    if request.tier != "lite" and not has_external_paid_narration_provider(settings):
+    if tier_request.tier != "lite" and not has_external_paid_narration_provider(settings):
         raise HTTPException(422, "Paid narration tiers require a configured external provider; use lite.")
     async with Session() as session:
         record = await session.get(User, user.id)
         if not record: raise HTTPException(404, "User not found")
-        record.model_tier = request.tier
+        record.model_tier = tier_request.tier
         await session.commit()
-    tier = economy.MODEL_TIERS[request.tier]
-    logger.info(f"Tier changed for {user.username}: {request.tier}")
+    tier = economy.MODEL_TIERS[tier_request.tier]
+    logger.info(f"Tier changed for {user.username}: {tier_request.tier}")
     return {"tier": tier.key, "cost": economy.to_units(tier.cost_tenths), "label": tier.label}
 
 @app.get("/admin/stats", response_model=AdminStatsResponse)
@@ -920,7 +935,7 @@ async def _optional_user(
 
 
 @app.post("/playtest/feedback", response_model=PlaytestFeedbackResponse)
-@limiter.limit("30/minute")
+@limiter.limit(get_settings().playtest_feedback_rate_limit)
 async def submit_playtest_feedback(
     request: Request,
     body: PlaytestFeedbackRequest,
@@ -1230,7 +1245,7 @@ async def update_settings(character_id: str, request: CharacterSettings, user: U
     return character_api_payload(character)
 
 @app.post("/characters/{character_id}/actions", response_model=ActionResponse)
-@limiter.limit(get_settings().action_rate_limit)
+@limiter.limit(get_settings().action_rate_limit, key_func=session_or_client_ip_key)
 async def action(
     request: Request,
     character_id: str,
@@ -1299,7 +1314,7 @@ def _client_narration_prose(context: NarrationContext, prose: str) -> str:
 
 
 @app.post("/characters/{character_id}/actions/stream")
-@limiter.limit(get_settings().action_rate_limit)
+@limiter.limit(get_settings().action_rate_limit, key_func=session_or_client_ip_key)
 async def action_stream(
     request: Request,
     character_id: str,
