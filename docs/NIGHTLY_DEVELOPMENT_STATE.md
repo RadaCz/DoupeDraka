@@ -8,7 +8,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `7ced714` — fix(e2e): seed cellar goblin for class-mandate combat deck |
 | **Last green CI run (nightly tip)** | [#47689249684](https://github.com/RadaCz/DoupeDraka/actions/runs/47689249684) — queued/in-progress @ `7ced714` (verify conclusion before next agent run) |
-| **Branch tip (pushed)** | Pre-friends wave — **push in progress** after local green |
+| **Branch tip (pushed)** | `1d8fd21` — pre-friends wave (feedback + map polish + tests + STATE); **awaiting CI** |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Pre-friends wave items #1, #1b map polish, #5 tests (local); #2–4 blocked human/art |
 | **Current in-progress task** | **Await CI** on pre-friends wave push |
@@ -143,13 +143,13 @@ Map assessment @ `7ced714`: **friends-good-enough PARTIAL** — no rebuild; poli
 
 | # | Item | Status | SHA / reason |
 |---|------|--------|----------------|
-| 1 | In-app feedback (Play + Privacy, `POST /playtest/feedback`, GitHub deep-link) | **DONE** (local) — update SHA after push + green CI | — |
-| 1b | Map polish (engine `travel_allowed` parity, mobile legibility, current/reachable/visited) | **DONE** (local) — update SHA after push | Verdict: partial but shippable for friends with polish |
+| 1 | In-app feedback (Play + Privacy, `POST /playtest/feedback`, GitHub deep-link) | **DONE** @ `bf8e8d4` (CI pending) | — |
+| 1b | Map polish (engine `travel_allowed` parity, mobile legibility, current/reachable/visited) | **DONE** @ `0de9cf7` + `1d8fd21` (CI pending) | Verdict: **PARTIAL** friends-good — no rebuild |
 | 2 | Location art beyond cellar | **BLOCKED** — only `frontend/public/locations/whispering-cellar.webp`; siblings need assets under `frontend/public/locations/` or `design/location-art/` (no mass-generate) |
 | 3 | Telegram WebView session resume | **BLOCKED** — no physical WebView in agent env; facilitator: [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N3–N6 + [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) |
 | 4 | Railway deploy SHA | **BLOCKED** — no Railway API/credentials in agent shell; operator: compare runtime SHA to green tip per [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) / CLOSED_ALPHA |
-| 5 | High-value tests (market sell API reload, CombatActionDeck cast+busy, market sell E2E+reload) | **DONE** (local pytest/vitest; E2E `market-sell-ui.spec.ts` runs in CI extended) | — |
-| 6 | Quests & Map first-class (`PlayWorldShortcuts` → real `QuestScreen`/`MapScreen`) | **DONE** (verified existing + map polish; tests green) | No stub regression found |
+| 5 | High-value tests (market sell API reload, CombatActionDeck cast+busy, market sell E2E+reload) | **DONE** @ `0de9cf7` (local green; CI pending) | `tests/test_market_sell_api_reload.py`, `CombatActionDeck.submit.test.tsx`, `e2e/market-sell-ui.spec.ts` |
+| 6 | Quests & Map first-class (`PlayWorldShortcuts` → real `QuestScreen`/`MapScreen`) | **DONE** @ `685fa74`+ (no stub regression; map polish above) | Existing `App.test` / hub E2E |
 
 ## Future vision / deferred (not backlog)
 
