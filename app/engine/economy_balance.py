@@ -23,6 +23,8 @@ FLAG_CALDUS_RESPECT_HEAL_USED = "caldus_respect_heal_used"
 # --- Shop (Nib's stall) ---
 HEALING_POTION_PRICE_GP = 45
 SHORTSWORD_PLUS_ONE_PRICE_GP = 95
+# Sell-back at Nib's stall (fixed; not affected by buy surcharges).
+HEALING_POTION_SELLBACK_GP = 20
 
 
 def bell_return_gold_gp(quest_flags: dict) -> int:
@@ -50,6 +52,11 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
     if quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
         price = max(0, price - NIB_LEDGER_POTION_DISCOUNT_GP)
     return price
+
+
+def healing_potion_sellback_gp() -> int:
+    """Gold Nib pays for a healing potion sell-back."""
+    return HEALING_POTION_SELLBACK_GP
 
 # --- Exploration scavenging: one 1d4 haul per location, not a farm loop ---
 def gold_scavenge_flag(location_name: str) -> str:

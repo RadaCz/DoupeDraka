@@ -1778,8 +1778,13 @@ class GameEngine:
             from .class_features import disciple_of_life_bonus
 
             life_bonus = disciple_of_life_bonus(character, selected, slot_level or level)
+            die_parts = dice.lower().split("d", 1)
+            if len(die_parts) == 2 and die_parts[0].isdigit():
+                heal_dice = f"{int(die_parts[0]) + extra_dice}d{die_parts[1]}"
+            else:
+                heal_dice = f"{1 + extra_dice}d{die_parts[1]}"
             healing = self.roll(
-                f"{1 + extra_dice}d{dice.split('d', 1)[1]}",
+                heal_dice,
                 self._spellcasting_modifier(character) + life_bonus,
             )
             before = character.hp
@@ -1795,6 +1800,33 @@ class GameEngine:
                 )
             else:
                 events.append(f"{selected} restores {amount} HP. Your HP: {character.hp}/{character.max_hp}.")
+        elif kind == "aid_hp":
+            if character.quest_flags.get("aid_hp_bonus"):
+                return TurnResult(
+                    action,
+                    ["Aid is already bolstering you. No spell slot was spent."],
+                    False,
+                    spell_facts={
+                        "spell_name": selected,
+                        "spell_level": level,
+                        "slot_level": None,
+                        "slot_consumed": False,
+                        "effect": {"type": "aid_hp", "already_active": True},
+                        "target_hp_after": character.hp,
+                        "save_result": None,
+                    },
+                ), monster
+            boost = int(dice)
+            character.quest_flags["aid_hp_bonus"] = boost
+            before_hp = character.hp
+            character.max_hp += boost
+            character.hp = min(character.max_hp, character.hp + boost)
+            amount = character.hp - before_hp
+            effect_facts.update({"aid_hp_bonus": boost, "healing": amount})
+            events.append(
+                f"{selected} bolsters you (+{boost} max HP). "
+                f"Your HP: {character.hp}/{character.max_hp} (lasts until a long rest)."
+            )
         elif kind == "auto_damage":
             darts = 3 + upcast
             rolls = [self.roll("1d4", 1) for _ in range(darts)]
