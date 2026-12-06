@@ -9,8 +9,8 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Last verified green commit** | `091afaa` — CI repair: e2e TS NodeList + mobile Scene/composer overlap |
 | **Last green CI run (nightly tip)** | [#47645493147](https://github.com/RadaCz/DoupeDraka/actions/runs/47645493147) — `success` @ `091afaa` (all 10 jobs) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Fantasy hub feel overhaul (Play/Overview/Map/Inventory) — local responsive + hub E2E PASS; tip CI pending |
-| **Current in-progress task** | Feel overhaul pushed — **awaiting CI on exact new tip SHA** |
+| **Last completed nightly task** | Fantasy hub feel overhaul (Play/Overview/Map/Inventory) — local Vitest + play-layout + feel E2E PASS; screenshots `docs/pr-screenshots/feel-overhaul/` |
+| **Current in-progress task** | Feel overhaul commit — **awaiting CI on exact new tip SHA** after push |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` |

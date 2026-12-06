@@ -1336,7 +1336,8 @@
   opacity: 0.45;
 }
 
-.composer-send-immersive {
+.composer-send-immersive,
+.play-fantasy-screen .composer-send-immersive {
   flex-shrink: 0;
   width: 46px;
   height: 46px;
@@ -1345,8 +1346,8 @@
   border: 0;
   border-left: none !important;
   border-radius: 50%;
-  background: linear-gradient(160deg, var(--fantasy-gold-bright, #e8d5a3), var(--fantasy-gold, #c9a45c));
-  color: #1a140c;
+  background: linear-gradient(160deg, var(--fantasy-gold-bright, #e8d5a3), var(--fantasy-gold, #c9a45c)) !important;
+  color: #1a140c !important;
   font-size: 18px;
   font-weight: 700;
   line-height: 1;
