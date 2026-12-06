@@ -739,4 +739,27 @@ describe('playActionChips quest priority contract', () => {
       expect(panelIdx).toBeLessThan(surveyIdx);
     }
   });
+
+  it('keeps ScenePackage rest.short/rest.long outside the contextual cap when hurt', () => {
+    const crowded: ScenePackage['ui_suggestions'] = [
+      { interaction_id: 'rest.short', label_key: 'Take a short rest', action: 'take a short rest', priority: 5 },
+      { interaction_id: 'rest.long', label_key: 'Take a long rest', action: 'rest', priority: 5 },
+      { interaction_id: 'cellar.inspect_panel', label_key: 'Inspect the stone panel', action: 'inspect the stone panel', priority: 90 },
+      { interaction_id: 'cellar.listen', label_key: 'Listen at the door', action: 'listen at the door', priority: 80 },
+      { interaction_id: 'cellar.force', label_key: 'Force the hatch', action: 'force the hatch', priority: 70 },
+      { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Whispering Cellar', priority: 10 },
+      { interaction_id: 'travel.corridor', label_key: 'Travel to The Sunken Corridor', action: 'travel to The Sunken Corridor', priority: 20 },
+    ];
+    const character = stub({
+      location: 'The Whispering Cellar',
+      hp: 1,
+      max_hp: 28,
+      scene_package: pkgFor('The Whispering Cellar', crowded),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'rest.short')).toBe(true);
+    expect(chips.some(c => c.key === 'rest.long')).toBe(true);
+    expect(chips.some(c => c.action === 'take a short rest')).toBe(true);
+    expect(chips.some(c => c.action === 'rest')).toBe(true);
+  });
 });

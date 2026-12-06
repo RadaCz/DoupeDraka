@@ -93,11 +93,17 @@ async function clickChipFast(page: Page, pattern: RegExp) {
 }
 
 export async function submitAdventureAction(page: Page, text: string) {
+  await dismissTurnMomentIfPresent(page);
   await waitForAdventureComposerReady(page);
   const composer = page.getByRole('textbox', { name: /Your action|tvoje akce|Co uděláš/i });
+  await composer.click();
   await composer.fill(text);
+  await expect(composer).toHaveValue(text);
+  const send = page.getByRole('button', { name: /send action|odeslat akci/i });
+  // Controlled React input: wait until send enables so we never arm a 120s stream waiter on a no-op click.
+  await expect(send).toBeEnabled({ timeout: 15_000 });
   const streamDone = playStreamResponse(page);
-  await page.getByRole('button', { name: /send action|odeslat akci/i }).click();
+  await send.click();
   await streamDone;
   await waitForUiActionSettled(page);
 }
@@ -432,14 +438,24 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
 
   state = await fetchCharacterState(request, token, characterId);
   // Prefer an on-site short rest before forcing a hub trek (real product path).
-  // Exact labels only — loose /Rest|Recover/ can match the wrong chip and hang the stream waiter.
+  // Match ScenePackage ids (rest.short / rest.long) and legacy Short/Long rest labels —
+  // do not use loose /Rest|Recover/ (wrong chip can hang the stream waiter with no POST).
+  const SHORT_REST = /^(Take a )?Short rest$|^Krátký odpočinek$|^Kratky odpocinek$|^Take a short rest$/i;
+  const LONG_REST = /^(Take a )?Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$|^Take a long rest$/i;
   if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
-    const shortRestChip = page.locator('.suggested-actions-row button').filter({
-      hasText: /^Short rest$|^Krátký odpočinek$|^Kratky odpocinek$/i,
-    });
-    if (await shortRestChip.first().isVisible().catch(() => false)) {
-      await clickChipFast(page, /^Short rest$|^Krátký odpočinek$|^Kratky odpocinek$/i);
+    const shortById = page.locator(
+      '.suggested-actions-row button[data-interaction-id="rest.short"], '
+      + '.suggested-actions-row button[data-interaction-id="short_rest"]',
+    );
+    if (await shortById.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /rest\.short|short_rest|Short rest|short rest|Krátký odpočinek|Kratky odpocinek/i);
       state = await fetchCharacterState(request, token, characterId);
+    } else {
+      const shortRestChip = page.locator('.suggested-actions-row button').filter({ hasText: SHORT_REST });
+      if (await shortRestChip.first().isVisible().catch(() => false)) {
+        await clickChipFast(page, SHORT_REST);
+        state = await fetchCharacterState(request, token, characterId);
+      }
     }
   }
 
@@ -451,16 +467,19 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
   }
 
   if ((state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
-    const longRestChip = page.locator('.suggested-actions-row button').filter({
-      hasText: /^Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$/i,
-    });
-    if (await longRestChip.first().isVisible().catch(() => false)) {
-      await clickChipFast(
-        page,
-        /^Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$/i,
-      );
+    const longById = page.locator(
+      '.suggested-actions-row button[data-interaction-id="rest.long"], '
+      + '.suggested-actions-row button[data-interaction-id="rest"]',
+    );
+    if (await longById.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /rest\.long|^rest$|Long rest|long rest|Dlouhý odpočinek|Dlouhy odpocinek|Recover your strength|Naber s/i);
     } else {
-      await submitAdventureAction(page, 'rest');
+      const longRestChip = page.locator('.suggested-actions-row button').filter({ hasText: LONG_REST });
+      if (await longRestChip.first().isVisible().catch(() => false)) {
+        await clickChipFast(page, LONG_REST);
+      } else {
+        await submitAdventureAction(page, 'rest');
+      }
     }
   }
   await syncPlayScreen(page);

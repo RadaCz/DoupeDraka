@@ -2,7 +2,7 @@
 
 **Living.** This is the owner checklist for friends-ready closed alpha. Doc map: [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
 
-**Phase:** Closed Alpha **1.0 release candidate** after PR #49 → `main` @ `48bfe37`.  
+**Phase:** Closed Alpha **1.0 release candidate** after PR #50 → `main` @ `b3ba284`.  
 **Physical Telegram WebView is still NOT VERIFIED** (Playwright ≠ WebView).  
 **Railway runtime SHA is NOT VERIFIED** — do not claim production matches `main` until checked in Railway.  
 **UI agents:** open `docs/product-reality-check-screenshots/` and `docs/pr-screenshots/` images when changing Play chrome — paths alone are not a visual gate.
@@ -11,11 +11,12 @@
 
 | Fact | Value |
 |------|--------|
-| `origin/main` | `48bfe37` Merge Alpha 1.0 Chapter One Mini App |
-| Merge-commit CI | [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) **GREEN** (10/10 jobs) |
-| Critical gate | `chapter-one-complete-ui` in **critical** suite — PASS on merge |
-| Alpha Stage A/B/C | `alpha-chapter-ui-stage-*.spec.ts` in **regression** suite — PASS on merge |
-| Green PR tip ≠ merge CI | Verified on **merge SHA** `48bfe37`, not only the pre-merge PR head |
+| `origin/main` | `b3ba284` Merge PR #50 (Closed Alpha RC table-feel + docs + Play UX) |
+| Merge-commit CI | [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **RED** (9/10) — `e2e (regression)` Stage C |
+| Pre-merge tip `5be9a50` | **GREEN** 10/10 (push + PR) |
+| Critical gate | `chapter-one-complete-ui` in **critical** suite — PASS on merge run |
+| Alpha Stage C regression | **FAIL** on merge — rest stream after Bell Warden defeat (repair on nightly; do not soften assertions) |
+| Green PR tip ≠ merge CI | Tip was green; **merge SHA** `b3ba284` is the release blocker until repaired + re-merged |
 
 ## What to invite players to do
 
@@ -53,7 +54,7 @@ Record **PASS / FAIL / BLOCKED / NOT TESTED** per platform. One Android PASS ≠
 ### Preflight (facilitator)
 
 - [ ] Railway dashboard: deploy branch is **`main` only** (not `agent/nightly-development`)
-- [ ] Railway runtime SHA recorded: `________` (must match invited `main` tip, currently expect `48bfe37` or later intentional main)
+- [ ] Railway runtime SHA recorded: `________` (must match invited `main` tip with **green** merge CI; currently `b3ba284` is RED)
 - [ ] BotFather Mini App URL points at that Railway host
 - [ ] Lite is default; no paid provider required for this invite
 
@@ -95,4 +96,4 @@ Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 
 ## Ready for human playtest?
 
-**CONDITIONAL** — automated merge CI green + Mini App path shipped; **block invites** until Railway SHA + Android/iOS WebView smoke are filled. See [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) for the friends-ready verdict and build gap (`main` `48bfe37` vs nightly tip).
+**BLOCKED** — `main` @ `b3ba284` merge CI **RED** (regression Stage C); also **block invites** until Railway SHA + Android/iOS WebView smoke are filled. See [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md).

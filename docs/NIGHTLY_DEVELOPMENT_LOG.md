@@ -1,3 +1,11 @@
+## 2026-12-06 — CI+docs repair after PR #50 merge RED
+
+- **Context:** PR #50 merged to `main` as `b3ba284`. Pre-merge tip `5be9a50` was 10/10 green; merge CI [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **9/10 RED** — only `e2e (regression)`.
+- **Failure:** `alpha-chapter-ui-stage-finale` Stage C — after Bell Warden defeat, `recoverAtSafeHubViaUi` → `submitAdventureAction('rest')` timed out 120s on `/actions/stream` (no backend POST).
+- **Cause:** ScenePackage recovery chips use ids `rest.short` / `rest.long`, but `playActionChips` only uncapped legacy `short_rest` / `rest` — catalog rest chips competed in the contextual cap and could vanish; harness then fell through to free-text `rest` which armed a stream waiter with no POST.
+- **Fix:** treat `rest.*` as recovery chips (always visible when present); harness matches interaction ids + “Take a short/long rest”; harden free-text submit enablement check.
+- Docs: REPO_STATUS / STATE / CLOSED_ALPHA / FRIENDS synced to `b3ba284` + honest RED merge CI. WebView/Railway still **NOT VERIFIED**. No merge to `main`.
+
 ## 2026-12-06 — Table-feel Play slice (agency / tension / consequence / tomorrow)
 
 - Gate: tip `be66406` CI [#47651969649](https://github.com/RadaCz/DoupeDraka/actions/runs/47651969649) green → one product slice.

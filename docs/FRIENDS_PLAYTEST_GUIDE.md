@@ -1,6 +1,6 @@
 # Friends playtest guide / Průvodce pro kamarády
 
-**Status:** **CONDITIONAL** — invite only after facilitator gates below.  
+**Status:** **BLOCKED** — `main` @ `b3ba284` merge CI RED (Stage C); invite only after green `main` + facilitator gates below.  
 **Lite only.** Free narration. Do **not** ask friends to buy Normal / credits.  
 **Playwright ≠ Telegram WebView.** Human phone smoke is still required.
 
@@ -10,7 +10,7 @@
 
 | Gate | Status |
 |------|--------|
-| `origin/main` Chapter One merge | `48bfe37` — merge CI green |
+| `origin/main` Chapter One / RC merge | `b3ba284` — merge CI **RED** (9/10; Stage C regression) |
 | Railway deploy branch = **`main` only** | Confirm in Railway dashboard |
 | Railway **runtime SHA** recorded | **NOT VERIFIED** — fill here: `________` |
 | BotFather Mini App URL → that Railway host | Confirm |
@@ -25,14 +25,14 @@ Full facilitator checklist: [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAY
 
 ## What friends play (Railway / `main`)
 
-**EN:** Friends on production get **`main` @ `48bfe37`** (Alpha 1.0 Chapter One Mini App).  
-**CS:** Kamarádi na Railway hrají **`main` @ `48bfe37`** (Alpha 1.0 kapitola jedna).
+**EN:** Friends on production would get **`main` @ `b3ba284`** — **do not invite** while merge CI is RED.  
+**CS:** Kamarádi na Railway by hráli **`main` @ `b3ba284`** — **nezvi** dokud není merge CI zelené.
 
 | Build | SHA | What it is |
 |-------|-----|------------|
-| **Friends / Railway** | `48bfe37` | Merged Alpha 1.0 path — create → Cellar → decisions → combat → vault → Bell Warden → Caldus ending |
-| **Nightly tip** (not deployed) | `0f0f005` | Same chapter + **RC Play UX** (chip fade / Scene Context crush fixes) + docs honesty — **not** on Railway until owner merges |
-| Local dirty feel-overhaul | uncommitted | Sibling UI work — **not** what friends see |
+| **Friends / Railway** | `b3ba284` | PR #50 merge — Alpha 1.0 + RC polish; **merge CI RED** (Stage C rest stream) |
+| **Nightly tip** (not deployed) | Follow `NIGHTLY_DEVELOPMENT_STATE.md` | Rest-chip CI repair + prior RC UX — **not** on Railway until owner merges |
+| Prior Alpha merge | `48bfe37` | PR #49 Alpha 1.0 Chapter One Mini App (superseded as `main` HEAD) |
 
 Owner must merge feel / RC polish later if players should see nightly visuals. **No auto-merge / no agent deploy.**
 
@@ -60,7 +60,7 @@ Owner must merge feel / RC polish later if players should see nightly visuals. *
 
 ## What works on the Mini App path (CI-verified)
 
-**EN / CS:** Automated Chromium Mini App path is green on merge `48bfe37`.
+**EN / CS:** Pre-merge tip `5be9a50` was green 10/10; merge `b3ba284` regression Stage C **failed** — treat Mini App path as **not invite-ready** until repair is on green `main`.
 
 | Beat | Works? | Proof |
 |------|--------|-------|
@@ -130,17 +130,17 @@ E2E does **not** regenerate `product-reality-check-screenshots/`. Agents looking
 
 ## Ready to invite friends?
 
-**CONDITIONAL**
+**NO / BLOCKED** (until merge CI green + device gates)
 
 | Verdict | Meaning |
 |---------|---------|
-| **YES** | Railway SHA matches invited `main` tip **and** Android + iOS WebView smoke PASS |
-| **CONDITIONAL** ← **now** | Chapter One Mini App path CI-green on `main`; human device + Railway SHA still open |
-| **NO** | Soft-lock / blank WebView / wrong deploy branch discovered |
+| **YES** | Railway SHA matches invited **green** `main` tip **and** Android + iOS WebView smoke PASS |
+| **CONDITIONAL** | CI-green `main` path; human device + Railway SHA still open |
+| **NO** ← **now** | Soft-lock / blank WebView / wrong deploy / **`main` merge CI RED** |
 
 Exact open blockers:
 
-1. Railway runtime SHA unverified vs `48bfe37`  
+1. `main` merge CI RED @ `b3ba284`; Railway runtime SHA unverified vs green `main` tip  
 2. Android Telegram WebView smoke not filled  
 3. iOS Telegram WebView smoke not filled  
-4. Friends will **not** see nightly RC Play UX (`091afaa`+) until owner merges to `main`
+4. Friends will **not** see nightly rest-chip repair / RC UX until owner merges to `main`

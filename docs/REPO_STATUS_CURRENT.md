@@ -7,15 +7,15 @@
 | Field | Value |
 |-------|--------|
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
-| **Git `main` HEAD** | `48bfe37` — **PR #49 merge**: Alpha 1.0 Chapter One Mini App (Stages A–C) |
-| **Merge-commit CI** | [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) @ `48bfe37` — **GREEN** all 10 jobs (verified on merge SHA, not only prior PR tip) |
-| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Closed Alpha **RC** phase (UX polish + playtest readiness; no new rooms/systems) |
+| **Git `main` HEAD** | `b3ba284` — **PR #50 merge**: Closed Alpha RC table-feel + docs orientation + Play UX |
+| **Merge-commit CI** | [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) @ `b3ba284` — **RED** 9/10 (`e2e (regression)` failed Stage C rest stream) |
+| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — CI repair for ScenePackage rest chips + docs honesty (await tip CI) |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
-| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `48bfe37`. |
+| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `b3ba284`. |
 | **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) — smoke checklist in `CLOSED_ALPHA_PLAYTEST_NOTES.md` / `TELEGRAM_PHONE_QA.md` |
-| **Player playtest** | **RC READY (CONDITIONAL)** — automated Mini App green on merge; human WebView + Railway SHA still open |
+| **Player playtest** | **BLOCKED for invites** — merge CI regression RED until nightly repair lands on `main`; WebView + Railway SHA still open |
 | **Normal provider / billing smoke** | **NOT TESTED** on production-like hosting |
 
 ## Branch policy
@@ -28,7 +28,7 @@
 
 | Concern | Commit | Status |
 |---------|--------|--------|
-| **Alpha 1.0 Chapter One Mini App (Stages A–C)** | `48bfe37` (merge) | **ON MAIN** — merge CI green |
+| **Alpha 1.0 Chapter One Mini App (Stages A–C)** | `48bfe37` (PR #49) then RC polish via `b3ba284` (PR #50) | **ON MAIN** — PR #50 merge CI **RED** (regression Stage C) |
 | Action Outcome + rejected visibility + chip priority + complete-ui | included via merge | **ON MAIN** |
 | Persistent Adventure Scene Context (Play) | included via merge | **ON MAIN** |
 | Open Intent Cellar→River (coverage **STOPPED**) | included via merge | **ON MAIN** |
@@ -66,8 +66,9 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 | Layer | Status |
 |-------|--------|
-| **`main` merge CI @ `48bfe37`** | **GREEN** — [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) (10/10) |
-| **Nightly tip CI** | Follow [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (last verified green `091afaa`) |
+| **`main` merge CI @ `b3ba284`** | **RED** — [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) (9/10; e2e regression Stage C) |
+| **Pre-merge tip CI @ `5be9a50`** | **GREEN** 10/10 (push + PR) — merge-only flake/blocker on rest stream after Bell Warden defeat |
+| **Nightly tip CI** | Follow [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (repair tip awaiting CI) |
 | **Playwright ≠ physical Telegram WebView** | Chromium Mini App only |
 | **Physical Telegram WebView** | **NOT VERIFIED** |
 | **Real player pilot / closed invites** | **BLOCKED** until WebView + Railway SHA |
@@ -102,7 +103,7 @@ Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD
 
 ## Next operator actions
 
-1. Confirm Railway runtime SHA matches **`main` `48bfe37`** (or later intentional main tip) before invites.
+1. Confirm Railway runtime SHA matches **`main` `b3ba284`** (or later intentional main tip with green merge CI) before invites. Do **not** invite while merge regression is RED.
 2. Run Android + iOS Telegram WebView smoke from [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) / [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md).
 3. Follow nightly RC tip CI in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — no auto-merge to `main`.
 4. Do **not** start GEN-1 / new rooms / Open Intent expansion until authorized.

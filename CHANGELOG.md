@@ -2,10 +2,15 @@
 
 ## Unreleased — nightly `agent/nightly-development` (await tip CI)
 
+- **CI repair (post PR #50):** keep ScenePackage `rest.short` / `rest.long` outside the Play chip cap so post-defeat heal stays visible; Stage C recover harness matches those ids (merge CI @ `b3ba284` was 9/10 RED on Stage C rest stream).
 - **Table-feel Play slice:** concrete clarify chips (listen vs peek); TurnDelta dice/stakes from resolution beats; moral/NPC “They remember” echo on Scene; “Still open” quest cue on Play + Overview.
 - **Docs orientation system:** README/AGENTS/DOC_TRUTH_MAP “Začni tady”; [`docs/HISTORY_INDEX.md`](docs/HISTORY_INDEX.md); HISTORICAL banners on `SPRINT_*` + CLOSED_BETA.
-- Prior feel/chip CI green @ `757988f` / docs tip `be66406` [#47651969649](https://github.com/RadaCz/DoupeDraka/actions/runs/47651969649).
-- Tip truth is always `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
+- Tip truth is always `docs/NIGHTLY_DEVELOPMENT_STATE.md`. `main` @ `b3ba284` merge CI still RED until this repair is merged by a human.
+
+## Released on `main` — PR #50 Closed Alpha RC polish (`b3ba284`, 2026-12-06)
+
+- Table-feel + docs orientation + Play UX from nightly tip `5be9a50`.
+- **Merge CI [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339): 9/10 RED** — `e2e (regression)` Stage C rest stream after Bell Warden defeat (release blocker).
 
 ## Released on `main` — Open Intent M1.3 Intent Quality & Czech Narration
 
