@@ -1148,8 +1148,11 @@
     max-height: min(26dvh, 150px);
   }
 
-  .play-scene-illustration {
-    height: clamp(84px, 14vh, 112px);
+  .play-scene-illustration,
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    min-height: 100px;
+    height: clamp(100px, 16vh, 128px);
+    max-height: min(24vh, 136px);
   }
 
   .play-scene-silhouette {
@@ -1188,19 +1191,21 @@
     padding-bottom: calc(6px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
   }
 
-  /*
-   * Recommended chips wrap so critical verbs are not trapped in horizontal-only scroll.
-   * Free-text remains the unlimited agency path.
-   */
+  .action-composer-immersive .suggested-actions-scroll::after {
+    display: none;
+  }
+}
+
+/*
+ * Tall narrow phones: wrap recommended chips (verbs stay visible).
+ * Short phones keep a single horizontal row so the scenic plate + sticky composer fit.
+ */
+@media (max-width: 430px) and (min-height: 641px) {
   .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
     overflow-x: visible;
     overflow-y: visible;
     mask-image: none;
     -webkit-mask-image: none;
-  }
-
-  .action-composer-immersive .suggested-actions-scroll::after {
-    display: none;
   }
 
   .play-scene-dominant .action-composer-immersive .suggested-actions,
@@ -1222,8 +1227,8 @@
 }
 
 /*
- * Short+narrow phones: scene plate stays ≥108px; journal peeks; chips wrap.
- * (Former rule starved illustration to ~48px to feed an 80px journal floor.)
+ * Short+narrow phones: scene plate stays ≥100px; journal peeks; chips stay one row.
+ * (Former rule starved illustration to ~36–48px to feed an 80px journal floor.)
  */
 @media (max-height: 640px) and (max-width: 430px) {
   .play-immersive-bar {
@@ -1231,8 +1236,32 @@
     padding-bottom: 6px;
   }
 
-  .play-scene-illustration {
-    height: 36px;
+  .play-scene-illustration,
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    flex: 1 1 auto;
+    min-height: 100px;
+    height: clamp(100px, 22vh, 128px);
+    max-height: min(28vh, 136px);
+  }
+
+  .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .play-scene-dominant .action-composer-immersive .suggested-actions,
+  .play-scene-dominant .action-composer-immersive .suggested-actions-row {
+    flex-wrap: nowrap;
+  }
+
+  .play-scene-dominant .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
+  .play-fantasy-screen.play-scene-dominant .action-composer-immersive .suggested-actions-row button.suggested-chip {
+    flex: 0 0 auto;
+    max-width: none;
+    white-space: nowrap;
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
   }
 
   .play-scene-illustration-atmosphere {
@@ -1382,7 +1411,8 @@
 
 /*
  * LAST Play responsive budget — must follow ≤430 / short-phone blocks.
- * Playwright iPhone 13 CSS viewport is 390×664; journal must clear >180px / 25%.
+ * Playwright iPhone 13 CSS viewport is 390×664: world plate + peek >180px / 25%,
+ * and sticky composer must stay below the peek (no journal-under-composer overlap).
  */
 @media (max-height: 720px) and (max-width: 430px) {
   .play-immersive-bar {
@@ -1405,8 +1435,12 @@
     gap: 8px;
   }
 
-  .play-scene-illustration {
-    height: 44px;
+  .play-scene-illustration,
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    flex: 1 1 auto;
+    min-height: 108px;
+    height: clamp(108px, 20vh, 140px);
+    max-height: min(26vh, 148px);
   }
 
   .play-scene-illustration-copy {
@@ -1485,9 +1519,11 @@
     margin: 2px 2px 2px 0;
   }
 
-  .game-screen.text-first .game-play-story {
-    flex: 1 1 0%;
-    min-height: 80px;
+  .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek,
+  .play-scene-dominant .game-play-story-peek {
+    flex: 0 1 auto;
+    min-height: 52px;
+    max-height: min(14vh, 96px);
   }
 }
 
@@ -3429,8 +3465,7 @@
 
 /*
  * FINAL cascade: Telegram-sized CSS viewports (iPhone 13 Playwright = 390×664).
- * Earlier ≤430 width rules inflate illustration/scene; this block must win so the
- * journal column can claim >25% (mobile-text-first) while keeping one visible goal.
+ * Scene-dominant: plate stays ≥100px (never 40–52px stubs); peek stays above sticky composer.
  */
 @media (max-height: 720px) {
   .play-immersive-bar {
@@ -3480,11 +3515,28 @@
     line-height: 1.15;
   }
 
-  .play-scene-illustration {
-    height: 52px !important;
+  .play-scene-illustration,
+  .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+    flex: 0 0 auto;
+    min-height: 108px !important;
+    height: clamp(108px, 18vh, 132px) !important;
+    max-height: min(24vh, 140px) !important;
   }
 
-  .play-scene-illustration-atmosphere,
+  .play-scene-dominant .game-play-story-peek,
+  .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
+    flex: 0 1 auto;
+    min-height: 52px;
+    max-height: min(12vh, 88px);
+  }
+
+  .play-scene-illustration-atmosphere {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
   .play-scene-illustration-caption {
     display: none !important;
   }

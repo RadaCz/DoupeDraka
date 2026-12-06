@@ -45,6 +45,16 @@
 - Focused Vitest: `resolutionStakes`, `clarifyOptions`, `sceneContextModel`. Awaiting tip CI after push.
 - Human blockers unchanged: Telegram WebView + Railway SHA.
 
+## 2026-12-06 — Complete RPG Experience #1: Cellar scene-dominant (stub kill)
+
+### Player beat
+- Whispering Cellar first viewport: world plate stays ≥100px on short phones (removed FINAL `52px !important` / 36–44px stub cascade).
+- Hierarchy: chrome → scenic plate → Scene Context → DM peek → composer + free text; sticky composer must clear world peek (mobile-text-first).
+- Screenshots: `docs/pr-screenshots/play-composition/cellar-scene-dominant-*.png` (+ refreshed rc-responsive).
+
+### Not claimed
+- Painted art vs fantasy target still SVG/CSS; Telegram WebView / Railway unverified; main merge pending tip CI green.
+
 ## 2026-12-06 — Docs system: Začni tady + HISTORY_INDEX
 
 - Added `docs/HISTORY_INDEX.md` (chronology spine from git/CHANGELOG/CI — not a mega-doc).

@@ -82,7 +82,8 @@ export async function assertPlayStoryFillsMiddle(page: Page) {
       const artDominant = art.height >= 100;
       const peekModest = !peek || peek.height <= Math.max(120, art.height * 0.95);
       const artAboveComposer = art.bottom <= composerBox.top + 4;
-      return artDominant && peekModest && artAboveComposer;
+      const peekAboveComposer = !peek || peek.bottom <= composerBox.top + 4;
+      return artDominant && peekModest && artAboveComposer && peekAboveComposer;
     }
     if (!story) return false;
     const upper = scene || bar;

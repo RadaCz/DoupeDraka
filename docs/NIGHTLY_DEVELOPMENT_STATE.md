@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `5be9a50` — table-feel Play slice (pre-PR #50 tip; 10/10) |
-| **Last green CI run (nightly tip)** | Pre-merge tip green on push/PR @ `5be9a50` (see GitHub Actions for that SHA) |
+| **Last verified green commit** | (pending tip CI after Cellar scene-dominant stub-kill push) |
+| **Last green CI run (nightly tip)** | Pre-merge tip green on push/PR @ `5be9a50`; Stage C harness green on regression @ `a46ce35` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Cellar scene-dominant Play composition (local tip); Stage C combat harness survival fix pending tip CI |
-| **Current in-progress task** | Tip CI for Stage C Bell Warden (Second Wind / Action Surge before end_turn) → then merge rest-chip to main |
+| **Last completed nightly task** | Complete RPG Experience #1 WIP: kill short-phone 52px illustration stubs; keep plate ≥100px above sticky composer |
+| **Current in-progress task** | Tip CI → merge nightly→main (release blocker + Cellar scene-dominant) |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |

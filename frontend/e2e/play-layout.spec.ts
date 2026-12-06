@@ -82,7 +82,8 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     expect(chipMetrics.pageOverflow).toBe(false);
     expect(chipMetrics.scrollerOverflowsPage).toBe(false);
     expect(chipMetrics.hasFadeMask).toBe(false);
-    if (chipMetrics.chipCount > 1) {
+    // Tall phones wrap chips; short phones keep one row so the scenic plate fits above the composer.
+    if (chipMetrics.chipCount > 1 && viewport.height > 640) {
       expect(chipMetrics.chipsWrap).toBe(true);
     }
 
