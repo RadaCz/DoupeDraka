@@ -698,13 +698,11 @@
 }
 
 @media (max-height: 600px) and (max-width: 360px) {
-  /* Keep a thin place band — hiding it made short phones feel like a form again. */
+  /* Short phones still get a world plate — never collapse back to a ~40px stub. */
   .play-scene-illustration {
-    height: 40px;
-  }
-
-  .play-scene-illustration-atmosphere {
-    display: none;
+    min-height: 96px;
+    height: clamp(96px, 22vh, 128px);
+    max-height: min(28vh, 136px);
   }
 
   .adventure-scene-context.is-collapsed {

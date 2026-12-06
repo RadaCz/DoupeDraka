@@ -37,7 +37,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Merge-commit CI @ `b3ba284`** | **RED** — [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **9/10**; only `e2e (regression)` failed |
 | **Failure detail** | Rest hang fixed through `4b69e38`; Stage C then died on Bell Warden (~64 rounds, MVP respawn, no `chapter_one_complete`) because UI combat ended turn at low HP without Second Wind / Action Surge [#47662421989](https://github.com/RadaCz/DoupeDraka/actions/runs/47662421989) |
 | **Pre-merge tip @ `5be9a50`** | **GREEN** 10/10 (push + PR CI) |
-| **Repair on nightly** | Combat harness: Second Wind + Action Surge before end_turn (do not end on bonus-only); tip CI pending |
+| **Repair on nightly** | Stage C combat harness green on tip `a46ce35` regression; responsive follow-up: scene-dominant worldShare + short-phone plate (not 40px stub) |
 | Physical Telegram WebView | **NOT TESTED** — checklist ready in `CLOSED_ALPHA_PLAYTEST_NOTES.md` + `TELEGRAM_PHONE_QA.md` |
 | Railway runtime SHA | **NOT VERIFIED** — do not claim equals `b3ba284` / tip |
 | Closed human playtest | Notes + [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md); invites **BLOCKED** while merge regression is RED + WebView/Railway open |

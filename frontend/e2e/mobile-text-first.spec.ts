@@ -92,6 +92,7 @@ test.describe('text-first mobile layout', () => {
 
     const layout = await page.evaluate(() => {
       const screen = document.querySelector('.game-screen.text-first');
+      const illustration = document.querySelector('[data-testid="play-scene-illustration"]');
       const story = document.querySelector('.game-play-story');
       const journal = document.querySelector('.game-screen.text-first .journal-scene');
       const composer = document.querySelector('.action-composer-text-first');
@@ -99,27 +100,38 @@ test.describe('text-first mobile layout', () => {
       const journalStyle = journal ? window.getComputedStyle(journal) : null;
       if (!screen || !story || !composer) return null;
       const screenRect = screen.getBoundingClientRect();
+      const artRect = illustration?.getBoundingClientRect();
       const storyRect = story.getBoundingClientRect();
       const journalRect = journal?.getBoundingClientRect();
       const composerRect = composer.getBoundingClientRect();
-      // Narrative column (.game-play-story) is the usable reading surface; Scene Context
-      // sits above it and must not be counted as a failure of journal share alone.
+      // Scene-dominant composition: world plate + journal peek own the middle;
+      // measuring .game-play-story alone under-counts after illustration grew.
+      const worldTop = artRect ? artRect.top : storyRect.top;
+      const worldBottom = storyRect.bottom;
+      const worldHeight = Math.max(0, worldBottom - worldTop);
       return {
+        artHeight: artRect?.height ?? 0,
         storyHeight: storyRect.height,
+        worldHeight,
         screenHeight: screenRect.height,
-        storyShare: storyRect.height / screenRect.height,
+        worldShare: worldHeight / screenRect.height,
         journalHeight: journalRect?.height ?? 0,
         composerTop: composerRect.top,
-        storyBottom: storyRect.bottom,
+        worldBottom,
         storyMinHeight: storyStyle?.minHeight ?? '',
         journalMinHeight: journalStyle?.minHeight ?? '',
+        sceneDominant: document.querySelector('[data-play-composition="scene-dominant"]') != null,
       };
     });
     expect(layout).toBeTruthy();
-    expect(layout!.storyMinHeight === '0px' || parseFloat(layout!.storyMinHeight) >= 80).toBeTruthy();
+    expect(layout!.sceneDominant).toBe(true);
+    expect(layout!.artHeight).toBeGreaterThanOrEqual(100);
+    expect(
+      layout!.storyMinHeight === '0px' || parseFloat(layout!.storyMinHeight) >= 52,
+    ).toBeTruthy();
     expect(layout!.journalMinHeight).toBe('0px');
-    expect(layout!.storyShare).toBeGreaterThan(0.25);
-    expect(layout!.storyHeight).toBeGreaterThan(180);
-    expect(layout!.composerTop).toBeGreaterThanOrEqual(layout!.storyBottom - 4);
+    expect(layout!.worldShare).toBeGreaterThan(0.25);
+    expect(layout!.worldHeight).toBeGreaterThan(180);
+    expect(layout!.composerTop).toBeGreaterThanOrEqual(layout!.worldBottom - 4);
   });
 });
