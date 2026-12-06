@@ -81,3 +81,7 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 |---------|--------|-------|
 | Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha / send invites | Human (invite ops) |
 | Railway runtime SHA unverified | Confirm build players receive matches intended deploy SHA | Human (invite ops) |
+
+## Future vision / deferred (not backlog)
+
+**NFT auction items (real-money economy):** A possible later layer where players earn distinctive in-game items (including class-specific drops), list them on an in-game auction, and cash out or spend real money — **explicitly deferred** until engine-owned item value, sinks/sources, and the Chapter One economy (Nib sell-loop, inventory verbs, no pay-to-win) are solid and play-tested. Not a nightly task, not part of the active playability mandate #1–5, and not authorized before owner review of economy integrity and legal/compliance gates.
