@@ -3,7 +3,8 @@
 - CI e2e-smoke on the refuse branch could not see `market.press_refuse_iou` after camp scrap → Market. The chip was still in the scene package. Quest travel to the shrine (objective location after `1563e09`) plus the three Nib ledger verbs filled the four-chip cap, so the IOU hush (score 925) dropped.
 - Moral aftermath chips now stay in the row beside that cap. Ledger verbs and quest travel remain. Assertions unchanged.
 - Proof: Vitest `gameActions.scenePackage.test.ts` (crowded Market case); pytest `tests/test_bandit_moral_aftermath_branches.py` (6 passed); `npm run test:e2e -- --project=e2e-smoke e2e/bandit-moral-aftermath-ui-playpass.spec.ts --grep "Refuse branch" --retries=0` (1 passed). Playwright ≠ Telegram WebView.
-- Tip CI pending after push.
+- Tip CI [#47709461672](https://github.com/RadaCz/DoupeDraka/actions/runs/47709461672) **GREEN** on `3bf4823`. Owner-authorized fast-forward to `main` (`d2cb9f7..3bf4823`). No Railway deploy.
+- Not on that tip: four SRD data holes (utility cantrips, bandit crossbow, shadow Strength Drain, class hit-die short rests). `tests/test_srd_ch1_four_holes.py` stayed untracked.
 
 ## 2026-12-06 — Single-writer limit on nightly branch
 

@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | **GREEN** @ `9cfc175` ([#47706565845](https://github.com/RadaCz/DoupeDraka/actions/runs/47706565845)) — includes L1 Hide `ed46804` and SRD cantrip/monster fields `c9247ee`. Prior `d153c94` ([#47703238040](https://github.com/RadaCz/DoupeDraka/actions/runs/47703238040)) green (XP flush). Hybrid combat **ACTIVE evaluate-only** @ `cf84805` |
-| **Last green CI run (nightly tip)** | **GREEN** @ `9cfc175` ([#47706565845](https://github.com/RadaCz/DoupeDraka/actions/runs/47706565845)) — all jobs |
-| **Branch tip (pushed)** | *(this commit)* — Market refuse IOU chip stays beside quest travel and the Nib ledger row. Last verified green remains `9cfc175`. Prior commit `f00d8d2` is the single-writer limit. |
+| **Last verified green commit** | **GREEN** @ `3bf4823` ([#47709461672](https://github.com/RadaCz/DoupeDraka/actions/runs/47709461672)) — released to `main` by fast-forward (`d2cb9f7..3bf4823`). No Railway deploy. Prior green `9cfc175` includes L1 Hide `ed46804` and SRD fields `c9247ee`. Hybrid combat stays **evaluate-only; do not implement** @ `cf84805` |
+| **Last green CI run (nightly tip)** | **GREEN** @ `3bf4823` ([#47709461672](https://github.com/RadaCz/DoupeDraka/actions/runs/47709461672)) — workflow CI success |
+| **Branch tip (pushed)** | Docs follow-up on `agent/nightly-development` only. Released product SHA is `3bf4823` on `main` (last green CI). This docs commit is not a new release. |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | L1 Hide remains available after the action is spent. CI green through `9cfc175` |
-| **Current in-progress task** | Awaiting CI on this commit: `market.press_refuse_iou` stays on the Market row after refuse scrap. Single-writer limit still applies. Sanctuary / SRD spell files stay unstaged |
+| **Last completed nightly task** | Market refuse IOU chip stays on the suggestion row. CI green @ `3bf4823`; that SHA is `origin/main` |
+| **Current in-progress task** | None on the released tip. Single-writer limit still applies. Local Sanctuary / four-hole SRD files were left unstaged and are **not** on `3bf4823` |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Single-writer:** § Single-writer limit. **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -29,9 +29,9 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 **Active development priorities (in order):**
 
 1. **Finish Bandit Camp post-chapter continuity echo** — core echo shipped CI green @ `2baae73`; close any **proven** remaining help/refuse/ledger gaps only (no new rooms).
-2. **Close four-class mechanical gaps** — cleric Destroy Undead + level-two spells; rogue holes (and peers as evidenced in code/tests).
+2. **Close remaining four-class gaps** — Destroy Undead and cleric level-two spells are shipped (`210b731`, `1952d22`). Do not rebuild them. Close only proven remaining holes.
 3. **Expand combat-spell coverage** beyond ~20 modeled spells — reuse existing resolvers / D21; **no** new casting engine.
-4. **Add Nib sell-loop skeleton** to partial economy (Market reuse).
+4. **Nib sell-loop** — potion and gear sell-back are shipped (`8f71ff4`, `79cf84c`). Do not rebuild the skeleton. Remaining economy work is mandate #5.
 5. **Harden inventory verbs** + eliminate false `narrative_only` on free text for supported Chapter One intents.
 
 **Then (later, not the next coding lead):** Alpha feel blockers → owner WebView/Railway confirm → merge discipline → Lite invites → Normal monetization.
@@ -43,7 +43,7 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 - New locations / new Open Intent room modules
 - GEN-1 / CampaignBlueprint
 - Parallel OpenActionEngine / second memory layer
-- Heroes3 / hybrid combat as a **second engine or UI implementation** (proposal is **ACTIVE design evaluation only** — CANONICAL §6 @ `cf84805`; do not ship UI from the proposal alone)
+- Heroes3 / hybrid combat as a **second engine or UI implementation** (owner cancelled implementation — **evaluate-only; do not implement**. CANONICAL §6 @ `cf84805`)
 - Billing settlement 37.4 without explicit owner approval
 - Auto-merge to `main` / production deploy from agent runs
 - Weakening Lite free or the Normal billing contract
@@ -65,19 +65,19 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 11. Vault free vs abandon changes Pit Scene Context in Mini App UI; reload keeps consequence — CI green @ `d153c94`.
 12. Level-1 rogue can attack and still Hide before the enemy acts; the combat deck keeps Hide enabled. CI green @ `ed46804`.
 
-**Owner hybrid status (2026-12-06):** Heroes3 / hybrid combat is **ACTIVE as a design evaluation direction** (restored @ `cf84805`; prior REJECTED mark removed). Evaluate engage-vs-shoot clarity on the existing battlefield track — **not** a second combat engine; **no UI implementation yet**.
+**Owner hybrid status (2026-12-06):** Heroes3 / hybrid combat is **evaluate-only** (CANONICAL §6 @ `cf84805`). Owner cancelled implementation. Do not build hybrid UI or a second combat engine.
 
 ### Verification honesty
 
 | Layer | Status |
 |-------|--------|
-| **`origin/main` HEAD** | `ba247ab` — Merge PR #52 (Play world-stage Hra + E2E migration) |
-| **Merge-commit CI @ `ba247ab`** | **GREEN** — [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) (main push) |
+| **`origin/main` HEAD** | `3bf4823` — fast-forward from `agent/nightly-development` (owner-authorized release). Prior PR #52 merge `ba247ab` stays in history |
+| **Release CI @ `3bf4823`** | **GREEN** — [#47709461672](https://github.com/RadaCz/DoupeDraka/actions/runs/47709461672) (nightly tip, then fast-forwarded to `main`). Not a Railway deploy |
 | Nightly tip CI @ `ba247ab` | **GREEN** — [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) |
 | Nightly product tip CI @ `2baae73` | **GREEN** — [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) |
 | Cellar painted plate screenshots | `docs/pr-screenshots/play-composition/` (refreshed) + provenance `design/location-art/` |
 | Physical Telegram WebView | **NOT TESTED** — invite ops gate, not next coding task |
-| Railway runtime SHA | **NOT VERIFIED** — confirm equals `ba247ab` / deploy tip before invites |
+| Railway runtime SHA | **NOT VERIFIED** — this release did not deploy. Before invites, confirm runtime SHA equals `3bf4823` |
 | Closed human playtest | Invites **CONDITIONAL** on WebView + Railway SHA (after playability mandate progress) |
 
 ## Canonical product order
@@ -136,7 +136,7 @@ Strategic review of **test layers and structural honesty** — conclusions + rea
 
 **Decision log:** [`DECISIONS.md`](../DECISIONS.md) **D43** (playability vs freeze; WebView invite-only). NFT/shard deferred vision below. Run log: append [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md).
 
-**Assigned elsewhere (track only in this doc pass — do not re-implement here):** crash handling / `ErrorBoundary` + recovery UX · brand-new onboarding · broken tutorial flows · living-doc contradiction sweep. **Privacy + data deletion** shipped on nightly tip pending CI (see rows 4–5).
+**Assigned elsewhere (track only in this doc pass — do not re-implement here):** crash handling / `ErrorBoundary` + recovery UX · brand-new onboarding · broken tutorial flows · living-doc contradiction sweep. **Privacy + data deletion** shipped @ `6df6aae` (rows 4–5). That is code on `main`, not a Railway deploy.
 
 ### Urgent before friends play (tracked)
 
@@ -157,7 +157,7 @@ Strategic review of **test layers and structural honesty** — conclusions + rea
 | 13 | First-session length honesty (**45–90 min** slice vs **~2 h** Ch1; **~25 s**/turn Lite) | **Docs** — CLOSED_ALPHA + friends guide | **Done** @ `62bd2cd` |
 | 14 | Facilitator screenshots / SHA staleness | **Docs** — trust STATE/REPO_STATUS SHA; `product-reality-check-screenshots/` historical | Noted in friends guide |
 
-**Privacy/deletion stub contract (when workers ship):** add `docs/PRIVACY.md` + Mini App link from Settings/More; wire [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) to those URLs; deletion = engine-owned wipe of user rows + Telegram id mapping (implementation in API, not docs-only).
+**Privacy/deletion:** shipped @ `6df6aae` (Settings → Privacy & data, `GET /legal/privacy`, character and account deletion). Live doc is [`PRIVACY_AND_DATA.md`](PRIVACY_AND_DATA.md). The old “when workers ship” stub is obsolete. Not deployed to Railway by this release.
 
 ### Soon-after (queued — not nightly sole lead)
 
