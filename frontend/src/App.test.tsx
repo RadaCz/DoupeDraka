@@ -15,6 +15,8 @@ const mockCharacter: Character = {
   hp: 12,
   max_hp: 12,
   armor_class: 14,
+  mana: 3,
+  max_mana: 3,
   xp: 0,
   gold: 0,
   inventory: ['Traveler’s clothes', 'Longbow'],
@@ -449,10 +451,12 @@ describe('Telegram Mini App', () => {
     expect(createRequest?.body).toMatchObject({ name: 'Rada', difficulty: 'normal', abilities: expect.any(Object) });
     const klass = createRequest?.body?.character_class as string | undefined;
     if (klass === 'wizard' || klass === 'cleric') {
-      expect(createRequest?.body?.cantrips).toHaveLength(3);
-      expect(createRequest?.body?.level_one_spells?.length).toBeGreaterThanOrEqual(3);
+      const cantrips = createRequest?.body?.cantrips as string[] | undefined;
+      const levelOne = createRequest?.body?.level_one_spells as string[] | undefined;
+      expect(cantrips).toHaveLength(3);
+      expect(levelOne?.length).toBeGreaterThanOrEqual(3);
       const allowed = referenceData.character_creation.spell_options![klass].cantrips;
-      for (const spell of createRequest?.body?.cantrips ?? []) {
+      for (const spell of cantrips ?? []) {
         expect(allowed).toContain(spell);
       }
     }
