@@ -69,6 +69,7 @@ describe('Fantasy Combat + Character chrome', () => {
     expect(screen.getByTestId('combat-hero-hp')).toHaveTextContent(/18\s*\/\s*22/);
     expect(screen.getByTestId('combat-enemy-name')).toHaveTextContent(/Goblin|skaut|Skřet/i);
     expect(screen.getByTestId('combat-enemy-hp')).toHaveTextContent(/2\s*\/\s*7/);
+    expect(screen.getByTestId('combat-enemy-portrait')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Attack|^Útok/i })).toBeInTheDocument();
   });
 

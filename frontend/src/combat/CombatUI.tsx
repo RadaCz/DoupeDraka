@@ -15,7 +15,7 @@ import {
 import { displayCreature, displayInventoryLabel, displayLocation } from '../i18n/gameDisplay';
 import { buildTacticalCombatHint } from './combatTacticalHint';
 import { combatAtmosphereLine, canonicalPlayLocation, combatIntroProse, isPreStrikeCombatBeat } from './combatDisplay';
-import { CombatIcon, EnemySilhouette } from './combatIcons';
+import { CombatIcon, EnemyPortraitPlate } from './combatIcons';
 import {
   chipsFromResolution,
   suggestNextCombatAction,
@@ -160,14 +160,21 @@ export function CombatArena({
           </>
         )}
         <div
-          className="combat-enemy-card combat-target-selected"
+          className="combat-enemy-card combat-enemy-portrait-card combat-target-selected"
           aria-labelledby="combat-enemy-name"
           data-testid="combat-target-card"
         >
           <p className="combat-target-eyebrow">{t('Target')}</p>
-          <span className="combat-enemy-glyph" aria-hidden="true">
-            {enemy ? <EnemySilhouette foeType={enemy.name} /> : <CombatIcon name="attack" />}
-          </span>
+          {enemy ? (
+            <EnemyPortraitPlate foeType={enemy.name} templateKey={enemy.template_key} />
+          ) : (
+            <div className="combat-enemy-portrait-plate combat-enemy-portrait-humanoid" data-testid="combat-enemy-portrait" aria-hidden="true">
+              <span className="combat-enemy-portrait-glow" />
+              <span className="combat-enemy-glyph combat-enemy-glyph-fallback">
+                <CombatIcon name="attack" />
+              </span>
+            </div>
+          )}
           <div className="combat-enemy-copy">
             <h1 id="combat-enemy-name" data-testid="combat-enemy-name">
               {enemy ? displayCreature(enemy.name, locale) : t('Unknown foe')}

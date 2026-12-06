@@ -2354,19 +2354,102 @@
 }
 
 .combat-enemy-card {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: minmax(108px, 42%) minmax(0, 1fr);
+  gap: 12px 14px;
+  align-items: stretch;
   position: relative;
   border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.combat-enemy-portrait-card {
+  min-height: 124px;
+}
+
+.combat-enemy-portrait-plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 112px;
+  aspect-ratio: 6 / 7;
+  max-height: 168px;
   border-radius: 10px;
-  padding: 10px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--gold) 48%, transparent);
+  background:
+    radial-gradient(120% 90% at 35% 20%, color-mix(in srgb, #e8d5a3 22%, transparent) 0%, transparent 52%),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, #3a2418 70%, #1a1210) 0%,
+      color-mix(in srgb, #121018 88%, #2a1010) 100%
+    );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 35%, transparent),
+    inset 0 -18px 28px color-mix(in srgb, #000 35%, transparent),
+    0 6px 16px color-mix(in srgb, #000 28%, transparent);
+}
+
+.combat-enemy-portrait-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 50% 18%, color-mix(in srgb, var(--fantasy-risk, #c45a48) 26%, transparent), transparent 70%);
+  opacity: 0.9;
+}
+
+.combat-enemy-portrait-art {
+  position: relative;
+  z-index: 1;
+  width: 86%;
+  height: 90%;
+  display: block;
+  filter: drop-shadow(0 4px 10px color-mix(in srgb, #000 45%, transparent));
+}
+
+.combat-enemy-glyph-fallback {
+  position: relative;
+  z-index: 1;
+  color: color-mix(in srgb, #e8c4c4 75%, var(--gold));
+}
+
+.combat-enemy-portrait-goblin {
+  background:
+    radial-gradient(120% 90% at 35% 20%, color-mix(in srgb, #8bc46a 18%, transparent) 0%, transparent 52%),
+    linear-gradient(165deg, #24301c 0%, #12140e 100%);
+}
+
+.combat-enemy-portrait-kobold {
+  background:
+    radial-gradient(120% 90% at 35% 20%, color-mix(in srgb, #d08a4a 20%, transparent) 0%, transparent 52%),
+    linear-gradient(165deg, #3a2418 0%, #16100c 100%);
+}
+
+.combat-enemy-portrait-wolf {
+  background:
+    radial-gradient(120% 90% at 35% 20%, color-mix(in srgb, #c4b09a 18%, transparent) 0%, transparent 52%),
+    linear-gradient(165deg, #2a2420 0%, #12100e 100%);
+}
+
+.combat-enemy-portrait-ghoul {
+  background:
+    radial-gradient(120% 90% at 35% 20%, color-mix(in srgb, #a8c49a 16%, transparent) 0%, transparent 52%),
+    linear-gradient(165deg, #2a3024 0%, #10140e 100%);
+}
+
+.combat-enemy-portrait-boss {
+  background:
+    radial-gradient(120% 90% at 40% 18%, color-mix(in srgb, #c9a45c 22%, transparent) 0%, transparent 55%),
+    linear-gradient(165deg, #2a1828 0%, #100c14 100%);
 }
 
 .combat-target-eyebrow {
   position: absolute;
   top: 6px;
   right: 10px;
+  z-index: 2;
   margin: 0;
   font: 700 0.6rem var(--font-mono, monospace);
   letter-spacing: 0.12em;
@@ -2416,13 +2499,17 @@
   filter: drop-shadow(0 0 8px color-mix(in srgb, #e25555 40%, transparent));
 }
 
-.combat-enemy-silhouette {
+.combat-enemy-silhouette,
+.combat-enemy-portrait-art {
   display: block;
 }
 
 .combat-enemy-copy {
   min-width: 0;
-  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
 }
 
 .combat-enemy-copy h1 {
@@ -3340,6 +3427,18 @@
 }
 
 @media (max-width: 360px) {
+  .combat-enemy-portrait-card {
+    grid-template-columns: minmax(96px, 40%) minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    min-height: 108px;
+  }
+
+  .combat-enemy-portrait-plate {
+    min-height: 96px;
+    max-height: 132px;
+  }
+
   .combat-enemy-copy h1 {
     font-size: 1.1rem;
   }
@@ -3382,6 +3481,19 @@
 .combat-fantasy-screen .combat-enemy-glyph {
   color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 55%, var(--fantasy-risk, #c45a48));
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--fantasy-risk, #c45a48) 35%, transparent));
+}
+
+.combat-fantasy-screen .combat-enemy-portrait-plate {
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 55%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 40%, transparent),
+    inset 0 -20px 30px color-mix(in srgb, #000 40%, transparent),
+    0 8px 18px color-mix(in srgb, #000 32%, transparent);
+}
+
+.combat-fantasy-screen .combat-enemy-portrait-glow {
+  background:
+    radial-gradient(70% 55% at 50% 16%, color-mix(in srgb, var(--fantasy-risk, #c45a48) 30%, transparent), transparent 72%);
 }
 
 .combat-fantasy-screen .combat-enemy-hp-track,
