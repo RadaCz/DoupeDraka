@@ -50,11 +50,10 @@ for (const width of WIDTHS) {
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
     await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i }).click();
 
-    // Product contract: persistent Scene Context (not the retired intro quest-hint card).
-    const scene = page.getByTestId('adventure-scene-context');
-    await expect(scene).toBeVisible({ timeout: 20_000 });
-    await expect(scene.locator('.adventure-scene-place')).toBeVisible();
-    const placeMetrics = await scene.locator('.adventure-scene-place').evaluate(el => {
+    // Product contract: one world-stage location title + situation (not parchment place repeat).
+    const worldLocation = page.getByTestId('play-world-location');
+    await expect(worldLocation).toBeVisible({ timeout: 20_000 });
+    const placeMetrics = await worldLocation.evaluate(el => {
       const style = getComputedStyle(el);
       return {
         fontSize: parseFloat(style.fontSize),
@@ -63,14 +62,27 @@ for (const width of WIDTHS) {
     });
     expect(placeMetrics.fontSize).toBeGreaterThanOrEqual(13);
     expect(placeMetrics.text.length).toBeGreaterThan(0);
-    // Scene card exposes location; expand once for NPC/object/risk cues without spoilers.
-    const showScene = scene.getByRole('button', { name: /Show scene|Zobrazit scénu/i });
-    if (await showScene.isVisible().catch(() => false)) {
-      await showScene.click();
-    }
+    expect(placeMetrics.text).toMatch(/Šeptající|Whispering/i);
+    await expect(page.locator('.adventure-scene-place')).toHaveCount(0);
+    const scene = page.getByTestId('adventure-scene-context');
+    await expect(scene).toBeVisible({ timeout: 20_000 });
+    await expect(scene).toHaveClass(/play-situation/);
+    // Collapsed situation: atmosphere/objective; Details expands hint (objects may be empty early).
     await expect(
-      scene.getByText(/Co vidíš|What you see|Hrozby|Threats|Nearby|V okolí|Šeptající|Whispering/i).first(),
+      scene.getByText(/Studený|cold draft|schody|stairs|zvon|bell|Zjisti|Find out/i).first(),
     ).toBeVisible();
+    await expect(scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
+    const details = scene.getByRole('button', { name: /Details|Podrobnosti/i });
+    if (await details.isVisible().catch(() => false)) {
+      await details.click();
+      await expect(details).toHaveAttribute('aria-expanded', 'true');
+      await expect(
+        scene.getByText(
+          /Prozkoumej|Explore the cellar|Co vidíš|What you see|Hrozby|Threats|Zobrazit aktuální|View current quest/i,
+        ).first(),
+      ).toBeVisible();
+    }
+    await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
     await waitForAdventureComposerReady(page);
     await page.screenshot({
       path: `${ARTIFACTS}/ac15-play-scene-${width}px.png`,

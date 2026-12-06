@@ -77,8 +77,8 @@ async function reachSunkenCorridorViaPlay(
   token: string,
   characterId: string,
 ) {
-  await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
-    page.locator('.play-immersive-place').filter({ hasText: CELLAR_HEADING }),
+  await expect(page.getByTestId('play-world-location').or(
+    page.getByRole('heading', { name: CELLAR_HEADING }),
   ).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
 
@@ -161,7 +161,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
 
   await reachSunkenCorridorViaPlay(page, request, token, characterId!);
 
-  await expect(page.locator('.play-immersive-place').filter({
+  await expect(page.getByTestId('play-world-location').filter({
     hasText: /Sunken Corridor|Potopená chodba|Potopen/i,
   }).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
@@ -258,7 +258,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   await page.reload();
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
-  await expect(page.locator('.play-immersive-place').filter({
+  await expect(page.getByTestId('play-world-location').filter({
     hasText: /Sunken Corridor|Potopená chodba|Potopen/i,
   }).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);

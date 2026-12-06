@@ -84,7 +84,7 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
   if (await questsHome.first().isVisible().catch(() => false)) {
     await questsHome.first().click();
   } else {
-    await page.getByRole('navigation', { name: mainNav }).getByRole('button', { name: /Adventure|Dobrodružství/i }).click();
+    await page.getByRole('navigation', { name: mainNav }).getByRole('button', { name: /Adventure|Hra|Dobrodružství/i }).click();
     await page.getByRole('navigation', { name: mainNav }).getByRole('button', { name: /Quests|Úkoly/i }).click();
   }
   await expect(page.getByRole('heading', { name: /^Quests$/i })).toBeVisible({ timeout: 15_000 });

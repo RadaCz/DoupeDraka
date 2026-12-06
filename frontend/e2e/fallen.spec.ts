@@ -49,9 +49,10 @@ test('defeat recovery: fallen modal, revive, positive HP, playable UI', async ({
   const after = await fetchCharacterState(request, token, characterId!);
   expect(after.hp).toBeGreaterThan(0);
 
-  await expect(
-    page.getByRole('banner').getByRole('heading', { name: /Whispering Cellar|Šeptající sklep/i }),
-  ).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('play-world-location')).toHaveText(
+    /Whispering Cellar|Šeptající sklep/i,
+    { timeout: 20_000 },
+  );
   await waitForAdventureComposerReady(page);
   await expect(page.getByRole('textbox', { name: /Your action|tvoje akce|Co uděláš/i })).toBeEnabled();
   // Scene package can land a beat after revive refresh.

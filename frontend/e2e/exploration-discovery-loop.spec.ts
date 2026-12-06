@@ -52,7 +52,8 @@ test('cellar survey discovers panel then exposes panel actions', async ({ page, 
   await waitForGameScreenIdle(page);
   const characterId = fighter.id;
 
-  await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByTestId('play-world-location')).toHaveText(CELLAR_HEADING, { timeout: 25_000 });
+  await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
   await waitForAdventureComposerReady(page);
   await syncCombatOrAdventurePlay(page);
 
@@ -61,6 +62,10 @@ test('cellar survey discovers panel then exposes panel actions', async ({ page, 
     const state = await fetchCharacterState(request, token, characterId!);
     return Boolean(state.quest_flags?.cellar_panel_marked);
   }, { timeout: 30_000 }).toBe(true);
+
+  // Discovery must leave a real DM beat (peek mounts once events exist).
+  await expect(page.getByTestId('play-story-peek')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('log', { name: /adventure journal|deník dobrodružství|dobrodru/i })).toBeVisible();
 
   await syncCombatOrAdventurePlay(page);
   const panelChip = page.locator('.suggested-actions-row button').filter({
