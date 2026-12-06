@@ -1,3 +1,10 @@
+## 2026-12-06 — CI repair 4: remount Play after defeat before rest
+
+- **Context:** Tip `0f69d5c` CI [#47660593436](https://github.com/RadaCz/DoupeDraka/actions/runs/47660593436) still **RED** — Stage C; even composer submit after rest chip never POSTed.
+- **Cause:** After Bell Warden MVP respawn, React Play state could disagree with API so `takeAction` no-opped; silent hp≤0 return hid the failure.
+- **Fix:** `refreshAdventureUiAfterFixtureMutation` before recover rest; composer `pressSequentially` + fail-fast if no stream request; `takeAction` surfaces fallen error instead of silent return.
+- Awaiting tip CI; merge to main authorized once green.
+
 ## 2026-12-06 — CI repair 3: dead-hero rest no-op + composer recovery
 
 - **Context:** Tip `0ecf0c3` CI [#47659261270](https://github.com/RadaCz/DoupeDraka/actions/runs/47659261270) still **RED** — Stage C; `clickRecoveryChipByIds` click + no POST (no server log).

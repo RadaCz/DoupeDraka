@@ -5,6 +5,7 @@
 - **CI repair (post PR #50):** keep ScenePackage `rest.short` / `rest.long` outside the Play chip cap so post-defeat heal stays visible; Stage C recover harness matches those ids (merge CI @ `b3ba284` was 9/10 RED on Stage C rest stream).
 - **CI repair 2:** after uncap tip `b591009` still RED on Stage C — settle UI after Continue/Revive and click recovery chips by `data-interaction-id` (require enabled + `data-action`) so the stream waiter is not armed on a no-op click.
 - **CI repair 3:** hide ScenePackage rest at hp≤0 (matches `takeAction`); strict Defeat overlay clear; Stage C recover submits chip `data-action` via composer.
+- **CI repair 4:** remount Play from API after defeat before rest; composer fail-fast if no stream POST; fallen `takeAction` shows error instead of silent no-op.
 - **Table-feel Play slice:** concrete clarify chips (listen vs peek); TurnDelta dice/stakes from resolution beats; moral/NPC “They remember” echo on Scene; “Still open” quest cue on Play + Overview.
 - **Docs orientation system:** README/AGENTS/DOC_TRUTH_MAP “Začni tady”; [`docs/HISTORY_INDEX.md`](docs/HISTORY_INDEX.md); HISTORICAL banners on `SPRINT_*` + CLOSED_BETA.
 - Tip truth is always `docs/NIGHTLY_DEVELOPMENT_STATE.md`. `main` @ `b3ba284` merge CI still RED until this repair is merged by a human.

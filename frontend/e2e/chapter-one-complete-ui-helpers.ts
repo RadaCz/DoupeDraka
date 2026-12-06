@@ -16,6 +16,7 @@ import {
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
   openMap,
+  refreshAdventureUiAfterFixtureMutation,
   syncPlayScreen,
   waitForQuestFlag,
   type CharacterSnapshot,
@@ -133,16 +134,29 @@ async function clickRecoveryChipByIds(
 
 export async function submitAdventureAction(page: Page, text: string) {
   await dismissTurnMomentIfPresent(page);
+  await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 10_000 });
   await waitForAdventureComposerReady(page);
   const composer = page.getByRole('textbox', { name: /Your action|tvoje akce|Co uděláš/i });
   await composer.click();
-  await composer.fill(text);
+  await composer.fill('');
+  await composer.pressSequentially(text, { delay: 8 });
   await expect(composer).toHaveValue(text);
   const send = page.getByRole('button', { name: /send action|odeslat akci/i });
   // Controlled React input: wait until send enables so we never arm a 120s stream waiter on a no-op click.
   await expect(send).toBeEnabled({ timeout: 15_000 });
+  const requestStarted = page.waitForRequest(
+    req => req.url().includes('/actions/stream') && req.method() === 'POST',
+    { timeout: 15_000 },
+  );
   const streamDone = playStreamResponse(page);
   await send.click();
+  try {
+    await requestStarted;
+  } catch {
+    throw new Error(
+      `Composer send for "${text}" never POSTed /actions/stream — takeAction likely no-opped (busy/hp/overlay).`,
+    );
+  }
   await streamDone;
   await waitForUiActionSettled(page);
 }
@@ -478,11 +492,9 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     await waitForUiActionSettled(page);
   }
   await expect(page.locator('.turn-moment-overlay')).toHaveCount(0, { timeout: 15_000 });
-  await syncPlayScreen(page);
-  await waitForAdventureComposerReady(page);
 
   state = await fetchCharacterState(request, token, characterId);
-  // takeAction silently no-ops at hp<=0 — never arm a stream waiter until the hero can act.
+  // takeAction no-ops at hp<=0 — revive before any stream waiter.
   if ((state.hp ?? 0) <= 0) {
     const reviveAgain = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
     if (await reviveAgain.isVisible().catch(() => false)) {
@@ -495,9 +507,21 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     }, { timeout: 30_000 }).toBeGreaterThan(0);
     state = await fetchCharacterState(request, token, characterId);
   }
+
+  // After Bell Warden defeat/respawn, remount Play from API so React character/busy
+  // match server state — stale closures were arming 120s stream waiters with no POST.
+  if (
+    !state.in_combat
+    && (state.hp ?? 0) > 0
+    && ((state.hp ?? 0) < (state.max_hp ?? 1) || isMvpCombatDefeatRecovery(state))
+  ) {
+    state = await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId);
+  } else {
+    await syncPlayScreen(page);
+    await waitForAdventureComposerReady(page);
+  }
+
   // Prefer an on-site short rest before forcing a hub trek (real product path).
-  // Chip visibility proves product rest surface; submit via composer avoids overlay pointer races
-  // that click without POST (Stage C RED @ b591009 / 0ecf0c3).
   const SHORT_REST = /^(Take a )?Short rest$|^Krátký odpočinek$|^Kratky odpocinek$|^Take a short rest$/i;
   if ((state.hp ?? 0) > 0 && (state.hp ?? 0) < (state.max_hp ?? 1)) {
     const clickedShort = await clickRecoveryChipByIds(
@@ -507,12 +531,13 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     );
     if (clickedShort) {
       state = await fetchCharacterState(request, token, characterId);
+    } else if (await page.locator('.suggested-actions-row button').filter({ hasText: SHORT_REST }).first().isVisible().catch(() => false)) {
+      await submitAdventureAction(page, 'take a short rest');
+      state = await fetchCharacterState(request, token, characterId);
     } else {
-      const shortRestChip = page.locator('.suggested-actions-row button').filter({ hasText: SHORT_REST });
-      if (await shortRestChip.first().isVisible().catch(() => false)) {
-        await submitAdventureAction(page, 'take a short rest');
-        state = await fetchCharacterState(request, token, characterId);
-      }
+      // Product may hide rest chips briefly after remount — still heal via free text.
+      await submitAdventureAction(page, 'take a short rest');
+      state = await fetchCharacterState(request, token, characterId);
     }
   }
 
