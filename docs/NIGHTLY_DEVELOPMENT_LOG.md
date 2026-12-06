@@ -2,6 +2,25 @@
 
 Chronological append-only notes for autonomous nightly runs. Do not rewrite older entries.
 
+## 2026-12-06 — Tip green `e3366c0` + Sunken Corridor Open Intent
+
+### Gate
+- Tip `e3366c0` CI [#47626635722](https://github.com/RadaCz/DoupeDraka/actions/runs/47626635722) — **all jobs success**.
+- Includes: bandit aftermath (`39500c1`), altar Market aftermath (`965d725`), fantasy Play visual (`91c2440`), CI repair for Nib `UnboundLocalError` + short-viewport Play chrome.
+
+### Player value (new this push)
+- Sunken Corridor free text (CS/EN) maps to existing interactions: wet tracks, listen water, stalker save, trail→shrine, waterway→river — no parallel engine.
+- Ambiguous corridor phrasing asks for clarification without mutating flags.
+
+### Proof
+- `tests/test_open_intent_corridor.py` (classify + Lite + focused-inspect handoff)
+- Wired in `lite_interpreter.py` after Bandit, before NPC open intent
+- Mini App composer playpass for Corridor deferred to immediate follow-up if tip stays green
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- Corridor Mini App playpass, or next location Open Intent / Alpha path polish.
+
 ## 2026-12-06 — Bandit aftermath CI green + Shrine altar → Market playable aftermath
 
 ### Gate

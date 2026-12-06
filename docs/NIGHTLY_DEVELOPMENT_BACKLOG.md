@@ -5,22 +5,22 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493) @ `39500c1` (CI #333, all jobs success)  
+**Last fully green CI:** run [#47626635722](https://github.com/RadaCz/DoupeDraka/actions/runs/47626635722) @ `e3366c0` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
-**Orchestration:** CI-event on `agent/nightly-development`. Continuous agent loop waits for tip CI then ships next slice. FAILURE → fix only (≤2 repairs).  
+**Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
 **Canonical agent prompt:** `docs/NIGHTLY_AGENT_PROMPT.md` + `.cursor/agents/nightly-game-dev.md`
 
 ### Active product order (nightly) — canonical
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
-2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **shipping**  
-3. Location-scoped Open Intent in remaining important rooms  
-4. Fantasy Mini App visual system — **P2-0 plan + first Play slice shipping** (mark DONE after tip CI green); further P2-1/P2-2 remain  
+2. ~~NPC relationships + cross-location world continuity~~ Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **DONE** (`965d725`+, green via `e3366c0`)  
+3. Location-scoped Open Intent — **Sunken Corridor shipping**  
+4. Fantasy Mini App visual system — first Play slice **DONE** @ `91c2440` (layout repair in `e3366c0`); further P2-1/P2-2 remain  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
-**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333).
+**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`).
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.  
 Quality gates: tests ≠ game quality; green CI ≠ acceptance; API ≠ Mini App; Playwright ≠ Telegram WebView; docs ≠ product.
@@ -146,23 +146,23 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara→river **DONE**. Dialogue echo @ `239ea4d` **DONE**. Bandit help/refuse playable aftermath **DONE** @ `39500c1` / CI #333. **Altar Market aftermath shipping:** respect → pilgrim charity gold at Nib; take → potion heat until coin wash. |
-| **Missing player experience** | Further chains after altar tip greens (e.g. ledger hush echoed at Shrine beyond chips; vault captive payoffs felt earlier). Mark altar slice DONE only after tip CI green. |
+| **Current state** | Mara→river **DONE**. Dialogue echo @ `239ea4d` **DONE**. Bandit help/refuse aftermath **DONE** @ `39500c1`. Altar Market aftermath **DONE** (`965d725`+, tip green via `e3366c0`). |
+| **Missing player experience** | Optional further chains (ledger hush echoed at Shrine beyond chips; vault captive payoffs felt earlier). |
 | **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | Bandit help/refuse: **Met** (green CI). Altar respect/take: usable Market interactions (not dialogue-only); Scene Context + risks + reload; Mini App UI playpass both branches; clarification without mutation. **Local met; CI pending.** |
+| **Acceptance** | Bandit help/refuse: **Met**. Altar respect/take Market payoffs: **Met** (green tip includes `965d725` + repair). |
 | **Test layer** | Bandit: `tests/test_bandit_moral_aftermath_branches.py` + `bandit-moral-aftermath-ui-playpass.spec.ts`. Altar: `tests/test_altar_moral_aftermath_branches.py` + `altar-moral-aftermath-ui-playpass.spec.ts` |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Roadmap forbids Phase 2 locations until Phase 2 skills land; Cellar is the only vertical free-text slice. |
-| **Missing player experience** | Same quality of free-text agency in the next story-critical room (e.g. Sunken Corridor or Market object). |
+| **Current state** | Cellar + Bandit skill + Mara talk done. **Corridor Open Intent shipping:** tracks / listen water / stalker / waterway travel → existing handlers (`corridor_open_intent.py`). |
+| **Missing player experience** | Mini App composer playpass for Corridor CS/EN; then next room (Market object / Crypt). Mark Corridor DONE only after tip CI green. |
 | **Dependencies** | P1-1 |
 | **Size** | M per location |
-| **Acceptance** | 4–5 distinct player intents → distinct engine outcomes or concrete clarifications; screenshots under Playwright output (not dirty PR PNGs unless CI). |
-| **Test layer** | Unit + Mini App playpass |
+| **Acceptance** | 4–5 distinct player intents → distinct engine outcomes or concrete clarifications; CS/EN paraphrases; clarification without mutation. **Local pytest met; CI pending.** |
+| **Test layer** | `tests/test_open_intent_corridor.py` (+ Mini App playpass follow-up) |
 
 ### P1-4 — Combat ↔ exploration continuity
 

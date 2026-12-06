@@ -10,6 +10,7 @@ from app.engine.intent import AMBIGUOUS, TALK, UNKNOWN, parse_action_intent
 from .aliases import match_interaction_ids
 from .bandit_open_intent import bandit_open_intent_proposal
 from .cellar_open_intent import cellar_open_intent_proposal
+from .corridor_open_intent import corridor_open_intent_proposal
 from .impossible import is_clearly_impossible
 from .models import StructuredActionProposal
 from .npc_open_intent import npc_open_intent_proposal
@@ -180,6 +181,11 @@ def lite_interpret(
     bandit = bandit_open_intent_proposal(text, package, language=language)
     if bandit:
         return bandit
+
+    # Sunken Corridor open-intent: tracks / water / stalker / waterway travel.
+    corridor = corridor_open_intent_proposal(text, package, language=language)
+    if corridor:
+        return corridor
 
     # NPC open-intent: topical ask/warn + absent-NPC honesty before broad aliases.
     npc_open = npc_open_intent_proposal(text, package, language=language)
