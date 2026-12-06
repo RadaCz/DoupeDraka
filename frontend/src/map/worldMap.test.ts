@@ -3,6 +3,7 @@ import type { Character, LocationReference } from '../types';
 import {
   buildTravelAction,
   isQuestDestination,
+  engineVisibleConnections,
   reachableFromCurrent,
   sortPlacesByRelevance,
   travelEligibility,
@@ -82,6 +83,22 @@ describe('travelEligibility', () => {
 
   it('blocks travel when already there', () => {
     expect(travelEligibility('The Whispering Cellar', hero, locations).canTravel).toBe(false);
+  });
+});
+
+describe('engineVisibleConnections', () => {
+  it('matches engine travel_allowed for vault gate', () => {
+    const corridorHero = {
+      ...hero,
+      location: 'The Sunken Corridor',
+      visited_locations: ['The Whispering Cellar', 'The Sunken Corridor'],
+    } as Character;
+    expect(engineVisibleConnections(corridorHero.location, {}, locations)).not.toContain(
+      'The Vault of Echoes',
+    );
+    expect(
+      engineVisibleConnections(corridorHero.location, { vault_unlocked: true }, locations),
+    ).toContain('The Vault of Echoes');
   });
 });
 

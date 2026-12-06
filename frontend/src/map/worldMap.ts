@@ -2,7 +2,7 @@ import {
   CHAPTER_ONE_LAYOUT,
   mapLockReason,
   mapNodeState,
-  routeOpen,
+  travelAllowedDestination,
   type MapNodeState,
 } from '../chapterOneMap';
 import type { Character, LocationReference } from '../types';
@@ -35,7 +35,7 @@ export function travelEligibility(
       reasonKey: 'You cannot reach this place from here — travel from a connected location first.',
     };
   }
-  if (!routeOpen(destination, quests)) {
+  if (!travelAllowedDestination(destination, quests)) {
     const reason = mapLockReason(destination, quests);
     return { canTravel: false, reasonKey: reason ?? 'This path is not open yet.' };
   }
@@ -47,14 +47,25 @@ export function travelEligibility(
   return { canTravel: true, reasonKey: null };
 }
 
+/** Mirrors `app.engine.locations.visible_connections` for the current location. */
+export function engineVisibleConnections(
+  currentLocation: string,
+  quests: Record<string, boolean>,
+  locations: LocationReference[],
+): string[] {
+  const node = locations.find(item => item.name === currentLocation);
+  if (!node) return [];
+  return node.connections.filter(route => travelAllowedDestination(route, quests));
+}
+
 export function reachableFromCurrent(
   character: Character,
   locations: LocationReference[],
 ): string[] {
-  const node = locations.find(item => item.name === character.location);
-  if (!node) return [];
   const quests = character.quest_flags ?? {};
-  return node.connections.filter(route => routeOpen(route, quests));
+  return engineVisibleConnections(character.location, quests, locations).filter(
+    dest => travelEligibility(dest, character, locations).canTravel,
+  );
 }
 
 export function visibleChapterPlaces(

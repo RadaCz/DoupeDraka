@@ -10,7 +10,7 @@ import {
   mapLocationEmoji,
   mapNodeState,
   pitBlockedByLevel,
-  routeOpen,
+  travelAllowedDestination,
 } from '../chapterOneMap';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
 import { questStepsFromCatalog, visibleQuestTimeline } from '../questProgress';
@@ -75,6 +75,10 @@ export function MapScreen({
   }
 
   const quests = character.quest_flags ?? {};
+  const exploredCount = new Set([
+    ...(character.visited_locations ?? []),
+    character.location,
+  ]).size;
   const { active } = visibleQuestTimeline(quests, questStepsFromCatalog(questCatalog));
   const levelGateNotice = bellWardenLevelGateNotice(character, t);
   const questTagLabel = active ? t(active.label) : t('Quest destination');
@@ -114,6 +118,9 @@ export function MapScreen({
           {displayLocation(character.location, locale)}
         </h2>
         {currentBeat && <p>{t(currentBeat)}</p>}
+        <p className="map-explored-meta" data-testid="map-explored-count">
+          {t('Explored places')}: {exploredCount}
+        </p>
         {active && (
           <p className="map-quest-context">
             <span className="eyebrow">{t('CURRENT OBJECTIVE')}</span>
@@ -154,7 +161,13 @@ export function MapScreen({
             const a = CHAPTER_ONE_LAYOUT[edge.from];
             const b = CHAPTER_ONE_LAYOUT[edge.to];
             if (!a || !b) return null;
-            const locked = !routeOpen(edge.to, quests) || !routeOpen(edge.from, quests);
+            const locked = !travelAllowedDestination(edge.to, quests) || !travelAllowedDestination(edge.from, quests);
+            const fromHere = edge.from === character.location || edge.to === character.location;
+            const edgeClass = locked
+              ? 'map-edge locked'
+              : fromHere
+                ? 'map-edge from-current'
+                : 'map-edge';
             return (
               <line
                 key={`${edge.from}-${edge.to}`}
@@ -162,7 +175,7 @@ export function MapScreen({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                className={locked ? 'map-edge locked' : 'map-edge'}
+                className={edgeClass}
               />
             );
           })}
@@ -178,6 +191,7 @@ export function MapScreen({
                 className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}`}
                 style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                 title={displayLocation(place, locale)}
+                data-testid={state === 'current' ? 'map-node-current' : undefined}
                 onClick={() => setSelected(place)}
               >
                 <span className="map-node-glyph" aria-hidden="true">

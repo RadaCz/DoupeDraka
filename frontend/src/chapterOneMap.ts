@@ -21,12 +21,17 @@ export function pitBlockedByLevel(level: number, quests: Record<string, boolean>
   return Boolean(quests.vault_unlocked) && level < BELL_WARDEN_MIN_LEVEL;
 }
 
-export function routeOpen(route: string, quests: Record<string, boolean>) {
+/** Mirrors `app.engine.locations.travel_allowed` — keep in sync with backend tests. */
+export function travelAllowedDestination(route: string, quests: Record<string, boolean>): boolean {
   if (route === 'The Vault of Echoes' || route === BELL_WARDEN_PIT) {
-    if (!quests.vault_unlocked) return false;
-    return true;
+    return Boolean(quests.vault_unlocked);
   }
   return true;
+}
+
+/** @deprecated Use travelAllowedDestination — same contract as engine `travel_allowed`. */
+export function routeOpen(route: string, quests: Record<string, boolean>) {
+  return travelAllowedDestination(route, quests);
 }
 
 export function mapLockReason(

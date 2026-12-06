@@ -3,6 +3,38 @@
   overflow-x: hidden;
 }
 
+.map-explored-meta {
+  margin-top: 8px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+@media (max-width: 430px) {
+  .map-graph-wrap.map-parchment {
+    min-height: 220px;
+  }
+
+  .map-graph-node {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 6px;
+  }
+
+  .map-graph-node .map-node-label {
+    font-size: 0.68rem;
+    max-width: 72px;
+    line-height: 1.15;
+  }
+
+  .map-graph-node .map-node-place-icon {
+    display: none;
+  }
+
+  .map-fantasy-screen .map-fantasy-current h2 span[aria-hidden='true'] {
+    display: none;
+  }
+}
+
 .map-current-card {
   margin-bottom: 14px;
   padding: 14px 16px;
