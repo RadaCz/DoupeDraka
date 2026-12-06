@@ -67,17 +67,27 @@ export async function assertBottomNavVisible(page: Page) {
 
 export async function assertPlayStoryFillsMiddle(page: Page) {
   await expect.poll(async () => page.evaluate(() => {
+    const illustration = document.querySelector('[data-testid="play-scene-illustration"]');
     const story = document.querySelector('.game-play-story');
     const bar = document.querySelector('.play-immersive-bar');
     const scene = document.querySelector('[data-testid="adventure-scene-context"]');
     const composer = document.querySelector('.action-composer-wrap');
     const nav = document.querySelector('.bottom-nav');
-    if (!story || !bar || !composer || !nav) return false;
-    // Scene Context sits between the immersive bar and the story column when present.
+    if (!bar || !composer || !nav) return false;
+    const composerBox = composer.getBoundingClientRect();
+    // Scene-dominant composition: illustration owns the middle beat (not a starved journal floor).
+    if (illustration) {
+      const art = illustration.getBoundingClientRect();
+      const peek = story?.getBoundingClientRect();
+      const artDominant = art.height >= 100;
+      const peekModest = !peek || peek.height <= Math.max(120, art.height * 0.95);
+      const artAboveComposer = art.bottom <= composerBox.top + 4;
+      return artDominant && peekModest && artAboveComposer;
+    }
+    if (!story) return false;
     const upper = scene || bar;
     const upperBox = upper.getBoundingClientRect();
     const storyBox = story.getBoundingClientRect();
-    const composerBox = composer.getBoundingClientRect();
     const gapAbove = storyBox.top - upperBox.bottom;
     const gapBelow = composerBox.top - storyBox.bottom;
     return storyBox.height >= 80 && gapAbove >= -2 && gapBelow >= -4 && storyBox.bottom <= composerBox.top + 2;

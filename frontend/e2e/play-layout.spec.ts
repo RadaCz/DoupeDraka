@@ -27,6 +27,7 @@ const VIEWPORTS = [
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const RC_SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'rc-responsive');
+const COMPOSITION_SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'play-composition');
 
 function mayWritePrScreenshots(): boolean {
   return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
@@ -50,17 +51,24 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     expect(sceneBox!.x).toBeGreaterThanOrEqual(-1);
     expect(sceneBox!.x + sceneBox!.width).toBeLessThanOrEqual(viewport.width + 2);
 
+    await expect(page.locator('[data-play-composition="scene-dominant"]')).toBeVisible();
+    const illustration = page.getByTestId('play-scene-illustration');
+    await expect(illustration).toBeVisible();
+    const artBox = await illustration.boundingBox();
+    expect(artBox, 'scene plate must be world-dominant, not a ~48px stub').toBeTruthy();
+    expect(artBox!.height).toBeGreaterThanOrEqual(100);
+
     await assertPlayStoryFillsMiddle(page);
     await assertComposerAboveBottomNav(page);
     await assertBottomNavVisible(page);
     await assertNoHorizontalOverflow(page);
 
-    // Chips may sit in a horizontal scroller (row stays one line). The page and
-    // scroller frame must stay within the viewport; labels size to their text.
     const chipMetrics = await page.evaluate(() => {
       const scroller = document.querySelector('.suggested-actions-scroll') as HTMLElement | null;
+      const row = document.querySelector('.suggested-actions-row') as HTMLElement | null;
       const buttons = Array.from(document.querySelectorAll('.suggested-actions-row button')) as HTMLButtonElement[];
       const fadeMask = scroller ? getComputedStyle(scroller).webkitMaskImage || getComputedStyle(scroller).maskImage : '';
+      const wrap = row ? getComputedStyle(row).flexWrap : '';
       return {
         pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
         scrollerOverflowsPage: scroller
@@ -68,20 +76,30 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
           : false,
         hasFadeMask: Boolean(fadeMask && fadeMask !== 'none'),
         chipCount: buttons.length,
-        chipsFitOwnText: buttons.every(btn => btn.scrollWidth <= btn.clientWidth + 1),
+        chipsWrap: wrap === 'wrap' || wrap === 'wrap-reverse',
       };
     });
     expect(chipMetrics.pageOverflow).toBe(false);
     expect(chipMetrics.scrollerOverflowsPage).toBe(false);
     expect(chipMetrics.hasFadeMask).toBe(false);
-    if (chipMetrics.chipCount > 0) {
-      expect(chipMetrics.chipsFitOwnText).toBe(true);
+    if (chipMetrics.chipCount > 1) {
+      expect(chipMetrics.chipsWrap).toBe(true);
     }
 
-    if (mayWritePrScreenshots() && (viewport.width === 320 || viewport.width === 375 || viewport.width === 430)) {
+    // Free-text agency still present beside recommended chips.
+    await expect(page.locator('#adventure-action-input')).toBeEnabled();
+
+    if (mayWritePrScreenshots()) {
       mkdirSync(RC_SHOT_DIR, { recursive: true });
+      mkdirSync(COMPOSITION_SHOT_DIR, { recursive: true });
+      if (viewport.width === 320 || viewport.width === 375 || viewport.width === 430) {
+        await page.screenshot({
+          path: join(RC_SHOT_DIR, `play-rc-${viewport.width}px.png`),
+          fullPage: false,
+        });
+      }
       await page.screenshot({
-        path: join(RC_SHOT_DIR, `play-rc-${viewport.width}px.png`),
+        path: join(COMPOSITION_SHOT_DIR, `cellar-scene-dominant-${viewport.width}x${viewport.height}.png`),
         fullPage: false,
       });
     }

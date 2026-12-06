@@ -1,3 +1,10 @@
+## 2026-12-06 — Complete experience: Cellar scene-dominant Play composition
+
+- **Priority:** Play first viewport (verified): illustration CSS crushed to 48–64px on short phones; SVG silhouette + gradient only; journal floor competed with scene.
+- **Slice:** Whispering Cellar reference — scenic plate (torch/arches/slab crest), scene-dominant layout, journal peek (latest beat), wrapping recommended chips + free-text.
+- Proof: `play-layout` asserts plate ≥100px; screenshots `docs/pr-screenshots/play-composition/` when E2E_WRITE/CI.
+- WebView/Railway still unverified. Rest-chip merge still gating invites on `main`.
+
 ## 2026-12-06 — CI repair 4: remount Play after defeat before rest
 
 - **Context:** Tip `0f69d5c` CI [#47660593436](https://github.com/RadaCz/DoupeDraka/actions/runs/47660593436) still **RED** — Stage C; even composer submit after rest chip never POSTed.

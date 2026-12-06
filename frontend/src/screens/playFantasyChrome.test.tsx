@@ -98,5 +98,7 @@ describe('Fantasy Play chrome hierarchy', () => {
     ).toBeInTheDocument();
     expect(screen.getByTestId('play-scene-illustration')).toHaveAttribute('data-scene-kind', 'cellar');
     expect(screen.getByTestId('play-scene-atmosphere')).toBeInTheDocument();
+    expect(screen.getByTestId('play-story-peek')).toBeInTheDocument();
+    expect(document.querySelector('[data-play-composition="scene-dominant"]')).toBeTruthy();
   });
 });

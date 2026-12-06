@@ -9,8 +9,8 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Last verified green commit** | `5be9a50` — table-feel Play slice (pre-PR #50 tip; 10/10) |
 | **Last green CI run (nightly tip)** | Pre-merge tip green on push/PR @ `5be9a50` (see GitHub Actions for that SHA) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | CI repair 4: remount Play after defeat before rest |
-| **Current in-progress task** | Awaiting tip CI; then merge rest-chip repair to main; then Cellar Play composition |
+| **Last completed nightly task** | Cellar scene-dominant Play composition (Complete Experience slice) |
+| **Current in-progress task** | Awaiting tip CI @ remount fix → merge rest-chip to main; composition tip next |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
