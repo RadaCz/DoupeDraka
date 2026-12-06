@@ -1,3 +1,50 @@
+## 2026-12-07 — Prioritized product backlog (next fortnight)
+
+Owner queue for the sole writer on `agent/nightly-development`. One item at a time. Do not open a second stream. Chapter One stays the template: later chapters change location, motive, and antagonist, not the way a chapter works. Finish one path before widening the menu. The engine decides what happened. Every commit on the branch stays playable.
+
+Tip when this was written: `5532065` (wizard frees the captive). Bell Warden combat and the ending reload were not committed. Sanctuary and the four SRD holes below are dirty local files, not this tip.
+
+### Next 1–2 weeks
+
+1. **Finish this wizard’s Chapter One.** Elf wizard, the creator’s default loadout (Fire Bolt, Shield, Mage Armor, Magic Missile, Burning Hands). Combat deck through the Bell Warden, chapter complete, reload, then tell Caldus. Human fighter already has a full UI journey; do not restart it. No API story fixtures. Test: extend `e2e/alpha-chapter-ui-stage-cellar.spec.ts` and keep `chapter_one_complete` plus `mc_freed_prisoner` after reload. CI on that SHA must be green before the next item.
+
+2. **Ship the four SRD holes as their own commits, after the journey tip is clean.** They are not on `5532065`. `tests/test_srd_ch1_four_holes.py` is untracked. Do not commit them mixed with sanctuary.
+   - Utility cantrips: Mage Hand and Light must change the world, not only the spell list. Test one wizard (elf or human), each cantrip, then reload.
+   - Bandit light crossbow: a second attack profile at range. The tip still has only the scimitar. Test a fight beyond 5 feet (fighter or wizard) and a melee swing that stays the scimitar.
+   - Shadow Strength Drain: 1d4 Strength and a spawn at 0. The tip still says there is no ability-drain field. Test a shadow hit that stores the loss.
+   - Class hit die on a short rest: fighter d10, rogue and cleric d8, wizard d6, once until a long rest. The tip still heals 1d6+CON. The dirty catalog line only rewrites the chip sentence. Test one character of each of those four classes.
+
+3. **One meaningful Chapter One beat per class, on the existing path.** No new rooms.
+   - Human fighter: the journey already played. Add a test only if a beat regresses.
+   - Elf wizard, default loadout: covered by item 1. One alternate loadout after that — Ray of Frost instead of Fire Bolt, or Sleep instead of Burning Hands — not every combination.
+   - Human cleric, default list including Sacred Flame: one fight where radiant matters against the Shadow, whose vulnerability is already on the template (`6686b70`). Do not rebuild Destroy Undead or cleric level-two spells.
+   - Human or elf rogue: one bandit stealth beat using the existing level-1 Hide (bonus action, Stealth ≥ 12, homebrew on purpose).
+   Test: one Mini App playpass per class, or one parameterized journey. Auth reads only.
+
+4. **Prove the green-shard craft loop before adding recipes.** Acquire the existing shard, use it, reload, then see the combat consequence (the Warden weakness already in the vault). If that loop is broken, fix it. Do not add a new craft layer in the same commit. Test: one wizard or fighter, vault or crypt find, use, reload, then the pit fight shows the effect.
+
+5. **Save and return on that same path.**
+   - Reload in the middle of the kobold descent or the Warden fight. Same character, same HP, same turn, combat still open. Wizard and fighter.
+   - After chapter complete, leave to the shrine and come back. Flags and the journal stay. One class is enough once item 1 exists.
+
+6. **Then the open UI queue, still on Chapter One.** Vault text overlap, corridor crack false buttons, enemy portrait placeholder. Look at the real screens. No new location. Test: the affected screen at 320–430px, before and after, plus the journey spec still green.
+
+### Later
+
+- More spells, reusing the current resolvers. Not a new casting engine.
+- Inventory verbs and false `narrative_only` on Chapter One free text, once the path above is the template.
+- A second chapter only by filling this skeleton (new location, motive, antagonist).
+- Fantasy visual polish, then human WebView and Railway SHA, then Lite invites. WebView does not block the coding list.
+- Sanctuary stays unstaged until it is chosen as its own slice. It must not ride along with the journey or the four holes.
+
+### Out of scope
+
+- Hybrid combat. Evaluate-only. Implementation cancelled (`cf84805`).
+- New locations, more Open Intent room modules, GEN-1, a second action engine, billing settlement, production deploy, `main`.
+- Rebuilding Destroy Undead, cleric level-two spells, or the Nib sell-back skeleton.
+- Reopening Cellar M1.3, Bandit Camp Phase 2, Mara Phase 3, Mara→River, or Uncanny Dodge unless a regression is proven.
+- Treating an API-seeded spine, or a Playwright run, as a Telegram WebView pass.
+
 ## 2026-12-07 — Wizard frees the chained captive (not the whole chapter)
 
 - Same Mini App wizard, after the vault descent: she searches the vault, the stones fall, and she frees the prisoner from the chip. Reload keeps level 3, the descent, and `mc_freed_prisoner`. She does not abandon them. The chapter is not complete.

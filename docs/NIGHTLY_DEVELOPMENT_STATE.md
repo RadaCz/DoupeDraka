@@ -25,6 +25,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 - Single-writer limit is unchanged (section below).
 - Still-open UI queue (not this commit): vault overlap, corridor crack, portrait.
 - Next coding lead: Chapter One player journey on the existing spine. Wizard now frees the chained captive after the vault descent, and reload keeps that mercy. That is not the Bell Warden or the whole chapter. Do not present an API-seeded path as the whole chapter. `6686b70`, `e3c0002`, `bc31092`, and `ee2b02e` CI are green. Later tips were still running at this note.
+- Fortnight queue: `docs/NIGHTLY_DEVELOPMENT_LOG.md` section “Prioritized product backlog (next fortnight)”. Journey tip when that queue was written: `5532065`. Bell Warden was not committed.
 
 ## Single-writer limit (owner 2026-12-06)
 
