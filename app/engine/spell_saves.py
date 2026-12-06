@@ -61,12 +61,22 @@ def resolve_spell_save_damage(
     elif spell_name == "Vicious Mockery" and save_result.success:
         extras["disadvantage_next_attack"] = False
 
+    vuln_lines: list[str] = []
+    if spell_name == "Sacred Flame" and damage > 0 and monster is not None:
+        from .class_features import apply_sacred_flame_undead_vulnerability
+
+        damage, vuln_lines, vuln_extras = apply_sacred_flame_undead_vulnerability(
+            character, monster, damage
+        )
+        extras.update(vuln_extras)
+
     outcome = "succeeds" if save_result.success else "fails"
     if damage > 0:
         lines.append(
             f"{monster.name} {outcome} the save; takes {damage} damage"
             + (f" (rolled {rolled_total})." if rolled_total and damage != rolled_total else ".")
         )
+        lines.extend(vuln_lines)
     else:
         lines.append(f"{monster.name} {outcome} the save; takes no damage.")
 

@@ -35,6 +35,66 @@ def _cleric(level: int = 5, **kw) -> tuple[GameEngine, object]:
     return game, hero
 
 
+def test_channel_divinity_gated_to_level_two():
+    game, cleric = _cleric(level=1)
+    cleric.channel_divinity_available = True
+    cleric.in_combat = True
+    shadow = MonsterState(
+        name="Echo shadow",
+        hp=16,
+        max_hp=16,
+        saving_throws={"wisdom": 0},
+        template_key="shadow",
+    )
+    ok, lines, facts = use_turn_undead(game, cleric, shadow)
+    assert not ok
+    assert not facts
+    assert any("level 2+" in line for line in lines)
+
+
+def test_turn_undead_affects_crypt_shadow_at_level_two():
+    game, cleric = _cleric(level=2)
+    cleric.in_combat = True
+    shadow = MonsterState(
+        name="Echo shadow",
+        hp=16,
+        max_hp=16,
+        saving_throws={"wisdom": -1},
+        template_key="shadow",
+    )
+    game.rng.randint = lambda _a, _b: 1
+    ok, lines, facts = use_turn_undead(game, cleric, shadow)
+    assert ok and facts.get("turned")
+    assert shadow.hp == 16
+    assert not facts.get("destroyed")
+
+
+def test_sacred_flame_doubles_vs_crypt_shadow_at_level_one():
+    game, cleric = _cleric(level=1)
+    cleric.channel_divinity_available = False
+    cleric.in_combat = True
+    cleric.combat_turn = "player"
+    if "Sacred Flame" not in cleric.prepared_spells:
+        cleric.prepared_spells = ["Sacred Flame", *list(cleric.prepared_spells or [])]
+    shadow = MonsterState(
+        name="Echo shadow",
+        hp=40,
+        max_hp=40,
+        armor_class=12,
+        saving_throws={"dexterity": -5},
+        template_key="shadow",
+    )
+    game.rng.randint = lambda _a, _b: 1  # fail DEX save + roll 1 on d8
+    result, monster = game.resolve_action(cleric, "cast Sacred Flame", shadow)
+    assert result.state_changed
+    effect = (result.spell_facts or {}).get("effect") or {}
+    assert effect.get("undead_vulnerability") is True
+    assert effect.get("damage") == 2  # 1d8→1 doubled
+    assert monster is not None
+    assert monster.hp == 38
+    assert any("vulnerable undead" in line for line in result.events)
+
+
 def test_destroy_undead_flag_gates_destruction():
     game, cleric = _cleric(level=2)
     cleric.destroy_undead_available = False
@@ -68,6 +128,23 @@ def test_destroy_undead_destroys_skeleton_at_level_5():
     assert ok and facts.get("destroyed")
     assert skel.hp == 0
     assert any("Destroy Undead" in line for line in lines)
+
+
+def test_destroy_undead_destroys_shadow_at_level_5():
+    game, cleric = _cleric(level=5)
+    cleric.in_combat = True
+    shadow = MonsterState(
+        name="Echo shadow",
+        hp=16,
+        max_hp=16,
+        saving_throws={"wisdom": -1},
+        template_key="shadow",
+    )
+    game.rng.randint = lambda _a, _b: 1
+    ok, lines, facts = use_turn_undead(game, cleric, shadow)
+    assert ok and facts.get("destroyed")
+    assert shadow.hp == 0
+    assert destroy_undead_applies(cleric, "shadow")
 
 
 def test_destroy_undead_turns_ghoul_not_destroy():

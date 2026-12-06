@@ -113,6 +113,31 @@ describe('combatActions', () => {
     expect(turn?.action).toBe('turn undead');
   });
 
+  it('offers Turn Undead against crypt shadow at level 2+', () => {
+    const cleric = {
+      ...fighter,
+      character_class: 'cleric',
+      level: 2,
+      channel_divinity_available: true,
+      destroy_undead_available: false,
+      combatant: { name: 'Echo shadow', hp: 16, max_hp: 16, armor_class: 12 },
+    };
+    const turn = buildCombatActionDeck(cleric, spells, t).classPowerActions.find(a => a.id === 'turn_undead');
+    expect(turn?.label).toBe('Turn Undead');
+  });
+
+  it('hides Channel Divinity at cleric level 1', () => {
+    const cleric = {
+      ...fighter,
+      character_class: 'cleric',
+      level: 1,
+      channel_divinity_available: true,
+      combatant: { name: 'Echo shadow', hp: 16, max_hp: 16, armor_class: 12 },
+    };
+    const powers = buildCombatActionDeck(cleric, spells, t).classPowerActions;
+    expect(powers.some(a => a.id === 'turn_undead' || a.id === 'preserve_life')).toBe(false);
+  });
+
   it('uses explicit combat target in attack action', () => {
     const deck = buildCombatActionDeck(fighter, spells, t, 'en', 'Custom foe');
     expect(deck.main.find(a => a.id === 'attack')?.action).toBe('attack Custom foe');

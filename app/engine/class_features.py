@@ -26,9 +26,10 @@ DOMAIN_LABEL = "life"
 
 SECOND_WIND_DICE = "1d10"
 SNEAK_ATTACK_BASE_DICE = "1d6"
-UNDEAD_MONSTER_KEYS = frozenset({"skeleton", "ghoul", "zombie"})
+# Crypt echo Shadow is the Chapter One undead proof beat (with skeleton/ghoul/zombie).
+UNDEAD_MONSTER_KEYS = frozenset({"skeleton", "ghoul", "zombie", "shadow"})
 # MVP tier-1 undead templates approximate SRD CR 1/2 or lower for Destroy Undead (L5+).
-UNDEAD_DESTROYABLE_TEMPLATE_KEYS = frozenset({"skeleton", "zombie"})
+UNDEAD_DESTROYABLE_TEMPLATE_KEYS = frozenset({"skeleton", "zombie", "shadow"})
 
 ASI_BOOST = 2
 ABILITY_CAP = 20
@@ -508,6 +509,12 @@ def _channel_divinity_dc(character: CharacterState) -> int:
     return 8 + proficiency_bonus(character.level) + wis_mod
 
 
+def is_undead_template(template_key: str) -> bool:
+    """True for MVP undead templates (Channel / Sacred Flame radiant signature)."""
+    key = (template_key or "").strip().casefold()
+    return key in UNDEAD_MONSTER_KEYS
+
+
 def destroy_undead_applies(character: CharacterState, template_key: str) -> bool:
     """L5+ Destroy Undead: on failed Turn Undead save, eligible low-CR undead are destroyed."""
     if not getattr(character, "destroy_undead_available", False):
@@ -520,6 +527,30 @@ def destroy_undead_applies(character: CharacterState, template_key: str) -> bool
     if template is None:
         return False
     return template.tier <= 1 and template_key in UNDEAD_MONSTER_KEYS
+
+
+def apply_sacred_flame_undead_vulnerability(
+    character: CharacterState,
+    monster,
+    damage: int,
+) -> tuple[int, list[str], dict]:
+    """L1 cleric identity: Sacred Flame is radiant; undead (incl. crypt shadow) take double."""
+    from .encounters import monster_template_key
+
+    if damage <= 0 or monster is None or character.character_class != "cleric":
+        return damage, [], {}
+    key = monster_template_key(monster)
+    if not is_undead_template(key):
+        return damage, [], {}
+    doubled = damage * 2
+    return (
+        doubled,
+        [
+            f"Sacred Flame sears with radiant light — {monster.name} "
+            f"is vulnerable undead ({damage} → {doubled} damage)."
+        ],
+        {"damage_type": "radiant", "undead_vulnerability": True, "damage_before_vulnerability": damage},
+    )
 
 
 def use_preserve_life(engine: GameEngine, character: CharacterState) -> tuple[bool, list[str], dict]:
@@ -579,7 +610,7 @@ def use_turn_undead(
     if not character.channel_divinity_available:
         return False, ["Channel Divinity is spent until you finish a short or long rest."], {}
     key = monster_template_key(monster)
-    if key not in UNDEAD_MONSTER_KEYS:
+    if not is_undead_template(key):
         return False, [f"Turn Undead affects undead only — {monster.name} is unaffected."], {}
     dc = _channel_divinity_dc(character)
     wis_mod = int(monster.saving_throws.get("wisdom", 0))

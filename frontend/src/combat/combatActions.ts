@@ -167,7 +167,7 @@ function buildClassFeatureActions(
 ): CombatActionItem[] {
   const featureActions: CombatActionItem[] = [];
   const enemyName = character.combatant?.name?.toLowerCase() ?? '';
-  const undeadFoe = /skeleton|ghoul|zombie|undead/i.test(enemyName);
+  const undeadFoe = /skeleton|ghoul|zombie|shadow|undead/i.test(enemyName);
   const actionSpent = Boolean(character.combat_flags?.action_used);
   if (
     character.character_class === 'fighter'
