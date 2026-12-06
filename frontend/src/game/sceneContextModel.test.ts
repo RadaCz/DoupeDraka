@@ -220,6 +220,7 @@ describe('buildSceneContextView', () => {
       scene_package: fullPkg('The Goblin Market', {
         description_facts: [
           'Word of your mercy at the bandit camp reached Nib — healing potions cost more while that rumor lives.',
+          "The wounded runner's tip marks a loose fence board behind Nib's stall — search it before the trail cools.",
         ],
         campaign_recall: [
           {
@@ -241,9 +242,46 @@ describe('buildSceneContextView', () => {
     });
 
     const view = buildSceneContextView(character);
-    expect(view?.atmosphere).toMatch(/mercy|Nib/i);
+    expect(view?.atmosphere).toMatch(/mercy|Nib|fence/i);
     // Near-duplicate recall of the same mercy beat should not double the atmosphere line.
     expect(view?.extraFacts.join(' ')).not.toMatch(/helped a wounded bandit/i);
+  });
+
+  it('surfaces bandit-refuse market aftermath facts for Scene Context', () => {
+    const character = characterStub({
+      id: '2',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      quest_flags: {
+        mc_refused_bandit: true,
+        mc_bandit_refuse_scrap_taken: true,
+      },
+      scene_package: fullPkg('The Goblin Market', {
+        description_facts: [
+          'A bloodstained IOU from the refused bandit still burns a hole toward Nib\'s stall.',
+        ],
+        campaign_recall: [
+          {
+            fact_id: 'moral:bandit_camp:refused_wounded_bandit',
+            summary:
+              'You refused a wounded bandit — the camp went on alert and a bloodstained IOU remained.',
+          },
+        ],
+        npcs_present: [
+          {
+            npc_id: 'nib',
+            display_name: 'Nib',
+            role: 'trader',
+            talk_available: true,
+            talk_action_hint: 'talk to Nib',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.atmosphere).toMatch(/IOU|refus|Nib|blood/i);
   });
 
   it('updates when location_id on package mismatches character (rejected by scenePackageForCharacter)', () => {

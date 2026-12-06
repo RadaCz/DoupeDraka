@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run **#329** @ `f59ff29` (all jobs success)  
+**Last fully green CI:** run [#47622956199](https://github.com/RadaCz/DoupeDraka/actions/runs/47622956199) @ `239ea4d` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** CI-event on `agent/nightly-development` (no daily schedule). One active run; SUCCESS tip → one task → push → stop; FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -14,13 +14,13 @@
 ### Active product order (nightly) — canonical
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
-2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — Bandit mercy → Nib/Caldus **CI repair** (potion prep)  
+2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — Bandit help/refuse **playable aftermath shipping** (mark DONE after tip CI green)  
 3. Location-scoped Open Intent in remaining important rooms  
 4. Fantasy Mini App visual system (plan → vertical UI slices; not project-end only)  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
-**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329).
+**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`).
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.  
 Quality gates: tests ≠ game quality; green CI ≠ acceptance; API ≠ Mini App; Playwright ≠ Telegram WebView; docs ≠ product.
@@ -146,12 +146,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara→river **DONE**. Bandit Camp mercy → Market (Nib) + Shrine (Caldus) shipped @ `e4ea20b` but **e2e extended FAILED** (buy potion underfunded). CI repair: activate Nib discount before buy; wire spec into regression. |
-| **Missing player experience** | Further Caldus/Nib chains (e.g. altar respect felt at Market; ledger hush money echoed at Shrine beyond chips). Mini App UI playpass for mercy still optional after API E2E greens. |
+| **Current state** | Mara→river **DONE**. Dialogue echo @ `239ea4d` **DONE**. **Playable aftermath shipping:** help → Market fence tip → green-hand lore; refuse → camp alert + scrap IOU → Market hush gold. |
+| **Missing player experience** | Further Caldus/Nib chains (e.g. altar respect felt at Market; ledger hush echoed at Shrine beyond chips). Mark this slice DONE only after tip CI green. |
 | **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | One documented NPC chain (beyond Mara→river): action → flag/fact → later location ScenePackage/UI → reload; clarification never mutates. **Local met; mark DONE only after repair CI green.** |
-| **Test layer** | `tests/test_world_continuity_bandit_mercy_nib.py` + `bandit-mercy-nib-continuity.spec.ts` (regression) + Vitest scene context |
+| **Acceptance** | Both help and refuse yield usable later interactions (not dialogue-only); Scene Context + journal + reload; Mini App UI playpass both branches; clarification without mutation. **Local met; CI pending.** |
+| **Test layer** | `tests/test_bandit_moral_aftermath_branches.py` + `bandit-moral-aftermath-ui-playpass.spec.ts` (regression) + screenshots `docs/pr-screenshots/bandit-moral-aftermath/` |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 

@@ -2885,6 +2885,12 @@ class GameEngine:
                 _accepted, message, changed = choice_result
                 return TurnResult(action, [message], changed, costs_adventure_mana=False), None
 
+            from .bandit_moral_aftermath import try_bandit_moral_aftermath
+
+            aftermath = try_bandit_moral_aftermath(self, character, action)
+            if aftermath is not None:
+                return aftermath, None
+
         if monster is None and not character.in_combat:
             from .nib_ledger_bargain import try_nib_ledger_bargain
 

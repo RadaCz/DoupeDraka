@@ -46,11 +46,26 @@ def _caldus_altar_tone(flags: dict[str, bool]) -> str:
 
 
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
-    """Cross-location echo: camp mercy is already known at the shrine (no new flags)."""
-    if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+    """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
+    if flags.get("chapter_one_complete"):
+        return ""
+    if flags.get("mc_helped_bandit"):
+        if flags.get("mc_bandit_slip_pressed"):
+            return (
+                "Caldus praises the green-hand proof you wrung from Nib after sparing that wounded runner."
+            )
         return (
             "Caldus has heard you spared a wounded bandit — mercy that will sour Nib at the market."
         )
+    if flags.get("mc_refused_bandit"):
+        if flags.get("mc_bandit_refuse_iou_collected"):
+            return (
+                "Caldus notes that Nib paid hush gold for the IOU after you refused the wounded runner."
+            )
+        return (
+            "Caldus has heard you refused a wounded bandit — hard justice that still left a debt trail to Nib."
+        )
+    return ""
     return ""
 
 
@@ -372,6 +387,26 @@ def resolve_npc_talk(
                 f" Nib mutters that helping bandits costs everyone — healing potions are {price} gp "
                 f"while word of your mercy travels ({BANDIT_OWED_POTION_SURCHARGE_GP} gp above usual)."
             )
+            if flags.get("mc_bandit_runner_cache_found") and not flags.get("mc_bandit_slip_pressed"):
+                owed_note += " He keeps glancing at the loose fence board behind the stall."
+        refuse_note = ""
+        if (
+            flags.get("mc_refused_bandit")
+            and not flags.get("chapter_one_complete")
+            and not flags.get(FLAG_MC_BANDIT_OWED)
+        ):
+            if flags.get("mc_bandit_refuse_iou_collected"):
+                refuse_note = (
+                    " He still flinches at the hush gold he paid for that bloodstained IOU."
+                )
+            elif flags.get("mc_bandit_refuse_scrap_taken"):
+                refuse_note = (
+                    " His claws twitch — he smells the bloodstained IOU you carry from the camp."
+                )
+            else:
+                refuse_note = (
+                    " He has heard you refused a wounded runner; the market feels colder for it."
+                )
         green_hand_note = ""
         if flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
             green_hand_note = (
@@ -384,6 +419,7 @@ def resolve_npc_talk(
             line += evidence_hint
             if owed_note:
                 line += owed_note
+            line += refuse_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         if not flags.get("bell_quest_accepted"):
             if flags.get("bell_market_rumor"):
@@ -399,6 +435,7 @@ def resolve_npc_talk(
             line += evidence_hint
             if owed_note:
                 line += owed_note
+            line += refuse_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         if flags.get("bell_market_rumor"):
             line = (
@@ -411,6 +448,7 @@ def resolve_npc_talk(
         line += evidence_hint
         if owed_note:
             line += owed_note
+        line += refuse_note
         return TurnResult(action, [line], False, costs_adventure_mana=False)
 
     if npc_id == "mara":

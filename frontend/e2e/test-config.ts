@@ -33,4 +33,5 @@ export const E2E_TELEGRAM_ID = {
   combatUiResolve: 779_300_000,
   combatExplorationContinuity: 779_400_000,
   banditMercyNibContinuity: 779_500_000,
+  banditMoralAftermathUi: 779_600_000,
 } as const;

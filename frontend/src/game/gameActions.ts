@@ -538,6 +538,17 @@ export function scorePlayChip(
   if (/present.*ledger|confront.*ledger|bandit ledger|ledger_demand|ledger_potion|demand \d+ gp|potion discount/.test(action)) {
     return 930;
   }
+  // Bandit moral aftermath — playable consequences must beat Speak/Inspect clutter.
+  if (
+    key === 'market.search_runner_cache'
+    || key === 'market.press_runner_slip'
+    || key === 'market.press_refuse_iou'
+    || key === 'bandit.search_refuse_scrap'
+    || key === 'bandit.help_wounded'
+    || key === 'bandit.refuse_wounded'
+  ) {
+    return 925;
+  }
   if (
     (/talk to caldus about the (shrine )?bell|ask caldus about the (shrine )?bell/.test(action)
       || key.includes('caldus_bell'))
@@ -556,7 +567,14 @@ export function scorePlayChip(
 
   const suggestion = scenePkg?.ui_suggestions.find(item => item.interaction_id === chip.key);
   if (suggestion) {
-    if (key === 'explore.survey' || key.startsWith('explore.') || action.startsWith('search ')) {
+    // Demote only generic survey/explore — not authored ScenePackage inspect IDs
+    // (e.g. market.search_runner_cache / bandit.search_refuse_scrap) whose action
+    // text happens to start with "search ".
+    const isGenericSurvey =
+      key === 'explore.survey'
+      || key.startsWith('explore.')
+      || (action.startsWith('search ') && !key.includes('.'));
+    if (isGenericSurvey) {
       // Exhausted / generic survey stays available but never crowds out quest travel.
       return Math.min(suggestion.priority, 20);
     }

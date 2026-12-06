@@ -2,6 +2,27 @@
 
 Chronological append-only notes for autonomous nightly runs. Do not rewrite older entries.
 
+## 2026-12-06 — Bandit Camp help/refuse playable aftermath
+
+### Gate
+- Tip `239ea4d` CI [#47622956199](https://github.com/RadaCz/DoupeDraka/actions/runs/47622956199) — **all 10 jobs success**.
+- Prior dialogue-only mercy echo (Nib/Caldus) stays shipped; this slice expands **beyond sentences**.
+
+### Player value
+- **Help:** potion cost → runner tip → Market search loose fence board (Investigation) → packing slip → show Nib → `green_hand_lore` (usable on bandit social / Nib pressure). Potion surcharge remains.
+- **Refuse:** camp alert + bloodstained scrap → take IOU → Market press Nib → 3 gp hush. Refuse is not empty.
+- Scene Context / campaign_facts / journal / reload retain both branches. Clarification without potion does not mutate.
+
+### Proof
+- Pytest `tests/test_bandit_moral_aftermath_branches.py`
+- Mini App UI playpass both branches: `frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts`
+- Screenshots 320/375/430: `docs/pr-screenshots/bandit-moral-aftermath/`
+- Chip scoring fix so authored `search …` aftermath IDs are not demoted as generic survey clutter
+- **CI:** pending after push. Telegram WebView **NOT VERIFIED**.
+
+### Next (after tip green)
+- Fantasy Play screen visual plan/slice from `design/visual-reference/play-screen-fantasy-target.jpg`, or another NPC/world branch per backlog.
+
 ## 2026-12-06 — CI repair `ddbba48` → `5285207` + Phase 3 UI playpass
 
 ### Trigger

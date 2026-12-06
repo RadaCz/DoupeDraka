@@ -347,6 +347,46 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "bandit.search_refuse_scrap",
+        (
+            re.compile(r"search the bloodstained scrap", re.I),
+            re.compile(
+                r"(?:search|inspect|prohledej|seber).{0,40}(?:scrap|iou|úpis|upis|zakrvác|zakrvac|zraněn|zranen)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "market.search_runner_cache",
+        (
+            re.compile(r"search the loose fence board behind nib", re.I),
+            re.compile(
+                r"(?:search|prohledej|prohléd).{0,48}(?:fence|board|prkno|deska).{0,32}(?:nib|stall|stánek|stanek)?",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "market.press_runner_slip",
+        (
+            re.compile(r"show nib the runner'?s packing slip", re.I),
+            re.compile(
+                r"(?:show|press|ukaz|předlož|predloz).{0,32}(?:nib)?.{0,24}(?:packing slip|runner|lístek|listek)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "market.press_refuse_iou",
+        (
+            re.compile(r"press nib with the bloodstained iou", re.I),
+            re.compile(
+                r"(?:press|show|collect|ukaz|vymáh|vymah).{0,32}(?:nib)?.{0,24}(?:iou|úpis|upis|bloodstained)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "bandit.attack_captain",
         (
             re.compile(r"attack the bandit captain", re.I),
