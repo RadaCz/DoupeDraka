@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
-| **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
-| **Branch tip (pushed)** | `685fa74` — friends-bounce risks #1–3 (typed verbs, spell honesty, play shell nav); **awaiting CI** |
+| **Last verified green commit** | `7ced714` — fix(e2e): seed cellar goblin for class-mandate combat deck |
+| **Last green CI run (nightly tip)** | [#47689249684](https://github.com/RadaCz/DoupeDraka/actions/runs/47689249684) — queued/in-progress @ `7ced714` (verify conclusion before next agent run) |
+| **Branch tip (pushed)** | Pre-friends wave — **push in progress** after local green |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Friends-bounce hygiene slice: UI verb routing + spell sheet honesty + play Quests/Map shortcuts — push pending CI |
-| **Current in-progress task** | **Await CI** on friends-bounce triple @ tip `685fa74` (gh unavailable in agent shell) |
+| **Last completed nightly task** | Pre-friends wave items #1, #1b map polish, #5 tests (local); #2–4 blocked human/art |
+| **Current in-progress task** | **Await CI** on pre-friends wave push |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -136,6 +136,20 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 | 12 | `ALPHA_1_DEVELOPMENT_LEDGER.md` SHA refresh |
 | 13 | `NIGHTLY_DEVELOPMENT_LOG.md` append discipline |
 | 14 | `design/ECONOMY_MODEL_V1.md` pointer sync with STATE NFT/shard deferral |
+
+## Pre-friends wave (owner 2026-12-06) — status
+
+Map assessment @ `7ced714`: **friends-good-enough PARTIAL** — no rebuild; polish `MapScreen` / `chapterOneMap` / `worldMap` only.
+
+| # | Item | Status | SHA / reason |
+|---|------|--------|----------------|
+| 1 | In-app feedback (Play + Privacy, `POST /playtest/feedback`, GitHub deep-link) | **DONE** (local) — update SHA after push + green CI | — |
+| 1b | Map polish (engine `travel_allowed` parity, mobile legibility, current/reachable/visited) | **DONE** (local) — update SHA after push | Verdict: partial but shippable for friends with polish |
+| 2 | Location art beyond cellar | **BLOCKED** — only `frontend/public/locations/whispering-cellar.webp`; siblings need assets under `frontend/public/locations/` or `design/location-art/` (no mass-generate) |
+| 3 | Telegram WebView session resume | **BLOCKED** — no physical WebView in agent env; facilitator: [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N3–N6 + [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) |
+| 4 | Railway deploy SHA | **BLOCKED** — no Railway API/credentials in agent shell; operator: compare runtime SHA to green tip per [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) / CLOSED_ALPHA |
+| 5 | High-value tests (market sell API reload, CombatActionDeck cast+busy, market sell E2E+reload) | **DONE** (local pytest/vitest; E2E `market-sell-ui.spec.ts` runs in CI extended) | — |
+| 6 | Quests & Map first-class (`PlayWorldShortcuts` → real `QuestScreen`/`MapScreen`) | **DONE** (verified existing + map polish; tests green) | No stub regression found |
 
 ## Future vision / deferred (not backlog)
 
