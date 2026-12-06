@@ -33,16 +33,18 @@ def apply_xp_with_level_ups(
     *,
     reason_line: str | None = None,
 ) -> tuple[list[str], dict]:
-    """Add XP and run level_up until below threshold or max level."""
+    """Add XP (amount may be 0 to only flush pending level-ups) until below threshold or max."""
     events: list[str] = []
     facts: dict = {}
-    if amount <= 0 or character.level >= MAX_MVP_LEVEL:
-        if character.level >= MAX_MVP_LEVEL:
-            character.xp = min(character.xp, 99)
+    if character.level >= MAX_MVP_LEVEL:
+        character.xp = min(character.xp, 99)
         return events, facts
-    character.xp += amount
-    if reason_line:
-        events.append(reason_line)
+    if amount > 0:
+        character.xp += amount
+        if reason_line:
+            events.append(reason_line)
+    elif amount < 0:
+        return events, facts
     while character.level < MAX_MVP_LEVEL and character.xp >= XP_PER_LEVEL:
         level_events, level_facts = level_up(character)
         if not level_events and not level_facts:
@@ -60,15 +62,16 @@ def grant_idempotent_story_xp(
     level_up: LevelUpFn,
     reason_line: str,
 ) -> tuple[list[str], dict, bool]:
+    """Award story XP once. Flag is set only after XP is applied so thresholds stack."""
     if character.quest_flags.get(flag_key):
         return [], {}, False
-    character.quest_flags[flag_key] = True
     events, facts = apply_xp_with_level_ups(
         character,
         amount,
         level_up,
         reason_line=reason_line,
     )
+    character.quest_flags[flag_key] = True
     return events, facts, True
 
 

@@ -144,13 +144,29 @@ def _action_matches_keyword(text: str, keyword: str) -> bool:
     return bool(re.search(rf"(?<!\w){re.escape(key)}(?!\w)", text, re.IGNORECASE))
 
 
+def _grant_moral_xp(character: CharacterState, amount: int, level_up) -> list[str]:
+    """Award moral XP through the shared story XP path so level-ups actually fire."""
+    if amount <= 0:
+        return []
+    if level_up is None:
+        character.xp += amount
+        return []
+    from .chapter_one_progression import apply_xp_with_level_ups
+
+    events, _ = apply_xp_with_level_ups(character, amount, level_up)
+    return events
+
+
 def try_moral_choice(
     character: CharacterState,
     action: str,
+    level_up=None,
 ) -> tuple[bool, str, bool] | None:
     """
     Check if a moral choice is pending for the current location and the action
     resolves it. Returns (accepted, message, state_changed) or None if no choice fired.
+
+    Pass ``level_up`` (GameEngine._level_up) so reward XP can cross level thresholds.
     """
     choice = get_moral_choice_for_location(character.location)
     if choice is None:
@@ -175,19 +191,25 @@ def try_moral_choice(
             character.quest_flags[FLAG_MC_BANDIT_OWED] = True
             character.inventory.remove(potion)
             sync_item_instances(character)
-            character.xp += choice.accept_reward_xp
+            xp_events = _grant_moral_xp(character, choice.accept_reward_xp, level_up)
             from app.campaign_facts import record_fact_for_quest_flag
 
             record_fact_for_quest_flag(character, choice.accept_flag)
-            return True, choice.accept_message, True
+            message = choice.accept_message
+            if xp_events:
+                message = message + " " + " ".join(xp_events)
+            return True, message, True
         character.quest_flags[choice.flag_key] = True
         character.quest_flags[choice.accept_flag] = True
         character.gold += choice.accept_reward_gold
-        character.xp += choice.accept_reward_xp
+        xp_events = _grant_moral_xp(character, choice.accept_reward_xp, level_up)
         from app.campaign_facts import record_fact_for_quest_flag
 
         record_fact_for_quest_flag(character, choice.accept_flag)
-        return True, choice.accept_message, True
+        message = choice.accept_message
+        if xp_events:
+            message = message + " " + " ".join(xp_events)
+        return True, message, True
 
     if any(_action_matches_keyword(text, kw) for kw in choice.decline_keywords):
         character.quest_flags[choice.flag_key] = True

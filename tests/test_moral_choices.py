@@ -40,10 +40,10 @@ class TestMoralChoices:
         assert moral_choice_prompt(hero) is None
 
     def test_accept_sets_flag_and_gives_xp(self):
-        _, hero = _hero_at("The Bandit Camp")
+        game, hero = _hero_at("The Bandit Camp")
         hero.inventory.append("healing potion")
         starting_xp = hero.xp
-        result = try_moral_choice(hero, "help the bandit")
+        result = try_moral_choice(hero, "help the bandit", level_up=game._level_up)
         assert result is not None
         accepted, message, changed = result
         assert accepted is True
@@ -53,6 +53,17 @@ class TestMoralChoices:
         assert hero.xp > starting_xp
         assert "potion" not in " ".join(hero.inventory).casefold()
         assert len(message) > 0
+
+    def test_bandit_mercy_xp_triggers_level_up(self):
+        game, hero = _hero_at("The Bandit Camp")
+        hero.inventory.append("healing potion")
+        hero.xp = 90
+        result = try_moral_choice(hero, "help the bandit", level_up=game._level_up)
+        assert result is not None
+        assert result[0] is True
+        assert hero.level == 2
+        assert hero.xp == 10
+        assert "LEVEL UP" in result[1]
 
     def test_decline_sets_flag_no_reward(self):
         _, hero = _hero_at("The Bandit Camp")

@@ -59,14 +59,14 @@ def test_story_xp_level_boundaries(start_xp, grant, expected_level, expected_xp)
     assert hero.xp == expected_xp
 
 
-def test_combat_kill_single_level_with_carry():
+def test_combat_kill_stacks_multiple_level_ups():
     game = _game()
     hero = _hero("fighter", strength=16)
     enemy = MonsterState(hp=1, max_hp=1, reward_xp=250)
     game.rng.randint = lambda _a, _b: 20
     game.resolve_action(hero, "attack", enemy)
-    assert hero.level == 2
-    assert hero.xp == 150
+    assert hero.level == 3
+    assert hero.xp == 50
 
 
 def test_idempotent_story_xp_no_double_level():

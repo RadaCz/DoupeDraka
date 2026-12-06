@@ -59,15 +59,15 @@ def test_story_xp_can_chain_multiple_level_ups():
     assert hero.hp == old_hp + 8 + 8  # two level-ups
 
 
-def test_grant_xp_still_one_level_per_combat_kill():
+def test_grant_xp_stacks_multiple_levels_per_combat_kill():
     game = GameEngine(random.Random(4))
     hero = _hero("fighter", strength=16)
     enemy = MonsterState(hp=1, max_hp=1, reward_xp=250)
     game.rng.randint = lambda _a, _b: 20
     result, _ = game.resolve_action(hero, "attack", enemy)
-    assert hero.level == 2
-    assert hero.xp == 150
-    assert result.level_up_facts["new_level"] == 2
+    assert hero.level == 3
+    assert hero.xp == 50
+    assert result.level_up_facts["new_level"] == 3
 
 
 def test_level_up_preserves_damage_on_current_hp():

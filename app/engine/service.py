@@ -359,13 +359,9 @@ class GameEngine:
         return events, facts
 
     def _grant_xp(self, character: CharacterState, amount: int) -> tuple[list[str], dict]:
-        if amount <= 0:
-            return [], {}
-        if character.level >= MAX_MVP_LEVEL:
-            character.xp = min(character.xp, XP_THRESHOLD - 1)
-            return [], {}
-        character.xp += amount
-        return self._level_up(character)
+        from .chapter_one_progression import apply_xp_with_level_ups
+
+        return apply_xp_with_level_ups(character, amount, self._level_up)
 
     @staticmethod
     def _spellcasting_modifier(character: CharacterState) -> int:
@@ -2995,7 +2991,7 @@ class GameEngine:
         if monster is None and not character.in_combat:
             from .moral_choices import try_moral_choice
 
-            choice_result = try_moral_choice(character, action)
+            choice_result = try_moral_choice(character, action, level_up=self._level_up)
             if choice_result is not None:
                 _accepted, message, changed = choice_result
                 return TurnResult(action, [message], changed, costs_adventure_mana=False), None
