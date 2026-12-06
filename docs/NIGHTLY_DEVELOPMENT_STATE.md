@@ -2,29 +2,45 @@
 
 Living handoff. **Update after every completed nightly task** (only when acceptance + matching CI are true).
 
-## Snapshot
+## Snapshot (owner-readable)
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `8db7ebf` — docs record for Mara river continuity |
-| **Last green CI run** | [#328](https://github.com/RadaCz/DoupeDraka/actions/runs/47616727853) — `success` (all jobs) @ `8db7ebf` |
+| **Last verified green commit** | `f59ff29` — combat↔exploration continuity + priority docs |
+| **Last green CI run** | [#329](https://github.com/RadaCz/DoupeDraka/actions/runs/47617913923) — `success` (all 10 jobs) @ `f59ff29` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Priority-docs unification + P1-4 combat↔exploration continuity slice (CI pending on new tip) |
-| **Current in-progress task** | None after push — await CI on tip; if red → repair P1-4 E2E only; if green → next = NPC relationships / cross-location continuity |
+| **Last completed nightly task** | P1-4 Combat ↔ exploration continuity (**DONE** on green tip) |
+| **Current in-progress task** | P1-2c Bandit mercy → Nib/Caldus continuity (shipping this tip; **DONE only after green CI**) |
 | **Orchestration** | CI-event only (no 02:00 schedule). See `docs/NIGHTLY_AGENT_PROMPT.md` |
-| **Next priority tasks** | See canonical order below |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
+
+### What a player can do now (verified on nightly)
+
+1. **Cellar free text** — listen/force/inspect panel in Czech/English → real engine outcomes.
+2. **Bandit Camp free text** — Czech sneak → Stealth challenge; ledger path toward Market/Shrine.
+3. **Talk to Mara** — warn about the waterway; later **Underground River** Scene Context remembers it.
+4. **Combat → exploration** — after flee/win, Scene Context + quest chips still make sense after reload.
+5. **Mercy consequence (this tip, CI pending)** — help a wounded bandit → Market/Shrine Scene Context + Nib/Caldus echo the choice (existing flags only).
+
+### Verification honesty
+
+| Layer | Status |
+|-------|--------|
+| Local pytest / Vitest for current tip | Expected PASS before push |
+| GitHub Actions on tip SHA | **Pending** after this push; previous tip `f59ff29` **GREEN** |
+| Playwright Mini App | Chromium only |
+| Physical Telegram WebView | **NOT TESTED** |
 
 ## Canonical product order (after green tip)
 
-1. Combat ↔ exploration continuity (P1-4) — **this tip ships the slice; mark DONE only after green CI**.
-2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara beyond Mara→river).
-3. Location-scoped Open Intent in remaining important rooms.
-4. Fantasy Mini App visual system (explicit plan → vertical UI slices).
-5. Alpha 1.0 — full chapter without API shortcuts.
-6. Closed alpha playtest → Normal DM monetization.
+1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** @ `f59ff29` / CI #329  
+2. **NPC relationships + cross-location world continuity** (Caldus / Nib / Mara) — **shipping Bandit mercy → Nib/Caldus now**  
+3. Location-scoped Open Intent in remaining important rooms  
+4. Fantasy Mini App visual system (explicit plan → vertical UI slices)  
+5. Alpha 1.0 — full chapter without API shortcuts  
+6. Closed alpha playtest → Normal DM monetization  
 
-**DONE (do not reopen without regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara → River continuity.
+**DONE (do not reopen without regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara → River continuity; Combat ↔ exploration continuity (P1-4).
 
 ## Known blockers
 
@@ -44,7 +60,8 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | Mara composer UI playpass (wizard → cellar → corridor → CS/EN talk + reload) | `open-intent-npc-mara-ui-playpass.spec.ts`; CI #326 @ `677a644` |
 | Mara warning → Underground River ScenePackage/journal continuity | `test_world_continuity_mara_river.py` + Mara EN E2E; CI #327 @ `0e54461` |
 | Combat tactics / metres | #318 @ `d660330` |
-| Combat ↔ exploration continuity (post-combat ScenePackage) | Local pytest + Mini App E2E in this tip — **CI pending** |
+| Combat ↔ exploration continuity (post-combat ScenePackage) | `test_combat_exploration_continuity.py` + `combat-exploration-continuity.spec.ts`; CI #329 @ `f59ff29` |
+| Bandit mercy → Market/Shrine Nib+Caldus continuity | Local pytest + API E2E this tip — **CI pending** |
 | Physical Telegram | **NOT VERIFIED** |
 
 ## Telegram WebView limitations (persistent)

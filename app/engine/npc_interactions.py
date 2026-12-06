@@ -45,6 +45,15 @@ def _caldus_altar_tone(flags: dict[str, bool]) -> str:
     return ""
 
 
+def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
+    """Cross-location echo: camp mercy is already known at the shrine (no new flags)."""
+    if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+        return (
+            "Caldus has heard you spared a wounded bandit — mercy that will sour Nib at the market."
+        )
+    return ""
+
+
 def _caldus_warden_report_talk(action: str) -> bool:
     folded = re.sub(r"\s+", " ", action.casefold())
     return any(
@@ -213,7 +222,8 @@ def resolve_npc_talk(
     if npc_id == "caldus":
         heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
         altar_tone = _caldus_altar_tone(flags)
-        prefix = [altar_tone] if altar_tone else []
+        mercy_line = _caldus_bandit_mercy_line(flags)
+        prefix = ([altar_tone] if altar_tone else []) + ([mercy_line] if mercy_line else [])
 
         from .discoveries import (
             FLAG_GREEN_HAND_LORE,

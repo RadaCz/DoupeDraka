@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run **#328** @ `8db7ebf` (all jobs success)  
+**Last fully green CI:** run **#329** @ `f59ff29` (all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** CI-event on `agent/nightly-development` (no daily schedule). One active run; SUCCESS tip → one task → push → stop; FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -13,14 +13,14 @@
 
 ### Active product order (nightly) — canonical
 
-1. Combat ↔ exploration continuity (P1-4) — **shipping this tip; DONE only after green CI**  
-2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara)  
+1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
+2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — **shipping Bandit mercy → Nib/Caldus this tip**  
 3. Location-scoped Open Intent in remaining important rooms  
 4. Fantasy Mini App visual system (plan → vertical UI slices; not project-end only)  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
-**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327).
+**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329).
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.  
 Quality gates: tests ≠ game quality; green CI ≠ acceptance; API ≠ Mini App; Playwright ≠ Telegram WebView; docs ≠ product.
@@ -146,12 +146,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara talk + Mara→river shipped. Caldus/Nib have quest chips; cross-location recall beyond Mara→river is thin. |
-| **Missing player experience** | Decisions with Caldus/Nib/Mara echo later in ScenePackage, journal, and chips without a second memory system. |
-| **Dependencies** | P1-4 combat continuity preferred first so fight aftermath does not erase NPC context |
+| **Current state** | Mara→river **DONE**. **Shipping** Bandit Camp mercy → Market (Nib) + Shrine (Caldus) ScenePackage/talk echo via existing `mc_helped_bandit` / `mc_bandit_owed` + campaign fact. Await green CI. |
+| **Missing player experience** | Further Caldus/Nib chains (e.g. altar respect felt at Market; ledger hush money echoed at Shrine beyond chips). |
+| **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | One documented NPC chain (beyond Mara→river): action → flag/fact → later location ScenePackage/UI → reload; clarification never mutates. |
-| **Test layer** | Pytest + Mini App playpass |
+| **Acceptance** | One documented NPC chain (beyond Mara→river): action → flag/fact → later location ScenePackage/UI → reload; clarification never mutates. **Local met for mercy→Nib/Caldus; CI pending.** |
+| **Test layer** | `tests/test_world_continuity_bandit_mercy_nib.py` + `bandit-mercy-nib-continuity.spec.ts` + Vitest scene context |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 
@@ -168,11 +168,11 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **Shipping** — post-combat ScenePackage facts/risks + flee recovery hint parity; pytest + Mini App E2E. Await green CI on tip. |
+| **Current state** | **DONE** — CI **#329** @ `f59ff29`. Post-combat ScenePackage facts/risks + flee recovery hint parity. |
 | **Missing player experience** | Broader re-engage quest payoffs beyond breath/rest chips; physical Telegram still unverified. |
-| **Dependencies** | P0 ScenePackage persistence |
+| **Dependencies** | — |
 | **Size** | M |
-| **Acceptance** | Documented play path: explore → combat → flee/win → scene context + quest chips still correct after reload. **Local met; CI pending.** |
+| **Acceptance** | Documented play path: explore → combat → flee/win → scene context + quest chips still correct after reload. **Met.** |
 | **Test layer** | `tests/test_combat_exploration_continuity.py` + `combat-exploration-continuity.spec.ts` (regression) |
 
 ### P1-5 — CS/EN interpretation parity for supported intents
@@ -196,11 +196,12 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Target art + scattered V2 screens; no single token/CSS contract tied to the fantasy reference. |
+| **Current state** | Target art at `design/visual-reference/play-screen-fantasy-target.jpg` + scattered V2 screens; **no** single token/CSS contract yet. |
 | **Missing player experience** | One readable visual language for Play / Combat / Character on mobile widths. |
-| **Dependencies** | P1-4 + key NPC continuity preferred so art is not painted on a broken loop |
+| **Dependencies** | Prefer after P1-4 (**DONE**) + at least one extra NPC continuity slice (in flight) so art is not painted on a broken loop |
 | **Size** | S (plan doc + CSS variable map) then M slices |
-| **Acceptance** | Short plan in backlog/STATE naming tokens (color, type, atmosphere) and first screen slice; no second design system. |
+| **Acceptance** | Short plan naming: (1) atmosphere wash / parchment panels vs chrome chrome, (2) display + body type pairing, (3) HP/risk hierarchy, (4) first Play-screen slice scope at 375px; no second design system. |
+| **Concrete next visual slice (after P1-2c CI green)** | Play Scene Context card: match fantasy reference hierarchy (place → threat → objective) with CSS variables only; screenshots 320/375/430 via existing visual E2E. |
 | **Test layer** | Doc + follow-up visual E2E per slice |
 
 ### P2-1 — Play screen hierarchy (320–430 px) vs fantasy target

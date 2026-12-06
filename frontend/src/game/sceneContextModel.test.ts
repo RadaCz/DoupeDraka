@@ -210,6 +210,42 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.id).toBe('bell_acquired');
   });
 
+  it('surfaces bandit-mercy market continuity facts for Scene Context', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      quest_flags: { mc_helped_bandit: true, mc_bandit_owed: true },
+      scene_package: fullPkg('The Goblin Market', {
+        description_facts: [
+          'Word of your mercy at the bandit camp reached Nib — healing potions cost more while that rumor lives.',
+        ],
+        campaign_recall: [
+          {
+            fact_id: 'moral:bandit_camp:helped_wounded_bandit',
+            summary:
+              'You helped a wounded bandit at the camp — word of that mercy reaches Nib and Caldus.',
+          },
+        ],
+        npcs_present: [
+          {
+            npc_id: 'nib',
+            display_name: 'Nib',
+            role: 'trader',
+            talk_available: true,
+            talk_action_hint: 'talk to Nib',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.atmosphere).toMatch(/mercy|Nib/i);
+    // Near-duplicate recall of the same mercy beat should not double the atmosphere line.
+    expect(view?.extraFacts.join(' ')).not.toMatch(/helped a wounded bandit/i);
+  });
+
   it('updates when location_id on package mismatches character (rejected by scenePackageForCharacter)', () => {
     const character = characterStub({
       id: '1',

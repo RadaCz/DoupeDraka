@@ -74,7 +74,7 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 5. Alpha 1.0 — celá kapitola bez API zkratek  
 6. Closed alpha playtest → Normal DM monetizace (Lite zdarma beze změny)
 
-**Hotovo (neotevírat bez regrese):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara → River continuity.
+**Hotovo (neotevírat bez regrese):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara → River continuity; Combat ↔ exploration continuity (P1-4).
 
 Podrobnosti: `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
 

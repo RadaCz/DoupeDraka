@@ -928,6 +928,10 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
         elif flags.get("bell_quest_accepted"):
             facts.append("Caldus watches the road toward the Goblin Market.")
+        if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Caldus has heard that you spared a wounded bandit — mercy that will sour Nib's prices at the market."
+            )
         if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
             facts.append(
                 "Caldus keeps the bandit ledger nearby — he has already coached you on resisting the Bell Chorus."
@@ -961,6 +965,10 @@ def build_description_facts(character: CharacterState) -> list[str]:
             flags.get("bell_acquired") or flags.get("bell_quest_complete")
         ):
             facts.append("Gossip still circles the stolen shrine brass.")
+        if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Word of your mercy at the bandit camp reached Nib — healing potions cost more while that rumor lives."
+            )
         if flags.get("nib_ledger_bargain_gold"):
             facts.append("Nib already paid you for silence about the bandit ledger — the stall feels colder toward you.")
         elif flags.get("nib_ledger_bargain_discount"):
@@ -991,6 +999,12 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
             )
     elif character.location == BANDIT_CAMP:
+        if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "The wounded bandit you helped is gone — word of that mercy is already heading toward Nib's stall."
+            )
+        elif flags.get("mc_refused_bandit") and not flags.get("chapter_one_complete"):
+            facts.append("The wounded bandit you refused still haunts this corner of the camp.")
         if flags.get("bandit_shrine_evidence"):
             facts.append("A return path to the Goblin Market is open if you mean to press Nib — or Caldus — with the ledger.")
         elif flags.get("bandit_camp_alerted"):

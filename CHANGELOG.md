@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased — Open Intent M1.3 Intent Quality & Czech Narration (working tree)
+## Unreleased — nightly `agent/nightly-development` (await tip CI)
+
+- **P1-4 DONE** @ `f59ff29` / CI #329: combat ↔ exploration ScenePackage continuity after flee/win.
+- **P1-2c shipping:** Bandit Camp mercy → Goblin Market (Nib) + Shrine (Caldus) Scene Context / talk echo via existing quest flags + campaign facts; pytest + API E2E + Vitest.
+
+## Released on `main` — Open Intent M1.3 Intent Quality & Czech Narration
 
 - Natural Czech **listen** / **force** without requiring panel/deska wording; crack **observe** clarification (listen vs peek).
 - Lite skill-check narration no longer splices raw player action into EN/CS templates (`You try to zkusím…` fixed).

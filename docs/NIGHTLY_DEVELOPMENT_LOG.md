@@ -69,3 +69,17 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 
 ### Next
 - Await CI on this tip. Red → repair P1-4 only. Green → mark P1-4 DONE, then NPC/cross-location continuity.
+
+## 2026-12-06 — P1-4 green + Bandit mercy → Nib/Caldus continuity
+
+### Gate
+- Tip `f59ff29` CI [#47617913923](https://github.com/RadaCz/DoupeDraka/actions/runs/47617913923) — **all 10 jobs success**.
+- Marked **P1-4 Combat ↔ exploration continuity DONE** in STATE/BACKLOG/REPO_STATUS.
+
+### Product slice (shipping)
+- Player path: help wounded bandit at camp → travel Market → Scene Context shows mercy/Nib surcharge rumor + campaign_recall → talk Nib echoes → travel Shrine → Caldus Scene Context/talk recalls the same mercy → reload preserves flags/facts.
+- Reuse only: `mc_helped_bandit` / `mc_bandit_owed` + existing campaign fact (expanded scene_locations to Shrine); no new memory architecture.
+- Tests: `tests/test_world_continuity_bandit_mercy_nib.py`; API E2E `bandit-mercy-nib-continuity.spec.ts`; Vitest Scene Context mercy case.
+- Docs: owner-readable STATE snapshot; P2-0 concrete first visual slice named for after this chain greens.
+- **Telegram WebView:** NOT VERIFIED.
+- P1-2c mercy chain **DONE only after green CI** on the shipping SHA.

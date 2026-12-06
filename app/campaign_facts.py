@@ -144,7 +144,12 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="bandit_camp",
             predicate="hero_helped_wounded_bandit",
             object_value="healing_potion",
-            scene_locations=("The Bandit Camp", "The Goblin Market"),
+            # Market (Nib surcharge) + Shrine (Caldus hears the rumor) reuse the same flag.
+            scene_locations=(
+                "The Bandit Camp",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
         ),
     ),
     (
@@ -287,7 +292,9 @@ _RECALL_LINES: dict[str, str] = {
     "evidence:hero:green_hand_smudged": (
         "You smudged the shrine map fragment — Caldus can still finish naming the green hand."
     ),
-    "moral:bandit_camp:helped_wounded_bandit": "You helped a wounded bandit at the camp — word of that mercy travels.",
+    "moral:bandit_camp:helped_wounded_bandit": (
+        "You helped a wounded bandit at the camp — word of that mercy reaches Nib and Caldus."
+    ),
     "moral:bandit_camp:refused_wounded_bandit": "You walked past a wounded bandit without aiding them.",
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
@@ -467,7 +474,10 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         return True
     if subject == "hero" and npc_id in ("caldus", "nib", "mara"):
         return fact_row.get("kind") in ("secured_evidence", "moral_choice", "bargain")
-    if npc_id == "nib" and fact_row.get("fact_id") == "moral:bandit_camp:helped_wounded_bandit":
+    if fact_row.get("fact_id") == "moral:bandit_camp:helped_wounded_bandit" and npc_id in (
+        "nib",
+        "caldus",
+    ):
         return True
     return False
 

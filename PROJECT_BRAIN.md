@@ -1,18 +1,15 @@
 # PROJECT_BRAIN.md - Solo D&D 5e
 
-> Current source of truth summary. **Code is authoritative.** Canonical HEAD/CI/milestones: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).
+> Current source of truth summary. **Code is authoritative.** Canonical HEAD/CI/milestones: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md) + nightly handoff [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md).
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
-- **Development branch:** **`main`** only.
-- **Last updated:** 2026-12-05 (Open Intent M1.1 stabilize)
-- **Git `main` HEAD:** `caaf903` — Open Intent Cellar M1.
-- **Working tree:** **Open Intent M1.1** (Lite pry/force + Normal soft-upgrade + validator) uncommitted; unrelated dirty screenshots. **Do not claim pushed.**
-- **Adventure Director:** DM-1 → DM-4.3 + Integrated Gameplay + Scene Context + Open Intent M1 **on `main`**. M1.1 local pytest + API playpass green. **GEN-1** **not implemented**. Product **not READY** — CI #313 regressions fixed locally only; WebView untested.
-- **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified** — confirm in Railway. Optional self-hosted path: [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
-- **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** — separate from Playwright; **not** a blocker for ordinary local development ([`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
-- **Alembic head:** **`v006`** on `main`. **Billing Sprint 37.4** (`billing_settlement`) **deferred**.
-- **Normal paid narration (debit/refund):** **NOT TESTED** without an operational provider on staging.
-- **External verification:** real Telegram visual QA and production-like deploy SHA remain **UNVERIFIED**.
+- **Stable branch:** **`main`** (human merge only). **Nightly work:** `agent/nightly-development`.
+- **Last updated:** 2026-12-06 (P1-4 green; Bandit mercy→Nib/Caldus continuity shipping).
+- **Nightly green tip:** `f59ff29` — CI #329 all jobs success (combat↔exploration continuity).
+- **Adventure Director / Open Intent:** Cellar M1.3, Bandit Phase 2, Mara Phase 3, Mara→River, Combat↔exploration **shipped** on nightly. **GEN-1** not implemented. Product **not READY** for closed alpha — WebView untested.
+- **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified**.
+- **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** (Playwright ≠ WebView).
+- **Alembic head:** **`v006`**. **Billing Sprint 37.4** deferred. Lite free + Normal paid narration contract unchanged.
 - **Canonical status:** [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md). Open Intent plan: [`docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`](docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md).
 
 ## 1. Directives
