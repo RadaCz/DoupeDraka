@@ -5,7 +5,7 @@ from dataclasses import asdict
 from datetime import datetime, timedelta
 import json
 from fastapi import FastAPI, HTTPException, Depends, Header, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -56,6 +56,13 @@ from .ai.completion_meta import take_completion_meta
 from .narration_language import normalize_narration_language
 from .memory_summarizer import maybe_archive_journal
 from .admin_stats import aggregate_admin_stats
+from .funnel_telemetry import (
+    aggregate_funnel_stats,
+    append_funnel_event,
+    append_funnel_milestones_from_turn,
+    persist_client_funnel_events,
+    render_funnel_dashboard,
+)
 from .health_details import build_health_payload
 from .telemetry import (
     analytics_rows_from_turn,
@@ -80,6 +87,9 @@ from .schemas import (
     CombatCalculatorRequest,
     DeleteGameDataRequest,
     DeleteGameDataResponse,
+    FunnelStatsResponse,
+    FunnelTelemetryBatchRequest,
+    FunnelTelemetryBatchResponse,
     PlaytestFeedbackRequest,
     PlaytestFeedbackResponse,
     TelegramAuthRequest,
@@ -769,6 +779,23 @@ async def admin_stats(x_admin_token: str = Header(default="", alias="X-Admin-Tok
         return await aggregate_admin_stats(session)
 
 
+@app.get("/admin/funnel", response_model=FunnelStatsResponse)
+async def admin_funnel_stats(x_admin_token: str = Header(default="", alias="X-Admin-Token")) -> FunnelStatsResponse:
+    """Onboarding funnel counts and largest drop-off (admin token required)."""
+    require_admin(x_admin_token)
+    async with Session() as session:
+        return await aggregate_funnel_stats(session)
+
+
+@app.get("/admin/funnel/view")
+async def admin_funnel_view(x_admin_token: str = Header(default="", alias="X-Admin-Token")) -> HTMLResponse:
+    """Minimal HTML funnel dashboard (admin token required)."""
+    require_admin(x_admin_token)
+    async with Session() as session:
+        stats = await aggregate_funnel_stats(session)
+    return HTMLResponse(render_funnel_dashboard(stats))
+
+
 @app.post("/economy/topup")
 async def top_up(request: TopUpRequest, user: User = Depends(get_user_by_token), x_admin_token: str = Header(default="")) -> dict:
     """Admin-gated top-up. Real payment providers are not wired here on purpose."""
@@ -937,6 +964,27 @@ async def submit_playtest_feedback(
     deep_link = f"{issue_url.rstrip('/')}/new?title={title}&body={body_text}"
     logger.info("Playtest feedback from user=%s rating=%s", user.username if user else "anon", body.rating)
     return PlaytestFeedbackResponse(accepted=True, issue_url=deep_link)
+
+
+@app.post("/telemetry/funnel", response_model=FunnelTelemetryBatchResponse)
+@limiter.limit("120/minute")
+async def ingest_funnel_telemetry(
+    request: Request,
+    body: FunnelTelemetryBatchRequest,
+    user: User | None = Depends(_optional_user),
+) -> FunnelTelemetryBatchResponse:
+    """Batch client funnel beacons (app open, wizard start, session end)."""
+    rows = [event.model_dump() for event in body.events]
+    async with Session() as session:
+        accepted = await persist_client_funnel_events(
+            session,
+            rows,
+            user_id=user.id if user else None,
+            username=user.username if user else None,
+        )
+        if accepted:
+            await session.commit()
+    return FunnelTelemetryBatchResponse(accepted=accepted)
 
 
 @app.get("/characters/{character_id}/run-summary")
@@ -1461,6 +1509,7 @@ async def commit_action_turn(
             )
 
             turn_location = character.location
+            was_in_combat = character.in_combat
             if character.combatant and not character.in_combat:
                 character.combatant = None
             active_monster = MonsterState(**character.combatant) if character.combatant else None
@@ -1641,6 +1690,16 @@ async def commit_action_turn(
                     monster_name=active_monster.name if active_monster else None,
                 ),
             )
+            if not result.action_rejected:
+                await append_funnel_milestones_from_turn(
+                    session,
+                    character_id,
+                    result,
+                    was_in_combat=was_in_combat,
+                    now_in_combat=character.in_combat,
+                    character_hp=character.hp,
+                    location=turn_location,
+                )
 
             response = ActionResponse(
                 events=result.events, narration=fallback, character=character_api_payload(character),
@@ -1803,6 +1862,12 @@ async def e2e_cellar_goblin_combat(
         )
         if claimed.rowcount != 1:
             raise HTTPException(409, "Character changed while updating; retry")
+        await append_funnel_event(
+            session,
+            "first_combat_entered",
+            character_id=character_id,
+            metadata={"location": character.location, "source": "e2e_hook"},
+        )
         await session.commit()
         return character_api_payload(character)
 
@@ -1828,6 +1893,12 @@ async def e2e_force_fallen(character_id: str, user: User = Depends(get_user_by_t
         ).values(payload=encode_character_state(asdict(character)), version=record.version + 1, updated_at=utc_now()))
         if claimed.rowcount != 1:
             raise HTTPException(409, "Character changed while updating; retry")
+        await append_funnel_event(
+            session,
+            "first_death_or_failure",
+            character_id=character_id,
+            metadata={"source": "e2e_hook", "death_state": character.death_state},
+        )
         await session.commit()
         return {"character": asdict(character)}
 

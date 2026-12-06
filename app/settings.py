@@ -147,8 +147,30 @@ class Settings(BaseSettings):
         return values
 
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
-    auth_rate_limit: str = "10/minute"
-    action_rate_limit: str = "30/minute"
+    auth_rate_limit: str = Field(
+        default="10/minute",
+        validation_alias=AliasChoices("AUTH_RATE_LIMIT", "auth_rate_limit"),
+    )
+    action_rate_limit: str = Field(
+        default="30/minute",
+        validation_alias=AliasChoices("ACTION_RATE_LIMIT", "action_rate_limit"),
+    )
+    read_rate_limit: str = Field(
+        default="120/minute",
+        validation_alias=AliasChoices("READ_RATE_LIMIT", "read_rate_limit"),
+    )
+    economy_tier_rate_limit: str = Field(
+        default="20/minute",
+        validation_alias=AliasChoices("ECONOMY_TIER_RATE_LIMIT", "economy_tier_rate_limit"),
+    )
+    character_create_rate_limit: str = Field(
+        default="15/minute",
+        validation_alias=AliasChoices("CHARACTER_CREATE_RATE_LIMIT", "character_create_rate_limit"),
+    )
+    playtest_feedback_rate_limit: str = Field(
+        default="10/minute",
+        validation_alias=AliasChoices("PLAYTEST_FEEDBACK_RATE_LIMIT", "playtest_feedback_rate_limit"),
+    )
     # Empty by default: with no token configured, admin-only routes stay closed.
     admin_token: str = Field(default="", validation_alias=AliasChoices(
         "ADMIN_TOKEN", "admin_token", "ADMIN_API_KEY", "admin_api_key",

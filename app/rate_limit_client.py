@@ -1,7 +1,8 @@
-"""Client IP for SlowAPI behind trusted reverse proxies (nginx, Vite dev)."""
+"""Rate-limit keys for SlowAPI (IP + authenticated session)."""
 
 from __future__ import annotations
 
+import hashlib
 import ipaddress
 
 from starlette.requests import Request
@@ -29,3 +30,20 @@ def client_ip_for_rate_limit(request: Request) -> str:
         if real_ip:
             return real_ip
     return peer or "127.0.0.1"
+
+
+def _bearer_token(request: Request) -> str | None:
+    auth = request.headers.get("Authorization", "").strip()
+    if not auth.lower().startswith("bearer "):
+        return None
+    token = auth[7:].strip()
+    return token or None
+
+
+def session_or_client_ip_key(request: Request) -> str:
+    """Per API session when Bearer token is present; otherwise per client IP."""
+    token = _bearer_token(request)
+    if token:
+        digest = hashlib.sha256(token.encode()).hexdigest()[:24]
+        return f"session:{digest}"
+    return f"ip:{client_ip_for_rate_limit(request)}"

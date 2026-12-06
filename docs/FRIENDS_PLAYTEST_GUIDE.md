@@ -39,7 +39,7 @@ Full facilitator checklist: [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAY
 
 **CS-first invite:** UI can be Czech, but **journal mechanic lines may still appear in English** — note when recruiting Czech-speaking testers.
 
-**Rate limits:** production `/actions` default **30/minute** per client IP (`app/settings.py`); E2E uses **2000/minute**. Fast chip-spam during combat can hit **429** — pace friends or expect retries.
+**Rate limits:** per Bearer session (`app/rate_limit_client.py`) — `/actions` + `/actions/stream` **30/minute**; bootstrap reads (`/characters`, `/economy`) **120/minute**; playtest feedback **10/minute**; auth **10/minute** per IP. E2E elevates all via env (`2000/minute`). Combat chip-spam can hit **429** — pace friends or expect retries.
 
 **Privacy / data deletion:** policy page and in-app deletion path **not shipped yet** — tracked in STATE; link here once stubs exist.
 
