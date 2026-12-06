@@ -14,7 +14,7 @@ import type {
 import { MORE_HUB_SCREENS } from './types';
 import { useI18n } from './i18n';
 import { displayLocation } from './i18n/gameDisplay';
-import { questStepsFromCatalog, visibleQuestTimeline } from './questProgress';
+import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from './questProgress';
 import { questStakesMessage } from './quests/questStory';
 import { latestStoryBeatForOverview } from './journal/journalPresentation';
 import { type JournalFilter } from './journalCategories';
@@ -74,7 +74,7 @@ export function HomeScreen({
   const { t, locale } = useI18n();
   const flags = character?.quest_flags ?? {};
   const questTimeline = character
-    ? visibleQuestTimeline(flags, questStepsFromCatalog(questCatalog))
+    ? visibleQuestTimelineForCharacter(character, questStepsFromCatalog(questCatalog))
   : null;
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';

@@ -101,6 +101,31 @@ describe('buildSceneContextView', () => {
     });
     expect(view?.risks[0]?.riskId).toBe('cellar_panel_force_noise');
     expect(view?.objective?.label).toMatch(/shrine bell/i);
+    expect(view?.objective?.hint).toMatch(/cellar|underground/i);
+  });
+
+  it('shows a shrine objective once the hero has left the cellar', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Shrine of the Forgotten',
+      visited_locations: ['The Whispering Cellar', 'The Sunken Corridor', 'The Shrine of the Forgotten'],
+      quest_flags: {},
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        quest_context: {
+          main_quest_step_id: 'bell_quest_accepted',
+          active_side_quests: [],
+          completed_flags: [],
+          objective_label: 'Ask about the stolen shrine bell',
+          objective_hint: 'You reached the shrine. Ask what happened to the bell.',
+          objective_location: 'The Shrine of the Forgotten',
+        },
+      }),
+    });
+    const view = buildSceneContextView(character);
+    expect(view?.objective?.label).toBe('Ask about the stolen shrine bell');
+    expect(view?.objective?.hint).not.toMatch(/explore the cellar/i);
   });
 
   it('surfaces campaign_recall summaries as scene facts without duplicating description_facts', () => {

@@ -28,7 +28,7 @@ from app.engine.waterway_arc import (
 from app.engine.locations import LOCATIONS, travel_allowed, visible_connections
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
-from app.engine.quests import CHAPTER_ONE_STEPS
+from app.engine.quests import CHAPTER_ONE_STEPS, opening_bell_objective
 
 from .chapter_one_scenes import (
     CRYPT,
@@ -1709,7 +1709,7 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
         if _step_open(step.id, flags):
             next_id = step.id
             break
-    return {
+    context: dict[str, Any] = {
         "main_quest_step_id": next_id,
         "active_side_quests": ["crypt_relic"] if not flags.get("crypt_relic_claimed") else [],
         "completed_flags": [
@@ -1718,6 +1718,8 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
             if v and k.startswith(("bell_", "vault_", "mc_", "chapter_"))
         ],
     }
+    context.update(opening_bell_objective(character))
+    return context
 
 
 def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:

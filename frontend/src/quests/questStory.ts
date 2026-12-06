@@ -53,9 +53,16 @@ export function questObjectiveWhy(active: QuestStep | null, flags: Record<string
   if (!active) return '';
   switch (active.id) {
     case 'bell_quest_accepted':
-      return flags.bell_quest_accepted
-        ? 'Caldus trusts you to recover sacred metal before the echoes worsen.'
-        : 'Learn who stole the bell and who in the cellar can point you forward.';
+      if (flags.bell_quest_accepted) {
+        return 'Caldus trusts you to recover sacred metal before the echoes worsen.';
+      }
+      if (/reached the shrine/i.test(active.hint) || /^Ask about the stolen/i.test(active.label)) {
+        return 'The shrine is where you learn who took the bell.';
+      }
+      if (/behind you/i.test(active.hint)) {
+        return 'The trail leaves the cellar. The shrine is the next place to ask.';
+      }
+      return 'Learn who stole the bell and who in the cellar can point you forward.';
     case 'bell_acquired':
       return 'Nib trades in secrets as much as goods — the bell is the proof Caldus needs.';
     case 'bell_quest_complete':

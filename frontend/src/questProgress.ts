@@ -1,4 +1,4 @@
-import type { QuestCatalog } from './types';
+import type { QuestCatalog, ScenePackageQuestContext } from './types';
 
 export type QuestStepId =
   | 'bell_quest_accepted'
@@ -93,10 +93,72 @@ export function chapterOneQuestProgress(
   return { steps, next: null as QuestStep | null };
 }
 
+const CELLAR = 'The Whispering Cellar';
+const SHRINE = 'The Shrine of the Forgotten';
+
+/** Location + ScenePackage quest_context the Mini App already has on the hero. */
+export interface QuestObjectiveSource {
+  location?: string;
+  visitedLocations?: string[];
+  objective_label?: string | null;
+  objective_hint?: string | null;
+  objective_location?: string | null;
+}
+
+export interface QuestTimelineCharacter {
+  location?: string;
+  visited_locations?: string[];
+  quest_flags?: Record<string, boolean>;
+  scene_package?: { quest_context?: ScenePackageQuestContext | null } | null;
+}
+
+export function questObjectiveSource(character: QuestTimelineCharacter): QuestObjectiveSource {
+  const quest = character.scene_package?.quest_context;
+  return {
+    location: character.location,
+    visitedLocations: character.visited_locations,
+    objective_label: quest?.objective_label,
+    objective_hint: quest?.objective_hint,
+    objective_location: quest?.objective_location,
+  };
+}
+
+/** Mirrors ``opening_bell_objective`` when the package has not arrived yet. */
+function openingBellCopy(source?: QuestObjectiveSource | null): Pick<QuestStep, 'label' | 'hint' | 'location'> {
+  const packagedLabel = source?.objective_label?.trim();
+  const packagedHint = source?.objective_hint?.trim();
+  if (packagedLabel && packagedHint) {
+    const place = source?.objective_location?.trim();
+    return { label: packagedLabel, hint: packagedHint, location: place || undefined };
+  }
+  const place = source?.location ?? '';
+  const visited = new Set(source?.visitedLocations ?? []);
+  if (place) visited.add(place);
+  if (visited.has(SHRINE)) {
+    return {
+      label: 'Ask about the stolen shrine bell',
+      hint: 'You reached the shrine. Ask what happened to the bell.',
+      location: SHRINE,
+    };
+  }
+  if (place && place !== CELLAR) {
+    return {
+      label: 'Find out what happened to the shrine bell',
+      hint: 'The cellar is behind you. Continue toward the shrine.',
+      location: SHRINE,
+    };
+  }
+  return {
+    label: 'Find out what happened to the shrine bell',
+    hint: 'Explore the cellar and follow clues deeper underground.',
+  };
+}
+
 /** Player-visible steps only — no spoilers for future objectives. */
 export function visibleQuestTimeline(
   flags: Record<string, boolean> = {},
   stepSource: QuestStep[] = CHAPTER_ONE_STEPS,
+  objectiveSource?: QuestObjectiveSource | null,
 ) {
   const { steps, next } = chapterOneQuestProgress(flags, stepSource);
   const done = steps.filter(step => step.status === 'done');
@@ -107,11 +169,12 @@ export function visibleQuestTimeline(
   let active = { ...next };
   let teaser: string | null = null;
   if (!quests.bell_quest_accepted) {
+    const opening = openingBellCopy(objectiveSource);
     active = {
       ...next,
-      label: 'Find out what happened to the shrine bell',
-      hint: 'Explore the cellar and follow clues deeper underground.',
-      location: undefined,
+      label: opening.label,
+      hint: opening.hint,
+      location: opening.location,
     };
     teaser = 'Further objectives unlock as you meet people along the way.';
   } else if (
@@ -127,4 +190,15 @@ export function visibleQuestTimeline(
     };
   }
   return { done, active, teaser };
+}
+
+export function visibleQuestTimelineForCharacter(
+  character: QuestTimelineCharacter,
+  stepSource?: QuestStep[],
+) {
+  return visibleQuestTimeline(
+    character.quest_flags ?? {},
+    stepSource,
+    questObjectiveSource(character),
+  );
 }

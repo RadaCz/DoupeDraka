@@ -6,7 +6,7 @@ import type {
   ScenePackageObject,
   ScenePackageRisk,
 } from '../types';
-import { visibleQuestTimeline, type QuestStep } from '../questProgress';
+import { visibleQuestTimelineForCharacter, type QuestStep } from '../questProgress';
 import { scenePackageForCharacter } from './scenePackage';
 
 export interface SceneContextNpcView {
@@ -80,7 +80,7 @@ function inspectActionForObject(
 }
 
 function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestStep | null {
-  const { active } = visibleQuestTimeline(character.quest_flags ?? {});
+  const { active } = visibleQuestTimelineForCharacter(character);
   if (!active) return null;
   const stepId = pkg.quest_context?.main_quest_step_id;
   // Prefer the player-safe visible timeline; package step id is a consistency check only.

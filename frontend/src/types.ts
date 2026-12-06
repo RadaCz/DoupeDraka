@@ -145,6 +145,10 @@ export interface ScenePackageQuestContext {
   main_quest_step_id?: string | null;
   active_side_quests?: string[];
   completed_flags?: string[];
+  /** Engine-authored current objective before later quest steps take over. */
+  objective_label?: string | null;
+  objective_hint?: string | null;
+  objective_location?: string | null;
 }
 
 export interface ScenePackageCampaignRecallFact {

@@ -878,6 +878,11 @@ const cs: Record<string, string> = {
     'Vstoup do Komnaty ozvěn a v jámě se postav Strážci zvonu.',
   'Explore the cellar and follow clues deeper underground.':
     'Prozkoumej sklep a sleduj stopy hlouběji pod zem.',
+  'Ask about the stolen shrine bell': 'Zeptej se na ukradený zvon',
+  'You reached the shrine. Ask what happened to the bell.': 'Jsi u svatyně. Zeptej se na zvon.',
+  'The cellar is behind you. Continue toward the shrine.': 'Sklep je za tebou. Pokračuj ke svatyni.',
+  'The shrine is where you learn who took the bell.': 'U svatyně zjistíš, kdo zvon odnesl.',
+  'The trail leaves the cellar. The shrine is the next place to ask.': 'Stopa vede ze sklepa. Ptej se u svatyně.',
   'Travel to The Vault of Echoes': 'Cesta do Komnaty ozvěn',
   "Travel to The Bell Warden's Pit": 'Cesta do Jámy strážce zvonu',
   'Search the cellar': 'Prohledat sklep',

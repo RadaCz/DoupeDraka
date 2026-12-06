@@ -12,8 +12,11 @@
 }
 
 .wizard-page > .wizard-next.primary {
+  height: auto;
   min-height: 48px;
   margin-top: auto;
+  line-height: 1.25;
+  white-space: normal;
 }
 
 .race-grid .selection-card {

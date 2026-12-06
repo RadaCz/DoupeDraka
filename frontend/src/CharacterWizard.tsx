@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ClassReference, HeroPreset, RaceReference, ReferenceCatalog, Spell } from './types';
 import { SpellNarrativeOnlyTag } from './spells/SpellNarrativeOnlyTag';
 import { useI18n, type Locale } from './i18n';
@@ -177,9 +177,9 @@ export function CharacterWizard({
   const canAdvance = useMemo(() => {
     switch (step) {
       case 1:
-        return Boolean(race?.mvp_playable !== false);
+        return Boolean(race && race.mvp_playable !== false);
       case 2:
-        return Boolean(characterClass?.mvp_playable !== false);
+        return Boolean(characterClass && characterClass.mvp_playable !== false);
       case 3:
         return Boolean(background);
       case 4:
@@ -250,12 +250,23 @@ export function CharacterWizard({
     });
   };
 
+  const advanceLock = useRef(false);
+  useEffect(() => {
+    advanceLock.current = false;
+  }, [step]);
+
   const advance = () => {
-    if (step < STEPS.length - 1 && canAdvance) {
+    // A second click in the same gesture must not skip the step we just entered
+    // (race → class was advancing again before a class existed).
+    if (advanceLock.current || busy || !canAdvance) return;
+    if (step < STEPS.length - 1) {
+      advanceLock.current = true;
       let next = step + 1;
       if (next === 7 && !spellCaster) next = 8;
       setStep(next);
-    } else if (step === STEPS.length - 1 && canAdvance) submitDraft();
+      return;
+    }
+    submitDraft();
   };
 
   const goBack = () => {

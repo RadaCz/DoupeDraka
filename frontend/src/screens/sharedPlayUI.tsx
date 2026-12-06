@@ -19,7 +19,7 @@ import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
-import { visibleQuestTimeline } from '../questProgress';
+import { visibleQuestTimelineForCharacter } from '../questProgress';
 import { DAMAGE_TARGET_SPELLS } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { displaySpellName } from '../spells/spellDisplay';
@@ -198,7 +198,7 @@ export function PlaySceneChrome({
   const showHudCredits = economy && !liteNarratorOnly;
   const manaLabel = economy ? economy.balance.toFixed(1) : '—';
   const questObjective = !combat
-    ? visibleQuestTimeline(character.quest_flags ?? {}, undefined).active
+    ? visibleQuestTimelineForCharacter(character).active
     : null;
   const classKey = character.character_class || '';
   const classLabel = t(classKey) !== classKey
@@ -292,7 +292,7 @@ export function PlaySceneIntroCard({
 }) {
   const { t, locale } = useI18n();
   const beat = locationDescription(character.location, locations);
-  const { active } = visibleQuestTimeline(character.quest_flags ?? {}, undefined);
+  const { active } = visibleQuestTimelineForCharacter(character);
   if (character.in_combat) return null;
   return (
     <article className="play-scene-intro-card play-scene-intro-compact" aria-label={t('Adventure journal')}>

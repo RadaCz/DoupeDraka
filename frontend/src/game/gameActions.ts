@@ -4,7 +4,7 @@ import { latestStoryBeatForOverview } from '../journal/journalPresentation';
 import type { Character, JournalEvent, LocationReference } from '../types';
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
-import { chapterOneQuestProgress, visibleQuestTimeline } from '../questProgress';
+import { chapterOneQuestProgress, visibleQuestTimeline, visibleQuestTimelineForCharacter } from '../questProgress';
 import { displayInventoryLabel } from '../i18n/gameDisplay';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
@@ -243,7 +243,7 @@ export function resolveQuestTravelAction(
   t: (value: string) => string,
 ): SuggestedAction | null {
   const quests = character.quest_flags ?? {};
-  const { active } = visibleQuestTimeline(quests);
+  const { active } = visibleQuestTimelineForCharacter(character);
   let destination = active?.location;
   if (!destination) {
     if (!quests.bell_quest_accepted && character.location === 'The Whispering Cellar') {

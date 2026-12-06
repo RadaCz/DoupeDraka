@@ -3,7 +3,7 @@ import { useI18n } from '../i18n';
 import { displayLocation } from '../i18n/gameDisplay';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
 import { journalExcerpt } from '../share/adventureShare';
-import { questStepsFromCatalog, visibleQuestTimeline } from '../questProgress';
+import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
 import {
   questJournalSnippets,
   questLearnedFromFlags,
@@ -31,7 +31,7 @@ export function QuestChronicle({
   const flags = character.quest_flags ?? {};
   const levelGateNotice = bellWardenLevelGateNotice(character, t);
   const stepSource = questStepsFromCatalog(questCatalog);
-  const { done, active, teaser } = visibleQuestTimeline(flags, stepSource);
+  const { done, active, teaser } = visibleQuestTimelineForCharacter(character, stepSource);
   const learned = questLearnedFromFlags(flags);
   const stakes = questStakesMessage(flags);
   const why = active ? questObjectiveWhy(active, flags) : '';

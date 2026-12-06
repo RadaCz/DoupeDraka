@@ -13,7 +13,7 @@ import {
   travelAllowedDestination,
 } from '../chapterOneMap';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
-import { questStepsFromCatalog, visibleQuestTimeline } from '../questProgress';
+import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
 import {
   buildTravelAction,
   isQuestDestination,
@@ -79,7 +79,7 @@ export function MapScreen({
     ...(character.visited_locations ?? []),
     character.location,
   ]).size;
-  const { active } = visibleQuestTimeline(quests, questStepsFromCatalog(questCatalog));
+  const { active } = visibleQuestTimelineForCharacter(character, questStepsFromCatalog(questCatalog));
   const levelGateNotice = bellWardenLevelGateNotice(character, t);
   const questTagLabel = active ? t(active.label) : t('Quest destination');
   const node = locations.find(item => item.name === character.location);

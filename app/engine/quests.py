@@ -77,6 +77,45 @@ CHAPTER_ONE_STEPS: tuple[QuestStepPublic, ...] = (
     ),
 )
 
+_CELLAR = "The Whispering Cellar"
+_SHRINE = "The Shrine of the Forgotten"
+
+
+def opening_bell_objective(character: CharacterState) -> dict[str, str]:
+    """Player-facing bell objective before Caldus accepts the quest.
+
+    ScenePackage quest_context carries this copy. The cellar survey line is only
+    valid while the hero is still in the cellar and has not reached the shrine.
+    """
+    flags = character.quest_flags or {}
+    if (
+        flags.get("bell_quest_accepted")
+        or flags.get("bell_quest_complete")
+        or flags.get("chapter_one_complete")
+    ):
+        return {}
+    location = character.location or ""
+    visited = set(character.visited_locations or [])
+    if location:
+        visited.add(location)
+    if _SHRINE in visited:
+        return {
+            "objective_label": "Ask about the stolen shrine bell",
+            "objective_hint": "You reached the shrine. Ask what happened to the bell.",
+            "objective_location": _SHRINE,
+        }
+    if location and location != _CELLAR:
+        return {
+            "objective_label": "Find out what happened to the shrine bell",
+            "objective_hint": "The cellar is behind you. Continue toward the shrine.",
+            "objective_location": _SHRINE,
+        }
+    return {
+        "objective_label": "Find out what happened to the shrine bell",
+        "objective_hint": "Explore the cellar and follow clues deeper underground.",
+    }
+
+
 CHAPTER_ONE = CampaignQuestPublic(
     id="chapter_one",
     title="The Stolen Bell",

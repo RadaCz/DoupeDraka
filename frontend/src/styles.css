@@ -1252,7 +1252,11 @@ summary:focus-visible {
 }
 
 .wizard-progress-step small {
+  max-width: 100%;
   font-size: 9px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .wizard-progress-step.active small {
@@ -1383,7 +1387,9 @@ summary:focus-visible {
 }
 
 .card-title-row strong {
-  font: 700 15px Fraunces, Georgia, serif;
+  min-width: 0;
+  font: 700 15px/1.2 Fraunces, Georgia, serif;
+  overflow-wrap: anywhere;
 }
 
 .card-title-row small {
