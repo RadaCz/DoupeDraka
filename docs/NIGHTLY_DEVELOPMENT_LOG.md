@@ -1,3 +1,11 @@
+## 2026-12-06 — Three standing design principles
+
+- Recorded beside the Chapter One template rule in `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
+- Vertical slice before horizontal layers: one complete path from start to finish before widening the menu of options.
+- Authoritative engine as the single source of truth: the UI never decides what happened; it only displays it.
+- Every commit must be playable: no broken state on the branch, even for work in progress.
+- Docs only. No engine or UI change.
+
 ## 2026-12-06 — Chapter One is the procedural chapter template
 
 - Standing principle, recorded next to the single-writer rule in `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
