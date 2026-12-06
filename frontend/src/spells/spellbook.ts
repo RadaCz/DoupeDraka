@@ -5,9 +5,13 @@ export const DAMAGE_TARGET_SPELLS = new Set([
   'Burning Hands',
   'Eldritch Blast',
   'Fire Bolt',
+  'Guiding Bolt',
+  'Inflict Wounds',
   'Magic Missile',
   'Sacred Flame',
   'Scorching Ray',
+  'Sleep',
+  'Thunderwave',
   'Vicious Mockery',
 ]);
 
@@ -81,6 +85,10 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   Shield: 'utility',
   'Sacred Flame': 'save',
   'Vicious Mockery': 'save',
+  'Guiding Bolt': 'attack',
+  'Inflict Wounds': 'attack',
+  'Thunderwave': 'save',
+  Sleep: 'save',
 };
 
 export function spellEngineKind(spell: Spell): SpellEngineKind {

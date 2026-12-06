@@ -151,7 +151,8 @@ def test_spell_library_endpoint():
     by_name = {spell["name"]: spell for spell in spells}
     assert by_name["Guidance"]["effect_modeled"] is False
     assert by_name["Mage Hand"]["effect_modeled"] is False
-    assert by_name["Sleep"]["effect_modeled"] is False
+    assert by_name["Sleep"]["effect_modeled"] is True
+    assert by_name["Guiding Bolt"]["effect_modeled"] is True
     assert by_name["Magic Missile"]["effect_modeled"] is True
     assert by_name["Cure Wounds"]["effect_modeled"] is True
 
