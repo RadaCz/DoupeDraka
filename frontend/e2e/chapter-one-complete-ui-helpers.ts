@@ -63,11 +63,13 @@ async function waitForUiActionSettled(page: Page) {
 
 async function clickChipFast(page: Page, pattern: RegExp) {
   await dismissTurnMomentIfPresent(page);
+  await waitForUiActionSettled(page);
   const row = page.locator('.suggested-actions-row button');
   await expect(row.first()).toBeVisible({ timeout: 20_000 });
   const count = await row.count();
   let bestIndex = -1;
   let bestScore = -1;
+  let bestInteractionId = '';
   for (let index = 0; index < count; index += 1) {
     const button = row.nth(index);
     const text = ((await button.textContent()) ?? '').trim();
@@ -83,13 +85,52 @@ async function clickChipFast(page: Page, pattern: RegExp) {
     if (score > bestScore) {
       bestScore = score;
       bestIndex = index;
+      bestInteractionId = interactionId;
     }
   }
   expect(bestIndex, `No suggested action matched ${pattern}`).toBeGreaterThanOrEqual(0);
+  // Re-resolve by stable id — chip row re-renders after combat overlays; nth(index) can miss POST.
+  const target = bestInteractionId
+    ? page.locator(`.suggested-actions-row button[data-interaction-id="${bestInteractionId}"]`).first()
+    : row.nth(bestIndex);
+  await expect(target).toBeVisible({ timeout: 10_000 });
+  await expect(target).toBeEnabled({ timeout: 15_000 });
+  const dataAction = ((await target.getAttribute('data-action')) ?? '').trim();
+  expect(
+    dataAction,
+    `Chip ${bestInteractionId || bestIndex} matched ${pattern} but has empty data-action — click would not POST /actions/stream`,
+  ).not.toEqual('');
   const streamDone = playStreamResponse(page);
-  await row.nth(bestIndex).click();
+  await target.click();
   await streamDone;
   await waitForUiActionSettled(page);
+}
+
+/** Click a recovery chip by ScenePackage / legacy id; settle UI before arming the stream waiter. */
+async function clickRecoveryChipByIds(
+  page: Page,
+  interactionIds: string[],
+  fallbackAction: string,
+): Promise<boolean> {
+  await dismissTurnMomentIfPresent(page);
+  await waitForUiActionSettled(page);
+  await waitForAdventureComposerReady(page);
+  const selector = interactionIds
+    .map(id => `.suggested-actions-row button[data-interaction-id="${id}"]`)
+    .join(', ');
+  const chip = page.locator(selector).first();
+  if (!(await chip.isVisible().catch(() => false))) return false;
+  await expect(chip).toBeEnabled({ timeout: 15_000 });
+  const dataAction = ((await chip.getAttribute('data-action')) ?? '').trim();
+  if (!dataAction) {
+    await submitAdventureAction(page, fallbackAction);
+    return true;
+  }
+  const streamDone = playStreamResponse(page);
+  await chip.click();
+  await streamDone;
+  await waitForUiActionSettled(page);
+  return true;
 }
 
 export async function submitAdventureAction(page: Page, text: string) {
@@ -429,26 +470,30 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
   const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
   if (await revive.isVisible().catch(() => false)) {
     await revive.click();
-    await page.waitForTimeout(400);
+    await waitForUiActionSettled(page);
   }
+  await dismissTurnMomentIfPresent(page);
   const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueAdventure.isVisible().catch(() => false)) {
     await continueAdventure.click();
+    await waitForUiActionSettled(page);
   }
+  await syncPlayScreen(page);
+  await waitForAdventureComposerReady(page);
 
   state = await fetchCharacterState(request, token, characterId);
   // Prefer an on-site short rest before forcing a hub trek (real product path).
-  // Match ScenePackage ids (rest.short / rest.long) and legacy Short/Long rest labels —
-  // do not use loose /Rest|Recover/ (wrong chip can hang the stream waiter with no POST).
+  // Click by data-interaction-id after settle — pattern+nth races a re-render and arms a 120s
+  // stream waiter on a no-op click (Stage C RED @ b591009 with rest.* already uncapped).
   const SHORT_REST = /^(Take a )?Short rest$|^Krátký odpočinek$|^Kratky odpocinek$|^Take a short rest$/i;
   const LONG_REST = /^(Take a )?Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$|^Take a long rest$/i;
   if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
-    const shortById = page.locator(
-      '.suggested-actions-row button[data-interaction-id="rest.short"], '
-      + '.suggested-actions-row button[data-interaction-id="short_rest"]',
+    const clickedShort = await clickRecoveryChipByIds(
+      page,
+      ['rest.short', 'short_rest'],
+      'take a short rest',
     );
-    if (await shortById.first().isVisible().catch(() => false)) {
-      await clickChipFast(page, /rest\.short|short_rest|Short rest|short rest|Krátký odpočinek|Kratky odpocinek/i);
+    if (clickedShort) {
       state = await fetchCharacterState(request, token, characterId);
     } else {
       const shortRestChip = page.locator('.suggested-actions-row button').filter({ hasText: SHORT_REST });
@@ -467,13 +512,12 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
   }
 
   if ((state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
-    const longById = page.locator(
-      '.suggested-actions-row button[data-interaction-id="rest.long"], '
-      + '.suggested-actions-row button[data-interaction-id="rest"]',
+    const clickedLong = await clickRecoveryChipByIds(
+      page,
+      ['rest.long', 'rest'],
+      'rest',
     );
-    if (await longById.first().isVisible().catch(() => false)) {
-      await clickChipFast(page, /rest\.long|^rest$|Long rest|long rest|Dlouhý odpočinek|Dlouhy odpocinek|Recover your strength|Naber s/i);
-    } else {
+    if (!clickedLong) {
       const longRestChip = page.locator('.suggested-actions-row button').filter({ hasText: LONG_REST });
       if (await longRestChip.first().isVisible().catch(() => false)) {
         await clickChipFast(page, LONG_REST);

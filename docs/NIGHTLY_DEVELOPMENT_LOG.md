@@ -1,3 +1,11 @@
+## 2026-12-06 — CI repair 2: rest chip click race after uncapping
+
+- **Context:** Tip `b591009` (rest.* outside chip cap) CI [#47658201054](https://github.com/RadaCz/DoupeDraka/actions/runs/47658201054) still **RED** — Stage C only.
+- **Failure:** `recoverAtSafeHubViaUi` found `rest.short` visible, then `clickChipFast` timed out 120s on `/actions/stream` (click succeeded, no POST).
+- **Cause:** After Continue/Revive overlays, chip row re-renders; pattern+`nth(index)` can click a stale slot / arm the stream waiter before the chip is enabled and settled.
+- **Fix:** settle UI after overlays; click recovery by `data-interaction-id`; require enabled + non-empty `data-action` before arming the stream waiter. Do not soften Stage C assertions.
+- Awaiting tip CI; no merge until green.
+
 ## 2026-12-06 — CI+docs repair after PR #50 merge RED
 
 - **Context:** PR #50 merged to `main` as `b3ba284`. Pre-merge tip `5be9a50` was 10/10 green; merge CI [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **9/10 RED** — only `e2e (regression)`.

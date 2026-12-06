@@ -9,7 +9,7 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `b3ba284` — **PR #50 merge**: Closed Alpha RC table-feel + docs orientation + Play UX |
 | **Merge-commit CI** | [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) @ `b3ba284` — **RED** 9/10 (`e2e (regression)` failed Stage C rest stream) |
-| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — CI repair for ScenePackage rest chips + docs honesty (await tip CI) |
+| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — rest chip uncap + click-settle repair (await tip CI) |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
