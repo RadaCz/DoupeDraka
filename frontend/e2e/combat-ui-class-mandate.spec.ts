@@ -2,8 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   refreshCombatUiAfterFixtureMutation,
-  startCellarCombat,
-  waitForPlayerCombatTurn,
+  seedCellarGoblinCombat,
 } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
@@ -28,8 +27,7 @@ async function openCombatDeck(
   token: string,
   characterId: string,
 ) {
-  await startCellarCombat(request, token, characterId);
-  await waitForPlayerCombatTurn(request, token, characterId);
+  await seedCellarGoblinCombat(request, token, characterId);
   await refreshCombatUiAfterFixtureMutation(page, request, token, characterId);
   await expect(page.getByRole('group', { name: COMBAT_DECK })).toBeVisible({ timeout: 20_000 });
 }
