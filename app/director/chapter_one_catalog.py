@@ -1054,6 +1054,23 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Scratches ring a heavy stone panel set into the wall.")
     elif character.location == CORRIDOR:
         facts.append("Mara keeps a lantern moving along the flooded stones.")
+        if flags.get("chapter_one_complete"):
+            if flags.get("caldus_warden_victory_reported"):
+                facts.append(
+                    "Mara already heard the shrine bells quiet — she knows Caldus was told the Warden fell."
+                )
+            else:
+                facts.append(
+                    "Mara feels the Vault's silence — she expects you to tell Caldus how the Warden fell."
+                )
+            if flags.get("mc_freed_prisoner"):
+                facts.append(
+                    "She heard a freed Vault scribe fled these tunnels — mercy that still ripples here."
+                )
+            elif flags.get("mc_abandoned_prisoner"):
+                facts.append(
+                    "She heard chains still hang in the Vault — the corridor remembers abandoned prisoners."
+                )
         if flags.get(track_flag(location_slug(CORRIDOR))):
             facts.append("Wet footprints lead toward the shrine doors.")
         if flags.get(FLAG_STALKER_TRAIL_FOUND):

@@ -1,8 +1,15 @@
+## 2026-12-06 — Mara post-chapter coda (Step C)
+
+- After tip `7b24bb9` CI green: Mara no longer ignores Chapter One completion.
+- **Player beat:** Talk Mara after `chapter_one_complete` — she knows the Warden fell (or prompts Caldus report), recalls waterway crossing / captive mercy|abandon, and names the deeper pulse. Corridor Scene Context matches.
+- Proof: `tests/test_world_continuity_mara_river.py` coda cases. Tip CI pending.
+- Next obstacle remains human: Telegram WebView + Railway SHA before invites.
+
 ## 2026-12-06 — Step A sync + Caldus chapter-end moral path echoes
 
 - Verified HEADs: nightly was `b350d9a` (green); `main` at `ba247ab` (PR #52 merge, green). Fast-forward synced nightly → `ba247ab`; tip CI [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) **GREEN**.
 - **Player beat:** After Bell Warden, telling Caldus no longer yields a generic coda — altar / bandit help|refuse / vault captive / Nib ledger hush shape the report dialogue and Shrine Scene Context (existing flags only; no new memory store).
-- Proof: `tests/test_chapter_one_aftermath.py` path-echo cases; Stage C asserts refuse-path text in Scene Context + journal.
+- Proof: `tests/test_chapter_one_aftermath.py` path-echo cases; Stage C asserts refuse-path text in Scene Context + journal. Tip `7b24bb9` CI [#47680615129](https://github.com/RadaCz/DoupeDraka/actions/runs/47680615129) **GREEN**.
 - WebView / Railway still unverified. Do not redesign Play; do not paint next locations as next slice.
 
 ## 2026-12-06 — Complete experience: Cellar scene-dominant Play composition

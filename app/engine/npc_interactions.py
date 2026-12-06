@@ -164,6 +164,62 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
     return lines
 
 
+def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
+    """Post–Chapter One Mara talk: Warden aftermath + prior waterway/moral path (existing flags)."""
+    from .discoveries import FLAG_RIVER_CHAIN_SECURED, FLAG_RIVER_CHAIN_SLIPPED
+    from .waterway_arc import (
+        FLAG_RIVER_ACROBATICS_CROSSED,
+        FLAG_RIVER_ACROBATICS_SLIPPED,
+        FLAG_RIVER_SHARD_PARTED,
+        river_crossing_complete,
+    )
+
+    lines: list[str] = []
+    if flags.get(FLAG_CALDUS_WARDEN_REPORT):
+        lines.append(
+            "Mara's lantern steadies. She already heard the shrine bells quiet — "
+            "Caldus knows the Bell Warden fell."
+        )
+    else:
+        lines.append(
+            "Mara tilts her head toward the shrine road. She can feel the Vault's silence — "
+            "tell Caldus how the Bell Warden fell when you are ready."
+        )
+
+    if flags.get(FLAG_RIVER_CHAIN_SECURED) or flags.get(FLAG_RIVER_ACROBATICS_CROSSED):
+        lines.append(
+            "She remembers you opened the Underground River crossing — that ferry still answers you."
+        )
+    elif flags.get(FLAG_RIVER_SHARD_PARTED):
+        lines.append(
+            "She remembers the Echo shard you spent to part the river — costly, but the crypt side stayed open."
+        )
+    elif flags.get(FLAG_RIVER_CHAIN_SLIPPED) or flags.get(FLAG_RIVER_ACROBATICS_SLIPPED):
+        lines.append(
+            "She glances at the wet stones — the ferry still fought you once, even with the Warden gone."
+        )
+    elif river_crossing_complete(flags):
+        lines.append("She knows the waterway crossing is already yours.")
+    elif flags.get("mara_warned") or flags.get("heard_waterway_danger"):
+        lines.append(
+            "Her earlier waterway warning still stands — stalkers haunt flooded stone even after a boss falls."
+        )
+
+    if flags.get("mc_freed_prisoner"):
+        lines.append(
+            "Word reached her that a chained scribe fled the Vault — if that mercy was yours, these tunnels thank you."
+        )
+    elif flags.get("mc_abandoned_prisoner"):
+        lines.append(
+            "She heard chains still hang in the Vault. The corridor remembers when prisoners are left behind."
+        )
+
+    lines.append(
+        "A deeper pulse still moves under the waterway — not yet named. Stay sharp if you linger here."
+    )
+    return lines
+
+
 def _mara_waterway_outcome_lines(flags: dict[str, bool]) -> list[str]:
     """State-aware Mara lines after the player has already heard her warning."""
     from .discoveries import FLAG_RIVER_CHAIN_SECURED, FLAG_RIVER_CHAIN_SLIPPED
@@ -547,6 +603,13 @@ def resolve_npc_talk(
         return TurnResult(action, [line], False, costs_adventure_mana=False)
 
     if npc_id == "mara":
+        if flags.get("chapter_one_complete"):
+            return TurnResult(
+                action,
+                _mara_chapter_coda_lines(flags),
+                False,
+                costs_adventure_mana=False,
+            )
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             lines = _mara_waterway_outcome_lines(flags)
             lines.extend(_mara_followup_lines(flags))

@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `ba247ab` — sync `main` → nightly after PR #52 (Play world-stage + E2E migration); CI [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) **GREEN** |
-| **Last green CI run (nightly tip)** | [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) — `success` @ `ba247ab` |
+| **Last verified green commit** | `7b24bb9` — Caldus chapter-end moral-path echoes; CI [#47680615129](https://github.com/RadaCz/DoupeDraka/actions/runs/47680615129) **GREEN** |
+| **Last green CI run (nightly tip)** | [#47680615129](https://github.com/RadaCz/DoupeDraka/actions/runs/47680615129) — `success` @ `7b24bb9` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Step A: fast-forward nightly to `origin/main` (`ba247ab` / PR #52). Step B in flight: Caldus chapter-end moral-path echoes |
-| **Current in-progress task** | Push Caldus ending-path echoes; await tip CI (do not paint next locations; do not redesign Play) |
+| **Last completed nightly task** | Caldus Warden report weaves altar/bandit/captive/ledger path + Scene Context |
+| **Current in-progress task** | Mara post-chapter coda (Warden + waterway/captive echoes); await tip CI |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -28,7 +28,8 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 3. Bandit refuse → ledger → vault descent → Bell Warden → chapter complete → reload → tell Caldus (Stage C).
 4. On Overview at 0 HP: clear setback banner + Continue to revive (not “chapter over”).
 5. Free text CS/EN on supported intents; engine owns outcomes; Lite free.
-6. **Pending tip CI:** Caldus’s Warden report + Scene Context echo altar / bandit / captive / ledger-hush path (not a generic coda).
+6. Caldus’s Warden report + Scene Context echo altar / bandit / captive / ledger-hush path (CI green @ `7b24bb9`).
+7. **Pending tip CI:** Mara corridor coda after chapter complete (Warden + waterway/captive path).
 
 ### Verification honesty
 

@@ -56,3 +56,46 @@ def test_mara_warning_shapes_river_scene_after_travel_and_reload():
     assert restored.quest_flags.get("mara_warned")
     joined = " ".join(again.events).casefold()
     assert "water" in joined or "river" in joined or "ferry" in joined or "stalk" in joined
+
+def test_mara_chapter_coda_after_warden_report():
+    game = GameEngine()
+    hero = game.create_character(1, "Coda", "human", "fighter")
+    hero.location = CORRIDOR
+    hero.quest_flags.update(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "mara_warned": True,
+            "mc_freed_prisoner": True,
+            "river_chain_secured": True,
+        }
+    )
+
+    talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    assert talk is not None
+    assert not talk.state_changed
+    joined = " ".join(talk.events).casefold()
+    assert "warden" in joined or "bells quiet" in joined or "caldus" in joined
+    assert "scribe" in joined or "mercy" in joined or "vault" in joined
+    assert "deeper pulse" in joined or "waterway" in joined
+    # Must not re-issue the first waterway discovery warning.
+    assert "new discovery" not in joined
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "warden" in facts or "bells quiet" in facts or "caldus" in facts
+    assert "scribe" in facts or "mercy" in facts
+
+
+def test_mara_chapter_coda_prompts_caldus_report_before_told():
+    game = GameEngine()
+    hero = game.create_character(1, "Prompt", "human", "fighter")
+    hero.location = CORRIDOR
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["mc_abandoned_prisoner"] = True
+
+    talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    joined = " ".join(talk.events).casefold()
+    assert "tell caldus" in joined or "warden fell" in joined
+    assert "chains" in joined or "prisoner" in joined
+    assert not talk.state_changed
+    assert not hero.quest_flags.get("mara_warned")
