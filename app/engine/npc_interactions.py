@@ -7,6 +7,7 @@ from collections.abc import Callable
 
 from .chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS
 from .economy_balance import (
+    ALTAR_COIN_HEAT_SURCHARGE_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
     FLAG_CALDUS_RESPECT_HEAL_USED,
     FLAG_MC_BANDIT_OWED,
@@ -420,8 +421,6 @@ def resolve_npc_talk(
             and not flags.get("mc_altar_coins_washed")
             and not flags.get("chapter_one_complete")
         ):
-            from .economy_balance import ALTAR_COIN_HEAT_SURCHARGE_GP, healing_potion_price_gp
-
             price = healing_potion_price_gp(flags)
             altar_note = (
                 f" He sniffs pilgrim-marked coin on you — healing potions are {price} gp "

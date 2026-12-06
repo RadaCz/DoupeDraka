@@ -374,6 +374,31 @@
     padding-top: 4px;
   }
 
+  .play-hero-monogram {
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+  }
+
+  .play-hero-row {
+    gap: 6px 8px;
+  }
+
+  /* Keep journal middle ≥80px on short phones (play-layout 320×568). */
+  .play-scene-illustration {
+    height: 44px;
+  }
+
+  .play-scene-illustration-seal {
+    width: min(52px, 22vw);
+    height: min(52px, 22vw);
+  }
+
+  .adventure-scene-context {
+    max-height: min(26dvh, 148px);
+    padding: 7px 8px;
+  }
+
   .game-screen.text-first {
     gap: 2px;
     padding-bottom: 4px;
@@ -382,6 +407,16 @@
   .game-screen.text-first .action-composer-wrap {
     padding-top: 6px;
     padding-bottom: calc(6px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+  }
+}
+
+@media (max-height: 600px) and (max-width: 360px) {
+  .play-scene-illustration {
+    display: none;
+  }
+
+  .adventure-scene-context {
+    max-height: min(22dvh, 120px);
   }
 }
 
