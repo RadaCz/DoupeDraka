@@ -61,6 +61,38 @@ Backend refund při přerušení placené narace je pokryt testem `tests/test_st
 
 Scénář **4** (zavření během SSE) v původní tabulce = kombinace **N3–N6** — vyhodnoť explicitně na obou platformách.
 
+### N3–N6 — přesný postup na telefonu (owner / facilitator)
+
+Předpoklad: postava už existuje, jsi na záložce **Hra / Adventure**, kompozer viditelný. Zapiš **short SHA** z Railway (viz výše) do tabulky platforem.
+
+| Scénář | Kroky (Android / iOS stejné, kromě gest) | PASS když |
+|--------|-------------------------------------------|-----------|
+| **N3** Přerušení streamu | 1) V **Settings** přepni na **Normal** jen pokud máš placený provider (jinak Lite a zapiš SKIP Normal). 2) Odešli akci s delší narací (např. průzkum v marketu). 3) **Během** „odesílám / narrating“ zavři Mini App (swipe dolů / back) **nebo** vypni obrazovku 5 s. 4) Otevři bota znovu → **Pokračovat v dobrodružství**. | Deník obsahuje výsledek tahu nebo viditelná recovery (zkusit znovu); u Normal klesne ⚡ jen pokud narace doběhla; žádná „ztracená“ akce bez stopy |
+| **N4** Znovuotevření po kill | 1) V **Hře** poznamenej lokaci + poslední beat v deníku + HP z hlavičky. 2) **Úplně ukonči Telegram** (force-stop Android / swipe-away iOS multitasking). 3) Otevři Telegram → bot → Mini App. 4) **Pokračovat** nebo záložka Hra. | Stejná postava, stejná lokace, stejné HP/inventář; deník beze ztráty beatů |
+| **N5** Idempotence | 1) Vyvolej recovery (N3 nebo vypni síť u 1. pokusu o akci). 2) Klepni **Zkusit znovu** / odešli **stejný** text akce znovu. 3) Sleduj HP, XP, gold, inventář, quest flags. | Mechanika se **neaplikuje dvakrát** (stejné HP po retry, žádný druhý loot) |
+| **N6** ⚡ po N1–N5 | Settings → zbývající kredity vs header ⚡ po všech předchozích scénářích | Shoda header = Settings; žádný „tichý“ propad |
+
+**W7 (CLOSED_ALPHA):** zkrácená varianta N4 — zavři Mini App bez force-stopu Telegramu, otevři znovu, ověř lokaci.
+
+**W9 (CLOSED_ALPHA):** po odemknutí vault / u zvonu zopakuj N4 — `chapter_one_complete` a gold zůstanou.
+
+### Co Playwright **nemůže** dokázat (ruční gate zůstává)
+
+- Skutečný Telegram `initData` podpis a WebView lifecycle (gesta, safe-area od OS, klávesnice nad kompozerem).
+- Force-stop Telegramu, background kill zařízení, iOS vs Android rozdíly v `sessionStorage` při OOM.
+- Normal SSE přes produkční provider + refund ⚡ v reálné síti (backend: `tests/test_stream_cancellation.py` jen simulace).
+- Haptika / MainButton / BackButton chování mimo mock.
+
+### Co Playwright **pokrývá** (mock Telegram + API; **≠ WebView**)
+
+| Test / oblast | Soubor | Ověřuje |
+|---------------|--------|---------|
+| Reload + resume cellar | `e2e/alpha-chapter-ui-stage-cellar.spec.ts` | Lokace + quest flag po `page.reload()` |
+| Mid-chapter reload → market | `e2e/chapter-one-complete-ui-helpers.ts` | `vault_unlocked` stav, journal IDs, travel |
+| Idempotency + retry UI | `e2e/playtest-4-action-retry.spec.ts` | Stejný `idempotency-key` po chybě streamu |
+| Kill simulace + pending | `e2e/telegram-webview-resume.spec.ts` | `about:blank` → návrat; `sessionStorage` pending; fresh context + Telegram user |
+| Vitest | `pendingTurn.test.ts`, `telegramWebApp.test.ts` | Klíče, MainButton mock |
+
 ## Automatické vs ruční důkazy
 
 | Oblast | AUTO (CI/lokálně) | CODE | PHONE |
@@ -70,6 +102,7 @@ Scénář **4** (zavření během SSE) v původní tabulce = kombinace **N3–N6
 | Journal merge P3 | Vitest `journalFormat.test.ts` | `journalFormat.ts` | 10 |
 | Lite/Normal billing | `test_billing_contract.py` | `app/narrator.py`, gateway | N1–N2 |
 | SSE cancel + refund | `test_stream_cancellation.py` | `app/api.py` `reconcile_narrator_billing` | N3–N6 |
+| WebView kill / resume (mock) | `e2e/telegram-webview-resume.spec.ts` | `pendingTurn.ts`, `App.tsx` bootstrap | N4–N5 (částečně) |
 | MainButton / Back | Vitest `telegramWebApp.test.ts` | `telegramWebApp.ts` | 3, navigace |
 
 - Funkční E2E: `npm run test:e2e` (syntetické `initData`, ne Telegram).

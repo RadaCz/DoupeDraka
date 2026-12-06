@@ -68,6 +68,8 @@ const DEDICATED_SPECS = {
   alphaChapterUiStageMarket: 'e2e/alpha-chapter-ui-stage-market.spec.ts',
   /** Alpha 1.0 Stage C — Vault → Bell Warden → chapter complete + Caldus ending. */
   alphaChapterUiStageFinale: 'e2e/alpha-chapter-ui-stage-finale.spec.ts',
+  /** Mocked Telegram + storage resume (reload / kill); not physical WebView. */
+  telegramWebviewResume: 'e2e/telegram-webview-resume.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -177,6 +179,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageMarket],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageFinale],
+  ['--project=e2e-smoke', DEDICATED_SPECS.telegramWebviewResume],
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],

@@ -67,9 +67,9 @@ Record **PASS / FAIL / BLOCKED / NOT TESTED** per platform. One Android PASS ≠
 | W4 | Composer | Input usable; send works; keyboard does not permanently hide composer |
 | W5 | Free-text (CS or EN) | Engine outcome appears; rejected/clarification does not mutate world |
 | W6 | Action chips | Chips tappable; swipe if row scrolls; no dead overlap over composer |
-| W7 | Mid-session close + reopen | Resume same hero / location |
+| W7 | Mid-session close + reopen | Swipe-close Mini App (keep Telegram running) → reopen bot → **Continue**; same hero + location (detail: [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N4 short) |
 | W8 | Combat (any Ch1 fight) | Turn banner; HP; return to exploration Scene Context |
-| W9 | Save path to vault / Warden if time | Chapter progress persists after kill+reopen |
+| W9 | Save path to vault / Warden if time | After vault/Warden progress: **force-stop Telegram** → reopen → progress + `chapter_one_complete` persist ([`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N4 + W9) |
 | W10 | Overview at 0 HP (if reached) | Setback + Continue revive — not “chapter over” |
 | W11 | Nav tabs | Overview / Adventure / Character / More usable |
 
@@ -91,7 +91,7 @@ Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 - Railway runtime SHA vs `main` — **unverified**
 - Normal paid narration — contract exists; **not** playtest-critical for Lite invitees
 - Optional Crypt/River paths playable where shipped; not required to finish Chapter One
-- Visual polish continues against `design/visual-reference/play-screen-fantasy-target.jpg` (RC fixed chip fade + Scene Context crush; scenic CSS atmosphere only — no binary art)
+- Visual polish continues against `design/visual-reference/play-screen-fantasy-target.jpg` (RC fixed chip fade + Scene Context crush). **Location plates:** only Whispering Cellar WebP shipped; other Ch1 rooms use SVG silhouettes until commissioned (`design/location-art/README.md`).
 
 ## Ready for human playtest?
 

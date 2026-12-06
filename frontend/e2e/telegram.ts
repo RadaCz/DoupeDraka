@@ -111,6 +111,49 @@ export async function mockTelegramWebApp(page: Page, initData: string) {
   }));
 }
 
+/** Resume / reload specs — keep `active_character_id` + session tokens across navigations. */
+export async function mockTelegramWebAppReturning(page: Page, initData: string) {
+  await page.addInitScript(() => {
+    try {
+      if (!localStorage.getItem('app_locale')) {
+        localStorage.setItem('app_locale', 'en');
+      }
+    } catch {
+      /* storage may be blocked in about:blank */
+    }
+  });
+
+  const userJson = new URLSearchParams(initData).get('user') ?? '{}';
+  const user = JSON.parse(userJson) as { id: number; first_name: string; language_code: string };
+
+  await page.route('https://telegram.org/js/telegram-web-app.js', route => route.fulfill({
+    contentType: 'application/javascript',
+    body: `window.Telegram = { WebApp: {
+      initData: ${JSON.stringify(initData)},
+      initDataUnsafe: { user: ${JSON.stringify(user)} },
+      ready() {},
+      expand() {},
+      contentSafeAreaInset: { top: 44, bottom: 20 },
+      safeAreaInset: { top: 47, bottom: 0 },
+      themeParams: { bg_color: '#0d120e', text_color: '#edf1e5' },
+      BackButton: {
+        show() {},
+        hide() {},
+        onClick() {},
+        offClick() {},
+      },
+      MainButton: {
+        setText() {},
+        show() {},
+        hide() {},
+        enable() {},
+        onClick() {},
+        offClick() {},
+      },
+    } };`,
+  }));
+}
+
 export async function ensureTelegramHome(page: Page) {
   const blockingAlert = page.getByRole('alert').filter({
     hasText: /could not sign|nepodařilo se přihlásit|open this app from telegram|otevři tuto aplikaci|conflicted|retry sign-in/i,

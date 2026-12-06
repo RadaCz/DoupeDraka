@@ -8,10 +8,10 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `7ced714` — fix(e2e): seed cellar goblin for class-mandate combat deck |
 | **Last green CI run (nightly tip)** | [#47689249684](https://github.com/RadaCz/DoupeDraka/actions/runs/47689249684) — queued/in-progress @ `7ced714` (verify conclusion before next agent run) |
-| **Branch tip (pushed)** | `1d8fd21` — pre-friends wave (feedback + map polish + tests + STATE); **awaiting CI** |
+| **Branch tip (pushed)** | *(pending this commit)* — location art audit + WebView resume E2E/docs |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Pre-friends wave items #1, #1b map polish, #5 tests (local); #2–4 blocked human/art |
-| **Current in-progress task** | **Await CI** on pre-friends wave push |
+| **Last completed nightly task** | Pre-friends #2 audit (commission list) + #3 automated resume coverage + TELEGRAM N3–N6 steps |
+| **Current in-progress task** | **Await CI** on tip push |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -101,7 +101,7 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 | 7 | Playtest guide sync (`FRIENDS_PLAYTEST_GUIDE`, `CLOSED_ALPHA_PLAYTEST_NOTES`, `TELEGRAM_PHONE_QA`) with tip + mandate | **Docs** | **Done** @ `62bd2cd` (`ba247ab`, playability order) |
 | 8 | Living-doc contradictions (STATE vs REPO_STATUS vs BACKLOG vs AGENTS; freeze vs playability) | **Docs** — D43 + DOC_TRUTH_MAP stale-pointer note | **Done** @ `62bd2cd` |
 | 9 | Invite SHA truth vs REPO_STATUS (stale RED `b3ba284` vs green `main`) | **Docs** — friends guide + CLOSED_ALPHA | **Done** @ `62bd2cd` |
-| 10 | Telegram kill/reopen + SSE mid-stream recovery | **Human gate** — fill TELEGRAM_PHONE_QA **N3–N6** on Android + iOS | Open |
+| 10 | Telegram kill/reopen + SSE mid-stream recovery | **PARTIAL** — `e2e/telegram-webview-resume.spec.ts` + TELEGRAM N3–N6 phone steps; physical WebView still **NOT TESTED** | Open (human) |
 | 11 | Production action rate-limit honesty (**30/min** vs E2E **2000/min**) | **Docs** (+ optional prod tune) — warn facilitators; see `app/settings.py` `action_rate_limit` | Noted in friends guide |
 | 12 | CS-first friends: EN journal mechanic-line leak risk | **Docs** — invite blurb honesty; optional **code** localization pass later | Noted in friends guide |
 | 13 | First-session length honesty (**45–90 min** slice vs **~2 h** Ch1; **~25 s**/turn Lite) | **Docs** — CLOSED_ALPHA + friends guide | **Done** @ `62bd2cd` |
@@ -145,11 +145,31 @@ Map assessment @ `7ced714`: **friends-good-enough PARTIAL** — no rebuild; poli
 |---|------|--------|----------------|
 | 1 | In-app feedback (Play + Privacy, `POST /playtest/feedback`, GitHub deep-link) | **DONE** @ `bf8e8d4` (CI pending) | — |
 | 1b | Map polish (engine `travel_allowed` parity, mobile legibility, current/reachable/visited) | **DONE** @ `0de9cf7` + `1d8fd21` (CI pending) | Verdict: **PARTIAL** friends-good — no rebuild |
-| 2 | Location art beyond cellar | **BLOCKED** — only `frontend/public/locations/whispering-cellar.webp`; siblings need assets under `frontend/public/locations/` or `design/location-art/` (no mass-generate) |
-| 3 | Telegram WebView session resume | **BLOCKED** — no physical WebView in agent env; facilitator: [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N3–N6 + [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) |
+| 2 | Location art beyond cellar | **PARTIAL** — audit done; only cellar WebP exists; commission table in [`design/location-art/README.md`](../design/location-art/README.md) + inventory below; **BLOCKED** on new binary art |
+| 3 | Telegram WebView session resume | **PARTIAL** — `e2e/telegram-webview-resume.spec.ts` (mock ≠ WebView); owner steps [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N3–N6; physical devices **BLOCKED** |
 | 4 | Railway deploy SHA | **BLOCKED** — no Railway API/credentials in agent shell; operator: compare runtime SHA to green tip per [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) / CLOSED_ALPHA |
 | 5 | High-value tests (market sell API reload, CombatActionDeck cast+busy, market sell E2E+reload) | **DONE** @ `0de9cf7` (local green; CI pending) | `tests/test_market_sell_api_reload.py`, `CombatActionDeck.submit.test.tsx`, `e2e/market-sell-ui.spec.ts` |
 | 6 | Quests & Map first-class (`PlayWorldShortcuts` → real `QuestScreen`/`MapScreen`) | **DONE** @ `685fa74`+ (no stub regression; map polish above) | Existing `App.test` / hub E2E |
+
+### Chapter One location art inventory (PlaySceneIllustration)
+
+**Map screen:** `MapScreen` uses emoji nodes from `chapterOneMap.ts` (`mapLocationEmoji`) — not `PlaySceneIllustration` SVG/plates.
+
+| Engine location | `sceneKind` | Painted plate | Fallback UI |
+|-----------------|-------------|---------------|-------------|
+| The Whispering Cellar | `cellar` | `whispering-cellar.webp` **SHIPPED** | WebP (SVG unused when photo loads) |
+| The Sunken Corridor | `river` | — | River SVG silhouette |
+| The Underground River | `river` | — | River SVG (shared kind) |
+| The Shrine of the Forgotten | `shrine` | — | Shrine SVG |
+| The Goblin Market | `market` | — | Market SVG |
+| The Bandit Camp | `bandit` | — | Bandit SVG |
+| The Vault of Echoes | `crypt` | — | Crypt SVG |
+| The Forgotten Crypt | `crypt` | — | Crypt SVG |
+| The Bell Warden's Pit | `crypt` | — | Crypt SVG |
+
+**Commission paths (no assets in repo yet):** `sunken-corridor.webp`, `underground-river.webp`, `shrine-forgotten.webp`, `goblin-market.webp`, `bandit-camp.webp`, `vault-of-echoes.webp`, `forgotten-crypt.webp`, `bell-warden-pit.webp` under `frontend/public/locations/`. Style: [`FANTASY_PLAY_VISUAL_SYSTEM.md`](../design/FANTASY_PLAY_VISUAL_SYSTEM.md) + cellar provenance row in `design/location-art/README.md`.
+
+**Vitest contract:** `frontend/src/components/PlaySceneIllustration.test.ts` (`CHAPTER_ONE_PLAY_INVENTORY`).
 
 ## Future vision / deferred (not backlog)
 
