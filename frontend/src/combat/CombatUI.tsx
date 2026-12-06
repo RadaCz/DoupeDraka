@@ -139,7 +139,7 @@ export function CombatArena({
     : 0;
 
   return (
-    <header className="combat-arena" role="banner" data-busy={busy || undefined}>
+    <header className="combat-arena combat-fantasy-arena" role="banner" data-busy={busy || undefined}>
       <p className="combat-arena-eyebrow">{t('COMBAT')}</p>
       <div className="combat-arena-focus">
         <p className={`combat-turn-pill ${playerTurn ? 'player' : 'enemy'}`} role="status">
@@ -162,12 +162,12 @@ export function CombatArena({
             {enemy ? <EnemySilhouette foeType={enemy.name} /> : <CombatIcon name="attack" />}
           </span>
           <div className="combat-enemy-copy">
-            <h1 id="combat-enemy-name">
+            <h1 id="combat-enemy-name" data-testid="combat-enemy-name">
               {enemy ? displayCreature(enemy.name, locale) : t('Unknown foe')}
             </h1>
             {enemy && (
               <p className="combat-enemy-stats">
-                <span>{t('HP')} {enemy.hp}/{enemy.max_hp}</span>
+                <span data-testid="combat-enemy-hp">{t('HP')} {enemy.hp}/{enemy.max_hp}</span>
                 <span>{t('AC')} {enemy.armor_class}</span>
                 {enemy.template_key === 'bell_warden' && (enemy.boss_phase ?? 1) >= 2 && (
                   <span className="combat-boss-phase">{t('The Bell Chorus')}</span>
@@ -199,12 +199,14 @@ export function CombatHeroStrip({ character }: { character: Character }) {
   const locationRaw = canonicalPlayLocation(character);
   const location = locationRaw ? displayLocation(locationRaw, locale) : null;
 
+  const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
+
   return (
-    <div className="combat-hero-strip" role="group" aria-label={t('Your hero')}>
+    <div className="combat-hero-strip combat-fantasy-hero" role="group" aria-label={t('Your hero')}>
       <div className="combat-hero-identity">
-        <span className="combat-hero-portrait" aria-hidden="true">{character.name.charAt(0)}</span>
+        <span className="combat-hero-portrait" aria-hidden="true">{monogram}</span>
         <div className="combat-hero-name-row">
-          <strong className="combat-hero-name">{character.name}</strong>
+          <strong className="combat-hero-name" data-testid="combat-hero-name">{character.name}</strong>
           {location && (
             <span className="combat-hero-location" title={location}>
               {location}
@@ -213,9 +215,11 @@ export function CombatHeroStrip({ character }: { character: Character }) {
         </div>
       </div>
       <div className="combat-hero-stats">
-        <span className="combat-stat">
+        <span className="combat-stat combat-stat-hp">
           <small>{t('HP')}</small>
-          <strong>{character.hp}/{character.max_hp}</strong>
+          <strong className="tabular-nums" data-testid="combat-hero-hp">
+            {character.hp}/{character.max_hp}
+          </strong>
           <span className="combat-hero-hp-track" aria-hidden="true">
             <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
           </span>

@@ -10,7 +10,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Last green CI run** | [#47627927114](https://github.com/RadaCz/DoupeDraka/actions/runs/47627927114) — `success` (all 10 jobs) @ `6ba5615` |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Sunken Corridor Open Intent + API free-text playpass (**DONE**) |
-| **Current in-progress task** | None — tip green; next run picks Market/Crypt Open Intent or Fantasy P2-1 polish |
+| **Current in-progress task** | Parallel visual: Fantasy P2-2 Combat + Character chrome (CI pending after push) |
 | **Orchestration** | Continuous CI-wait loop. See `docs/NIGHTLY_AGENT_PROMPT.md` |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` + `design/FANTASY_PLAY_VISUAL_SYSTEM.md` |
 
@@ -24,6 +24,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 6. **Shrine altar moral branches (playable)** — respect → Market pilgrim charity gold; take → washable potion heat at Nib.
 7. **Fantasy Play chrome** — hero/HP/location hierarchy, CSS atmosphere band, parchment Scene Context.
 8. **Sunken Corridor free text** — CS listen / EN stalker / tracks / waterway travel → existing handlers; API playpass + reload.
+9. **Fantasy Combat + Character chrome** — same stone/metal/gold tokens as Play on Souboj + Postava (P2-2; CI pending).
 
 ### Verification honesty
 

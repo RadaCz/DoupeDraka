@@ -16,7 +16,7 @@
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
 2. ~~NPC relationships + cross-location world continuity~~ Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **DONE** (`965d725`+, green via `e3366c0`)  
 3. ~~Location-scoped Open Intent (Corridor)~~ **DONE** @ `6ba5615`; next: Market/Crypt  
-4. Fantasy Mini App visual system — first Play slice **DONE** @ `91c2440` (layout repair in `e3366c0`); further P2-1/P2-2 remain  
+4. Fantasy Mini App visual system — first Play slice **DONE** @ `91c2440`; P2-2 Combat+Character chrome shipping (screenshots `fantasy-combat-character/`); P2-1 polish remains  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 

@@ -1056,7 +1056,11 @@ function AppContent() {
       : 'telegram';
 
   return (
-    <div className={`app-shell${screen === 'game' ? ' play-active' : ''}`}>
+    <div
+      className={`app-shell${screen === 'game' || screen === 'character' ? ' play-active' : ''}${
+        screen === 'character' ? ' character-active' : ''
+      }${character?.in_combat && screen === 'game' ? ' combat-active' : ''}`}
+    >
       <header className="app-header">
         <button type="button" className="brand-mark" onClick={() => navigate('home')} aria-label={t('Go to home')}>
           <span className="brand-sigil">✦</span><span>Doupě Draka<small>{t('ADVENTURE COMPANION')}</small></span>

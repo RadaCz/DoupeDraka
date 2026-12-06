@@ -12,9 +12,10 @@ export function CombatScreen(props: PlayScreenProps) {
 
   return (
     <section
-      className="screen game-screen combat-screen combat-v2 text-first"
+      className="screen game-screen combat-screen combat-v2 text-first combat-fantasy-screen"
       aria-busy={busy}
       data-in-combat="true"
+      data-testid="combat-fantasy-screen"
     >
       <CombatArena character={character} busy={busy} spells={props.spells} />
       <CombatHeroStrip character={character} />
