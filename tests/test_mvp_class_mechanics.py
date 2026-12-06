@@ -216,7 +216,23 @@ def test_prayer_of_healing_uses_second_level_slot():
     assert cleric.hp > 8
 
 
-def test_rogue_sneak_attack_once_per_turn_after_hide():
+def test_rogue_default_expertise_includes_stealth():
+    game = GameEngine(random.Random(7))
+    rogue = game.create_character(
+        1,
+        "Rogue",
+        "human",
+        "rogue",
+        {"strength": 10, "dexterity": 16, "constitution": 12, "intelligence": 10, "wisdom": 10, "charisma": 10},
+    )
+    assert "Stealth" in rogue.expertise_skills
+    assert "Stealth" in rogue.skill_proficiencies
+
+
+def test_rogue_l1_hide_sets_up_sneak_attack():
+    from app.engine.class_features import try_hide_in_combat
+    from app.engine.equipment import set_equipped_weapon
+
     game = GameEngine(random.Random(88))
     rogue = game.create_character(
         1,
@@ -224,16 +240,16 @@ def test_rogue_sneak_attack_once_per_turn_after_hide():
         "halfling",
         "rogue",
         {"strength": 10, "dexterity": 18, "constitution": 12, "intelligence": 10, "wisdom": 10, "charisma": 10},
-        expertise_skills=["Stealth", "Acrobatics"],
     )
-    from app.engine.equipment import set_equipped_weapon
-
     set_equipped_weapon(rogue, "shortsword")
     rogue.in_combat = True
     rogue.combat_turn = "player"
-    rogue.combat_flags = {"hidden": True, "attack_advantage": True}
-    monster = MonsterState(hp=50, max_hp=50, armor_class=5)
     game.rng.randint = lambda low, high: high
+    ok, _, hide_facts = try_hide_in_combat(game, rogue)
+    assert ok and hide_facts.get("success")
+    assert rogue.level == 1
+    assert not hide_facts.get("cunning_action")
+    monster = MonsterState(hp=50, max_hp=50, armor_class=5)
     _, facts1 = game.attack(rogue, monster)
     assert "sneak_attack" in facts1
     # second attack same turn should not sneak again

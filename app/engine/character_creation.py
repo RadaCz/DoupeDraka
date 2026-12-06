@@ -7,7 +7,6 @@ from dataclasses import dataclass, field
 from .catalog import ABILITY_ORDER, STANDARD_ARRAY, apply_racial_ability_increases, standard_abilities
 from .reference import CLASS_SPECS, RACE_SPECS
 from .ruleset_v1 import class_mvp_playable, race_mvp_playable
-from .class_features import ROGUE_EXPERTISE_PICKS
 from .spells import CLASS_SPELL_LISTS, PREPARED_CASTERS, spell_level
 
 STANDARD_ARRAY_SET = frozenset(STANDARD_ARRAY)
@@ -334,8 +333,16 @@ def default_spell_picks(character_class: str) -> tuple[list[str], list[str]]:
 
 
 def default_creation_choices(character_class: str) -> CreationChoices:
+    from .class_features import default_rogue_expertise_skills
+
     background = DEFAULT_BACKGROUND_BY_CLASS.get(character_class, "folk_hero")
     skills = default_class_skills(character_class, background)
+    # Expertise prefers Stealth from assembled bg+class skills (criminal already has Stealth).
+    assembled = (
+        assemble_skill_proficiencies("human", character_class, background, skills)
+        if character_class == "rogue"
+        else []
+    )
     return CreationChoices(
         background=background,
         class_skills=skills,
@@ -343,7 +350,7 @@ def default_creation_choices(character_class: str) -> CreationChoices:
         cantrips=default_spell_picks(character_class)[0],
         level_one_spells=default_spell_picks(character_class)[1],
         fighting_style="dueling",
-        expertise_skills=skills[:2] if character_class == "rogue" else [],
+        expertise_skills=default_rogue_expertise_skills(assembled) if character_class == "rogue" else [],
         divine_domain="life" if character_class == "cleric" else "",
     )
 
@@ -487,13 +494,16 @@ def resolve_creation_options(
     spell_in = level_one_spells if level_one_spells is not None else defaults.level_one_spells
     validated_cantrips, validated_spells = validate_spell_picks(character_class, cantrip_in, spell_in)
 
-    from .class_features import validate_divine_domain, validate_expertise_skills, validate_fighting_style
+    from .class_features import (
+        default_rogue_expertise_skills,
+        validate_divine_domain,
+        validate_expertise_skills,
+        validate_fighting_style,
+    )
 
     style_in = (personality.fighting_style if personality and personality.fighting_style else defaults.fighting_style)
     domain_in = (personality.divine_domain if personality and personality.divine_domain else defaults.divine_domain)
     expertise_in = personality.expertise_skills if personality and personality.expertise_skills else []
-    if character_class == "rogue" and not expertise_in:
-        expertise_in = list(picks)[:ROGUE_EXPERTISE_PICKS]
     fighting_style = validate_fighting_style(style_in) if character_class == "fighter" else ""
     divine_domain = validate_divine_domain(domain_in) if character_class == "cleric" else ""
 
@@ -512,6 +522,8 @@ def resolve_creation_options(
         backstory=(personality.backstory if personality else ""),
     )
     assemble_skills = assemble_skill_proficiencies(race, character_class, bg_key, choices.class_skills)
+    if character_class == "rogue" and not expertise_in:
+        expertise_in = default_rogue_expertise_skills(assemble_skills)
     choices.expertise_skills = (
         validate_expertise_skills(character_class, assemble_skills, expertise_in)
         if character_class == "rogue"

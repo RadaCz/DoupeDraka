@@ -170,17 +170,22 @@ def test_action_surge_short_rest_refill():
     assert any("Action Surge" in line for line in result.events)
 
 
-def test_rogue_cunning_action_hide_gated_to_level_two():
+def test_rogue_hide_bonus_action_available_at_level_one():
     game = _game()
     rogue_l1 = _hero("rogue", dexterity=16)
     rogue_l1.in_combat = True
-    assert not try_hide_in_combat(game, rogue_l1)[0]
+    game.rng.randint = lambda _l, h: h
+    ok, lines, facts = try_hide_in_combat(game, rogue_l1)
+    assert ok
+    assert facts.get("success")
+    assert not facts.get("cunning_action")
+    assert any(line.startswith("Hide") for line in lines)
     rogue_l2 = _hero("rogue", dexterity=16)
     rogue_l2.level = 2
     rogue_l2.in_combat = True
-    game.rng.randint = lambda _l, h: h
-    ok, _, _ = try_hide_in_combat(game, rogue_l2)
-    assert ok
+    ok2, lines2, facts2 = try_hide_in_combat(game, rogue_l2)
+    assert ok2 and facts2.get("cunning_action")
+    assert any("Cunning Action: Hide" in line for line in lines2)
 
 
 def test_non_casters_have_no_spell_slots_after_level_ups():

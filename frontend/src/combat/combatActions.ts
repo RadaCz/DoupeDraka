@@ -236,22 +236,31 @@ function buildClassFeatureActions(
       }),
     );
   }
-  if (character.character_class === 'rogue' && (character.level ?? 1) >= 2 && playerTurn) {
+  if (character.character_class === 'rogue' && playerTurn) {
+    const rogueLevel = character.level ?? 1;
+    if (rogueLevel >= 2) {
+      featureActions.push(
+        wrap(character, playerTurn, economy, t, {
+          id: 'cunning_dash',
+          kind: 'class_feature',
+          label: t('Dash'),
+          description: t('Cunning Action: gain movement equal to your speed (bonus action).'),
+          icon: 'feature',
+          action: 'dash',
+          economySlot: 'bonus',
+        }),
+      );
+    }
+    // L1 Hide supports Sneak Attack setup; L2+ labels it as Cunning Action.
     featureActions.push(
-      wrap(character, playerTurn, economy, t, {
-        id: 'cunning_dash',
-        kind: 'class_feature',
-        label: t('Dash'),
-        description: t('Cunning Action: gain movement equal to your speed (bonus action).'),
-        icon: 'feature',
-        action: 'dash',
-        economySlot: 'bonus',
-      }),
       wrap(character, playerTurn, economy, t, {
         id: 'hide',
         kind: 'class_feature',
         label: t('Hide'),
-        description: t('Cunning Action: Stealth to gain advantage for Sneak Attack.'),
+        description:
+          rogueLevel >= 2
+            ? t('Cunning Action: Stealth to gain advantage for Sneak Attack.')
+            : t('Bonus action: Stealth to gain advantage for Sneak Attack.'),
         icon: 'feature',
         action: 'hide',
         economySlot: 'bonus',

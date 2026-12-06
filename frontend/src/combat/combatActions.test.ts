@@ -154,6 +154,17 @@ describe('combatActions', () => {
     expect(deck.tactics.some(a => a.id === 'sprint')).toBe(true);
   });
 
+  it('rogue offers Hide bonus action at level 1 without Cunning Dash', () => {
+    const rogue = {
+      ...fighter,
+      character_class: 'rogue' as const,
+      level: 1,
+    };
+    const deck = buildCombatActionDeck(rogue, spells, t);
+    expect(deck.classPowerActions.some(a => a.id === 'hide' && a.economySlot === 'bonus')).toBe(true);
+    expect(deck.classPowerActions.some(a => a.id === 'cunning_dash')).toBe(false);
+  });
+
   it('builds combat deck with tactics and potion panel', () => {
     const deck = buildCombatActionDeck(fighter, spells, t);
     expect(deck.main).toHaveLength(4);

@@ -92,6 +92,7 @@ def test_skill_check_uses_proficiency():
     game = GameEngine(random.Random(3))
     hero = game.create_character(1, "Scout", "human", "rogue")
     hero.skill_proficiencies = ["Stealth"]
+    hero.expertise_skills = []  # isolate plain proficiency vs expertise
     mod_plain = game.skill_modifier(hero, "Acrobatics")
     mod_prof = game.skill_modifier(hero, "Stealth")
     assert mod_prof == mod_plain + 2

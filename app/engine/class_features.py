@@ -44,12 +44,7 @@ def ensure_class_identity_defaults(character: CharacterState) -> None:
     if character.character_class == "cleric":
         apply_life_domain_prepared_spells(character)
     if character.character_class == "rogue" and not character.expertise_skills:
-        pool = [
-            skill
-            for skill in character.skill_proficiencies
-            if skill not in {"Perception"}
-        ][:ROGUE_EXPERTISE_PICKS]
-        character.expertise_skills = pool
+        character.expertise_skills = default_rogue_expertise_skills(character.skill_proficiencies)
     if not character.quest_flags.get("s21_class_identity_v1"):
         if character.character_class == "fighter":
             character.fighting_style = character.fighting_style or "defense"
@@ -74,6 +69,24 @@ def validate_divine_domain(domain: str) -> str:
     if key not in MVP_CLERIC_DOMAINS:
         raise ValueError(f"MVP supports only Life domain ({', '.join(sorted(MVP_CLERIC_DOMAINS))})")
     return key
+
+
+def default_rogue_expertise_skills(proficiencies: list[str]) -> list[str]:
+    """Prefer Stealth for Ch1 sneak/hide identity; fill remaining from other proficiencies."""
+    ordered: list[str] = []
+    preferred = ("Stealth", "Acrobatics", "Sleight of Hand", "Perception", "Investigation", "Athletics")
+    pool = [skill for skill in proficiencies if skill]
+    for skill in preferred:
+        if skill in pool and skill not in ordered:
+            ordered.append(skill)
+        if len(ordered) >= ROGUE_EXPERTISE_PICKS:
+            return ordered[:ROGUE_EXPERTISE_PICKS]
+    for skill in pool:
+        if skill not in ordered:
+            ordered.append(skill)
+        if len(ordered) >= ROGUE_EXPERTISE_PICKS:
+            break
+    return ordered[:ROGUE_EXPERTISE_PICKS]
 
 
 def validate_expertise_skills(
@@ -657,14 +670,14 @@ def use_turn_undead(
 def try_hide_in_combat(engine: GameEngine, character: CharacterState) -> tuple[bool, list[str], dict]:
     from .combat_action_economy import spend_bonus_action
 
-    if character.character_class != "rogue" or character.level < 2:
-        return False, ["Cunning Action (Hide) requires rogue level 2."], {}
+    # L1 Hide is a bonus-action identity beat for Sneak Attack setup; L2+ is Cunning Action.
+    if character.character_class != "rogue":
+        return False, ["Only a rogue can Hide as a bonus action in combat."], {}
     if not character.in_combat:
         return False, ["You can only Hide during combat."], {}
     ok, reason = spend_bonus_action(character)
     if not ok:
         return False, [reason], {}
-    weapon = equipped_weapon(character)
     armor_entry = equipped_armor_instance(character)
     disadvantage = False
     if armor_entry:
@@ -682,15 +695,25 @@ def try_hide_in_combat(engine: GameEngine, character: CharacterState) -> tuple[b
         roll, note = engine._d20_check(character, mod)
         total = roll.total
         success = total >= 12
-    facts = {"kind": "hide", "stealth_total": total, "success": success}
+    label = "Cunning Action: Hide" if character.level >= 2 else "Hide"
+    facts = {
+        "kind": "hide",
+        "stealth_total": total,
+        "success": success,
+        "cunning_action": character.level >= 2,
+    }
     if success:
         character.combat_flags["hidden"] = True
         character.combat_flags["attack_advantage"] = True
-        return True, [f"You melt into cover (Stealth {total}). Your next strike has advantage.{note}"], facts
+        return (
+            True,
+            [f"{label} — you melt into cover (Stealth {total}). Your next strike has advantage.{note}"],
+            facts,
+        )
     _set_combat_flag(character, "attack_disadvantage", True)
     return (
         True,
-        [f"You fail to find cover (Stealth {total}). You are exposed.{note}"],
+        [f"{label} — you fail to find cover (Stealth {total}). You are exposed.{note}"],
         facts,
     )
 
