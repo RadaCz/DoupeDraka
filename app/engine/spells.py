@@ -28,6 +28,10 @@ PACT_CASTERS = frozenset({"warlock"})
 PREPARED_CASTERS = frozenset({"cleric", "druid", "paladin", "ranger"})
 CASTER_CLASSES = frozenset(SPELLCASTING_ABILITIES)
 
+# SRD 5.1: Fighter (Champion) and Rogue (Thief) have no spell list.
+# Eldritch Knight and Arcane Trickster are not in this SRD and would start at level 3.
+LEVEL_ONE_NONCASTERS = frozenset({"fighter", "rogue"})
+
 CLASS_SPELL_LISTS: dict[str, dict[int, tuple[str, ...]]] = {
     "bard": {
         0: ("Dancing Lights", "Light", "Mage Hand", "Mending", "Message", "Minor Illusion", "Prestidigitation", "Vicious Mockery"),
@@ -123,6 +127,29 @@ MODELED_SPELL_EFFECTS = {
     "Inflict Wounds": ("spell_attack", "3d10", None, None),
     "Thunderwave": ("save_damage", "2d8", "constitution", "half"),
     "Sleep": ("sleep", "5d8", None, None),
+    # Wizard cantrips — damage/save only. Riders listed in SPELL_UNMAPPED_RIDERS.
+    "Acid Splash": ("save_damage", "1d6", "dexterity", "none"),
+    "Chill Touch": ("spell_attack", "1d8", None, None),
+    "Poison Spray": ("save_damage", "1d12", "constitution", "none"),
+    "Ray of Frost": ("spell_attack", "1d8", None, None),
+    "Shocking Grasp": ("spell_attack", "1d8", None, None),
+}
+
+# SRD clauses with no resolver field. Presence here means the spell is not fully modeled.
+SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
+    "Acid Splash": ("a second creature within 5 feet of the first",),
+    "Chill Touch": (
+        "the target cannot regain hit points until the start of your next turn",
+        "undead targets have disadvantage on attack rolls against you",
+    ),
+    "Ray of Frost": ("the target's speed is reduced by 10 feet",),
+    "Shocking Grasp": (
+        "advantage on the attack if the target is wearing metal armor",
+        "the target cannot take reactions until the start of its next turn",
+    ),
+    "True Strike": (
+        "concentration; advantage on your first attack against the target on your next turn",
+    ),
 }
 
 SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {

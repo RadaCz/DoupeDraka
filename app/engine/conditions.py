@@ -20,6 +20,88 @@ UNCONSCIOUS_ID = "unconscious"
 
 REPEAT_SAVE_END_OF_TURN = frozenset({PARALYZED_ID})
 
+# SRD 5.1 appendix conditions. Flags name hooks this module already applies.
+# Clauses in "unmapped" have no matching predicate (do not invent one here).
+# Paralyzed, unconscious (monsters), dazed, sanctuary, and invisible stay on
+# their existing helpers — paralyzed's melee-crit and turn-skip are not generic.
+SRD_CONDITION_RULES: dict[str, dict[str, object]] = {
+    "blinded": {
+        "attack_disadvantage": True,
+        "attacks_against_advantage": True,
+        "unmapped": ("automatically fails ability checks that require sight",),
+    },
+    "charmed": {
+        "unmapped": (
+            "cannot attack the charmer or target them with harmful effects",
+            "the charmer has advantage on social ability checks",
+        ),
+    },
+    "deafened": {
+        "unmapped": ("automatically fails ability checks that require hearing",),
+    },
+    "exhaustion": {
+        "unmapped": ("six stacked levels; condition records have no exhaustion level",),
+    },
+    "frightened": {
+        "attack_disadvantage": True,
+        "unmapped": (
+            "disadvantage on ability checks while the source is in sight",
+            "cannot willingly move closer to the source of fear",
+        ),
+    },
+    "grappled": {
+        "unmapped": (
+            "speed becomes 0",
+            "ends if the grappler is incapacitated or the target leaves reach",
+        ),
+    },
+    "incapacitated": {
+        "unmapped": ("cannot take actions or reactions; turn-skip is paralyzed-specific",),
+    },
+    "invisible": {
+        "unmapped": (
+            "already modeled as character.invisible (attackers have disadvantage, not this id)",
+        ),
+    },
+    "petrified": {
+        "unmapped": (
+            "incapacitated, cannot move, auto-fail Strength and Dexterity saves",
+            "attacks against have advantage",
+            "resistance to all damage; poison and disease suspended",
+        ),
+    },
+    "poisoned": {
+        "attack_disadvantage": True,
+        "unmapped": ("disadvantage on ability checks",),
+    },
+    "prone": {
+        "attack_disadvantage": True,
+        "unmapped": (
+            "only movement is crawl until standing",
+            "melee attacks within 5 feet have advantage; ranged attacks have disadvantage",
+        ),
+    },
+    "restrained": {
+        "attack_disadvantage": True,
+        "attacks_against_advantage": True,
+        "unmapped": ("speed becomes 0", "disadvantage on Dexterity saving throws"),
+    },
+    "stunned": {
+        "unmapped": (
+            "incapacitated, cannot move, auto-fail Strength and Dexterity saves",
+            "attacks against have advantage",
+            "turn-skip is paralyzed-specific",
+        ),
+    },
+    "unconscious": {
+        "unmapped": (
+            "player 0 HP uses death_state, not this id",
+            "monster slumber uses the unconscious id via apply_sleep_unconscious",
+            "drop held items, fall prone, auto-fail Strength and Dexterity saves, nearby hits are critical",
+        ),
+    },
+}
+
 
 def _conditions(character: CharacterState) -> list[dict]:
     raw = getattr(character, "conditions", None)
@@ -101,8 +183,18 @@ def player_dazed(character: CharacterState) -> bool:
     return has_condition(character, DAZED_ID)
 
 
+def _rules_flag(has_id, flag: str) -> bool:
+    return any(
+        bool(rule.get(flag)) and has_id(condition_id)
+        for condition_id, rule in SRD_CONDITION_RULES.items()
+    )
+
+
 def player_attacks_with_disadvantage_from_conditions(character: CharacterState) -> bool:
-    return player_dazed(character)
+    return player_dazed(character) or _rules_flag(
+        lambda condition_id: has_condition(character, condition_id),
+        "attack_disadvantage",
+    )
 
 
 def player_save_forced_failure(character: CharacterState, ability: str) -> bool:
@@ -116,7 +208,26 @@ def player_action_blocked(character: CharacterState) -> bool:
 
 
 def attacks_against_player_have_advantage(character: CharacterState) -> bool:
-    return player_paralyzed(character)
+    return player_paralyzed(character) or _rules_flag(
+        lambda condition_id: has_condition(character, condition_id),
+        "attacks_against_advantage",
+    )
+
+
+def monster_attacks_with_disadvantage(monster: MonsterState) -> bool:
+    """SRD conditions that impose disadvantage on the creature's own attack rolls."""
+    return _rules_flag(
+        lambda condition_id: monster_has_condition(monster, condition_id),
+        "attack_disadvantage",
+    )
+
+
+def monster_grants_advantage_to_attackers(monster: MonsterState) -> bool:
+    """SRD conditions that grant advantage on attacks against this creature."""
+    return _rules_flag(
+        lambda condition_id: monster_has_condition(monster, condition_id),
+        "attacks_against_advantage",
+    )
 
 
 def monster_incapacitated(monster: MonsterState) -> bool:

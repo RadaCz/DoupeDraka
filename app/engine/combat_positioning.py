@@ -42,7 +42,8 @@ class MonsterCombatProfile:
 
 MONSTER_COMBAT_PROFILES: dict[str, MonsterCombatProfile] = {
     "kobold": MonsterCombatProfile("kobold", 30, False, 80, 320),
-    "goblin": MonsterCombatProfile("goblin", 30, True),
+    # SRD shortbow 80/320. Prefers melee; shoots when it cannot reach.
+    "goblin": MonsterCombatProfile("goblin", 30, True, 80, 320),
     "wolf": MonsterCombatProfile("wolf", 40, True),
     "skeleton": MonsterCombatProfile("skeleton", 30, True),
     "bandit": MonsterCombatProfile("bandit", 30, True),

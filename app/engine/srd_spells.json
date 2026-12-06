@@ -11,7 +11,7 @@
     "level": 0,
     "school": "conjuration",
     "range": "60 feet",
-    "text": "You hurl a bubble of acid."
+    "text": "You hurl a bubble of acid. Dexterity save or 1d6 acid damage. The damage die count rises at 5th, 11th, and 17th level."
   },
   {
     "name": "Aid",
@@ -277,7 +277,7 @@
     "level": 0,
     "school": "necromancy",
     "range": "120 feet",
-    "text": "You create a ghostly, skeletal hand in the space of a creature within range."
+    "text": "You create a ghostly, skeletal hand in the space of a creature within range. Ranged spell attack for 1d8 necrotic damage. The damage die count rises at 5th, 11th, and 17th level."
   },
   {
     "name": "Circle of Death",
@@ -1026,7 +1026,7 @@
     "level": 1,
     "school": "evocation",
     "range": "120 feet",
-    "text": "A flash of light streaks toward a creature of your choice within range."
+    "text": "A flash of light streaks toward a creature of your choice within range. Spell attack for 4d6 damage, and the next attack against that creature has advantage."
   },
   {
     "name": "Gust of Wind",
@@ -1187,7 +1187,7 @@
     "level": 1,
     "school": "necromancy",
     "range": "Touch",
-    "text": "Make a melee spell attack against a creature you can reach."
+    "text": "Make a melee spell attack against a creature you can reach for 3d10 damage."
   },
   {
     "name": "Insect Plague",
@@ -1551,7 +1551,7 @@
     "level": 0,
     "school": "conjuration",
     "range": "10 feet",
-    "text": "You extend your hand toward a creature you can see within range and project a puff of noxious gas from your palm."
+    "text": "You extend your hand toward a creature you can see within range and project a puff of noxious gas from your palm. Constitution save or 1d12 poison damage. The damage die count rises at 5th, 11th, and 17th level."
   },
   {
     "name": "Polymorph",
@@ -1677,7 +1677,7 @@
     "level": 0,
     "school": "evocation",
     "range": "60 feet",
-    "text": "A frigid beam of blue-white light streaks toward a creature within range."
+    "text": "A frigid beam of blue-white light streaks toward a creature within range. Ranged spell attack for 1d8 cold damage. The damage die count rises at 5th, 11th, and 17th level."
   },
   {
     "name": "Regenerate",
@@ -1845,7 +1845,7 @@
     "level": 0,
     "school": "evocation",
     "range": "Touch",
-    "text": "Lightning springs from your hand to deliver a shock to a creature you try to touch."
+    "text": "Lightning springs from your hand to deliver a shock to a creature you try to touch. Melee spell attack for 1d8 lightning damage. The damage die count rises at 5th, 11th, and 17th level."
   },
   {
     "name": "Silence",

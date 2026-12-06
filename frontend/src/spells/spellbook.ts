@@ -13,6 +13,11 @@ export const DAMAGE_TARGET_SPELLS = new Set([
   'Sleep',
   'Thunderwave',
   'Vicious Mockery',
+  'Acid Splash',
+  'Chill Touch',
+  'Poison Spray',
+  'Ray of Frost',
+  'Shocking Grasp',
 ]);
 
 /** Mirrors app/engine/spells.PREPARED_CASTERS */
@@ -89,6 +94,11 @@ const ENGINE_KIND: Record<string, SpellEngineKind> = {
   'Inflict Wounds': 'attack',
   'Thunderwave': 'save',
   Sleep: 'save',
+  'Acid Splash': 'save',
+  'Chill Touch': 'attack',
+  'Poison Spray': 'save',
+  'Ray of Frost': 'attack',
+  'Shocking Grasp': 'attack',
 };
 
 export function spellEngineKind(spell: Spell): SpellEngineKind {

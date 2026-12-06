@@ -50,10 +50,12 @@ DIFFICULTY_PROFILES = {
 }
 
 MONSTERS = {
-    "goblin": MonsterTemplate("goblin", "Goblin scout", 1, 7, 13, 4, "1d6", 2, 50),
+    # SRD 5.1 Goblin: AC 15 (leather + shield), HP 7, scimitar +4 (1d6+2). XP matches CR 1/4.
+    "goblin": MonsterTemplate("goblin", "Goblin scout", 1, 7, 15, 4, "1d6", 2, 50),
     "kobold": MonsterTemplate("kobold", "Kobold skirmisher", 1, 5, 12, 3, "1d4", 1, 35),
     "wolf": MonsterTemplate("wolf", "Starving wolf", 1, 11, 13, 4, "1d6", 2, 60),
     "skeleton": MonsterTemplate("skeleton", "Rattling skeleton", 1, 13, 13, 4, "1d6", 2, 50),
+    # SRD 5.1 Bandit melee: AC 12, HP 11, scimitar +3 (1d6+1). Crossbow is a second attack profile — see SRD_UNMAPPED_MONSTER_TRAITS.
     "bandit": MonsterTemplate("bandit", "Road bandit", 2, 11, 12, 3, "1d6", 1, 70),
     "hobgoblin": MonsterTemplate("hobgoblin", "Hobgoblin soldier", 2, 11, 18, 3, "1d8", 1, 85),
     "ghoul": MonsterTemplate("ghoul", "Cellar ghoul", 2, 22, 12, 4, "1d8", 2, 110),
@@ -74,8 +76,8 @@ MONSTERS = {
     # Nové typy — Phase 1
     # Giant Spider: pomalý ale jedovatý, pavučinová past
     "giant_spider": MonsterTemplate("giant_spider", "Giant spider", 2, 16, 14, 4, "1d6", 2, 100),
-    # Shadow: rychlý, útočí na sílu hrdiny skrz stíny
-    "shadow": MonsterTemplate("shadow", "Shadow", 2, 16, 12, 4, "1d6", 1, 110),
+    # SRD 5.1 Shadow: AC 12, HP 16, Strength Drain +4 to hit, 2d6+2 necrotic. Strength loss is unmapped.
+    "shadow": MonsterTemplate("shadow", "Shadow", 2, 16, 12, 4, "2d6", 2, 110),
     # Cultist: fanatický, přivolává posilu
     "cultist": MonsterTemplate("cultist", "Fanatical cultist", 2, 9, 12, 4, "1d6", 1, 80),
     # Animated Armor: velmi vysoké AC, ale pomalý
@@ -98,7 +100,7 @@ DEX_SAVE_MODIFIERS = {
     "ogre": -1,
     "bell_warden": 0,
     "giant_spider": 2,
-    "shadow": 3,
+    "shadow": 2,
     "cultist": 1,
     "animated_armor": -2,
     "dire_wolf": 2,
@@ -108,7 +110,27 @@ WIS_SAVE_MODIFIERS = {
     "wolf": 1,
     "kobold": -1,
     "cultist": 2,
-    "shadow": 2,
+    "goblin": -1,
+}
+
+# SRD traits that MonsterTemplate / EnemySaveAbility cannot store.
+SRD_UNMAPPED_MONSTER_TRAITS: dict[str, tuple[str, ...]] = {
+    "goblin": ("Nimble Escape: Disengage or Hide as a bonus action",),
+    "bandit": (
+        "Light crossbow +3, 1d8+1, range 80/320 — the template has one damage profile (scimitar)",
+        "Challenge XP is 25 in the SRD; this chapter awards 70",
+    ),
+    "bandit_captain": (
+        "SRD captain is 65 HP with three attacks and Parry; this chapter uses a reduced captain",
+    ),
+    "shadow": (
+        "Strength Drain reduces Strength by 1d4 (no ability-drain field); death at Strength 0 can spawn a shadow",
+        "the attack deals necrotic damage; the engine does not track damage type on monster swings",
+        "resistances, immunities, radiant vulnerability, and condition immunities",
+        "Amorphous, Shadow Stealth, Sunlight Weakness",
+        "Challenge XP is 100 in the SRD; this chapter awards 110",
+    ),
+    "bell_warden": ("No SRD stat block — chapter boss, not a mapped creature",),
 }
 
 # The default fight when a player attacks without naming a target.

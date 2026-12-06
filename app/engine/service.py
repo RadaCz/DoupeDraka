@@ -40,6 +40,7 @@ from .spell_saves import resolve_spell_save_damage
 from .conditions import (
     attacks_against_player_have_advantage,
     consume_monster_disadvantage,
+    monster_attacks_with_disadvantage,
     player_action_blocked,
     player_paralyzed,
     tick_condition_durations,
@@ -1026,7 +1027,11 @@ class GameEngine:
         if character.hp <= 0:
             return events, save_facts
 
-        attack_disadvantage = disadvantage or consume_monster_disadvantage(monster)
+        attack_disadvantage = (
+            disadvantage
+            or consume_monster_disadvantage(monster)
+            or monster_attacks_with_disadvantage(monster)
+        )
         # Invisible player: nepřítel útočí s disadvantage (SRD 5e pravidlo)
         if getattr(character, "invisible", False):
             attack_disadvantage = True
@@ -1879,17 +1884,24 @@ class GameEngine:
                 beams = self._cantrip_dice_count(character.level)
             else:
                 beams = 1
-            damage_die = dice.split("d", 1)[1]
-            damage_count = (
-                int(dice.split("d", 1)[0]) if kind == "multi_attack" else
-                self._cantrip_dice_count(character.level) if selected == "Fire Bolt" else 1
-            )
+            dice_prefix_text, damage_die = dice.split("d", 1)
+            dice_prefix = int(dice_prefix_text)
+            if kind == "multi_attack":
+                damage_count = dice_prefix
+            elif level == 0 and selected != "Eldritch Blast":
+                # SRD cantrips gain a damage die at 5th, 11th, and 17th level.
+                damage_count = self._cantrip_dice_count(character.level)
+            else:
+                # Leveled spell attacks use the listed dice (Guiding Bolt 4d6) plus one die per upcast slot.
+                damage_count = dice_prefix + upcast
             from .turn_resolution import attack_outcome, beat_attack
 
             from .class_features import attack_advantage_roll
             from .combat_range import spell_ranged_disadvantage
 
             spell_range_disadv = spell_ranged_disadvantage(character, monster, selected)
+            from .conditions import monster_grants_advantage_to_attackers
+
             attacks = []
             total_damage = 0
             for _ in range(beams):
@@ -1898,6 +1910,7 @@ class GameEngine:
                     character,
                     ability_bonus,
                     range_disadvantage=spell_range_disadv,
+                    target_advantage=monster_grants_advantage_to_attackers(monster),
                 )
                 hit = natural == 20 or (
                     natural != 1 and attack_roll.total >= monster.armor_class
@@ -2551,7 +2564,11 @@ class GameEngine:
             if not spent:
                 return [f"You have no ammunition for {weapon.name}."], {}
         range_disadvantage = weapon_melee_ranged_disadvantage(character, monster, range_ctx)
-        from .conditions import consume_monster_advantage, monster_next_attack_advantage
+        from .conditions import (
+            consume_monster_advantage,
+            monster_grants_advantage_to_attackers,
+            monster_next_attack_advantage,
+        )
 
         guiding_adv = monster_next_attack_advantage(monster)
         attack_roll, natural, lucky_note = attack_advantage_roll(
@@ -2559,7 +2576,7 @@ class GameEngine:
             character,
             bonus,
             range_disadvantage=range_disadvantage,
-            target_advantage=guiding_adv,
+            target_advantage=guiding_adv or monster_grants_advantage_to_attackers(monster),
         )
         if guiding_adv:
             consume_monster_advantage(monster)

@@ -78,21 +78,19 @@ class TestGiantSpiderAbility:
 
 
 class TestShadowAbility:
-    def test_shadow_has_on_hit_ability(self):
-        ability = ENEMY_SAVE_ABILITIES.get("shadow")
-        assert ability is not None
-        assert ability.trigger == "on_hit"
-        assert ability.ability == "constitution"
-        assert ability.dc == 13
-        assert ability.damage_type == "necrotic"
+    def test_shadow_strength_drain_is_the_attack_not_a_second_save(self):
+        """SRD Strength Drain is the melee hit (2d6+2). There is no Constitution save."""
+        from app.engine.encounters import MONSTERS, SRD_UNMAPPED_MONSTER_TRAITS
 
-    def test_shadow_drain_is_once_per_combat(self):
-        assert "shadow_strength_drain" in ONCE_PER_COMBAT_SAVE_IDS
-
-    def test_shadow_on_success_no_damage(self):
-        ability = ENEMY_SAVE_ABILITIES["shadow"]
-        assert ability.on_success == "none"
-        assert ability.on_fail == "full"
+        shadow = MONSTERS["shadow"]
+        assert shadow.hp == 16
+        assert shadow.armor_class == 12
+        assert shadow.attack_bonus == 4
+        assert shadow.damage_dice == "2d6"
+        assert shadow.damage_bonus == 2
+        assert "shadow" not in ENEMY_SAVE_ABILITIES
+        assert "shadow_strength_drain" not in ONCE_PER_COMBAT_SAVE_IDS
+        assert any("Strength" in note for note in SRD_UNMAPPED_MONSTER_TRAITS["shadow"])
 
 
 class TestGhoulAbility:
