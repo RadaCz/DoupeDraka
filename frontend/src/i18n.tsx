@@ -105,6 +105,19 @@ const cs: Record<string, string> = {
   'Create another adventurer': 'Vytvořit dalšího dobrodruha',
   'Manage other heroes, invites, and references from the More tab.': 'Další hrdiny, pozvánky a referenci najdeš v záložce Více.',
   'Pick a ready-made hero or build your own — your adventure starts on the Play tab.': 'Vyber hotového hrdinu nebo si postav vlastního — hra začíná na záložce Hra.',
+  'Pick a ready-made hero or build your own — after creation you land on Adventure to play Chapter One.':
+    'Vyber hotového hrdinu nebo si postav vlastního — po vytvoření tě hra přenese do Hry a Kapitoly 1.',
+  'Your first turn is on the Adventure tab — tap a chip or type what you try.':
+    'První tah je na záložce Hra — klepni na čip nebo napiš, co zkusíš.',
+  'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
+    'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
+  'GETTING STARTED': 'ZAČÍNÁME',
+  'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
+    'Klepni na čip nebo napiš, co děláš (čeština nebo angličtina). Cestovní čipy vedou hlouběji — první je cesta ke svatyni.',
+  'Tap a chip or type your action — Czech or English. The rules decide what happens.':
+    'Klepni na čip nebo napiš akci — čeština nebo angličtina. Pravidla rozhodnou výsledek.',
+  'Use a chip below or describe your action in Czech or English.':
+    'Použij čip níže nebo popiš akci česky nebo anglicky.',
   'LAST STORY BEAT': 'POSLEDNÍ PŘÍBĚH',
   'Quest log': 'Deník úkolů',
   'All beats': 'Vše',

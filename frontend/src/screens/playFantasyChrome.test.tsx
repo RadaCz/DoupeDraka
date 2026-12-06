@@ -76,6 +76,7 @@ describe('Fantasy Play chrome hierarchy', () => {
       narrationStatus: null,
       onAction: vi.fn(),
       onOpenSheet: vi.fn(),
+      onOpenQuests: vi.fn(),
     };
 
     renderCs(<AdventureScreen {...props} />);
@@ -124,11 +125,15 @@ describe('Fantasy Play chrome hierarchy', () => {
       narrationStatus: null,
       onAction: vi.fn(),
       onOpenSheet: vi.fn(),
+      onOpenQuests: vi.fn(),
     };
     renderCs(<AdventureScreen {...props} />);
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
     expect(screen.queryByTestId('play-story-peek')).toBeNull();
     expect(screen.getByTestId('play-world-location')).toBeInTheDocument();
     expect(screen.getByTestId('adventure-scene-context')).toBeInTheDocument();
+    expect(screen.getByTestId('play-first-turn-hint')).toBeInTheDocument();
+    expect(screen.getByTestId('play-first-turn-hint').textContent).toMatch(/čip|chip/i);
+    expect(screen.getByRole('button', { name: /Zobrazit aktuální úkol|View current quest/i })).toBeInTheDocument();
   });
 });

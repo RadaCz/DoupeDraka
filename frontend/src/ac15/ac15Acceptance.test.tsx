@@ -210,7 +210,7 @@ describe('AC15 scene intro and quest toast helpers', () => {
       quest_flags: {},
     });
     renderCs(<PlaySceneIntroCard character={hero} locations={locations} />);
-    expect(screen.getByText(/Kde jsi a co chceš|Where you are/i)).toBeInTheDocument();
+    expect(screen.getByText(/chrámovým zvonem|shrine bell/i)).toBeInTheDocument();
   });
 
   it('emits completion line when a quest flag flips', () => {

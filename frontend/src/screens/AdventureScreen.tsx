@@ -15,6 +15,7 @@ import { PlaySceneIllustration } from '../components/PlaySceneIllustration';
 import { buildSceneContextView } from '../game/sceneContextModel';
 import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
+import { firstSessionPlayHint } from '../game/gameActions';
 import { locationDescription } from '../map/worldMap';
 
 function extractMoralChoiceOptions(eventResult: string): string[] | null {
@@ -85,6 +86,17 @@ function OpeningNarration({
     <article className="play-opening-narration" data-testid="play-opening-narration">
       <p className="play-opening-narration-prose">{beat}</p>
     </article>
+  );
+}
+
+function FirstTurnHint({ character }: { character: PlayScreenProps['character'] }) {
+  const { t } = useI18n();
+  const hint = firstSessionPlayHint(character, t);
+  if (!hint) return null;
+  return (
+    <p className="play-first-turn-hint" role="status" data-testid="play-first-turn-hint">
+      {hint}
+    </p>
   );
 }
 
@@ -166,6 +178,9 @@ export function AdventureScreen(props: PlayScreenProps) {
               locations={locations}
               atmosphere={atmosphereBeat}
             />
+          ) : null}
+          {!character.in_combat && events.length === 0 && hasPersistentScene ? (
+            <FirstTurnHint character={character} />
           ) : null}
         </div>
       ) : null}

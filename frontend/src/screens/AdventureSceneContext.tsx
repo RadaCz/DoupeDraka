@@ -274,6 +274,20 @@ export function AdventureSceneContext({
           data-still-open="true"
         >
           <span className="play-situation-objective-label">{t(view.objective.label)}</span>
+          {!open && view.objective.hint ? (
+            <p className="play-situation-objective-hint play-situation-objective-hint-collapsed">
+              {t(view.objective.hint)}
+            </p>
+          ) : null}
+          {onOpenQuests && !open ? (
+            <button
+              type="button"
+              className="text-button adventure-scene-quest-link adventure-scene-quest-link-inline"
+              onClick={onOpenQuests}
+            >
+              {t('View current quest')}
+            </button>
+          ) : null}
           {hasExpandableDetails && !situationTitle ? (
             <button
               type="button"

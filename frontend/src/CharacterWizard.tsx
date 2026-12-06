@@ -605,6 +605,9 @@ export function CharacterWizard({
           {spellCaster && (
             <p className="wizard-note">{t('Spells')}: {[...cantrips, ...levelOneSpells].join(', ')}</p>
           )}
+          <p className="wizard-note" role="status">
+            {t('You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.')}
+          </p>
         </div>
       )}
 

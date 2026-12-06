@@ -141,6 +141,11 @@ export function HomeScreen({
               {t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}
             </p>
           )}
+          {!unfinishedTurn && events.length === 0 && character.hp > 0 && (
+            <p className="home-first-session-hint" role="status" data-testid="home-first-session-hint">
+              {t('Your first turn is on the Adventure tab — tap a chip or type what you try.')}
+            </p>
+          )}
           {unfinishedTurn && character.hp > 0 && (
             <div
               className="home-session-recovery"
@@ -241,7 +246,7 @@ export function HomeScreen({
         <p className="screen-footnote">{t('Manage other heroes, invites, and references from the More tab.')}</p>
       )}
       {!character && (
-        <p className="screen-footnote">{t('Pick a ready-made hero or build your own — your adventure starts on the Play tab.')}</p>
+        <p className="screen-footnote">{t('Pick a ready-made hero or build your own — after creation you land on Adventure to play Chapter One.')}</p>
       )}
     </section>
   );

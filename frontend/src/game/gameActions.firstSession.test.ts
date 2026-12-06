@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { firstSessionPlayHint } from './gameActions';
+import type { Character } from '../types';
+
+const cellarHero: Character = {
+  id: '1',
+  name: 'Test',
+  race: 'human',
+  character_class: 'fighter',
+  level: 1,
+  abilities: { strength: 10, dexterity: 10, constitution: 10, intelligence: 10, wisdom: 10, charisma: 10 },
+  hp: 10,
+  max_hp: 10,
+  armor_class: 10,
+  mana: 0,
+  max_mana: 0,
+  xp: 0,
+  gold: 0,
+  inventory: [],
+  location: 'The Whispering Cellar',
+  in_combat: false,
+  combatant: null,
+  spell_slots: {},
+  max_spell_slots: {},
+  known_spells: [],
+  prepared_spells: [],
+  spellcasting_ability: '',
+  difficulty: 'normal',
+  tone: 'balanced',
+  humor: 'rare',
+  verbose: true,
+};
+
+describe('firstSessionPlayHint', () => {
+  const t = (value: string) => value;
+
+  it('guides new cellar heroes toward travel and the shrine', () => {
+    const hint = firstSessionPlayHint(cellarHero, t);
+    expect(hint).toMatch(/shrine/i);
+    expect(hint).toMatch(/chip/i);
+  });
+
+  it('returns null in combat', () => {
+    expect(firstSessionPlayHint({ ...cellarHero, in_combat: true }, t)).toBeNull();
+  });
+});

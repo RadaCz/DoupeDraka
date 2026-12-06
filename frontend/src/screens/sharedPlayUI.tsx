@@ -12,6 +12,7 @@ import {
   primaryPlayChipKey,
   resolveMarketShopChips,
   resolveNpcTopicChips,
+  firstSessionPlayHint,
   scenePrompt,
 } from '../game/gameActions';
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
@@ -250,10 +251,15 @@ export function PlaySceneIntroCard({
   const { active } = visibleQuestTimeline(character.quest_flags ?? {}, undefined);
   if (character.in_combat) return null;
   return (
-    <article className="play-scene-intro-card play-scene-intro-compact" aria-labelledby="play-scene-intro-title">
-      <h2 id="play-scene-intro-title" className="play-scene-intro-heading">{t('Where you are and what you want')}</h2>
-      <p className="play-scene-place">{displayLocation(character.location, locale)}</p>
-      {beat && <p className="play-scene-arrival">{displayArrivalBeat(beat, locale)}</p>}
+    <article className="play-scene-intro-card play-scene-intro-compact" aria-label={t('Adventure journal')}>
+      {active ? (
+        <p className="eyebrow">{t('CURRENT OBJECTIVE')}</p>
+      ) : (
+        <p className="eyebrow">{t('GETTING STARTED')}</p>
+      )}
+      {!active && beat && (
+        <p className="play-scene-arrival">{displayArrivalBeat(beat, locale)}</p>
+      )}
       {active && (
         <p className="play-scene-quest-hint">
           <strong>{t(active.label)}</strong>
@@ -360,23 +366,30 @@ export function PlayCoachingStrip({
 }) {
   const { t } = useI18n();
   const levelNotice = bellWardenLevelGateNotice(character, t);
-  const prompt = suppressScenePrompt || events.length === 0
+  const firstHint = events.length === 0 && !character.in_combat
+    ? firstSessionPlayHint(character, t)
+    : null;
+  const sceneLine = events.length === 0 || suppressScenePrompt
     ? null
     : scenePrompt(character, events, t);
-  if (events.length === 0) {
-    if (!levelNotice) return null;
-    return (
-      <div className="play-coaching-strip play-coaching-strip-compact" role="region" aria-label={t('Scene coaching')}>
-        <p className="play-coaching-level-gate" role="status">{levelNotice}</p>
-      </div>
-    );
-  }
+  const prompt = sceneLine ?? (suppressScenePrompt ? null : firstHint);
   if (!prompt && !levelNotice) return null;
+  const showQuestLink = Boolean(
+    onOpenQuests && events.length > 0 && prompt && !suppressScenePrompt,
+  );
   return (
-    <div className="play-coaching-strip" role="region" aria-label={t('Scene coaching')}>
-      {prompt ? <p className="play-coaching-text">{prompt}</p> : null}
+    <div
+      className={`play-coaching-strip${events.length === 0 ? ' play-coaching-strip-compact' : ''}`}
+      role="region"
+      aria-label={t('Scene coaching')}
+    >
+      {prompt ? (
+        <p className="play-coaching-text" data-testid={events.length === 0 ? 'play-first-turn-hint' : undefined}>
+          {prompt}
+        </p>
+      ) : null}
       {levelNotice ? <p className="play-coaching-level-gate" role="status">{levelNotice}</p> : null}
-      {onOpenQuests && !suppressScenePrompt ? (
+      {showQuestLink ? (
         <button type="button" className="play-coaching-quest-link" onClick={onOpenQuests}>
           {t('View current quest')}
         </button>

@@ -784,6 +784,29 @@
   line-height: 1.2;
 }
 
+.play-first-turn-hint {
+  margin: 0.35rem 0 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  background: color-mix(in srgb, var(--surface-ink, #1a1410) 88%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--text, #e8dcc8) 92%, transparent);
+}
+
+.play-situation-objective-hint-collapsed {
+  margin: 0.25rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--text, #e8dcc8) 78%, transparent);
+}
+
+.adventure-scene-quest-link-inline {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+}
+
 .play-coaching-strip {
   flex-shrink: 0;
   display: flex;

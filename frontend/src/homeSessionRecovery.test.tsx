@@ -35,6 +35,26 @@ const hero: Character = {
 };
 
 describe('HomeScreen session recovery hint', () => {
+  it('surfaces first-session hint when the journal is still empty', () => {
+    localStorage.setItem('app_locale', 'en');
+    render(
+      <LocaleProvider>
+        <HomeScreen
+          character={hero}
+          characters={[hero]}
+          presets={[]}
+          economy={null}
+          events={[]}
+          onContinue={vi.fn()}
+          onCreate={vi.fn()}
+          onPreset={vi.fn()}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('home-first-session-hint')).toBeInTheDocument();
+    expect(screen.getByText(/Adventure tab/i)).toBeInTheDocument();
+  });
+
   it('surfaces unfinished turn on overview in Czech', () => {
     localStorage.setItem('app_locale', 'cs');
     const onContinue = vi.fn();

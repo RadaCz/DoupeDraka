@@ -687,6 +687,24 @@ export function primaryPlayChipKey(
   return chips.find(c => c.key === 'explore' || c.key === 'explore.survey')?.key ?? chips[0].key;
 }
 
+/** One short line before the first resolved turn — world-stage hint, not a coaching placeholder. */
+export function firstSessionPlayHint(
+  character: Character,
+  t: (value: string) => string,
+): string | null {
+  if (character.in_combat || character.hp <= 0) return null;
+  const quests = character.quest_flags ?? {};
+  if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
+    return t(
+      'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.',
+    );
+  }
+  if (character.location === 'The Whispering Cellar') {
+    return t('Tap a chip or type your action — Czech or English. The rules decide what happens.');
+  }
+  return t('Use a chip below or describe your action in Czech or English.');
+}
+
 /** Coaching notice when the Bell Warden quest is active but the hero is under the minimum level. */
 export function bellWardenLevelGateNotice(
   character: Character,

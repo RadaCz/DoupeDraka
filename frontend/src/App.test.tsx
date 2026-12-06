@@ -679,14 +679,14 @@ describe('Telegram Mini App', () => {
     vault_first_descent_story_awarded: true,
   };
 
-  it('shows contextual coaching on Adventure for a new hero in the Whispering Cellar', async () => {
+  it('shows first-turn guidance on Adventure for a new hero in the Whispering Cellar', async () => {
     setupApp([mockCharacter]);
     render(<App />);
     await screen.findByRole('heading', { name: /welcome back, rada/i });
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     expect(
-      await screen.findByText(/shrine bell|chrámový zvon/i),
-    ).toBeInTheDocument();
+      await screen.findByTestId('play-first-turn-hint'),
+    ).toHaveTextContent(/shrine|chip/i);
   });
 
   it('opens the Quests screen from View current quest on Adventure', async () => {

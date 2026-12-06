@@ -8,10 +8,10 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
 | **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
-| **Branch tip (current HEAD)** | `62bd2cd` — docs hygiene + playability mandate sync; last **product** CI green @ `2baae73` until newer tip greens |
+| **Branch tip (pushed; docs)** | _(after push — onboarding slice)_ |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
-| **Current in-progress task** | Mini App crash/recovery UX (`AppErrorBoundary`, Overview unfinished-turn hint, Play error reload) — **awaiting CI** on new tip (Vitest green locally) |
+| **Current in-progress task** | Friends onboarding — first-turn hints, collapsed quest link, Home/wizard copy; **awaiting CI** on new tip (Vitest green locally) |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |

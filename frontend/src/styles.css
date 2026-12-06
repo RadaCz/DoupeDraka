@@ -3831,6 +3831,16 @@ summary:focus-visible {
   margin-top: 8px;
 }
 
+.home-first-session-hint {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+  background: color-mix(in srgb, var(--gold) 8%, var(--surface-1));
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
 .home-session-recovery {
   margin: 12px 0 0;
   padding: 12px 14px;
