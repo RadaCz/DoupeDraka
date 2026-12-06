@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | **Await CI** @ `a6ce1fc` (repair after `4c4b341` frontend/e2e); prior push `8891096`+`4c4b341`; last full nightly green slice `7ced714` |
-| **Last green CI run (nightly tip)** | **Await** push CI @ `a6ce1fc`; `4c4b341` **failed** [#47694225816](https://github.com/RadaCz/DoupeDraka/actions/runs/47694225816) (frontend typecheck + extended AC e2e); `251f876` failed `test_api_rate_limits` |
-| **Branch tip (pushed)** | `a6ce1fc` (local) — after `4c4b341` balance + `8891096` rate limits; push triggers CI |
+| **Last verified green commit** | **Await CI** on quick-generate cantrip fix (this push); prior tip `e70e534` / repair `a6ce1fc`; last full nightly green slice `7ced714` |
+| **Last green CI run (nightly tip)** | **Await** tip CI after cantrip fix; `4c4b341` **failed** [#47694225816](https://github.com/RadaCz/DoupeDraka/actions/runs/47694225816) (`quick generate` → 422 Choose exactly 3 cantrips when RNG picked wizard/cleric) |
+| **Branch tip (pushed)** | pending push — quick-generate cantrip race + pool-safe defaults |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | MVP four-class Chapter One L1 balance (Fighter AC 18, Wizard 10 HP + Fire Bolt defaults) + rate-limit CI repair |
-| **Current in-progress task** | **Await CI** on push; merge to `main` when green (owner-authorized) |
+| **Last completed nightly task** | Fix character-creation quick-generate: seed legal cantrips (no useEffect wipe to `[]`); FE mirrors engine preferred kit; regression tests |
+| **Current in-progress task** | **Await CI** on this push |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |

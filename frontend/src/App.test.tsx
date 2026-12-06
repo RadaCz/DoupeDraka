@@ -15,8 +15,6 @@ const mockCharacter: Character = {
   hp: 12,
   max_hp: 12,
   armor_class: 14,
-  mana: 3,
-  max_mana: 3,
   xp: 0,
   gold: 0,
   inventory: ['Traveler’s clothes', 'Longbow'],
@@ -78,12 +76,18 @@ const referenceData = {
       cleric: { warpriest: ['mace'] },
     },
     spell_pick_limits: {
-      wizard: { cantrips: 3, level_one_known: 3 },
+      wizard: { cantrips: 3, level_one_known: 4 },
       cleric: { cantrips: 3, level_one_prepared: 4 },
     },
     spell_options: {
-      wizard: { cantrips: ['Fire Bolt', 'Light', 'Mage Hand'], level_one: ['Magic Missile', 'Shield', 'Detect Magic'] },
-      cleric: { cantrips: ['Guidance', 'Sacred Flame', 'Thaumaturgy'], level_one: ['Cure Wounds', 'Bless', 'Shield of Faith', 'Guiding Bolt'] },
+      wizard: {
+        cantrips: ['Fire Bolt', 'Light', 'Mage Hand'],
+        level_one: ['Magic Missile', 'Shield', 'Burning Hands', 'Mage Armor'],
+      },
+      cleric: {
+        cantrips: ['Guidance', 'Sacred Flame', 'Spare the Dying'],
+        level_one: ['Cure Wounds', 'Bless', 'Shield of Faith', 'Guiding Bolt'],
+      },
     },
     personality_fields: ['alignment', 'ideal', 'bond', 'flaw', 'backstory'],
   },
@@ -443,6 +447,15 @@ describe('Telegram Mini App', () => {
     expect(await screen.findByRole('heading', { name: /the whispering cellar/i })).toBeInTheDocument();
     const createRequest = requests.find(item => item.url === '/api/characters' && item.method === 'POST');
     expect(createRequest?.body).toMatchObject({ name: 'Rada', difficulty: 'normal', abilities: expect.any(Object) });
+    const klass = createRequest?.body?.character_class as string | undefined;
+    if (klass === 'wizard' || klass === 'cleric') {
+      expect(createRequest?.body?.cantrips).toHaveLength(3);
+      expect(createRequest?.body?.level_one_spells?.length).toBeGreaterThanOrEqual(3);
+      const allowed = referenceData.character_creation.spell_options![klass].cantrips;
+      for (const spell of createRequest?.body?.cantrips ?? []) {
+        expect(allowed).toContain(spell);
+      }
+    }
   });
 
   it('creates a ready-made hero from the quick start cards', async () => {

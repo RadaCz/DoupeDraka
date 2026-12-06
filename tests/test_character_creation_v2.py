@@ -220,3 +220,33 @@ def test_cleric_creation_prepares_spells_and_wisdom_saves():
     assert hero.saving_throw_proficiencies == ["wisdom", "charisma"]
     assert hero.max_spell_slots.get(1, 0) >= 2
     assert hero.prepared_spells or hero.known_spells
+
+
+def test_default_spell_picks_never_emit_missing_ids_and_meet_cantrip_count():
+    """Regression: quick-generate / defaults must not pick out-of-pool spells or underfill cantrips."""
+    from app.engine.character_creation import (
+        SPELL_PICK_LIMITS,
+        WIZARD_DEFAULT_CANTRIPS,
+        _spell_options,
+        default_spell_picks,
+        validate_spell_picks,
+    )
+
+    for klass, limits in SPELL_PICK_LIMITS.items():
+        cantrips, level_one = default_spell_picks(klass)
+        pool0 = set(_spell_options(klass, 0))
+        pool1 = set(_spell_options(klass, 1))
+        assert len(cantrips) == limits["cantrips"], klass
+        assert set(cantrips) <= pool0, (klass, cantrips, pool0)
+        need_l1 = limits.get("level_one_known") or limits.get("level_one_prepared")
+        assert len(level_one) == need_l1, klass
+        assert set(level_one) <= pool1, (klass, level_one, pool1)
+        validate_spell_picks(klass, cantrips, level_one)
+
+    # Preferred wizard kit may list a sheet cantrip; every emitted id must still be pool-legal.
+    wizard_cantrips, _ = default_spell_picks("wizard")
+    assert len(wizard_cantrips) == 3
+    assert "Fire Bolt" in wizard_cantrips
+    for name in WIZARD_DEFAULT_CANTRIPS:
+        if name in set(_spell_options("wizard", 0)):
+            assert name in wizard_cantrips

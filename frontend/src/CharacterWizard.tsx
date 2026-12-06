@@ -158,11 +158,14 @@ export function CharacterWizard({
     setAbilityMap(map);
     setClassSkills(defaultClassSkills(classKey, bg, meta));
     setExpertiseSkills(defaultClassSkills(classKey, bg, meta).slice(0, 2));
-    setFightingStyle('defense');
+    setFightingStyle(classKey === 'fighter' ? 'dueling' : 'defense');
     setEquipmentPackage(defaultEquipmentPackage(classKey, meta));
-    setCantrips([]);
-    setLevelOneSpells([]);
-  }, [classKey, backgroundKey, meta]);
+    // Always seed legal defaults (never []). Quick-generate sets classKey then cantrips;
+    // clearing here raced and POSTed 0 cantrips → 422 "Choose exactly 3 cantrips".
+    const spellDefaults = defaultSpellPicks(classKey, meta);
+    setCantrips(spellDefaults.cantrips);
+    setLevelOneSpells(spellDefaults.level_one_spells);
+  }, [classKey, backgroundKey, meta, characterClass?.primary]);
 
   const spellCaster = Boolean(meta?.spell_pick_limits[classKey]);
   const abilityScores = assignedAbilities(abilityMap);

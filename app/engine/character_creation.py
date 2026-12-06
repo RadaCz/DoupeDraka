@@ -292,32 +292,44 @@ def default_class_skills(character_class: str, background_key: str) -> list[str]
     return [skill for skill in options if skill not in bg_skills][:count]
 
 
+def _pick_spells_from_pool(preferred: tuple[str, ...] | list[str], pool: tuple[str, ...], need: int) -> list[str]:
+    """Prefer listed IDs that exist in the authoritative pool; backfill so count is exact."""
+    allowed = frozenset(pool)
+    picks = [spell for spell in preferred if spell in allowed]
+    if len(picks) < need:
+        picks.extend(spell for spell in pool if spell not in picks)
+    return picks[:need]
+
+
 def default_spell_picks(character_class: str) -> tuple[list[str], list[str]]:
     if character_class not in SPELL_PICK_LIMITS:
         return [], []
     limits = SPELL_PICK_LIMITS[character_class]
+    cantrip_pool = _spell_options(character_class, 0)
+    level_one_pool = _spell_options(character_class, 1)
     if character_class == "cleric":
-        cantrip_pool = _spell_options(character_class, 0)
-        cantrips = [spell for spell in CLERIC_DEFAULT_CANTRIPS if spell in cantrip_pool]
-        if len(cantrips) < limits["cantrips"]:
-            extras = [spell for spell in cantrip_pool if spell not in cantrips]
-            cantrips.extend(extras[: limits["cantrips"] - len(cantrips)])
-        level_one = list(_spell_options(character_class, 1)[: limits["level_one_prepared"]])
+        cantrips = _pick_spells_from_pool(CLERIC_DEFAULT_CANTRIPS, cantrip_pool, limits["cantrips"])
+        level_one = _pick_spells_from_pool(level_one_pool, level_one_pool, limits["level_one_prepared"])
     elif character_class == "wizard":
-        cantrip_pool = _spell_options(character_class, 0)
-        cantrips = [spell for spell in WIZARD_DEFAULT_CANTRIPS if spell in cantrip_pool]
-        if len(cantrips) < limits["cantrips"]:
-            extras = [spell for spell in cantrip_pool if spell not in cantrips]
-            cantrips.extend(extras[: limits["cantrips"] - len(cantrips)])
-        pool = _spell_options(character_class, 1)
-        level_one = [spell for spell in WIZARD_DEFAULT_SPELLBOOK if spell in pool]
-        if len(level_one) < limits["level_one_known"]:
-            needed = limits["level_one_known"] - len(level_one)
-            extras = [spell for spell in pool if spell not in level_one][:needed]
-            level_one.extend(extras)
+        cantrips = _pick_spells_from_pool(WIZARD_DEFAULT_CANTRIPS, cantrip_pool, limits["cantrips"])
+        level_one = _pick_spells_from_pool(WIZARD_DEFAULT_SPELLBOOK, level_one_pool, limits["level_one_known"])
     else:
-        cantrips = list(_spell_options(character_class, 0)[: limits["cantrips"]])
-        level_one = list(_spell_options(character_class, 1)[: limits["level_one_prepared"]])
+        cantrips = _pick_spells_from_pool(cantrip_pool, cantrip_pool, limits["cantrips"])
+        level_one = _pick_spells_from_pool(
+            level_one_pool,
+            level_one_pool,
+            limits.get("level_one_prepared", limits.get("level_one_known", 0)),
+        )
+    # Contract: never emit a missing id or a short caster kit (creation 422 / e2e hang).
+    if len(cantrips) != limits["cantrips"] or any(spell not in cantrip_pool for spell in cantrips):
+        raise ValueError(f"{character_class} default cantrips must be {limits['cantrips']} pool members")
+    need_l1 = (
+        limits["level_one_known"]
+        if character_class == "wizard"
+        else limits.get("level_one_prepared", limits.get("level_one_known", 0))
+    )
+    if len(level_one) != need_l1 or any(spell not in level_one_pool for spell in level_one):
+        raise ValueError(f"{character_class} default level-1 picks must be {need_l1} pool members")
     return cantrips, level_one
 
 

@@ -17,7 +17,7 @@ const meta: CreationMeta = {
   spell_options: {
     wizard: {
       cantrips: ['Fire Bolt', 'Light', 'Mage Hand'],
-      level_one: ['Magic Missile', 'Burning Hands', 'Shield', 'Detect Magic', 'Sleep'],
+      level_one: ['Magic Missile', 'Burning Hands', 'Shield', 'Mage Armor', 'Sleep'],
     },
     cleric: {
       cantrips: ['Sacred Flame', 'Guidance', 'Spare the Dying'],
@@ -34,7 +34,34 @@ describe('defaultSpellPicks', () => {
   it('returns wizard defaults from catalog options', () => {
     const picks = defaultSpellPicks('wizard', meta);
     expect(picks.cantrips).toHaveLength(3);
+    expect(picks.cantrips).toEqual(['Fire Bolt', 'Mage Hand', 'Light']);
     expect(picks.level_one_spells).toHaveLength(4);
     expect(picks.level_one_spells).toContain('Magic Missile');
+    expect(picks.level_one_spells).not.toContain('Detect Magic');
+  });
+
+  it('skips preferred cantrips missing from the pool and still meets the count', () => {
+    const sparse: CreationMeta = {
+      ...meta,
+      spell_options: {
+        ...meta.spell_options!,
+        wizard: {
+          // Light omitted from the allowed pool (engine would also exclude it).
+          cantrips: ['Fire Bolt', 'Mage Hand', 'Dancing Lights', 'Prestidigitation'],
+          level_one: ['Magic Missile', 'Shield', 'Burning Hands', 'Mage Armor'],
+        },
+      },
+    };
+    const picks = defaultSpellPicks('wizard', sparse);
+    expect(picks.cantrips).toHaveLength(3);
+    expect(picks.cantrips).not.toContain('Light');
+    expect(picks.cantrips).toEqual(['Fire Bolt', 'Mage Hand', 'Dancing Lights']);
+    expect(picks.cantrips.every(spell => sparse.spell_options!.wizard.cantrips.includes(spell))).toBe(true);
+  });
+
+  it('returns cleric preferred cantrips when present in the pool', () => {
+    const picks = defaultSpellPicks('cleric', meta);
+    expect(picks.cantrips).toEqual(['Guidance', 'Sacred Flame', 'Spare the Dying']);
+    expect(picks.level_one_spells).toHaveLength(4);
   });
 });

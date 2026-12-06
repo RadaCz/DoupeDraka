@@ -31,6 +31,29 @@ export function defaultEquipmentPackage(classKey: string, meta: CreationMeta): s
   return packages ? Object.keys(packages)[0] : '';
 }
 
+/** Mirrors app.engine.character_creation WIZARD_DEFAULT_CANTRIPS / CLERIC_DEFAULT_CANTRIPS. */
+const PREFERRED_CANTRIPS: Record<string, readonly string[]> = {
+  wizard: ['Fire Bolt', 'Mage Hand', 'Light'],
+  cleric: ['Guidance', 'Sacred Flame', 'Spare the Dying'],
+};
+
+/** Mirrors WIZARD_DEFAULT_SPELLBOOK (engine-modeled only — no catalog-only Detect Magic). */
+const PREFERRED_LEVEL_ONE: Record<string, readonly string[]> = {
+  wizard: ['Magic Missile', 'Shield', 'Burning Hands', 'Mage Armor'],
+};
+
+function pickFromPool(preferred: readonly string[], pool: string[], need: number): string[] {
+  const allowed = new Set(pool);
+  const picks = preferred.filter(spell => allowed.has(spell));
+  if (picks.length < need) {
+    for (const spell of pool) {
+      if (!picks.includes(spell)) picks.push(spell);
+      if (picks.length >= need) break;
+    }
+  }
+  return picks.slice(0, need);
+}
+
 export function defaultSpellPicks(
   classKey: string,
   meta: CreationMeta,
@@ -38,21 +61,18 @@ export function defaultSpellPicks(
   const limits = meta.spell_pick_limits[classKey];
   const options = meta.spell_options?.[classKey];
   if (!limits || !options) return { cantrips: [], level_one_spells: [] };
-  const cantrips = options.cantrips.slice(0, limits.cantrips);
+  const cantrips = pickFromPool(
+    PREFERRED_CANTRIPS[classKey] ?? options.cantrips,
+    options.cantrips,
+    limits.cantrips,
+  );
   const levelKey = classKey === 'wizard' ? 'level_one_known' : 'level_one_prepared';
   const need = limits[levelKey] ?? 0;
-  let level_one_spells = options.level_one.slice(0, need);
-  if (classKey === 'wizard') {
-    const preferred = [
-      'Magic Missile',
-      'Shield',
-      'Burning Hands',
-      'Detect Magic',
-    ].filter(spell => options.level_one.includes(spell));
-    if (preferred.length >= need) {
-      level_one_spells = preferred.slice(0, need);
-    }
-  }
+  const level_one_spells = pickFromPool(
+    PREFERRED_LEVEL_ONE[classKey] ?? options.level_one,
+    options.level_one,
+    need,
+  );
   return { cantrips, level_one_spells };
 }
 
