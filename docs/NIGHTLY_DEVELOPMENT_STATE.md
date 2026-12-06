@@ -95,8 +95,8 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 | 1 | Crash handling / unhandled Mini App errors + recovery UX | **Code** — global error boundary, user-visible retry, no silent white screen | Open — worker assigned |
 | 2 | Brand-new player onboarding gaps | **Code** — first-session hints / creation→cellar flow | Open — worker assigned |
 | 3 | Session tracking / mid-session crash-recovery honesty | **Code + docs** — pending turn, reload, journal continuity; align with TELEGRAM N4–N5 | Open |
-| 4 | Privacy policy (missing) | **Code** — Settings → Privacy & data + `GET /legal/privacy`; **docs** — [`PRIVACY_AND_DATA.md`](PRIVACY_AND_DATA.md) | **Shipped** — tip pending CI (`friends-play privacy + delete`) |
-| 5 | Data deletion paths (missing) | **Code** — `DELETE /characters/{id}`, `DELETE /account/game-data`; Settings confirm UI | **Shipped** — same tip; full account wipe = contact per policy |
+| 4 | Privacy policy (missing) | **Code** — Settings → Privacy & data + `GET /legal/privacy`; **docs** — [`PRIVACY_AND_DATA.md`](PRIVACY_AND_DATA.md) | **Shipped** @ `6df6aae` — CI pending |
+| 5 | Data deletion paths (missing) | **Code** — `DELETE /characters/{id}`, `DELETE /account/game-data`; Settings confirm UI | **Shipped** @ `6df6aae`; full account wipe = contact per policy |
 | 6 | Broken tutorial flows | **Code** — combat/first-fight guidance chips per product audit | Open — worker assigned |
 | 7 | Playtest guide sync (`FRIENDS_PLAYTEST_GUIDE`, `CLOSED_ALPHA_PLAYTEST_NOTES`, `TELEGRAM_PHONE_QA`) with tip + mandate | **Docs** | **Done** @ `62bd2cd` (`ba247ab`, playability order) |
 | 8 | Living-doc contradictions (STATE vs REPO_STATUS vs BACKLOG vs AGENTS; freeze vs playability) | **Docs** — D43 + DOC_TRUTH_MAP stale-pointer note | **Done** @ `62bd2cd` |
