@@ -626,7 +626,7 @@ export function SettingsScreen({
             </button>
           )}
           {onDeleteAllGameData && (
-            <motion-free wipe-form>
+            <div className="wipe-form">
               <label className="field-label" htmlFor="wipe-confirm">{t('Type DELETE to remove every hero on this account')}</label>
               <input
                 id="wipe-confirm"
@@ -647,7 +647,7 @@ export function SettingsScreen({
               >
                 {t('Delete all heroes on this account')}
               </button>
-            </motion-free wipe-form>
+            </div>
           )}
           {dataDeleteNotice && <p className="notice" role="status">{dataDeleteNotice}</p>}
         </section>

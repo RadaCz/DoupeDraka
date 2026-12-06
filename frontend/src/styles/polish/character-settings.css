@@ -148,3 +148,44 @@
   border-color: var(--border-subtle);
   background: var(--surface-raised);
 }
+
+.settings-screen .privacy-data-section,
+.privacy-screen .privacy-section {
+  display: grid;
+  gap: 10px;
+}
+
+.settings-screen .wipe-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.danger-button {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--radius-md, 10px);
+  border: 1px solid color-mix(in srgb, var(--danger, #c45c5c) 55%, transparent);
+  background: color-mix(in srgb, var(--danger, #c45c5c) 14%, var(--surface-deep));
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.danger-button:disabled {
+  opacity: 0.5;
+}
+
+.privacy-draft-badge {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.privacy-screen .privacy-section h2 {
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+
+.privacy-screen .privacy-section p {
+  margin: 0;
+  line-height: 1.45;
+}

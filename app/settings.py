@@ -153,6 +153,14 @@ class Settings(BaseSettings):
     admin_token: str = Field(default="", validation_alias=AliasChoices(
         "ADMIN_TOKEN", "admin_token", "ADMIN_API_KEY", "admin_api_key",
     ))
+    privacy_contact_label: str = Field(
+        default="Project maintainer",
+        validation_alias=AliasChoices("PRIVACY_CONTACT_LABEL", "privacy_contact_label"),
+    )
+    privacy_contact_url: str = Field(
+        default="https://github.com/RadaCz/DoupeDraka/issues",
+        validation_alias=AliasChoices("PRIVACY_CONTACT_URL", "privacy_contact_url"),
+    )
 
     @field_validator("db_bootstrap")
     @classmethod

@@ -171,6 +171,24 @@ function setupApp(
     if (url.pathname === '/api/reference') return jsonResponse(referenceData);
     if (url.pathname === '/api/reference/spells') return jsonResponse(spellList);
     if (url.pathname === '/api/economy' && method === 'GET') return jsonResponse(economyData);
+    if (url.pathname === '/api/legal/privacy' && method === 'GET') {
+      return jsonResponse({
+        draft: true,
+        contact: { label: 'Operator', url: 'https://example.com/contact' },
+        locales: {
+          en: {
+            title: 'Privacy policy (draft)',
+            updated: '2026-12-06',
+            sections: [{ heading: 'What this is', body: 'Playtest draft.' }],
+          },
+          cs: {
+            title: 'Zásady ochrany soukromí (návrh)',
+            updated: '2026-12-06',
+            sections: [{ heading: 'Co to je', body: 'Návrh pro playtest.' }],
+          },
+        },
+      });
+    }
 
     const eventMatch = url.pathname.match(/^\/api\/characters\/([^/]+)\/events$/);
     if (eventMatch && method === 'GET') return jsonResponse(history[eventMatch[1]] ?? []);
@@ -180,6 +198,19 @@ function setupApp(
       const current = characters.find(item => item.id === characterMatch[1]);
       if (!current) return jsonResponse({ detail: 'missing' }, 404);
       return jsonResponse(current);
+    }
+    if (characterMatch && method === 'DELETE') {
+      const targetId = characterMatch[1];
+      const exists = characters.some(item => item.id === targetId);
+      if (!exists) return jsonResponse({ detail: 'missing' }, 404);
+      characters = characters.filter(item => item.id !== targetId);
+      return jsonResponse({ deleted: true, character_id: targetId });
+    }
+
+    if (url.pathname === '/api/account/game-data' && method === 'DELETE') {
+      const count = characters.length;
+      characters = [];
+      return jsonResponse({ deleted_characters: count });
     }
 
     if (url.pathname === '/api/characters' && method === 'POST') {
@@ -693,6 +724,16 @@ describe('Telegram Mini App', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     await screen.findByRole('button', { name: 'View current quest' });
     expect(screen.queryByText(/Bell Warden requires at least level 3/i)).not.toBeInTheDocument();
+  });
+
+  it('opens the draft privacy policy from Settings', async () => {
+    setupApp([mockCharacter]);
+    render(<App />);
+    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    openMoreSubscreen('Settings');
+    fireEvent.click(screen.getByRole('button', { name: /open privacy policy/i }));
+    expect(await screen.findByRole('heading', { name: /privacy policy \(draft\)/i })).toBeInTheDocument();
+    expect(screen.getByText(/playtest draft/i)).toBeInTheDocument();
   });
 
   it('switches the interface to Czech and saves the preference', async () => {

@@ -69,6 +69,14 @@ Owner must merge feel / RC polish later if players should see nightly visuals. *
 
 ---
 
+## Privacy & deleting your save
+
+**EN:** More → **Settings** → **Privacy & data**. Open the draft privacy policy; delete your active hero or type `DELETE` to remove every hero on your account. For Telegram linkage / full account wipe, use the contact link in the policy ([`docs/PRIVACY_AND_DATA.md`](PRIVACY_AND_DATA.md)).
+
+**CS:** Více → **Nastavení** → **Soukromí a data**. Otevři návrh zásad; smaž aktivního hrdinu nebo napiš `DELETE` pro smazání všech hrdinů na účtu. Na úplné smazání účtu použij kontakt v zásadách ([`docs/PRIVACY_AND_DATA.md`](PRIVACY_AND_DATA.md)).
+
+---
+
 ## What works on the Mini App path (CI-verified)
 
 **EN / CS:** Pre-merge tip `5be9a50` was green 10/10; merge `b3ba284` regression Stage C **failed** — treat Mini App path as **not invite-ready** until repair is on green `main`.

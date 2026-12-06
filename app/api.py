@@ -68,6 +68,8 @@ from .telemetry import (
 from .narrator import NarrationContext, Narrator
 from .ai.registry import narration_gateway_for
 from .ai.stream_frames import StreamReplaceFrame
+from .character_delete import delete_all_characters_owned, delete_character_owned
+from .privacy_content import privacy_policy_payload
 from .schemas import (
     ActionRequest,
     ActionResponse,
@@ -76,6 +78,8 @@ from .schemas import (
     CharacterSettings,
     CharacterTier,
     CombatCalculatorRequest,
+    DeleteGameDataRequest,
+    DeleteGameDataResponse,
     TelegramAuthRequest,
     Token,
     TopUpRequest,
@@ -99,7 +103,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=get_settings().origins,
     allow_credentials=False,
-    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
 )
 _e2e_rng_base = parse_e2e_rng_base()
@@ -832,6 +836,46 @@ async def get_character(character_id: str, user: User = Depends(get_user_by_toke
             raise HTTPException(404, "Character not found")
         character = load_character_state(decode_character_state(record.payload))
         return character_api_payload(character)
+
+
+@app.delete("/characters/{character_id}")
+async def delete_character(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Remove one hero save, journal, receipts, and analytics for that character."""
+    async with Session() as session:
+        removed = await delete_character_owned(
+            session,
+            character_id=character_id,
+            owner_id=user.id,
+        )
+        if not removed:
+            raise HTTPException(404, "Character not found")
+        await session.commit()
+    logger.info("Deleted character %s for user %s", character_id, user.username)
+    return {"deleted": True, "character_id": character_id}
+
+
+@app.delete("/account/game-data", response_model=DeleteGameDataResponse)
+async def delete_all_game_data(
+    request: DeleteGameDataRequest,
+    user: User = Depends(get_user_by_token),
+) -> DeleteGameDataResponse:
+    """Delete every hero save on this account (playtest self-service wipe)."""
+    if request.confirm.strip() != "DELETE":
+        raise HTTPException(422, 'Confirmation must be exactly "DELETE".')
+    async with Session() as session:
+        removed = await delete_all_characters_owned(session, owner_id=user.id)
+        await session.commit()
+    logger.info("Deleted %s character(s) for user %s (account game-data wipe)", removed, user.username)
+    return DeleteGameDataResponse(deleted_characters=removed)
+
+
+@app.get("/legal/privacy")
+async def legal_privacy() -> dict:
+    """Public draft privacy policy (CS + EN) for Mini App and static clients."""
+    return privacy_policy_payload()
 
 
 @app.get("/characters/{character_id}/run-summary")

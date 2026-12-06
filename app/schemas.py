@@ -85,6 +85,14 @@ class ActionResponse(BaseModel):
 class TopUpRequest(BaseModel):
     package: str = Field(default="starter", max_length=32)
 
+
+class DeleteGameDataRequest(BaseModel):
+    confirm: str = Field(max_length=64)
+
+
+class DeleteGameDataResponse(BaseModel):
+    deleted_characters: int
+
 class CombatCalculatorRequest(BaseModel):
     party_levels: list[int] = Field(min_length=1, max_length=8)
     monsters: list[str] = Field(min_length=1, max_length=12)

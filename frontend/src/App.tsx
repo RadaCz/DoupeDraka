@@ -55,6 +55,7 @@ import type { CombatVictoryRewards } from './combat/combatOutcome';
 import { shouldOfferCombatVictory, extractCombatVictory } from './combat/combatOutcome';
 import { isCombatDefeatRespawn, noticeFromLevelUp } from './game/turnMoments';
 import { FallenScreen } from './screens/FallenScreen';
+import { PrivacyScreen } from './screens/PrivacyScreen';
 import type { ActionOutcomeFeedback } from './screens/sharedPlayUI';
 import {
   applyTelegramViewport,
@@ -238,6 +239,8 @@ function AppContent() {
   const authenticated = bootstrapPhase === 'authenticated';
   const [telegramLinkNotice, setTelegramLinkNotice] = useState<string | null>(null);
   const [telegramLinkBusy, setTelegramLinkBusy] = useState(false);
+  const [dataDeleteBusy, setDataDeleteBusy] = useState(false);
+  const [dataDeleteNotice, setDataDeleteNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [turnPhase, setTurnPhase] = useState<TurnPhase>('idle');
   const [pendingTurn, setPendingTurn] = useState<StoredPendingAction | null>(null);
@@ -878,6 +881,64 @@ function AppContent() {
     }
   }, [character]);
 
+  const applyCharacterListAfterDelete = useCallback((nextList: Character[]) => {
+    setCharacters(nextList);
+    const storedId = localStorage.getItem(ACTIVE_CHARACTER_KEY);
+    const active = nextList.find(item => item.id === storedId) ?? nextList[0] ?? null;
+    if (active) {
+      setCharacter(active);
+      localStorage.setItem(ACTIVE_CHARACTER_KEY, active.id);
+      void refreshEvents(active.id).catch(() => setEvents([]));
+    } else {
+      setCharacter(null);
+      setEvents([]);
+      localStorage.removeItem(ACTIVE_CHARACTER_KEY);
+      navStackRef.current = [];
+      setScreen('home');
+    }
+  }, [refreshEvents]);
+
+  const deleteActiveCharacter = async () => {
+    if (!character || dataDeleteBusy) return;
+    setDataDeleteBusy(true);
+    setDataDeleteNotice(null);
+    setError(null);
+    try {
+      await request(`/characters/${character.id}`, { method: 'DELETE' });
+      const nextList = characters.filter(item => item.id !== character.id);
+      applyCharacterListAfterDelete(nextList);
+      setDataDeleteNotice(t('Hero deleted.'));
+    } catch (reason) {
+      setError(reason instanceof Error ? presentError(reason.message) : t('Could not delete this hero.'));
+    } finally {
+      setDataDeleteBusy(false);
+    }
+  };
+
+  const deleteAllGameData = async (confirm: string) => {
+    if (dataDeleteBusy) return;
+    setDataDeleteBusy(true);
+    setDataDeleteNotice(null);
+    setError(null);
+    try {
+      const result = await request<{ deleted_characters: number }>('/account/game-data', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm }),
+      });
+      applyCharacterListAfterDelete([]);
+      setDataDeleteNotice(
+        result.deleted_characters > 0
+          ? `${t('Heroes deleted')}: ${result.deleted_characters}`
+          : t('No heroes were stored on this account.'),
+      );
+    } catch (reason) {
+      setError(reason instanceof Error ? presentError(reason.message) : t('Could not delete game data.'));
+    } finally {
+      setDataDeleteBusy(false);
+    }
+  };
+
   useEffect(() => {
     if (!authenticated || !character) return;
     const stored = (character.narration_language || 'en').toLowerCase().split('-')[0];
@@ -1242,12 +1303,20 @@ function AppContent() {
             onLanguageChange={syncNarrationLanguage}
             onUpdateCampaign={updateCampaign}
             onOpenTools={() => navigate('tools')}
+            onOpenPrivacy={() => navigate('privacy')}
+            onDeleteActiveCharacter={() => void deleteActiveCharacter()}
+            onDeleteAllGameData={confirm => void deleteAllGameData(confirm)}
+            dataDeleteBusy={dataDeleteBusy}
+            dataDeleteNotice={dataDeleteNotice}
             accountAuth={accountAuth}
             showTelegramLink={authViaBrowser && Boolean(window.Telegram?.WebApp?.initData)}
             telegramLinkBusy={telegramLinkBusy}
             telegramLinkNotice={telegramLinkNotice}
             onLinkTelegram={() => void linkTelegramFromSettings()}
           />
+        )}
+        {screen === 'privacy' && (
+          <PrivacyScreen onBack={() => navigate('settings')} />
         )}
         {screen === 'game' && !character && <div className="empty-screen"><p role="alert">{t('Choose or create an adventurer before beginning the story.')}</p><button className="primary" onClick={() => navigate('home')}>{t('Back to home')}</button></div>}
       </main>
