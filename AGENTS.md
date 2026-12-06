@@ -67,16 +67,15 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 ### Kanonické produktové pořadí (po zeleném tipu)
 
-1. Combat ↔ exploration continuity  
-2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara)  
-3. Location-scoped Open Intent v dalších důležitých lokacích  
-4. Fantasy Mini App visual system (`design/visual-reference/play-screen-fantasy-target.jpg`) — plán a vertikální UI řezy  
-5. Alpha 1.0 — celá kapitola bez API zkratek  
-6. Closed alpha playtest → Normal DM monetizace (Lite zdarma beze změny)
+**Sole lead = Alpha 1.0.** Do not expand Open Intent into more rooms for coverage.
 
-**Hotovo (neotevírat bez regrese):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara → River continuity; Combat ↔ exploration continuity (P1-4).
+1. **MAIN — Alpha 1.0** — continuous Mini App Chapter One: create → Cellar → explore/talk/free-text → lasting decisions → combat → important Ch1 locations → save/reload → Bell Warden → meaningful chapter end (no API journey faking; reuse existing systems).  
+2. Closed alpha playtest readiness (notes + human Telegram WebView + Railway SHA) → then Normal DM monetization (Lite free unchanged).  
+3. Fantasy Mini App visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — only as blockers on the Alpha path (not a parallel room-expansion track).
 
-Podrobnosti: `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
+**Already DONE (do not reopen without proven regression):** Combat ↔ exploration continuity; Bandit/altar moral aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
+
+Podrobnosti: `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
 
 ## Zakázané zkratky
 

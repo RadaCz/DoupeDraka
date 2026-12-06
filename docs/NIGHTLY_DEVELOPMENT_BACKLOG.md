@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47637680244](https://github.com/RadaCz/DoupeDraka/actions/runs/47637680244) @ `e048319` (Stage B verified; Stage C tip CI pending after push)  
+**Last fully green CI:** run [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) @ `f150683` (Stage C verified; all 10 jobs)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -13,12 +13,13 @@
 
 ### Active product order (nightly) — canonical
 
-1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
-2. ~~NPC relationships + cross-location world continuity~~ Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **DONE** (`965d725`+, green via `e3366c0`)  
-3. ~~Location-scoped Open Intent~~ Corridor + Market + Crypt + Vault + River **shipped**; **STOP further Open Intent room expansion** (owner 2026-12-06)  
-4. Fantasy Mini App visual — Play **DONE** @ `91c2440`; Combat/Character **DONE** @ `7bc413b`; chrome polish @ `0cbdabc` + Alpha Stage A readability  
-5. **MAIN — Alpha 1.0** — Stage A–B **DONE**; Stage C (Vault → Warden → Caldus ending) **shipping** → closed playtest notes drafted  
-6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
+**Sole lead = Alpha 1.0.** Do not expand Open Intent rooms.
+
+1. **MAIN — Alpha 1.0** — Stages A–C **DONE** @ `f150683` (CI green) → closed playtest human gates (WebView + Railway SHA)  
+2. Closed alpha playtest → Normal DM monetization (Lite free unchanged)  
+3. Fantasy visual polish — only Alpha-path blockers (Play/Combat/Character chrome already shipped)
+
+~~Prior continuity / Open Intent room work~~ **DONE** (Combat↔exploration; Bandit/altar aftermaths; Mara→River; Corridor…River Open Intent — **STOP**)
 
 **DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333); altar Market aftermath; Fantasy Play first visual slice (`91c2440` / green `e3366c0`); Corridor Open Intent (`6ba5615`); Fantasy Combat/Character visual (`7bc413b`); Market Open Intent (`58e5815`); Crypt Open Intent (`c1b9c67`); Vault Open Intent (`cc28baa`); River Open Intent (`9bcb0f6` — do not expand further rooms).
 
@@ -256,11 +257,11 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **MAIN TASK.** Stage A **DONE** @ `f76bd42`. Stage B **DONE** @ `e048319`. **Stage C shipping:** vault descent → Bell Warden → chapter complete → Caldus report (`alpha-chapter-ui-stage-finale.spec.ts`); ending chip no longer buried under altar morals; rest-recovery chip match hardened. |
-| **Missing player experience** | Human Telegram WebView + Railway SHA confirm before closed invites. |
+| **Current state** | **MAIN TASK nearly CI-complete.** Stages A–C **DONE** @ `f150683` (CI green). Continuous Mini App path to Caldus ending verified. Control docs aligned to Alpha sole lead. |
+| **Missing player experience** | Human Telegram WebView + Railway SHA before closed invites; optional Overview fallen banner polish shipping with this tip. |
 | **Dependencies** | Green tip CI; reuse existing resolvers only |
 | **Size** | L (chained UI stages) |
-| **Acceptance** | Create → chapter end → consequences via Mini App; Stage A–C local PASS; Stage C tip CI pending. Playtest notes: `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`. |
+| **Acceptance** | Create → chapter end → consequences via Mini App; Stage A–C **CI green** @ `f150683`. Playtest notes: `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`. |
 | **Test layer** | `chapter-one-complete-ui.spec.ts` (critical) + alpha Stage A/B/C specs (regression) + human playtest |
 
 ### P3-2 — Closed alpha readiness pack

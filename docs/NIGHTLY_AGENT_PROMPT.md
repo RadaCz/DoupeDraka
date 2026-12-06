@@ -96,14 +96,13 @@ Then inspect **code**, not only docs.
 
 ## Product order (after green tip) — canonical
 
-1. **Combat ↔ exploration continuity** — flee/win/injury → ScenePackage / quest chips / journal → reload.
-2. **NPC relationships + cross-location world continuity** — Caldus, Nib, Mara (reuse flags/facts/ScenePackage; no parallel memory).
-3. **Location-scoped Open Intent** in remaining important Chapter One rooms (one room at a time).
-4. **Fantasy Mini App visual system** from `design/visual-reference/play-screen-fantasy-target.jpg` — explicit plan, then real vertical UI slices (not deferred to project end).
-5. **Alpha 1.0** — full chapter playable in Mini App without API shortcuts.
-6. **Closed alpha playtest**, then **Normal DM monetization** (preserve Lite free + current Normal billing contract).
+**Sole lead = Alpha 1.0.** Do **not** expand Open Intent into more rooms for coverage.
 
-**Already DONE (do not reopen without proven regression):** Cellar Open Intent M1.3; Bandit Camp Open Intent Phase 2; Mara Open Intent Phase 3; Mara → Underground River world continuity.
+1. **MAIN — Alpha 1.0** — continuous Mini App Chapter One without API journey faking: create → Cellar → explore/talk/free-text → lasting decisions → combat → important Ch1 locations → save/reload → Bell Warden → meaningful chapter end. Reuse existing systems (bandit/altar aftermath, Mara/Caldus/Nib, Crypt/Vault/River, combat continuity, fantasy chrome). Defeat = clear non-permanent setback with return path + real consequences.
+2. **Closed alpha playtest readiness** (see `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`) — then **Normal DM monetization** (Lite free unchanged). Human Telegram WebView + Railway SHA remain manual gates (Playwright ≠ WebView).
+3. **Fantasy visual polish** from `design/visual-reference/play-screen-fantasy-target.jpg` — only as Alpha-path blockers, not a parallel track.
+
+**Already DONE (do not reopen without proven regression):** Combat ↔ exploration continuity; Bandit/altar moral aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (confirm tip CI in STATE).
 
 ## One-run loop (after SUCCESS gate)
 

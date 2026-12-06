@@ -590,6 +590,8 @@ const cs: Record<string, string> = {
   'Fresh tracks lead onward from this place.': 'Čerstvé stopy vedou z tohoto místa dál.',
   'Something nearby bears marks worth a closer look.': 'Něco poblíž nese stopy, které stojí za prozkoumání.',
   'You have fallen. The cellar falls quiet around you.': 'Padl jsi. Kolem tebe se sklep ponoril do ticha.',
+  'You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.':
+    'Padl jsi. Obnov se v bezpečném místě a pokračuj — je to nezdar, ne konec kapitoly.',
   'Open character sheet': 'Otevřit kartu postavy',
   'Current threat': 'Aktuální nepřítel',
   'CURRENT THREAT': 'AKTUÁLNÍ NEPŘÍTEL',

@@ -68,13 +68,12 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 ## Product order (player value) — canonical
 
-1. **Combat ↔ exploration continuity** — flee/win/injury → ScenePackage / quest chips / journal → reload.  
-2. **NPC relationships + cross-location world continuity** — Caldus, Nib, Mara (reuse flags/facts/ScenePackage).  
-3. **Location-scoped Open Intent** in remaining important rooms (one at a time).  
-4. **Fantasy Mini App visual system** from `design/visual-reference/play-screen-fantasy-target.jpg` — plan, then vertical UI slices (not project-end only).  
-5. **Alpha 1.0** — full chapter playable without API shortcuts.  
-6. **Closed alpha playtest**, then **Normal DM monetization** (Lite free unchanged).
+**Sole lead = Alpha 1.0.** Do **not** expand Open Intent into more rooms for coverage.
 
-Already shipped (do not reopen without regression): Cellar Open Intent M1.3; Bandit Camp Open Intent Phase 2; Mara Open Intent Phase 3; Mara → River world continuity.
+1. **MAIN — Alpha 1.0** — continuous Mini App Chapter One (create → Cellar → explore/talk/intent → lasting decisions → combat → important Ch1 locations → save/reload → Bell Warden → meaningful end). No API journey faking. Reuse existing systems. Defeat = clear non-permanent setback with return path.  
+2. **Closed alpha playtest readiness** (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`) → Normal DM monetization (Lite free unchanged). Playwright ≠ Telegram WebView.  
+3. **Fantasy visual polish** from `design/visual-reference/play-screen-fantasy-target.jpg` — only as Alpha-path blockers.
 
-Success metric: each run one **verified** step toward a game players want to return to — hratelnost first, then continuity, then presentation.
+Already shipped (do not reopen without regression): Combat ↔ exploration; Bandit/altar aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
+
+Success metric: each run one **verified** step toward a finishable Chapter One players want to return to — hratelnost first, then continuity, then presentation.

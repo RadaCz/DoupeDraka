@@ -5,19 +5,19 @@
 ## Current product arc (2026-12-06)
 
 **Stable branch:** `main` (human merge only).  
-**Nightly work branch:** `agent/nightly-development` — last green tip `c1b9c67` (Crypt Open Intent).  
-**Visual target:** `design/visual-reference/play-screen-fantasy-target.jpg`.
+**Nightly work branch:** `agent/nightly-development` — tip truth in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md).  
+**Visual target:** `design/visual-reference/play-screen-fantasy-target.jpg`.  
+**Sole lead:** **Alpha 1.0** (no further Open Intent room expansion).
 
 | Priority | Milestone | Status |
 |----------|-----------|--------|
-| 1 | Combat ↔ exploration continuity | **DONE** (CI #329 @ `f59ff29`) |
-| 2 | NPC / cross-location continuity (Caldus, Nib, Mara) | Mara→river + Bandit/altar Market aftermath **DONE** |
-| 3 | Location-scoped Open Intent (more rooms) | Cellar … Crypt **DONE**; Vault shipping |
-| 4 | Fantasy Mini App visual system | Play + Combat/Character **DONE** @ `7bc413b`; polish remain |
-| 5 | Alpha 1.0 chapter without API shortcuts | Not started as acceptance gate |
-| 6 | Closed alpha → Normal DM monetization | Later; Lite free contract unchanged |
+| **MAIN** | Alpha 1.0 continuous Mini App Chapter One | Stages A–C **DONE** @ `f150683` (CI green) |
+| 2 | Closed alpha playtest readiness | Notes drafted; WebView + Railway SHA **open** |
+| 3 | Fantasy visual polish (Alpha-path blockers only) | Play/Combat/Character chrome **DONE**; polish remain |
+| — | Combat ↔ exploration / NPC continuity / Open Intent rooms | **DONE** — do not reopen / do not expand rooms |
+| Later | Normal DM monetization | After closed alpha; Lite free unchanged |
 
-**Shipped Open Intent / continuity (do not reopen without regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara→River; Combat↔exploration.
+**Shipped (do not reopen without regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara→River; Combat↔exploration; Corridor/Market/Crypt/Vault/River Open Intent (**STOP**); Alpha Stage A–B Mini App.
 
 **Never claim:** Playwright = Telegram WebView; green CI alone = fun; docs alone = product.
 

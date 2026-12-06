@@ -1,22 +1,21 @@
-## 2026-12-06 — Alpha Stage C: Vault → Bell Warden → Caldus ending
+## 2026-12-06 — Alpha Stage C green + control-doc Alpha sole lead
 
 ### Gate
-- Tip `e048319` CI [#47637680244](https://github.com/RadaCz/DoupeDraka/actions/runs/47637680244) — **all 10 jobs success**. Stage B **DONE**.
+- Tip `f150683` CI [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) — **all 10 jobs success**. Stage C **DONE**.
+- Prior Stage B tip `e048319` CI [#47637680244](https://github.com/RadaCz/DoupeDraka/actions/runs/47637680244) green.
 
-### Player value (shipping)
-- Continuous Mini App finale: bell quest → mid-reload → bandit refuse → Caldus ledger → vault descent → Bell Warden → chapter complete → reload → report to Caldus.
-- Product fixes: post-victory shrine no longer buries Caldus report under altar chips; rest recovery no longer matches the wrong chip and hangs.
-- Vault Scene Context guides Pit when level 3 after descent.
-- Closed playtest notes drafted.
+### Player value
+- Stage C Mini App finale CI-verified: vault → Bell Warden → chapter complete → Caldus ending.
+- Control docs (`AGENTS.md`, nightly prompt/agent, ROADMAP, PROJECT_BRAIN, README, STATE/BACKLOG) now name **Alpha 1.0 as sole lead**; Open Intent room expansion **stopped**.
+- Overview fallen banner clarifies setback ≠ chapter end (CS/EN).
 
 ### Proof
-- `frontend/e2e/alpha-chapter-ui-stage-finale.spec.ts` — local PASS ~80s
-- `tests/test_alpha_stage_c_vault_finale_facts.py` + aftermath altar-gate assert
-- Screenshots `docs/pr-screenshots/alpha-chapter-ui/alpha-finale-*.png` @ 320/375/430
-- Telegram WebView **NOT VERIFIED**
+- Stage C E2E in regression + critical suite green on tip
+- Screenshots `docs/pr-screenshots/alpha-chapter-ui/alpha-finale-*.png`
+- Telegram WebView **NOT VERIFIED** — closed alpha still needs human gates
 
 ### Next
-- After Stage C tip CI green → treat Alpha Mini App path as CI-verified; human WebView + Railway SHA before invites.
+- Human WebView + Railway SHA; optional further Alpha polish only if player-blocking.
 
 ## 2026-12-06 — Alpha Stage B: Market NPCs + altar moral → vault unlock
 
