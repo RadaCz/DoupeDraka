@@ -1,3 +1,9 @@
+## 2026-12-06 — Chapter One is the procedural chapter template
+
+- Standing principle, recorded next to the single-writer rule in `docs/NIGHTLY_DEVELOPMENT_STATE.md`.
+- Chapter One is the template: structure, rhythm, and scene types. Later chapters fill that skeleton with different variables (location, motive, antagonist) instead of reinventing how a chapter works.
+- Docs only. No engine or UI change.
+
 ## 2026-12-06 — Wizard reaches the shrine and holds the bell (not the whole chapter)
 
 - Same Mini App wizard: cellar panel, corridor, reload, then the shrine, Caldus's errand, and Nib's bell. Reload still has the wizard, the accepted quest, and the bell in inventory. The bell is not returned. The vault stays locked.
