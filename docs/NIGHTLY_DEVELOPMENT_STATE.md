@@ -40,7 +40,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | RC Play UX (chip fade / Scene Context / scenic CSS) | **CI GREEN** @ `091afaa` after repair (Scene capped on ≤430px; composer no story overlap) |
 | Physical Telegram WebView | **NOT TESTED** — checklist ready in `CLOSED_ALPHA_PLAYTEST_NOTES.md` + `TELEGRAM_PHONE_QA.md` |
 | Railway runtime SHA | **NOT VERIFIED** — do not claim equals `48bfe37` / tip |
-| Closed human playtest | Notes ready; invites **CONDITIONAL** on WebView + Railway SHA |
+| Closed human playtest | Notes + [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md); invites **CONDITIONAL** on WebView + Railway SHA |
 
 ## Canonical product order
 

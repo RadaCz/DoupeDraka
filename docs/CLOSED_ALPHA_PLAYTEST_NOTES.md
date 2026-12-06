@@ -80,6 +80,8 @@ Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 - [ ] At least one Czech free-text path and one English path tried by humans
 - [ ] Manual Telegram WebView pass on one Android + one iOS device
 
+**Friends-facing short checklist (CS+EN):** [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) — copy/paste blurb, weak UI honesty, feedback format, `main` vs nightly gap, screenshot map.
+
 ## Known gaps (honest)
 
 - Physical Telegram WebView / device QA — **open**
@@ -90,4 +92,4 @@ Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 
 ## Ready for human playtest?
 
-**CONDITIONAL** — automated merge CI green + Mini App path shipped; **block invites** until Railway SHA + Android/iOS WebView smoke are filled.
+**CONDITIONAL** — automated merge CI green + Mini App path shipped; **block invites** until Railway SHA + Android/iOS WebView smoke are filled. See [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) for the friends-ready verdict and build gap (`main` `48bfe37` vs nightly tip).
