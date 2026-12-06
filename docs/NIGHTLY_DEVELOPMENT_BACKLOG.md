@@ -16,7 +16,7 @@
 
 1. **MAIN — Closed playtest readiness** — WebView Android+iOS + Railway SHA (Stages A–C **DONE** on `main` @ `48bfe37`)  
 2. Closed alpha invites → Normal DM monetization (Lite free unchanged)  
-3. Fantasy visual polish — only Alpha-path blockers (RC chip/Scene CI repair local PASS — tip CI pending)
+3. Fantasy visual polish — only Alpha-path blockers (RC chip/Scene **CI GREEN** @ `091afaa`)
 
 ~~Prior continuity / Open Intent room work~~ **DONE** (Combat↔exploration; Bandit/altar aftermaths; Mara→River; Corridor…River Open Intent — **STOP**)
 

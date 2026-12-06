@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `a53a5b4` — Alpha tip docs (pre-RC); `89e4d33` RC UX **failed** frontend + e2e responsive |
-| **Last green CI run (nightly tip)** | [#47641143479](https://github.com/RadaCz/DoupeDraka/actions/runs/47641143479) — `success` @ `a53a5b4` |
+| **Last verified green commit** | `091afaa` — CI repair: e2e TS NodeList + mobile Scene/composer overlap |
+| **Last green CI run (nightly tip)** | [#47645493147](https://github.com/RadaCz/DoupeDraka/actions/runs/47645493147) — `success` @ `091afaa` (all 10 jobs) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | CI repair 1/2: TS NodeList + mobile Scene/composer overlap (local typecheck + responsive PASS) |
-| **Current in-progress task** | Repair pushed — **awaiting CI on exact new tip SHA** (repair line ≤2) |
+| **Last completed nightly task** | CI repair 1/2 green: Array.from NodeList + ≤430 Scene/illustration caps |
+| **Current in-progress task** | None — tip green; next SUCCESS run resumes Closed Alpha RC human gates |
 | **Orchestration** | **Sole lead = Alpha 1.0 closed-playtest readiness.** Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
@@ -36,8 +36,8 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Merge-commit CI @ `48bfe37`** | **GREEN** — [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) all **10** jobs (`backend`, `backend-postgres`, `backend-slow`, `docker-alembic`, `frontend`, `e2e` × critical/regression/responsive/visual/extended) |
 | Alpha Stage A–C Mini App | **In critical CI path:** `chapter-one-complete-ui` (critical); Stage A/B/C specs in **regression** suite — both green on merge run |
 | Critical `chapter-one-complete-ui` | **PASS** on merge CI |
-| Nightly tip CI @ `a53a5b4` | **GREEN** (docs-only ahead of merge parent) |
-| RC Play UX (chip fade / Scene Context / scenic CSS) | `89e4d33` CI fail → local repair PASS (typecheck:e2e + full responsive) — **CI pending** on repair tip |
+| Nightly tip CI @ `091afaa` | **GREEN** — all 10 jobs ([#47645493147](https://github.com/RadaCz/DoupeDraka/actions/runs/47645493147)) |
+| RC Play UX (chip fade / Scene Context / scenic CSS) | **CI GREEN** @ `091afaa` after repair (Scene capped on ≤430px; composer no story overlap) |
 | Physical Telegram WebView | **NOT TESTED** — checklist ready in `CLOSED_ALPHA_PLAYTEST_NOTES.md` + `TELEGRAM_PHONE_QA.md` |
 | Railway runtime SHA | **NOT VERIFIED** — do not claim equals `48bfe37` / tip |
 | Closed human playtest | Notes ready; invites **CONDITIONAL** on WebView + Railway SHA |
@@ -52,4 +52,4 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |---------|--------|-------|
 | Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha | Human |
 | Railway runtime SHA unverified | Confirm build players receive matches `main` | Human |
-| Repair tip CI pending (Scene ≤430 caps + Array.from) | Next agent run waits for exact SHA; ≤1 repair left if red | CI |
+| (cleared) Repair tip CI | Was red @ `89e4d33`; green @ `091afaa` | — |
