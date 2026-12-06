@@ -125,11 +125,11 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 });
 
 /**
- * Sequential slice through the freed captive, then the Bell Warden on the combat deck.
- * Chapter complete survives reload. Not a claim that every class is finished.
+ * Sequential slice through the freed captive, the Bell Warden, then telling Caldus.
+ * Chapter complete and that report survive reload. Not a claim that every class is finished.
  * Auth/state reads only. No API story fixtures.
  */
-test('Wizard: frees the captive, defeats the Bell Warden, reload', async ({ page, request }) => {
+test('Wizard: defeats the Bell Warden, tells Caldus, reload', async ({ page, request }) => {
   test.setTimeout(720_000);
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
@@ -386,7 +386,43 @@ test('Wizard: frees the captive, defeats the Bell Warden, reload', async ({ page
   expect(finished.quest_flags?.chapter_one_complete).toBe(true);
   expect(finished.quest_flags?.mc_freed_prisoner).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
-  await shot(page, 'wizard-chapter-complete');
+
+  const reportToken = await apiTelegramToken(request, initData);
+  await mapTravelHandlingCombat(page, request, reportToken, characterId!, /Shrine|Forgotten|Svatyn/i);
+  await syncPlayScreen(page);
+  const beforeReport = await fetchCharacterState(request, reportToken, characterId!);
+  if (!beforeReport.quest_flags?.caldus_warden_victory_reported) {
+    const reportChip = page.locator('[data-interaction-id="shrine.report_warden_victory"]');
+    if (await reportChip.isVisible().catch(() => false)) {
+      const stream = playStreamResponse(page);
+      await reportChip.click();
+      await stream;
+      await waitForAdventureComposerIdle(page);
+    } else {
+      await submitAdventureAction(page, 'talk to Caldus about the Bell Warden');
+    }
+  }
+  await waitForQuestFlag(request, reportToken, characterId!, 'caldus_warden_victory_reported');
+  state = await fetchCharacterState(request, reportToken, characterId!);
+  expect(state.quest_flags?.caldus_warden_victory_reported).toBe(true);
+  expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(state.quest_flags?.chapter_one_complete).toBe(true);
+  const journal = page.getByRole('log', { name: /adventure journal|dobrodru/i });
+  await expect(journal).toContainText(
+    /chained scribe|freeing the Vault|mercy that blunted|deeper rhythm|osvobo|hlubš/i,
+    { timeout: 20_000 },
+  );
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  const told = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
+  expect(told.character_class).toBe('wizard');
+  expect(told.quest_flags?.caldus_warden_victory_reported).toBe(true);
+  expect(told.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(told.quest_flags?.chapter_one_complete).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-caldus-told');
 });
 
 function inventoryHasShrineBell(state: CharacterSnapshot): boolean {
