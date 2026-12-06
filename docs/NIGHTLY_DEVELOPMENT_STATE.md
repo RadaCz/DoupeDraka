@@ -8,10 +8,10 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
 | **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
-| **Branch tip (pushed)** | `f0fc05a` — CI repair (Nib sell-back, cleric Sacred Flame defaults, frontend typecheck fixture); **awaiting CI** |
+| **Branch tip (pushed)** | `685fa74` — friends-bounce risks #1–3 (typed verbs, spell honesty, play shell nav); **awaiting CI** |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
-| **Current in-progress task** | **CI repair** — Nib sell-back wiring, cleric default Sacred Flame, frontend `tsc` fixture; push then **await CI** (gh unavailable in agent shell) |
+| **Last completed nightly task** | Friends-bounce hygiene slice: UI verb routing + spell sheet honesty + play Quests/Map shortcuts — push pending CI |
+| **Current in-progress task** | **Await CI** on friends-bounce triple @ tip `685fa74` (gh unavailable in agent shell) |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
