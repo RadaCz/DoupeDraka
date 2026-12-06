@@ -243,7 +243,10 @@ class GameEngine:
         )
         scores = catalog.apply_racial_ability_increases(race, base_scores)
         spec = CLASSES[character_class]
+        from .ruleset_v1 import MVP_CHAPTER_ONE_L1_HP_BONUS
+
         hp = max(1, spec.hit_die + self.modifier(scores["constitution"]))
+        hp += MVP_CHAPTER_ONE_L1_HP_BONUS.get(character_class, 0)
         mana = spec.mana + max(0, self.modifier(scores[spec.primary])) if spec.mana else 0
         if not inventory:
             inventory = list(STARTING_INVENTORY_BY_CLASS.get(character_class, ["traveler's clothes"]))

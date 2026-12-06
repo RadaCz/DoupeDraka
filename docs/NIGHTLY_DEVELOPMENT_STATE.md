@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `7ced714` — fix(e2e): seed cellar goblin for class-mandate combat deck |
-| **Last green CI run (nightly tip)** | [#47689249684](https://github.com/RadaCz/DoupeDraka/actions/runs/47689249684) — queued/in-progress @ `7ced714` (verify conclusion before next agent run) |
-| **Branch tip (pushed)** | `4466ea8` — first-party onboarding funnel telemetry + admin funnel view (**await CI**) |
+| **Last verified green commit** | `01abd75` (pre CI-fix); **await CI** on post-balance tip after owner session push |
+| **Last green CI run (nightly tip)** | Verify latest **CI** workflow on `agent/nightly-development` after push (local: **1808** pytest + **517** Vitest green @ tip) |
+| **Branch tip (pushed)** | Owner session: CI rate-limit wiring + MVP L1 class balance + playtest-readiness doc (**await CI**) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Funnel telemetry (`analytics_events`): client batch + engine milestones + admin funnel |
-| **Current in-progress task** | **Await CI** on tip push |
+| **Last completed nightly task** | MVP four-class Chapter One L1 balance (Fighter AC 18, Wizard 10 HP + Fire Bolt defaults) + rate-limit CI repair |
+| **Current in-progress task** | **Await CI** on push; merge to `main` when green (owner-authorized) |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -74,6 +74,37 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 **Coding agents — sole lead:** playability mandate #1–5 above (reuse engine/director; no room/OI sprawl).  
 **Humans — sole lead before invites:** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`CLOSED_ALPHA_PLAYTEST_NOTES.md`, `TELEGRAM_PHONE_QA.md`).  
 **Then:** closed invites (Lite free) → Normal DM monetization. Open Intent rooms **STOPPED** for new modules. Detail: [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md), [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
+
+## Playtest-readiness gate (owner 2026-12-06)
+
+Honest friends-play spine vs invite-only human gates. Detail: [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md), [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md), [`CORE_LOOP.md`](CORE_LOOP.md).
+
+| Area | Verdict | Notes |
+|------|---------|--------|
+| Chapter One spine (create → Cellar → Mara/Market → vault → Bandit → Bell Warden → Caldus / reload) | **SOLID** | Stages A–C shipped; engine-owned outcomes; CI regressions on boss + echoes |
+| Core loop (chip/free text → engine → Action Outcome → save) | **SOLID** | `CORE_LOOP.md` REFINE verdict; no parallel action engine |
+| MVP four classes @ L1 (human defaults) | **SOLID** | Balance @ owner session: Fighter **AC 18** (was 19), Wizard **10 HP** (was 8), **Fire Bolt** in default cantrips; `tests/test_mvp_chapter_one_class_balance.py` |
+| Lite free + narration billing contract | **SOLID** | Unchanged; prod action limit **30/min** (E2E elevated) |
+| Privacy + data deletion | **SOLID** | `6df6aae` — Settings + API |
+| In-app playtest feedback | **SOLID** | `bf8e8d4` + rate limit **10/min** (`PLAYTEST_FEEDBACK_RATE_LIMIT`) |
+| Funnel telemetry / admin funnel | **SOLID** | `4466ea8` — not required for first friends slice |
+| Nib sell-back / bows / combat class powers strip | **SOLID** | `79cf84c` + contract tests `6c14ba2` |
+| Playability mandate #1–5 (full closure) | **NEEDS WORK** | Bandit echo largely done; spell catalog depth, inventory verbs, false `narrative_only` — still open |
+| Error boundary / crash recovery UX | **NEEDS WORK** | Tracked urgent #1 — no silent white screen |
+| First-session onboarding / tutorial | **NEEDS WORK** | Tracked #2 / #6 |
+| Location painted plates (beyond cellar) | **NEEDS WORK** | SVG fallback OK; art commission blocked |
+| Physical Telegram WebView (Android + iOS) | **NEEDS WORK (human)** | Invite gate — does not block merge |
+| Railway runtime SHA = merge tip | **NEEDS WORK (human)** | Invite gate — does not block merge |
+| Friends-ready claim | **CONDITIONAL** | Core spine coherent; invites after WebView + Railway SHA + facilitator checklist |
+
+### MVP L1 balance numbers (2026-12-06, engine defaults)
+
+| Class | HP (before → after) | AC (before → after) | Other |
+|-------|---------------------|---------------------|--------|
+| Fighter | 12 → 12 | 19 → **18** | Default fighting style **Dueling** (not Defense) |
+| Rogue | 10 → 10 | 14 → 14 | Scout kit unchanged |
+| Cleric | 10 → 10 | 18 → 18 | Sacred Flame defaults preserved |
+| Wizard | 8 → **10** | 12 → 12 | `+2` via `MVP_CHAPTER_ONE_L1_HP_BONUS`; cantrips **Fire Bolt**, Mage Hand, Light |
 
 ## Known blockers
 

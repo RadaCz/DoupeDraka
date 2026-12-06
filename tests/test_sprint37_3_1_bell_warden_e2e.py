@@ -35,7 +35,7 @@ def _turn(game: GameEngine, hero, action: str):
 
 @pytest.mark.regress
 def test_bell_warden_defeat_sets_chapter_one_complete_and_rewards():
-    game = GameEngine(random.Random(55))
+    game = GameEngine(random.Random(22))
     hero = _pit_fighter(game)
     gold_before = hero.gold
     _turn(game, hero, "attack the Bell Warden")

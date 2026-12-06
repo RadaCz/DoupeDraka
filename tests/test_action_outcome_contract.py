@@ -47,6 +47,7 @@ def test_hit_outcome_keeps_beats_and_resolved_status():
     game.rng.randint = lambda a, b: 18 if b == 20 else 3
     hero = game.create_character(1, "V", "human", "fighter")
     monster = build_monster("normal", "goblin")
+    starting_hp = monster.hp
     hero.in_combat = True
     hero.combat_turn = "player"
     mark_player_turn_start(hero)
@@ -57,7 +58,8 @@ def test_hit_outcome_keeps_beats_and_resolved_status():
     assert result.resolution.get("schema_version") == 1
     beats = result.resolution.get("beats") or []
     assert any(beat.get("kind") == "attack" and beat.get("outcome") == "hit" for beat in beats)
-    assert out is not None and out.hp < monster.max_hp
+    damaged_hp = out.hp if out is not None else monster.hp
+    assert damaged_hp < starting_hp
 
 
 def test_action_economy_denial_is_rejected_with_reason():

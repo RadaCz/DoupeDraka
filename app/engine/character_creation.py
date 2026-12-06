@@ -150,6 +150,12 @@ UTILITY_SHEET_CANTRIPS: frozenset[str] = frozenset(
     }
 )
 
+WIZARD_DEFAULT_CANTRIPS = (
+    "Fire Bolt",
+    "Mage Hand",
+    "Light",
+)
+
 WIZARD_DEFAULT_SPELLBOOK = (
     "Magic Missile",
     "Shield",
@@ -298,7 +304,11 @@ def default_spell_picks(character_class: str) -> tuple[list[str], list[str]]:
             cantrips.extend(extras[: limits["cantrips"] - len(cantrips)])
         level_one = list(_spell_options(character_class, 1)[: limits["level_one_prepared"]])
     elif character_class == "wizard":
-        cantrips = list(_spell_options(character_class, 0)[: limits["cantrips"]])
+        cantrip_pool = _spell_options(character_class, 0)
+        cantrips = [spell for spell in WIZARD_DEFAULT_CANTRIPS if spell in cantrip_pool]
+        if len(cantrips) < limits["cantrips"]:
+            extras = [spell for spell in cantrip_pool if spell not in cantrips]
+            cantrips.extend(extras[: limits["cantrips"] - len(cantrips)])
         pool = _spell_options(character_class, 1)
         level_one = [spell for spell in WIZARD_DEFAULT_SPELLBOOK if spell in pool]
         if len(level_one) < limits["level_one_known"]:
@@ -320,7 +330,7 @@ def default_creation_choices(character_class: str) -> CreationChoices:
         equipment_package=DEFAULT_EQUIPMENT_PACKAGE.get(character_class, ""),
         cantrips=default_spell_picks(character_class)[0],
         level_one_spells=default_spell_picks(character_class)[1],
-        fighting_style="defense",
+        fighting_style="dueling",
         expertise_skills=skills[:2] if character_class == "rogue" else [],
         divine_domain="life" if character_class == "cleric" else "",
     )

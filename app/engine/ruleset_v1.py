@@ -10,6 +10,12 @@ MAX_MVP_LEVEL = 5
 MVP_RACES: frozenset[str] = frozenset({"human", "elf", "dwarf", "halfling"})
 MVP_CLASSES: frozenset[str] = frozenset({"fighter", "rogue", "cleric", "wizard"})
 
+# Chapter One playtest tuning (L1 defaults via standard array + default kit).
+# Wizard: +2 max HP (8→10) vs early Bell Warden / kobold swings; Fighter: default Dueling
+# style in character_creation (AC 18 chain+shield, not 19 Defense); wizard cantrips always
+# include Fire Bolt for cellar kobold range.
+MVP_CHAPTER_ONE_L1_HP_BONUS: dict[str, int] = {"wizard": 2}
+
 
 def race_mvp_playable(key: str) -> bool:
     return key in MVP_RACES

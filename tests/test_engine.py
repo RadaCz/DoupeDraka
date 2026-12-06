@@ -19,7 +19,7 @@ def test_created_fighter_has_valid_state():
     # HP = 10 + modifier(14) = 10 + 2 = 12
     # AC = chain mail 16 + shield 2 when guardian package includes shield
     # mana = 0 because fighters have no spellcasting pool
-    assert (hero.max_hp, hero.armor_class, hero.mana) == (12, 19, 0)
+    assert (hero.max_hp, hero.armor_class, hero.mana) == (12, 18, 0)
 
 
 def test_created_sorcerer_has_mana():
@@ -378,7 +378,7 @@ def test_starting_armor_keeps_martials_alive():
     fighter = GameEngine().create_character(1, "Arin", "human", "fighter")
     wizard = GameEngine().create_character(1, "Arin", "human", "wizard")
     # Chain mail + shield versus unarmored wizard (10 + dexterity).
-    assert fighter.armor_class == 19
+    assert fighter.armor_class == 18
     assert wizard.armor_class == 10 + GameEngine.modifier(wizard.abilities["dexterity"])
 
 
