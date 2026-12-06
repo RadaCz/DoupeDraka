@@ -121,3 +121,14 @@ A **read-only** hygiene / contradiction audit was delivered **2026-12-06** for R
 | **Free-text parser behavior** | AGENTS.md (Open Intent) → docs/CORE_LOOP.md → docs/DESIGN_RESEARCH.md §3 | **AGENTS.md** + existing resolvers |
 | **Art & location briefs** | docs/LOCATION_ART_BRIEFS.md → design/direction.md → docs/DOC_TRUTH_MAP.md (visual gates) | **LOCATION_ART_BRIEFS** + open image files |
 | **CI & merge process** | AGENTS.md → docs/NIGHTLY_DEVELOPMENT_STATE.md → docs/NIGHTLY_CLOUD_AGENT_SETUP.md → docs/REPO_STATUS_CURRENT.md | **AGENTS.md** process; **STATE** tip+CI facts |
+
+### Named entry docs (path check 2026-12-06)
+
+| Doc | Topic + when to read |
+|-----|----------------------|
+| challenge.log.md | **Not found** on disk under that name — locate before use (possible challenge/session log). |
+| desengine.md / DESENGINE.md | **Not found** on disk — locate before use (possible design-engine notes). |
+| [PROJECT_BRAIN.md](PROJECT_BRAIN.md) | Owner invariants / product brain summary — read for orientation; defer to STATE + code on conflicts. |
+| [README.md](README.md) | Player quickstart + Lite/Normal billing contract entry — read first for onboarding and Adventure Mana player wording. |
+| [ROADMAP.md](ROADMAP.md) | Thin current product arc + historical sprint tables — read for arc only; STATE tip+CI wins over old tables. |
+| [SRD_CC_v5.1.pdf](SRD_CC_v5.1.pdf) (stated: SoRiDescV5.1.pdf) | D&D SRD 5.1 rules reference — read when checking SRD spell/class wording; **gitignored**, present locally; engine code still wins. |
