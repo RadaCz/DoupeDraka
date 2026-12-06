@@ -56,13 +56,23 @@ _NEGATE_RE = re.compile(
     re.I,
 )
 
+# Whole utterance is only a departure verb — not "leave them" / "ignore the captive".
+_BARE_DEPARTURE_RE = re.compile(
+    r"^(?:(?:i|i'll|i will|we|please|chci)\s+)?"
+    r"(?:(?:just|jen|prostě|proste)\s+)?"
+    r"(?:leave|walk(?:\s+(?:away|on|off))?|ignore|abandon|move on|"
+    r"odejdi|odejít|odejit|jdi dál|jdi dal|nechám|necham|nech)"
+    r"(?:\s+(?:now|here|teď|ted|tady))?$",
+    re.I,
+)
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
 def classify_vault_approach(text: str) -> str | None:
-    """Return free|abandon|echo_shard|ambiguous|None."""
+    """Return free|abandon|echo_shard|confirm_depart|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -81,6 +91,9 @@ def classify_vault_approach(text: str) -> str | None:
         return "ambiguous"
     if len(hits) == 1:
         return hits[0]
+    bare = re.sub(r"[.!?…]+$", "", folded).strip()
+    if _BARE_DEPARTURE_RE.match(bare):
+        return "confirm_depart"
     if _AMBIGUOUS_RE.search(folded):
         return "ambiguous"
     return None
@@ -133,6 +146,27 @@ def vault_open_intent_proposal(
             needs_clarification=True,
             clarification_question=question,
             confidence=0.45,
+        )
+
+    if approach == "confirm_depart":
+        # Captive chips are absent until the vault hazard engages the chained figure.
+        if _ABANDON not in interactions:
+            return None
+        question = (
+            "Spoutaná postava je pořád tady. Máš na mysli nechat vězně, "
+            "nebo jen odejít, aniž bys o nich rozhodl?"
+            if cs
+            else (
+                "The chained captive is still here. Do you mean leave them, "
+                "or move on without deciding their fate?"
+            )
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.55,
         )
 
     interaction_id = id_by_approach[approach]

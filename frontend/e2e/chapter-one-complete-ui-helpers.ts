@@ -668,8 +668,14 @@ const LOCATION_BUTTON: Record<string, RegExp> = {
 };
 
 function matchLocationName(location: string): string | null {
-  for (const name of Object.keys(LOCATION_GRAPH)) {
-    if (location === name || LOCATION_BUTTON[name]!.test(location)) return name;
+  // Engine location ids are the graph keys. Match those before looser labels —
+  // shrine's /Forgotten/ would otherwise swallow "The Forgotten Crypt".
+  if (location in LOCATION_GRAPH) return location;
+  const names = Object.keys(LOCATION_GRAPH).sort(
+    (a, b) => LOCATION_BUTTON[b]!.source.length - LOCATION_BUTTON[a]!.source.length,
+  );
+  for (const name of names) {
+    if (LOCATION_BUTTON[name]!.test(location)) return name;
   }
   return null;
 }

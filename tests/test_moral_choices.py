@@ -122,3 +122,25 @@ class TestMoralChoices:
         accepted, _, _ = result
         assert accepted is True
         assert hero.xp == starting_xp + 30
+
+    def test_explicit_leave_them_abandons_captive(self):
+        _, hero = _hero_at("The Vault of Echoes")
+        result = try_moral_choice(hero, "leave them")
+        assert result is not None
+        accepted, _, changed = result
+        assert accepted is False and changed
+        assert hero.quest_flags.get("mc_abandoned_prisoner")
+        assert hero.quest_flags.get("mc_captive_seen")
+
+    def test_bare_leave_and_walk_do_not_abandon_captive(self):
+        game, hero = _hero_at("The Vault of Echoes")
+        hero.quest_flags["vault_falling_stones_triggered"] = True
+        hero.quest_flags["vault_unlocked"] = True
+        before = dict(hero.quest_flags)
+        for phrase in ("leave", "walk", "walk away", "ignore", "odejdi", "jdi dál", "nech", "move on"):
+            assert try_moral_choice(hero, phrase) is None, phrase
+            result, _monster = game.resolve_action(hero, phrase, None)
+            assert result.state_changed is False, phrase
+        assert hero.quest_flags == before
+        assert not hero.quest_flags.get("mc_abandoned_prisoner")
+        assert not hero.quest_flags.get("mc_captive_seen")

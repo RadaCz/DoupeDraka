@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import pytest
 
+from app.director.interpret import interpret_player_text
 from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
 from app.director.vault_open_intent import classify_vault_approach, vault_open_intent_proposal
 from app.engine.models import CharacterState
+from app.engine.moral_choices import try_moral_choice
 from app.engine.service import GameEngine
+from app.settings import get_settings
 
 VAULT = "The Vault of Echoes"
 
@@ -33,6 +36,13 @@ def _hero_at_vault(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("Nechám vězně a jdu dál.", "abandon"),
         ("Leave them and move on.", "abandon"),
         ("Ignore the captive.", "abandon"),
+        ("leave", "confirm_depart"),
+        ("walk", "confirm_depart"),
+        ("walk away", "confirm_depart"),
+        ("I'll just leave.", "confirm_depart"),
+        ("odejdi", "confirm_depart"),
+        ("jdi dál", "confirm_depart"),
+        ("nech", "confirm_depart"),
         ("Přiložím útržek echa ke zvonům.", "echo_shard"),
         ("Use the echo shard on the bells.", "echo_shard"),
         ("Hold the shard against the hanging bells.", "echo_shard"),
@@ -83,6 +93,73 @@ def test_free_before_hazard_clarifies_without_mutation():
     assert proposal.interaction_id is None
     assert hero.quest_flags == before
     assert game is not None
+
+
+def test_bare_leave_after_hazard_clarifies_without_abandon():
+    game, hero = _hero_at_vault(vault_falling_stones_triggered=True)
+    before = dict(hero.quest_flags)
+    pkg = build_scene_package(hero)
+    assert "vault.abandon_prisoner" in {row["interaction_id"] for row in pkg["interactions"]}
+
+    en = vault_open_intent_proposal("leave", pkg, language="en")
+    assert en is not None
+    assert en.needs_clarification is True
+    assert en.interaction_id is None
+    assert "leave them" in (en.clarification_question or "").casefold()
+
+    cs = vault_open_intent_proposal("odejdi", pkg, language="cs")
+    assert cs is not None
+    assert cs.needs_clarification is True
+    assert "vězn" in (cs.clarification_question or "").casefold()
+
+    walk = lite_interpret("walk away", pkg, language="en")
+    assert walk is not None
+    assert walk.needs_clarification is True
+    assert walk.interaction_id is None
+    assert hero.quest_flags == before
+    assert try_moral_choice(hero, "walk away") is None
+    assert game is not None
+
+
+def test_bare_leave_before_captive_surfaces_does_not_abandon():
+    _, hero = _hero_at_vault()
+    before = dict(hero.quest_flags)
+    pkg = build_scene_package(hero)
+    assert "vault.abandon_prisoner" not in {row["interaction_id"] for row in pkg["interactions"]}
+    assert vault_open_intent_proposal("leave", pkg, language="en") is None
+    assert vault_open_intent_proposal("walk", pkg, language="cs") is None
+    assert try_moral_choice(hero, "leave") is None
+    assert try_moral_choice(hero, "jdi dál") is None
+    assert hero.quest_flags == before
+
+
+def test_explicit_abandon_before_hazard_clarifies_without_mutation():
+    _, hero = _hero_at_vault()
+    before = dict(hero.quest_flags)
+    pkg = build_scene_package(hero)
+    proposal = vault_open_intent_proposal("Leave them and move on.", pkg, language="en")
+    assert proposal is not None
+    assert proposal.needs_clarification is True
+    assert proposal.interaction_id is None
+    assert hero.quest_flags == before
+    assert not hero.quest_flags.get("mc_abandoned_prisoner")
+
+
+@pytest.mark.asyncio
+async def test_interpret_bare_leave_is_clarification_without_flag():
+    _, hero = _hero_at_vault(vault_falling_stones_triggered=True)
+    before = dict(hero.quest_flags)
+    result = await interpret_player_text(
+        "leave",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+    assert result.kind == "clarification"
+    assert "captive" in result.player_message.casefold()
+    assert hero.quest_flags == before
+    assert not hero.quest_flags.get("mc_abandoned_prisoner")
 
 
 def test_ambiguous_vault_intent_asks_without_mutation():

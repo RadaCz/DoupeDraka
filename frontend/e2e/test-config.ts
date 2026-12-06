@@ -44,4 +44,5 @@ export const E2E_TELEGRAM_ID = {
   alphaChapterUiStageB: 780_400_000,
   alphaChapterUiStageC: 780_500_000,
   vaultCaptivePitUi: 780_600_000,
+  chapterOneSpine: 780_700_000,
 } as const;

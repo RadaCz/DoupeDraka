@@ -1,3 +1,10 @@
+## 2026-12-06 — Captive bare leave asks first; Chapter One spine E2E
+
+- Bare vault `leave` / `walk` / `ignore` (CS and EN) no longer sets `mc_abandoned_prisoner`. After the chained figure is in play, vault Open Intent asks a confirmation and does not mutate flags. Explicit "leave them" still abandons. Altar bare `leave` is unchanged.
+- One Playwright session: crypt sarcophagus, bare-leave clarification, free-captive chip, Bell Warden on the combat deck, Caldus journal echo of the freed scribe, reload keeps the flags. API fixture reaches the healed vault; the spine beats are player UI.
+- Proof: `tests/test_moral_choices.py`, `tests/test_open_intent_vault.py`, `tests/test_e2e_runner_phase_timeouts.py`; `npm run test:e2e -- --project=e2e-smoke e2e/chapter-one-spine-ui.spec.ts --retries=0` (1 passed, ~48s).
+- Tip CI pending after push. Playwright ≠ Telegram WebView.
+
 ## 2026-12-06 — Vault captive → Pit UI continuity (Stream 1)
 
 - **Hybrid note:** Heroes3 / hybrid remains **ACTIVE evaluate-only** (CANONICAL §6 @ `cf84805`); this vault slice did not implement hybrid UI.

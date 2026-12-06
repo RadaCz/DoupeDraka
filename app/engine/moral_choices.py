@@ -105,10 +105,34 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
         prompt=(
             "A hooded figure is chained to the vault wall — not a monster, not dead. "
             "Free them ('free the prisoner' / 'break the chains') "
-            "or leave them ('leave them' / 'move on')."
+            "or leave them ('leave them' / 'ignore the captive'). "
+            "A bare 'leave' or 'walk' does not decide — it asks you to confirm."
         ),
         accept_keywords=("free", "release", "break", "open", "osvoboď", "rozbij", "otevri"),
-        decline_keywords=("leave", "ignore", "walk", "nech", "jdi dal", "odejdi"),
+        # Phrase-level only. Bare leave/walk/ignore used to set mc_abandoned_prisoner
+        # before the chained figure was clearly the target. Free text asks first
+        # (vault Open Intent confirm_depart). Altar bare "leave" is unchanged.
+        decline_keywords=(
+            "leave them",
+            "leave the prisoner",
+            "leave the captive",
+            "ignore the captive",
+            "ignore the prisoner",
+            "ignore them",
+            "abandon the prisoner",
+            "abandon the captive",
+            "walk away from the prisoner",
+            "walk away from the captive",
+            "nech je",
+            "nech ho",
+            "nech ji",
+            "nech vězně",
+            "nech vezne",
+            "nechám vězně",
+            "necham vezne",
+            "odejdi od vězně",
+            "odejdi od vezne",
+        ),
         accept_flag="mc_freed_prisoner",
         accept_reward_xp=30,
         accept_message=(
