@@ -1294,6 +1294,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")
         facts.extend(vault_approach_prep_facts(character))
+        if (
+            flags.get("vault_unlocked")
+            and flags.get("vault_first_descent_story_awarded")
+            and character.level >= 3
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "You are strong enough — the Bell Warden's Pit waits through the sealed descent."
+            )
     from app.engine.combat_continuity import post_combat_description_fact
 
     post_combat = post_combat_description_fact(character)

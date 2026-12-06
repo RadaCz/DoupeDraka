@@ -42,4 +42,5 @@ export const E2E_TELEGRAM_ID = {
   riverOpenIntent: 780_200_000,
   alphaChapterUi: 780_300_000,
   alphaChapterUiStageB: 780_400_000,
+  alphaChapterUiStageC: 780_500_000,
 } as const;

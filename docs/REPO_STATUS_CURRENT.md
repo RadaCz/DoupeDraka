@@ -9,8 +9,8 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
 | **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
-| **Last remote CI green (nightly tip)** | [#47636233942](https://github.com/RadaCz/DoupeDraka/actions/runs/47636233942) @ `64a5341` — Stage A verified; Stage B tip CI pending after push |
-| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — **Alpha Stage B shipping** (Market/NPC/moral → vault); Open Intent room expansion **stopped** |
+| **Last remote CI green (nightly tip)** | [#47637680244](https://github.com/RadaCz/DoupeDraka/actions/runs/47637680244) @ `e048319` — Stage B verified; Stage C tip CI pending after push |
+| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — **Alpha Stage C shipping** (Vault → Warden → Caldus ending); Open Intent room expansion **stopped** |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |

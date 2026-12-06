@@ -529,6 +529,19 @@ export function scorePlayChip(
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
+  // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
+  if (
+    flags.chapter_one_complete
+    && !flags.caldus_warden_victory_reported
+    && (
+      key === 'shrine.report_warden_victory'
+      || key === 'caldus-warden-report'
+      || /talk to caldus about the bell warden|tell caldus.*(warden|fell)/i.test(action)
+    )
+  ) {
+    return 970;
+  }
+
   // Active quest verbs — must beat Survey/Inspect/travel-exit clutter after the cap.
   if (/return the (shrine )?bell|vratit zvon/.test(action)) return 960;
   if (/ask nib about the (shrine )?bell|zeptat se niba o zvon/.test(action) && !flags.bell_acquired) {

@@ -432,6 +432,7 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
 
   state = await fetchCharacterState(request, token, characterId);
   // Prefer an on-site short rest before forcing a hub trek (real product path).
+  // Exact labels only — loose /Rest|Recover/ can match the wrong chip and hang the stream waiter.
   if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
     const shortRestChip = page.locator('.suggested-actions-row button').filter({
       hasText: /^Short rest$|^Krátký odpočinek$|^Kratky odpocinek$/i,
@@ -450,11 +451,14 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
   }
 
   if ((state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
-    const restChip = page.locator('.suggested-actions-row button').filter({
-      hasText: /Long rest|Rest|Recover|Odpoc|Odpoč|sílu|Dlouh/i,
+    const longRestChip = page.locator('.suggested-actions-row button').filter({
+      hasText: /^Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$/i,
     });
-    if (await restChip.first().isVisible().catch(() => false)) {
-      await clickChipFast(page, /Long rest|Rest|Recover|Odpoc|Odpoč|sílu|Dlouh/i);
+    if (await longRestChip.first().isVisible().catch(() => false)) {
+      await clickChipFast(
+        page,
+        /^Long rest$|^Dlouhý odpočinek$|^Dlouhy odpocinek$|^Recover your strength$|^Naber s[ií]ly$/i,
+      );
     } else {
       await submitAdventureAction(page, 'rest');
     }

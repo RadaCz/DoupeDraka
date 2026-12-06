@@ -1285,6 +1285,12 @@ const cs: Record<string, string> = {
     'Nibův stánek možná ví, kam zmizela ukradená chrámová mosaz — zeptej se ho na chrámový zvon.',
   "The Vault of Echoes stands open through the Sunken Corridor — prepare before the Bell Warden's Pit.":
     'Komnata ozvěn je otevřená přes Potopenou chodbu — připrav se, než vstoupíš do Jámy Strážce zvonu.',
+  "You are strong enough — the Bell Warden's Pit waits through the sealed descent.":
+    'Jsi dost silný — Jáma Strážce zvonu čeká za zapečetěným sestupem.',
+  'The Bell Warden\'s silence marks the end of this chapter.':
+    'Ticho Strážce zvonu uzavírá tuhle kapitolu.',
+  'Caldus waits to hear how the Bell Warden fell — and what still stirs below.':
+    'Caldus čeká, až uslyší, jak Strážce zvonu padl — a co ještě víří v hlubinách.',
   'The sealed route to the Vault of Echoes is open.':
     'Zapečetěná cesta do Komnaty ozvěn je otevřená.',
   'You defeated the Bell Warden and ended the echo-threat for now.':

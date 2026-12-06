@@ -65,6 +65,8 @@ const DEDICATED_SPECS = {
   alphaChapterUiStageCellar: 'e2e/alpha-chapter-ui-stage-cellar.spec.ts',
   /** Alpha 1.0 Stage B — Market NPCs + altar moral → vault unlock. */
   alphaChapterUiStageMarket: 'e2e/alpha-chapter-ui-stage-market.spec.ts',
+  /** Alpha 1.0 Stage C — Vault → Bell Warden → chapter complete + Caldus ending. */
+  alphaChapterUiStageFinale: 'e2e/alpha-chapter-ui-stage-finale.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -110,6 +112,8 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
+  [DEDICATED_SPECS.alphaChapterUiStageFinale]:
+    CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
   [DEDICATED_SPECS.riverOpenIntent]: 240_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
@@ -170,6 +174,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageMarket],
+  ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageFinale],
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],

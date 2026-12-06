@@ -1,3 +1,23 @@
+## 2026-12-06 — Alpha Stage C: Vault → Bell Warden → Caldus ending
+
+### Gate
+- Tip `e048319` CI [#47637680244](https://github.com/RadaCz/DoupeDraka/actions/runs/47637680244) — **all 10 jobs success**. Stage B **DONE**.
+
+### Player value (shipping)
+- Continuous Mini App finale: bell quest → mid-reload → bandit refuse → Caldus ledger → vault descent → Bell Warden → chapter complete → reload → report to Caldus.
+- Product fixes: post-victory shrine no longer buries Caldus report under altar chips; rest recovery no longer matches the wrong chip and hangs.
+- Vault Scene Context guides Pit when level 3 after descent.
+- Closed playtest notes drafted.
+
+### Proof
+- `frontend/e2e/alpha-chapter-ui-stage-finale.spec.ts` — local PASS ~80s
+- `tests/test_alpha_stage_c_vault_finale_facts.py` + aftermath altar-gate assert
+- Screenshots `docs/pr-screenshots/alpha-chapter-ui/alpha-finale-*.png` @ 320/375/430
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After Stage C tip CI green → treat Alpha Mini App path as CI-verified; human WebView + Railway SHA before invites.
+
 ## 2026-12-06 — Alpha Stage B: Market NPCs + altar moral → vault unlock
 
 ### Gate
