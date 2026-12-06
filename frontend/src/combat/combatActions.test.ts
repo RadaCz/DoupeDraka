@@ -163,6 +163,14 @@ describe('combatActions', () => {
     const deck = buildCombatActionDeck(rogue, spells, t);
     expect(deck.classPowerActions.some(a => a.id === 'hide' && a.economySlot === 'bonus')).toBe(true);
     expect(deck.classPowerActions.some(a => a.id === 'cunning_dash')).toBe(false);
+    const afterAction = buildCombatActionDeck(
+      { ...rogue, combat_flags: { action_used: true, bonus_action_used: false } },
+      spells,
+      t,
+    );
+    const hide = afterAction.classPowerActions.find(a => a.id === 'hide');
+    expect(hide?.economySlot).toBe('bonus');
+    expect(hide?.disabled).toBe(false);
   });
 
   it('builds combat deck with tactics and potion panel', () => {

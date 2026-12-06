@@ -106,7 +106,9 @@ def has_legitimate_bonus_action(character: CharacterState) -> bool:
         return False
     if character.character_class == "fighter" and character.second_wind_available:
         return True
-    if character.character_class == "rogue" and character.level >= 2:
+    # L1 Hide is the bonus-action Sneak Attack setup; L2+ adds Cunning Action.
+    # Both must keep the turn open after the action is spent.
+    if character.character_class == "rogue":
         return True
     spells = {s.casefold() for s in character.prepared_spells + character.known_spells}
     slots = character.spell_slots

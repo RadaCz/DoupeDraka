@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | Product green @ `d2cb9f7` ([#47700875887](https://github.com/RadaCz/DoupeDraka/actions/runs/47700875887)); hybrid combat **ACTIVE evaluate-only** @ `cf84805` (CANONICAL §6) |
-| **Last green CI run (nightly tip)** | **GREEN** @ `d2cb9f7`; later tips (Nib stack / four-class) + this tip await CI |
-| **Branch tip (pushed)** | *(this commit)* — Vault captive free/abandon → Pit Mini App UI continuity + reload |
+| **Last verified green commit** | **GREEN** @ `d153c94` ([#47703238040](https://github.com/RadaCz/DoupeDraka/actions/runs/47703238040)) — includes XP multi-threshold flush. Prior red @ `9b6cbbf` was the stale one-level XP assertion. Hybrid combat **ACTIVE evaluate-only** @ `cf84805` |
+| **Last green CI run (nightly tip)** | **GREEN** @ `d153c94` ([#47703238040](https://github.com/RadaCz/DoupeDraka/actions/runs/47703238040)) |
+| **Branch tip (pushed)** | *(this commit)* — L1 rogue attack then Hide stays on the player turn |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Vault captive → Pit UI playpass (existing `mc_freed_prisoner` / `mc_abandoned_prisoner` only; **no** hybrid combat) |
-| **Current in-progress task** | **Await CI** on vault captive Pit UI tip |
+| **Last completed nightly task** | L1 Hide remains available after the action is spent (engine turn check + combat deck) |
+| **Current in-progress task** | **Await CI** on L1 Hide turn-hold. Uncommitted sibling WIP (captive bare-leave clarification + Ch1 spine E2E; incomplete Sanctuary spell) — do not clobber |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -54,9 +54,10 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 6. Caldus’s Warden report + Scene Context echo altar / bandit / captive / ledger-hush path (CI green @ `7b24bb9`).
 7. Mara corridor coda after chapter complete — Warden/waterway/captive path (CI green @ `99beb52`).
 8. Captive fate readable before the Pit (atmosphere + ScenePackage) — CI green @ `f8d0c3b`.
-9. Nib post-chapter talk/Scene Context echoes ledger hush/discount + captive/bandit path — CI green @ `ef8fa56`; **stacking fix** (prisoner ≠ bandit axes) awaiting tip CI.
-10. Bandit Camp after chapter complete still echoes help/refuse + ledger trail — CI green @ `2baae73`.
-11. Vault free vs abandon changes Pit Scene Context in Mini App UI; reload keeps consequence — local E2E green (tip CI pending).
+9. Nib post-chapter talk/Scene Context echoes ledger hush/discount + captive/bandit path — stacking (prisoner ≠ bandit axes) CI green @ `d153c94`.
+10. Bandit Camp after chapter complete still echoes help/refuse + ledger trail — CI green @ `2baae73` (still in `d153c94`).
+11. Vault free vs abandon changes Pit Scene Context in Mini App UI; reload keeps consequence — CI green @ `d153c94`.
+12. Level-1 rogue can attack and still Hide before the enemy acts; the combat deck keeps Hide enabled. Local engine + Vitest green; tip CI pending.
 
 **Owner hybrid status (2026-12-06):** Heroes3 / hybrid combat is **ACTIVE as a design evaluation direction** (restored @ `cf84805`; prior REJECTED mark removed). Evaluate engage-vs-shoot clarity on the existing battlefield track — **not** a second combat engine; **no UI implementation yet**.
 

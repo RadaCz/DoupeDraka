@@ -154,6 +154,30 @@ def test_attack_then_second_wind_same_player_round():
     assert should_advance_enemy_after_player_activity(fighter)
 
 
+def test_rogue_l1_attack_then_hide_same_round():
+    """L1 Hide is a bonus action. Spending the action must not skip it."""
+    game = GameEngine(random.Random(3))
+    rogue = create_hero("rogue", dexterity=16)
+    assert rogue.level == 1
+    rogue.hp = 40
+    rogue.max_hp = 40
+    monster = _player_combat(rogue, _durable_monster())
+    game.rng.randint = lambda _low, high: min(12, high)
+    assert has_legitimate_bonus_action(rogue)
+    attack, _ = game.resolve_action(rogue, "attack Goblin", monster)
+    assert attack.state_changed
+    assert rogue.combat_turn == "player"
+    assert rogue.combat_round == 1
+    assert rogue.combat_flags.get("action_used")
+    assert not rogue.combat_flags.get("bonus_action_used")
+    assert not should_advance_enemy_after_player_activity(rogue)
+    hide, _ = game.resolve_action(rogue, "hide", monster)
+    assert hide.state_changed
+    assert any(line.startswith("Hide") for line in hide.events)
+    assert rogue.combat_round == 2
+    assert rogue.combat_turn == "player"
+
+
 def test_rogue_hide_then_attack_same_round():
     game = GameEngine(random.Random(3))
     rogue = create_hero("rogue", dexterity=16)
