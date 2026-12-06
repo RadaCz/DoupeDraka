@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | (pending tip CI after Cellar scene-dominant stub-kill push) |
-| **Last green CI run (nightly tip)** | Pre-merge tip green on push/PR @ `5be9a50`; Stage C harness green on regression @ `a46ce35` |
+| **Last verified green commit** | `07cdf2d` — tip before PR #51 merge (10/10) |
+| **Last green CI run (nightly tip)** | [#47667480855](https://github.com/RadaCz/DoupeDraka/actions/runs/47667480855) — `success` @ `07cdf2d` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Complete RPG Experience #1 WIP: kill short-phone 52px illustration stubs; keep plate ≥100px above sticky composer |
-| **Current in-progress task** | Tip CI → merge nightly→main (release blocker + Cellar scene-dominant) |
-| **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
+| **Last completed nightly task** | Complete RPG Experience #1: Cellar scene-dominant + CI repairs → merged PR #51 |
+| **Current in-progress task** | None — tip/main green; next: human WebView + Railway, or next Complete Experience (NPC consequence depth) |
+| **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
 
@@ -19,11 +19,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 1. **STOP** new game systems, locations, Open Intent modules, parallel infra.
 2. Goal: get **existing** Chapter One safely in front of first real players.
-3. PR #50 merged to **`main` as `b3ba284`**. Merge CI **RED** (e2e regression). Agent work remains on `agent/nightly-development` only (no auto-merge / deploy).
+3. PR #51 merged to **`main` as `b1f8fe8`**. Agent work remains on `agent/nightly-development` only (no auto-deploy).
 
-### What a player can do now (Mini App, CI-verified on pre-merge tip)
+### What a player can do now (Mini App, CI-verified)
 
-1. Create a hero → Whispering Cellar free-text (Stage A).
+1. Create a hero → Whispering Cellar free-text (Stage A) with **scene-dominant** world plate (≥100px short phones).
 2. Mara → Caldus → altar respect → Market Nib + pilgrim favor → vault unlock (Stage B).
 3. Bandit refuse → ledger → vault descent → Bell Warden → chapter complete → reload → tell Caldus (Stage C).
 4. On Overview at 0 HP: clear setback banner + Continue to revive (not “chapter over”).
@@ -33,23 +33,21 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Layer | Status |
 |-------|--------|
-| **`origin/main` HEAD** | `b3ba284` — Merge PR #50 (Closed Alpha RC table-feel + docs + Play UX) |
-| **Merge-commit CI @ `b3ba284`** | **RED** — [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **9/10**; only `e2e (regression)` failed |
-| **Failure detail** | Rest hang fixed through `4b69e38`; Stage C then died on Bell Warden (~64 rounds, MVP respawn, no `chapter_one_complete`) because UI combat ended turn at low HP without Second Wind / Action Surge [#47662421989](https://github.com/RadaCz/DoupeDraka/actions/runs/47662421989) |
-| **Pre-merge tip @ `5be9a50`** | **GREEN** 10/10 (push + PR CI) |
-| **Repair on nightly** | Stage C combat harness green on tip `a46ce35` regression; responsive follow-up: scene-dominant worldShare + short-phone plate (not 40px stub) |
-| Physical Telegram WebView | **NOT TESTED** — checklist ready in `CLOSED_ALPHA_PLAYTEST_NOTES.md` + `TELEGRAM_PHONE_QA.md` |
-| Railway runtime SHA | **NOT VERIFIED** — do not claim equals `b3ba284` / tip |
-| Closed human playtest | Notes + [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md); invites **BLOCKED** while merge regression is RED + WebView/Railway open |
+| **`origin/main` HEAD** | `b1f8fe8` — Merge PR #51 (Complete RPG Experience #1 + CI repairs) |
+| **Merge-commit CI @ `b1f8fe8` / tip `07cdf2d`** | **GREEN** — [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) all **10** jobs |
+| Nightly tip CI @ `07cdf2d` | **GREEN** — [#47667480855](https://github.com/RadaCz/DoupeDraka/actions/runs/47667480855) |
+| Cellar scene-dominant screenshots | `docs/pr-screenshots/play-composition/` |
+| Physical Telegram WebView | **NOT TESTED** |
+| Railway runtime SHA | **NOT VERIFIED** — confirm equals `b1f8fe8` / tip before invites |
+| Closed human playtest | Invites **CONDITIONAL** on WebView + Railway SHA |
 
 ## Canonical product order
 
-**Sole lead:** Friends-ready Closed Alpha RC — Android+iOS WebView + Railway SHA confirm (+ feel blockers) → invites → Normal monetization. Open Intent rooms **STOPPED**. No new locations/systems. Stages A–C Mini App **DONE** on `main` product path; **merge CI must be green** before invites. See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
+**Sole lead:** Friends-ready Closed Alpha RC — Android+iOS WebView + Railway SHA confirm (+ feel blockers) → invites → Normal monetization. Open Intent rooms **STOPPED**. See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
 
 ## Known blockers
 
 | Blocker | Impact | Owner |
 |---------|--------|-------|
-| **`main` merge CI RED @ `b3ba284`** | Release blocker — Stage C regression | Nightly repair tip → human merge |
 | Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha | Human |
 | Railway runtime SHA unverified | Confirm build players receive matches `main` | Human |

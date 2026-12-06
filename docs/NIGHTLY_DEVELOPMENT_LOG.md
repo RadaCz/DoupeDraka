@@ -45,6 +45,14 @@
 - Focused Vitest: `resolutionStakes`, `clarifyOptions`, `sceneContextModel`. Awaiting tip CI after push.
 - Human blockers unchanged: Telegram WebView + Railway SHA.
 
+## 2026-12-06 — PR #51 merged: Complete RPG Experience #1 + CI repairs
+
+- Merged to `main` as `b1f8fe8`; merge CI [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) **10/10 GREEN**.
+- Tip `07cdf2d` green [#47667480855](https://github.com/RadaCz/DoupeDraka/actions/runs/47667480855).
+- Player: Cellar first viewport scene-dominant (plate ≥100px, no stub cascade); Stage C/rest CI blockers fixed.
+- Next XP: cross-NPC consequence that changes dialogue/offers (still campaign_facts) — after human WebView/Railway if inviting friends first.
+- Still SVG vs painted target; WebView/Railway unverified.
+
 ## 2026-12-06 — Complete RPG Experience #1: Cellar scene-dominant (stub kill)
 
 ### Player beat
