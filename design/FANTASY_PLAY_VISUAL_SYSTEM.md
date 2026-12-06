@@ -10,18 +10,18 @@ Active product theme remains Telegram-dark (`frontend/src/styles/theme-dark.css`
 3. **Type pairing** — display/location: Literata (`--font-journal` / `--fantasy-display`); UI chrome: Manrope (`--font-ui`); vitals/numbers: DM Mono tabular.
 4. **HP / risk hierarchy** — crimson HP bar first in the hero row; risks in Scene Context use warning accent; objective uses gold; facts stay muted ink.
 
-## First Play-screen slice (375px primary; 320–430 verified)
+## Complete Play composition (Hra reference)
 
-Scope of this vertical slice (Adventure / Hra only):
+Hierarchy (one world stage — no dashboard card stack):
 
-- Hero row: monogram + name / class·level + HP bar + location badge (live character + ScenePackage location)
-- Scene illustration band: CSS atmosphere keyed by location (no stock art, no text baked into images)
-- Atmospheric story prose unchanged in data binding; serif weight/contrast raised
-- Scene Context parchment card: place → threat → objective hierarchy
-- Composer field + suggested action chips in dark metal + gold accents
-- Bottom nav gold active state while Play is active (nav IA unchanged)
+1. Hero HUD — monogram + name / class·level + HP (+ AC); **no** location badge
+2. **World** — single location title + painted/SVG plate with soft edge fade into the shell
+3. **Situation** — focal object/NPC, risk, objective from ScenePackage (not a parchment “Scene” card)
+4. **Dungeon Master** — real journal beats only; empty first visit hides the peek (no coaching placeholders)
+5. Composer — short `Co uděláš?` / `What will you do?` + contextual chips
+6. Bottom nav — Přehled / Hra / Postava / Více; visually quiet
 
-Out of scope for this slice: Combat/Character redesign, new binary location art, bottom-nav IA change to five tabs, billing/Lite.
+Out of scope: Combat/Character redesign, new binary location art for other rooms, bottom-nav IA change to five tabs, billing/Lite.
 
 ## P2-2 Combat + Character restyle (same tokens)
 

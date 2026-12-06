@@ -194,15 +194,13 @@ export function PlaySceneIllustration({
         </>
       )}
       <div className="play-scene-illustration-vignette" aria-hidden="true" />
-      <div className="play-scene-illustration-copy">
-        {atmosphere ? (
+      {atmosphere ? (
+        <div className="play-scene-illustration-copy">
           <p className="play-scene-illustration-atmosphere" data-testid="play-scene-atmosphere">
             {atmosphere}
           </p>
-        ) : (
-          <p className="play-scene-illustration-caption">{place}</p>
-        )}
-      </div>
+        </div>
+      ) : null}
     </div>
   );
 }

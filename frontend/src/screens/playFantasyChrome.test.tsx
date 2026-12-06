@@ -82,23 +82,53 @@ describe('Fantasy Play chrome hierarchy', () => {
 
     expect(screen.getByTestId('play-hero-name')).toHaveTextContent('Chulimanga');
     expect(screen.getByTestId('play-hero-hp')).toHaveTextContent(/18\s*\/\s*22/);
-    const location = screen.getByRole('heading', { level: 1 });
+    const location = screen.getByTestId('play-world-location');
     expect(location).toHaveTextContent(/Šeptající sklep|Whispering Cellar/i);
-    expect(location).toHaveClass('play-location-badge');
+    expect(location).not.toHaveClass('play-location-badge');
+    expect(screen.getByTestId('play-world-stage')).toBeInTheDocument();
     expect(screen.getByTestId('play-scene-illustration')).toHaveAttribute(
       'data-location',
       'The Whispering Cellar',
     );
     const scene = screen.getByTestId('adventure-scene-context');
-    expect(scene).toHaveClass('adventure-scene-parchment');
+    expect(scene).toHaveClass('play-situation');
     expect(scene).toHaveTextContent(/Kamenná deska|Stone panel/i);
     expect(scene).toHaveTextContent(/Noise may draw|hluk|hroz/i);
-    expect(
-      screen.getByPlaceholderText(/Co uděláš\? Popiš to vlastními slovy|What will you do\? Describe it in your own words/i),
-    ).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Co uděláš\?|What will you do\?/i)).toBeInTheDocument();
     expect(screen.getByTestId('play-scene-illustration')).toHaveAttribute('data-scene-kind', 'cellar');
     expect(screen.getByTestId('play-scene-atmosphere')).toBeInTheDocument();
     expect(screen.getByTestId('play-story-peek')).toBeInTheDocument();
     expect(document.querySelector('[data-play-composition="scene-dominant"]')).toBeTruthy();
+    expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
+  });
+
+  it('hides empty DM coaching on first Cellar visit', () => {
+    const character = characterStub({
+      id: '2',
+      name: 'Novice',
+      character_class: 'fighter',
+      level: 1,
+      hp: 12,
+      max_hp: 12,
+      location: 'The Whispering Cellar',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: cellarPkg(),
+    });
+    const props: PlayScreenProps = {
+      character,
+      events: [],
+      spells: [],
+      locations: [],
+      busy: false,
+      error: null,
+      narrationStatus: null,
+      onAction: vi.fn(),
+      onOpenSheet: vi.fn(),
+    };
+    renderCs(<AdventureScreen {...props} />);
+    expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
+    expect(screen.queryByTestId('play-story-peek')).toBeNull();
+    expect(screen.getByTestId('play-world-location')).toBeInTheDocument();
+    expect(screen.getByTestId('adventure-scene-context')).toBeInTheDocument();
   });
 });

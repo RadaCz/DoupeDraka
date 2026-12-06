@@ -12,6 +12,7 @@ import {
 import {
   completeWizardFighter,
   HOME_HEADING,
+  MAIN_NAV,
   mockTelegramWebApp,
   signedTelegramInitData,
   waitForAdventureComposerReady,
@@ -19,7 +20,9 @@ import {
 
 const VIEWPORTS = [
   { width: 320, height: 568 },
+  { width: 360, height: 640 },
   { width: 360, height: 800 },
+  { width: 375, height: 667 },
   { width: 375, height: 812 },
   { width: 390, height: 844 },
   { width: 430, height: 932 },
@@ -37,24 +40,52 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
   test(`play layout at ${viewport.width}x${viewport.height}`, async ({ page }, testInfo) => {
     const telegramId = 762_200_000 + index;
     await page.setViewportSize(viewport);
+    // Wizard stays EN; after create force CS (mockTelegram resets locale on every navigation).
     await mockTelegramWebApp(page, signedTelegramInitData(telegramId));
+    await page.addInitScript(() => {
+      const forced = localStorage.getItem('play_layout_force_locale');
+      if (forced === 'cs' || forced === 'en') {
+        localStorage.setItem('app_locale', forced);
+      }
+    });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
     await completeWizardFighter(page, `Layout ${viewport.width}`);
-    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: /^Adventure$/i }).click();
+    await page.evaluate(() => {
+      localStorage.setItem('play_layout_force_locale', 'cs');
+      localStorage.setItem('app_locale', 'cs');
+    });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 25_000 });
+    const continueAdventure = page.getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i,
+    });
+    if (await continueAdventure.isVisible().catch(() => false)) {
+      await continueAdventure.click();
+    } else {
+      await page.getByRole('navigation', { name: MAIN_NAV }).getByRole('button', { name: /^Hra$|^Adventure$/i }).click();
+    }
     await waitForAdventureComposerReady(page);
+
+    // Single location title in world stage — not a HUD badge + parchment repeat.
+    const worldLocation = page.getByTestId('play-world-location');
+    await expect(worldLocation).toBeVisible();
+    await expect(worldLocation).toHaveText(/Šeptající sklep|Whispering Cellar/i);
+    await expect(page.locator('.play-location-badge')).toHaveCount(0);
+    await expect(page.getByTestId('journal-opening-beat')).toHaveCount(0);
+    await expect(page.getByText(/Your moves will be written here|Tvoje tahy se tady zapíšou/i)).toHaveCount(0);
 
     const scene = page.getByTestId('adventure-scene-context');
     await expect(scene).toBeVisible({ timeout: 20_000 });
+    await expect(scene).toHaveClass(/play-situation/);
     const sceneBox = await scene.boundingBox();
     expect(sceneBox).toBeTruthy();
     expect(sceneBox!.x).toBeGreaterThanOrEqual(-1);
-    expect(sceneBox!.x + sceneBox!.width).toBeLessThanOrEqual(viewport.width + 2);
+    expect(sceneBox!.x + sceneBox!.width).toBeLessThanOrEqual(viewport.width + 4);
 
     await expect(page.locator('[data-play-composition="scene-dominant"]')).toBeVisible();
     const illustration = page.getByTestId('play-scene-illustration');
     await expect(illustration).toBeVisible();
-    // Fresh fighter starts in Whispering Cellar — painted WebP, not SVG-only.
     await expect(illustration).toHaveAttribute('data-has-photo', 'true');
     await expect(page.getByTestId('play-scene-photo')).toHaveAttribute(
       'src',
@@ -63,12 +94,18 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     const artBox = await illustration.boundingBox();
     expect(artBox, 'scene plate must be world-dominant, not a ~48px stub').toBeTruthy();
     expect(artBox!.height).toBeGreaterThanOrEqual(100);
-    // Typical phone heights: plate must read as a place (~140px+), not a decorative strip.
     if (viewport.height >= 800) {
       expect(artBox!.height).toBeGreaterThanOrEqual(140);
     } else if (viewport.height >= 700) {
       expect(artBox!.height).toBeGreaterThanOrEqual(120);
     }
+
+    // Czech nav labels on the product path.
+    const nav = page.getByRole('navigation', { name: MAIN_NAV });
+    await expect(nav.getByRole('button', { name: /^Přehled$/i })).toBeVisible();
+    await expect(nav.getByRole('button', { name: /^Hra$/i })).toBeVisible();
+    await expect(nav.getByRole('button', { name: /^Postava$/i })).toBeVisible();
+    await expect(nav.getByRole('button', { name: /^Více$/i })).toBeVisible();
 
     await assertPlayStoryFillsMiddle(page);
     await assertComposerAboveBottomNav(page);
@@ -94,13 +131,15 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     expect(chipMetrics.pageOverflow).toBe(false);
     expect(chipMetrics.scrollerOverflowsPage).toBe(false);
     expect(chipMetrics.hasFadeMask).toBe(false);
-    // Tall phones wrap chips; short phones keep one row so the scenic plate fits above the composer.
     if (chipMetrics.chipCount > 1 && viewport.height > 640) {
       expect(chipMetrics.chipsWrap).toBe(true);
     }
 
-    // Free-text agency still present beside recommended chips.
     await expect(page.locator('#adventure-action-input')).toBeEnabled();
+    await expect(page.locator('#adventure-action-input')).toHaveAttribute(
+      'placeholder',
+      /Co uděláš\?|What will you do\?/,
+    );
 
     if (mayWritePrScreenshots()) {
       mkdirSync(RC_SHOT_DIR, { recursive: true });

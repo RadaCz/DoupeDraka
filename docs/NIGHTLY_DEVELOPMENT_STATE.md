@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `07cdf2d` — tip before PR #51 merge (10/10); **painted Cellar plate pending tip CI** |
+| **Last verified green commit** | `07cdf2d` — tip before PR #51; later tips pending CI (`6918c87` plate, Play redesign next) |
 | **Last green CI run (nightly tip)** | [#47667480855](https://github.com/RadaCz/DoupeDraka/actions/runs/47667480855) — `success` @ `07cdf2d` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Complete Experience Addendum 01: Whispering Cellar **painted WebP** plate + wiring (local E2E green; tip CI pending) |
-| **Current in-progress task** | Push painted-Cellar commit → wait tip CI; **do not** auto-produce next location plates |
+| **Last completed nightly task** | Complete Play screen redesign (Hra world stage — local E2E green; tip CI pending) |
+| **Current in-progress task** | Wait tip CI for Play redesign; **do not** paint next locations until composition judged |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |

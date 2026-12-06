@@ -865,7 +865,11 @@ const cs: Record<string, string> = {
   'or describe anything': 'nebo popis vlastní akci',
   'The narrator is writing…': 'Vypravěč pise…',
   'What do you do?': 'Co uděláš?',
+  'What will you do?': 'Co uděláš?',
   'What will you do? Describe it in your own words…': 'Co uděláš? Popiš to vlastními slovy…',
+  'What matters now': 'Co teď platí',
+  Details: 'Podrobnosti',
+  'Hide details': 'Skrýt podrobnosti',
   'Your action': 'Tvoje akce',
   'Send action': 'Odeslat akci',
   'Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.':

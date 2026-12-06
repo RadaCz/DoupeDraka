@@ -70,7 +70,7 @@ describe('AdventureSceneContext', () => {
       'data-location',
       'The Shrine of the Forgotten',
     );
-    expect(screen.getByText('Caldus')).toBeInTheDocument();
+    expect(screen.getByTestId('play-situation-title')).toHaveTextContent('Caldus');
     fireEvent.click(screen.getByRole('button', { name: /Mluvit|Talk/i }));
     expect(onAction).toHaveBeenCalledWith('talk to Caldus about the shrine bell');
   });

@@ -92,44 +92,34 @@ test.describe('text-first mobile layout', () => {
 
     const layout = await page.evaluate(() => {
       const screen = document.querySelector('.game-screen.text-first');
+      const world = document.querySelector('[data-testid="play-world-stage"]');
       const illustration = document.querySelector('[data-testid="play-scene-illustration"]');
       const story = document.querySelector('.game-play-story');
-      const journal = document.querySelector('.game-screen.text-first .journal-scene');
       const composer = document.querySelector('.action-composer-text-first');
-      const storyStyle = story ? window.getComputedStyle(story) : null;
-      const journalStyle = journal ? window.getComputedStyle(journal) : null;
-      if (!screen || !story || !composer) return null;
+      if (!screen || !world || !composer) return null;
       const screenRect = screen.getBoundingClientRect();
+      const worldRect = world.getBoundingClientRect();
       const artRect = illustration?.getBoundingClientRect();
-      const storyRect = story.getBoundingClientRect();
-      const journalRect = journal?.getBoundingClientRect();
+      const storyRect = story?.getBoundingClientRect();
       const composerRect = composer.getBoundingClientRect();
-      // Scene-dominant composition: world plate + journal peek own the middle;
-      // measuring .game-play-story alone under-counts after illustration grew.
-      const worldTop = artRect ? artRect.top : storyRect.top;
-      const worldBottom = storyRect.bottom;
-      const worldHeight = Math.max(0, worldBottom - worldTop);
+      // First visit: world stage owns the middle (DM peek hidden until real events).
+      const worldBottom = storyRect ? Math.max(worldRect.bottom, storyRect.bottom) : worldRect.bottom;
+      const worldHeight = Math.max(0, worldBottom - worldRect.top);
       return {
         artHeight: artRect?.height ?? 0,
-        storyHeight: storyRect.height,
         worldHeight,
         screenHeight: screenRect.height,
         worldShare: worldHeight / screenRect.height,
-        journalHeight: journalRect?.height ?? 0,
         composerTop: composerRect.top,
         worldBottom,
-        storyMinHeight: storyStyle?.minHeight ?? '',
-        journalMinHeight: journalStyle?.minHeight ?? '',
         sceneDominant: document.querySelector('[data-play-composition="scene-dominant"]') != null,
+        emptyDmHidden: !story,
       };
     });
     expect(layout).toBeTruthy();
     expect(layout!.sceneDominant).toBe(true);
+    expect(layout!.emptyDmHidden).toBe(true);
     expect(layout!.artHeight).toBeGreaterThanOrEqual(100);
-    expect(
-      layout!.storyMinHeight === '0px' || parseFloat(layout!.storyMinHeight) >= 52,
-    ).toBeTruthy();
-    expect(layout!.journalMinHeight).toBe('0px');
     expect(layout!.worldShare).toBeGreaterThan(0.25);
     expect(layout!.worldHeight).toBeGreaterThan(180);
     expect(layout!.composerTop).toBeGreaterThanOrEqual(layout!.worldBottom - 4);
