@@ -11,7 +11,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Branch tip (pushed)** | `6686b70` on `agent/nightly-development` only (SRD prone / frightened sight / radiant vulnerability). Not a release. Not on `main` |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | SRD combat rules @ `6686b70`: prone is distance-based, frightened disadvantage only while the source is visible, Sacred Flame doubles only for catalog radiant vulnerability (Shadow). Local pytest green. CI pending |
-| **Current in-progress task** | Chapter One slice: wizard unlocks the vault, then gathers bandit evidence and refuses the wounded bandit. Reload keeps those flags. Not the captive or the Warden. Single-writer limit still applies. Sanctuary / four-hole files remain unstaged |
+| **Current in-progress task** | Chapter One slice: wizard refuses the bandit, then shows the ledger to Caldus. Reload keeps the briefing. Not the vault descent, the captive, or the Warden. Single-writer limit still applies. Sanctuary / four-hole files remain unstaged |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Single-writer:** § Single-writer limit. **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -24,7 +24,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 - Hybrid combat: **evaluate-only**. Owner cancelled implementation. Do not build hybrid UI or a second combat engine.
 - Single-writer limit is unchanged (section below).
 - Still-open UI queue (not this commit): vault overlap, corridor crack, portrait.
-- Next coding lead: Chapter One player journey on the existing spine. Wizard now refuses the wounded bandit after gathering shrine evidence, and reload keeps the vault unlock. That is not the captive, the Warden, or the whole chapter. Do not present an API-seeded path as the whole chapter. SRD combat tip `6686b70` CI is green.
+- Next coding lead: Chapter One player journey on the existing spine. Wizard now shows the bandit ledger to Caldus through the Mini App, and reload keeps that briefing. That is not the vault descent, the captive, the Warden, or the whole chapter. Do not present an API-seeded path as the whole chapter. SRD combat tip `6686b70` CI is green. `bc31092` CI is green. Later tips were still running at this note.
 
 ## Single-writer limit (owner 2026-12-06)
 

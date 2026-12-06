@@ -10,6 +10,7 @@ import { expect, test, type Page, type Response } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen, waitForQuestFlag, type CharacterSnapshot } from './chapter-one-e2e-helpers.ts';
 import {
   completeBanditEvidenceAndRefuseViaUi,
+  presentLedgerToCaldusViaUi,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
   resumeAdventureAfterReload,
@@ -120,10 +121,10 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 });
 
 /**
- * Sequential slice: cellar through the unlocked vault, then bandit evidence and a refusal.
+ * Sequential slice: cellar through the bandit refusal, then the ledger shown to Caldus.
  * Not the captive or the Warden. Auth/state reads only. No API story fixtures.
  */
-test('Wizard: vault unlocked, then bandit evidence refused, reload', async ({ page, request }) => {
+test('Wizard: bandit refusal, then the ledger shown to Caldus, reload', async ({ page, request }) => {
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
@@ -282,7 +283,26 @@ test('Wizard: vault unlocked, then bandit evidence refused, reload', async ({ pa
   expect(refused.quest_flags?.mc_refused_bandit).toBeTruthy();
   expect(refused.quest_flags?.vault_unlocked).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
-  await shot(page, 'wizard-bandit-refuse');
+
+  await presentLedgerToCaldusViaUi(page, request, token, characterId!);
+  await waitForQuestFlag(request, token, characterId!, 'vault_briefed_bandits');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.vault_briefed_bandits).toBeTruthy();
+  expect(/Shrine|Forgotten|Svatyn/i.test(state.location ?? '')).toBeTruthy();
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  // Each reload signs the Mini App in again. Five API keys are kept, so this
+  // long playpass drops the original inspect token. Read with a fresh login.
+  const readToken = await apiTelegramToken(request, initData);
+  const briefed = await fetchCharacterState(request, readToken, characterId!);
+  expect(briefed.character_class).toBe('wizard');
+  expect(briefed.quest_flags?.vault_briefed_bandits).toBeTruthy();
+  expect(briefed.quest_flags?.mc_refused_bandit).toBeTruthy();
+  expect(briefed.quest_flags?.vault_unlocked).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-ledger-caldus');
 });
 
 function inventoryHasShrineBell(state: CharacterSnapshot): boolean {

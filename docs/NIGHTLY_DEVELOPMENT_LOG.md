@@ -1,3 +1,10 @@
+## 2026-12-06 — Wizard shows the bandit ledger to Caldus (not the whole chapter)
+
+- Same Mini App wizard, after refusing the wounded bandit: she brings the ledger to Caldus. Reload keeps the wizard, the refusal, the vault unlock, and `vault_briefed_bandits`.
+- The playpass reloads often enough to drop the original inspect token (five API keys kept). The persistence read signs in again. No story fixture.
+- Proof: `e2e/alpha-chapter-ui-stage-cellar.spec.ts` ledger-to-Caldus (local Playwright 1 passed, ~23s). Playwright ≠ Telegram WebView. CI pending on this commit.
+- Next: vault descent through the same UI. Not the captive or the Warden yet.
+
 ## 2026-12-06 — Wizard gathers bandit evidence and refuses (not the whole chapter)
 
 - Same Mini App wizard, after the vault is unlocked: market, bandit camp, shrine evidence, then she refuses the wounded bandit. Reload keeps the wizard, the vault unlock, the evidence, and the refusal.
