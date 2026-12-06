@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `f150683` — Alpha Stage C finale (Vault → Bell Warden → Caldus ending) |
-| **Last green CI run** | [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) — `success` all 10 jobs @ `f150683` |
+| **Last verified green commit** | `71afd4c` — Alpha 1.0 sole-lead control docs + Overview fallen setback clarity |
+| **Last green CI run** | [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) — `success` all 10 jobs @ `71afd4c` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | **Alpha Stage C DONE** @ `f150683` (Stages A–C Mini App path + ending chip fix) |
-| **Current in-progress task** | Control-doc alignment + Overview fallen setback clarity (pushing); next = human WebView / Railway gates |
+| **Last completed nightly task** | Alpha Stage C product @ `f150683` + control-doc/sole-lead alignment @ `71afd4c` |
+| **Current in-progress task** | None — Alpha Mini App path CI-complete; waiting human WebView + Railway SHA for closed alpha |
 | **Orchestration** | **Sole lead = Alpha 1.0.** Stop Open Intent room expansion. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
@@ -20,19 +20,20 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 2. **Stop** more location Open Intent modules for coverage.
 3. **Sole lead:** Alpha 1.0 continuous Mini App chapter + closed playtest readiness.
 
-### What a player can do now (Mini App, CI-verified tip)
+### What a player can do now (Mini App, CI-verified)
 
-1. Create a hero and play Whispering Cellar (Stage A).
+1. Create a hero → Whispering Cellar free-text (Stage A).
 2. Mara → Caldus → altar respect → Market Nib + pilgrim favor → vault unlock (Stage B).
 3. Bandit refuse → ledger → vault descent → Bell Warden → chapter complete → reload → tell Caldus (Stage C).
-4. Free text CS/EN on supported intents; engine owns outcomes; Lite free.
+4. On Overview at 0 HP: clear setback banner + Continue to revive (not “chapter over”).
+5. Free text CS/EN on supported intents; engine owns outcomes; Lite free.
 
 ### Verification honesty
 
 | Layer | Status |
 |-------|--------|
-| GitHub Actions tip | `f150683` **GREEN** [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) |
-| Alpha Stage A–C Mini App | **PASS** (local + CI regression) |
+| GitHub Actions tip | `71afd4c` **GREEN** [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) |
+| Alpha Stage A–C Mini App | **PASS** (local + CI) |
 | Critical `chapter-one-complete-ui` | **PASS** in critical suite |
 | Physical Telegram WebView | **NOT TESTED** — required before closed alpha claim |
 | Railway runtime SHA | **NOT VERIFIED** |
@@ -40,7 +41,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 ## Canonical product order
 
-**Sole lead:** Alpha 1.0 honesty (defeat clarity / Overview fallen UX if blocking) → closed playtest human gates → Normal monetization later. Open Intent rooms **STOPPED**.
+**Sole lead:** Alpha closed-playtest human gates (WebView + Railway SHA) → Normal monetization later. Open Intent rooms **STOPPED**. Do not invent new rooms/infra for Alpha scope.
 
 ## Known blockers
 
@@ -48,4 +49,3 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |---------|--------|-------|
 | Physical Telegram WebView **NOT TESTED** | Cannot claim device-ready closed alpha | Human |
 | Railway runtime SHA unverified | Confirm build players receive | Human |
-| Possible Overview 0 HP / Continue confusion after defeat | Alpha honesty on setback path | Next agent cut if proven |

@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) @ `f150683` (Stage C verified; all 10 jobs)  
+**Last fully green CI:** run [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) @ `71afd4c` (all 10 jobs; Stage C product @ `f150683`)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  

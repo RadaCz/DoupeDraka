@@ -1,21 +1,22 @@
 ## 2026-12-06 — Alpha Stage C green + control-doc Alpha sole lead
 
 ### Gate
-- Tip `f150683` CI [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) — **all 10 jobs success**. Stage C **DONE**.
+- Product tip `f150683` CI [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) — **all 10 jobs success**. Stage C **DONE**.
+- Alignment tip `71afd4c` CI [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) — **all 10 jobs success**.
 - Prior Stage B tip `e048319` CI [#47637680244](https://github.com/RadaCz/DoupeDraka/actions/runs/47637680244) green.
 
 ### Player value
 - Stage C Mini App finale CI-verified: vault → Bell Warden → chapter complete → Caldus ending.
-- Control docs (`AGENTS.md`, nightly prompt/agent, ROADMAP, PROJECT_BRAIN, README, STATE/BACKLOG) now name **Alpha 1.0 as sole lead**; Open Intent room expansion **stopped**.
+- Control docs (`AGENTS.md`, nightly prompt/agent, ROADMAP, PROJECT_BRAIN, README, STATE/BACKLOG) name **Alpha 1.0 as sole lead**; Open Intent room expansion **stopped**.
 - Overview fallen banner clarifies setback ≠ chapter end (CS/EN).
 
 ### Proof
-- Stage C E2E in regression + critical suite green on tip
+- Stage C E2E in regression + critical suite green
 - Screenshots `docs/pr-screenshots/alpha-chapter-ui/alpha-finale-*.png`
 - Telegram WebView **NOT VERIFIED** — closed alpha still needs human gates
 
 ### Next
-- Human WebView + Railway SHA; optional further Alpha polish only if player-blocking.
+- Human WebView + Railway SHA before closed invites; no further Open Intent rooms.
 
 ## 2026-12-06 — Alpha Stage B: Market NPCs + altar moral → vault unlock
 

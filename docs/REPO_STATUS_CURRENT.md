@@ -9,8 +9,8 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
 | **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
-| **Last remote CI green (nightly tip)** | [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) @ `f150683` — Stage C **DONE** (all 10 jobs) |
-| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — **Alpha 1.0 sole lead**; Stages A–C CI green; Open Intent room expansion **stopped** |
+| **Last remote CI green (nightly tip)** | [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) @ `71afd4c` — Alpha sole-lead docs + fallen Overview clarity (Stage C product @ `f150683`) |
+| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — **Alpha 1.0 sole lead**; Mini App path CI-complete; Open Intent rooms **stopped**; WebView still human gate |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
