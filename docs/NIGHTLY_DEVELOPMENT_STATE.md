@@ -8,7 +8,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `7ced714` — fix(e2e): seed cellar goblin for class-mandate combat deck |
 | **Last green CI run (nightly tip)** | [#47689249684](https://github.com/RadaCz/DoupeDraka/actions/runs/47689249684) — queued/in-progress @ `7ced714` (verify conclusion before next agent run) |
-| **Branch tip (pushed)** | *(pending this commit)* — location art audit + WebView resume E2E/docs |
+| **Branch tip (pushed)** | `baeca9e` — location art inventory + WebView resume E2E/docs; **awaiting CI** |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Pre-friends #2 audit (commission list) + #3 automated resume coverage + TELEGRAM N3–N6 steps |
 | **Current in-progress task** | **Await CI** on tip push |
@@ -145,8 +145,8 @@ Map assessment @ `7ced714`: **friends-good-enough PARTIAL** — no rebuild; poli
 |---|------|--------|----------------|
 | 1 | In-app feedback (Play + Privacy, `POST /playtest/feedback`, GitHub deep-link) | **DONE** @ `bf8e8d4` (CI pending) | — |
 | 1b | Map polish (engine `travel_allowed` parity, mobile legibility, current/reachable/visited) | **DONE** @ `0de9cf7` + `1d8fd21` (CI pending) | Verdict: **PARTIAL** friends-good — no rebuild |
-| 2 | Location art beyond cellar | **PARTIAL** — audit done; only cellar WebP exists; commission table in [`design/location-art/README.md`](../design/location-art/README.md) + inventory below; **BLOCKED** on new binary art |
-| 3 | Telegram WebView session resume | **PARTIAL** — `e2e/telegram-webview-resume.spec.ts` (mock ≠ WebView); owner steps [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N3–N6; physical devices **BLOCKED** |
+| 2 | Location art beyond cellar | **PARTIAL** @ `baeca9e` — audit + Vitest inventory; only cellar WebP; commission [`design/location-art/README.md`](../design/location-art/README.md) + [`LOCATION_ART_BRIEFS.md`](LOCATION_ART_BRIEFS.md); **BLOCKED** on binary art |
+| 3 | Telegram WebView session resume | **PARTIAL** @ `baeca9e` — `e2e/telegram-webview-resume.spec.ts` (mock ≠ WebView); [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) N3–N6; devices **BLOCKED** |
 | 4 | Railway deploy SHA | **BLOCKED** — no Railway API/credentials in agent shell; operator: compare runtime SHA to green tip per [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) / CLOSED_ALPHA |
 | 5 | High-value tests (market sell API reload, CombatActionDeck cast+busy, market sell E2E+reload) | **DONE** @ `0de9cf7` (local green; CI pending) | `tests/test_market_sell_api_reload.py`, `CombatActionDeck.submit.test.tsx`, `e2e/market-sell-ui.spec.ts` |
 | 6 | Quests & Map first-class (`PlayWorldShortcuts` → real `QuestScreen`/`MapScreen`) | **DONE** @ `685fa74`+ (no stub regression; map polish above) | Existing `App.test` / hub E2E |
