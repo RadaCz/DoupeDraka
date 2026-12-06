@@ -90,13 +90,16 @@ KEYWORD_INTENT_FAMILIES: dict[str, tuple[str, ...]] = {
     "sneak": ("sneak", "stealth", "plíž", "pliz"),
     "bluff": ("bluff", "persuade", "intimidate", "přesvědč", "presvedc"),
 }
-SHOP_PATTERN = re.compile(r"\b(buy|purchase|kup|nakup|koupit|koup)\w*\b", re.IGNORECASE)
+SHOP_PATTERN = re.compile(
+    r"\b(buy|purchase|kup|nakup|koupit|koup|sell|prodej|prodat|odprodat)\w*\b",
+    re.IGNORECASE,
+)
 USE_ITEM_PATTERN = re.compile(
-    r"\b(?:use|drink|pouzij|vypij)\w*\s+(?:a\s+)?(?:healing\s+)?(?:potion|item|lektvar)\b",
+    r"\b(?:use|drink|pouzij|vypij)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:healing\s+)?(?:potion|item|lektvar)\b",
     re.IGNORECASE,
 )
 EQUIP_PATTERN = re.compile(
-    r"\b(?:equip|wield|draw|ready|vybav\w*|vzít do ruky)\s+(?:the\s+|a\s+|my\s+)?(.+)",
+    r"\b(?:equip|wield|draw|ready|wear|don|vybav\w*|vzít do ruky|obleč|oblec)\s+(?:the\s+|a\s+|my\s+)?(.+)",
     re.IGNORECASE,
 )
 UNEQUIP_PATTERN = re.compile(
@@ -179,9 +182,9 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     DEFEND: ("dodge", "defend", "brace", "uhni", "bran"),
     TRAVEL: ("travel", "cestuj", "jdi", "vydej"),
     TALK: ("talk", "speak", "ask", "show", "tell", "present", "mluv", "mluvit", "zeptej", "promluv"),
-    SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup"),
+    SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup", "sell", "prodej", "prodat", "odprodat"),
     USE_ITEM: ("use", "drink", "pouzij", "vypij", "potion", "lektvar"),
-    EQUIP: ("equip", "wield", "draw", "vybav", "vzít", "unequip", "remove", "sundat", "sejmout"),
+    EQUIP: ("equip", "wield", "draw", "wear", "don", "vybav", "vzít", "obleč", "oblec", "unequip", "remove", "sundat", "sejmout"),
     EXPLORE: ("explore", "search", "investigate", "prozkoumej", "prohledej"),
 }
 
@@ -424,6 +427,9 @@ def parse_action_intent(action: str) -> ActionIntent:
         raw_kinds.add(QUEST)
 
     kinds = _apply_negation(raw_kinds, folded)
+    if CAST in kinds and REST in kinds and re.search(r"\bcast\s+sleep\b", folded):
+        # Spell name "Sleep" must not collide with the rest verb "sleep".
+        kinds.discard(REST)
     if quest_step:
         kinds.add(QUEST)
 

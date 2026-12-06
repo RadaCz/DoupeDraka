@@ -81,6 +81,15 @@ _NEGATE_RE = re.compile(
     re.I,
 )
 
+_SHOP_TRANSACTION_RE = re.compile(
+    r"\b(?:buy|purchase|kup|nakup|koupit|sell|prodej|prodat)\b",
+    re.I,
+)
+_SHOP_WARE_RE = re.compile(
+    r"\b(?:healing\s+potion|potion|lektvar|shortsword|meč)\b",
+    re.I,
+)
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
@@ -93,6 +102,9 @@ def classify_market_approach(text: str) -> str | None:
         return None
     if _NEGATE_RE.search(folded):
         return "ambiguous"
+    # Engine-owned buy/sell — do not route to ledger bargains or stall inspect.
+    if _SHOP_TRANSACTION_RE.search(folded) and _SHOP_WARE_RE.search(folded):
+        return None
 
     hits: list[str] = []
     if _ASK_BELL_RE.search(folded):

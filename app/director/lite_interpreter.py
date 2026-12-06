@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from app.engine.intent import AMBIGUOUS, TALK, UNKNOWN, parse_action_intent
+from app.engine.intent import AMBIGUOUS, EQUIP, SHOP, TALK, UNKNOWN, USE_ITEM, parse_action_intent
 
 from .aliases import match_interaction_ids
 from .bandit_open_intent import bandit_open_intent_proposal
@@ -190,6 +190,15 @@ def lite_interpret(
     corridor = corridor_open_intent_proposal(text, package, language=language)
     if corridor:
         return corridor
+
+    intent_early = parse_action_intent(text)
+    if intent_early.kind in (SHOP, USE_ITEM, EQUIP) and not intent_early.needs_clarification:
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            intent_kind=intent_early.kind,
+            confidence=intent_early.confidence,
+        )
 
     # Goblin Market open-intent: bell ask / stall inspect / ledger bargains.
     market = market_open_intent_proposal(text, package, language=language)
