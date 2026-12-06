@@ -45,4 +45,6 @@ export const E2E_TELEGRAM_ID = {
   alphaChapterUiStageC: 780_500_000,
   vaultCaptivePitUi: 780_600_000,
   chapterOneSpine: 780_700_000,
+  /** Wizard opening slice only — not the full chapter journey. */
+  chapterOneWizardOpening: 780_800_000,
 } as const;

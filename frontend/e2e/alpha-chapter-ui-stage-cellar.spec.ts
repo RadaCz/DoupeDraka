@@ -8,13 +8,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
-import { resumeAdventureAfterReload } from './chapter-one-complete-ui-helpers.ts';
+import { dismissTurnMomentIfPresent, resumeAdventureAfterReload } from './chapter-one-complete-ui-helpers.ts';
 import {
   ACTION_TEXTBOX,
   CELLAR_HEADING,
   SEND_ACTION_BTN,
   apiTelegramToken,
   completeWizardFighter,
+  completeWizardWizardCaster,
   mockTelegramWebApp,
   playStreamResponse,
   signedTelegramInitData,
@@ -110,4 +111,76 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
   expect(activeAfterReload).toBe(characterId);
 
   await shot(page, 'alpha-cellar-after-inspect');
+});
+
+/**
+ * Opening slice of the owner chapter list only: wizard create → cellar panel →
+ * hidden passage → reload in the corridor. Not the Bell Warden, not the whole chapter.
+ * Auth/state reads only. No API story fixtures.
+ */
+test('Wizard opening: create, open the cellar panel, reach the corridor, reload', async ({ page, request }) => {
+  const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
+  await mockTelegramWebApp(page, initData);
+  await page.goto('/');
+  await completeWizardWizardCaster(page, 'Lyra Opening');
+  await waitForAdventureComposerReady(page);
+
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  const token = await apiTelegramToken(request, initData);
+
+  let state = await fetchCharacterState(request, token, characterId!);
+  expect(state.character_class).toBe('wizard');
+  expect(state.known_spells ?? []).toContain('Fire Bolt');
+  expect(/Whispering Cellar|Šeptající/i.test(state.location ?? '')).toBeTruthy();
+
+  await sendComposer(page, 'Prohlédnu si škrábance kolem desky.');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(
+    state.quest_flags?.cellar_panel_marked || state.quest_flags?.disc_clue_whispering_cellar,
+  ).toBeTruthy();
+
+  for (let attempt = 0; attempt < 8 && !state.quest_flags?.cellar_panel_opened; attempt += 1) {
+    expect(state.in_combat, 'Working the panel pins should stay out of combat').toBeFalsy();
+    const chip = page.locator('[data-interaction-id="cellar.panel_dex"]');
+    if (await chip.isVisible().catch(() => false)) {
+      await dismissTurnMomentIfPresent(page);
+      const stream = playStreamResponse(page);
+      await chip.click();
+      await stream;
+      await waitForAdventureComposerIdle(page);
+      await dismissTurnMomentIfPresent(page);
+    } else {
+      await sendComposer(page, 'work the panel mechanism');
+    }
+    state = await fetchCharacterState(request, token, characterId!);
+  }
+  expect(state.quest_flags?.cellar_panel_opened, 'Dexterity work should open the cellar panel').toBe(true);
+
+  const passage = page.locator('[data-interaction-id="cellar.passage_to_corridor"]');
+  if (await passage.isVisible().catch(() => false)) {
+    await dismissTurnMomentIfPresent(page);
+    const stream = playStreamResponse(page);
+    await passage.click();
+    await stream;
+    await waitForAdventureComposerIdle(page);
+  } else {
+    await sendComposer(page, 'travel to The Sunken Corridor');
+  }
+
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(/Sunken Corridor|Potopen/i.test(state.location ?? '')).toBeTruthy();
+  expect(state.quest_flags?.cellar_panel_opened).toBe(true);
+  await expect(page.getByTestId('play-world-location')).toContainText(/Sunken Corridor|Potopen/i);
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  const reloaded = await fetchCharacterState(request, token, characterId!);
+  expect(reloaded.character_class).toBe('wizard');
+  expect(reloaded.known_spells ?? []).toContain('Fire Bolt');
+  expect(/Sunken Corridor|Potopen/i.test(reloaded.location ?? '')).toBeTruthy();
+  expect(reloaded.quest_flags?.cellar_panel_opened).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await shot(page, 'wizard-opening-corridor');
 });

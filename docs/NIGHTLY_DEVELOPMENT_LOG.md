@@ -1,3 +1,11 @@
+## 2026-12-06 — Wizard opening of Chapter One (not the whole chapter)
+
+- A wizard created in the Mini App inspects the cellar panel in her own words, works the mechanism, takes the hidden passage to the Sunken Corridor, and keeps class, Fire Bolt, and the open panel after reload.
+- Auth and character reads only. No API story fixtures. Reuses Stage A helpers and the existing wizard creator.
+- This is the opening of the owner journey, not Bell Warden, not chapter complete.
+- Proof: `e2e/alpha-chapter-ui-stage-cellar.spec.ts` wizard opening (local Playwright 1 passed, ~10s). Playwright ≠ Telegram WebView. CI pending on this commit.
+- Next: continue the same UI journey past the corridor without seeding the middle.
+
 ## 2026-12-06 — SRD prone, frightened sight, radiant vulnerability
 
 - Prone is not a generic attack penalty. Attacks against a prone creature have advantage within 5 feet and disadvantage farther away. The prone creature still has disadvantage on its own attack rolls. Crawl and standing stay unmapped.
