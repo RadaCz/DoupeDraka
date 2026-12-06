@@ -65,11 +65,14 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
         accept_reward_xp=20,
         accept_message=(
             "You hand over a healing potion. The bandit's eyes widen with surprise. "
-            "'I won't forget this,' he says quietly. You gain 20 XP for the act of mercy."
+            "'I won't forget this,' he whispers, pointing toward Nib's market — "
+            "a loose fence board behind the stall hides a runner's packing slip. "
+            "You gain 20 XP for the act of mercy."
         ),
         decline_flag="mc_refused_bandit",
         decline_message=(
-            "You step past without a word. The bandit's ragged breathing follows you out."
+            "You step past without a word. The bandit cries out once — sentries stir — "
+            "and a bloodstained scrap flutters from his hand as his breathing fades."
         ),
     ),
     MoralChoice(
@@ -87,11 +90,13 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
         accept_reward_gold=15,
         accept_message=(
             "You pocket the 15 gold pieces. The shrine feels a shade colder. "
-            "You gain 15 gold."
+            "You gain 15 gold. Pilgrim-marked coin will draw heat at Nib's stall "
+            "until you pay him to wash it."
         ),
         decline_flag="mc_respected_altar",
         decline_message=(
-            "You leave the offering untouched. The shrine feels right somehow."
+            "You leave the offering untouched. The shrine feels right somehow. "
+            "Caldus's trust may buy pilgrim charity at Nib's market stall later."
         ),
     ),
     MoralChoice(
@@ -191,6 +196,10 @@ def try_moral_choice(
             from app.campaign_facts import record_fact_for_quest_flag
 
             record_fact_for_quest_flag(character, choice.decline_flag)
+        if choice.location == "The Bandit Camp" and choice.decline_flag == "mc_refused_bandit":
+            from .bandit_moral_aftermath import apply_refuse_camp_complication
+
+            apply_refuse_camp_complication(character)
         return False, choice.decline_message, True
 
     return None

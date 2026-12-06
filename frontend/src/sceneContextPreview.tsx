@@ -73,15 +73,18 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
     events: openIntentEvents,
     character: characterStub({
       id: 'open-intent',
-      name: 'Mira',
-      character_class: 'rogue',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 2,
+      hp: 18,
+      max_hp: 22,
       location: 'The Whispering Cellar',
       inventory: ['dagger', "thieves' tools"],
-      quest_flags: { cellar_panel_marked: true },
+      quest_flags: { cellar_panel_marked: true, bell_quest_accepted: true },
       scene_package: pkg('The Whispering Cellar', {
         description_facts: [
-          'Damp stone breathes cold air through the Whispering Cellar.',
-          'Scratches ring a heavy stone panel set into the wall.',
+          'Zpoza kamenné desky táhne chlad. Ve spáře zahlédneš čerstvé škrábance.',
+          'Něco ji drží zevnitř.',
         ],
         objects: [
           {
@@ -304,31 +307,28 @@ function PreviewApp() {
 
   return (
     <LocaleProvider>
-      <div style={{ minHeight: '100vh', background: '#0d120e' }}>
-        <p
-          style={{
-            margin: 0,
-            padding: '6px 18px',
-            color: '#6f7d70',
-            fontSize: 11,
-            borderBottom: '1px solid #2a382d',
-          }}
-        >
-          Preview: {fixture.label}
-        </p>
-        <AdventureScreen
-          character={fixture.character}
-          events={fixture.events}
-          spells={[]}
-          locations={[]}
-          busy={false}
-          error={null}
-          narrationStatus={null}
-          onAction={() => undefined}
-          onOpenSheet={() => undefined}
-          onOpenMap={() => undefined}
-          onOpenQuests={() => undefined}
-        />
+      <div className="app-shell play-active" data-testid="fantasy-play-preview">
+        <main className="main-content">
+          <AdventureScreen
+            character={fixture.character}
+            events={fixture.events}
+            spells={[]}
+            locations={[]}
+            busy={false}
+            error={null}
+            narrationStatus={null}
+            onAction={() => undefined}
+            onOpenSheet={() => undefined}
+            onOpenMap={() => undefined}
+            onOpenQuests={() => undefined}
+          />
+        </main>
+        <nav className="bottom-nav" aria-label="Main navigation">
+          <button type="button"><span aria-hidden="true">⌂</span><small>Přehled</small></button>
+          <button type="button" className="active" aria-current="page"><span aria-hidden="true">⚔</span><small>Příběh</small></button>
+          <button type="button"><span aria-hidden="true">♙</span><small>Postava</small></button>
+          <button type="button"><span aria-hidden="true">•••</span><small>Více</small></button>
+        </nav>
       </div>
     </LocaleProvider>
   );

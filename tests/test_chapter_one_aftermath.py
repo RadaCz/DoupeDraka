@@ -51,6 +51,9 @@ def test_shrine_chip_and_atmosphere_for_warden_report():
     _, hero = _shrine_after_victory()
     ids = {s["interaction_id"] for s in build_scene_package(hero)["ui_suggestions"]}
     assert "shrine.report_warden_victory" in ids
+    # Ending beat must not be buried under unresolved altar moral chips.
+    assert "shrine.altar_respect" not in ids
+    assert "shrine.altar_take" not in ids
     atmosphere = location_arrival_atmosphere(hero)
     assert "waits to hear" in atmosphere.casefold()
 

@@ -10,6 +10,7 @@ import {
   type PlayScreenProps,
 } from './sharedPlayUI';
 import { AdventureSceneContext } from './AdventureSceneContext';
+import { PlaySceneIllustration } from '../components/PlaySceneIllustration';
 import { buildSceneContextView } from '../game/sceneContextModel';
 import { useI18n } from '../i18n';
 
@@ -68,7 +69,7 @@ export function AdventureScreen(props: PlayScreenProps) {
   const hasPersistentScene = Boolean(sceneContext);
 
   return (
-    <section className="screen game-screen adventure-screen text-first">
+    <section className="screen game-screen adventure-screen text-first play-fantasy-screen">
       <PlaySceneChrome
         character={character}
         economy={props.economy}
@@ -83,6 +84,9 @@ export function AdventureScreen(props: PlayScreenProps) {
           />
         )}
       />
+      {!character.in_combat ? (
+        <PlaySceneIllustration location={character.location || 'The Whispering Cellar'} />
+      ) : null}
       {hasPersistentScene ? (
         <AdventureSceneContext
           character={character}

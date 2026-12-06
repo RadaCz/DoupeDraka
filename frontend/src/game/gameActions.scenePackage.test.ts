@@ -328,6 +328,104 @@ describe('playActionChips scene package slice', () => {
     expect(chipsAfter.some(c => c.key === 'market.confront_ledger')).toBe(false);
   });
 
+  it('keeps bandit mercy fence-board search above Speak/Inspect clutter', () => {
+    const marketPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.search_runner_cache',
+        label_key: "Search the loose fence board behind Nib's stall",
+        action: "search the loose fence board behind Nib's stall",
+        priority: 50,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 45,
+      },
+      {
+        interaction_id: 'market.inspect_stall',
+        label_key: "Inspect Nib's stall",
+        action: "inspect Nib's stall",
+        priority: 40,
+      },
+      {
+        interaction_id: 'travel.to_shrine_of_the_forgotten',
+        label_key: 'Travel to Shrine of the Forgotten',
+        action: 'travel to The Shrine of the Forgotten',
+        priority: 35,
+      },
+      {
+        interaction_id: 'explore.survey',
+        label_key: 'Survey the area',
+        action: 'search The Goblin Market',
+        priority: 10,
+      },
+    ]);
+    const character = stub({
+      location: 'The Goblin Market',
+      quest_flags: { mc_helped_bandit: true, mc_bandit_owed: true },
+      scene_package: marketPkg,
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.key === 'market.search_runner_cache')).toBe(true);
+    const searchIdx = chips.findIndex(c => c.key === 'market.search_runner_cache');
+    const speakIdx = chips.findIndex(c => c.key === 'market.speak_nib');
+    expect(searchIdx).toBeGreaterThanOrEqual(0);
+    if (speakIdx >= 0) expect(searchIdx).toBeLessThan(speakIdx);
+  });
+
+  it('keeps altar pilgrim favor / coin wash above Speak clutter', () => {
+    const favorPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.claim_pilgrim_favor',
+        label_key: 'Claim the shrine pilgrim favor from Nib',
+        action: 'claim the shrine pilgrim favor',
+        priority: 50,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 45,
+      },
+    ]);
+    const favorHero = stub({
+      location: 'The Goblin Market',
+      quest_flags: { mc_respected_altar: true },
+      scene_package: favorPkg,
+    });
+    const favorChips = playActionChips(favorHero, [], [], t, false, false);
+    const favorIdx = favorChips.findIndex(c => c.key === 'market.claim_pilgrim_favor');
+    const speakFavor = favorChips.findIndex(c => c.key === 'market.speak_nib');
+    expect(favorIdx).toBeGreaterThanOrEqual(0);
+    if (speakFavor >= 0) expect(favorIdx).toBeLessThan(speakFavor);
+
+    const washPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.wash_pilgrim_coins',
+        label_key: 'Pay Nib to wash the pilgrim-marked coins',
+        action: 'pay Nib to wash the pilgrim coins',
+        priority: 50,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 45,
+      },
+    ]);
+    const washHero = stub({
+      location: 'The Goblin Market',
+      quest_flags: { mc_took_altar_gold: true },
+      scene_package: washPkg,
+    });
+    const washChips = playActionChips(washHero, [], [], t, false, false);
+    const washIdx = washChips.findIndex(c => c.key === 'market.wash_pilgrim_coins');
+    const speakWash = washChips.findIndex(c => c.key === 'market.speak_nib');
+    expect(washIdx).toBeGreaterThanOrEqual(0);
+    if (speakWash >= 0) expect(washIdx).toBeLessThan(speakWash);
+  });
+
   it('prefers cellar panel inspect over survey when scene package is present', () => {
     const character = stub({
       location: 'The Whispering Cellar',

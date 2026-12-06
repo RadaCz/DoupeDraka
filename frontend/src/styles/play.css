@@ -1,4 +1,4 @@
-/* Immersive text-first Play tab */
+/* Immersive text-first Play tab — fantasy stone/metal language */
 
 .app-shell.play-active .app-header {
   display: none;
@@ -6,6 +6,7 @@
 
 .app-shell.play-active {
   padding-top: 0;
+  background: var(--fantasy-wash, var(--tg-bg, #0d120e));
 }
 
 .app-shell.play-active .main-content {
@@ -15,11 +16,29 @@
   overflow: hidden;
 }
 
+.app-shell.play-active .bottom-nav {
+  border-top-color: var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 35%, transparent));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, #000) 0%, var(--fantasy-stone-0, #07090c) 100%);
+}
+
+.app-shell.play-active .bottom-nav button.active {
+  color: var(--fantasy-gold-bright, var(--gold));
+}
+
+.app-shell.play-active .bottom-nav button.active::after {
+  background: var(--fantasy-gold, var(--gold));
+}
+
 .game-screen.text-first {
   width: 100%;
   max-width: 720px;
   padding: 0 18px 4px;
-  gap: 4px;
+  gap: 8px;
+}
+
+.game-screen.play-fantasy-screen {
+  color: var(--text);
 }
 
 .play-immersive-bar {
@@ -27,17 +46,86 @@
   top: 0;
   z-index: 6;
   margin: 0 -18px;
-  padding: calc(8px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 8px;
-  border-bottom: 1px solid color-mix(in srgb, var(--border-subtle, #2a382d) 55%, transparent);
-  background: color-mix(in srgb, var(--tg-bg, #0d120e) 88%, transparent);
-  backdrop-filter: blur(10px);
+  padding: calc(10px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 10px;
+  border-bottom: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fantasy-stone-1, #10141a) 92%, transparent) 0%,
+      color-mix(in srgb, var(--fantasy-stone-0, #07090c) 88%, transparent) 100%
+    );
+  backdrop-filter: blur(12px);
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 12%, transparent);
 }
 
 .play-immersive-bar-inner {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 7px;
+  gap: 8px;
+}
+
+.play-hero-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'identity vitals'
+    'location location';
+  gap: 8px 12px;
+  align-items: start;
+}
+
+.play-hero-identity {
+  grid-area: identity;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+
+.play-hero-monogram {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--fantasy-gold, #c9a45c);
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 28%, transparent), transparent 55%),
+    linear-gradient(160deg, var(--fantasy-metal, #242b36), var(--fantasy-stone-0, #07090c));
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font: 700 1.05rem/1 var(--fantasy-display, var(--font-journal), Georgia, serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 45%, transparent);
+}
+
+.play-hero-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.play-hero-name {
+  margin: 0;
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font: 650 clamp(0.95rem, 3.6vw, 1.1rem)/1.2 var(--fantasy-display, var(--font-journal), Georgia, serif);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.play-hero-meta {
+  margin: 0;
+  color: color-mix(in srgb, var(--muted) 88%, var(--fantasy-gold, #c9a45c));
+  font: 500 0.72rem/1.3 var(--font-ui, Manrope, system-ui, sans-serif);
+  letter-spacing: 0.02em;
+  text-transform: capitalize;
+}
+
+.play-hero-hp {
+  margin-top: 4px;
+  gap: 8px;
 }
 
 .play-immersive-place {
@@ -45,7 +133,8 @@
   align-items: flex-start;
   gap: 6px;
   margin: 0;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   color: var(--muted);
   font: 500 11px/1.35 var(--font-ui, Manrope, system-ui, sans-serif);
   letter-spacing: 0.01em;
@@ -57,6 +146,28 @@
   color: var(--muted);
   font: 500 11px/1.35 var(--font-ui, Manrope, system-ui, sans-serif);
   letter-spacing: 0.01em;
+}
+
+.game-screen.text-first .play-immersive-bar h1.play-location-badge {
+  grid-area: location;
+  justify-self: start;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 11px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 45%, transparent));
+  /* Rounded box (not pill) so multi-line long CS/EN names stay readable at 320px. */
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 80%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font: 650 0.72rem/1.35 var(--font-ui, Manrope, system-ui, sans-serif);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 35%, transparent);
 }
 
 .play-immersive-slots {
@@ -75,17 +186,21 @@
 .play-immersive-place-text {
   flex: 1 1 auto;
   min-width: 0;
+  max-width: 100%;
   overflow-wrap: anywhere;
-  word-break: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .play-immersive-vitals {
+  grid-area: vitals;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
-  gap: 8px 14px;
-  row-gap: 6px;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  row-gap: 4px;
+  min-width: 0;
 }
 
 .play-immersive-stat {
@@ -100,6 +215,7 @@
   flex-shrink: 0;
   font-size: 12px;
   line-height: 1;
+  color: var(--fantasy-gold, #c9a45c);
 }
 
 .play-immersive-stat-label {
@@ -115,22 +231,23 @@
 
 .play-immersive-hp-track {
   display: block;
-  width: 40px;
-  height: 4px;
+  width: 72px;
+  height: 6px;
   border-radius: 999px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--text) 12%, transparent);
+  background: color-mix(in srgb, #000 55%, var(--fantasy-stone-2, #1a212b));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 18%, transparent);
 }
 
 .play-immersive-hp-track > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #4e8a57, #78c986);
+  background: linear-gradient(90deg, #6b1f1c, var(--fantasy-hp, #a8322a));
 }
 
 .play-immersive-hp-track > span.critical {
-  background: linear-gradient(90deg, #8b4a3f, #d07b6a);
+  background: linear-gradient(90deg, #6b1f1c, var(--fantasy-hp-critical, #d45a4a));
 }
 
 .play-immersive-num {
@@ -145,7 +262,74 @@
 }
 
 .play-immersive-mana {
-  color: color-mix(in srgb, var(--accent-verb, #6fcf7f) 75%, var(--text));
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, var(--text));
+}
+
+/* Scene illustration band — CSS atmosphere, location-keyed */
+.play-scene-illustration {
+  position: relative;
+  flex: 0 0 auto;
+  height: clamp(88px, 22vw, 132px);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 35%, transparent));
+  border-radius: 10px;
+  background: linear-gradient(165deg, #1a2a3a 0%, #0c1218 48%, #151018 100%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 40%, transparent),
+    0 8px 18px color-mix(in srgb, #000 35%, transparent);
+}
+
+.play-scene-illustration[data-location-key*='cellar'],
+.play-scene-illustration[data-location-key*='crypt'],
+.play-scene-illustration[data-location-key*='vault'] {
+  background: linear-gradient(165deg, #1a2c3c 0%, #0a1016 52%, #121018 100%);
+}
+
+.play-scene-illustration[data-location-key*='market'],
+.play-scene-illustration[data-location-key*='shrine'] {
+  background: linear-gradient(165deg, #2a2418 0%, #12100c 50%, #1a160f 100%);
+}
+
+.play-scene-illustration[data-location-key*='bandit'],
+.play-scene-illustration[data-location-key*='camp'],
+.play-scene-illustration[data-location-key*='river'] {
+  background: linear-gradient(165deg, #1a2420 0%, #0c1210 50%, #14181a 100%);
+}
+
+.play-scene-illustration-wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(80% 70% at 50% 40%, rgba(120, 160, 190, 0.18) 0%, transparent 70%),
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 10px,
+      color-mix(in srgb, #fff 2.5%, transparent) 10px 11px
+    );
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.play-scene-illustration-seal {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: min(88px, 28vw);
+  height: min(88px, 28vw);
+  transform: translate(-50%, -50%);
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 55%, #7aa0b8);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, #7aa0b8 25%, transparent));
+  pointer-events: none;
+}
+
+.play-scene-illustration-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 45%, color-mix(in srgb, #05070a 78%, transparent) 100%),
+    radial-gradient(120% 90% at 50% 20%, transparent 40%, color-mix(in srgb, #000 45%, transparent) 100%);
+  pointer-events: none;
 }
 
 .turn-delta-strip {
@@ -198,6 +382,31 @@
     padding-top: 4px;
   }
 
+  .play-hero-monogram {
+    width: 34px;
+    height: 34px;
+    font-size: 0.9rem;
+  }
+
+  .play-hero-row {
+    gap: 6px 8px;
+  }
+
+  /* Keep journal middle ≥80px on short phones (play-layout 320×568). */
+  .play-scene-illustration {
+    height: 44px;
+  }
+
+  .play-scene-illustration-seal {
+    width: min(52px, 22vw);
+    height: min(52px, 22vw);
+  }
+
+  .adventure-scene-context {
+    max-height: min(26dvh, 148px);
+    padding: 7px 8px;
+  }
+
   .game-screen.text-first {
     gap: 2px;
     padding-bottom: 4px;
@@ -206,6 +415,16 @@
   .game-screen.text-first .action-composer-wrap {
     padding-top: 6px;
     padding-bottom: calc(6px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+  }
+}
+
+@media (max-height: 600px) and (max-width: 360px) {
+  .play-scene-illustration {
+    display: none;
+  }
+
+  .adventure-scene-context {
+    max-height: min(22dvh, 120px);
   }
 }
 
@@ -243,23 +462,31 @@
   background: color-mix(in srgb, var(--accent-verb, #6fcf7f) 12%, transparent);
 }
 
-/* Persistent Adventure Scene Context (ScenePackage-backed) */
+/* Persistent Adventure Scene Context — parchment card (ScenePackage-backed) */
 .adventure-scene-context {
   flex: 0 1 auto;
-  max-height: min(36dvh, 240px);
+  /* Leave vertical room for journal + composer on short phones. */
+  max-height: min(34dvh, 220px);
   overflow: auto;
   margin: 0;
-  padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--border-subtle, #2a382d) 80%, transparent);
-  border-radius: 12px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, #5a3f24 55%, #2a1c10);
+  border-radius: 8px;
   background:
     linear-gradient(
       165deg,
-      color-mix(in srgb, var(--gold) 8%, transparent) 0%,
-      color-mix(in srgb, var(--surface-deep, #121812) 92%, #0a100c) 48%
+      color-mix(in srgb, var(--fantasy-parchment, #cbb07a) 92%, #fff) 0%,
+      var(--fantasy-parchment-deep, #b8965f) 100%
     );
+  color: var(--fantasy-parchment-ink, #2a1f14);
   max-width: 100%;
-  overflow: hidden;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #fff 22%, transparent),
+    0 10px 22px color-mix(in srgb, #000 40%, transparent);
+}
+
+.adventure-scene-context .eyebrow {
+  color: var(--fantasy-parchment-muted, #5a4632);
 }
 
 .adventure-scene-head {
@@ -269,6 +496,28 @@
   justify-content: space-between;
 }
 
+.adventure-scene-thumb {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, #5a3f24 50%, transparent);
+  background:
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, #7aa0b8 35%, transparent), transparent 60%),
+    linear-gradient(160deg, #1a2a36, #0c1218);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 35%, transparent);
+  overflow: hidden;
+}
+
+.adventure-scene-thumb-seal {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at center, transparent 28%, color-mix(in srgb, var(--fantasy-gold, #c9a45c) 40%, transparent) 29% 34%, transparent 35%),
+    radial-gradient(circle at center, color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 35%, transparent) 0 12%, transparent 13%);
+}
+
 .adventure-scene-head-copy {
   min-width: 0;
   flex: 1 1 auto;
@@ -276,18 +525,19 @@
 
 .adventure-scene-place {
   margin: 2px 0 0;
-  font: 700 clamp(15px, 4vw, 18px)/1.2 Fraunces, Georgia, serif;
-  color: #f0eee3;
-  overflow-wrap: anywhere;
+  font: 700 clamp(14px, 3.8vw, 17px)/1.25 var(--fantasy-display, Literata, Georgia, serif);
+  color: var(--fantasy-parchment-ink, #2a1f14);
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .adventure-scene-summary-line,
 .adventure-scene-atmosphere {
   margin: 4px 0 0;
-  color: #9aa89b;
-  font-size: 12px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
+  color: color-mix(in srgb, var(--fantasy-parchment-ink, #2a1f14) 68%, var(--fantasy-parchment-muted, #5a4632));
+  font-size: 12.5px;
+  line-height: 1.45;
+  overflow-wrap: break-word;
 }
 
 .adventure-scene-summary-line {
@@ -299,19 +549,60 @@
 
 .adventure-scene-summary-meta {
   margin: 3px 0 0;
-  color: #6f7d70;
+  color: var(--fantasy-parchment-muted, #5a4632);
   font: 600 10px/1.3 var(--font-ui, Manrope, system-ui, sans-serif);
   letter-spacing: 0.02em;
+}
+
+.adventure-scene-status-row {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.adventure-scene-status {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, #fff 22%, transparent);
+  border: 1px solid color-mix(in srgb, #5a3f24 22%, transparent);
+  color: var(--fantasy-parchment-ink, #2a1f14);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.adventure-scene-status-glyph {
+  font-size: 12px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.adventure-scene-status-risk .adventure-scene-status-glyph {
+  color: var(--fantasy-risk, #c45a48);
+}
+
+.adventure-scene-status-objective .adventure-scene-status-glyph {
+  color: color-mix(in srgb, #7a5a18 70%, #000);
+}
+
+.adventure-scene-status-fact .adventure-scene-status-glyph {
+  color: var(--fantasy-info, #4a7a9a);
 }
 
 .adventure-scene-toggle {
   flex: 0 0 auto;
   min-height: 36px;
   padding: 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--accent-verb, #6fcf7f) 40%, transparent);
+  border: 1px solid color-mix(in srgb, #5a3f24 45%, transparent);
   border-radius: 8px;
-  background: transparent;
-  color: var(--accent-verb, #6fcf7f);
+  background: color-mix(in srgb, #fff 16%, transparent);
+  color: var(--fantasy-parchment-ink, #2a1f14);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -323,13 +614,13 @@
   gap: 8px;
   margin-top: 8px;
   padding-top: 8px;
-  border-top: 1px solid color-mix(in srgb, var(--border-subtle, #2a382d) 70%, transparent);
+  border-top: 1px solid color-mix(in srgb, #5a3f24 35%, transparent);
 }
 
 .adventure-scene-facts {
   margin: 0;
   padding-left: 1.1em;
-  color: #8a9789;
+  color: var(--fantasy-parchment-muted, #5a4632);
   font-size: 11px;
   line-height: 1.4;
 }
@@ -342,7 +633,7 @@
 
 .adventure-scene-section-label {
   margin: 0;
-  color: #6f7d70;
+  color: var(--fantasy-parchment-muted, #5a4632);
   font: 700 9px/1.2 var(--font-mono, 'DM Mono', monospace);
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -367,8 +658,8 @@
   min-width: 0;
   padding: 6px 8px;
   border-radius: 8px;
-  background: color-mix(in srgb, #1a231c 80%, transparent);
-  border: 1px solid #2a382d;
+  background: color-mix(in srgb, #fff 20%, transparent);
+  border: 1px solid color-mix(in srgb, #5a3f24 28%, transparent);
 }
 
 .adventure-scene-npc-copy,
@@ -380,14 +671,14 @@
 
 .adventure-scene-npc-copy strong,
 .adventure-scene-object-copy strong {
-  color: #e8e6dc;
+  color: var(--fantasy-parchment-ink, #2a1f14);
   font-size: 12px;
   font-weight: 650;
 }
 
 .adventure-scene-npc-copy span,
 .adventure-scene-object-copy span {
-  color: #8a9789;
+  color: var(--fantasy-parchment-muted, #5a4632);
   font-size: 10px;
   overflow-wrap: anywhere;
 }
@@ -397,9 +688,9 @@
   min-height: 32px;
   padding: 4px 10px;
   border-radius: 7px;
-  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
-  background: color-mix(in srgb, var(--gold) 12%, transparent);
-  color: #f0eee3;
+  border: 1px solid color-mix(in srgb, #5a3f24 50%, transparent);
+  background: color-mix(in srgb, #2a1f14 10%, transparent);
+  color: var(--fantasy-parchment-ink, #2a1f14);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -413,9 +704,9 @@
 .adventure-scene-risks ul li {
   margin: 0;
   padding: 6px 8px;
-  border-left: 2px solid color-mix(in srgb, #d07b6a 70%, transparent);
-  background: color-mix(in srgb, #3a221c 35%, transparent);
-  color: #d7c4b8;
+  border-left: 2px solid color-mix(in srgb, var(--fantasy-risk, #c45a48) 80%, transparent);
+  background: color-mix(in srgb, #c45a48 12%, transparent);
+  color: var(--fantasy-parchment-ink, #2a1f14);
   font-size: 11px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -423,14 +714,14 @@
 
 .adventure-scene-objective-label {
   margin: 0;
-  color: #f0eee3;
+  color: var(--fantasy-parchment-ink, #2a1f14);
   font-size: 12px;
   font-weight: 650;
 }
 
 .adventure-scene-objective-hint {
   margin: 0;
-  color: #9aa89b;
+  color: var(--fantasy-parchment-muted, #5a4632);
   font-size: 11px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -439,15 +730,16 @@
 .adventure-scene-quest-link {
   justify-self: start;
   font-size: 11px;
+  color: var(--fantasy-parchment-ink, #2a1f14);
 }
 
 @media (max-width: 430px) {
   .adventure-scene-context {
-    padding: 7px 8px;
+    padding: 8px 9px;
   }
 
   .adventure-scene-place {
-    font-size: 15px;
+    font-size: 14px;
   }
 
   .adventure-scene-summary-line,
@@ -459,9 +751,30 @@
     padding: 5px 8px;
     font-size: 10px;
   }
+
+  .play-immersive-hp-track {
+    width: 58px;
+  }
+
+  .game-screen.text-first .play-immersive-bar h1.play-location-badge {
+    font-size: 0.7rem;
+    letter-spacing: 0.025em;
+  }
 }
 
 @media (max-width: 360px) {
+  .play-hero-row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'identity'
+      'vitals'
+      'location';
+  }
+
+  .play-immersive-vitals {
+    justify-content: flex-start;
+  }
+
   .adventure-scene-npc,
   .adventure-scene-object {
     flex-wrap: wrap;
@@ -663,15 +976,27 @@
 .composer-field-immersive {
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 4px;
-  min-height: 52px;
+  min-height: 54px;
   padding: 0 4px 0 2px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--surface-deep, #141c16) 92%, var(--tg-bg));
+  border-radius: 14px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 42%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-1, #10141a) 94%, var(--tg-bg));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, #000 35%, transparent),
+    0 6px 16px color-mix(in srgb, #000 28%, transparent);
 }
 
 .composer-field-immersive input {
   min-width: 0;
   padding: 12px 8px 12px 4px;
+  color: #f2efe6;
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+
+.composer-field-immersive input::placeholder {
+  color: color-mix(in srgb, var(--muted) 82%, transparent);
+  opacity: 1;
 }
 
 .composer-menu-toggle {
@@ -682,6 +1007,7 @@
   border: 0;
   border-radius: 12px;
   background: transparent;
+  color: var(--fantasy-gold, #c9a45c);
   font-size: 17px;
   line-height: 1;
   cursor: pointer;
@@ -700,14 +1026,14 @@
   border: 0;
   border-left: none !important;
   border-radius: 50%;
-  background: var(--accent-verb, #5ecf73);
-  color: var(--accent-ink, #0d120e);
+  background: linear-gradient(160deg, var(--fantasy-gold-bright, #e8d5a3), var(--fantasy-gold, #c9a45c));
+  color: #1a140c;
   font-size: 18px;
   font-weight: 700;
   line-height: 1;
   box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--accent-verb) 40%, #000),
-    0 4px 14px color-mix(in srgb, var(--accent-verb) 35%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 55%, #000),
+    0 4px 14px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 28%, transparent);
   cursor: pointer;
 }
 
@@ -715,6 +1041,26 @@
   opacity: 0.4;
   box-shadow: none;
   cursor: not-allowed;
+}
+
+.play-fantasy-screen .action-composer-immersive .suggested-actions-row button {
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 30%, transparent);
+  white-space: normal;
+  max-width: min(68vw, 15.5rem);
+  line-height: 1.25;
+  text-align: center;
+  height: auto;
+  min-height: 44px;
+}
+
+.play-fantasy-screen .suggested-actions-row button:hover:not(:disabled),
+.play-fantasy-screen .suggested-actions-row button.suggested-chip-primary {
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, transparent);
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 14%, var(--fantasy-stone-2, #1a212b));
 }
 
 .action-outcome-panel {
@@ -754,22 +1100,25 @@
 
 .action-composer-immersive .suggested-actions-scroll {
   position: relative;
-  overflow: hidden;
-  margin-bottom: 2px;
-  opacity: 0.88;
-  mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent 100%);
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-bottom: 4px;
+  opacity: 1;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent 100%);
+  scrollbar-width: thin;
 }
 
 /* Latest story beat reads louder than prior chronicle noise. */
 .adventure-screen.text-first .journal-scene > .journal-beat:last-child .journal-narration-prose {
-  font-size: 1.05rem;
+  font-family: var(--fantasy-display, var(--font-journal), Georgia, serif);
+  font-size: 1.06rem;
   line-height: 1.78;
-  color: var(--text);
+  color: #f2efe6;
 }
 
 .adventure-screen.text-first .journal-scene > .journal-beat:not(:last-child) {
-  opacity: 0.78;
+  opacity: 0.68;
 }
 
 /* Travel stays available but must not dominate the composer. */
@@ -784,9 +1133,23 @@
   top: 0;
   right: 0;
   bottom: 0;
-  width: 44px;
+  width: 28px;
   pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--tg-bg, #0d120e) 72%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--fantasy-stone-0, #07090c) 92%, transparent) 78%
+  );
+}
+
+@media (max-width: 360px) {
+  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button {
+    max-width: min(72vw, 260px);
+    white-space: normal;
+    text-align: left;
+    line-height: 1.25;
+    padding: 8px 12px;
+  }
 }
 
 .composer-sheet-backdrop {
@@ -1425,7 +1788,9 @@
   font-size: 0.68rem;
   line-height: 1.35;
   color: var(--muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
   letter-spacing: 0.01em;
 }
 
@@ -1882,5 +2247,208 @@
   .combat-tactical-hint {
     font-size: 0.74rem;
   }
+}
+
+/* Fantasy P2-2: Combat shares Play stone/metal language */
+.combat-fantasy-screen {
+  color: var(--text);
+}
+
+.combat-fantasy-screen .combat-arena,
+.combat-screen.combat-fantasy-screen .combat-arena {
+  margin: 0 -18px;
+  padding: 12px 18px 10px;
+  border-bottom: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
+  background:
+    radial-gradient(120% 70% at 50% -20%, color-mix(in srgb, var(--fantasy-risk, #c45a48) 18%, transparent) 0%, transparent 55%),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, #2a1212) 0%,
+      var(--fantasy-stone-0, #07090c) 100%
+    );
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 10%, transparent);
+}
+
+.combat-fantasy-screen .combat-arena-eyebrow {
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 70%, var(--fantasy-risk, #c45a48));
+  font-family: var(--font-mono, 'DM Mono', monospace);
+}
+
+.combat-fantasy-screen .combat-enemy-copy h1 {
+  font: 700 clamp(1.1rem, 4.2vw, 1.3rem)/1.2 var(--fantasy-display, var(--font-journal), Georgia, serif);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.combat-fantasy-screen .combat-enemy-glyph {
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 55%, var(--fantasy-risk, #c45a48));
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--fantasy-risk, #c45a48) 35%, transparent));
+}
+
+.combat-fantasy-screen .combat-enemy-hp-track,
+.combat-fantasy-screen .combat-hero-hp-track {
+  height: 5px;
+  border-radius: 2px;
+  background: color-mix(in srgb, #000 55%, var(--fantasy-stone-2, #1a212b));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 14%, transparent);
+}
+
+.combat-fantasy-screen .combat-enemy-hp-track > span,
+.combat-fantasy-screen .combat-hero-hp-track > span {
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6b1f1c, var(--fantasy-hp, #a8322a));
+}
+
+.combat-fantasy-screen .combat-enemy-hp-track > span.critical,
+.combat-fantasy-screen .combat-hero-hp-track > span.critical {
+  background: linear-gradient(90deg, #6b1f1c, var(--fantasy-hp-critical, #d45a4a));
+}
+
+.combat-fantasy-screen .combat-turn-pill {
+  border-radius: 8px;
+  font-family: var(--font-ui, Manrope, system-ui, sans-serif);
+}
+
+.combat-fantasy-screen .combat-turn-pill.player {
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 14%, var(--fantasy-stone-2, #1a212b));
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
+}
+
+.combat-fantasy-screen .combat-turn-pill.enemy {
+  background: color-mix(in srgb, var(--fantasy-risk, #c45a48) 16%, var(--fantasy-stone-1, #10141a));
+  color: color-mix(in srgb, #f0c4c0 85%, var(--text));
+  border: 1px solid color-mix(in srgb, var(--fantasy-risk, #c45a48) 40%, transparent);
+}
+
+.combat-fantasy-screen .combat-economy-strip li {
+  border-radius: 6px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 28%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 85%, transparent);
+}
+
+.combat-fantasy-screen .combat-economy-strip li.available {
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 12%, var(--fantasy-stone-2, #1a212b));
+}
+
+.combat-fantasy-screen .combat-battlefield-rail {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fantasy-stone-1, #10141a) 90%, #000);
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 28%, transparent));
+}
+
+.combat-fantasy-screen .combat-battlefield-hero-token {
+  border-color: var(--fantasy-gold, #c9a45c);
+  background: linear-gradient(160deg, var(--fantasy-metal, #242b36), var(--fantasy-stone-0, #07090c));
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.combat-fantasy-screen .combat-battlefield-foe-token {
+  border-color: color-mix(in srgb, var(--fantasy-risk, #c45a48) 70%, transparent);
+  background: color-mix(in srgb, var(--fantasy-stone-0, #07090c) 90%, #3a1010);
+}
+
+.combat-fantasy-screen .combat-hero-strip {
+  border-radius: 10px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 35%, transparent));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fantasy-stone-1, #10141a) 92%, transparent) 0%,
+      color-mix(in srgb, var(--fantasy-stone-0, #07090c) 88%, transparent) 100%
+    );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 10%, transparent);
+}
+
+.combat-fantasy-screen .combat-hero-portrait {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1.5px solid var(--fantasy-gold, #c9a45c);
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 28%, transparent), transparent 55%),
+    linear-gradient(160deg, var(--fantasy-metal, #242b36), var(--fantasy-stone-0, #07090c));
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font: 700 0.95rem/1 var(--fantasy-display, var(--font-journal), Georgia, serif);
+}
+
+.combat-fantasy-screen .combat-hero-name {
+  font: 650 0.95rem/1.25 var(--fantasy-display, var(--font-journal), Georgia, serif);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.combat-fantasy-screen .combat-hero-location {
+  color: color-mix(in srgb, var(--muted) 88%, var(--fantasy-gold, #c9a45c));
+}
+
+.combat-fantasy-screen .combat-stat small {
+  color: color-mix(in srgb, var(--muted) 90%, var(--fantasy-gold, #c9a45c));
+}
+
+.combat-fantasy-screen .combat-action-deck {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 70%, transparent) 0%, var(--fantasy-stone-0, #07090c) 100%);
+  border-top: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
+}
+
+.combat-fantasy-screen .combat-action-card {
+  border-radius: 10px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.combat-fantasy-screen .combat-action-card:hover:not(:disabled),
+.combat-fantasy-screen .combat-action-card.combat-action-expanded {
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, transparent);
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 14%, var(--fantasy-stone-2, #1a212b));
+}
+
+.combat-fantasy-screen .combat-action-icon {
+  color: var(--fantasy-gold, #c9a45c);
+}
+
+.combat-fantasy-screen .combat-tactical-hint {
+  border-radius: 8px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 10%, var(--fantasy-stone-1, #10141a));
+}
+
+.combat-fantasy-screen .combat-result-layer {
+  border-radius: 8px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 28%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-1, #10141a) 94%, #000);
+}
+
+.combat-fantasy-screen .combat-result-heading {
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, var(--muted));
+}
+
+.combat-fantasy-screen .combat-story-prose {
+  font-family: var(--fantasy-display, var(--font-journal), Georgia, serif);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.combat-fantasy-screen .combat-result-chip {
+  border-radius: 6px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 30%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+}
+
+.combat-fantasy-screen .combat-chronicle-fold {
+  border-radius: 8px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 28%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-1, #10141a) 92%, #000);
+}
+
+.app-shell.combat-active .bottom-nav button.active,
+.app-shell.character-active .bottom-nav button.active {
+  color: var(--fantasy-gold-bright, var(--gold));
+}
+
+.app-shell.combat-active .bottom-nav button.active::after,
+.app-shell.character-active .bottom-nav button.active::after {
+  background: var(--fantasy-gold, var(--gold));
 }
 

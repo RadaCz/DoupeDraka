@@ -8,9 +8,16 @@ from typing import Any
 from app.engine.intent import AMBIGUOUS, TALK, UNKNOWN, parse_action_intent
 
 from .aliases import match_interaction_ids
+from .bandit_open_intent import bandit_open_intent_proposal
 from .cellar_open_intent import cellar_open_intent_proposal
+from .corridor_open_intent import corridor_open_intent_proposal
+from .crypt_open_intent import crypt_open_intent_proposal
 from .impossible import is_clearly_impossible
+from .market_open_intent import market_open_intent_proposal
 from .models import StructuredActionProposal
+from .npc_open_intent import npc_open_intent_proposal
+from .river_open_intent import river_open_intent_proposal
+from .vault_open_intent import vault_open_intent_proposal
 
 _CLARIFY_MULTI_EN = "Which do you mean: {labels}?"
 _CLARIFY_MULTI_CS = "Které z toho myslíš: {labels}?"
@@ -82,7 +89,7 @@ def _npc_tokens(package: dict[str, Any]) -> list[tuple[str, str]]:
     tokens: list[tuple[str, str]] = []
     for npc in package.get("npcs_present") or []:
         npc_id = str(npc.get("npc_id") or "").strip()
-        name = str(npc.get("name") or "").strip()
+        name = str(npc.get("name") or npc.get("display_name") or "").strip()
         for raw in (name, npc_id):
             token = raw.casefold().strip()
             if token and (token, name or npc_id) not in tokens:
@@ -173,6 +180,41 @@ def lite_interpret(
     )
     if cellar:
         return cellar
+
+    # Bandit Camp open-intent: natural stealth/social → existing skill challenges.
+    bandit = bandit_open_intent_proposal(text, package, language=language)
+    if bandit:
+        return bandit
+
+    # Sunken Corridor open-intent: tracks / water / stalker / waterway travel.
+    corridor = corridor_open_intent_proposal(text, package, language=language)
+    if corridor:
+        return corridor
+
+    # Goblin Market open-intent: bell ask / stall inspect / ledger bargains.
+    market = market_open_intent_proposal(text, package, language=language)
+    if market:
+        return market
+
+    # Forgotten Crypt open-intent: sarcophagus inspect / echo relic study.
+    crypt = crypt_open_intent_proposal(text, package, language=language)
+    if crypt:
+        return crypt
+
+    # Underground River open-intent: ferry chain / crossing / crypt travel.
+    river = river_open_intent_proposal(text, package, language=language)
+    if river:
+        return river
+
+    # Vault of Echoes open-intent: prisoner mercy / echo shard on bells.
+    vault = vault_open_intent_proposal(text, package, language=language)
+    if vault:
+        return vault
+
+    # NPC open-intent: topical ask/warn + absent-NPC honesty before broad aliases.
+    npc_open = npc_open_intent_proposal(text, package, language=language)
+    if npc_open:
+        return npc_open
 
     # Scene aliases before generic intent short-circuit — otherwise "talk to Caldus"
     # never reaches contextual matching when speak_caldus is intentionally hidden.

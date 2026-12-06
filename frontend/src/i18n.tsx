@@ -53,7 +53,7 @@ const cs: Record<string, string> = {
   'Linking…': 'Propojuji…',
   'Link Telegram now': 'Propojit Telegram teď',
   HP: 'ŽP',
-  vs: 'vs',
+  vs: 'proti',
   'Hit points short': 'Životy',
   'Close help': 'Zavřít nápovědu',
   'Pick a spell': 'Vyber kouzlo',
@@ -551,6 +551,12 @@ const cs: Record<string, string> = {
   'Nib runs a stall at the Goblin Market.': 'Nib má stánek na Gobliním trhu.',
   'Forcing the panel may alert nearby threats on your next explore.':
     'Násilné otevření desky může při příštím průzkumu přilákat blízká nebezpečí.',
+  'You broke away from the fight — surveying again so soon will not find a new threat.':
+    'Unikl jsi z boje — prohledávat znovu tak brzy žádnou novou hrozbu neodhalí.',
+  'The fight just ended — surveying again so soon will not find a new threat.':
+    'Souboj právě skončil — prohledávat znovu tak brzy žádnou novou hrozbu neodhalí.',
+  'Surveying again so soon will not check for a new threat.':
+    'Prohledávat znovu tak brzy neověří novou hrozbu.',
   'Scratches ring a heavy stone panel set into the wall.':
     'Kolem těžké kamenné desky ve zdi se táhnou škrábance.',
   'Damp stone breathes cold air through the Whispering Cellar.':
@@ -584,6 +590,8 @@ const cs: Record<string, string> = {
   'Fresh tracks lead onward from this place.': 'Čerstvé stopy vedou z tohoto místa dál.',
   'Something nearby bears marks worth a closer look.': 'Něco poblíž nese stopy, které stojí za prozkoumání.',
   'You have fallen. The cellar falls quiet around you.': 'Padl jsi. Kolem tebe se sklep ponoril do ticha.',
+  'You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.':
+    'Padl jsi. Obnov se v bezpečném místě a pokračuj — je to nezdar, ne konec kapitoly.',
   'Open character sheet': 'Otevřit kartu postavy',
   'Current threat': 'Aktuální nepřítel',
   'CURRENT THREAT': 'AKTUÁLNÍ NEPŘÍTEL',
@@ -630,7 +638,7 @@ const cs: Record<string, string> = {
   'Cunning Action': 'Lestný tah',
   'Bonus action: Hide (combat)': 'Bonusová akce: Schovat se (v boji)',
   'Spent until short rest': 'Vyčerpáno do krátkého odpočinku',
-  Share: 'Sdilet',
+  Share: 'Sdílet',
   'Copied to clipboard': 'Zkopirovano do schranky',
   'Sharing is not available in this browser': 'Sdileni v tomto prohlizeci není k dispozici',
   'Opening share…': 'Oteviram sdileni…',
@@ -861,12 +869,12 @@ const cs: Record<string, string> = {
   'Open routes': 'Otevrene cesty',
   'Choose or create an adventurer to see the map.': 'Vyber nebo vytvoř hrdinu, abys videl mapu.',
   'Recover the stolen shrine bell': 'Ziskej ukradeny chrámový zvon',
-  'Obtain the bell from Nib': 'Ziskej zvon od Niba',
+  'Obtain the bell from Nib': 'Získej zvon od Niba',
   'Return the bell to Caldus': 'Vrať zvon Caldovi',
   'Learn about the Vault of Echoes': 'Zjisti cestu do Komnaty ozven',
   'Defeat the Bell Warden': 'Poraz Strazce zvonu',
   Complete: 'Hotovo',
-  'In progress or not started': 'Probiha nebo ještě nezacalo',
+  'In progress or not started': 'Probíhá nebo ještě nezačalo',
   'Your story has not begun yet.': 'Příběh ještě nezacal.',
   WORLD: 'SVĚT',
   HISTORY: 'HISTORIE',
@@ -1159,7 +1167,7 @@ const cs: Record<string, string> = {
   'Gold gained: +{amount} gp': 'Zlato: +{amount} zl',
   'You can rest, heal, and try the fight again when ready.':
     'Můžeš odpočívat, léčit se a do boje se vrátit, až budeš připraven.',
-  'Combat in progress': 'Probihá boj',
+  'Combat in progress': 'Probíhá boj',
   'Set out': 'Vydat se',
   'No description yet for this place.': 'K tomuto místu zatím není popis.',
   'You are already here.': 'Už jsi tady.',
@@ -1173,7 +1181,7 @@ const cs: Record<string, string> = {
   'Open world map': 'Otevřít mapu světa',
   'World map and travel': 'Mapa světa a cestování',
   'Scene coaching': 'Nápověda ke scéně',
-  'View current quest': 'Zobrazit aktuální quest',
+  'View current quest': 'Zobrazit aktuální úkol',
   'The Bell Warden requires at least level {minLevel}. You are level {level}. Gain experience through fights and exploration before you challenge the boss in the pit.':
     'Strážce zvonu vyžaduje alespoň {minLevel}. úroveň. Jsi na úrovni {level}. Získej zkušenost v bojích a průzkumu, než v jámě vyzveš bosse.',
   'CURRENT OBJECTIVE': 'AKTUÁLNÍ CÍL',
@@ -1275,6 +1283,16 @@ const cs: Record<string, string> = {
     'Vrátil jsi zvon Caldovi; svatyně zase utichne.',
   'Caldus revealed the path to the Vault of Echoes beneath the cellar.':
     'Caldus odkryl cestu do Komnaty ozvěn pod sklepem.',
+  "Nib's stall may know where the stolen shrine brass went — ask him about the shrine bell.":
+    'Nibův stánek možná ví, kam zmizela ukradená chrámová mosaz — zeptej se ho na chrámový zvon.',
+  "The Vault of Echoes stands open through the Sunken Corridor — prepare before the Bell Warden's Pit.":
+    'Komnata ozvěn je otevřená přes Potopenou chodbu — připrav se, než vstoupíš do Jámy Strážce zvonu.',
+  "You are strong enough — the Bell Warden's Pit waits through the sealed descent.":
+    'Jsi dost silný — Jáma Strážce zvonu čeká za zapečetěným sestupem.',
+  'The Bell Warden\'s silence marks the end of this chapter.':
+    'Ticho Strážce zvonu uzavírá tuhle kapitolu.',
+  'Caldus waits to hear how the Bell Warden fell — and what still stirs below.':
+    'Caldus čeká, až uslyší, jak Strážce zvonu padl — a co ještě víří v hlubinách.',
   'The sealed route to the Vault of Echoes is open.':
     'Zapečetěná cesta do Komnaty ozvěn je otevřená.',
   'You defeated the Bell Warden and ended the echo-threat for now.':

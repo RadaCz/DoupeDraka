@@ -87,7 +87,7 @@ export function CharacterScreen({
 
   if (!character) {
     return (
-      <section className="screen empty-screen character-v2">
+      <section className="screen empty-screen character-v2 character-fantasy-screen">
         <p className="eyebrow">{t('CHARACTER')}</p>
         <h1>{t('Your adventurers')}</h1>
         <p>{t('Create a hero and their full sheet will live here.')}</p>
@@ -108,23 +108,30 @@ export function CharacterScreen({
   const experienceDisplay = formatExperienceDisplay(character.xp, resolvedXpPerLevel, atLevelCap, t);
 
   return (
-    <section className="screen character-screen character-v2" aria-busy={busy || undefined}>
-      <header className="char-v2-identity">
+    <section
+      className="screen character-screen character-v2 character-fantasy-screen"
+      aria-busy={busy || undefined}
+      data-testid="character-fantasy-screen"
+    >
+      <header className="char-v2-identity char-fantasy-identity">
         <div className="char-v2-identity-row">
           <span className="char-v2-portrait" aria-hidden="true">{character.name.charAt(0).toUpperCase()}</span>
           <div className="char-v2-identity-copy">
-            <h1 className="char-v2-name">{character.name}</h1>
+            <h1 className="char-v2-name" data-testid="character-hero-name">{character.name}</h1>
             <p className="char-v2-subtitle">
               {t(titleCase(character.race))} · {t(titleCase(character.character_class))}
               {character.background ? ` · ${t(titleCase(character.background.replace(/_/g, ' ')))}` : ''}
             </p>
-            <p className="char-v2-location" title={character.location}>
+            <p className="char-v2-location" title={character.location} data-testid="character-hero-location">
               <span aria-hidden="true">⌖</span> {displayLocation(character.location, locale)}
             </p>
           </div>
         </div>
         <div className="char-v2-vitals-primary" aria-label={t('Hero vitals')}>
-          <span className="char-v2-vital"><small>{t('Hit points short')}</small><strong className="tabular-nums">{character.hp}/{character.max_hp}</strong></span>
+          <span className="char-v2-vital">
+            <small>{t('Hit points short')}</small>
+            <strong className="tabular-nums" data-testid="character-hero-hp">{character.hp}/{character.max_hp}</strong>
+          </span>
           <span className="char-v2-vital"><small>{t('AC')}</small><strong className="tabular-nums">{character.armor_class}</strong></span>
           <span className="char-v2-vital"><small>{t('Level')}</small><strong className="tabular-nums">{character.level}</strong></span>
           <span className="char-v2-vital"><small>{t('ZK')}</small><strong className="tabular-nums">{vitalsXp}</strong></span>

@@ -6,13 +6,19 @@ import { presentNarrationProse } from '../i18n/narrationPresent';
 const MECHANIC_LINE = /^(Attack roll:|Attack with\b|.*\bdamage\b|Saving throw:|Exploration roll:|Intelligence check:|Wisdom check:|Strength check:|Dexterity check:|Constitution check:|Charisma check:|.* vs (DC|AC) \d+)/i;
 const QUEST_LINE = /\b(quest|shrine bell|return the bell|caldus|nib|vault of echoes|bell warden|echo shard|úkol|zvon|chrámový zvon|nibovo|krypta|strážce zvonu)\b/i;
 const STATE_LINE = /\b(your hp:|hp:|gold|inventory|level up!|xp|recover \d+ hp|ready your|you ready your|spell slot)\b/i;
+const DISCOVERY_LINE = /^New discovery:/i;
 
 export function splitNarrationAndFacts(result: string): { narration: string; facts: string } {
   const trimmed = result.trim();
   if (!trimmed) return { narration: '', facts: '' };
   const splitAt = trimmed.indexOf('\n\n');
   if (splitAt === -1) {
-    if (MECHANIC_LINE.test(trimmed) || QUEST_LINE.test(trimmed) || STATE_LINE.test(trimmed)) {
+    if (
+      MECHANIC_LINE.test(trimmed)
+      || QUEST_LINE.test(trimmed)
+      || STATE_LINE.test(trimmed)
+      || DISCOVERY_LINE.test(trimmed)
+    ) {
       return { narration: '', facts: trimmed };
     }
     return { narration: trimmed, facts: '' };
@@ -66,6 +72,12 @@ export function splitJournalResult(result: string, locale: 'en' | 'cs') {
         flushProse();
         blocks.push({
           kind: 'state',
+          text: locale === 'cs' ? presentEngineEventLine(trimmed, locale) : trimmed,
+        });
+      } else if (DISCOVERY_LINE.test(trimmed)) {
+        flushProse();
+        blocks.push({
+          kind: 'quest',
           text: locale === 'cs' ? presentEngineEventLine(trimmed, locale) : trimmed,
         });
       } else if (DIALOGUE_LINE.test(trimmed)) {

@@ -498,6 +498,127 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "quest_step", "quest_step": "ask_nib"},
                 )
             )
+        if (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.search_runner_cache",
+                    label="Search the loose fence board behind Nib's stall",
+                    category="inspect",
+                    suggested_action_text="search the loose fence board behind Nib's stall",
+                    preconditions={
+                        "quest_flags_required": ["mc_helped_bandit"],
+                        "quest_flags_absent": ["mc_bandit_runner_cache_found", "chapter_one_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
+                    },
+                    requires_roll=True,
+                    outcomes_summary="Investigation — the wounded runner's tip yields a green-hand packing slip.",
+                )
+            )
+        if (
+            flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("mc_bandit_slip_pressed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.press_runner_slip",
+                    label="Show Nib the runner's packing slip",
+                    category="talk",
+                    suggested_action_text="show Nib the runner's packing slip",
+                    preconditions={
+                        "quest_flags_required": ["mc_bandit_runner_cache_found"],
+                        "quest_flags_absent": ["mc_bandit_slip_pressed", "chapter_one_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
+                    },
+                    outcomes_summary="Force Nib to admit the green hand fence brand.",
+                )
+            )
+        if (
+            flags.get("mc_bandit_refuse_scrap_taken")
+            and not flags.get("mc_bandit_refuse_iou_collected")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.press_refuse_iou",
+                    label="Press Nib with the bloodstained IOU",
+                    category="talk",
+                    suggested_action_text="press Nib with the bloodstained IOU",
+                    preconditions={
+                        "quest_flags_required": ["mc_bandit_refuse_scrap_taken"],
+                        "quest_flags_absent": ["mc_bandit_refuse_iou_collected", "chapter_one_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
+                    },
+                    outcomes_summary="Collect hush gold for the refused runner's debt scrap.",
+                )
+            )
+        if (
+            flags.get("mc_respected_altar")
+            and not flags.get("mc_altar_favor_claimed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.claim_pilgrim_favor",
+                    label="Claim the shrine pilgrim favor from Nib",
+                    category="talk",
+                    suggested_action_text="claim the shrine pilgrim favor",
+                    preconditions={
+                        "quest_flags_required": ["mc_respected_altar"],
+                        "quest_flags_absent": ["mc_altar_favor_claimed", "chapter_one_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "altar_moral_aftermath.try_altar_moral_aftermath",
+                    },
+                    outcomes_summary="Respect at the altar buys pilgrim charity gold at Nib's stall.",
+                )
+            )
+        if (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.wash_pilgrim_coins",
+                    label="Pay Nib to wash the pilgrim-marked coins",
+                    category="talk",
+                    suggested_action_text="pay Nib to wash the pilgrim coins",
+                    preconditions={
+                        "quest_flags_required": ["mc_took_altar_gold"],
+                        "quest_flags_absent": ["mc_altar_coins_washed", "chapter_one_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "altar_moral_aftermath.try_altar_moral_aftermath",
+                    },
+                    outcomes_summary="Spend gold to clear altar-coin heat (potion surcharge).",
+                )
+            )
         out.append(
             interaction_to_dict(
                 interaction_id="market.speak_nib",
@@ -596,6 +717,30 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="ignore the wounded bandit",
                     preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                     resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                )
+            )
+        if (
+            flags.get("mc_refused_bandit")
+            and not flags.get("mc_bandit_refuse_scrap_taken")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.search_refuse_scrap",
+                    label="Search the refused bandit's scrap",
+                    category="inspect",
+                    suggested_action_text="search the bloodstained scrap",
+                    preconditions={
+                        "quest_flags_required": ["mc_refused_bandit"],
+                        "quest_flags_absent": ["mc_bandit_refuse_scrap_taken", "chapter_one_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
+                    },
+                    outcomes_summary="Take the bloodstained IOU left when you refused the wounded runner.",
                 )
             )
         if flags.get("bandit_shrine_evidence") and not character.in_combat:
@@ -928,6 +1073,54 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
         elif flags.get("bell_quest_accepted"):
             facts.append("Caldus watches the road toward the Goblin Market.")
+        if (
+            flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+        ):
+            facts.append(
+                "The Vault of Echoes stands open through the Sunken Corridor — "
+                "prepare before the Bell Warden's Pit."
+            )
+        if flags.get("mc_respected_altar") and not flags.get("chapter_one_complete"):
+            if flags.get("mc_altar_favor_claimed"):
+                facts.append(
+                    "Caldus knows Nib already paid pilgrim charity for the offering you left untouched."
+                )
+            else:
+                facts.append(
+                    "Leaving the pilgrims' offering untouched earns Caldus's trust — "
+                    "claim pilgrim charity at Nib's market stall."
+                )
+        elif flags.get("mc_took_altar_gold") and not flags.get("chapter_one_complete"):
+            if flags.get("mc_altar_coins_washed"):
+                facts.append(
+                    "Caldus still feels the lighter altar, though Nib washed the pilgrim marks from your coin."
+                )
+            else:
+                facts.append(
+                    "Pilgrim-marked coin from the cracked altar will draw heat at Nib's stall until washed."
+                )
+        if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Caldus has heard that you spared a wounded bandit — mercy that will sour Nib's prices at the market."
+            )
+            if flags.get("mc_bandit_slip_pressed"):
+                facts.append(
+                    "Caldus nods at the green hand proof you wrung from Nib with the runner's packing slip."
+                )
+            elif flags.get("mc_bandit_runner_cache_found"):
+                facts.append(
+                    "Caldus expects you to press Nib with the runner's packing slip before the rumor cools."
+                )
+        elif flags.get("mc_refused_bandit") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Caldus has heard you refused a wounded bandit — hard justice that still left a debt trail to Nib."
+            )
+            if flags.get("mc_bandit_refuse_iou_collected"):
+                facts.append(
+                    "Word reached him that Nib paid hush gold for a bloodstained IOU from that refusal."
+                )
         if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
             facts.append(
                 "Caldus keeps the bandit ledger nearby — he has already coached you on resisting the Bell Chorus."
@@ -961,6 +1154,65 @@ def build_description_facts(character: CharacterState) -> list[str]:
             flags.get("bell_acquired") or flags.get("bell_quest_complete")
         ):
             facts.append("Gossip still circles the stolen shrine brass.")
+        if (
+            flags.get("bell_quest_accepted")
+            and not flags.get("bell_acquired")
+            and not flags.get("bell_found")
+            and not flags.get("bell_quest_complete")
+        ):
+            facts.append(
+                "Nib's stall may know where the stolen shrine brass went — "
+                "ask him about the shrine bell."
+            )
+        if (
+            flags.get("mc_respected_altar")
+            and not flags.get("mc_altar_favor_claimed")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus's trust for leaving the altar offering can buy pilgrim charity at Nib's stall — claim it."
+            )
+        elif flags.get("mc_altar_favor_claimed") and not flags.get("chapter_one_complete"):
+            facts.append("Nib already paid pilgrim charity for the shrine offering you left untouched.")
+        if (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Pilgrim-marked coins from the cracked altar draw eyes here — pay Nib to wash them or potions cost more."
+            )
+        elif flags.get("mc_altar_coins_washed") and not flags.get("chapter_one_complete"):
+            facts.append("Nib already washed the pilgrim marks from your altar coins; the surcharge is gone.")
+        if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Word of your mercy at the bandit camp reached Nib — healing potions cost more while that rumor lives."
+            )
+            if flags.get("mc_bandit_slip_pressed"):
+                facts.append(
+                    "Nib already admitted the green hand after you showed the runner's packing slip."
+                )
+            elif flags.get("mc_bandit_runner_cache_found"):
+                facts.append(
+                    "A runner's packing slip from the loose fence board still waits to be shown to Nib."
+                )
+            else:
+                facts.append(
+                    "The wounded runner's tip marks a loose fence board behind Nib's stall — search it before the trail cools."
+                )
+        elif flags.get("mc_refused_bandit") and not flags.get("chapter_one_complete"):
+            if flags.get("mc_bandit_refuse_iou_collected"):
+                facts.append(
+                    "Nib already paid hush gold for the bloodstained IOU from the bandit you refused."
+                )
+            elif flags.get("mc_bandit_refuse_scrap_taken"):
+                facts.append(
+                    "A bloodstained IOU from the refused bandit still burns a hole toward Nib's stall."
+                )
+            else:
+                facts.append(
+                    "Hard justice at the bandit camp left a colder market — a scrap may still name Nib."
+                )
         if flags.get("nib_ledger_bargain_gold"):
             facts.append("Nib already paid you for silence about the bandit ledger — the stall feels colder toward you.")
         elif flags.get("nib_ledger_bargain_discount"):
@@ -991,11 +1243,35 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
             )
     elif character.location == BANDIT_CAMP:
+        if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "The wounded bandit you helped is gone — he tipped you to a loose fence board behind Nib's stall."
+            )
+        elif flags.get("mc_refused_bandit") and not flags.get("chapter_one_complete"):
+            if flags.get("mc_bandit_refuse_scrap_taken"):
+                facts.append(
+                    "The corner where you refused the wounded bandit is empty — you already took the bloodstained IOU."
+                )
+            else:
+                facts.append(
+                    "The wounded bandit you refused left a bloodstained scrap here — search it before the camp clears it away."
+                )
+            if flags.get("bandit_camp_alerted"):
+                facts.append("His dying shout put the camp on alert.")
         if flags.get("bandit_shrine_evidence"):
             facts.append("A return path to the Goblin Market is open if you mean to press Nib — or Caldus — with the ledger.")
         elif flags.get("bandit_camp_alerted"):
             facts.append("Soft approaches here are harder while the camp stays on alert.")
     elif character.location == RIVER:
+        if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
+            if river_crossing_complete(flags):
+                facts.append(
+                    "Mara's waterway warning brought you here — the crossing itself is already open."
+                )
+            else:
+                facts.append(
+                    "Mara's warning still hangs in the damp air: something tracks this flooded path."
+                )
         if flags.get(FLAG_RIVER_CHAIN_SECURED):
             facts.append("The ferry chain is lashed to the stone despite the current.")
         elif flags.get("river_shard_parted"):
@@ -1018,6 +1294,20 @@ def build_description_facts(character: CharacterState) -> list[str]:
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")
         facts.extend(vault_approach_prep_facts(character))
+        if (
+            flags.get("vault_unlocked")
+            and flags.get("vault_first_descent_story_awarded")
+            and character.level >= 3
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "You are strong enough — the Bell Warden's Pit waits through the sealed descent."
+            )
+    from app.engine.combat_continuity import post_combat_description_fact
+
+    post_combat = post_combat_description_fact(character)
+    if post_combat:
+        facts.append(post_combat)
     return facts
 
 
@@ -1088,6 +1378,11 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
     flags = character.quest_flags
     loc = character.location
     risks: list[dict[str, Any]] = []
+    from app.engine.combat_continuity import post_combat_risk
+
+    breath = post_combat_risk(character)
+    if breath:
+        risks.append(breath)
     if loc == CELLAR:
         slug = location_slug(CELLAR)
         if not flags.get("cellar_panel_opened") and (
@@ -1136,6 +1431,22 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     "summary": " ".join(prep),
                 }
             )
+    if loc == MARKET and (
+        flags.get("mc_took_altar_gold")
+        and not flags.get("mc_altar_coins_washed")
+        and not flags.get("chapter_one_complete")
+    ):
+        from app.engine.economy_balance import ALTAR_COIN_HEAT_SURCHARGE_GP, ALTAR_COIN_WASH_COST_GP
+
+        risks.append(
+            {
+                "risk_id": "market_pilgrim_coin_heat",
+                "summary": (
+                    f"Pilgrim-marked altar coin adds {ALTAR_COIN_HEAT_SURCHARGE_GP} gp to healing potions "
+                    f"until you pay Nib {ALTAR_COIN_WASH_COST_GP} gp to wash them."
+                ),
+            }
+        )
     return risks
 
 

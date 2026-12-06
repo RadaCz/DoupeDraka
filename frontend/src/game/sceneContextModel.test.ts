@@ -103,6 +103,37 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.label).toMatch(/shrine bell/i);
   });
 
+  it('surfaces campaign_recall summaries as scene facts without duplicating description_facts', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Underground River',
+      quest_flags: { mara_warned: true },
+      scene_package: fullPkg('The Underground River', {
+        description_facts: [
+          "Mara's warning still hangs in the damp air: something tracks this flooded path.",
+        ],
+        campaign_recall: [
+          {
+            fact_id: 'warning:mara:waterway_danger',
+            summary: 'Mara already warned you about something stalking the waterway.',
+          },
+          {
+            fact_id: 'challenge:river:ferry_chain_secured',
+            summary: 'You secured the Underground River ferry chain — Mara knows the crossing holds.',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.atmosphere).toMatch(/Mara's warning/i);
+    // Near-duplicate Mara warning recall is skipped; distinct ferry payoff still surfaces.
+    expect(view?.extraFacts.join(' ')).not.toMatch(/already warned you/i);
+    expect(view?.extraFacts.join(' ')).toMatch(/ferry chain/i);
+  });
+
   it('maps shrine Caldus talk from ScenePackage NPC + interaction', () => {
     const character = characterStub({
       id: '1',
@@ -177,6 +208,80 @@ describe('buildSceneContextView', () => {
     const view = buildSceneContextView(character);
     expect(view?.npcs[0]?.talkAction).toBe('ask Nib about the shrine bell');
     expect(view?.objective?.id).toBe('bell_acquired');
+  });
+
+  it('surfaces bandit-mercy market continuity facts for Scene Context', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      quest_flags: { mc_helped_bandit: true, mc_bandit_owed: true },
+      scene_package: fullPkg('The Goblin Market', {
+        description_facts: [
+          'Word of your mercy at the bandit camp reached Nib — healing potions cost more while that rumor lives.',
+          "The wounded runner's tip marks a loose fence board behind Nib's stall — search it before the trail cools.",
+        ],
+        campaign_recall: [
+          {
+            fact_id: 'moral:bandit_camp:helped_wounded_bandit',
+            summary:
+              'You helped a wounded bandit at the camp — word of that mercy reaches Nib and Caldus.',
+          },
+        ],
+        npcs_present: [
+          {
+            npc_id: 'nib',
+            display_name: 'Nib',
+            role: 'trader',
+            talk_available: true,
+            talk_action_hint: 'talk to Nib',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.atmosphere).toMatch(/mercy|Nib|fence/i);
+    // Near-duplicate recall of the same mercy beat should not double the atmosphere line.
+    expect(view?.extraFacts.join(' ')).not.toMatch(/helped a wounded bandit/i);
+  });
+
+  it('surfaces bandit-refuse market aftermath facts for Scene Context', () => {
+    const character = characterStub({
+      id: '2',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Goblin Market',
+      quest_flags: {
+        mc_refused_bandit: true,
+        mc_bandit_refuse_scrap_taken: true,
+      },
+      scene_package: fullPkg('The Goblin Market', {
+        description_facts: [
+          'A bloodstained IOU from the refused bandit still burns a hole toward Nib\'s stall.',
+        ],
+        campaign_recall: [
+          {
+            fact_id: 'moral:bandit_camp:refused_wounded_bandit',
+            summary:
+              'You refused a wounded bandit — the camp went on alert and a bloodstained IOU remained.',
+          },
+        ],
+        npcs_present: [
+          {
+            npc_id: 'nib',
+            display_name: 'Nib',
+            role: 'trader',
+            talk_available: true,
+            talk_action_hint: 'talk to Nib',
+          },
+        ],
+      }),
+    });
+
+    const view = buildSceneContextView(character);
+    expect(view?.atmosphere).toMatch(/IOU|refus|Nib|blood/i);
   });
 
   it('updates when location_id on package mismatches character (rejected by scenePackageForCharacter)', () => {

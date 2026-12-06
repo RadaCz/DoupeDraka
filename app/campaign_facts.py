@@ -63,7 +63,7 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_stole_shrine_offering",
             object_value="shrine_altar_gold",
-            scene_locations=("The Shrine of the Forgotten",),
+            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
         ),
     ),
     (
@@ -74,7 +74,29 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_respected_shrine_offering",
             object_value="shrine_altar_gold",
-            scene_locations=("The Shrine of the Forgotten",),
+            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
+        ),
+    ),
+    (
+        "mc_altar_favor_claimed",
+        CampaignFact(
+            fact_id="bargain:nib:pilgrim_favor_charity",
+            kind="bargain",
+            subject_id="nib",
+            predicate="paid_pilgrim_charity_for_altar_respect",
+            object_value="8_gp",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "mc_altar_coins_washed",
+        CampaignFact(
+            fact_id="bargain:nib:washed_pilgrim_coins",
+            kind="bargain",
+            subject_id="nib",
+            predicate="washed_pilgrim_marked_altar_coins",
+            object_value="5_gp_fee",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
         ),
     ),
     (
@@ -144,7 +166,12 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="bandit_camp",
             predicate="hero_helped_wounded_bandit",
             object_value="healing_potion",
-            scene_locations=("The Bandit Camp", "The Goblin Market"),
+            # Market (Nib surcharge) + Shrine (Caldus hears the rumor) reuse the same flag.
+            scene_locations=(
+                "The Bandit Camp",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
         ),
     ),
     (
@@ -155,7 +182,55 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="bandit_camp",
             predicate="hero_refused_wounded_bandit",
             object_value="healing_potion",
-            scene_locations=("The Bandit Camp",),
+            scene_locations=(
+                "The Bandit Camp",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "mc_bandit_runner_cache_found",
+        CampaignFact(
+            fact_id="evidence:hero:bandit_runner_packing_slip",
+            kind="secured_evidence",
+            subject_id="hero",
+            predicate="found_runner_packing_slip",
+            object_value="green_hand_packing_slip",
+            scene_locations=("The Goblin Market", "The Bandit Camp", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "mc_bandit_slip_pressed",
+        CampaignFact(
+            fact_id="bargain:nib:runner_packing_slip_pressed",
+            kind="bargain",
+            subject_id="nib",
+            predicate="pressed_with_runner_packing_slip",
+            object_value="green_hand_admission",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "mc_bandit_refuse_scrap_taken",
+        CampaignFact(
+            fact_id="evidence:hero:bandit_refuse_iou",
+            kind="secured_evidence",
+            subject_id="hero",
+            predicate="took_refused_bandit_iou",
+            object_value="bloodstained_iou",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "mc_bandit_refuse_iou_collected",
+        CampaignFact(
+            fact_id="bargain:nib:refuse_iou_hush",
+            kind="bargain",
+            subject_id="nib",
+            predicate="paid_hush_for_refuse_iou",
+            object_value="3_gp",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
         ),
     ),
     (
@@ -277,8 +352,18 @@ _NPC_HOME: dict[str, str] = {
 }
 
 _RECALL_LINES: dict[str, str] = {
-    "moral:caldus:stole_altar_offering": "Caldus remembers you took gold from the cracked altar offering.",
-    "moral:caldus:respected_altar": "Caldus remembers you left the pilgrims' altar offering untouched.",
+    "moral:caldus:stole_altar_offering": (
+        "Caldus remembers you took gold from the cracked altar offering — pilgrim-marked coin draws heat at Nib's stall."
+    ),
+    "moral:caldus:respected_altar": (
+        "Caldus remembers you left the pilgrims' altar offering untouched — that trust can buy charity at Nib's stall."
+    ),
+    "bargain:nib:pilgrim_favor_charity": (
+        "Nib paid pilgrim charity gold after you reminded him Caldus trusts those who leave the altar offering."
+    ),
+    "bargain:nib:washed_pilgrim_coins": (
+        "Nib washed the pilgrim marks from the altar coins you took — the market surcharge is gone."
+    ),
     "evidence:caldus:bandit_ledger_shared": "Caldus remembers you shared the Shrine goods ledger and studied the Bell Chorus with him.",
     "evidence:hero:bandit_ledger_secured": "You secured proof that bandits fenced stolen shrine goods.",
     "evidence:hero:green_hand_fence_brand": (
@@ -287,8 +372,24 @@ _RECALL_LINES: dict[str, str] = {
     "evidence:hero:green_hand_smudged": (
         "You smudged the shrine map fragment — Caldus can still finish naming the green hand."
     ),
-    "moral:bandit_camp:helped_wounded_bandit": "You helped a wounded bandit at the camp — word of that mercy travels.",
-    "moral:bandit_camp:refused_wounded_bandit": "You walked past a wounded bandit without aiding them.",
+    "moral:bandit_camp:helped_wounded_bandit": (
+        "You helped a wounded bandit at the camp — word of that mercy reaches Nib and Caldus."
+    ),
+    "moral:bandit_camp:refused_wounded_bandit": (
+        "You refused a wounded bandit — the camp went on alert and a bloodstained IOU remained."
+    ),
+    "evidence:hero:bandit_runner_packing_slip": (
+        "You pulled a green-hand packing slip from the loose fence board behind Nib's stall."
+    ),
+    "bargain:nib:runner_packing_slip_pressed": (
+        "You pressed Nib with the runner's packing slip — he admitted the green hand fence mark."
+    ),
+    "evidence:hero:bandit_refuse_iou": (
+        "You took a bloodstained IOU from the bandit you refused — it names Nib."
+    ),
+    "bargain:nib:refuse_iou_hush": (
+        "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
     "warning:mara:waterway_danger": "Mara already warned you about something stalking the waterway.",
@@ -467,7 +568,15 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         return True
     if subject == "hero" and npc_id in ("caldus", "nib", "mara"):
         return fact_row.get("kind") in ("secured_evidence", "moral_choice", "bargain")
-    if npc_id == "nib" and fact_row.get("fact_id") == "moral:bandit_camp:helped_wounded_bandit":
+    if fact_row.get("fact_id") in (
+        "moral:bandit_camp:helped_wounded_bandit",
+        "moral:bandit_camp:refused_wounded_bandit",
+        "bargain:nib:runner_packing_slip_pressed",
+        "bargain:nib:refuse_iou_hush",
+    ) and npc_id in (
+        "nib",
+        "caldus",
+    ):
         return True
     return False
 

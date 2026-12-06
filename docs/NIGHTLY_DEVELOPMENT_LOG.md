@@ -1,0 +1,305 @@
+## 2026-12-06 — Alpha Stage C green + control-doc Alpha sole lead
+
+### Gate
+- Product tip `f150683` CI [#47639397212](https://github.com/RadaCz/DoupeDraka/actions/runs/47639397212) — **all 10 jobs success**. Stage C **DONE**.
+- Alignment tip `71afd4c` CI [#47640343452](https://github.com/RadaCz/DoupeDraka/actions/runs/47640343452) — **all 10 jobs success**.
+- Prior Stage B tip `e048319` CI [#47637680244](https://github.com/RadaCz/DoupeDraka/actions/runs/47637680244) green.
+
+### Player value
+- Stage C Mini App finale CI-verified: vault → Bell Warden → chapter complete → Caldus ending.
+- Control docs (`AGENTS.md`, nightly prompt/agent, ROADMAP, PROJECT_BRAIN, README, STATE/BACKLOG) name **Alpha 1.0 as sole lead**; Open Intent room expansion **stopped**.
+- Overview fallen banner clarifies setback ≠ chapter end (CS/EN).
+
+### Proof
+- Stage C E2E in regression + critical suite green
+- Screenshots `docs/pr-screenshots/alpha-chapter-ui/alpha-finale-*.png`
+- Telegram WebView **NOT VERIFIED** — closed alpha still needs human gates
+
+### Next
+- Human WebView + Railway SHA before closed invites; no further Open Intent rooms.
+
+## 2026-12-06 — Alpha Stage B: Market NPCs + altar moral → vault unlock
+
+### Gate
+- Tip `64a5341` CI [#47636233942](https://github.com/RadaCz/DoupeDraka/actions/runs/47636233942) — **success** (owner-authorized). Stage A remains **DONE** @ `f76bd42`.
+- Open Intent room expansion stays **stopped**.
+
+### Player value (shipping)
+- Continuous Mini App path: wizard → cellar inspect → Mara CS warning → Caldus accept → altar respect → Market ask Nib (CS) + pilgrim favor gold → return bell → vault unlock → reload keeps flags.
+- Scene Context fill: Market guides Nib bell ask when quest accepted; Shrine after unlock points toward Vault / Bell Warden prep (CS i18n).
+- No API teleports / `__e2e` seeds on the Stage B path.
+
+### Proof
+- `frontend/e2e/alpha-chapter-ui-stage-market.spec.ts` — local PASS ~30s
+- `tests/test_alpha_stage_b_market_facts.py`
+- Screenshots `docs/pr-screenshots/alpha-chapter-ui/alpha-{shrine,market,vault}-*.png` @ 320/375/430
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After Stage B tip CI green → Alpha Stage C (Vault descent → Bell Warden → chapter complete + reload).
+
+## 2026-12-06 — Vault Open Intent green + River Open Intent shipping
+
+### Gate
+- Tip `cc28baa` CI [#47634078023](https://github.com/RadaCz/DoupeDraka/actions/runs/47634078023) — **all jobs success**. Vault Open Intent **DONE**.
+- Repair: EN E2E switched from flaky echo-shard crypt short-path to abandon-prisoner (same hazard gate as CS free). Echo-shard remains pytest-covered.
+
+### Player value (shipping)
+- Underground River free text (CS/EN): inspect broken ferry chain → secure / balance / echo-shard crossing → crypt travel → existing discoveries / waterway_arc handlers.
+- Ambiguous / premature river phrasing clarifies without mutation.
+
+### Proof
+- `tests/test_open_intent_river.py`
+- `frontend/e2e/river-open-intent.spec.ts` (regression)
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After tip green → Alpha chapter UI honesty checklist or Shrine Open Intent / visual polish.
+
+## 2026-12-06 — Owner pivot: Alpha 1.0 Stage A (stop Open Intent expansion)
+
+### Gate
+- Tip `0cbdabc` CI [#47634990540](https://github.com/RadaCz/DoupeDraka/actions/runs/47634990540) — **all jobs success** (Play chrome polish after Vault `cc28baa` + River `9bcb0f6`).
+- Crypt remains **DONE** @ `c1b9c67`. **No further Open Intent rooms.**
+
+### Player value (shipping)
+- Alpha Stage A: real Mini App wizard → Whispering Cellar → free-text panel inspect → Scene Context + composer readable → reload keeps clue.
+- Play chrome: location badge wraps as rounded box; Scene Context height budget; suggested chips scroll/wrap on narrow phones; discovery lines localizable as quest blocks.
+- Chapter-complete UI Playwright budget raised to 300s for Alpha gate headroom.
+
+### Proof
+- `frontend/e2e/alpha-chapter-ui-stage-cellar.spec.ts` (regression)
+- Screenshots `docs/pr-screenshots/alpha-chapter-ui/` @ 320/375/430
+- Telegram WebView **NOT VERIFIED**
+
+### Gate (after push)
+- Tip `f76bd42` CI [#47635683611](https://github.com/RadaCz/DoupeDraka/actions/runs/47635683611) — **all jobs success**. Alpha Stage A **DONE**.
+
+### Next
+- Alpha Stage B+: continuous UI stages toward Market / decisions / Vault / Bell Warden / chapter complete.
+
+## 2026-12-06 — Crypt Open Intent green + Vault Open Intent shipping
+
+### Gate
+- Tip `c1b9c67` CI [#47630195360](https://github.com/RadaCz/DoupeDraka/actions/runs/47630195360) — **all jobs success**. Crypt Open Intent **DONE**.
+- Market remains **DONE** @ `58e5815`; Fantasy P2-2 @ `7bc413b`.
+
+### Player value (shipping)
+- Vault of Echoes free text (CS/EN): free/leave the captive after falling-stones hazard; use Echo shard on bells → existing moral_choices / chapter_one_prep handlers.
+- Ambiguous / premature vault phrasing clarifies without mutation.
+
+### Proof
+- `tests/test_open_intent_vault.py`
+- `frontend/e2e/vault-open-intent.spec.ts` (regression)
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After tip green → Alpha chapter UI honesty checklist or River Open Intent / visual polish.
+
+## 2026-12-06 — Market Open Intent green + Crypt Open Intent shipping
+
+### Gate
+- Tip `58e5815` CI [#47629526893](https://github.com/RadaCz/DoupeDraka/actions/runs/47629526893) — **all jobs success**. Market Open Intent **DONE**.
+- Fantasy P2-2 Combat/Character remains **DONE** @ `7bc413b`.
+
+### Player value (shipping)
+- Forgotten Crypt free text (CS/EN): inspect cracked sarcophagus → study echo relic → existing `crypt_relic` handlers (Echo shard / shadow fail) — no parallel engine.
+- Ambiguous / out-of-order crypt phrasing clarifies without mutation.
+
+### Proof
+- `tests/test_open_intent_crypt.py`
+- `frontend/e2e/crypt-open-intent.spec.ts` (regression)
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After tip green → Alpha chapter UI honesty checklist or remaining visual polish.
+
+## 2026-12-06 — Fantasy Combat/Character green + Market Open Intent
+
+### Gate
+- Tip `7bc413b` CI [#47628974410](https://github.com/RadaCz/DoupeDraka/actions/runs/47628974410) — **all jobs success**. P2-2 Combat/Character fantasy chrome **DONE** (screenshots `docs/pr-screenshots/fantasy-combat-character/`).
+- Prior Corridor Open Intent remains green @ `6ba5615` / `97bab08`.
+
+### Player value (shipping)
+- Goblin Market free text (CS/EN): ask Nib about the bell, inspect stall, ledger confront/discount/gold demand → existing quest/discoveries/bargain handlers — no parallel engine.
+- Ambiguous market phrasing clarifies without mutation.
+
+### Proof
+- `tests/test_open_intent_market.py`
+- `frontend/e2e/market-open-intent.spec.ts` (regression)
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After tip green → Crypt Open Intent or Alpha chapter UI honesty checklist.
+
+﻿## 2026-12-06 — Corridor Open Intent tip green + API E2E playpass
+
+### Gate
+- Tip `2701476` CI [#47627427025](https://github.com/RadaCz/DoupeDraka/actions/runs/47627427025) — **all jobs success**.
+
+### Player value
+- API play path: Czech `Poslouchám vodu…` sets waterway danger; English stalker listen after Mara warning resolves stalker challenge. Reload retains flags.
+
+### Proof
+- `frontend/e2e/corridor-open-intent.spec.ts` in regression
+- Telegram WebView **NOT VERIFIED**
+# Nightly development log
+
+Chronological append-only notes for autonomous nightly runs. Do not rewrite older entries.
+
+## 2026-12-06 — Tip green `e3366c0` + Sunken Corridor Open Intent
+
+### Gate
+- Tip `e3366c0` CI [#47626635722](https://github.com/RadaCz/DoupeDraka/actions/runs/47626635722) — **all jobs success**.
+- Includes: bandit aftermath (`39500c1`), altar Market aftermath (`965d725`), fantasy Play visual (`91c2440`), CI repair for Nib `UnboundLocalError` + short-viewport Play chrome.
+
+### Player value (new this push)
+- Sunken Corridor free text (CS/EN) maps to existing interactions: wet tracks, listen water, stalker save, trail→shrine, waterway→river — no parallel engine.
+- Ambiguous corridor phrasing asks for clarification without mutating flags.
+
+### Proof
+- `tests/test_open_intent_corridor.py` (classify + Lite + focused-inspect handoff)
+- Wired in `lite_interpreter.py` after Bandit, before NPC open intent
+- Mini App composer playpass for Corridor deferred to immediate follow-up if tip stays green
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- Corridor Mini App playpass, or next location Open Intent / Alpha path polish.
+
+## 2026-12-06 — Bandit aftermath CI green + Shrine altar → Market playable aftermath
+
+### Gate
+- Tip `39500c1` CI [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493) — **all jobs success** (CI #333). Bandit help/refuse playable aftermath **DONE**.
+- Sibling Fantasy Play visual WIP present locally (hero chrome / illustration / plan) — **not clobbered**; this slice stayed on engine/world continuity.
+
+### Player value (new)
+- **Respect altar:** later at Market, claim pilgrim charity → +8 gp from Nib (shrine favor felt as coin, not only Caldus dialogue).
+- **Take altar gold:** Market risk + +5 gp potion heat until player pays 5 gp to wash pilgrim-marked coins.
+- Scene Context facts / risks / campaign_facts / reload retain both. Claiming favor without respect flag does not mutate; wash without gold does not mutate.
+
+### Proof
+- Pytest `tests/test_altar_moral_aftermath_branches.py` + economy regressions
+- Vitest chip scoring for `market.claim_pilgrim_favor` / `market.wash_pilgrim_coins`
+- Mini App UI playpass: `frontend/e2e/altar-moral-aftermath-ui-playpass.spec.ts`
+- **CI:** pending after push. Telegram WebView **NOT VERIFIED**.
+
+### Next (after tip green)
+- Integrate / continue Fantasy Play visual slice if sibling tip is green, or next Chapter One branch / location Open Intent.
+
+## 2026-12-06 — Bandit Camp help/refuse playable aftermath
+
+### Gate
+- Tip `239ea4d` CI [#47622956199](https://github.com/RadaCz/DoupeDraka/actions/runs/47622956199) — **all 10 jobs success**.
+- Prior dialogue-only mercy echo (Nib/Caldus) stays shipped; this slice expands **beyond sentences**.
+
+### Player value
+- **Help:** potion cost → runner tip → Market search loose fence board (Investigation) → packing slip → show Nib → `green_hand_lore` (usable on bandit social / Nib pressure). Potion surcharge remains.
+- **Refuse:** camp alert + bloodstained scrap → take IOU → Market press Nib → 3 gp hush. Refuse is not empty.
+- Scene Context / campaign_facts / journal / reload retain both branches. Clarification without potion does not mutate.
+
+### Proof
+- Pytest `tests/test_bandit_moral_aftermath_branches.py`
+- Mini App UI playpass both branches: `frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts`
+- Screenshots 320/375/430: `docs/pr-screenshots/bandit-moral-aftermath/`
+- Chip scoring fix so authored `search …` aftermath IDs are not demoted as generic survey clutter
+- **CI:** **GREEN** @ `39500c1` / [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493). Telegram WebView **NOT VERIFIED**.
+
+### Next (after tip green)
+- Fantasy Play screen visual plan/slice from `design/visual-reference/play-screen-fantasy-target.jpg`, or another NPC/world branch per backlog.
+
+## 2026-12-06 — CI repair `ddbba48` → `5285207` + Phase 3 UI playpass
+
+### Trigger
+- Tip `ddbba48` (Open Intent Phase 3 Mara talk) CI run [#47613968419](https://github.com/RadaCz/DoupeDraka/actions/runs/47613968419) **FAILURE**.
+- Sole red job: `e2e (extended)` — `open-intent-npc-mara.spec.ts` character create rejected (`fighter must choose exactly 2 class skills` / rogue class skills duplicated background skills).
+
+### Repair
+- Commit `5285207` — valid fighter/rogue payloads matching existing E2E fixtures.
+- CI [#47615099315](https://github.com/RadaCz/DoupeDraka/actions/runs/47615099315) @ `5285207` — **all jobs success**.
+
+### Phase 3 UI (player-complete slice)
+- Added `frontend/e2e/open-intent-npc-mara-ui-playpass.spec.ts`: wizard → cellar panel → corridor travel chips → Mara present in Scene Context → absent Caldus / ambiguous clarify without mutation → Czech composer ask → `mara_warned` → English ask → reload persistence + journal.
+- Wired into regression suite via `run-tests.mjs` (`DEDICATED_SPECS.openIntentMaraUi`).
+- **Local:** pytest `test_open_intent_npc.py` PASS; Mara API E2E PASS; Mara UI playpass PASS.
+- **CI for UI tip:** pending after push (do not mark P1-2 complete until green on that SHA).
+- **Telegram WebView:** NOT VERIFIED (Playwright ≠ WebView).
+
+### Next
+- After UI tip green → World continuity vertical chain (Mara remembers warning → later reaction via existing flags/facts).
+
+## 2026-12-06 — Phase 3 UI tip green + World Continuity Mara→River
+
+### Phase 3 complete
+- Tip `677a644` CI [#47615570172](https://github.com/RadaCz/DoupeDraka/actions/runs/47615570172) — **all jobs success**.
+- P1-2 acceptance met: composer UI playpass + CS/EN + engine authority + presence/quest respect + persistence + journal/UI agree + green CI.
+- Telegram WebView still **NOT VERIFIED**.
+
+### World Continuity slice (shipping)
+- Player action (Mara warn) → `mara_warned` + campaign fact → travel to Underground River → ScenePackage `description_facts` + `campaign_recall.summary` reflect Mara's warning → Scene Context UI merges recall without duplicate paraphrase → reload preserves.
+- Files: `chapter_one_catalog.py`, `scene_package.py`, `sceneContextModel.ts`, `test_world_continuity_mara_river.py`, Mara EN E2E river asserts.
+- **No new memory architecture** — reuses quest_flags + campaign_facts.
+- Tip `0e54461` CI [#47616270301](https://github.com/RadaCz/DoupeDraka/actions/runs/47616270301) — **all jobs success**. Continuity slice complete.
+
+## 2026-12-06 — Docs tip green + P1-4 Combat ↔ exploration continuity
+
+### Gate
+- Tip `8db7ebf` (docs record for Mara river) CI [#47616727853](https://github.com/RadaCz/DoupeDraka/actions/runs/47616727853) — **all jobs success**.
+- Prior product greens: Phase 3 Mara UI `677a644` (#326), Mara→river `0e54461` (#327).
+
+### Product slice (shipping with this tip)
+- Gap: after flee/win, exploration chips returned but ScenePackage ignored the fight (felt like a mode switch); successful flee also skipped the hurt→rest hint winners already get.
+- Fix (reuse only): `exploration_cooldown` + ephemeral `_post_combat_fled` → ScenePackage description_facts + `post_combat_breath` risk; flee calls `_post_combat_recovery_hint`; attack/spell kills share `_on_monster_killed_in_combat`.
+- Tests: `tests/test_combat_exploration_continuity.py` (flee + win + reload); Mini App `combat-exploration-continuity.spec.ts` (panel noise → UI combat → scene + reload) in regression.
+- **Telegram WebView:** NOT VERIFIED (Playwright ≠ WebView).
+- P1-4 **DONE only after green CI** on the shipping SHA.
+
+## 2026-12-06 — Priority docs + CI orchestration unification
+
+### Why
+- Product order drifted across prompt / subagent / backlog / STATE / REPO_STATUS (Phase 3 listed as “current next” after it shipped; visual work risked being deferred forever).
+- Interrupted combat-continuity WIP preserved and folded into the same tip so cloud agents do not lose it.
+
+### Canonical order now (all handoff files)
+1. Combat ↔ exploration continuity  
+2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara)  
+3. Location-scoped Open Intent  
+4. Fantasy visual system (plan → vertical slices)  
+5. Alpha 1.0  
+6. Closed alpha → Normal DM monetization  
+
+**DONE:** Cellar M1.3; Bandit Phase 2; Mara Phase 3; Mara→River.
+
+### Orchestration hardened
+- One active run; SUCCESS tip only; FAILURE fix-only ≤2; push → stop; no empty commits; no redo on same green SHA; quality-gate table (tests/CI/API/Playwright/docs).
+
+### Next
+- Await CI on this tip. Red → repair P1-4 only. Green → mark P1-4 DONE, then NPC/cross-location continuity.
+
+## 2026-12-06 — P1-4 green + Bandit mercy → Nib/Caldus continuity
+
+### Gate
+- Tip `f59ff29` CI [#47617913923](https://github.com/RadaCz/DoupeDraka/actions/runs/47617913923) — **all 10 jobs success**.
+- Marked **P1-4 Combat ↔ exploration continuity DONE** in STATE/BACKLOG/REPO_STATUS.
+
+### Product slice (shipping)
+- Player path: help wounded bandit at camp → travel Market → Scene Context shows mercy/Nib surcharge rumor + campaign_recall → talk Nib echoes → travel Shrine → Caldus Scene Context/talk recalls the same mercy → reload preserves flags/facts.
+- Reuse only: `mc_helped_bandit` / `mc_bandit_owed` + existing campaign fact (expanded scene_locations to Shrine); no new memory architecture.
+- Tests: `tests/test_world_continuity_bandit_mercy_nib.py`; API E2E `bandit-mercy-nib-continuity.spec.ts`; Vitest Scene Context mercy case.
+- Docs: owner-readable STATE snapshot; P2-0 concrete first visual slice named for after this chain greens.
+- **Telegram WebView:** NOT VERIFIED.
+- P1-2c mercy chain **DONE only after green CI** on the shipping SHA.
+
+## 2026-12-06 — CI repair: bandit mercy E2E potion prep
+
+### Trigger
+- Tip `e4ea20b` (Bandit mercy → Nib/Caldus) CI [#47619165860](https://github.com/RadaCz/DoupeDraka/actions/runs/47619165860) **FAILURE**.
+- Sole red job: `e2e (extended)` — `bandit-mercy-nib-continuity.spec.ts` asserted a healing potion after buy, but ledger seed only tops gold to the **discounted** 40 gp while full list price is 45 gp.
+
+### Repair
+- Negotiate Nib's 5 gp ledger discount before `buy healing potion` (same pattern as chronicle Nib E2E).
+- Register the spec as dedicated regression coverage (sibling of combat↔exploration continuity) so it is not only an extended leftover.
+- **Local:** pytest mercy continuity PASS; fixed E2E PASS.
+- **CI:** pending after this repair push (repair ≤2; stop after push).
+- Do **not** mark P1-2c DONE until green on the repair SHA.
+- **Telegram WebView:** NOT VERIFIED.
+

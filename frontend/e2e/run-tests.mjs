@@ -37,14 +37,42 @@ const DEDICATED_SPECS = {
   combatUnitsMetresScreenshots: 'e2e/combat-units-metres-screenshots.spec.ts',
   combatTiles320Screenshots: 'e2e/combat-tiles-320-screenshots.spec.ts',
   adventureChronicleScreenshots: 'e2e/adventure-chronicle-screenshots.spec.ts',
+  playFantasyVisualSlice: 'e2e/play-fantasy-visual-slice.spec.ts',
+  fantasyCombatCharacterVisualSlice: 'e2e/fantasy-combat-character-visual-slice.spec.ts',
   /** Manual/local Open Intent UI playpass — not part of required CI matrix. */
   openIntentCellarUi: 'e2e/open-intent-cellar-ui-playpass.spec.ts',
+  /** Phase 3 Mara composer UI — regression suite (wizard → corridor → talk). */
+  openIntentMaraUi: 'e2e/open-intent-npc-mara-ui-playpass.spec.ts',
+  /** P1-4 combat ↔ exploration continuity (explore → fight → scene + reload). */
+  combatExplorationContinuity: 'e2e/combat-exploration-continuity.spec.ts',
+  /** P1-2c bandit mercy → Market/Shrine Nib+Caldus continuity. */
+  banditMercyNibContinuity: 'e2e/bandit-mercy-nib-continuity.spec.ts',
+  /** Bandit Camp help/refuse playable aftermath (UI chips + Scene Context). */
+  banditMoralAftermathUi: 'e2e/bandit-moral-aftermath-ui-playpass.spec.ts',
+  /** Shrine altar respect/take → Market pilgrim favor / coin wash. */
+  altarMoralAftermathUi: 'e2e/altar-moral-aftermath-ui-playpass.spec.ts',
+  /** Sunken Corridor Open Intent free text (CS listen / EN stalker). */
+  corridorOpenIntent: 'e2e/corridor-open-intent.spec.ts',
+  /** Goblin Market Open Intent free text (CS ask-bell / EN stall inspect). */
+  marketOpenIntent: 'e2e/market-open-intent.spec.ts',
+  /** Forgotten Crypt Open Intent free text (CS inspect / EN relic study). */
+  cryptOpenIntent: 'e2e/crypt-open-intent.spec.ts',
+  /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
+  vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
+  /** Underground River Open Intent free text (CS inspect / EN secure chain). */
+  riverOpenIntent: 'e2e/river-open-intent.spec.ts',
+  /** Alpha 1.0 Stage A — real Mini App cellar Play UI + reload. */
+  alphaChapterUiStageCellar: 'e2e/alpha-chapter-ui-stage-cellar.spec.ts',
+  /** Alpha 1.0 Stage B — Market NPCs + altar moral → vault unlock. */
+  alphaChapterUiStageMarket: 'e2e/alpha-chapter-ui-stage-market.spec.ts',
+  /** Alpha 1.0 Stage C — Vault → Bell Warden → chapter complete + Caldus ending. */
+  alphaChapterUiStageFinale: 'e2e/alpha-chapter-ui-stage-finale.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
 const GHOUL_PLAYWRIGHT_TEST_TIMEOUT_MS = 180_000;
-/** Measured ~50–60s locally (2× green); keep headroom for CI narration/load. */
-const CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS = 240_000;
+/** Measured ~50–90s locally; CI narration/combat needs headroom for Alpha chapter UI gate. */
+const CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS = 300_000;
 const RUNNER_PHASE_TEARDOWN_BUFFER_MS = 45_000;
 
 const PHASE_TIMEOUT_MS = {
@@ -73,9 +101,25 @@ const PHASE_TIMEOUT_MS = {
   'e2e/nib-ledger-bargain.spec.ts': 300_000,
   'e2e/cellar-panel-puzzle.spec.ts': 240_000,
   [DEDICATED_SPECS.openIntentCellarUi]: 420_000,
+  [DEDICATED_SPECS.openIntentMaraUi]: 420_000,
+  [DEDICATED_SPECS.combatExplorationContinuity]: 300_000,
+  [DEDICATED_SPECS.banditMercyNibContinuity]: 300_000,
+  [DEDICATED_SPECS.banditMoralAftermathUi]: 420_000,
+  [DEDICATED_SPECS.altarMoralAftermathUi]: 420_000,
+  [DEDICATED_SPECS.corridorOpenIntent]: 240_000,
+  [DEDICATED_SPECS.marketOpenIntent]: 240_000,
+  [DEDICATED_SPECS.cryptOpenIntent]: 240_000,
+  [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
+  [DEDICATED_SPECS.alphaChapterUiStageCellar]: 300_000,
+  [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
+  [DEDICATED_SPECS.alphaChapterUiStageFinale]:
+    CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
+  [DEDICATED_SPECS.riverOpenIntent]: 240_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
   [DEDICATED_SPECS.adventureChronicleScreenshots]: 240_000,
+  [DEDICATED_SPECS.playFantasyVisualSlice]: 120_000,
+  [DEDICATED_SPECS.fantasyCombatCharacterVisualSlice]: 120_000,
   'e2e-smoke': 600_000,
   visual: 180_000,
 };
@@ -118,6 +162,19 @@ const CRITICAL_PHASES = [
 const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=combat-saves'],
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.openIntentMaraUi],
+  ['--project=e2e-smoke', DEDICATED_SPECS.combatExplorationContinuity],
+  ['--project=e2e-smoke', DEDICATED_SPECS.banditMercyNibContinuity],
+  ['--project=e2e-smoke', DEDICATED_SPECS.banditMoralAftermathUi],
+  ['--project=e2e-smoke', DEDICATED_SPECS.altarMoralAftermathUi],
+  ['--project=e2e-smoke', DEDICATED_SPECS.corridorOpenIntent],
+  ['--project=e2e-smoke', DEDICATED_SPECS.marketOpenIntent],
+  ['--project=e2e-smoke', DEDICATED_SPECS.cryptOpenIntent],
+  ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
+  ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
+  ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],
+  ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageMarket],
+  ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageFinale],
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],
@@ -155,6 +212,8 @@ const VISUAL_PHASES = [
   ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
   ['--project=combat-screenshots', DEDICATED_SPECS.combatTiles320Screenshots],
   ['--project=adventure-visuals', DEDICATED_SPECS.adventureChronicleScreenshots],
+  ['--project=adventure-visuals', DEDICATED_SPECS.playFantasyVisualSlice],
+  ['--project=adventure-visuals', DEDICATED_SPECS.fantasyCombatCharacterVisualSlice],
   ...VISUAL_SMOKE_SPECS.map(name => ['--project=e2e-smoke', `e2e/${name}`]),
   ['--project=visual'],
 ];

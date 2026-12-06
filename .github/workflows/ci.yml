@@ -5,7 +5,8 @@ permissions:
 
 on:
   push:
-    branches: [main]
+    # main = stable baseline / Railway intent; agent/nightly-development = unattended work (never auto-merge).
+    branches: [main, agent/nightly-development]
   pull_request:
 
 jobs:

@@ -45,4 +45,43 @@ def test_chapter_one_complete_runner_phase_has_teardown_buffer():
     buffer_ms = int(buf_raw.replace("_", ""))
     spec_ms = int(spec_raw.replace("_", ""))
     assert buffer_ms >= RUNNER_TEARDOWN_BUFFER_MS
-    assert playwright_ms == spec_ms == 240_000
+    assert playwright_ms == spec_ms == 300_000
+
+
+def test_alpha_stage_b_market_runner_phase_covers_playwright_budget():
+    run_src = RUN_TESTS.read_text(encoding="utf-8")
+    spec_src = (REPO / "frontend" / "e2e" / "alpha-chapter-ui-stage-market.spec.ts").read_text(
+        encoding="utf-8"
+    )
+    assert "alphaChapterUiStageMarket" in run_src
+    phase_raw = re.search(
+        r"\[DEDICATED_SPECS\.alphaChapterUiStageMarket\]:\s*([\d_]+)",
+        run_src,
+    ).group(1)
+    spec_raw = re.search(r"test\.setTimeout\(([\d_]+)", spec_src).group(1)
+    phase_ms = int(phase_raw.replace("_", ""))
+    spec_ms = int(spec_raw.replace("_", ""))
+    assert phase_ms >= spec_ms + RUNNER_TEARDOWN_BUFFER_MS, (
+        f"Stage B runner phase {phase_ms}ms must cover Playwright {spec_ms}ms + "
+        f"{RUNNER_TEARDOWN_BUFFER_MS}ms teardown buffer"
+    )
+
+
+def test_alpha_stage_c_finale_runner_phase_covers_playwright_budget():
+    run_src = RUN_TESTS.read_text(encoding="utf-8")
+    spec_src = (REPO / "frontend" / "e2e" / "alpha-chapter-ui-stage-finale.spec.ts").read_text(
+        encoding="utf-8"
+    )
+    assert "alphaChapterUiStageFinale" in run_src
+    assert re.search(
+        r"\[DEDICATED_SPECS\.alphaChapterUiStageFinale\]:\s*"
+        r"CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS\s*\+\s*RUNNER_PHASE_TEARDOWN_BUFFER_MS",
+        run_src,
+    ), "Stage C finale phase must outlive Playwright timeout for dumps/traces"
+    pw_raw = re.search(r"CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS\s*=\s*([\d_]+)", run_src).group(1)
+    buf_raw = re.search(r"RUNNER_PHASE_TEARDOWN_BUFFER_MS\s*=\s*([\d_]+)", run_src).group(1)
+    spec_raw = re.search(r"test\.setTimeout\(([\d_]+)", spec_src).group(1)
+    phase_ms = int(pw_raw.replace("_", "")) + int(buf_raw.replace("_", ""))
+    spec_ms = int(spec_raw.replace("_", ""))
+    assert phase_ms >= spec_ms + RUNNER_TEARDOWN_BUFFER_MS
+    assert spec_ms == 300_000

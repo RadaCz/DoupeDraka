@@ -1,18 +1,15 @@
 # PROJECT_BRAIN.md - Solo D&D 5e
 
-> Current source of truth summary. **Code is authoritative.** Canonical HEAD/CI/milestones: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md).
+> Current source of truth summary. **Code is authoritative.** Canonical HEAD/CI/milestones: [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md) + nightly handoff [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md).
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
-- **Development branch:** **`main`** only.
-- **Last updated:** 2026-12-05 (Open Intent M1.1 stabilize)
-- **Git `main` HEAD:** `caaf903` — Open Intent Cellar M1.
-- **Working tree:** **Open Intent M1.1** (Lite pry/force + Normal soft-upgrade + validator) uncommitted; unrelated dirty screenshots. **Do not claim pushed.**
-- **Adventure Director:** DM-1 → DM-4.3 + Integrated Gameplay + Scene Context + Open Intent M1 **on `main`**. M1.1 local pytest + API playpass green. **GEN-1** **not implemented**. Product **not READY** — CI #313 regressions fixed locally only; WebView untested.
-- **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified** — confirm in Railway. Optional self-hosted path: [`docs/STAGING_RUNBOOK_V1.md`](docs/STAGING_RUNBOOK_V1.md).
-- **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** — separate from Playwright; **not** a blocker for ordinary local development ([`docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md`](docs/SPRINT_38_TELEGRAM_QA_PROTOCOL.md)).
-- **Alembic head:** **`v006`** on `main`. **Billing Sprint 37.4** (`billing_settlement`) **deferred**.
-- **Normal paid narration (debit/refund):** **NOT TESTED** without an operational provider on staging.
-- **External verification:** real Telegram visual QA and production-like deploy SHA remain **UNVERIFIED**.
+- **Stable branch:** **`main`** (human merge only). **Nightly work:** `agent/nightly-development`.
+- **Last updated:** 2026-12-06 (Alpha 1.0 sole lead; Stage A–C Mini App slices shipping/CI).
+- **Nightly tip:** follow [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) — Stage C green @ `f150683`.
+- **Sole product lead:** **Alpha 1.0** continuous Mini App Chapter One. Open Intent room expansion **STOPPED**. Combat↔exploration + moral aftermaths + Fantasy chrome + Ch1 Open Intent rooms shipped. **GEN-1** not implemented. Closed alpha blocked on human Telegram WebView + Railway SHA.
+- **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified**.
+- **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** (Playwright ≠ WebView).
+- **Alembic head:** **`v006`**. **Billing Sprint 37.4** deferred. Lite free + Normal paid narration contract unchanged.
 - **Canonical status:** [`docs/REPO_STATUS_CURRENT.md`](docs/REPO_STATUS_CURRENT.md). Open Intent plan: [`docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md`](docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md).
 
 ## 1. Directives
@@ -56,14 +53,12 @@ Do not conflate resources:
 
 ## 4. Current priorities
 
-1. Land **Open Intent Cellar** + Scene Context E2E heading fix (authorized commit); get **CI green** on tip.
-2. Keep **Railway** deploy aligned with green `main` CI; record deploy SHA in ops notes (dashboard).
-3. **Fyzické Telegram WebView QA** Android + iOS when validating launcher UX (`docs/TELEGRAM_MOBILE_QA_V1.md`) — not required for everyday local dev.
-4. Closed beta playtest (10–15 players, Czech UI, Lite default) after deploy + device PASS.
-5. Expand Open Intent across Chapter One handlers (roadmap Phases 2–3) only after Cellar playtest.
-6. **GEN-1** only after explicit authorization.
-7. OpenRouter provider and re-enable Pro tier only with a real adapter (**Pro NOT AVAILABLE** in API/UI today).
-8. Real-money payments **NOT ENABLED**; multiplayer and Redis remain deferred.
+1. **MAIN — Alpha 1.0** — finishable Chapter One via Mini App UI (Stages A–C; tip CI + human WebView gates). See `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
+2. Closed human playtest (10–15 players, Czech UI, Lite default) after tip CI + Railway SHA + device WebView PASS.
+3. Fantasy visual polish only as Alpha-path blockers (`design/visual-reference/play-screen-fantasy-target.jpg`).
+4. Keep **Railway** deploy aligned with green `main` after human merge; record deploy SHA.
+5. **Do not** expand Open Intent into more rooms for coverage.
+6. **GEN-1** / OpenRouter Pro / real-money payments — only with explicit authorization (deferred).
 
 See [ROADMAP.md](./ROADMAP.md) for statuses, [docs/MASTER_PLAN_STATUS.md](./docs/MASTER_PLAN_STATUS.md) for master-plan etapy, [docs/SPRINT_38_RELEASE_CANDIDATE_STATUS.md](./docs/SPRINT_38_RELEASE_CANDIDATE_STATUS.md) for Alpha RC historical truth, and [CHANGELOG.md](./CHANGELOG.md) for session history.
 

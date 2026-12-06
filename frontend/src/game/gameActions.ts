@@ -529,6 +529,19 @@ export function scorePlayChip(
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
+  // Chapter ending: report to Caldus must beat Speak/Inspect/altar clutter.
+  if (
+    flags.chapter_one_complete
+    && !flags.caldus_warden_victory_reported
+    && (
+      key === 'shrine.report_warden_victory'
+      || key === 'caldus-warden-report'
+      || /talk to caldus about the bell warden|tell caldus.*(warden|fell)/i.test(action)
+    )
+  ) {
+    return 970;
+  }
+
   // Active quest verbs — must beat Survey/Inspect/travel-exit clutter after the cap.
   if (/return the (shrine )?bell|vratit zvon/.test(action)) return 960;
   if (/ask nib about the (shrine )?bell|zeptat se niba o zvon/.test(action) && !flags.bell_acquired) {
@@ -537,6 +550,19 @@ export function scorePlayChip(
   if (/vault of echoes|ask.*vault|speak.*vault|komnat/.test(action) && flags.bell_quest_complete) return 940;
   if (/present.*ledger|confront.*ledger|bandit ledger|ledger_demand|ledger_potion|demand \d+ gp|potion discount/.test(action)) {
     return 930;
+  }
+  // Bandit / altar moral aftermath — playable consequences must beat Speak/Inspect clutter.
+  if (
+    key === 'market.search_runner_cache'
+    || key === 'market.press_runner_slip'
+    || key === 'market.press_refuse_iou'
+    || key === 'market.claim_pilgrim_favor'
+    || key === 'market.wash_pilgrim_coins'
+    || key === 'bandit.search_refuse_scrap'
+    || key === 'bandit.help_wounded'
+    || key === 'bandit.refuse_wounded'
+  ) {
+    return 925;
   }
   if (
     (/talk to caldus about the (shrine )?bell|ask caldus about the (shrine )?bell/.test(action)
@@ -556,7 +582,14 @@ export function scorePlayChip(
 
   const suggestion = scenePkg?.ui_suggestions.find(item => item.interaction_id === chip.key);
   if (suggestion) {
-    if (key === 'explore.survey' || key.startsWith('explore.') || action.startsWith('search ')) {
+    // Demote only generic survey/explore — not authored ScenePackage inspect IDs
+    // (e.g. market.search_runner_cache / bandit.search_refuse_scrap) whose action
+    // text happens to start with "search ".
+    const isGenericSurvey =
+      key === 'explore.survey'
+      || key.startsWith('explore.')
+      || (action.startsWith('search ') && !key.includes('.'));
+    if (isGenericSurvey) {
       // Exhausted / generic survey stays available but never crowds out quest travel.
       return Math.min(suggestion.priority, 20);
     }

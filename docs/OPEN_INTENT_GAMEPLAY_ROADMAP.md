@@ -80,7 +80,7 @@ reprodukovatelný baseline.
 **Nejvyšší priorita.** Jeden prostor, jeden objekt, několik skutečně odlišných
 záměrů.
 
-**Stav (2026-12-05):** **ON MAIN** through **M1.2** (`4e337f9`). **M1.3 Intent Quality & Czech Narration** in working tree (not committed): natural CS listen/force without panel nouns; crack `observe` clarification (listen vs peek); Lite skill-check prose without splicing player action into EN/CS templates; Mini App playpass + screenshots `docs/pr-screenshots/open-intent-m13/`. **Phase 2 not started.**
+**Stav (2026-12-06):** Cellar **M1.3 ON MAIN**. **Phase 2 Bandit** (#322) + **Phase 3 Mara** (#326) + **Mara→river** (#327) **DONE**. Corridor/Market/Crypt/Vault/River Open Intent shipped on nightly. **Owner stop:** no further location Open Intent expansion for coverage. Canonical next: Alpha Stage C CI verify → closed human playtest (WebView + Railway SHA) → Normal monetization.
 
 Podporované formulace:
 

@@ -7,6 +7,7 @@ from collections.abc import Callable
 
 from .chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS
 from .economy_balance import (
+    ALTAR_COIN_HEAT_SURCHARGE_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
     FLAG_CALDUS_RESPECT_HEAL_USED,
     FLAG_MC_BANDIT_OWED,
@@ -42,6 +43,30 @@ def _caldus_altar_tone(flags: dict[str, bool]) -> str:
         return "His gaze lingers on the cracked altar before he speaks."
     if flags.get("mc_respected_altar"):
         return "He seems reassured by the untouched offering bowl."
+    return ""
+
+
+def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
+    """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
+    if flags.get("chapter_one_complete"):
+        return ""
+    if flags.get("mc_helped_bandit"):
+        if flags.get("mc_bandit_slip_pressed"):
+            return (
+                "Caldus praises the green-hand proof you wrung from Nib after sparing that wounded runner."
+            )
+        return (
+            "Caldus has heard you spared a wounded bandit — mercy that will sour Nib at the market."
+        )
+    if flags.get("mc_refused_bandit"):
+        if flags.get("mc_bandit_refuse_iou_collected"):
+            return (
+                "Caldus notes that Nib paid hush gold for the IOU after you refused the wounded runner."
+            )
+        return (
+            "Caldus has heard you refused a wounded bandit — hard justice that still left a debt trail to Nib."
+        )
+    return ""
     return ""
 
 
@@ -213,7 +238,8 @@ def resolve_npc_talk(
     if npc_id == "caldus":
         heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
         altar_tone = _caldus_altar_tone(flags)
-        prefix = [altar_tone] if altar_tone else []
+        mercy_line = _caldus_bandit_mercy_line(flags)
+        prefix = ([altar_tone] if altar_tone else []) + ([mercy_line] if mercy_line else [])
 
         from .discoveries import (
             FLAG_GREEN_HAND_LORE,
@@ -362,6 +388,46 @@ def resolve_npc_talk(
                 f" Nib mutters that helping bandits costs everyone — healing potions are {price} gp "
                 f"while word of your mercy travels ({BANDIT_OWED_POTION_SURCHARGE_GP} gp above usual)."
             )
+            if flags.get("mc_bandit_runner_cache_found") and not flags.get("mc_bandit_slip_pressed"):
+                owed_note += " He keeps glancing at the loose fence board behind the stall."
+        refuse_note = ""
+        if (
+            flags.get("mc_refused_bandit")
+            and not flags.get("chapter_one_complete")
+            and not flags.get(FLAG_MC_BANDIT_OWED)
+        ):
+            if flags.get("mc_bandit_refuse_iou_collected"):
+                refuse_note = (
+                    " He still flinches at the hush gold he paid for that bloodstained IOU."
+                )
+            elif flags.get("mc_bandit_refuse_scrap_taken"):
+                refuse_note = (
+                    " His claws twitch — he smells the bloodstained IOU you carry from the camp."
+                )
+            else:
+                refuse_note = (
+                    " He has heard you refused a wounded runner; the market feels colder for it."
+                )
+        altar_note = ""
+        if flags.get("mc_respected_altar") and not flags.get("chapter_one_complete"):
+            if flags.get("mc_altar_favor_claimed"):
+                altar_note = " He already paid the pilgrim charity for leaving Caldus's offering alone."
+            else:
+                altar_note = (
+                    " He eyes you like a shrine pilgrim — claim the pilgrim favor if you want the charity tin opened."
+                )
+        elif (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+        ):
+            price = healing_potion_price_gp(flags)
+            altar_note = (
+                f" He sniffs pilgrim-marked coin on you — healing potions are {price} gp "
+                f"(+{ALTAR_COIN_HEAT_SURCHARGE_GP} gp heat) until you pay him to wash them."
+            )
+        elif flags.get("mc_altar_coins_washed") and not flags.get("chapter_one_complete"):
+            altar_note = " He already washed the pilgrim marks from your altar coins."
         green_hand_note = ""
         if flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
             green_hand_note = (
@@ -371,9 +437,11 @@ def resolve_npc_talk(
         if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
             line = "Nib keeps his distance. The shrine bell affair is closed."
             line += green_hand_note
+            line += altar_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
+            line += refuse_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         if not flags.get("bell_quest_accepted"):
             if flags.get("bell_market_rumor"):
@@ -386,9 +454,11 @@ def resolve_npc_talk(
                     "Nib sells charms and avoids your gaze. Without Caldus's sanction he won't discuss sacred theft."
                 )
             line += green_hand_note
+            line += altar_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
+            line += refuse_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         if flags.get("bell_market_rumor"):
             line = (
@@ -398,9 +468,11 @@ def resolve_npc_talk(
         else:
             line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
         line += green_hand_note
+        line += altar_note
         line += evidence_hint
         if owed_note:
             line += owed_note
+        line += refuse_note
         return TurnResult(action, [line], False, costs_adventure_mana=False)
 
     if npc_id == "mara":

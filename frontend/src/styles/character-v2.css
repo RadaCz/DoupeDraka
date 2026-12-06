@@ -74,7 +74,9 @@
   margin: 6px 0 0;
   font-size: 0.78rem;
   color: var(--muted);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .char-v2-vitals-primary,
@@ -437,4 +439,149 @@
   margin: 8px 0 0;
   font-size: 0.78rem;
   color: var(--text-soft);
+}
+
+/* —— Fantasy P2-2: Character shares Play stone/metal language —— */
+.character-fantasy-screen {
+  color: var(--text);
+}
+
+.character-fantasy-screen .char-fantasy-identity,
+.character-fantasy-screen .char-v2-identity {
+  border-radius: 12px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 35%, transparent));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fantasy-stone-1, #10141a) 92%, transparent) 0%,
+      color-mix(in srgb, var(--fantasy-stone-0, #07090c) 88%, transparent) 100%
+    );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 10%, transparent);
+}
+
+.character-fantasy-screen .char-v2-portrait {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 1.5px solid var(--fantasy-gold, #c9a45c);
+  background:
+    radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 28%, transparent), transparent 55%),
+    linear-gradient(160deg, var(--fantasy-metal, #242b36), var(--fantasy-stone-0, #07090c));
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font: 700 1.2rem/1 var(--fantasy-display, var(--font-journal), Georgia, serif);
+}
+
+.character-fantasy-screen .char-v2-name {
+  font: 700 clamp(1.15rem, 4.2vw, 1.4rem)/1.2 var(--fantasy-display, var(--font-journal), Georgia, serif);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.character-fantasy-screen .char-v2-subtitle {
+  color: color-mix(in srgb, var(--muted) 88%, var(--fantasy-gold, #c9a45c));
+}
+
+.character-fantasy-screen .char-v2-location {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 80%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+
+.character-fantasy-screen .char-v2-vital small {
+  color: color-mix(in srgb, var(--muted) 90%, var(--fantasy-gold, #c9a45c));
+}
+
+.character-fantasy-screen .char-v2-vital strong {
+  font-family: var(--font-mono, 'DM Mono', ui-monospace, monospace);
+}
+
+.character-fantasy-screen .resource-bar {
+  margin-top: 10px;
+}
+
+.character-fantasy-screen .hp-track {
+  height: 6px;
+  border-radius: 2px;
+  background: color-mix(in srgb, #000 55%, var(--fantasy-stone-2, #1a212b));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 14%, transparent);
+}
+
+.character-fantasy-screen .hp-track > span {
+  background: linear-gradient(90deg, #6b1f1c, var(--fantasy-hp, #a8322a));
+}
+
+.character-fantasy-screen .hp-track > span.critical {
+  background: linear-gradient(90deg, #6b1f1c, var(--fantasy-hp-critical, #d45a4a));
+}
+
+.character-fantasy-screen .char-v2-combat-basics {
+  border-radius: 8px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 28%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 70%, transparent);
+}
+
+.character-fantasy-screen .char-v2-section-title {
+  font-family: var(--fantasy-display, var(--font-journal), Georgia, serif);
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 80%, var(--text));
+}
+
+.character-fantasy-screen .char-v2-equipped-card,
+.character-fantasy-screen .char-v2-ability-card,
+.character-fantasy-screen .char-v2-spell-row,
+.character-fantasy-screen .char-v2-progress-card,
+.character-fantasy-screen .char-v2-abilities-fold {
+  border-radius: 10px;
+  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 30%, transparent));
+  background: color-mix(in srgb, var(--fantasy-stone-1, #10141a) 92%, #000);
+}
+
+.character-fantasy-screen .char-v2-equipped-card {
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 8%, var(--fantasy-stone-1, #10141a));
+}
+
+.character-fantasy-screen .char-v2-equipped-svg {
+  color: var(--fantasy-gold, #c9a45c);
+}
+
+.character-fantasy-screen .char-v2-mod {
+  color: var(--fantasy-gold, #c9a45c);
+}
+
+.character-fantasy-screen .char-v2-tag.prepared {
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 18%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.character-fantasy-screen .char-v2-xp-track {
+  border-radius: 2px;
+  background: color-mix(in srgb, #000 55%, var(--fantasy-stone-2, #1a212b));
+}
+
+.character-fantasy-screen .char-v2-xp-track > span {
+  background: linear-gradient(90deg, var(--fantasy-gold, #c9a45c), var(--fantasy-gold-bright, #e8d5a3));
+}
+
+.character-fantasy-screen .char-v2-condition.char-v2-combat {
+  color: var(--fantasy-risk, #c45a48);
+}
+
+@media (max-width: 360px) {
+  .character-fantasy-screen .char-v2-portrait {
+    width: 44px;
+    height: 44px;
+    font-size: 1.05rem;
+  }
+
+  .character-fantasy-screen .char-v2-name {
+    font-size: 1.15rem;
+  }
 }

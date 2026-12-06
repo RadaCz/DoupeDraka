@@ -51,6 +51,9 @@ def _moral_choice_surface_eligible(character: CharacterState, choice: MoralChoic
     flags = character.quest_flags
     if flags.get(choice.flag_key):
         return False
+    # After chapter victory, Caldus's report beat owns the shrine — don't bury it under altar chips.
+    if choice.location == SHRINE and flags.get("chapter_one_complete"):
+        return False
     if choice.location == VAULT:
         # First vault ``search`` triggers falling stones before later explores can append
         # the prisoner prompt (``service._explore`` + ``try_vault_hazard``).

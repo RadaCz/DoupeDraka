@@ -134,6 +134,11 @@ export function HomeScreen({
             <span className="level-chip">{t('LV.')} {character.level}</span>
           </div>
           <HpBar character={character} />
+          {character.hp <= 0 && (
+            <p className="home-fallen-banner" role="status" data-testid="overview-fallen-banner">
+              {t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.')}
+            </p>
+          )}
           <article className="home-resume-card" aria-labelledby="home-resume-title">
             <p className="eyebrow">{t('Resume where you left off')}</p>
             <h2 id="home-resume-title" data-testid="overview-location">{resumePlace}</h2>

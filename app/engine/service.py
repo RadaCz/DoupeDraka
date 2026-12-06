@@ -473,8 +473,11 @@ class GameEngine:
         character.dodging = False
         character.invisible = False
         character.death_state = "alive"
+        character.exploration_cooldown = 1
+        from .combat_continuity import mark_combat_exit_won
         from .combat_action_economy import clear_economy_on_combat_end
 
+        mark_combat_exit_won(character)
         clear_economy_on_combat_end(character)
         return [
             "Defeated in combat. You black out and wake at "
@@ -1103,6 +1106,9 @@ class GameEngine:
     ) -> dict:
         """Shared defeat resolution (attacks, opportunity attacks)."""
         self._exit_combat(character)
+        from .combat_continuity import mark_combat_exit_won
+
+        mark_combat_exit_won(character)
         defeated_key = monster_template_key(monster)
         character.exploration_cooldown = 1
         level_events, level_up_facts = self._grant_xp(character, monster.reward_xp)
@@ -1990,36 +1996,7 @@ class GameEngine:
         level_up_facts: dict = {}
         combat_over = bool(effect_facts.get("escaped_combat"))
         if monster and monster.hp == 0:
-            character.in_combat = False
-            character.exploration_cooldown = 1
-            defeated_key = monster_template_key(monster)
-            level_events, level_up_facts = self._grant_xp(character, monster.reward_xp)
-            events.append(f"{monster.name} is defeated. You gain {monster.reward_xp} XP.")
-            events.extend(self._chapter_one_boss_rewards(character, defeated_key))
-            from .skill_challenges import bandit_captain_defeat_rewards
-
-            events.extend(bandit_captain_defeat_rewards(character, defeated_key))
-            from .chapter_one_progression import (
-                award_bandit_evidence_story_xp,
-                award_vault_first_descent_story_xp,
-                on_vault_descent_victory,
-            )
-
-            evidence_events, evidence_facts, _ = award_bandit_evidence_story_xp(
-                character, self._level_up,
-            )
-            events.extend(evidence_events)
-            if evidence_facts:
-                level_up_facts = {**level_up_facts, **evidence_facts}
-            on_vault_descent_victory(character)
-            story_events, story_facts, _ = award_vault_first_descent_story_xp(
-                character, self._level_up,
-            )
-            events.extend(story_events)
-            if story_facts:
-                level_up_facts = {**level_up_facts, **story_facts}
-            events.extend(level_events)
-            events.extend(self._post_combat_recovery_hint(character))
+            level_up_facts = self._on_monster_killed_in_combat(character, monster, events)
             combat_over = True
             monster = None
         elif monster and character.in_combat:
@@ -2152,7 +2129,9 @@ class GameEngine:
             ), None
 
         if character.exploration_cooldown:
-            character.exploration_cooldown -= 1
+            from .combat_continuity import tick_exploration_cooldown
+
+            tick_exploration_cooldown(character)
             return TurnResult(
                 action,
                 [
@@ -2182,6 +2161,9 @@ class GameEngine:
         encounter_roll = self.roll("1d6")
         if force_encounter or encounter_roll.total == ENCOUNTER_TRIGGER:
             monster = self._random_encounter(character)
+            from .combat_continuity import clear_post_combat_continuity
+
+            clear_post_combat_continuity(character)
             character.in_combat = True
             character.combat_turn = "player"
             character.combat_round = 0
@@ -2393,6 +2375,9 @@ class GameEngine:
         """Start combat with initiative when an attack spell (or similar) opens a fight."""
         if character.in_combat:
             return []
+        from .combat_continuity import clear_post_combat_continuity
+
+        clear_post_combat_continuity(character)
         character.in_combat = True
         from .combat_positioning import ensure_encounter_distance
         from .encounters import monster_template_key
@@ -2758,15 +2743,10 @@ class GameEngine:
                 TurnResult(action, ["No enemy is in front of you."], False),
                 None,
             )
-        if fresh_combat:
-            character.in_combat = True
-            events.extend(self._roll_initiative(character, monster))
-            if character.combat_turn == "enemy":
-                enemy_events, enemy_save = self._enemy_turn(character, monster)
-                events.extend(enemy_events)
-                if not character.in_combat:
-                    return TurnResult(action, events, True, True, save_facts=enemy_save), None
-        elif not character.in_combat:
+        if fresh_combat or not character.in_combat:
+            from .combat_continuity import clear_post_combat_continuity
+
+            clear_post_combat_continuity(character)
             character.in_combat = True
             events.extend(self._roll_initiative(character, monster))
             if character.combat_turn == "enemy":
@@ -2829,37 +2809,7 @@ class GameEngine:
                     level_up_facts=level_up_facts,
                 ), None
         if monster.hp == 0:
-            self._exit_combat(character)
-            reward = monster.reward_xp
-            defeated_key = monster_template_key(monster)
-            character.exploration_cooldown = 1
-            level_events, level_up_facts = self._grant_xp(character, reward)
-            events.append(f"{monster.name} is defeated. You gain {reward} XP.")
-            events.extend(self._chapter_one_boss_rewards(character, defeated_key))
-            from .skill_challenges import bandit_captain_defeat_rewards
-
-            events.extend(bandit_captain_defeat_rewards(character, defeated_key))
-            from .chapter_one_progression import (
-                award_bandit_evidence_story_xp,
-                award_vault_first_descent_story_xp,
-                on_vault_descent_victory,
-            )
-
-            evidence_events, evidence_facts, _ = award_bandit_evidence_story_xp(
-                character, self._level_up,
-            )
-            events.extend(evidence_events)
-            if evidence_facts:
-                level_up_facts = {**level_up_facts, **evidence_facts}
-            on_vault_descent_victory(character)
-            story_events, story_facts, _ = award_vault_first_descent_story_xp(
-                character, self._level_up,
-            )
-            events.extend(story_events)
-            if story_facts:
-                level_up_facts = {**level_up_facts, **story_facts}
-            events.extend(level_events)
-            events.extend(self._post_combat_recovery_hint(character))
+            level_up_facts = self._on_monster_killed_in_combat(character, monster, events)
             return TurnResult(
                 action,
                 events,
@@ -2934,6 +2884,18 @@ class GameEngine:
             if choice_result is not None:
                 _accepted, message, changed = choice_result
                 return TurnResult(action, [message], changed, costs_adventure_mana=False), None
+
+            from .bandit_moral_aftermath import try_bandit_moral_aftermath
+
+            aftermath = try_bandit_moral_aftermath(self, character, action)
+            if aftermath is not None:
+                return aftermath, None
+
+            from .altar_moral_aftermath import try_altar_moral_aftermath
+
+            altar_aftermath = try_altar_moral_aftermath(self, character, action)
+            if altar_aftermath is not None:
+                return altar_aftermath, None
 
         if monster is None and not character.in_combat:
             from .nib_ledger_bargain import try_nib_ledger_bargain
@@ -3191,10 +3153,17 @@ class GameEngine:
             )
             self._exit_combat(character)
             character.exploration_cooldown = 1
+            from .combat_continuity import mark_combat_exit_fled
+
+            mark_combat_exit_fled(character)
             from .combat_action_economy import clear_economy_on_combat_end
 
             clear_economy_on_combat_end(character)
-            return TurnResult(action, [f"Dexterity check: {check.total} vs DC {FLEE_DC} — you break away and escape the fight.{lucky}"], True, True), None
+            flee_events = [
+                f"Dexterity check: {check.total} vs DC {FLEE_DC} — you break away and escape the fight.{lucky}"
+            ]
+            flee_events.extend(self._post_combat_recovery_hint(character))
+            return TurnResult(action, flee_events, True, True), None
 
         if intent.kind in (TRAVEL, EXPLORE):
             if monster is not None or character.in_combat:

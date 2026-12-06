@@ -1,0 +1,108 @@
+"""Location-scoped Open Intent — Underground River free text → existing handlers."""
+
+from __future__ import annotations
+
+import pytest
+
+from app.director.lite_interpreter import lite_interpret
+from app.director.river_open_intent import classify_river_approach, river_open_intent_proposal
+from app.director.scene_package import build_scene_package
+from app.engine.models import CharacterState
+from app.engine.service import GameEngine
+
+RIVER = "The Underground River"
+CLUE = "disc_clue_underground_river"
+
+
+def _hero_at_river(**flags: bool) -> tuple[GameEngine, CharacterState]:
+    game = GameEngine()
+    hero = game.create_character(1, "River Intent", "human", "wizard")
+    hero.location = RIVER
+    for key, value in flags.items():
+        hero.quest_flags[key] = value
+    return game, hero
+
+
+@pytest.mark.parametrize(
+    "phrase,approach",
+    [
+        ("Prohlédnu si zlomený řetěz přívozu.", "inspect"),
+        ("I'll inspect the broken ferry chain.", "inspect"),
+        ("Examine the ferry chain.", "inspect"),
+        ("Zajistím řetěz k kameni.", "secure"),
+        ("Secure the ferry chain.", "secure"),
+        ("Lash the chain tight.", "secure"),
+        ("Opatrně přejdu po řetězu.", "balance"),
+        ("Carefully balance along the ferry chain.", "balance"),
+        ("Přiložím útržek echa k vodě.", "echo_shard"),
+        ("Use the echo shard to part the water.", "echo_shard"),
+        ("Půjdu do Zapomenuté krypty.", "travel_crypt"),
+        ("Travel to The Forgotten Crypt", "travel_crypt"),
+        ("Zkusím tu něco udělat.", "ambiguous"),
+        ("What should I do about the ferry?", "ambiguous"),
+        ("travel to The Goblin Market", None),
+        ("sneak past the bandits", None),
+    ],
+)
+def test_classify_river_approaches_cs_en(phrase, approach):
+    assert classify_river_approach(phrase) == approach
+
+
+def test_lite_maps_inspect_when_chain_available():
+    _, hero = _hero_at_river()
+    pkg = build_scene_package(hero)
+    inspect = lite_interpret("Prohlédnu si zlomený řetěz přívozu.", pkg, language="cs")
+    assert inspect is not None
+    assert inspect.interaction_id == "river.inspect_chain"
+    assert inspect.needs_clarification is False
+
+
+def test_lite_maps_secure_and_balance_after_clue():
+    _, hero = _hero_at_river(**{CLUE: True})
+    pkg = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in pkg["interactions"]}
+    assert "river.secure_chain" in ids
+    assert "river.balance_chain" in ids
+
+    secure = lite_interpret("Secure the ferry chain.", pkg, language="en")
+    assert secure is not None
+    assert secure.interaction_id == "river.secure_chain"
+
+    balance = lite_interpret("Opatrně přejdu po řetězu.", pkg, language="cs")
+    assert balance is not None
+    assert balance.interaction_id == "river.balance_chain"
+
+
+def test_lite_maps_echo_shard_when_held():
+    _, hero = _hero_at_river(**{CLUE: True})
+    hero.inventory.append("Echo shard")
+    pkg = build_scene_package(hero)
+    assert "river.use_echo_shard" in {row["interaction_id"] for row in pkg["interactions"]}
+
+    use = lite_interpret("Use the echo shard to part the water.", pkg, language="en")
+    assert use is not None
+    assert use.interaction_id == "river.use_echo_shard"
+
+
+def test_secure_before_inspect_clarifies_without_mutation():
+    game, hero = _hero_at_river()
+    before = dict(hero.quest_flags)
+    pkg = build_scene_package(hero)
+    proposal = river_open_intent_proposal("Secure the ferry chain.", pkg, language="en")
+    assert proposal is not None
+    assert proposal.needs_clarification is True
+    assert proposal.interaction_id is None
+    assert hero.quest_flags == before
+    assert game is not None
+
+
+def test_ambiguous_river_intent_asks_without_mutation():
+    game, hero = _hero_at_river(**{CLUE: True})
+    before = dict(hero.quest_flags)
+    pkg = build_scene_package(hero)
+    proposal = river_open_intent_proposal("Zkusím tu něco udělat.", pkg, language="cs")
+    assert proposal is not None
+    assert proposal.needs_clarification is True
+    assert proposal.interaction_id is None
+    assert hero.quest_flags == before
+    assert game is not None
