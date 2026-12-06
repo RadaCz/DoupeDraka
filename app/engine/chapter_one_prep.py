@@ -157,11 +157,11 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
 
     if flags.get(PRISONER_FREED_FLAG):
         lines.append(
-            "The freed vault scribe still echoes here — the Bell Warden cannot use a reaction in round one."
+            "The freed scribe's escape still unsettles the bells — the Bell Warden cannot use a reaction in round one."
         )
     elif flags.get(PRISONER_ABANDONED_FLAG):
         lines.append(
-            "Leaving the prisoner chained hardens this vault — falling-stone Wisdom saves are 2 harder (DC +2)."
+            "The abandoned prisoner's fear still hardens this vault — falling-stone Wisdom saves are 2 harder (DC +2)."
         )
     elif character.location == VAULT_LOCATION:
         # Pending moral only once the captive is in play; avoid spoiling before hazard.

@@ -87,6 +87,18 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "The pit is quiet. Shackled bells hang still where the Bell Warden fell."
             )
+        if flags.get("mc_freed_prisoner") and flags.get("vault_unlocked"):
+            return (
+                "Chalk scrapes mark a frantic route down the pit rim — the freed vault scribe "
+                "passed this way. Below, the Bell Warden stirs, bells rattling as if searching "
+                "for a voice that already escaped."
+            )
+        if flags.get("mc_abandoned_prisoner") and flags.get("vault_unlocked"):
+            return (
+                "A second set of chains scrapes somewhere above the pit — the vault prisoner "
+                "you left behind still answers when the Bell Warden's bells toll. "
+                "The Warden itself stirs in the ring of scorched stone."
+            )
         if flags.get("vault_unlocked"):
             return baseline
         return baseline

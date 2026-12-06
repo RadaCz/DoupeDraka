@@ -1350,12 +1350,31 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("The Bell Warden's silence marks the end of this chapter.")
         else:
             facts.append("Shackled bells rattle on rusted chains across the pit.")
+            # Captive fate must be readable here — before combat, not only at chapter end.
+            if flags.get("mc_freed_prisoner"):
+                facts.append(
+                    "Chalk scrapes and a snapped manacle link mark where the freed vault scribe "
+                    "fled the rim — the Warden's bells still hunt a voice that is already gone."
+                )
+            elif flags.get("mc_abandoned_prisoner"):
+                facts.append(
+                    "An answering chain scrape answers each toll from the vault behind you — "
+                    "the prisoner you left still hears every bell."
+                )
             facts.extend(vault_approach_prep_facts(character))
     elif character.location == VAULT:
         if flags.get("mc_freed_prisoner"):
             facts.append("Broken chains hang where the captive was freed.")
+            if not flags.get("chapter_one_complete"):
+                facts.append(
+                    "Fresh chalk arrows spiral toward the pit mouth — the freed scribe fled that way."
+                )
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")
+            if not flags.get("chapter_one_complete"):
+                facts.append(
+                    "When the pit bells stir, the chained figure flinches — they still hear the Warden."
+                )
         facts.extend(vault_approach_prep_facts(character))
         if (
             flags.get("vault_unlocked")
@@ -1398,14 +1417,38 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 "state": "secured" if river_crossing_complete(flags) else "broken",
             }
         )
-    elif loc == VAULT and flags.get(VAULT_HAZARD_FLAG):
+    elif loc == VAULT:
         choice = get_moral_choice_for_location(VAULT)
-        if choice and not flags.get(choice.flag_key):
+        if (
+            flags.get(VAULT_HAZARD_FLAG)
+            and choice
+            and not flags.get(choice.flag_key)
+            and not flags.get("mc_freed_prisoner")
+            and not flags.get("mc_abandoned_prisoner")
+        ):
             objects.append(
                 {
                     "object_id": "vault_captive",
                     "label": "Chained prisoner",
                     "inspectable": True,
+                    "state": "chained",
+                }
+            )
+        elif flags.get("mc_freed_prisoner") and not flags.get("chapter_one_complete"):
+            objects.append(
+                {
+                    "object_id": "vault_scribe_chalk_trail",
+                    "label": "Chalk trail toward the pit",
+                    "inspectable": True,
+                    "state": "open",
+                }
+            )
+        elif flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
+            objects.append(
+                {
+                    "object_id": "vault_captive",
+                    "label": "Chained prisoner",
+                    "inspectable": False,
                     "state": "chained",
                 }
             )
@@ -1426,6 +1469,24 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             }
         )
     elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
+        if flags.get("mc_freed_prisoner"):
+            objects.append(
+                {
+                    "object_id": "pit_scribe_chalk_rim",
+                    "label": "Chalk scrapes on the pit rim",
+                    "inspectable": True,
+                    "state": "open",
+                }
+            )
+        elif flags.get("mc_abandoned_prisoner"):
+            objects.append(
+                {
+                    "object_id": "pit_answering_chains",
+                    "label": "Answering chains from the vault",
+                    "inspectable": True,
+                    "state": "chained",
+                }
+            )
         objects.append(
             {
                 "object_id": "pit_bell_warden",

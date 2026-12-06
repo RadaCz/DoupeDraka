@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `99beb52` — Mara post-chapter coda; prior Caldus ending echoes @ `7b24bb9` |
-| **Last green CI run (nightly tip)** | [#47681296005](https://github.com/RadaCz/DoupeDraka/actions/runs/47681296005) — `success` @ `99beb52` |
+| **Last verified green commit** | `5f3519a` — Mara coda docs handoff (prior product green); captive pre-Pit tip CI pending |
+| **Last green CI run (nightly tip)** | [#47682046486](https://github.com/RadaCz/DoupeDraka/actions/runs/47682046486) — `success` @ `5f3519a` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Chapter-end NPC continuity: Caldus path echoes + Mara Warden/waterway/captive coda |
-| **Current in-progress task** | None — stop for human WebView + Railway SHA before invites |
+| **Last completed nightly task** | Captive fate felt before Pit (travel/atmosphere/ScenePackage) — tip CI pending |
+| **Current in-progress task** | Push captive pre-Pit → green CI → continue (Nib post-chapter or next Chapter One gap); WebView/Railway remain human invite gates only |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -42,7 +42,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | Physical Telegram WebView | **NOT TESTED** |
 | Railway runtime SHA | **NOT VERIFIED** — confirm equals `ba247ab` / tip before invites |
 | Closed human playtest | Invites **CONDITIONAL** on WebView + Railway SHA |
-| Next Complete Experience | **Human gate:** Telegram WebView Android+iOS + Railway SHA = `ba247ab`/`main` tip. Optional later: captive felt before Pit; Nib post-chapter condensation. |
+| Next Complete Experience | **Dev continues** on nightly (captive pre-Pit shipping). Human WebView/Railway still required before **invites**, not before further development. |
 
 ## Canonical product order
 
