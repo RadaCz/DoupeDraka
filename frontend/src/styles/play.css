@@ -700,8 +700,8 @@
 @media (max-height: 600px) and (max-width: 360px) {
   /* Short phones still get a world plate — never collapse back to a ~40px stub. */
   .play-scene-illustration {
-    min-height: 96px;
-    height: clamp(96px, 22vh, 128px);
+    min-height: 100px;
+    height: clamp(100px, 22vh, 128px);
     max-height: min(28vh, 136px);
   }
 
