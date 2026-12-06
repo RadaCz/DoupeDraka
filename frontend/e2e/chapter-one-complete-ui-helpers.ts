@@ -405,7 +405,10 @@ export async function resolveOpenCombatViaUi(
     const dist = distanceFt(state);
     const move = moveLeftFt(state);
     const maxHp = state.max_hp ?? 12;
-    const lowHp = (state.hp ?? maxHp) < Math.max(8, Math.floor(maxHp * 0.4));
+    const lowHpThreshold = Math.max(8, Math.floor(maxHp * 0.4));
+    const lowHp = (state.hp ?? maxHp) < lowHpThreshold;
+    // Warden hits ~8–10; heal before risking another end_turn when one hit would drop us.
+    const criticalHp = (state.hp ?? 0) <= Math.max(10, lowHpThreshold);
     const deckRows = await listCombatDeckActions(page);
 
     // Survive first when hurt — expand hubs only when we intend to use them.
@@ -415,20 +418,37 @@ export async function resolveOpenCombatViaUi(
         await clickCombatActionId(page, 'potion', { ...meta, choice: 'potion' });
         continue;
       }
-      await ensureCombatHub(page, 'abilities', true);
-      if (
-        flags.action_used
-        && !flags.bonus_action_used
-        && await actionIdEnabled(page, 'second_wind')
-      ) {
-        await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
-        continue;
+      // Second Wind is a bonus action — usable before or after Attack. Prefer it when
+      // critically low so end_turn does not hand the Warden a free kill.
+      if (!flags.bonus_action_used) {
+        await ensureCombatHub(page, 'abilities', true);
+        if (
+          (criticalHp || flags.action_used)
+          && await actionIdEnabled(page, 'second_wind')
+        ) {
+          await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+          continue;
+        }
       }
       await ensureCombatHub(page, 'abilities', false);
       await ensureCombatHub(page, 'items', false);
     }
 
-    if (flags.action_used || flags.bonus_action_used) {
+    // Only end turn after the Action is spent. Bonus-only (e.g. Second Wind first)
+    // must not skip Attack — that was leaving the fighter dead before the Warden fell.
+    if (flags.action_used) {
+      if (!flags.bonus_action_used && lowHp) {
+        await ensureCombatHub(page, 'abilities', true);
+        if (await actionIdEnabled(page, 'second_wind')) {
+          await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+          continue;
+        }
+      }
+      await ensureCombatHub(page, 'abilities', true);
+      if (await actionIdEnabled(page, 'action_surge')) {
+        await clickCombatActionId(page, 'action_surge', { ...meta, choice: 'action_surge' });
+        continue;
+      }
       if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn' })) continue;
     }
 
@@ -446,9 +466,63 @@ export async function resolveOpenCombatViaUi(
 
     if (!flags.action_used && await actionIdEnabled(page, 'attack')) {
       await clickCombatActionId(page, 'attack', { ...meta, choice: 'attack' });
-      const after = await fetchCharacterState(request, activeToken, characterId);
-      if (after.in_combat && after.combat_turn === 'player' && after.combat_flags?.action_used) {
-        await clickEndTurnIfOffered(page, { round, state: after, choice: 'end_turn_after_attack' });
+      let after = await fetchCharacterState(request, activeToken, characterId);
+      if (!after.in_combat || after.quest_flags?.chapter_one_complete) {
+        continue;
+      }
+      // After Attack: heal / Action Surge before End turn (CI died at 3 HP with SW unused).
+      if (after.combat_turn === 'player') {
+        const afterMax = after.max_hp ?? maxHp;
+        const afterLow = (after.hp ?? afterMax) < Math.max(8, Math.floor(afterMax * 0.4));
+        if (afterLow) {
+          await ensureCombatHub(page, 'items', true);
+          if (await actionIdEnabled(page, 'potion')) {
+            await clickCombatActionId(page, 'potion', { round, state: after, choice: 'potion_after_attack' });
+            after = await fetchCharacterState(request, activeToken, characterId);
+            if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
+          }
+        }
+        if (
+          afterLow
+          && !after.combat_flags?.bonus_action_used
+        ) {
+          await ensureCombatHub(page, 'abilities', true);
+          if (await actionIdEnabled(page, 'second_wind')) {
+            await clickCombatActionId(page, 'second_wind', {
+              round,
+              state: after,
+              choice: 'second_wind_after_attack',
+            });
+            after = await fetchCharacterState(request, activeToken, characterId);
+            if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
+          }
+        }
+        await ensureCombatHub(page, 'abilities', true);
+        if (await actionIdEnabled(page, 'action_surge')) {
+          await clickCombatActionId(page, 'action_surge', {
+            round,
+            state: after,
+            choice: 'action_surge_after_attack',
+          });
+          after = await fetchCharacterState(request, activeToken, characterId);
+          if (
+            after.in_combat
+            && after.combat_turn === 'player'
+            && !(after.combat_flags?.action_used)
+            && await actionIdEnabled(page, 'attack')
+          ) {
+            await clickCombatActionId(page, 'attack', {
+              round,
+              state: after,
+              choice: 'attack_after_surge',
+            });
+            after = await fetchCharacterState(request, activeToken, characterId);
+            if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
+          }
+        }
+        if (after.in_combat && after.combat_turn === 'player' && after.combat_flags?.action_used) {
+          await clickEndTurnIfOffered(page, { round, state: after, choice: 'end_turn_after_attack' });
+        }
       }
       continue;
     }

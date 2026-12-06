@@ -9,8 +9,8 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | **Last verified green commit** | `5be9a50` — table-feel Play slice (pre-PR #50 tip; 10/10) |
 | **Last green CI run (nightly tip)** | Pre-merge tip green on push/PR @ `5be9a50` (see GitHub Actions for that SHA) |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Cellar scene-dominant Play composition (Complete Experience slice) |
-| **Current in-progress task** | Awaiting tip CI @ remount fix → merge rest-chip to main; composition tip next |
+| **Last completed nightly task** | Cellar scene-dominant Play composition (local tip); Stage C combat harness survival fix pending tip CI |
+| **Current in-progress task** | Tip CI for Stage C Bell Warden (Second Wind / Action Surge before end_turn) → then merge rest-chip to main |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel blockers). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -35,9 +35,9 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **`origin/main` HEAD** | `b3ba284` — Merge PR #50 (Closed Alpha RC table-feel + docs + Play UX) |
 | **Merge-commit CI @ `b3ba284`** | **RED** — [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) **9/10**; only `e2e (regression)` failed |
-| **Failure detail** | Stage C after Bell Warden defeat: `recoverAtSafeHubViaUi` → free-text `rest` waited 120s for `/actions/stream` (no POST hit the server) |
+| **Failure detail** | Rest hang fixed through `4b69e38`; Stage C then died on Bell Warden (~64 rounds, MVP respawn, no `chapter_one_complete`) because UI combat ended turn at low HP without Second Wind / Action Surge [#47662421989](https://github.com/RadaCz/DoupeDraka/actions/runs/47662421989) |
 | **Pre-merge tip @ `5be9a50`** | **GREEN** 10/10 (push + PR CI) |
-| **Repair on nightly** | `0ecf0c3` still RED [#47659261270](https://github.com/RadaCz/DoupeDraka/actions/runs/47659261270); follow-up: no rest at hp≤0 + composer recover — tip CI pending |
+| **Repair on nightly** | Combat harness: Second Wind + Action Surge before end_turn (do not end on bonus-only); tip CI pending |
 | Physical Telegram WebView | **NOT TESTED** — checklist ready in `CLOSED_ALPHA_PLAYTEST_NOTES.md` + `TELEGRAM_PHONE_QA.md` |
 | Railway runtime SHA | **NOT VERIFIED** — do not claim equals `b3ba284` / tip |
 | Closed human playtest | Notes + [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md); invites **BLOCKED** while merge regression is RED + WebView/Railway open |
