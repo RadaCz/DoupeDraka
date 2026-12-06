@@ -6,11 +6,11 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `7b24bb9` — Caldus chapter-end moral-path echoes; CI [#47680615129](https://github.com/RadaCz/DoupeDraka/actions/runs/47680615129) **GREEN** |
-| **Last green CI run (nightly tip)** | [#47680615129](https://github.com/RadaCz/DoupeDraka/actions/runs/47680615129) — `success` @ `7b24bb9` |
+| **Last verified green commit** | `99beb52` — Mara post-chapter coda; prior Caldus ending echoes @ `7b24bb9` |
+| **Last green CI run (nightly tip)** | [#47681296005](https://github.com/RadaCz/DoupeDraka/actions/runs/47681296005) — `success` @ `99beb52` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Caldus Warden report weaves altar/bandit/captive/ledger path + Scene Context |
-| **Current in-progress task** | Mara post-chapter coda (Warden + waterway/captive echoes); await tip CI |
+| **Last completed nightly task** | Chapter-end NPC continuity: Caldus path echoes + Mara Warden/waterway/captive coda |
+| **Current in-progress task** | None — stop for human WebView + Railway SHA before invites |
 | **Orchestration** | **Sole lead = friends-ready Closed Alpha RC** (WebView + Railway + feel). Stop new systems / rooms / Open Intent. |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -29,7 +29,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 4. On Overview at 0 HP: clear setback banner + Continue to revive (not “chapter over”).
 5. Free text CS/EN on supported intents; engine owns outcomes; Lite free.
 6. Caldus’s Warden report + Scene Context echo altar / bandit / captive / ledger-hush path (CI green @ `7b24bb9`).
-7. **Pending tip CI:** Mara corridor coda after chapter complete (Warden + waterway/captive path).
+7. Mara corridor coda after chapter complete — Warden/waterway/captive path (CI green @ `99beb52`).
 
 ### Verification honesty
 
@@ -42,7 +42,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | Physical Telegram WebView | **NOT TESTED** |
 | Railway runtime SHA | **NOT VERIFIED** — confirm equals `ba247ab` / tip before invites |
 | Closed human playtest | Invites **CONDITIONAL** on WebView + Railway SHA |
-| Next Complete Experience | After Caldus ending echoes tip CI: human WebView/Railway, or next NPC aftermath (Mara post-chapter / captive felt earlier) |
+| Next Complete Experience | **Human gate:** Telegram WebView Android+iOS + Railway SHA = `ba247ab`/`main` tip. Optional later: captive felt before Pit; Nib post-chapter condensation. |
 
 ## Canonical product order
 

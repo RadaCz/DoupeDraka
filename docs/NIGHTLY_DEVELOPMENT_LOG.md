@@ -2,7 +2,7 @@
 
 - After tip `7b24bb9` CI green: Mara no longer ignores Chapter One completion.
 - **Player beat:** Talk Mara after `chapter_one_complete` — she knows the Warden fell (or prompts Caldus report), recalls waterway crossing / captive mercy|abandon, and names the deeper pulse. Corridor Scene Context matches.
-- Proof: `tests/test_world_continuity_mara_river.py` coda cases. Tip CI pending.
+- Proof: `tests/test_world_continuity_mara_river.py` coda cases. Tip `99beb52` CI [#47681296005](https://github.com/RadaCz/DoupeDraka/actions/runs/47681296005) **GREEN**.
 - Next obstacle remains human: Telegram WebView + Railway SHA before invites.
 
 ## 2026-12-06 — Step A sync + Caldus chapter-end moral path echoes

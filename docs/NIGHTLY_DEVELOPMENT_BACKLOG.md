@@ -147,11 +147,11 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara→river **DONE**. Dialogue echo @ `239ea4d` **DONE**. Bandit help/refuse aftermath **DONE** @ `39500c1`. Altar Market aftermath **DONE**. Caldus chapter-end path echoes **DONE** @ `7b24bb9` (CI green). **In flight:** Mara post-chapter Warden/waterway/captive coda. |
+| **Current state** | Mara→river **DONE**. Bandit/altar aftermaths **DONE**. Caldus chapter-end path echoes **DONE** @ `7b24bb9`. Mara post-chapter coda **DONE** @ `99beb52` (CI green). |
 | **Missing player experience** | Optional: vault captive payoffs felt *before* the Pit; Nib post-chapter hush echo condensation. |
 | **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | Bandit/altar: **Met**. Caldus ending path echoes: **Met** @ `7b24bb9`. Mara chapter coda: local pytest; tip CI pending. |
+| **Acceptance** | Bandit/altar/Caldus ending/Mara coda: **Met** (tip CI green @ `99beb52`). |
 | **Test layer** | Ending: `tests/test_chapter_one_aftermath.py` + Stage C. Mara coda: `tests/test_world_continuity_mara_river.py` |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
