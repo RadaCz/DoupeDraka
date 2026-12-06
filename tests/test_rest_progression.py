@@ -159,7 +159,8 @@ def test_paladin_level_two_gains_first_slots_and_prepared_spells():
     assert facts["new_spells"] == hero.prepared_spells
 
 
-def test_level_up_only_advances_one_level_per_resolved_turn():
+def test_level_up_flushes_multiple_thresholds_in_one_resolved_turn():
+    """250 XP from L1 crosses both L2 (100) and L3 (300) thresholds in one kill."""
     game = GameEngine(random.Random(8))
     game.rng.randint = lambda low, high: high
     hero = hero_for("fighter", strength=16)
@@ -167,9 +168,9 @@ def test_level_up_only_advances_one_level_per_resolved_turn():
 
     result, _ = game.resolve_action(hero, "attack", enemy)
 
-    assert hero.level == 2
-    assert hero.xp == 150
-    assert result.level_up_facts["new_level"] == 2
+    assert hero.level == 3
+    assert hero.xp == 50
+    assert result.level_up_facts["new_level"] == 3
 
 
 def test_scorching_ray_resolves_three_attacks_and_spends_one_level_two_slot():
