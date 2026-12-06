@@ -4,9 +4,9 @@
 
 - **Repository:** [RadaCz/DoupeDraka](https://github.com/RadaCz/DoupeDraka) (`D:\DoupeDraka`)
 - **Stable branch:** **`main`** (human merge only). **Nightly work:** `agent/nightly-development`.
-- **Last updated:** 2026-12-06 (P1-4 green; Bandit mercy→Nib/Caldus continuity shipping).
-- **Nightly green tip:** `f59ff29` — CI #329 all jobs success (combat↔exploration continuity).
-- **Adventure Director / Open Intent:** Cellar M1.3, Bandit Phase 2, Mara Phase 3, Mara→River, Combat↔exploration **shipped** on nightly. **GEN-1** not implemented. Product **not READY** for closed alpha — WebView untested.
+- **Last updated:** 2026-12-06 (Corridor + Fantasy Combat/Character green; Market Open Intent shipping).
+- **Nightly green tip:** `7bc413b` — Fantasy Combat/Character visual (all CI jobs success).
+- **Adventure Director / Open Intent:** Cellar, Bandit, Mara, Corridor **shipped**; Market shipping. Combat↔exploration + moral aftermaths shipped. **GEN-1** not implemented. Product **not READY** for closed alpha — WebView untested.
 - **Railway:** GitHub-connected deployment **exists**; **runtime SHA not verified**.
 - **Fyzické Telegram WebView QA:** Android / iOS **NOT TESTED** (Playwright ≠ WebView).
 - **Alembic head:** **`v006`**. **Billing Sprint 37.4** deferred. Lite free + Normal paid narration contract unchanged.

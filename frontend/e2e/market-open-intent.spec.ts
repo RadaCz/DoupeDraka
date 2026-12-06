@@ -1,0 +1,83 @@
+/**
+ * Goblin Market Open Intent — natural CS/EN free text → existing handlers via API play path.
+ */
+import { expect, test } from '@playwright/test';
+import {
+  fetchCharacterState,
+  postGameAction,
+  travelToLocation,
+} from './chapter-one-e2e-helpers.ts';
+import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
+import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+
+async function createFighter(request: Parameters<typeof fetchCharacterState>[0], token: string, name: string) {
+  const response = await request.post(`${E2E_API_BASE}/characters`, {
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    data: {
+      name,
+      race: 'human',
+      character_class: 'fighter',
+      abilities: {
+        strength: 15,
+        dexterity: 12,
+        constitution: 14,
+        intelligence: 12,
+        wisdom: 12,
+        charisma: 10,
+      },
+    },
+  });
+  expect(response.ok()).toBeTruthy();
+  const body = await response.json() as { id: string };
+  return body.id;
+}
+
+async function reachMarketWithBellQuest(
+  request: Parameters<typeof fetchCharacterState>[0],
+  token: string,
+  characterId: string,
+) {
+  await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  await postGameAction(request, token, characterId, 'talk to Caldus about the shrine bell');
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.bell_quest_accepted).toBeTruthy();
+  await travelToLocation(request, token, characterId, 'The Goblin Market');
+  state = await fetchCharacterState(request, token, characterId);
+  expect(/Goblin Market|Gobliní/i.test(state.location ?? '')).toBeTruthy();
+  return state;
+}
+
+test('Market: natural Czech ask-bell maps to Nib quest step', async ({ request }, testInfo) => {
+  test.setTimeout(180_000);
+  const telegramId = E2E_TELEGRAM_ID.marketOpenIntent + testInfo.workerIndex;
+  const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
+  const id = await createFighter(request, token, 'Market Open Intent CS');
+
+  await reachMarketWithBellQuest(request, token, id);
+  await postGameAction(request, token, id, 'Zeptám se Niba na ukradený zvon.');
+
+  const state = await fetchCharacterState(request, token, id);
+  expect(state.quest_flags?.bell_acquired, 'Czech ask-bell should hand over the shrine bell').toBeTruthy();
+  expect(state.inventory?.some(item => /shrine bell/i.test(item))).toBeTruthy();
+
+  const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  expect(verify.ok()).toBeTruthy();
+  const reloaded = await verify.json() as typeof state;
+  expect(reloaded.quest_flags?.bell_acquired).toBeTruthy();
+});
+
+test('Market: English stall inspect hits focused discovery', async ({ request }, testInfo) => {
+  test.setTimeout(180_000);
+  const telegramId = E2E_TELEGRAM_ID.marketOpenIntent + 40 + testInfo.workerIndex;
+  const token = await apiTelegramToken(request, signedTelegramInitData(telegramId));
+  const id = await createFighter(request, token, 'Market Open Intent EN');
+
+  await reachMarketWithBellQuest(request, token, id);
+  await postGameAction(request, token, id, "I'll inspect Nib's stall carefully.");
+
+  const state = await fetchCharacterState(request, token, id);
+  expect(state.quest_flags?.bell_market_rumor, 'Stall inspect should set market rumor clue').toBeTruthy();
+});

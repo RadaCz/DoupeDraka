@@ -1,3 +1,21 @@
+## 2026-12-06 — Fantasy Combat/Character green + Market Open Intent
+
+### Gate
+- Tip `7bc413b` CI [#47628974410](https://github.com/RadaCz/DoupeDraka/actions/runs/47628974410) — **all jobs success**. P2-2 Combat/Character fantasy chrome **DONE** (screenshots `docs/pr-screenshots/fantasy-combat-character/`).
+- Prior Corridor Open Intent remains green @ `6ba5615` / `97bab08`.
+
+### Player value (shipping)
+- Goblin Market free text (CS/EN): ask Nib about the bell, inspect stall, ledger confront/discount/gold demand → existing quest/discoveries/bargain handlers — no parallel engine.
+- Ambiguous market phrasing clarifies without mutation.
+
+### Proof
+- `tests/test_open_intent_market.py`
+- `frontend/e2e/market-open-intent.spec.ts` (regression)
+- Telegram WebView **NOT VERIFIED**
+
+### Next
+- After tip green → Crypt Open Intent or Alpha chapter UI honesty checklist.
+
 ﻿## 2026-12-06 — Corridor Open Intent tip green + API E2E playpass
 
 ### Gate
