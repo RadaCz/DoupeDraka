@@ -1,6 +1,6 @@
 ## 2026-12-06 — Vault captive → Pit UI continuity (Stream 1)
 
-- **Confirmed:** hybrid / Heroes3 combat **not** implemented (owner cancel Dec 6).
+- **Hybrid note:** Heroes3 / hybrid remains **ACTIVE evaluate-only** (CANONICAL §6 @ `cf84805`); this vault slice did not implement hybrid UI.
 - **Existed:** Engine flags `mc_freed_prisoner` / `mc_abandoned_prisoner` already shaped Pit atmosphere + ScenePackage (`f8d0c3b`); Open Intent E2E set flags only; Stage C optionally freed without asserting Pit divergence.
 - **Added:** Mini App UI playpass free vs abandon → travel to Pit → distinct Scene Context objects/facts; reload preserves consequence. Reuses existing flags only.
 - Proof: `frontend/e2e/vault-captive-pit-ui-playpass.spec.ts` (2 passed local); screenshots `docs/pr-screenshots/vault-captive-pit/`; pytest `tests/test_captive_pre_pit_consequences.py` still green.

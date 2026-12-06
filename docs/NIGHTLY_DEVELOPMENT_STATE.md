@@ -6,7 +6,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | Product green @ `d2cb9f7` ([#47700875887](https://github.com/RadaCz/DoupeDraka/actions/runs/47700875887)); hybrid combat **REJECTED** @ `f569467` |
+| **Last verified green commit** | Product green @ `d2cb9f7` ([#47700875887](https://github.com/RadaCz/DoupeDraka/actions/runs/47700875887)); hybrid combat **ACTIVE evaluate-only** @ `cf84805` (CANONICAL §6) |
 | **Last green CI run (nightly tip)** | **GREEN** @ `d2cb9f7`; later tips (Nib stack / four-class) + this tip await CI |
 | **Branch tip (pushed)** | *(this commit)* — Vault captive free/abandon → Pit Mini App UI continuity + reload |
 | **Active development branch** | `agent/nightly-development` |
@@ -37,7 +37,7 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 - New locations / new Open Intent room modules
 - GEN-1 / CampaignBlueprint
 - Parallel OpenActionEngine / second memory layer
-- Heroes3 / hybrid combat (owner-rejected 2026-12-06)
+- Heroes3 / hybrid combat as a **second engine or UI implementation** (proposal is **ACTIVE design evaluation only** — CANONICAL §6 @ `cf84805`; do not ship UI from the proposal alone)
 - Billing settlement 37.4 without explicit owner approval
 - Auto-merge to `main` / production deploy from agent runs
 - Weakening Lite free or the Normal billing contract
@@ -58,7 +58,7 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 10. Bandit Camp after chapter complete still echoes help/refuse + ledger trail — CI green @ `2baae73`.
 11. Vault free vs abandon changes Pit Scene Context in Mini App UI; reload keeps consequence — local E2E green (tip CI pending).
 
-**Owner cancel (2026-12-06):** Heroes3 / hybrid combat proposal is **REJECTED** — do not implement (see tip `f569467`).
+**Owner hybrid status (2026-12-06):** Heroes3 / hybrid combat is **ACTIVE as a design evaluation direction** (restored @ `cf84805`; prior REJECTED mark removed). Evaluate engage-vs-shoot clarity on the existing battlefield track — **not** a second combat engine; **no UI implementation yet**.
 
 ### Verification honesty
 
