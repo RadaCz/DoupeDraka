@@ -1,0 +1,280 @@
+/**
+ * Open Intent Phase 3 — Mara talk via real Mini App composer UI.
+ * Wizard → cellar panel → corridor travel (player chips/composer), then natural CS/EN
+ * talk. No mara_warned seeding; no API travel that substitutes for the talk outcome.
+ */
+import { expect, test, type Page, type Response } from '@playwright/test';
+import {
+  fetchCharacterEvents,
+  fetchCharacterState,
+  leaveCombatIfNeeded,
+  syncCombatOrAdventurePlay,
+  type CharacterSnapshot,
+} from './chapter-one-e2e-helpers.ts';
+import {
+  ACTION_TEXTBOX,
+  CELLAR_HEADING,
+  SEND_ACTION_BTN,
+  apiTelegramToken,
+  completeWizardFighter,
+  mockTelegramWebApp,
+  playStreamResponse,
+  signedTelegramInitData,
+  waitForAdventureComposerIdle,
+  waitForAdventureComposerReady,
+} from './telegram.ts';
+
+test.describe.configure({ mode: 'serial' });
+test.setTimeout(420_000);
+
+type StreamPayload = Record<string, unknown>;
+
+type CharacterWithScene = CharacterSnapshot & {
+  scene_package?: {
+    npcs_present?: Array<{ npc_id?: string; display_name?: string; talk_available?: boolean }>;
+    interactions?: Array<{ interaction_id?: string }>;
+  } | null;
+};
+
+function parseStreamResolution(body: string): StreamPayload {
+  const chunks: StreamPayload[] = [];
+  for (const line of body.split(/\r?\n/)) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('data:')) continue;
+    const raw = trimmed.slice(5).trim();
+    if (!raw || raw === '[DONE]') continue;
+    try {
+      chunks.push(JSON.parse(raw) as StreamPayload);
+    } catch {
+      /* ignore partial SSE */
+    }
+  }
+  for (let i = chunks.length - 1; i >= 0; i -= 1) {
+    const row = chunks[i];
+    if (row.resolution || row.character || row.events) return row;
+  }
+  return chunks[chunks.length - 1] || {};
+}
+
+async function sendComposer(
+  page: Page,
+  text: string,
+): Promise<{ response: Response; payload: StreamPayload }> {
+  const input = page.getByRole('textbox', { name: ACTION_TEXTBOX });
+  await expect(input).toBeEnabled();
+  await input.fill(text);
+  const pending = playStreamResponse(page);
+  await page.getByRole('button', { name: SEND_ACTION_BTN }).click();
+  const response = await pending;
+  const body = await response.text();
+  await waitForAdventureComposerIdle(page);
+  return { response, payload: parseStreamResolution(body) };
+}
+
+async function reachSunkenCorridorViaPlay(
+  page: Page,
+  request: Parameters<typeof fetchCharacterState>[0],
+  token: string,
+  characterId: string,
+) {
+  await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
+    page.locator('.play-immersive-place').filter({ hasText: CELLAR_HEADING }),
+  ).first()).toBeVisible({ timeout: 20_000 });
+  await waitForAdventureComposerReady(page);
+
+  const inspectChip = page.locator('[data-interaction-id="cellar.inspect_panel"]');
+  await expect(inspectChip).toBeVisible({ timeout: 15_000 });
+  const streamInspect = playStreamResponse(page);
+  await inspectChip.click();
+  await streamInspect;
+  await waitForAdventureComposerIdle(page);
+
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId);
+    return Boolean(state.quest_flags?.cellar_panel_marked);
+  }, { timeout: 30_000 }).toBe(true);
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const state = await fetchCharacterState(request, token, characterId);
+    if (state.quest_flags?.cellar_panel_opened) break;
+    if (state.in_combat) {
+      await leaveCombatIfNeeded(request, token, characterId, 40);
+      await syncCombatOrAdventurePlay(page);
+      continue;
+    }
+    const forceChip = page.locator('[data-interaction-id="cellar.panel_force"]');
+    if (await forceChip.count()) {
+      await expect(forceChip).toBeVisible({ timeout: 15_000 });
+      const streamForce = playStreamResponse(page);
+      await forceChip.click();
+      await streamForce;
+      await waitForAdventureComposerIdle(page);
+    } else {
+      await sendComposer(page, 'Zapřu se do kamene ramenem.');
+    }
+  }
+
+  await expect.poll(async () => {
+    const next = await fetchCharacterState(request, token, characterId);
+    return Boolean(next.quest_flags?.cellar_panel_opened);
+  }, { timeout: 45_000 }).toBe(true);
+
+  await leaveCombatIfNeeded(request, token, characterId, 40);
+  await syncCombatOrAdventurePlay(page);
+
+  const corridorChip = page.locator('[data-interaction-id="cellar.passage_to_corridor"]').or(
+    page.getByRole('button', { name: /Travel to The Sunken Corridor|Cesta do Potopen/i }),
+  );
+  await expect(corridorChip.first()).toBeVisible({ timeout: 20_000 });
+  const streamTravel = playStreamResponse(page);
+  await corridorChip.first().click();
+  await streamTravel;
+  await waitForAdventureComposerIdle(page);
+
+  await expect.poll(async () => {
+    const next = await fetchCharacterState(request, token, characterId);
+    return next.location;
+  }, { timeout: 30_000 }).toMatch(/Sunken Corridor|Potopen/i);
+}
+
+function maraPresent(state: CharacterWithScene): boolean {
+  const npcs = state.scene_package?.npcs_present || [];
+  return npcs.some(npc => String(npc.npc_id || '').toLowerCase() === 'mara');
+}
+
+test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, request }, testInfo) => {
+  const telegramId = 784_100_000 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
+  await page.addInitScript(() => {
+    const forced = localStorage.getItem('mara_p3_force_locale');
+    if (forced === 'cs' || forced === 'en') {
+      localStorage.setItem('app_locale', forced);
+    }
+  });
+  await page.goto('/');
+
+  await completeWizardFighter(page, 'Mara P3 UI');
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  const token = await apiTelegramToken(request, initData);
+
+  await reachSunkenCorridorViaPlay(page, request, token, characterId!);
+
+  await expect(page.locator('.play-immersive-place').filter({
+    hasText: /Sunken Corridor|Potopená chodba|Potopen/i,
+  }).first()).toBeVisible({ timeout: 20_000 });
+  await waitForAdventureComposerReady(page);
+
+  let state = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
+  expect(maraPresent(state)).toBeTruthy();
+  expect(state.quest_flags?.mara_warned).toBeFalsy();
+  expect(
+    (state.scene_package?.interactions || []).some(row => row.interaction_id === 'corridor.talk_mara'),
+  ).toBeTruthy();
+
+  // Expand scene card and confirm Mara is visible to the player.
+  const sceneToggle = page.getByRole('button', { name: /Show scene|Zobrazit scénu|Hide scene|Skrýt scénu/i });
+  if (await sceneToggle.count()) {
+    const expanded = await sceneToggle.first().getAttribute('aria-expanded');
+    if (expanded !== 'true') {
+      await sceneToggle.first().click();
+    }
+  }
+  await expect(page.getByTestId('adventure-scene-context')).toContainText(/Mara/i, { timeout: 10_000 });
+
+  // Absent NPC: Caldus is not in the corridor — clarify, no quest mutation.
+  const beforeAbsent = await fetchCharacterState(request, token, characterId!);
+  const { payload: absentPayload } = await sendComposer(page, 'Ask Caldus about the bell');
+  const absentRes = (absentPayload.resolution || {}) as Record<string, unknown>;
+  expect(
+    String(absentRes.dm_interpretation || absentRes.status || '').toLowerCase(),
+  ).toMatch(/clarif|reject|need/);
+  const afterAbsent = await fetchCharacterState(request, token, characterId!);
+  expect(afterAbsent.quest_flags?.mara_warned).toBeFalsy();
+  expect(afterAbsent.quest_flags?.bell_quest_accepted).toBeFalsy();
+  expect(afterAbsent.quest_flags).toEqual(beforeAbsent.quest_flags);
+
+  // Ambiguous Mara ask — clarification must not mutate.
+  const beforeAmbiguous = await fetchCharacterState(request, token, characterId!);
+  const { payload: ambiguousPayload } = await sendComposer(page, 'Something with Mara');
+  const ambiguousRes = (ambiguousPayload.resolution || {}) as Record<string, unknown>;
+  expect(String(ambiguousRes.dm_interpretation || '').toLowerCase()).toMatch(/clarif/);
+  const afterAmbiguous = await fetchCharacterState(request, token, characterId!);
+  expect(afterAmbiguous.quest_flags).toEqual(beforeAmbiguous.quest_flags);
+  expect(afterAmbiguous.quest_flags?.mara_warned).toBeFalsy();
+
+  // Natural Czech composer ask → existing corridor.talk_mara engine path.
+  await page.evaluate(() => {
+    localStorage.setItem('mara_p3_force_locale', 'cs');
+    localStorage.setItem('app_locale', 'cs');
+  });
+  const csSettings = await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { language: 'cs' },
+  });
+  expect(csSettings.ok()).toBeTruthy();
+
+  const { payload: csPayload } = await sendComposer(page, 'Zeptám se Mary na nebezpečí ve vodě');
+  const csRes = (csPayload.resolution || {}) as Record<string, unknown>;
+  expect(csRes.interaction_id || csRes.dm_interpretation).toBeTruthy();
+  expect(String(csRes.interaction_id || '')).toMatch(/corridor\.talk_mara|talk/i);
+
+  await expect.poll(async () => {
+    const next = await fetchCharacterState(request, token, characterId!);
+    return Boolean(next.quest_flags?.mara_warned);
+  }, { timeout: 30_000 }).toBe(true);
+
+  state = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
+  expect(state.quest_flags?.heard_waterway_danger).toBeTruthy();
+  expect(maraPresent(state)).toBeTruthy();
+
+  const eventsAfterCs = await fetchCharacterEvents(request, token, characterId!, 12);
+  expect(eventsAfterCs.length).toBeGreaterThan(0);
+  const journalBlob = eventsAfterCs.map(row => `${row.action} ${row.result}`).join('\n');
+  expect(journalBlob.toLowerCase()).toMatch(/mara|vod|water|warn|varov|nebez/);
+
+  // English topical ask still binds to the same talk handler (already warned — no flag regression).
+  await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { language: 'en' },
+  });
+  await page.evaluate(() => {
+    localStorage.setItem('mara_p3_force_locale', 'en');
+    localStorage.setItem('app_locale', 'en');
+  });
+  const beforeEn = await fetchCharacterState(request, token, characterId!);
+  const { payload: enPayload } = await sendComposer(page, 'Ask Mara about the waterway danger');
+  const enRes = (enPayload.resolution || {}) as Record<string, unknown>;
+  expect(String(enRes.interaction_id || enRes.dm_interpretation || '')).toMatch(/talk|mara|corridor/i);
+  const afterEn = await fetchCharacterState(request, token, characterId!);
+  expect(afterEn.quest_flags?.mara_warned).toBeTruthy();
+  expect(afterEn.quest_flags?.heard_waterway_danger).toBe(beforeEn.quest_flags?.heard_waterway_danger);
+
+  // Reload — flags, location, Mara presence, and journal survive.
+  const beforeReload = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
+  const eventsBefore = await fetchCharacterEvents(request, token, characterId!, 20);
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
+  await expect(page.locator('.play-immersive-place').filter({
+    hasText: /Sunken Corridor|Potopená chodba|Potopen/i,
+  }).first()).toBeVisible({ timeout: 20_000 });
+  await waitForAdventureComposerReady(page);
+
+  const afterReload = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
+  expect(afterReload.location).toMatch(/Sunken Corridor|Potopen/i);
+  expect(afterReload.quest_flags?.mara_warned).toBeTruthy();
+  expect(afterReload.quest_flags?.heard_waterway_danger).toBeTruthy();
+  expect(maraPresent(afterReload)).toBeTruthy();
+  expect(afterReload.quest_flags?.mara_warned).toBe(beforeReload.quest_flags?.mara_warned);
+
+  const eventsAfter = await fetchCharacterEvents(request, token, characterId!, 20);
+  expect(eventsAfter.length).toBeGreaterThanOrEqual(Math.min(eventsBefore.length, 1));
+
+  const journal = page.getByRole('log', { name: /Adventure journal|Deník dobrodružství|journal/i });
+  if (await journal.count()) {
+    await expect(journal.first()).toBeVisible();
+  }
+});

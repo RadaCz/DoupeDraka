@@ -5,7 +5,7 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run **#324** @ `9aa8d6e` (all jobs success; Phase 3 tip pending)  
+**Last fully green CI:** run **#325** @ `5285207` (all jobs success; Phase 3 UI tip pending)  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** CI-event on `agent/nightly-development` (no daily schedule)  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -13,10 +13,10 @@
 
 ### Active product order (nightly)
 
-1. Open Intent Phase 3 — NPC / relationships (P1-2) — **implementing / await tip CI**  
+1. Open Intent Phase 3 — NPC / relationships (P1-2) — **UI playpass shipping; await tip CI**  
 2. World continuity (P1 / P2 continuity items)  
 3. Combat ↔ exploration continuity (P1-4)  
-4. Fantasy Mini App visual system (P2 visual + reference art)  
+4. Fantasy Mini App visual system (P2 visual + reference art) — **after** Phase 3 + continuity slice  
 5. Alpha 1.0 (P3)
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.
@@ -118,12 +118,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | **IMPLEMENTED on tip (await CI)** — `app/director/npc_open_intent.py` maps CS/EN topical Mara ask/warn onto `corridor.talk_mara` → `resolve_npc_talk`; absent NPC → clarification without mutation. Tests: `tests/test_open_intent_npc.py`; E2E `open-intent-npc-mara.spec.ts`. |
+| **Current state** | **API+unit green** on #325 @ `5285207`. **Composer UI playpass** added (`open-intent-npc-mara-ui-playpass.spec.ts`: wizard → cellar → corridor → CS/EN talk + clarify + reload) — mark **DONE** only after green CI on that tip. |
 | **Missing player experience** | Broader negotiate/lie topics with Nib/Caldus beyond presence + single-thread Mara. |
 | **Dependencies** | P1-1 patterns; `npc_interactions` |
 | **Size** | M |
-| **Acceptance** | Natural talk/ask/warn phrasing maps to existing handlers; wrong location → clarification; state changes only via engine. **Mark complete only after green CI on shipping tip.** |
-| **Test layer** | `tests/test_open_intent_npc.py` + `open-intent-npc-mara.spec.ts` |
+| **Acceptance** | Natural talk/ask/warn via Mini App composer maps to existing handlers; wrong location / ambiguous → clarification without mutation; engine-only state; journal + reload agree. **Mark complete only after green CI on UI tip.** |
+| **Test layer** | `tests/test_open_intent_npc.py` + `open-intent-npc-mara.spec.ts` + `open-intent-npc-mara-ui-playpass.spec.ts` (regression) |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 

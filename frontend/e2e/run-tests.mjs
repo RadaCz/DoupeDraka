@@ -39,6 +39,8 @@ const DEDICATED_SPECS = {
   adventureChronicleScreenshots: 'e2e/adventure-chronicle-screenshots.spec.ts',
   /** Manual/local Open Intent UI playpass — not part of required CI matrix. */
   openIntentCellarUi: 'e2e/open-intent-cellar-ui-playpass.spec.ts',
+  /** Phase 3 Mara composer UI — regression suite (wizard → corridor → talk). */
+  openIntentMaraUi: 'e2e/open-intent-npc-mara-ui-playpass.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -73,6 +75,7 @@ const PHASE_TIMEOUT_MS = {
   'e2e/nib-ledger-bargain.spec.ts': 300_000,
   'e2e/cellar-panel-puzzle.spec.ts': 240_000,
   [DEDICATED_SPECS.openIntentCellarUi]: 420_000,
+  [DEDICATED_SPECS.openIntentMaraUi]: 420_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
   [DEDICATED_SPECS.adventureChronicleScreenshots]: 240_000,
@@ -118,6 +121,7 @@ const CRITICAL_PHASES = [
 const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=combat-saves'],
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.openIntentMaraUi],
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],

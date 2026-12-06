@@ -15,7 +15,7 @@
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
 | **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) |
-| **Player playtest** | **PARTIAL** — Playwright Mini App Open Intent UI playpass (M1.3) + API/unit M1.3; Telegram WebView / human fun rating **NOT TESTED** |
+| **Player playtest** | **PARTIAL** — Playwright Mini App Open Intent UI (M1.3 + Mara Phase 3 local); Telegram WebView / human fun rating **NOT TESTED** |
 | **Normal provider / billing smoke** | **NOT TESTED** on production-like hosting |
 
 ## Branch policy
@@ -40,7 +40,7 @@
 
 ## Open Intent M1.3 (Intent Quality & Czech Narration) — shipped
 
-Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). **Phase 2 Bandit Camp shipped** on nightly (#322). **Phase 3 Mara NPC open intent** is the current tip slice — see nightly backlog P1-2 / `NIGHTLY_DEVELOPMENT_STATE.md`.
+Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). **Phase 2 Bandit Camp shipped** on nightly (#322). **Phase 3 Mara NPC** API/unit green on nightly (#325); composer UI playpass awaiting tip CI — see nightly backlog P1-2 / `NIGHTLY_DEVELOPMENT_STATE.md`.
 
 | Concern | Status |
 |---------|--------|
@@ -82,7 +82,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
 2. **GEN-1:** no `CampaignBlueprint` in `app/`.
-3. **Open Intent beyond Cellar:** Phase 2 Bandit done; Phase 3 Mara NPC on nightly tip (await CI); world continuity next — nightly backlog P1-*.
+3. **Open Intent beyond Cellar:** Phase 2 Bandit done; Phase 3 Mara API green (#325); UI playpass tip CI pending; world continuity next — nightly backlog P1-*.
 4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
 5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 
