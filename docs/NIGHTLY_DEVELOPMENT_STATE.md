@@ -42,6 +42,7 @@ Standing design principles beside that template (owner 2026-12-06):
 1. **Vertical slice before horizontal layers.** Build one complete path from start to finish before widening the menu of options.
 2. **Authoritative engine as the single source of truth.** The UI never decides what happened. It only displays it.
 3. **Every commit must be playable.** No broken state on the branch, even for work in progress.
+4. **Data first, then functions.** Spell slots, unlimited cantrips, conditions such as Prone and Frightened, and damage vulnerabilities come from a complete, verified SRD extract before any game function that depends on them. The UI only reads the engine. The engine only reads that verified data. No behavior is hardcoded before the matching data is in the extract. Audit the current extract (cantrips, 1st-level spells, combat dice, encounters, conditions) against SRD 5.1 before further behavior work — see the fortnight backlog in the log.
 
 ### Owner product decisions (2026-12-06) — active development mandate
 
