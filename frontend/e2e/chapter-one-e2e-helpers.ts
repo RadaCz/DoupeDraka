@@ -955,21 +955,54 @@ export async function earnChapterOneShopGold(
 /** Matches EN label and CS `Dobrodružný deník` (also legacy no-diacritic / word-order variants). */
 // i18n may use ASCII "Dobrodruzny deník" or diacritic "Dobrodružný deník".
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
+const ADVENTURE_TAB = /^Adventure$|^Hra$|^Dobrodružství$/i;
+
+/**
+ * Location title after Play redesign: world-stage h1 on adventure,
+ * combat HUD badge while fighting. Prefer over banner / .adventure-scene-place.
+ */
+export function playLocationHeading(page: Page, name?: RegExp | string) {
+  const world = page.getByTestId('play-world-location');
+  const combatBadge = page.locator('h1.play-location-badge, #play-combat-title');
+  const any = world.or(combatBadge);
+  return name ? any.filter({ hasText: name }).first() : any.first();
+}
+
+/** Empty-DM first visit hides the journal; world stage + composer still mean Play is mounted. */
+async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
+  if (await page.getByTestId('play-world-stage').isVisible().catch(() => false)) return true;
+  if (await page.getByTestId('play-story-peek').isVisible().catch(() => false)) return true;
+  if (await page.getByRole('log', { name: ADVENTURE_JOURNAL }).isVisible().catch(() => false)) return true;
+  const adventureScreen = page.locator('section.game-screen.adventure-screen');
+  if (await adventureScreen.isVisible().catch(() => false)) {
+    const input = page.locator('#adventure-action-input');
+    if (await input.isEnabled().catch(() => false)) return true;
+  }
+  return false;
+}
 
 export async function ensureAdventureScreen(page: Page) {
-  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  if (await journal.isVisible().catch(() => false)) return;
+  if (await adventurePlaySurfaceVisible(page)) {
+    await waitForAdventureComposerReady(page);
+    return;
+  }
   const continueBtn = page.getByRole('button', {
     name: /Continue adventure|Pokračovat v dobrodružství/i,
   });
   if (await continueBtn.first().isVisible().catch(() => false)) {
     await continueBtn.first().click();
-    await expect(journal).toBeVisible({ timeout: 15_000 });
+    await expect
+      .poll(async () => adventurePlaySurfaceVisible(page), { timeout: 15_000 })
+      .toBe(true);
+    await waitForAdventureComposerReady(page);
     return;
   }
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-  await nav.getByRole('button', { name: /^Adventure$|^Dobrodružství$/i }).click();
-  await expect(journal).toBeVisible({ timeout: 15_000 });
+  await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
+  await expect
+    .poll(async () => adventurePlaySurfaceVisible(page), { timeout: 15_000 })
+    .toBe(true);
+  await waitForAdventureComposerReady(page);
 }
 
 export async function waitForActionRound(page: Page) {
@@ -1655,14 +1688,18 @@ export async function syncCombatOrAdventurePlay(page: Page) {
   const combatDeck = page.getByRole('group', { name: COMBAT_ACTIONS });
   // Prefer the already-visible play surface — full reload mid-combat previously hung
   // waitForAdventureComposerReady (90s) when the deck was momentarily absent after reload.
-  // NOTE: visible journal alone does NOT prove React state matches post-fixture API mutations.
-  // Out of combat after fixture → refreshAdventureUiAfterFixtureMutation().
+  // NOTE: visible journal / world stage alone does NOT prove React state matches post-fixture
+  // API mutations. Out of combat after fixture → refreshAdventureUiAfterFixtureMutation().
   // Into combat after fixture → refreshCombatUiAfterFixtureMutation().
   if (await combatDeck.isVisible().catch(() => false)) {
     return 'combat' as const;
   }
-  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  if (await journal.isVisible().catch(() => false)) {
+  // Empty-DM first visit: journal/play-story-peek is intentionally absent — world stage is enough.
+  if (await adventurePlaySurfaceVisible(page)) {
+    await waitForAdventureComposerReady(page);
+    if (await combatDeck.isVisible().catch(() => false)) {
+      return 'combat' as const;
+    }
     return 'adventure' as const;
   }
 
@@ -1684,17 +1721,17 @@ export async function syncCombatOrAdventurePlay(page: Page) {
     await continueBtn.first().scrollIntoViewIfNeeded().catch(() => undefined);
     await continueBtn.first().click({ timeout: 8_000 });
   } else if (await nav.isVisible().catch(() => false)) {
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    await nav.getByRole('button', { name: ADVENTURE_TAB }).click();
   }
 
   await expect
     .poll(
       async () => {
         if (await combatDeck.isVisible().catch(() => false)) return 'combat';
-        if (await journal.isVisible().catch(() => false)) return 'adventure';
+        if (await adventurePlaySurfaceVisible(page)) return 'adventure';
         // CTA click sometimes leaves Overview mounted — fall back to Adventure tab.
         if (await nav.isVisible().catch(() => false)) {
-          const adventureTab = nav.getByRole('button', { name: /^Adventure$|^Hra$/i });
+          const adventureTab = nav.getByRole('button', { name: ADVENTURE_TAB });
           if (await adventureTab.isVisible().catch(() => false)) {
             await adventureTab.click().catch(() => undefined);
           }
@@ -1721,7 +1758,10 @@ export async function syncPlayScreen(page: Page) {
     await expect(page.getByRole('group', { name: COMBAT_ACTIONS })).toBeVisible({ timeout: 30_000 });
     return;
   }
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 30_000 });
+  // Adventure: world stage is the empty-DM contract; journal/peek appear only after real events.
+  await expect
+    .poll(async () => adventurePlaySurfaceVisible(page), { timeout: 30_000 })
+    .toBe(true);
 }
 
 const BELL_WARDEN_ENGAGE_CHIP = /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i;
@@ -1759,17 +1799,18 @@ export async function refreshAdventureUiAfterFixtureMutation(
     await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
   }
 
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 30_000 });
+  // After fixture mutations there are events → DM peek + journal; empty world stage alone is not enough.
+  await expect
+    .poll(async () => adventurePlaySurfaceVisible(page), { timeout: 30_000 })
+    .toBe(true);
   await waitForAdventureComposerReady(page);
 
   // Combat deck must not appear — we reloaded out of combat on purpose.
   await expect(page.getByRole('group', { name: COMBAT_ACTIONS })).toHaveCount(0);
 
-  // Immersive location title (Scene Context place is not a heading — avoids strict duplicates).
+  // World-stage location title (combat badge is separate; Scene Context is situation, not place).
   if (options?.expectLocation) {
-    await expect(
-      page.locator('.play-immersive-place').filter({ hasText: options.expectLocation }).first(),
-    ).toBeVisible({ timeout: 20_000 });
+    await expect(playLocationHeading(page, options.expectLocation)).toBeVisible({ timeout: 20_000 });
   }
 
   if (options?.expectChip) {

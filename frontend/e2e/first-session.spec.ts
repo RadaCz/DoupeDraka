@@ -28,14 +28,18 @@ test('first session: create → overview → travel chip → Caldus → explore'
   expect(characterId).toBeTruthy();
   const token = await apiTelegramToken(request, initData);
 
-  // Play chrome heading (unique) + Scene Context card (place is a paragraph, not a heading).
-  await expect(page.getByRole('banner').getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({
-    timeout: 20_000,
-  });
+  // World-stage location title (single) + situation card — not banner badge / parchment place.
+  const worldLocation = page.getByTestId('play-world-location');
+  await expect(worldLocation).toBeVisible({ timeout: 20_000 });
+  await expect(worldLocation).toHaveText(CELLAR_HEADING);
+  await expect(page.locator('.play-location-badge')).toHaveCount(0);
+  await expect(page.getByTestId('journal-opening-beat')).toHaveCount(0);
+  await expect(page.getByText(/Your moves will be written here|Tvoje tahy se tady zapíšou/i)).toHaveCount(0);
   const scene = page.getByTestId('adventure-scene-context');
   await expect(scene).toBeVisible();
-  await expect(scene.locator('.adventure-scene-place')).toContainText(CELLAR_HEADING);
+  await expect(scene).toHaveClass(/play-situation/);
   await expect(scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
+  await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
   await waitForAdventureComposerReady(page);
 
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
@@ -55,12 +59,9 @@ test('first session: create → overview → travel chip → Caldus → explore'
   const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible();
   await continueBtn.click();
-  await expect(page.getByRole('banner').getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({
-    timeout: 15_000,
-  });
-  await expect(page.getByTestId('adventure-scene-context').locator('.adventure-scene-place')).toContainText(
-    CELLAR_HEADING,
-  );
+  await expect(page.getByTestId('play-world-location')).toHaveText(CELLAR_HEADING, { timeout: 15_000 });
+  await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
+  await expect(page.getByTestId('adventure-scene-context')).toHaveClass(/play-situation/);
   await waitForAdventureComposerReady(page);
 
   const travelChip = page.locator('.suggested-actions-row button').filter({

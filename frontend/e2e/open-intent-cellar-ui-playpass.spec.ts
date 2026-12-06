@@ -92,7 +92,7 @@ async function visiblePlayerCopy(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const nodes = Array.from(
       document.querySelectorAll(
-        '[data-testid="action-outcome-panel"], .journal-beat, .chronicle-beat, .narration-block, .story-beat, .play-immersive-place',
+        '[data-testid="action-outcome-panel"], [data-testid="play-story-peek"], [data-testid="play-world-location"], .journal-beat, .chronicle-beat, .narration-block, .story-beat, .play-immersive-place',
       ),
     );
     return nodes
@@ -141,8 +141,8 @@ test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async 
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
 
-  await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
-    page.locator('.play-immersive-place').filter({ hasText: /Šeptající sklep|Whispering Cellar/i }),
+  await expect(page.getByTestId('play-world-location').or(
+    page.getByRole('heading', { name: CELLAR_HEADING }),
   ).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
   // Re-assert CS after Continue — App may sync settings from locale on boot.
@@ -286,8 +286,8 @@ test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async 
   await page.reload();
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
-  await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
-    page.locator('.play-immersive-place').filter({ hasText: /Šeptající sklep|Whispering Cellar/i }),
+  await expect(page.getByTestId('play-world-location').or(
+    page.getByRole('heading', { name: CELLAR_HEADING }),
   ).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
   await shot(page, 'after-reload', [320, 375, 430]);

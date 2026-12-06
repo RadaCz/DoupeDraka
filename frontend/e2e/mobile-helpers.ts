@@ -51,7 +51,7 @@ export async function assertNoHorizontalOverflow(page: Page) {
 }
 
 export async function assertBottomNavVisible(page: Page) {
-  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  const nav = page.getByRole('navigation', { name: /main navigation|hlavní navigace/i });
   await expect(nav).toBeVisible();
   const box = await nav.boundingBox();
   const viewport = page.viewportSize();

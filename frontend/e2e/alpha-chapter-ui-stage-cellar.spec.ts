@@ -83,15 +83,17 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
     'Cellar free-text inspect should mark the panel clue via existing engine discovery',
   ).toBeTruthy();
 
-  const locationBadge = page.locator('#play-scene-title, .play-location-badge').first();
-  await expect(locationBadge).toBeVisible();
-  const badgeBox = await locationBadge.boundingBox();
-  expect(badgeBox, 'location badge should render with size').toBeTruthy();
-  expect(badgeBox!.width).toBeGreaterThan(40);
-  expect(badgeBox!.width).toBeLessThanOrEqual(430);
+  const worldLocation = page.getByTestId('play-world-location');
+  await expect(worldLocation).toBeVisible();
+  await expect(page.locator('.play-location-badge')).toHaveCount(0);
+  const locationBox = await worldLocation.boundingBox();
+  expect(locationBox, 'world-stage location title should render with size').toBeTruthy();
+  expect(locationBox!.width).toBeGreaterThan(40);
+  expect(locationBox!.width).toBeLessThanOrEqual(430);
 
   const scene = page.getByTestId('adventure-scene-context');
   await expect(scene).toBeVisible();
+  await expect(scene).toHaveClass(/play-situation/);
   await expect(page.getByRole('textbox', { name: ACTION_TEXTBOX })).toBeVisible();
 
   // Reload must keep panel clue + cellar location (Alpha persistence honesty).

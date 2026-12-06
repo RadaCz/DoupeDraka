@@ -32,18 +32,37 @@
 }
 
 .app-shell.play-active .bottom-nav {
-  min-height: calc(56px + var(--safe-bottom, 0px));
-  border-top-color: var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 35%, transparent));
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, #000) 0%, var(--fantasy-stone-0, #07090c) 100%);
+  min-height: calc(48px + var(--safe-bottom, 0px));
+  border-top: 1px solid color-mix(in srgb, #000 55%, transparent);
+  background: color-mix(in srgb, var(--fantasy-stone-0, #07090c) 92%, #000);
+  opacity: 0.96;
+}
+
+.app-shell.play-active .bottom-nav button {
+  color: color-mix(in srgb, var(--muted, #9aa3ad) 88%, transparent);
+  font-size: 0.68rem;
+  gap: 2px;
+  padding-top: 6px;
+  padding-bottom: 4px;
+}
+
+.app-shell.play-active .bottom-nav button span[aria-hidden] {
+  font-size: 1rem;
+  opacity: 0.72;
 }
 
 .app-shell.play-active .bottom-nav button.active {
   color: var(--fantasy-gold-bright, var(--gold));
 }
 
+.app-shell.play-active .bottom-nav button.active span[aria-hidden] {
+  opacity: 1;
+}
+
 .app-shell.play-active .bottom-nav button.active::after {
   background: var(--fantasy-gold, var(--gold));
+  height: 2px;
+  bottom: 2px;
 }
 
 .game-screen.text-first {
@@ -88,20 +107,29 @@
 .play-hero-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'identity vitals'
-    'location location';
+  grid-template-areas: 'identity vitals';
   gap: 4px 10px;
   align-items: center;
+}
+
+/* Combat HUD may still show a compact foe/place chip. */
+.play-hero-row:has(.play-location-badge) {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'identity vitals location';
 }
 
 /* Telegram-sized CSS viewport (Playwright iPhone 13 = 390×664): one hero band. */
 @media (max-height: 720px) {
   .play-hero-row {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: 'identity vitals location';
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'identity vitals';
     gap: 6px 8px;
     align-items: center;
+  }
+
+  .play-hero-row:has(.play-location-badge) {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'identity vitals location';
   }
 
   .play-hero-monogram {
@@ -365,21 +393,195 @@
   color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, var(--text));
 }
 
-/* Scene illustration — world-dominant scenic plate (never a 44–48px stub). */
+/* World stage — one continuous environment (location → plate → situation). */
+.play-world-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: clip;
+}
+
+.play-world-location {
+  margin: 0 10px 6px;
+  padding: 0;
+  font-family: var(--font-display, Literata, Georgia, serif);
+  font-size: clamp(1.15rem, 4.6vw, 1.45rem);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  text-shadow: 0 1px 10px color-mix(in srgb, #000 55%, transparent);
+}
+
+/* Scene illustration — embedded environment band (not a photo card). */
 .play-scene-illustration {
   position: relative;
   flex: 1 1 auto;
-  min-height: clamp(120px, 28vh, 200px);
-  height: clamp(132px, 30vh, 220px);
+  /* Common phones: ~140–180px so the place reads as a dungeon, not a strip. */
+  min-height: clamp(140px, 28vh, 200px);
+  height: clamp(152px, 30vh, 220px);
   max-height: min(38vh, 240px);
   margin: 0;
   overflow: hidden;
-  border: 1.5px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 42%, transparent));
-  border-radius: 12px;
+  border: none;
+  border-radius: 0;
   background: linear-gradient(165deg, #1a2a3a 0%, #0c1218 48%, #151018 100%);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, #000 40%, transparent),
-    0 10px 22px color-mix(in srgb, #000 38%, transparent);
+  box-shadow: none;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 8%,
+    #000 78%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 8%,
+    #000 78%,
+    transparent 100%
+  );
+}
+
+.play-scene-illustration-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Keep sealed slab / hero object in frame on cover crops. */
+  object-position: center 40%;
+  pointer-events: none;
+}
+
+.play-scene-illustration.has-photo {
+  background: #0a1016;
+}
+
+.play-scene-illustration.has-photo .play-scene-illustration-wash,
+.play-scene-illustration.has-photo .play-scene-illustration-depth,
+.play-scene-illustration.has-photo .play-scene-silhouette {
+  display: none;
+}
+
+.play-scene-illustration.has-photo .play-scene-illustration-vignette {
+  background:
+    linear-gradient(180deg, transparent 28%, color-mix(in srgb, #05080c 78%, transparent) 100%),
+    radial-gradient(120% 80% at 50% 18%, transparent 42%, color-mix(in srgb, #000 50%, transparent) 100%);
+  opacity: 1;
+}
+
+.play-opening-narration {
+  margin: 2px 12px 4px;
+  padding: 0;
+}
+
+.play-opening-narration-prose {
+  margin: 0;
+  font-family: var(--font-display, Literata, Georgia, serif);
+  font-size: 0.92rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--text, #ece7dc) 88%, transparent);
+}
+
+/* Situation — what matters now (not a parchment dashboard card). */
+.play-situation.adventure-scene-context {
+  margin: 2px 10px 4px;
+  padding: 8px 2px 4px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.play-situation-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.play-situation-title {
+  margin: 0;
+  font-family: var(--font-display, Literata, Georgia, serif);
+  font-size: 1.02rem;
+  font-weight: 650;
+  color: var(--text, #ece7dc);
+  line-height: 1.25;
+}
+
+.play-situation-lede {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--muted, #9aa3ad) 92%, var(--text));
+}
+
+.play-situation-toggle {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 4px 8px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold-dim, #8a7040) 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 80%, var(--text));
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}
+
+.play-situation-risk,
+.play-situation-echo {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: 6px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--text) 90%, transparent);
+}
+
+.play-situation.has-risk .play-situation-risk {
+  color: color-mix(in srgb, #e0b48a 70%, var(--text));
+}
+
+.play-situation-echo-kicker {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fantasy-gold, #c9a45c);
+  margin-bottom: 2px;
+}
+
+.play-situation-objective {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.play-situation-objective-label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  line-height: 1.3;
+}
+
+.play-situation-body {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--fantasy-gold-dim, #8a7040) 28%, transparent);
 }
 
 .play-scene-dominant .play-scene-illustration {
@@ -1148,11 +1350,12 @@
     max-height: min(26dvh, 150px);
   }
 
+  /* Typical mobile widths: keep a readable painted plate (~140–180). Short-height rules below shrink further. */
   .play-scene-illustration,
   .game-screen.text-first.play-scene-dominant .play-scene-illustration {
-    min-height: 100px;
-    height: clamp(100px, 16vh, 128px);
-    max-height: min(24vh, 136px);
+    min-height: clamp(140px, 22vh, 180px);
+    height: clamp(148px, 24vh, 190px);
+    max-height: min(32vh, 200px);
   }
 
   .play-scene-silhouette {
@@ -1438,9 +1641,9 @@
   .play-scene-illustration,
   .game-screen.text-first.play-scene-dominant .play-scene-illustration {
     flex: 1 1 auto;
-    min-height: 108px;
-    height: clamp(108px, 20vh, 140px);
-    max-height: min(26vh, 148px);
+    min-height: 128px;
+    height: clamp(128px, 20vh, 156px);
+    max-height: min(26vh, 164px);
   }
 
   .play-scene-illustration-copy {
@@ -3518,9 +3721,19 @@
   .play-scene-illustration,
   .game-screen.text-first.play-scene-dominant .play-scene-illustration {
     flex: 0 0 auto;
-    min-height: 108px !important;
-    height: clamp(108px, 18vh, 132px) !important;
-    max-height: min(24vh, 140px) !important;
+    /* Telegram CSS ~664px tall: still a place, not a strip. */
+    min-height: 128px !important;
+    height: clamp(128px, 20vh, 156px) !important;
+    max-height: min(26vh, 164px) !important;
+  }
+
+  @media (max-height: 640px) {
+    .play-scene-illustration,
+    .game-screen.text-first.play-scene-dominant .play-scene-illustration {
+      min-height: 100px !important;
+      height: clamp(100px, 22vh, 128px) !important;
+      max-height: min(28vh, 136px) !important;
+    }
   }
 
   .play-scene-dominant .game-play-story-peek,

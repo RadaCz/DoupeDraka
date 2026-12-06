@@ -81,7 +81,7 @@ async function openQuestsChronicle(page: import('@playwright/test').Page, charac
   if (await quests.first().isVisible().catch(() => false)) {
     await quests.first().click();
   } else {
-    await page.getByRole('navigation', { name: NAV }).getByRole('button', { name: /Adventure|Dobrodružství/i }).click();
+    await page.getByRole('navigation', { name: NAV }).getByRole('button', { name: /Adventure|Hra|Dobrodružství/i }).click();
     await navQuests.click();
   }
   await expect(page.getByRole('heading', { name: /Quests|Úkoly/i })).toBeVisible({ timeout: 15_000 });

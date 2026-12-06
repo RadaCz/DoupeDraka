@@ -57,17 +57,22 @@ for (const [index, width] of WIDTHS.entries()) {
     await expect(pack.getByText(/YOUR PACK|TVŮJ BATOH/i)).toBeVisible();
     await shot(page, 'inventory', width);
 
-    await nav.getByRole('button', { name: /^Adventure$/i }).click();
+    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
     await waitForAdventureComposerReady(page);
     const illustration = page.getByTestId('play-scene-illustration');
     await expect(illustration).toBeVisible();
     await expect(illustration).toHaveAttribute('data-scene-kind', /cellar|default/);
+    await expect(page.getByTestId('play-world-location')).toBeVisible();
     await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
+    await expect(page.getByTestId('adventure-scene-context')).toHaveClass(/play-situation/);
     await expect(page.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
-    await expect(page.getByTestId('journal-opening-beat')).toBeVisible();
-    await expect(
-      page.getByPlaceholder(/What will you do\? Describe it in your own words|Co uděláš\? Popiš to vlastními slovy/i),
-    ).toBeVisible();
+    // Empty-DM coaching / JournalOpeningBeat removed; genuine peek only after events.
+    await expect(page.getByTestId('journal-opening-beat')).toHaveCount(0);
+    await expect(page.getByText(/Your moves will be written here|Tvoje tahy se tady zapíšou/i)).toHaveCount(0);
+    await expect(page.locator('#adventure-action-input')).toHaveAttribute(
+      'placeholder',
+      /What will you do\?|Co uděláš\?/,
+    );
     await expect(page.locator('.suggested-chip').first()).toBeVisible();
     await shot(page, 'play', width);
 

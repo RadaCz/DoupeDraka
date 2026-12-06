@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Character } from '../types';
 import { useI18n } from '../i18n';
-import { displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
+import { presentEngineEventLine } from '../i18n/gameDisplay';
 import {
   buildSceneContextView,
   sceneContextHasDetails,
@@ -50,16 +50,20 @@ function SceneContextBody({
   onAction,
   t,
   locale,
+  skipAtmosphere,
+  skipObjective,
 }: {
   view: SceneContextView;
   busy: boolean;
   onAction?: (action: string) => void;
   t: (value: string) => string;
   locale: string;
+  skipAtmosphere?: boolean;
+  skipObjective?: boolean;
 }) {
   return (
     <>
-      {view.atmosphere ? (
+      {!skipAtmosphere && view.atmosphere ? (
         <p className="adventure-scene-atmosphere">
           {localizeFact(view.atmosphere, locale, t)}
         </p>
@@ -144,19 +148,22 @@ function SceneContextBody({
         </section>
       ) : null}
 
-      {view.objective ? (
+      {!skipObjective && view.objective ? (
         <section className="adventure-scene-section adventure-scene-objective" aria-label={t('CURRENT OBJECTIVE')}>
           <p className="adventure-scene-section-label">{t('CURRENT OBJECTIVE')}</p>
           <p className="adventure-scene-objective-label">{t(view.objective.label)}</p>
           <p className="adventure-scene-objective-hint">{t(view.objective.hint)}</p>
         </section>
       ) : null}
+      {skipObjective && view.objective?.hint ? (
+        <p className="play-situation-objective-hint">{t(view.objective.hint)}</p>
+      ) : null}
     </>
   );
 }
 
 /**
- * Persistent adventure scene context from character.scene_package.
+ * Situation layer from character.scene_package — what matters now (not World, not DM).
  * Stays visible after the first turn and after reload; updates with location/package.
  */
 export function AdventureSceneContext({
@@ -169,7 +176,6 @@ export function AdventureSceneContext({
 }: {
   character: Character;
   busy?: boolean;
-  /** Prefer compact parchment — illustration + journal own the story beat. */
   expandedByDefault?: boolean;
   /** When Play already paints atmosphere on the scene band, skip duplicating it here. */
   atmosphereOnIllustration?: boolean;
@@ -181,113 +187,116 @@ export function AdventureSceneContext({
   const [open, setOpen] = useState(expandedByDefault);
 
   useEffect(() => {
-    // New location / package → reset fold so travel never keeps a stale open panel habit.
     setOpen(expandedByDefault);
   }, [character.location, character.scene_package?.scene_id, expandedByDefault]);
 
   if (!view || !sceneContextHasDetails(view)) return null;
 
-  const place = displayLocation(view.locationId, locale);
   const focalObject = view.objects[0] ?? null;
-  const sceneTitle = focalObject
+  const focalNpc = view.npcs[0] ?? null;
+  // Priority: danger / NPC awaiting talk / sealed object — never restate location name.
+  const situationTitle = focalObject
     ? `${t(focalObject.label)}${focalObject.state ? ` · ${t(STATE_LABELS[focalObject.state] ?? focalObject.state)}` : ''}`
-    : place;
+    : focalNpc
+      ? t(focalNpc.name)
+      : null;
   const riskSummary = view.risks[0]?.summary ?? null;
   const echoSummary = view.echoLine;
-  const rawFact = view.extraFacts[0] || (focalObject && !atmosphereOnIllustration ? view.atmosphere : null) || null;
+  const rawFact = view.extraFacts[0]
+    || (focalObject && !atmosphereOnIllustration ? view.atmosphere : null)
+    || null;
   const factSummary = rawFact
     && !(atmosphereOnIllustration && rawFact === view.atmosphere)
     && !(echoSummary && roughlySameFact(rawFact, echoSummary))
     ? rawFact
     : null;
-  const hasSecondaryStatus = Boolean(riskSummary || echoSummary || factSummary);
+  const hasPrioritySignal = Boolean(riskSummary || echoSummary || view.objective || factSummary || situationTitle);
+  const hasExpandableDetails = view.npcs.length > 0
+    || view.objects.length > 1
+    || view.extraFacts.length > 0
+    || view.risks.length > 1
+    || Boolean(view.objective?.hint);
+
+  if (!hasPrioritySignal && !hasExpandableDetails) return null;
 
   return (
     <aside
-      className={`adventure-scene-context adventure-scene-parchment${open ? ' is-open' : ' is-collapsed'}`}
+      className={`adventure-scene-context play-situation${open ? ' is-open' : ' is-collapsed'}${riskSummary ? ' has-risk' : ''}${focalNpc ? ' has-npc' : ''}`}
       data-testid="adventure-scene-context"
       data-location={view.locationId}
-      aria-label={t('Scene')}
+      aria-label={t('What matters now')}
     >
-      <div className="adventure-scene-head">
-        <div className="adventure-scene-thumb" aria-hidden="true">
-          <span className="adventure-scene-thumb-seal" />
-        </div>
-        <div className="adventure-scene-head-copy">
-          <p className="eyebrow">{t('Scene')}</p>
-          <p className="adventure-scene-place">{sceneTitle}</p>
-          {!open && view.atmosphere && !atmosphereOnIllustration ? (
-            <p className="adventure-scene-summary-line">
-              {localizeFact(view.atmosphere, locale, t)}
-            </p>
+      {(situationTitle || factSummary) ? (
+        <div className="play-situation-head">
+          <div className="play-situation-head-copy">
+            {situationTitle ? (
+              <p className="play-situation-title" data-testid="play-situation-title">{situationTitle}</p>
+            ) : null}
+            {!open && factSummary ? (
+              <p className="play-situation-lede">
+                {localizeFact(factSummary, locale, t)}
+              </p>
+            ) : null}
+          </div>
+          {hasExpandableDetails && situationTitle ? (
+            <button
+              type="button"
+              className="play-situation-toggle"
+              aria-expanded={open}
+              onClick={() => setOpen(value => !value)}
+            >
+              {open ? t('Hide details') : t('Details')}
+            </button>
           ) : null}
         </div>
-        <button
-          type="button"
-          className="adventure-scene-toggle"
-          aria-expanded={open}
-          onClick={() => setOpen(value => !value)}
-        >
-          {open ? t('Hide scene') : t('Show scene')}
-        </button>
-      </div>
+      ) : null}
+
+      {riskSummary ? (
+        <p className="play-situation-risk" data-testid="play-situation-risk">
+          <span className="play-situation-glyph" aria-hidden="true">⚠</span>
+          <span>{localizeFact(riskSummary, locale, t)}</span>
+        </p>
+      ) : null}
+
+      {echoSummary ? (
+        <p className="play-situation-echo" data-testid="adventure-scene-echo">
+          <span className="play-situation-echo-kicker">{t('They remember')}</span>
+          {localizeFact(echoSummary, locale, t)}
+        </p>
+      ) : null}
 
       {view.objective ? (
         <section
-          className="adventure-scene-objective-compact"
+          className="play-situation-objective"
           aria-label={t('CURRENT OBJECTIVE')}
           data-testid="adventure-scene-objective"
           data-what-next="true"
           data-still-open="true"
         >
-          <span className="adventure-scene-status-glyph" aria-hidden="true">◎</span>
-          <span className="adventure-scene-objective-label">
-            <span className="adventure-scene-objective-kicker">
-              {t('Still open')}
-              <span aria-hidden="true"> · </span>
-              {t('What next?')}
-            </span>
-            {t(view.objective.label)}
-          </span>
-        </section>
-      ) : null}
-      {hasSecondaryStatus ? (
-        <ul className="adventure-scene-status-row" aria-label={t('Scene')}>
-          {riskSummary ? (
-            <li className="adventure-scene-status adventure-scene-status-risk">
-              <span className="adventure-scene-status-glyph" aria-hidden="true">⚠</span>
-              <span>{localizeFact(riskSummary, locale, t)}</span>
-            </li>
-          ) : null}
-          {echoSummary ? (
-            <li
-              className="adventure-scene-status adventure-scene-status-echo"
-              data-testid="adventure-scene-echo"
+          <span className="play-situation-objective-label">{t(view.objective.label)}</span>
+          {hasExpandableDetails && !situationTitle ? (
+            <button
+              type="button"
+              className="play-situation-toggle"
+              aria-expanded={open}
+              onClick={() => setOpen(value => !value)}
             >
-              <span className="adventure-scene-status-glyph" aria-hidden="true">◉</span>
-              <span>
-                <span className="adventure-scene-echo-kicker">{t('They remember')}</span>
-                {localizeFact(echoSummary, locale, t)}
-              </span>
-            </li>
+              {open ? t('Hide details') : t('Details')}
+            </button>
           ) : null}
-          {factSummary ? (
-            <li className="adventure-scene-status adventure-scene-status-fact">
-              <span className="adventure-scene-status-glyph" aria-hidden="true">ℹ</span>
-              <span>{localizeFact(factSummary, locale, t)}</span>
-            </li>
-          ) : null}
-        </ul>
+        </section>
       ) : null}
 
       {open ? (
-        <div className="adventure-scene-body">
+        <div className="play-situation-body">
           <SceneContextBody
             view={view}
             busy={busy}
             onAction={onAction}
             t={t}
             locale={locale}
+            skipAtmosphere={atmosphereOnIllustration}
+            skipObjective
           />
           {onOpenQuests && view.objective ? (
             <button type="button" className="text-button adventure-scene-quest-link" onClick={onOpenQuests}>

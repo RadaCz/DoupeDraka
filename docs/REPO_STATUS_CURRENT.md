@@ -7,15 +7,15 @@
 | Field | Value |
 |-------|--------|
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
-| **Git `main` HEAD** | `b3ba284` — **PR #50 merge**: Closed Alpha RC table-feel + docs orientation + Play UX |
-| **Merge-commit CI** | [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) @ `b3ba284` — **RED** 9/10 (`e2e (regression)` failed Stage C rest stream) |
-| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — rest chip uncap + click-settle repair (await tip CI) |
+| **Git `main` HEAD** | `b1f8fe8` — **PR #51 merge**: Complete RPG Experience #1 (Cellar scene-dominant) + CI repairs |
+| **Merge-commit CI** | [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) — **GREEN** 10/10 (tip `07cdf2d`) |
+| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Cellar painted WebP on nightly (tip CI pending); `main` still PR #51 scene-dominant |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
-| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `b3ba284`. |
+| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `b1f8fe8`. |
 | **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) — smoke checklist in `CLOSED_ALPHA_PLAYTEST_NOTES.md` / `TELEGRAM_PHONE_QA.md` |
-| **Player playtest** | **BLOCKED for invites** — merge CI regression RED until nightly repair lands on `main`; WebView + Railway SHA still open |
+| **Player playtest** | **CONDITIONAL** — merge CI green; invites still need WebView + Railway SHA |
 | **Normal provider / billing smoke** | **NOT TESTED** on production-like hosting |
 
 ## Branch policy
@@ -28,7 +28,7 @@
 
 | Concern | Commit | Status |
 |---------|--------|--------|
-| **Alpha 1.0 Chapter One Mini App (Stages A–C)** | `48bfe37` (PR #49) then RC polish via `b3ba284` (PR #50) | **ON MAIN** — PR #50 merge CI **RED** (regression Stage C) |
+| **Alpha 1.0 Chapter One Mini App (Stages A–C)** | `48bfe37` (PR #49) → RC `b3ba284` (PR #50) → Experience #1 `b1f8fe8` (PR #51) | **ON MAIN** — merge CI **GREEN** |
 | Action Outcome + rejected visibility + chip priority + complete-ui | included via merge | **ON MAIN** |
 | Persistent Adventure Scene Context (Play) | included via merge | **ON MAIN** |
 | Open Intent Cellar→River (coverage **STOPPED**) | included via merge | **ON MAIN** |
@@ -66,7 +66,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 | Layer | Status |
 |-------|--------|
-| **`main` merge CI @ `b3ba284`** | **RED** — [#47655580339](https://github.com/RadaCz/DoupeDraka/actions/runs/47655580339) (9/10; e2e regression Stage C) |
+| **`main` merge CI @ `b1f8fe8`** | **GREEN** — [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) (10/10) |
 | **Pre-merge tip CI @ `5be9a50`** | **GREEN** 10/10 (push + PR) — merge-only flake/blocker on rest stream after Bell Warden defeat |
 | **Nightly tip CI** | Follow [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (repair tip awaiting CI) |
 | **Playwright ≠ physical Telegram WebView** | Chromium Mini App only |
@@ -103,7 +103,7 @@ Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD
 
 ## Next operator actions
 
-1. Confirm Railway runtime SHA matches **`main` `b3ba284`** (or later intentional main tip with green merge CI) before invites. Do **not** invite while merge regression is RED.
+1. Confirm Railway runtime SHA matches **`main` `b1f8fe8`** before invites.
 2. Run Android + iOS Telegram WebView smoke from [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) / [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md).
 3. Follow nightly RC tip CI in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — no auto-merge to `main`.
 4. Do **not** start GEN-1 / new rooms / Open Intent expansion until authorized.

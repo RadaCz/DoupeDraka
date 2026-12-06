@@ -35,8 +35,8 @@ test('cellar panel: discover → force open → persist → travel to corridor',
   expect(characterId).toBeTruthy();
   const token = await apiTelegramToken(request, initData);
 
-  await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
-    page.locator('.play-immersive-place').filter({ hasText: CELLAR_HEADING }),
+  await expect(page.getByTestId('play-world-location').or(
+    page.getByRole('heading', { name: CELLAR_HEADING }),
   ).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
 

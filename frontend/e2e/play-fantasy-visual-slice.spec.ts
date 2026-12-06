@@ -39,9 +39,11 @@ test.describe('Fantasy Play visual slice', () => {
     await expect(page.getByTestId('play-hero-name')).toHaveText('Chulimanga');
     await expect(page.getByTestId('play-hero-hp')).toHaveText(/18\s*\/\s*22/);
     await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
+    await expect(page.getByTestId('play-world-location')).toBeVisible();
     const scene = page.getByTestId('adventure-scene-context');
     await expect(scene).toBeVisible();
-    await expect(scene).toHaveAttribute('class', /adventure-scene-parchment/);
+    await expect(scene).toHaveClass(/play-situation/);
+    await expect(scene).not.toHaveClass(/adventure-scene-parchment/);
     await expect(page.getByRole('textbox', { name: /your action|tvoje akce/i })).toBeVisible();
     await expect(page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i })).toBeVisible();
 

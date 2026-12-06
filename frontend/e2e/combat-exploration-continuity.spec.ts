@@ -64,7 +64,7 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   const token = await apiTelegramToken(request, initData);
 
   await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
-    page.locator('.play-immersive-place').filter({ hasText: CELLAR_HEADING }),
+    page.getByTestId('play-world-location').filter({ hasText: CELLAR_HEADING }),
   ).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
 

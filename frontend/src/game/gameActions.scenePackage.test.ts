@@ -706,6 +706,65 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => /vault of echoes/i.test(c.action ?? ''))).toBe(true);
   });
 
+  it('Cellar scene verbs outrank travel exits and survey in the contextual cap', () => {
+    const character = stub({
+      location: 'The Whispering Cellar',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: pkgFor('The Whispering Cellar', [
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Look around',
+          action: 'search The Whispering Cellar',
+          priority: 70,
+        },
+        {
+          interaction_id: 'cellar.travel_corridor',
+          label_key: 'Travel to The Sunken Corridor',
+          action: 'travel to The Sunken Corridor',
+          priority: 80,
+        },
+        {
+          interaction_id: 'cellar.inspect_panel',
+          label_key: 'Inspect the sealed slab',
+          action: 'inspect the sealed slab',
+          priority: 60,
+        },
+        {
+          interaction_id: 'cellar.listen',
+          label_key: 'Listen for whispers',
+          action: 'listen for whispers',
+          priority: 55,
+        },
+        {
+          interaction_id: 'cellar.force',
+          label_key: 'Force the hatch',
+          action: 'force the hatch',
+          priority: 50,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false);
+    const keys = chips.map(c => c.key);
+    const inspectIdx = keys.indexOf('cellar.inspect_panel');
+    const listenIdx = keys.indexOf('cellar.listen');
+    const forceIdx = keys.indexOf('cellar.force');
+    const travelIdx = keys.indexOf('cellar.travel_corridor');
+    const surveyIdx = keys.indexOf('explore.survey');
+    expect(inspectIdx).toBeGreaterThanOrEqual(0);
+    expect(listenIdx).toBeGreaterThanOrEqual(0);
+    expect(forceIdx).toBeGreaterThanOrEqual(0);
+    // Scene verbs fill the contextual cap before travel/survey clutter.
+    expect(inspectIdx).toBeLessThan(3);
+    expect(listenIdx).toBeLessThan(3);
+    expect(forceIdx).toBeLessThan(3);
+    if (travelIdx >= 0) {
+      expect(Math.min(inspectIdx, listenIdx, forceIdx)).toBeLessThan(travelIdx);
+    }
+    if (surveyIdx >= 0) {
+      expect(Math.min(inspectIdx, listenIdx, forceIdx)).toBeLessThan(surveyIdx);
+    }
+  });
+
   it('exhausted location prefers Travel and next interaction over Survey', () => {
     const character = stub({
       location: 'The Whispering Cellar',

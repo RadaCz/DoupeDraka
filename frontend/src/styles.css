@@ -1662,7 +1662,8 @@ summary:focus-visible {
  */
 .game-screen.text-first.play-scene-dominant .play-scene-illustration {
   flex: 1 1 32%;
-  min-height: clamp(120px, 22vh, 180px);
+  /* Typical mobile: plate tall enough to read as a place (~140–180px). */
+  min-height: clamp(140px, 24vh, 180px);
 }
 
 .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
@@ -1671,13 +1672,13 @@ summary:focus-visible {
   max-height: min(18vh, 112px);
 }
 
-/* Telegram-sized CSS viewport (Playwright iPhone 13 = 390×664): keep plate ≥100px without overflow under sticky composer. */
+/* Telegram-sized CSS viewport (Playwright iPhone 13 = 390×664): readable plate, not a stub strip. */
 @media (max-height: 720px) and (max-width: 430px) {
   .game-screen.text-first.play-scene-dominant .play-scene-illustration {
     flex: 1 1 auto;
-    min-height: 108px;
-    height: clamp(108px, 20vh, 140px);
-    max-height: min(26vh, 148px);
+    min-height: 128px;
+    height: clamp(128px, 20vh, 156px);
+    max-height: min(26vh, 164px);
   }
 
   .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {

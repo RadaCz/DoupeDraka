@@ -21,22 +21,6 @@ import { visibleQuestTimeline } from '../questProgress';
 import { DAMAGE_TARGET_SPELLS } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { displaySpellName } from '../spells/spellDisplay';
-/** First-visit journal beat when Scene parchment owns place chrome — fills the void without repeating atmosphere. */
-function JournalOpeningBeat() {
-  const { t } = useI18n();
-  return (
-    <article className="journal-opening-beat" data-testid="journal-opening-beat">
-      <p className="eyebrow">{t('The tale begins')}</p>
-      <p className="journal-opening-prose">
-        {t('Your moves will be written here as the world answers.')}
-      </p>
-      <p className="journal-opening-invite">
-        {t('Act in your own words below — or tap a suggestion.')}
-      </p>
-    </article>
-  );
-}
-
 export interface ActionOutcomeFeedback {
   status: 'rejected' | 'clarification' | 'narrative_only';
   message: string;
@@ -158,10 +142,9 @@ export function PlaySceneChrome({
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const canonicalPlace = character.location || 'The Whispering Cellar';
-  const placeLine = combat
+  const combatPlaceLine = combat
     ? (enemy?.name ? displayCreature(enemy.name, locale) : t('Combat in progress'))
-    : displayLocation(canonicalPlace, locale);
+    : null;
   const playerTurn = !combat || (character as Character & { combat_turn?: string }).combat_turn !== 'enemy';
   const liteNarratorOnly = Boolean(
     economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
@@ -228,10 +211,12 @@ export function PlaySceneChrome({
               </span>
             )}
           </div>
-          <h1 className="play-immersive-place play-location-badge" id="play-scene-title">
-            {combat && <span className="play-immersive-combat-glyph" aria-hidden="true">⚔</span>}
-            <span className="play-immersive-place-text">{placeLine}</span>
-          </h1>
+          {combat && combatPlaceLine ? (
+            <h1 className="play-immersive-place play-location-badge" id="play-combat-title">
+              <span className="play-immersive-combat-glyph" aria-hidden="true">⚔</span>
+              <span className="play-immersive-place-text">{combatPlaceLine}</span>
+            </h1>
+          ) : null}
         </div>
         {combat && (
           <p className="combat-turn-banner" role="status">
@@ -403,17 +388,13 @@ export function PlayJournal({
         </p>
       )}
       {events.length === 0 ? (
-        <div className="journal-scene journal-presentation-text-first journal-scene-first-visit" role="log" aria-label={t('Adventure journal')}>
-          {!preferPersistentScene ? (
-            <>
-              <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
-              {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
-            </>
-          ) : (
-            <JournalOpeningBeat />
-          )}
-          <div className="journal-first-visit-spacer" aria-hidden="true" />
-        </div>
+        preferPersistentScene ? null : (
+          <div className="journal-scene journal-presentation-text-first journal-scene-first-visit" role="log" aria-label={t('Adventure journal')}>
+            <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
+            {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
+            <div className="journal-first-visit-spacer" aria-hidden="true" />
+          </div>
+        )
       ) : (
         <JournalChronicle
           events={events}
@@ -550,7 +531,8 @@ export function ActionComposer(props: PlayScreenProps) {
     .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name));
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
   const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
-  // Local scene verbs first; travel next; generic survey/explore last (CORE_LOOP fallback only).
+  // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
+  // Context verbs (inspect/listen/NPC/quest) before travel; survey last. Free-text always separate.
   const chipsSorted = [...chipsRaw].sort((left, right) => {
     const leftExplore = isGenericExploreChip(left) ? 1 : 0;
     const rightExplore = isGenericExploreChip(right) ? 1 : 0;
@@ -558,6 +540,10 @@ export function ActionComposer(props: PlayScreenProps) {
     const leftTravel = isTravelChip(left) ? 1 : 0;
     const rightTravel = isTravelChip(right) ? 1 : 0;
     if (leftTravel !== rightTravel) return leftTravel - rightTravel;
+    // Bare map "Travel" opener after concrete scene/quest chips.
+    const leftMap = left.run === 'map' || left.key === 'travel' ? 1 : 0;
+    const rightMap = right.run === 'map' || right.key === 'travel' ? 1 : 0;
+    if (leftMap !== rightMap) return leftMap - rightMap;
     return 0;
   });
   // Keep all engine-curated scene/quest chips visible (Chapter One E2E + play).
@@ -685,7 +671,7 @@ export function ActionComposer(props: PlayScreenProps) {
                 setSelectedSpell('');
               }
             }}
-            placeholder={busy ? t('The narrator is writing…') : t('What will you do? Describe it in your own words…')}
+            placeholder={busy ? t('The narrator is writing…') : t('What will you do?')}
             disabled={busy}
             aria-label={t('Your action')}
             id="adventure-action-input"
