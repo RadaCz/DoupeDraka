@@ -90,11 +90,13 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
         accept_reward_gold=15,
         accept_message=(
             "You pocket the 15 gold pieces. The shrine feels a shade colder. "
-            "You gain 15 gold."
+            "You gain 15 gold. Pilgrim-marked coin will draw heat at Nib's stall "
+            "until you pay him to wash it."
         ),
         decline_flag="mc_respected_altar",
         decline_message=(
-            "You leave the offering untouched. The shrine feels right somehow."
+            "You leave the offering untouched. The shrine feels right somehow. "
+            "Caldus's trust may buy pilgrim charity at Nib's market stall later."
         ),
     ),
     MoralChoice(

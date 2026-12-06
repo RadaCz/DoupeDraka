@@ -47,6 +47,8 @@ const DEDICATED_SPECS = {
   banditMercyNibContinuity: 'e2e/bandit-mercy-nib-continuity.spec.ts',
   /** Bandit Camp help/refuse playable aftermath (UI chips + Scene Context). */
   banditMoralAftermathUi: 'e2e/bandit-moral-aftermath-ui-playpass.spec.ts',
+  /** Shrine altar respect/take → Market pilgrim favor / coin wash. */
+  altarMoralAftermathUi: 'e2e/altar-moral-aftermath-ui-playpass.spec.ts',
 };
 
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
@@ -85,6 +87,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.combatExplorationContinuity]: 300_000,
   [DEDICATED_SPECS.banditMercyNibContinuity]: 300_000,
   [DEDICATED_SPECS.banditMoralAftermathUi]: 420_000,
+  [DEDICATED_SPECS.altarMoralAftermathUi]: 420_000,
   'e2e/combat-flee-failed-turn.spec.ts': 300_000,
   'e2e/bandit-camp-skill.spec.ts': 240_000,
   [DEDICATED_SPECS.adventureChronicleScreenshots]: 240_000,
@@ -134,6 +137,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.combatExplorationContinuity],
   ['--project=e2e-smoke', DEDICATED_SPECS.banditMercyNibContinuity],
   ['--project=e2e-smoke', DEDICATED_SPECS.banditMoralAftermathUi],
+  ['--project=e2e-smoke', DEDICATED_SPECS.altarMoralAftermathUi],
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],

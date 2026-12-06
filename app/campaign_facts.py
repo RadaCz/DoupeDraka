@@ -63,7 +63,7 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_stole_shrine_offering",
             object_value="shrine_altar_gold",
-            scene_locations=("The Shrine of the Forgotten",),
+            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
         ),
     ),
     (
@@ -74,7 +74,29 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_respected_shrine_offering",
             object_value="shrine_altar_gold",
-            scene_locations=("The Shrine of the Forgotten",),
+            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
+        ),
+    ),
+    (
+        "mc_altar_favor_claimed",
+        CampaignFact(
+            fact_id="bargain:nib:pilgrim_favor_charity",
+            kind="bargain",
+            subject_id="nib",
+            predicate="paid_pilgrim_charity_for_altar_respect",
+            object_value="8_gp",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "mc_altar_coins_washed",
+        CampaignFact(
+            fact_id="bargain:nib:washed_pilgrim_coins",
+            kind="bargain",
+            subject_id="nib",
+            predicate="washed_pilgrim_marked_altar_coins",
+            object_value="5_gp_fee",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
         ),
     ),
     (
@@ -330,8 +352,18 @@ _NPC_HOME: dict[str, str] = {
 }
 
 _RECALL_LINES: dict[str, str] = {
-    "moral:caldus:stole_altar_offering": "Caldus remembers you took gold from the cracked altar offering.",
-    "moral:caldus:respected_altar": "Caldus remembers you left the pilgrims' altar offering untouched.",
+    "moral:caldus:stole_altar_offering": (
+        "Caldus remembers you took gold from the cracked altar offering — pilgrim-marked coin draws heat at Nib's stall."
+    ),
+    "moral:caldus:respected_altar": (
+        "Caldus remembers you left the pilgrims' altar offering untouched — that trust can buy charity at Nib's stall."
+    ),
+    "bargain:nib:pilgrim_favor_charity": (
+        "Nib paid pilgrim charity gold after you reminded him Caldus trusts those who leave the altar offering."
+    ),
+    "bargain:nib:washed_pilgrim_coins": (
+        "Nib washed the pilgrim marks from the altar coins you took — the market surcharge is gone."
+    ),
     "evidence:caldus:bandit_ledger_shared": "Caldus remembers you shared the Shrine goods ledger and studied the Bell Chorus with him.",
     "evidence:hero:bandit_ledger_secured": "You secured proof that bandits fenced stolen shrine goods.",
     "evidence:hero:green_hand_fence_brand": (

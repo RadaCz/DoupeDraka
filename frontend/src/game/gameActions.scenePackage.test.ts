@@ -374,6 +374,58 @@ describe('playActionChips scene package slice', () => {
     if (speakIdx >= 0) expect(searchIdx).toBeLessThan(speakIdx);
   });
 
+  it('keeps altar pilgrim favor / coin wash above Speak clutter', () => {
+    const favorPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.claim_pilgrim_favor',
+        label_key: 'Claim the shrine pilgrim favor from Nib',
+        action: 'claim the shrine pilgrim favor',
+        priority: 50,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 45,
+      },
+    ]);
+    const favorHero = stub({
+      location: 'The Goblin Market',
+      quest_flags: { mc_respected_altar: true },
+      scene_package: favorPkg,
+    });
+    const favorChips = playActionChips(favorHero, [], [], t, false, false);
+    const favorIdx = favorChips.findIndex(c => c.key === 'market.claim_pilgrim_favor');
+    const speakFavor = favorChips.findIndex(c => c.key === 'market.speak_nib');
+    expect(favorIdx).toBeGreaterThanOrEqual(0);
+    if (speakFavor >= 0) expect(favorIdx).toBeLessThan(speakFavor);
+
+    const washPkg = pkgFor('The Goblin Market', [
+      {
+        interaction_id: 'market.wash_pilgrim_coins',
+        label_key: 'Pay Nib to wash the pilgrim-marked coins',
+        action: 'pay Nib to wash the pilgrim coins',
+        priority: 50,
+      },
+      {
+        interaction_id: 'market.speak_nib',
+        label_key: 'Speak with Nib',
+        action: 'talk to Nib',
+        priority: 45,
+      },
+    ]);
+    const washHero = stub({
+      location: 'The Goblin Market',
+      quest_flags: { mc_took_altar_gold: true },
+      scene_package: washPkg,
+    });
+    const washChips = playActionChips(washHero, [], [], t, false, false);
+    const washIdx = washChips.findIndex(c => c.key === 'market.wash_pilgrim_coins');
+    const speakWash = washChips.findIndex(c => c.key === 'market.speak_nib');
+    expect(washIdx).toBeGreaterThanOrEqual(0);
+    if (speakWash >= 0) expect(washIdx).toBeLessThan(speakWash);
+  });
+
   it('prefers cellar panel inspect over survey when scene package is present', () => {
     const character = stub({
       location: 'The Whispering Cellar',

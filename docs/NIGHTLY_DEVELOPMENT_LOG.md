@@ -2,6 +2,26 @@
 
 Chronological append-only notes for autonomous nightly runs. Do not rewrite older entries.
 
+## 2026-12-06 — Bandit aftermath CI green + Shrine altar → Market playable aftermath
+
+### Gate
+- Tip `39500c1` CI [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493) — **all jobs success** (CI #333). Bandit help/refuse playable aftermath **DONE**.
+- Sibling Fantasy Play visual WIP present locally (hero chrome / illustration / plan) — **not clobbered**; this slice stayed on engine/world continuity.
+
+### Player value (new)
+- **Respect altar:** later at Market, claim pilgrim charity → +8 gp from Nib (shrine favor felt as coin, not only Caldus dialogue).
+- **Take altar gold:** Market risk + +5 gp potion heat until player pays 5 gp to wash pilgrim-marked coins.
+- Scene Context facts / risks / campaign_facts / reload retain both. Claiming favor without respect flag does not mutate; wash without gold does not mutate.
+
+### Proof
+- Pytest `tests/test_altar_moral_aftermath_branches.py` + economy regressions
+- Vitest chip scoring for `market.claim_pilgrim_favor` / `market.wash_pilgrim_coins`
+- Mini App UI playpass: `frontend/e2e/altar-moral-aftermath-ui-playpass.spec.ts`
+- **CI:** pending after push. Telegram WebView **NOT VERIFIED**.
+
+### Next (after tip green)
+- Integrate / continue Fantasy Play visual slice if sibling tip is green, or next Chapter One branch / location Open Intent.
+
 ## 2026-12-06 — Bandit Camp help/refuse playable aftermath
 
 ### Gate
@@ -18,7 +38,7 @@ Chronological append-only notes for autonomous nightly runs. Do not rewrite olde
 - Mini App UI playpass both branches: `frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts`
 - Screenshots 320/375/430: `docs/pr-screenshots/bandit-moral-aftermath/`
 - Chip scoring fix so authored `search …` aftermath IDs are not demoted as generic survey clutter
-- **CI:** pending after push. Telegram WebView **NOT VERIFIED**.
+- **CI:** **GREEN** @ `39500c1` / [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493). Telegram WebView **NOT VERIFIED**.
 
 ### Next (after tip green)
 - Fantasy Play screen visual plan/slice from `design/visual-reference/play-screen-fantasy-target.jpg`, or another NPC/world branch per backlog.

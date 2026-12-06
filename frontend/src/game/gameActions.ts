@@ -538,11 +538,13 @@ export function scorePlayChip(
   if (/present.*ledger|confront.*ledger|bandit ledger|ledger_demand|ledger_potion|demand \d+ gp|potion discount/.test(action)) {
     return 930;
   }
-  // Bandit moral aftermath — playable consequences must beat Speak/Inspect clutter.
+  // Bandit / altar moral aftermath — playable consequences must beat Speak/Inspect clutter.
   if (
     key === 'market.search_runner_cache'
     || key === 'market.press_runner_slip'
     || key === 'market.press_refuse_iou'
+    || key === 'market.claim_pilgrim_favor'
+    || key === 'market.wash_pilgrim_coins'
     || key === 'bandit.search_refuse_scrap'
     || key === 'bandit.help_wounded'
     || key === 'bandit.refuse_wounded'

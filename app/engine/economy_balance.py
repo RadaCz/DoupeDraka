@@ -13,6 +13,9 @@ BANDIT_CAMP_EVIDENCE_GOLD_GP = 20
 
 # --- AE-1: altar trust & bandit mercy consequences ---
 ALTAR_BELL_RETURN_GOLD_PENALTY_GP = 5
+ALTAR_PILGRIM_FAVOR_GP = 8
+ALTAR_COIN_WASH_COST_GP = 5
+ALTAR_COIN_HEAT_SURCHARGE_GP = 5
 BANDIT_OWED_POTION_SURCHARGE_GP = 10
 FLAG_MC_BANDIT_OWED = "mc_bandit_owed"
 FLAG_CALDUS_RESPECT_HEAL_USED = "caldus_respect_heal_used"
@@ -37,6 +40,13 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
     price = HEALING_POTION_PRICE_GP
     if quest_flags.get(FLAG_MC_BANDIT_OWED) and not quest_flags.get("chapter_one_complete"):
         price += BANDIT_OWED_POTION_SURCHARGE_GP
+    # Pilgrim-marked altar coin heat (see altar_moral_aftermath) — keep check local to avoid import cycles.
+    if (
+        quest_flags.get("mc_took_altar_gold")
+        and not quest_flags.get("mc_altar_coins_washed")
+        and not quest_flags.get("chapter_one_complete")
+    ):
+        price += ALTAR_COIN_HEAT_SURCHARGE_GP
     if quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
         price = max(0, price - NIB_LEDGER_POTION_DISCOUNT_GP)
     return price

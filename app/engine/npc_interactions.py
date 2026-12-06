@@ -407,6 +407,28 @@ def resolve_npc_talk(
                 refuse_note = (
                     " He has heard you refused a wounded runner; the market feels colder for it."
                 )
+        altar_note = ""
+        if flags.get("mc_respected_altar") and not flags.get("chapter_one_complete"):
+            if flags.get("mc_altar_favor_claimed"):
+                altar_note = " He already paid the pilgrim charity for leaving Caldus's offering alone."
+            else:
+                altar_note = (
+                    " He eyes you like a shrine pilgrim — claim the pilgrim favor if you want the charity tin opened."
+                )
+        elif (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+        ):
+            from .economy_balance import ALTAR_COIN_HEAT_SURCHARGE_GP, healing_potion_price_gp
+
+            price = healing_potion_price_gp(flags)
+            altar_note = (
+                f" He sniffs pilgrim-marked coin on you — healing potions are {price} gp "
+                f"(+{ALTAR_COIN_HEAT_SURCHARGE_GP} gp heat) until you pay him to wash them."
+            )
+        elif flags.get("mc_altar_coins_washed") and not flags.get("chapter_one_complete"):
+            altar_note = " He already washed the pilgrim marks from your altar coins."
         green_hand_note = ""
         if flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
             green_hand_note = (
@@ -416,6 +438,7 @@ def resolve_npc_talk(
         if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
             line = "Nib keeps his distance. The shrine bell affair is closed."
             line += green_hand_note
+            line += altar_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
@@ -432,6 +455,7 @@ def resolve_npc_talk(
                     "Nib sells charms and avoids your gaze. Without Caldus's sanction he won't discuss sacred theft."
                 )
             line += green_hand_note
+            line += altar_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
@@ -445,6 +469,7 @@ def resolve_npc_talk(
         else:
             line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
         line += green_hand_note
+        line += altar_note
         line += evidence_hint
         if owed_note:
             line += owed_note

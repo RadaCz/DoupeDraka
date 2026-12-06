@@ -387,6 +387,30 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "market.claim_pilgrim_favor",
+        (
+            re.compile(r"claim the shrine pilgrim favor", re.I),
+            re.compile(r"ask nib for pilgrim charity", re.I),
+            re.compile(
+                r"(?:claim|ask|remind|vyžádej|vyzadej|získej|ziskej).{0,40}"
+                r"(?:pilgrim|poutnick|shrine favor|charity|milodar)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "market.wash_pilgrim_coins",
+        (
+            re.compile(r"pay nib to wash the pilgrim coins", re.I),
+            re.compile(r"wash the pilgrim-marked coins", re.I),
+            re.compile(
+                r"(?:wash|launder|vyper|vyčist|vycist).{0,40}"
+                r"(?:pilgrim|altar|coin|minc|zlato)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "bandit.attack_captain",
         (
             re.compile(r"attack the bandit captain", re.I),

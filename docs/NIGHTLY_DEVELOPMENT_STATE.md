@@ -6,41 +6,42 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `239ea4d` — bandit mercy E2E potion-prep repair |
-| **Last green CI run** | [#47622956199](https://github.com/RadaCz/DoupeDraka/actions/runs/47622956199) — `success` (all 10 jobs) @ `239ea4d` |
+| **Last verified green commit** | `39500c1` — bandit help/refuse playable aftermath |
+| **Last green CI run** | [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493) — `success` (CI #333) @ `39500c1` |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Bandit mercy dialogue continuity + CI repair (**DONE** on green tip `239ea4d`) |
-| **Current in-progress task** | P1-2c expand — Bandit Camp help/refuse **playable aftermath** (shipping; CI pending on new tip) |
+| **Last completed nightly task** | Bandit Camp help/refuse **playable aftermath** (**DONE** on green tip `39500c1`) |
+| **Current in-progress task** | P1-2c expand — Shrine altar → Market **playable aftermath** (shipping; CI pending on new tip). Sibling WIP may also hold Fantasy Play visual slice (uncommitted / do not clobber). |
 | **Orchestration** | CI-event only (no 02:00 schedule). See `docs/NIGHTLY_AGENT_PROMPT.md` |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 
-### What a player can do now (verified locally; tip CI pending)
+### What a player can do now
 
 1. **Cellar free text** — listen/force/inspect panel in Czech/English → real engine outcomes.
 2. **Bandit Camp free text** — Czech sneak → Stealth challenge; ledger path toward Market/Shrine.
 3. **Talk to Mara** — warn about the waterway; later **Underground River** Scene Context remembers it.
 4. **Combat → exploration** — after flee/win, Scene Context + quest chips still make sense after reload.
-5. **Bandit Camp moral branches (playable)** — help costs a potion + Market fence tip → packing slip → green-hand lore; refuse alerts the camp + scrap IOU → Market hush gold. Scene Context / journal / reload retain both.
+5. **Bandit Camp moral branches (playable)** — help → Market fence tip → packing slip → green-hand lore; refuse → camp alert + scrap IOU → Market hush gold.
+6. **Shrine altar moral branches (playable Market payoff — local)** — respect → claim pilgrim charity gold at Nib; take → pilgrim-coin potion heat until you pay Nib to wash. Scene Context / risks / reload retain both. **Tip CI pending.**
 
 ### Verification honesty
 
 | Layer | Status |
 |-------|--------|
-| Local pytest / Vitest for current tip | pytest aftermath branches PASS; Vitest scene/chip scoring PASS |
-| GitHub Actions on tip SHA | Prior tip `239ea4d` **GREEN**; new product tip **pending CI after push** |
-| Playwright Mini App | UI playpass both branches PASS + screenshots 320/375/430 |
+| Local pytest / Vitest for altar tip | pytest aftermath + economy PASS; Vitest chip scoring PASS |
+| GitHub Actions on tip SHA | Prior tip `39500c1` **GREEN**; new altar product tip **pending CI after push** |
+| Playwright Mini App | Altar UI playpass authored (respect + take); screenshots gated by CI / `E2E_WRITE_PR_SCREENSHOTS` |
 | Physical Telegram WebView | **NOT TESTED** |
 
 ## Canonical product order (after green tip)
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** @ `f59ff29` / CI #329  
-2. **NPC relationships + cross-location world continuity** (Caldus / Nib / Mara) — Bandit playable aftermath **shipping**  
+2. **NPC relationships + cross-location world continuity** (Caldus / Nib / Mara) — Bandit aftermath **DONE** @ `39500c1`; altar Market aftermath **shipping**  
 3. Location-scoped Open Intent in remaining important rooms  
-4. Fantasy Mini App visual system (explicit plan → vertical UI slices)  
+4. Fantasy Mini App visual system (explicit plan → vertical UI slices) — sibling WIP possible  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization  
 
-**DONE (do not reopen without regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara → River continuity; Combat ↔ exploration continuity (P1-4); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`).
+**DONE (do not reopen without regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3; Mara → River continuity; Combat ↔ exploration continuity (P1-4); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333).
 
 ## Known blockers
 
@@ -62,7 +63,8 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 | Combat tactics / metres | #318 @ `d660330` |
 | Combat ↔ exploration continuity (post-combat ScenePackage) | `test_combat_exploration_continuity.py` + `combat-exploration-continuity.spec.ts`; CI #329 @ `f59ff29` |
 | Bandit mercy → Market/Shrine Nib+Caldus dialogue echo | pytest + API E2E; CI green @ `239ea4d` |
-| Bandit help/refuse **playable** aftermath (fence tip / IOU) | `test_bandit_moral_aftermath_branches.py` + `bandit-moral-aftermath-ui-playpass.spec.ts` + screenshots; **CI pending** |
+| Bandit help/refuse **playable** aftermath (fence tip / IOU) | `test_bandit_moral_aftermath_branches.py` + `bandit-moral-aftermath-ui-playpass.spec.ts`; CI **#333** @ `39500c1` **GREEN** |
+| Shrine altar → Market pilgrim favor / coin wash | `test_altar_moral_aftermath_branches.py` + `altar-moral-aftermath-ui-playpass.spec.ts`; **CI pending** |
 | Physical Telegram | **NOT VERIFIED** |
 
 ## Telegram WebView limitations (persistent)

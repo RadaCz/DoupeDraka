@@ -571,6 +571,54 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Collect hush gold for the refused runner's debt scrap.",
                 )
             )
+        if (
+            flags.get("mc_respected_altar")
+            and not flags.get("mc_altar_favor_claimed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.claim_pilgrim_favor",
+                    label="Claim the shrine pilgrim favor from Nib",
+                    category="talk",
+                    suggested_action_text="claim the shrine pilgrim favor",
+                    preconditions={
+                        "quest_flags_required": ["mc_respected_altar"],
+                        "quest_flags_absent": ["mc_altar_favor_claimed", "chapter_one_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "altar_moral_aftermath.try_altar_moral_aftermath",
+                    },
+                    outcomes_summary="Respect at the altar buys pilgrim charity gold at Nib's stall.",
+                )
+            )
+        if (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.wash_pilgrim_coins",
+                    label="Pay Nib to wash the pilgrim-marked coins",
+                    category="talk",
+                    suggested_action_text="pay Nib to wash the pilgrim coins",
+                    preconditions={
+                        "quest_flags_required": ["mc_took_altar_gold"],
+                        "quest_flags_absent": ["mc_altar_coins_washed", "chapter_one_complete"],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "altar_moral_aftermath.try_altar_moral_aftermath",
+                    },
+                    outcomes_summary="Spend gold to clear altar-coin heat (potion surcharge).",
+                )
+            )
         out.append(
             interaction_to_dict(
                 interaction_id="market.speak_nib",
@@ -1025,6 +1073,25 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
         elif flags.get("bell_quest_accepted"):
             facts.append("Caldus watches the road toward the Goblin Market.")
+        if flags.get("mc_respected_altar") and not flags.get("chapter_one_complete"):
+            if flags.get("mc_altar_favor_claimed"):
+                facts.append(
+                    "Caldus knows Nib already paid pilgrim charity for the offering you left untouched."
+                )
+            else:
+                facts.append(
+                    "Leaving the pilgrims' offering untouched earns Caldus's trust — "
+                    "claim pilgrim charity at Nib's market stall."
+                )
+        elif flags.get("mc_took_altar_gold") and not flags.get("chapter_one_complete"):
+            if flags.get("mc_altar_coins_washed"):
+                facts.append(
+                    "Caldus still feels the lighter altar, though Nib washed the pilgrim marks from your coin."
+                )
+            else:
+                facts.append(
+                    "Pilgrim-marked coin from the cracked altar will draw heat at Nib's stall until washed."
+                )
         if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
             facts.append(
                 "Caldus has heard that you spared a wounded bandit — mercy that will sour Nib's prices at the market."
@@ -1078,6 +1145,26 @@ def build_description_facts(character: CharacterState) -> list[str]:
             flags.get("bell_acquired") or flags.get("bell_quest_complete")
         ):
             facts.append("Gossip still circles the stolen shrine brass.")
+        if (
+            flags.get("mc_respected_altar")
+            and not flags.get("mc_altar_favor_claimed")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus's trust for leaving the altar offering can buy pilgrim charity at Nib's stall — claim it."
+            )
+        elif flags.get("mc_altar_favor_claimed") and not flags.get("chapter_one_complete"):
+            facts.append("Nib already paid pilgrim charity for the shrine offering you left untouched.")
+        if (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Pilgrim-marked coins from the cracked altar draw eyes here — pay Nib to wash them or potions cost more."
+            )
+        elif flags.get("mc_altar_coins_washed") and not flags.get("chapter_one_complete"):
+            facts.append("Nib already washed the pilgrim marks from your altar coins; the surcharge is gone.")
         if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
             facts.append(
                 "Word of your mercy at the bandit camp reached Nib — healing potions cost more while that rumor lives."
@@ -1316,6 +1403,22 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     "summary": " ".join(prep),
                 }
             )
+    if loc == MARKET and (
+        flags.get("mc_took_altar_gold")
+        and not flags.get("mc_altar_coins_washed")
+        and not flags.get("chapter_one_complete")
+    ):
+        from app.engine.economy_balance import ALTAR_COIN_HEAT_SURCHARGE_GP, ALTAR_COIN_WASH_COST_GP
+
+        risks.append(
+            {
+                "risk_id": "market_pilgrim_coin_heat",
+                "summary": (
+                    f"Pilgrim-marked altar coin adds {ALTAR_COIN_HEAT_SURCHARGE_GP} gp to healing potions "
+                    f"until you pay Nib {ALTAR_COIN_WASH_COST_GP} gp to wash them."
+                ),
+            }
+        )
     return risks
 
 

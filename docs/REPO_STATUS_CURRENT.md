@@ -9,8 +9,8 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `e78e381` — playtest-7 local PR-screenshot path guard (includes Open Intent M1.3 + E2E recovery + combat_tactics fix) |
 | **Working tree** | Operator may have dirty `docs/pr-screenshots/**` locally — do not commit unless intentional |
-| **Last remote CI green (nightly tip)** | [#47622956199](https://github.com/RadaCz/DoupeDraka/actions/runs/47622956199) @ `239ea4d` — **success** (all 10 jobs) |
-| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — Bandit help/refuse playable aftermath shipping (CI pending on new tip) |
+| **Last remote CI green (nightly tip)** | [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493) @ `39500c1` — **success** (CI #333) |
+| **Tip CI** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — altar → Market playable aftermath shipping (CI pending on new tip); bandit aftermath **DONE** @ `39500c1` |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
 | **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA was not independently verified**. |
@@ -82,7 +82,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
 2. **GEN-1:** no `CampaignBlueprint` in `app/`.
-3. **Nightly product order:** (1) Combat↔exploration **DONE** (#329) (2) NPC/cross-location continuity (Bandit playable aftermath shipping) (3) location Open Intent (4) fantasy visual system (5) Alpha 1.0 (6) closed alpha → Normal monetization. Mara Phase 3 + Mara→river + mercy dialogue echo **DONE** on nightly.
+3. **Nightly product order:** (1) Combat↔exploration **DONE** (#329) (2) NPC/cross-location continuity (Bandit playable aftermath shipping) (3) location Open Intent (4) fantasy visual system — **P2-0 plan + first Play slice shipping** (`design/FANTASY_PLAY_VISUAL_SYSTEM.md`, screenshots `play-fantasy-visual/`) (5) Alpha 1.0 (6) closed alpha → Normal monetization. Mara Phase 3 + Mara→river + mercy dialogue echo **DONE** on nightly.
 4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
 5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 

@@ -5,22 +5,22 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.
 
 **Baseline tip (main):** `e78e381`  
-**Last fully green CI:** run [#47622956199](https://github.com/RadaCz/DoupeDraka/actions/runs/47622956199) @ `239ea4d` (all jobs success)  
+**Last fully green CI:** run [#47624818493](https://github.com/RadaCz/DoupeDraka/actions/runs/47624818493) @ `39500c1` (CI #333, all jobs success)  
 **Nightly branch:** `agent/nightly-development`  
-**Orchestration:** CI-event on `agent/nightly-development` (no daily schedule). One active run; SUCCESS tip → one task → push → stop; FAILURE → fix only (≤2 repairs).  
+**Orchestration:** CI-event on `agent/nightly-development`. Continuous agent loop waits for tip CI then ships next slice. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
 **Canonical agent prompt:** `docs/NIGHTLY_AGENT_PROMPT.md` + `.cursor/agents/nightly-game-dev.md`
 
 ### Active product order (nightly) — canonical
 
 1. ~~Combat ↔ exploration continuity (P1-4)~~ **DONE** — CI **#329** @ `f59ff29`  
-2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — Bandit help/refuse **playable aftermath shipping** (mark DONE after tip CI green)  
+2. NPC relationships + cross-location world continuity (Caldus / Nib / Mara) — Bandit aftermath **DONE** @ `39500c1`; altar → Market aftermath **shipping**  
 3. Location-scoped Open Intent in remaining important rooms  
-4. Fantasy Mini App visual system (plan → vertical UI slices; not project-end only)  
+4. Fantasy Mini App visual system — sibling **P2-0 plan + first Play slice** WIP (do not clobber); further P2-1/P2-2 remain  
 5. Alpha 1.0 — full chapter without API shortcuts  
 6. Closed alpha playtest → Normal DM monetization (Lite free unchanged)
 
-**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`).
+**DONE (do not reopen without proven regression):** Cellar M1.3; Bandit Camp Phase 2; Mara Phase 3 (#326); Mara → River continuity (#327); Combat ↔ exploration continuity (#329); Bandit mercy→Nib/Caldus dialogue echo (`239ea4d`); Bandit help/refuse playable aftermath (`39500c1` / CI #333).
 
 Ops honesty (green tip CI, Railway `main`-only) remains a **gate**, not a substitute for product work.  
 Quality gates: tests ≠ game quality; green CI ≠ acceptance; API ≠ Mini App; Playwright ≠ Telegram WebView; docs ≠ product.
@@ -146,12 +146,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara→river **DONE**. Dialogue echo @ `239ea4d` **DONE**. **Playable aftermath shipping:** help → Market fence tip → green-hand lore; refuse → camp alert + scrap IOU → Market hush gold. |
-| **Missing player experience** | Further Caldus/Nib chains (e.g. altar respect felt at Market; ledger hush echoed at Shrine beyond chips). Mark this slice DONE only after tip CI green. |
+| **Current state** | Mara→river **DONE**. Dialogue echo @ `239ea4d` **DONE**. Bandit help/refuse playable aftermath **DONE** @ `39500c1` / CI #333. **Altar Market aftermath shipping:** respect → pilgrim charity gold at Nib; take → potion heat until coin wash. |
+| **Missing player experience** | Further chains after altar tip greens (e.g. ledger hush echoed at Shrine beyond chips; vault captive payoffs felt earlier). Mark altar slice DONE only after tip CI green. |
 | **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | Both help and refuse yield usable later interactions (not dialogue-only); Scene Context + journal + reload; Mini App UI playpass both branches; clarification without mutation. **Local met; CI pending.** |
-| **Test layer** | `tests/test_bandit_moral_aftermath_branches.py` + `bandit-moral-aftermath-ui-playpass.spec.ts` (regression) + screenshots `docs/pr-screenshots/bandit-moral-aftermath/` |
+| **Acceptance** | Bandit help/refuse: **Met** (green CI). Altar respect/take: usable Market interactions (not dialogue-only); Scene Context + risks + reload; Mini App UI playpass both branches; clarification without mutation. **Local met; CI pending.** |
+| **Test layer** | Bandit: `tests/test_bandit_moral_aftermath_branches.py` + `bandit-moral-aftermath-ui-playpass.spec.ts`. Altar: `tests/test_altar_moral_aftermath_branches.py` + `altar-moral-aftermath-ui-playpass.spec.ts` |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 
@@ -196,21 +196,21 @@ Reference: `design/visual-reference/play-screen-fantasy-target.jpg`. Ship **plan
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Target art at `design/visual-reference/play-screen-fantasy-target.jpg` + scattered V2 screens; **no** single token/CSS contract yet. |
-| **Missing player experience** | One readable visual language for Play / Combat / Character on mobile widths. |
-| **Dependencies** | Prefer after P1-4 (**DONE**) + at least one extra NPC continuity slice (in flight) so art is not painted on a broken loop |
+| **Current state** | **Plan + first Play slice shipped locally** — `design/FANTASY_PLAY_VISUAL_SYSTEM.md` + `--fantasy-*` tokens in `theme-dark.css`; Play chrome / illustration / parchment Scene Context / composer / play-active bottom nav. Screenshots `docs/pr-screenshots/play-fantasy-visual/` @ 320/375/430. **CI pending on tip.** |
+| **Missing player experience** | Same language on Combat / Character; denser ScenePackage polish; real location art later (P2-3). |
+| **Dependencies** | Prefer after P1-4 (**DONE**); parallel OK with NPC continuity |
 | **Size** | S (plan doc + CSS variable map) then M slices |
-| **Acceptance** | Short plan naming: (1) atmosphere wash / parchment panels vs chrome chrome, (2) display + body type pairing, (3) HP/risk hierarchy, (4) first Play-screen slice scope at 375px; no second design system. |
-| **Concrete next visual slice (after P1-2c CI green)** | Play Scene Context card: match fantasy reference hierarchy (place → threat → objective) with CSS variables only; screenshots 320/375/430 via existing visual E2E. |
-| **Test layer** | Doc + follow-up visual E2E per slice |
+| **Acceptance** | Short plan naming: (1) atmosphere wash / parchment panels vs chrome, (2) display + body type pairing, (3) HP/risk hierarchy, (4) first Play-screen slice scope at 375px; no second design system. **Met locally; mark DONE after tip CI green.** |
+| **Concrete next visual slice** | P2-1 polish (overflow/clipping denser packages) or P2-2 Combat restyle onto same tokens. |
+| **Test layer** | Doc + `playFantasyChrome.test.tsx` + `play-fantasy-visual-slice.spec.ts` |
 
 ### P2-1 — Play screen hierarchy (320–430 px) vs fantasy target
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Scene context card, combat V2, character V2 exist; visual E2E suite green on #318. |
-| **Missing player experience** | Instant read of place, goal, HP/risk matching fantasy reference hierarchy. |
-| **Dependencies** | P2-0 plan |
+| **Current state** | First hierarchy slice present (hero/HP/location + parchment place→threat→objective + illustration band). Further polish vs reference still open. |
+| **Missing player experience** | Instant read under denser ScenePackages; illustration quality beyond CSS seal. |
+| **Dependencies** | P2-0 plan (**shipped**) |
 | **Size** | M |
 | **Acceptance** | Responsive E2E + screenshots at 320/375/430; no layout overflow; Playwright only — Telegram WebView still manual. |
 | **Test layer** | E2E visual/responsive |
