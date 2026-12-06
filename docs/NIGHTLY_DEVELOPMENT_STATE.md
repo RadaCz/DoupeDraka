@@ -8,10 +8,10 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
 | **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
-| **Branch tip (pushed)** | `5c11af2` — friends onboarding (first-turn hints, quest link, Home/wizard copy); **awaiting CI** |
+| **Branch tip (pushed)** | CI-fix commit pending push after local repair (was red on spell/economy/UI stack @ `d366bc8` / `71abc72` docs tip) |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
-| **Current in-progress task** | Friends onboarding — first-turn hints, collapsed quest link, Home/wizard copy; **awaiting CI** on new tip (Vitest green locally) |
+| **Current in-progress task** | **CI repair** — Nib sell-back wiring, cleric default Sacred Flame, frontend `tsc` fixture; push then **await CI** (gh unavailable in agent shell) |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |

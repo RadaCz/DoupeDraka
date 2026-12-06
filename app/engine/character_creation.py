@@ -157,6 +157,12 @@ WIZARD_DEFAULT_SPELLBOOK = (
     "Mage Armor",
 )
 
+CLERIC_DEFAULT_CANTRIPS = (
+    "Guidance",
+    "Sacred Flame",
+    "Spare the Dying",
+)
+
 EXPLORE_SKILL_CUES: dict[str, tuple[str, ...]] = {
     "Perception": ("look around", "listen", "spot", "notice", "rozhléd", "poslouch"),
     "Investigation": ("search", "investigate", "inspect", "examine", "prohledej", "prozkoumej"),
@@ -284,8 +290,15 @@ def default_spell_picks(character_class: str) -> tuple[list[str], list[str]]:
     if character_class not in SPELL_PICK_LIMITS:
         return [], []
     limits = SPELL_PICK_LIMITS[character_class]
-    cantrips = list(_spell_options(character_class, 0)[: limits["cantrips"]])
-    if character_class == "wizard":
+    if character_class == "cleric":
+        cantrip_pool = _spell_options(character_class, 0)
+        cantrips = [spell for spell in CLERIC_DEFAULT_CANTRIPS if spell in cantrip_pool]
+        if len(cantrips) < limits["cantrips"]:
+            extras = [spell for spell in cantrip_pool if spell not in cantrips]
+            cantrips.extend(extras[: limits["cantrips"] - len(cantrips)])
+        level_one = list(_spell_options(character_class, 1)[: limits["level_one_prepared"]])
+    elif character_class == "wizard":
+        cantrips = list(_spell_options(character_class, 0)[: limits["cantrips"]])
         pool = _spell_options(character_class, 1)
         level_one = [spell for spell in WIZARD_DEFAULT_SPELLBOOK if spell in pool]
         if len(level_one) < limits["level_one_known"]:
@@ -293,6 +306,7 @@ def default_spell_picks(character_class: str) -> tuple[list[str], list[str]]:
             extras = [spell for spell in pool if spell not in level_one][:needed]
             level_one.extend(extras)
     else:
+        cantrips = list(_spell_options(character_class, 0)[: limits["cantrips"]])
         level_one = list(_spell_options(character_class, 1)[: limits["level_one_prepared"]])
     return cantrips, level_one
 

@@ -3,6 +3,7 @@ import { defaultSpellPicks } from './creation';
 import type { CreationMeta } from './creation';
 
 const meta: CreationMeta = {
+  standard_array: [15, 14, 13, 12, 10, 8],
   backgrounds: [],
   ability_order: [],
   skill_abilities: {},
