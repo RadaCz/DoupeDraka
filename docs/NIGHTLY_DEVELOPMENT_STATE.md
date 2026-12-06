@@ -8,7 +8,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 |-------|--------|
 | **Last verified green commit** | `2baae73` — Bandit Camp post-chapter moral echo |
 | **Last green CI run (nightly tip)** | [#47685282797](https://github.com/RadaCz/DoupeDraka/actions/runs/47685282797) — `success` @ `2baae73` |
-| **Branch tip (pushed; docs)** | _(after push — onboarding slice)_ |
+| **Branch tip (pushed)** | `5c11af2` — friends onboarding (first-turn hints, quest link, Home/wizard copy); **awaiting CI** |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | Bandit Camp post-chapter moral echo (help/refuse + ledger trail) — CI green @ `2baae73` |
 | **Current in-progress task** | Friends onboarding — first-turn hints, collapsed quest link, Home/wizard copy; **awaiting CI** on new tip (Vitest green locally) |
