@@ -71,7 +71,14 @@ from .intent import (
     parse_action_intent,
 )
 from .locations import LOCATIONS, is_travel_action, travel_allowed, travel_destination, visible_connections
-from .shop import SHOP_LOCATION, listing_price_for_character, match_shop_listing, shop_catalog_message
+from .shop import (
+    SHOP_LOCATION,
+    listing_price_for_character,
+    listing_sellback_gp,
+    match_sell_listing,
+    match_shop_listing,
+    shop_catalog_message,
+)
 from .models import (
     DIFFICULTIES,
     HUMORS,
@@ -1443,6 +1450,32 @@ class GameEngine:
     def _shop(self, character: CharacterState, action: str) -> TurnResult:
         if character.location != SHOP_LOCATION:
             return TurnResult(action, ["There is no shop here."], False)
+        sell_listing = match_sell_listing(action)
+        if sell_listing is not None:
+            sell_gp = listing_sellback_gp(sell_listing)
+            if sell_gp is None:
+                return TurnResult(
+                    action,
+                    [f"Nib will not buy back {sell_listing.shelf_name}."],
+                    False,
+                )
+            inv_by_key = {item.casefold(): item for item in character.inventory}
+            stocked = inv_by_key.get(sell_listing.inventory_label.casefold())
+            if stocked is None:
+                return TurnResult(action, [shop_catalog_message(character)], False)
+            character.inventory.remove(stocked)
+            sync_item_instances(character)
+            character.gold += sell_gp
+            return TurnResult(
+                action,
+                [f"Nib buys back {sell_listing.shelf_name} for {sell_gp} gp."],
+                True,
+                purchase_facts={
+                    "item_name": sell_listing.shelf_name,
+                    "gold_received": sell_gp,
+                    "transaction": "sell_back",
+                },
+            )
         listing = match_shop_listing(action)
         if listing is None:
             return TurnResult(action, [shop_catalog_message(character)], False)
