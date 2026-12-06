@@ -27,6 +27,8 @@ DOMAIN_LABEL = "life"
 SECOND_WIND_DICE = "1d10"
 SNEAK_ATTACK_BASE_DICE = "1d6"
 UNDEAD_MONSTER_KEYS = frozenset({"skeleton", "ghoul", "zombie"})
+# MVP tier-1 undead templates approximate SRD CR 1/2 or lower for Destroy Undead (L5+).
+UNDEAD_DESTROYABLE_TEMPLATE_KEYS = frozenset({"skeleton", "zombie"})
 
 ASI_BOOST = 2
 ABILITY_CAP = 20
@@ -320,8 +322,18 @@ def on_short_rest_class_features(character: CharacterState) -> list[str]:
     return notes
 
 
+def clear_aid_hp_bonus(character: CharacterState) -> list[str]:
+    bonus = int(character.quest_flags.pop("aid_hp_bonus", 0) or 0)
+    if not bonus:
+        return []
+    character.max_hp = max(1, character.max_hp - bonus)
+    character.hp = min(character.hp, character.max_hp)
+    return [f"Aid ends — your maximum HP returns to {character.max_hp}."]
+
+
 def on_long_rest_class_features(character: CharacterState) -> list[str]:
     notes = on_short_rest_class_features(character)
+    notes.extend(clear_aid_hp_bonus(character))
     if character.character_class == "wizard":
         character.arcane_recovery_available = True
         character.arcane_recovery_ready = False
@@ -496,6 +508,20 @@ def _channel_divinity_dc(character: CharacterState) -> int:
     return 8 + proficiency_bonus(character.level) + wis_mod
 
 
+def destroy_undead_applies(character: CharacterState, template_key: str) -> bool:
+    """L5+ Destroy Undead: on failed Turn Undead save, eligible low-CR undead are destroyed."""
+    if not getattr(character, "destroy_undead_available", False):
+        return False
+    if template_key in UNDEAD_DESTROYABLE_TEMPLATE_KEYS:
+        return True
+    from .encounters import MONSTERS
+
+    template = MONSTERS.get(template_key)
+    if template is None:
+        return False
+    return template.tier <= 1 and template_key in UNDEAD_MONSTER_KEYS
+
+
 def use_preserve_life(engine: GameEngine, character: CharacterState) -> tuple[bool, list[str], dict]:
     if character.character_class != "cleric" or character.level < 2:
         return False, ["Preserve Life requires a level 2+ Life cleric with Channel Divinity."], {}
@@ -571,6 +597,14 @@ def use_turn_undead(
         lines = [
             f"Channel Divinity: Turn Undead — {monster.name} resists "
             f"Wisdom save ({roll.total} vs DC {dc}) and keeps fighting."
+        ]
+    elif destroy_undead_applies(character, key):
+        monster.hp = 0
+        facts["destroyed"] = True
+        facts["destroy_undead"] = True
+        lines = [
+            f"Channel Divinity: Turn Undead — {monster.name} fails Wisdom save "
+            f"({roll.total} vs DC {dc}) and crumbles (Destroy Undead, CR 1/2 or lower)."
         ]
     else:
         from .conditions import TURNED_ID, apply_monster_condition
