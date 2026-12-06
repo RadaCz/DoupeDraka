@@ -531,10 +531,13 @@ export function ActionComposer(props: PlayScreenProps) {
     if (leftTravel !== rightTravel) return leftTravel - rightTravel;
     return 0;
   });
-  // Prefer up to 3 distinct-outcome chips; allow one survey fallback if nothing else remains.
+  // Keep all engine-curated scene/quest chips visible (Chapter One E2E + play).
+  // Generic survey/explore stays last with fallback styling — never displace focused verbs.
   const focusedChips = chipsSorted.filter(chip => !isGenericExploreChip(chip));
   const exploreFallback = chipsSorted.filter(isGenericExploreChip).slice(0, 1);
-  const chips = (focusedChips.length > 0 ? [...focusedChips.slice(0, 3), ...exploreFallback] : exploreFallback).slice(0, 4);
+  const chips = focusedChips.length > 0
+    ? [...focusedChips, ...exploreFallback]
+    : exploreFallback;
   const primaryChip = primaryPlayChipKey(
     character,
     events,
