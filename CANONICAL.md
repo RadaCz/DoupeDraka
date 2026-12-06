@@ -89,3 +89,35 @@ A **read-only** hygiene / contradiction audit was delivered **2026-12-06** for R
 | vs `main` | ahead of `main` @ `4c4b341` (`ba247ab` is ancestor, not tip) |
 | Scope of this commit | **Only this file** |
 | Intent | Restore cross-call memory seed — other docs not modified; hygiene audit unapplied |
+
+---
+
+## 6) Hybrid combat model (proposal) — 2026-12-06 call
+
+**Status:** Design proposal from the **2026-12-06 owner call**. **Not implemented** — awaiting Rada review. Do not ship combat UI from this section alone.
+
+**Concept:** Combine **Heroes of Might and Magic III–style positioning** (distance, reach, engage vs shoot from range) with the **existing card-based action model**.
+
+**Sketch:** Cast / Attack / Flee on the main bar; dominant enemy portrait; hero strip with HP and spell slots; **no fixed pixel heights on mobile**.
+
+**Do not:** invent a parallel combat engine, or conflict with in-flight combat label/CSS work landing separately.
+
+---
+
+## 7) Document reading map
+
+**Purpose:** when starting work on a topic, read **only** that topic’s docs — not the whole tree. On conflicts, the **winner** listed last in each line wins (after code + CI).
+
+| Topic | Read (in order) | Winner on conflicts |
+|-------|-----------------|---------------------|
+| **Combat / fight UI & layout** | design/miniapp-screens.md → docs/COMBAT_OVERHAUL_BRIEF.md → design/direction.md → this file §6 (proposal only) | **code + CI**; proposal §6 is not shipped UI |
+| **Class balance & difficulty** | docs/DESIGN_RESEARCH.md → docs/CORE_LOOP.md → docs/NIGHTLY_DEVELOPMENT_STATE.md | **STATE** playability mandate + engine |
+| **Rate limiting & API gates** | AGENTS.md (same-change rule) → pp/rate_limit_policy.py → docs/DESIGN_RESEARCH.md §5 | **AGENTS.md** + policy inventory / gate tests |
+| **Telemetry & funnel** | docs/NIGHTLY_DEVELOPMENT_STATE.md → docs/REPO_STATUS_CURRENT.md → docs/DEPLOYMENT.md (admin telemetry) | **STATE** + code |
+| **Inventory & economy** | design/ECONOMY_MODEL_V1.md → docs/NIGHTLY_DEVELOPMENT_STATE.md → docs/CORE_LOOP.md | **engine** + STATE mandate |
+| **Character creation & spells** | docs/SPELLCASTING_CONTRACT_V1.md → this file §2 (slots ≠ Adventure Mana) → docs/DESIGN_RESEARCH.md | **CANONICAL §2** + engine |
+| **Docs / repo hygiene** | docs/DOC_TRUTH_MAP.md → this file → docs/NIGHTLY_DEVELOPMENT_STATE.md | **DOC_TRUTH_MAP** living index; STATE tip facts |
+| **Billing / mana credits vs spell slots** | this file §2 → docs/ARCHITECTURE.md → README.md | **CANONICAL §2** (spell slots ≠ Adventure Mana) |
+| **Free-text parser behavior** | AGENTS.md (Open Intent) → docs/CORE_LOOP.md → docs/DESIGN_RESEARCH.md §3 | **AGENTS.md** + existing resolvers |
+| **Art & location briefs** | docs/LOCATION_ART_BRIEFS.md → design/direction.md → docs/DOC_TRUTH_MAP.md (visual gates) | **LOCATION_ART_BRIEFS** + open image files |
+| **CI & merge process** | AGENTS.md → docs/NIGHTLY_DEVELOPMENT_STATE.md → docs/NIGHTLY_CLOUD_AGENT_SETUP.md → docs/REPO_STATUS_CURRENT.md | **AGENTS.md** process; **STATE** tip+CI facts |
