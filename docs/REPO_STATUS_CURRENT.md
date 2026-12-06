@@ -9,7 +9,7 @@
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
 | **Git `main` HEAD** | `ba247ab` — **PR #52 merge**: Play world-stage Hra composition + E2E migration |
 | **Merge-commit CI** | [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) — **GREEN** (main @ `ba247ab`) |
-| **Nightly tip** | Follow `NIGHTLY_DEVELOPMENT_STATE.md` — last green product tip `2baae73` (Bandit Camp post-chapter echo); docs handoff may follow |
+| **Nightly tip** | `a6ce1fc` (local) on `agent/nightly-development` — after `8891096`/`4c4b341` recovery; **await CI** after push. See [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
@@ -68,7 +68,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 |-------|--------|
 | **`main` merge CI @ `b1f8fe8`** | **GREEN** — [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) (10/10) |
 | **Pre-merge tip CI @ `5be9a50`** | **GREEN** 10/10 (push + PR) — merge-only flake/blocker on rest stream after Bell Warden defeat |
-| **Nightly tip CI** | Follow [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (repair tip awaiting CI) |
+| **Nightly tip CI** | **Await** push @ `a6ce1fc`; `4c4b341` failed frontend + extended e2e — repaired in `a6ce1fc` |
 | **Playwright ≠ physical Telegram WebView** | Chromium Mini App only |
 | **Physical Telegram WebView** | **NOT VERIFIED** |
 | **Real player pilot / closed invites** | **BLOCKED** until WebView + Railway SHA |

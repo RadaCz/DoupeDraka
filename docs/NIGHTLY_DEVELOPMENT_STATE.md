@@ -6,9 +6,9 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | `01abd75` (pre CI-fix); **await CI** on post-balance tip after owner session push |
-| **Last green CI run (nightly tip)** | Verify latest **CI** workflow on `agent/nightly-development` after push (local: **1808** pytest + **517** Vitest green @ tip) |
-| **Branch tip (pushed)** | Owner session: CI rate-limit wiring + MVP L1 class balance + playtest-readiness doc (**await CI**) |
+| **Last verified green commit** | **Await CI** @ `a6ce1fc` (repair after `4c4b341` frontend/e2e); prior push `8891096`+`4c4b341`; last full nightly green slice `7ced714` |
+| **Last green CI run (nightly tip)** | **Await** push CI @ `a6ce1fc`; `4c4b341` **failed** [#47694225816](https://github.com/RadaCz/DoupeDraka/actions/runs/47694225816) (frontend typecheck + extended AC e2e); `251f876` failed `test_api_rate_limits` |
+| **Branch tip (pushed)** | `a6ce1fc` (local) — after `4c4b341` balance + `8891096` rate limits; push triggers CI |
 | **Active development branch** | `agent/nightly-development` |
 | **Last completed nightly task** | MVP four-class Chapter One L1 balance (Fighter AC 18, Wizard 10 HP + Fire Bolt defaults) + rate-limit CI repair |
 | **Current in-progress task** | **Await CI** on push; merge to `main` when green (owner-authorized) |
@@ -90,8 +90,8 @@ Honest friends-play spine vs invite-only human gates. Detail: [`FRIENDS_PLAYTEST
 | Funnel telemetry / admin funnel | **SOLID** | `4466ea8` — not required for first friends slice |
 | Nib sell-back / bows / combat class powers strip | **SOLID** | `79cf84c` + contract tests `6c14ba2` |
 | Playability mandate #1–5 (full closure) | **NEEDS WORK** | Bandit echo largely done; spell catalog depth, inventory verbs, false `narrative_only` — still open |
-| Error boundary / crash recovery UX | **NEEDS WORK** | Tracked urgent #1 — no silent white screen |
-| First-session onboarding / tutorial | **NEEDS WORK** | Tracked #2 / #6 |
+| Error boundary / crash recovery UX | **SOLID** | `e8f3b19` — `AppErrorBoundary` + reload; WebView still human-gated |
+| First-session onboarding / tutorial | **PARTIAL** | `5c11af2` creation→cellar flow + tests; combat tutorial chips (#6) still thin |
 | Location painted plates (beyond cellar) | **NEEDS WORK** | SVG fallback OK; art commission blocked |
 | Physical Telegram WebView (Android + iOS) | **NEEDS WORK (human)** | Invite gate — does not block merge |
 | Railway runtime SHA = merge tip | **NEEDS WORK (human)** | Invite gate — does not block merge |
@@ -131,12 +131,12 @@ Strategic review of **test layers and structural honesty** — conclusions + rea
 
 | # | Item | Owner / ship surface | Status |
 |---|------|----------------------|--------|
-| 1 | Crash handling / unhandled Mini App errors + recovery UX | **Code** — global error boundary, user-visible retry, no silent white screen | Open — worker assigned |
-| 2 | Brand-new player onboarding gaps | **Code** — first-session hints / creation→cellar flow | Open — worker assigned |
-| 3 | Session tracking / mid-session crash-recovery honesty | **Code + docs** — pending turn, reload, journal continuity; align with TELEGRAM N4–N5 | Open |
-| 4 | Privacy policy (missing) | **Code** — Settings → Privacy & data + `GET /legal/privacy`; **docs** — [`PRIVACY_AND_DATA.md`](PRIVACY_AND_DATA.md) | **Shipped** @ `6df6aae` — CI pending |
-| 5 | Data deletion paths (missing) | **Code** — `DELETE /characters/{id}`, `DELETE /account/game-data`; Settings confirm UI | **Shipped** @ `6df6aae`; full account wipe = contact per policy |
-| 6 | Broken tutorial flows | **Code** — combat/first-fight guidance chips per product audit | Open — worker assigned |
+| 1 | Crash handling / unhandled Mini App errors + recovery UX | **Code** — global error boundary, user-visible retry, no silent white screen | **Shipped** @ `e8f3b19` |
+| 2 | Brand-new player onboarding gaps | **Code** — first-session hints / creation→cellar flow | **Shipped** @ `5c11af2` |
+| 3 | Session tracking / mid-session crash-recovery honesty | **Code + docs** — pending turn, reload, journal continuity; align with TELEGRAM N4–N5 | **PARTIAL** @ `e8f3b19` + `baeca9e` E2E mock |
+| 4 | Privacy policy (missing) | **Code** — Settings → Privacy & data + `GET /legal/privacy`; **docs** — [`PRIVACY_AND_DATA.md`](PRIVACY_AND_DATA.md) | **Shipped** @ `6df6aae` |
+| 5 | Data deletion paths (missing) | **Code** — `DELETE /characters/{id}`, `DELETE /account/game-data`; Settings confirm UI | **Shipped** @ `6df6aae` |
+| 6 | Broken tutorial flows | **Code** — combat/first-fight guidance chips per product audit | Open — first-fight guidance still thin |
 | 7 | Playtest guide sync (`FRIENDS_PLAYTEST_GUIDE`, `CLOSED_ALPHA_PLAYTEST_NOTES`, `TELEGRAM_PHONE_QA`) with tip + mandate | **Docs** | **Done** @ `62bd2cd` (`ba247ab`, playability order) |
 | 8 | Living-doc contradictions (STATE vs REPO_STATUS vs BACKLOG vs AGENTS; freeze vs playability) | **Docs** — D43 + DOC_TRUTH_MAP stale-pointer note | **Done** @ `62bd2cd` |
 | 9 | Invite SHA truth vs REPO_STATUS (stale RED `b3ba284` vs green `main`) | **Docs** — friends guide + CLOSED_ALPHA | **Done** @ `62bd2cd` |
@@ -215,3 +215,9 @@ Map assessment @ `7ced714`: **friends-good-enough PARTIAL** — no rebuild; poli
 **NFT auction items (real-money economy):** A possible later layer where players earn distinctive in-game items (including class-specific drops), list them on an in-game auction, and cash out or spend real money — **explicitly deferred** until engine-owned item value, sinks/sources, and the Chapter One economy (Nib sell-loop, inventory verbs, no pay-to-win) are solid and play-tested. Not a nightly task, not part of the active playability mandate #1–5, and not authorized before owner review of economy integrity and legal/compliance gates.
 
 **Shard ladder / item decomposition & crafting (economy depth):** A deferred vertical where white (common) gear drops first, breaks into white shards, five white shards fuse into one green shard, five green shards craft a random green item, seven green items break into one blue shard, and the same pattern continues up the rarity ladder (five shards → next tier, bulk breaks → shard of the tier above). This chain would feed the in-game economy and give inventory real sink/source value; class-specific drops would decide which shard types each class accumulates; and distinctive crafted outcomes are the same class of items that could later be listed as **NFT auction** lots. **Explicitly deferred** — design vision only, not backlog, not mandate #1–5, and not implementation until Chapter One economy and engine-owned inventory verbs are proven in play.
+
+---
+
+## Playtest-readiness recap (footer — owner 2026-12-06)
+
+Mirror of [Playtest-readiness gate](#playtest-readiness-gate-owner-2026-12-06). **SOLID:** Ch1 spine · core loop · MVP L1 @ `4c4b341` · Lite · privacy `6df6aae` · feedback `bf8e8d4` · crash `e8f3b19` · onboarding `5c11af2` · economy partials · rate limits `8891096`. **NEEDS WORK:** mandate #1–5 · tutorial chips · art · WebView · Railway SHA. **Friends claim: CONDITIONAL.**
