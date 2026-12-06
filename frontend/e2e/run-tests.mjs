@@ -52,6 +52,8 @@ const DEDICATED_SPECS = {
   banditMoralAftermathUi: 'e2e/bandit-moral-aftermath-ui-playpass.spec.ts',
   /** Shrine altar respect/take → Market pilgrim favor / coin wash. */
   altarMoralAftermathUi: 'e2e/altar-moral-aftermath-ui-playpass.spec.ts',
+  /** Vault captive free/abandon → distinct Pit Scene Context + reload. */
+  vaultCaptivePitUi: 'e2e/vault-captive-pit-ui-playpass.spec.ts',
   /** Sunken Corridor Open Intent free text (CS listen / EN stalker). */
   corridorOpenIntent: 'e2e/corridor-open-intent.spec.ts',
   /** Goblin Market Open Intent free text (CS ask-bell / EN stall inspect). */
@@ -109,6 +111,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.banditMercyNibContinuity]: 300_000,
   [DEDICATED_SPECS.banditMoralAftermathUi]: 420_000,
   [DEDICATED_SPECS.altarMoralAftermathUi]: 420_000,
+  [DEDICATED_SPECS.vaultCaptivePitUi]: 420_000,
   [DEDICATED_SPECS.corridorOpenIntent]: 240_000,
   [DEDICATED_SPECS.marketOpenIntent]: 240_000,
   [DEDICATED_SPECS.cryptOpenIntent]: 240_000,
@@ -171,6 +174,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.banditMercyNibContinuity],
   ['--project=e2e-smoke', DEDICATED_SPECS.banditMoralAftermathUi],
   ['--project=e2e-smoke', DEDICATED_SPECS.altarMoralAftermathUi],
+  ['--project=e2e-smoke', DEDICATED_SPECS.vaultCaptivePitUi],
   ['--project=e2e-smoke', DEDICATED_SPECS.corridorOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.marketOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.cryptOpenIntent],

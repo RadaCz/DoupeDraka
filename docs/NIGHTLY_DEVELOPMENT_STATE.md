@@ -6,12 +6,12 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 
 | Field | Value |
 |-------|--------|
-| **Last verified green commit** | Product green @ `d2cb9f7` ([#47700875887](https://github.com/RadaCz/DoupeDraka/actions/runs/47700875887)); docs tip `f569467` marked hybrid combat **REJECTED** |
-| **Last green CI run (nightly tip)** | **GREEN** @ `d2cb9f7`; tip after this push awaits CI (Nib moral-stack slice) |
-| **Branch tip (pushed)** | *(this commit)* — Nib post-chapter ledger + moral axes stack (no elif discard) |
+| **Last verified green commit** | Product green @ `d2cb9f7` ([#47700875887](https://github.com/RadaCz/DoupeDraka/actions/runs/47700875887)); hybrid combat **REJECTED** @ `f569467` |
+| **Last green CI run (nightly tip)** | **GREEN** @ `d2cb9f7`; later tips (Nib stack / four-class) + this tip await CI |
+| **Branch tip (pushed)** | *(this commit)* — Vault captive free/abandon → Pit Mini App UI continuity + reload |
 | **Active development branch** | `agent/nightly-development` |
-| **Last completed nightly task** | Nib post-chapter coda stacks ledger + prisoner + bandit independently (existing flags only; hybrid combat **not** implemented — owner cancel 2026-12-06) |
-| **Current in-progress task** | **Await CI** on Nib moral-stack tip |
+| **Last completed nightly task** | Vault captive → Pit UI playpass (existing `mc_freed_prisoner` / `mc_abandoned_prisoner` only; **no** hybrid combat) |
+| **Current in-progress task** | **Await CI** on vault captive Pit UI tip |
 | **Orchestration** | **Sole lead for coding agents = playability gap closure** (class/spell/economy/inventory + Bandit continuity). **Invite ops** = human WebView + Railway SHA (final gate before invites only). |
 | **Visual reference** | `design/visual-reference/play-screen-fantasy-target.jpg` |
 | **Doc truth map** | `docs/DOC_TRUTH_MAP.md` (+ [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine) |
@@ -56,6 +56,7 @@ Strategic review is now the **ordering** for autonomous nightly work. WebView/Ra
 8. Captive fate readable before the Pit (atmosphere + ScenePackage) — CI green @ `f8d0c3b`.
 9. Nib post-chapter talk/Scene Context echoes ledger hush/discount + captive/bandit path — CI green @ `ef8fa56`; **stacking fix** (prisoner ≠ bandit axes) awaiting tip CI.
 10. Bandit Camp after chapter complete still echoes help/refuse + ledger trail — CI green @ `2baae73`.
+11. Vault free vs abandon changes Pit Scene Context in Mini App UI; reload keeps consequence — local E2E green (tip CI pending).
 
 **Owner cancel (2026-12-06):** Heroes3 / hybrid combat proposal is **REJECTED** — do not implement (see tip `f569467`).
 

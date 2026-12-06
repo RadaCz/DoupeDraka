@@ -149,12 +149,12 @@ Deferred by policy (not nightly scope): GEN-1 seed campaigns, Sprint 37.4 `billi
 
 | Field | Value |
 |-------|--------|
-| **Current state** | Mara→river **DONE**. Bandit/altar aftermaths **DONE**. Caldus chapter-end **DONE** @ `7b24bb9`. Mara coda **DONE** @ `99beb52`. Captive pre-Pit **DONE** @ `f8d0c3b`. Nib post-chapter **DONE** @ `ef8fa56`. Bandit Camp post-chapter echo **DONE** @ `2baae73` (CI green). **Nib moral-stack fix** (ledger + prisoner + bandit no longer elif-discard; existing flags only) shipped this tip — await CI. |
+| **Current state** | Mara→river **DONE**. Bandit/altar aftermaths **DONE**. Caldus chapter-end **DONE** @ `7b24bb9`. Mara coda **DONE** @ `99beb52`. Captive pre-Pit engine **DONE** @ `f8d0c3b`. **Captive → Pit Mini App UI playpass** (free vs abandon + reload) shipped this tip — await CI. Nib post-chapter **DONE** @ `ef8fa56`. Bandit Camp post-chapter echo **DONE** @ `2baae73` (CI green). |
 | **Missing player experience** | Optional further location/NPC coda only if a proven continuity gap remains (altar post-chapter market condensation is thin but secondary). |
 | **Dependencies** | P1-4 **DONE** |
 | **Size** | M per NPC chain |
-| **Acceptance** | Nib + Bandit Camp chapter echoes: **Met** (`2baae73` green). Overlapping Nib axes stack: local green `tests/test_chapter_one_aftermath.py` (tip CI pending). |
-| **Test layer** | Ending + Nib coda: `tests/test_chapter_one_aftermath.py`. Bandit echo: `tests/test_bandit_moral_aftermath_branches.py`. Mara coda: `tests/test_world_continuity_mara_river.py` |
+| **Acceptance** | Nib + Bandit Camp chapter echoes: **Met** (`2baae73` green). Captive Pit UI free≠abandon + reload: local E2E green (tip CI pending). |
+| **Test layer** | Ending + Nib coda: `tests/test_chapter_one_aftermath.py`. Captive pre-Pit: `tests/test_captive_pre_pit_consequences.py` + `e2e/vault-captive-pit-ui-playpass.spec.ts`. Bandit echo: `tests/test_bandit_moral_aftermath_branches.py`. Mara coda: `tests/test_world_continuity_mara_river.py` |
 
 ### P1-3 — Location-scoped Open Intent beyond Whispering Cellar (one room at a time)
 
