@@ -78,10 +78,24 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     const scene = page.getByTestId('adventure-scene-context');
     await expect(scene).toBeVisible({ timeout: 20_000 });
     await expect(scene).toHaveClass(/play-situation/);
+    if (viewport.width <= 430) {
+      await expect(page.getByTestId('play-scene-atmosphere')).toBeHidden();
+      const sceneBg = await scene.evaluate(el => getComputedStyle(el).backgroundColor);
+      expect(sceneBg, 'situation card must not be transparent over the plate caption').not.toBe('rgba(0, 0, 0, 0)');
+    }
     const sceneBox = await scene.boundingBox();
     expect(sceneBox).toBeTruthy();
     expect(sceneBox!.x).toBeGreaterThanOrEqual(-1);
     expect(sceneBox!.x + sceneBox!.width).toBeLessThanOrEqual(viewport.width + 4);
+    const opening = page.getByTestId('play-opening-narration');
+    if (await opening.isVisible().catch(() => false)) {
+      const openingBox = await opening.boundingBox();
+      if (openingBox && sceneBox) {
+        const overlap = Math.min(sceneBox.y + sceneBox.height, openingBox.y + openingBox.height)
+          - Math.max(sceneBox.y, openingBox.y);
+        expect(overlap, 'opening narration must stack under the situation card').toBeLessThanOrEqual(2);
+      }
+    }
 
     await expect(page.locator('[data-play-composition="scene-dominant"]')).toBeVisible();
     const illustration = page.getByTestId('play-scene-illustration');

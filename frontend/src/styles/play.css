@@ -1427,6 +1427,21 @@
     font-size: 0.8rem;
   }
 
+  /* Phone widths: the plate caption is the arrival beat. A transparent situation
+     card sits on that same band and the two paragraphs read as one. Keep the
+     caption off the plate when the situation card is present, and give the card
+     its own surface so it stacks under the picture. */
+  .play-world-stage:has(.play-situation) .play-scene-illustration-atmosphere {
+    display: none;
+  }
+
+  .play-world-stage:has(.play-situation) .play-situation.adventure-scene-context {
+    margin: 8px 10px 6px;
+    padding: 8px 10px;
+    background: #12181f;
+    border-radius: 10px;
+  }
+
   .adventure-scene-place {
     font-size: 14px;
   }

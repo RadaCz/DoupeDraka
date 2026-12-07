@@ -1,3 +1,8 @@
+## 2026-12-07 — Vault situation card no longer shares a line with the plate caption
+
+- At phone width the vault arrival line ("Damp stone…") was painted on the bottom of the scene plate, and the situation card under it was transparent. The chalk-trail line and the falling-stones line sat on that caption. On widths up to 430px the caption stays off the plate when the situation card is showing, and the card has its own dark surface so the two texts stack.
+- Proof: `e2e/play-layout.spec.ts` at the existing 320–430 widths. Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Corridor clarification no longer offers the cellar crack
 
 - An English corridor question that says "listen … or …" was treated as the cellar panel. The chips were `listen at the stone panel crack` and `peer through the crack`, including after the water-listen was already used. Those chips now require the question to name the panel or the crack. The cellar listen-or-peek question still offers them. The corridor question stands on its own wording.
