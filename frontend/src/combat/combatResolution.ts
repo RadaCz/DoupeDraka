@@ -316,13 +316,19 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       ? displaySpell(beat.spell_name, locale)
       : (locale === 'cs' ? 'Kouzlo' : 'Spell');
     const effect = typeof beat.utility_effect === 'string' ? beat.utility_effect : '';
-    const label = effect === 'dexterity'
-      ? (locale === 'cs'
-        ? `${spell}: výhoda k dalšímu obratnostnímu ověření`
-        : `${spell}: advantage on your next Dexterity check`)
-      : (locale === 'cs'
-        ? `${spell}: výhoda k dalšímu vnímání`
-        : `${spell}: advantage on your next Perception check`);
+    const label = effect === 'stabilize'
+      ? (locale === 'cs' ? `${spell}: stabilní při 0 HP` : `${spell}: stable at 0 HP`)
+      : effect === 'standing'
+        ? (locale === 'cs'
+          ? `${spell}: dokud stojíš, nic se nemění`
+          : `${spell}: no effect while you are standing`)
+        : effect === 'dexterity'
+          ? (locale === 'cs'
+            ? `${spell}: výhoda k dalšímu obratnostnímu ověření`
+            : `${spell}: advantage on your next Dexterity check`)
+          : (locale === 'cs'
+            ? `${spell}: výhoda k dalšímu vnímání`
+            : `${spell}: advantage on your next Perception check`);
     chips.push({ id: 'spell-utility', label, tone: 'hit' });
     return chips;
   }

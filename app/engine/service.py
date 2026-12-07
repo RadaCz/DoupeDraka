@@ -1800,6 +1800,16 @@ class GameEngine:
             ), monster
 
         if kind == "spare_dying" and character.hp > 0 and character.death_state != "fallen":
+            from .turn_resolution import beat_utility
+
+            self._record_resolution_beat(
+                beat_utility(
+                    spell_name=selected,
+                    effect="standing",
+                    character=character,
+                    monster=monster,
+                )
+            )
             return TurnResult(
                 action,
                 [
@@ -2223,6 +2233,16 @@ class GameEngine:
                 "Spare the Dying steadies you at 0 hit points. You do not regain hit points."
             )
             effect_facts.update({"stabilized": True})
+            from .turn_resolution import beat_utility
+
+            self._record_resolution_beat(
+                beat_utility(
+                    spell_name=selected,
+                    effect="stabilize",
+                    character=character,
+                    monster=monster,
+                )
+            )
         elif kind == "light":
             character.quest_flags["light_perception_ready"] = True
             events.append(

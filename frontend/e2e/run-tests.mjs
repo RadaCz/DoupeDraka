@@ -100,6 +100,8 @@ const DEDICATED_SPECS = {
   clericCureWounds: 'e2e/cleric-cure-wounds.spec.ts',
   /** Elf wizard: default Light in a cellar fight names the Perception advantage. */
   wizardLight: 'e2e/wizard-light.spec.ts',
+  /** Human cleric: Spare the Dying in a cellar fight names that she is still standing. */
+  clericSpareDying: 'e2e/cleric-spare-the-dying.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -175,6 +177,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.rogueUnarmed]: 240_000,
   [DEDICATED_SPECS.clericCureWounds]: 240_000,
   [DEDICATED_SPECS.wizardLight]: 240_000,
+  [DEDICATED_SPECS.clericSpareDying]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -258,6 +261,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueUnarmed, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.clericCureWounds, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.wizardLight, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.clericSpareDying, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],

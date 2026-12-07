@@ -43,6 +43,21 @@ describe('AC16-4 resolution chips', () => {
     expect(chips[0]?.label).not.toMatch(/longsword|zbraň/i);
   });
 
+  it('names Spare the Dying when it stabilizes and when it does nothing', () => {
+    const stable = beatToChips({
+      kind: 'spell_utility',
+      spell_name: 'Spare the Dying',
+      utility_effect: 'stabilize',
+    }, 'en');
+    expect(stable[0]?.label).toBe('Spare the Dying: stable at 0 HP');
+    const standing = beatToChips({
+      kind: 'spell_utility',
+      spell_name: 'Spare the Dying',
+      utility_effect: 'standing',
+    }, 'en');
+    expect(standing[0]?.label).toBe('Spare the Dying: no effect while you are standing');
+  });
+
   it('names Light and Mage Hand on the turn outcome', () => {
     const light = beatToChips({
       kind: 'spell_utility',

@@ -98,6 +98,11 @@ def test_spare_the_dying_does_nothing_while_you_are_standing():
     assert hero.hp == before
     assert "0 hit points" in " ".join(result.events)
     assert result.spell_facts["effect"]["stabilized"] is False
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "spell_utility"
+    ]
+    assert beats and beats[0]["utility_effect"] == "standing"
 
 
 def test_spare_the_dying_stabilizes_at_zero_without_healing():
@@ -110,6 +115,12 @@ def test_spare_the_dying_stabilizes_at_zero_without_healing():
     assert hero.hp == 0
     assert hero.death_state == "alive"
     assert "do not regain hit points" in " ".join(result.events)
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "spell_utility"
+    ]
+    assert beats and beats[0]["utility_effect"] == "stabilize"
+    assert beats[0]["spell_name"] == "Spare the Dying"
 
 
 def test_light_grants_advantage_on_the_next_perception_check():

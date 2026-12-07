@@ -89,4 +89,6 @@ export const E2E_TELEGRAM_ID = {
   clericCureWounds: 780_990_001,
   /** Elf wizard who casts default Light in the cellar. Name must stay Wynn. */
   wizardLight: 781_010_001,
+  /** Human cleric who casts default Spare the Dying while standing. Name must stay Nia. */
+  clericSpareDying: 781_020_001,
 } as const;

@@ -1,3 +1,10 @@
+## 2026-12-07 — Spare the Dying names its result
+
+- Spare the Dying was resolving, then the combat beat said the facts were unavailable. At 0 HP the turn outcome now says she is stable and does not regain hit points. While she is standing it says nothing changes.
+- Nia is a default human cleric. In the cellar she casts Spare the Dying while still up, and the beat names that. Reload keeps her hit points. A normal defeat still wakes the hero at 1 HP, so the 0 HP stabilize is proven on the engine path rather than by dropping her in the Mini App.
+- `c3f37ed` (moral phrases) was still running when this note was written. No job had failed. `10edce7` is green. Sanctuary stays unmodeled.
+- Proof: `tests/test_srd_utility_cantrips.py`, `frontend/src/combat/combatResolution.test.ts`, and `e2e/cleric-spare-the-dying.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Prompted moral phrases reach the existing choices
 
 - The wounded bandit prompt says "give potion". The altar prompt says "take gold" and "leave the offering". Those lines came back as narrative and left the choice untouched.
