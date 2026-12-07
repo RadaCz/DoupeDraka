@@ -55,4 +55,6 @@ export const E2E_TELEGRAM_ID = {
   rogueSneakAttackShadow: 780_840_006,
   /** Human fighter Second Wind vs the crypt shadow. Name must stay Bram. */
   fighterSecondWind: 780_830_003,
+  /** Elf wizard who replaces Fire Bolt with Ray of Frost at creation. */
+  wizardRayOfFrost: 780_850_001,
 } as const;

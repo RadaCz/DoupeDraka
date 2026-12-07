@@ -70,6 +70,8 @@ const DEDICATED_SPECS = {
   rogueSneakAttackShadow: 'e2e/rogue-sneak-attack-shadow.spec.ts',
   /** Human fighter Mini App: crypt shadow wounds him, Second Wind heals, reload. */
   fighterSecondWind: 'e2e/fighter-second-wind-shadow.spec.ts',
+  /** Elf wizard creation: Ray of Frost instead of Fire Bolt, then a cellar cast. */
+  wizardRayOfFrost: 'e2e/wizard-ray-of-frost.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -130,6 +132,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.rogueHideShadow]: 240_000,
   [DEDICATED_SPECS.rogueSneakAttackShadow]: 240_000,
   [DEDICATED_SPECS.fighterSecondWind]: 240_000,
+  [DEDICATED_SPECS.wizardRayOfFrost]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -198,6 +201,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueHideShadow, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueSneakAttackShadow, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.fighterSecondWind, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.wizardRayOfFrost, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],

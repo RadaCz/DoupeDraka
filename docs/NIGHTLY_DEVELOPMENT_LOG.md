@@ -1,3 +1,8 @@
+## 2026-12-07 — A wizard can take Ray of Frost instead of Fire Bolt
+
+- Iria, an elf wizard, clears Fire Bolt on the creation spell step and picks Ray of Frost. The cellar fight's Cast spell list offers Ray of Frost and does not offer Fire Bolt. The cast names Ray of Frost. Reload keeps that spellbook, and after the pending Shield reaction she can open Cast spell and see it again. The speed rider on Ray of Frost is still unmapped. Not every loadout, and not the four SRD holes.
+- Proof: `e2e/wizard-ray-of-frost.spec.ts` (local Playwright 1 passed, ~7s). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Leaving the finished chapter and coming back keeps the journal
 
 - Lyra finishes Chapter One, tells Caldus, and reloads. She then opens Overview, so the adventure journal is gone from the screen, and comes back through the Adventure tab. The shrine is still the place, the chapter is still complete, the captive is still freed, Caldus still has the report, and the journal still names that mercy. Not a new location, and not a claim for every class.
