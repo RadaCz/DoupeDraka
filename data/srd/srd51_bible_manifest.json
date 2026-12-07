@@ -5,52 +5,60 @@
   "pdf_page_count": 403,
   "sections_found": [
     {
+      "name": "Legal Information",
+      "pdf_page": 1
+    },
+    {
       "name": "Races",
       "pdf_page": 3
     },
     {
-      "name": "Alignment",
-      "pdf_page": 3
-    },
-    {
-      "name": "Languages",
-      "pdf_page": 3
-    },
-    {
-      "name": "Equipment",
+      "name": "Classes",
       "pdf_page": 8
-    },
-    {
-      "name": "Inspiration",
-      "pdf_page": 11
-    },
-    {
-      "name": "Spellcasting",
-      "pdf_page": 11
-    },
-    {
-      "name": "Spells",
-      "pdf_page": 46
     },
     {
       "name": "Beyond 1st Level",
       "pdf_page": 56
     },
     {
-      "name": "Multiclassing",
-      "pdf_page": 56
+      "name": "Equipment",
+      "pdf_page": 60
     },
     {
       "name": "Feats",
       "pdf_page": 75
     },
     {
-      "name": "Damage Types",
-      "pdf_page": 97
+      "name": "Using Ability Scores",
+      "pdf_page": 76
+    },
+    {
+      "name": "Adventuring",
+      "pdf_page": 84
+    },
+    {
+      "name": "Combat",
+      "pdf_page": 90
+    },
+    {
+      "name": "Spellcasting",
+      "pdf_page": 100
+    },
+    {
+      "name": "Spell Lists",
+      "pdf_page": 105
+    },
+    {
+      "name": "Spell Descriptions",
+      "pdf_page": 114
     },
     {
       "name": "Traps",
       "pdf_page": 195
+    },
+    {
+      "name": "Diseases",
+      "pdf_page": 199
     },
     {
       "name": "Madness",
@@ -69,27 +77,35 @@
       "pdf_page": 206
     },
     {
-      "name": "Sentient Magic Items",
-      "pdf_page": 251
-    },
-    {
-      "name": "Artifacts",
-      "pdf_page": 252
-    },
-    {
       "name": "Monsters",
       "pdf_page": 254
     },
     {
       "name": "Conditions",
       "pdf_page": 358
+    },
+    {
+      "name": "Fantasy-Historical Pantheons",
+      "pdf_page": 360
+    },
+    {
+      "name": "Planes of Existence",
+      "pdf_page": 363
+    },
+    {
+      "name": "Miscellaneous Creatures",
+      "pdf_page": 366
+    },
+    {
+      "name": "Nonplayer Characters",
+      "pdf_page": 395
     }
   ],
   "extracted": [
     {
       "domain": "spells",
       "path": "data/srd/srd51_spells.json",
-      "entry_count": 288
+      "entry_count": 317
     },
     {
       "domain": "equipment",
@@ -125,6 +141,76 @@
       "domain": "combat",
       "path": "data/srd/srd51_combat.json",
       "entry_count": 20
+    },
+    {
+      "domain": "character_creation",
+      "path": "data/srd/srd51_character_creation.json",
+      "entry_count": 5
+    },
+    {
+      "domain": "feats",
+      "path": "data/srd/srd51_feats.json",
+      "entry_count": 2
+    },
+    {
+      "domain": "ability_scores",
+      "path": "data/srd/srd51_ability_scores.json",
+      "entry_count": 11
+    },
+    {
+      "domain": "adventuring",
+      "path": "data/srd/srd51_adventuring.json",
+      "entry_count": 8
+    },
+    {
+      "domain": "spellcasting",
+      "path": "data/srd/srd51_spellcasting.json",
+      "entry_count": 10
+    },
+    {
+      "domain": "spell_lists",
+      "path": "data/srd/srd51_spell_lists.json",
+      "entry_count": 8
+    },
+    {
+      "domain": "traps",
+      "path": "data/srd/srd51_traps.json",
+      "entry_count": 10
+    },
+    {
+      "domain": "diseases",
+      "path": "data/srd/srd51_diseases.json",
+      "entry_count": 5
+    },
+    {
+      "domain": "madness",
+      "path": "data/srd/srd51_madness.json",
+      "entry_count": 5
+    },
+    {
+      "domain": "objects",
+      "path": "data/srd/srd51_objects.json",
+      "entry_count": 4
+    },
+    {
+      "domain": "poisons",
+      "path": "data/srd/srd51_poisons.json",
+      "entry_count": 2
+    },
+    {
+      "domain": "pantheons",
+      "path": "data/srd/srd51_pantheons.json",
+      "entry_count": 4
+    },
+    {
+      "domain": "planes",
+      "path": "data/srd/srd51_planes.json",
+      "entry_count": 2
+    },
+    {
+      "domain": "sentient_items",
+      "path": "data/srd/srd51_sentient_items.json",
+      "entry_count": 7
     },
     {
       "domain": "conditions",

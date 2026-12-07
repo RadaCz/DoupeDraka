@@ -29,7 +29,8 @@ def test_srd_bible_domains_are_structured_entries():
     manifest = _load("srd51_bible_manifest.json")
     assert manifest["source_pdf"] == "SRD_CC_v5.1.pdf"
     found = {item["name"] for item in manifest["sections_found"]}
-    assert {"Races", "Equipment", "Spells", "Magic Items", "Monsters", "Conditions"} <= found
+    assert {"Races", "Equipment", "Magic Items", "Monsters", "Conditions", "Beyond 1st Level", "Feats", "Adventuring", "Spellcasting", "Traps", "Diseases", "Poisons"} <= found
+    assert "Spells" in found or "Spell Descriptions" in found
 
     spells = _load("srd51_spells.json")["spells"]
     fireball = spells["fireball"]
@@ -37,7 +38,10 @@ def test_srd_bible_domains_are_structured_entries():
     assert fireball["school"] == "evocation"
     assert fireball["casting_time"] == "1 action"
     assert "explosion of flame" in fireball["description"]
-    assert len(spells) >= 200
+    assert len(spells) >= 300
+    assert spells["detect magic"]["school"] == "divination"
+    assert spells["detect magic"]["level"] == 1
+    assert "Alarm" not in spells["aid"]["description"]
 
     equipment = _load("srd51_equipment.json")["equipment"]
     longsword = next(item for item in equipment["weapons"] if item["name"] == "Longsword")
@@ -80,3 +84,27 @@ def test_srd_bible_domains_are_structured_entries():
     conditions = _load("srd51_conditions_damage.json")
     assert "blinded" in conditions["conditions"]
     assert "fire" in conditions["damage_types"]
+    assert conditions["extractor"] == "scripts/extract_srd51_conditions.py"
+    assert "alarm" in spells
+    assert "Alarm" not in spells["aid"]["description"]
+
+    for filename, minimum in (
+        ("srd51_character_creation.json", 4),
+        ("srd51_feats.json", 1),
+        ("srd51_ability_scores.json", 6),
+        ("srd51_adventuring.json", 4),
+        ("srd51_spellcasting.json", 4),
+        ("srd51_spell_lists.json", 8),
+        ("srd51_traps.json", 1),
+        ("srd51_diseases.json", 1),
+        ("srd51_madness.json", 1),
+        ("srd51_objects.json", 1),
+        ("srd51_poisons.json", 1),
+        ("srd51_pantheons.json", 1),
+        ("srd51_planes.json", 1),
+        ("srd51_sentient_items.json", 1),
+    ):
+        payload = _load(filename)
+        assert payload["entry_count"] >= minimum
+        assert payload["source_pdf"] == "SRD_CC_v5.1.pdf"
+        assert payload["entries"]

@@ -756,9 +756,41 @@ def _envelope(domain: str, entries_key: str, entries: object, heuristics: list[s
     }
 
 
+def _prose_domains(pages: list[dict], chapters: list[dict]) -> dict[str, dict]:
+    last_page = int(pages[-1]["page"])
+    specs = (
+        ("character_creation", "Beyond 1st Level", ("Beyond 1st Level", "Experience Points", "Multiclassing", "Alignment", "Inspiration"), "Leveling, multiclassing, alignment, and inspiration"),
+        ("feats", "Feats", ("Feats", "Grappler"), "Feat rules and the Grappler feat"),
+        ("ability_scores", "Using Ability Scores", ("Using Ability", "Ability Scores and Modifiers", "Advantage and Disadvantage", "Proficiency Bonus", "Ability Checks", "Saving Throws", "Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"), "Ability-score chapter. The eighteen skills are also in srd51_skills.json"),
+        ("adventuring", "Adventuring", ("Time", "Movement", "Difficult Terrain", "The Environment", "Food and Water", "Resting", "Between Adventures", "Researching"), "Travel, environment, rest, and downtime"),
+        ("spellcasting", "Spellcasting", ("Spellcasting", "What Is a Spell?", "Cantrips", "Rituals", "Casting a Spell", "Spell Level", "Known and Prepared Spells", "Spell Slots", "Casting in Armor", "The Schools of Magic"), "Spellcasting rules. Not spell effects"),
+        ("spell_lists", "Spell Lists", ("Bard Spells", "Cleric Spells", "Druid Spells", "Paladin Spells", "Ranger Spells", "Sorcerer Spells", "Warlock Spells", "Wizard Spells"), "Class spell lists"),
+        ("traps", "Traps", ("Traps", "Trap Effects", "Collapsing Roof", "Falling Net", "Pits", "Poison Darts", "Poison Needle", "Fire-Breathing Statue", "Rolling Sphere", "Sphere of Annihilation"), "Trap rules and the sample traps"),
+        ("diseases", "Diseases", ("Diseases", "Sample Diseases", "Cackle Fever", "Sewer Plague", "Sight Rot"), "Disease rules and the sample diseases"),
+        ("madness", "Madness", ("Madness", "Going Mad", "Madness Effects", "Short-Term Madness", "Long-Term Madness", "Indefinite Madness", "Curing Madness"), "Madness rules and the madness tables"),
+        ("objects", "Objects", ("Objects", "Statistics for Objects", "Object Armor Class", "Object Hit Points", "Huge and Gargantuan Object", "Large object", "Medium object", "Small object", "Tiny object"), "Object statistics"),
+        ("poisons", "Poisons", ("Poisons", "Sample Poisons", "Assassin's Blood", "Burnt Othur Fumes", "Crawler Mucus", "Drow Poison", "Essence of Ether", "Malice", "Midnight Tears", "Oil of Taggit", "Pale Tincture", "Purple Worm Poison", "Serpent Venom", "Torpor", "Truth Serum", "Wyvern Poison"), "Poison types and the sample poisons"),
+        ("pantheons", "Fantasy-Historical Pantheons", ("The Celtic Pantheon", "The Greek Pantheon", "The Egyptian Pantheon", "The Norse Pantheon"), "Appendix PH-B"),
+        ("planes", "Planes of Existence", ("The Material Plane", "The Transitive Planes", "Beyond the Material"), "Appendix PH-C"),
+        ("sentient_items", "Magic Items", ("Sentient Magic Items", "Creating Sentient Magic Items", "Abilities", "Communication", "Senses", "Alignment", "Purpose", "Conflict"), "Sentient magic item rules"),
+    )
+    domains: dict[str, dict] = {}
+    for domain_id, chapter_name, headings, heuristic in specs:
+        start = next(int(chapter["pdf_page"]) for chapter in chapters if chapter["name"] == chapter_name)
+        end = _chapter_end(chapters, chapter_name, last_page)
+        if domain_id == "sentient_items":
+            start, end = 251, 252
+        entries = extract_prose(pages, domain_id, start, end, headings)
+        payload = _envelope(domain_id, "entries", entries, [heuristic, f"PDF pages {start}-{end}"])
+        payload["pdf_pages"] = [start, end]
+        domains[domain_id] = payload
+    return domains
+
+
 def build_artifacts(pdf_path: Path | None = None) -> dict[str, dict]:
     pages = load_pages(pdf_path or PDF_PATH)
-    sections = find_sections(pages)
+    sections = chapter_index(pages)
+    prose = _prose_domains(pages, sections)
     spells = extract_spells(pages)
     equipment = extract_equipment(pages)
     races = extract_races(pages)
@@ -767,8 +799,11 @@ def build_artifacts(pdf_path: Path | None = None) -> dict[str, dict]:
     magic_items = extract_magic_items(pages)
     skills = extract_skills(pages)
     combat = extract_combat(pages)
-    return {
+    artifacts: dict[str, object] = {
         "sections_found": sections,
+    }
+    artifacts.update(prose)
+    artifacts.update({
         "page_count": len(pages),
         "spells": _envelope(
             "spells",
@@ -818,7 +853,8 @@ def build_artifacts(pdf_path: Path | None = None) -> dict[str, dict]:
             combat,
             ["Named combat headings on their own line, body until the next heading"],
         ),
-    }
+    })
+    return artifacts
 
 
 def main() -> None:
@@ -833,6 +869,20 @@ def main() -> None:
         "magic_items": "srd51_magic_items.json",
         "skills": "srd51_skills.json",
         "combat": "srd51_combat.json",
+        "character_creation": "srd51_character_creation.json",
+        "feats": "srd51_feats.json",
+        "ability_scores": "srd51_ability_scores.json",
+        "adventuring": "srd51_adventuring.json",
+        "spellcasting": "srd51_spellcasting.json",
+        "spell_lists": "srd51_spell_lists.json",
+        "traps": "srd51_traps.json",
+        "diseases": "srd51_diseases.json",
+        "madness": "srd51_madness.json",
+        "objects": "srd51_objects.json",
+        "poisons": "srd51_poisons.json",
+        "pantheons": "srd51_pantheons.json",
+        "planes": "srd51_planes.json",
+        "sentient_items": "srd51_sentient_items.json",
     }
     extracted = []
     for key, filename in files.items():

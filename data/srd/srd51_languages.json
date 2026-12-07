@@ -1,0 +1,156 @@
+{
+  "source_pdf": "SRD_CC_v5.1.pdf",
+  "source_note": "Creative Commons SRD 5.1. Structured entries from pypdf text. Gitignored PDF; CI checks this JSON. Not a page dump.",
+  "extractor": "scripts/extract_srd51_bible.py",
+  "domain": "languages",
+  "entry_count": 16,
+  "heuristics": [
+    "Standard and exotic language rows: name, typical speakers, script"
+  ],
+  "entries": {
+    "abyssal": {
+      "name": "Abyssal",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Demons",
+      "script": "Infernal",
+      "group": "exotic"
+    },
+    "celestial": {
+      "name": "Celestial",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Celestials",
+      "script": "Celestial",
+      "group": "exotic"
+    },
+    "common": {
+      "name": "Common",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Humans",
+      "script": "Common",
+      "group": "standard"
+    },
+    "deep speech": {
+      "name": "Deep Speech",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Aboleths, cloakers",
+      "script": "—",
+      "group": "exotic"
+    },
+    "draconic": {
+      "name": "Draconic",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Dragons, dragonborn",
+      "script": "Draconic",
+      "group": "exotic"
+    },
+    "dwarvish": {
+      "name": "Dwarvish",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Dwarves",
+      "script": "Dwarvish",
+      "group": "standard"
+    },
+    "elvish": {
+      "name": "Elvish",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Elves",
+      "script": "Elvish",
+      "group": "standard"
+    },
+    "giant": {
+      "name": "Giant",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Ogres, giants",
+      "script": "Dwarvish",
+      "group": "standard"
+    },
+    "gnomish": {
+      "name": "Gnomish",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Gnomes",
+      "script": "Dwarvish",
+      "group": "standard"
+    },
+    "goblin": {
+      "name": "Goblin",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Goblinoids",
+      "script": "Dwarvish",
+      "group": "standard"
+    },
+    "halfling": {
+      "name": "Halfling",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Halflings",
+      "script": "Common",
+      "group": "standard"
+    },
+    "infernal": {
+      "name": "Infernal",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Devils",
+      "script": "Infernal",
+      "group": "exotic"
+    },
+    "orc": {
+      "name": "Orc",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Orcs",
+      "script": "Dwarvish",
+      "group": "standard"
+    },
+    "primordial": {
+      "name": "Primordial",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Elementals",
+      "script": "Dwarvish",
+      "group": "exotic"
+    },
+    "sylvan": {
+      "name": "Sylvan",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Fey creatures",
+      "script": "Elvish",
+      "group": "exotic"
+    },
+    "undercommon": {
+      "name": "Undercommon",
+      "section": "languages",
+      "pdf_page": 59,
+      "body": "",
+      "typical_speakers": "Underworld traders",
+      "script": "Elvish",
+      "group": "exotic"
+    }
+  }
+}
