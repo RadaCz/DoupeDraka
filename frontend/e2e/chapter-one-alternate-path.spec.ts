@@ -130,6 +130,8 @@ test('UI alternate: help bandit + abandon captive through chapter_one_complete',
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.level).toBeGreaterThanOrEqual(3);
     expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
+    // Abandon's DC+2 lands as a post-choice guilt tremor during later vault explores.
+    expect(state.quest_flags?.vault_guilt_stones_triggered).toBe(true);
 
     await recoverAtSafeHubViaUi(page, request, token, characterId!);
     token = await defeatBellWardenViaUiOnly(page, request, token, characterId!, initData);

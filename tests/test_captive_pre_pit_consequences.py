@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from app.director.scene_package import build_scene_package
+from app.engine.combat_effects import VAULT_GUILT_HAZARD_FLAG, VAULT_HAZARD_FLAG
 from app.engine.location_atmosphere import location_arrival_atmosphere
 from app.engine.service import GameEngine
 
@@ -106,3 +107,21 @@ def test_captive_flags_survive_reload_projection():
     assert ("chalk" in freed_blob) != ("chalk" in abandoned_blob) or (
         "scribe" in freed_blob and "prisoner you left" not in freed_blob
     )
+
+
+def test_abandon_guilt_tremor_applies_dc_bonus_after_first_stones():
+    """First stones surface the captive; abandon's DC+2 must land on a later explore."""
+    game, hero = _vault_ready(**{VAULT_HAZARD_FLAG: True, "mc_abandoned_prisoner": True})
+    result, _ = game.resolve_action(hero, "search the vault", None)
+    assert result.state_changed
+    assert hero.quest_flags.get(VAULT_GUILT_HAZARD_FLAG)
+    joined = " ".join(result.events)
+    assert "Guilt for the chained prisoner" in joined
+    assert "save DC increased" in joined
+    save = (result.save_facts or {}).get("save") or {}
+    assert int(save.get("dc") or 0) == 15  # base 13 + abandon bonus 2
+    assert (result.save_facts or {}).get("hazard_id") == "vault_guilt_stones"
+    assert (result.save_facts or {}).get("dc_bonus") == 2
+    # One-shot: a second search must not re-fire the guilt tremor.
+    again, _ = game.resolve_action(hero, "search the vault", None)
+    assert "Guilt for the chained prisoner" not in " ".join(again.events)

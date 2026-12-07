@@ -122,6 +122,9 @@ ENEMY_SAVE_ABILITIES: dict[str, EnemySaveAbility] = {
 ONCE_PER_COMBAT_SAVE_IDS = frozenset({"kobold_caustic_spittle"})
 
 VAULT_HAZARD_FLAG = "vault_falling_stones_triggered"
+# Second vault tremor after abandoning the captive — the DC+2 promise that cannot
+# attach to the first stones (those must fire before the moral chips appear).
+VAULT_GUILT_HAZARD_FLAG = "vault_guilt_stones_triggered"
 
 
 def _apply_damage_multiplier(base: int, mode: str) -> int:
@@ -185,6 +188,32 @@ def resolve_save_effect(
     return result, damage, events
 
 
+def _vault_explore_verb(action: str) -> bool:
+    lowered = action.casefold()
+    return any(word in lowered for word in ("explore", "look", "search", "investigate", "scout"))
+
+
+def _with_vault_dc_bonus(definition: SaveEffectDefinition, dc_bonus: int) -> SaveEffectDefinition:
+    if dc_bonus <= 0:
+        return definition
+    return SaveEffectDefinition(
+        ability=definition.ability,
+        dc=definition.dc + dc_bonus,
+        damage_dice=definition.damage_dice,
+        damage_bonus=definition.damage_bonus,
+        on_fail=definition.on_fail,
+        on_success=definition.on_success,
+        source=definition.source,
+        source_id=definition.source_id,
+        context_en=definition.context_en,
+        outcome_success_en=definition.outcome_success_en,
+        outcome_fail_en=definition.outcome_fail_en,
+        on_fail_condition=definition.on_fail_condition,
+        save_tags=definition.save_tags,
+        damage_type=definition.damage_type,
+    )
+
+
 def try_vault_hazard(
     engine: "GameEngine",
     character: CharacterState,
@@ -192,42 +221,64 @@ def try_vault_hazard(
 ) -> tuple[list[str], dict] | None:
     if character.location != "The Vault of Echoes":
         return None
-    if character.quest_flags.get(VAULT_HAZARD_FLAG):
+    if not _vault_explore_verb(action):
         return None
-    lowered = action.casefold()
-    if not any(word in lowered for word in ("explore", "look", "search", "investigate", "scout")):
-        return None
-    character.quest_flags[VAULT_HAZARD_FLAG] = True
-    definition = LOCATION_HAZARDS["The Vault of Echoes"]
-    from .chapter_one_prep import vault_hazard_dc_bonus
 
-    dc_bonus = vault_hazard_dc_bonus(character.quest_flags)
-    if dc_bonus:
-        definition = SaveEffectDefinition(
-            ability=definition.ability,
-            dc=definition.dc + dc_bonus,
-            damage_dice=definition.damage_dice,
-            damage_bonus=definition.damage_bonus,
-            on_fail=definition.on_fail,
-            on_success=definition.on_success,
-            source=definition.source,
-            source_id=definition.source_id,
-            context_en=definition.context_en,
-            outcome_success_en=definition.outcome_success_en,
-            outcome_fail_en=definition.outcome_fail_en,
-            on_fail_condition=definition.on_fail_condition,
-            save_tags=definition.save_tags,
-            damage_type=definition.damage_type,
+    from .chapter_one_prep import PRISONER_ABANDONED_FLAG, vault_hazard_dc_bonus
+
+    base = LOCATION_HAZARDS["The Vault of Echoes"]
+
+    # First falling stones — surfaces the captive moral; abandon bonus cannot apply yet.
+    if not character.quest_flags.get(VAULT_HAZARD_FLAG):
+        character.quest_flags[VAULT_HAZARD_FLAG] = True
+        definition = _with_vault_dc_bonus(base, vault_hazard_dc_bonus(character.quest_flags))
+        result, damage, events = resolve_save_effect(engine, character, definition)
+        facts = {
+            "save": result.to_facts(),
+            "damage": damage,
+            "hazard_id": definition.source_id,
+        }
+        return events, facts
+
+    # After abandon: one guilt tremor so the promised DC+2 actually lands in play.
+    if (
+        character.quest_flags.get(PRISONER_ABANDONED_FLAG)
+        and not character.quest_flags.get(VAULT_GUILT_HAZARD_FLAG)
+    ):
+        character.quest_flags[VAULT_GUILT_HAZARD_FLAG] = True
+        dc_bonus = vault_hazard_dc_bonus(character.quest_flags)
+        guilt = SaveEffectDefinition(
+            ability=base.ability,
+            dc=base.dc + dc_bonus,
+            damage_dice=base.damage_dice,
+            damage_bonus=base.damage_bonus,
+            on_fail=base.on_fail,
+            on_success=base.on_success,
+            source=base.source,
+            source_id="vault_guilt_stones",
+            context_en=(
+                "The chains behind you answer — more stone breaks free, sharper for the guilt."
+            ),
+            outcome_success_en="You scramble clear as the answering rubble smashes the floor.",
+            outcome_fail_en="Guilt-timed stone catches you before you can move.",
+            on_fail_condition=base.on_fail_condition,
+            save_tags=base.save_tags,
+            damage_type=base.damage_type,
         )
-    result, damage, events = resolve_save_effect(engine, character, definition)
-    if dc_bonus:
-        events.insert(0, "Guilt for the chained prisoner makes the vault feel sharper — save DC increased.")
-    facts = {
-        "save": result.to_facts(),
-        "damage": damage,
-        "hazard_id": definition.source_id,
-    }
-    return events, facts
+        result, damage, events = resolve_save_effect(engine, character, guilt)
+        events.insert(
+            0,
+            "Guilt for the chained prisoner makes the vault feel sharper — save DC increased.",
+        )
+        facts = {
+            "save": result.to_facts(),
+            "damage": damage,
+            "hazard_id": guilt.source_id,
+            "dc_bonus": dc_bonus,
+        }
+        return events, facts
+
+    return None
 
 
 def has_ability_drain(character: CharacterState) -> bool:

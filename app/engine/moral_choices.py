@@ -144,7 +144,8 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
         decline_flag="mc_abandoned_prisoner",
         decline_message=(
             "You move on. The figure watches you go, saying nothing."
-            " Guilt settles into the stone — vault falling-stone hazards will be harder to resist (Wisdom DC +2)."
+            " Guilt settles into the stone — the next vault falling-stone hazard will be harder "
+            "to resist (Dexterity DC +2)."
         ),
     ),
 )

@@ -365,7 +365,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                         resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
                         outcomes_summary=(
-                            "Optional refusal: vault falling-stone Wisdom saves become 2 harder (DC +2)."
+                            "Optional refusal: the next vault falling-stone Dexterity save is 2 harder (DC +2)."
                         ),
                     ),
                 ]

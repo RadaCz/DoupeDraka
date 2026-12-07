@@ -1291,6 +1291,33 @@ export async function abandonVaultCaptiveViaUi(
     }
   }
   await waitForQuestFlag(request, token, characterId, 'mc_abandoned_prisoner');
+
+  // Abandon's DC+2 lands on the *next* vault explore (guilt tremor), not the first stones.
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.vault_guilt_stones_triggered) {
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+    }
+    const survey = page.locator('.suggested-actions-row button').filter({
+      hasText: /Survey|Search|Prozkoum|Prohled/i,
+    });
+    if (await survey.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
+    } else {
+      await submitAdventureAction(page, 'search the vault');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+  }
+  expect(
+    state.quest_flags?.vault_guilt_stones_triggered,
+    `Abandon guilt tremor missing after post-choice vault search. ${bossLoopSnapshot(state, 0, 'vault')}`,
+  ).toBeTruthy();
 }
 
 /** After chapter victory: report to Caldus so path echoes land in the journal. */
