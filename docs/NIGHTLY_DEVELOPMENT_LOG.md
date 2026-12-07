@@ -1,3 +1,10 @@
+## 2026-12-07 — Reed imbues the shortsword she already wears
+
+- Five whites become one green. That green and the first shadow's spark residue together imbue a weapon she already carries. Five greens for a catalog weapon stay scarce. No encounter drops a green shard.
+- Reed searches the market junk and the crypt biers, then fails the relic check. The shadow rises at level 1. She kills it. The spark is one pinch. She takes off the leather, dismantles five spares, and leaves the shortsword on. She types the fuse, then "imbue the shortsword with magic weapon". Both the green and the residue are spent. Reload keeps the enchantment. The character sheet shows Attack bonus +1. Combat narrates the attack roll against AC and does not print that +1 on its own line. The Echo shard is not claimed.
+- Saying "attack the shadow" is still a level-2 gate. This shadow is the one the failed relic raises. `af2f84e`, `eb8fcb5`, and `bc4851e` CI are green. Sanctuary stays unmodeled.
+- Proof: `e2e/rogue-spark-imbue.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — The first shadow leaves spark residue
 
 - The first shadow leaves one spark residue. A later shadow, a bandit, and a goblin do not. It is not a green shard, and it is not the Echo shard.

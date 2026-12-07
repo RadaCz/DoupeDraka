@@ -65,4 +65,10 @@ export const E2E_TELEGRAM_ID = {
   rogueFiveWhiteFuse: 780_880_001,
   /** Controlled green-crafted longsword, then the player types the imbue. Name must stay Holt. */
   greenCraftedImbue: 780_890_001,
+  /**
+   * Human rogue Reed. This telegram id is the e2e dice identity whose crypt
+   * relic check fails and whose Attack / End turn loop kills that shadow.
+   * Name must stay Reed.
+   */
+  rogueSparkImbue: 780_900_001,
 } as const;
