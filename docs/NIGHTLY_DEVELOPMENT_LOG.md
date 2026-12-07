@@ -1,3 +1,9 @@
+## 2026-12-07 — Reed's enchanted shortsword swings in combat
+
+- After the imbue she takes a short rest, then attacks the crypt skeleton. The attack line shows `(d20 +6, weapon +1)`. The skeleton can still win. Reload keeps Magic Weapon on the shortsword, and the character sheet still shows Attack bonus +1. The Echo shard is not claimed.
+- `1caae20` failed e2e visual only. The other jobs on that run passed. The job log is not public, and that commit does not change a screenshot. `5548918` was still running when this note was written. Sanctuary stays unmodeled.
+- Proof: `e2e/rogue-spark-imbue.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Overnight craft ladder, and the attack line shows weapon +1
 
 - The craft ladder a dedicated rogue can finish is reachable. Five whites become one green. That green and the first shadow's spark residue imbue a weapon she already wears. Five greens for a catalog weapon stay scarce. No encounter drops a green shard. The Echo shard stays a different item.

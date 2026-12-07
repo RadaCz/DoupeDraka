@@ -3,8 +3,9 @@
  * kills the shadow the failed crypt relic raises, and imbues the shortsword
  * she is wearing. The residue and the green are both spent. Reload keeps the
  * enchantment. The character sheet shows Attack bonus +1, which is Magic Weapon
- * on that shortsword. The shadow fight is before the imbue, so its attack
- * line shows the d20 modifier without weapon +1. A later swing adds weapon +1.
+ * on that shortsword. She short-rests, then swings at the crypt skeleton.
+ * That attack line shows the d20 modifier and weapon +1. The skeleton
+ * still wins the fight. Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
  * This telegram id is the e2e dice identity for that relic failure and that
@@ -173,6 +174,22 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
   expect(shortsword(state)?.attack_bonus).toBe(1);
   expect(shortsword(state)?.crafted_from_green).toBeFalsy();
+
+  await submitAdventureAction(page, 'take a short rest');
+  await expect(journal).toContainText(/short rest and recover/i);
+  await submitAdventureAction(page, 'attack the skeleton');
+  await resolveOpenCombatViaUi(page, request, token, characterId!);
+  await dismissTurnMomentIfPresent(page);
+  const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+  if (await revive.isVisible().catch(() => false)) {
+    await revive.click();
+  }
+  await dismissTurnMomentIfPresent(page);
+  await expect(journal).toContainText(/\(d20 \+6, weapon \+1\)/i);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.in_combat).toBeFalsy();
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  expect(countItem(state.inventory, 'Echo shard')).toBe(0);
 
   await page.reload();
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
