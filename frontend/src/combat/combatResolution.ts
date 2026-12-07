@@ -171,6 +171,14 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'hit',
       });
     }
+    const dueling = typeof beat.dueling_bonus === 'number' ? beat.dueling_bonus : 0;
+    if (dueling > 0 && beat.actor !== 'enemy') {
+      chips.push({
+        id: `${kind}-dueling`,
+        label: locale === 'cs' ? `Souboj (+${dueling} poškození)` : `Dueling (+${dueling} damage)`,
+        tone: 'hit',
+      });
+    }
     const enemy = beat.enemy;
     if (enemy?.name) {
       const foe = displayCreature(enemy.name, locale);

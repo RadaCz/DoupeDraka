@@ -6,13 +6,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 Stages A–C coded on this tip. **Human playtest** (2–3 non-devs, unguided) is the remaining foundation gate before calling the product done. Phases 2–5 queued. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. **Strict mercy→social proof accepted** (green-hand Intimidation DC 12 → evidence, no captain fight). Next: deepen existing-chapter adventure (not Market/Nib lead, no new rooms). Human playtest parallel. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | This commit — Phase 1 primary Mini App journey: Rogue Reed crafts via gameplay, uses Magic Weapon in combat, frees the captive, defeats the Bell Warden under the existing level gate, engine `chapter_one_complete`, Caldus report matches captive mercy, reload keeps craft + flags. Local Playwright on `frontend/e2e/rogue-spark-imbue.spec.ts` passed. **CI on this SHA is not claimed green.** |
-| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed in code; playtest + Phases 2–5 next. |
-| **`main`** | `3f02acc` — one authorized fast-forward to the Aid tip. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `9756f7a` — CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. Tips after that are **not** marked green here. |
-| **In progress** | Owner human playtest of Chapter One. Coding lead shifts to **Phase 2** (distinct class styles on the same chapter) only after playtest notes, or to CI repair if this tip goes red. Sanctuary stays unstaged. |
+| **Branch tip** | `fe53d1c` — strict mercy→green-hand→social DC12 evidence proof (no captain fight). Sanctuary unstaged. |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — alternate Ch1 + strict social leverage proof. |
+| **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
+| **Last verified green** | `fe53d1c` — [CI #47914063546](https://github.com/RadaCz/DoupeDraka/actions/runs/47914063546) (success). |
+| **In progress** | Mercy→social causal proof accepted. Next CPE cut on existing chapter (replay/combat feel) — not more checkbox journeys. Sanctuary unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
@@ -28,6 +28,16 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 ## Where the chapter stands
 
-**Phase 1 Stages A–C (coded):** one primary path in `frontend/e2e/rogue-spark-imbue.spec.ts` — create Rogue → gameplay craft → combat +1 → spine → free captive → Warden → `chapter_one_complete` → Caldus report → reload. Supporting specs (`chapter-one-complete-ui`, Alpha) stay. Combat UI helper now Hide/Sneak Attack + Uncanny Dodge for Rogue (shared layer, not five local patches).
+**Phase 1 Stages A–C (coded, closed):** one primary path in `frontend/e2e/rogue-spark-imbue.spec.ts` — create Rogue → gameplay craft → combat +1 → spine → free captive → Warden → `chapter_one_complete` → Caldus report → reload. Supporting specs (`chapter-one-complete-ui`, Alpha) stay.
 
-**Next:** human playtest → Phase 2 class styles → Phase 3 Open Intent depth → Phase 4 combat feel → Phase 5 fantasy presentation.
+**Phase 2 (shipped):** Fighter (`fighter-dueling-finish.spec.ts`), Cleric (`cleric-channel-finish.spec.ts`), Wizard (`wizard-cantrip-finish.spec.ts`) Vertical Finish on the Chapter One spine.
+
+**Phase 3A (accepted on `c18db15`):** Bandit Camp multi-approach free text → authoritative skill check → evidence → visible Caldus reaction → reload. Class features passthrough to GameEngine (Second Wind mid-fight). Critical `chapter-one-complete-ui` green.
+
+**Alternate Chapter One playthrough (accepted on `8154993`):** Second finishable spine vs primary refuse/free.
+
+**Strict mercy→social proof (accepted on `fe53d1c` / [CI #47914063546](https://github.com/RadaCz/DoupeDraka/actions/runs/47914063546)):** help → runner `green_hand_lore` → one Intimidation check → resolution beat `challenge_id=bandit_camp_social`, `success=true`, `dc=12` → evidence. No captain combat. Engine: social success keeps `challenge_id` (no stealth overwrite). Sample roll: Intimidation total=19 vs DC 12.
+
+World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
+
+**Playtest (parallel):** 2–3 non-devs, unguided. Notes feed clarity/difficulty/fun fixes. WebView/Railway remain the invite gate.

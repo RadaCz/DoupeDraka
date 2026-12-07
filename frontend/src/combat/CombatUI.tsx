@@ -448,7 +448,6 @@ export function CombatActionDeck({
   onAction: (action: string) => void;
 }) {
   const { t, locale } = useI18n();
-  const [lastSent, setLastSent] = useState('');
   const [pendingId, setPendingId] = useState('');
   const [openPanel, setOpenPanel] = useState<'abilities' | 'items' | null>(null);
   const defaultTarget = character.combatant?.name ?? '';
@@ -461,10 +460,7 @@ export function CombatActionDeck({
   const economy = readCombatEconomy(character);
 
   useEffect(() => {
-    if (!busy) {
-      setLastSent('');
-      setPendingId('');
-    }
+    if (!busy) setPendingId('');
   }, [busy]);
 
   useEffect(() => {
@@ -473,8 +469,6 @@ export function CombatActionDeck({
 
   const fire = (action: string, actionId: string) => {
     if (busy || !action.trim()) return;
-    if (lastSent === action) return;
-    setLastSent(action);
     setPendingId(actionId);
     onAction(action);
   };

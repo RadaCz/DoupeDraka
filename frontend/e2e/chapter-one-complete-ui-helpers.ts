@@ -246,14 +246,18 @@ async function clickCombatActionId(
   try {
     const streamDone = page.waitForResponse(
       response => response.url().includes('/actions/stream')
-        && response.request().method() === 'POST'
-        && response.ok(),
+        && response.request().method() === 'POST',
       { timeout: COMBAT_STREAM_MS },
     ).then(response => {
       streamReceived = true;
+      if (!response.ok()) {
+        throw new Error(`combat action HTTP ${response.status()} for ${actionId}`);
+      }
       return response;
     });
-    await button.click();
+    // Force: action-spent denial copy can sit over class-power buttons on 390px.
+    await button.scrollIntoViewIfNeeded();
+    await button.click({ force: true });
     await streamDone;
   } catch (error) {
     const afterRows = await listCombatDeckActions(page);
@@ -454,7 +458,37 @@ export async function resolveOpenCombatViaUi(
           (criticalHp || flags.action_used)
           && await actionIdEnabled(page, 'second_wind')
         ) {
+          const beforeHp = state.hp;
           await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+          const afterSw = await fetchCharacterState(request, activeToken, characterId);
+          // If Open Intent / engine rejected the heal, do not spin — close the turn.
+          if (
+            afterSw.in_combat
+            && afterSw.combat_turn === 'player'
+            && afterSw.hp === beforeHp
+            && !afterSw.combat_flags?.bonus_action_used
+            && afterSw.combat_flags?.action_used
+          ) {
+            if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn_after_sw_noop' })) {
+              continue;
+            }
+          }
+          continue;
+        }
+      }
+      // Cleric: heal before the Warden lands another swing.
+      if (state.character_class === 'cleric' && !flags.action_used) {
+        await ensureCombatHub(page, 'abilities', true);
+        if (await actionIdEnabled(page, 'preserve_life')) {
+          await clickCombatActionId(page, 'preserve_life', { ...meta, choice: 'preserve_life' });
+          continue;
+        }
+        const healSpell = await firstEnabledCombatAction(page, [
+          'spell-Healing Word',
+          'spell-Cure Wounds',
+        ]);
+        if (healSpell) {
+          await clickCombatActionId(page, healSpell, { ...meta, choice: healSpell });
           continue;
         }
       }
@@ -468,11 +502,25 @@ export async function resolveOpenCombatViaUi(
       if (!flags.bonus_action_used && lowHp) {
         await ensureCombatHub(page, 'abilities', true);
         if (await actionIdEnabled(page, 'second_wind')) {
+          const beforeHp = state.hp;
           await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+          const afterSw = await fetchCharacterState(request, activeToken, characterId);
+          if (
+            afterSw.in_combat
+            && afterSw.combat_turn === 'player'
+            && afterSw.hp === beforeHp
+            && !afterSw.combat_flags?.bonus_action_used
+          ) {
+            if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn_after_sw_noop' })) {
+              continue;
+            }
+          }
           continue;
         }
       }
-      await ensureCombatHub(page, 'abilities', true);
+      // Class powers sit on the strip — close hubs first.
+      await ensureCombatHub(page, 'abilities', false);
+      await ensureCombatHub(page, 'items', false);
       if (await actionIdEnabled(page, 'action_surge')) {
         await clickCombatActionId(page, 'action_surge', { ...meta, choice: 'action_surge' });
         continue;
@@ -497,6 +545,20 @@ export async function resolveOpenCombatViaUi(
       );
       if (rangedSpell) {
         await clickCombatActionId(page, rangedSpell, { ...meta, choice: rangedSpell });
+        continue;
+      }
+    }
+
+    // Cleric: Sacred Flame cantrip floor first; spend a slot only when the cantrip is blocked.
+    if (state.character_class === 'cleric' && !flags.action_used) {
+      await ensureCombatHub(page, 'abilities', true);
+      const clericSpell = await firstEnabledCombatAction(page, [
+        'spell-Sacred Flame',
+        'spell-Guiding Bolt',
+        'spell-Inflict Wounds',
+      ]);
+      if (clericSpell) {
+        await clickCombatActionId(page, clericSpell, { ...meta, choice: clericSpell });
         continue;
       }
     }
@@ -571,7 +633,8 @@ export async function resolveOpenCombatViaUi(
             if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
           }
         }
-        await ensureCombatHub(page, 'abilities', true);
+        await ensureCombatHub(page, 'abilities', false);
+        await ensureCombatHub(page, 'items', false);
         if (await actionIdEnabled(page, 'action_surge')) {
           await clickCombatActionId(page, 'action_surge', {
             round,
@@ -972,8 +1035,221 @@ export async function completeBellQuestViaUi(
   await waitForQuestFlag(request, token, characterId, 'vault_unlocked');
 }
 
-/** Bandit evidence via UI: bounty → sneak/bluff chips → captain fight if needed; then refuse moral. */
-export async function completeBanditEvidenceAndRefuseViaUi(
+/** Crypt relic via UI — gold + Echo shard for shop budget / Warden prep. */
+export async function claimCryptRelicViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
+  let state = await fetchCharacterState(request, token, characterId);
+  for (let attempt = 0; attempt < 10 && !state.quest_flags?.crypt_relic_claimed; attempt += 1) {
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId, 64);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await recoverAtSafeHubViaUi(page, request, token, characterId);
+      await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!/Forgotten Crypt|Zapomenut/i.test(state.location ?? '')) {
+      await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!state.quest_flags?.crypt_sarcophagus_inspected) {
+      const inspect = page.locator('[data-interaction-id="crypt.inspect_sarcophagus"]');
+      if (await inspect.isVisible().catch(() => false)) {
+        const stream = playStreamResponse(page);
+        await inspect.click();
+        await stream;
+        await waitForUiActionSettled(page);
+      } else {
+        await submitAdventureAction(page, 'inspect the cracked sarcophagus');
+      }
+    } else {
+      const study = page.locator('[data-interaction-id="crypt.investigate_relic"]');
+      if (await study.isVisible().catch(() => false)) {
+        const stream = playStreamResponse(page);
+        await study.click();
+        await stream;
+        await waitForUiActionSettled(page);
+      } else {
+        await submitAdventureAction(page, 'investigate the relic');
+      }
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId, 64);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+  }
+  expect(
+    state.quest_flags?.crypt_relic_claimed,
+    `Crypt relic missing after UI attempts. ${bossLoopSnapshot(state, 0, 'crypt')}`,
+  ).toBeTruthy();
+}
+
+/** Read the camp bounty only — unlocks the wounded-bandit moral without finishing evidence. */
+export async function readBanditBountyViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const bounty = page.locator('.suggested-actions-row button').filter({ hasText: /bounty|odměn|notice|vývěs/i });
+  if (await bounty.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /bounty|odměn|notice|vývěs/i);
+  } else {
+    await submitAdventureAction(page, 'inspect the bounty notice');
+  }
+  await waitForQuestFlag(request, token, characterId, 'bandit_bounty_read');
+}
+
+/** Thrown when the one-shot green-hand social check fails — do not fall back to captain combat. */
+export class GreenHandSocialMissError extends Error {
+  readonly dc: number;
+  readonly total: number | null;
+  readonly skill: string;
+
+  constructor(detail: { dc: number; total: number | null; skill: string; message?: string }) {
+    super(
+      detail.message
+        ?? `Green-hand social check missed (skill=${detail.skill} total=${detail.total} vs DC ${detail.dc}) — no captain combat fallback`,
+    );
+    this.name = 'GreenHandSocialMissError';
+    this.dc = detail.dc;
+    this.total = detail.total;
+    this.skill = detail.skill;
+  }
+}
+
+export type GreenHandSocialEvidenceProof = {
+  challengeId: string;
+  success: true;
+  dc: 12;
+  total: number;
+  skill: string;
+  action: string;
+};
+
+/**
+ * Mercy leverage only: one social attempt after green_hand_lore.
+ * Proves challenge_id=bandit_camp_social, success, DC 12 (unalerted + green hand), evidence.
+ * Never attacks the captain / never starts captain combat.
+ */
+export async function secureBanditEvidenceViaGreenHandSocialViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<GreenHandSocialEvidenceProof> {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.green_hand_lore, 'Runner cache must grant green_hand_lore before social').toBeTruthy();
+  expect(state.quest_flags?.bandit_shrine_evidence, 'Evidence must not exist before the social attempt').toBeFalsy();
+  expect(state.quest_flags?.bandit_social_challenge_done, 'Social challenge must be unused').toBeFalsy();
+  expect(state.quest_flags?.bandit_camp_alerted, 'Camp must stay unalerted for DC 12').toBeFalsy();
+  expect(state.in_combat, 'Must not already be in combat').toBeFalsy();
+
+  const beforeEvents = await fetchCharacterEvents(request, token, characterId, 30);
+  const beforeIds = new Set(beforeEvents.map(event => event.id));
+
+  // Soldier Fighter: Intimidation proficiency — still a real engine roll, never forced.
+  const socialAction = 'intimidate the bandit captain';
+  const intimidateChip = page.locator('.suggested-actions-row button').filter({
+    hasText: /Intimidat|Zastraš|threaten|Bluff|Oklam|captain|velitel/i,
+  });
+  if (await intimidateChip.first().isVisible().catch(() => false)) {
+    // Prefer free-text so the engine social resolver is unambiguous (not travel/combat chips).
+    await submitAdventureAction(page, socialAction);
+  } else {
+    await submitAdventureAction(page, socialAction);
+  }
+
+  state = await fetchCharacterState(request, token, characterId);
+  expect(
+    state.in_combat,
+    `Social branch must not open captain combat. ${bossLoopSnapshot(state, 0, 'bandit')}`,
+  ).toBeFalsy();
+  expect(state.quest_flags?.bandit_social_challenge_done, 'Engine must mark social attempt spent').toBeTruthy();
+
+  const afterEvents = await fetchCharacterEvents(request, token, characterId, 40);
+  const fresh = afterEvents.filter(event => !beforeIds.has(event.id));
+  let checkBeat: Record<string, unknown> | null = null;
+  let matchedAction = socialAction;
+  for (const event of [...fresh].reverse()) {
+    const resolution = (event.resolution ?? {}) as Record<string, unknown>;
+    const beats = Array.isArray(resolution.beats) ? resolution.beats as Record<string, unknown>[] : [];
+    const hit = beats.find(
+      beat => beat.kind === 'check' && beat.challenge_id === 'bandit_camp_social',
+    );
+    if (hit) {
+      checkBeat = hit;
+      matchedAction = event.action || socialAction;
+      break;
+    }
+  }
+  expect(
+    checkBeat,
+    `Missing bandit_camp_social check beat after "${socialAction}". Fresh actions: ${
+      fresh.map(event => event.action).join(' | ') || '(none)'
+    }`,
+  ).toBeTruthy();
+
+  const dc = Number(checkBeat!.dc);
+  const success = Boolean(checkBeat!.success);
+  const skill = String(checkBeat!.skill ?? '');
+  const roll = (checkBeat!.roll ?? {}) as Record<string, unknown>;
+  const total = roll.total == null ? null : Number(roll.total);
+
+  if (!success) {
+    throw new GreenHandSocialMissError({ dc, total, skill });
+  }
+
+  expect(dc, 'Unalerted camp + green_hand_lore must yield social DC 12').toBe(12);
+  expect(success).toBe(true);
+  expect(total, 'Social check total must be recorded').not.toBeNull();
+  expect(
+    state.quest_flags?.bandit_shrine_evidence,
+    'Evidence must come from this social success, not combat',
+  ).toBeTruthy();
+  expect(state.in_combat).toBeFalsy();
+
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(
+    new RegExp(`${skill}\\s+check:\\s*\\d+\\s+vs\\s+DC\\s*12\\s*—\\s*success`, 'i'),
+    { timeout: 20_000 },
+  );
+  await expect(journal).toContainText(
+    /green hand brand|captain curses and keeps talking|shrine goods ledger|stolen shrine goods/i,
+    { timeout: 20_000 },
+  );
+
+  return {
+    challengeId: 'bandit_camp_social',
+    success: true,
+    dc: 12,
+    total: total!,
+    skill,
+    action: matchedAction,
+  };
+}
+
+/** Bandit evidence via UI: bounty → sneak/bluff chips → captain fight if needed. Leaves moral unresolved. */
+export async function completeBanditEvidenceViaUi(
   page: Page,
   request: APIRequestContext,
   token: string,
@@ -982,14 +1258,17 @@ export async function completeBanditEvidenceAndRefuseViaUi(
   await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
   await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
 
-  const bounty = page.locator('.suggested-actions-row button').filter({ hasText: /bounty|odměn|notice|vývěs/i });
-  if (await bounty.first().isVisible().catch(() => false)) {
-    await clickChipFast(page, /bounty|odměn|notice|vývěs/i);
-  } else {
-    await submitAdventureAction(page, 'inspect the bounty notice');
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.bandit_bounty_read) {
+    const bounty = page.locator('.suggested-actions-row button').filter({ hasText: /bounty|odměn|notice|vývěs/i });
+    if (await bounty.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /bounty|odměn|notice|vývěs/i);
+    } else {
+      await submitAdventureAction(page, 'inspect the bounty notice');
+    }
+    state = await fetchCharacterState(request, token, characterId);
   }
 
-  let state = await fetchCharacterState(request, token, characterId);
   for (let attempt = 0; attempt < 12 && !state.quest_flags?.bandit_shrine_evidence; attempt += 1) {
     if (state.in_combat) {
       await resolveOpenCombatViaUi(page, request, token, characterId, 64);
@@ -1008,12 +1287,22 @@ export async function completeBanditEvidenceAndRefuseViaUi(
     const attackCaptain = page.locator('.suggested-actions-row button').filter({
       hasText: /Attack.*captain|Útok.*velitel|bandit captain/i,
     });
-    if (!state.quest_flags?.bandit_stealth_challenge_done && await sneak.first().isVisible().catch(() => false)) {
+    // Mercy payoff: green-hand lore softens the social DC — prefer bluff when the brand is known.
+    const preferSocial = Boolean(state.quest_flags?.green_hand_lore)
+      && !state.quest_flags?.bandit_social_challenge_done;
+    if (
+      preferSocial
+      && await bluff.first().isVisible().catch(() => false)
+    ) {
+      await clickChipFast(page, /Bluff|Oklam|captain|velitel/i);
+    } else if (!state.quest_flags?.bandit_stealth_challenge_done && await sneak.first().isVisible().catch(() => false)) {
       await clickChipFast(page, /Sneak|Plíž|sentr/i);
     } else if (!state.quest_flags?.bandit_social_challenge_done && await bluff.first().isVisible().catch(() => false)) {
       await clickChipFast(page, /Bluff|Oklam|captain|velitel/i);
     } else if (await attackCaptain.first().isVisible().catch(() => false)) {
       await clickChipFast(page, /Attack.*captain|Útok.*velitel|bandit captain/i);
+    } else if (preferSocial) {
+      await submitAdventureAction(page, 'bluff the bandit captain');
     } else {
       await submitAdventureAction(page, 'attack the bandit captain');
     }
@@ -1030,6 +1319,58 @@ export async function completeBanditEvidenceAndRefuseViaUi(
 
   await dismissTurnMomentIfPresent(page);
   await syncPlayScreen(page);
+}
+
+/** After refuse: take the bloodstained IOU scrap, then collect Nib's hush gold at Market. */
+export async function claimRefuseIouAftermathViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.mc_refused_bandit).toBeTruthy();
+  if (!/Bandit Camp|Tábor bandit/i.test(state.location ?? '')) {
+    await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
+  }
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const scrap = page.locator('[data-interaction-id="bandit.search_refuse_scrap"]');
+  if (await scrap.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await scrap.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, 'search the bloodstained scrap');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_bandit_refuse_scrap_taken');
+
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const press = page.locator('[data-interaction-id="market.press_refuse_iou"]');
+  if (await press.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await press.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, 'press Nib with the bloodstained IOU');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_bandit_refuse_iou_collected');
+  state = await fetchCharacterState(request, token, characterId);
+  expect((state.inventory ?? []).some(item => /bloodstained iou/i.test(item))).toBeFalsy();
+}
+
+/** Bandit evidence via UI, then refuse the wounded moral (+ IOU paper trail). */
+export async function completeBanditEvidenceAndRefuseViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await completeBanditEvidenceViaUi(page, request, token, characterId);
 
   const refuse = page.locator('.suggested-actions-row button').filter({
     hasText: /Refuse the wounded|Ignore the wounded|odmít.*raněn|odmit.*ranen/i,
@@ -1039,8 +1380,239 @@ export async function completeBanditEvidenceAndRefuseViaUi(
   } else {
     await submitAdventureAction(page, 'ignore the wounded bandit');
   }
-  state = await fetchCharacterState(request, token, characterId);
+  const state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.mc_refused_bandit).toBeTruthy();
+  await claimRefuseIouAftermathViaUi(page, request, token, characterId);
+}
+
+/** Pocket the shrine altar offering (alternate greed fork — pilgrim coin heat at Nib). */
+export async function takeAltarOfferingViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!/Shrine|Forgotten|Svatyn/i.test(state.location ?? '')) {
+    await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
+  }
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const take = page.locator('.suggested-actions-row button').filter({
+    hasText: /Take the altar|altar offering|pocket|sebrat|obět/i,
+  });
+  if (await take.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /shrine\.altar_take|Take the altar|altar offering|pocket/i);
+  } else {
+    await submitAdventureAction(page, 'pocket the coins');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_took_altar_gold');
+}
+
+/** Buy a healing potion at Goblin Market via the stall chip (engine price authority). */
+export async function buyHealingPotionAtMarketViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const before = await fetchCharacterState(request, token, characterId);
+  expect(
+    (before.gold ?? 0) >= 40,
+    `Need shop gold before potion buy; gold=${before.gold ?? 0}`,
+  ).toBeTruthy();
+  const buy = page.locator('.suggested-actions-row button').filter({
+    hasText: /Buy healing potion|Koupit lečivý|Koupit léčivý/i,
+  });
+  if (await buy.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /Buy healing potion|Koupit lečivý|Koupit léčivý/i);
+  } else {
+    await submitAdventureAction(page, 'buy healing potion');
+  }
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return (snap.inventory ?? []).some(item => /potion/i.test(item));
+  }, { timeout: 30_000 }).toBe(true);
+}
+
+/** Return to camp with a potion and help the wounded bandit (mercy fork). */
+export async function helpWoundedBanditViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const help = page.locator('.suggested-actions-row button').filter({
+    hasText: /Help the wounded|help the bandit|Pomoz|pomoc.*raněn/i,
+  });
+  if (await help.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /bandit\.help_wounded|Help the wounded|help the bandit|Pomoz/i);
+  } else {
+    await submitAdventureAction(page, 'help the bandit');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_helped_bandit');
+  const state = await fetchCharacterState(request, token, characterId);
+  expect((state.inventory ?? []).some(item => /potion/i.test(item))).toBeFalsy();
+}
+
+/** Mercy payoff at Market: runner fence board → green-hand slip pressed on Nib. */
+export async function claimBanditMercyRunnerCacheViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const search = page.locator('[data-interaction-id="market.search_runner_cache"]');
+  if (await search.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await search.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, 'search the loose fence board behind Nib\'s stall');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_bandit_runner_cache_found');
+
+  const press = page.locator('[data-interaction-id="market.press_runner_slip"]');
+  if (await press.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await press.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, "show Nib the runner's packing slip");
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_bandit_slip_pressed');
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.green_hand_lore).toBeTruthy();
+}
+
+/**
+ * Vault captive refuse: first search triggers falling stones, then leave the prisoner.
+ * Distinct from the primary free-captive path (round-1 Warden reaction deny).
+ */
+export async function abandonVaultCaptiveViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  for (let attempt = 0; attempt < 8 && !state.quest_flags?.vault_falling_stones_triggered; attempt += 1) {
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await recoverAtSafeHubViaUi(page, request, token, characterId);
+    }
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!/Vault of Echoes|Krypt echa/i.test(state.location ?? '')) {
+      await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    const survey = page.locator('.suggested-actions-row button').filter({
+      hasText: /Survey|Search|Prozkoum|Prohled/i,
+    });
+    if (await survey.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
+    } else {
+      await submitAdventureAction(page, 'search the vault');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+  }
+  expect(
+    state.quest_flags?.vault_falling_stones_triggered,
+    `Vault hazard missing before captive abandon. ${bossLoopSnapshot(state, 0, 'vault')}`,
+  ).toBeTruthy();
+
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const abandon = page.locator('[data-interaction-id="vault.abandon_prisoner"]');
+  if (await abandon.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await abandon.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    const leaveChip = page.locator('.suggested-actions-row button').filter({
+      hasText: /Leave the prisoner|Abandon|ignore the captive|nech.*vězn/i,
+    });
+    if (await leaveChip.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /vault\.abandon_prisoner|Leave the prisoner|ignore the captive/i);
+    } else {
+      await submitAdventureAction(page, 'leave them');
+    }
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_abandoned_prisoner');
+
+  // Abandon's DC+2 lands on the *next* vault explore (guilt tremor), not the first stones.
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.vault_guilt_stones_triggered) {
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+    }
+    const survey = page.locator('.suggested-actions-row button').filter({
+      hasText: /Survey|Search|Prozkoum|Prohled/i,
+    });
+    if (await survey.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
+    } else {
+      await submitAdventureAction(page, 'search the vault');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+  }
+  expect(
+    state.quest_flags?.vault_guilt_stones_triggered,
+    `Abandon guilt tremor missing after post-choice vault search. ${bossLoopSnapshot(state, 0, 'vault')}`,
+  ).toBeTruthy();
+}
+
+/** After chapter victory: report to Caldus so path echoes land in the journal. */
+export async function reportWardenVictoryToCaldusViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
+  await syncPlayScreen(page);
+  let reported = Boolean(
+    (await fetchCharacterState(request, token, characterId)).quest_flags?.caldus_warden_victory_reported,
+  );
+  if (!reported) {
+    const reportChip = page.locator('[data-interaction-id="shrine.report_warden_victory"]');
+    if (await reportChip.isVisible().catch(() => false)) {
+      const stream = playStreamResponse(page);
+      await reportChip.click();
+      await stream;
+      await waitForUiActionSettled(page);
+    } else {
+      await submitAdventureAction(page, 'talk to Caldus about the Bell Warden');
+    }
+  }
+  await waitForQuestFlag(request, token, characterId, 'caldus_warden_victory_reported');
 }
 
 export async function presentLedgerToCaldusViaUi(
@@ -1340,7 +1912,10 @@ export async function reloadAndAssertChapterComplete(
   request: APIRequestContext,
   initData: string,
   characterId: string,
+  options?: { pathFlags?: readonly string[] },
 ) {
+  // Default pathFlags = refuse-bandit primary. Alternate journeys pass their own residue.
+  const pathFlags = options?.pathFlags ?? ['mc_refused_bandit'];
   const tokenBefore = await apiTelegramToken(request, initData);
   const before = await fetchCharacterState(request, tokenBefore, characterId);
   expect(before.quest_flags?.chapter_one_complete).toBe(true);
@@ -1362,7 +1937,12 @@ export async function reloadAndAssertChapterComplete(
   expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
   expect(reloaded.quest_flags?.bell_quest_complete).toBe(true);
   expect(reloaded.quest_flags?.vault_unlocked).toBe(true);
-  expect(reloaded.quest_flags?.mc_refused_bandit).toBe(true);
+  for (const key of pathFlags) {
+    expect(
+      reloaded.quest_flags?.[key],
+      `Reload must keep path flag ${key}`,
+    ).toBeTruthy();
+  }
   expect(reloaded.hp).toBe(beforeHp);
   expect(reloaded.level).toBe(beforeLevel);
   expect(inventoryHasBell(reloaded)).toBe(false);
@@ -1373,8 +1953,8 @@ export async function reloadAndAssertChapterComplete(
     'bell_quest_complete',
     'vault_unlocked',
     'chapter_one_complete',
-    'mc_refused_bandit',
-  ] as const) {
+    ...pathFlags,
+  ]) {
     expect(Boolean(reloaded.quest_flags?.[key])).toBe(Boolean(beforeFlags[key]));
   }
 

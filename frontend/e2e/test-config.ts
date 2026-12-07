@@ -55,6 +55,12 @@ export const E2E_TELEGRAM_ID = {
   rogueSneakAttackShadow: 780_840_006,
   /** Human fighter Second Wind vs the crypt shadow. Name must stay Bram. */
   fighterSecondWind: 780_830_003,
+  /**
+   * Phase 2 Fighter Vertical Finish primary. Human fighter Gareth:
+   * Dueling + Second Wind + Action Surge through `chapter_one_complete`.
+   * Name must stay Gareth.
+   */
+  fighterDuelingFinish: 781_060_001,
   /** Elf wizard who replaces Fire Bolt with Ray of Frost at creation. */
   wizardRayOfFrost: 780_850_001,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
@@ -100,4 +106,28 @@ export const E2E_TELEGRAM_ID = {
   wizardLight: 781_010_001,
   /** Human cleric who casts default Spare the Dying while standing. Name must stay Nia. */
   clericSpareDying: 781_020_001,
+  /**
+   * Phase 2 Cleric Vertical Finish primary. Human cleric Heloise:
+   * Channel Divinity Turn Undead + Sacred Flame through `chapter_one_complete`.
+   * Name must stay Heloise.
+   */
+  clericChannelFinish: 781_070_001,
+  /**
+   * Phase 2 Wizard Vertical Finish primary. Elf wizard Aldric:
+   * Fire Bolt cantrip floor through `chapter_one_complete`.
+   * Name must stay Aldric.
+   */
+  wizardCantripFinish: 781_080_001,
+  /**
+   * Phase 3A Bandit Open Intent primary. Halfling rogue Liora:
+   * free-text camp approaches → evidence → Caldus vault_briefed → reload.
+   * Name must stay Liora.
+   */
+  phase3aBanditOpenIntent: 781_090_001,
+  /**
+   * Alternate Chapter One playthrough. Human Soldier fighter Kara:
+   * altar → crypt → mercy → green-hand Intimidation (DC 12) → evidence → abandon → Caldus → reload.
+   * Name must stay Kara. Telegram id offsets by attempt*17 on social-miss restarts.
+   */
+  chapterOneAlternatePath: 781_100_001,
 } as const;

@@ -66,6 +66,8 @@ def test_lite_maps_bandit_open_intent(phrase, interaction_id):
     assert proposal.narrative_only is False
     assert "sneak past the bandit sentries" in proposal.normalized_action or (
         "bluff the bandit captain" in proposal.normalized_action
+        or "persuade the bandit captain" in proposal.normalized_action
+        or "intimidate the bandit captain" in proposal.normalized_action
     )
 
 

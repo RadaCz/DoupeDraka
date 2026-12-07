@@ -66,6 +66,7 @@ def beat_attack(
     damage_type: str | None = None,
     opportunity: bool = False,
     item_bonus: int = 0,
+    dueling_bonus: int = 0,
 ) -> dict[str, Any]:
     beat: dict[str, Any] = {
         "kind": "attack",
@@ -81,6 +82,8 @@ def beat_attack(
     }
     if item_bonus:
         beat["item_attack_bonus"] = item_bonus
+    if dueling_bonus:
+        beat["dueling_bonus"] = dueling_bonus
     if spell_name:
         beat["spell_name"] = spell_name
     elif weapon:

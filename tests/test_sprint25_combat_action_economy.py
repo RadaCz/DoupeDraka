@@ -150,8 +150,10 @@ def test_attack_then_second_wind_same_player_round():
     assert not should_advance_enemy_after_player_activity(fighter)
     result_sw, _ = game.resolve_action(fighter, "second wind", monster)
     assert result_sw.state_changed
-    assert fighter.combat_flags.get("bonus_action_used")
-    assert should_advance_enemy_after_player_activity(fighter)
+    # Action + bonus spent → enemy resolves and a fresh player turn begins.
+    assert fighter.combat_turn == "player"
+    assert fighter.combat_round >= 2
+    assert not should_advance_enemy_after_player_activity(fighter)
 
 
 def test_rogue_l1_attack_then_hide_same_round():

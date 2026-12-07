@@ -262,25 +262,39 @@ def test_prisoner_freed_blocks_reaction_round_one():
 
 
 def test_abandoned_prisoner_raises_vault_hazard_dc(monkeypatch):
+    """Captive chips require first stones first — abandon's DC+2 lands on the guilt tremor."""
+    from app.engine.combat_effects import VAULT_GUILT_HAZARD_FLAG
+
     game = GameEngine(random.Random(7))
     hero = game.create_character(1, "F", "human", "fighter")
     hero.location = "The Vault of Echoes"
-    hero.quest_flags["mc_abandoned_prisoner"] = True
     hero.quest_flags.pop(VAULT_HAZARD_FLAG, None)
+    hero.quest_flags.pop(VAULT_GUILT_HAZARD_FLAG, None)
 
     captured: dict = {}
-
     real_resolve = __import__("app.engine.combat_effects", fromlist=["resolve_save_effect"]).resolve_save_effect
 
     def spy_resolve(engine, character, definition):
         captured["dc"] = definition.dc
+        captured["source_id"] = definition.source_id
         return real_resolve(engine, character, definition)
 
     monkeypatch.setattr("app.engine.combat_effects.resolve_save_effect", spy_resolve)
-    hazard = try_vault_hazard(game, hero, "search the vault")
-    assert hazard is not None
+
+    first = try_vault_hazard(game, hero, "search the vault")
+    assert first is not None
+    assert hero.quest_flags.get(VAULT_HAZARD_FLAG)
+    assert captured["dc"] == 13
+    assert captured["source_id"] == "vault_falling_stones"
+
+    hero.quest_flags["mc_abandoned_prisoner"] = True
+    guilt = try_vault_hazard(game, hero, "search the vault")
+    assert guilt is not None
+    assert hero.quest_flags.get(VAULT_GUILT_HAZARD_FLAG)
     assert captured["dc"] == 15
-    assert any("prisoner" in line.casefold() for line in hazard[0])
+    assert captured["source_id"] == "vault_guilt_stones"
+    assert any("prisoner" in line.casefold() for line in guilt[0])
+    assert any("dc increased" in line.casefold() for line in guilt[0])
 
 
 def test_moral_prisoner_branches_exclusive():

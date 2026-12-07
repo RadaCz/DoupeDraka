@@ -60,9 +60,9 @@ The **second** independent occurrence of the same defect type triggers a shared-
 | **A — Unify the Rogue journey** | Fresh Rogue via UI; reagents via gameplay; imbue; weapon used in a later fight; story spine; **engine `chapter_one_complete`** (no substitute ending); Caldus report matches real state; reload keeps inventory, craft, and decision residue. If the legitimate spine cannot finish under existing gates, stop and report the concrete blocker — do not invent a fake ending. |
 | **B — Consequences** | One moral fork + craft change later options/state on that same playthrough (mechanical, not only text). |
 | **C — Finish and resume** | Path asserts chapter end + reload consistency; STATE/GDD tip honesty. |
-| **Human playtest** | After Stage C: 2–3 non-developers, unguided — where they stall, whether they invent solutions, whether consequences read, whether they want to continue. Required before calling the product foundation done; does not block coding Stages A–C. |
+| **Human playtest** | After Stage C: 2–3 non-developers, unguided — where they stall, whether they invent solutions, whether consequences read, whether they want to continue. Required before calling the product foundation done; runs **in parallel** with Phase 2 coding and does **not** block it. |
 
-Phases 2–5 (class styles, Open Intent depth, combat feel, fantasy presentation) stay queued until Phase 1 Stage C passes.
+Phases 2–5 (class styles, Open Intent depth, combat feel, fantasy presentation) proceed after Phase 1 Stage C. Owner authorized Phase 2 while playtest runs in parallel.
 
 ---
 
@@ -92,7 +92,7 @@ These are lessons from work that already happened, written as rules. They overri
 
 11. **Lite stays free. Normal narration billing stays the current contract.** Spell slots are not Adventure Mana. Adventure Mana is not hit points. Do not settle billing Sprint 37.4 without an explicit owner ask. Do not deploy. Do not merge to `main` unless the owner explicitly authorizes that one merge.
 
-12. **Playwright is not a Telegram phone.** Android and iOS WebView smoke, plus a confirmed Railway SHA, are the human gate before closed invites. They do not block the next coding slice. Automated journey ≠ fun; human playtest after Stage C is required before calling the foundation done.
+12. **Playwright is not a Telegram phone.** Android and iOS WebView smoke, plus a confirmed Railway SHA, are the human gate before closed invites. They do not block the next coding slice. Automated journey ≠ fun; human playtest after Stage C is required before calling the foundation done, and it runs in parallel with Phase 2 — it does not pause class-identity development.
 
 13. **Data for the seven rules domains comes from the pinned 5e-bits 2014 dump, not from another PDF extract.** See the SRD map below. Sanctuary is not in that pin. Do not allowlist it to make a dirty tree pass.
 
@@ -146,12 +146,12 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 
 | | |
 |---|---|
-| **Mode** | **Complete Player Experience** — Phase 1 Stages A–C are coded. Human playtest is the remaining foundation gate. Phases 2–5 queued. See section above. |
+| **Mode** | **Complete Player Experience** — Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. **Alternate Chapter One playthrough accepted** (help bandit + abandon captive → distinct Caldus ending). Expand the world only with real adventure depth on the existing map — not Market/Nib as the lead. Human playtest runs in parallel. |
 | **Branch** | `agent/nightly-development`. Tip and CI honesty live in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) — believe that file and `git log` over any SHA frozen here. |
-| **`main`** | Living status says `3f02acc`, one authorized fast-forward to the Aid tip. No further agent merge. No production deploy from an agent run. |
+| **`main`** | Believe `git` / `origin/main`. No further agent merge. No production deploy from an agent run. |
 | **Last green this file will claim** | Do not claim green here. STATE records the last verified Actions SHA. |
-| **What the player can newly trust** | One primary Mini App Rogue journey: gameplay craft → Magic Weapon in combat → free captive → Bell Warden under existing gates → engine `chapter_one_complete` → Caldus report matches mercy → reload keeps craft and flags (`frontend/e2e/rogue-spark-imbue.spec.ts`). Supporting Fighter complete path and craft-to-pit narration stay. |
-| **Honest remaining gap** | Automated journey ≠ fun. WebView/Railway uncertified. Human playtest (2–3 non-devs) before calling the product foundation done. Then Phase 2 class styles. |
+| **What the player can newly trust** | Rogue primary: craft → Magic Weapon → free captive → Warden → `chapter_one_complete` (`rogue-spark-imbue.spec.ts`). Refuse-bandit spine (`chapter-one-complete-ui`). Class Vertical Finishes. Bandit Open Intent (`phase3a-bandit-open-intent`). Alternate help+abandon spine is the live CPE cut (`chapter-one-alternate-path.spec.ts`). |
+| **Honest remaining gap** | Automated journey ≠ fun. WebView/Railway uncertified. Human playtest still required for foundation sign-off. Alternate finish must prove the chapter is replayable for different decisions — not a pile of functional-only paths. Expand rooms only after that alternate finish is real. |
 | **Uncommitted** | Sanctuary and related spell WIP stay dirty and unstaged. Do not stage Sanctuary to “clean the tree.” |
 
 ---
@@ -240,11 +240,14 @@ Blue shards, NFTs, extra equipment slots, and durability are written as later la
 1. ~~**Phase 1 Stage A — Unify the Rogue journey.**~~ Done in code: primary e2e through `chapter_one_complete`.
 2. ~~**Phase 1 Stage B — Consequences.**~~ Done in code: captive mercy + craft are mechanical on that path (reaction deny + weapon +1 + Caldus report).
 3. ~~**Phase 1 Stage C — Finish and resume.**~~ Done in code: mid/end reload asserts; STATE/GDD tip honesty.
-4. **Human playtest** (2–3 non-devs, unguided) — required before calling the product foundation done.
-5. **Phases 2–5 (queued after playtest notes):** distinct class styles → living world / Open Intent depth → combat readability → fantasy presentation on the finished path.
-6. Humans confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
+4. **Phase 2 — Class Identity** (shipped): Fighter + Cleric + Wizard Vertical Finish on the same chapter.
+5. ~~**Phase 3A — Generalized Open Intent**~~ Accepted: Bandit Camp free-text → evidence → Caldus.
+6. ~~**Alternate Chapter One playthrough**~~ Accepted: help wounded + abandon captive vs refuse/free through chapter end with mechanical teeth and distinct Caldus echoes (`chapter-one-alternate-path.spec.ts`).
+7. **Human playtest** (2–3 non-devs, unguided) — parallel quality gate; required before calling the product foundation done; does **not** block alternate-path coding.
+8. **Then** further living-world / Open Intent depth on existing rooms → combat readability → fantasy presentation.
+9. Humans confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
 
-Stop only for a blocker that cannot be walked around, or because playtest (then Phase 2) is the next owner call.
+Stop only for a blocker that cannot be walked around. Do not pile functional-only test paths; each cut must deepen the adventure a player can replay differently.
 
 ---
 
@@ -292,6 +295,6 @@ The answer already chosen: a place on screen, free text that hits an engine, chi
 
 1. Read this file in full before any other step. Skipping it is a process failure. Then the two chapter briefs, then STATE. If STATE’s tip is older than `git log`, believe git.
 2. Stay on `agent/nightly-development`. One writer. No `main`.
-3. Active work = stage named in STATE (after Phase 1 A–C: playtest notes or Phase 2). State the five gates. Connect existing systems — do not invent architecture. Commit a coherent product stage (or CI repair). Push. Start the next stage.
+3. Active work = stage named in STATE (alternate Ch1 playthrough after Phase 3A; playtest parallel). State the five gates. Connect existing systems — do not invent architecture. Commit a coherent product stage (or CI repair). Push. Start the next stage.
 4. Leave Sanctuary unstaged. Leave the gates alone. Leave the Echo shard alone.
 5. When the scene changes, close the previous combat card, journal beat, and intro before showing the new one. A test must fail if that old DOM or state is still visible.

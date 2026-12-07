@@ -161,9 +161,17 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
             "The freed scribe's escape still unsettles the bells — the Bell Warden cannot use a reaction in round one."
         )
     elif flags.get(PRISONER_ABANDONED_FLAG):
-        lines.append(
-            "The abandoned prisoner's fear still hardens this vault — falling-stone Wisdom saves are 2 harder (DC +2)."
-        )
+        from .combat_effects import VAULT_GUILT_HAZARD_FLAG
+
+        if flags.get(VAULT_GUILT_HAZARD_FLAG):
+            lines.append(
+                "The abandoned prisoner's fear already answered once — the guilt tremor has struck."
+            )
+        else:
+            lines.append(
+                "The abandoned prisoner's fear still hardens this vault — "
+                "the next falling-stone Dexterity save is 2 harder (DC +2)."
+            )
     elif character.location == VAULT_LOCATION:
         # Pending moral only once the captive is in play; avoid spoiling before hazard.
         from .combat_effects import VAULT_HAZARD_FLAG
