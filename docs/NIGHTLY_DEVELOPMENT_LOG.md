@@ -1,3 +1,9 @@
+## 2026-12-07 — A road bandit shoots when the scimitar cannot reach
+
+- The SRD extract records the bandit's scimitar and light crossbow. Outside five feet the bandit fires the crossbow (1d8+1, 80/320) and stays put. In reach it still uses the scimitar (1d6+1). A Chapter One bandit fight opens at 15 feet, so the first enemy action is that shot. The swing is not labeled piercing. Goblins still shoot with their one shared damage profile.
+- Guidance, Spare the Dying, Mage Hand, Light, and Shadow Strength Drain stay out.
+- Proof: `tests/test_srd_bandit_crossbow.py`.
+
 ## 2026-12-07 — A short rest rolls the class Hit Die
 
 - The SRD extract now records each class Hit Die and the short-rest paragraph. A short rest rolls that die and adds Constitution: fighter 1d10, cleric and rogue 1d8, wizard 1d6. The journal names the die. One die per short rest, until a long rest. The extract also says the player may spend another Hit Die after each roll; the game does not offer that pool yet.

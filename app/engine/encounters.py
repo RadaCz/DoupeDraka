@@ -59,7 +59,7 @@ MONSTERS = {
     "kobold": MonsterTemplate("kobold", "Kobold skirmisher", 1, 5, 12, 3, "1d4", 1, 35),
     "wolf": MonsterTemplate("wolf", "Starving wolf", 1, 11, 13, 4, "1d6", 2, 60),
     "skeleton": MonsterTemplate("skeleton", "Rattling skeleton", 1, 13, 13, 4, "1d6", 2, 50),
-    # SRD 5.1 Bandit melee: AC 12, HP 11, scimitar +3 (1d6+1). Crossbow is a second attack profile — see SRD_UNMAPPED_MONSTER_TRAITS.
+    # SRD 5.1 Bandit: AC 12, HP 11, scimitar +3 (1d6+1). Light crossbow is the ranged profile.
     "bandit": MonsterTemplate("bandit", "Road bandit", 2, 11, 12, 3, "1d6", 1, 70),
     "hobgoblin": MonsterTemplate("hobgoblin", "Hobgoblin soldier", 2, 11, 18, 3, "1d8", 1, 85),
     "ghoul": MonsterTemplate("ghoul", "Cellar ghoul", 2, 22, 12, 4, "1d8", 2, 110),
@@ -124,7 +124,6 @@ WIS_SAVE_MODIFIERS = {
 SRD_UNMAPPED_MONSTER_TRAITS: dict[str, tuple[str, ...]] = {
     "goblin": ("Nimble Escape: Disengage or Hide as a bonus action",),
     "bandit": (
-        "Light crossbow +3, 1d8+1, range 80/320 — the template has one damage profile (scimitar)",
         "Challenge XP is 25 in the SRD; this chapter awards 70",
     ),
     "bandit_captain": (

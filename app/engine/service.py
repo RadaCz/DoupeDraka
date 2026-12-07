@@ -679,8 +679,21 @@ class GameEngine:
                 return [f"{monster.name}'s attack misses despite advantage against you."]
             return [f"{monster.name}'s attack misses."]
 
-        dice, _, bonus = monster.damage.partition("+")
-        damage_bonus = int(bonus) if bonus else 0
+        if not melee:
+            from .combat_positioning import monster_profile
+
+            profile = monster_profile(key)
+        else:
+            profile = None
+        if profile is not None and profile.ranged_damage_dice:
+            dice = profile.ranged_damage_dice
+            melee_bonus_text = monster.damage.partition("+")[2]
+            melee_bonus = int(melee_bonus_text) if melee_bonus_text else 0
+            template_bonus = MONSTERS[key].damage_bonus if key in MONSTERS else melee_bonus
+            damage_bonus = max(0, profile.ranged_damage_bonus + (melee_bonus - template_bonus))
+        else:
+            dice, _, bonus = monster.damage.partition("+")
+            damage_bonus = int(bonus) if bonus else 0
         critical = natural == 20
         if melee and player_paralyzed(character) and natural not in (1, 20):
             critical = True

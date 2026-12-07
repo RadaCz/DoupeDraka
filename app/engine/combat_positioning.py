@@ -38,6 +38,24 @@ class MonsterCombatProfile:
     preferred_melee: bool
     ranged_normal_ft: int = 0
     ranged_long_ft: int = 0
+    # Empty dice means the ranged swing uses MonsterState.damage (goblin shortbow matches the scimitar).
+    ranged_damage_dice: str = ""
+    ranged_damage_bonus: int = 0
+
+
+def _bandit_profile() -> MonsterCombatProfile:
+    from .srd_bandit_attacks import bandit_light_crossbow
+
+    shot = bandit_light_crossbow()
+    return MonsterCombatProfile(
+        "bandit",
+        30,
+        True,
+        int(shot["normal_range_ft"]),
+        int(shot["long_range_ft"]),
+        str(shot["damage_dice"]),
+        int(shot["damage_bonus"]),
+    )
 
 
 MONSTER_COMBAT_PROFILES: dict[str, MonsterCombatProfile] = {
@@ -46,7 +64,8 @@ MONSTER_COMBAT_PROFILES: dict[str, MonsterCombatProfile] = {
     "goblin": MonsterCombatProfile("goblin", 30, True, 80, 320),
     "wolf": MonsterCombatProfile("wolf", 40, True),
     "skeleton": MonsterCombatProfile("skeleton", 30, True),
-    "bandit": MonsterCombatProfile("bandit", 30, True),
+    # Light crossbow from the SRD extract. Prefers the scimitar in reach.
+    "bandit": _bandit_profile(),
     "hobgoblin": MonsterCombatProfile("hobgoblin", 30, True),
     "ghoul": MonsterCombatProfile("ghoul", 30, True),
     "orc": MonsterCombatProfile("orc", 30, True),
