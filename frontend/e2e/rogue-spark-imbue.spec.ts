@@ -3,8 +3,8 @@
  * kills the shadow the failed crypt relic raises, and imbues the shortsword
  * she is wearing. The residue and the green are both spent. Reload keeps the
  * enchantment. The character sheet shows Attack bonus +1, which is Magic Weapon
- * on that shortsword. Combat narrates "Attack roll" against AC and does not
- * print that +1 on its own line. The fight is before the imbue.
+ * on that shortsword. The shadow fight is before the imbue, so its attack
+ * line shows the d20 modifier without weapon +1. A later swing adds weapon +1.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
  * This telegram id is the e2e dice identity for that relic failure and that
@@ -140,7 +140,7 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
   expect(state.quest_flags?.shadow_spark_residue).toBe(true);
   await expect(journal).toContainText(/spark residue/i);
-  await expect(journal).toContainText(/Attack roll:/i);
+  await expect(journal).toContainText(/Attack roll: \d+ \(d20 \+\d+\)/i);
 
   await submitAdventureAction(page, 'take off the leather armor');
   await expect(journal).toContainText(/remove your armor/i);

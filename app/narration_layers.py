@@ -114,7 +114,9 @@ def format_beat_outcome_cs(beat: dict[str, Any]) -> str:
         total = roll.get("total", 0)
         ac = beat.get("target_ac")
         outcome = _outcome_label_cs(beat.get("outcome") or "")
-        parts = [f"Útočný hod: {total} (d20{modifier:+d}) vs OČ {ac} — {outcome}"]
+        item = beat.get("item_attack_bonus") or 0
+        item_note = f", zbraň +{item}" if isinstance(item, int) and item > 0 else ""
+        parts = [f"Útočný hod: {total} (d20{modifier:+d}{item_note}) vs OČ {ac} — {outcome}"]
         damage = beat.get("damage")
         if isinstance(damage, dict) and damage.get("total") is not None:
             parts.append(f"Poškození: {damage['total']}")
@@ -188,7 +190,9 @@ def format_beat_outcome_en(beat: dict[str, Any]) -> str:
         modifier = roll.get("modifier", 0)
         ac = beat.get("target_ac")
         outcome = beat.get("outcome") or ""
-        parts = [f"Attack roll {total} (d20{modifier:+d}) vs AC {ac} — {outcome}"]
+        item = beat.get("item_attack_bonus") or 0
+        item_note = f", weapon +{item}" if isinstance(item, int) and item > 0 else ""
+        parts = [f"Attack roll {total} (d20{modifier:+d}{item_note}) vs AC {ac} — {outcome}"]
         damage = beat.get("damage")
         if isinstance(damage, dict) and damage.get("total") is not None:
             parts.append(f"Damage {damage['total']}")

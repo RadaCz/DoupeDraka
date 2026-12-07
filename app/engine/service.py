@@ -2704,7 +2704,8 @@ class GameEngine:
             return [range_ctx.denial], {}
         from .concentration import bless_attack_bonus
 
-        bonus = attack_modifier(character, weapon) + item_attack_bonus(character) + bless_attack_bonus(character)
+        weapon_bonus = item_attack_bonus(character)
+        bonus = attack_modifier(character, weapon) + weapon_bonus + bless_attack_bonus(character)
         ammo_note = ""
         if weapon.weapon_type == "ranged" or (thrown and weapon.ammunition):
             spent, ammo_note = consume_ammunition(character, weapon)
@@ -2760,6 +2761,7 @@ class GameEngine:
                     monster=monster,
                     weapon=weapon_label,
                     opportunity=opportunity,
+                    item_bonus=weapon_bonus,
                 )
             )
             return invis_end + [
@@ -2782,6 +2784,7 @@ class GameEngine:
                     monster=monster,
                     weapon=weapon_label,
                     opportunity=opportunity,
+                    item_bonus=weapon_bonus,
                 )
             )
             return invis_end + [
@@ -2808,6 +2811,7 @@ class GameEngine:
                 damage_dice=weapon.damage,
                 damage_type=getattr(weapon, "damage_type", None),
                 opportunity=opportunity,
+                item_bonus=weapon_bonus,
             )
         )
         if opportunity:

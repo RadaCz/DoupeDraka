@@ -153,6 +153,23 @@ function FactBlocks({
   );
 }
 
+/** Player-visible attack line. The total modifier includes a Magic Weapon +1 when the beat carries it. */
+export function attackRollLine(
+  beat: { attack_roll?: { total?: number; modifier?: number }; target_ac?: number; item_attack_bonus?: number },
+  locale: 'en' | 'cs',
+): string {
+  const roll = beat.attack_roll;
+  const total = roll?.total ?? 0;
+  const modifier = typeof roll?.modifier === 'number' ? roll.modifier : 0;
+  const signed = modifier >= 0 ? `+${modifier}` : String(modifier);
+  const item = typeof beat.item_attack_bonus === 'number' ? beat.item_attack_bonus : 0;
+  const itemNote = item > 0
+    ? (locale === 'cs' ? `, zbraň +${item}` : `, weapon +${item}`)
+    : '';
+  const ac = beat.target_ac != null ? ` vs AC ${beat.target_ac}` : '';
+  return `Attack roll: ${total} (d20 ${signed}${itemNote})${ac}`;
+}
+
 /** Prefer structured resolution beats over English regex heuristics when present. */
 export function blocksFromResolution(
   resolution: TurnResolution | null | undefined,
@@ -179,9 +196,7 @@ export function blocksFromResolution(
       if (message) parts.push(message);
       else {
         if (kind === 'attack' && beat.attack_roll) {
-          parts.push(
-            `Attack roll: ${beat.attack_roll.total}${beat.target_ac != null ? ` vs AC ${beat.target_ac}` : ''}`,
-          );
+          parts.push(attackRollLine(beat, locale));
         }
         if (beat.outcome) parts.push(String(beat.outcome));
         const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;

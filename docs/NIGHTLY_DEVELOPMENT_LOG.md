@@ -1,3 +1,11 @@
+## 2026-12-07 — Overnight craft ladder, and the attack line shows weapon +1
+
+- The craft ladder a dedicated rogue can finish is reachable. Five whites become one green. That green and the first shadow's spark residue imbue a weapon she already wears. Five greens for a catalog weapon stay scarce. No encounter drops a green shard. The Echo shard stays a different item.
+- Reed's Mini App path is `1caae20`: market handaxe, crypt spear, relic failure, one spark, fuse, imbue the worn shortsword, reload, character sheet Attack bonus +1. CI on that SHA was still running when this note was written. `af2f84e`, `eb8fcb5`, and `bc4851e` are green.
+- Sanctuary stays unmodeled. Its condition id is not in the SRD conditions extract, and the extract gate fails closed. The allowlist does not grow for it.
+- Combat used to print the attack total against AC and hide the modifier. The attack line now shows the d20 modifier. When the weapon carries Magic Weapon, the same line adds weapon +1. Reed's shadow fight is before the imbue, so that journal shows the modifier. On her dice the next crypt skeleton strikes first, before she can swing the enchanted sword.
+- Proof: `tests/test_shard_craft_and_imbue.py` (the enchanted swing records weapon +1), `frontend/src/components/journalBlocks.test.ts`, and `e2e/rogue-spark-imbue.spec.ts` (local Playwright, 1 passed; the shadow attack line includes the d20 modifier). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Reed imbues the shortsword she already wears
 
 - Five whites become one green. That green and the first shadow's spark residue together imbue a weapon she already carries. Five greens for a catalog weapon stay scarce. No encounter drops a green shard.

@@ -319,6 +319,8 @@ export interface TurnResolutionBeat {
   hero?: ParticipantHp;
   enemy?: ParticipantHp;
   attack_roll?: TurnResolutionRoll;
+  /** Enchantment on the weapon used for this swing. Magic Weapon is +1. */
+  item_attack_bonus?: number;
   target_ac?: number;
   outcome?: string;
   weapon?: string;

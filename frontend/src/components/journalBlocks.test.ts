@@ -1,7 +1,34 @@
 import { describe, expect, it } from 'vitest';
-import { splitJournalResult, splitNarrationAndFacts } from './journalBlocks';
+import { attackRollLine, blocksFromResolution, splitJournalResult, splitNarrationAndFacts } from './journalBlocks';
 
 describe('journalBlocks', () => {
+  it('shows the d20 modifier and a Magic Weapon +1 on the attack line', () => {
+    const line = attackRollLine({
+      attack_roll: { total: 22, modifier: 6 },
+      target_ac: 12,
+      item_attack_bonus: 1,
+    }, 'en');
+    expect(line).toBe('Attack roll: 22 (d20 +6, weapon +1) vs AC 12');
+    const blocks = blocksFromResolution({
+      beats: [{
+        kind: 'attack',
+        attack_roll: { natural: 16, modifier: 6, total: 22 },
+        target_ac: 12,
+        outcome: 'hit',
+        item_attack_bonus: 1,
+      }],
+    }, 'en');
+    expect(blocks[0]?.text).toContain('(d20 +6, weapon +1)');
+    expect(blocks[0]?.text).toContain('hit');
+  });
+
+  it('shows the d20 modifier when the weapon has no enchantment', () => {
+    expect(attackRollLine({
+      attack_roll: { total: 17, modifier: 5 },
+      target_ac: 12,
+    }, 'en')).toBe('Attack roll: 17 (d20 +5) vs AC 12');
+  });
+
   it('splits narrator prose from engine facts', () => {
     const result = 'The corridor yawns ahead.\n\nAttack roll: 18 vs AC 14 — hit.\nSkeleton takes 6 damage.';
     const parts = splitNarrationAndFacts(result);

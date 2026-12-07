@@ -436,3 +436,24 @@ def test_first_shadow_spark_and_one_green_imbue_the_worn_sword():
     assert sword["enchantment"]["attack_bonus"] == 1
     assert not sword.get("crafted_from_green")
     assert item_attack_bonus(hero) == 1
+
+    from app.engine.class_features import mark_player_turn_start
+    from app.engine.combat_positioning import ensure_encounter_distance
+
+    goblin = build_monster("normal", "goblin")
+    hero.location = "The Goblin Market"
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    mark_player_turn_start(hero)
+    ensure_encounter_distance(hero, "goblin")
+    swung, still = game.resolve_action(hero, "attack Goblin", goblin)
+    assert still is not None or goblin.hp <= 0
+    attack_beats = [
+        beat for beat in (swung.resolution or {}).get("beats") or []
+        if beat.get("kind") == "attack" and beat.get("actor") == "hero"
+    ]
+    assert attack_beats
+    roll = attack_beats[0]["attack_roll"]
+    assert attack_beats[0]["item_attack_bonus"] == 1
+    assert roll["modifier"] > attack_beats[0]["item_attack_bonus"]
+    assert any(f"(d20 +{roll['modifier']})" in line for line in swung.events)
