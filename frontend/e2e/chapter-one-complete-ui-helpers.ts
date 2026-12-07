@@ -384,6 +384,10 @@ export async function resolveOpenCombatViaUi(
     const meta = { round, state, choice: 'decide' };
 
     if (state.combat_turn !== 'player') {
+      if (isCombatReactionPending(state) && await actionIdEnabled(page, 'uncanny_dodge')) {
+        await clickCombatActionId(page, 'uncanny_dodge', { ...meta, choice: 'uncanny_dodge' });
+        continue;
+      }
       if (isCombatReactionPending(state) && await actionIdEnabled(page, 'cast_shield')) {
         await clickCombatActionId(page, 'cast_shield', { ...meta, choice: 'cast_shield' });
         continue;
@@ -412,6 +416,10 @@ export async function resolveOpenCombatViaUi(
       continue;
     }
 
+    if (isCombatReactionPending(state) && await actionIdEnabled(page, 'uncanny_dodge')) {
+      await clickCombatActionId(page, 'uncanny_dodge', { ...meta, choice: 'uncanny_dodge' });
+      continue;
+    }
     if (isCombatReactionPending(state) && await actionIdEnabled(page, 'cast_shield')) {
       await clickCombatActionId(page, 'cast_shield', { ...meta, choice: 'cast_shield' });
       continue;
@@ -515,6 +523,19 @@ export async function resolveOpenCombatViaUi(
         await clickCombatActionId(page, closeSpell, { ...meta, choice: closeSpell });
         continue;
       }
+    }
+
+    // Rogue: Hide (bonus) before Attack so Sneak Attack lands — needed for the Warden
+    // on the craft→complete primary path (Fighter/Wizard already have class branches).
+    if (
+      state.character_class === 'rogue'
+      && !flags.bonus_action_used
+      && !flags.hidden
+      && !flags.sneak_attack_used
+      && await actionIdEnabled(page, 'hide')
+    ) {
+      await clickCombatActionId(page, 'hide', { ...meta, choice: 'hide' });
+      continue;
     }
 
     if (!flags.action_used && await actionIdEnabled(page, 'attack')) {
@@ -1144,7 +1165,7 @@ export async function defeatBellWardenViaUiOnly(
 
   await engage();
 
-  for (let attempt = 0; attempt < 4; attempt += 1) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
     activeToken = await apiTelegramToken(request, initData);
     let state = await fetchCharacterState(request, activeToken, characterId);
     if (state.quest_flags?.chapter_one_complete) break;
@@ -1160,7 +1181,8 @@ export async function defeatBellWardenViaUiOnly(
         await clickChipFast(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
       } else {
         defeatRecoveries += 1;
-        expect(defeatRecoveries, 'Too many Bell Warden defeats in UI journey').toBeLessThanOrEqual(3);
+        // Rogue craft primary has no Second Wind; allow one extra UI recover before failing.
+        expect(defeatRecoveries, 'Too many Bell Warden defeats in UI journey').toBeLessThanOrEqual(4);
         await recoverAtSafeHubViaUi(page, request, activeToken, characterId);
         activeToken = await apiTelegramToken(request, initData);
         await engage();

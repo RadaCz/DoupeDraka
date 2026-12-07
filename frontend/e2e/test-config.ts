@@ -72,9 +72,12 @@ export const E2E_TELEGRAM_ID = {
   /**
    * Human rogue Reed. This telegram id is the e2e dice identity whose crypt
    * relic check fails and whose Attack / End turn loop kills that shadow.
-   * Name must stay Reed.
+   * Name must stay Reed. Also the Phase 1 primary chapter journey id
+   * (`rogue-spark-imbue.spec.ts` → craft through `chapter_one_complete`).
    */
   rogueSparkImbue: 780_900_001,
+  /** Alias for the Phase 1 primary Reed journey (same dice identity). */
+  rogueChapterOnePrimary: 780_900_001,
   /** Human cleric who replaces Healing Word with Inflict Wounds at creation. Name must stay Nessa. */
   clericInflictWounds: 780_910_001,
   /** Elf wizard who replaces Burning Hands with Sleep at creation. Name must stay Maren. */

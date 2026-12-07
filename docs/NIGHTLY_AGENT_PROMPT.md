@@ -101,7 +101,7 @@ Then inspect **code**, not only docs.
 
 **Canonical:** [`design/GDD.md`](../design/GDD.md) CPE mode + live tip in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md).
 
-**Only active work while Phase 1 is open:** the Phase 1 stage STATE names (today **Stage A** — unify Rogue craft + chapter-complete spine to engine `chapter_one_complete`). Do **not** lead with Bandit-echo, four-class spell gaps, catalog spells, Nib sell-loop, or “next NPC sword glance.”
+**Phase 1 A–C are coded** (primary Rogue journey in `rogue-spark-imbue.spec.ts`). Active coding after green tip: CI repair if red, else **Phase 2** only after STATE says playtest notes landed — or the next unfinished item STATE names. Do **not** lead with Bandit-echo, four-class spell gaps, catalog spells, Nib sell-loop, or “next NPC sword glance.”
 
 Before coding a stage, state the five gates (player value, integration, mechanical consequences, UI+engine+persistence proof, quality). Primary journey e2e: no API story/inventory/flag seeds. Supporting tests stay. Recurrence: second same defect → shared-cause check. No new chapter/consequence/E2E framework.
 

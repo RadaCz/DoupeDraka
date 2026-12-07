@@ -146,12 +146,12 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 
 | | |
 |---|---|
-| **Mode** | **Complete Player Experience** — Phase 1 Stage A is the only active product stage. See section above. |
+| **Mode** | **Complete Player Experience** — Phase 1 Stages A–C are coded. Human playtest is the remaining foundation gate. Phases 2–5 queued. See section above. |
 | **Branch** | `agent/nightly-development`. Tip and CI honesty live in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) — believe that file and `git log` over any SHA frozen here. |
 | **`main`** | Living status says `3f02acc`, one authorized fast-forward to the Aid tip. No further agent merge. No production deploy from an agent run. |
 | **Last green this file will claim** | Do not claim green here. STATE records the last verified Actions SHA. |
-| **What the player can newly trust** | Narrative spine Stages A–C on `main` (create → cellar → Mara/Caldus/altar/Nib → vault → Warden → report). Rogue craft vertical on nightly: dismantle → fuse → pack imbue → +1 in combat → Caldus/Nib/vault/captive/survey/pit rim still name the sword. Reload keeps the enchantment on the craft path. |
-| **Honest Phase 1 gap** | No *single* Mini App journey that is both “full chapter to engine `chapter_one_complete` + matching Caldus report + reload” *and* “player-earned craft used in real fights with consequences still true.” Wizard complete path is craft-blind; rogue craft path stops at the pit rim / does not finish the Warden. |
+| **What the player can newly trust** | One primary Mini App Rogue journey: gameplay craft → Magic Weapon in combat → free captive → Bell Warden under existing gates → engine `chapter_one_complete` → Caldus report matches mercy → reload keeps craft and flags (`frontend/e2e/rogue-spark-imbue.spec.ts`). Supporting Fighter complete path and craft-to-pit narration stay. |
+| **Honest remaining gap** | Automated journey ≠ fun. WebView/Railway uncertified. Human playtest (2–3 non-devs) before calling the product foundation done. Then Phase 2 class styles. |
 | **Uncommitted** | Sanctuary and related spell WIP stay dirty and unstaged. Do not stage Sanctuary to “clean the tree.” |
 
 ---
@@ -235,16 +235,16 @@ Blue shards, NFTs, extra equipment slots, and durability are written as later la
 
 ## Development order — the correct way forward
 
-**Phase 1 is the only active line.** Do not lead with “next NPC sword glance,” catalog spells, or isolated pack polish.
+**Phase 1 A–C are coded.** Do not reopen microfeature sword glances or catalog spells as the lead.
 
-1. **Phase 1 Stage A — Unify the Rogue journey.** Fresh Rogue; gameplay craft; weapon used in fight; story spine; engine `chapter_one_complete`; Caldus report matches state; reload. Keep supporting tests. No API story fixtures on the primary path. If gates block a legitimate finish, report the blocker — do not invent an ending.
-2. **Phase 1 Stage B — Consequences.** One moral fork + craft change later options/state mechanically on that same path.
-3. **Phase 1 Stage C — Finish and resume.** Persistence/reload honesty; living STATE/GDD tip match git.
-4. **Human playtest** (2–3 non-devs, unguided) before calling the product foundation done. Does not block coding A–C.
-5. **Phases 2–5 (queued):** distinct class styles → living world / Open Intent depth → combat readability → fantasy presentation on the finished path.
+1. ~~**Phase 1 Stage A — Unify the Rogue journey.**~~ Done in code: primary e2e through `chapter_one_complete`.
+2. ~~**Phase 1 Stage B — Consequences.**~~ Done in code: captive mercy + craft are mechanical on that path (reaction deny + weapon +1 + Caldus report).
+3. ~~**Phase 1 Stage C — Finish and resume.**~~ Done in code: mid/end reload asserts; STATE/GDD tip honesty.
+4. **Human playtest** (2–3 non-devs, unguided) — required before calling the product foundation done.
+5. **Phases 2–5 (queued after playtest notes):** distinct class styles → living world / Open Intent depth → combat readability → fantasy presentation on the finished path.
 6. Humans confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
 
-Stop only for a blocker that cannot be walked around, or because Phase 1 Stage C (then playtest) is actually done.
+Stop only for a blocker that cannot be walked around, or because playtest (then Phase 2) is the next owner call.
 
 ---
 
@@ -292,6 +292,6 @@ The answer already chosen: a place on screen, free text that hits an engine, chi
 
 1. Read this file in full before any other step. Skipping it is a process failure. Then the two chapter briefs, then STATE. If STATE’s tip is older than `git log`, believe git.
 2. Stay on `agent/nightly-development`. One writer. No `main`.
-3. Active work = Phase 1 stage named in STATE (today: Stage A). State the five gates. Connect existing systems — do not invent architecture. Commit a coherent product stage (or CI repair). Push. Start the next stage.
+3. Active work = stage named in STATE (after Phase 1 A–C: playtest notes or Phase 2). State the five gates. Connect existing systems — do not invent architecture. Commit a coherent product stage (or CI repair). Push. Start the next stage.
 4. Leave Sanctuary unstaged. Leave the gates alone. Leave the Echo shard alone.
 5. When the scene changes, close the previous combat card, journal beat, and intro before showing the new one. A test must fail if that old DOM or state is still visible.

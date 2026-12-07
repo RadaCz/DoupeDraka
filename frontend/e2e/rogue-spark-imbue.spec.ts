@@ -1,42 +1,26 @@
 /**
- * Reed, a level-1 human rogue, fuses one green from the kit she can reach,
- * kills the shadow the failed crypt relic raises, and imbues the shortsword
- * she is wearing. The residue and the green are both spent. Reload keeps the
- * enchantment. The character sheet shows Attack bonus +1, which is Magic Weapon
- * on that shortsword. She enchants it from the pack card, then short-rests
- * and swings at the crypt skeleton.
- * The combat turn outcome names weapon +1 on that swing. The skeleton
- * still wins the fight. She leaves for the underground river, which she can
- * reach without the vault, and the same bonus is on the kobold swing.
- * She then walks to the shrine and takes the bell errand. Caldus still
- * names Nib, and the same journal entry says the magic weapon is still
- * on her shortsword. She asks Nib for the bell. He still hands it over, and
- * the same journal entry says the magic weapon is still on her shortsword.
- * She returns the bell. Caldus still pays the same gold, and that entry
- * ends with the same sentence. She asks about the vault. He still warns
- * that the Warden guards the pit, and that entry ends with the same
- * sentence. She travels into the Vault of Echoes. The first descent still
- * raises the kobold scout, and that entry says the magic weapon catches
- * the bell-light. She finishes that scout, searches, and the stones still fall.
- * She frees the chained captive. That entry still pays the same 30 XP, and
- * it says the magic weapon is still in her hand beside the captive. The
- * scout's combat card is gone. She surveys the vault. That entry says the
- * magic weapon is still at her side. She walks to the pit rim. That entry
- * names the sword. She does not attack. The Echo shard stays unspent. The
- * Warden's level gate is unchanged.
- * Reload keeps the enchantment.
- * Five greens are still required for a catalog weapon. No encounter drops a
- * green shard. The Echo shard is never claimed.
- * This telegram id is the e2e dice identity for that relic failure and that
- * kill when she Attacks and ends the turn. Auth and character reads only.
- * No shard hooks. Playwright ≠ Telegram WebView.
+ * Phase 1 primary Mini App journey (Complete Player Experience Stage A+).
+ *
+ * Reed: fresh Human Rogue → gameplay craft (no API story/inventory/flag seeds) →
+ * Magic Weapon used in combat → bell/vault spine → free captive (moral fork) →
+ * Bell Warden under existing level gate → engine `chapter_one_complete` →
+ * Caldus report matches captive mercy → reload keeps craft, flags, inventory.
+ *
+ * Supporting craft-to-pit narration checks stay. Warden/vault gates unchanged.
+ * Echo shard unspent. Auth + read-only state only. Playwright ≠ Telegram WebView.
+ *
+ * Telegram id `rogueSparkImbue` is the e2e dice identity for the crypt relic
+ * failure and the Attack / End turn shadow kill. Name must stay Reed.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
+  defeatBellWardenViaUiOnly,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
+  recoverAtSafeHubViaUi,
   resolveOpenCombatViaUi,
+  resumeAdventureAfterReload,
   submitAdventureAction,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
@@ -101,8 +85,8 @@ async function clickChipIntoCombat(page: Page, interactionId: string, text: stri
   await syncPlayScreen(page);
 }
 
-test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn shortsword', async ({ page, request }) => {
-  test.setTimeout(300_000);
+test('Rogue primary: craft through chapter_one_complete, Caldus report, reload', async ({ page, request }) => {
+  test.setTimeout(600_000);
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.rogueSparkImbue);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
@@ -438,18 +422,16 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(state.location).toBe("The Bell Warden's Pit");
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(state.quest_flags?.chapter_one_complete).toBeFalsy();
 
+  // Mid-path reload: craft + captive still true before the Warden.
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
   await expect(page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i })).toBeHidden();
-  const kept = await fetchCharacterState(
-    request,
-    await apiTelegramToken(request, initData),
-    characterId!,
-  );
+  let activeToken = await apiTelegramToken(request, initData);
+  let kept = await fetchCharacterState(request, activeToken, characterId!);
   expect(kept.name).toBe(ROGUE_NAME);
   expect(countItem(kept.inventory, 'Green shard')).toBe(0);
   expect(countItem(kept.inventory, 'spark residue')).toBe(0);
@@ -461,6 +443,102 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
   expect(kept.location).toBe("The Bell Warden's Pit");
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+
+  // Earn level 3 through existing vault survey XP if combat/story awards left her short.
+  // Do not lower the Warden gate.
+  for (let grind = 0; grind < 8 && (kept.level ?? 1) < 3; grind += 1) {
+    await recoverAtSafeHubViaUi(page, request, activeToken, characterId!);
+    activeToken = await apiTelegramToken(request, initData);
+    await mapTravelHandlingCombat(page, request, activeToken, characterId!, /Vault of Echoes|Krypt echa/i);
+    await submitAdventureAction(page, 'search The Vault of Echoes');
+    kept = await fetchCharacterState(request, activeToken, characterId!);
+    if (kept.in_combat) {
+      await resolveOpenCombatViaUi(page, request, activeToken, characterId!);
+      await dismissTurnMomentIfPresent(page);
+      const downed = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+      if (await downed.isVisible().catch(() => false)) await downed.click();
+      await dismissTurnMomentIfPresent(page);
+      kept = await fetchCharacterState(request, activeToken, characterId!);
+    }
+  }
+  expect(
+    kept.level,
+    'Legitimate chapter XP must reach level 3 before the Warden — do not lower the gate',
+  ).toBeGreaterThanOrEqual(3);
+  expect(shortsword(kept)?.enchantment?.spell).toBe('magic weapon');
+  expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
+
+  await recoverAtSafeHubViaUi(page, request, activeToken, characterId!);
+  activeToken = await apiTelegramToken(request, initData);
+  activeToken = await defeatBellWardenViaUiOnly(page, request, activeToken, characterId!, initData);
+  kept = await fetchCharacterState(request, activeToken, characterId!);
+  expect(kept.quest_flags?.chapter_one_complete).toBe(true);
+  expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(shortsword(kept)?.enchantment?.spell).toBe('magic weapon');
+  expect(shortsword(kept)?.attack_bonus).toBe(1);
+  expect(countItem(kept.inventory, 'Echo shard')).toBe(0);
+  // Captive mercy is mechanical: free-prisoner beat promises round-1 reaction deny;
+  // chapter_one_complete proves the Warden fight finished with that state still true.
+  await expect(journal).toContainText(
+    /cannot use a reaction in round one|gratitude still echoes|cannot marshal a reaction|scribe you freed/i,
+    { timeout: 60_000 },
+  );
+
+  await mapTravelHandlingCombat(page, request, activeToken, characterId!, /Shrine|Forgotten|Svatyn/i);
+  await syncPlayScreen(page);
+  let reported = Boolean(
+    (await fetchCharacterState(request, activeToken, characterId!)).quest_flags?.caldus_warden_victory_reported,
+  );
+  if (!reported) {
+    const reportChip = page.locator('[data-interaction-id="shrine.report_warden_victory"]');
+    if (await reportChip.isVisible().catch(() => false)) {
+      const stream = playStreamResponse(page);
+      await reportChip.click();
+      await stream;
+      await waitForAdventureComposerIdle(page);
+    } else {
+      await submitAdventureAction(page, 'talk to Caldus about the Bell Warden');
+    }
+  }
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, activeToken, characterId!);
+    return Boolean(snap.quest_flags?.caldus_warden_victory_reported);
+  }, { timeout: 30_000 }).toBe(true);
+  kept = await fetchCharacterState(request, activeToken, characterId!);
+  expect(kept.quest_flags?.caldus_warden_victory_reported).toBe(true);
+  expect(kept.quest_flags?.chapter_one_complete).toBe(true);
+  expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
+  await expect(journal).toContainText(
+    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
+    { timeout: 20_000 },
+  );
+
+  // Final reload: chapter complete + craft + moral fork still true.
+  const beforeHp = kept.hp;
+  const beforeLevel = kept.level;
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  activeToken = await apiTelegramToken(request, initData);
+  const finished = await fetchCharacterState(request, activeToken, characterId!);
+  expect(finished.name).toBe(ROGUE_NAME);
+  expect(finished.quest_flags?.chapter_one_complete).toBe(true);
+  expect(finished.quest_flags?.caldus_warden_victory_reported).toBe(true);
+  expect(finished.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(finished.quest_flags?.vault_unlocked).toBe(true);
+  expect(finished.quest_flags?.bell_quest_complete).toBe(true);
+  expect(finished.hp).toBe(beforeHp);
+  expect(finished.level).toBe(beforeLevel);
+  expect(countItem(finished.inventory, 'Green shard')).toBe(0);
+  expect(countItem(finished.inventory, 'spark residue')).toBe(0);
+  expect(countItem(finished.inventory, 'Echo shard')).toBe(0);
+  expect(shortsword(finished)?.enchantment?.spell).toBe('magic weapon');
+  expect(shortsword(finished)?.attack_bonus).toBe(1);
+  expect(shortsword(finished)?.equipped).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await expect(journal).toContainText(/Bell Warden|Strážce|chapter|kapitol|complete|dokončen|victory|vítěz/i, {
+    timeout: 60_000,
+  });
 
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
   await waitForCharacterInventoryIdle(page);

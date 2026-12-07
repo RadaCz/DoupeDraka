@@ -70,11 +70,11 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 ## Product order — Complete Player Experience
 
-**Canonical:** `design/GDD.md` CPE mode + live stage in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (today **Phase 1 Stage A**). Full prompt: `docs/NIGHTLY_AGENT_PROMPT.md`.
+**Canonical:** `design/GDD.md` CPE mode + live stage in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (Phase 1 A–C coded; next = human playtest / Phase 2). Full prompt: `docs/NIGHTLY_AGENT_PROMPT.md`.
 
 Do **not** lead with Bandit-echo / four-class spells / catalog spells / Nib sell-loop / NPC sword glances. Five gates before coding. Connect existing systems — no new chapter/consequence/E2E framework. Primary journey: no API story seeds. Recurrence check on the second same defect.
 
-**Queued:** Stage B → Stage C → human playtest → Phases 2–5.
+**Queued:** human playtest → Phases 2–5.
 
 **Humans — invite gate (does not block Stage A–C):** WebView Android+iOS + Railway SHA. Playwright ≠ Telegram WebView.
 

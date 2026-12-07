@@ -6,15 +6,15 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience** — see GDD. **Only active stage: Phase 1 Stage A** (unify Rogue craft journey with chapter-complete spine to engine `chapter_one_complete`). Do not lead with NPC sword glances, catalog spells, or isolated pack polish. |
+| **Mode** | **Complete Player Experience**. Phase 1 Stages A–C coded on this tip. **Human playtest** (2–3 non-devs, unguided) is the remaining foundation gate before calling the product done. Phases 2–5 queued. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Pre-encode tip `f51f227` — Reed at the pit rim; sword named; no Warden attack; gates unchanged. This docs commit records the CPE mode pivot. **CI on this SHA is not claimed green.** |
-| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode, five stage gates, recurrence at 2nd occurrence, Phase 1 A→B→C + playtest, Phases 2–5 queued. |
+| **Branch tip** | This commit — Phase 1 primary Mini App journey: Rogue Reed crafts via gameplay, uses Magic Weapon in combat, frees the captive, defeats the Bell Warden under the existing level gate, engine `chapter_one_complete`, Caldus report matches captive mercy, reload keeps craft + flags. Local Playwright on `frontend/e2e/rogue-spark-imbue.spec.ts` passed. **CI on this SHA is not claimed green.** |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed in code; playtest + Phases 2–5 next. |
 | **`main`** | `3f02acc` — one authorized fast-forward to the Aid tip. No further agent merge. No Railway deploy from this line. |
 | **Last verified green** | `9756f7a` — CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. Tips after that are **not** marked green here. |
-| **In progress** | Phase 1 Stage A. Honest gap: wizard `chapter-one-complete-ui` is craft-blind; `rogue-spark-imbue` stops at pit rim. Target: one primary Mini App path (fresh Rogue → gameplay craft → combat +1 → spine → `chapter_one_complete` → matching Caldus report → reload). No API story fixtures on that path. No substitute ending. Sanctuary stays unstaged. |
+| **In progress** | Owner human playtest of Chapter One. Coding lead shifts to **Phase 2** (distinct class styles on the same chapter) only after playtest notes, or to CI repair if this tip goes red. Sanctuary stays unstaged. |
 | **Alembic** | `v006` |
-| **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. Does not block Stage A. |
+| **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
 ## Single-writer limit
 
@@ -28,6 +28,6 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 ## Where the chapter stands
 
-**Phase 1 Stage A (active):** unify craft + complete spine. Supporting e2e (`rogue-spark-imbue`, `chapter-one-complete-ui`, Alpha specs) stay; they are not the primary journey proof.
+**Phase 1 Stages A–C (coded):** one primary path in `frontend/e2e/rogue-spark-imbue.spec.ts` — create Rogue → gameplay craft → combat +1 → spine → free captive → Warden → `chapter_one_complete` → Caldus report → reload. Supporting specs (`chapter-one-complete-ui`, Alpha) stay. Combat UI helper now Hide/Sneak Attack + Uncanny Dodge for Rogue (shared layer, not five local patches).
 
-**Queued after A:** Stage B (mechanical consequences on that path) → Stage C (reload honesty + tip) → human playtest (2–3 non-devs) → Phases 2–5.
+**Next:** human playtest → Phase 2 class styles → Phase 3 Open Intent depth → Phase 4 combat feel → Phase 5 fantasy presentation.

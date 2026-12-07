@@ -67,7 +67,7 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 ### Product line — Complete Player Experience
 
-Follow [`design/GDD.md`](design/GDD.md) **Complete Player Experience** mode. Progress = a finished player stage with real consequences and a UI-through-engine proof — not another Caldus sentence, pack button, or catalog spell. The live stage is whatever [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) names (Phase 1 Stage A until that stage passes). Do not revive Bandit-echo / four-class / spell-catalog / Nib / “next NPC sword glance” as the lead.
+Follow [`design/GDD.md`](design/GDD.md) **Complete Player Experience** mode. Progress = a finished player stage with real consequences and a UI-through-engine proof — not another Caldus sentence, pack button, or catalog spell. The live stage is whatever [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) names (Phase 1 A–C coded; next is human playtest / Phase 2). Do not revive Bandit-echo / four-class / spell-catalog / Nib / “next NPC sword glance” as the lead.
 
 **Every stage states five gates before work:** (1) player value, (2) integration of existing systems, (3) mechanical consequences in world state, (4) proof via full Mini App path + engine + persistence (primary journey must not API-seed story/inventory/flags), (5) quality — interesting decision vs checkbox.
 
