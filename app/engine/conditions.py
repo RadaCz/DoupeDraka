@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from .service import GameEngine
 
 from .saving_throws import SavingThrowRequest, format_saving_throw_lines, perform_saving_throw
+from .srd_catalog import require_condition_id
 
 PARALYZED_ID = "paralyzed"
 DAZED_ID = "dazed"
@@ -139,6 +140,7 @@ def apply_player_condition(
     repeat_save_ability: str | None = None,
     repeat_save_dc: int | None = None,
 ) -> None:
+    require_condition_id(condition_id)
     conditions = _conditions(character)
     conditions[:] = [c for c in conditions if c.get("condition_id") != condition_id]
     conditions.append(
@@ -160,6 +162,7 @@ def apply_monster_condition(
     *,
     applied_at_round: int,
 ) -> None:
+    require_condition_id(condition_id)
     conditions = monster_conditions(monster)
     conditions[:] = [c for c in conditions if c.get("condition_id") != condition_id]
     conditions.append(

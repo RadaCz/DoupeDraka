@@ -198,6 +198,88 @@ describe('AC16-4 resolution chips', () => {
     expect(beatToChips(reaction, 'cs')[0]?.label).toContain('3');
   });
 
+  it('renders the shared spell_effect beat with the same labels', () => {
+    const cases: Array<{ beat: TurnResolutionBeat; label: string }> = [
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Spare the Dying', utility_effect: 'stabilize' },
+        label: 'Spare the Dying: stable at 0 HP',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Spare the Dying', utility_effect: 'standing' },
+        label: 'Spare the Dying: no effect while you are standing',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Light', utility_effect: 'perception' },
+        label: 'Light: advantage on your next Perception check',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Mage Hand', utility_effect: 'dexterity' },
+        label: 'Mage Hand: advantage on your next Dexterity check',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Aid', healing: 5, max_hp_bonus: 5 },
+        label: 'Aid: +5 max HP',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Aid', healing: 0, already_active: true },
+        label: 'Aid: already bolstering you',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Cure Wounds', healing: 7 },
+        label: 'Cure Wounds: +7 HP',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Mage Armor', applied: true, ac: 15 },
+        label: 'Mage Armor: AC 15 (13 + DEX)',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Mage Armor', applied: false, ac: 16 },
+        label: 'Mage Armor: no effect while you wear armor',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Bless', concentration_effect: 'bless', bonus: 3 },
+        label: 'Bless: +3 to attacks and saving throws',
+      },
+      {
+        beat: {
+          kind: 'spell_effect',
+          spell_name: 'Shield of Faith',
+          concentration_effect: 'shield_of_faith',
+          ac: 18,
+        },
+        label: 'Shield of Faith: +2 AC (AC 18)',
+      },
+      {
+        beat: {
+          kind: 'spell_effect',
+          spell_name: 'Sleep',
+          sleep_pool: 18,
+          asleep: true,
+          enemy: { name: 'Kobold skirmisher', hp_current: 5, hp_max: 5 },
+        },
+        label: 'Sleep: Kobold skirmisher falls asleep (18 HP pool)',
+      },
+      {
+        beat: {
+          kind: 'spell_effect',
+          spell_name: 'Sleep',
+          sleep_pool: 6,
+          asleep: false,
+          enemy: { name: 'Goblin scout', hp_current: 7, hp_max: 7 },
+        },
+        label: 'Sleep: 6 HP pool is not enough for Goblin scout',
+      },
+      {
+        beat: { kind: 'spell_effect', spell_name: 'Detect Magic', utility_effect: 'not_modeled' },
+        label: 'Detect Magic: effect not yet modeled',
+      },
+    ];
+    for (const row of cases) {
+      expect(beatToChips(row.beat, 'en')[0]?.label).toBe(row.label);
+    }
+    expect(beatToChips({ kind: 'healing', healing: 4 }, 'en')[0]?.label).toBe('Healing +4');
+  });
+
   it('shows doubled spell damage as vulnerability, not a flat total', () => {
     const beat: TurnResolutionBeat = {
       kind: 'spell_damage',

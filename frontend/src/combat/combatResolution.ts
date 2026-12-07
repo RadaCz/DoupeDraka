@@ -91,7 +91,23 @@ function shieldCastChip(beat: TurnResolutionBeat, locale: Locale): ResolutionChi
   return { id: 'shield', label, tone: 'hit' };
 }
 
+/** Shared spell_effect beats reuse the chip text of the older per-spell kinds. */
+function presentSpellEffect(beat: TurnResolutionBeat): TurnResolutionBeat {
+  if (beat.kind !== 'spell_effect') return beat;
+  if (beat.utility_effect) return { ...beat, kind: 'spell_utility' };
+  if (beat.concentration_effect) return { ...beat, kind: 'spell_concentration' };
+  if (typeof beat.applied === 'boolean') return { ...beat, kind: 'spell_mage_armor' };
+  if (beat.sleep_pool != null || beat.asleep != null) return { ...beat, kind: 'spell_sleep' };
+  if (beat.healing != null || beat.max_hp_bonus != null || beat.already_active) {
+    return { ...beat, kind: 'healing' };
+  }
+  return beat;
+}
+
 export function beatToChips(beat: TurnResolutionBeat, locale: Locale): ResolutionChip[] {
+  if (beat.kind === 'spell_effect') {
+    return beatToChips(presentSpellEffect(beat), locale);
+  }
   const chips: ResolutionChip[] = [];
   const kind = beat.kind;
 
@@ -333,6 +349,16 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       ? displaySpell(beat.spell_name, locale)
       : (locale === 'cs' ? 'Kouzlo' : 'Spell');
     const effect = typeof beat.utility_effect === 'string' ? beat.utility_effect : '';
+    if (effect === 'not_modeled') {
+      chips.push({
+        id: 'spell-not-modeled',
+        label: locale === 'cs'
+          ? `${spell}: efekt zatím není implementován`
+          : `${spell}: effect not yet modeled`,
+        tone: 'miss',
+      });
+      return chips;
+    }
     const label = effect === 'stabilize'
       ? (locale === 'cs' ? `${spell}: stabilní při 0 HP` : `${spell}: stable at 0 HP`)
       : effect === 'standing'

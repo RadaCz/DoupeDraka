@@ -170,6 +170,35 @@ def beat_movement(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_spell_effect(
+    *,
+    spell_name: str,
+    character: CharacterState,
+    monster: MonsterState | None = None,
+    **fields: object,
+) -> dict:
+    """One beat for every migrated spell. Facts come from the shared fields.
+
+    ``srd`` is the extract (level, school, time, range, duration), not a
+    second rules engine. Callers record this once, after the spell's own
+    state change and before the enemy acts.
+    """
+    from .srd_catalog import srd_spell_facts
+
+    beat: dict = {
+        "kind": "spell_effect",
+        "actor": "hero",
+        "spell_name": spell_name,
+    }
+    srd = srd_spell_facts(spell_name)
+    if srd:
+        beat["srd"] = srd
+    for key, value in fields.items():
+        if value is not None:
+            beat[key] = value
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_healing(
     *,
     actor: str,

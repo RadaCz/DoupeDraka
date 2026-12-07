@@ -23,7 +23,7 @@ def test_bless_rolls_and_sets_concentration():
     assert hero.spell_slots == {1: 1}
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "spell_concentration"
+        if beat.get("kind") == "spell_effect"
     ]
     assert beats and beats[0]["concentration_effect"] == EFFECT_BLESS
     assert beats[0]["bonus"] == hero.concentration_bonus
@@ -40,7 +40,7 @@ def test_shield_of_faith_raises_ac():
     assert hero.armor_class == base + 2
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "spell_concentration"
+        if beat.get("kind") == "spell_effect"
     ]
     assert beats and beats[0]["ac"] == hero.armor_class
 
@@ -56,7 +56,7 @@ def test_mage_armor_sets_thirteen_plus_dex():
     assert hero.armor_class == 13 + 2
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "spell_mage_armor"
+        if beat.get("kind") == "spell_effect"
     ]
     assert beats and beats[0]["applied"] is True
     assert beats[0]["ac"] == hero.armor_class
@@ -121,7 +121,7 @@ def test_aid_beat_names_the_max_hp_bolster():
     assert hero.quest_flags.get("aid_hp_bonus") == 5
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "healing" and beat.get("spell_name") == "Aid"
+        if beat.get("kind") == "spell_effect" and beat.get("spell_name") == "Aid"
     ]
     assert beats and beats[0]["max_hp_bonus"] == 5
     assert beats[0]["healing"] == 5
@@ -133,7 +133,7 @@ def test_aid_beat_names_the_max_hp_bolster():
     assert hero.max_hp == 15
     again_beats = [
         beat for beat in (again.resolution or {}).get("beats") or []
-        if beat.get("kind") == "healing" and beat.get("already_active") is True
+        if beat.get("kind") == "spell_effect" and beat.get("already_active") is True
     ]
     assert again_beats and again_beats[0]["spell_name"] == "Aid"
 
@@ -150,7 +150,7 @@ def test_cure_wounds_beat_names_the_healing():
     assert hero.hp > 4
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "healing"
+        if beat.get("kind") == "spell_effect"
     ]
     assert beats and beats[0]["spell_name"] == "Cure Wounds"
     assert beats[0]["healing"] == hero.hp - 4

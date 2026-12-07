@@ -191,6 +191,25 @@ class GameEngine:
     def _record_resolution_beat(self, beat: dict) -> None:
         self._resolution_beats.append(beat)
 
+    def _commit_spell_effect(
+        self,
+        character: CharacterState,
+        monster: MonsterState | None,
+        spell_name: str,
+        fields: dict,
+    ) -> None:
+        """The only recorder for migrated spells. One shape, one moment."""
+        from .turn_resolution import beat_spell_effect
+
+        self._record_resolution_beat(
+            beat_spell_effect(
+                spell_name=spell_name,
+                character=character,
+                monster=monster,
+                **fields,
+            )
+        )
+
     def _finalize_turn_result(
         self,
         result: TurnResult,
@@ -1663,6 +1682,8 @@ class GameEngine:
             return TurnResult(action, [f"{selected} is not in the SRD spell catalog. No spell slot was spent."], False), monster
         modeled = MODELED_SPELL_EFFECTS.get(selected)
         if modeled is None:
+            from .srd_catalog import srd_spell_facts
+
             facts = {
                 "spell_name": selected,
                 "spell_level": level,
@@ -1672,6 +1693,12 @@ class GameEngine:
                 "target_hp_after": monster.hp if monster else None,
                 "save_result": None,
             }
+            srd = srd_spell_facts(selected)
+            if srd:
+                facts["srd"] = srd
+            self._commit_spell_effect(
+                character, monster, selected, {"utility_effect": "not_modeled"}
+            )
             return TurnResult(
                 action,
                 [f"Spell resolved, effect not yet modeled: {selected}. No spell slot was spent."],
@@ -1800,15 +1827,8 @@ class GameEngine:
             ), monster
 
         if kind == "spare_dying" and character.hp > 0 and character.death_state != "fallen":
-            from .turn_resolution import beat_utility
-
-            self._record_resolution_beat(
-                beat_utility(
-                    spell_name=selected,
-                    effect="standing",
-                    character=character,
-                    monster=monster,
-                )
+            self._commit_spell_effect(
+                character, monster, selected, {"utility_effect": "standing"}
             )
             return TurnResult(
                 action,
@@ -1898,6 +1918,9 @@ class GameEngine:
         merged_save_facts: dict = {}
         events: list[str] = list(opening_events)
         damage = 0
+        # Filled by the migrated spell branches. Recorded once, below, before
+        # the enemy turn — not inside each branch and not after the foe acts.
+        spell_outcome: dict | None = None
 
         if kind == "heal":
             extra_dice = upcast
@@ -1926,19 +1949,14 @@ class GameEngine:
                 )
             else:
                 events.append(f"{selected} restores {amount} HP. Your HP: {character.hp}/{character.max_hp}.")
+            spell_outcome = {"healing": amount}
         elif kind == "aid_hp":
             if character.quest_flags.get("aid_hp_bonus"):
-                from .turn_resolution import beat_healing
-
-                self._record_resolution_beat(
-                    beat_healing(
-                        actor="hero",
-                        amount=0,
-                        spell_name=selected,
-                        character=character,
-                        monster=monster,
-                        already_active=True,
-                    )
+                self._commit_spell_effect(
+                    character,
+                    monster,
+                    selected,
+                    {"healing": 0, "already_active": True},
                 )
                 return TurnResult(
                     action,
@@ -1961,6 +1979,7 @@ class GameEngine:
             character.hp = min(character.max_hp, character.hp + boost)
             amount = character.hp - before_hp
             effect_facts.update({"aid_hp_bonus": boost, "healing": amount})
+            spell_outcome = {"healing": amount, "max_hp_bonus": boost}
             events.append(
                 f"{selected} bolsters you (+{boost} max HP). "
                 f"Your HP: {character.hp}/{character.max_hp} (lasts until a long rest)."
@@ -2077,17 +2096,7 @@ class GameEngine:
                 {"sleep_pool": pool, "pool_roll": self._roll_facts(pool_roll), "type": "sleep"}
             )
             asleep = monster.hp <= pool
-            from .turn_resolution import beat_sleep
-
-            self._record_resolution_beat(
-                beat_sleep(
-                    spell_name=selected,
-                    pool=pool,
-                    asleep=asleep,
-                    character=character,
-                    monster=monster,
-                )
-            )
+            spell_outcome = {"asleep": asleep, "sleep_pool": pool}
             if asleep:
                 from .conditions import apply_sleep_unconscious
 
@@ -2146,17 +2155,7 @@ class GameEngine:
                     )
                 )
                 effect_facts.update({"bless_bonus": bless_roll, "concentration": selected})
-                from .turn_resolution import beat_concentration
-
-                self._record_resolution_beat(
-                    beat_concentration(
-                        spell_name=selected,
-                        effect=EFFECT_BLESS,
-                        bonus=bless_roll,
-                        character=character,
-                        monster=monster,
-                    )
-                )
+                spell_outcome = {"concentration_effect": EFFECT_BLESS, "bonus": bless_roll}
             elif dice == "shield_of_faith":
                 events.extend(
                     start_concentration(
@@ -2166,17 +2165,10 @@ class GameEngine:
                     )
                 )
                 effect_facts.update({"ac": character.armor_class, "concentration": selected})
-                from .turn_resolution import beat_concentration
-
-                self._record_resolution_beat(
-                    beat_concentration(
-                        spell_name=selected,
-                        effect=EFFECT_SHIELD_OF_FAITH,
-                        armor_class=character.armor_class,
-                        character=character,
-                        monster=monster,
-                    )
-                )
+                spell_outcome = {
+                    "concentration_effect": EFFECT_SHIELD_OF_FAITH,
+                    "ac": character.armor_class,
+                }
             elif dice == "invisible":
                 character.invisible = True
                 events.extend(
@@ -2186,16 +2178,7 @@ class GameEngine:
                 events.append(
                     "You become invisible while you concentrate. Attacking or broken concentration ends the effect."
                 )
-                from .turn_resolution import beat_concentration
-
-                self._record_resolution_beat(
-                    beat_concentration(
-                        spell_name=selected,
-                        effect="invisible",
-                        character=character,
-                        monster=monster,
-                    )
-                )
+                spell_outcome = {"concentration_effect": "invisible"}
             else:
                 events.append(f"{selected} concentration effect is not configured.")
         elif kind == "mage_armor":
@@ -2204,17 +2187,7 @@ class GameEngine:
             ma_events, applied = apply_mage_armor(character)
             events.extend(ma_events)
             effect_facts.update({"mage_armor": applied, "ac": character.armor_class})
-            from .turn_resolution import beat_mage_armor
-
-            self._record_resolution_beat(
-                beat_mage_armor(
-                    spell_name=selected,
-                    applied=applied,
-                    armor_class=character.armor_class,
-                    character=character,
-                    monster=monster,
-                )
-            )
+            spell_outcome = {"applied": applied, "ac": character.armor_class}
         elif kind == "guidance":
             from .concentration import EFFECT_GUIDANCE, start_concentration
 
@@ -2228,33 +2201,14 @@ class GameEngine:
                 )
             )
             effect_facts.update({"guidance_bonus": guidance_roll, "concentration": selected})
-            from .turn_resolution import beat_concentration
-
-            self._record_resolution_beat(
-                beat_concentration(
-                    spell_name=selected,
-                    effect=EFFECT_GUIDANCE,
-                    bonus=guidance_roll,
-                    character=character,
-                    monster=monster,
-                )
-            )
+            spell_outcome = {"concentration_effect": EFFECT_GUIDANCE, "bonus": guidance_roll}
         elif kind == "spare_dying":
             character.death_state = "alive"
             events.append(
                 "Spare the Dying steadies you at 0 hit points. You do not regain hit points."
             )
             effect_facts.update({"stabilized": True})
-            from .turn_resolution import beat_utility
-
-            self._record_resolution_beat(
-                beat_utility(
-                    spell_name=selected,
-                    effect="stabilize",
-                    character=character,
-                    monster=monster,
-                )
-            )
+            spell_outcome = {"utility_effect": "stabilize"}
         elif kind == "light":
             character.quest_flags["light_perception_ready"] = True
             events.append(
@@ -2262,16 +2216,7 @@ class GameEngine:
                 "There is no darkness on this map, so your next Perception check has advantage."
             )
             effect_facts.update({"light": True, "perception_advantage": True})
-            from .turn_resolution import beat_utility
-
-            self._record_resolution_beat(
-                beat_utility(
-                    spell_name=selected,
-                    effect="perception",
-                    character=character,
-                    monster=monster,
-                )
-            )
+            spell_outcome = {"utility_effect": "perception"}
         elif kind == "mage_hand":
             character.quest_flags["mage_hand_ready"] = True
             events.append(
@@ -2279,16 +2224,7 @@ class GameEngine:
                 "It cannot carry your pack, so your next Dexterity check to manipulate an object has advantage."
             )
             effect_facts.update({"mage_hand": True, "dexterity_advantage": True})
-            from .turn_resolution import beat_utility
-
-            self._record_resolution_beat(
-                beat_utility(
-                    spell_name=selected,
-                    effect="dexterity",
-                    character=character,
-                    monster=monster,
-                )
-            )
+            spell_outcome = {"utility_effect": "dexterity"}
         else:
             damage_count = int(dice.split("d", 1)[0]) + upcast
             if level == 0:
@@ -2318,6 +2254,9 @@ class GameEngine:
             save_result["dc"] = spell_save_dc(character)
             effect_facts.update({"damage": damage, **save_extras})
             merged_save_facts = {"save": save_result, "spell": selected}
+
+        if spell_outcome is not None:
+            self._commit_spell_effect(character, monster, selected, spell_outcome)
 
         if monster and damage_kind:
             if damage > 0:
@@ -2360,32 +2299,7 @@ class GameEngine:
 
         from .turn_resolution import beat_spell_auto_hit, beat_spell_save_damage
 
-        if kind == "heal":
-            from .turn_resolution import beat_healing
-
-            self._record_resolution_beat(
-                beat_healing(
-                    actor="hero",
-                    amount=int(effect_facts.get("healing") or 0),
-                    spell_name=selected,
-                    character=character,
-                    monster=monster,
-                )
-            )
-        elif kind == "aid_hp":
-            from .turn_resolution import beat_healing
-
-            self._record_resolution_beat(
-                beat_healing(
-                    actor="hero",
-                    amount=int(effect_facts.get("healing") or 0),
-                    spell_name=selected,
-                    character=character,
-                    monster=monster,
-                    max_hp_bonus=int(effect_facts.get("aid_hp_bonus") or 0),
-                )
-            )
-        elif kind == "auto_damage" and effect_facts.get("damage") is not None:
+        if kind == "auto_damage" and effect_facts.get("damage") is not None:
             self._record_resolution_beat(
                 beat_spell_auto_hit(
                     spell_name=selected,

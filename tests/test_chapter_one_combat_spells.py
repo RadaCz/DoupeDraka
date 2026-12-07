@@ -44,7 +44,7 @@ def test_sleep_puts_low_hp_enemy_to_sleep():
     assert result.spell_facts["effect"]["asleep"] is True
     assert monster_unconscious(monster)
     assert hero.spell_slots == {1: 1}
-    beats = [beat for beat in (result.resolution or {}).get("beats") or [] if beat.get("kind") == "spell_sleep"]
+    beats = [beat for beat in (result.resolution or {}).get("beats") or [] if beat.get("kind") == "spell_effect"]
     assert beats and beats[0]["asleep"] is True
     assert beats[0]["sleep_pool"] >= monster.hp
 

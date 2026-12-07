@@ -100,7 +100,7 @@ def test_spare_the_dying_does_nothing_while_you_are_standing():
     assert result.spell_facts["effect"]["stabilized"] is False
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "spell_utility"
+        if beat.get("kind") == "spell_effect"
     ]
     assert beats and beats[0]["utility_effect"] == "standing"
 
@@ -117,7 +117,7 @@ def test_spare_the_dying_stabilizes_at_zero_without_healing():
     assert "do not regain hit points" in " ".join(result.events)
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "spell_utility"
+        if beat.get("kind") == "spell_effect"
     ]
     assert beats and beats[0]["utility_effect"] == "stabilize"
     assert beats[0]["spell_name"] == "Spare the Dying"
@@ -132,7 +132,7 @@ def test_light_grants_advantage_on_the_next_perception_check():
     assert "20-foot" in " ".join(result.events)
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "spell_utility"
+        if beat.get("kind") == "spell_effect"
     ]
     assert beats and beats[0]["utility_effect"] == "perception"
     game.rng.randint = _queue([1, 20])
@@ -151,7 +151,7 @@ def test_mage_hand_grants_advantage_on_the_next_dexterity_check():
     assert "30 feet" in " ".join(result.events)
     beats = [
         beat for beat in (result.resolution or {}).get("beats") or []
-        if beat.get("kind") == "spell_utility"
+        if beat.get("kind") == "spell_effect"
     ]
     assert beats and beats[0]["utility_effect"] == "dexterity"
     game.rng.randint = _queue([2, 18])
