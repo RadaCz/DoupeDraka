@@ -1321,7 +1321,49 @@ export async function completeBanditEvidenceViaUi(
   await syncPlayScreen(page);
 }
 
-/** Bandit evidence via UI, then refuse the wounded moral. */
+/** After refuse: take the bloodstained IOU scrap, then collect Nib's hush gold at Market. */
+export async function claimRefuseIouAftermathViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.mc_refused_bandit).toBeTruthy();
+  if (!/Bandit Camp|Tábor bandit/i.test(state.location ?? '')) {
+    await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
+  }
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const scrap = page.locator('[data-interaction-id="bandit.search_refuse_scrap"]');
+  if (await scrap.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await scrap.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, 'search the bloodstained scrap');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_bandit_refuse_scrap_taken');
+
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const press = page.locator('[data-interaction-id="market.press_refuse_iou"]');
+  if (await press.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await press.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, 'press Nib with the bloodstained IOU');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_bandit_refuse_iou_collected');
+  state = await fetchCharacterState(request, token, characterId);
+  expect((state.inventory ?? []).some(item => /bloodstained iou/i.test(item))).toBeFalsy();
+}
+
+/** Bandit evidence via UI, then refuse the wounded moral (+ IOU paper trail). */
 export async function completeBanditEvidenceAndRefuseViaUi(
   page: Page,
   request: APIRequestContext,
@@ -1340,6 +1382,7 @@ export async function completeBanditEvidenceAndRefuseViaUi(
   }
   const state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.mc_refused_bandit).toBeTruthy();
+  await claimRefuseIouAftermathViaUi(page, request, token, characterId);
 }
 
 /** Pocket the shrine altar offering (alternate greed fork — pilgrim coin heat at Nib). */

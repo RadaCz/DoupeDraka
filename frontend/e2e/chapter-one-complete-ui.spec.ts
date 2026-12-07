@@ -88,6 +88,7 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
     expect(state.quest_flags?.mc_refused_bandit).toBe(true);
+    expect(state.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);
 
     await presentLedgerToCaldusViaUi(page, request, token, characterId!);
     phase('caldus_ledger');
@@ -113,7 +114,9 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     ).toBe(true);
 
     const sameId = characterId!;
-    await reloadAndAssertChapterComplete(page, request, initData, sameId);
+    await reloadAndAssertChapterComplete(page, request, initData, sameId, {
+      pathFlags: ['mc_refused_bandit', 'mc_bandit_refuse_iou_collected'],
+    });
     phase('reload');
 
     const order = Object.keys(marks);
