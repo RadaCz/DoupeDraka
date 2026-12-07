@@ -28,6 +28,23 @@ describe('AC16-4 resolution chips', () => {
     expect(chips.some(c => c.label.includes('poškození 8'))).toBe(true);
   });
 
+  it('names the Magic Weapon bonus on the fight chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      weapon: 'shortsword',
+      attack_roll: { natural: 14, modifier: 6, total: 20 },
+      target_ac: 13,
+      outcome: 'hit',
+      item_attack_bonus: 1,
+      damage: { total: 7 },
+    };
+    expect(beatToChips(beat, 'en')[0]?.label).toContain('(d20 +6, weapon +1)');
+    expect(beatToChips(beat, 'cs')[0]?.label).toContain('(k20 +6, zbraň +1)');
+    const plain = beatToChips({ ...beat, item_attack_bonus: 0 }, 'en')[0]?.label ?? '';
+    expect(plain).not.toContain('weapon +');
+  });
+
   it('shows Fire Bolt as spell attack label, not a weapon', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',

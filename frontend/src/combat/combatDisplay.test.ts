@@ -77,6 +77,17 @@ describe('combatDisplay', () => {
       },
     ];
     expect(isPreStrikeCombatBeat(afterAttack)).toBe(false);
+
+    const openedByTheStrike: JournalEvent[] = [
+      {
+        id: 3,
+        character_id: '1',
+        action: 'attack the skeleton',
+        result: 'An enemy appears: Rattling skeleton.\n\nInitiative: you 12 (DEX), Rattling skeleton 8 (DEX). You act first.\n\nAttack with shortsword: 9 (d20 +6) — miss.',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    expect(isPreStrikeCombatBeat(openedByTheStrike)).toBe(false);
   });
 
   it('writes distinct intro prose in CS and EN using foe and location', () => {

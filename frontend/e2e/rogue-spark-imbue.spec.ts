@@ -5,7 +5,7 @@
  * enchantment. The character sheet shows Attack bonus +1, which is Magic Weapon
  * on that shortsword. She enchants it from the pack card, then short-rests
  * and swings at the crypt skeleton.
- * That attack line shows the d20 modifier and weapon +1. The skeleton
+ * The combat turn outcome names weapon +1 on that swing. The skeleton
  * still wins the fight. Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
@@ -190,6 +190,9 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   await submitAdventureAction(page, 'take a short rest');
   await expect(journal).toContainText(/short rest and recover/i);
   await submitAdventureAction(page, 'attack the skeleton');
+  await expect(page.locator('.combat-result-chip', { hasText: /weapon \+1|zbraň \+1/i })).toBeVisible({
+    timeout: 15_000,
+  });
   await resolveOpenCombatViaUi(page, request, token, characterId!);
   await dismissTurnMomentIfPresent(page);
   const revive = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });

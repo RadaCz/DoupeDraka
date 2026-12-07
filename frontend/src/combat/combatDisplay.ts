@@ -31,8 +31,12 @@ export function combatAtmosphereLine(character: Character, locale: Locale): stri
 export function isPreStrikeCombatBeat(events: JournalEvent[]): boolean {
   const beat = lastCombatBeat(events);
   if (!beat) return true;
+  const struck = (beat.resolution?.beats ?? []).some(row => (
+    row.kind === 'attack' || row.kind === 'damage' || row.kind === 'spell_damage'
+  ));
+  if (struck) return false;
   const blob = `${beat.action} ${beat.result}`.toLowerCase();
-  if (blob.includes('attack roll')) return false;
+  if (blob.includes('attack roll') || /\battack with\b/.test(blob)) return false;
   return blob.includes('an enemy appears:') || blob.includes('initiative:');
 }
 

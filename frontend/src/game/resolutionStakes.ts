@@ -59,6 +59,18 @@ function formatAttackBeat(beat: TurnResolutionBeat, locale: Locale): string | nu
     return beat.message.trim().replace(/\.$/, '');
   }
   if (total == null) return null;
+  const item = typeof beat.item_attack_bonus === 'number' ? beat.item_attack_bonus : 0;
+  const spell = typeof beat.spell_name === 'string' && beat.spell_name.trim();
+  let bonusNote = '';
+  if (item > 0 && !spell && beat.actor !== 'enemy') {
+    const modifier = roll?.modifier;
+    const signed = typeof modifier === 'number'
+      ? (modifier >= 0 ? `+${modifier}` : String(modifier))
+      : '';
+    bonusNote = locale === 'cs'
+      ? (signed ? ` (k20 ${signed}, zbraň +${item})` : ` (zbraň +${item})`)
+      : (signed ? ` (d20 ${signed}, weapon +${item})` : ` (weapon +${item})`);
+  }
   const vs = ac != null ? (locale === 'cs' ? ` proti OZ ${ac}` : ` vs AC ${ac}`) : '';
   const hit = /hit|crit/i.test(String(outcome || ''))
     ? (locale === 'cs' ? 'zásah' : 'hit')
@@ -66,7 +78,7 @@ function formatAttackBeat(beat: TurnResolutionBeat, locale: Locale): string | nu
       ? (locale === 'cs' ? 'vedle' : 'miss')
       : '';
   const head = locale === 'cs' ? 'Útok' : 'Attack';
-  return `${head} ${total}${vs}${hit ? ` — ${hit}` : ''}`;
+  return `${head} ${total}${bonusNote}${vs}${hit ? ` — ${hit}` : ''}`;
 }
 
 /**

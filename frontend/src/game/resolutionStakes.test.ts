@@ -37,6 +37,25 @@ describe('formatResolutionStakes', () => {
     expect(formatResolutionStakes(resolution, 'en')).toMatch(/Attack 13 vs AC 14 — miss/);
   });
 
+  it('names the Magic Weapon bonus on the fight stakes line', () => {
+    const resolution: TurnResolution = {
+      status: 'resolved',
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'hero',
+          weapon: 'shortsword',
+          attack_roll: { natural: 14, modifier: 6, total: 20 },
+          target_ac: 13,
+          outcome: 'hit',
+          item_attack_bonus: 1,
+        },
+      ],
+    };
+    expect(formatResolutionStakes(resolution, 'en')).toBe('Attack 20 (d20 +6, weapon +1) vs AC 13 — hit');
+    expect(formatResolutionStakes(resolution, 'cs')).toContain('zbraň +1');
+  });
+
   it('merges stakes ahead of HP delta', () => {
     expect(mergeTurnDeltaWithStakes('HP -2 (10/12)', 'Stealth 9 vs DC 13 — failure')).toBe(
       'Stealth 9 vs DC 13 — failure · HP -2 (10/12)',

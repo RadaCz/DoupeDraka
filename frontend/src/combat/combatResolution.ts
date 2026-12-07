@@ -137,9 +137,22 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     const ac = beat.target_ac;
     const out = outcomeLabel(beat.outcome, locale);
     if (roll != null && ac != null) {
+      const item = typeof beat.item_attack_bonus === 'number' ? beat.item_attack_bonus : 0;
+      const spell = typeof beat.spell_name === 'string' && beat.spell_name.trim();
+      const showWeapon = item > 0 && !spell && beat.actor !== 'enemy';
+      let bonusNote = '';
+      if (showWeapon) {
+        const modifier = beat.attack_roll?.modifier;
+        const signed = typeof modifier === 'number'
+          ? (modifier >= 0 ? `+${modifier}` : String(modifier))
+          : '';
+        bonusNote = locale === 'cs'
+          ? (signed ? ` (k20 ${signed}, zbraň +${item})` : ` (zbraň +${item})`)
+          : (signed ? ` (d20 ${signed}, weapon +${item})` : ` (weapon +${item})`);
+      }
       const rollLabel = locale === 'cs'
-        ? `${src}: hod ${roll} vs OČ ${ac} — ${out}`
-        : `${src}: roll ${roll} vs AC ${ac} — ${out}`;
+        ? `${src}: hod ${roll}${bonusNote} vs OČ ${ac} — ${out}`
+        : `${src}: roll ${roll}${bonusNote} vs AC ${ac} — ${out}`;
       chips.push({ id: `${kind}-roll`, label: rollLabel, tone: outcomeTone(beat.outcome) });
     }
     const dmgObj = typeof beat.damage === 'object' && beat.damage !== null
