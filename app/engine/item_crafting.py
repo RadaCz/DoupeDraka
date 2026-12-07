@@ -12,6 +12,7 @@ import re
 from .chapter_one_prep import ECHO_SHARD_LABEL
 from .equipment import (
     GREEN_SHARD_LABEL,
+    WHITE_SHARD_LABEL,
     add_carried_item,
     item_kind,
     remove_carried_item,
@@ -59,6 +60,19 @@ _FIRE_BOLT = {
 }
 
 _ECHO_NAME = re.compile(r"\becho shard\b|\bútržek echa\b|\butrzek echa\b", re.IGNORECASE)
+_DISMANTLE_VERB = re.compile(
+    r"\b(?:dismantle|break down|rozeber\w*|rozeb\w*|rozlo[zž]\w*)\b",
+    re.IGNORECASE,
+)
+_DISMANTLE = re.compile(
+    r"\b(?:dismantle|break down|rozeber\w*|rozeb\w*|rozlo[zž]\w*)\b(?:\s+(?:the|a|my|ten|tu))?\s+(.+)$",
+    re.IGNORECASE,
+)
+_WHITE_SHARD = re.compile(
+    r"\bwhite\s+shards?\b|\bb[ií]l\w*\s+st[rř]ep\w*",
+    re.IGNORECASE,
+)
+_SPARE_KINDS = frozenset({"weapon", "armor", "shield"})
 
 
 def _fold(text: str) -> str:
@@ -129,6 +143,141 @@ def _mark_crafted(character: CharacterState, label: str) -> None:
             continue
         entry["crafted_from_green"] = True
         return
+
+
+def _is_equipped(character: CharacterState, label: str) -> bool:
+    key = label.casefold().strip()
+    for entry in character.item_instances:
+        if str(entry.get("name", "")).casefold().strip() != key:
+            continue
+        if entry.get("equipped_slot") in {"weapon", "armor", "shield"} or entry.get("equipped"):
+            return True
+    return False
+
+
+def _weapon_rows(character: CharacterState) -> int:
+    return sum(1 for item in character.inventory if item_kind(str(item)) == "weapon")
+
+
+def dismantle_spare_gear(
+    character: CharacterState,
+    action: str,
+    *,
+    in_combat: bool,
+) -> tuple[bool, str]:
+    """Turn one unequipped, non-quest weapon or armor into a white shard.
+
+    The Echo shard is not gear and is never removed. Equipped pieces and the
+    last weapon stay in the pack.
+    """
+    lang = _lang(character)
+    if in_combat or character.in_combat:
+        return False, (
+            "V boji výbavu nerozebíráš."
+            if lang == "cs"
+            else "You cannot dismantle gear during a fight."
+        )
+    match = _DISMANTLE.search(action.strip())
+    if not match:
+        return False, (
+            "Řekni, kterou volnou výbavu chceš rozebrat."
+            if lang == "cs"
+            else "Name the spare gear you want to dismantle."
+        )
+    if _ECHO_NAME.search(action):
+        return False, (
+            "Útržek echa není střep a rozebrat ho nejde."
+            if lang == "cs"
+            else "The Echo shard is not a crafting shard and cannot be dismantled."
+        )
+    from .equipment import resolve_inventory_label
+
+    label = resolve_inventory_label(character.inventory, match.group(1).strip(" ."))
+    if label is None:
+        return False, (
+            "Tohle v batohu nemáš."
+            if lang == "cs"
+            else "You are not carrying that."
+        )
+    if label.casefold().strip() == ECHO_SHARD_LABEL.casefold():
+        return False, (
+            "Útržek echa není střep a rozebrat ho nejde."
+            if lang == "cs"
+            else "The Echo shard is not a crafting shard and cannot be dismantled."
+        )
+    kind = item_kind(label)
+    if kind not in _SPARE_KINDS:
+        return False, (
+            "Rozebrat jde jen volnou zbraň, zbroj, nebo štít."
+            if lang == "cs"
+            else "You can only dismantle a spare weapon, armor, or shield."
+        )
+    if _is_equipped(character, label):
+        return False, (
+            "Tohle máš na sobě. Odlož to, než to rozebereš."
+            if lang == "cs"
+            else "You are still wearing that. Stow it before you dismantle it."
+        )
+    if kind == "weapon" and _weapon_rows(character) <= 1:
+        return False, (
+            "Poslední zbraň nerozebeš."
+            if lang == "cs"
+            else "You will not dismantle your only weapon."
+        )
+    if not remove_carried_item(character, label):
+        return False, (
+            "Tohle se nepodařilo rozebrat."
+            if lang == "cs"
+            else "That piece does not come apart."
+        )
+    add_carried_item(character, WHITE_SHARD_LABEL)
+    return True, (
+        f"Rozebíráš {label} na bílý střep."
+        if lang == "cs"
+        else f"You dismantle the {label} into a white shard."
+    )
+
+
+def craft_white_shards(
+    character: CharacterState,
+    *,
+    in_combat: bool,
+) -> tuple[bool, str]:
+    """Fuse five White shard rows into one Green shard. No roll, no Echo change."""
+    lang = _lang(character)
+    if in_combat or character.in_combat:
+        return False, (
+            "V boji bílé střepy neskládáš."
+            if lang == "cs"
+            else "You cannot fuse shards during a fight."
+        )
+    if _count(character, WHITE_SHARD_LABEL) < 5:
+        return False, (
+            "Na zelený střep potřebuješ pět bílých."
+            if lang == "cs"
+            else "You need five white shards to fuse them."
+        )
+    for _ in range(5):
+        if not remove_carried_item(character, WHITE_SHARD_LABEL):
+            return False, (
+                "Bílé střepy se nespojily."
+                if lang == "cs"
+                else "The white shards do not fuse."
+            )
+    add_carried_item(character, GREEN_SHARD_LABEL)
+    return True, (
+        "Pět bílých střepů se složí v jeden zelený."
+        if lang == "cs"
+        else "Five white shards fuse into one green shard."
+    )
+
+
+def mentions_white_shards(action: str) -> bool:
+    return _WHITE_SHARD.search(action) is not None
+
+
+def mentions_dismantle(action: str) -> bool:
+    return _DISMANTLE_VERB.search(action) is not None
 
 
 def craft_green_shards(

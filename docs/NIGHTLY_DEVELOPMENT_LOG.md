@@ -1,3 +1,10 @@
+## 2026-12-07 — A spare dagger becomes a white shard
+
+- Out of combat, a rogue can dismantle the unequipped starting dagger. It becomes one white shard. Five white shards fuse into one green shard, with no roll. That green shard is the same shard the existing five-green fuse spends. The Echo shard, the equipped shortsword, and the last weapon stay in the pack. Quest notes, clothes, and potions are not spare gear.
+- A fresh pack has one spare piece. The design ratio is still five white to one green, and five green to one fuse, so one chapter start does not fill the ladder. No encounter drops a shard or spark residue.
+- Sanctuary stays unmodeled. `34d0d07` CI is green. `4dd3783` was still running when this note was written.
+- Proof: `tests/test_shard_craft_and_imbue.py` (local pytest, 25 passed).
+
 ## 2026-12-07 — A long rest regains half the Hit Dice
 
 - The SRD extract now includes the long-rest sentence. Eight Hit Dice regain four. The half is whole dice, and the rest always gives at least one die back, so a level 1 hero who spent the only die gets it again. A level 2 hero who spent both gets one back, not both. The journal names the count.

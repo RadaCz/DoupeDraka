@@ -1458,9 +1458,22 @@ class GameEngine:
     def _craft_shards(
         self, character: CharacterState, action: str
     ) -> TurnResult:
-        from .item_crafting import craft_green_shards
+        from .item_crafting import (
+            craft_green_shards,
+            craft_white_shards,
+            dismantle_spare_gear,
+            mentions_dismantle,
+            mentions_white_shards,
+        )
 
-        ok, message = craft_green_shards(character, self.rng, in_combat=bool(character.in_combat))
+        if mentions_dismantle(action):
+            ok, message = dismantle_spare_gear(
+                character, action, in_combat=bool(character.in_combat)
+            )
+        elif mentions_white_shards(action):
+            ok, message = craft_white_shards(character, in_combat=bool(character.in_combat))
+        else:
+            ok, message = craft_green_shards(character, self.rng, in_combat=bool(character.in_combat))
         return TurnResult(action, [message], ok, costs_adventure_mana=False)
 
     def _imbue_gear(self, character: CharacterState, action: str) -> TurnResult:

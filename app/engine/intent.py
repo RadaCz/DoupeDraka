@@ -109,6 +109,10 @@ CRAFT_PATTERN = re.compile(
     rf"\b{_CRAFT_VERB}\b.{{0,48}}\b{_SHARD_WORD}\b|\b{_SHARD_WORD}\b.{{0,48}}\b{_CRAFT_VERB}\b",
     re.IGNORECASE,
 )
+DISMANTLE_PATTERN = re.compile(
+    r"\b(?:dismantle|break down|rozeber\w*|rozeb\w*|rozlo[zž]\w*)\b",
+    re.IGNORECASE,
+)
 IMBUE_PATTERN = re.compile(
     r"\b(?:imbue\w*|enchant\w*|o[cč]ar\w*|napus[tť]\w*|zaklej\w*|zakli\w*|zakl[ií]t\w*)\b",
     re.IGNORECASE,
@@ -204,7 +208,7 @@ _NEGATION_BY_KIND: dict[str, tuple[str, ...]] = {
     SHOP: ("buy", "purchase", "kup", "nakup", "koupit", "koup", "sell", "prodej", "prodat", "odprodat"),
     USE_ITEM: ("use", "drink", "pouzij", "vypij", "potion", "lektvar"),
     EQUIP: ("equip", "wield", "draw", "wear", "don", "vybav", "vzít", "obleč", "oblec", "unequip", "remove", "sundat", "sejmout"),
-    CRAFT: ("fuse", "recombine", "combine", "smelt", "craft", "sloučit", "sloucit", "slož", "sloz", "spojit", "překov", "prekov", "shards", "střepy", "strepy"),
+    CRAFT: ("fuse", "recombine", "combine", "smelt", "craft", "dismantle", "break down", "rozeber", "rozloz", "rozlož", "sloučit", "sloucit", "slož", "sloz", "spojit", "překov", "prekov", "shards", "střepy", "strepy"),
     IMBUE: ("imbue", "enchant", "očar", "ocar", "napusť", "napust", "zaklej", "zakli"),
     EXPLORE: ("explore", "search", "investigate", "prozkoumej", "prohledej"),
 }
@@ -422,6 +426,8 @@ def _matched_kinds(text: str) -> set[str]:
         found.add(COMBAT_MOVE)
     if DISENGAGE_PATTERN.search(text):
         found.add(DISENGAGE)
+    if DISMANTLE_PATTERN.search(text):
+        found.add(CRAFT)
     if DECLINE_REACTION_PATTERN.search(text):
         found.add(DECLINE_REACTION)
     return found

@@ -41,7 +41,9 @@ def _gained_label(before: Counter, after: Counter) -> str:
 @pytest.mark.parametrize(
     "phrase,kind",
     [
-        ("fuse the green shards", CRAFT),
+        ("fuse the white shards", CRAFT),
+        ("dismantle the dagger", CRAFT),
+        ("rozeber dagger", CRAFT),
         ("recombine the green shards", CRAFT),
         ("slouč zelené střepy", CRAFT),
         ("slož zelené střepy", CRAFT),
@@ -54,7 +56,78 @@ def test_open_intent_craft_and_imbue_phrases(phrase, kind):
     assert parse_action_intent(phrase).kind == kind
 
 
+def test_refused_dismantle_does_not_run():
+    assert parse_action_intent("don't dismantle the dagger").kind == REJECTED
+
+
 def test_echo_shard_use_is_not_craft_or_imbue():
+    kind = parse_action_intent("use the echo shard on the bells").kind
+    assert kind not in {CRAFT, IMBUE}
+
+
+def test_rogue_dismantles_the_spare_dagger_and_spares_echo():
+    game = GameEngine(random.Random(1))
+    hero = game.create_character(1, "Nyx", "human", "rogue")
+    hero.inventory.append(ECHO_SHARD_LABEL)
+    sync_item_instances(hero)
+    assert "dagger" in hero.inventory
+    assert "shortsword" in hero.inventory
+    before_echo = hero.inventory.count(ECHO_SHARD_LABEL)
+    result, _ = game.resolve_action(hero, "dismantle the dagger", None)
+    assert result.state_changed
+    assert "dagger" not in hero.inventory
+    assert "shortsword" in hero.inventory
+    assert hero.inventory.count("White shard") == 1
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == before_echo
+    assert any(entry.get("shard_tier") == "white" for entry in hero.item_instances)
+    worn, _ = game.resolve_action(hero, "dismantle the shortsword", None)
+    assert not worn.state_changed
+    assert "shortsword" in hero.inventory
+    echo, _ = game.resolve_action(hero, "dismantle the echo shard", None)
+    assert not echo.state_changed
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == before_echo
+    assert hero.inventory.count("White shard") == 1
+
+
+def test_five_white_shards_become_one_green_without_a_roll_or_echo():
+    game, hero = _hero()
+    hero.inventory.extend(["White shard"] * 5)
+    hero.inventory.append(ECHO_SHARD_LABEL)
+    sync_item_instances(hero)
+
+    def _boom(_seq):
+        raise AssertionError("white fuse must not roll")
+
+    game.rng.choice = _boom
+    result, _ = game.resolve_action(hero, "fuse the white shards", None)
+    assert result.state_changed
+    assert hero.inventory.count("White shard") == 0
+    assert hero.inventory.count(GREEN_SHARD_LABEL) == 1
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == 1
+    short = list(hero.inventory)
+    refused, _ = game.resolve_action(hero, "fuse the white shards", None)
+    assert not refused.state_changed
+    assert hero.inventory == short
+
+
+def test_white_shard_can_join_a_green_fuse_and_echo_stays():
+    game, hero = _hero(3)
+    hero.inventory.extend(["White shard"] * 5)
+    hero.inventory.extend([GREEN_SHARD_LABEL] * 4)
+    hero.inventory.append(ECHO_SHARD_LABEL)
+    sync_item_instances(hero)
+    white, _ = game.resolve_action(hero, "fuse the white shards", None)
+    assert white.state_changed
+    assert hero.inventory.count(GREEN_SHARD_LABEL) == 5
+    fused, _ = game.resolve_action(hero, "fuse the green shards", None)
+    assert fused.state_changed
+    assert hero.inventory.count(GREEN_SHARD_LABEL) == 0
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == 1
+    gained = [
+        entry for entry in hero.item_instances if entry.get("crafted_from_green")
+    ]
+    assert len(gained) == 1
+    assert gained[0]["name"] in GREEN_CRAFT_LOOT
     kind = parse_action_intent("use the echo shard on the bells").kind
     assert kind not in {CRAFT, IMBUE}
 

@@ -2,9 +2,9 @@
 
 **Status:** design record plus a narrow engine slice. Not a playability-mandate replacement. Not a second inventory, not a second combat engine, not billing, not a merge to `main`.
 
-**Coded this slice:** layer 3 green craft (5 Green shard → 1 item from the signed loot table) and layer 5 imbue (Magic Weapon or Fire Bolt on gear flagged `crafted_from_green`, paid with 1 Green shard or 1 `spark residue`).
+**Coded this slice:** layer 3 green craft (5 Green shard → 1 item from the signed loot table), layer 3 dismantle (one spare unequipped weapon, armor, or shield → 1 White shard) and 5 White shard → 1 Green shard, and layer 5 imbue (Magic Weapon or Fire Bolt on gear flagged `crafted_from_green`, paid with 1 Green shard or 1 `spark residue`).
 
-**Design only this slice:** layer 4 durability, extra equip slots (helm / boots / rings), Nib prices that move with condition and rarity, dismantle, and 5 white → 1 green.
+**Design only this slice:** layer 4 durability, extra equip slots (helm / boots / rings), Nib prices that move with condition and rarity. Dismantle and 5 white → 1 green are coded. Market-only dismantle stays open; this slice follows craft and works anywhere out of combat.
 
 **Hybrid combat** stays evaluate-only (CANONICAL §6). Enchantment damage is an extra roll on the existing weapon attack, not a new resolver and not hybrid UI.
 
@@ -38,8 +38,8 @@ The story item `Echo shard` (crypt relic, vault bells, river parting) is not an 
 
 | Step | Rule | This slice |
 |------|------|------------|
-| Dismantle spare non-quest gear | 1 White shard | Design only |
-| 5 White shard | 1 Green shard | Design only |
+| Dismantle spare non-quest gear | 1 White shard | **Coded** (`dismantle_spare_gear`). Out of combat. Equipped gear and the last weapon stay. Echo shard is refused. |
+| 5 White shard | 1 Green shard | **Coded** (`craft_white_shards`). No roll. |
 | 5 Green shard | 1 random item from the signed table | **Coded** (`app/engine/item_crafting.py`) |
 | Fewer than 5 Green shard | Reject, no inventory / gold / Echo change, RNG not drawn | **Coded** |
 | Verbs | fuse / recombine / combine / craft + shard word; CS slouč / slož / spoj / překov + střep | **Coded**, Open Intent passthrough |
