@@ -1,3 +1,10 @@
+## 2026-12-07 — Prompted moral phrases reach the existing choices
+
+- The wounded bandit prompt says "give potion". The altar prompt says "take gold" and "leave the offering". Those lines came back as narrative and left the choice untouched.
+- They now bind to the choices already on the scene. Giving the potion spends it and sets the mercy flag. Taking the gold pockets 15 gp. Leaving the offering respects the altar. The same phrases stay narrative before the choice is offered. A short rest does not pocket the gold.
+- `10edce7` (primary continue button) is green. Sanctuary stays unmodeled.
+- Proof: `tests/test_moral_choice_free_text.py` and `e2e/bandit-moral-aftermath-ui-playpass.spec.ts` (local Playwright for "give potion", reload keeps the mercy). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Resume click targets the primary continue button
 
 - `788af17` e2e regression failed after about five minutes. Phases 1–31 passed. `rogue-unarmed-strike` failed on reload: strict mode saw two Continue adventure buttons, the unfinished-turn card and the primary resume. The job log names that spec. Light was not run. `2f45006` is green.

@@ -225,6 +225,40 @@ test('Help branch: camp decision → Market fence tip → green-hand lore via UI
   expect(reloadFacts).toMatch(/mercy|green hand|packing|Nib/i);
 });
 
+test('give potion reaches the wounded bandit, and reload keeps the mercy', async ({
+  page,
+  request,
+}, testInfo) => {
+  const telegramId = E2E_TELEGRAM_ID.banditMoralAftermathUi + 80 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  const token = await apiTelegramToken(request, initData);
+  const characterId = await createHero(request, token, 'Potion Phrase UI');
+
+  await prepCampWithPotion(request, token, characterId);
+  await openPlayWithCharacter(page, initData, characterId);
+  await expandSceneContext(page);
+  await expect(page.locator('[data-interaction-id="bandit.help_wounded"]')).toBeVisible({
+    timeout: 20_000,
+  });
+
+  await sendComposer(page, 'give potion');
+  await expect(page.getByRole('log')).toContainText(/hand over a healing potion|won't forget this/i, {
+    timeout: 15_000,
+  });
+  const helped = await fetchCharacterState(request, token, characterId);
+  expect(helped.quest_flags?.mc_helped_bandit).toBeTruthy();
+  expect((helped.inventory || []).some(item => /potion/i.test(item))).toBeFalsy();
+
+  await page.reload();
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
+  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
+  await continueBtn.click();
+  await waitForAdventureComposerReady(page);
+  const kept = await fetchCharacterState(request, token, characterId);
+  expect(kept.quest_flags?.mc_helped_bandit).toBeTruthy();
+  expect((kept.inventory || []).some(item => /potion/i.test(item))).toBeFalsy();
+});
+
 test('Refuse branch: camp scrap → Market IOU hush via UI', async ({
   page,
   request,

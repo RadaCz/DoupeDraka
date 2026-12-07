@@ -109,6 +109,26 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.altar_take",
+        (
+            re.compile(r"\btake gold\b", re.I),
+            re.compile(
+                r"\b(?:take|grab|vezmi|vem|seber)\b.{0,12}\b(?:the\s+)?(?:gold|zlato)\b",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "shrine.altar_respect",
+        (
+            re.compile(r"\bleave the offering\b", re.I),
+            re.compile(
+                r"\b(?:leave|nech)\b.{0,16}\b(?:the\s+)?(?:offering|ob[eě]t)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "shrine.inspect_bowl",
         (
             re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:bowl|m[ií]s)", re.I),
@@ -334,6 +354,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"(?:help|heal|give|pomoz|vylec|dej).{0,32}(?:bandit|wounded|zraněn|zranen)", re.I),
             re.compile(r"help the bandit", re.I),
+            # The wounded-bandit prompt names this phrase. It does not say "bandit".
+            re.compile(
+                r"\b(?:give|hand|dej)\b.{0,24}\b(?:healing\s+)?(?:potion|lektvar)\b",
+                re.I,
+            ),
         ),
     ),
     (
