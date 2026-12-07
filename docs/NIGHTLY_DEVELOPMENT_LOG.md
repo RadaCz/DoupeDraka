@@ -1,3 +1,8 @@
+## 2026-12-07 — Corridor clarification no longer offers the cellar crack
+
+- An English corridor question that says "listen … or …" was treated as the cellar panel. The chips were `listen at the stone panel crack` and `peer through the crack`, including after the water-listen was already used. Those chips now require the question to name the panel or the crack. The cellar listen-or-peek question still offers them. The corridor question stands on its own wording.
+- Proof: `src/game/clarifyOptions.test.ts`.
+
 ## 2026-12-07 — Green shard craft has no acquisition
 
 - The fuse is already in the engine: five `Green shard` rows become one signed mundane weapon (`craft_green_shards`), and one green shard or one `spark residue` can imbue that crafted piece. Both rejects leave the pack alone, including during a fight.

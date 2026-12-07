@@ -8,7 +8,13 @@ export interface ClarifyOption {
 }
 
 const CELLAR_LISTEN_PEEK = /listen|poslouch|peer|peek|nahléd|nahled|crack|škvír|skvir/i;
+const CELLAR_PANEL_CUE = /crack|škvír|skvir|spár|panel|desku|desk/i;
 const CELLAR_MULTI = /inspect|prohléd|prohled|pry|páč|force|brace|vzpěr/i;
+
+/** True when the engine question is about the cellar stone panel, not another room's "listen or …". */
+export function mentionsCellarPanel(message: string): boolean {
+  return CELLAR_PANEL_CUE.test(message);
+}
 
 export function clarifyOptionsFromMessage(
   message: string,
@@ -17,7 +23,12 @@ export function clarifyOptionsFromMessage(
   const text = message.trim();
   if (!text) return [];
 
-  if (CELLAR_LISTEN_PEEK.test(text) && /or|nebo|,/i.test(text) && !CELLAR_MULTI.test(text)) {
+  if (
+    CELLAR_LISTEN_PEEK.test(text)
+    && mentionsCellarPanel(text)
+    && /or|nebo|,/i.test(text)
+    && !CELLAR_MULTI.test(text)
+  ) {
     return locale === 'cs'
       ? [
           { label: 'Poslouchat u spáry', action: 'listen at the stone panel crack' },

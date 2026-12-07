@@ -25,4 +25,15 @@ describe('clarifyOptionsFromMessage', () => {
   it('returns nothing for vague non-cellar clarification', () => {
     expect(clarifyOptionsFromMessage('Who do you want to talk to?', 'en')).toEqual([]);
   });
+
+  it('does not offer cellar crack chips for a corridor listen-or-water clarification', () => {
+    expect(clarifyOptionsFromMessage(
+      'What exactly do you want to try in the corridor: study the wet footprints, or listen to the water?',
+      'en',
+    )).toEqual([]);
+    expect(clarifyOptionsFromMessage(
+      'Listening at the water is no longer available — try Mara or the stalker.',
+      'en',
+    )).toEqual([]);
+  });
 });
