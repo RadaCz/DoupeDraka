@@ -76,7 +76,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 ## Smallest shared interfaces to grow next
 
 1. **Feature resources** — done for short-rest exhaustibles (`feature_resources.py`).
-2. **Capability discovery** — ScenePackage `capabilities` now includes skills/expertise/level/class plus class/race features and spell lists. Bandit Open Intent + `validator.validate_proposal` consume them for social-skill preference and class-power honesty (reject spent/unavailable Channel, Action Surge, Second Wind, Arcane Recovery). Do not invent verbs from the snapshot.
+2. **Capability discovery** — ScenePackage `capabilities` includes skills/expertise/level/class plus class/race features and spell lists. `validator.validate_proposal` rejects **unavailable** class powers only; available powers pass through to GameEngine. Bandit Open Intent never intercepts class features (Second Wind mid-fight must reach the engine). Explicit social wording maps to Persuasion/Deception/Intimidation; generic talk clarifies instead of rewriting from proficiency.
 3. **Effect source + duration** — conditions already carry source/round; concentration is separate. Unify only when a playable duration spell forces it.
 4. **Do not rewrite** working Fighter/Rogue/Wizard/Cleric cast and combat paths for cleanliness.
 

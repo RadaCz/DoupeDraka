@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 Stages A–C closed at `d7339e7`. Phase 2 Class Identity (Fighter/Cleric/Wizard) shipped. **Phase 3A Generalized Open Intent** — Bandit Camp free-text skill fidelity + capabilities validation + Caldus consequence (local proof). Human playtest (2–3 non-devs) runs **in parallel**; it is a quality gate, not a coding blocker. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | This commit — Phase 3A: natural Bandit Camp text maps to Persuasion/Stealth/Intimidation via existing `skill_challenges`; ScenePackage `capabilities` used in validation; evidence → `vault_briefed_bandits` survives reload (`phase3a-bandit-open-intent.spec.ts`). Architecture map [`docs/ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md). **CI on this new SHA is not claimed green.** Sanctuary stays unstaged. |
+| **Branch tip** | This commit — Phase 3A acceptance: Bandit free-text skill fidelity + critical combat fix (Open Intent must not reject Second Wind). Evidence → visible Caldus payoff → reload. **CI on this new SHA is not claimed green.** Sanctuary stays unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed; Phase 2 shipped; Phase 3A active. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | Tip `4b33087` — verify Actions before copying green onto later SHAs. Do not claim this Phase 3A SHA green until CI finishes. |
-| **In progress** | Phase 3A Bandit free-text → consequence shipped locally. Next: deepen Open Intent / living-world consequences on the same chapter (no new rooms). Sanctuary unstaged. |
+| **Last verified green** | `4b33087` — [CI #47854875687](https://github.com/RadaCz/DoupeDraka/actions/runs/47854875687). `888ea0c` critical E2E failed (Bandit Open Intent blocked Second Wind). Do not copy green onto later SHAs. |
+| **In progress** | Phase 3A acceptance repair (critical journey + intent honesty). No Phase 3B until exact SHA is green. Sanctuary unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 

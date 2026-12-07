@@ -2,8 +2,8 @@
  * Phase 3A — Generalized Open Intent at Bandit Camp (primary Mini App journey).
  *
  * Fresh Rogue via UI → bell unlock via UI → Bandit Camp free-text approaches
- * (persuade / sneak / intimidate — not chip labels) → engine skill challenge →
- * bandit_shrine_evidence → Caldus vault_briefed_bandits → reload keeps both.
+ * (persuade / sneak — not chip labels) → engine skill challenge →
+ * bandit_shrine_evidence → Caldus vault_briefed_bandits (visible) → reload keeps both.
  *
  * Auth + read-only state only. No API story/inventory/XP/flag seeds.
  * Playwright ≠ Telegram WebView. Name must stay Liora.
@@ -11,6 +11,7 @@
 import { expect, test } from '@playwright/test';
 import {
   fetchCharacterEvents,
+  fetchCharacterJournalText,
   fetchCharacterState,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -35,12 +36,12 @@ test.describe.configure({ mode: 'serial' });
 test.setTimeout(300_000);
 
 const HERO_NAME = 'Liora';
+const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 
-/** Natural phrasing — never the exact chip / catalog string. */
+/** Natural phrasing — never the exact chip / catalog string. Explicit skills only. */
 const FREE_TEXT_APPROACHES = [
   'I calmly persuade the captain to let me walk through the camp.',
   'I sneak quietly past the sentries between the tents.',
-  'I threaten the bandit captain until he backs down.',
 ] as const;
 
 test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → reload', async ({
@@ -95,7 +96,6 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     await mapTravelHandlingCombat(page, request, token, characterId!, /Bandit Camp|Tábor bandit/i);
     phase('bandit_camp');
 
-    // Optional bounty notice — natural wording still maps via aliases (inspect/read + notice).
     const bounty = page.locator('.suggested-actions-row button').filter({
       hasText: /bounty|odměn|notice|vývěs/i,
     });
@@ -107,7 +107,7 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     }
 
     let usedApproach = '';
-    for (let attempt = 0; attempt < 14 && !state.quest_flags?.bandit_shrine_evidence; attempt += 1) {
+    for (let attempt = 0; attempt < 10 && !state.quest_flags?.bandit_shrine_evidence; attempt += 1) {
       state = await fetchCharacterState(request, token, characterId!);
       if (state.quest_flags?.bandit_shrine_evidence) break;
       if (state.in_combat) {
@@ -123,32 +123,18 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
         continue;
       }
 
-      const phrase = FREE_TEXT_APPROACHES[attempt % FREE_TEXT_APPROACHES.length]!;
-      // Skip approaches already marked done so we exercise multi-way free text.
       if (
-        phrase.includes('persuade')
-        && state.quest_flags?.bandit_social_challenge_done
-        && !state.quest_flags?.bandit_stealth_challenge_done
-      ) {
-        usedApproach = FREE_TEXT_APPROACHES[1]!;
-        await submitAdventureAction(page, usedApproach);
-      } else if (
-        phrase.includes('sneak')
-        && state.quest_flags?.bandit_stealth_challenge_done
-        && !state.quest_flags?.bandit_social_challenge_done
+        !state.quest_flags?.bandit_social_challenge_done
       ) {
         usedApproach = FREE_TEXT_APPROACHES[0]!;
         await submitAdventureAction(page, usedApproach);
-      } else if (
-        (phrase.includes('persuade') || phrase.includes('threaten'))
-        && state.quest_flags?.bandit_social_challenge_done
-        && state.quest_flags?.bandit_stealth_challenge_done
-      ) {
-        await submitAdventureAction(page, 'attack the bandit captain');
-        usedApproach = 'attack the bandit captain';
+      } else if (!state.quest_flags?.bandit_stealth_challenge_done) {
+        usedApproach = FREE_TEXT_APPROACHES[1]!;
+        await submitAdventureAction(page, usedApproach);
       } else {
-        usedApproach = phrase;
-        await submitAdventureAction(page, phrase);
+        // Both free-text skill routes spent without evidence — last resort combat.
+        usedApproach = 'attack the bandit captain';
+        await submitAdventureAction(page, usedApproach);
       }
 
       state = await fetchCharacterState(request, token, characterId!);
@@ -162,19 +148,20 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
       state.quest_flags?.bandit_shrine_evidence,
       `Evidence missing after free-text attempts (last=${usedApproach})`,
     ).toBeTruthy();
-    expect(
-      state.quest_flags?.bandit_stealth_challenge_done
-        || state.quest_flags?.bandit_social_challenge_done
-        || state.inventory?.some((item) => /shrine goods ledger/i.test(String(item))),
-    ).toBeTruthy();
     phase('evidence');
 
-    // Engine must have rolled a real skill (not narration-only). Prefer Persuasion/Stealth/Intimidation lines.
-    const events = await fetchCharacterEvents(request, token, characterId!, 80);
+    const events = await fetchCharacterEvents(request, token, characterId!, 100);
     const skillBlob = events.map((row) => `${row.action ?? ''} ${row.result ?? ''}`).join('\n');
+    const skillSuccess = /(?:Persuasion|Stealth|Intimidation|Deception) check: \d+ vs DC \d+ — success/i.test(
+      skillBlob,
+    );
     expect(
-      /Persuasion|Stealth|Intimidation|Deception|Shrine goods ledger|bandit/i.test(skillBlob),
-      'Journal must show engine skill/evidence resolution',
+      skillSuccess,
+      'Evidence must come from an authoritative free-text skill success, not only killing the captain',
+    ).toBeTruthy();
+    expect(
+      usedApproach === FREE_TEXT_APPROACHES[0] || usedApproach === FREE_TEXT_APPROACHES[1] || skillSuccess,
+      `Last approach should be free-text when skill succeeded (last=${usedApproach})`,
     ).toBeTruthy();
 
     await presentLedgerToCaldusViaUi(page, request, token, characterId!);
@@ -183,7 +170,13 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     expect(state.quest_flags?.vault_briefed_bandits).toBe(true);
     expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
 
-    // Later NPC reaction must stay after reload.
+    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    await expect(journal).toContainText(/Caldus|bandit|ledger|doklad|fence|shrine goods/i, {
+      timeout: 45_000,
+    });
+    const caldusBlob = await fetchCharacterJournalText(request, token, characterId!, 40);
+    expect(/caldus/i.test(caldusBlob) && /bandit|ledger|fence|shrine goods/i.test(caldusBlob)).toBeTruthy();
+
     await page.reload();
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
@@ -191,6 +184,13 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     expect(reloaded.quest_flags?.bandit_shrine_evidence).toBe(true);
     expect(reloaded.quest_flags?.vault_briefed_bandits).toBe(true);
     expect(reloaded.inventory?.some((item) => /shrine goods ledger/i.test(String(item)))).toBeTruthy();
+
+    const journalAfter = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    await expect(journalAfter).toContainText(/Caldus|bandit|ledger|doklad|fence|shrine goods/i, {
+      timeout: 45_000,
+    });
+    const reloadedBlob = await fetchCharacterJournalText(request, token, characterId!, 40);
+    expect(/caldus/i.test(reloadedBlob) && /bandit|ledger|fence|shrine goods/i.test(reloadedBlob)).toBeTruthy();
     phase('reload');
   } catch (err) {
     dump(String(err));

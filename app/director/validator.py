@@ -58,13 +58,13 @@ def _capabilities_reject_class_power(
     package: dict[str, Any],
     character: CharacterState,
 ) -> StructuredActionProposal | None:
-    """Reject free-text class-power claims the engine cannot honor in this scene."""
+    """Reject free-text class-power claims only when the engine cannot honor them.
+
+    Available powers are left alone so GameEngine / combat deck remain the authority.
+    """
     text = f"{proposal.normalized_action} {proposal.narrative_hint or ''}"
     if not _CLASS_POWER_CLAIM_RE.search(text):
         return None
-    # Bandit open-intent already marks unsupported; keep other scenes honest too.
-    if proposal.unsupported:
-        return proposal
     caps = package.get("capabilities") or {}
     feats = caps.get("class_features") or {}
     klass = (caps.get("character_class") or character.character_class or "").casefold()
@@ -80,37 +80,39 @@ def _capabilities_reject_class_power(
                 ),
                 confidence=proposal.confidence,
             )
-    if "action surge" in folded and (
-        klass != "fighter" or not feats.get("action_surge_available")
-    ):
-        return StructuredActionProposal(
-            interaction_id=None,
-            normalized_action=proposal.normalized_action,
-            unsupported=True,
-            unsupported_message="Action Surge is not available for this action right now.",
-            confidence=proposal.confidence,
-        )
-    if "second wind" in folded and (
-        klass != "fighter" or not feats.get("second_wind_available")
-    ):
-        return StructuredActionProposal(
-            interaction_id=None,
-            normalized_action=proposal.normalized_action,
-            unsupported=True,
-            unsupported_message="Second Wind is not available for this action right now.",
-            confidence=proposal.confidence,
-        )
-    if "arcane recovery" in folded and (
-        klass != "wizard"
-        or not (feats.get("arcane_recovery_available") and feats.get("arcane_recovery_ready"))
-    ):
-        return StructuredActionProposal(
-            interaction_id=None,
-            normalized_action=proposal.normalized_action,
-            unsupported=True,
-            unsupported_message="Arcane Recovery is not available for this action right now.",
-            confidence=proposal.confidence,
-        )
+        return None
+    if "action surge" in folded:
+        if klass != "fighter" or not feats.get("action_surge_available"):
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=proposal.normalized_action,
+                unsupported=True,
+                unsupported_message="Action Surge is not available for this action right now.",
+                confidence=proposal.confidence,
+            )
+        return None
+    if "second wind" in folded:
+        if klass != "fighter" or not feats.get("second_wind_available"):
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=proposal.normalized_action,
+                unsupported=True,
+                unsupported_message="Second Wind is not available for this action right now.",
+                confidence=proposal.confidence,
+            )
+        return None
+    if "arcane recovery" in folded:
+        if klass != "wizard" or not (
+            feats.get("arcane_recovery_available") and feats.get("arcane_recovery_ready")
+        ):
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=proposal.normalized_action,
+                unsupported=True,
+                unsupported_message="Arcane Recovery is not available for this action right now.",
+                confidence=proposal.confidence,
+            )
+        return None
     return None
 
 
@@ -120,9 +122,22 @@ def validate_proposal(
     character: CharacterState,
 ) -> StructuredActionProposal:
     if proposal.needs_clarification or proposal.unsupported or proposal.narrative_only:
-        # Still run capability honesty on unsupported class-power stubs.
+        # Capability check may clear a stale unsupported class-power stub when the
+        # power is actually ready (engine authority), or confirm a real denial.
         blocked = _capabilities_reject_class_power(proposal, package, character)
-        return blocked or proposal
+        if blocked is not None:
+            return blocked
+        if proposal.unsupported and _CLASS_POWER_CLAIM_RE.search(
+            f"{proposal.normalized_action} {proposal.narrative_hint or ''}"
+        ):
+            # Available class power — drop scene unsupported so passthrough reaches engine.
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=proposal.normalized_action,
+                intent_kind=proposal.intent_kind or "class_feature",
+                confidence=proposal.confidence,
+            )
+        return proposal
 
     blocked = _capabilities_reject_class_power(proposal, package, character)
     if blocked is not None:

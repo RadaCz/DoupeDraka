@@ -79,7 +79,7 @@ _AMBIGUOUS_CAMP_RE = re.compile(
     re.I,
 )
 
-# Class-power verbs that are not Bandit Camp skill challenges.
+# Engine-owned class features — never rewrite or reject here; GameEngine resolves them.
 _CLASS_POWER_CLAIM_RE = re.compile(
     r"(?:channel divinity|turn undead|preserve life|action surge|second wind|"
     r"arcane recovery|sneak attack|"
@@ -126,8 +126,14 @@ def classify_bandit_approach(text: str) -> str | None:
     return None
 
 
-def classify_social_skill(text: str, package: dict[str, Any] | None = None) -> str:
-    """Pick Deception, Persuasion, or Intimidation from wording + character skills."""
+def classify_social_skill(text: str, package: dict[str, Any] | None = None) -> str | None:
+    """Return Persuasion / Deception / Intimidation only when the wording is explicit.
+
+    Generic talk-past without a clear approach returns ``None`` so Open Intent asks
+    a clarification instead of silently rewriting the player's intent from proficiency.
+    ``package`` is accepted for call-site compatibility; skills are not inferred from it.
+    """
+    del package  # capabilities constrain engine rolls; they must not rewrite intent
     folded = _fold(text)
     if _INTIMIDATE_RE.search(folded):
         return "Intimidation"
@@ -135,16 +141,7 @@ def classify_social_skill(text: str, package: dict[str, Any] | None = None) -> s
         return "Deception"
     if _PERSUADE_RE.search(folded):
         return "Persuasion"
-
-    # Generic talk-past: prefer a social skill the character is trained in.
-    trained = {
-        str(s)
-        for s in ((package or {}).get("capabilities") or {}).get("skill_proficiencies") or []
-    }
-    for skill in ("Persuasion", "Deception", "Intimidation"):
-        if skill in trained:
-            return skill
-    return "Persuasion"
+    return None
 
 
 def _social_action_for_skill(skill: str) -> str:
@@ -167,27 +164,10 @@ def bandit_open_intent_proposal(
     cs = language == "cs"
     folded = _fold(text)
 
-    # DM honesty: do not map spent class powers onto camp skill chips.
+    # Class features belong to GameEngine (combat or exploration). Never mark them
+    # unsupported here — that blocked Second Wind mid-fight at the Bandit Camp.
     if _CLASS_POWER_CLAIM_RE.search(folded):
-        caps = package.get("capabilities") or {}
-        feats = caps.get("class_features") or {}
-        return StructuredActionProposal(
-            interaction_id=None,
-            normalized_action=text.strip(),
-            unsupported=True,
-            unsupported_message=(
-                "Tady teď nejde použít tu bojovou schopnost — zkus plížení, řeč, nebo boj."
-                if cs
-                else "That class power is not available for this camp approach — try stealth, talk, or a fight."
-            ),
-            confidence=0.7,
-            # Surface whether Channel etc. is even ready, for validator/tests.
-            ability=None,
-            approach="observe",
-            narrative_hint=(
-                f"channel_ready={bool(feats.get('channel_divinity_available'))}"
-            ),
-        )
+        return None
 
     approach = classify_bandit_approach(text)
     if approach is None:
@@ -248,7 +228,7 @@ def bandit_open_intent_proposal(
             ability="Stealth",
         )
 
-    # social — preserve the skill the player attempted
+    # social — explicit skill only; generic talk asks which approach
     row = interactions.get(_BLUFF_ID)
     if not row:
         question = (
@@ -265,6 +245,20 @@ def bandit_open_intent_proposal(
             approach="observe",
         )
     skill = classify_social_skill(text, package)
+    if skill is None:
+        question = (
+            "Chceš velitele přesvědčit, oklamat, nebo zastrašit?"
+            if cs
+            else "Do you want to persuade, bluff, or intimidate the captain?"
+        )
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=question,
+            confidence=0.5,
+            approach="ambiguous",
+        )
     return StructuredActionProposal(
         interaction_id=_BLUFF_ID,
         normalized_action=_social_action_for_skill(skill),

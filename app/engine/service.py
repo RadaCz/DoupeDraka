@@ -2991,9 +2991,31 @@ class GameEngine:
         if feature == "second_wind" or SECOND_WIND_PATTERN.search(text):
             ok, lines, class_facts = use_second_wind(self, character)
             events.extend(lines)
-            changed = ok
-            if ok:
-                return TurnResult(action, events, changed, class_facts=class_facts, costs_adventure_mana=False), monster
+            if not ok:
+                return TurnResult(
+                    action,
+                    events,
+                    False,
+                    class_facts=class_facts,
+                    costs_adventure_mana=False,
+                    action_rejected=True,
+                ), monster
+            if monster and character.in_combat:
+                events, enemy_save = self._maybe_advance_enemy_after_player_action(
+                    character, monster, events
+                )
+                if enemy_save:
+                    return TurnResult(
+                        action,
+                        events,
+                        True,
+                        class_facts=class_facts,
+                        save_facts=enemy_save,
+                        costs_adventure_mana=False,
+                    ), monster if character.in_combat else None
+            return TurnResult(
+                action, events, True, class_facts=class_facts, costs_adventure_mana=False
+            ), monster
 
         if feature == "arcane_recovery" or ARCANE_RECOVERY_PATTERN.search(text):
             ok, lines, class_facts = use_arcane_recovery(character)

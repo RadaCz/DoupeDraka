@@ -458,7 +458,21 @@ export async function resolveOpenCombatViaUi(
           (criticalHp || flags.action_used)
           && await actionIdEnabled(page, 'second_wind')
         ) {
+          const beforeHp = state.hp;
           await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+          const afterSw = await fetchCharacterState(request, activeToken, characterId);
+          // If Open Intent / engine rejected the heal, do not spin — close the turn.
+          if (
+            afterSw.in_combat
+            && afterSw.combat_turn === 'player'
+            && afterSw.hp === beforeHp
+            && !afterSw.combat_flags?.bonus_action_used
+            && afterSw.combat_flags?.action_used
+          ) {
+            if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn_after_sw_noop' })) {
+              continue;
+            }
+          }
           continue;
         }
       }
@@ -488,7 +502,19 @@ export async function resolveOpenCombatViaUi(
       if (!flags.bonus_action_used && lowHp) {
         await ensureCombatHub(page, 'abilities', true);
         if (await actionIdEnabled(page, 'second_wind')) {
+          const beforeHp = state.hp;
           await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
+          const afterSw = await fetchCharacterState(request, activeToken, characterId);
+          if (
+            afterSw.in_combat
+            && afterSw.combat_turn === 'player'
+            && afterSw.hp === beforeHp
+            && !afterSw.combat_flags?.bonus_action_used
+          ) {
+            if (await clickEndTurnIfOffered(page, { ...meta, choice: 'end_turn_after_sw_noop' })) {
+              continue;
+            }
+          }
           continue;
         }
       }
