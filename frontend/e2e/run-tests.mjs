@@ -82,6 +82,8 @@ const DEDICATED_SPECS = {
   greenCraftedImbue: 'e2e/green-crafted-imbue.spec.ts',
   /** Human rogue: one green, the first shadow's spark, imbue the worn shortsword. */
   rogueSparkImbue: 'e2e/rogue-spark-imbue.spec.ts',
+  /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
+  clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -148,6 +150,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.rogueFiveWhiteFuse]: 300_000,
   [DEDICATED_SPECS.greenCraftedImbue]: 180_000,
   [DEDICATED_SPECS.rogueSparkImbue]: 420_000,
+  [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -222,6 +225,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueFiveWhiteFuse, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.greenCraftedImbue, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueSparkImbue, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.clericInflictWounds, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],

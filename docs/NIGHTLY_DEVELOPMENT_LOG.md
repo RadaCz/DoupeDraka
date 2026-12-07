@@ -1,3 +1,10 @@
+## 2026-12-07 — A cleric can prepare Inflict Wounds instead of Healing Word
+
+- The default cleric kit prepares Bless, Cure Wounds, Guiding Bolt, and Healing Word. Nessa turns Healing Word off and takes Inflict Wounds, a touch spell the engine already resolves.
+- In the cellar a foe steps in. She closes if she has to, then casts. The combat beat names the spell and the attack roll. Reload keeps Inflict Wounds on the prepared list and leaves Healing Word off. One level-1 slot is spent.
+- `5548918` and `4490032` are green, including e2e visual. `1caae20` failed e2e visual only. That commit does not change a screenshot, the job log is not public, and the next two visual jobs passed, so the failure is an unreproduced flake. Sanctuary stays unmodeled.
+- Proof: `e2e/cleric-inflict-wounds.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Reed's enchanted shortsword swings in combat
 
 - After the imbue she takes a short rest, then attacks the crypt skeleton. The attack line shows `(d20 +6, weapon +1)`. The skeleton can still win. Reload keeps Magic Weapon on the shortsword, and the character sheet still shows Attack bonus +1. The Echo shard is not claimed.
