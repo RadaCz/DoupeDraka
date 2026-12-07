@@ -3,7 +3,8 @@
 - `3bafd06` CI is green. `2bb7415` (tell Caldus) failed only the regression job, and that Playwright step ended in 42 seconds. The job log needs a signed-in session. A clean checkout of that SHA ran the full regression suite locally and every phase passed, including the Caldus playpass (~12.8 min). Those assertions were not the failure. None were weakened.
 - The continuous wizard path already reaches chapter complete and Caldus. The crypt and the altar are optional beats; their existing specs are in that same suite. This slice does not pretend they are required for the chapter.
 - Human cleric Cinder opens the cellar and walks to the Forgotten Crypt. The seeded Investigation check fails, so the shadow rises. Sacred Flame's save fails and the engine doubles 4 radiant damage to 8. The combat chip now says `vulnerable (4 → 8)` instead of a flat 8. Reload keeps her in that fight (10/10 HP, shadow 8/16). Not the whole chapter, and not a claim that every crypt visit spawns a shadow.
-- Proof: `e2e/cleric-sacred-flame-shadow.spec.ts` (local Playwright 1 passed, ~10s) plus the chip unit test. Playwright ≠ Telegram WebView. CI pending on this commit.
+- Proof: `e2e/cleric-sacred-flame-shadow.spec.ts` (local Playwright 1 passed, ~10s) plus the chip unit test. Playwright ≠ Telegram WebView.
+- CI on `946d286` failed frontend `typecheck:e2e` only. Regression on that SHA passed. `CharacterSnapshot` omitted `name`, which the playpass already reads from the character payload. The type now includes it. The assertions are unchanged.
 
 ## 2026-12-07 — SRD 5.1 condition and damage-type gate
 

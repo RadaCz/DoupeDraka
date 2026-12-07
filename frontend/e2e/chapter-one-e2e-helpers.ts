@@ -105,6 +105,7 @@ export async function postCombatAttack(
 }
 
 export type CharacterSnapshot = {
+  name?: string;
   character_class?: string;
   level: number;
   xp?: number;
