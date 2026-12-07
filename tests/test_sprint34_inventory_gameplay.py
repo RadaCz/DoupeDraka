@@ -175,6 +175,30 @@ def test_sheathe_weapon_leaves_hands_empty_until_drawn():
     assert equipped_weapon(hero).key == "unarmed"
 
 
+def test_sheathed_attack_names_unarmed_strike():
+    game = GameEngine(random.Random(1))
+    hero = game.create_character(1, "Kitt", "human", "rogue")
+    from app.engine.equipment import equipped_weapon
+
+    game.resolve_action(hero, "sheathe the shortsword", None)
+    assert equipped_weapon(hero).key == "unarmed"
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    hero.combat_distance_ft = 5
+    monster = MonsterState(name="Goblin scout", hp=7, max_hp=7, armor_class=10)
+    result, _ = game.resolve_action(hero, "attack", monster)
+    assert result.state_changed
+    joined = " ".join(result.events)
+    assert "unarmed strike" in joined
+    assert "your weapon" not in joined
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "attack"
+    ]
+    assert beats and beats[0]["weapon"] == "unarmed strike"
+    assert equipped_weapon(hero).key == "unarmed"
+
+
 def test_sheathed_shortsword_dismantles_without_drawing_the_dagger():
     game = GameEngine()
     hero = game.create_character(1, "Pell", "human", "rogue")

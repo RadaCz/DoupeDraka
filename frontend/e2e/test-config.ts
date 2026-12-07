@@ -83,4 +83,6 @@ export const E2E_TELEGRAM_ID = {
   rogueSheathe: 780_950_001,
   /** Human rogue who sheathes the shortsword from the pack card. Name must stay Wren. */
   rogueSheathePack: 780_960_001,
+  /** Human rogue who swings after sheathing. Name must stay Kitt. */
+  rogueUnarmed: 780_970_001,
 } as const;

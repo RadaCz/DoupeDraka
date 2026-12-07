@@ -1,3 +1,10 @@
+## 2026-12-07 — A sheathed swing names the unarmed strike
+
+- After sheathing, the attack line still said "your weapon," so empty hands looked like a drawn sword. The combat beat now names the unarmed strike.
+- Kitt sheathes the shortsword, meets a cellar foe, and the turn outcome names that strike. Reload keeps her hands empty.
+- `468298c` (Bless) is green. `c153d48` (Mage Armor) and `c11bffa` (typed sheathe) failed e2e regression only. The job log is not public. A local regression suite passed, including those specs, so the failure is unreproduced. `7eaf0c2` was still running. Sanctuary stays unmodeled.
+- Proof: `tests/test_sprint34_inventory_gameplay.py` and `e2e/rogue-unarmed-strike.spec.ts` (local Playwright, 1 passed; local regression suite passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — The pack can sheathe a worn weapon
 
 - The shortsword card in the pack said it was equipped and offered no way to take it off. Wren opens that card and taps Sheathe weapon. The Equipped tag goes away, the sword stays in the pack, and reload keeps her hands empty.

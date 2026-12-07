@@ -2800,7 +2800,7 @@ class GameEngine:
         if weakness_prep:
             lucky_note += " (bell weakness — advantage)"
         consume_bell_warden_weakness(character, monster_key)
-        weapon_label = weapon.name if weapon.key != "unarmed" else "your weapon"
+        weapon_label = weapon.name
         if thrown:
             weapon_label = f"thrown {weapon_label}"
         class_facts: dict = {}
