@@ -1,3 +1,9 @@
+## 2026-12-07 — Docs point at the GDD
+
+- [`design/GDD.md`](../design/GDD.md) at `9fc7d38` is the design source. Project brain, README, roadmap, canonical map, nightly state, backlog, repo status, this log, and `AGENTS.md` now point there for vision, scope, and development order. Each file keeps its own job.
+- Live tip recorded here: `c4fbbdb` on `agent/nightly-development` (bell returned; Caldus still names the magic weapon; vault stays locked). Last verified green remains `9756f7a`, CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. No later SHA is marked green. `main` stays `3f02acc`.
+- The GDD’s own current-state table still describes `ea9aa3c`. STATE is the tip record until that table is refreshed on a product slice.
+
 ## 2026-12-07 — The pack enchants the worn shortsword
 
 - Reed still gathers the market handaxe and the crypt spear, fails the relic, and kills the first shadow. She dismantles five spares, fuses one green, and opens the worn shortsword on the pack. Imbue magic weapon is there only because she carries one green shard and one spark residue, she is not in combat, and the sword is mundane. The button sends `imbue the shortsword with magic weapon`. Both reagents are spent. The sword gains Magic Weapon and attack bonus +1. She short-rests, fights the crypt skeleton, and the attack line shows weapon +1. Reload keeps the enchantment. The Echo shard is not claimed. Five greens for a catalog weapon stay scarce.

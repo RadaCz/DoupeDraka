@@ -2,23 +2,12 @@
 
 Canonical rules for any coding agent (local or Cursor Cloud).
 
-**Orientation (≈10 min):** `docs/DOC_TRUTH_MAP.md` → `docs/CORE_LOOP.md` → `docs/NIGHTLY_DEVELOPMENT_STATE.md`.  
-Past milestones → `docs/HISTORY_INDEX.md` or `git log` / a concrete commit — **not** every `docs/SPRINT_*`.  
-Product snapshot: `docs/REPO_STATUS_CURRENT.md` + nightly handoff under `docs/NIGHTLY_*`.  
-**Code + CI + STATE beat every other markdown.**
+**Orientation:** [`design/GDD.md`](design/GDD.md) for vision, scope, content map, and development order. Then `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
+**Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
 
 ## Produktový cíl
 
-Doupě Draka je plnohodnotná sólo RPG hra v Telegram Mini App, ne chatbot s několika tlačítky.
-
-Hráč musí moci:
-
-- číst atmosférickou a kontextovou scénu
-- jednat vlastními slovy v češtině i angličtině
-- mluvit s NPC, prozkoumávat objekty, řešit překážky, bojovat a cestovat
-- vidět skutečné výsledky svých akcí
-- pokračovat po reloadu
-- dokončit dobrodružství a vidět následky svých rozhodnutí
+The player-facing goal is the GDD. Operating contract while you code: the engine owns the outcome, the player can act in Czech or English, reload keeps the world, and a rejected or unclear action does not mutate it.
 
 ## Neměnné architektonické zásady
 
@@ -72,21 +61,19 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 - Kvalita: testy ≠ kvalita hry; zelené CI ≠ acceptance; API ≠ Mini App playpass; Playwright ≠ Telegram WebView; docs ≠ produkt.
 - Playwright ≠ Telegram WebView; fyzické QA zůstává manuální gate.
 
-### Kanonické produktové pořadí (po zeleném tipu)
+### Product line
 
-**Coding agents — sole lead:** the six-item order in `design/chapter-1-requirements.md` (inventory crafting → Chapter One journey → distinct play styles → consequences and Open Intent on the existing chapter → combat → visual identity). Reuse engine/director only. The older Bandit-echo / four-class / spell-catalog / Nib queue is not the active order.
+Follow the development order in [`design/GDD.md`](design/GDD.md). Do not revive the older Bandit-echo / four-class / spell-catalog / Nib queue as the lead. The current slice is whatever [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) names.
 
-**Humans — sole lead before closed invites:** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`). WebView/Railway **must not** block the next coding tasks.
+Standing locks that stay here:
 
-**Freeze (rooms/non-goals only):** STOP new locations, further Open Intent room modules, GEN-1, parallel engines — **not** class/spell/economy/inventory MVP playability on the existing Chapter One path.
-
-**Then:** fantasy Mini App visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — **only** as Alpha-path / friends-feel blockers → Lite invites → Normal DM monetization.
-
-Chapter One Mini App Stages A–C are **DONE** on `main` — do not re-implement the journey; only fix proven regressions.
-
-**Already DONE (do not reopen without proven regression):** Combat ↔ exploration continuity; Bandit/altar moral aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
-
-Podrobnosti: `docs/DOC_TRUTH_MAP.md`, `docs/NIGHTLY_AGENT_PROMPT.md`, `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`, `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`.
+- Owner gives ideas. The agent triages. Do not ask permission between slices.
+- Scene, then wiring, then one test.
+- The playable chapter is the only product line.
+- Do not stop-wait-repeat on CI. After a coherent slice, start the next. A red CI pauses only that slice (max two repairs).
+- No new locations, further Open Intent room modules, GEN-1, or a second engine. Do not lower the vault or Bell Warden gates.
+- WebView and Railway SHA are the human invite gate. They do not block the next slice.
+- Chapter One Stages A–C are done on `main`. Fix regressions only. Do not reopen shipped rooms without one.
 
 ## HTTP rate limits (same-change rule)
 
