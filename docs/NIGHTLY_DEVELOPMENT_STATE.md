@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 Stages A–C closed at `d7339e7`. Phase 2 Class Identity (Fighter/Cleric/Wizard) shipped. **Phase 3A Generalized Open Intent** — Bandit Camp free-text skill fidelity + capabilities validation + Caldus consequence (local proof). Human playtest (2–3 non-devs) runs **in parallel**; it is a quality gate, not a coding blocker. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | This commit — Phase 3A acceptance: Bandit free-text skill fidelity + critical combat fix (Open Intent must not reject Second Wind). Evidence → visible Caldus payoff → reload. **CI on this new SHA is not claimed green.** Sanctuary stays unstaged. |
-| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed; Phase 2 shipped; Phase 3A active. |
+| **Branch tip** | `c18db15` — Phase 3A accepted: Bandit free-text skill fidelity + Second Wind combat fix + visible Caldus payoff. Sanctuary stays unstaged. |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed; Phase 2 shipped; Phase 3A accepted on green CI. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `4b33087` — [CI #47854875687](https://github.com/RadaCz/DoupeDraka/actions/runs/47854875687). `888ea0c` critical E2E failed (Bandit Open Intent blocked Second Wind). Do not copy green onto later SHAs. |
-| **In progress** | Phase 3A acceptance repair (critical journey + intent honesty). No Phase 3B until exact SHA is green. Sanctuary unstaged. |
+| **Last verified green** | `c18db15` — [CI #47871887013](https://github.com/RadaCz/DoupeDraka/actions/runs/47871887013) (10/10, including critical + regression). |
+| **In progress** | Phase 3A accepted. Next product stage may deepen Open Intent on the existing chapter (no new rooms). Sanctuary unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
@@ -32,6 +32,6 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 **Phase 2 (shipped):** Fighter (`fighter-dueling-finish.spec.ts`), Cleric (`cleric-channel-finish.spec.ts`), Wizard (`wizard-cantrip-finish.spec.ts`) Vertical Finish on the Chapter One spine.
 
-**Phase 3A (this tip):** Bandit Camp multi-approach free text → engine skill challenge → `bandit_shrine_evidence` → Caldus `vault_briefed_bandits` → reload (`phase3a-bandit-open-intent.spec.ts`). Capabilities snapshot consulted in proposal validation.
+**Phase 3A (accepted on `c18db15`):** Bandit Camp multi-approach free text → authoritative skill check → evidence → visible Caldus reaction → reload. Class features passthrough to GameEngine (Second Wind mid-fight). Critical `chapter-one-complete-ui` green.
 
 **Playtest (parallel):** 2–3 non-devs, unguided. Notes feed clarity/difficulty/fun fixes. WebView/Railway remain the invite gate.
