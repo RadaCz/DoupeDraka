@@ -53,6 +53,8 @@ These are lessons from work that already happened, written as rules. They overri
 
 13. **Data for the seven rules domains comes from the pinned 5e-bits 2014 dump, not from another PDF extract.** See the SRD map below. Sanctuary is not in that pin. Do not allowlist it to make a dirty tree pass.
 
+14. **A new scene closes the previous screen.** Combat cards, journals, and intros from the place she just left must be hidden before the next scene’s content is shown. Do not leave that to a later glance. Every such transition needs a check that fails if the previous screen’s DOM or state is still visible or active when the new scene starts. The vault descent used to keep the river fight’s last swing on the card; that is the failure this rule exists to catch.
+
 ---
 
 ## History the principles come from
@@ -246,3 +248,4 @@ The answer already chosen: a place on screen, free text that hits an engine, chi
 2. Stay on `agent/nightly-development`. One writer. No `main`.
 3. Pick the next scene on the playable chapter. Write it. Wire it. One test. Commit. Push. Start the next scene.
 4. Leave Sanctuary unstaged. Leave the gates alone. Leave the Echo shard alone.
+5. When the scene changes, close the previous combat card, journal beat, and intro before showing the new one. A test must fail if that old DOM or state is still visible.

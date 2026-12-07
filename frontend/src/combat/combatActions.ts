@@ -587,6 +587,8 @@ export function lastCombatBeat(events: JournalEvent[]): JournalEvent | null {
   for (let index = events.length - 1; index >= 0; index -= 1) {
     const event = events[index];
     const blob = `${event.action} ${event.result}`.toLowerCase();
+    // A new encounter is the fight she is in, even when an older swing is still in the log.
+    if (blob.includes('an enemy appears:')) return event;
     if (
       /^(attack|defend|flee|cast|use potion)/i.test(event.action)
       || /attack roll|damage|initiative|saving throw|hit\.|miss\./i.test(blob)

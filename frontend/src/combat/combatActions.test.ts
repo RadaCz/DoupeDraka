@@ -246,6 +246,28 @@ describe('combatActions', () => {
     expect(lastCombatBeat(events)?.action).toMatch(/attack/);
   });
 
+  it('a new encounter closes the previous fight beat', () => {
+    const events: JournalEvent[] = [
+      {
+        id: 1,
+        character_id: '1',
+        action: 'attack the kobold',
+        result: 'The Underground River takes the swing.\n\nAttack roll: 9 vs AC 13 — miss.',
+        created_at: new Date().toISOString(),
+      },
+      {
+        id: 2,
+        character_id: '1',
+        action: 'travel to The Vault of Echoes',
+        result: "New discovery: The vault's first descent tests every pilgrim.\n\nAn enemy appears: Kobold skirmisher (5 HP).",
+        created_at: new Date().toISOString(),
+      },
+    ];
+    const beat = lastCombatBeat(events);
+    expect(beat?.action).toMatch(/Vault of Echoes/);
+    expect(beat?.result).not.toMatch(/Underground River/);
+  });
+
   it('legacy buildCombatActions flattens deck entries', () => {
     expect(buildCombatActions(fighter, spells, t).length).toBeGreaterThan(4);
   });

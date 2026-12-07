@@ -506,6 +506,28 @@ def caldus_notices_worn_craft(character: CharacterState) -> str | None:
     return f"Caldus notices the weapon you crafted still at your side, your {name}."
 
 
+def vault_descent_names_worn_craft(character: CharacterState) -> str | None:
+    """Line for the vault's first descent. Reads the worn weapon; changes nothing."""
+    fact = _worn_craft_fact(character)
+    if fact is None:
+        return None
+    kind, name = fact
+    if kind == "magic_weapon":
+        return (
+            "On the vault's first descent, the magic weapon still resting on your "
+            f"{name} catches the bell-light."
+        )
+    if kind == "enchantment":
+        return (
+            "On the vault's first descent, the enchantment still resting on your "
+            f"{name} catches the bell-light."
+        )
+    return (
+        "On the vault's first descent, the weapon you crafted still at your side, your "
+        f"{name}, catches the bell-light."
+    )
+
+
 def nib_notices_worn_craft(character: CharacterState) -> str | None:
     """Glance for the market bell handoff. Reads the worn weapon; changes nothing."""
     fact = _worn_craft_fact(character)

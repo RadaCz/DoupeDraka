@@ -15,7 +15,9 @@
  * She returns the bell. Caldus still pays the same gold, and that entry
  * ends with the same sentence. She asks about the vault. He still warns
  * that the Warden guards the pit, and that entry ends with the same
- * sentence. The Warden's level gate is unchanged. Reload keeps the enchantment.
+ * sentence. She travels into the Vault of Echoes. The first descent still
+ * raises the kobold scout, and that entry says the magic weapon catches
+ * the bell-light. The Warden's level gate is unchanged. Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
  * This telegram id is the e2e dice identity for that relic failure and that
@@ -342,11 +344,41 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(state.quest_flags?.vault_unlocked).toBe(true);
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
+  await submitAdventureAction(page, 'travel to The Sunken Corridor');
+  await dismissTurnMomentIfPresent(page);
+  state = await fetchCharacterState(request, token, characterId!);
+  if (state.in_combat) {
+    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    await dismissTurnMomentIfPresent(page);
+    const downed = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+    if (await downed.isVisible().catch(() => false)) await downed.click();
+    await dismissTurnMomentIfPresent(page);
+    state = await fetchCharacterState(request, token, characterId!);
+  }
+  expect(/Sunken Corridor|Potopen/i.test(state.location ?? '')).toBeTruthy();
+
+  await submitAdventureAction(page, 'travel to The Vault of Echoes');
+  const descentCard = page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i });
+  await expect(descentCard).toContainText(/Vault of Echoes|Komnat/i);
+  await expect(descentCard).toContainText(/magic weapon still resting on your shortsword/i);
+  await expect(descentCard).toContainText(/catches the bell-light/i);
+  await expect(descentCard).not.toContainText(/Underground River|Podzemní řeka/i);
+  await expect(descentCard).not.toContainText(/takes it without wasted words/i);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.location).toBe('The Vault of Echoes');
+  expect(state.location).not.toBe("The Bell Warden's Pit");
+  expect(state.in_combat).toBe(true);
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+
   await page.reload();
   const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
   await continueBtn.click();
-  await waitForAdventureComposerReady(page);
+  const stillFighting = page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i });
+  await expect(stillFighting).toBeVisible({ timeout: 20_000 });
+  await expect(stillFighting).toContainText(/Vault of Echoes|Komnat/i);
+  await expect(stillFighting).toContainText(/magic weapon still resting on your shortsword/i);
+  await expect(stillFighting).not.toContainText(/Underground River|Podzemní řeka/i);
   const kept = await fetchCharacterState(
     request,
     await apiTelegramToken(request, initData),

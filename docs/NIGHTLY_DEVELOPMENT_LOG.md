@@ -1,3 +1,8 @@
+## 2026-12-07 — The vault descent closes the river fight
+
+- Reed travels into the Vault of Echoes. The first descent still raises the kobold scout. The combat card names the magic weapon on the shortsword and does not keep the Underground River fight. A new scene must hide the previous combat card, journal beat, and intro. The check fails if that old text is still on the card.
+- Proof: `frontend/e2e/rogue-spark-imbue.spec.ts` (local Playwright, 1 passed) and `frontend/src/combat/combatActions.test.ts`. Playwright ≠ Telegram WebView. CI on this commit is not claimed green. The Warden’s level gate does not move. Last verified green remains `9756f7a`.
+
 ## 2026-12-07 — Agents read the GDD first
 
 - Step 0 for any work on this repo is to read `design/GDD.md` in full, before code, docs, tasks, or any other instruction. Skipping it is a process failure. Mirrored in `AGENTS.md`, the GDD opening, the doc truth map, and the nightly prompt.

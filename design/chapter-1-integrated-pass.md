@@ -80,6 +80,14 @@ The bell is home. Reed is still at the shrine, still wearing the enchanted short
 
 The route opens the way it already did. The Warden’s level gate does not move. An ordinary weapon gets no glance.
 
+## Scene — the vault descent
+
+The route is open. Reed is still wearing the enchanted shortsword. From the shrine she takes the corridor she already knows, then the chip “Travel to The Vault of Echoes” / the words “travel to The Vault of Echoes”. The first descent still starts. The journal still says the vault tests every pilgrim, a kobold scout still darts from the bell-chains, and the creature still has not attacked yet. The same entry ends with:
+
+“On the vault's first descent, the magic weapon still resting on your shortsword catches the bell-light.”
+
+The fight opens on that card, so the same sentence is on the combat story she is reading, not only in the log. The kobold is still that scout. The Warden’s level gate does not move. An ordinary weapon gets no extra line.
+
 ## Report
 
 SHA and branch. The player problem. What the player can newly do. Systems touched. How it stays one game. Test evidence, and whether that evidence is API or the Mini App. CI on the exact SHA. Remaining risks. The next priority and why.
@@ -90,4 +98,4 @@ The pack offers the craft steps the engine already resolves. A spare weapon, arm
 
 The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
 
-Caldus’s errand, Nib’s handoff, the bell’s return, and the vault warning all name the worn enchanted or crafted weapon. The Warden’s level gate is unchanged. Next, the Vault of Echoes itself still does not treat that sword as part of the descent. Do not start a five-green catalog craft. Do not start another SRD extract.
+Caldus’s errand, Nib’s handoff, the bell’s return, the vault warning, and the vault’s first descent all name the worn enchanted or crafted weapon. The Warden’s level gate is unchanged. Next, whatever she can still do in that vault — the captive, the bells, the survey — still does not treat the sword as part of the chapter. Do not start a five-green catalog craft. Do not start another SRD extract. Do not lower the Warden’s tier to reach the pit.

@@ -12,7 +12,7 @@ import {
   lastCombatBeat,
   playerParalyzed,
 } from './combatActions';
-import { displayCreature, displayInventoryLabel, displayLocation } from '../i18n/gameDisplay';
+import { displayCreature, displayInventoryLabel, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import { buildTacticalCombatHint } from './combatTacticalHint';
 import { combatAtmosphereLine, canonicalPlayLocation, combatIntroProse, isPreStrikeCombatBeat } from './combatDisplay';
 import { CombatIcon, EnemyPortraitPlate } from './combatIcons';
@@ -312,6 +312,13 @@ export function CombatMoment({
     [character, locale, t, spells],
   );
   const hasStructured = chips.length > 0;
+  const descentCraft = useMemo(() => {
+    const line = (beat?.result ?? '')
+      .split('\n')
+      .map(row => row.trim())
+      .find(row => /catches the bell-light\.$/i.test(row));
+    return line ? presentEngineEventLine(line, locale) : '';
+  }, [beat?.result, locale]);
 
   return (
     <section
@@ -324,6 +331,7 @@ export function CombatMoment({
         <article className="combat-result-layer combat-result-story">
           <h2 className="combat-result-heading">{t('Story')}</h2>
           <p className="combat-story-prose combat-intro-prose">{combatIntroProse(character, locale)}</p>
+          {descentCraft && <p className="combat-story-prose">{descentCraft}</p>}
         </article>
       )}
       {beat && !showIntro && (

@@ -78,6 +78,7 @@ Standing locks that stay here:
 - No new locations, further Open Intent room modules, GEN-1, or a second engine. Do not lower the vault or Bell Warden gates.
 - WebView and Railway SHA are the human invite gate. They do not block the next slice.
 - Chapter One Stages A–C are done on `main`. Fix regressions only. Do not reopen shipped rooms without one.
+- Every scene transition closes or hides the previous screen first — combat cards, journals, intros — before the next scene is shown. A test must fail if that previous DOM or state is still visible or active. Do not rely on noticing the leak later.
 
 ## HTTP rate limits (same-change rule)
 

@@ -159,16 +159,19 @@ def begin_vault_first_descent(
         if reprise
         else "New discovery: The vault's first descent tests every pilgrim."
     )
-    return (
-        [
-            lead,
-            "A kobold scout darts from the bell-chains — the vault still defends itself.",
-            f"An enemy appears: {monster.name} ({monster.hp} HP).",
-            "The creature has not attacked yet. Choose your next action.",
-            *distance_lines,
-        ],
-        monster,
-    )
+    from .equipment import vault_descent_names_worn_craft
+
+    events = [
+        lead,
+        "A kobold scout darts from the bell-chains — the vault still defends itself.",
+        f"An enemy appears: {monster.name} ({monster.hp} HP).",
+        "The creature has not attacked yet. Choose your next action.",
+        *distance_lines,
+    ]
+    notice = vault_descent_names_worn_craft(character)
+    if notice:
+        events.append(notice)
+    return events, monster
 
 
 def on_vault_descent_victory(character: CharacterState) -> None:
