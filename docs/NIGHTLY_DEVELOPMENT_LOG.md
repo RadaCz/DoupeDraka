@@ -1,3 +1,10 @@
+## 2026-12-07 — The first road bandit leaves one crossbow
+
+- The road bandit already shoots a light crossbow. The first time that bandit falls, the crossbow stays in the pack as spare gear. A later bandit, a goblin, and a captain do not leave another. Dismantling it makes one white shard. The Echo shard is not taken.
+- White→green is reachable: five white shards fuse into one green. A fresh chapter still cannot fill a five-green fuse. The rogue's spare dagger and this one crossbow are two white shards. No encounter drops a green shard.
+- `6d6206b` CI was still running when this note was written. Sanctuary stays unmodeled.
+- Proof: `tests/test_shard_craft_and_imbue.py` (the crossbow case passed locally).
+
 ## 2026-12-07 — The cellar dismantle is a real action
 
 - A rogue in the Whispering Cellar can type "dismantle the dagger". The spare dagger becomes one white shard, the pack shows it, and reload keeps it. "fuse the white shards" with only that one shard does nothing. The worn shortsword stays. Naming the dagger no longer pries the cellar panel. "pry the stone panel with my dagger" still does.

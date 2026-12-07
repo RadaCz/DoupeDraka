@@ -107,6 +107,30 @@ def _award_bandit_evidence(character, level_up=None) -> tuple[list[str], dict]:
     return lines, facts
 
 
+ROAD_BANDIT_SPARE_FLAG = "road_bandit_spare_crossbow"
+ROAD_BANDIT_SPARE_LABEL = "light crossbow"
+
+
+def road_bandit_spare_crossbow(character, defeated_key: str | None = None) -> list[str]:
+    """The first road bandit leaves the light crossbow they already shoot.
+
+    One piece per character. Captains, later bandits, and the Echo shard are untouched.
+    """
+    if defeated_key != "bandit":
+        return []
+    if character.quest_flags.get(ROAD_BANDIT_SPARE_FLAG):
+        return []
+    character.quest_flags[ROAD_BANDIT_SPARE_FLAG] = True
+    if any(str(item).casefold().strip() == ROAD_BANDIT_SPARE_LABEL for item in character.inventory):
+        return []
+    from .equipment import add_carried_item
+
+    add_carried_item(character, ROAD_BANDIT_SPARE_LABEL)
+    return [
+        "The bandit drops a light crossbow. It is spare gear — dismantle it, or keep it."
+    ]
+
+
 def bandit_captain_defeat_rewards(
     character,
     defeated_key: str | None = None,

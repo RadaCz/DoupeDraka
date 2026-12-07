@@ -286,3 +286,38 @@ def test_mundane_gear_is_not_an_imbue_target():
     result, _ = game.resolve_action(hero, "imbue the longsword with magic weapon", None)
     assert not result.state_changed
     assert hero.inventory == before
+
+
+def test_first_road_bandit_leaves_one_crossbow_that_dismantles():
+    from app.engine.encounters import build_monster
+
+    game, hero = _hero()
+    hero.inventory.append(ECHO_SHARD_LABEL)
+    sync_item_instances(hero)
+    hero.in_combat = True
+    bandit = build_monster("normal", "bandit")
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, bandit, events)
+    assert hero.inventory.count("light crossbow") == 1
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == 1
+    assert any("spare gear" in line.casefold() for line in events)
+    assert "shortsword" in hero.inventory
+
+    again: list[str] = []
+    hero.in_combat = True
+    game._on_monster_killed_in_combat(hero, build_monster("normal", "bandit"), again)
+    assert hero.inventory.count("light crossbow") == 1
+    assert not any("spare gear" in line.casefold() for line in again)
+
+    goblin_events: list[str] = []
+    hero.in_combat = True
+    game._on_monster_killed_in_combat(hero, build_monster("normal", "goblin"), goblin_events)
+    assert hero.inventory.count("light crossbow") == 1
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == 1
+
+    result, _ = game.resolve_action(hero, "dismantle the light crossbow", None)
+    assert result.state_changed
+    assert "light crossbow" not in hero.inventory
+    assert hero.inventory.count("White shard") == 1
+    assert "shortsword" in hero.inventory
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == 1

@@ -1150,9 +1150,10 @@ class GameEngine:
         level_events, level_up_facts = self._grant_xp(character, monster.reward_xp)
         events.append(f"{monster.name} is defeated. You gain {monster.reward_xp} XP.")
         events.extend(self._chapter_one_boss_rewards(character, defeated_key))
-        from .skill_challenges import bandit_captain_defeat_rewards
+        from .skill_challenges import bandit_captain_defeat_rewards, road_bandit_spare_crossbow
 
         events.extend(bandit_captain_defeat_rewards(character, defeated_key))
+        events.extend(road_bandit_spare_crossbow(character, defeated_key))
         from .chapter_one_progression import (
             award_bandit_evidence_story_xp,
             award_vault_first_descent_story_xp,
