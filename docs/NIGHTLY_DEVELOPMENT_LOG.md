@@ -1,3 +1,9 @@
+## 2026-12-07 — A short rest can spend a second Hit Die
+
+- The SRD extract already said the pool equals your level and that you may spend another Hit Die after each roll. A level 1 short rest still rolls one die (fighter 1d10, cleric and rogue 1d8, wizard 1d6) and then has none left. At level 2 the same rest leaves one die, and "spend another hit die" rolls that class die again. A long rest gives every spent die back. The quote says a long rest regains some dice and points at the next paragraph; that amount is not extracted, so the rest still returns the whole pool.
+- Sanctuary stays unmodeled. Green shard and spark residue are still never granted. `8ce5663` CI is green.
+- Proof: `tests/test_srd_class_hit_dice.py` (local pytest passed, including the PDF re-extract).
+
 ## 2026-12-07 — Second Wind still follows a shadow's Strength Drain
 
 - Bram still loses the seeded hit, 12 HP down to 5. The same blow drains Strength by 3, to 13. Second Wind then heals 4, to 9/12, and reload keeps that total, the drained Strength, and the spent feature. The earlier playpass expected a full heal to 12 because it was locked before the drain die existed.

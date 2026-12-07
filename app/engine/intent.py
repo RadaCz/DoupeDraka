@@ -54,7 +54,7 @@ DECLINE_REACTION_PATTERN = re.compile(
 CAST_PATTERN = re.compile(r"\b(cast|kouzl)\b", re.IGNORECASE)
 ATTACK_PATTERN = re.compile(r"\b(attack|strike|hit|útok|zaútoč|zaútočit)\b", re.IGNORECASE)
 REST_PATTERN = re.compile(
-    r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|odpočí|odpocin|kratky\s+odpocinek|kratky\s+oddech)\b",
+    r"\b(?:short\s+rest|brief\s+rest|take\s+a\s+breather|rest|sleep|odpočí|odpocin|kratky\s+odpocinek|kratky\s+oddech|hit\s+die|hit\s+dice|kostka\s+zivotu|kostka\s+životů)\b",
     re.IGNORECASE,
 )
 FLEE_PATTERN = re.compile(r"\b(flee|retreat|run away|utek|útěk)\b", re.IGNORECASE)
@@ -451,6 +451,9 @@ def parse_action_intent(action: str) -> ActionIntent:
     if CAST in kinds and REST in kinds and re.search(r"\bcast\s+sleep\b", folded):
         # Spell name "Sleep" must not collide with the rest verb "sleep".
         kinds.discard(REST)
+    if ATTACK in kinds and re.search(r"\bhit\s+die\b|\bhit\s+dice\b", folded):
+        # "Hit Die" is a rest spend, not an attack.
+        kinds.discard(ATTACK)
     if quest_step:
         kinds.add(QUEST)
 

@@ -125,6 +125,14 @@ SHORT_REST_VERBS = (
     "kratky odpocinek",
     "kratky oddech",
 )
+HIT_DIE_VERBS = (
+    "spend another hit die",
+    "spend a hit die",
+    "spend another hit dice",
+    "spend hit die",
+    "dalsi kostka zivotu",
+    "další kostka životů",
+)
 DEFEND_VERBS = ("dodge", "defend", "brace", "uhni", "bran", "on guard", "guard up")
 ITEM_VERBS = ("use potion", "drink potion", "use item", "pouzij lektvar", "vypij lektvar")
 SHOP_VERBS = ("buy", "purchase", "kup", "nakup")
@@ -3258,6 +3266,61 @@ class GameEngine:
                 short_rest_allowed,
             )
 
+            if any(phrase in text for phrase in HIT_DIE_VERBS):
+                if monster is not None or character.in_combat:
+                    return TurnResult(action, ["You cannot spend a Hit Die while a fight is raging."], False), monster
+                from .class_hit_dice import (
+                    class_hit_die,
+                    hit_dice_maximum,
+                    hit_dice_remaining,
+                    hit_die_journal,
+                    mark_hit_die_spent,
+                )
+                from .economy_balance import SHORT_REST_FLAG
+
+                if not character.quest_flags.get(SHORT_REST_FLAG):
+                    return TurnResult(
+                        action,
+                        ["You can spend another Hit Die only at the end of a short rest."],
+                        False,
+                        costs_adventure_mana=False,
+                    ), monster
+                if hit_dice_remaining(character) <= 0:
+                    maximum = hit_dice_maximum(character.level)
+                    return TurnResult(
+                        action,
+                        [f"No Hit Dice left (0 of {maximum})."],
+                        False,
+                        costs_adventure_mana=False,
+                    ), monster
+                if character.hp >= character.max_hp:
+                    return TurnResult(
+                        action,
+                        ["You have no wounds for another Hit Die."],
+                        False,
+                        costs_adventure_mana=False,
+                    ), monster
+                hit_die = class_hit_die(character.character_class)
+                healing = self.roll(
+                    f"1d{hit_die}",
+                    self.modifier(character.abilities.get("constitution", 10)),
+                )
+                restored = min(character.max_hp - character.hp, max(0, healing.total))
+                character.hp += restored
+                mark_hit_die_spent(character)
+                lines = [
+                    f"You spend another Hit Die and recover {restored} HP. "
+                    f"Your HP: {character.hp}/{character.max_hp}."
+                ]
+                lines.extend(hit_die_journal(character, hit_die))
+                return TurnResult(
+                    action,
+                    lines,
+                    True,
+                    costs_adventure_mana=False,
+                    rest_facts={"kind": "hit_die", "hp_restored": restored, "hit_die": hit_die},
+                ), monster
+
             if any(phrase in text for phrase in SHORT_REST_VERBS):
                 if monster is not None or character.in_combat:
                     return TurnResult(action, ["You cannot take a short rest while a fight is raging."], False), monster
@@ -3271,7 +3334,7 @@ class GameEngine:
                         False,
                         costs_adventure_mana=False,
                     ), monster
-                from .class_hit_dice import class_hit_die
+                from .class_hit_dice import class_hit_die, hit_die_journal, mark_hit_die_spent
 
                 hit_die = class_hit_die(character.character_class)
                 healing = self.roll(
@@ -3286,6 +3349,7 @@ class GameEngine:
                     feature_notes = on_short_rest_class_features(character)
                     if feature_notes or has_ability_drain(character):
                         mark_short_rest(character)
+                        mark_hit_die_spent(character)
                         from .concentration import clear_resting_cantrip_benefits
 
                         cantrip_notes = clear_resting_cantrip_benefits(character)
@@ -3295,7 +3359,7 @@ class GameEngine:
                             if feature_notes
                             else ["You finish a short rest."]
                         )
-                        lines.append(f"Hit die: 1d{hit_die} + Constitution.")
+                        lines.extend(hit_die_journal(character, hit_die))
                         lines.extend(drain_notes)
                         lines.extend(cantrip_notes)
                         return TurnResult(
@@ -3313,6 +3377,7 @@ class GameEngine:
                     ), monster
                 character.hp += restored
                 mark_short_rest(character)
+                mark_hit_die_spent(character)
                 from .class_features import on_short_rest_class_features
 
                 feature_notes = on_short_rest_class_features(character)
@@ -3321,8 +3386,8 @@ class GameEngine:
                 cantrip_notes = clear_resting_cantrip_benefits(character)
                 lines = [
                     f"You take a short rest and recover {restored} HP. Your HP: {character.hp}/{character.max_hp}.",
-                    f"Hit die: 1d{hit_die} + Constitution.",
                 ]
+                lines.extend(hit_die_journal(character, hit_die))
                 lines.extend(feature_notes)
                 lines.extend(cantrip_notes)
                 from .combat_effects import restore_ability_drain
@@ -3356,9 +3421,11 @@ class GameEngine:
                 for level, count in character.max_spell_slots.items()
                 if count > character.spell_slots.get(int(level), 0)
             }
+            from .class_hit_dice import restore_hit_dice, spent_hit_dice
             from .combat_effects import has_ability_drain, restore_ability_drain
 
-            if not hp_restored and not slots_restored and not has_ability_drain(character):
+            dice_spent = spent_hit_dice(character) > 0
+            if not hp_restored and not slots_restored and not has_ability_drain(character) and not dice_spent:
                 return TurnResult(
                     action,
                     ["You are already at full health and all spell slots are restored."],
@@ -3370,6 +3437,7 @@ class GameEngine:
                 int(level): count for level, count in character.max_spell_slots.items() if count > 0
             }
             clear_short_rest_gate(character)
+            restore_hit_dice(character)
             from .class_features import on_long_rest_class_features
             from .concentration import on_long_rest_spell_state
 
@@ -3379,6 +3447,8 @@ class GameEngine:
                 if slot_total
                 else f"You take a long rest and recover {hp_restored} HP."
             ]
+            if dice_spent:
+                events.append("Your Hit Dice are restored.")
             events.extend(on_long_rest_class_features(character))
             events.extend(on_long_rest_spell_state(character))
             events.extend(restore_ability_drain(character))

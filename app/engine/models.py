@@ -86,6 +86,8 @@ class CharacterState:
     total_turns: int = 0
     # SRD ability-score damage (shadow Strength Drain). Added back on a short or long rest.
     ability_drain: dict[str, int] = field(default_factory=dict)
+    # Spent class Hit Dice. None is a save from before the pool existed.
+    hit_dice_spent: int | None = None
 
 @dataclass
 class MonsterState:

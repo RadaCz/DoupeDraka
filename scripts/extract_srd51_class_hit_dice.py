@@ -78,7 +78,6 @@ def build_artifact(pdf_path: Path) -> dict:
     if len(classes) < 12:
         raise RuntimeError(f"expected the twelve SRD classes, found {sorted(classes)}")
 
-    short_index, short_quote = _short_rest(reader)
     return {
         "source_pdf": "SRD_CC_v5.1.pdf",
         "source_note": (
@@ -87,14 +86,11 @@ def build_artifact(pdf_path: Path) -> dict:
         ),
         "extractor": "scripts/extract_srd51_class_hit_dice.py",
         "classes": dict(sorted(classes.items())),
-        "short_rest": {
-            "quote": short_quote,
-            "pdf_page_index": short_index,
-        },
+        "short_rest": _short_rest(reader),
     }
 
 
-def _short_rest(reader: object) -> tuple[int, str]:
+def _short_rest(reader: object) -> dict:
     pages = reader.pages  # type: ignore[attr-defined]
     count = len(pages)
     order = [SHORT_REST_PAGE_HINT] + [i for i in range(count) if i != SHORT_REST_PAGE_HINT]
@@ -103,8 +99,19 @@ def _short_rest(reader: object) -> tuple[int, str]:
             continue
         flat = _norm(pages[index].extract_text() or "")
         match = _SHORT_REST.search(flat)
-        if match:
-            return index, match.group(0)
+        if not match:
+            continue
+        quote = match.group(0)
+        if "equal to the character's level" not in quote:
+            raise RuntimeError("short-rest quote has no Hit Dice maximum")
+        if "spend an additional Hit Die after each roll" not in quote:
+            raise RuntimeError("short-rest quote does not allow another Hit Die")
+        return {
+            "quote": quote,
+            "pdf_page_index": index,
+            "maximum": "level",
+            "additional_die_after_each_roll": True,
+        }
     raise RuntimeError("SRD short rest paragraph not found in the PDF")
 
 

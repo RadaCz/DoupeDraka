@@ -629,6 +629,10 @@ def load_character_state(data: dict) -> CharacterState:
     payload = dict(data)
     payload.setdefault("campaign_facts", [])
     character = CharacterState(**payload)
+    if character.hit_dice_spent is None:
+        from .economy_balance import SHORT_REST_FLAG
+
+        character.hit_dice_spent = 1 if character.quest_flags.get(SHORT_REST_FLAG) else 0
     from app.campaign_facts import hydrate_campaign_facts_on_load
 
     hydrate_campaign_facts_on_load(character)
