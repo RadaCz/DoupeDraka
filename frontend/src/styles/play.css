@@ -2415,13 +2415,18 @@
   opacity: 0.9;
 }
 
-.combat-enemy-portrait-art {
+.combat-enemy-portrait-pending {
   position: relative;
   z-index: 1;
-  width: 86%;
-  height: 90%;
-  display: block;
-  filter: drop-shadow(0 4px 10px color-mix(in srgb, #000 45%, transparent));
+  margin: 0;
+  padding: 8px 6px;
+  max-width: 7.2rem;
+  text-align: center;
+  font-size: 0.68rem;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: color-mix(in srgb, var(--fantasy-gold-bright, #e8d5a3) 90%, #fff);
 }
 
 .combat-enemy-glyph-fallback {

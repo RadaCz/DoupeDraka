@@ -1036,6 +1036,7 @@ const cs: Record<string, string> = {
   'Attack bonus': 'Bonus k útoku',
   'Narration': 'Vypraveni',
   'Your turn — choose an action.': 'Tvůj tah — zvol akci.',
+  'Final painted art pending': 'Konečná malba ještě není hotová',
   'Enemy turn — wait for the outcome.': 'Tah protivníka — vyčkej na výsledek.',
   'ROSTER': 'DRUZINA',
   'Switch adventurer': 'Přepnout dobrodruha',

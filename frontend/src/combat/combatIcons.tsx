@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useI18n } from '../i18n';
 
 export type CombatIconName =
   | 'attack'
@@ -157,110 +157,16 @@ export function resolveEnemyPortraitKind(foeType: string, templateKey?: string |
   return 'humanoid';
 }
 
-/** Painted portrait-plate art (SVG wash). No commissioned foe WebP assets yet — plate upgrade until art lands. */
-export function EnemyPortraitArt({
-  foeType,
-  templateKey,
-}: {
+/** Empty plate. Commissioned foe art is not in the game yet — say so instead of drawing a stand-in. */
+export function EnemyPortraitArt(_props: {
   foeType: string;
   templateKey?: string | null;
 }) {
-  const kind = resolveEnemyPortraitKind(foeType, templateKey);
-  const washId = `enemy-wash-${useId().replace(/:/g, '')}`;
+  const { t } = useI18n();
   return (
-    <svg
-      className="combat-enemy-portrait-art"
-      viewBox="0 0 96 112"
-      preserveAspectRatio="xMidYMid meet"
-      aria-hidden
-      data-foe-kind={kind}
-    >
-      <defs>
-        <radialGradient id={washId} cx="42%" cy="32%" r="68%">
-          <stop offset="0%" stopColor="rgba(255,236,200,0.28)" />
-          <stop offset="55%" stopColor="rgba(0,0,0,0)" />
-          <stop offset="100%" stopColor="rgba(0,0,0,0.45)" />
-        </radialGradient>
-      </defs>
-      <rect width="96" height="112" fill={`url(#${washId})`} />
-      {kind === 'wolf' && (
-        <>
-          <ellipse cx="48" cy="68" rx="30" ry="22" fill="#6b5a4e" />
-          <ellipse cx="48" cy="62" rx="26" ry="16" fill="#8a7362" />
-          <path d="M18 54 L30 28 L44 50 Z" fill="#5a4a40" />
-          <path d="M78 54 L66 28 L52 50 Z" fill="#5a4a40" />
-          <ellipse cx="48" cy="58" rx="16" ry="12" fill="#9a8170" />
-          <circle cx="40" cy="56" r="2.4" fill="#1a120e" />
-          <circle cx="56" cy="56" r="2.4" fill="#1a120e" />
-          <path d="M44 64 H52" stroke="#2a1c14" strokeWidth="1.5" />
-        </>
-      )}
-      {kind === 'goblin' && (
-        <>
-          <ellipse cx="48" cy="34" rx="22" ry="24" fill="#4f7a3a" />
-          <ellipse cx="48" cy="36" rx="16" ry="17" fill="#6a9a4e" />
-          <path d="M26 58 L48 54 L70 58 L66 102 L30 102 Z" fill="#3f6230" />
-          <path d="M32 62 L48 58 L64 62 L60 96 L36 96 Z" fill="#557a3f" />
-          <path d="M24 40 L12 22" stroke="#2f4a22" strokeWidth="3.2" strokeLinecap="round" />
-          <path d="M72 40 L84 22" stroke="#2f4a22" strokeWidth="3.2" strokeLinecap="round" />
-          <circle cx="40" cy="34" r="3.2" fill="#1a120e" />
-          <circle cx="56" cy="34" r="3.2" fill="#1a120e" />
-          <path d="M42 46 Q48 50 54 46" stroke="#2a1c14" strokeWidth="2" fill="none" />
-          <ellipse cx="48" cy="28" rx="7" ry="3" fill="#c9a45c" opacity="0.55" />
-        </>
-      )}
-      {kind === 'kobold' && (
-        <>
-          <ellipse cx="48" cy="36" rx="18" ry="20" fill="#8a4a2e" />
-          <ellipse cx="48" cy="38" rx="13" ry="14" fill="#b56a3e" />
-          <path d="M30 58 L48 54 L66 58 L62 100 L34 100 Z" fill="#6e3822" />
-          <path d="M36 62 L48 58 L60 62 L56 94 L40 94 Z" fill="#8f4f30" />
-          <path d="M34 24 L42 12 L48 26" fill="#6e3822" />
-          <path d="M62 24 L54 12 L48 26" fill="#6e3822" />
-          <circle cx="42" cy="36" r="2.6" fill="#1a120e" />
-          <circle cx="54" cy="36" r="2.6" fill="#1a120e" />
-          <path d="M44 46 H52" stroke="#2a1c14" strokeWidth="1.8" />
-        </>
-      )}
-      {kind === 'ghoul' && (
-        <>
-          <circle cx="48" cy="30" r="20" fill="#8a9a7a" />
-          <circle cx="48" cy="32" r="14" fill="#b8c4a8" />
-          <path d="M30 52 L48 48 L66 52 L62 104 L34 104 Z" fill="#6f7d62" />
-          <path d="M36 56 L48 52 L60 56 L56 98 L40 98 Z" fill="#95a484" />
-          <circle cx="40" cy="30" r="2.8" fill="#1a120e" />
-          <circle cx="56" cy="30" r="2.8" fill="#1a120e" />
-          <path d="M40 42 L48 46 L56 42" stroke="#2a1c14" strokeWidth="2" fill="none" />
-          <path d="M28 22 L34 12 M68 22 L62 12" stroke="#c9a45c" strokeWidth="2" opacity="0.7" />
-        </>
-      )}
-      {kind === 'boss' && (
-        <>
-          <circle cx="48" cy="28" r="18" fill="#3a3038" />
-          <path d="M28 48 L48 44 L68 48 L64 108 L32 108 Z" fill="#2a242c" />
-          <path d="M34 52 L48 48 L62 52 L58 100 L38 100 Z" fill="#4a4048" />
-          <path d="M30 16 L48 6 L66 16" stroke="#c9a45c" strokeWidth="3" fill="none" />
-          <circle cx="48" cy="56" r="7" fill="#c9a45c" opacity="0.75" />
-          <circle cx="40" cy="28" r="2.4" fill="#e8d5a3" />
-          <circle cx="56" cy="28" r="2.4" fill="#e8d5a3" />
-          <path d="M36 70 Q48 78 60 70" stroke="#c9a45c" strokeWidth="2" fill="none" opacity="0.7" />
-        </>
-      )}
-      {(kind === 'humanoid' || kind === 'bandit') && (
-        <>
-          <circle cx="48" cy="28" r="18" fill="#6a5040" />
-          <circle cx="48" cy="30" r="13" fill="#8a6a52" />
-          <path d="M30 50 L48 46 L66 50 L62 104 L34 104 Z" fill="#4a3830" />
-          <path d="M36 54 L48 50 L60 54 L56 98 L40 98 Z" fill="#6a5040" />
-          {kind === 'bandit' && (
-            <path d="M32 24 H64" stroke="#1a120e" strokeWidth="5" strokeLinecap="round" opacity="0.85" />
-          )}
-          <circle cx="42" cy="28" r="2.4" fill="#1a120e" />
-          <circle cx="54" cy="28" r="2.4" fill="#1a120e" />
-          <path d="M42 40 Q48 44 54 40" stroke="#2a1c14" strokeWidth="1.8" fill="none" />
-        </>
-      )}
-    </svg>
+    <p className="combat-enemy-portrait-pending" data-testid="combat-enemy-portrait-pending">
+      {t('Final painted art pending')}
+    </p>
   );
 }
 
@@ -281,7 +187,6 @@ export function EnemyPortraitPlate({
     <div
       className={`combat-enemy-portrait-plate combat-enemy-portrait-${kind}`}
       data-testid="combat-enemy-portrait"
-      aria-hidden="true"
     >
       <span className="combat-enemy-portrait-glow" />
       <EnemyPortraitArt foeType={foeType} templateKey={templateKey} />

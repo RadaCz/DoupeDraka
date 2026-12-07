@@ -1,3 +1,8 @@
+## 2026-12-07 — Enemy plate says the painted portrait is still pending
+
+- The combat foe plate was an SVG stand-in (goblin, wolf, ghoul, and the rest). That drawing is gone. The plate now says the final painted art is still pending, in English and Czech. No stand-in picture was generated.
+- Proof: `src/screens/fantasyCombatCharacterChrome.test.tsx`.
+
 ## 2026-12-07 — Vault situation card no longer shares a line with the plate caption
 
 - At phone width the vault arrival line ("Damp stone…") was painted on the bottom of the scene plate, and the situation card under it was transparent. The chalk-trail line and the falling-stones line sat on that caption. On widths up to 430px the caption stays off the plate when the situation card is showing, and the card has its own dark surface so the two texts stack.
