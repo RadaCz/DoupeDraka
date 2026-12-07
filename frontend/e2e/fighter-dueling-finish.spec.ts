@@ -214,8 +214,10 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     expect(kept.character_class).toBe('fighter');
     expect(kept.name).toBe(FIGHTER_NAME);
     expect(kept.level).toBeGreaterThanOrEqual(3);
-    expect(kept.hp).toBeGreaterThan(0);
-    expect(kept.hp).toBeLessThanOrEqual(kept.max_hp ?? kept.hp);
+    const keptHp = kept.hp ?? 0;
+    const keptMax = kept.max_hp ?? keptHp;
+    expect(keptHp).toBeGreaterThan(0);
+    expect(keptHp).toBeLessThanOrEqual(keptMax);
     const keptInv = (kept.inventory ?? []).map((item) => String(item).toLowerCase());
     expect(keptInv.some((item) => item.includes('shortsword'))).toBeTruthy();
     expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
