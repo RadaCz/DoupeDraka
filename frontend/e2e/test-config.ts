@@ -63,6 +63,8 @@ export const E2E_TELEGRAM_ID = {
   rogueDismantlePack: 781_040_001,
   /** Controlled pack of five white shards, then the fuse verb. Name must stay Sable. */
   whiteShardFuse: 780_870_001,
+  /** Pack card fuses five placed white shards. Name must stay Cress. */
+  whiteShardFusePack: 781_050_001,
   /** Human rogue gathers five spare pieces in Chapter One and fuses one green. Name must stay Quill. */
   rogueFiveWhiteFuse: 780_880_001,
   /** Controlled green-crafted longsword, then the player types the imbue. Name must stay Holt. */

@@ -28,6 +28,6 @@ SHA and branch. The player problem. What the player can newly do. Systems touche
 
 ## Now
 
-The largest crafting gap a player can feel without a new recipe: dismantle already works when they type it, and the pack card did not offer it. A spare weapon, armor, or shield in the pack now sends `dismantle the …` to that same resolver. The worn piece and the last weapon stay. The Echo shard is not a button.
+The pack offers the craft steps the engine already resolves. A spare weapon, armor, or shield sends `dismantle the …`. Five white shards on the card send `fuse the white shards` and become one green shard. Fewer than five does not offer the button. The worn piece, the last weapon, and the Echo shard stay. Five greens for a catalog weapon stay scarce. Do not add a green drop.
 
-Next, still priority 1: the pack still does not offer the fuse the engine already resolves (`fuse the white shards` / five white → one green). Five greens for a catalog weapon stay scarce on purpose. Do not add a green drop to close that.
+Next, still priority 1: imbue is still only a typed phrase. The pack does not offer it. Do not start a five-green catalog craft to close that.

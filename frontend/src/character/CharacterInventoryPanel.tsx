@@ -83,6 +83,17 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
     && !echoShard
     && !character.in_combat,
   );
+  const whiteShardCount = rows.reduce(
+    (sum, row) => sum + (/^white shard$/i.test(row.label) ? row.count : 0),
+    0,
+  );
+  const canFuseWhites = Boolean(
+    onInventoryAction
+    && activeLabel
+    && /^white shard$/i.test(activeLabel)
+    && whiteShardCount >= 5
+    && !character.in_combat,
+  );
 
   const fire = (action: string) => {
     if (busy || !onInventoryAction || !action.trim()) return;
@@ -180,6 +191,17 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
                   onClick={() => fire(`equip ${activeLabel}`)}
                 >
                   {t('Equip')}
+                </button>
+              )}
+              {canFuseWhites && (
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy}
+                  aria-busy={busy && lastSent === 'fuse the white shards' ? true : undefined}
+                  onClick={() => fire('fuse the white shards')}
+                >
+                  {t('Fuse white shards')}
                 </button>
               )}
               {canDismantle && (

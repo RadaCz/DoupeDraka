@@ -78,6 +78,23 @@ describe('CharacterInventoryPanel', () => {
     expect(screen.queryByRole('button', { name: /^Dismantle$|^Rozebrat$/i })).not.toBeInTheDocument();
   });
 
+  it('fuses five white shards from the pack and hides the button when short', () => {
+    const onAction = vi.fn();
+    const ready = {
+      ...base,
+      inventory: ['White shard', 'White shard', 'White shard', 'White shard', 'White shard'],
+    };
+    wrap(<CharacterInventoryPanel character={ready} onInventoryAction={onAction} />);
+    fireEvent.click(screen.getByRole('button', { name: /White shard/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Fuse white shards$|^Složit bílé střepy$/i }));
+    expect(onAction).toHaveBeenCalledWith('fuse the white shards');
+
+    const short = { ...base, inventory: ['White shard', 'White shard', 'White shard', 'White shard'] };
+    wrap(<CharacterInventoryPanel character={short} onInventoryAction={onAction} />);
+    fireEvent.click(screen.getAllByRole('button', { name: /White shard/i }).at(-1)!);
+    expect(screen.queryByRole('button', { name: /^Fuse white shards$|^Složit bílé střepy$/i })).not.toBeInTheDocument();
+  });
+
   it('sheathes a wielded weapon through the pack', () => {
     const onAction = vi.fn();
     const wielding = {

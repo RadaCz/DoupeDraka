@@ -78,6 +78,8 @@ const DEDICATED_SPECS = {
   rogueDismantlePack: 'e2e/rogue-dismantle-from-pack.spec.ts',
   /** Controlled five white shards, then the player types the fuse. */
   whiteShardFuse: 'e2e/white-shard-fuse.spec.ts',
+  /** Pack card fuses five placed white shards into one green. */
+  whiteShardFusePack: 'e2e/white-shard-fuse-from-pack.spec.ts',
   /** Human rogue Mini App: five authored spares dismantle and fuse into one green. */
   rogueFiveWhiteFuse: 'e2e/rogue-five-white-fuse.spec.ts',
   /** Controlled green-crafted longsword, then the player types the imbue. */
@@ -170,6 +172,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.rogueDismantleDagger]: 180_000,
   [DEDICATED_SPECS.rogueDismantlePack]: 180_000,
   [DEDICATED_SPECS.whiteShardFuse]: 180_000,
+  [DEDICATED_SPECS.whiteShardFusePack]: 180_000,
   [DEDICATED_SPECS.rogueFiveWhiteFuse]: 300_000,
   [DEDICATED_SPECS.greenCraftedImbue]: 180_000,
   [DEDICATED_SPECS.rogueSparkImbue]: 420_000,
@@ -256,6 +259,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueDismantleDagger, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueDismantlePack, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.whiteShardFuse, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.whiteShardFusePack, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueFiveWhiteFuse, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.greenCraftedImbue, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueSparkImbue, '--retries=0'],

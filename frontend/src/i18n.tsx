@@ -374,6 +374,7 @@ const cs: Record<string, string> = {
   'Unequip shield': 'Sundat štít',
   'Sheathe weapon': 'Zasunout zbraň',
   'Dismantle': 'Rozebrat',
+  'Fuse white shards': 'Složit bílé střepy',
   'Resolve the incoming attack before using items.': 'Nejdřív vyřeš příchozí útok, než použiješ předmět.',
   'Resolve the incoming attack before changing equipment.':
     'Nejdřív vyřeš příchozí útok, než změníš výbavu.',
