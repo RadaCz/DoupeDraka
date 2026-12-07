@@ -1114,6 +1114,140 @@ export async function readBanditBountyViaUi(
   await waitForQuestFlag(request, token, characterId, 'bandit_bounty_read');
 }
 
+/** Thrown when the one-shot green-hand social check fails — do not fall back to captain combat. */
+export class GreenHandSocialMissError extends Error {
+  readonly dc: number;
+  readonly total: number | null;
+  readonly skill: string;
+
+  constructor(detail: { dc: number; total: number | null; skill: string; message?: string }) {
+    super(
+      detail.message
+        ?? `Green-hand social check missed (skill=${detail.skill} total=${detail.total} vs DC ${detail.dc}) — no captain combat fallback`,
+    );
+    this.name = 'GreenHandSocialMissError';
+    this.dc = detail.dc;
+    this.total = detail.total;
+    this.skill = detail.skill;
+  }
+}
+
+export type GreenHandSocialEvidenceProof = {
+  challengeId: string;
+  success: true;
+  dc: 12;
+  total: number;
+  skill: string;
+  action: string;
+};
+
+/**
+ * Mercy leverage only: one social attempt after green_hand_lore.
+ * Proves challenge_id=bandit_camp_social, success, DC 12 (unalerted + green hand), evidence.
+ * Never attacks the captain / never starts captain combat.
+ */
+export async function secureBanditEvidenceViaGreenHandSocialViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<GreenHandSocialEvidenceProof> {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.green_hand_lore, 'Runner cache must grant green_hand_lore before social').toBeTruthy();
+  expect(state.quest_flags?.bandit_shrine_evidence, 'Evidence must not exist before the social attempt').toBeFalsy();
+  expect(state.quest_flags?.bandit_social_challenge_done, 'Social challenge must be unused').toBeFalsy();
+  expect(state.quest_flags?.bandit_camp_alerted, 'Camp must stay unalerted for DC 12').toBeFalsy();
+  expect(state.in_combat, 'Must not already be in combat').toBeFalsy();
+
+  const beforeEvents = await fetchCharacterEvents(request, token, characterId, 30);
+  const beforeIds = new Set(beforeEvents.map(event => event.id));
+
+  // Soldier Fighter: Intimidation proficiency — still a real engine roll, never forced.
+  const socialAction = 'intimidate the bandit captain';
+  const intimidateChip = page.locator('.suggested-actions-row button').filter({
+    hasText: /Intimidat|Zastraš|threaten|Bluff|Oklam|captain|velitel/i,
+  });
+  if (await intimidateChip.first().isVisible().catch(() => false)) {
+    // Prefer free-text so the engine social resolver is unambiguous (not travel/combat chips).
+    await submitAdventureAction(page, socialAction);
+  } else {
+    await submitAdventureAction(page, socialAction);
+  }
+
+  state = await fetchCharacterState(request, token, characterId);
+  expect(
+    state.in_combat,
+    `Social branch must not open captain combat. ${bossLoopSnapshot(state, 0, 'bandit')}`,
+  ).toBeFalsy();
+  expect(state.quest_flags?.bandit_social_challenge_done, 'Engine must mark social attempt spent').toBeTruthy();
+
+  const afterEvents = await fetchCharacterEvents(request, token, characterId, 40);
+  const fresh = afterEvents.filter(event => !beforeIds.has(event.id));
+  let checkBeat: Record<string, unknown> | null = null;
+  let matchedAction = socialAction;
+  for (const event of [...fresh].reverse()) {
+    const resolution = (event.resolution ?? {}) as Record<string, unknown>;
+    const beats = Array.isArray(resolution.beats) ? resolution.beats as Record<string, unknown>[] : [];
+    const hit = beats.find(
+      beat => beat.kind === 'check' && beat.challenge_id === 'bandit_camp_social',
+    );
+    if (hit) {
+      checkBeat = hit;
+      matchedAction = event.action || socialAction;
+      break;
+    }
+  }
+  expect(
+    checkBeat,
+    `Missing bandit_camp_social check beat after "${socialAction}". Fresh actions: ${
+      fresh.map(event => event.action).join(' | ') || '(none)'
+    }`,
+  ).toBeTruthy();
+
+  const dc = Number(checkBeat!.dc);
+  const success = Boolean(checkBeat!.success);
+  const skill = String(checkBeat!.skill ?? '');
+  const roll = (checkBeat!.roll ?? {}) as Record<string, unknown>;
+  const total = roll.total == null ? null : Number(roll.total);
+
+  if (!success) {
+    throw new GreenHandSocialMissError({ dc, total, skill });
+  }
+
+  expect(dc, 'Unalerted camp + green_hand_lore must yield social DC 12').toBe(12);
+  expect(success).toBe(true);
+  expect(total, 'Social check total must be recorded').not.toBeNull();
+  expect(
+    state.quest_flags?.bandit_shrine_evidence,
+    'Evidence must come from this social success, not combat',
+  ).toBeTruthy();
+  expect(state.in_combat).toBeFalsy();
+
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(
+    new RegExp(`${skill}\\s+check:\\s*\\d+\\s+vs\\s+DC\\s*12\\s*—\\s*success`, 'i'),
+    { timeout: 20_000 },
+  );
+  await expect(journal).toContainText(
+    /green hand brand|captain curses and keeps talking|shrine goods ledger|stolen shrine goods/i,
+    { timeout: 20_000 },
+  );
+
+  return {
+    challengeId: 'bandit_camp_social',
+    success: true,
+    dc: 12,
+    total: total!,
+    skill,
+    action: matchedAction,
+  };
+}
+
 /** Bandit evidence via UI: bounty → sneak/bluff chips → captain fight if needed. Leaves moral unresolved. */
 export async function completeBanditEvidenceViaUi(
   page: Page,

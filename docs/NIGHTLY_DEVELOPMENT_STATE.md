@@ -6,13 +6,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. **Active: Alternate Chapter One playthrough** — help wounded + abandon captive (vs refuse/free primary) through chapter end with mechanical teeth and distinct Caldus ending. No new rooms. Human playtest parallel. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. **Active: strict mercy→social proof** (green-hand Intimidation DC 12 → evidence, no captain fight). No new rooms. Human playtest parallel. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `8154993` — Alternate Ch1 accepted (CI repair for guilt-tremor test order). Sanctuary unstaged. |
-| **Design record** | [`design/GDD.md`](../design/GDD.md) — alternate Ch1 playthrough before expanding the world. |
+| **Branch tip** | (pending commit) — mercy→social causal proof on alternate path. Sanctuary unstaged. |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — alternate Ch1 + strict social leverage proof. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `8154993` — [CI #47888057622](https://github.com/RadaCz/DoupeDraka/actions/runs/47888057622) (success). Alternate path product on `0be3172` + guilt tremor + CI test align. |
-| **In progress** | Alternate Ch1 accepted. Next: deepen replay feel on the existing chapter (not Market/Nib Phase 3B lead, no new rooms), or combat readability — not more checkbox paths. Sanctuary unstaged. |
+| **Last verified green** | `8154993` — [CI #47888057622](https://github.com/RadaCz/DoupeDraka/actions/runs/47888057622). Local: alternate mercy-social e2e PASS + primary `chapter-one-complete-ui` PASS. |
+| **In progress** | Ship strict mercy→green-hand→social success proof; then next CPE deepen on existing chapter. Sanctuary unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
@@ -34,11 +34,9 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 **Phase 3A (accepted on `c18db15`):** Bandit Camp multi-approach free text → authoritative skill check → evidence → visible Caldus reaction → reload. Class features passthrough to GameEngine (Second Wind mid-fight). Critical `chapter-one-complete-ui` green.
 
-**Alternate Chapter One playthrough (accepted on `8154993`):** Second finishable spine vs primary refuse/free. Proof: `frontend/e2e/chapter-one-alternate-path.spec.ts`.
+**Alternate Chapter One playthrough (accepted on `8154993`):** Second finishable spine vs primary refuse/free.
 
-- Mercy is leverage: help wounded → runner green-hand → softer captain talk.
-- Abandon has teeth: post-choice guilt tremor (`vault_guilt_stones_triggered`, DC +2).
-- Caldus report names mercy, empty altar bowl, and prisoner guilt; reload keeps the residue.
+**Strict mercy→social proof (in flight):** `chapter-one-alternate-path.spec.ts` requires help → runner `green_hand_lore` → one Intimidation check with resolution beat `challenge_id=bandit_camp_social`, `success=true`, `dc=12`, evidence from that success — never captain combat. Engine fix: social success no longer overwrites `challenge_id` with stealth.
 
 World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
 

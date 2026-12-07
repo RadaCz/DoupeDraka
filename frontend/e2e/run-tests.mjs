@@ -195,7 +195,8 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.phase3aBanditOpenIntent]:
     CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
   [DEDICATED_SPECS.chapterOneAlternatePath]:
-    CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
+    // Natural social misses may restart the mercy→social journey (no forced rolls / no captain fight).
+    600_000 + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.wizardSleep]: 240_000,
   [DEDICATED_SPECS.clericBless]: 240_000,

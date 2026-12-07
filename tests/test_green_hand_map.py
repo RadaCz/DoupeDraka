@@ -117,9 +117,21 @@ def test_green_hand_lowers_bandit_social_dc(monkeypatch):
         return RollResult("1d20", (18,), 2, 20), True, ""
 
     monkeypatch.setattr(GameEngine, "skill_check", capture)
-    game.resolve_action(hero, "bluff the bandit captain", None)
+    result, _ = game.resolve_action(hero, "bluff the bandit captain", None)
     assert captured["dc"] == SOCIAL_DC - 2
+    assert captured["dc"] == 12
     assert hero.quest_flags[FLAG_EVIDENCE]
+    skill = (result.save_facts or {}).get("skill") or {}
+    assert skill.get("challenge_id") == "bandit_camp_social"
+    assert skill.get("success") is True
+    assert skill.get("dc") == 12
+    finalized = game._finalize_turn_result(result, character=hero, monster=None)
+    beats = (finalized.resolution or {}).get("beats") or []
+    check = next((b for b in beats if b.get("kind") == "check"), None)
+    assert check is not None
+    assert check.get("challenge_id") == "bandit_camp_social"
+    assert check.get("success") is True
+    assert check.get("dc") == 12
 
 
 def test_green_hand_and_alert_modifiers_combine(monkeypatch):

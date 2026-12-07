@@ -101,8 +101,9 @@ def _award_bandit_evidence(character, level_up=None) -> tuple[list[str], dict]:
         "You secure a ledger tying the bandits to stolen shrine goods "
         f"and claim {BANDIT_CAMP_EVIDENCE_GOLD_GP} gold."
     ]
+    # Do not stamp challenge_id here — callers own stealth vs social identity.
+    # (Reward facts used to overwrite social success with bandit_camp_stealth.)
     facts = {
-        "challenge_id": CHALLENGE_STEALTH,
         "reward_gold": BANDIT_CAMP_EVIDENCE_GOLD_GP,
         "evidence": "shrine_goods_ledger",
     }
@@ -311,6 +312,7 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
                 character, level_up=engine._level_up
             )
             skill_facts.update(reward_facts)
+            skill_facts["challenge_id"] = CHALLENGE_SOCIAL
             level_up_facts = reward_facts.get("level_up") or {}
             brand_line = (
                 "You flash the green hand brand from the shrine fragment — the captain curses and keeps talking."

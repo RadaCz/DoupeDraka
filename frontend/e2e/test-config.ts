@@ -125,9 +125,9 @@ export const E2E_TELEGRAM_ID = {
    */
   phase3aBanditOpenIntent: 781_090_001,
   /**
-   * Alternate Chapter One playthrough. Human fighter Kara:
-   * take altar → help wounded bandit → abandon captive → Caldus echoes → reload.
-   * Name must stay Kara.
+   * Alternate Chapter One playthrough. Human Soldier fighter Kara:
+   * altar → crypt → mercy → green-hand Intimidation (DC 12) → evidence → abandon → Caldus → reload.
+   * Name must stay Kara. Telegram id offsets by attempt*17 on social-miss restarts.
    */
   chapterOneAlternatePath: 781_100_001,
 } as const;

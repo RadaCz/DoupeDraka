@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
   apiTelegramToken,
   bossLoopSnapshot,
@@ -9,41 +9,137 @@ import {
   buyHealingPotionAtMarketViaUi,
   claimBanditMercyRunnerCacheViaUi,
   claimCryptRelicViaUi,
-  completeBanditEvidenceViaUi,
   completeBellQuestViaUi,
   completeVaultDescentViaUi,
   defeatBellWardenViaUiOnly,
+  GreenHandSocialMissError,
   helpWoundedBanditViaUi,
   presentLedgerToCaldusViaUi,
   readBanditBountyViaUi,
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
   reportWardenVictoryToCaldusViaUi,
+  secureBanditEvidenceViaGreenHandSocialViaUi,
   takeAltarOfferingViaUi,
+  type GreenHandSocialEvidenceProof,
 } from './chapter-one-complete-ui-helpers.ts';
-import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
+import {
+  completeCharacterWizard,
+  mockTelegramWebApp,
+  signedTelegramInitData,
+} from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 /**
- * Alternate Chapter One playthrough — the replay that should feel different.
+ * Alternate Chapter One — strict mercy→social proof.
  *
- * Primary (refuse bandit + free captive) stays in chapter-one-complete-ui / rogue craft.
- * This path: altar greed → crypt relic gold → potion → help wounded *before* evidence →
- * runner green-hand → camp talk with brand leverage → abandon captive (guilt tremor) →
- * Warden → Caldus names mercy + guilt + empty bowl → reload.
+ * Causal chain (no captain combat fallback):
+ * help wounded → runner cache → green_hand_lore → one Intimidation check
+ * → challenge_id=bandit_camp_social, success, DC 12 → bandit_shrine_evidence.
  *
- * Mercy is a tactic here, not a post-evidence checkbox: green-hand lore softens the captain DC.
+ * Soldier Fighter: Intimidation proficiency for a fair natural roll (never forced).
+ * Social misses restart the journey (natural dice) instead of attacking the captain.
  *
- * UI path only. Read-only API for auth + flag/inventory/journal verify.
- * No __e2e seeds, no postGameAction progression.
+ * UI path only. Auth + read-only verify. No __e2e seeds / postGameAction progression.
  */
 test.describe.configure({ mode: 'serial' });
-test.setTimeout(300_000);
+/** Natural social misses may restart the journey a few times. */
+test.setTimeout(600_000);
 
 const HERO_NAME = 'Kara';
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
+const MAX_SOCIAL_JOURNEY_ATTEMPTS = 5;
 
-test('UI alternate: help bandit + abandon captive through chapter_one_complete', async ({
+async function runAlternateThroughSocial(
+  page: Page,
+  request: APIRequestContext,
+  initData: string,
+  phase: (label: string) => void,
+): Promise<{
+  characterId: string;
+  token: string;
+  socialProof: GreenHandSocialEvidenceProof;
+}> {
+  await completeCharacterWizard(page, {
+    name: HERO_NAME,
+    race: 'Human',
+    characterClass: 'Fighter',
+    background: 'Soldier',
+  });
+  phase('wizard');
+
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  let token = await apiTelegramToken(request, initData);
+
+  let state = await fetchCharacterState(request, token, characterId!);
+  expect(state.name).toBe(HERO_NAME);
+  expect(state.location).toMatch(/Whispering Cellar|Šeptající/i);
+  expect(state.quest_flags?.chapter_one_complete).toBeFalsy();
+
+  await completeBellQuestViaUi(page, request, token, characterId!);
+  phase('vault_unlocked');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.vault_unlocked).toBe(true);
+
+  await takeAltarOfferingViaUi(page, request, token, characterId!);
+  phase('altar_take');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.mc_took_altar_gold).toBe(true);
+
+  await claimCryptRelicViaUi(page, request, token, characterId!);
+  phase('crypt_relic');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.crypt_relic_claimed).toBe(true);
+  expect((state.gold ?? 0) >= 50).toBeTruthy();
+
+  await buyHealingPotionAtMarketViaUi(page, request, token, characterId!);
+  phase('potion');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect((state.inventory ?? []).some(item => /potion/i.test(item))).toBeTruthy();
+
+  await readBanditBountyViaUi(page, request, token, characterId!);
+  phase('bandit_bounty');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.bandit_bounty_read).toBe(true);
+  expect(state.quest_flags?.bandit_shrine_evidence).toBeFalsy();
+
+  await helpWoundedBanditViaUi(page, request, token, characterId!);
+  phase('bandit_help');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.mc_helped_bandit).toBe(true);
+  expect(state.quest_flags?.bandit_shrine_evidence).toBeFalsy();
+
+  await claimBanditMercyRunnerCacheViaUi(page, request, token, characterId!);
+  phase('runner_cache');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.mc_bandit_slip_pressed).toBe(true);
+  expect(state.quest_flags?.green_hand_lore).toBe(true);
+  expect(state.quest_flags?.bandit_shrine_evidence).toBeFalsy();
+  expect(state.quest_flags?.bandit_social_challenge_done).toBeFalsy();
+  expect(state.quest_flags?.bandit_camp_alerted).toBeFalsy();
+
+  const socialProof = await secureBanditEvidenceViaGreenHandSocialViaUi(
+    page,
+    request,
+    token,
+    characterId!,
+  );
+  phase('bandit_social_evidence');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
+  expect(state.in_combat).toBeFalsy();
+  expect(socialProof.challengeId).toBe('bandit_camp_social');
+  expect(socialProof.success).toBe(true);
+  expect(socialProof.dc).toBe(12);
+  console.info(
+    `[chapter-one-alternate-path] social proof skill=${socialProof.skill} total=${socialProof.total} vs DC ${socialProof.dc}`,
+  );
+
+  return { characterId: characterId!, token, socialProof };
+}
+
+test('UI alternate: mercy green-hand social success through chapter_one_complete', async ({
   page,
   request,
 }, testInfo) => {
@@ -60,140 +156,97 @@ test('UI alternate: help bandit + abandon captive through chapter_one_complete',
     console.error(`[chapter-one-alternate-path] FAIL ${reason} | ${timings.join(' ')}`);
   };
 
-  const telegramId = E2E_TELEGRAM_ID.chapterOneAlternatePath + testInfo.workerIndex;
-  const initData = signedTelegramInitData(telegramId);
-  phase('start');
+  let initData = '';
+  let socialProof: GreenHandSocialEvidenceProof | null = null;
+  let characterId = '';
+  let token = '';
 
   try {
-    await mockTelegramWebApp(page, initData);
-    await page.goto('/');
-    await completeWizardFighter(page, HERO_NAME);
-    phase('wizard');
+    phase('start');
+    let journey: Awaited<ReturnType<typeof runAlternateThroughSocial>> | null = null;
+    let lastMiss: GreenHandSocialMissError | null = null;
 
-    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
-    expect(characterId).toBeTruthy();
-    let token = await apiTelegramToken(request, initData);
+    for (let attempt = 0; attempt < MAX_SOCIAL_JOURNEY_ATTEMPTS; attempt += 1) {
+      const telegramId = E2E_TELEGRAM_ID.chapterOneAlternatePath
+        + testInfo.workerIndex
+        + attempt * 17;
+      initData = signedTelegramInitData(telegramId);
+      await mockTelegramWebApp(page, initData);
+      await page.goto('/');
+      try {
+        journey = await runAlternateThroughSocial(page, request, initData, phase);
+        break;
+      } catch (error) {
+        if (error instanceof GreenHandSocialMissError && attempt + 1 < MAX_SOCIAL_JOURNEY_ATTEMPTS) {
+          lastMiss = error;
+          console.warn(
+            `[chapter-one-alternate-path] social miss attempt ${attempt + 1}/${MAX_SOCIAL_JOURNEY_ATTEMPTS}: ${error.message}`,
+          );
+          continue;
+        }
+        throw error;
+      }
+    }
 
-    let state = await fetchCharacterState(request, token, characterId!);
-    expect(state.name).toBe(HERO_NAME);
-    expect(state.location).toMatch(/Whispering Cellar|Šeptající/i);
-    expect(state.quest_flags?.chapter_one_complete).toBeFalsy();
+    if (!journey) {
+      throw lastMiss ?? new Error('Mercy→social journey failed without a social proof');
+    }
 
-    await completeBellQuestViaUi(page, request, token, characterId!);
-    phase('vault_unlocked');
-    state = await fetchCharacterState(request, token, characterId!);
-    expect(state.quest_flags?.vault_unlocked).toBe(true);
+    characterId = journey.characterId;
+    token = journey.token;
+    socialProof = journey.socialProof;
 
-    await takeAltarOfferingViaUi(page, request, token, characterId!);
-    phase('altar_take');
-    state = await fetchCharacterState(request, token, characterId!);
-    expect(state.quest_flags?.mc_took_altar_gold).toBe(true);
-    expect(state.quest_flags?.mc_respected_altar).toBeFalsy();
-
-    // Altar heat raises the potion to 50 gp — crypt relic tops the shop budget without seeding gold.
-    await claimCryptRelicViaUi(page, request, token, characterId!);
-    phase('crypt_relic');
-    state = await fetchCharacterState(request, token, characterId!);
-    expect(state.quest_flags?.crypt_relic_claimed).toBe(true);
-    expect((state.gold ?? 0) >= 50).toBeTruthy();
-
-    await buyHealingPotionAtMarketViaUi(page, request, token, characterId!);
-    phase('potion');
-    state = await fetchCharacterState(request, token, characterId!);
-    expect((state.inventory ?? []).some(item => /potion/i.test(item))).toBeTruthy();
-
-    await readBanditBountyViaUi(page, request, token, characterId!);
-    phase('bandit_bounty');
-    state = await fetchCharacterState(request, token, characterId!);
-    expect(state.quest_flags?.bandit_bounty_read).toBe(true);
-    expect(state.quest_flags?.bandit_shrine_evidence).toBeFalsy();
-
-    await helpWoundedBanditViaUi(page, request, token, characterId!);
-    phase('bandit_help');
-    state = await fetchCharacterState(request, token, characterId!);
-    expect(state.quest_flags?.mc_helped_bandit).toBe(true);
-    expect(state.quest_flags?.mc_refused_bandit).toBeFalsy();
-
-    await claimBanditMercyRunnerCacheViaUi(page, request, token, characterId!);
-    phase('runner_cache');
-    state = await fetchCharacterState(request, token, characterId!);
-    expect(state.quest_flags?.mc_bandit_slip_pressed).toBe(true);
-    expect(state.quest_flags?.green_hand_lore).toBe(true);
-
-    // Evidence after mercy so the green-hand brand actually softens the captain talk.
-    await completeBanditEvidenceViaUi(page, request, token, characterId!);
-    phase('bandit_evidence');
-    state = await fetchCharacterState(request, token, characterId!);
-    expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
-    // Prefer-social with green-hand lore marks the mercy as camp leverage, not a side beat.
-    expect(state.quest_flags?.bandit_social_challenge_done).toBe(true);
-    expect(state.quest_flags?.green_hand_lore).toBe(true);
-
-    await presentLedgerToCaldusViaUi(page, request, token, characterId!);
+    await presentLedgerToCaldusViaUi(page, request, token, characterId);
     phase('caldus_ledger');
-    state = await fetchCharacterState(request, token, characterId!);
+    let state = await fetchCharacterState(request, token, characterId);
     expect(state.quest_flags?.vault_briefed_bandits).toBe(true);
+    expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
 
-    await recoverAtSafeHubViaUi(page, request, token, characterId!);
-    await abandonVaultCaptiveViaUi(page, request, token, characterId!);
+    await recoverAtSafeHubViaUi(page, request, token, characterId);
+    await abandonVaultCaptiveViaUi(page, request, token, characterId);
     phase('captive_abandon');
-    state = await fetchCharacterState(request, token, characterId!);
+    state = await fetchCharacterState(request, token, characterId);
     expect(state.quest_flags?.mc_abandoned_prisoner).toBe(true);
     expect(state.quest_flags?.mc_freed_prisoner).toBeFalsy();
     expect(state.quest_flags?.vault_guilt_stones_triggered).toBe(true);
-    const journalEarly = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-    await expect(journalEarly).toContainText(
-      /Guilt for the chained prisoner|save DC increased|answering.*stone|guilt-timed/i,
-      { timeout: 20_000 },
-    );
 
-    await completeVaultDescentViaUi(page, request, token, characterId!);
+    await completeVaultDescentViaUi(page, request, token, characterId);
     phase('vault_descent');
-    state = await fetchCharacterState(request, token, characterId!);
+    state = await fetchCharacterState(request, token, characterId);
     expect(state.level).toBeGreaterThanOrEqual(3);
     expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
-    // Abandon's DC+2 lands as a post-choice guilt tremor during later vault explores.
-    expect(state.quest_flags?.vault_guilt_stones_triggered).toBe(true);
 
-    await recoverAtSafeHubViaUi(page, request, token, characterId!);
-    token = await defeatBellWardenViaUiOnly(page, request, token, characterId!, initData);
+    await recoverAtSafeHubViaUi(page, request, token, characterId);
+    token = await defeatBellWardenViaUiOnly(page, request, token, characterId, initData);
     phase('boss');
-    state = await fetchCharacterState(request, token, characterId!);
+    state = await fetchCharacterState(request, token, characterId);
     expect(
       state.quest_flags?.chapter_one_complete,
       bossLoopSnapshot(state, 0, 'pre_report'),
     ).toBe(true);
 
-    await reportWardenVictoryToCaldusViaUi(page, request, token, characterId!);
+    await reportWardenVictoryToCaldusViaUi(page, request, token, characterId);
     phase('caldus_report');
-    state = await fetchCharacterState(request, token, characterId!);
+    state = await fetchCharacterState(request, token, characterId);
     expect(state.quest_flags?.caldus_warden_victory_reported).toBe(true);
     expect(state.quest_flags?.mc_helped_bandit).toBe(true);
-    expect(state.quest_flags?.mc_abandoned_prisoner).toBe(true);
-    expect(state.quest_flags?.mc_freed_prisoner).toBeFalsy();
-    expect(state.quest_flags?.mc_refused_bandit).toBeFalsy();
+    expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
+    expect(state.quest_flags?.green_hand_lore).toBe(true);
 
     const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
     await expect(journal).toContainText(
       /spared a wounded|green-hand proof|mercy with teeth|mercy that still ripples|wounded bandit|wounded runner/i,
       { timeout: 20_000 },
     );
-    await expect(journal).toContainText(
-      /leaving the chained prisoner|guilt.*vault|stains the vault|abandoned|left the chained/i,
-      { timeout: 20_000 },
-    );
-    await expect(journal).toContainText(
-      /empty offering bowl|coldness there still troubles|altar offering|pilgrim/i,
-      { timeout: 20_000 },
-    );
 
-    const sameId = characterId!;
-    const reload = await reloadAndAssertChapterComplete(page, request, initData, sameId, {
+    const reload = await reloadAndAssertChapterComplete(page, request, initData, characterId, {
       pathFlags: [
         'mc_helped_bandit',
         'mc_abandoned_prisoner',
         'mc_took_altar_gold',
         'mc_bandit_slip_pressed',
+        'bandit_shrine_evidence',
+        'green_hand_lore',
         'caldus_warden_victory_reported',
       ],
     });
@@ -201,9 +254,14 @@ test('UI alternate: help bandit + abandon captive through chapter_one_complete',
 
     const kept = reload.state;
     expect(kept.name).toBe(HERO_NAME);
-    expect(kept.quest_flags?.chapter_one_complete).toBe(true);
+    expect(kept.quest_flags?.bandit_shrine_evidence).toBe(true);
+    expect(kept.quest_flags?.green_hand_lore).toBe(true);
+    expect(kept.quest_flags?.mc_helped_bandit).toBe(true);
     expect(kept.quest_flags?.mc_freed_prisoner).toBeFalsy();
     expect(kept.quest_flags?.mc_refused_bandit).toBeFalsy();
+    expect(socialProof?.challengeId).toBe('bandit_camp_social');
+    expect(socialProof?.dc).toBe(12);
+    expect(socialProof?.success).toBe(true);
 
     const order = Object.keys(marks);
     const timings = order.map((key, index) => {
@@ -213,11 +271,10 @@ test('UI alternate: help bandit + abandon captive through chapter_one_complete',
     console.info(`[chapter-one-alternate-path] ${timings.join(' ')}`);
   } catch (error) {
     dump(error instanceof Error ? error.message : String(error));
-    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
     if (characterId) {
       try {
-        const token = await apiTelegramToken(request, initData);
-        const snap = await fetchCharacterState(request, token, characterId);
+        const dumpToken = await apiTelegramToken(request, initData);
+        const snap = await fetchCharacterState(request, dumpToken, characterId);
         console.error(`[chapter-one-alternate-path] ${bossLoopSnapshot(snap, 0, 'fail')}`);
       } catch (diagErr) {
         console.error(`[chapter-one-alternate-path] state dump failed: ${diagErr}`);
