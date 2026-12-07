@@ -1,3 +1,9 @@
+## 2026-12-07 — Second Wind still follows a shadow's Strength Drain
+
+- Bram still loses the seeded hit, 12 HP down to 5. The same blow drains Strength by 3, to 13. Second Wind then heals 4, to 9/12, and reload keeps that total, the drained Strength, and the spent feature. The earlier playpass expected a full heal to 12 because it was locked before the drain die existed.
+- `daf4a22` CI is green. `3e4d785` failed e2e critical and extended; `183c59a` passed those two jobs and failed e2e regression on this heal.
+- Proof: `e2e/fighter-second-wind-shadow.spec.ts` (local Playwright, with the other three crypt-shadow playpasses, 4 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — A shadow hit drains Strength until a rest
 
 - The SRD extract records Strength Drain. A shadow hit still deals 2d6+2, then lowers Strength by 1d4. At Strength 0 the existing defeat wakes you in the Whispering Cellar with 1 HP, and the Strength stays gone. A short rest or a long rest puts it back. A miss does not drain. The hour-later new shadow is not spawned. The swing is still not labeled necrotic.

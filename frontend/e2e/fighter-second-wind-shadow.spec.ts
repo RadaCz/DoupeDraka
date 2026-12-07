@@ -3,9 +3,10 @@
  * He opens the cellar, walks corridor → river → crypt, and studies the relic.
  * The seeded dice fail that Investigation check, so the shadow rises.
  * He defends, which spends his action without a roll, then ends the turn.
- * The shadow's attack hits and drops him from 12 HP to 5.
- * Second Wind is a bonus action and restores 7, back to 12/12, then it is spent.
- * Reload keeps the healed total and the spent feature. He does not attack.
+ * The shadow's attack hits and drops him from 12 HP to 5, and Strength Drain
+ * takes 3, leaving Strength 13. Second Wind is a bonus action and restores 4,
+ * to 9/12, then it is spent. Reload keeps that total, the drained Strength,
+ * and the spent feature. He does not attack.
  * Not a claim that every crypt visit spawns a shadow, and not the whole chapter.
  * Auth and character reads only. No API story fixtures. Playwright ≠ Telegram WebView.
  */
@@ -132,6 +133,8 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.in_combat).toBe(true);
   expect(state.hp).toBe(5);
+  expect(state.abilities?.strength).toBe(13);
+  expect(state.ability_drain?.strength).toBe(3);
   expect(state.combatant?.hp).toBe(16);
   expect(state.second_wind_available).toBe(true);
   await expect(hero).toContainText('5/12');
@@ -144,12 +147,14 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   await dismissTurnMomentIfPresent(page);
 
   state = await fetchCharacterState(request, token, characterId!);
-  expect(state.hp).toBe(12);
+  expect(state.hp).toBe(9);
   expect(state.max_hp).toBe(12);
+  expect(state.abilities?.strength).toBe(13);
+  expect(state.ability_drain?.strength).toBe(3);
   expect(state.second_wind_available).toBe(false);
   expect(state.in_combat).toBe(true);
   expect(state.combatant?.hp).toBe(16);
-  await expect(hero).toContainText('12/12');
+  await expect(hero).toContainText('9/12');
   await expect(secondWind).toHaveCount(0);
 
   await page.reload();
@@ -168,10 +173,12 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect(told.quest_flags?.crypt_echo_shadow_spawned).toBe(true);
   expect(told.quest_flags?.crypt_relic_claimed).toBeFalsy();
   expect(told.in_combat).toBe(true);
-  expect(told.hp).toBe(12);
+  expect(told.hp).toBe(9);
+  expect(told.abilities?.strength).toBe(13);
+  expect(told.ability_drain?.strength).toBe(3);
   expect(told.second_wind_available).toBe(false);
   expect(told.combatant?.hp).toBe(16);
-  await expect(page.getByRole('group', { name: /your hero|tvůj hrdina/i })).toContainText('12/12');
+  await expect(page.getByRole('group', { name: /your hero|tvůj hrdina/i })).toContainText('9/12');
   await expect(page.locator('[data-combat-action-id="second_wind"]')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 });

@@ -152,6 +152,8 @@ export type CharacterSnapshot = {
   expertise_skills?: string[];
   concentration_spell?: string;
   mage_armor_active?: boolean;
+  abilities?: Record<string, number>;
+  ability_drain?: Record<string, number>;
 };
 
 /**
