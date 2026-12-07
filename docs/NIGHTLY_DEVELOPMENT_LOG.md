@@ -1,3 +1,10 @@
+## 2026-12-07 — The cellar dismantle is a real action
+
+- A rogue in the Whispering Cellar can type "dismantle the dagger". The spare dagger becomes one white shard, the pack shows it, and reload keeps it. "fuse the white shards" with only that one shard does nothing. The worn shortsword stays. Naming the dagger no longer pries the cellar panel. "pry the stone panel with my dagger" still does.
+- White→green is reachable once five white shards are in the pack. Five green shards still need more spare gear than a fresh chapter gives. No encounter drops a shard. The Echo shard is not in this pack and is not a crafting shard.
+- `f1f44ff` and `4dd3783` CI are green. Sanctuary stays unmodeled.
+- Proof: `e2e/rogue-dismantle-dagger.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView. `tests/test_open_intent_cellar.py`.
+
 ## 2026-12-07 — A spare dagger becomes a white shard
 
 - Out of combat, a rogue can dismantle the unequipped starting dagger. It becomes one white shard. Five white shards fuse into one green shard, with no roll. That green shard is the same shard the existing five-green fuse spends. The Echo shard, the equipped shortsword, and the last weapon stay in the pack. Quest notes, clothes, and potions are not spare gear.

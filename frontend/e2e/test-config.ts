@@ -57,4 +57,6 @@ export const E2E_TELEGRAM_ID = {
   fighterSecondWind: 780_830_003,
   /** Elf wizard who replaces Fire Bolt with Ray of Frost at creation. */
   wizardRayOfFrost: 780_850_001,
+  /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
+  rogueDismantleDagger: 780_860_001,
 } as const;

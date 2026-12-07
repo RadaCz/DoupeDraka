@@ -81,10 +81,30 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
         # Ambient / room-wide phrasing must not steal the panel open-intent path.
         ("listen for movement", None),
         ("inspect the room", None),
+        # Spare-gear dismantle names the dagger. It is not a pry.
+        ("dismantle the dagger", None),
+        ("rozeber dýku", None),
+        ("break down the dagger", None),
+        ("break down the stone panel", "force"),
     ],
 )
 def test_classify_cellar_approaches_cs_en(phrase, approach):
     assert classify_cellar_panel_approach(phrase, in_cellar=True) == approach
+
+
+def test_cellar_dismantle_stays_craft():
+    _, hero = _hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret(
+        "dismantle the dagger",
+        pkg,
+        language="en",
+        inventory=list(hero.inventory),
+    )
+    assert proposal is not None
+    assert proposal.intent_kind == "craft"
+    assert proposal.approach is None
+    assert proposal.interaction_id is None
 
 
 @pytest.mark.parametrize(

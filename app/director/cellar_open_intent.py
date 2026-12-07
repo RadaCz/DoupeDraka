@@ -141,6 +141,12 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
     Bare "open the wall" does **not** bind — too ambiguous.
     """
     folded = _fold(text)
+    # Dismantling a named piece is craft, not a panel pry. "pry … with my dagger" stays.
+    if not _PANEL_RE.search(folded):
+        from app.engine.item_crafting import mentions_dismantle
+
+        if mentions_dismantle(text):
+            return None
     about_panel = bool(_PANEL_RE.search(folded))
     about_crack = any(
         t in folded for t in ("škvír", "škvíř", "skvir", "crack", "slit", "spárau", "spar")
