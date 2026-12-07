@@ -121,7 +121,7 @@ Steps:
 1. Open **Cursor Automations** (Agents Window).
 2. Create automation with the table above (event = Actions completed, not schedule).
 3. Tools: cloud agent + repo git + GitHub Actions read/push. No deploy tools.
-4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical) and require startup reads of `AGENTS.md` + nightly state/backlog.
+4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical). Startup step 0 is `design/GDD.md` in full, then `AGENTS.md` and nightly state/backlog. Skipping the GDD is a process failure.
 5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
 6. **Do not enable** until Railway §4 is confirmed and a human approves the draft config.
 

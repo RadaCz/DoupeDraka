@@ -2,7 +2,11 @@
 
 Canonical rules for any coding agent (local or Cursor Cloud).
 
-**Orientation:** [`design/GDD.md`](design/GDD.md) for vision, scope, content map, and development order. Then `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
+## Startup — step 0
+
+Before any work on this repo — code, docs, tasks, or anything else — read [`design/GDD.md`](design/GDD.md) **in full**. Not optional. Not a suggestion. This is step zero, before every other instruction in this file. Skipping it is a process failure and should be caught in review.
+
+**Then:** `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
 **Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
 
 ## Produktový cíl

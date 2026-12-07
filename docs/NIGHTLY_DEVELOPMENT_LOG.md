@@ -1,3 +1,7 @@
+## 2026-12-07 — Agents read the GDD first
+
+- Step 0 for any work on this repo is to read `design/GDD.md` in full, before code, docs, tasks, or any other instruction. Skipping it is a process failure. Mirrored in `AGENTS.md`, the GDD opening, the doc truth map, and the nightly prompt.
+
 ## 2026-12-07 — Caldus names the sword in the vault warning
 
 - The bell is home. Reed asks Caldus about the vault. He still warns that the thief fled toward the Vault of Echoes, that the Bell Warden guards the pit, and that she needs experience before that fight. The same journal entry ends with the magic weapon still on the worn shortsword. The route opens the way it already did. The level gate does not move.

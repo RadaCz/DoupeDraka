@@ -9,6 +9,7 @@
 
 ## Začni tady (≈10 minut)
 
+0. [`design/GDD.md`](../design/GDD.md) — **povinně celé, dřív než cokoliv jiného.** Přeskočení je procesní chyba.
 1. **Tento soubor** — živá vs historická hierarchie (níže).
 2. [`CORE_LOOP.md`](CORE_LOOP.md) — co hráč opakuje každý tah.
 3. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — kde jsme (tip SHA + CI + lead).

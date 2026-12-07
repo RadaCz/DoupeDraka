@@ -1,6 +1,7 @@
 # Game design — Doupě Draka (Roll&Die)
 
-**Authoritative design for future agents.** Read this before opening a new workstream.  
+**This is the first document any agent reads.** Before code, docs, tasks, or any other instruction, read this file in full. That step is mandatory. Skipping it is a process failure, and review should catch it.
+
 It does not replace code, CI, or [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). If this file and the code disagree, believe the code, then fix this file.
 
 Shorter briefs that still drive a slice: [`chapter-1-requirements.md`](chapter-1-requirements.md), [`chapter-1-integrated-pass.md`](chapter-1-integrated-pass.md).  
@@ -241,7 +242,7 @@ The answer already chosen: a place on screen, free text that hits an engine, chi
 
 ## If you are an agent about to start
 
-1. Read this file, then the two chapter briefs, then STATE. If STATE’s tip is older than `git log`, believe git.
+1. Read this file in full before any other step. Skipping it is a process failure. Then the two chapter briefs, then STATE. If STATE’s tip is older than `git log`, believe git.
 2. Stay on `agent/nightly-development`. One writer. No `main`.
 3. Pick the next scene on the playable chapter. Write it. Wire it. One test. Commit. Push. Start the next scene.
 4. Leave Sanctuary unstaged. Leave the gates alone. Leave the Echo shard alone.

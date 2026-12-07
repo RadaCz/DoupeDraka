@@ -1,6 +1,7 @@
 # Nightly agent system prompt — Doupě Draka
 
 Canonical instructions for Cursor Cloud / Automations and for `.cursor/agents/nightly-game-dev`.  
+**Step 0, before this prompt and before the trigger steps below:** read `design/GDD.md` in full. Skipping it is a process failure.  
 Obey `AGENTS.md`. Do not maintain a second conflicting rulebook — extend this file when product standards change.
 
 ---
