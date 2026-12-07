@@ -24,7 +24,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 - Hybrid combat: **evaluate-only**. Owner cancelled implementation. Do not build hybrid UI or a second combat engine.
 - Single-writer limit is unchanged (section below).
 - UI queue from that night is closed on the branch: corridor crack chips `44b456b`, vault situation overlap `e5d88b7`, enemy plate “final painted art pending” `4c7ee21`. Do not reopen them without a regression. CI on those two tips was still running when this line was written.
-- Next coding lead: Chapter One player journey on the existing spine. Wizard now frees the chained captive after the vault descent, and reload keeps that mercy. That is not the Bell Warden or the whole chapter. Do not present an API-seeded path as the whole chapter. `6686b70`, `e3c0002`, `bc31092`, and `ee2b02e` CI are green. Later tips were still running at this note.
+- Next coding lead: a short rest rolls the class Hit Die from `data/srd/srd51_class_hit_dice.json` (one die plus Constitution, not the SRD pool of extra Hit Dice). Utility cantrips, the bandit crossbow, and Shadow Strength Drain stay blocked. `e59c532` CI is green. `98ebeab` and `09b977d` had no failed job and were still running when this note was written.
 - Fortnight queue: `docs/NIGHTLY_DEVELOPMENT_LOG.md` section “Prioritized product backlog (next fortnight)”. Journey tip when that queue was written: `5532065`. Bell Warden was not committed.
 
 ## Single-writer limit (owner 2026-12-06)

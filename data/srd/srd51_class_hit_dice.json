@@ -1,0 +1,107 @@
+{
+  "source_pdf": "SRD_CC_v5.1.pdf",
+  "source_note": "Creative Commons SRD 5.1 at the repo root. Gitignored (.gitignore: SRD_CC_v5.1.pdf); CI checks the JSON, not the PDF.",
+  "extractor": "scripts/extract_srd51_class_hit_dice.py",
+  "classes": {
+    "barbarian": {
+      "name": "Barbarian",
+      "sides": 12,
+      "notation": "1d12",
+      "level_one_hit_points": 12,
+      "quote": "Hit Dice: 1d12 per barbarian level Hit Points at 1st Level: 12",
+      "pdf_page_index": 7
+    },
+    "bard": {
+      "name": "Bard",
+      "sides": 8,
+      "notation": "1d8",
+      "level_one_hit_points": 8,
+      "quote": "Hit Dice: 1d8 per bard level Hit Points at 1st Level: 8",
+      "pdf_page_index": 10
+    },
+    "cleric": {
+      "name": "Cleric",
+      "sides": 8,
+      "notation": "1d8",
+      "level_one_hit_points": 8,
+      "quote": "Hit Dice: 1d8 per cleric level Hit Points at 1st Level: 8",
+      "pdf_page_index": 14
+    },
+    "druid": {
+      "name": "Druid",
+      "sides": 8,
+      "notation": "1d8",
+      "level_one_hit_points": 8,
+      "quote": "Hit Dice: 1d8 per druid level Hit Points at 1st Level: 8",
+      "pdf_page_index": 18
+    },
+    "fighter": {
+      "name": "Fighter",
+      "sides": 10,
+      "notation": "1d10",
+      "level_one_hit_points": 10,
+      "quote": "Hit Dice: 1d10 per fighter level Hit Points at 1st Level: 10",
+      "pdf_page_index": 23
+    },
+    "monk": {
+      "name": "Monk",
+      "sides": 8,
+      "notation": "1d8",
+      "level_one_hit_points": 8,
+      "quote": "Hit Dice: 1d8 per monk level Hit Points at 1st Level: 8",
+      "pdf_page_index": 25
+    },
+    "paladin": {
+      "name": "Paladin",
+      "sides": 10,
+      "notation": "1d10",
+      "level_one_hit_points": 10,
+      "quote": "Hit Dice: 1d10 per paladin level Hit Points at 1st Level: 10",
+      "pdf_page_index": 29
+    },
+    "ranger": {
+      "name": "Ranger",
+      "sides": 10,
+      "notation": "1d10",
+      "level_one_hit_points": 10,
+      "quote": "Hit Dice: 1d10 per ranger level Hit Points at 1st Level: 10",
+      "pdf_page_index": 34
+    },
+    "rogue": {
+      "name": "Rogue",
+      "sides": 8,
+      "notation": "1d8",
+      "level_one_hit_points": 8,
+      "quote": "Hit Dice: 1d8 per rogue level Hit Points at 1st Level: 8",
+      "pdf_page_index": 38
+    },
+    "sorcerer": {
+      "name": "Sorcerer",
+      "sides": 6,
+      "notation": "1d6",
+      "level_one_hit_points": 6,
+      "quote": "Hit Dice: 1d6 per sorcerer level Hit Points at 1st Level: 6",
+      "pdf_page_index": 41
+    },
+    "warlock": {
+      "name": "Warlock",
+      "sides": 8,
+      "notation": "1d8",
+      "level_one_hit_points": 8,
+      "quote": "Hit Dice: 1d8 per warlock level Hit Points at 1st Level: 8",
+      "pdf_page_index": 45
+    },
+    "wizard": {
+      "name": "Wizard",
+      "sides": 6,
+      "notation": "1d6",
+      "level_one_hit_points": 6,
+      "quote": "Hit Dice: 1d6 per wizard level Hit Points at 1st Level: 6",
+      "pdf_page_index": 51
+    }
+  },
+  "short_rest": {
+    "quote": "A short rest is a period of downtime, at least 1 hour long, during which a character does nothing more strenuous than eating, drinking, reading, and tending to wounds. A character can spend one or more Hit Dice at the end of a short rest, up to the character's maximum number of Hit Dice, which is equal to the character's level. For each Hit Die spent in this way, the player rolls the die and adds the character's Constitution modifier to it. The character regains hit points equal to the total. The player can decide to spend an additional Hit Die after each roll. A character regains some spent Hit Dice upon finishing a long rest, as explained below.",
+    "pdf_page_index": 86
+  }
+}

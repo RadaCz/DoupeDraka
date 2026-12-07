@@ -3179,7 +3179,13 @@ class GameEngine:
                         False,
                         costs_adventure_mana=False,
                     ), monster
-                healing = self.roll("1d6", self.modifier(character.abilities.get("constitution", 10)))
+                from .class_hit_dice import class_hit_die
+
+                hit_die = class_hit_die(character.character_class)
+                healing = self.roll(
+                    f"1d{hit_die}",
+                    self.modifier(character.abilities.get("constitution", 10)),
+                )
                 restored = min(character.max_hp - character.hp, max(0, healing.total))
                 if restored <= 0:
                     from .class_features import on_short_rest_class_features
@@ -3189,10 +3195,13 @@ class GameEngine:
                         mark_short_rest(character)
                         return TurnResult(
                             action,
-                            ["You finish a short rest. " + " ".join(feature_notes)],
+                            [
+                                "You finish a short rest. " + " ".join(feature_notes),
+                                f"Hit die: 1d{hit_die} + Constitution.",
+                            ],
                             True,
                             costs_adventure_mana=False,
-                            rest_facts={"kind": "short", "hp_restored": 0},
+                            rest_facts={"kind": "short", "hp_restored": 0, "hit_die": hit_die},
                         ), monster
                     return TurnResult(
                         action,
@@ -3206,7 +3215,8 @@ class GameEngine:
 
                 feature_notes = on_short_rest_class_features(character)
                 lines = [
-                    f"You take a short rest and recover {restored} HP. Your HP: {character.hp}/{character.max_hp}."
+                    f"You take a short rest and recover {restored} HP. Your HP: {character.hp}/{character.max_hp}.",
+                    f"Hit die: 1d{hit_die} + Constitution.",
                 ]
                 lines.extend(feature_notes)
                 return TurnResult(
@@ -3214,7 +3224,7 @@ class GameEngine:
                     lines,
                     True,
                     costs_adventure_mana=False,
-                    rest_facts={"kind": "short", "hp_restored": restored},
+                    rest_facts={"kind": "short", "hp_restored": restored, "hit_die": hit_die},
                 ), monster
             if monster is not None or character.in_combat:
                 return TurnResult(action, ["You cannot rest while a fight is still raging."], False), monster

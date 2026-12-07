@@ -1,3 +1,9 @@
+## 2026-12-07 — A short rest rolls the class Hit Die
+
+- The SRD extract now records each class Hit Die and the short-rest paragraph. A short rest rolls that die and adds Constitution: fighter 1d10, cleric and rogue 1d8, wizard 1d6. The journal names the die. One die per short rest, until a long rest. The extract also says the player may spend another Hit Die after each roll; the game does not offer that pool yet.
+- Mage Hand, the bandit crossbow, and Shadow Strength Drain stay out. Sacred Flame is still the only cleric cantrip the combat deck can cast.
+- Proof: `tests/test_srd_class_hit_dice.py`.
+
 ## 2026-12-07 — A wizard can take Ray of Frost instead of Fire Bolt
 
 - Iria, an elf wizard, clears Fire Bolt on the creation spell step and picks Ray of Frost. The cellar fight's Cast spell list offers Ray of Frost and does not offer Fire Bolt. The cast names Ray of Frost. Reload keeps that spellbook, and after the pending Shield reaction she can open Cast spell and see it again. The speed rider on Ray of Frost is still unmapped. Not every loadout, and not the four SRD holes.
