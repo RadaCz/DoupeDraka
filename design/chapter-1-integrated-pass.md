@@ -64,6 +64,14 @@ In Czech: “Nibovi utkví pohled na magické zbrani, kterou stále neseš: krá
 
 No new chip, gold, or XP. The vault stays locked. An ordinary weapon gets no glance. A crafted weapon, or a different enchantment, gets one matching sentence in that same place.
 
+## Scene — the bell comes home
+
+Reed walks back to the shrine with the bell and the same shortsword. She returns the bell, with the chip already there: “Return the shrine bell” / “Vraťit chrámový zvon”. Caldus still takes the bell and still pays the same gold. The same journal entry ends with the sentence he used when she took the errand:
+
+“Caldus notices the magic weapon still resting on your shortsword.”
+
+No new reward. The vault stays locked until she asks him about it later. An ordinary weapon gets no glance.
+
 ## Report
 
 SHA and branch. The player problem. What the player can newly do. Systems touched. How it stays one game. Test evidence, and whether that evidence is API or the Mini App. CI on the exact SHA. Remaining risks. The next priority and why.
@@ -74,4 +82,4 @@ The pack offers the craft steps the engine already resolves. A spare weapon, arm
 
 The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
 
-Caldus’s bell errand and Nib’s handoff both name the worn enchanted or crafted weapon. The vault and the Bell Warden gate are unchanged. Next, giving the bell back to Caldus still does not treat that sword as part of the return. Do not start a five-green catalog craft. Do not start another SRD extract.
+Caldus’s errand, Nib’s handoff, and the bell’s return all name the worn enchanted or crafted weapon. The vault and the Bell Warden gate are unchanged. Next, asking Caldus about the vault still does not treat that sword as part of the warning. Do not start a five-green catalog craft. Do not start another SRD extract.

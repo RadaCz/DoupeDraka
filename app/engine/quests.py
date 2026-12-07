@@ -203,6 +203,9 @@ def resolve_main_quest_step(
             reason_line="You gain 30 XP for returning the shrine bell.",
         )
         events.extend(xp_events)
+        notice = caldus_notices_worn_craft(character)
+        if notice:
+            events.append(notice)
         return TurnResult(action, events, True, level_up_facts=level_up_facts)
 
     if step == "accept_caldus" and character.location == "The Shrine of the Forgotten":
