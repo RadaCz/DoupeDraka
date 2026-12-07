@@ -124,6 +124,12 @@ test('UI alternate: help bandit + abandon captive through chapter_one_complete',
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.quest_flags?.mc_abandoned_prisoner).toBe(true);
     expect(state.quest_flags?.mc_freed_prisoner).toBeFalsy();
+    expect(state.quest_flags?.vault_guilt_stones_triggered).toBe(true);
+    const journalEarly = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    await expect(journalEarly).toContainText(
+      /Guilt for the chained prisoner|save DC increased|answering.*stone|guilt-timed/i,
+      { timeout: 20_000 },
+    );
 
     await completeVaultDescentViaUi(page, request, token, characterId!);
     phase('vault_descent');
