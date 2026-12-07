@@ -14,13 +14,45 @@ Before a slice, load the real `HEAD` of `main` and `agent/nightly-development`. 
 
 ## Autonomous cycle
 
-One bounded slice. Real player value. Existing engine and director only. Czech and English when the player speaks. Prove it. One meaningful commit. Push `agent/nightly-development` only. Check CI on that exact SHA. Update this file's "now" note. Stop.
+One bounded slice. Real player value. Existing engine and director only. Czech and English when the player speaks. Prove it. One meaningful commit. Push `agent/nightly-development` only. Update this file's "now" note. Then begin the next slice.
+
+## Keep moving
+
+After each coherent slice lands, begin the next coherent slice immediately.
+
+- Do not pause for CI between slices.
+- Do not ask for permission between slices.
+- Do not end the work session between slices.
+- CI is checked in the background. A red result pauses only that slice, not the whole line.
+- Stop only when the Chapter One handoff is complete, or a real blocker cannot be worked around.
+
+The owner gives ideas only. The agent triages. Each slice is scene, then wiring, then one test. The playable chapter is the only product line.
 
 ## Hard limits
 
 No parallel engine. No second combat system. No billing changes. No production deploy and no secrets. No force push. No automatic merge to `main` after the one authorized fast-forward that brought `main` up to the green Aid tip. Do not weaken tests. Sanctuary stays unstaged unless an extract actually contains it and the chapter playthrough needs it. The engine owns mechanics.
 
 Spell-modeling commits stay stopped unless that spell is required for the chapter playthrough being finished.
+
+## How a slice is built
+
+The game develops in three layers, in this order:
+
+1. **Scene** — what the player sees and does, written as text and layout, before code.
+2. **Wiring** — connect that scene to the existing engine, only as much as the scene needs.
+3. **Safety net** — one test at the end that the wiring held. Not a test at the start, and not a test for every detail.
+
+Player experience leads. Technical work serves it.
+
+## Scene — shrine bell, sword still true
+
+Reed is at the Shrine of the Forgotten. The shortsword she enchanted is still on her hip. She talks to Caldus about the stolen bell, with the chip that is already there: “Talk to Caldus about the shrine bell” / “Promluvit s Caldusem o chrámovém zvonu”. He still gives her the errand and still names Nib at the Goblin Market. The next sentence of that same journal entry, in the story card under the shrine, is:
+
+“Caldus notices the magic weapon still resting on your shortsword.”
+
+In Czech that line is: “Caldus si všímá magické zbraně, kterou stále neseš: krátký meč.”
+
+No new chip, panel, gold, or XP. The vault stays locked. If she asks about the bell again while she still wears that sword, the reminder about Nib keeps the same sentence. An ordinary weapon gets no glance. A worn weapon she crafted, or one that carries a different enchantment, gets one matching sentence in that same place.
 
 ## Report
 
@@ -32,4 +64,4 @@ The pack offers the craft steps the engine already resolves. A spare weapon, arm
 
 The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
 
-Next, still priority 1 only if a player still cannot finish a craft step the engine already allows. Otherwise the next gap is one coherent chapter playthrough: a choice the player makes has to still be true later. Do not start a five-green catalog craft. Do not start another SRD extract.
+The shrine bell talk now includes the scene above when the worn weapon is still enchanted or crafted. The vault and the Bell Warden gate are unchanged. Next, the market talk with Nib still does not treat that sword as part of the errand. Do not start a five-green catalog craft. Do not start another SRD extract.

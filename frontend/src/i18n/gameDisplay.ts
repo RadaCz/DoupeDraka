@@ -188,6 +188,21 @@ const BELL_WARDEN_LEVEL_BLOCK =
 
 const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
   [
+    /^Caldus notices the magic weapon still resting on your (.+)\.$/i,
+    (weapon) =>
+      `Caldus si všímá magické zbraně, kterou stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
+    /^Caldus notices the enchantment still resting on your (.+)\.$/i,
+    (weapon) =>
+      `Caldus si všímá očarování, které stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
+    /^Caldus notices the weapon you crafted still at your side, your (.+)\.$/i,
+    (weapon) =>
+      `Caldus si všímá zbraně, kterou jsi vyrobil a stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
     BELL_WARDEN_LEVEL_BLOCK,
     (_name, current, needed) =>
       `${displayCreature('Bell Warden', 'cs')} je na tvoji současnou zkušenost příliš nebezpečný (jsi úroveň ${current}; dosáhni alespoň úrovně ${needed} vítěznými souboji a průzkumem, než zaútočíš).`,

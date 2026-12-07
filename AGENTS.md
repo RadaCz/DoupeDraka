@@ -54,19 +54,19 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 - U každé UI změny **povinně otevři a prohlédni** obrázky v `docs/product-reality-check-screenshots/` a relevantní podsložku `docs/pr-screenshots/` (+ fantasy target JPG) — viz `docs/DOC_TRUTH_MAP.md`. Cesta v markdownu nestačí.
 - Nikdy nevydávej Playwright za skutečný Telegram WebView.
 - Neprováděj dokumentační sprint bez návaznosti na skutečnou změnu produktu.
-- Nepokračuj na další úkol, dokud není aktuální commit ověřený zeleným CI na **přesném SHA**.
+- Po souvislém řezu pokračuj hned dalším. Na CI mezi řezy nečekej. Červené CI zastaví jen ten řez, ne celou linii.
 
 ## Git a CI (nightly / cloud)
 
 - Stabilní základ: `main` (žádný agentní commit ani force-push na `main`).
 - Vývojová větev: `agent/nightly-development` only.
-- Autonomní běh je **CI-event-driven** (dokončení workflow CI na `agent/nightly-development`): při FAILURE jen oprava; při SUCCESS **přesného tip SHA** jeden produktový úkol → push → **stop**. Žádný denní cron / čekání na 02:00.
+- Po každém souvislém řezu na `agent/nightly-development` hned další řez. Na CI mezi řezy nečekej, mezi řezy se neptej a relaci neukončuj. Červené CI pozastaví jen ten řez (oprava, max 2), ne celou linii. Konec jen když je Chapter One handoff hotový, nebo blocker nejde obejít. Owner dává nápady; agent třídí. Scéna → wiring → jeden test. Hratelná kapitola je jediná linie. Žádný denní cron.
 - Jen **jeden** aktivní agentní běh; ignoruj starší CI, `main` a cizí workflow.
 - **Single-writer limit:** Only one worker may edit or commit on branch `agent/nightly-development` at a time. Any other agent must stop and report rather than touch the same files. No agent may start a new parallel stream without the owner explicitly asking. Section: `docs/NIGHTLY_DEVELOPMENT_STATE.md` § Single-writer limit.
 - Neopakuj stejnou práci na SHA, které už je ověřeně zelené.
 - Žádné prázdné commity jen kvůli retriggeru CI.
 - Jeden reviewable úkol = jeden commit; CI fix = samostatný commit.
-- Push na vývojovou větev; další běh spouští až zelené/červené CI **stejného** `head_sha`.
+- Push na vývojovou větev. Další řez začíná hned; CI téhož SHA běží na pozadí.
 - Maximálně 2 opravné iterace na jedno CI selhání; pak stop + report.
 - **Nikdy** automaticky neslučuj do `main`. **Nikdy** nenasazuj produkci.
 - Kvalita: testy ≠ kvalita hry; zelené CI ≠ acceptance; API ≠ Mini App playpass; Playwright ≠ Telegram WebView; docs ≠ produkt.

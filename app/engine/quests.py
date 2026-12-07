@@ -7,10 +7,18 @@ from typing import Callable
 
 from .chapter_one_progression import apply_xp_with_level_ups, award_vault_route_reveal_xp
 from .economy_balance import QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
+from .equipment import caldus_notices_worn_craft
 from .models import CharacterState, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
 
 LevelUpFn = Callable[[CharacterState], tuple[list[str], dict]]
+
+
+def _bell_talk_with_worn_craft(character: CharacterState, lines: list[str]) -> list[str]:
+    notice = caldus_notices_worn_craft(character)
+    if not notice:
+        return lines
+    return [*lines, notice]
 
 
 @dataclass(frozen=True)
@@ -212,11 +220,25 @@ def resolve_main_quest_step(
                 return TurnResult(action, events, True, level_up_facts=level_up_facts)
             return TurnResult(action, ["Caldus thanks you again for returning the shrine bell."], False, costs_adventure_mana=False)
         if flags.get("bell_quest_accepted"):
-            return TurnResult(action, ["Caldus reminds you that Nib at the market saw the stolen bell."], False, costs_adventure_mana=False)
+            return TurnResult(
+                action,
+                _bell_talk_with_worn_craft(
+                    character,
+                    ["Caldus reminds you that Nib at the market saw the stolen bell."],
+                ),
+                False,
+                costs_adventure_mana=False,
+            )
         flags["bell_quest_accepted"] = True
         return TurnResult(
             action,
-            ["You agree to recover the stolen shrine bell. Caldus says Nib at the Goblin Market may know where it went."],
+            _bell_talk_with_worn_craft(
+                character,
+                [
+                    "You agree to recover the stolen shrine bell. "
+                    "Caldus says Nib at the Goblin Market may know where it went."
+                ],
+            ),
             True,
         )
 

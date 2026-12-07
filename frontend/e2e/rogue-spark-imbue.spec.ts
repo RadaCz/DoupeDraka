@@ -8,7 +8,9 @@
  * The combat turn outcome names weapon +1 on that swing. The skeleton
  * still wins the fight. She leaves for the underground river, which she can
  * reach without the vault, and the same bonus is on the kobold swing.
- * Reload on the river keeps the enchantment.
+ * She then walks to the shrine and takes the bell errand. Caldus still
+ * names Nib, and the same journal entry says the magic weapon is still
+ * on her shortsword. The vault stays locked. Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
  * This telegram id is the e2e dice identity for that relic failure and that
@@ -229,6 +231,40 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   }
   state = await fetchCharacterState(request, token, characterId!);
   expect(/Underground River|Podzemní/i.test(state.location ?? '')).toBeTruthy();
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+
+  await mapTravelHandlingCombat(page, request, token, characterId!, /Sunken Corridor|Potopen/i);
+  const shrineTrip = page.getByRole('button', {
+    name: /Travel to The Shrine of the Forgotten|Cesta ke Svatyni zapomenutých/i,
+  });
+  if (await shrineTrip.isVisible().catch(() => false)) {
+    const streamDone = playStreamResponse(page);
+    await shrineTrip.click();
+    await streamDone;
+  } else {
+    await submitAdventureAction(page, 'travel to The Shrine of the Forgotten');
+  }
+  await dismissTurnMomentIfPresent(page);
+  state = await fetchCharacterState(request, token, characterId!);
+  if (state.in_combat) {
+    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    await dismissTurnMomentIfPresent(page);
+    const downed = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+    if (await downed.isVisible().catch(() => false)) await downed.click();
+    await dismissTurnMomentIfPresent(page);
+  }
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(/Shrine|Svatyn/i.test(state.location ?? '')).toBeTruthy();
+  expect(state.quest_flags?.vault_unlocked).toBeFalsy();
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  expect(shortsword(state)?.equipped).toBe(true);
+  await submitAdventureAction(page, 'talk to Caldus about the shrine bell');
+  const bellTalk = journal.locator('article').filter({ hasText: /talk to Caldus about the shrine bell/i }).last();
+  await expect(bellTalk).toContainText(/stolen shrine bell/i);
+  await expect(bellTalk).toContainText(/magic weapon still resting on your shortsword/i);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.bell_quest_accepted).toBe(true);
+  expect(state.quest_flags?.vault_unlocked).toBeFalsy();
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
   await page.reload();

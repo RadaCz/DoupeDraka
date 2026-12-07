@@ -472,6 +472,27 @@ def equipped_weapon_enchantment(character: CharacterState) -> dict | None:
     return None
 
 
+def caldus_notices_worn_craft(character: CharacterState) -> str | None:
+    """Glance for the shrine bell talk. Reads the worn weapon; changes nothing."""
+    for entry in character.item_instances:
+        if _equipped_slot(entry) != "weapon":
+            continue
+        name = str(entry.get("name") or "").strip()
+        if not name:
+            return None
+        ench = entry.get("enchantment")
+        if isinstance(ench, dict):
+            spell = str(ench.get("spell") or "").strip()
+            if spell.casefold() == "magic weapon":
+                return f"Caldus notices the magic weapon still resting on your {name}."
+            if spell or ench.get("attack_bonus") or ench.get("damage_dice"):
+                return f"Caldus notices the enchantment still resting on your {name}."
+        if entry.get("crafted_from_green"):
+            return f"Caldus notices the weapon you crafted still at your side, your {name}."
+        return None
+    return None
+
+
 def _preserve_slots_argument(
     character: CharacterState, preserve_slots: dict[str, str]
 ) -> dict[str, str] | None:
