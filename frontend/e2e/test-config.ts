@@ -47,4 +47,6 @@ export const E2E_TELEGRAM_ID = {
   chapterOneSpine: 780_700_000,
   /** Wizard opening slice only — not the full chapter journey. */
   chapterOneWizardOpening: 780_800_000,
+  /** Human cleric Sacred Flame vs the crypt shadow. Name must stay Cinder. */
+  clericSacredFlameShadow: 780_810_000,
 } as const;

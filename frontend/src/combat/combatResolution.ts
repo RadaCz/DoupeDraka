@@ -64,6 +64,22 @@ function formatDamageCs(amount: number): string {
   return `poškození ${amount}`;
 }
 
+/** Doubled damage is vulnerability. The chip shows the roll and the result the engine applied. */
+function spellDamageDetail(beat: TurnResolutionBeat, damage: number, locale: Locale): string {
+  const rolled = typeof beat.damage_rolled === 'number' ? beat.damage_rolled : undefined;
+  const vulnerable = rolled != null && rolled > 0 && damage > rolled && !beat.half_damage_on_success;
+  if (!vulnerable) {
+    return locale === 'cs' ? formatDamageCs(damage) : `${damage} damage`;
+  }
+  const kind = typeof beat.vulnerability === 'string' ? beat.vulnerability.trim() : '';
+  if (locale === 'cs') {
+    const what = kind ? `zranitelnost vůči ${kind}` : 'zranitelnost';
+    return `${what} (${rolled} → ${damage})`;
+  }
+  const what = kind ? `vulnerable to ${kind}` : 'vulnerable';
+  return `${what} (${rolled} → ${damage})`;
+}
+
 function shieldCastChip(beat: TurnResolutionBeat, locale: Locale): ResolutionChip {
   if (locale !== 'cs') {
     const ac = beat.ac;
@@ -267,8 +283,8 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       chips.push({
         id: 'spell-auto',
         label: locale === 'cs'
-          ? `${spell}: automatický zásah${dmg != null ? `, ${formatDamageCs(dmg)}` : ''}`
-          : `${spell}: auto hit${dmg != null ? `, ${dmg} damage` : ''}`,
+          ? `${spell}: automatický zásah${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}`
+          : `${spell}: auto hit${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}`,
         tone: 'hit',
       });
     } else if (beat.subtype === 'saving_throw') {
@@ -276,8 +292,8 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       chips.push({
         id: 'spell-save',
         label: locale === 'cs'
-          ? `${spell}: záchrana ${ok ? 'úspěšná' : 'neúspěšná'}${dmg != null ? `, ${formatDamageCs(dmg)}` : ''}`
-          : `${spell}: save ${ok ? 'success' : 'fail'}${dmg != null ? `, ${dmg} damage` : ''}`,
+          ? `${spell}: záchrana ${ok ? 'úspěšná' : 'neúspěšná'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}`
+          : `${spell}: save ${ok ? 'success' : 'fail'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}`,
         tone: ok ? 'neutral' : 'hit',
       });
     }

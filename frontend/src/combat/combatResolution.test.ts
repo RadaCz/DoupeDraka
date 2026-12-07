@@ -79,4 +79,18 @@ describe('AC16-4 resolution chips', () => {
     expect(beatToChips(reaction, 'cs')[0]?.label).toContain('Neuvěřitelný úhyb');
     expect(beatToChips(reaction, 'cs')[0]?.label).toContain('3');
   });
+
+  it('shows doubled spell damage as vulnerability, not a flat total', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'spell_damage',
+      subtype: 'saving_throw',
+      spell_name: 'Sacred Flame',
+      success: false,
+      damage: 8,
+      damage_rolled: 4,
+      vulnerability: 'radiant',
+    };
+    const chips = beatToChips(beat, 'en');
+    expect(chips.some(c => c.label === 'Sacred Flame: save fail, vulnerable to radiant (4 → 8)')).toBe(true);
+  });
 });

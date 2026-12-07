@@ -62,6 +62,8 @@ const DEDICATED_SPECS = {
   marketOpenIntent: 'e2e/market-open-intent.spec.ts',
   /** Forgotten Crypt Open Intent free text (CS inspect / EN relic study). */
   cryptOpenIntent: 'e2e/crypt-open-intent.spec.ts',
+  /** Human cleric Mini App: crypt shadow, Sacred Flame radiant vulnerability, reload. */
+  clericSacredFlameShadow: 'e2e/cleric-sacred-flame-shadow.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -118,6 +120,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.corridorOpenIntent]: 240_000,
   [DEDICATED_SPECS.marketOpenIntent]: 240_000,
   [DEDICATED_SPECS.cryptOpenIntent]: 240_000,
+  [DEDICATED_SPECS.clericSacredFlameShadow]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -182,6 +185,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.corridorOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.marketOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.cryptOpenIntent],
+  ['--project=e2e-smoke', DEDICATED_SPECS.clericSacredFlameShadow, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],
