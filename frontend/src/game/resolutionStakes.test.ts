@@ -56,6 +56,33 @@ describe('formatResolutionStakes', () => {
     expect(formatResolutionStakes(resolution, 'cs')).toContain('zbraň +1');
   });
 
+  it('shows the enchanted swing when the enemy attack is recorded first', () => {
+    const resolution: TurnResolution = {
+      status: 'resolved',
+      beats: [
+        {
+          kind: 'attack',
+          actor: 'enemy',
+          attack_roll: { natural: 6, modifier: 3, total: 9 },
+          target_ac: 13,
+          outcome: 'miss',
+        },
+        {
+          kind: 'attack',
+          actor: 'hero',
+          weapon: 'shortsword',
+          attack_roll: { natural: 15, modifier: 6, total: 21 },
+          target_ac: 12,
+          outcome: 'hit',
+          item_attack_bonus: 1,
+        },
+      ],
+    };
+    expect(formatResolutionStakes(resolution, 'en')).toBe(
+      'Attack 21 (d20 +6, weapon +1) vs AC 12 — hit',
+    );
+  });
+
   it('merges stakes ahead of HP delta', () => {
     expect(mergeTurnDeltaWithStakes('HP -2 (10/12)', 'Stealth 9 vs DC 13 — failure')).toBe(
       'Stealth 9 vs DC 13 — failure · HP -2 (10/12)',

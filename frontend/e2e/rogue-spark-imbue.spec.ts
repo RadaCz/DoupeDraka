@@ -6,7 +6,9 @@
  * on that shortsword. She enchants it from the pack card, then short-rests
  * and swings at the crypt skeleton.
  * The combat turn outcome names weapon +1 on that swing. The skeleton
- * still wins the fight. Reload keeps the enchantment.
+ * still wins the fight. She leaves for the underground river, which she can
+ * reach without the vault, and the same bonus is on the kobold swing.
+ * Reload on the river keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
  * This telegram id is the e2e dice identity for that relic failure and that
@@ -205,6 +207,29 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(state.in_combat).toBeFalsy();
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
+
+  await mapTravelHandlingCombat(page, request, token, characterId!, /Underground River|Podzemní/i);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(/Underground River|Podzemní/i.test(state.location ?? '')).toBeTruthy();
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  expect(shortsword(state)?.attack_bonus).toBe(1);
+  expect(shortsword(state)?.equipped).toBe(true);
+  await submitAdventureAction(page, 'attack the kobold');
+  const koboldEntry = journal.locator('article').filter({ hasText: /attack the kobold/i }).last();
+  await expect(koboldEntry).toContainText(/weapon \+1|zbraň \+1/i);
+  await expect(page.getByTestId('turn-delta-strip')).toContainText(/weapon \+1|zbraň \+1/i);
+  state = await fetchCharacterState(request, token, characterId!);
+  if (state.in_combat) {
+    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    await dismissTurnMomentIfPresent(page);
+    if (await revive.isVisible().catch(() => false)) {
+      await revive.click();
+    }
+    await dismissTurnMomentIfPresent(page);
+  }
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(/Underground River|Podzemní/i.test(state.location ?? '')).toBeTruthy();
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
   await page.reload();
   const continueBtn = page.locator('[data-action="continue-adventure"]');

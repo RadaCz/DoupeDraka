@@ -98,13 +98,18 @@ export function formatResolutionStakes(
       if (line) return line;
     }
   }
+  let firstAttack: string | null = null;
+  let enchanted: string | null = null;
   for (const beat of beats) {
-    const kind = String(beat.kind || '');
-    if (kind === 'attack') {
-      const line = formatAttackBeat(beat, locale);
-      if (line) return line;
-    }
+    if (String(beat.kind || '') !== 'attack') continue;
+    const line = formatAttackBeat(beat, locale);
+    if (!line) continue;
+    if (!firstAttack) firstAttack = line;
+    const item = typeof beat.item_attack_bonus === 'number' ? beat.item_attack_bonus : 0;
+    if (item > 0 && beat.actor !== 'enemy') enchanted = line;
   }
+  if (enchanted) return enchanted;
+  if (firstAttack) return firstAttack;
   for (const beat of beats) {
     if (kindIsDamage(beat) && (beat.damage != null || beat.damage_rolled != null)) {
       const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
