@@ -66,6 +66,8 @@ const DEDICATED_SPECS = {
   clericSacredFlameShadow: 'e2e/cleric-sacred-flame-shadow.spec.ts',
   /** Human rogue Mini App: crypt shadow, Hide into Sneak Attack ready, reload. */
   rogueHideShadow: 'e2e/rogue-hide-shadow.spec.ts',
+  /** Human fighter Mini App: crypt shadow wounds him, Second Wind heals, reload. */
+  fighterSecondWind: 'e2e/fighter-second-wind-shadow.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -124,6 +126,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.cryptOpenIntent]: 240_000,
   [DEDICATED_SPECS.clericSacredFlameShadow]: 240_000,
   [DEDICATED_SPECS.rogueHideShadow]: 240_000,
+  [DEDICATED_SPECS.fighterSecondWind]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -190,6 +193,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.cryptOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.clericSacredFlameShadow, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueHideShadow, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.fighterSecondWind, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],

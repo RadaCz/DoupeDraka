@@ -1,3 +1,8 @@
+## 2026-12-07 — Fighter Second Wind recovers the crypt shadow's hit
+
+- Human fighter Bram opens the cellar and walks to the Forgotten Crypt. The seeded Investigation check fails, so the shadow rises. He defends, then ends the turn. The shadow's attack hits for 7 and his HP falls from 12 to 5. Second Wind restores 7, back to 12/12, and the button leaves the combat deck. Reload keeps him in the fight at full HP with Second Wind spent. He does not attack. Not the whole chapter, and not a claim that every crypt visit spawns a shadow.
+- Proof: `e2e/fighter-second-wind-shadow.spec.ts` (local Playwright 1 passed, ~11s, on the committed engine). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Rogue Hide sets up Sneak Attack on the crypt shadow
 
 - Human rogue Nyx opens the cellar and walks to the Forgotten Crypt. The seeded Investigation check fails, so the shadow rises. Hide is a bonus action. Stealth 13 beats DC 12. He stays hidden, the next strike has advantage, and the combat banner changes from `Sneak Attack` to `Sneak Attack ready` (1d6 on a finesse hit). The bonus action shows spent. He does not swing. The Stealth sentence stays in the journal fold; the banner is what the combat screen shows. Reload keeps the fight, the shadow at 16/16, and that advantage. Not the whole chapter, and not a claim that every crypt visit spawns a shadow.
