@@ -41,6 +41,7 @@ Hard living set for agents (always):
 
 | Doc | Role |
 |-----|------|
+| [`../design/GDD.md`](../design/GDD.md) | Authoritative game design: vision, lessons as principles, honest current state, SRD map |
 | [`../AGENTS.md`](../AGENTS.md) | Immutable architecture + agent hard rules (incl. HTTP rate-limit same-change rule) |
 | [`../app/rate_limit_policy.py`](../app/rate_limit_policy.py) | Canonical SlowAPI route inventory + allowlist (CI: `tests/test_rate_limit_route_gate.py`) |
 | [`../.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) | PR blast-radius + rate-limit slice checklist |

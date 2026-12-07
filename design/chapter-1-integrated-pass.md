@@ -1,6 +1,6 @@
 # First chapter — integrated gameplay and replayability pass
 
-Living mandate for autonomous work on `agent/nightly-development`. It does not replace [`chapter-1-requirements.md`](chapter-1-requirements.md). That brief stays the north star: adventure over another AI feature. The active order is inventory crafting, the Chapter One journey, distinct play styles, consequences on the existing chapter, combat, then visual identity. Fewer commits. Each one has to change what the player can do.
+Living mandate for autonomous work on `agent/nightly-development`. The authoritative design, including history and development principles, is [`GDD.md`](GDD.md). This pass does not replace [`chapter-1-requirements.md`](chapter-1-requirements.md). That brief stays the north star: adventure over another AI feature. The active order is inventory crafting, the Chapter One journey, distinct play styles, consequences on the existing chapter, combat, then visual identity. Fewer commits. Each one has to change what the player can do.
 
 The full Czech wording of this pass was not attached to the handoff that recorded it. The sections below are the owner instructions as given for this pass. If a later Czech original arrives, this file is updated to match it. It is not a second ruleset.
 

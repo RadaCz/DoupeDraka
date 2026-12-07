@@ -16,6 +16,8 @@ Review it before starting any new work. The organizing goal is one playable chap
 
 Owner brief for what the first chapter has to be. Not a status log. Not a license for new rooms, a second engine, or more spell-modeling commits.
 
+Authoritative game design for any later agent: [`GDD.md`](GDD.md). This brief is the chapter north star; the GDD holds the history and the development principles.
+
 Related records, not substitutes: [`chapter-1-integrated-pass.md`](chapter-1-integrated-pass.md), [`equipment-five-layer.md`](equipment-five-layer.md), [`FANTASY_PLAY_VISUAL_SYSTEM.md`](FANTASY_PLAY_VISUAL_SYSTEM.md), [`CHAPTER_ONE_PLAYTEST_V1.md`](CHAPTER_ONE_PLAYTEST_V1.md), [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md).
 
 ---
