@@ -91,7 +91,8 @@ describe('CharacterInventoryPanel', () => {
 
     const short = { ...base, inventory: ['White shard', 'White shard', 'White shard', 'White shard'] };
     wrap(<CharacterInventoryPanel character={short} onInventoryAction={onAction} />);
-    fireEvent.click(screen.getAllByRole('button', { name: /White shard/i }).at(-1)!);
+    const shardCards = screen.getAllByRole('button', { name: /White shard/i });
+    fireEvent.click(shardCards[shardCards.length - 1]);
     expect(screen.queryByRole('button', { name: /^Fuse white shards$|^Složit bílé střepy$/i })).not.toBeInTheDocument();
   });
 
