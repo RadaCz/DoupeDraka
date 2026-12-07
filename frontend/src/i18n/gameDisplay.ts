@@ -203,6 +203,21 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
       `Caldus si všímá zbraně, kterou jsi vyrobil a stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,
   ],
   [
+    /^Nib's eyes stick on the magic weapon still resting on your (.+)\.$/i,
+    (weapon) =>
+      `Nibovi utkví pohled na magické zbrani, kterou stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
+    /^Nib's eyes stick on the enchantment still resting on your (.+)\.$/i,
+    (weapon) =>
+      `Nibovi utkví pohled na očarování, které stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
+    /^Nib's eyes stick on the weapon you crafted still at your side, your (.+)\.$/i,
+    (weapon) =>
+      `Nibovi utkví pohled na zbrani, kterou jsi vyrobil a stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
     BELL_WARDEN_LEVEL_BLOCK,
     (_name, current, needed) =>
       `${displayCreature('Bell Warden', 'cs')} je na tvoji současnou zkušenost příliš nebezpečný (jsi úroveň ${current}; dosáhni alespoň úrovně ${needed} vítěznými souboji a průzkumem, než zaútočíš).`,

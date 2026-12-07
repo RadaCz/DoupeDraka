@@ -54,6 +54,16 @@ In Czech that line is: “Caldus si všímá magické zbraně, kterou stále nes
 
 No new chip, panel, gold, or XP. The vault stays locked. If she asks about the bell again while she still wears that sword, the reminder about Nib keeps the same sentence. An ordinary weapon gets no glance. A worn weapon she crafted, or one that carries a different enchantment, gets one matching sentence in that same place.
 
+## Scene — Nib hands over the bell
+
+Reed is at the Goblin Market with that same shortsword still worn and Caldus’s errand accepted. She asks Nib about the shrine bell, with the chip already there: “Ask Nib about the shrine bell” / “Zeptat se Niba na chrámový zvon”. He still admits the theft and still hands her the bell. The next sentence of that same journal entry is:
+
+“Nib's eyes stick on the magic weapon still resting on your shortsword.”
+
+In Czech: “Nibovi utkví pohled na magické zbrani, kterou stále neseš: krátký meč.”
+
+No new chip, gold, or XP. The vault stays locked. An ordinary weapon gets no glance. A crafted weapon, or a different enchantment, gets one matching sentence in that same place.
+
 ## Report
 
 SHA and branch. The player problem. What the player can newly do. Systems touched. How it stays one game. Test evidence, and whether that evidence is API or the Mini App. CI on the exact SHA. Remaining risks. The next priority and why.
@@ -64,4 +74,4 @@ The pack offers the craft steps the engine already resolves. A spare weapon, arm
 
 The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
 
-The shrine bell talk now includes the scene above when the worn weapon is still enchanted or crafted. The vault and the Bell Warden gate are unchanged. Next, the market talk with Nib still does not treat that sword as part of the errand. Do not start a five-green catalog craft. Do not start another SRD extract.
+Caldus’s bell errand and Nib’s handoff both name the worn enchanted or crafted weapon. The vault and the Bell Warden gate are unchanged. Next, giving the bell back to Caldus still does not treat that sword as part of the return. Do not start a five-green catalog craft. Do not start another SRD extract.

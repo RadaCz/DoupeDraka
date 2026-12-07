@@ -7,7 +7,7 @@ from typing import Callable
 
 from .chapter_one_progression import apply_xp_with_level_ups, award_vault_route_reveal_xp
 from .economy_balance import QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
-from .equipment import caldus_notices_worn_craft
+from .equipment import caldus_notices_worn_craft, nib_notices_worn_craft
 from .models import CharacterState, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
 
@@ -251,7 +251,11 @@ def resolve_main_quest_step(
         flags["bell_acquired"] = True
         if "Shrine bell" not in character.inventory:
             character.inventory.append("Shrine bell")
-        return TurnResult(action, ["Nib admits the theft and hands you the shrine bell."], True)
+        handoff = ["Nib admits the theft and hands you the shrine bell."]
+        notice = nib_notices_worn_craft(character)
+        if notice:
+            handoff.append(notice)
+        return TurnResult(action, handoff, True)
 
     return None
 

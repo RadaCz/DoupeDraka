@@ -472,8 +472,8 @@ def equipped_weapon_enchantment(character: CharacterState) -> dict | None:
     return None
 
 
-def caldus_notices_worn_craft(character: CharacterState) -> str | None:
-    """Glance for the shrine bell talk. Reads the worn weapon; changes nothing."""
+def _worn_craft_fact(character: CharacterState) -> tuple[str, str] | None:
+    """Kind and name of the worn crafted or enchanted weapon. Changes nothing."""
     for entry in character.item_instances:
         if _equipped_slot(entry) != "weapon":
             continue
@@ -484,13 +484,39 @@ def caldus_notices_worn_craft(character: CharacterState) -> str | None:
         if isinstance(ench, dict):
             spell = str(ench.get("spell") or "").strip()
             if spell.casefold() == "magic weapon":
-                return f"Caldus notices the magic weapon still resting on your {name}."
+                return "magic_weapon", name
             if spell or ench.get("attack_bonus") or ench.get("damage_dice"):
-                return f"Caldus notices the enchantment still resting on your {name}."
+                return "enchantment", name
         if entry.get("crafted_from_green"):
-            return f"Caldus notices the weapon you crafted still at your side, your {name}."
+            return "crafted", name
         return None
     return None
+
+
+def caldus_notices_worn_craft(character: CharacterState) -> str | None:
+    """Glance for the shrine bell talk. Reads the worn weapon; changes nothing."""
+    fact = _worn_craft_fact(character)
+    if fact is None:
+        return None
+    kind, name = fact
+    if kind == "magic_weapon":
+        return f"Caldus notices the magic weapon still resting on your {name}."
+    if kind == "enchantment":
+        return f"Caldus notices the enchantment still resting on your {name}."
+    return f"Caldus notices the weapon you crafted still at your side, your {name}."
+
+
+def nib_notices_worn_craft(character: CharacterState) -> str | None:
+    """Glance for the market bell handoff. Reads the worn weapon; changes nothing."""
+    fact = _worn_craft_fact(character)
+    if fact is None:
+        return None
+    kind, name = fact
+    if kind == "magic_weapon":
+        return f"Nib's eyes stick on the magic weapon still resting on your {name}."
+    if kind == "enchantment":
+        return f"Nib's eyes stick on the enchantment still resting on your {name}."
+    return f"Nib's eyes stick on the weapon you crafted still at your side, your {name}."
 
 
 def _preserve_slots_argument(
