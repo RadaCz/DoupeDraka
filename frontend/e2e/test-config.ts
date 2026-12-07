@@ -77,4 +77,6 @@ export const E2E_TELEGRAM_ID = {
   wizardSleep: 780_920_001,
   /** Human cleric who casts default Bless in the cellar. Name must stay Sera. */
   clericBless: 780_930_001,
+  /** Elf wizard who casts default Mage Armor in the cellar. Name must stay Eland. */
+  wizardMageArmor: 780_940_001,
 } as const;

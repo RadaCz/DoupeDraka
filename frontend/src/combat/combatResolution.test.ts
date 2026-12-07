@@ -43,6 +43,23 @@ describe('AC16-4 resolution chips', () => {
     expect(chips[0]?.label).not.toMatch(/longsword|zbraň/i);
   });
 
+  it('names Mage Armor AC on the turn outcome', () => {
+    const on = beatToChips({
+      kind: 'spell_mage_armor',
+      spell_name: 'Mage Armor',
+      applied: true,
+      ac: 15,
+    }, 'en');
+    expect(on[0]?.label).toBe('Mage Armor: AC 15 (13 + DEX)');
+    const blocked = beatToChips({
+      kind: 'spell_mage_armor',
+      spell_name: 'Mage Armor',
+      applied: false,
+      ac: 16,
+    }, 'en');
+    expect(blocked[0]?.label).toBe('Mage Armor: no effect while you wear armor');
+  });
+
   it('names Bless and Shield of Faith on the turn outcome', () => {
     const bless = beatToChips({
       kind: 'spell_concentration',

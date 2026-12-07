@@ -1,3 +1,10 @@
+## 2026-12-07 — Mage Armor names the new AC on the turn outcome
+
+- Mage Armor was resolving, then the combat beat said the facts were unavailable. The turn outcome now names the new AC, or that the spell does nothing while armor is worn.
+- Eland is a default elf wizard. In the cellar she casts Mage Armor. The beat shows the armor class. Reload keeps the ward and the spent slot.
+- `8eef8d4` (Maren's Sleep) is green. `468298c` (Sera's Bless) was still running when this note was written; no job had failed. Sanctuary stays unmodeled.
+- Proof: `tests/test_sprint32_spellcasting_gameplay.py`, `frontend/src/combat/combatResolution.test.ts`, and `e2e/wizard-mage-armor.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Bless names its bonus on the turn outcome
 
 - Bless, Shield of Faith, Guidance, and Invisibility were resolving, then the combat beat said the facts were unavailable. The turn outcome now names the concentration effect.

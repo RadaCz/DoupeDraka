@@ -2182,6 +2182,17 @@ class GameEngine:
             ma_events, applied = apply_mage_armor(character)
             events.extend(ma_events)
             effect_facts.update({"mage_armor": applied, "ac": character.armor_class})
+            from .turn_resolution import beat_mage_armor
+
+            self._record_resolution_beat(
+                beat_mage_armor(
+                    spell_name=selected,
+                    applied=applied,
+                    armor_class=character.armor_class,
+                    character=character,
+                    monster=monster,
+                )
+            )
         elif kind == "guidance":
             from .concentration import EFFECT_GUIDANCE, start_concentration
 

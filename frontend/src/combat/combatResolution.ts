@@ -306,6 +306,19 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     return chips;
   }
 
+  if (kind === 'spell_mage_armor') {
+    const spell = beat.spell_name
+      ? displaySpell(beat.spell_name, locale)
+      : 'Mage Armor';
+    const ac = typeof beat.ac === 'number' ? beat.ac : null;
+    const applied = beat.applied === true;
+    const label = applied && ac != null
+      ? (locale === 'cs' ? `${spell}: OČ ${ac} (13 + OBR)` : `${spell}: AC ${ac} (13 + DEX)`)
+      : (locale === 'cs' ? `${spell}: v brnění neúčinkuje` : `${spell}: no effect while you wear armor`);
+    chips.push({ id: 'spell-mage-armor', label, tone: applied ? 'hit' : 'neutral' });
+    return chips;
+  }
+
   if (kind === 'spell_concentration') {
     const spell = beat.spell_name
       ? displaySpell(beat.spell_name, locale)

@@ -383,6 +383,25 @@ def beat_sleep(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_mage_armor(
+    *,
+    spell_name: str,
+    applied: bool,
+    armor_class: int,
+    character: CharacterState,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Mage Armor changes AC or explains why it did not."""
+    beat: dict[str, Any] = {
+        "kind": "spell_mage_armor",
+        "actor": "hero",
+        "spell_name": spell_name,
+        "applied": applied,
+        "ac": armor_class,
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_concentration(
     *,
     spell_name: str,

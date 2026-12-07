@@ -54,6 +54,12 @@ def test_mage_armor_sets_thirteen_plus_dex():
     assert result.state_changed
     assert hero.mage_armor_active
     assert hero.armor_class == 13 + 2
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "spell_mage_armor"
+    ]
+    assert beats and beats[0]["applied"] is True
+    assert beats[0]["ac"] == hero.armor_class
 
 
 def test_mage_armor_ignored_when_wearing_armor():
