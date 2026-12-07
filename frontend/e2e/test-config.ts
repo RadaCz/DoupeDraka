@@ -112,4 +112,10 @@ export const E2E_TELEGRAM_ID = {
    * Name must stay Heloise.
    */
   clericChannelFinish: 781_070_001,
+  /**
+   * Phase 2 Wizard Vertical Finish primary. Elf wizard Aldric:
+   * Fire Bolt cantrip floor through `chapter_one_complete`.
+   * Name must stay Aldric.
+   */
+  wizardCantripFinish: 781_080_001,
 } as const;

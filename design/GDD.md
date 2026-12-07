@@ -146,12 +146,12 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 
 | | |
 |---|---|
-| **Mode** | **Complete Player Experience** — Phase 1 Stages A–C closed. **Phase 2 Class Identity** active (Fighter + Cleric shipped; Wizard next). Human playtest runs in parallel; it does not block coding. |
+| **Mode** | **Complete Player Experience** — Phase 1 Stages A–C closed. **Phase 2 Class Identity** Fighter + Cleric + Wizard Vertical Finish shipped (local). Human playtest runs in parallel; it does not block coding. |
 | **Branch** | `agent/nightly-development`. Tip and CI honesty live in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) — believe that file and `git log` over any SHA frozen here. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No production deploy from an agent run. |
 | **Last green this file will claim** | Do not claim green here. STATE records the last verified Actions SHA. |
-| **What the player can newly trust** | Rogue primary: craft → Magic Weapon → captive → Warden → `chapter_one_complete` (`rogue-spark-imbue.spec.ts`). Fighter primary: Dueling + Second Wind + Action Surge (`fighter-dueling-finish.spec.ts`). Cleric primary: Channel Turn Undead + Sacred Flame (`cleric-channel-finish.spec.ts`). |
-| **Honest remaining gap** | Automated journey ≠ fun. WebView/Railway uncertified. Human playtest still required for foundation sign-off. Phase 2 continues with Wizard after Cleric. |
+| **What the player can newly trust** | Rogue primary: craft → Magic Weapon → captive → Warden → `chapter_one_complete` (`rogue-spark-imbue.spec.ts`). Fighter: Dueling + Second Wind + Action Surge (`fighter-dueling-finish.spec.ts`). Cleric: Channel Turn Undead + Sacred Flame (`cleric-channel-finish.spec.ts`). Wizard: Fire Bolt cantrip floor (`wizard-cantrip-finish.spec.ts`). |
+| **Honest remaining gap** | Automated journey ≠ fun. WebView/Railway uncertified. Human playtest still required for foundation sign-off. Phase 2 class primaries are coded; quality/playtest remain. |
 | **Uncommitted** | Sanctuary and related spell WIP stay dirty and unstaged. Do not stage Sanctuary to “clean the tree.” |
 
 ---
@@ -240,7 +240,7 @@ Blue shards, NFTs, extra equipment slots, and durability are written as later la
 1. ~~**Phase 1 Stage A — Unify the Rogue journey.**~~ Done in code: primary e2e through `chapter_one_complete`.
 2. ~~**Phase 1 Stage B — Consequences.**~~ Done in code: captive mercy + craft are mechanical on that path (reaction deny + weapon +1 + Caldus report).
 3. ~~**Phase 1 Stage C — Finish and resume.**~~ Done in code: mid/end reload asserts; STATE/GDD tip honesty.
-4. **Phase 2 — Class Identity** (active; owner-authorized in parallel with playtest): Fighter + Cleric Vertical Finish shipped → Wizard on the same chapter.
+4. **Phase 2 — Class Identity** (active; owner-authorized in parallel with playtest): Fighter + Cleric + Wizard Vertical Finish shipped on the same chapter.
 5. **Human playtest** (2–3 non-devs, unguided) — parallel quality gate; required before calling the product foundation done; does **not** block Phase 2 coding.
 6. **Phases 3–5 (after Phase 2):** living world / Open Intent depth → combat readability → fantasy presentation on the finished path.
 7. Humans confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
