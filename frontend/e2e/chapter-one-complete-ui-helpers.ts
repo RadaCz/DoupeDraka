@@ -1035,6 +1035,85 @@ export async function completeBellQuestViaUi(
   await waitForQuestFlag(request, token, characterId, 'vault_unlocked');
 }
 
+/** Crypt relic via UI — gold + Echo shard for shop budget / Warden prep. */
+export async function claimCryptRelicViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
+  let state = await fetchCharacterState(request, token, characterId);
+  for (let attempt = 0; attempt < 10 && !state.quest_flags?.crypt_relic_claimed; attempt += 1) {
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId, 64);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await recoverAtSafeHubViaUi(page, request, token, characterId);
+      await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!/Forgotten Crypt|Zapomenut/i.test(state.location ?? '')) {
+      await mapTravelHandlingCombat(page, request, token, characterId, /Forgotten Crypt|Zapomenut/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!state.quest_flags?.crypt_sarcophagus_inspected) {
+      const inspect = page.locator('[data-interaction-id="crypt.inspect_sarcophagus"]');
+      if (await inspect.isVisible().catch(() => false)) {
+        const stream = playStreamResponse(page);
+        await inspect.click();
+        await stream;
+        await waitForUiActionSettled(page);
+      } else {
+        await submitAdventureAction(page, 'inspect the cracked sarcophagus');
+      }
+    } else {
+      const study = page.locator('[data-interaction-id="crypt.investigate_relic"]');
+      if (await study.isVisible().catch(() => false)) {
+        const stream = playStreamResponse(page);
+        await study.click();
+        await stream;
+        await waitForUiActionSettled(page);
+      } else {
+        await submitAdventureAction(page, 'investigate the relic');
+      }
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId, 64);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+  }
+  expect(
+    state.quest_flags?.crypt_relic_claimed,
+    `Crypt relic missing after UI attempts. ${bossLoopSnapshot(state, 0, 'crypt')}`,
+  ).toBeTruthy();
+}
+
+/** Read the camp bounty only — unlocks the wounded-bandit moral without finishing evidence. */
+export async function readBanditBountyViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const bounty = page.locator('.suggested-actions-row button').filter({ hasText: /bounty|odměn|notice|vývěs/i });
+  if (await bounty.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /bounty|odměn|notice|vývěs/i);
+  } else {
+    await submitAdventureAction(page, 'inspect the bounty notice');
+  }
+  await waitForQuestFlag(request, token, characterId, 'bandit_bounty_read');
+}
+
 /** Bandit evidence via UI: bounty → sneak/bluff chips → captain fight if needed. Leaves moral unresolved. */
 export async function completeBanditEvidenceViaUi(
   page: Page,
@@ -1045,14 +1124,17 @@ export async function completeBanditEvidenceViaUi(
   await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
   await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
 
-  const bounty = page.locator('.suggested-actions-row button').filter({ hasText: /bounty|odměn|notice|vývěs/i });
-  if (await bounty.first().isVisible().catch(() => false)) {
-    await clickChipFast(page, /bounty|odměn|notice|vývěs/i);
-  } else {
-    await submitAdventureAction(page, 'inspect the bounty notice');
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.bandit_bounty_read) {
+    const bounty = page.locator('.suggested-actions-row button').filter({ hasText: /bounty|odměn|notice|vývěs/i });
+    if (await bounty.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /bounty|odměn|notice|vývěs/i);
+    } else {
+      await submitAdventureAction(page, 'inspect the bounty notice');
+    }
+    state = await fetchCharacterState(request, token, characterId);
   }
 
-  let state = await fetchCharacterState(request, token, characterId);
   for (let attempt = 0; attempt < 12 && !state.quest_flags?.bandit_shrine_evidence; attempt += 1) {
     if (state.in_combat) {
       await resolveOpenCombatViaUi(page, request, token, characterId, 64);
@@ -1071,12 +1153,22 @@ export async function completeBanditEvidenceViaUi(
     const attackCaptain = page.locator('.suggested-actions-row button').filter({
       hasText: /Attack.*captain|Útok.*velitel|bandit captain/i,
     });
-    if (!state.quest_flags?.bandit_stealth_challenge_done && await sneak.first().isVisible().catch(() => false)) {
+    // Mercy payoff: green-hand lore softens the social DC — prefer bluff when the brand is known.
+    const preferSocial = Boolean(state.quest_flags?.green_hand_lore)
+      && !state.quest_flags?.bandit_social_challenge_done;
+    if (
+      preferSocial
+      && await bluff.first().isVisible().catch(() => false)
+    ) {
+      await clickChipFast(page, /Bluff|Oklam|captain|velitel/i);
+    } else if (!state.quest_flags?.bandit_stealth_challenge_done && await sneak.first().isVisible().catch(() => false)) {
       await clickChipFast(page, /Sneak|Plíž|sentr/i);
     } else if (!state.quest_flags?.bandit_social_challenge_done && await bluff.first().isVisible().catch(() => false)) {
       await clickChipFast(page, /Bluff|Oklam|captain|velitel/i);
     } else if (await attackCaptain.first().isVisible().catch(() => false)) {
       await clickChipFast(page, /Attack.*captain|Útok.*velitel|bandit captain/i);
+    } else if (preferSocial) {
+      await submitAdventureAction(page, 'bluff the bandit captain');
     } else {
       await submitAdventureAction(page, 'attack the bandit captain');
     }

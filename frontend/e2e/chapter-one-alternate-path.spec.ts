@@ -8,12 +8,14 @@ import {
   abandonVaultCaptiveViaUi,
   buyHealingPotionAtMarketViaUi,
   claimBanditMercyRunnerCacheViaUi,
+  claimCryptRelicViaUi,
   completeBanditEvidenceViaUi,
   completeBellQuestViaUi,
   completeVaultDescentViaUi,
   defeatBellWardenViaUiOnly,
   helpWoundedBanditViaUi,
   presentLedgerToCaldusViaUi,
+  readBanditBountyViaUi,
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
   reportWardenVictoryToCaldusViaUi,
@@ -26,15 +28,14 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
  * Alternate Chapter One playthrough — the replay that should feel different.
  *
  * Primary (refuse bandit + free captive) stays in chapter-one-complete-ui / rogue craft.
- * This path: take altar gold → buy potion → help wounded → runner cache → abandon captive
- * → Warden → Caldus report that names mercy + guilt → reload.
+ * This path: altar greed → crypt relic gold → potion → help wounded *before* evidence →
+ * runner green-hand → camp talk with brand leverage → abandon captive (guilt tremor) →
+ * Warden → Caldus names mercy + guilt + empty bowl → reload.
+ *
+ * Mercy is a tactic here, not a post-evidence checkbox: green-hand lore softens the captain DC.
  *
  * UI path only. Read-only API for auth + flag/inventory/journal verify.
  * No __e2e seeds, no postGameAction progression.
- *
- * Gates: (1) second full chapter finish that is not the refuse/free spine
- * (2) existing moral + aftermath + Caldus echoes (3) flags + market slip + vault hazard DC
- * (4) Mini App create→end→reload (5) choices change what Caldus says and what the world keeps.
  */
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(300_000);
@@ -89,17 +90,23 @@ test('UI alternate: help bandit + abandon captive through chapter_one_complete',
     expect(state.quest_flags?.mc_took_altar_gold).toBe(true);
     expect(state.quest_flags?.mc_respected_altar).toBeFalsy();
 
-    await completeBanditEvidenceViaUi(page, request, token, characterId!);
-    phase('bandit_evidence');
+    // Altar heat raises the potion to 50 gp — crypt relic tops the shop budget without seeding gold.
+    await claimCryptRelicViaUi(page, request, token, characterId!);
+    phase('crypt_relic');
     state = await fetchCharacterState(request, token, characterId!);
-    expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
-    expect(state.quest_flags?.mc_helped_bandit).toBeFalsy();
-    expect(state.quest_flags?.mc_refused_bandit).toBeFalsy();
+    expect(state.quest_flags?.crypt_relic_claimed).toBe(true);
+    expect((state.gold ?? 0) >= 50).toBeTruthy();
 
     await buyHealingPotionAtMarketViaUi(page, request, token, characterId!);
     phase('potion');
     state = await fetchCharacterState(request, token, characterId!);
     expect((state.inventory ?? []).some(item => /potion/i.test(item))).toBeTruthy();
+
+    await readBanditBountyViaUi(page, request, token, characterId!);
+    phase('bandit_bounty');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.bandit_bounty_read).toBe(true);
+    expect(state.quest_flags?.bandit_shrine_evidence).toBeFalsy();
 
     await helpWoundedBanditViaUi(page, request, token, characterId!);
     phase('bandit_help');
@@ -111,6 +118,15 @@ test('UI alternate: help bandit + abandon captive through chapter_one_complete',
     phase('runner_cache');
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.quest_flags?.mc_bandit_slip_pressed).toBe(true);
+    expect(state.quest_flags?.green_hand_lore).toBe(true);
+
+    // Evidence after mercy so the green-hand brand actually softens the captain talk.
+    await completeBanditEvidenceViaUi(page, request, token, characterId!);
+    phase('bandit_evidence');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
+    // Prefer-social with green-hand lore marks the mercy as camp leverage, not a side beat.
+    expect(state.quest_flags?.bandit_social_challenge_done).toBe(true);
     expect(state.quest_flags?.green_hand_lore).toBe(true);
 
     await presentLedgerToCaldusViaUi(page, request, token, characterId!);

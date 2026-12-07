@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Generalized Open Intent accepted. **Active: Alternate Chapter One playthrough** — help wounded bandit + abandon captive (distinct from refuse/free primary) through `chapter_one_complete` + Caldus path echoes + reload. No new rooms. Human playtest runs **in parallel**. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `1235d00` — Alternate Ch1 playthrough + abandon guilt tremor (DC+2 actually lands). Local alternate e2e PASS; CI pending on tip. Sanctuary stays unstaged. |
+| **Branch tip** | (see `git log`) — Alternate Ch1: help+abandon finish, guilt tremor DC+2, mercy-before-evidence green-hand leverage. Local e2e PASS; CI pending. Sanctuary stays unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; finish a real alternate Ch1 playthrough before expanding the world. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
 | **Last verified green** | `c18db15` — [CI #47871887013](https://github.com/RadaCz/DoupeDraka/actions/runs/47871887013) (10/10). Tip `1235d00` local alternate-path e2e PASS; Actions not yet claimed. |
