@@ -361,23 +361,10 @@ def use_action_surge(character: CharacterState) -> tuple[bool, list[str], dict]:
     return True, ["Action Surge! You can take another action this turn."], facts
 
 
-def _restore_short_rest_exhaustible_features(character: CharacterState) -> list[str]:
-    """Shared short-rest recoveries used by both short and long rest (no wizard arming)."""
-    notes: list[str] = []
-    if character.character_class == "fighter" and not character.second_wind_available:
-        character.second_wind_available = True
-        notes.append("Second Wind is available again.")
-    if character.character_class == "fighter" and character.level >= 2 and not character.action_surge_available:
-        character.action_surge_available = True
-        notes.append("Action Surge is available again.")
-    if character.character_class == "cleric" and character.level >= 2 and not character.channel_divinity_available:
-        character.channel_divinity_available = True
-        notes.append("Channel Divinity is available again.")
-    return notes
-
-
 def on_short_rest_class_features(character: CharacterState) -> list[str]:
-    notes = _restore_short_rest_exhaustible_features(character)
+    from .feature_resources import restore_short_rest_exhaustible_features
+
+    notes = restore_short_rest_exhaustible_features(character)
     # Arcane Recovery: once per long rest; a short rest only arms it when still available.
     if (
         character.character_class == "wizard"
@@ -399,9 +386,11 @@ def clear_aid_hp_bonus(character: CharacterState) -> list[str]:
 
 
 def on_long_rest_class_features(character: CharacterState) -> list[str]:
+    from .feature_resources import restore_short_rest_exhaustible_features
+
     # Fighter/Cleric short-rest resources return on a long rest too. Do not arm
     # wizard Arcane Recovery here — long rest resets the long-rest cycle instead.
-    notes = _restore_short_rest_exhaustible_features(character)
+    notes = restore_short_rest_exhaustible_features(character)
     notes.extend(clear_aid_hp_bonus(character))
     if character.character_class == "wizard":
         changed = (not character.arcane_recovery_available) or character.arcane_recovery_ready

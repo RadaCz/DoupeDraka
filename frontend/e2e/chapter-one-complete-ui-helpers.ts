@@ -462,6 +462,22 @@ export async function resolveOpenCombatViaUi(
           continue;
         }
       }
+      // Cleric: heal before the Warden lands another swing.
+      if (state.character_class === 'cleric' && !flags.action_used) {
+        await ensureCombatHub(page, 'abilities', true);
+        if (await actionIdEnabled(page, 'preserve_life')) {
+          await clickCombatActionId(page, 'preserve_life', { ...meta, choice: 'preserve_life' });
+          continue;
+        }
+        const healSpell = await firstEnabledCombatAction(page, [
+          'spell-Healing Word',
+          'spell-Cure Wounds',
+        ]);
+        if (healSpell) {
+          await clickCombatActionId(page, healSpell, { ...meta, choice: healSpell });
+          continue;
+        }
+      }
       await ensureCombatHub(page, 'abilities', false);
       await ensureCombatHub(page, 'items', false);
     }
@@ -503,6 +519,20 @@ export async function resolveOpenCombatViaUi(
       );
       if (rangedSpell) {
         await clickCombatActionId(page, rangedSpell, { ...meta, choice: rangedSpell });
+        continue;
+      }
+    }
+
+    // Cleric: Sacred Flame cantrip floor first; spend a slot only when the cantrip is blocked.
+    if (state.character_class === 'cleric' && !flags.action_used) {
+      await ensureCombatHub(page, 'abilities', true);
+      const clericSpell = await firstEnabledCombatAction(page, [
+        'spell-Sacred Flame',
+        'spell-Guiding Bolt',
+        'spell-Inflict Wounds',
+      ]);
+      if (clericSpell) {
+        await clickCombatActionId(page, clericSpell, { ...meta, choice: clericSpell });
         continue;
       }
     }

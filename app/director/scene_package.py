@@ -36,6 +36,24 @@ def _campaign_recall_for_scene(character: CharacterState, location: str) -> list
     return rows
 
 
+def _character_capabilities(character: CharacterState) -> dict:
+    """Engine-authored capability snapshot for DM/Open Intent honesty — read-only."""
+    from app.engine.class_features import public_class_feature_summary
+    from app.engine.feature_resources import feature_resource_catalog
+    from app.engine.race_features import race_feature_facts
+
+    return {
+        "class_features": public_class_feature_summary(character),
+        "race_features": race_feature_facts(character),
+        "exhaustible_feature_resources": feature_resource_catalog(),
+        "prepared_spells": list(character.prepared_spells or []),
+        "known_spells": list(character.known_spells or []),
+        "level": int(character.level or 1),
+        "character_class": character.character_class,
+        "race": character.race,
+    }
+
+
 def build_scene_package(character: CharacterState) -> dict | None:
     """
     Pure, deterministic presentation model. Does not mutate ``character``.
@@ -67,6 +85,8 @@ def build_scene_package(character: CharacterState) -> dict | None:
         "quest_context": build_quest_context(character),
         "risks": build_scene_risks(character),
         "ui_suggestions": [s.as_dict() for s in suggestions],
+        # Authoritative capability mirror — DM must not invent unavailable verbs.
+        "capabilities": _character_capabilities(character),
     }
 
 

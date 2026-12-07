@@ -106,4 +106,10 @@ export const E2E_TELEGRAM_ID = {
   wizardLight: 781_010_001,
   /** Human cleric who casts default Spare the Dying while standing. Name must stay Nia. */
   clericSpareDying: 781_020_001,
+  /**
+   * Phase 2 Cleric Vertical Finish primary. Human cleric Heloise:
+   * Channel Divinity Turn Undead + Sacred Flame through `chapter_one_complete`.
+   * Name must stay Heloise.
+   */
+  clericChannelFinish: 781_070_001,
 } as const;

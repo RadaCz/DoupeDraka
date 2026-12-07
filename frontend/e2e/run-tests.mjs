@@ -88,6 +88,8 @@ const DEDICATED_SPECS = {
   rogueSparkImbue: 'e2e/rogue-spark-imbue.spec.ts',
   /** Phase 2 Fighter Vertical Finish: Dueling + Second Wind + Action Surge → chapter complete. */
   fighterDuelingFinish: 'e2e/fighter-dueling-finish.spec.ts',
+  /** Phase 2 Cleric Vertical Finish: Channel Turn Undead + Sacred Flame → chapter complete. */
+  clericChannelFinish: 'e2e/cleric-channel-finish.spec.ts',
   /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
   clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
   /** Elf wizard creation: Sleep instead of Burning Hands, then a cellar cast. */
@@ -180,6 +182,8 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.rogueSparkImbue]: 420_000,
   [DEDICATED_SPECS.fighterDuelingFinish]:
     CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
+  [DEDICATED_SPECS.clericChannelFinish]:
+    CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.wizardSleep]: 240_000,
   [DEDICATED_SPECS.clericBless]: 240_000,
@@ -268,6 +272,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.greenCraftedImbue, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueSparkImbue, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.fighterDuelingFinish, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.clericChannelFinish, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.clericInflictWounds, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.wizardSleep, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.clericBless, '--retries=0'],
