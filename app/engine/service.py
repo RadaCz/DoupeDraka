@@ -2054,7 +2054,19 @@ class GameEngine:
             effect_facts.update(
                 {"sleep_pool": pool, "pool_roll": self._roll_facts(pool_roll), "type": "sleep"}
             )
-            if monster.hp <= pool:
+            asleep = monster.hp <= pool
+            from .turn_resolution import beat_sleep
+
+            self._record_resolution_beat(
+                beat_sleep(
+                    spell_name=selected,
+                    pool=pool,
+                    asleep=asleep,
+                    character=character,
+                    monster=monster,
+                )
+            )
+            if asleep:
                 from .conditions import apply_sleep_unconscious
 
                 events.extend(apply_sleep_unconscious(monster, "sleep", character.combat_round))

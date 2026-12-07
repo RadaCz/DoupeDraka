@@ -306,6 +306,28 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     return chips;
   }
 
+  if (kind === 'spell_sleep') {
+    const spell = beat.spell_name
+      ? displaySpell(beat.spell_name, locale)
+      : (locale === 'cs' ? 'Kouzlo' : 'Spell');
+    const foeName = beat.enemy?.name ? displayCreature(beat.enemy.name, locale) : '';
+    const foe = foeName || (locale === 'cs' ? 'nepřítel' : 'the enemy');
+    const pool = typeof beat.sleep_pool === 'number' ? beat.sleep_pool : 0;
+    const asleep = beat.asleep === true;
+    chips.push({
+      id: 'spell-sleep',
+      label: asleep
+        ? (locale === 'cs'
+          ? `${spell}: ${foe} usíná (zásoba ${pool} HP)`
+          : `${spell}: ${foe} falls asleep (${pool} HP pool)`)
+        : (locale === 'cs'
+          ? `${spell}: zásoba ${pool} HP nestačí na ${foe}`
+          : `${spell}: ${pool} HP pool is not enough for ${foe}`),
+      tone: asleep ? 'hit' : 'neutral',
+    });
+    return chips;
+  }
+
   return chips;
 }
 

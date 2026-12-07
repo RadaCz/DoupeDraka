@@ -73,4 +73,6 @@ export const E2E_TELEGRAM_ID = {
   rogueSparkImbue: 780_900_001,
   /** Human cleric who replaces Healing Word with Inflict Wounds at creation. Name must stay Nessa. */
   clericInflictWounds: 780_910_001,
+  /** Elf wizard who replaces Burning Hands with Sleep at creation. Name must stay Maren. */
+  wizardSleep: 780_920_001,
 } as const;

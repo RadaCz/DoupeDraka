@@ -43,6 +43,25 @@ describe('AC16-4 resolution chips', () => {
     expect(chips[0]?.label).not.toMatch(/longsword|zbraň/i);
   });
 
+  it('names a Sleep pool on the turn outcome', () => {
+    const asleep = beatToChips({
+      kind: 'spell_sleep',
+      spell_name: 'Sleep',
+      sleep_pool: 18,
+      asleep: true,
+      enemy: { name: 'Kobold skirmisher', hp_current: 5, hp_max: 5 },
+    }, 'en');
+    expect(asleep[0]?.label).toBe('Sleep: Kobold skirmisher falls asleep (18 HP pool)');
+    const short = beatToChips({
+      kind: 'spell_sleep',
+      spell_name: 'Sleep',
+      sleep_pool: 6,
+      asleep: false,
+      enemy: { name: 'Goblin scout', hp_current: 7, hp_max: 7 },
+    }, 'en');
+    expect(short[0]?.label).toBe('Sleep: 6 HP pool is not enough for Goblin scout');
+  });
+
   it('includes movement and shield reaction chips', () => {
     const resolution: TurnResolution = {
       beats: [

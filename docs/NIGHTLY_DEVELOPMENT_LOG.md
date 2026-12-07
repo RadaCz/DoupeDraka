@@ -1,3 +1,10 @@
+## 2026-12-07 — A wizard can prepare Sleep instead of Burning Hands
+
+- The default wizard book includes Burning Hands. Maren turns that off and takes Sleep, which the engine already resolves as an HP pool.
+- In the cellar a foe steps in. She casts Sleep. The turn outcome names the slumber (or that the pool was not enough). Before this, that result sat in a collapsed legacy fold and the visible beat said the facts were unavailable. Reload keeps Sleep on the spellbook and leaves Burning Hands off. One level-1 slot is spent.
+- `4552557` (Nessa's Inflict Wounds) had visual, critical, and the other finished jobs green when this note was written. Regression was still running. Sanctuary stays unmodeled.
+- Proof: `tests/test_chapter_one_combat_spells.py`, `frontend/src/combat/combatResolution.test.ts`, and `e2e/wizard-sleep.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — A cleric can prepare Inflict Wounds instead of Healing Word
 
 - The default cleric kit prepares Bless, Cure Wounds, Guiding Bolt, and Healing Word. Nessa turns Healing Word off and takes Inflict Wounds, a touch spell the engine already resolves.

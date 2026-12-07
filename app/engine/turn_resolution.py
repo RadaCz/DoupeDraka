@@ -364,6 +364,25 @@ def beat_spell_save_damage(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_sleep(
+    *,
+    spell_name: str,
+    pool: int,
+    asleep: bool,
+    character: CharacterState,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """HP-pool slumber. No damage and no saving throw."""
+    beat: dict[str, Any] = {
+        "kind": "spell_sleep",
+        "actor": "hero",
+        "spell_name": spell_name,
+        "sleep_pool": pool,
+        "asleep": asleep,
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_skill_check(
     skill_facts: dict,
     *,
