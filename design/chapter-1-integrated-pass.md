@@ -1,6 +1,6 @@
 # First chapter — integrated gameplay and replayability pass
 
-Living mandate for autonomous work on `agent/nightly-development`. It does not replace [`chapter-1-requirements.md`](chapter-1-requirements.md). That brief stays the north star: adventure over another AI feature, and the order crafting → one coherent chapter → combat as a game → visual identity. Fewer commits. Each one has to change what the player can do.
+Living mandate for autonomous work on `agent/nightly-development`. It does not replace [`chapter-1-requirements.md`](chapter-1-requirements.md). That brief stays the north star: adventure over another AI feature. The active order is inventory crafting, the Chapter One journey, distinct play styles, consequences on the existing chapter, combat, then visual identity. Fewer commits. Each one has to change what the player can do.
 
 The full Czech wording of this pass was not attached to the handoff that recorded it. The sections below are the owner instructions as given for this pass. If a later Czech original arrives, this file is updated to match it. It is not a second ruleset.
 
@@ -28,6 +28,8 @@ SHA and branch. The player problem. What the player can newly do. Systems touche
 
 ## Now
 
-The pack offers the craft steps the engine already resolves. A spare weapon, armor, or shield sends `dismantle the …`. Five white shards on the card send `fuse the white shards` and become one green shard. Fewer than five does not offer the button. The worn piece, the last weapon, and the Echo shard stay. Five greens for a catalog weapon stay scarce. Do not add a green drop.
+The pack offers the craft steps the engine already resolves. A spare weapon, armor, or shield sends `dismantle the …`. Five white shards on the card send `fuse the white shards` and become one green shard. A worn mundane weapon, with one green shard and one spark residue in the pack, sends `imbue the … with magic weapon` and spends both. Fewer than five whites, a missing reagent, a green-crafted piece, and an already enchanted weapon do not offer that button. The Echo shard stays. Five greens for a catalog weapon stay scarce. Do not add a green drop.
 
-Next, still priority 1: imbue is still only a typed phrase. The pack does not offer it. Do not start a five-green catalog craft to close that.
+The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
+
+Next, still priority 1 only if a player still cannot finish a craft step the engine already allows. Otherwise the next gap is one coherent chapter playthrough: a choice the player makes has to still be true later. Do not start a five-green catalog craft. Do not start another SRD extract.

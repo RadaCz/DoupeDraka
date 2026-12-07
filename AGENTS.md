@@ -74,7 +74,7 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 ### Kanonické produktové pořadí (po zeleném tipu)
 
-**Coding agents — sole lead:** playability mandate #1–5 in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (Bandit echo finish → four-class gaps → combat-spell coverage → Nib sell-loop → inventory verbs / no false `narrative_only` on supported Ch1 free text). Reuse engine/director only.
+**Coding agents — sole lead:** the six-item order in `design/chapter-1-requirements.md` (inventory crafting → Chapter One journey → distinct play styles → consequences and Open Intent on the existing chapter → combat → visual identity). Reuse engine/director only. The older Bandit-echo / four-class / spell-catalog / Nib queue is not the active order.
 
 **Humans — sole lead before closed invites:** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`). WebView/Railway **must not** block the next coding tasks.
 

@@ -94,6 +94,26 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
     && whiteShardCount >= 5
     && !character.in_combat,
   );
+  const carriedCount = (needle: string) => rows.reduce(
+    (sum, row) => sum + (row.label.toLowerCase() === needle ? row.count : 0),
+    0,
+  );
+  const wornWeapon = instances.find(row => (
+    activeLabel != null
+    && row.name.toLowerCase() === activeLabel.toLowerCase()
+    && row.equipped_slot === 'weapon'
+  ));
+  const canImbue = Boolean(
+    onInventoryAction
+    && activeLabel
+    && equippedSlot === 'weapon'
+    && activeKind === 'weapon'
+    && carriedCount('green shard') >= 1
+    && carriedCount('spark residue') >= 1
+    && !wornWeapon?.crafted_from_green
+    && !wornWeapon?.enchantment?.spell
+    && !character.in_combat,
+  );
 
   const fire = (action: string) => {
     if (busy || !onInventoryAction || !action.trim()) return;
@@ -191,6 +211,17 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
                   onClick={() => fire(`equip ${activeLabel}`)}
                 >
                   {t('Equip')}
+                </button>
+              )}
+              {canImbue && (
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy}
+                  aria-busy={busy && lastSent === `imbue the ${activeLabel} with magic weapon` ? true : undefined}
+                  onClick={() => fire(`imbue the ${activeLabel} with magic weapon`)}
+                >
+                  {t('Imbue magic weapon')}
                 </button>
               )}
               {canFuseWhites && (

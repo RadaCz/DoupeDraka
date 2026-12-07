@@ -5,7 +5,8 @@
 **Do not** re-list shipped systems as work. Update this file when reality changes.  
 **UI gate:** every UI change must **open** images in `docs/product-reality-check-screenshots/` + relevant `docs/pr-screenshots/**`.
 
-**Baseline tip (main):** `48bfe37` (PR #49 merge) — merge CI [#47641720403](https://github.com/RadaCz/DoupeDraka/actions/runs/47641720403) **GREEN**  
+**Baseline tip (main):** `3f02acc` (Aid fast-forward). No further automatic merge.  
+**Nightly verified green:** `9756f7a` CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. The pack-enchant commit awaits its own CI.  
 **Nightly branch:** `agent/nightly-development`  
 **Orchestration:** Continuous CI-wait loop on `agent/nightly-development`. FAILURE → fix only (≤2 repairs).  
 **Visual target (P4):** `design/visual-reference/play-screen-fantasy-target.jpg`  
@@ -13,7 +14,16 @@
 
 ### Active product order (nightly) — canonical
 
-**Coding agents — sole lead:** playability gap closure on existing Chapter One (see numbered list in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) owner mandate 2026-12-06): Bandit Camp echo finish → four-class gaps (cleric Destroy Undead + L2 spells, rogue holes) → combat-spell coverage (reuse resolvers/D21) → Nib sell-loop skeleton → inventory verbs + no false `narrative_only` on supported Ch1 free text.
+**Coding agents — sole lead:** the six-item order in [`design/chapter-1-requirements.md`](../design/chapter-1-requirements.md) and [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). The complete first chapter is the MVP.
+
+1. Finish inventory crafting interactions.
+2. Integrate crafting into the complete Chapter One journey.
+3. Prove genuinely different class and play styles.
+4. Deepen consequences and Open Intent on the existing chapter.
+5. Finish the combat experience.
+6. Finish visual identity.
+
+The older Bandit-echo / four-class / spell-catalog / Nib / inventory-verb queue is not the active order. Shipped pieces of it stay shipped.
 
 **Humans — invite gate (does not block dev):** WebView Android+iOS + Railway SHA before closed invites (Stages A–C Mini App slices **DONE** on `main`).
 

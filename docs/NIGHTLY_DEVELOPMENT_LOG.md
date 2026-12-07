@@ -1,3 +1,10 @@
+## 2026-12-07 — The pack enchants the worn shortsword
+
+- Reed still gathers the market handaxe and the crypt spear, fails the relic, and kills the first shadow. She dismantles five spares, fuses one green, and opens the worn shortsword on the pack. Imbue magic weapon is there only because she carries one green shard and one spark residue, she is not in combat, and the sword is mundane. The button sends `imbue the shortsword with magic weapon`. Both reagents are spent. The sword gains Magic Weapon and attack bonus +1. She short-rests, fights the crypt skeleton, and the attack line shows weapon +1. Reload keeps the enchantment. The Echo shard is not claimed. Five greens for a catalog weapon stay scarce.
+- The button stays hidden when a reagent is missing, during a fight, on a green-crafted piece, and on a weapon that already holds an enchantment. Typed imbue phrases still reach the same resolver.
+- Runtime spells and conditions stay on the pinned 5e-bits 2014 dump (`data/srd/5e-bits-2014/`, upstream `7a36b5c`, `/api/2014`). The PDF JSON remains reference and CI vocabulary.
+- Proof: `frontend/src/character/CharacterInventoryPanel.test.tsx` and `e2e/rogue-spark-imbue.spec.ts`. Playwright ≠ Telegram WebView. CI on this commit is not claimed green. The last verified nightly tip is `9756f7a`, CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. `main` stays `3f02acc`.
+
 ## 2026-12-07 — Aid names the hit-point bolster
 
 - Aid was raising current and maximum hit points, then the turn outcome said the facts were unavailable. The beat now says +5 max HP. If Aid is already active and a slot remains, the beat says it is already bolstering her and no slot is spent.

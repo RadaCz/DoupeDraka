@@ -7,13 +7,13 @@
 | Field | Value |
 |-------|--------|
 | **Primary branch** | **`main`** (stable). Agent work: **`agent/nightly-development`**. |
-| **Git `main` HEAD** | `ba247ab` — **PR #52 merge**: Play world-stage Hra composition + E2E migration |
-| **Merge-commit CI** | [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) — **GREEN** (main @ `ba247ab`) |
-| **Nightly tip** | pending push on `agent/nightly-development` — quick-generate cantrip 422 fix after `e70e534`; **await CI**. See [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). |
+| **Git `main` HEAD** | `3f02acc` — one authorized fast-forward to the Aid tip. No further automatic merge. Older `ba247ab` is history |
+| **Nightly verified green** | `9756f7a` — CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. The pack-enchant commit awaits its own CI |
+| **Runtime SRD** | Pinned 5e-bits 2014 dump `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` is reference and CI vocabulary, not the runtime source for those domains |
 | **Alpha contract** | Mini App create → Cellar → decisions/combat → Ch1 locations → reload → Bell Warden → Caldus ending; Playwright ≠ WebView |
 | **Alembic head (ship)** | **`v006`** — `events.resolution_json`; CI runs `alembic upgrade head` |
 | **Billing Sprint 37.4** | **`billing_settlement`** flow **DEFERRED** (not in app tree) |
-| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `ba247ab`. |
+| **Railway deployment** | **EXISTS** (GitHub-connected). **Runtime commit SHA NOT VERIFIED** — do not assume it equals `3f02acc`. |
 | **Android / iOS Telegram WebView QA** | **NOT TESTED** (physical devices) — smoke checklist in `CLOSED_ALPHA_PLAYTEST_NOTES.md` / `TELEGRAM_PHONE_QA.md` |
 | **Player playtest** | **CONDITIONAL** — merge CI green; invites still need WebView + Railway SHA |
 | **Normal provider / billing smoke** | **NOT TESTED** on production-like hosting |
@@ -68,7 +68,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 |-------|--------|
 | **`main` merge CI @ `b1f8fe8`** | **GREEN** — [#47667995702](https://github.com/RadaCz/DoupeDraka/actions/runs/47667995702) (10/10) |
 | **Pre-merge tip CI @ `5be9a50`** | **GREEN** 10/10 (push + PR) — merge-only flake/blocker on rest stream after Bell Warden defeat |
-| **Nightly tip CI** | **Await** cantrip quick-generate fix; `4c4b341` extended e2e failed on `Choose exactly 3 cantrips` (wizard/cleric RNG) |
+| **Nightly tip CI @ `9756f7a`** | **GREEN** — [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. This pack-enchant commit is not green until its own run finishes |
 | **Playwright ≠ physical Telegram WebView** | Chromium Mini App only |
 | **Physical Telegram WebView** | **NOT VERIFIED** |
 | **Real player pilot / closed invites** | **BLOCKED** until WebView + Railway SHA |
@@ -80,7 +80,7 @@ Roadmap: [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md). *
 
 1. **Darkvision:** data contract exists; no complete lighting exploration mechanic.
 2. **GEN-1:** no `CampaignBlueprint` in `app/`.
-3. **Nightly product order (canonical):** **Coding agents** — playability mandate #1–5 in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). **Humans before invites** — WebView + Railway SHA (does not block coding). **Freeze** — rooms/OI/GEN-1/parallel engines only. Open Intent rooms / Stage A–C journey **DONE — STOP**. Detail: [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md).
+3. **Nightly product order (canonical):** the six-item chapter order in [`design/chapter-1-requirements.md`](../design/chapter-1-requirements.md): inventory crafting, the chapter journey, distinct play styles, consequences on the existing chapter, combat, visual identity. **Humans before invites** — WebView + Railway SHA (does not block coding). **Freeze** — rooms/OI/GEN-1/parallel engines only. Open Intent rooms / Stage A–C journey **DONE — STOP**.
 4. **Duplicate travel chips** in some ScenePackage chip sets — pre-existing; not a Scene Context regression.
 5. **Railway runtime SHA** and physical Telegram WebView — **NOT VERIFIED**.
 
@@ -103,11 +103,11 @@ Sprint acceptance reports under `docs/SPRINT_*`, older AE audits, and stale HEAD
 
 ## Next operator actions
 
-1. Confirm Railway runtime SHA matches **`main` `ba247ab`** (or current green merge tip) before invites.
+1. Confirm Railway runtime SHA matches **`main` `3f02acc`** before invites.
 2. Run Android + iOS Telegram WebView smoke from [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) / [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md).
 3. Follow nightly RC tip CI in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — no auto-merge to `main`.
 4. Do **not** start GEN-1 / new rooms / Open Intent expansion until authorized.
 
 ## Product direction — canonical nightly order
 
-See [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) / [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) / [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md). **Coding sole lead** = playability mandate #1–5 (STATE). **Human sole lead before invites** = WebView + Railway SHA. **DECISIONS D43.** Open Intent remains the agency *architecture* ([`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) — room expansion **FROZEN**): ScenePackage → StructuredActionProposal → validator → engine resolver; **no** parallel action engine. Fantasy polish only as Alpha-path blockers vs `design/visual-reference/play-screen-fantasy-target.jpg`.
+See [`design/chapter-1-requirements.md`](../design/chapter-1-requirements.md) / [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). **Coding sole lead** = the six-item chapter order. **Human sole lead before invites** = WebView + Railway SHA. Open Intent remains the agency architecture ([`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) — room expansion **FROZEN**): ScenePackage → StructuredActionProposal → validator → engine resolver; **no** parallel action engine. Visual identity is item 6, against `design/visual-reference/play-screen-fantasy-target.jpg`.

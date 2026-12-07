@@ -3,7 +3,8 @@
  * kills the shadow the failed crypt relic raises, and imbues the shortsword
  * she is wearing. The residue and the green are both spent. Reload keeps the
  * enchantment. The character sheet shows Attack bonus +1, which is Magic Weapon
- * on that shortsword. She short-rests, then swings at the crypt skeleton.
+ * on that shortsword. She enchants it from the pack card, then short-rests
+ * and swings at the crypt skeleton.
  * That attack line shows the d20 modifier and weapon +1. The skeleton
  * still wins the fight. Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
@@ -165,8 +166,15 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(countItem(state.inventory, 'Green shard')).toBe(1);
   expect(countItem(state.inventory, 'spark residue')).toBe(1);
 
-  await submitAdventureAction(page, 'imbue the shortsword with magic weapon');
-  await expect(journal).toContainText(/imbue shortsword with magic weapon/i);
+  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
+  await waitForCharacterInventoryIdle(page);
+  const pack = page.getByTestId('inventory-fantasy-pack');
+  await pack.getByRole('button', { name: /shortsword|krátký meč/i }).click();
+  await page.getByRole('button', { name: /^Imbue magic weapon$|^Očarovat magickou zbraň$/i }).click();
+  await waitForCharacterInventoryIdle(page);
+  await expect(pack.getByRole('button', { name: /Green shard|zelený střep/i })).toHaveCount(0);
+  await expect(pack.getByRole('button', { name: /spark residue|jiskřiv/i })).toHaveCount(0);
   state = await fetchCharacterState(request, token, characterId!);
   expect(countItem(state.inventory, 'Green shard')).toBe(0);
   expect(countItem(state.inventory, 'spark residue')).toBe(0);
@@ -174,6 +182,10 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
   expect(shortsword(state)?.attack_bonus).toBe(1);
   expect(shortsword(state)?.crafted_from_green).toBeFalsy();
+
+  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await waitForAdventureComposerReady(page);
+  await expect(journal).toContainText(/imbue shortsword with magic weapon/i);
 
   await submitAdventureAction(page, 'take a short rest');
   await expect(journal).toContainText(/short rest and recover/i);
@@ -210,7 +222,6 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(shortsword(kept)?.equipped).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 
-  const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
   await waitForCharacterInventoryIdle(page);
   await expect(page.getByText(/Attack bonus:\s*\+1|Bonus k útoku:\s*\+1/)).toBeVisible();

@@ -104,6 +104,8 @@ export interface ItemInstance {
   attack_bonus: number;
   item_kind?: ItemKind;
   equipped_slot?: EquippedSlot | null;
+  crafted_from_green?: boolean;
+  enchantment?: { spell?: string; attack_bonus?: number };
 }
 
 export interface ScenePackageUiSuggestion {
