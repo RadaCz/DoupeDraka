@@ -160,6 +160,10 @@ test('UI alternate: help bandit + abandon captive through chapter_one_complete',
       /leaving the chained prisoner|guilt.*vault|stains the vault|abandoned|left the chained/i,
       { timeout: 20_000 },
     );
+    await expect(journal).toContainText(
+      /empty offering bowl|coldness there still troubles|altar offering|pilgrim/i,
+      { timeout: 20_000 },
+    );
 
     const sameId = characterId!;
     const reload = await reloadAndAssertChapterComplete(page, request, initData, sameId, {
