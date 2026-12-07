@@ -1928,6 +1928,18 @@ class GameEngine:
                 events.append(f"{selected} restores {amount} HP. Your HP: {character.hp}/{character.max_hp}.")
         elif kind == "aid_hp":
             if character.quest_flags.get("aid_hp_bonus"):
+                from .turn_resolution import beat_healing
+
+                self._record_resolution_beat(
+                    beat_healing(
+                        actor="hero",
+                        amount=0,
+                        spell_name=selected,
+                        character=character,
+                        monster=monster,
+                        already_active=True,
+                    )
+                )
                 return TurnResult(
                     action,
                     ["Aid is already bolstering you. No spell slot was spent."],
@@ -2358,6 +2370,19 @@ class GameEngine:
                     spell_name=selected,
                     character=character,
                     monster=monster,
+                )
+            )
+        elif kind == "aid_hp":
+            from .turn_resolution import beat_healing
+
+            self._record_resolution_beat(
+                beat_healing(
+                    actor="hero",
+                    amount=int(effect_facts.get("healing") or 0),
+                    spell_name=selected,
+                    character=character,
+                    monster=monster,
+                    max_hp_bonus=int(effect_facts.get("aid_hp_bonus") or 0),
                 )
             )
         elif kind == "auto_damage" and effect_facts.get("damage") is not None:

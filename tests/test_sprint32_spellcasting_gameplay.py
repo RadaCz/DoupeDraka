@@ -99,6 +99,45 @@ def test_healing_word_then_cantrip_allowed_in_combat():
     assert sf.state_changed
 
 
+def test_aid_beat_names_the_max_hp_bolster():
+    game = GameEngine(random.Random(1))
+    hero = create_hero("cleric")
+    hero.hp = 8
+    hero.max_hp = 10
+    hero.spell_slots[2] = 2
+    hero.max_spell_slots[2] = 2
+    if "Aid" not in hero.prepared_spells:
+        hero.prepared_spells.append("Aid")
+    hero.in_combat = True
+    hero.combat_turn = "player"
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+    monster = MonsterState(name="Goblin scout", hp=7, max_hp=7, armor_class=12)
+    result, _ = game.resolve_action(hero, "cast Aid", monster)
+    assert result.state_changed
+    assert hero.max_hp == 15
+    assert hero.hp == 13
+    assert hero.quest_flags.get("aid_hp_bonus") == 5
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "healing" and beat.get("spell_name") == "Aid"
+    ]
+    assert beats and beats[0]["max_hp_bonus"] == 5
+    assert beats[0]["healing"] == 5
+    assert hero.spell_slots.get(2) == 1
+    mark_player_turn_start(hero)
+    again, _ = game.resolve_action(hero, "cast Aid", monster)
+    assert not again.state_changed
+    assert hero.spell_slots.get(2) == 1
+    assert hero.max_hp == 15
+    again_beats = [
+        beat for beat in (again.resolution or {}).get("beats") or []
+        if beat.get("kind") == "healing" and beat.get("already_active") is True
+    ]
+    assert again_beats and again_beats[0]["spell_name"] == "Aid"
+
+
 def test_cure_wounds_beat_names_the_healing():
     game = GameEngine(random.Random(1))
     hero = create_hero("cleric")

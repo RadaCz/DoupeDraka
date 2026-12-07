@@ -1,3 +1,10 @@
+## 2026-12-07 — Aid names the hit-point bolster
+
+- Aid was raising current and maximum hit points, then the turn outcome said the facts were unavailable. The beat now says +5 max HP. If Aid is already active and a slot remains, the beat says it is already bolstering her and no slot is spent.
+- Aid is a level-2 cleric spell, so this is the combat beat a prepared cleric sees, not a new level-1 cellar playpass.
+- `320bd25` was still running when this note was written. No job had failed. `c3f37ed` and `d711848` were still running with no failures when the put-away slice shipped. `10edce7` is green. Sanctuary stays unmodeled.
+- Proof: `tests/test_sprint32_spellcasting_gameplay.py` and `frontend/src/combat/combatResolution.test.ts`.
+
 ## 2026-12-07 — Put away the shortsword sheathes it
 
 - "Put away the shortsword" and "holster the shortsword" came back as narrative. Sheathing already worked for "sheathe" and "take off". Those two phrases now use the same unequip.

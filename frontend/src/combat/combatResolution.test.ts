@@ -73,6 +73,30 @@ describe('AC16-4 resolution chips', () => {
     expect(hand[0]?.label).toBe('Mage Hand: advantage on your next Dexterity check');
   });
 
+  it('names Aid max HP and a second cast that changes nothing', () => {
+    const aid = beatToChips({
+      kind: 'healing',
+      spell_name: 'Aid',
+      healing: 5,
+      max_hp_bonus: 5,
+    }, 'en');
+    expect(aid[0]?.label).toBe('Aid: +5 max HP');
+    const again = beatToChips({
+      kind: 'healing',
+      spell_name: 'Aid',
+      healing: 0,
+      already_active: true,
+    }, 'en');
+    expect(again[0]?.label).toBe('Aid: already bolstering you');
+    const czech = beatToChips({
+      kind: 'healing',
+      spell_name: 'Aid',
+      healing: 5,
+      max_hp_bonus: 5,
+    }, 'cs');
+    expect(czech[0]?.label).toBe('Aid: +5 max. HP');
+  });
+
   it('names Cure Wounds healing and leaves a potion line unnamed', () => {
     const cure = beatToChips({
       kind: 'healing',

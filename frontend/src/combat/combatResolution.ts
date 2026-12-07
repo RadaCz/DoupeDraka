@@ -170,11 +170,28 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
   }
 
   if (kind === 'healing') {
+    const spell = typeof beat.spell_name === 'string' && beat.spell_name.trim()
+      ? displaySpell(beat.spell_name, locale)
+      : '';
+    if (beat.already_active === true && spell) {
+      chips.push({
+        id: 'healing',
+        label: locale === 'cs' ? `${spell}: už tě posiluje` : `${spell}: already bolstering you`,
+        tone: 'neutral',
+      });
+      return chips;
+    }
+    const maxBonus = typeof beat.max_hp_bonus === 'number' ? beat.max_hp_bonus : null;
+    if (maxBonus != null && spell) {
+      chips.push({
+        id: 'healing',
+        label: locale === 'cs' ? `${spell}: +${maxBonus} max. HP` : `${spell}: +${maxBonus} max HP`,
+        tone: 'heal',
+      });
+      return chips;
+    }
     const amount = typeof beat.healing === 'number' ? beat.healing : null;
     if (amount != null) {
-      const spell = typeof beat.spell_name === 'string' && beat.spell_name.trim()
-        ? displaySpell(beat.spell_name, locale)
-        : '';
       chips.push({
         id: 'healing',
         label: spell

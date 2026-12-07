@@ -177,14 +177,20 @@ def beat_healing(
     character: CharacterState,
     monster: MonsterState | None = None,
     spell_name: str = "",
+    max_hp_bonus: int | None = None,
+    already_active: bool = False,
 ) -> dict[str, Any]:
-    beat = {
+    beat: dict[str, Any] = {
         "kind": "healing",
         "actor": actor,
         "healing": amount,
     }
     if spell_name:
         beat["spell_name"] = spell_name
+    if max_hp_bonus is not None:
+        beat["max_hp_bonus"] = max_hp_bonus
+    if already_active:
+        beat["already_active"] = True
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
