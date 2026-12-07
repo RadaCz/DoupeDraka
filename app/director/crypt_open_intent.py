@@ -62,6 +62,9 @@ def classify_crypt_approach(text: str) -> str | None:
     folded = _fold(text)
     if not folded:
         return None
+    # A spear on the biers is spare gear, not the sarcophagus relic.
+    if re.search(r"\b(?:biers?|már(?:y|ách|ami)|mar(?:y|ach|ami)|pohřební\s+lože|pohrebni\s+loze)\b", folded, re.I):
+        return None
     if _NEGATE_RE.search(folded):
         return "ambiguous"
 

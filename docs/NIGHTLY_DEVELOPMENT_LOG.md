@@ -1,3 +1,10 @@
+## 2026-12-07 — A dedicated rogue can fuse one green shard
+
+- Two more spare pieces, each once. Searching the junk behind the Goblin Market stalls finds a handaxe. Searching the collapsed biers in the Forgotten Crypt finds a spear. Inspecting Nib's stall and the cracked sarcophagus does not take those weapons. The Echo shard stays.
+- A rogue who also dismantles the spare dagger and the first road bandit's light crossbow and scimitar holds five white shards and can fuse one green. Five greens still need twenty-five whites, so the catalog fuse stays out of reach. No encounter drops a green shard.
+- `6d6206b` and `63e3475` CI are green. `64ccee4` and `264f4d0` were still running when this note was written. Sanctuary stays unmodeled.
+- Proof: `tests/test_shard_craft_and_imbue.py` (the dedicated-rogue case passed locally). Open-intent classify tests keep the stall and sarcophagus phrases on their old handlers.
+
 ## 2026-12-07 — The first road bandit also leaves a scimitar
 
 - The same first road bandit who leaves a light crossbow now also leaves the scimitar they swing. Both are spare, once. A later bandit adds nothing. Dismantling the scimitar makes one white shard. The Echo shard stays. Nib does not buy the scimitar.

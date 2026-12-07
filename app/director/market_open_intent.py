@@ -100,6 +100,9 @@ def classify_market_approach(text: str) -> str | None:
     folded = _fold(text)
     if not folded:
         return None
+    # Junk behind the stalls is a spare find, not the stall-clue inspect.
+    if re.search(r"\b(?:junk|copper\s+scales|harampád\w*|harampad\w*|veteš\w*|vetes\w*)\b", folded, re.I):
+        return None
     if _NEGATE_RE.search(folded):
         return "ambiguous"
     # Engine-owned buy/sell — do not route to ledger bargains or stall inspect.

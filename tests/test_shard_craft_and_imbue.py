@@ -324,3 +324,66 @@ def test_first_road_bandit_leaves_one_crossbow_that_dismantles():
     assert hero.inventory.count("White shard") == 1
     assert "shortsword" in hero.inventory
     assert hero.inventory.count(ECHO_SHARD_LABEL) == 1
+
+
+def test_dedicated_rogue_gathers_five_whites_and_one_green():
+    """Dagger, bandit pair, market junk, and a crypt spear. Not five greens."""
+    from app.engine.discoveries import try_chapter_spare_finds
+    from app.engine.encounters import build_monster
+
+    game = GameEngine(random.Random(1))
+    hero = game.create_character(1, "Nyx", "human", "rogue")
+    hero.inventory.append(ECHO_SHARD_LABEL)
+    sync_item_instances(hero)
+    echo = hero.inventory.count(ECHO_SHARD_LABEL)
+
+    hero.location = "The Goblin Market"
+    stall, _ = game.resolve_action(hero, "I'll inspect Nib's stall carefully.", None)
+    assert "handaxe" not in [line.casefold() for line in stall.events]
+    assert "handaxe" not in hero.inventory
+    junk, _ = game.resolve_action(hero, "prohledej harampádí", None)
+    assert junk.state_changed
+    assert hero.inventory.count("handaxe") == 1
+    again, _ = game.resolve_action(hero, "search the junk behind the stalls", None)
+    assert not again.state_changed
+    assert hero.inventory.count("handaxe") == 1
+
+    hero.location = "The Whispering Cellar"
+    assert try_chapter_spare_finds(hero, "search the junk") is None
+    assert "spear" not in hero.inventory
+
+    hero.location = "The Forgotten Crypt"
+    relic, monster = game.resolve_action(hero, "I'll inspect the cracked sarcophagus.", None)
+    assert relic.state_changed
+    assert monster is None
+    assert "spear" not in hero.inventory
+    bier, _ = game.resolve_action(hero, "prohledej máry", None)
+    assert bier.state_changed
+    assert hero.inventory.count("spear") == 1
+    bier_again, _ = game.resolve_action(hero, "search the collapsed biers", None)
+    assert not bier_again.state_changed
+    assert hero.inventory.count("spear") == 1
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == echo
+
+    hero.in_combat = True
+    game._on_monster_killed_in_combat(hero, build_monster("normal", "bandit"), [])
+    hero.in_combat = False
+    for phrase in (
+        "dismantle the dagger",
+        "dismantle the scimitar",
+        "dismantle the light crossbow",
+        "dismantle the handaxe",
+        "dismantle the spear",
+    ):
+        taken, _ = game.resolve_action(hero, phrase, None)
+        assert taken.state_changed, phrase
+    assert hero.inventory.count("White shard") == 5
+    assert hero.inventory.count(GREEN_SHARD_LABEL) == 0
+    assert "shortsword" in hero.inventory
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == echo
+
+    fused, _ = game.resolve_action(hero, "fuse the white shards", None)
+    assert fused.state_changed
+    assert hero.inventory.count("White shard") == 0
+    assert hero.inventory.count(GREEN_SHARD_LABEL) == 1
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == echo

@@ -290,6 +290,70 @@ def exploration_discovery_message(
     return f"New discovery: {text}", True
 
 
+_MARKET = "The Goblin Market"
+_CRYPT = "The Forgotten Crypt"
+_MARKET_JUNK_FLAG = "market_junk_handaxe"
+_CRYPT_BIER_FLAG = "crypt_bier_spear"
+_MARKET_JUNK_RE = re.compile(
+    r"\b(?:junk|copper\s+scales|harampád\w*|harampad\w*|veteš\w*|vetes\w*)\b",
+    re.IGNORECASE,
+)
+_CRYPT_BIER_RE = re.compile(
+    r"\b(?:biers?|már(?:y|ách|ami)|mar(?:y|ach|ami)|pohřební\s+lože|pohrebni\s+loze)\b",
+    re.IGNORECASE,
+)
+
+
+def try_chapter_spare_finds(character: CharacterState, action: str) -> TurnResult | None:
+    """One junk handaxe behind the market stalls, one spear on a crypt bier.
+
+    Each is once per character. They are spare gear, not shards, and they do not
+    touch the Echo shard or the sarcophagus relic.
+    """
+    if character.in_combat or not action.strip():
+        return None
+    folded = _fold_action(action)
+    if character.location == _MARKET and _MARKET_JUNK_RE.search(folded):
+        return _take_spare_once(
+            character,
+            action,
+            flag=_MARKET_JUNK_FLAG,
+            label="handaxe",
+            found="Behind the shuttered stalls, under a drift of copper scales, you find a handaxe. It is spare gear — dismantle it, or keep it.",
+            again="You already took the junk handaxe from behind the stalls.",
+        )
+    if character.location == _CRYPT and _CRYPT_BIER_RE.search(folded):
+        return _take_spare_once(
+            character,
+            action,
+            flag=_CRYPT_BIER_FLAG,
+            label="spear",
+            found="A spear lies across a collapsed bier, left with the dead. It is spare gear — dismantle it, or keep it.",
+            again="You already took the spear from the collapsed bier.",
+        )
+    return None
+
+
+def _take_spare_once(
+    character: CharacterState,
+    action: str,
+    *,
+    flag: str,
+    label: str,
+    found: str,
+    again: str,
+) -> TurnResult:
+    if character.quest_flags.get(flag):
+        return TurnResult(action, [again], False, costs_adventure_mana=False)
+    character.quest_flags[flag] = True
+    if any(str(item).casefold().strip() == label for item in character.inventory):
+        return TurnResult(action, [again], False, costs_adventure_mana=False)
+    from .equipment import add_carried_item
+
+    add_carried_item(character, label)
+    return TurnResult(action, [found], True, costs_adventure_mana=False)
+
+
 def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | None:
     """Targeted inspect/listen that can surface clues without a fresh explore roll."""
     if character.in_combat:

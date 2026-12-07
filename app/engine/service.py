@@ -3203,6 +3203,12 @@ class GameEngine:
             if shard_use is not None:
                 return shard_use, None
 
+            from .discoveries import try_chapter_spare_finds
+
+            spare_find = try_chapter_spare_finds(character, action)
+            if spare_find is not None:
+                return spare_find, None
+
             from .crypt_relic import try_crypt_relic_action
 
             crypt = try_crypt_relic_action(self, character, action, self._level_up)

@@ -39,6 +39,8 @@ def _hero_at_crypt(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("Nechci sahat na sarkofág.", "ambiguous"),
         ("travel to The Underground River", None),
         ("talk to Caldus", None),
+        ("search the collapsed biers", None),
+        ("prohledej máry", None),
     ],
 )
 def test_classify_crypt_approaches_cs_en(phrase, approach):

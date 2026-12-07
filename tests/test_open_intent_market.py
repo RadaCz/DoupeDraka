@@ -43,6 +43,8 @@ def _hero_at_market(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("What should I do about Nib?", "ambiguous"),
         ("travel to The Shrine of the Forgotten", None),
         ("sneak past the bandits", None),
+        ("search the junk behind the stalls", None),
+        ("prohledej harampádí", None),
     ],
 )
 def test_classify_market_approaches_cs_en(phrase, approach):

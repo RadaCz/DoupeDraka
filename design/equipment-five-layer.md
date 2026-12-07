@@ -2,7 +2,7 @@
 
 **Status:** design record plus a narrow engine slice. Not a playability-mandate replacement. Not a second inventory, not a second combat engine, not billing, not a merge to `main`.
 
-**Coded this slice:** layer 3 green craft (5 Green shard → 1 item from the signed loot table), layer 3 dismantle (one spare unequipped weapon, armor, or shield → 1 White shard) and 5 White shard → 1 Green shard, and layer 5 imbue (Magic Weapon or Fire Bolt on gear flagged `crafted_from_green`, paid with 1 Green shard or 1 `spark residue`). Authored spare gear beyond a starting kit: the first defeated road bandit leaves one light crossbow and one scimitar. Later bandits do not. That is not a shard drop, and it does not fill five green shards.
+**Coded this slice:** layer 3 green craft (5 Green shard → 1 item from the signed loot table), layer 3 dismantle (one spare unequipped weapon, armor, or shield → 1 White shard) and 5 White shard → 1 Green shard, and layer 5 imbue (Magic Weapon or Fire Bolt on gear flagged `crafted_from_green`, paid with 1 Green shard or 1 `spark residue`). Authored spare gear beyond a starting kit: the first defeated road bandit leaves one light crossbow and one scimitar; later bandits do not. A junk handaxe sits once behind the Goblin Market stalls, and a spear lies once on a collapsed bier in the Forgotten Crypt. A rogue who dismantles those five pieces reaches one green shard. That is not a shard drop, and it does not fill five green shards.
 
 **Design only this slice:** layer 4 durability, extra equip slots (helm / boots / rings), Nib prices that move with condition and rarity. Dismantle and 5 white → 1 green are coded. Market-only dismantle stays open; this slice follows craft and works anywhere out of combat.
 
