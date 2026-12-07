@@ -1774,6 +1774,26 @@ class GameEngine:
                 },
             ), monster
 
+        if kind == "spare_dying" and character.hp > 0 and character.death_state != "fallen":
+            return TurnResult(
+                action,
+                [
+                    "Spare the Dying only steadies a creature at 0 hit points. "
+                    "You are still standing, so nothing changes."
+                ],
+                False,
+                spell_facts={
+                    "spell_name": selected,
+                    "spell_level": level,
+                    "slot_level": None,
+                    "slot_consumed": False,
+                    "effect": {"type": "spare_dying", "stabilized": False},
+                    "target_hp_after": character.hp,
+                    "save_result": None,
+                },
+                costs_adventure_mana=False,
+            ), monster
+
         from .spell_cast_rules import validate_spell_turn_pairing
 
         ok_pair, pair_reason = validate_spell_turn_pairing(character, selected)
@@ -2093,6 +2113,39 @@ class GameEngine:
             ma_events, applied = apply_mage_armor(character)
             events.extend(ma_events)
             effect_facts.update({"mage_armor": applied, "ac": character.armor_class})
+        elif kind == "guidance":
+            from .concentration import EFFECT_GUIDANCE, start_concentration
+
+            guidance_roll = self.roll("1d4", 0).total
+            events.extend(
+                start_concentration(
+                    character,
+                    spell_name=selected,
+                    effect=EFFECT_GUIDANCE,
+                    bless_roll=guidance_roll,
+                )
+            )
+            effect_facts.update({"guidance_bonus": guidance_roll, "concentration": selected})
+        elif kind == "spare_dying":
+            character.death_state = "alive"
+            events.append(
+                "Spare the Dying steadies you at 0 hit points. You do not regain hit points."
+            )
+            effect_facts.update({"stabilized": True})
+        elif kind == "light":
+            character.quest_flags["light_perception_ready"] = True
+            events.append(
+                "Light: an object you touch sheds bright light in a 20-foot radius. "
+                "There is no darkness on this map, so your next Perception check has advantage."
+            )
+            effect_facts.update({"light": True, "perception_advantage": True})
+        elif kind == "mage_hand":
+            character.quest_flags["mage_hand_ready"] = True
+            events.append(
+                "Mage Hand: a spectral hand appears within 30 feet. "
+                "It cannot carry your pack, so your next Dexterity check to manipulate an object has advantage."
+            )
+            effect_facts.update({"mage_hand": True, "dexterity_advantage": True})
         else:
             damage_count = int(dice.split("d", 1)[0]) + upcast
             if level == 0:
@@ -2435,9 +2488,24 @@ class GameEngine:
             roll = RollResult(roll.dice, (natural,), modifier, total)
         return roll, note
 
+    def _d20_check_with_advantage(
+        self, character: CharacterState, modifier: int, advantage: bool
+    ) -> tuple[RollResult, str]:
+        if not advantage:
+            return self._d20_check(character, modifier)
+        first, note_a = self._d20_check(character, modifier)
+        second, note_b = self._d20_check(character, modifier)
+        chosen = first if first.total >= second.total else second
+        return chosen, (note_a + note_b).strip()
+
     def ability_check(self, character: CharacterState, ability: str, dc: int) -> tuple[RollResult, bool, str]:
-        result, note = self._d20_check(character, self.modifier(character.abilities[ability]))
-        return result, result.total >= dc, note
+        from .concentration import consume_guidance_bonus
+
+        bonus, guidance_note = consume_guidance_bonus(character)
+        result, note = self._d20_check(
+            character, self.modifier(character.abilities[ability]) + bonus
+        )
+        return result, result.total >= dc, note + guidance_note
 
     def resolve_saving_throw(
         self,
@@ -2499,14 +2567,25 @@ class GameEngine:
         *,
         stonework: bool = False,
     ) -> tuple[RollResult, bool, str]:
+        from .concentration import consume_guidance_bonus
         from .race_features import stonecunning_bonus
 
         modifier = self.skill_modifier(character, skill) + stonecunning_bonus(character, skill, stonework=stonework)
-        result, note = self._d20_check(character, modifier)
+        guidance_bonus, guidance_note = consume_guidance_bonus(character)
+        modifier += guidance_bonus
         extra = ""
         if stonecunning_bonus(character, skill, stonework=stonework):
             extra = " (Stonecunning)"
-        return result, result.total >= dc, note + extra
+        skill_key = skill.casefold()
+        advantage = False
+        if skill_key == "perception" and character.quest_flags.pop("light_perception_ready", None):
+            advantage = True
+            extra += " (Light — advantage)"
+        if skill_key in {"dexterity", "sleight of hand"} and character.quest_flags.pop("mage_hand_ready", None):
+            advantage = True
+            extra += " (Mage Hand — advantage)"
+        result, note = self._d20_check_with_advantage(character, modifier, advantage)
+        return result, result.total >= dc, note + extra + guidance_note
 
     @staticmethod
     def _explore_skill_for_text(text: str) -> str | None:
@@ -3030,7 +3109,7 @@ class GameEngine:
     def _resolve_action_core(
         self, character: CharacterState, action: str, monster: MonsterState | None
     ) -> tuple[TurnResult, MonsterState | None]:
-        if character.hp <= 0:
+        if character.hp <= 0 and "spare the dying" not in action.casefold():
             return TurnResult(action, [f"{character.name} has fallen and can no longer act."], False), monster
         text = action.lower().strip()
         if not text:
@@ -3206,11 +3285,15 @@ class GameEngine:
                     feature_notes = on_short_rest_class_features(character)
                     if feature_notes:
                         mark_short_rest(character)
+                        from .concentration import clear_resting_cantrip_benefits
+
+                        cantrip_notes = clear_resting_cantrip_benefits(character)
                         return TurnResult(
                             action,
                             [
                                 "You finish a short rest. " + " ".join(feature_notes),
                                 f"Hit die: 1d{hit_die} + Constitution.",
+                                *cantrip_notes,
                             ],
                             True,
                             costs_adventure_mana=False,
@@ -3227,11 +3310,15 @@ class GameEngine:
                 from .class_features import on_short_rest_class_features
 
                 feature_notes = on_short_rest_class_features(character)
+                from .concentration import clear_resting_cantrip_benefits
+
+                cantrip_notes = clear_resting_cantrip_benefits(character)
                 lines = [
                     f"You take a short rest and recover {restored} HP. Your HP: {character.hp}/{character.max_hp}.",
                     f"Hit die: 1d{hit_die} + Constitution.",
                 ]
                 lines.extend(feature_notes)
+                lines.extend(cantrip_notes)
                 return TurnResult(
                     action,
                     lines,

@@ -12,8 +12,9 @@ if TYPE_CHECKING:
 
 EFFECT_BLESS = "bless"
 EFFECT_SHIELD_OF_FAITH = "shield_of_faith"
+EFFECT_GUIDANCE = "guidance"
 
-CONCENTRATION_SPELLS = frozenset({"Bless", "Shield of Faith", "Invisibility"})
+CONCENTRATION_SPELLS = frozenset({"Bless", "Shield of Faith", "Invisibility", "Guidance"})
 
 
 def concentration_active(character: CharacterState) -> bool:
@@ -67,6 +68,8 @@ def clear_concentration(character: CharacterState, *, reason: str = "") -> list[
     elif spell == "Invisibility" or effect == "invisible":
         character.invisible = False
         msg = "Invisibility ends."
+    elif effect == EFFECT_GUIDANCE:
+        msg = "Guidance ends — the bonus die is gone."
     else:
         msg = f"Concentration on {spell} ends."
     if reason:
@@ -86,9 +89,13 @@ def start_concentration(
         events.extend(clear_concentration(character, reason=f"replaced by {spell_name}"))
     character.concentration_spell = spell_name
     character.concentration_effect = effect
-    character.concentration_bonus = bless_roll if effect == EFFECT_BLESS else 0
+    character.concentration_bonus = bless_roll if effect in {EFFECT_BLESS, EFFECT_GUIDANCE} else 0
     if effect == EFFECT_BLESS:
         events.append(f"Bless: +{bless_roll} to attacks and saving throws while you concentrate (self).")
+    elif effect == EFFECT_GUIDANCE:
+        events.append(
+            f"Guidance: +{bless_roll} on your next ability or skill check. The spell then ends."
+        )
     elif effect == EFFECT_SHIELD_OF_FAITH:
         from .equipment import refresh_armor_class
 
@@ -158,8 +165,32 @@ def concentration_save_after_damage(
     return lines
 
 
+def clear_resting_cantrip_benefits(character: CharacterState) -> list[str]:
+    """Light and Mage Hand have no minute clock here; a rest ends the pending check."""
+    notes: list[str] = []
+    if character.quest_flags.pop("light_perception_ready", None):
+        notes.append("The conjured light fades.")
+    if character.quest_flags.pop("mage_hand_ready", None):
+        notes.append("Mage Hand fades.")
+    return notes
+
+
+def consume_guidance_bonus(character: CharacterState) -> tuple[int, str]:
+    """Spend Guidance on the check being made. The die was rolled when the cantrip was cast."""
+    if character.concentration_effect != EFFECT_GUIDANCE:
+        return 0, ""
+    bonus = max(0, int(character.concentration_bonus or 0))
+    character.concentration_spell = ""
+    character.concentration_effect = ""
+    character.concentration_bonus = 0
+    if bonus <= 0:
+        return 0, ""
+    return bonus, f" Guidance +{bonus} (the spell ends)."
+
+
 def on_long_rest_spell_state(character: CharacterState) -> list[str]:
     events: list[str] = []
     events.extend(clear_concentration(character, reason="long rest"))
     events.extend(clear_mage_armor(character, reason="long rest"))
+    events.extend(clear_resting_cantrip_benefits(character))
     return [e for e in events if e]

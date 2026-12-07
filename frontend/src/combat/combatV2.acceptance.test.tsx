@@ -44,7 +44,7 @@ const fighter: Character = {
 const spells: Spell[] = [
   { name: 'Fire Bolt', level: 0, school: 'evocation', text: '', effect_modeled: true },
   { name: 'Shield', level: 1, school: 'abjuration', text: '', effect_modeled: false },
-  { name: 'Mage Hand', level: 0, school: 'transmutation', text: '', effect_modeled: false },
+  { name: 'Mage Hand', level: 0, school: 'transmutation', text: '', effect_modeled: true },
 ];
 
 describe('AC16-2b class powers visible', () => {
@@ -110,19 +110,19 @@ describe('AC16-5 disabled reasons visible', () => {
 });
 
 describe('AC16-6 modeled spells only', () => {
-  it('offers Fire Bolt in abilities panel but not Shield or Mage Hand', async () => {
+  it('offers Fire Bolt and Mage Hand in abilities panel but not Shield', async () => {
     const wizard = {
       ...fighter,
       character_class: 'wizard',
       known_spells: ['Fire Bolt', 'Shield', 'Mage Hand'],
       prepared_spells: ['Fire Bolt', 'Shield', 'Mage Hand'],
     };
-    expect(modeledCombatSpells(wizard, spells).map(s => s.name)).toEqual(['Fire Bolt']);
+    expect(modeledCombatSpells(wizard, spells).map(s => s.name)).toEqual(['Fire Bolt', 'Mage Hand']);
     render(<CombatActionDeck character={wizard} spells={spells} busy={false} onAction={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Cast spell/ }));
     expect(screen.getByRole('button', { name: 'Fire Bolt' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mage Hand' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Shield' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Mage Hand' })).not.toBeInTheDocument();
   });
 });
 

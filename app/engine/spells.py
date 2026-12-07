@@ -127,6 +127,10 @@ MODELED_SPELL_EFFECTS = {
     "Inflict Wounds": ("spell_attack", "3d10", None, None),
     "Thunderwave": ("save_damage", "2d8", "constitution", "half"),
     "Sleep": ("sleep", "5d8", None, None),
+    "Guidance": ("guidance", "1d4", None, None),
+    "Spare the Dying": ("spare_dying", "", None, None),
+    "Light": ("light", "", None, None),
+    "Mage Hand": ("mage_hand", "", None, None),
     # Wizard cantrips — damage/save only. Riders listed in SPELL_UNMAPPED_RIDERS.
     "Acid Splash": ("save_damage", "1d6", "dexterity", "none"),
     "Chill Touch": ("spell_attack", "1d8", None, None),
@@ -150,6 +154,19 @@ SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
     "True Strike": (
         "concentration; advantage on your first attack against the target on your next turn",
     ),
+    "Guidance": (
+        "the d4 is rolled when cast, then spent on the next ability or skill check",
+        "self only",
+    ),
+    "Light": (
+        "no darkness system; the next Perception check has advantage instead of a 20-foot light",
+    ),
+    "Mage Hand": (
+        "no remote inventory; the next Dexterity check to manipulate an object has advantage",
+    ),
+    "Spare the Dying": (
+        "no death-save window; a conscious caster is unchanged, and 0 HP becomes stable without healing",
+    ),
 }
 
 SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
@@ -162,6 +179,10 @@ SPELL_CASTING_META: dict[str, dict[str, bool | str]] = {
     "Invisibility": {"concentration": True, "casting_time": "action"},
     "Prayer of Healing": {"concentration": False, "casting_time": "action"},
     "Aid": {"concentration": False, "casting_time": "action"},
+    "Guidance": {"concentration": True, "casting_time": "action"},
+    "Spare the Dying": {"concentration": False, "casting_time": "action"},
+    "Light": {"concentration": False, "casting_time": "action"},
+    "Mage Hand": {"concentration": False, "casting_time": "action"},
 }
 
 _SPELL_NAMES = {re.sub(r"\s+", " ", spell["name"].strip()).casefold(): spell for spell in SPELLS}
