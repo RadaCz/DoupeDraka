@@ -72,6 +72,14 @@ Reed walks back to the shrine with the bell and the same shortsword. She returns
 
 No new reward. The vault stays locked until she asks him about it later. An ordinary weapon gets no glance.
 
+## Scene — the vault warning
+
+The bell is home. Reed is still at the shrine, still wearing the enchanted shortsword. She asks Caldus about the vault, with the chip already there: “Ask Caldus about the Vault” / the words “talk to Caldus about the vault of echoes”. He still warns that the thief fled toward the Vault of Echoes, and he still says the Bell Warden guards the pit and that she will need experience before that fight. The same journal entry ends with:
+
+“Caldus notices the magic weapon still resting on your shortsword.”
+
+The route opens the way it already did. The Warden’s level gate does not move. An ordinary weapon gets no glance.
+
 ## Report
 
 SHA and branch. The player problem. What the player can newly do. Systems touched. How it stays one game. Test evidence, and whether that evidence is API or the Mini App. CI on the exact SHA. Remaining risks. The next priority and why.
@@ -82,4 +90,4 @@ The pack offers the craft steps the engine already resolves. A spare weapon, arm
 
 The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
 
-Caldus’s errand, Nib’s handoff, and the bell’s return all name the worn enchanted or crafted weapon. The vault and the Bell Warden gate are unchanged. Next, asking Caldus about the vault still does not treat that sword as part of the warning. Do not start a five-green catalog craft. Do not start another SRD extract.
+Caldus’s errand, Nib’s handoff, the bell’s return, and the vault warning all name the worn enchanted or crafted weapon. The Warden’s level gate is unchanged. Next, the Vault of Echoes itself still does not treat that sword as part of the descent. Do not start a five-green catalog craft. Do not start another SRD extract.

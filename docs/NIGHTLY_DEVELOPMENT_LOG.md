@@ -1,3 +1,8 @@
+## 2026-12-07 — Caldus names the sword in the vault warning
+
+- The bell is home. Reed asks Caldus about the vault. He still warns that the thief fled toward the Vault of Echoes, that the Bell Warden guards the pit, and that she needs experience before that fight. The same journal entry ends with the magic weapon still on the worn shortsword. The route opens the way it already did. The level gate does not move.
+- Proof: `frontend/e2e/rogue-spark-imbue.spec.ts` (local Playwright, 1 passed). Reload keeps `vault_unlocked` and Attack bonus +1. Playwright ≠ Telegram WebView. CI on this commit is not claimed green. Docs sync parent: `dbd035a`. Last verified green remains `9756f7a`.
+
 ## 2026-12-07 — Docs point at the GDD
 
 - [`design/GDD.md`](../design/GDD.md) at `9fc7d38` is the design source. Project brain, README, roadmap, canonical map, nightly state, backlog, repo status, this log, and `AGENTS.md` now point there for vision, scope, and development order. Each file keeps its own job.

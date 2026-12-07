@@ -13,7 +13,9 @@
  * on her shortsword. She asks Nib for the bell. He still hands it over, and
  * the same journal entry says the magic weapon is still on her shortsword.
  * She returns the bell. Caldus still pays the same gold, and that entry
- * ends with the same sentence. The vault stays locked. Reload keeps the enchantment.
+ * ends with the same sentence. She asks about the vault. He still warns
+ * that the Warden guards the pit, and that entry ends with the same
+ * sentence. The Warden's level gate is unchanged. Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
  * This telegram id is the e2e dice identity for that relic failure and that
@@ -331,6 +333,15 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(state.quest_flags?.vault_unlocked).toBeFalsy();
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
+  await submitAdventureAction(page, 'talk to Caldus about the vault of echoes');
+  const vaultTalk = journal.locator('article').filter({ hasText: /vault of echoes/i }).last();
+  await expect(vaultTalk).toContainText(/Bell Warden still guards the pit/i);
+  await expect(vaultTalk).toContainText(/need experience before the pit/i);
+  await expect(vaultTalk).toContainText(/magic weapon still resting on your shortsword/i);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.vault_unlocked).toBe(true);
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+
   await page.reload();
   const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
@@ -348,6 +359,7 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(shortsword(kept)?.enchantment?.spell).toBe('magic weapon');
   expect(shortsword(kept)?.attack_bonus).toBe(1);
   expect(shortsword(kept)?.equipped).toBe(true);
+  expect(kept.quest_flags?.vault_unlocked).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();

@@ -220,6 +220,9 @@ def resolve_main_quest_step(
                 ]
                 xp_events, level_up_facts, _ = award_vault_route_reveal_xp(character, level_up)
                 events.extend(xp_events)
+                notice = caldus_notices_worn_craft(character)
+                if notice:
+                    events.append(notice)
                 return TurnResult(action, events, True, level_up_facts=level_up_facts)
             return TurnResult(action, ["Caldus thanks you again for returning the shrine bell."], False, costs_adventure_mana=False)
         if flags.get("bell_quest_accepted"):

@@ -4,13 +4,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-The worn enchanted shortsword is still invisible when Reed asks Caldus about the vault. He already warns that the thief fled toward the Vault of Echoes, that the Bell Warden guards the pit, and that she needs experience before that fight. The same journal entry should end by naming the magic weapon on the shortsword. The route still opens the way it already does. The level gate does not move.
+The vault warning names the worn magic weapon. The route is open. The Warden’s level gate is unchanged.
 
-Proof: extend `frontend/e2e/rogue-spark-imbue.spec.ts`. One path. No new room. No second craft button.
+Next scene: the Vault of Echoes descent still does not treat that sword as part of the chapter. She can travel there because the warning already set `vault_unlocked`. Do not lower the Warden’s tier to reach a fight. If an existing encounter blocks a level-2 rogue, report that blocker.
 
-## After that
-
-The next scene she can enter once `vault_unlocked` is set, where the sword is still not part of the chapter. Do not lower the Warden’s tier to reach it. If an existing encounter blocks a level-2 rogue, report that blocker. Do not edit the tier.
+Proof: extend `frontend/e2e/rogue-spark-imbue.spec.ts`. One path. No new room.
 
 ## Not this line
 
