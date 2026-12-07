@@ -106,6 +106,7 @@ def test_all_e2e_endpoints_hidden_without_opt_in(client, monkeypatch):
         f"/characters/{char_id}/__e2e/bandit-ledger-evidence",
         f"/characters/{char_id}/__e2e/cellar-goblin-combat",
         f"/characters/{char_id}/__e2e/white-shards",
+        f"/characters/{char_id}/__e2e/green-crafted",
     ):
         assert client.post(path, headers=headers).status_code == 404
     after = client.get(f"/characters/{char_id}", headers=headers).json()
@@ -182,6 +183,37 @@ def test_e2e_white_shard_pack_stops_at_five_and_spares_echo(client, monkeypatch)
     assert again.status_code == 200
     assert again.json()["inventory"].count("White shard") == 5
     assert "Echo shard" not in again.json()["inventory"]
+    _clear_settings_cache()
+
+
+def test_e2e_green_crafted_longsword_is_one_row_and_one_green(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/green-crafted"
+    first = client.post(path, headers=headers)
+    assert first.status_code == 200
+    body = first.json()
+    inventory = body["inventory"]
+    assert inventory.count("longsword") == 1
+    assert inventory.count("Green shard") == 1
+    assert "spark residue" not in inventory
+    assert "Echo shard" not in inventory
+    crafted = [
+        entry for entry in body["item_instances"]
+        if str(entry.get("name", "")).casefold() == "longsword" and entry.get("crafted_from_green")
+    ]
+    assert len(crafted) == 1
+    assert not crafted[0].get("enchantment")
+    again = client.post(path, headers=headers)
+    assert again.status_code == 200
+    second = again.json()
+    assert second["inventory"].count("longsword") == 1
+    assert second["inventory"].count("Green shard") == 1
+    assert "Echo shard" not in second["inventory"]
+    assert "spark residue" not in second["inventory"]
     _clear_settings_cache()
 
 

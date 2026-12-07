@@ -1,3 +1,10 @@
+## 2026-12-07 — Imbue spends one green on a green-crafted weapon
+
+- Imbue still needs a weapon fused from five green shards. Spark residue can pay that cost instead of a green shard, but no Chapter One enemy drops it, and it does not enchant ordinary gear. Five greens stay scarce on purpose.
+- The playpass places one green-crafted longsword and one green shard. Holt types "imbue the longsword with magic weapon". The green shard is spent, the journal names the enchantment, and reload keeps it. The Echo shard is not added and is not spent.
+- `446bd52` through `6d6206b` CI are green. `eb8fcb5` was still running when this note was written. Sanctuary stays unmodeled.
+- Proof: `e2e/green-crafted-imbue.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView. `tests/test_e2e_hooks.py`.
+
 ## 2026-12-07 — A level-1 rogue fuses one green shard in the Mini App
 
 - Quill leaves the cellar on the map, searches the market junk, and searches the crypt biers. She takes off her leather armor. The spare dagger, the weapon she is not wearing, that leather, the handaxe, and the spear become five white shards. She types the fuse. The pack shows one green shard, and reload keeps it. The Echo shard is not in the pack.

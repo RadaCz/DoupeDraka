@@ -1961,6 +1961,69 @@ async def e2e_place_five_white_shards(
         return character_api_payload(character)
 
 
+@app.post("/characters/{character_id}/__e2e/green-crafted")
+async def e2e_place_green_crafted_longsword(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Test-only: one green-crafted longsword and one Green shard to pay an imbue.
+
+    The player still types the imbue. This is not a chapter find. It does not
+    grant spark residue, does not touch the Echo shard, and does not supply
+    the five green shards a catalog fuse needs.
+    """
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.equipment import GREEN_SHARD_LABEL, add_carried_item
+
+    label = "longsword"
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        crafted = any(
+            str(entry.get("name", "")).casefold().strip() == label and entry.get("crafted_from_green")
+            for entry in character.item_instances
+        )
+        if not crafted and not any(str(item).casefold().strip() == label for item in character.inventory):
+            add_carried_item(character, label)
+        greens = sum(
+            1 for item in character.inventory if str(item).casefold().strip() == GREEN_SHARD_LABEL.casefold()
+        )
+        if greens == 0:
+            add_carried_item(character, GREEN_SHARD_LABEL)
+        if not any(
+            str(entry.get("name", "")).casefold().strip() == label and entry.get("crafted_from_green")
+            for entry in character.item_instances
+        ):
+            for entry in reversed(character.item_instances):
+                if str(entry.get("name", "")).casefold().strip() != label:
+                    continue
+                if entry.get("crafted_from_green"):
+                    continue
+                entry["crafted_from_green"] = True
+                break
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
 @app.post("/characters/{character_id}/revive")
 async def revive_character(character_id: str, user: User = Depends(get_user_by_token)) -> dict:
     """Recover a fallen hero at the cost of 10% of carried gold (minimum 1)."""

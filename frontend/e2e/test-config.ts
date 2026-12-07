@@ -63,4 +63,6 @@ export const E2E_TELEGRAM_ID = {
   whiteShardFuse: 780_870_001,
   /** Human rogue gathers five spare pieces in Chapter One and fuses one green. Name must stay Quill. */
   rogueFiveWhiteFuse: 780_880_001,
+  /** Controlled green-crafted longsword, then the player types the imbue. Name must stay Holt. */
+  greenCraftedImbue: 780_890_001,
 } as const;

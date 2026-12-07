@@ -78,6 +78,8 @@ const DEDICATED_SPECS = {
   whiteShardFuse: 'e2e/white-shard-fuse.spec.ts',
   /** Human rogue Mini App: five authored spares dismantle and fuse into one green. */
   rogueFiveWhiteFuse: 'e2e/rogue-five-white-fuse.spec.ts',
+  /** Controlled green-crafted longsword, then the player types the imbue. */
+  greenCraftedImbue: 'e2e/green-crafted-imbue.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -142,6 +144,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.rogueDismantleDagger]: 180_000,
   [DEDICATED_SPECS.whiteShardFuse]: 180_000,
   [DEDICATED_SPECS.rogueFiveWhiteFuse]: 300_000,
+  [DEDICATED_SPECS.greenCraftedImbue]: 180_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -214,6 +217,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueDismantleDagger, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.whiteShardFuse, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueFiveWhiteFuse, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.greenCraftedImbue, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],
