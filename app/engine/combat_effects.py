@@ -228,3 +228,42 @@ def try_vault_hazard(
         "hazard_id": definition.source_id,
     }
     return events, facts
+
+
+def has_ability_drain(character: CharacterState) -> bool:
+    drain = getattr(character, "ability_drain", None) or {}
+    return any(int(amount or 0) > 0 for amount in drain.values())
+
+
+def apply_shadow_strength_drain(engine: "GameEngine", character: CharacterState) -> list[str]:
+    """SRD Strength Drain on a shadow hit. The die and the death threshold come from the extract."""
+    from .srd_shadow_drain import shadow_strength_drain
+
+    spec = shadow_strength_drain()
+    rolled = engine.roll(str(spec["strength_dice"]), 0)
+    current = int(character.abilities.get("strength", 10))
+    loss = min(rolled.total, max(0, current))
+    new_score = current - loss
+    character.abilities["strength"] = new_score
+    drain = dict(getattr(character, "ability_drain", None) or {})
+    drain["strength"] = int(drain.get("strength", 0)) + loss
+    character.ability_drain = drain
+    events = [f"Strength Drain: your Strength drops by {loss} (now {new_score})."]
+    if new_score <= int(spec["dies_at_strength"]):
+        events.append("Your Strength is gone — the shadow's touch kills you.")
+        character.hp = 0
+    return events
+
+
+def restore_ability_drain(character: CharacterState) -> list[str]:
+    """Return ability scores reduced by Strength Drain. SRD: a short or long rest ends it."""
+    drain = dict(getattr(character, "ability_drain", None) or {})
+    notes: list[str] = []
+    for ability, amount in drain.items():
+        restored = int(amount or 0)
+        if restored <= 0:
+            continue
+        character.abilities[ability] = int(character.abilities.get(ability, 10)) + restored
+        notes.append(f"Your {ability} returns to {character.abilities[ability]}.")
+    character.ability_drain = {}
+    return notes

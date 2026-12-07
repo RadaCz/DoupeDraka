@@ -84,6 +84,8 @@ class CharacterState:
     run_seed: int | None = None
     # Total turns taken this run (used for seeded leaderboards).
     total_turns: int = 0
+    # SRD ability-score damage (shadow Strength Drain). Added back on a short or long rest.
+    ability_drain: dict[str, int] = field(default_factory=dict)
 
 @dataclass
 class MonsterState:

@@ -1,3 +1,9 @@
+## 2026-12-07 — A shadow hit drains Strength until a rest
+
+- The SRD extract records Strength Drain. A shadow hit still deals 2d6+2, then lowers Strength by 1d4. At Strength 0 the existing defeat wakes you in the Whispering Cellar with 1 HP, and the Strength stays gone. A short rest or a long rest puts it back. A miss does not drain. The hour-later new shadow is not spawned. The swing is still not labeled necrotic.
+- Sanctuary stays unmodeled.
+- Proof: `tests/test_srd_shadow_strength_drain.py`.
+
 ## 2026-12-07 — Guidance, Light, Mage Hand, and Spare the Dying can be cast
 
 - The SRD extract records those four cantrips. A cleric's Guidance adds a d4 to the next skill check, then ends. Light names the 20-foot radius and, because this map has no darkness, gives advantage on the next Perception check. Mage Hand appears within 30 feet and gives advantage on the next Dexterity check instead of moving the pack. Spare the Dying does nothing while you are standing; at 0 hit points it steadies you and does not heal. Sanctuary stays unmodeled. Shield stays off the combat cast list. Mage Hand is on it.

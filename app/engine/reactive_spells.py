@@ -214,6 +214,10 @@ def apply_pending_attack_damage(
         )
     events.extend(concentration_save_after_damage(engine, character, dealt))
     events.extend(end_concentration_if_incapacitated(character))
+    if melee and str(pending.get("monster_key") or getattr(monster, "template_key", "") or "") == "shadow":
+        from .combat_effects import apply_shadow_strength_drain
+
+        events.extend(apply_shadow_strength_drain(engine, character))
     return events, {"damage_rolled": damage.total, "damage_applied": dealt}
 
 

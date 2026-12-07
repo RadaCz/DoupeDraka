@@ -3281,20 +3281,26 @@ class GameEngine:
                 restored = min(character.max_hp - character.hp, max(0, healing.total))
                 if restored <= 0:
                     from .class_features import on_short_rest_class_features
+                    from .combat_effects import has_ability_drain, restore_ability_drain
 
                     feature_notes = on_short_rest_class_features(character)
-                    if feature_notes:
+                    if feature_notes or has_ability_drain(character):
                         mark_short_rest(character)
                         from .concentration import clear_resting_cantrip_benefits
 
                         cantrip_notes = clear_resting_cantrip_benefits(character)
+                        drain_notes = restore_ability_drain(character)
+                        lines = (
+                            ["You finish a short rest. " + " ".join(feature_notes)]
+                            if feature_notes
+                            else ["You finish a short rest."]
+                        )
+                        lines.append(f"Hit die: 1d{hit_die} + Constitution.")
+                        lines.extend(drain_notes)
+                        lines.extend(cantrip_notes)
                         return TurnResult(
                             action,
-                            [
-                                "You finish a short rest. " + " ".join(feature_notes),
-                                f"Hit die: 1d{hit_die} + Constitution.",
-                                *cantrip_notes,
-                            ],
+                            lines,
                             True,
                             costs_adventure_mana=False,
                             rest_facts={"kind": "short", "hp_restored": 0, "hit_die": hit_die},
@@ -3319,6 +3325,9 @@ class GameEngine:
                 ]
                 lines.extend(feature_notes)
                 lines.extend(cantrip_notes)
+                from .combat_effects import restore_ability_drain
+
+                lines.extend(restore_ability_drain(character))
                 return TurnResult(
                     action,
                     lines,
@@ -3347,7 +3356,9 @@ class GameEngine:
                 for level, count in character.max_spell_slots.items()
                 if count > character.spell_slots.get(int(level), 0)
             }
-            if not hp_restored and not slots_restored:
+            from .combat_effects import has_ability_drain, restore_ability_drain
+
+            if not hp_restored and not slots_restored and not has_ability_drain(character):
                 return TurnResult(
                     action,
                     ["You are already at full health and all spell slots are restored."],
@@ -3370,6 +3381,7 @@ class GameEngine:
             ]
             events.extend(on_long_rest_class_features(character))
             events.extend(on_long_rest_spell_state(character))
+            events.extend(restore_ability_drain(character))
             return TurnResult(
                 action,
                 events,

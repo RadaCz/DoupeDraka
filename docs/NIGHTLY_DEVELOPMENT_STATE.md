@@ -24,7 +24,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 - Hybrid combat: **evaluate-only**. Owner cancelled implementation. Do not build hybrid UI or a second combat engine.
 - Single-writer limit is unchanged (section below).
 - UI queue from that night is closed on the branch: corridor crack chips `44b456b`, vault situation overlap `e5d88b7`, enemy plate “final painted art pending” `4c7ee21`. Do not reopen them without a regression. CI on those two tips was still running when this line was written.
-- Next coding lead: Guidance, Light, Mage Hand, and Spare the Dying cast from `data/srd/srd51_utility_cantrips.json`. Light and Mage Hand are solo shortcuts (no darkness, no remote pack). Shadow Strength Drain stays blocked. Sanctuary stays unmodeled. GitHub rate-limited the runs API this pass, so `1f57519` and `daf4a22` are not marked green.
+- Next coding lead: a shadow hit drains Strength by the SRD 1d4 until a short or long rest (`data/srd/srd51_shadow_strength_drain.json`). Strength 0 uses the existing defeat. The hour-later new shadow is not spawned. Sanctuary stays unmodeled. `1f57519` CI is green. `98ebeab` is green. `09b977d` e2e extended failed; `daf4a22` and `3e4d785` were still running when this note was written.
 - Fortnight queue: `docs/NIGHTLY_DEVELOPMENT_LOG.md` section “Prioritized product backlog (next fortnight)”. Journey tip when that queue was written: `5532065`. Bell Warden was not committed.
 
 ## Single-writer limit (owner 2026-12-06)

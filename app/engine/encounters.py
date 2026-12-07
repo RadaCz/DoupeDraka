@@ -80,7 +80,7 @@ MONSTERS = {
     # Nové typy — Phase 1
     # Giant Spider: pomalý ale jedovatý, pavučinová past
     "giant_spider": MonsterTemplate("giant_spider", "Giant spider", 2, 16, 14, 4, "1d6", 2, 100),
-    # SRD 5.1 Shadow: AC 12, HP 16, Strength Drain +4 to hit, 2d6+2 necrotic. Strength loss is unmapped.
+    # SRD 5.1 Shadow: AC 12, HP 16, Strength Drain +4 to hit, 2d6+2 necrotic, plus 1d4 Strength.
     "shadow": MonsterTemplate(
         "shadow", "Shadow", 2, 16, 12, 4, "2d6", 2, 110,
         damage_vulnerabilities=("radiant",),
@@ -130,7 +130,7 @@ SRD_UNMAPPED_MONSTER_TRAITS: dict[str, tuple[str, ...]] = {
         "SRD captain is 65 HP with three attacks and Parry; this chapter uses a reduced captain",
     ),
     "shadow": (
-        "Strength Drain reduces Strength by 1d4 (no ability-drain field); death at Strength 0 can spawn a shadow",
+        "Strength Drain death at 0 does not spawn a new shadow (no hour clock or second creature)",
         "the attack deals necrotic damage; the engine does not track damage type on monster swings",
         "nonmagical weapon resistances, damage immunities, and condition immunities are not applied",
         "Amorphous, Shadow Stealth, Sunlight Weakness",

@@ -1,0 +1,23 @@
+{
+  "source_pdf": "SRD_CC_v5.1.pdf",
+  "source_note": "Creative Commons SRD 5.1 at the repo root. Gitignored (.gitignore: SRD_CC_v5.1.pdf); CI checks the JSON, not the PDF.",
+  "extractor": "scripts/extract_srd51_shadow_strength_drain.py",
+  "pdf_page_index": 344,
+  "quote": "Strength Drain. Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 9 (2d6 + 2) necrotic damage, and the target's Strength score is reduced by 1d4. The target dies if this reduces its Strength to 0. Otherwise, the reduction lasts until the target finishes a short or long rest. If a non-evil humanoid dies from this attack, a new shadow rises from the corpse 1d4 hours later.",
+  "attack_bonus": 4,
+  "reach_ft": 5,
+  "damage_dice": "2d6",
+  "damage_bonus": 2,
+  "damage_type": "necrotic",
+  "average_damage": 9,
+  "strength_dice": "1d4",
+  "dies_at_strength": 0,
+  "ends_on": [
+    "short rest",
+    "long rest"
+  ],
+  "spawn_on_death": {
+    "implemented": false,
+    "note": "A new shadow rises from a non-evil humanoid corpse 1d4 hours later. This game does not spawn it."
+  }
+}
