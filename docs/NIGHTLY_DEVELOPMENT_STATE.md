@@ -7,11 +7,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 | Field | Value |
 |-------|--------|
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | This commit — after the scout, Reed searches. The stones still fall. She frees the captive. That journal entry still pays 30 XP and names the magic weapon in her hand. The scout’s combat card is gone. The Warden’s level gate does not move. Local Playwright on `frontend/e2e/rogue-spark-imbue.spec.ts` passed. **CI on this SHA is not claimed green.** Descent: `e32c1ab`. |
+| **Branch tip** | This commit — the captive is free. Reed surveys the vault. Searching again so soon still reveals nothing new, and that same entry says the magic weapon is still at her side. The Echo shard stays unspent. The Warden’s level gate does not move. Local Playwright on `frontend/e2e/rogue-spark-imbue.spec.ts` passed. **CI on this SHA is not claimed green.** Captive: `bd7b0e2`. Descent: `e32c1ab`. |
 | **Design record** | `9fc7d38` — [`design/GDD.md`](../design/GDD.md). Docs-only. The GDD’s “current state” table was written at `ea9aa3c`. Believe this snapshot for the tip. |
 | **`main`** | `3f02acc` — one authorized fast-forward to the Aid tip. No further agent merge. No Railway deploy from this line. |
 | **Last verified green** | `9756f7a` — CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. Tips after that, including `532e41e`, `8d2fd8b`, `d89f09d`, `fc0bb5a`, `ea9aa3c`, `9fc7d38`, and `c4fbbdb`, are **not** marked green here. |
-| **In progress** | The vault bells need the Echo shard, which this path does not take. The survey still does not treat the sword as part of the vault. Do not lower the Warden’s level gate. Sanctuary stays unstaged. |
+| **In progress** | The vault bells need the Echo shard, which this path does not take. She can walk to the Bell Warden’s Pit, but the fight stays level 3. Do not lower that gate. Sanctuary stays unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. Does not block the next slice. |
 
@@ -29,4 +29,4 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 Item 1 of the GDD order (inventory crafting interactions the player can finish) is on the branch: dismantle, one green, pack imbue of a worn mundane weapon.
 
-Item 2 (that craft still true later) is in progress. The sword is named through the vault warning (`4d9a33a`), the first descent (`e32c1ab`), and freeing the captive (this commit). The scout’s combat card closes before the search. Next is the vault survey. The Echo shard stays off this path. The Warden fight stays a level-3 gate.
+Item 2 (that craft still true later) is in progress. The sword is named through the vault warning (`4d9a33a`), the first descent (`e32c1ab`), freeing the captive (`bd7b0e2`), and the vault survey (this commit). The Echo shard stays off this path. Next, the pit arrival she can already walk to still does not name the sword. The Warden fight stays a level-3 gate.

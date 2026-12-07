@@ -248,6 +248,21 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
       `Zbraň, kterou jsi vyrobil a stále neseš, je pořád v ruce vedle vězně: ${displayInventoryLabel(weapon, 'cs')}.`,
   ],
   [
+    /^On this survey, the magic weapon still resting on your (.+) is still at your side\.$/i,
+    (weapon) =>
+      `Při tomhle průzkumu je magická zbraň, kterou stále neseš, pořád po tvém boku: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
+    /^On this survey, the enchantment still resting on your (.+) is still at your side\.$/i,
+    (weapon) =>
+      `Při tomhle průzkumu je očarování, které stále neseš, pořád po tvém boku: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
+    /^On this survey, the weapon you crafted still at your side, your (.+), is still with you\.$/i,
+    (weapon) =>
+      `Při tomhle průzkumu je zbraň, kterou jsi vyrobil a stále neseš, pořád s tebou: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
     BELL_WARDEN_LEVEL_BLOCK,
     (_name, current, needed) =>
       `${displayCreature('Bell Warden', 'cs')} je na tvoji současnou zkušenost příliš nebezpečný (jsi úroveň ${current}; dosáhni alespoň úrovně ${needed} vítěznými souboji a průzkumem, než zaútočíš).`,

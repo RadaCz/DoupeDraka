@@ -316,7 +316,7 @@ export function CombatMoment({
     const line = (beat?.result ?? '')
       .split('\n')
       .map(row => row.trim())
-      .find(row => /catches the bell-light\.$/i.test(row));
+      .find(row => /catches the bell-light\.$|on this survey,/i.test(row));
     return line ? presentEngineEventLine(line, locale) : '';
   }, [beat?.result, locale]);
 

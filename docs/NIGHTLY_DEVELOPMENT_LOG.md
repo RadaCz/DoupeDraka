@@ -1,3 +1,8 @@
+## 2026-12-07 — The vault survey still sees the sword
+
+- The captive is free. Reed surveys the Vault of Echoes. The fight just ended, so searching again so soon still reveals nothing new. That same journal entry says the magic weapon is still at her side. She does not spend the Echo shard. The scout’s combat card stays down. The Warden’s level gate does not move.
+- Proof: `frontend/e2e/rogue-spark-imbue.spec.ts` (local Playwright, 1 passed). Reload keeps the vault, the mercy, and Attack bonus +1. Playwright ≠ Telegram WebView. CI on this commit is not claimed green. Last verified green remains `9756f7a`.
+
 ## 2026-12-07 — The captive still sees the sword
 
 - The scout is down. Reed searches the vault. The stones still fall on the same Dexterity save. She frees the chained scribe. The chains still give way, she still gains 30 XP, and the Warden still cannot use a reaction in round one. That journal entry says the magic weapon is still in her hand beside the captive. The scout’s combat card is not still up.

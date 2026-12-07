@@ -2402,6 +2402,17 @@ class GameEngine:
         return resolve_main_quest_step(character, action, step, self._level_up)
 
     def _explore(self, character: CharacterState, action: str) -> tuple[TurnResult, MonsterState | None]:
+        def _append_vault_survey_craft(hero: CharacterState, lines: list[str]) -> None:
+            if hero.location != "The Vault of Echoes":
+                return
+            if not hero.quest_flags.get("vault_falling_stones_triggered"):
+                return
+            from .equipment import vault_survey_names_worn_craft
+
+            notice = vault_survey_names_worn_craft(hero)
+            if notice:
+                lines.append(notice)
+
         from .crypt_relic import try_crypt_relic_action
 
         crypt = try_crypt_relic_action(self, character, action, self._level_up)
@@ -2423,11 +2434,13 @@ class GameEngine:
             from .combat_continuity import tick_exploration_cooldown
 
             tick_exploration_cooldown(character)
+            pause_lines = [
+                "You pause to watch and listen. Searching again so soon reveals nothing new."
+            ]
+            _append_vault_survey_craft(character, pause_lines)
             return TurnResult(
                 action,
-                [
-                    "You pause to watch and listen. Searching again so soon reveals nothing new."
-                ],
+                pause_lines,
                 True,
             ), None
 
@@ -2489,6 +2502,7 @@ class GameEngine:
             )
             if spook_line:
                 encounter_lines.append(spook_line)
+            _append_vault_survey_craft(character, encounter_lines)
             return TurnResult(
                 action,
                 encounter_lines,
@@ -2518,6 +2532,7 @@ class GameEngine:
             events.append(pending_choice)
             state_changed = True
         self._regenerate_mana(character)
+        _append_vault_survey_craft(character, events)
         return TurnResult(
             action,
             events,

@@ -5,7 +5,7 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | `c4fbbdb` — bell returned; Caldus still names the magic weapon on the shortsword; vault stays locked. CI **not** claimed green. |
+| **Agent tip** | This commit — the vault survey still reveals nothing new, and that entry names the magic weapon. Echo shard unspent. Warden gate unchanged. CI **not** claimed green. Moving detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | `9fc7d38` — `design/GDD.md` |
 | **`main`** | `3f02acc` (Aid fast-forward). No further agent merge. |
 | **Last verified green** | `9756f7a` — [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. Later tips are unverified here. |

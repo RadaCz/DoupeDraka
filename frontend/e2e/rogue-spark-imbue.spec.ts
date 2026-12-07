@@ -20,7 +20,9 @@
  * the bell-light. She finishes that scout, searches, and the stones still fall.
  * She frees the chained captive. That entry still pays the same 30 XP, and
  * it says the magic weapon is still in her hand beside the captive. The
- * scout's combat card is gone. The Warden's level gate is unchanged.
+ * scout's combat card is gone. She surveys the vault. That entry says the
+ * magic weapon is still at her side. The Echo shard stays unspent. The
+ * Warden's level gate is unchanged.
  * Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
@@ -398,6 +400,28 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.vault_falling_stones_triggered).toBe(true);
   expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(state.location).toBe('The Vault of Echoes');
+  expect(state.location).not.toBe("The Bell Warden's Pit");
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+
+  await submitAdventureAction(page, 'search The Vault of Echoes');
+  state = await fetchCharacterState(request, token, characterId!);
+  if (state.in_combat) {
+    const surveyCard = page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i });
+    await expect(surveyCard).toContainText(/on this survey/i);
+    await expect(surveyCard).toContainText(/magic weapon still resting on your shortsword/i);
+    await expect(surveyCard).not.toContainText(/Underground River|Podzemní řeka/i);
+    await resolveOpenCombatViaUi(page, request, token, characterId!);
+    await dismissTurnMomentIfPresent(page);
+  } else {
+    const survey = journal.locator('article').filter({ hasText: /on this survey/i }).last();
+    await expect(survey).toContainText(/reveals nothing new/i);
+    await expect(survey).toContainText(/magic weapon still resting on your shortsword/i);
+    await expect(survey).toContainText(/still at your side/i);
+    await expect(combatCard).toBeHidden();
+  }
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(countItem(state.inventory, 'Echo shard')).toBe(0);
   expect(state.location).toBe('The Vault of Echoes');
   expect(state.location).not.toBe("The Bell Warden's Pit");
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');

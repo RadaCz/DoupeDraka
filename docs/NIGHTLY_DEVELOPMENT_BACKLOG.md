@@ -4,9 +4,9 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Freeing the captive names the worn magic weapon. The stones and the 30 XP are unchanged. The scout’s combat card is gone.
+The vault survey names the worn magic weapon. Searching again so soon still reveals nothing new. The Echo shard stays unspent.
 
-Next scene: the vault survey still does not treat that sword as part of the chapter. The bells need the Echo shard, which this path does not take. Do not lower the Warden’s tier.
+Next scene: the pit she can already walk to still does not treat that sword as part of the chapter. The Warden fight stays level 3. Do not lower that tier. The bells need the Echo shard, which this path does not take.
 
 Proof: extend `frontend/e2e/rogue-spark-imbue.spec.ts`. One path. No new room.
 
