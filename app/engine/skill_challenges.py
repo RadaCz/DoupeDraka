@@ -29,6 +29,8 @@ def _fold(action: str) -> str:
 
 
 def _stealth_challenge_action(folded: str) -> bool:
+    if folded == "sneak past the bandit sentries":
+        return True
     if not any(
         token in folded
         for token in (
@@ -52,6 +54,13 @@ def _stealth_challenge_action(folded: str) -> bool:
 
 
 def _social_challenge_action(folded: str) -> tuple[str, bool]:
+    # Canonical Open Intent normalizations (skill fidelity).
+    if folded == "intimidate the bandit captain":
+        return "Intimidation", True
+    if folded == "persuade the bandit captain":
+        return "Persuasion", True
+    if folded == "bluff the bandit captain":
+        return "Deception", True
     if not any(
         token in folded
         for token in (
@@ -73,10 +82,10 @@ def _social_challenge_action(folded: str) -> tuple[str, bool]:
         )
     ):
         return "", False
-    if any(token in folded for token in ("bluff", "lie", "deceiv", "oklam", "lž", "zlh")):
-        return "Deception", True
     if any(token in folded for token in ("intimid", "threaten", "zastraš", "zastras")):
         return "Intimidation", True
+    if any(token in folded for token in ("bluff", "lie", "deceiv", "oklam", "lž", "zlh")):
+        return "Deception", True
     return "Persuasion", True
 
 

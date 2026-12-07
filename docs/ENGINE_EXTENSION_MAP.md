@@ -73,16 +73,16 @@ Today you still need:
 
 You should **not** need a second combat engine or a parallel rest system if you register restore + effect through shared contracts.
 
-## Smallest shared interfaces to grow next (Cleric-facing)
+## Smallest shared interfaces to grow next
 
 1. **Feature resources** — done for short-rest exhaustibles (`feature_resources.py`).
-2. **Capability discovery** — ScenePackage / DM context should surface engine facts (Channel ready, Darkvision ft, prepared spells) without inventing verbs. `public_class_feature_summary` + `race_feature_facts` exist; director does not yet consume them for capability gating.
-3. **Effect source + duration** — conditions already carry source/round; concentration is separate. Unify only when Cleric duration spells force it.
-4. **Do not rewrite** working Fighter/Rogue/Wizard cast and combat paths for cleanliness.
+2. **Capability discovery** — ScenePackage `capabilities` now includes skills/expertise/level/class plus class/race features and spell lists. Bandit Open Intent + `validator.validate_proposal` consume them for social-skill preference and class-power honesty (reject spent/unavailable Channel, Action Surge, Second Wind, Arcane Recovery). Do not invent verbs from the snapshot.
+3. **Effect source + duration** — conditions already carry source/round; concentration is separate. Unify only when a playable duration spell forces it.
+4. **Do not rewrite** working Fighter/Rogue/Wizard/Cleric cast and combat paths for cleanliness.
 
 ## DM integration
 
-`build_scene_package` now includes a read-only `capabilities` block (`class_features`, `race_features`, prepared/known spells, exhaustible resource catalog). Combat UI still gates class powers from character payload fields. Open Intent must keep mapping to existing resolvers only — capabilities inform honesty, they do not invent verbs.
+`build_scene_package` includes a read-only `capabilities` block (`class_features`, `race_features`, `skill_proficiencies`, `expertise_skills`, prepared/known spells, exhaustible resource catalog, level/class/race/`in_combat`). Combat UI still gates class powers from character payload fields. Open Intent maps free text onto existing resolvers only — at Bandit Camp, social phrasing preserves Persuasion / Deception / Intimidation into `skill_challenges.try_skill_challenge` (not a forced Bluff rename). Capabilities inform honesty; they do not grant mechanical rights.
 
 ## What not to touch now
 
@@ -93,10 +93,12 @@ You should **not** need a second combat engine or a parallel rest system if you 
 - Sanctuary dirty tree (leave unstaged)
 - Lowering vault / Bell Warden gates
 
-## Cleric Vertical Finish will exercise
+## Phase 2 Vertical Finish (shipped)
 
-- Channel Divinity Turn Undead (existing `use_turn_undead` + undead templates including shadow)
-- Sacred Flame cantrip floor (existing spell + vulnerability chip)
-- Short/long rest restore via `feature_resources` (Channel)
-- Primary Mini App journey → `chapter_one_complete` + reload (parity with Fighter)
-- Persistence of `channel_divinity_available` / prepared kit / chapter flags
+- Fighter / Cleric / Wizard primaries on the Chapter One spine (`fighter-dueling-finish`, `cleric-channel-finish`, `wizard-cantrip-finish`).
+
+## Phase 3A Bandit Open Intent (this stage)
+
+- Free-text stealth / persuade / intimidate / bluff at existing Bandit Camp → engine skill challenge → `bandit_shrine_evidence` (+ ledger) → Caldus `vault_briefed_bandits` → reload.
+- Shared path: `bandit_open_intent` → ScenePackage interactions → `validator` (capabilities) → `skill_challenges` → campaign facts / quest flags.
+- Primary Mini App proof: `phase3a-bandit-open-intent.spec.ts` (Liora). No second resolver; no new location.

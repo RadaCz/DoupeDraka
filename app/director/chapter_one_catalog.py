@@ -673,12 +673,14 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.bluff_captain",
-                    label="Bluff the captain",
+                    label="Talk past the captain",
                     category="talk",
+                    # Default chip stays bluff; Open Intent may normalize to persuade/intimidate.
                     suggested_action_text="bluff the bandit captain",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "skill_challenges.try_skill_challenge"},
                     requires_roll=True,
+                    outcomes_summary="Persuade, bluff, or intimidate — engine rolls the skill you attempt.",
                 )
             )
         # Fail-forward combat must lead the chip row — moral beats stay available but secondary.

@@ -118,4 +118,10 @@ export const E2E_TELEGRAM_ID = {
    * Name must stay Aldric.
    */
   wizardCantripFinish: 781_080_001,
+  /**
+   * Phase 3A Bandit Open Intent primary. Halfling rogue Liora:
+   * free-text camp approaches → evidence → Caldus vault_briefed → reload.
+   * Name must stay Liora.
+   */
+  phase3aBanditOpenIntent: 781_090_001,
 } as const;

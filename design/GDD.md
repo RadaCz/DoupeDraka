@@ -146,12 +146,12 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 
 | | |
 |---|---|
-| **Mode** | **Complete Player Experience** — Phase 1 Stages A–C closed. **Phase 2 Class Identity** Fighter + Cleric + Wizard Vertical Finish shipped (local). Human playtest runs in parallel; it does not block coding. |
+| **Mode** | **Complete Player Experience** — Phase 1 Stages A–C closed. Phase 2 Class Identity shipped. **Phase 3A Generalized Open Intent** active (Bandit free-text → engine consequence → reload). Human playtest runs in parallel; it does not block coding. |
 | **Branch** | `agent/nightly-development`. Tip and CI honesty live in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) — believe that file and `git log` over any SHA frozen here. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No production deploy from an agent run. |
 | **Last green this file will claim** | Do not claim green here. STATE records the last verified Actions SHA. |
 | **What the player can newly trust** | Rogue primary: craft → Magic Weapon → captive → Warden → `chapter_one_complete` (`rogue-spark-imbue.spec.ts`). Fighter: Dueling + Second Wind + Action Surge (`fighter-dueling-finish.spec.ts`). Cleric: Channel Turn Undead + Sacred Flame (`cleric-channel-finish.spec.ts`). Wizard: Fire Bolt cantrip floor (`wizard-cantrip-finish.spec.ts`). |
-| **Honest remaining gap** | Automated journey ≠ fun. WebView/Railway uncertified. Human playtest still required for foundation sign-off. Phase 2 class primaries are coded; quality/playtest remain. |
+| **Honest remaining gap** | Automated journey ≠ fun. WebView/Railway uncertified. Human playtest still required for foundation sign-off. Phase 3A proves one multi-approach free-text situation; living-world depth beyond Bandit Camp remains. |
 | **Uncommitted** | Sanctuary and related spell WIP stay dirty and unstaged. Do not stage Sanctuary to “clean the tree.” |
 
 ---
@@ -240,12 +240,13 @@ Blue shards, NFTs, extra equipment slots, and durability are written as later la
 1. ~~**Phase 1 Stage A — Unify the Rogue journey.**~~ Done in code: primary e2e through `chapter_one_complete`.
 2. ~~**Phase 1 Stage B — Consequences.**~~ Done in code: captive mercy + craft are mechanical on that path (reaction deny + weapon +1 + Caldus report).
 3. ~~**Phase 1 Stage C — Finish and resume.**~~ Done in code: mid/end reload asserts; STATE/GDD tip honesty.
-4. **Phase 2 — Class Identity** (active; owner-authorized in parallel with playtest): Fighter + Cleric + Wizard Vertical Finish shipped on the same chapter.
-5. **Human playtest** (2–3 non-devs, unguided) — parallel quality gate; required before calling the product foundation done; does **not** block Phase 2 coding.
-6. **Phases 3–5 (after Phase 2):** living world / Open Intent depth → combat readability → fantasy presentation on the finished path.
-7. Humans confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
+4. **Phase 2 — Class Identity** (shipped): Fighter + Cleric + Wizard Vertical Finish on the same chapter.
+5. **Phase 3A — Generalized Open Intent** (active): player acts in their own words at an existing situation; engine rolls and persists consequences; DM respects real capabilities. First proof: Bandit Camp free-text → evidence → Caldus.
+6. **Human playtest** (2–3 non-devs, unguided) — parallel quality gate; required before calling the product foundation done; does **not** block Phase 3A coding.
+7. **Phases 3B–5:** further living-world / Open Intent depth on existing rooms → combat readability → fantasy presentation on the finished path.
+8. Humans confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
 
-Stop only for a blocker that cannot be walked around. Do not idle for playtest notes before building the next class stage.
+Stop only for a blocker that cannot be walked around. Do not idle for playtest notes before building the next Open Intent stage.
 
 ---
 
@@ -293,6 +294,6 @@ The answer already chosen: a place on screen, free text that hits an engine, chi
 
 1. Read this file in full before any other step. Skipping it is a process failure. Then the two chapter briefs, then STATE. If STATE’s tip is older than `git log`, believe git.
 2. Stay on `agent/nightly-development`. One writer. No `main`.
-3. Active work = stage named in STATE (Phase 2 Class Identity after A–C; playtest parallel). State the five gates. Connect existing systems — do not invent architecture. Commit a coherent product stage (or CI repair). Push. Start the next stage.
+3. Active work = stage named in STATE (Phase 3A Open Intent after Phase 2; playtest parallel). State the five gates. Connect existing systems — do not invent architecture. Commit a coherent product stage (or CI repair). Push. Start the next stage.
 4. Leave Sanctuary unstaged. Leave the gates alone. Leave the Echo shard alone.
 5. When the scene changes, close the previous combat card, journal beat, and intro before showing the new one. A test must fail if that old DOM or state is still visible.

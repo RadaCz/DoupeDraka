@@ -6,13 +6,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 Stages A–C closed at `d7339e7`. **Phase 2 Class Identity** — Fighter + Cleric + Wizard Vertical Finish shipped (local proof). Human playtest (2–3 non-devs) runs **in parallel**; it is a quality gate, not a coding blocker. |
+| **Mode** | **Complete Player Experience**. Phase 1 Stages A–C closed at `d7339e7`. Phase 2 Class Identity (Fighter/Cleric/Wizard) shipped. **Phase 3A Generalized Open Intent** — Bandit Camp free-text skill fidelity + capabilities validation + Caldus consequence (local proof). Human playtest (2–3 non-devs) runs **in parallel**; it is a quality gate, not a coding blocker. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | This commit — Phase 2 Wizard Vertical Finish: Fire Bolt cantrip floor on Ch1 spine to `chapter_one_complete` (`wizard-cantrip-finish.spec.ts`). Cleric (`d9dd5fa`) and Fighter (`61dea4d`+`ebc1d5b`) precede. Architecture map [`docs/ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md). Local Playwright passed. **CI on this new SHA is not claimed green.** Last verified green remains `ebc1d5b` until CI says otherwise. Sanctuary stays unstaged. |
-| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed; Phase 2 authorized in parallel with playtest. |
+| **Branch tip** | This commit — Phase 3A: natural Bandit Camp text maps to Persuasion/Stealth/Intimidation via existing `skill_challenges`; ScenePackage `capabilities` used in validation; evidence → `vault_briefed_bandits` survives reload (`phase3a-bandit-open-intent.spec.ts`). Architecture map [`docs/ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md). **CI on this new SHA is not claimed green.** Sanctuary stays unstaged. |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed; Phase 2 shipped; Phase 3A active. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `ebc1d5b` — CI [#47844352224](https://github.com/RadaCz/DoupeDraka/actions/runs/47844352224) on `agent/nightly-development` (10/10). Do not copy this green mark onto later SHAs. |
-| **In progress** | Phase 2 class-identity primaries complete locally. Next product stage per STATE/GDD after Wizard (playtest parallel; Sanctuary unstaged). |
+| **Last verified green** | Tip `4b33087` — verify Actions before copying green onto later SHAs. Do not claim this Phase 3A SHA green until CI finishes. |
+| **In progress** | Phase 3A Bandit free-text → consequence shipped locally. Next: deepen Open Intent / living-world consequences on the same chapter (no new rooms). Sanctuary unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
@@ -30,6 +30,8 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 **Phase 1 Stages A–C (coded, closed):** one primary path in `frontend/e2e/rogue-spark-imbue.spec.ts` — create Rogue → gameplay craft → combat +1 → spine → free captive → Warden → `chapter_one_complete` → Caldus report → reload. Supporting specs (`chapter-one-complete-ui`, Alpha) stay.
 
-**Phase 2:** Fighter (`fighter-dueling-finish.spec.ts`, CI green on `ebc1d5b`), Cleric (`cleric-channel-finish.spec.ts`), Wizard (`wizard-cantrip-finish.spec.ts`) Vertical Finish **shipped** on the Chapter One spine.
+**Phase 2 (shipped):** Fighter (`fighter-dueling-finish.spec.ts`), Cleric (`cleric-channel-finish.spec.ts`), Wizard (`wizard-cantrip-finish.spec.ts`) Vertical Finish on the Chapter One spine.
+
+**Phase 3A (this tip):** Bandit Camp multi-approach free text → engine skill challenge → `bandit_shrine_evidence` → Caldus `vault_briefed_bandits` → reload (`phase3a-bandit-open-intent.spec.ts`). Capabilities snapshot consulted in proposal validation.
 
 **Playtest (parallel):** 2–3 non-devs, unguided. Notes feed clarity/difficulty/fun fixes. WebView/Railway remain the invite gate.

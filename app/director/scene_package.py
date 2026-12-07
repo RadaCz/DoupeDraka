@@ -46,11 +46,14 @@ def _character_capabilities(character: CharacterState) -> dict:
         "class_features": public_class_feature_summary(character),
         "race_features": race_feature_facts(character),
         "exhaustible_feature_resources": feature_resource_catalog(),
+        "skill_proficiencies": list(character.skill_proficiencies or []),
+        "expertise_skills": list(character.expertise_skills or []),
         "prepared_spells": list(character.prepared_spells or []),
         "known_spells": list(character.known_spells or []),
         "level": int(character.level or 1),
         "character_class": character.character_class,
         "race": character.race,
+        "in_combat": bool(character.in_combat),
     }
 
 
