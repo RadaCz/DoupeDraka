@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Generalized Open Intent accepted. **Active: Alternate Chapter One playthrough** — help wounded bandit + abandon captive (distinct from refuse/free primary) through `chapter_one_complete` + Caldus path echoes + reload. No new rooms. Human playtest runs **in parallel**. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `b83b319` — Phase 3A tip honesty on green `c18db15`. Alternate path slice in progress (helpers + `chapter-one-alternate-path.spec.ts`). Sanctuary stays unstaged. |
+| **Branch tip** | `1290f39` — Alternate Ch1 playthrough (help bandit + abandon captive) through chapter end + Caldus echoes + reload. Local e2e green; CI pending. Sanctuary stays unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; finish a real alternate Ch1 playthrough before expanding the world. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `c18db15` — [CI #47871887013](https://github.com/RadaCz/DoupeDraka/actions/runs/47871887013) (10/10, including critical + regression). |
-| **In progress** | Alternate Ch1 vertical slice: altar take → potion → help bandit → runner cache → abandon captive → Warden → Caldus mercy+guilt report → reload. Do not lead with Market/Nib Phase 3B or new locations. Sanctuary unstaged. |
+| **Last verified green** | `c18db15` — [CI #47871887013](https://github.com/RadaCz/DoupeDraka/actions/runs/47871887013) (10/10). Tip `1290f39` local alternate-path e2e PASS; Actions not yet claimed. |
+| **In progress** | Alternate Ch1 spine shipped locally (`chapter-one-alternate-path.spec.ts`). Next: deepen that replay feel on existing consequences if CI green, or repair this slice. No Market/Nib Phase 3B lead. No new locations. Sanctuary unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
@@ -34,6 +34,6 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 **Phase 3A (accepted on `c18db15`):** Bandit Camp multi-approach free text → authoritative skill check → evidence → visible Caldus reaction → reload. Class features passthrough to GameEngine (Second Wind mid-fight). Critical `chapter-one-complete-ui` green.
 
-**Active — Alternate Chapter One playthrough:** Second finishable spine on existing consequences (help bandit + abandon captive vs primary refuse/free). Proof: `frontend/e2e/chapter-one-alternate-path.spec.ts`. Goal: one chapter, different decisions, different Caldus ending — not more test-only paths. Expand the world only after this alternate finish is real.
+**Active — Alternate Chapter One playthrough (`1290f39`):** Second finishable spine on existing consequences (help bandit + abandon captive vs primary refuse/free). Proof: `frontend/e2e/chapter-one-alternate-path.spec.ts` (local PASS). Goal: one chapter, different decisions, different Caldus ending — not more test-only paths. Expand the world only after CI accepts this alternate finish.
 
 **Playtest (parallel):** 2–3 non-devs, unguided. Notes feed clarity/difficulty/fun fixes. WebView/Railway remain the invite gate.
