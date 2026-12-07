@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. **Active: Alternate Chapter One playthrough** — help wounded + abandon captive (vs refuse/free primary) through chapter end with mechanical teeth and distinct Caldus ending. No new rooms. Human playtest parallel. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `0be3172` — Alternate Ch1: altar greed → crypt budget → mercy → green-hand leverage → evidence → abandon guilt tremor → Warden → Caldus → reload. Local e2e PASS. CI pending on tip / prior product SHAs. Sanctuary unstaged. |
-| **Design record** | [`design/GDD.md`](../design/GDD.md) — finish a real alternate Ch1 playthrough before expanding the world. |
+| **Branch tip** | `8154993` — Alternate Ch1 accepted (CI repair for guilt-tremor test order). Sanctuary unstaged. |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — alternate Ch1 playthrough before expanding the world. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `c18db15` — [CI #47871887013](https://github.com/RadaCz/DoupeDraka/actions/runs/47871887013) (10/10). Tip `0be3172` local alternate-path e2e PASS; Actions not yet claimed for this tip. |
-| **In progress** | Alternate spine shipped locally. Wait for CI acceptance before expanding the world. Sanctuary unstaged. |
+| **Last verified green** | `8154993` — [CI #47888057622](https://github.com/RadaCz/DoupeDraka/actions/runs/47888057622) (success). Alternate path product on `0be3172` + guilt tremor + CI test align. |
+| **In progress** | Alternate Ch1 accepted. Next: deepen replay feel on the existing chapter (not Market/Nib Phase 3B lead, no new rooms), or combat readability — not more checkbox paths. Sanctuary unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
@@ -34,12 +34,12 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 **Phase 3A (accepted on `c18db15`):** Bandit Camp multi-approach free text → authoritative skill check → evidence → visible Caldus reaction → reload. Class features passthrough to GameEngine (Second Wind mid-fight). Critical `chapter-one-complete-ui` green.
 
-**Active — Alternate Chapter One playthrough (`0be3172`):** Second finishable spine vs primary refuse/free. Proof: `frontend/e2e/chapter-one-alternate-path.spec.ts` (local PASS).
+**Alternate Chapter One playthrough (accepted on `8154993`):** Second finishable spine vs primary refuse/free. Proof: `frontend/e2e/chapter-one-alternate-path.spec.ts`.
 
-- Mercy is leverage: help wounded → runner green-hand → softer captain talk (`bandit_social_challenge_done` with lore).
-- Abandon has teeth: post-choice guilt tremor (`vault_guilt_stones_triggered`, DC +2) — the old DC+2 promise could never land on the first stones.
+- Mercy is leverage: help wounded → runner green-hand → softer captain talk.
+- Abandon has teeth: post-choice guilt tremor (`vault_guilt_stones_triggered`, DC +2).
 - Caldus report names mercy, empty altar bowl, and prisoner guilt; reload keeps the residue.
 
-Expand the world only after CI accepts this alternate finish. Not more checkbox paths.
+World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
 
 **Playtest (parallel):** 2–3 non-devs, unguided. Notes feed clarity/difficulty/fun fixes. WebView/Railway remain the invite gate.

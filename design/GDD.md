@@ -146,7 +146,7 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 
 | | |
 |---|---|
-| **Mode** | **Complete Player Experience** — Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. **Active: alternate Chapter One playthrough** (help bandit + abandon captive → distinct Caldus ending) before expanding the world. Human playtest runs in parallel; it does not block coding. |
+| **Mode** | **Complete Player Experience** — Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. **Alternate Chapter One playthrough accepted** (help bandit + abandon captive → distinct Caldus ending). Expand the world only with real adventure depth on the existing map — not Market/Nib as the lead. Human playtest runs in parallel. |
 | **Branch** | `agent/nightly-development`. Tip and CI honesty live in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) — believe that file and `git log` over any SHA frozen here. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No production deploy from an agent run. |
 | **Last green this file will claim** | Do not claim green here. STATE records the last verified Actions SHA. |
@@ -242,7 +242,7 @@ Blue shards, NFTs, extra equipment slots, and durability are written as later la
 3. ~~**Phase 1 Stage C — Finish and resume.**~~ Done in code: mid/end reload asserts; STATE/GDD tip honesty.
 4. **Phase 2 — Class Identity** (shipped): Fighter + Cleric + Wizard Vertical Finish on the same chapter.
 5. ~~**Phase 3A — Generalized Open Intent**~~ Accepted: Bandit Camp free-text → evidence → Caldus.
-6. **Alternate Chapter One playthrough** (active): finish a second real path on existing moral forks (help wounded + abandon captive vs refuse/free) through chapter end with distinct Caldus echoes and reload — before new rooms or Market Phase 3B.
+6. ~~**Alternate Chapter One playthrough**~~ Accepted: help wounded + abandon captive vs refuse/free through chapter end with mechanical teeth and distinct Caldus echoes (`chapter-one-alternate-path.spec.ts`).
 7. **Human playtest** (2–3 non-devs, unguided) — parallel quality gate; required before calling the product foundation done; does **not** block alternate-path coding.
 8. **Then** further living-world / Open Intent depth on existing rooms → combat readability → fantasy presentation.
 9. Humans confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
