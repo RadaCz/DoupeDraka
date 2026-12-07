@@ -150,6 +150,37 @@ def test_decline_reaction_intent_parsed():
     assert parse_action_intent("decline reaction").kind == DECLINE_REACTION
 
 
+def test_put_away_shortsword_sheathes_instead_of_narrating():
+    import asyncio
+
+    from app.director.interpret import interpret_player_text
+    from app.engine.equipment import equipped_weapon
+    from app.settings import Settings
+
+    game = GameEngine()
+    hero = game.create_character(1, "Tess", "human", "rogue")
+    assert equipped_weapon(hero).key == "shortsword"
+
+    async def interpret(phrase: str):
+        return await interpret_player_text(
+            phrase,
+            hero,
+            narration_tier="lite",
+            settings=Settings(),
+            language="en",
+        )
+
+    for phrase in ("put away the shortsword", "holster the shortsword"):
+        result = asyncio.run(interpret(phrase))
+        assert result.kind != "narrative", phrase
+
+    sheathed, _ = game.resolve_action(hero, "put away the shortsword", None)
+    assert sheathed.state_changed
+    assert "sheathe" in sheathed.events[0].casefold()
+    assert equipped_weapon(hero).key == "unarmed"
+    assert hero.quest_flags.get("weapon_sheathed") is True
+
+
 def test_sheathe_weapon_leaves_hands_empty_until_drawn():
     game = GameEngine()
     hero = game.create_character(1, "Pell", "human", "rogue")

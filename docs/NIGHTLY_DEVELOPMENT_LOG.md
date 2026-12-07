@@ -1,3 +1,11 @@
+## 2026-12-07 — Put away the shortsword sheathes it
+
+- "Put away the shortsword" and "holster the shortsword" came back as narrative. Sheathing already worked for "sheathe" and "take off". Those two phrases now use the same unequip.
+- Tess is a human rogue. She types "put away the shortsword". The journal says she sheathes it. Reload keeps her hands empty.
+- A real defeat still wakes the hero at 1 HP and leaves combat. Holding a turn at 0 HP so Spare the Dying can stabilize is a larger rules change, so it was not this slice.
+- `c3f37ed` and `d711848` were still running when this note was written. No job had failed. `10edce7` is green. Sanctuary stays unmodeled.
+- Proof: `tests/test_sprint34_inventory_gameplay.py` and `e2e/rogue-put-away-shortsword.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Spare the Dying names its result
 
 - Spare the Dying was resolving, then the combat beat said the facts were unavailable. At 0 HP the turn outcome now says she is stable and does not regain hit points. While she is standing it says nothing changes.

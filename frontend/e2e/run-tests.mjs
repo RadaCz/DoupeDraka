@@ -92,6 +92,8 @@ const DEDICATED_SPECS = {
   wizardMageArmor: 'e2e/wizard-mage-armor.spec.ts',
   /** Human rogue: sheathe the worn shortsword, reload, then draw it again. */
   rogueSheathe: 'e2e/rogue-sheathe-shortsword.spec.ts',
+  /** Human rogue: "put away the shortsword" sheathes instead of narrating. */
+  roguePutAway: 'e2e/rogue-put-away-shortsword.spec.ts',
   /** Human rogue: sheathe the worn shortsword from the pack card, then reload. */
   rogueSheathePack: 'e2e/rogue-sheathe-from-pack.spec.ts',
   /** Human rogue: sheathe, then the cellar swing names the unarmed strike. */
@@ -173,6 +175,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.clericBless]: 240_000,
   [DEDICATED_SPECS.wizardMageArmor]: 240_000,
   [DEDICATED_SPECS.rogueSheathe]: 180_000,
+  [DEDICATED_SPECS.roguePutAway]: 180_000,
   [DEDICATED_SPECS.rogueSheathePack]: 180_000,
   [DEDICATED_SPECS.rogueUnarmed]: 240_000,
   [DEDICATED_SPECS.clericCureWounds]: 240_000,
@@ -257,6 +260,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.clericBless, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.wizardMageArmor, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueSheathe, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.roguePutAway, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueSheathePack, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueUnarmed, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.clericCureWounds, '--retries=0'],

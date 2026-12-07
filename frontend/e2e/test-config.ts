@@ -81,6 +81,8 @@ export const E2E_TELEGRAM_ID = {
   wizardMageArmor: 780_940_001,
   /** Human rogue who sheathes the worn shortsword, then draws it again. Name must stay Pell. */
   rogueSheathe: 780_950_001,
+  /** Human rogue who puts away the worn shortsword. Name must stay Tess. */
+  roguePutAway: 781_030_001,
   /** Human rogue who sheathes the shortsword from the pack card. Name must stay Wren. */
   rogueSheathePack: 780_960_001,
   /** Human rogue who swings after sheathing. Name must stay Kitt. */
