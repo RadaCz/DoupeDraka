@@ -1,3 +1,10 @@
+## 2026-12-07 — The first shadow leaves spark residue
+
+- The first shadow leaves one spark residue. A later shadow, a bandit, and a goblin do not. It is not a green shard, and it is not the Echo shard.
+- A weapon the player already carries is imbued only when that residue and one green shard are both spent. Gear fused from five green shards still takes either one. Five greens stay scarce. No encounter drops a green shard.
+- `eb8fcb5` and `bc4851e` CI were still running when this note was written. Sanctuary stays unmodeled.
+- Proof: `tests/test_shard_craft_and_imbue.py` (the shadow case passed locally).
+
 ## 2026-12-07 — Imbue spends one green on a green-crafted weapon
 
 - Imbue still needs a weapon fused from five green shards. Spark residue can pay that cost instead of a green shard, but no Chapter One enemy drops it, and it does not enchant ordinary gear. Five greens stay scarce on purpose.

@@ -2,7 +2,7 @@
 
 **Status:** design record plus a narrow engine slice. Not a playability-mandate replacement. Not a second inventory, not a second combat engine, not billing, not a merge to `main`.
 
-**Coded this slice:** layer 3 green craft (5 Green shard → 1 item from the signed loot table), layer 3 dismantle (one spare unequipped weapon, armor, or shield → 1 White shard) and 5 White shard → 1 Green shard, and layer 5 imbue (Magic Weapon or Fire Bolt on gear flagged `crafted_from_green`, paid with 1 Green shard or 1 `spark residue`). Authored spare gear beyond a starting kit: the first defeated road bandit leaves one light crossbow and one scimitar; later bandits do not. A junk handaxe sits once behind the Goblin Market stalls, and a spear lies once on a collapsed bier in the Forgotten Crypt. A rogue who dismantles those five pieces reaches one green shard. That is not a shard drop, and it does not fill five green shards. Spark residue still has no Chapter One source, so it does not replace that fuse.
+**Coded this slice:** layer 3 green craft (5 Green shard → 1 item from the signed loot table), layer 3 dismantle (one spare unequipped weapon, armor, or shield → 1 White shard) and 5 White shard → 1 Green shard, and layer 5 imbue (Magic Weapon or Fire Bolt on gear flagged `crafted_from_green`, paid with 1 Green shard or 1 `spark residue`). Authored spare gear beyond a starting kit: the first defeated road bandit leaves one light crossbow and one scimitar; later bandits do not. A junk handaxe sits once behind the Goblin Market stalls, and a spear lies once on a collapsed bier in the Forgotten Crypt. A rogue who dismantles those five pieces reaches one green shard. That is not a shard drop, and it does not fill five green shards. The first defeated shadow leaves one spark residue. Together with that one green shard, it imbues a weapon the player already carries. Later shadows add nothing. Five green shards are still required for a catalog weapon.
 
 **Design only this slice:** layer 4 durability, extra equip slots (helm / boots / rings), Nib prices that move with condition and rarity. Dismantle and 5 white → 1 green are coded. Market-only dismantle stays open; this slice follows craft and works anywhere out of combat.
 
@@ -64,7 +64,7 @@ Broken means the piece no longer grants its attack or AC until it is repaired or
 
 ### Layer 5 — Enchantment
 
-An enchantment is a property on the existing item row, not a new item and not a second inventory. It applies to gear obtained from green craft (`crafted_from_green`). Mundane copies of the same label are not targets. The Echo shard is never a target.
+An enchantment is a property on the existing item row, not a new item and not a second inventory. Gear fused from green shards takes one Green shard or one spark residue. A weapon the player already carries takes both: the one green shard they can fuse, and the one spark residue from the first shadow. The Echo shard is never a target.
 
 First-slice spells (not the whole SRD list):
 
@@ -181,7 +181,7 @@ Name-keyed queues still mis-assign extras if a duplicate label is deleted from t
 
 ### Layer 5
 
-13. **Open.** Full reagent table and which enemy drops `spark residue` (or a replacement). The first slice accepts that literal inventory label or one Green shard. That cost is provisional, not a signed drop table.
+13. **Narrow decision.** The first defeated shadow leaves one `spark residue`. Later shadows, bandits, and goblins do not. A carried weapon spends that residue and one Green shard together. Green-crafted gear still spends either one. A full reagent table remains open.
 14. **Open.** Which SRD spells are imbuable beyond Magic Weapon (+1 attack) and Fire Bolt (1d4 fire)? Other spells reject with no mutation.
 15. **Open.** Re-imbue, stacking, and removing an enchantment. The first slice refuses a row that already has `enchantment.spell` and does not spend the cost.
 16. **Open.** Does an enchantment on armor or a shield change AC, or only weapon attack / on-hit damage? This slice does not change AC.

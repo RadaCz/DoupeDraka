@@ -20,7 +20,7 @@ from .equipment import (
 )
 from .models import CharacterState
 
-# Provisional first-slice reagent. Which enemy drops it is still open.
+# The first defeated shadow leaves one of these. It is not a green shard.
 REAGENT_LABEL = "spark residue"
 
 # Signed mundane pool: existing catalog gear, no Echo/quest rows, no Shortsword +1,
@@ -121,6 +121,29 @@ def _crafted_names(character: CharacterState) -> list[str]:
 
 def _named_crafted(character: CharacterState, folded: str) -> list[str]:
     return [name for name in _crafted_names(character) if name.casefold() in folded]
+
+
+def _named_mundane_weapon(character: CharacterState, folded: str) -> str | list[str] | None:
+    """A carried weapon named in the phrase that was not fused from green shards."""
+    hits: list[str] = []
+    for item in character.inventory:
+        label = str(item).strip()
+        key = label.casefold()
+        if not key or key not in folded:
+            continue
+        if item_kind(label) != "weapon":
+            continue
+        if key == ECHO_SHARD_LABEL.casefold():
+            continue
+        if _crafted_entry(character, label) is not None:
+            continue
+        if label not in hits:
+            hits.append(label)
+    if len(hits) > 1:
+        return hits
+    if len(hits) == 1:
+        return hits[0]
+    return None
 
 
 def _crafted_entry(character: CharacterState, label: str) -> dict | None:
@@ -318,6 +341,84 @@ def craft_green_shards(
     )
 
 
+def _imbue_carried_weapon(
+    character: CharacterState,
+    target: str,
+    payload: dict,
+    *,
+    lang: str,
+) -> tuple[bool, str]:
+    """One green shard and one spark residue imbue a weapon the player already carries.
+
+    Green-crafted gear keeps its own cost. This path does not spend the Echo shard.
+    """
+    if _count(character, GREEN_SHARD_LABEL) < 1 or _count(character, REAGENT_LABEL) < 1:
+        return False, (
+            "Na zbraň, kterou už neseš, potřebuješ zelený střep a jiskřivý zbytek."
+            if lang == "cs"
+            else "A weapon you already carry needs one green shard and one spark residue."
+        )
+    entry = next(
+        (
+            row for row in character.item_instances
+            if str(row.get("name", "")).casefold().strip() == target.casefold()
+            and not row.get("crafted_from_green")
+        ),
+        None,
+    )
+    if entry is None:
+        return False, (
+            "Tu zbraň u sebe nemáš."
+            if lang == "cs"
+            else "You are not carrying that weapon."
+        )
+    existing = entry.get("enchantment")
+    if isinstance(existing, dict) and existing.get("spell"):
+        return False, (
+            "Ten kus už kouzlo nese."
+            if lang == "cs"
+            else "That item already holds an enchantment."
+        )
+    if not remove_carried_item(character, GREEN_SHARD_LABEL):
+        return False, (
+            "Očarování se nepovedlo."
+            if lang == "cs"
+            else "The enchantment does not take."
+        )
+    if not remove_carried_item(character, REAGENT_LABEL):
+        return False, (
+            "Očarování se nepovedlo."
+            if lang == "cs"
+            else "The enchantment does not take."
+        )
+    entry = next(
+        (
+            row for row in character.item_instances
+            if str(row.get("name", "")).casefold().strip() == target.casefold()
+        ),
+        None,
+    )
+    if entry is None:
+        return False, (
+            "Očarování se nepovedlo."
+            if lang == "cs"
+            else "The enchantment does not take."
+        )
+    entry["enchantment"] = {
+        "spell": str(payload["spell"]),
+        "attack_bonus": int(payload["attack_bonus"]),
+        "damage_dice": str(payload["damage_dice"]),
+        "damage_type": str(payload["damage_type"]),
+    }
+    sync_item_instances(character)
+    spell = payload["spell"]
+    return True, (
+        f"Kouzlo {spell} se vpije do {target}."
+        if lang == "cs"
+        else f"You imbue {target} with {spell}."
+    )
+
+
 def imbue_crafted_gear(
     character: CharacterState,
     action: str,
@@ -350,6 +451,15 @@ def imbue_crafted_gear(
             else "Name a spell to imbue: magic weapon, or fire bolt."
         )
     named = _named_crafted(character, folded)
+    mundane = None if named else _named_mundane_weapon(character, folded)
+    if isinstance(mundane, list):
+        return False, (
+            "Řekni, kterou zbraň chceš očarovat."
+            if lang == "cs"
+            else "Say which weapon you want to imbue."
+        )
+    if isinstance(mundane, str):
+        return _imbue_carried_weapon(character, mundane, payload, lang=lang)
     if _ECHO_NAME.search(folded) and not named:
         return False, (
             "Útržek echa očarovat nejde."

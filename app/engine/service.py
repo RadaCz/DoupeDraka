@@ -1154,6 +1154,9 @@ class GameEngine:
 
         events.extend(bandit_captain_defeat_rewards(character, defeated_key))
         events.extend(road_bandit_spare_crossbow(character, defeated_key))
+        from .skill_challenges import shadow_spark_residue
+
+        events.extend(shadow_spark_residue(character, defeated_key))
         from .chapter_one_progression import (
             award_bandit_evidence_story_xp,
             award_vault_first_descent_story_xp,

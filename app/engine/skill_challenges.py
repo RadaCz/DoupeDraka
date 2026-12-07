@@ -141,6 +141,32 @@ def road_bandit_spare_crossbow(character, defeated_key: str | None = None) -> li
     return []
 
 
+SHADOW_SPARK_FLAG = "shadow_spark_residue"
+
+
+def shadow_spark_residue(character, defeated_key: str | None = None) -> list[str]:
+    """The first shadow leaves one spark residue. Later shadows add nothing.
+
+    It is not a green shard and it is not the Echo shard. One green shard plus
+    this residue can imbue a weapon the player already carries.
+    """
+    if defeated_key != "shadow":
+        return []
+    if character.quest_flags.get(SHADOW_SPARK_FLAG):
+        return []
+    character.quest_flags[SHADOW_SPARK_FLAG] = True
+    from .item_crafting import REAGENT_LABEL
+    from .equipment import add_carried_item
+
+    if any(str(item).casefold().strip() == REAGENT_LABEL for item in character.inventory):
+        return []
+    add_carried_item(character, REAGENT_LABEL)
+    return [
+        "The shadow leaves a pinch of spark residue. "
+        "Together with one green shard, it can imbue a weapon you already carry."
+    ]
+
+
 def bandit_captain_defeat_rewards(
     character,
     defeated_key: str | None = None,

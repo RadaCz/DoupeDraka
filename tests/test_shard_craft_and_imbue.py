@@ -387,3 +387,52 @@ def test_dedicated_rogue_gathers_five_whites_and_one_green():
     assert hero.inventory.count("White shard") == 0
     assert hero.inventory.count(GREEN_SHARD_LABEL) == 1
     assert hero.inventory.count(ECHO_SHARD_LABEL) == echo
+
+
+def test_first_shadow_spark_and_one_green_imbue_the_worn_sword():
+    """One shadow, once. The worn sword takes both that residue and one green."""
+    from app.engine.encounters import build_monster
+
+    game, hero = _hero()
+    hero.inventory.append(ECHO_SHARD_LABEL)
+    sync_item_instances(hero)
+    echo = hero.inventory.count(ECHO_SHARD_LABEL)
+    hero.in_combat = True
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, build_monster("normal", "shadow"), events)
+    hero.in_combat = False
+    assert hero.inventory.count(REAGENT_LABEL) == 1
+    assert hero.inventory.count(GREEN_SHARD_LABEL) == 0
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == echo
+    assert any("spark residue" in line.casefold() for line in events)
+
+    again: list[str] = []
+    hero.in_combat = True
+    game._on_monster_killed_in_combat(hero, build_monster("normal", "shadow"), again)
+    assert hero.inventory.count(REAGENT_LABEL) == 1
+    assert not any("spark residue" in line.casefold() for line in again)
+
+    goblin_events: list[str] = []
+    hero.in_combat = True
+    game._on_monster_killed_in_combat(hero, build_monster("normal", "goblin"), goblin_events)
+    hero.in_combat = False
+    assert hero.inventory.count(REAGENT_LABEL) == 1
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == echo
+
+    refused, _ = game.resolve_action(hero, "imbue the shortsword with magic weapon", None)
+    assert not refused.state_changed
+    assert hero.inventory.count(REAGENT_LABEL) == 1
+    assert hero.inventory.count(GREEN_SHARD_LABEL) == 0
+
+    hero.inventory.append(GREEN_SHARD_LABEL)
+    sync_item_instances(hero)
+    imbued, _ = game.resolve_action(hero, "imbue the shortsword with magic weapon", None)
+    assert imbued.state_changed
+    assert hero.inventory.count(GREEN_SHARD_LABEL) == 0
+    assert hero.inventory.count(REAGENT_LABEL) == 0
+    assert hero.inventory.count(ECHO_SHARD_LABEL) == echo
+    sword = next(entry for entry in hero.item_instances if entry.get("name") == "shortsword")
+    assert sword["enchantment"]["spell"] == "magic weapon"
+    assert sword["enchantment"]["attack_bonus"] == 1
+    assert not sword.get("crafted_from_green")
+    assert item_attack_bonus(hero) == 1
