@@ -306,6 +306,35 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     return chips;
   }
 
+  if (kind === 'spell_concentration') {
+    const spell = beat.spell_name
+      ? displaySpell(beat.spell_name, locale)
+      : (locale === 'cs' ? 'Kouzlo' : 'Spell');
+    const bonus = typeof beat.bonus === 'number' ? beat.bonus : 0;
+    const effect = typeof beat.concentration_effect === 'string' ? beat.concentration_effect : '';
+    const ac = typeof beat.ac === 'number' ? beat.ac : null;
+    let label: string;
+    if (effect === 'bless') {
+      label = locale === 'cs'
+        ? `${spell}: +${bonus} k útokům a záchranám`
+        : `${spell}: +${bonus} to attacks and saving throws`;
+    } else if (effect === 'guidance') {
+      label = locale === 'cs'
+        ? `${spell}: +${bonus} k dalšímu ověření`
+        : `${spell}: +${bonus} on your next check`;
+    } else if (effect === 'shield_of_faith') {
+      label = ac != null
+        ? (locale === 'cs' ? `${spell}: +2 OČ (OČ ${ac})` : `${spell}: +2 AC (AC ${ac})`)
+        : (locale === 'cs' ? `${spell}: +2 OČ` : `${spell}: +2 AC`);
+    } else {
+      label = locale === 'cs'
+        ? `${spell}: soustředění držíš`
+        : `${spell}: you are concentrating`;
+    }
+    chips.push({ id: 'spell-concentration', label, tone: 'hit' });
+    return chips;
+  }
+
   if (kind === 'spell_sleep') {
     const spell = beat.spell_name
       ? displaySpell(beat.spell_name, locale)

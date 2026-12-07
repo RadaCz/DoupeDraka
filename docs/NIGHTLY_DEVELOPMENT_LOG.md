@@ -1,3 +1,10 @@
+## 2026-12-07 — Bless names its bonus on the turn outcome
+
+- Bless, Shield of Faith, Guidance, and Invisibility were resolving, then the combat beat said the facts were unavailable. The turn outcome now names the concentration effect.
+- Sera is a default human cleric. In the cellar she casts Bless. The beat shows the rolled bonus to attacks and saving throws. Reload keeps the concentration and the spent slot.
+- `4552557` is green. `8eef8d4` (Maren's Sleep) still had regression running when this note was written; the other jobs had passed. Sanctuary stays unmodeled.
+- Proof: `tests/test_sprint32_spellcasting_gameplay.py`, `frontend/src/combat/combatResolution.test.ts`, and `e2e/cleric-bless.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — A wizard can prepare Sleep instead of Burning Hands
 
 - The default wizard book includes Burning Hands. Maren turns that off and takes Sleep, which the engine already resolves as an HP pool.

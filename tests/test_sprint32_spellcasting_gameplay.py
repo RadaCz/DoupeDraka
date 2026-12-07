@@ -21,6 +21,12 @@ def test_bless_rolls_and_sets_concentration():
     assert hero.concentration_effect == EFFECT_BLESS
     assert hero.concentration_bonus >= 1
     assert hero.spell_slots == {1: 1}
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "spell_concentration"
+    ]
+    assert beats and beats[0]["concentration_effect"] == EFFECT_BLESS
+    assert beats[0]["bonus"] == hero.concentration_bonus
 
 
 def test_shield_of_faith_raises_ac():
@@ -32,6 +38,11 @@ def test_shield_of_faith_raises_ac():
     result, _ = game.resolve_action(hero, "cast Shield of Faith", None)
     assert result.state_changed
     assert hero.armor_class == base + 2
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "spell_concentration"
+    ]
+    assert beats and beats[0]["ac"] == hero.armor_class
 
 
 def test_mage_armor_sets_thirteen_plus_dex():

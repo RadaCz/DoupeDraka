@@ -75,4 +75,6 @@ export const E2E_TELEGRAM_ID = {
   clericInflictWounds: 780_910_001,
   /** Elf wizard who replaces Burning Hands with Sleep at creation. Name must stay Maren. */
   wizardSleep: 780_920_001,
+  /** Human cleric who casts default Bless in the cellar. Name must stay Sera. */
+  clericBless: 780_930_001,
 } as const;

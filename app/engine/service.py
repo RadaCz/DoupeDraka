@@ -2124,6 +2124,17 @@ class GameEngine:
                     )
                 )
                 effect_facts.update({"bless_bonus": bless_roll, "concentration": selected})
+                from .turn_resolution import beat_concentration
+
+                self._record_resolution_beat(
+                    beat_concentration(
+                        spell_name=selected,
+                        effect=EFFECT_BLESS,
+                        bonus=bless_roll,
+                        character=character,
+                        monster=monster,
+                    )
+                )
             elif dice == "shield_of_faith":
                 events.extend(
                     start_concentration(
@@ -2133,6 +2144,17 @@ class GameEngine:
                     )
                 )
                 effect_facts.update({"ac": character.armor_class, "concentration": selected})
+                from .turn_resolution import beat_concentration
+
+                self._record_resolution_beat(
+                    beat_concentration(
+                        spell_name=selected,
+                        effect=EFFECT_SHIELD_OF_FAITH,
+                        armor_class=character.armor_class,
+                        character=character,
+                        monster=monster,
+                    )
+                )
             elif dice == "invisible":
                 character.invisible = True
                 events.extend(
@@ -2141,6 +2163,16 @@ class GameEngine:
                 effect_facts.update({"condition": "invisible", "concentration": selected})
                 events.append(
                     "You become invisible while you concentrate. Attacking or broken concentration ends the effect."
+                )
+                from .turn_resolution import beat_concentration
+
+                self._record_resolution_beat(
+                    beat_concentration(
+                        spell_name=selected,
+                        effect="invisible",
+                        character=character,
+                        monster=monster,
+                    )
                 )
             else:
                 events.append(f"{selected} concentration effect is not configured.")
@@ -2163,6 +2195,17 @@ class GameEngine:
                 )
             )
             effect_facts.update({"guidance_bonus": guidance_roll, "concentration": selected})
+            from .turn_resolution import beat_concentration
+
+            self._record_resolution_beat(
+                beat_concentration(
+                    spell_name=selected,
+                    effect=EFFECT_GUIDANCE,
+                    bonus=guidance_roll,
+                    character=character,
+                    monster=monster,
+                )
+            )
         elif kind == "spare_dying":
             character.death_state = "alive"
             events.append(

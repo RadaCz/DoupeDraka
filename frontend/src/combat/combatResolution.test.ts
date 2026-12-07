@@ -43,6 +43,23 @@ describe('AC16-4 resolution chips', () => {
     expect(chips[0]?.label).not.toMatch(/longsword|zbraň/i);
   });
 
+  it('names Bless and Shield of Faith on the turn outcome', () => {
+    const bless = beatToChips({
+      kind: 'spell_concentration',
+      spell_name: 'Bless',
+      concentration_effect: 'bless',
+      bonus: 3,
+    }, 'en');
+    expect(bless[0]?.label).toBe('Bless: +3 to attacks and saving throws');
+    const faith = beatToChips({
+      kind: 'spell_concentration',
+      spell_name: 'Shield of Faith',
+      concentration_effect: 'shield_of_faith',
+      ac: 18,
+    }, 'en');
+    expect(faith[0]?.label).toBe('Shield of Faith: +2 AC (AC 18)');
+  });
+
   it('names a Sleep pool on the turn outcome', () => {
     const asleep = beatToChips({
       kind: 'spell_sleep',

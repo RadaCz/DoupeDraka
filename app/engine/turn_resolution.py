@@ -383,6 +383,28 @@ def beat_sleep(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_concentration(
+    *,
+    spell_name: str,
+    effect: str,
+    bonus: int = 0,
+    armor_class: int | None = None,
+    character: CharacterState,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Concentration spell the player can read on the turn outcome."""
+    beat: dict[str, Any] = {
+        "kind": "spell_concentration",
+        "actor": "hero",
+        "spell_name": spell_name,
+        "concentration_effect": effect,
+        "bonus": bonus,
+    }
+    if armor_class is not None:
+        beat["ac"] = armor_class
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_skill_check(
     skill_facts: dict,
     *,
