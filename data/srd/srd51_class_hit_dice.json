@@ -105,5 +105,13 @@
     "pdf_page_index": 86,
     "maximum": "level",
     "additional_die_after_each_roll": true
+  },
+  "long_rest": {
+    "quote": "At the end of a long rest, a character regains all lost hit points. The character also regains spent Hit Dice, up to a number of dice equal to half of the character's total number of them (minimum of one die). For example, if a character has eight Hit Dice, he or she can regain four spent Hit Dice upon finishing a long rest.",
+    "pdf_page_index": 86,
+    "regain_fraction": "half",
+    "regain_minimum": 1,
+    "example_total": 8,
+    "example_regained": 4
   }
 }

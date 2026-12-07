@@ -1,3 +1,10 @@
+## 2026-12-07 — A long rest regains half the Hit Dice
+
+- The SRD extract now includes the long-rest sentence. Eight Hit Dice regain four. The half is whole dice, and the rest always gives at least one die back, so a level 1 hero who spent the only die gets it again. A level 2 hero who spent both gets one back, not both. The journal names the count.
+- Five green shards still cannot be found in Chapter One. Dismantling gear and turning five white shards into one green stay design-only, and no encounter grants either reagent. The Echo shard stays a different item.
+- Sanctuary stays unmodeled.
+- Proof: `tests/test_srd_class_hit_dice.py` (local pytest passed, including the PDF re-extract).
+
 ## 2026-12-07 — A short rest can spend a second Hit Die
 
 - The SRD extract already said the pool equals your level and that you may spend another Hit Die after each roll. A level 1 short rest still rolls one die (fighter 1d10, cleric and rogue 1d8, wizard 1d6) and then has none left. At level 2 the same rest leaves one die, and "spend another hit die" rolls that class die again. A long rest gives every spent die back. The quote says a long rest regains some dice and points at the next paragraph; that amount is not extracted, so the rest still returns the whole pool.

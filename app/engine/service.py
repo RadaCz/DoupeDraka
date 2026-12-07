@@ -3437,7 +3437,7 @@ class GameEngine:
                 int(level): count for level, count in character.max_spell_slots.items() if count > 0
             }
             clear_short_rest_gate(character)
-            restore_hit_dice(character)
+            dice_notes = restore_hit_dice(character)
             from .class_features import on_long_rest_class_features
             from .concentration import on_long_rest_spell_state
 
@@ -3447,8 +3447,7 @@ class GameEngine:
                 if slot_total
                 else f"You take a long rest and recover {hp_restored} HP."
             ]
-            if dice_spent:
-                events.append("Your Hit Dice are restored.")
+            events.extend(dice_notes)
             events.extend(on_long_rest_class_features(character))
             events.extend(on_long_rest_spell_state(character))
             events.extend(restore_ability_drain(character))

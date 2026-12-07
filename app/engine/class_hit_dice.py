@@ -62,14 +62,41 @@ def mark_hit_die_spent(character) -> int:
     return hit_dice_remaining(character)
 
 
-def restore_hit_dice(character) -> None:
-    """A long rest returns every spent Hit Die.
+def restore_hit_dice(character) -> list[str]:
+    """Regain spent Hit Dice on a long rest. The count comes from the extract."""
+    total = hit_dice_maximum(character.level)
+    spent = spent_hit_dice(character)
+    regain = hit_dice_regained_on_long_rest(total, spent)
+    if regain <= 0:
+        return []
+    character.hit_dice_spent = spent - regain
+    remaining = hit_dice_remaining(character)
+    noun = "Hit Die" if regain == 1 else "Hit Dice"
+    return [f"Long rest restores {regain} {noun}. Hit Dice left: {remaining} of {total}."]
 
-    The short-rest quote says a long rest regains some dice and points at the
-    next paragraph. That amount is not in the extract, so the rest still
-    returns the whole pool, which is what the one-die short rest already did.
+
+def long_rest_hit_die_rule() -> dict:
+    rule = _artifact()["long_rest"]
+    if rule.get("regain_fraction") != "half" or int(rule.get("regain_minimum", 0)) != 1:
+        raise RuntimeError("SRD long rest does not regain half the Hit Dice, minimum one")
+    total = int(rule["example_total"])
+    regained = int(rule["example_regained"])
+    if total // 2 != regained:
+        raise RuntimeError("SRD long-rest example is not half the pool")
+    return rule
+
+
+def hit_dice_regained_on_long_rest(total: int, spent: int) -> int:
+    """Half the pool, at least one die, and never more than the dice that were spent.
+
+    The extract's example is eight Hit Dice regaining four. A leftover half die
+    is not a die, so the half is whole dice only.
     """
-    character.hit_dice_spent = 0
+    rule = long_rest_hit_die_rule()
+    if total <= 0 or spent <= 0:
+        return 0
+    cap = max(int(rule["regain_minimum"]), int(total) // 2)
+    return min(int(spent), cap)
 
 
 def hit_die_journal(character, sides: int) -> list[str]:

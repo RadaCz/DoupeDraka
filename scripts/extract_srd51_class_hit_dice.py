@@ -10,6 +10,9 @@ Heuristics (this file is the record):
   ``Hit Points at 1st Level``. The first such block for a class name wins.
 - The short-rest rule is the paragraph that starts ``A short rest is a
   period`` and ends at ``as explained below.`` Page index 86 is tried first.
+- The long-rest Hit Dice rule is the sentence that starts ``At the end of a
+  long rest`` and ends at ``finishing a long rest.`` The same page is tried
+  first. ``eight`` / ``four`` in the example become the checked numbers.
 - Apostrophes are normalized. No other wording is rewritten.
 """
 
@@ -33,6 +36,15 @@ _SHORT_REST = re.compile(
     r"A short rest is a period of downtime.+?as explained below\.",
     re.IGNORECASE,
 )
+_LONG_REST = re.compile(
+    r"At the end of a long rest, a character regains all lost hit points\..+?finishing a long rest\.",
+    re.IGNORECASE,
+)
+_LONG_REST_EXAMPLE = re.compile(
+    r"(\w+) Hit Dice, he or she can regain (\w+) spent Hit Dice",
+    re.IGNORECASE,
+)
+_EXAMPLE_WORDS = {"one": 1, "two": 2, "four": 4, "eight": 8}
 
 
 def _norm(text: str) -> str:
@@ -87,6 +99,7 @@ def build_artifact(pdf_path: Path) -> dict:
         "extractor": "scripts/extract_srd51_class_hit_dice.py",
         "classes": dict(sorted(classes.items())),
         "short_rest": _short_rest(reader),
+        "long_rest": _long_rest(reader),
     }
 
 
@@ -113,6 +126,40 @@ def _short_rest(reader: object) -> dict:
             "additional_die_after_each_roll": True,
         }
     raise RuntimeError("SRD short rest paragraph not found in the PDF")
+
+
+def _long_rest(reader: object) -> dict:
+    pages = reader.pages  # type: ignore[attr-defined]
+    count = len(pages)
+    order = [SHORT_REST_PAGE_HINT] + [i for i in range(count) if i != SHORT_REST_PAGE_HINT]
+    for index in order:
+        if not 0 <= index < count:
+            continue
+        flat = _norm(pages[index].extract_text() or "")
+        match = _LONG_REST.search(flat)
+        if not match:
+            continue
+        quote = match.group(0)
+        if "half of the character's total number of them" not in quote:
+            raise RuntimeError("long-rest quote has no half-pool recovery")
+        if "(minimum of one die)" not in quote:
+            raise RuntimeError("long-rest quote has no one-die minimum")
+        example = _LONG_REST_EXAMPLE.search(quote)
+        if not example:
+            raise RuntimeError("long-rest quote has no Hit Dice example")
+        total = _EXAMPLE_WORDS.get(example.group(1).casefold())
+        regained = _EXAMPLE_WORDS.get(example.group(2).casefold())
+        if total is None or regained is None or total // 2 != regained:
+            raise RuntimeError("long-rest example is not half the pool in whole dice")
+        return {
+            "quote": quote,
+            "pdf_page_index": index,
+            "regain_fraction": "half",
+            "regain_minimum": 1,
+            "example_total": total,
+            "example_regained": regained,
+        }
+    raise RuntimeError("SRD long rest Hit Dice paragraph not found in the PDF")
 
 
 def main() -> None:

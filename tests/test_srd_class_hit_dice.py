@@ -3,6 +3,7 @@
 The PDF is gitignored. CI checks the JSON. When the PDF is on disk, the
 extract must match a fresh read. One short rest spends one die. A further
 Hit Die is a separate choice, and the pool stops at the character's level.
+A long rest regains half that pool, and at least one die.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from app.engine.catalog import CLASSES
-from app.engine.class_hit_dice import class_hit_die
+from app.engine.class_hit_dice import class_hit_die, hit_dice_regained_on_long_rest
 from app.engine.service import GameEngine
 
 pytestmark = pytest.mark.regress
@@ -53,6 +54,12 @@ def test_extract_records_class_hit_dice_and_the_short_rest_rule():
     assert "equal to the character's level" in quote
     assert artifact["short_rest"]["maximum"] == "level"
     assert artifact["short_rest"]["additional_die_after_each_roll"] is True
+    long_rest = artifact["long_rest"]
+    assert "half of the character's total number of them" in long_rest["quote"]
+    assert long_rest["regain_fraction"] == "half"
+    assert long_rest["regain_minimum"] == 1
+    assert long_rest["example_total"] == 8
+    assert long_rest["example_regained"] == 4
     assert artifact["source_pdf"] == "SRD_CC_v5.1.pdf"
 
 
@@ -65,6 +72,7 @@ def test_checked_in_hit_dice_match_pdf_when_present():
     artifact = _load()
     assert fresh["classes"] == artifact["classes"]
     assert fresh["short_rest"] == artifact["short_rest"]
+    assert fresh["long_rest"] == artifact["long_rest"]
 
 
 @pytest.mark.parametrize(
@@ -92,6 +100,10 @@ def test_short_rest_rolls_the_extracted_class_hit_die(character_class: str, side
     assert not extra.state_changed
     assert hero.hp == 8 + sides + 2
     assert any("No Hit Dice left (0 of 1)." in line for line in extra.events)
+    rested, _monster = game.resolve_action(hero, "long rest", None)
+    assert rested.state_changed
+    assert hero.hit_dice_spent == 0
+    assert any("Long rest restores 1 Hit Die. Hit Dice left: 1 of 1." in line for line in rested.events)
 
 
 def test_another_hit_die_waits_until_the_short_rest():
@@ -122,6 +134,14 @@ def test_old_short_rest_save_keeps_the_die_spent():
     payload.pop("hit_dice_spent")
     loaded = load_character_state(payload)
     assert loaded.hit_dice_spent == 1
+
+
+def test_long_rest_example_regains_four_of_eight_and_never_more_than_spent():
+    assert hit_dice_regained_on_long_rest(8, 8) == 4
+    assert hit_dice_regained_on_long_rest(8, 3) == 3
+    assert hit_dice_regained_on_long_rest(5, 5) == 2
+    assert hit_dice_regained_on_long_rest(1, 1) == 1
+    assert hit_dice_regained_on_long_rest(2, 0) == 0
 
 
 @pytest.mark.parametrize(
@@ -155,5 +175,5 @@ def test_level_two_can_spend_another_class_hit_die(character_class: str, sides: 
     assert hero.hp == 1 + (sides + 2) * 2
     rested, _monster = game.resolve_action(hero, "long rest", None)
     assert rested.state_changed
-    assert hero.hit_dice_spent == 0
-    assert any("Your Hit Dice are restored." in line for line in rested.events)
+    assert hero.hit_dice_spent == 1
+    assert any("Long rest restores 1 Hit Die. Hit Dice left: 1 of 2." in line for line in rested.events)
