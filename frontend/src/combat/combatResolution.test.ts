@@ -43,6 +43,17 @@ describe('AC16-4 resolution chips', () => {
     expect(chips[0]?.label).not.toMatch(/longsword|zbraň/i);
   });
 
+  it('names Cure Wounds healing and leaves a potion line unnamed', () => {
+    const cure = beatToChips({
+      kind: 'healing',
+      spell_name: 'Cure Wounds',
+      healing: 7,
+    }, 'en');
+    expect(cure[0]?.label).toBe('Cure Wounds: +7 HP');
+    const potion = beatToChips({ kind: 'healing', healing: 4 }, 'en');
+    expect(potion[0]?.label).toBe('Healing +4');
+  });
+
   it('names Mage Armor AC on the turn outcome', () => {
     const on = beatToChips({
       kind: 'spell_mage_armor',

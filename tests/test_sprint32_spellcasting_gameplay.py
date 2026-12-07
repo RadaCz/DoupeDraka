@@ -99,6 +99,24 @@ def test_healing_word_then_cantrip_allowed_in_combat():
     assert sf.state_changed
 
 
+def test_cure_wounds_beat_names_the_healing():
+    game = GameEngine(random.Random(1))
+    hero = create_hero("cleric")
+    hero.hp = 4
+    hero.max_hp = 20
+    if "Cure Wounds" not in hero.prepared_spells:
+        hero.prepared_spells.append("Cure Wounds")
+    result, _ = game.resolve_action(hero, "cast Cure Wounds", None)
+    assert result.state_changed
+    assert hero.hp > 4
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "healing"
+    ]
+    assert beats and beats[0]["spell_name"] == "Cure Wounds"
+    assert beats[0]["healing"] == hero.hp - 4
+
+
 def test_healing_word_blocks_leveled_action_spell_same_turn():
     game = GameEngine(random.Random(1))
     hero = create_hero("cleric")

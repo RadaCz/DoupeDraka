@@ -2308,7 +2308,19 @@ class GameEngine:
 
         from .turn_resolution import beat_spell_auto_hit, beat_spell_save_damage
 
-        if kind == "auto_damage" and effect_facts.get("damage") is not None:
+        if kind == "heal":
+            from .turn_resolution import beat_healing
+
+            self._record_resolution_beat(
+                beat_healing(
+                    actor="hero",
+                    amount=int(effect_facts.get("healing") or 0),
+                    spell_name=selected,
+                    character=character,
+                    monster=monster,
+                )
+            )
+        elif kind == "auto_damage" and effect_facts.get("damage") is not None:
             self._record_resolution_beat(
                 beat_spell_auto_hit(
                     spell_name=selected,

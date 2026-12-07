@@ -85,4 +85,6 @@ export const E2E_TELEGRAM_ID = {
   rogueSheathePack: 780_960_001,
   /** Human rogue who swings after sheathing. Name must stay Kitt. */
   rogueUnarmed: 780_970_001,
+  /** Human cleric who casts default Cure Wounds after a cellar hit. Name must stay Bryn. */
+  clericCureWounds: 780_990_001,
 } as const;

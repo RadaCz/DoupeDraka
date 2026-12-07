@@ -96,6 +96,8 @@ const DEDICATED_SPECS = {
   rogueSheathePack: 'e2e/rogue-sheathe-from-pack.spec.ts',
   /** Human rogue: sheathe, then the cellar swing names the unarmed strike. */
   rogueUnarmed: 'e2e/rogue-unarmed-strike.spec.ts',
+  /** Human cleric: Cure Wounds after a cellar hit names the healing. */
+  clericCureWounds: 'e2e/cleric-cure-wounds.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -169,6 +171,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.rogueSheathe]: 180_000,
   [DEDICATED_SPECS.rogueSheathePack]: 180_000,
   [DEDICATED_SPECS.rogueUnarmed]: 240_000,
+  [DEDICATED_SPECS.clericCureWounds]: 240_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -250,6 +253,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueSheathe, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueSheathePack, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.rogueUnarmed, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.clericCureWounds, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],

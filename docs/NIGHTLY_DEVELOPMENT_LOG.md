@@ -1,3 +1,10 @@
+## 2026-12-07 — Cure Wounds names the healing on the turn outcome
+
+- Cure Wounds and Healing Word were restoring hit points while the combat beat said the facts were unavailable. The turn outcome now names the spell and the hit points regained. A potion line stays "Healing +N".
+- Bryn is a default human cleric. In the cellar she is hit, casts Cure Wounds, and the beat shows the healing. Reload keeps the spent slot.
+- `7eaf0c2` (pack sheathe) is green. `84e72c2` failed e2e regression only, in about forty seconds, while critical and extended passed. The job log is not public. A local regression suite had passed that opening phase, so the failure is unreproduced. Sanctuary stays unmodeled.
+- Proof: `tests/test_sprint32_spellcasting_gameplay.py`, `frontend/src/combat/combatResolution.test.ts`, and `e2e/cleric-cure-wounds.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — A sheathed swing names the unarmed strike
 
 - After sheathing, the attack line still said "your weapon," so empty hands looked like a drawn sword. The combat beat now names the unarmed strike.

@@ -176,12 +176,15 @@ def beat_healing(
     amount: int,
     character: CharacterState,
     monster: MonsterState | None = None,
+    spell_name: str = "",
 ) -> dict[str, Any]:
     beat = {
         "kind": "healing",
         "actor": actor,
         "healing": amount,
     }
+    if spell_name:
+        beat["spell_name"] = spell_name
     return attach_participant_hp(beat, character=character, monster=monster)
 
 

@@ -170,11 +170,16 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
   }
 
   if (kind === 'healing') {
-    const amount = beat.healing;
+    const amount = typeof beat.healing === 'number' ? beat.healing : null;
     if (amount != null) {
+      const spell = typeof beat.spell_name === 'string' && beat.spell_name.trim()
+        ? displaySpell(beat.spell_name, locale)
+        : '';
       chips.push({
         id: 'healing',
-        label: locale === 'cs' ? `Léčení +${amount}` : `Healing +${amount}`,
+        label: spell
+          ? `${spell}: +${amount} HP`
+          : (locale === 'cs' ? `Léčení +${amount}` : `Healing +${amount}`),
         tone: 'heal',
       });
     }
