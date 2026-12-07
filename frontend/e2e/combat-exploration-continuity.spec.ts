@@ -125,6 +125,30 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
   await expect(deck).toBeVisible({ timeout: 15_000 });
 
+  const foeName = state.combatant?.name ?? '';
+  const heroHp = state.hp;
+  const foeHp = state.combatant?.hp;
+  const foeMax = state.combatant?.max_hp;
+  const turn = state.combat_turn;
+  expect(foeName).toBeTruthy();
+  expect(foeHp).toBeGreaterThan(0);
+
+  await page.reload();
+  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
+    await continueBtn.click();
+  }
+  await syncPlayScreen(page);
+  await expect(deck).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('combat-enemy-hp')).toContainText(`${foeHp}/${foeMax}`);
+  const mid = await fetchCharacterState(request, token, characterId!) as ContinuityState;
+  expect(mid.in_combat, 'Reload during the fight must keep combat open').toBe(true);
+  expect(mid.hp).toBe(heroHp);
+  expect(mid.combatant?.name).toBe(foeName);
+  expect(mid.combatant?.hp).toBe(foeHp);
+  expect(mid.combat_turn).toBe(turn);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+
   const result = await resolveOpenCombatViaUi(page, request, token, characterId!);
   expect(result.completedChapter).toBeFalsy();
 

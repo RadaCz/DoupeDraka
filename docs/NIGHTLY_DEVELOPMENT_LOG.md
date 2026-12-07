@@ -1,3 +1,9 @@
+## 2026-12-07 — Reload in the middle of a cellar fight keeps the battle
+
+- Forcing the cellar panel and looking around starts a real encounter. Before anyone swings, the Mini App reloads. The combat deck is still there, the foe’s HP line is unchanged, and the saved character is still in that fight on the same turn with the same HP. The fight then ends through the combat deck, and the later reload still shows the aftermath. Not the vault kobold and not the Bell Warden.
+- The four SRD holes stay off this tip. The checked-in extract is conditions and damage types only, so Mage Hand, the bandit crossbow, Shadow Strength Drain, and the class hit die are not implemented here.
+- Proof: `e2e/combat-exploration-continuity.spec.ts` (local Playwright 1 passed, ~11s). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Enemy plate says the painted portrait is still pending
 
 - The combat foe plate was an SVG stand-in (goblin, wolf, ghoul, and the rest). That drawing is gone. The plate now says the final painted art is still pending, in English and Czech. No stand-in picture was generated.

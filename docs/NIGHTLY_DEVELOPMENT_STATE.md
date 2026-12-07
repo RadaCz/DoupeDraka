@@ -23,7 +23,7 @@ Living handoff. **Update after every completed nightly task** (only when accepta
 - Already done — do not reopen: Destroy Undead (`210b731`), cleric level-two spells (`1952d22`), Nib potion and gear sell-back (`8f71ff4`, `79cf84c`).
 - Hybrid combat: **evaluate-only**. Owner cancelled implementation. Do not build hybrid UI or a second combat engine.
 - Single-writer limit is unchanged (section below).
-- Still-open UI queue (not this commit): vault overlap, corridor crack, portrait.
+- UI queue from that night is closed on the branch: corridor crack chips `44b456b`, vault situation overlap `e5d88b7`, enemy plate “final painted art pending” `4c7ee21`. Do not reopen them without a regression. CI on those two tips was still running when this line was written.
 - Next coding lead: Chapter One player journey on the existing spine. Wizard now frees the chained captive after the vault descent, and reload keeps that mercy. That is not the Bell Warden or the whole chapter. Do not present an API-seeded path as the whole chapter. `6686b70`, `e3c0002`, `bc31092`, and `ee2b02e` CI are green. Later tips were still running at this note.
 - Fortnight queue: `docs/NIGHTLY_DEVELOPMENT_LOG.md` section “Prioritized product backlog (next fortnight)”. Journey tip when that queue was written: `5532065`. Bell Warden was not committed.
 
