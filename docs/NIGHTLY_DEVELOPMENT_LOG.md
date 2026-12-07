@@ -1,3 +1,9 @@
+## 2026-12-07 — Green shard craft has no acquisition
+
+- The fuse is already in the engine: five `Green shard` rows become one signed mundane weapon (`craft_green_shards`), and one green shard or one `spark residue` can imbue that crafted piece. Both rejects leave the pack alone, including during a fight.
+- Nothing in Chapter One, an encounter, or a shop adds either reagent. The only inventories that contain them are the craft unit tests, which place the rows by hand. The story `Echo shard` from a successful crypt claim is a different item and the craft path refuses to enchant it.
+- No drop is added here. Which enemy would pay a green shard is still open in the craft module, and inventing one would be a new loot source.
+
 ## 2026-12-07 — Rogue Sneak Attack lands after Hide
 
 - Human rogue Nyx hides from the crypt shadow, then strikes with the shortsword. Advantage hits. The weapon deals 5 and Sneak Attack adds 3, so the shadow falls from 16/16 to 8/16. The shadow's counterattack misses and Nyx stays at 10/10. The banner returns to `Sneak Attack` once the advantage is spent. Reload keeps the shadow at 8/16. Not the whole chapter, and not a claim that every crypt visit spawns a shadow.
