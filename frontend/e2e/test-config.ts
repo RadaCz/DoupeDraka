@@ -49,4 +49,6 @@ export const E2E_TELEGRAM_ID = {
   chapterOneWizardOpening: 780_800_000,
   /** Human cleric Sacred Flame vs the crypt shadow. Name must stay Cinder. */
   clericSacredFlameShadow: 780_810_000,
+  /** Human rogue Hide vs the crypt shadow. Name must stay Nyx. */
+  rogueHideShadow: 780_820_003,
 } as const;

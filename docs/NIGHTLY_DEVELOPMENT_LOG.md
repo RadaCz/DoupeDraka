@@ -1,3 +1,9 @@
+## 2026-12-07 — Rogue Hide sets up Sneak Attack on the crypt shadow
+
+- Human rogue Nyx opens the cellar and walks to the Forgotten Crypt. The seeded Investigation check fails, so the shadow rises. Hide is a bonus action. Stealth 13 beats DC 12. He stays hidden, the next strike has advantage, and the combat banner changes from `Sneak Attack` to `Sneak Attack ready` (1d6 on a finesse hit). The bonus action shows spent. He does not swing. The Stealth sentence stays in the journal fold; the banner is what the combat screen shows. Reload keeps the fight, the shadow at 16/16, and that advantage. Not the whole chapter, and not a claim that every crypt visit spawns a shadow.
+- Proof: `e2e/rogue-hide-shadow.spec.ts` (local Playwright 1 passed, ~9s). Playwright ≠ Telegram WebView.
+- The cleric typecheck repair (`abf8a09`) is the parent of this slice. `946d286` failed only `typecheck:e2e`; its regression suite passed. The Caldus 42-second regression death on `2bb7415` did not recur there.
+
 ## 2026-12-07 — Cleric Sacred Flame shows the crypt shadow's vulnerability
 
 - `3bafd06` CI is green. `2bb7415` (tell Caldus) failed only the regression job, and that Playwright step ended in 42 seconds. The job log needs a signed-in session. A clean checkout of that SHA ran the full regression suite locally and every phase passed, including the Caldus playpass (~12.8 min). Those assertions were not the failure. None were weakened.
