@@ -364,6 +364,8 @@ def equipped_weapon(character: CharacterState) -> WeaponDefinition:
     for entry in character.item_instances:
         if _equipped_slot(entry) == "weapon" and entry.get("definition_id") in WEAPONS:
             return WEAPONS[entry["definition_id"]]
+    if character.quest_flags.get("weapon_sheathed"):
+        return WEAPONS["unarmed"]
     return WEAPONS[weapon_key_from_inventory(character.inventory)]
 
 
@@ -470,6 +472,15 @@ def equipped_weapon_enchantment(character: CharacterState) -> dict | None:
     return None
 
 
+def _preserve_slots_argument(
+    character: CharacterState, preserve_slots: dict[str, str]
+) -> dict[str, str] | None:
+    """An empty map still means hands stay empty after a sheath. None auto-draws."""
+    if character.quest_flags.get("weapon_sheathed") and "weapon" not in preserve_slots.values():
+        return preserve_slots
+    return preserve_slots or None
+
+
 def _rebuild_instances_preserve_slots(character: CharacterState) -> list[dict]:
     preserve_slots: dict[str, str] = {}
     preserve_attack: dict[str, int] = {}
@@ -482,7 +493,7 @@ def _rebuild_instances_preserve_slots(character: CharacterState) -> list[dict]:
     return default_item_instances(
         character.inventory,
         character,
-        preserve_slots=preserve_slots or None,
+        preserve_slots=_preserve_slots_argument(character, preserve_slots),
         preserve_attack=preserve_attack or None,
         preserve_extras=row_extras_from_instances(character.item_instances),
     )
@@ -506,6 +517,7 @@ def set_equipped_weapon(character: CharacterState, query: str) -> tuple[bool, st
     instances = _rebuild_instances_preserve_slots(character)
     _set_slot(instances, key, "weapon", attack_bonus=attack_bonus)
     character.item_instances = instances
+    character.quest_flags.pop("weapon_sheathed", None)
     refresh_armor_class(character)
     bonus_text = f" (+{attack_bonus} attack)" if attack_bonus else ""
     return True, f"You ready your {weapon.name}{bonus_text}."
@@ -586,7 +598,24 @@ def unequip_item(character: CharacterState, query: str) -> tuple[bool, str]:
         if equipped_armor_instance(character) is None:
             return False, f"You are not wearing {label}."
         return unequip_armor(character)
+    if item_kind(label) == "weapon":
+        return unequip_weapon(character, label)
     return False, f"You cannot unequip {label} that way."
+
+
+def unequip_weapon(character: CharacterState, label: str) -> tuple[bool, str]:
+    key = label.casefold().strip()
+    entry = next(
+        (row for row in character.item_instances if row.get("name", "").casefold().strip() == key),
+        None,
+    )
+    if entry is None or _equipped_slot(entry) != "weapon":
+        return False, f"You are not wielding {label}."
+    instances = list(character.item_instances)
+    _set_slot(instances, key, None)
+    character.item_instances = instances
+    character.quest_flags["weapon_sheathed"] = True
+    return True, f"You sheathe your {label}."
 
 
 def equip_item_from_query(character: CharacterState, query: str) -> tuple[bool, str]:
@@ -744,7 +773,7 @@ def sync_item_instances(character: CharacterState) -> None:
     character.item_instances = default_item_instances(
         character.inventory,
         character,
-        preserve_slots=preserve_slots or None,
+        preserve_slots=_preserve_slots_argument(character, preserve_slots),
         preserve_attack=preserve_attack or None,
         preserve_instance_ids=preserve_instance_ids or None,
         preserve_extras=row_extras_from_instances(character.item_instances),

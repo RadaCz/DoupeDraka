@@ -90,6 +90,8 @@ const DEDICATED_SPECS = {
   clericBless: 'e2e/cleric-bless.spec.ts',
   /** Elf wizard: default Mage Armor in a cellar fight, turn outcome names the AC. */
   wizardMageArmor: 'e2e/wizard-mage-armor.spec.ts',
+  /** Human rogue: sheathe the worn shortsword, reload, then draw it again. */
+  rogueSheathe: 'e2e/rogue-sheathe-shortsword.spec.ts',
   /** Vault of Echoes Open Intent free text (CS free / EN abandon captive). */
   vaultOpenIntent: 'e2e/vault-open-intent.spec.ts',
   /** Underground River Open Intent free text (CS inspect / EN secure chain). */
@@ -160,6 +162,7 @@ const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.wizardSleep]: 240_000,
   [DEDICATED_SPECS.clericBless]: 240_000,
   [DEDICATED_SPECS.wizardMageArmor]: 240_000,
+  [DEDICATED_SPECS.rogueSheathe]: 180_000,
   [DEDICATED_SPECS.vaultOpenIntent]: 300_000,
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
@@ -238,6 +241,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.wizardSleep, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.clericBless, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.wizardMageArmor, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.rogueSheathe, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
   ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar],

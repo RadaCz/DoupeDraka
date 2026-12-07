@@ -150,6 +150,45 @@ def test_decline_reaction_intent_parsed():
     assert parse_action_intent("decline reaction").kind == DECLINE_REACTION
 
 
+def test_sheathe_weapon_leaves_hands_empty_until_drawn():
+    game = GameEngine()
+    hero = game.create_character(1, "Pell", "human", "rogue")
+    from app.engine.equipment import equipped_weapon, sync_item_instances
+
+    assert equipped_weapon(hero).key == "shortsword"
+    sheathed, _ = game.resolve_action(hero, "take off the shortsword", None)
+    assert sheathed.state_changed
+    assert "sheathe" in sheathed.events[0].casefold()
+    assert equipped_weapon(hero).key == "unarmed"
+    assert any(item.casefold() == "shortsword" for item in hero.inventory)
+    assert hero.quest_flags.get("weapon_sheathed") is True
+    spare, _ = game.resolve_action(hero, "take off the dagger", None)
+    assert not spare.state_changed
+    sync_item_instances(hero)
+    assert equipped_weapon(hero).key == "unarmed"
+    drawn, _ = game.resolve_action(hero, "ready the shortsword", None)
+    assert drawn.state_changed
+    assert equipped_weapon(hero).key == "shortsword"
+    assert "weapon_sheathed" not in hero.quest_flags
+    czech, _ = game.resolve_action(hero, "odlož shortsword", None)
+    assert czech.state_changed
+    assert equipped_weapon(hero).key == "unarmed"
+
+
+def test_sheathed_shortsword_dismantles_without_drawing_the_dagger():
+    game = GameEngine()
+    hero = game.create_character(1, "Pell", "human", "rogue")
+    from app.engine.equipment import equipped_weapon
+
+    game.resolve_action(hero, "sheathe the shortsword", None)
+    result, _ = game.resolve_action(hero, "dismantle the shortsword", None)
+    assert result.state_changed
+    assert not any(item.casefold() == "shortsword" for item in hero.inventory)
+    assert any(item.casefold() == "dagger" for item in hero.inventory)
+    assert any("white shard" in item.casefold() for item in hero.inventory)
+    assert equipped_weapon(hero).key == "unarmed"
+
+
 def test_shield_still_not_in_combat_spell_picker_path():
     game = GameEngine()
     hero = game.create_character(1, "W", "human", "wizard")

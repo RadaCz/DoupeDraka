@@ -79,4 +79,6 @@ export const E2E_TELEGRAM_ID = {
   clericBless: 780_930_001,
   /** Elf wizard who casts default Mage Armor in the cellar. Name must stay Eland. */
   wizardMageArmor: 780_940_001,
+  /** Human rogue who sheathes the worn shortsword, then draws it again. Name must stay Pell. */
+  rogueSheathe: 780_950_001,
 } as const;

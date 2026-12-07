@@ -1,3 +1,9 @@
+## 2026-12-07 — A rogue can sheathe the worn shortsword
+
+- "Take off the shortsword" used to refuse a weapon. Pell sheathes it. The shortsword stays in the pack, her hands are empty, and the spare dagger is not drawn for her. Reload keeps that. "Ready the shortsword" puts it back in hand. A sheathed shortsword can be dismantled while the dagger stays in the pack.
+- `468298c` (Bless) and `c153d48` (Mage Armor) were still running when this note was written. No job had failed. Sanctuary stays unmodeled.
+- Proof: `tests/test_sprint34_inventory_gameplay.py` and `e2e/rogue-sheathe-shortsword.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Mage Armor names the new AC on the turn outcome
 
 - Mage Armor was resolving, then the combat beat said the facts were unavailable. The turn outcome now names the new AC, or that the spell does nothing while armor is worn.

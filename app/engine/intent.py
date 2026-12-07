@@ -122,7 +122,7 @@ EQUIP_PATTERN = re.compile(
     re.IGNORECASE,
 )
 UNEQUIP_PATTERN = re.compile(
-    r"\b(?:unequip|remove|take off|sundat|sejmout|odlož|odloz)\s+(?:the\s+|a\s+|my\s+)?(.+)",
+    r"\b(?:unequip|remove|take off|stow|sheathe|sundat|sejmout|odlož|odloz|zasun)\s+(?:the\s+|a\s+|my\s+)?(.+)",
     re.IGNORECASE,
 )
 QUEST_RETURN_PATTERN = re.compile(
