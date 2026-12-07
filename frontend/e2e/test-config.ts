@@ -51,6 +51,8 @@ export const E2E_TELEGRAM_ID = {
   clericSacredFlameShadow: 780_810_000,
   /** Human rogue Hide vs the crypt shadow. Name must stay Nyx. */
   rogueHideShadow: 780_820_003,
+  /** Human rogue Hide, then Sneak Attack, vs the crypt shadow. Name must stay Nyx. */
+  rogueSneakAttackShadow: 780_840_006,
   /** Human fighter Second Wind vs the crypt shadow. Name must stay Bram. */
   fighterSecondWind: 780_830_003,
 } as const;

@@ -1,3 +1,8 @@
+## 2026-12-07 — Rogue Sneak Attack lands after Hide
+
+- Human rogue Nyx hides from the crypt shadow, then strikes with the shortsword. Advantage hits. The weapon deals 5 and Sneak Attack adds 3, so the shadow falls from 16/16 to 8/16. The shadow's counterattack misses and Nyx stays at 10/10. The banner returns to `Sneak Attack` once the advantage is spent. Reload keeps the shadow at 8/16. Not the whole chapter, and not a claim that every crypt visit spawns a shadow.
+- Proof: `e2e/rogue-sneak-attack-shadow.spec.ts` (local Playwright 1 passed, ~10s). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Fighter Second Wind recovers the crypt shadow's hit
 
 - Human fighter Bram opens the cellar and walks to the Forgotten Crypt. The seeded Investigation check fails, so the shadow rises. He defends, then ends the turn. The shadow's attack hits for 7 and his HP falls from 12 to 5. Second Wind restores 7, back to 12/12, and the button leaves the combat deck. Reload keeps him in the fight at full HP with Second Wind spent. He does not attack. Not the whole chapter, and not a claim that every crypt visit spawns a shadow.
