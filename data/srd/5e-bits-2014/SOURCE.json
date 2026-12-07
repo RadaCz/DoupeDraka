@@ -1,0 +1,50 @@
+{
+  "upstream": "https://github.com/5e-bits/5e-srd-api",
+  "git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "path": "packages/5e-database/src/2014/en",
+  "api": "/api/2014",
+  "excluded_api": "/api/2024",
+  "attribution": "System Reference Document 5.1 by Wizards of the Coast, licensed under Creative Commons Attribution 4.0 International (CC-BY-4.0). JSON packaging from 5e-bits/5e-srd-api at the pinned git SHA. This tree is the 2014 ruleset only.",
+  "files": [
+    {
+      "file": "5e-SRD-Spells.json",
+      "bytes": 611119,
+      "entries": 319
+    },
+    {
+      "file": "5e-SRD-Conditions.json",
+      "bytes": 7127,
+      "entries": 15
+    },
+    {
+      "file": "5e-SRD-Damage-Types.json",
+      "bytes": 2918,
+      "entries": 13
+    },
+    {
+      "file": "5e-SRD-Equipment.json",
+      "bytes": 269665,
+      "entries": 237
+    },
+    {
+      "file": "5e-SRD-Races.json",
+      "bytes": 26193,
+      "entries": 9
+    },
+    {
+      "file": "5e-SRD-Classes.json",
+      "bytes": 150567,
+      "entries": 12
+    },
+    {
+      "file": "5e-SRD-Monsters.json",
+      "bytes": 1341365,
+      "entries": 334
+    },
+    {
+      "file": "5e-SRD-Magic-Items.json",
+      "bytes": 435018,
+      "entries": 362
+    }
+  ]
+}

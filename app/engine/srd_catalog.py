@@ -1,7 +1,10 @@
-"""Runtime load of the checked-in SRD extracts.
+"""Runtime load of the pinned 5e-bits 2014 SRD dump.
 
-``data/srd/srd51_spells.json`` and ``data/srd/srd51_conditions_damage.json``
-are the vocabulary the engine consults. The CI gates still read the same files.
+The dump lives in ``data/srd/5e-bits-2014/`` at one upstream git SHA
+(``/api/2014`` only). Spell beats and condition ids read this catalog.
+
+``data/srd/srd51_conditions_damage.json`` stays the CI vocabulary lock.
+It is not the runtime source.
 """
 
 from __future__ import annotations
@@ -12,8 +15,19 @@ from functools import lru_cache
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parents[2]
-_SPELLS_PATH = _ROOT / "data" / "srd" / "srd51_spells.json"
-_CONDITIONS_PATH = _ROOT / "data" / "srd" / "srd51_conditions_damage.json"
+PIN_DIR = _ROOT / "data" / "srd" / "5e-bits-2014"
+PIN_SHA = "7a36b5c14508eec72b9acfc804a485fed403cff6"
+
+PIN_FILES = {
+    "spells": "5e-SRD-Spells.json",
+    "conditions": "5e-SRD-Conditions.json",
+    "damage_types": "5e-SRD-Damage-Types.json",
+    "equipment": "5e-SRD-Equipment.json",
+    "races": "5e-SRD-Races.json",
+    "classes": "5e-SRD-Classes.json",
+    "monsters": "5e-SRD-Monsters.json",
+    "magic_items": "5e-SRD-Magic-Items.json",
+}
 
 # Riders this engine applies that are not SRD appendix conditions.
 # Keep in lockstep with tests/test_srd_extract_gate.py KNOWN_NON_SRD_CONDITION_IDS.
@@ -35,52 +49,80 @@ def _key(name: str) -> str:
     return re.sub(r"\s+", " ", name.strip()).casefold()
 
 
-@lru_cache(maxsize=1)
-def _spells() -> dict[str, dict]:
-    payload = json.loads(_SPELLS_PATH.read_text(encoding="utf-8"))
-    spells = payload.get("spells")
-    if not isinstance(spells, dict):
-        raise RuntimeError(f"{_SPELLS_PATH} has no spells object")
-    return spells
+def pin_source() -> dict:
+    return json.loads((PIN_DIR / "SOURCE.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=None)
+def pinned_rows(domain: str) -> tuple[dict, ...]:
+    filename = PIN_FILES[domain]
+    payload = json.loads((PIN_DIR / filename).read_text(encoding="utf-8"))
+    if not isinstance(payload, list):
+        raise RuntimeError(f"{filename} is not a 5e-bits list")
+    return tuple(payload)
 
 
 @lru_cache(maxsize=1)
-def _conditions_payload() -> dict:
-    return json.loads(_CONDITIONS_PATH.read_text(encoding="utf-8"))
+def _spells_by_name() -> dict[str, dict]:
+    return {_key(str(row.get("name") or "")): row for row in pinned_rows("spells")}
+
+
+@lru_cache(maxsize=1)
+def _by_index(domain: str) -> dict[str, dict]:
+    return {str(row.get("index") or ""): row for row in pinned_rows(domain)}
 
 
 def srd_spell(name: str) -> dict | None:
-    return _spells().get(_key(name))
+    return _spells_by_name().get(_key(name))
+
+
+def _school(spell: dict) -> str | None:
+    school = spell.get("school")
+    if isinstance(school, dict):
+        index = school.get("index")
+        return str(index).casefold() if index else None
+    if isinstance(school, str) and school:
+        return school.casefold()
+    return None
 
 
 def srd_spell_facts(name: str) -> dict | None:
-    """Level, school, time, range, and duration from the extract. No mechanics."""
+    """Level, school, time, range, and duration from the pin. No mechanics."""
     spell = srd_spell(name)
     if not spell:
         return None
+    duration = str(spell.get("duration") or "")
+    if spell.get("concentration") and not duration.casefold().startswith("concentration"):
+        duration = f"Concentration, {duration}"
     return {
         "level": spell.get("level"),
-        "school": spell.get("school"),
+        "school": _school(spell),
         "casting_time": spell.get("casting_time"),
         "range": spell.get("range"),
-        "duration": spell.get("duration"),
+        "duration": duration,
+        "concentration": bool(spell.get("concentration")),
     }
 
 
 def srd_condition_ids() -> frozenset[str]:
-    return frozenset(_conditions_payload().get("conditions", {}))
+    return frozenset(_by_index("conditions"))
 
 
 def srd_damage_type_ids() -> frozenset[str]:
-    return frozenset(_conditions_payload().get("damage_types", {}))
+    return frozenset(_by_index("damage_types"))
 
 
 def srd_condition_definition(condition_id: str) -> str | None:
-    row = _conditions_payload().get("conditions", {}).get(condition_id)
+    row = _by_index("conditions").get(condition_id)
     if not isinstance(row, dict):
         return None
-    text = row.get("definition")
-    return str(text) if text else None
+    desc = row.get("desc")
+    if isinstance(desc, list):
+        text = " ".join(str(part) for part in desc).strip()
+        return text or None
+    if isinstance(desc, str) and desc.strip():
+        return desc.strip()
+    return None
 
 
 def condition_id_allowed(condition_id: str) -> bool:

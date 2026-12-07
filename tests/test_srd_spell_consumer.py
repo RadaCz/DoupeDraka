@@ -1,7 +1,8 @@
 """Migrated spells share one beat, recorded before the enemy turn.
 
-The facts come from data/srd/srd51_spells.json. Conditions the engine applies
-must be in data/srd/srd51_conditions_damage.json or the engine allowlist.
+Facts come from the pinned 5e-bits 2014 dump. Condition ids the engine applies
+must be in that dump or the engine allowlist. The PDF conditions file stays
+a CI lock and is not read here.
 """
 
 from __future__ import annotations
@@ -115,3 +116,29 @@ def test_aid_beat_snapshots_the_bolster_before_the_enemy_turn():
     assert beat["srd"]["level"] == 2
     assert beat["hero"]["hp_current"] == 13
     assert beat["hero"]["hp_current"] > hero.hp
+
+
+def test_paralyzed_caster_does_not_hold_the_turn_for_a_bonus_spell():
+    """Healing Word would normally keep the turn open. Paralysis does not."""
+    from app.engine.conditions import apply_player_condition
+
+    game = GameEngine(random.Random(1))
+    force_high_rolls(game)
+    hero = create_hero("cleric", wisdom=16)
+    assert any(name.casefold() == "healing word" for name in hero.prepared_spells)
+    hero.hp = 20
+    hero.max_hp = 20
+    before_slots = dict(hero.spell_slots)
+    begin_combat(hero)
+    mark_player_turn_start(hero)
+    apply_player_condition(hero, "paralyzed", "ghoul", applied_at_round=hero.combat_round)
+    monster = MonsterState(name="Goblin scout", hp=40, max_hp=40, armor_class=10)
+    result, _ = game.resolve_action(hero, "cast Cure Wounds", monster)
+    assert hero.spell_slots == before_slots
+    assert hero.hp < 20
+    enemy = [
+        beat
+        for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("actor") == "enemy"
+    ]
+    assert enemy
