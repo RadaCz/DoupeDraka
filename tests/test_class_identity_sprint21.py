@@ -51,12 +51,45 @@ def test_fighter_dueling_adds_damage_with_shortsword():
     fighter = hero("fighter", strength=16, dexterity=10)
     fighter.fighting_style = "dueling"
     set_equipped_weapon(fighter, "shortsword")
+    # Guardian kit keeps a shield — SRD Dueling still applies with a shield.
+    from app.engine.equipment import set_equipped_shield, sync_item_instances
+
+    if "shield" not in [item.casefold() for item in fighter.inventory]:
+        fighter.inventory.append("shield")
+        sync_item_instances(fighter)
+        set_equipped_weapon(fighter, "shortsword")
+    ok, _ = set_equipped_shield(fighter, "shield")
+    assert ok
     monster = MonsterState(hp=30, max_hp=30, armor_class=10)
     begin(fighter)
     events, facts = game.attack(fighter, monster)
     assert any("Damage" in line for line in events)
+    assert any("Dueling (+2 damage)" in line for line in events)
     assert facts.get("dueling_bonus") == 2
-    assert monster.hp < 30
+    # force_max_rolls → natural 20 crit: max 1d6×2 + STR(+3) + Dueling(+2) = 17 once.
+    assert monster.hp == 13
+
+
+def test_fighter_dueling_denied_for_ranged_and_second_weapon():
+    from app.engine.class_features import dueling_style_damage_bonus
+    from app.engine.equipment import WEAPONS
+
+    fighter = hero("fighter", strength=16, dexterity=14)
+    fighter.fighting_style = "dueling"
+    set_equipped_weapon(fighter, "shortsword")
+    assert dueling_style_damage_bonus(fighter, WEAPONS["shortsword"]) == 2
+    assert dueling_style_damage_bonus(fighter, WEAPONS["shortsword"], thrown=True) == 0
+    assert dueling_style_damage_bonus(fighter, WEAPONS["shortbow"]) == 0
+    # Simulate an illegal second equipped weapon (normal equip path cannot dual-wield).
+    fighter.item_instances.append(
+        {
+            "name": "dagger",
+            "definition_id": "dagger",
+            "equipped": True,
+            "equipped_slot": "weapon",
+        }
+    )
+    assert dueling_style_damage_bonus(fighter, WEAPONS["shortsword"]) == 0
 
 
 def test_second_wind_heals_once_per_rest_cycle():

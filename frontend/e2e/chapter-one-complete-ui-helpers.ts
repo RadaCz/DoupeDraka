@@ -246,14 +246,18 @@ async function clickCombatActionId(
   try {
     const streamDone = page.waitForResponse(
       response => response.url().includes('/actions/stream')
-        && response.request().method() === 'POST'
-        && response.ok(),
+        && response.request().method() === 'POST',
       { timeout: COMBAT_STREAM_MS },
     ).then(response => {
       streamReceived = true;
+      if (!response.ok()) {
+        throw new Error(`combat action HTTP ${response.status()} for ${actionId}`);
+      }
       return response;
     });
-    await button.click();
+    // Force: action-spent denial copy can sit over class-power buttons on 390px.
+    await button.scrollIntoViewIfNeeded();
+    await button.click({ force: true });
     await streamDone;
   } catch (error) {
     const afterRows = await listCombatDeckActions(page);
@@ -472,7 +476,9 @@ export async function resolveOpenCombatViaUi(
           continue;
         }
       }
-      await ensureCombatHub(page, 'abilities', true);
+      // Class powers sit on the strip — close hubs first.
+      await ensureCombatHub(page, 'abilities', false);
+      await ensureCombatHub(page, 'items', false);
       if (await actionIdEnabled(page, 'action_surge')) {
         await clickCombatActionId(page, 'action_surge', { ...meta, choice: 'action_surge' });
         continue;
@@ -571,7 +577,8 @@ export async function resolveOpenCombatViaUi(
             if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
           }
         }
-        await ensureCombatHub(page, 'abilities', true);
+        await ensureCombatHub(page, 'abilities', false);
+        await ensureCombatHub(page, 'items', false);
         if (await actionIdEnabled(page, 'action_surge')) {
           await clickCombatActionId(page, 'action_surge', {
             round,

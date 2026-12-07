@@ -55,6 +55,12 @@ export const E2E_TELEGRAM_ID = {
   rogueSneakAttackShadow: 780_840_006,
   /** Human fighter Second Wind vs the crypt shadow. Name must stay Bram. */
   fighterSecondWind: 780_830_003,
+  /**
+   * Phase 2 Fighter Vertical Finish primary. Human fighter Gareth:
+   * Dueling + Second Wind + Action Surge through `chapter_one_complete`.
+   * Name must stay Gareth.
+   */
+  fighterDuelingFinish: 781_060_001,
   /** Elf wizard who replaces Fire Bolt with Ray of Frost at creation. */
   wizardRayOfFrost: 780_850_001,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */

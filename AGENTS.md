@@ -67,7 +67,7 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 ### Product line — Complete Player Experience
 
-Follow [`design/GDD.md`](design/GDD.md) **Complete Player Experience** mode. Progress = a finished player stage with real consequences and a UI-through-engine proof — not another Caldus sentence, pack button, or catalog spell. The live stage is whatever [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) names (Phase 1 A–C coded; next is human playtest / Phase 2). Do not revive Bandit-echo / four-class / spell-catalog / Nib / “next NPC sword glance” as the lead.
+Follow [`design/GDD.md`](design/GDD.md) **Complete Player Experience** mode. Progress = a finished player stage with real consequences and a UI-through-engine proof — not another Caldus sentence, pack button, or catalog spell. The live stage is whatever [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) names (Phase 1 A–C closed; **Phase 2 Class Identity** active — Fighter, then Cleric, then Wizard). Human playtest runs in parallel and does **not** block coding. Do not revive Bandit-echo / four-class spell-catalog / Nib / “next NPC sword glance” as the lead.
 
 **Every stage states five gates before work:** (1) player value, (2) integration of existing systems, (3) mechanical consequences in world state, (4) proof via full Mini App path + engine + persistence (primary journey must not API-seed story/inventory/flags), (5) quality — interesting decision vs checkbox.
 
@@ -79,10 +79,10 @@ Standing locks that stay here:
 
 - Owner gives ideas. The agent triages. Do not ask permission between slices.
 - Scene, then wiring, then one test — inside the active CPE stage.
-- The playable chapter is the only product line (Phase 1 until Stage C + playtest gate).
+- The playable chapter is the only product line (Phase 2 class styles on that chapter after A–C).
 - Do not stop-wait-repeat on CI. After a coherent slice, start the next. A red CI pauses only that slice (max two repairs).
 - No new locations, further Open Intent room modules, GEN-1, second engine, chapter/consequence/E2E framework, or combat rewrite. Do not lower the vault or Bell Warden gates.
-- WebView and Railway SHA are the human invite gate. They do not block the next slice. Human playtest after Phase 1 Stage C is required before calling the foundation done; it does not block coding A–C.
+- WebView and Railway SHA are the human invite gate. They do not block the next slice. Human playtest remains required before calling the product foundation done; it runs in parallel and does **not** block Phase 2 coding.
 - Chapter One Stages A–C (Alpha rooms) are done on `main`. Fix regressions only. Do not reopen shipped rooms without one.
 - Every scene transition closes or hides the previous screen first — combat cards, journals, intros — before the next scene is shown. A test must fail if that previous DOM or state is still visible or active. Do not rely on noticing the leak later.
 

@@ -170,6 +170,22 @@ def test_action_surge_short_rest_refill():
     assert any("Action Surge" in line for line in result.events)
 
 
+def test_action_surge_long_rest_refill_at_full_hp():
+    """Full-HP long rest must still restore spent fighter features (SRD)."""
+    game = _game()
+    hero = _hero("fighter")
+    hero.level = 2
+    hero.hp = hero.max_hp
+    hero.action_surge_available = False
+    hero.second_wind_available = False
+    hero.location = "The Whispering Cellar"
+    result, _ = game.resolve_action(hero, "rest", None)
+    assert result.state_changed
+    assert hero.action_surge_available
+    assert hero.second_wind_available
+    assert any("Action Surge" in line for line in result.events)
+
+
 def test_rogue_hide_bonus_action_available_at_level_one():
     game = _game()
     rogue_l1 = _hero("rogue", dexterity=16)

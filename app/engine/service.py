@@ -2868,9 +2868,10 @@ class GameEngine:
             return invis_end + [
                 f"Attack with {weapon_label}: {attack_roll.total} (d20 +{bonus}) vs AC {monster.armor_class} — miss.{lucky_note}",
             ], class_facts
-        dmg_mod = damage_modifier(character, weapon) + dueling_style_damage_bonus(character, weapon)
-        if dueling_style_damage_bonus(character, weapon):
-            class_facts["dueling_bonus"] = 2
+        dueling_bonus = dueling_style_damage_bonus(character, weapon, thrown=thrown)
+        dmg_mod = damage_modifier(character, weapon) + dueling_bonus
+        if dueling_bonus:
+            class_facts["dueling_bonus"] = dueling_bonus
         damage = self.roll(weapon.damage, dmg_mod, natural == 20)
         monster.hp = max(0, monster.hp - max(1, damage.total))
         self._record_resolution_beat(
@@ -2890,6 +2891,7 @@ class GameEngine:
                 damage_type=getattr(weapon, "damage_type", None),
                 opportunity=opportunity,
                 item_bonus=weapon_bonus,
+                dueling_bonus=dueling_bonus,
             )
         )
         if opportunity:
@@ -2900,6 +2902,8 @@ class GameEngine:
             f"Attack with {weapon_label}: {attack_roll.total} (d20 +{bonus}) — hit.{lucky_note}{ammo_note}",
             f"Damage {damage.total} ({weapon.damage} + modifier); {monster.name} has {monster.hp}/{monster.max_hp} HP.",
         ]
+        if dueling_bonus:
+            events.append(f"Dueling (+{dueling_bonus} damage).")
         ench = equipped_weapon_enchantment(character)
         extra_dice = str((ench or {}).get("damage_dice") or "").strip()
         if extra_dice:
@@ -3530,7 +3534,36 @@ class GameEngine:
             from .combat_effects import has_ability_drain, restore_ability_drain
 
             dice_spent = spent_hit_dice(character) > 0
+            from .class_features import on_long_rest_class_features
+            from .concentration import on_long_rest_spell_state
+
             if not hp_restored and not slots_restored and not has_ability_drain(character) and not dice_spent:
+                # Full HP / full slots must still restore spent class features
+                # (Action Surge, Second Wind, Channel Divinity, Arcane Recovery).
+                feature_notes = on_long_rest_class_features(character)
+                spell_notes = on_long_rest_spell_state(character)
+                if feature_notes or spell_notes:
+                    clear_short_rest_gate(character)
+                    dice_notes = restore_hit_dice(character)
+                    lines = (
+                        ["You finish a long rest. " + " ".join(feature_notes)]
+                        if feature_notes
+                        else ["You finish a long rest."]
+                    )
+                    lines.extend(dice_notes)
+                    lines.extend(spell_notes)
+                    return TurnResult(
+                        action,
+                        lines,
+                        True,
+                        costs_adventure_mana=False,
+                        rest_facts={
+                            "hp_restored": 0,
+                            "slots_restored": {},
+                            "slots_restored_total": 0,
+                            "class_features_restored": True,
+                        },
+                    ), monster
                 return TurnResult(
                     action,
                     ["You are already at full health and all spell slots are restored."],
@@ -3543,8 +3576,6 @@ class GameEngine:
             }
             clear_short_rest_gate(character)
             dice_notes = restore_hit_dice(character)
-            from .class_features import on_long_rest_class_features
-            from .concentration import on_long_rest_spell_state
 
             slot_total = sum(slots_restored.values())
             events = [

@@ -6,13 +6,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 Stages A–C coded on this tip. **Human playtest** (2–3 non-devs, unguided) is the remaining foundation gate before calling the product done. Phases 2–5 queued. |
+| **Mode** | **Complete Player Experience**. Phase 1 Stages A–C closed at `d7339e7`. **Phase 2 Class Identity** is the coding lead — first stage **Fighter Vertical Finish**. Human playtest (2–3 non-devs) runs **in parallel**; it is a quality gate, not a coding blocker. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | This commit — Phase 1 primary Mini App journey: Rogue Reed crafts via gameplay, uses Magic Weapon in combat, frees the captive, defeats the Bell Warden under the existing level gate, engine `chapter_one_complete`, Caldus report matches captive mercy, reload keeps craft + flags. Local Playwright on `frontend/e2e/rogue-spark-imbue.spec.ts` passed. **CI on this SHA is not claimed green.** |
-| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed in code; playtest + Phases 2–5 next. |
-| **`main`** | `3f02acc` — one authorized fast-forward to the Aid tip. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `9756f7a` — CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. Tips after that are **not** marked green here. |
-| **In progress** | Owner human playtest of Chapter One. Coding lead shifts to **Phase 2** (distinct class styles on the same chapter) only after playtest notes, or to CI repair if this tip goes red. Sanctuary stays unstaged. |
+| **Branch tip** | This commit — Phase 2 Fighter Vertical Finish shipped: Dueling visible in combat (engine journal + combat chip), SRD one-handed melee + shield-ok / dual-wield-deny, full-HP long rest restores spent class features, primary Mini App journey `fighter-dueling-finish.spec.ts` through `chapter_one_complete` with Second Wind + Action Surge + reload. Local Playwright passed. **CI on this new SHA is not claimed green.** Rogue primary remains the Phase 1 reference. |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode; Phase 1 A–C closed; Phase 2 authorized in parallel with playtest. |
+| **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
+| **Last verified green** | `d7339e7` — CI [#47826723828](https://github.com/RadaCz/DoupeDraka/actions/runs/47826723828) on `agent/nightly-development` (also [#47830132354](https://github.com/RadaCz/DoupeDraka/actions/runs/47830132354) on `main`). Do not copy this green mark onto later SHAs. |
+| **In progress** | Phase 2 next class stage: **Cleric Vertical Finish** (undead Channel / Sacred Flame floor). Sanctuary stays unstaged. Playtest notes, when they arrive, repair clarity/fun/difficulty — they do not pause coding. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
@@ -28,6 +28,8 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 ## Where the chapter stands
 
-**Phase 1 Stages A–C (coded):** one primary path in `frontend/e2e/rogue-spark-imbue.spec.ts` — create Rogue → gameplay craft → combat +1 → spine → free captive → Warden → `chapter_one_complete` → Caldus report → reload. Supporting specs (`chapter-one-complete-ui`, Alpha) stay. Combat UI helper now Hide/Sneak Attack + Uncanny Dodge for Rogue (shared layer, not five local patches).
+**Phase 1 Stages A–C (coded, closed):** one primary path in `frontend/e2e/rogue-spark-imbue.spec.ts` — create Rogue → gameplay craft → combat +1 → spine → free captive → Warden → `chapter_one_complete` → Caldus report → reload. Supporting specs (`chapter-one-complete-ui`, Alpha) stay.
 
-**Next:** human playtest → Phase 2 class styles → Phase 3 Open Intent depth → Phase 4 combat feel → Phase 5 fantasy presentation.
+**Phase 2:** Fighter Vertical Finish **shipped** — `frontend/e2e/fighter-dueling-finish.spec.ts`. Next: Cleric, then Wizard.
+
+**Playtest (parallel):** 2–3 non-devs, unguided. Notes feed clarity/difficulty/fun fixes. WebView/Railway remain the invite gate.

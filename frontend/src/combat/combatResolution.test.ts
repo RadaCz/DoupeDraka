@@ -191,6 +191,32 @@ describe('AC16-4 resolution chips', () => {
     expect(chips.some(c => c.label.includes('Štít seslán, OČ 19'))).toBe(true);
   });
 
+  it('names Dueling on a fighter melee hit beat', () => {
+    const chips = beatToChips({
+      kind: 'attack',
+      actor: 'hero',
+      weapon: 'shortsword',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 13,
+      outcome: 'hit',
+      damage: { total: 9, dice: '1d6' },
+      dueling_bonus: 2,
+      enemy: { name: 'Shadow', hp_current: 7, hp_max: 16 },
+    }, 'en');
+    expect(chips.some(c => c.id === 'attack-dueling' && c.label === 'Dueling (+2 damage)')).toBe(true);
+    const cs = beatToChips({
+      kind: 'attack',
+      actor: 'hero',
+      weapon: 'shortsword',
+      attack_roll: { natural: 15, modifier: 5, total: 20 },
+      target_ac: 13,
+      outcome: 'hit',
+      damage: { total: 9, dice: '1d6' },
+      dueling_bonus: 2,
+    }, 'cs');
+    expect(cs.some(c => c.label === 'Souboj (+2 poškození)')).toBe(true);
+  });
+
   it('shows Uncanny Dodge applied damage, not the unhalved roll', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',

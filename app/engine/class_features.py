@@ -130,14 +130,56 @@ def defense_style_ac_bonus(character: CharacterState) -> int:
     return 0
 
 
-def dueling_style_damage_bonus(character: CharacterState, weapon) -> int:
+def _wielding_second_weapon(character: CharacterState) -> bool:
+    """SRD Dueling requires no other weapons; a shield in the off-hand is fine.
+
+    The equipment model only exposes one `weapon` slot, so normal equip cannot
+    dual-wield. Count legacy/manual doubles where more than one weapon entry is
+    marked as the equipped weapon.
+    """
+    from .equipment import WEAPONS, _equipped_slot, gear_definition_key
+
+    weapon_slots = 0
+    for entry in character.item_instances:
+        slot = _equipped_slot(entry)
+        if slot == "weapon":
+            weapon_slots += 1
+            continue
+        if slot == "shield":
+            continue
+        if entry.get("equipped"):
+            key = entry.get("definition_id") or gear_definition_key(str(entry.get("name") or ""))
+            if key in WEAPONS and key != "unarmed":
+                weapon_slots += 1
+    return weapon_slots > 1
+
+
+def dueling_style_damage_bonus(
+    character: CharacterState,
+    weapon,
+    *,
+    thrown: bool = False,
+) -> int:
+    """SRD Fighting Style: Dueling — +2 damage with a one-handed melee weapon.
+
+    Shield is allowed. A second weapon is not. Thrown attacks and two-handed /
+    ranged weapons do not qualify. Bonus is exactly +2 and applied once by the
+    caller (never stacked inside this helper).
+    """
     if character.character_class != "fighter" or character.fighting_style != "dueling":
+        return 0
+    if thrown:
         return 0
     if weapon.key == "unarmed":
         return 0
-    if weapon.key in {"longsword", "shortsword", "rapier", "mace", "dagger"}:
-        return 2
-    return 0
+    if getattr(weapon, "weapon_type", "melee") != "melee":
+        return 0
+    props = set(getattr(weapon, "properties", ()) or ())
+    if "two-handed" in props:
+        return 0
+    if _wielding_second_weapon(character):
+        return 0
+    return 2
 
 
 def _combat_flag(character: CharacterState, key: str, default: bool = False) -> bool:
