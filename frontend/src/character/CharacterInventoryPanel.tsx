@@ -67,6 +67,22 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
   const acHint = activeLabel ? armorImpactHint(character, activeLabel) : null;
   const adventureCallout = activeLabel ? inventoryAdventureCallout(character, activeLabel) : null;
   const packNote = activeLabel ? inventoryPackItemNote(activeLabel) : null;
+  const activeKind = activeLabel ? gearKind(activeLabel) : 'other';
+  const weaponCount = rows.reduce(
+    (sum, row) => sum + (gearKind(row.label) === 'weapon' ? row.count : 0),
+    0,
+  );
+  const echoShard = Boolean(activeLabel && /echo/i.test(activeLabel));
+  const sparePiece = activeKind === 'armor' || activeKind === 'shield'
+    || (activeKind === 'weapon' && weaponCount > 1);
+  const canDismantle = Boolean(
+    onInventoryAction
+    && activeLabel
+    && sparePiece
+    && !equippedSlot
+    && !echoShard
+    && !character.in_combat,
+  );
 
   const fire = (action: string) => {
     if (busy || !onInventoryAction || !action.trim()) return;
@@ -164,6 +180,17 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
                   onClick={() => fire(`equip ${activeLabel}`)}
                 >
                   {t('Equip')}
+                </button>
+              )}
+              {canDismantle && (
+                <button
+                  type="button"
+                  className="ghost"
+                  disabled={busy}
+                  aria-busy={busy && lastSent === `dismantle the ${activeLabel}` ? true : undefined}
+                  onClick={() => fire(`dismantle the ${activeLabel}`)}
+                >
+                  {t('Dismantle')}
                 </button>
               )}
               {equippedSlot === 'weapon' && onInventoryAction && (

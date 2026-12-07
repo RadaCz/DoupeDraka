@@ -51,6 +51,33 @@ describe('CharacterInventoryPanel', () => {
     expect(onAction).toHaveBeenCalledWith('equip Longsword');
   });
 
+  it('dismantles a spare dagger from the pack and hides the button on the only weapon', () => {
+    const onAction = vi.fn();
+    const wielding = {
+      ...base,
+      inventory: ['shortsword', 'dagger'],
+      item_instances: [
+        { instance_id: '1', definition_id: 'shortsword', name: 'shortsword', equipped_slot: 'weapon' as const, equipped: true, attack_bonus: 0 },
+        { instance_id: '2', definition_id: 'dagger', name: 'dagger', equipped: false, attack_bonus: 0 },
+      ],
+    };
+    wrap(<CharacterInventoryPanel character={wielding} onInventoryAction={onAction} />);
+    fireEvent.click(screen.getByRole('button', { name: /dagger/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Dismantle$|^Rozebrat$/i }));
+    expect(onAction).toHaveBeenCalledWith('dismantle the dagger');
+
+    const only = {
+      ...base,
+      inventory: ['shortsword'],
+      item_instances: [
+        { instance_id: '1', definition_id: 'shortsword', name: 'shortsword', equipped: false, attack_bonus: 0 },
+      ],
+    };
+    wrap(<CharacterInventoryPanel character={only} onInventoryAction={onAction} />);
+    fireEvent.click(screen.getAllByRole('button', { name: /shortsword/i })[0]);
+    expect(screen.queryByRole('button', { name: /^Dismantle$|^Rozebrat$/i })).not.toBeInTheDocument();
+  });
+
   it('sheathes a wielded weapon through the pack', () => {
     const onAction = vi.fn();
     const wielding = {

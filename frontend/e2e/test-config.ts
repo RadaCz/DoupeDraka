@@ -59,6 +59,8 @@ export const E2E_TELEGRAM_ID = {
   wizardRayOfFrost: 780_850_001,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
   rogueDismantleDagger: 780_860_001,
+  /** Human rogue who dismantles the spare dagger from the pack card. Name must stay Nell. */
+  rogueDismantlePack: 781_040_001,
   /** Controlled pack of five white shards, then the fuse verb. Name must stay Sable. */
   whiteShardFuse: 780_870_001,
   /** Human rogue gathers five spare pieces in Chapter One and fuses one green. Name must stay Quill. */
