@@ -94,6 +94,8 @@ const DEDICATED_SPECS = {
   wizardCantripFinish: 'e2e/wizard-cantrip-finish.spec.ts',
   /** Phase 3A Bandit Open Intent: free-text camp → evidence → Caldus → reload. */
   phase3aBanditOpenIntent: 'e2e/phase3a-bandit-open-intent.spec.ts',
+  /** Alternate Ch1: altar take → help bandit → abandon captive → Caldus → reload. */
+  chapterOneAlternatePath: 'e2e/chapter-one-alternate-path.spec.ts',
   /** Human cleric creation: Inflict Wounds instead of Healing Word, then a cellar cast. */
   clericInflictWounds: 'e2e/cleric-inflict-wounds.spec.ts',
   /** Elf wizard creation: Sleep instead of Burning Hands, then a cellar cast. */
@@ -192,6 +194,8 @@ const PHASE_TIMEOUT_MS = {
     CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
   [DEDICATED_SPECS.phase3aBanditOpenIntent]:
     CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
+  [DEDICATED_SPECS.chapterOneAlternatePath]:
+    CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS,
   [DEDICATED_SPECS.clericInflictWounds]: 240_000,
   [DEDICATED_SPECS.wizardSleep]: 240_000,
   [DEDICATED_SPECS.clericBless]: 240_000,
@@ -283,6 +287,7 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', DEDICATED_SPECS.clericChannelFinish, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.wizardCantripFinish, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.phase3aBanditOpenIntent, '--retries=0'],
+  ['--project=e2e-smoke', DEDICATED_SPECS.chapterOneAlternatePath, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.clericInflictWounds, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.wizardSleep, '--retries=0'],
   ['--project=e2e-smoke', DEDICATED_SPECS.clericBless, '--retries=0'],

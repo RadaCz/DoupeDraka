@@ -124,4 +124,10 @@ export const E2E_TELEGRAM_ID = {
    * Name must stay Liora.
    */
   phase3aBanditOpenIntent: 781_090_001,
+  /**
+   * Alternate Chapter One playthrough. Human fighter Kara:
+   * take altar → help wounded bandit → abandon captive → Caldus echoes → reload.
+   * Name must stay Kara.
+   */
+  chapterOneAlternatePath: 781_100_001,
 } as const;

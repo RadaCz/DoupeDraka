@@ -1035,8 +1035,8 @@ export async function completeBellQuestViaUi(
   await waitForQuestFlag(request, token, characterId, 'vault_unlocked');
 }
 
-/** Bandit evidence via UI: bounty → sneak/bluff chips → captain fight if needed; then refuse moral. */
-export async function completeBanditEvidenceAndRefuseViaUi(
+/** Bandit evidence via UI: bounty → sneak/bluff chips → captain fight if needed. Leaves moral unresolved. */
+export async function completeBanditEvidenceViaUi(
   page: Page,
   request: APIRequestContext,
   token: string,
@@ -1093,6 +1093,16 @@ export async function completeBanditEvidenceAndRefuseViaUi(
 
   await dismissTurnMomentIfPresent(page);
   await syncPlayScreen(page);
+}
+
+/** Bandit evidence via UI, then refuse the wounded moral. */
+export async function completeBanditEvidenceAndRefuseViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await completeBanditEvidenceViaUi(page, request, token, characterId);
 
   const refuse = page.locator('.suggested-actions-row button').filter({
     hasText: /Refuse the wounded|Ignore the wounded|odmít.*raněn|odmit.*ranen/i,
@@ -1102,8 +1112,211 @@ export async function completeBanditEvidenceAndRefuseViaUi(
   } else {
     await submitAdventureAction(page, 'ignore the wounded bandit');
   }
-  state = await fetchCharacterState(request, token, characterId);
+  const state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.mc_refused_bandit).toBeTruthy();
+}
+
+/** Pocket the shrine altar offering (alternate greed fork — pilgrim coin heat at Nib). */
+export async function takeAltarOfferingViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!/Shrine|Forgotten|Svatyn/i.test(state.location ?? '')) {
+    await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
+  }
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const take = page.locator('.suggested-actions-row button').filter({
+    hasText: /Take the altar|altar offering|pocket|sebrat|obět/i,
+  });
+  if (await take.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /shrine\.altar_take|Take the altar|altar offering|pocket/i);
+  } else {
+    await submitAdventureAction(page, 'pocket the coins');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_took_altar_gold');
+}
+
+/** Buy a healing potion at Goblin Market via the stall chip (engine price authority). */
+export async function buyHealingPotionAtMarketViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const before = await fetchCharacterState(request, token, characterId);
+  expect(
+    (before.gold ?? 0) >= 40,
+    `Need shop gold before potion buy; gold=${before.gold ?? 0}`,
+  ).toBeTruthy();
+  const buy = page.locator('.suggested-actions-row button').filter({
+    hasText: /Buy healing potion|Koupit lečivý|Koupit léčivý/i,
+  });
+  if (await buy.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /Buy healing potion|Koupit lečivý|Koupit léčivý/i);
+  } else {
+    await submitAdventureAction(page, 'buy healing potion');
+  }
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return (snap.inventory ?? []).some(item => /potion/i.test(item));
+  }, { timeout: 30_000 }).toBe(true);
+}
+
+/** Return to camp with a potion and help the wounded bandit (mercy fork). */
+export async function helpWoundedBanditViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Bandit Camp|Tábor bandit/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const help = page.locator('.suggested-actions-row button').filter({
+    hasText: /Help the wounded|help the bandit|Pomoz|pomoc.*raněn/i,
+  });
+  if (await help.first().isVisible().catch(() => false)) {
+    await clickChipFast(page, /bandit\.help_wounded|Help the wounded|help the bandit|Pomoz/i);
+  } else {
+    await submitAdventureAction(page, 'help the bandit');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_helped_bandit');
+  const state = await fetchCharacterState(request, token, characterId);
+  expect((state.inventory ?? []).some(item => /potion/i.test(item))).toBeFalsy();
+}
+
+/** Mercy payoff at Market: runner fence board → green-hand slip pressed on Nib. */
+export async function claimBanditMercyRunnerCacheViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const search = page.locator('[data-interaction-id="market.search_runner_cache"]');
+  if (await search.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await search.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, 'search the loose fence board behind Nib\'s stall');
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_bandit_runner_cache_found');
+
+  const press = page.locator('[data-interaction-id="market.press_runner_slip"]');
+  if (await press.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await press.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, "show Nib the runner's packing slip");
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_bandit_slip_pressed');
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.green_hand_lore).toBeTruthy();
+}
+
+/**
+ * Vault captive refuse: first search triggers falling stones, then leave the prisoner.
+ * Distinct from the primary free-captive path (round-1 Warden reaction deny).
+ */
+export async function abandonVaultCaptiveViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  for (let attempt = 0; attempt < 8 && !state.quest_flags?.vault_falling_stones_triggered; attempt += 1) {
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await recoverAtSafeHubViaUi(page, request, token, characterId);
+    }
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!/Vault of Echoes|Krypt echa/i.test(state.location ?? '')) {
+      await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    const survey = page.locator('.suggested-actions-row button').filter({
+      hasText: /Survey|Search|Prozkoum|Prohled/i,
+    });
+    if (await survey.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
+    } else {
+      await submitAdventureAction(page, 'search the vault');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+  }
+  expect(
+    state.quest_flags?.vault_falling_stones_triggered,
+    `Vault hazard missing before captive abandon. ${bossLoopSnapshot(state, 0, 'vault')}`,
+  ).toBeTruthy();
+
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const abandon = page.locator('[data-interaction-id="vault.abandon_prisoner"]');
+  if (await abandon.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await abandon.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    const leaveChip = page.locator('.suggested-actions-row button').filter({
+      hasText: /Leave the prisoner|Abandon|ignore the captive|nech.*vězn/i,
+    });
+    if (await leaveChip.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /vault\.abandon_prisoner|Leave the prisoner|ignore the captive/i);
+    } else {
+      await submitAdventureAction(page, 'leave them');
+    }
+  }
+  await waitForQuestFlag(request, token, characterId, 'mc_abandoned_prisoner');
+}
+
+/** After chapter victory: report to Caldus so path echoes land in the journal. */
+export async function reportWardenVictoryToCaldusViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
+  await syncPlayScreen(page);
+  let reported = Boolean(
+    (await fetchCharacterState(request, token, characterId)).quest_flags?.caldus_warden_victory_reported,
+  );
+  if (!reported) {
+    const reportChip = page.locator('[data-interaction-id="shrine.report_warden_victory"]');
+    if (await reportChip.isVisible().catch(() => false)) {
+      const stream = playStreamResponse(page);
+      await reportChip.click();
+      await stream;
+      await waitForUiActionSettled(page);
+    } else {
+      await submitAdventureAction(page, 'talk to Caldus about the Bell Warden');
+    }
+  }
+  await waitForQuestFlag(request, token, characterId, 'caldus_warden_victory_reported');
 }
 
 export async function presentLedgerToCaldusViaUi(
@@ -1403,7 +1616,10 @@ export async function reloadAndAssertChapterComplete(
   request: APIRequestContext,
   initData: string,
   characterId: string,
+  options?: { pathFlags?: readonly string[] },
 ) {
+  // Default pathFlags = refuse-bandit primary. Alternate journeys pass their own residue.
+  const pathFlags = options?.pathFlags ?? ['mc_refused_bandit'];
   const tokenBefore = await apiTelegramToken(request, initData);
   const before = await fetchCharacterState(request, tokenBefore, characterId);
   expect(before.quest_flags?.chapter_one_complete).toBe(true);
@@ -1425,7 +1641,12 @@ export async function reloadAndAssertChapterComplete(
   expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
   expect(reloaded.quest_flags?.bell_quest_complete).toBe(true);
   expect(reloaded.quest_flags?.vault_unlocked).toBe(true);
-  expect(reloaded.quest_flags?.mc_refused_bandit).toBe(true);
+  for (const key of pathFlags) {
+    expect(
+      reloaded.quest_flags?.[key],
+      `Reload must keep path flag ${key}`,
+    ).toBeTruthy();
+  }
   expect(reloaded.hp).toBe(beforeHp);
   expect(reloaded.level).toBe(beforeLevel);
   expect(inventoryHasBell(reloaded)).toBe(false);
@@ -1436,8 +1657,8 @@ export async function reloadAndAssertChapterComplete(
     'bell_quest_complete',
     'vault_unlocked',
     'chapter_one_complete',
-    'mc_refused_bandit',
-  ] as const) {
+    ...pathFlags,
+  ]) {
     expect(Boolean(reloaded.quest_flags?.[key])).toBe(Boolean(beforeFlags[key]));
   }
 
