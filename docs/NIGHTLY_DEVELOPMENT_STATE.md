@@ -6,13 +6,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. **Active: strict mercy→social proof** (green-hand Intimidation DC 12 → evidence, no captain fight). No new rooms. Human playtest parallel. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. **Strict mercy→social proof accepted** (green-hand Intimidation DC 12 → evidence, no captain fight). Next: deepen existing-chapter adventure (not Market/Nib lead, no new rooms). Human playtest parallel. |
 | **Branch** | `agent/nightly-development` |
 | **Branch tip** | `fe53d1c` — strict mercy→green-hand→social DC12 evidence proof (no captain fight). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — alternate Ch1 + strict social leverage proof. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `8154993` — [CI #47888057622](https://github.com/RadaCz/DoupeDraka/actions/runs/47888057622). Tip `fe53d1c` local alternate mercy-social + primary Ch1 UI PASS; Actions pending. |
-| **In progress** | Await CI on `fe53d1c`. Then next CPE deepen on existing chapter (not Market/Nib lead). Sanctuary unstaged. |
+| **Last verified green** | `fe53d1c` — [CI #47914063546](https://github.com/RadaCz/DoupeDraka/actions/runs/47914063546) (success). |
+| **In progress** | Mercy→social causal proof accepted. Next CPE cut on existing chapter (replay/combat feel) — not more checkbox journeys. Sanctuary unstaged. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
@@ -36,7 +36,7 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 **Alternate Chapter One playthrough (accepted on `8154993`):** Second finishable spine vs primary refuse/free.
 
-**Strict mercy→social proof (`fe53d1c`):** `chapter-one-alternate-path.spec.ts` requires help → runner `green_hand_lore` → one Intimidation check with resolution beat `challenge_id=bandit_camp_social`, `success=true`, `dc=12`, evidence from that success — never captain combat. Engine fix: social success no longer overwrites `challenge_id` with stealth. Local e2e sample: `Intimidation total=19 vs DC 12`.
+**Strict mercy→social proof (accepted on `fe53d1c` / [CI #47914063546](https://github.com/RadaCz/DoupeDraka/actions/runs/47914063546)):** help → runner `green_hand_lore` → one Intimidation check → resolution beat `challenge_id=bandit_camp_social`, `success=true`, `dc=12` → evidence. No captain combat. Engine: social success keeps `challenge_id` (no stealth overwrite). Sample roll: Intimidation total=19 vs DC 12.
 
 World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
 
