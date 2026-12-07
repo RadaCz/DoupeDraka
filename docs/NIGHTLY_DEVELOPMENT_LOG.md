@@ -1,3 +1,10 @@
+## 2026-12-07 — The first road bandit also leaves a scimitar
+
+- The same first road bandit who leaves a light crossbow now also leaves the scimitar they swing. Both are spare, once. A later bandit adds nothing. Dismantling the scimitar makes one white shard. The Echo shard stays. Nib does not buy the scimitar.
+- A fresh rogue can reach three white shards: the spare dagger, that crossbow, and that scimitar. Five whites still make one green, and five greens still make one catalog piece. That fuse is not filled by a fresh chapter. No encounter drops a green shard. The five-white pack in the fuse playpass remains a test hook.
+- `6d6206b` CI is green. `63e3475` and `64ccee4` were still running when this note was written. Sanctuary stays unmodeled.
+- Proof: `tests/test_shard_craft_and_imbue.py` and `tests/test_inventory_combat_contract_gates.py` (local pytest passed).
+
 ## 2026-12-07 — Five white shards fuse when the player says so
 
 - With five white shards already in the pack, typing "fuse the white shards" spends them and leaves one green shard. The pack shows it, and reload keeps it. The test places those five shards. A fresh chapter does not. The Echo shard is not added and is not spent.

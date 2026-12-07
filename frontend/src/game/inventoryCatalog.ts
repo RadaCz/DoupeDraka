@@ -14,6 +14,14 @@ const RULES: Array<{ match: (key: string) => boolean; meta: InventoryItemMeta }>
     },
   },
   {
+    match: key => key === 'scimitar',
+    meta: {
+      icon: '🗡️',
+      nameKey: 'Scimitar',
+      descriptionKey: 'The bandit\'s one-handed blade. 1d6 slashing. Spare gear you can dismantle.',
+    },
+  },
+  {
     match: key => key.includes('shortsword') || key.includes('longsword') || key.includes('rapier'),
     meta: {
       icon: '🗡️',

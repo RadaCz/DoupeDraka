@@ -299,14 +299,16 @@ def test_first_road_bandit_leaves_one_crossbow_that_dismantles():
     events: list[str] = []
     game._on_monster_killed_in_combat(hero, bandit, events)
     assert hero.inventory.count("light crossbow") == 1
+    assert hero.inventory.count("scimitar") == 1
     assert hero.inventory.count(ECHO_SHARD_LABEL) == 1
-    assert any("spare gear" in line.casefold() for line in events)
+    assert any("scimitar" in line.casefold() and "spare gear" in line.casefold() for line in events)
     assert "shortsword" in hero.inventory
 
     again: list[str] = []
     hero.in_combat = True
     game._on_monster_killed_in_combat(hero, build_monster("normal", "bandit"), again)
     assert hero.inventory.count("light crossbow") == 1
+    assert hero.inventory.count("scimitar") == 1
     assert not any("spare gear" in line.casefold() for line in again)
 
     goblin_events: list[str] = []
@@ -315,9 +317,10 @@ def test_first_road_bandit_leaves_one_crossbow_that_dismantles():
     assert hero.inventory.count("light crossbow") == 1
     assert hero.inventory.count(ECHO_SHARD_LABEL) == 1
 
-    result, _ = game.resolve_action(hero, "dismantle the light crossbow", None)
+    result, _ = game.resolve_action(hero, "dismantle the scimitar", None)
     assert result.state_changed
-    assert "light crossbow" not in hero.inventory
+    assert "scimitar" not in hero.inventory
+    assert hero.inventory.count("light crossbow") == 1
     assert hero.inventory.count("White shard") == 1
     assert "shortsword" in hero.inventory
     assert hero.inventory.count(ECHO_SHARD_LABEL) == 1

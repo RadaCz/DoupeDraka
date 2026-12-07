@@ -5,6 +5,7 @@
 export const WIELDABLE_INVENTORY_LABELS = new Set([
   'shortsword +1',
   'shortsword',
+  'scimitar',
   'longsword',
   'rapier',
   'mace',

@@ -8,7 +8,7 @@ from .models import CharacterState
 from .reference import CLASS_SPECS
 
 MARTIAL_WEAPON_KEYS = frozenset({
-    "shortsword", "longsword", "rapier", "longbow", "shortbow",
+    "shortsword", "scimitar", "longsword", "rapier", "longbow", "shortbow",
     "light_crossbow", "heavy_crossbow", "handaxe", "battleaxe", "greatsword",
     "warhammer", "glaive", "halberd", "pike", "morningstar", "war pick",
 })
@@ -84,6 +84,7 @@ ARMORS: dict[str, ArmorDefinition] = {
 INVENTORY_GEAR: dict[str, tuple[str | None, int]] = {
     "shortsword +1": ("shortsword", 1),
     "shortsword": ("shortsword", 0),
+    "scimitar": ("scimitar", 0),
     "longsword": ("longsword", 0),
     "rapier": ("rapier", 0),
     "mace": ("mace", 0),
@@ -110,6 +111,9 @@ INVENTORY_GEAR: dict[str, tuple[str | None, int]] = {
 WEAPONS: dict[str, WeaponDefinition] = {
     "unarmed": WeaponDefinition("unarmed", "unarmed strike", "1d4", "strength", damage_type="bludgeoning"),
     "shortsword": WeaponDefinition("shortsword", "shortsword", "1d6", "strength", finesse=True),
+    "scimitar": WeaponDefinition(
+        "scimitar", "scimitar", "1d6", "strength", finesse=True, properties=("finesse", "light"), damage_type="slashing"
+    ),
     "longsword": WeaponDefinition("longsword", "longsword", "1d8", "strength"),
     "rapier": WeaponDefinition("rapier", "rapier", "1d8", "dexterity", finesse=True),
     "mace": WeaponDefinition("mace", "mace", "1d6", "strength", damage_type="bludgeoning"),

@@ -108,27 +108,37 @@ def _award_bandit_evidence(character, level_up=None) -> tuple[list[str], dict]:
 
 
 ROAD_BANDIT_SPARE_FLAG = "road_bandit_spare_crossbow"
-ROAD_BANDIT_SPARE_LABEL = "light crossbow"
+ROAD_BANDIT_SPARE_LABELS = ("light crossbow", "scimitar")
 
 
 def road_bandit_spare_crossbow(character, defeated_key: str | None = None) -> list[str]:
-    """The first road bandit leaves the light crossbow they already shoot.
+    """The first road bandit leaves the crossbow and scimitar they already fight with.
 
-    One piece per character. Captains, later bandits, and the Echo shard are untouched.
+    One of each per character. Captains, later bandits, and the Echo shard are untouched.
     """
     if defeated_key != "bandit":
         return []
     if character.quest_flags.get(ROAD_BANDIT_SPARE_FLAG):
         return []
     character.quest_flags[ROAD_BANDIT_SPARE_FLAG] = True
-    if any(str(item).casefold().strip() == ROAD_BANDIT_SPARE_LABEL for item in character.inventory):
-        return []
     from .equipment import add_carried_item
 
-    add_carried_item(character, ROAD_BANDIT_SPARE_LABEL)
-    return [
-        "The bandit drops a light crossbow. It is spare gear — dismantle it, or keep it."
-    ]
+    added: list[str] = []
+    for label in ROAD_BANDIT_SPARE_LABELS:
+        if any(str(item).casefold().strip() == label for item in character.inventory):
+            continue
+        add_carried_item(character, label)
+        added.append(label)
+    if added == ["light crossbow", "scimitar"]:
+        return [
+            "The bandit drops a light crossbow and a scimitar. "
+            "Both are spare gear — dismantle them, or keep them."
+        ]
+    if len(added) == 1:
+        return [
+            f"The bandit drops a {added[0]}. It is spare gear — dismantle it, or keep it."
+        ]
+    return []
 
 
 def bandit_captain_defeat_rewards(

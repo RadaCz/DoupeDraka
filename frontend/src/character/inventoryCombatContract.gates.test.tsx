@@ -20,6 +20,7 @@ const spells: Spell[] = [];
 const INVENTORY_GEAR_WEAPON_LABELS = [
   'shortsword +1',
   'shortsword',
+  'scimitar',
   'longsword',
   'rapier',
   'mace',
@@ -38,6 +39,7 @@ const INVENTORY_GEAR_WEAPON_LABELS = [
 const PROFICIENT_CLASS_BY_WEAPON_LABEL: Record<(typeof INVENTORY_GEAR_WEAPON_LABELS)[number], Character['character_class']> = {
   'shortsword +1': 'fighter',
   shortsword: 'fighter',
+  scimitar: 'fighter',
   longsword: 'fighter',
   rapier: 'rogue',
   mace: 'cleric',

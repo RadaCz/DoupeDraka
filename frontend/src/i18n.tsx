@@ -740,6 +740,9 @@ const cs: Record<string, string> = {
   'Shortsword +1': 'Krátký meč +1',
   'Shortsword +1: +1 to attack rolls. 1d6 piercing damage (finesse).': 'Krátký meč +1: +1 k hodům na útok. 1d6 bodného poškození ( obratnost ).',
   Shortsword: 'Krátký meč',
+  Scimitar: 'Šavle',
+  'The bandit\'s one-handed blade. 1d6 slashing. Spare gear you can dismantle.':
+    'Jednoruční čepel bandity. 1d6 sečného poškození. Volná výbava — můžeš ji rozebrat.',
   'Shortsword: One-handed blade. 1d6 piercing damage; martial characters fight with full proficiency.':
     'Krátký meč: jednoruční cepel, 1d6 bodného poškození; bojovníci ji ovládajíji s plnou zručnosti.',
   'One-handed blade. 1d6 piercing damage; martial characters fight with full proficiency.':

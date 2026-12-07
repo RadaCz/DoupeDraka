@@ -140,6 +140,7 @@ def test_weapon_inventory_label_equippable_for_proficient_mvp_class(label: str):
 # Owner-visible exceptions — must stay explicit so CI does not silently accept dead economy paths.
 INTENTIONAL_NO_SELL_BACK: dict[str, str] = {
     "shortsword +1": "Nib shop SKU is buy-only (+1 weapon); sell-back not offered.",
+    "scimitar": "The first road bandit's blade is spare gear to dismantle, not a Nib SKU.",
 }
 
 PLAYER_OWNABLE_INVENTORY_GEAR = tuple(
