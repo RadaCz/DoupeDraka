@@ -1,3 +1,8 @@
+## 2026-12-07 — Leaving the finished chapter and coming back keeps the journal
+
+- Lyra finishes Chapter One, tells Caldus, and reloads. She then opens Overview, so the adventure journal is gone from the screen, and comes back through the Adventure tab. The shrine is still the place, the chapter is still complete, the captive is still freed, Caldus still has the report, and the journal still names that mercy. Not a new location, and not a claim for every class.
+- Proof: `e2e/alpha-chapter-ui-stage-cellar.spec.ts` (local Playwright 1 passed, ~1.4 min). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Reload in the middle of a cellar fight keeps the battle
 
 - Forcing the cellar panel and looking around starts a real encounter. Before anyone swings, the Mini App reloads. The combat deck is still there, the foe’s HP line is unchanged, and the saved character is still in that fight on the same turn with the same HP. The fight then ends through the combat deck, and the later reload still shows the aftermath. Not the vault kobold and not the Bell Warden.

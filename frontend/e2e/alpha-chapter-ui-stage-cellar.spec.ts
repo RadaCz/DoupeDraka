@@ -32,6 +32,7 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
+  MAIN_NAV,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
@@ -126,10 +127,11 @@ test('Alpha stage A: cellar Play UI after free-text inspect (real state)', async
 
 /**
  * Sequential slice through the freed captive, the Bell Warden, then telling Caldus.
- * Chapter complete and that report survive reload. Not a claim that every class is finished.
+ * Chapter complete and that report survive reload, and they are still there after
+ * leaving for the hub and coming back to the adventure. Not a claim that every class is finished.
  * Auth/state reads only. No API story fixtures.
  */
-test('Wizard: defeats the Bell Warden, tells Caldus, reload', async ({ page, request }) => {
+test('Wizard: defeats the Bell Warden, tells Caldus, leaves, and comes back', async ({ page, request }) => {
   test.setTimeout(720_000);
   const initData = signedTelegramInitData(E2E_TELEGRAM_ID.chapterOneWizardOpening);
   await mockTelegramWebApp(page, initData);
@@ -423,6 +425,26 @@ test('Wizard: defeats the Bell Warden, tells Caldus, reload', async ({ page, req
   expect(told.quest_flags?.chapter_one_complete).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
   await shot(page, 'wizard-caldus-told');
+
+  const nav = page.getByRole('navigation', { name: MAIN_NAV });
+  await nav.getByRole('button', { name: /^Overview$|^Přehled$|^Home$/i }).click();
+  await expect(page.getByTestId('overview-fantasy-screen')).toBeVisible({ timeout: 20_000 });
+  await expect(journal).toHaveCount(0);
+
+  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await waitForAdventureComposerReady(page);
+  const returned = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
+  expect(returned.character_class).toBe('wizard');
+  expect(returned.location).toBe(told.location);
+  expect(returned.quest_flags?.chapter_one_complete).toBe(true);
+  expect(returned.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(returned.quest_flags?.mc_abandoned_prisoner).not.toBe(true);
+  expect(returned.quest_flags?.caldus_warden_victory_reported).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+  await expect(journal).toContainText(
+    /chained scribe|freeing the Vault|mercy that blunted|deeper rhythm|osvobo|hlubš/i,
+    { timeout: 20_000 },
+  );
 });
 
 function inventoryHasShrineBell(state: CharacterSnapshot): boolean {
