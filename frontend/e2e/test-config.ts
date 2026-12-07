@@ -61,4 +61,6 @@ export const E2E_TELEGRAM_ID = {
   rogueDismantleDagger: 780_860_001,
   /** Controlled pack of five white shards, then the fuse verb. Name must stay Sable. */
   whiteShardFuse: 780_870_001,
+  /** Human rogue gathers five spare pieces in Chapter One and fuses one green. Name must stay Quill. */
+  rogueFiveWhiteFuse: 780_880_001,
 } as const;

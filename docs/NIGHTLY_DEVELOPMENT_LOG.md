@@ -1,3 +1,10 @@
+## 2026-12-07 — A level-1 rogue fuses one green shard in the Mini App
+
+- Quill leaves the cellar on the map, searches the market junk, and searches the crypt biers. She takes off her leather armor. The spare dagger, the weapon she is not wearing, that leather, the handaxe, and the spear become five white shards. She types the fuse. The pack shows one green shard, and reload keeps it. The Echo shard is not in the pack.
+- The road bandit's crossbow and scimitar are still the level-2 way to two of those whites. This pass does not fight him. Five greens still make the catalog piece, so one green is not imbued. No encounter drops a green shard.
+- `446bd52`, `264f4d0`, and `64ccee4` CI are green. Sanctuary stays unmodeled.
+- Proof: `e2e/rogue-five-white-fuse.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — A dedicated rogue can fuse one green shard
 
 - Two more spare pieces, each once. Searching the junk behind the Goblin Market stalls finds a handaxe. Searching the collapsed biers in the Forgotten Crypt finds a spear. Inspecting Nib's stall and the cracked sarcophagus does not take those weapons. The Echo shard stays.
