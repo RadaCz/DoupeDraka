@@ -4,9 +4,9 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-The vault survey names the worn magic weapon. Searching again so soon still reveals nothing new. The Echo shard stays unspent.
+The walk to the Bell Warden’s Pit names the worn magic weapon. The rim still says the Warden stirs. She does not attack. The Echo shard stays unspent.
 
-Next scene: the pit she can already walk to still does not treat that sword as part of the chapter. The Warden fight stays level 3. Do not lower that tier. The bells need the Echo shard, which this path does not take.
+Next scene: the Warden fight still does not treat that sword as part of the chapter. The fight stays level 3. Do not lower that tier. The bells need the Echo shard, which this path does not take.
 
 Proof: extend `frontend/e2e/rogue-spark-imbue.spec.ts`. One path. No new room.
 

@@ -21,7 +21,8 @@
  * She frees the chained captive. That entry still pays the same 30 XP, and
  * it says the magic weapon is still in her hand beside the captive. The
  * scout's combat card is gone. She surveys the vault. That entry says the
- * magic weapon is still at her side. The Echo shard stays unspent. The
+ * magic weapon is still at her side. She walks to the pit rim. That entry
+ * names the sword. She does not attack. The Echo shard stays unspent. The
  * Warden's level gate is unchanged.
  * Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
@@ -426,6 +427,18 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(state.location).not.toBe("The Bell Warden's Pit");
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
+  await submitAdventureAction(page, "travel to The Bell Warden's Pit");
+  const pit = journal.locator('article').filter({ hasText: /on the pit's rim/i }).last();
+  await expect(pit).toContainText(/magic weapon still resting on your shortsword/i);
+  await expect(pit).toContainText(/still at your side/i);
+  await expect(pit).toContainText(/Bell Warden stirs/i);
+  await expect(combatCard).toBeHidden();
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.in_combat).toBe(false);
+  expect(state.location).toBe("The Bell Warden's Pit");
+  expect(countItem(state.inventory, 'Echo shard')).toBe(0);
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+
   await page.reload();
   const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
@@ -446,7 +459,7 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(shortsword(kept)?.equipped).toBe(true);
   expect(kept.quest_flags?.vault_unlocked).toBe(true);
   expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
-  expect(kept.location).toBe('The Vault of Echoes');
+  expect(kept.location).toBe("The Bell Warden's Pit");
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();

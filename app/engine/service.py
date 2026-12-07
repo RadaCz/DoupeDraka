@@ -2394,6 +2394,12 @@ class GameEngine:
         )
         if descent_events:
             events.extend(descent_events)
+        if destination == "The Bell Warden's Pit":
+            from .equipment import pit_arrival_names_worn_craft
+
+            notice = pit_arrival_names_worn_craft(character)
+            if notice:
+                events.append(notice)
         return TurnResult(action, events, True), descent_monster
 
     def _resolve_quest_action(self, character: CharacterState, action: str, step: str) -> TurnResult | None:

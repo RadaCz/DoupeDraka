@@ -104,6 +104,14 @@ The captive is free. Reed is still in the Vault of Echoes, still wearing the enc
 
 If that roll starts a fight, the new combat card shows that sentence and does not keep the river fight. The Warden’s level gate does not move. An ordinary weapon gets no extra line.
 
+## Scene — the pit rim
+
+The survey is done. Reed is still wearing the enchanted shortsword. The vault route is already open, so she can walk to the Bell Warden’s Pit. She does, with the words “travel to The Bell Warden's Pit”. The rim still says the freed scribe passed this way and that the Warden stirs below. The same journal entry ends with:
+
+“On the pit's rim, the magic weapon still resting on your shortsword is still at your side.”
+
+She does not attack. The fight still asks for level 3. That gate does not move. The Echo shard stays unspent. No combat card comes back. An ordinary weapon gets no extra line.
+
 ## Report
 
 SHA and branch. The player problem. What the player can newly do. Systems touched. How it stays one game. Test evidence, and whether that evidence is API or the Mini App. CI on the exact SHA. Remaining risks. The next priority and why.
@@ -114,4 +122,4 @@ The pack offers the craft steps the engine already resolves. A spare weapon, arm
 
 The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
 
-Caldus’s errand, Nib’s handoff, the bell’s return, the vault warning, the first descent, freeing the captive, and the vault survey all name the worn enchanted or crafted weapon. The Warden’s level gate is unchanged. The Echo shard stays off this path. Next, she still cannot reach the Bell Warden without level 3. Do not lower that tier. Do not start a five-green catalog craft. Do not start another SRD extract.
+Caldus’s errand, Nib’s handoff, the bell’s return, the vault warning, the first descent, freeing the captive, the vault survey, and the walk to the pit rim all name the worn enchanted or crafted weapon. The Warden’s fight stays a level-3 gate. The Echo shard stays off this path. She does not attack the Warden on this path. Do not lower that tier. Do not start a five-green catalog craft. Do not start another SRD extract.

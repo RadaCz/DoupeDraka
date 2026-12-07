@@ -528,6 +528,25 @@ def vault_descent_names_worn_craft(character: CharacterState) -> str | None:
     )
 
 
+def pit_arrival_names_worn_craft(character: CharacterState) -> str | None:
+    """Line for arriving at the Bell Warden's Pit. Reads the worn weapon; changes nothing."""
+    fact = _worn_craft_fact(character)
+    if fact is None:
+        return None
+    kind, name = fact
+    if kind == "magic_weapon":
+        return (
+            f"On the pit's rim, the magic weapon still resting on your {name} is still at your side."
+        )
+    if kind == "enchantment":
+        return (
+            f"On the pit's rim, the enchantment still resting on your {name} is still at your side."
+        )
+    return (
+        f"On the pit's rim, the weapon you crafted still at your side, your {name}, is still with you."
+    )
+
+
 def vault_survey_names_worn_craft(character: CharacterState) -> str | None:
     """Line for a vault survey after the stones. Reads the worn weapon; changes nothing."""
     fact = _worn_craft_fact(character)
