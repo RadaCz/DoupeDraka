@@ -1918,6 +1918,49 @@ async def e2e_force_fallen(character_id: str, user: User = Depends(get_user_by_t
         return {"character": asdict(character)}
 
 
+@app.post("/characters/{character_id}/__e2e/white-shards")
+async def e2e_place_five_white_shards(
+    character_id: str,
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """Test-only pack: five White shards so the fuse verb can be typed.
+
+    Does not grant a Green shard, does not touch the Echo shard, and does not
+    run during a normal chapter.
+    """
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    from app.engine.equipment import WHITE_SHARD_LABEL, add_carried_item
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        have = sum(
+            1 for item in character.inventory if str(item).casefold().strip() == WHITE_SHARD_LABEL.casefold()
+        )
+        for _ in range(max(0, 5 - have)):
+            add_carried_item(character, WHITE_SHARD_LABEL)
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
 @app.post("/characters/{character_id}/revive")
 async def revive_character(character_id: str, user: User = Depends(get_user_by_token)) -> dict:
     """Recover a fallen hero at the cost of 10% of carried gold (minimum 1)."""

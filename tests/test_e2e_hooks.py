@@ -105,6 +105,7 @@ def test_all_e2e_endpoints_hidden_without_opt_in(client, monkeypatch):
         f"/characters/{char_id}/__e2e/fallen",
         f"/characters/{char_id}/__e2e/bandit-ledger-evidence",
         f"/characters/{char_id}/__e2e/cellar-goblin-combat",
+        f"/characters/{char_id}/__e2e/white-shards",
     ):
         assert client.post(path, headers=headers).status_code == 404
     after = client.get(f"/characters/{char_id}", headers=headers).json()
@@ -161,6 +162,26 @@ def test_e2e_hooks_owner_and_endpoints(client, monkeypatch):
     hero = combat_body if combat_body.get("in_combat") is not None else combat_body["character"]
     assert hero["in_combat"] is True
     assert hero["combat_turn"] == "player"
+    _clear_settings_cache()
+
+
+def test_e2e_white_shard_pack_stops_at_five_and_spares_echo(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    headers, char_id = _register_headers(client)
+    path = f"/characters/{char_id}/__e2e/white-shards"
+    first = client.post(path, headers=headers)
+    assert first.status_code == 200
+    inventory = first.json()["inventory"]
+    assert inventory.count("White shard") == 5
+    assert "Green shard" not in inventory
+    assert "Echo shard" not in inventory
+    again = client.post(path, headers=headers)
+    assert again.status_code == 200
+    assert again.json()["inventory"].count("White shard") == 5
+    assert "Echo shard" not in again.json()["inventory"]
     _clear_settings_cache()
 
 

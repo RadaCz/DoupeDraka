@@ -1,3 +1,10 @@
+## 2026-12-07 — Five white shards fuse when the player says so
+
+- With five white shards already in the pack, typing "fuse the white shards" spends them and leaves one green shard. The pack shows it, and reload keeps it. The test places those five shards. A fresh chapter does not. The Echo shard is not added and is not spent.
+- Reachability stays intentional: a rogue's spare dagger plus the first road bandit's light crossbow are two white shards. Five whites make one green. Five greens make one fuse. No encounter drops a green shard.
+- `6d6206b` and `63e3475` CI were still running when this note was written. Sanctuary stays unmodeled.
+- Proof: `e2e/white-shard-fuse.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView. `tests/test_e2e_hooks.py`.
+
 ## 2026-12-07 — The first road bandit leaves one crossbow
 
 - The road bandit already shoots a light crossbow. The first time that bandit falls, the crossbow stays in the pack as spare gear. A later bandit, a goblin, and a captain do not leave another. Dismantling it makes one white shard. The Echo shard is not taken.

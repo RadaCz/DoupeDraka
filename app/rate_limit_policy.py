@@ -148,6 +148,7 @@ RATE_LIMIT_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
         ("POST", "/characters/{character_id}/__e2e/bandit-ledger-evidence"),
         ("POST", "/characters/{character_id}/__e2e/cellar-goblin-combat"),
         ("POST", "/characters/{character_id}/__e2e/fallen"),
+        ("POST", "/characters/{character_id}/__e2e/white-shards"),
     }
 )
 

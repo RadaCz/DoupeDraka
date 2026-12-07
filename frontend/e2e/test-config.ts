@@ -59,4 +59,6 @@ export const E2E_TELEGRAM_ID = {
   wizardRayOfFrost: 780_850_001,
   /** Human rogue dismantles the spare dagger in the cellar. Name must stay Vesper. */
   rogueDismantleDagger: 780_860_001,
+  /** Controlled pack of five white shards, then the fuse verb. Name must stay Sable. */
+  whiteShardFuse: 780_870_001,
 } as const;
