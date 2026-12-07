@@ -1,0 +1,136 @@
+{
+  "source_pdf": "SRD_CC_v5.1.pdf",
+  "source_note": "Section inventory for the structured SRD extract. Not a page dump.",
+  "extractor": "scripts/extract_srd51_bible.py",
+  "pdf_page_count": 403,
+  "sections_found": [
+    {
+      "name": "Races",
+      "pdf_page": 3
+    },
+    {
+      "name": "Alignment",
+      "pdf_page": 3
+    },
+    {
+      "name": "Languages",
+      "pdf_page": 3
+    },
+    {
+      "name": "Equipment",
+      "pdf_page": 8
+    },
+    {
+      "name": "Inspiration",
+      "pdf_page": 11
+    },
+    {
+      "name": "Spellcasting",
+      "pdf_page": 11
+    },
+    {
+      "name": "Spells",
+      "pdf_page": 46
+    },
+    {
+      "name": "Beyond 1st Level",
+      "pdf_page": 56
+    },
+    {
+      "name": "Multiclassing",
+      "pdf_page": 56
+    },
+    {
+      "name": "Feats",
+      "pdf_page": 75
+    },
+    {
+      "name": "Damage Types",
+      "pdf_page": 97
+    },
+    {
+      "name": "Traps",
+      "pdf_page": 195
+    },
+    {
+      "name": "Madness",
+      "pdf_page": 201
+    },
+    {
+      "name": "Objects",
+      "pdf_page": 203
+    },
+    {
+      "name": "Poisons",
+      "pdf_page": 204
+    },
+    {
+      "name": "Magic Items",
+      "pdf_page": 206
+    },
+    {
+      "name": "Sentient Magic Items",
+      "pdf_page": 251
+    },
+    {
+      "name": "Artifacts",
+      "pdf_page": 252
+    },
+    {
+      "name": "Monsters",
+      "pdf_page": 254
+    },
+    {
+      "name": "Conditions",
+      "pdf_page": 358
+    }
+  ],
+  "extracted": [
+    {
+      "domain": "spells",
+      "path": "data/srd/srd51_spells.json",
+      "entry_count": 288
+    },
+    {
+      "domain": "equipment",
+      "path": "data/srd/srd51_equipment.json",
+      "entry_count": 109
+    },
+    {
+      "domain": "races",
+      "path": "data/srd/srd51_races.json",
+      "entry_count": 9
+    },
+    {
+      "domain": "classes",
+      "path": "data/srd/srd51_classes.json",
+      "entry_count": 12
+    },
+    {
+      "domain": "monsters",
+      "path": "data/srd/srd51_monsters.json",
+      "entry_count": 319
+    },
+    {
+      "domain": "magic_items",
+      "path": "data/srd/srd51_magic_items.json",
+      "entry_count": 231
+    },
+    {
+      "domain": "skills",
+      "path": "data/srd/srd51_skills.json",
+      "entry_count": 18
+    },
+    {
+      "domain": "combat",
+      "path": "data/srd/srd51_combat.json",
+      "entry_count": 20
+    },
+    {
+      "domain": "conditions",
+      "path": "data/srd/srd51_conditions_damage.json",
+      "entry_count": 15,
+      "note": "Kept from scripts/extract_srd51_conditions.py"
+    }
+  ]
+}
