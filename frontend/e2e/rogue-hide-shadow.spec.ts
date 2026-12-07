@@ -138,7 +138,7 @@ test('Rogue: Hide against the crypt shadow sets up Sneak Attack, reload', async 
   await expect(page.getByText(/Bonus action — spent|Bonusová akce — použit/i)).toBeVisible();
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
     await continueBtn.click();
   }

@@ -1,3 +1,9 @@
+## 2026-12-07 — Resume click targets the primary continue button
+
+- `788af17` e2e regression failed after about five minutes. Phases 1–31 passed. `rogue-unarmed-strike` failed on reload: strict mode saw two Continue adventure buttons, the unfinished-turn card and the primary resume. The job log names that spec. Light was not run. `2f45006` is green.
+- The playpasses that reload now click `[data-action="continue-adventure"]`. Kitt's sheathe and unarmed checks are unchanged. Local replay of that spec on the Light tree passed.
+- Give-potion, take-gold, and leave-the-offering routing stays uncommitted. Sanctuary stays unmodeled.
+
 ## 2026-12-07 — Light names the Perception advantage on the turn outcome
 
 - Light and Mage Hand were resolving, then the combat beat said the facts were unavailable. The turn outcome now names the advantage: Perception for Light, Dexterity for Mage Hand.

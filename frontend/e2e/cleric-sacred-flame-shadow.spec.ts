@@ -129,7 +129,7 @@ test('Cleric: Sacred Flame exploits the crypt shadow, reload', async ({ page, re
   });
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
     await continueBtn.click();
   }

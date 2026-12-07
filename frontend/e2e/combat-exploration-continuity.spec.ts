@@ -134,7 +134,7 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   expect(foeHp).toBeGreaterThan(0);
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
     await continueBtn.click();
   }

@@ -22,7 +22,7 @@ import {
 } from './telegram.ts';
 
 async function openAdventureAfterBootstrap(page: Page) {
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   if (await continueBtn.isVisible({ timeout: 25_000 }).catch(() => false)) {
     await continueBtn.click();
     return;

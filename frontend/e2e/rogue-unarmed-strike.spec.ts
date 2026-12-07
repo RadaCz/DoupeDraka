@@ -94,7 +94,7 @@ test('Sheathed rogue swing names the unarmed strike, and reload keeps empty hand
   expect(wornWeapon(swung)).toBeNull();
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
   await continueBtn.click();
   await syncPlayScreen(page);

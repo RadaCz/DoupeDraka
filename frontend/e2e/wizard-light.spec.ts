@@ -70,7 +70,7 @@ test('Wizard Light names the Perception advantage, and reload keeps it', async (
   expect(cast.quest_flags?.light_perception_ready).toBe(true);
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
   await continueBtn.click();
   await syncPlayScreen(page);

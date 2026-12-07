@@ -130,7 +130,7 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
   expect(cast.in_combat).toBe(true);
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
     await continueBtn.click();
   }

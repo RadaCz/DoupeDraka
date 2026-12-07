@@ -131,7 +131,7 @@ test('Cleric creation keeps Inflict Wounds and combat casts it', async ({ page, 
   expect(slotCount(cast.spell_slots)).toBe(slotsBefore - 1);
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
   await continueBtn.click();
   await syncPlayScreen(page);

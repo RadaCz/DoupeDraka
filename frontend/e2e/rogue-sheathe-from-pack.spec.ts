@@ -61,7 +61,7 @@ test('Rogue sheathes the shortsword from the pack, and reload keeps empty hands'
   expect(sheathed.quest_flags?.weapon_sheathed).toBe(true);
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
   await continueBtn.click();
   await waitForAdventureComposerReady(page);

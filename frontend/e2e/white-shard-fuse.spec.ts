@@ -74,7 +74,7 @@ test('Five white shards fuse into one green shard when the player says so', asyn
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
 
   await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
   await continueBtn.click();
   await waitForAdventureComposerReady(page);
