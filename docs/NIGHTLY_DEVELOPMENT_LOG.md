@@ -1,3 +1,10 @@
+## 2026-12-07 — Light names the Perception advantage on the turn outcome
+
+- Light and Mage Hand were resolving, then the combat beat said the facts were unavailable. The turn outcome now names the advantage: Perception for Light, Dexterity for Mage Hand.
+- Wynn is a default elf wizard. In the cellar she casts Light. The beat names the next Perception check. Reload keeps that advantage ready.
+- `2f45006` (Cure Wounds) was still running when this note was written. Regression had already run longer than the forty-second opening failure on `84e72c2`, and no job had failed. `84e72c2` is still a failed e2e regression only. `7eaf0c2` is green. Sanctuary stays unmodeled.
+- Proof: `tests/test_srd_utility_cantrips.py`, `frontend/src/combat/combatResolution.test.ts`, and `e2e/wizard-light.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — Cure Wounds names the healing on the turn outcome
 
 - Cure Wounds and Healing Word were restoring hit points while the combat beat said the facts were unavailable. The turn outcome now names the spell and the hit points regained. A potion line stays "Healing +N".

@@ -119,6 +119,11 @@ def test_light_grants_advantage_on_the_next_perception_check():
     result, _ = game.resolve_action(hero, "cast Light", None)
     assert result.state_changed
     assert "20-foot" in " ".join(result.events)
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "spell_utility"
+    ]
+    assert beats and beats[0]["utility_effect"] == "perception"
     game.rng.randint = _queue([1, 20])
     modifier = game.skill_modifier(hero, "Perception")
     check, _success, note = game.skill_check(hero, "Perception", 30)
@@ -133,6 +138,11 @@ def test_mage_hand_grants_advantage_on_the_next_dexterity_check():
     result, _ = game.resolve_action(hero, "cast Mage Hand", None)
     assert result.state_changed
     assert "30 feet" in " ".join(result.events)
+    beats = [
+        beat for beat in (result.resolution or {}).get("beats") or []
+        if beat.get("kind") == "spell_utility"
+    ]
+    assert beats and beats[0]["utility_effect"] == "dexterity"
     game.rng.randint = _queue([2, 18])
     modifier = game.skill_modifier(hero, "Dexterity")
     check, _success, note = game.skill_check(hero, "Dexterity", 30)

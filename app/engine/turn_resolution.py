@@ -386,6 +386,23 @@ def beat_sleep(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_utility(
+    *,
+    spell_name: str,
+    effect: str,
+    character: CharacterState,
+    monster: MonsterState | None = None,
+) -> dict[str, Any]:
+    """Utility cantrip the player can read on the turn outcome."""
+    beat: dict[str, Any] = {
+        "kind": "spell_utility",
+        "actor": "hero",
+        "spell_name": spell_name,
+        "utility_effect": effect,
+    }
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_mage_armor(
     *,
     spell_name: str,

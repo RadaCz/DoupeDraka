@@ -311,6 +311,22 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     return chips;
   }
 
+  if (kind === 'spell_utility') {
+    const spell = beat.spell_name
+      ? displaySpell(beat.spell_name, locale)
+      : (locale === 'cs' ? 'Kouzlo' : 'Spell');
+    const effect = typeof beat.utility_effect === 'string' ? beat.utility_effect : '';
+    const label = effect === 'dexterity'
+      ? (locale === 'cs'
+        ? `${spell}: výhoda k dalšímu obratnostnímu ověření`
+        : `${spell}: advantage on your next Dexterity check`)
+      : (locale === 'cs'
+        ? `${spell}: výhoda k dalšímu vnímání`
+        : `${spell}: advantage on your next Perception check`);
+    chips.push({ id: 'spell-utility', label, tone: 'hit' });
+    return chips;
+  }
+
   if (kind === 'spell_mage_armor') {
     const spell = beat.spell_name
       ? displaySpell(beat.spell_name, locale)

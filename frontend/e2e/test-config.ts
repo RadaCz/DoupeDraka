@@ -87,4 +87,6 @@ export const E2E_TELEGRAM_ID = {
   rogueUnarmed: 780_970_001,
   /** Human cleric who casts default Cure Wounds after a cellar hit. Name must stay Bryn. */
   clericCureWounds: 780_990_001,
+  /** Elf wizard who casts default Light in the cellar. Name must stay Wynn. */
+  wizardLight: 781_010_001,
 } as const;

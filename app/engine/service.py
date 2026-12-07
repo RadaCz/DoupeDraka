@@ -2230,6 +2230,16 @@ class GameEngine:
                 "There is no darkness on this map, so your next Perception check has advantage."
             )
             effect_facts.update({"light": True, "perception_advantage": True})
+            from .turn_resolution import beat_utility
+
+            self._record_resolution_beat(
+                beat_utility(
+                    spell_name=selected,
+                    effect="perception",
+                    character=character,
+                    monster=monster,
+                )
+            )
         elif kind == "mage_hand":
             character.quest_flags["mage_hand_ready"] = True
             events.append(
@@ -2237,6 +2247,16 @@ class GameEngine:
                 "It cannot carry your pack, so your next Dexterity check to manipulate an object has advantage."
             )
             effect_facts.update({"mage_hand": True, "dexterity_advantage": True})
+            from .turn_resolution import beat_utility
+
+            self._record_resolution_beat(
+                beat_utility(
+                    spell_name=selected,
+                    effect="dexterity",
+                    character=character,
+                    monster=monster,
+                )
+            )
         else:
             damage_count = int(dice.split("d", 1)[0]) + upcast
             if level == 0:

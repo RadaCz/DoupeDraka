@@ -43,6 +43,21 @@ describe('AC16-4 resolution chips', () => {
     expect(chips[0]?.label).not.toMatch(/longsword|zbraň/i);
   });
 
+  it('names Light and Mage Hand on the turn outcome', () => {
+    const light = beatToChips({
+      kind: 'spell_utility',
+      spell_name: 'Light',
+      utility_effect: 'perception',
+    }, 'en');
+    expect(light[0]?.label).toBe('Light: advantage on your next Perception check');
+    const hand = beatToChips({
+      kind: 'spell_utility',
+      spell_name: 'Mage Hand',
+      utility_effect: 'dexterity',
+    }, 'en');
+    expect(hand[0]?.label).toBe('Mage Hand: advantage on your next Dexterity check');
+  });
+
   it('names Cure Wounds healing and leaves a potion line unnamed', () => {
     const cure = beatToChips({
       kind: 'healing',
