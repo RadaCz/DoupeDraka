@@ -97,29 +97,31 @@ Then inspect **code**, not only docs.
 12. Never weaken assertions to greenwash CI.
 13. **UI visual gate:** for every UI change, **open and inspect** images under `docs/product-reality-check-screenshots/` and the relevant `docs/pr-screenshots/**` folder (+ fantasy target). Paths in markdown alone do not count (`docs/DOC_TRUTH_MAP.md`).
 
-## Product order (after green tip) — canonical
+## Product order (after green tip) — Complete Player Experience
 
-**Coding agents — sole lead:** playability mandate #1–5 in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (Bandit echo → four-class gaps → combat spells → Nib sell-loop → inventory verbs). Reuse engine/director; no room/OI sprawl.
+**Canonical:** [`design/GDD.md`](../design/GDD.md) CPE mode + live tip in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md).
 
-**Humans — invite gate (does not block dev):** Android + iOS Telegram WebView + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`). Playwright ≠ WebView.
+**Only active work while Phase 1 is open:** the Phase 1 stage STATE names (today **Stage A** — unify Rogue craft + chapter-complete spine to engine `chapter_one_complete`). Do **not** lead with Bandit-echo, four-class spell gaps, catalog spells, Nib sell-loop, or “next NPC sword glance.”
 
-**Freeze (rooms/non-goals only):** STOP new locations, further Open Intent room modules, GEN-1, parallel engines — **not** class/spell/economy/inventory MVP playability.
+Before coding a stage, state the five gates (player value, integration, mechanical consequences, UI+engine+persistence proof, quality). Primary journey e2e: no API story/inventory/flag seeds. Supporting tests stay. Recurrence: second same defect → shared-cause check. No new chapter/consequence/E2E framework.
 
-**Then:** fantasy visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — friends-feel / Alpha-path blockers only → Lite invites → Normal DM monetization.
+**Queued:** Stage B (mechanical consequences) → Stage C (reload honesty) → human playtest → Phases 2–5 (class styles, Open Intent depth, combat feel, fantasy presentation).
 
-Chapter One Mini App Stages A–C are **DONE** on `main` — fix regressions only; do not re-ship the journey as “new product.”
+**Humans — invite gate (does not block Stage A–C coding):** Android + iOS Telegram WebView + Railway SHA. Playwright ≠ WebView.
 
-**Already DONE (do not reopen without proven regression):** Combat ↔ exploration continuity; Bandit/altar moral aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (confirm tip CI in STATE).
+**Freeze:** STOP new locations, further Open Intent rooms, GEN-1, parallel engines, vault/Warden gate lowering, Sanctuary while unpinned.
+
+Alpha Chapter One Stages A–C rooms are **DONE** on `main` — fix regressions only; do not re-ship those rooms as “new product.” The CPE Phase 1 journey unification is the product line.
 
 ## One-run loop (after SUCCESS gate)
 
-1. Pick one small vertical slice with clear player benefit from the order above.
-2. Study existing director → validator → engine → UI.
-3. Implement the full player-visible path needed for that slice.
+1. Confirm the active CPE stage in STATE; state the five gates.
+2. Study existing director → validator → engine → UI — connect; do not invent architecture.
+3. Implement the full player-visible path needed for that stage (or the next coherent slice inside it).
 4. Run targeted pytest / Vitest / relevant E2E (browser playpass + reload when UI/action changes).
-5. Update state/backlog/REPO_STATUS only for verified facts (CI green still pending after push).
-6. One reviewable commit + push to `agent/nightly-development`.
-7. **Stop.** Do not wait for CI in-process; the next trigger handles green/red.
+5. Update STATE (and GDD current-state only when tip honesty changes) for verified facts (CI green still pending after push).
+6. One reviewable commit (product stage or CI repair) + push to `agent/nightly-development`.
+7. Start the next slice immediately when this run is continuous product work; cloud automation that is trigger-gated may stop after push so the next Actions completion continues.
 
 On FAILURE trigger: fix only; max 2 repair commits on the same line; then stop + report if still red.
 

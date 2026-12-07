@@ -68,15 +68,17 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 8. One commit + push → **stop**. Next Actions completion triggers the next run.
 9. On FAILURE trigger: diagnose, fix, new commit, push, stop (≤2 repairs).
 
-## Product order (player value) — canonical
+## Product order — Complete Player Experience
 
-**Coding agents — sole lead:** playability mandate #1–5 in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (Bandit echo → four-class gaps → combat spells → Nib sell-loop → inventory verbs). Reuse engine/director only.
+**Canonical:** `design/GDD.md` CPE mode + live stage in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (today **Phase 1 Stage A**). Full prompt: `docs/NIGHTLY_AGENT_PROMPT.md`.
 
-**Humans — invite gate (does not block dev):** WebView Android+iOS + Railway SHA (`docs/CLOSED_ALPHA_PLAYTEST_NOTES.md`, `docs/TELEGRAM_PHONE_QA.md`). Playwright ≠ Telegram WebView.
+Do **not** lead with Bandit-echo / four-class spells / catalog spells / Nib sell-loop / NPC sword glances. Five gates before coding. Connect existing systems — no new chapter/consequence/E2E framework. Primary journey: no API story seeds. Recurrence check on the second same defect.
 
-**Freeze (rooms/non-goals only):** STOP new locations, further Open Intent room modules, GEN-1, parallel engines — **not** class/spell/economy/inventory MVP playability.
+**Queued:** Stage B → Stage C → human playtest → Phases 2–5.
 
-**Then:** fantasy visual polish from `design/visual-reference/play-screen-fantasy-target.jpg` — friends-feel / Alpha-path blockers → Lite invites → Normal DM monetization.
+**Humans — invite gate (does not block Stage A–C):** WebView Android+iOS + Railway SHA. Playwright ≠ Telegram WebView.
+
+**Freeze:** STOP new locations, further Open Intent rooms, GEN-1, parallel engines, vault/Warden gate lowering.
 
 Chapter One Mini App Stages A–C **DONE** on `main` — regression fixes only.
 

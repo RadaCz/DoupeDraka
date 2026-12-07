@@ -23,11 +23,54 @@ The competitive bet is not a longer spell list, a bigger map, or more prose. It 
 
 ---
 
+## Complete Player Experience mode
+
+**Ship finished player stages, not microfeatures.** Keep the product vision; change how we ship. Do not throw away the Mini App, engine, craft path, Stages A–C, or the Reed craft→story chain. Stop treating “another Caldus sentence / pack button / spell” as progress. Progress = a finished player stage with real consequences and a UI-through-engine proof.
+
+**One product line:** finishing Chapter One. Larger coherent stages. No microfeature commit stream. No system expansion unless this chapter needs it. Primary proof = a real Mini App path from create to chapter end. CI stays a safety gate (exact SHA). Success = playability and return, not commit count.
+
+**Competitive bar:** same chapter, different outcomes — captive, bandits, craft investment — so players tell each other what happened. Not “eight more spells.”
+
+### Five conditions every stage must state before work starts
+
+1. **Player value** — what the player newly experiences
+2. **Integration** — which existing systems cooperate (reuse; do not invent a parallel chapter/consequence/E2E framework)
+3. **Consequences** — what actually changes in world state (mechanical: flags, inventory, combat options — not only NPC prose)
+4. **Proof** — full path through UI + engine + persistence. Primary journey e2e must not API-seed story state, inventory, materials, or quest flags (auth + read-only verify OK). Supporting unit/e2e stay; they do not replace the primary path.
+5. **Quality** — interesting decision vs technical checkbox
+
+### Architectural recurrence
+
+The **second** independent occurrence of the same defect type triggers a shared-cause check. Do not wait for five local patches. That does not auto-refactor — it requires verifying whether the fix belongs one layer up (scene close, shared beat, resolver), then the smallest correct repair.
+
+### Forbidden while Phase 1 is open
+
+- More catalog spells; Sanctuary while unpinned
+- More NPC variants whose only job is commenting on the enchanted weapon
+- More isolated tests without the main journey
+- New locations / further Open Intent rooms
+- Combat engine rewrite / second combat UI / GEN-1 / second memory or action engine
+- Docs-only sprint; big UI redesign before the experience is clear
+- Lowering vault or Warden gates; inventing green loot drops; spending the Echo shard on craft
+
+### Phase 1 stages (only active product work)
+
+| Stage | Done when |
+|-------|-----------|
+| **A — Unify the Rogue journey** | Fresh Rogue via UI; reagents via gameplay; imbue; weapon used in a later fight; story spine; **engine `chapter_one_complete`** (no substitute ending); Caldus report matches real state; reload keeps inventory, craft, and decision residue. If the legitimate spine cannot finish under existing gates, stop and report the concrete blocker — do not invent a fake ending. |
+| **B — Consequences** | One moral fork + craft change later options/state on that same playthrough (mechanical, not only text). |
+| **C — Finish and resume** | Path asserts chapter end + reload consistency; STATE/GDD tip honesty. |
+| **Human playtest** | After Stage C: 2–3 non-developers, unguided — where they stall, whether they invent solutions, whether consequences read, whether they want to continue. Required before calling the product foundation done; does not block coding Stages A–C. |
+
+Phases 2–5 (class styles, Open Intent depth, combat feel, fantasy presentation) stay queued until Phase 1 Stage C passes.
+
+---
+
 ## Development principles
 
 These are lessons from work that already happened, written as rules. They override older “one commit, then wait” habits in nightly prompts when the two conflict. `AGENTS.md` and [`chapter-1-integrated-pass.md`](chapter-1-integrated-pass.md) carry the same locks.
 
-1. **The playable chapter is the only product line.** Documentation, craft-button polish, SRD extracts, and spell catalogs are service. Touch them only when they block the chapter a player can finish. Do not open a side stream.
+1. **The playable chapter is the only product line.** Documentation, craft-button polish, SRD extracts, and spell catalogs are service. Touch them only when they block the chapter a player can finish. Do not open a side stream. Prefer Complete Player Experience stages above over “next tiny task.”
 
 2. **The owner gives ideas. The agent triages.** The owner names the chapter, the constraints, and the taste. The agent chooses the next player-visible gap on that line. Do not ask permission between slices.
 
@@ -37,19 +80,19 @@ These are lessons from work that already happened, written as rules. They overri
 
 5. **Vertical slice before horizontal sprawl.** One complete path, start to payoff, before widening the menu. The vertical path in front of us is a rogue who crafts a weapon and still meets that weapon later in the chapter. Other classes are the same chapter afterwards, not four parallel feature programs. New rooms, new craft engines, and new spell catalogs are horizontal sprawl.
 
-6. **A craft that the story forgets is not a craft.** Enchanting a sword is unfinished until a later scene the player can actually reach still treats that sword as true. Another craft button is not that scene. Circling the pack UI while Caldus and Nib ignore the blade was the failure mode.
+6. **A craft that the story forgets is not a craft.** Enchanting a sword is unfinished until a later scene the player can actually reach still treats that sword as true — mechanically (combat, inventory, flags), not only as NPC chatter. Another craft button is not that scene. Circling the pack UI while Caldus and Nib ignore the blade was the failure mode.
 
-7. **Do not buy reach by changing the gates.** The Vault of Echoes and the Bell Warden’s Pit stay behind `vault_unlocked`. The Warden stays a tier-3 fight (level 3). A level-1 or level-2 rogue on the craft path does not get those gates lowered. Find a scene she can already enter.
+7. **Do not buy reach by changing the gates.** The Vault of Echoes and the Bell Warden’s Pit stay behind `vault_unlocked`. The Warden stays a tier-3 fight (level 3). A level-1 or level-2 rogue on the craft path does not get those gates lowered. Find a scene she can already enter — or earn level 3 through existing chapter XP.
 
-8. **The engine is the only mechanics authority.** The UI displays outcomes. The narrator describes them. Free text becomes an existing resolver or a real clarification. Rejected and unclear actions do not mutate the world. No second action engine, no second memory store, no GEN-1.
+8. **The engine is the only mechanics authority.** The UI displays outcomes. The narrator describes them. Free text becomes an existing resolver or a real clarification. Rejected and unclear actions do not mutate the world. No second action engine, no second memory store, no GEN-1. Do not invent a new chapter engine, consequence framework, or E2E framework for this mode — connect what exists; if architecture is wrong, prove it and propose the smallest correct-layer fix.
 
-9. **Every commit on the branch should be playable.** One slice, one commit. A CI repair is its own commit. Do not weaken a test to make CI green. Do not claim a SHA green until Actions says so.
+9. **Every commit on the branch should be playable.** One coherent product stage (or CI repair), one commit. Do not weaken a test to make CI green. Do not claim a SHA green until Actions says so.
 
 10. **Chapter One is the template.** Later chapters reuse its rhythm — place, pressure, people, a fork, a payoff, a loose end — with different variables. They do not invent a new way the game works.
 
 11. **Lite stays free. Normal narration billing stays the current contract.** Spell slots are not Adventure Mana. Adventure Mana is not hit points. Do not settle billing Sprint 37.4 without an explicit owner ask. Do not deploy. Do not merge to `main` unless the owner explicitly authorizes that one merge.
 
-12. **Playwright is not a Telegram phone.** Android and iOS WebView smoke, plus a confirmed Railway SHA, are the human gate before closed invites. They do not block the next coding slice.
+12. **Playwright is not a Telegram phone.** Android and iOS WebView smoke, plus a confirmed Railway SHA, are the human gate before closed invites. They do not block the next coding slice. Automated journey ≠ fun; human playtest after Stage C is required before calling the foundation done.
 
 13. **Data for the seven rules domains comes from the pinned 5e-bits 2014 dump, not from another PDF extract.** See the SRD map below. Sanctuary is not in that pin. Do not allowlist it to make a dirty tree pass.
 
@@ -103,12 +146,13 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 
 | | |
 |---|---|
-| **Branch** | `agent/nightly-development`. Tip when this file was written: `ea9aa3c` (Nib names the enchanted sword as he hands over the bell). Parent: `fc0bb5a` (Caldus names it when she takes the errand). |
+| **Mode** | **Complete Player Experience** — Phase 1 Stage A is the only active product stage. See section above. |
+| **Branch** | `agent/nightly-development`. Tip and CI honesty live in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) — believe that file and `git log` over any SHA frozen here. |
 | **`main`** | Living status says `3f02acc`, one authorized fast-forward to the Aid tip. No further agent merge. No production deploy from an agent run. |
-| **Last green this file will claim** | The status docs say CI run 533 on `9756f7a`. The same agent chain later recorded run 534 on `532e41e` (pack imbue) as green. This writing pass did not re-query Actions. Tips after `532e41e` are not claimed green here. |
-| **What the player can newly trust** | A rogue can, in the Mini App, gather spares, fuse one green, imbue the worn shortsword from the pack, see weapon +1 on the crypt skeleton and on the river kobold, take the bell errand from Caldus, and take the bell from Nib — and both men mention that the magic weapon is still on the sword. Reload keeps the enchantment. The vault flag stays false on that path. |
-| **What she still cannot honestly do** | Walk that same sword into the Bell Warden fight without the existing vault unlock and without reaching level 3. Those gates are unchanged on purpose. |
-| **Uncommitted** | Sanctuary and related spell WIP stay dirty and unstaged. A bell-return glance was in progress and uncommitted. Do not stage Sanctuary to “clean the tree.” |
+| **Last green this file will claim** | Do not claim green here. STATE records the last verified Actions SHA. |
+| **What the player can newly trust** | Narrative spine Stages A–C on `main` (create → cellar → Mara/Caldus/altar/Nib → vault → Warden → report). Rogue craft vertical on nightly: dismantle → fuse → pack imbue → +1 in combat → Caldus/Nib/vault/captive/survey/pit rim still name the sword. Reload keeps the enchantment on the craft path. |
+| **Honest Phase 1 gap** | No *single* Mini App journey that is both “full chapter to engine `chapter_one_complete` + matching Caldus report + reload” *and* “player-earned craft used in real fights with consequences still true.” Wizard complete path is craft-blind; rogue craft path stops at the pit rim / does not finish the Warden. |
+| **Uncommitted** | Sanctuary and related spell WIP stay dirty and unstaged. Do not stage Sanctuary to “clean the tree.” |
 
 ---
 
@@ -191,14 +235,16 @@ Blue shards, NFTs, extra equipment slots, and durability are written as later la
 
 ## Development order — the correct way forward
 
-1. Keep the Reed path true: pack imbue, crypt, river, Caldus, Nib. Do not rebuild it.
-2. The next story gap is the next scene she can reach where the sword is still invisible. Returning the bell to Caldus is that scene if it is not committed yet. The vault warning is the scene after that. The Warden is not next until she can stand there without a balance change.
-3. Then one full playthrough, rough, from cellar to payoff, with reload. Then the other three ways of ending, still on this map.
-4. Then the other three classes on that same chapter.
-5. Then the combat and visual passes that make that finished path feel like the target image.
-6. Humans, not the agent, confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
+**Phase 1 is the only active line.** Do not lead with “next NPC sword glance,” catalog spells, or isolated pack polish.
 
-Stop only for a blocker that cannot be walked around, or because that handoff is actually done.
+1. **Phase 1 Stage A — Unify the Rogue journey.** Fresh Rogue; gameplay craft; weapon used in fight; story spine; engine `chapter_one_complete`; Caldus report matches state; reload. Keep supporting tests. No API story fixtures on the primary path. If gates block a legitimate finish, report the blocker — do not invent an ending.
+2. **Phase 1 Stage B — Consequences.** One moral fork + craft change later options/state mechanically on that same path.
+3. **Phase 1 Stage C — Finish and resume.** Persistence/reload honesty; living STATE/GDD tip match git.
+4. **Human playtest** (2–3 non-devs, unguided) before calling the product foundation done. Does not block coding A–C.
+5. **Phases 2–5 (queued):** distinct class styles → living world / Open Intent depth → combat readability → fantasy presentation on the finished path.
+6. Humans confirm WebView and Railway before invites. Lite invites, then Normal narration, unchanged contract.
+
+Stop only for a blocker that cannot be walked around, or because Phase 1 Stage C (then playtest) is actually done.
 
 ---
 
@@ -246,6 +292,6 @@ The answer already chosen: a place on screen, free text that hits an engine, chi
 
 1. Read this file in full before any other step. Skipping it is a process failure. Then the two chapter briefs, then STATE. If STATE’s tip is older than `git log`, believe git.
 2. Stay on `agent/nightly-development`. One writer. No `main`.
-3. Pick the next scene on the playable chapter. Write it. Wire it. One test. Commit. Push. Start the next scene.
+3. Active work = Phase 1 stage named in STATE (today: Stage A). State the five gates. Connect existing systems — do not invent architecture. Commit a coherent product stage (or CI repair). Push. Start the next stage.
 4. Leave Sanctuary unstaged. Leave the gates alone. Leave the Echo shard alone.
 5. When the scene changes, close the previous combat card, journal beat, and intro before showing the new one. A test must fail if that old DOM or state is still visible.

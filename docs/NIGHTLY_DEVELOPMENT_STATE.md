@@ -6,14 +6,15 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
+| **Mode** | **Complete Player Experience** — see GDD. **Only active stage: Phase 1 Stage A** (unify Rogue craft journey with chapter-complete spine to engine `chapter_one_complete`). Do not lead with NPC sword glances, catalog spells, or isolated pack polish. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | This commit — Reed walks to the Bell Warden’s Pit. The rim still says the freed scribe passed and the Warden stirs. That same entry says the magic weapon is still at her side. She does not attack. The level gate does not move. Local Playwright on `frontend/e2e/rogue-spark-imbue.spec.ts` passed. **CI on this SHA is not claimed green.** Survey: `177552d`. |
-| **Design record** | `9fc7d38` — [`design/GDD.md`](../design/GDD.md). Docs-only. The GDD’s “current state” table was written at `ea9aa3c`. Believe this snapshot for the tip. |
+| **Branch tip** | Pre-encode tip `f51f227` — Reed at the pit rim; sword named; no Warden attack; gates unchanged. This docs commit records the CPE mode pivot. **CI on this SHA is not claimed green.** |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — CPE mode, five stage gates, recurrence at 2nd occurrence, Phase 1 A→B→C + playtest, Phases 2–5 queued. |
 | **`main`** | `3f02acc` — one authorized fast-forward to the Aid tip. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | `9756f7a` — CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. Tips after that, including `532e41e`, `8d2fd8b`, `d89f09d`, `fc0bb5a`, `ea9aa3c`, `9fc7d38`, and `c4fbbdb`, are **not** marked green here. |
-| **In progress** | She is on the pit rim and has not attacked. The Warden fight still does not name the sword. The fight stays level 3. The Echo shard stays off this path. Sanctuary stays unstaged. |
+| **Last verified green** | `9756f7a` — CI [#47766588064](https://github.com/RadaCz/DoupeDraka/actions/runs/47766588064) run 533. Tips after that are **not** marked green here. |
+| **In progress** | Phase 1 Stage A. Honest gap: wizard `chapter-one-complete-ui` is craft-blind; `rogue-spark-imbue` stops at pit rim. Target: one primary Mini App path (fresh Rogue → gameplay craft → combat +1 → spine → `chapter_one_complete` → matching Caldus report → reload). No API story fixtures on that path. No substitute ending. Sanctuary stays unstaged. |
 | **Alembic** | `v006` |
-| **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. Does not block the next slice. |
+| **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. Does not block Stage A. |
 
 ## Single-writer limit
 
@@ -21,12 +22,12 @@ Only one worker may edit or commit on `agent/nightly-development` at a time. Any
 
 ## Operating locks
 
-Standing rules live in [`AGENTS.md`](../AGENTS.md) and in the GDD principles: owner gives ideas, the agent triages; scene → wiring → one test; the playable chapter is the only product line; do not idle for CI between slices; a red CI pauses only that slice (max two repairs).
+Standing rules live in [`AGENTS.md`](../AGENTS.md) and in the GDD CPE section: five gates per stage; recurrence check on the second same defect; owner gives ideas, the agent triages; scene → wiring → one test; do not idle for CI between slices; a red CI pauses only that slice (max two repairs).
 
-Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 3). Do not stage Sanctuary. Do not merge to `main`.
+Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 3). Do not stage Sanctuary. Do not merge to `main`. Do not invent a new chapter / consequence / E2E framework — connect what exists.
 
 ## Where the chapter stands
 
-Item 1 of the GDD order (inventory crafting interactions the player can finish) is on the branch: dismantle, one green, pack imbue of a worn mundane weapon.
+**Phase 1 Stage A (active):** unify craft + complete spine. Supporting e2e (`rogue-spark-imbue`, `chapter-one-complete-ui`, Alpha specs) stay; they are not the primary journey proof.
 
-Item 2 (that craft still true later) is in progress. The sword is named through the vault warning (`4d9a33a`), the first descent (`e32c1ab`), freeing the captive (`bd7b0e2`), the vault survey (`177552d`), and the pit rim (this commit). She does not attack. Next, the Warden fight still does not name the sword. That fight stays a level-3 gate. The Echo shard stays off this path.
+**Queued after A:** Stage B (mechanical consequences on that path) → Stage C (reload honesty + tip) → human playtest (2–3 non-devs) → Phases 2–5.
