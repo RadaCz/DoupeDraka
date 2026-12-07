@@ -1,3 +1,8 @@
+## 2026-12-07 — The captive still sees the sword
+
+- The scout is down. Reed searches the vault. The stones still fall on the same Dexterity save. She frees the chained scribe. The chains still give way, she still gains 30 XP, and the Warden still cannot use a reaction in round one. That journal entry says the magic weapon is still in her hand beside the captive. The scout’s combat card is not still up.
+- Proof: `frontend/e2e/rogue-spark-imbue.spec.ts` (local Playwright, 1 passed). Reload keeps the mercy, the vault, and Attack bonus +1. Playwright ≠ Telegram WebView. CI on this commit is not claimed green. The Warden’s level gate does not move. Last verified green remains `9756f7a`.
+
 ## 2026-12-07 — The vault descent closes the river fight
 
 - Reed travels into the Vault of Echoes. The first descent still raises the kobold scout. The combat card names the magic weapon on the shortsword and does not keep the Underground River fight. A new scene must hide the previous combat card, journal beat, and intro. The check fails if that old text is still on the card.

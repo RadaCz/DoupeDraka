@@ -528,6 +528,25 @@ def vault_descent_names_worn_craft(character: CharacterState) -> str | None:
     )
 
 
+def vault_captive_names_worn_craft(character: CharacterState) -> str | None:
+    """Line for the chained captive. Reads the worn weapon; changes nothing."""
+    fact = _worn_craft_fact(character)
+    if fact is None:
+        return None
+    kind, name = fact
+    if kind == "magic_weapon":
+        return (
+            f"The magic weapon still resting on your {name} is still in your hand beside the captive."
+        )
+    if kind == "enchantment":
+        return (
+            f"The enchantment still resting on your {name} is still in your hand beside the captive."
+        )
+    return (
+        f"The weapon you crafted still at your side, your {name}, is still in your hand beside the captive."
+    )
+
+
 def nib_notices_worn_craft(character: CharacterState) -> str | None:
     """Glance for the market bell handoff. Reads the worn weapon; changes nothing."""
     fact = _worn_craft_fact(character)

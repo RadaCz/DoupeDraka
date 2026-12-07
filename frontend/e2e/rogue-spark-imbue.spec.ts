@@ -17,7 +17,11 @@
  * that the Warden guards the pit, and that entry ends with the same
  * sentence. She travels into the Vault of Echoes. The first descent still
  * raises the kobold scout, and that entry says the magic weapon catches
- * the bell-light. The Warden's level gate is unchanged. Reload keeps the enchantment.
+ * the bell-light. She finishes that scout, searches, and the stones still fall.
+ * She frees the chained captive. That entry still pays the same 30 XP, and
+ * it says the magic weapon is still in her hand beside the captive. The
+ * scout's combat card is gone. The Warden's level gate is unchanged.
+ * Reload keeps the enchantment.
  * Five greens are still required for a catalog weapon. No encounter drops a
  * green shard. The Echo shard is never claimed.
  * This telegram id is the e2e dice identity for that relic failure and that
@@ -370,15 +374,40 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(state.in_combat).toBe(true);
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
+  await resolveOpenCombatViaUi(page, request, token, characterId!);
+  await dismissTurnMomentIfPresent(page);
+  const scoutDown = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
+  if (await scoutDown.isVisible().catch(() => false)) await scoutDown.click();
+  await dismissTurnMomentIfPresent(page);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.in_combat).toBe(false);
+  expect(state.location).toBe('The Vault of Echoes');
+
+  await submitAdventureAction(page, 'search the vault');
+  const stones = journal.locator('article').filter({ hasText: /loose stones shake free/i }).last();
+  await expect(stones).toBeVisible();
+  const combatCard = page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i });
+  await expect(combatCard).toBeHidden();
+
+  await submitAdventureAction(page, 'free the prisoner');
+  const freed = journal.locator('article').filter({ hasText: /chains give way/i }).last();
+  await expect(freed).toContainText(/30 XP/i);
+  await expect(freed).toContainText(/magic weapon still resting on your shortsword/i);
+  await expect(freed).toContainText(/still in your hand beside the captive/i);
+  await expect(combatCard).toBeHidden();
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.vault_falling_stones_triggered).toBe(true);
+  expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(state.location).toBe('The Vault of Echoes');
+  expect(state.location).not.toBe("The Bell Warden's Pit");
+  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+
   await page.reload();
   const continueBtn = page.locator('[data-action="continue-adventure"]');
   await expect(continueBtn).toBeVisible({ timeout: 20_000 });
   await continueBtn.click();
-  const stillFighting = page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i });
-  await expect(stillFighting).toBeVisible({ timeout: 20_000 });
-  await expect(stillFighting).toContainText(/Vault of Echoes|Komnat/i);
-  await expect(stillFighting).toContainText(/magic weapon still resting on your shortsword/i);
-  await expect(stillFighting).not.toContainText(/Underground River|Podzemní řeka/i);
+  await waitForAdventureComposerReady(page);
+  await expect(page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i })).toBeHidden();
   const kept = await fetchCharacterState(
     request,
     await apiTelegramToken(request, initData),
@@ -392,6 +421,8 @@ test('Rogue: one green, the first shadow spark, and Magic Weapon on the worn sho
   expect(shortsword(kept)?.attack_bonus).toBe(1);
   expect(shortsword(kept)?.equipped).toBe(true);
   expect(kept.quest_flags?.vault_unlocked).toBe(true);
+  expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(kept.location).toBe('The Vault of Echoes');
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();

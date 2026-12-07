@@ -88,6 +88,14 @@ The route is open. Reed is still wearing the enchanted shortsword. From the shri
 
 The fight opens on that card, so the same sentence is on the combat story she is reading, not only in the log. The kobold is still that scout. The Warden’s level gate does not move. An ordinary weapon gets no extra line.
 
+## Scene — the captive after the stones
+
+The scout is down. The combat card from that fight is gone. Reed searches the vault. Loose stones still shake free from the ceiling, and she still makes the same Dexterity save. The chained figure is then there. She frees the prisoner, with the chip already there: “Free the prisoner” / the words “free the prisoner”. The chains still give way, the scribe still escapes, she still gains 30 XP, and the Bell Warden still cannot use a reaction in round one. That journal entry ends with:
+
+“The magic weapon still resting on your shortsword is still in your hand beside the captive.”
+
+The falling-stone save is unchanged. The Warden’s level gate does not move. An ordinary weapon gets no extra line.
+
 ## Report
 
 SHA and branch. The player problem. What the player can newly do. Systems touched. How it stays one game. Test evidence, and whether that evidence is API or the Mini App. CI on the exact SHA. Remaining risks. The next priority and why.
@@ -98,4 +106,4 @@ The pack offers the craft steps the engine already resolves. A spare weapon, arm
 
 The button does not mark the weapon enchanted. The journal does, after the engine spends the green shard and the spark residue. Free text still reaches the same resolver. Runtime spells and conditions load from `data/srd/5e-bits-2014/` (upstream `7a36b5c`, `/api/2014` only). `data/srd/srd51_*.json` stays reference and CI vocabulary.
 
-Caldus’s errand, Nib’s handoff, the bell’s return, the vault warning, and the vault’s first descent all name the worn enchanted or crafted weapon. The Warden’s level gate is unchanged. Next, whatever she can still do in that vault — the captive, the bells, the survey — still does not treat the sword as part of the chapter. Do not start a five-green catalog craft. Do not start another SRD extract. Do not lower the Warden’s tier to reach the pit.
+Caldus’s errand, Nib’s handoff, the bell’s return, the vault warning, the first descent, and freeing the captive all name the worn enchanted or crafted weapon. The Warden’s level gate is unchanged. Next, the vault bells and the survey still do not treat that sword as part of the chapter. Do not start a five-green catalog craft. Do not start another SRD extract. Do not lower the Warden’s tier to reach the pit.

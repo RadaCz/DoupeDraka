@@ -181,6 +181,18 @@ def _grant_moral_xp(character: CharacterState, amount: int, level_up) -> list[st
     return events
 
 
+def _vault_captive_line(character: CharacterState, message: str) -> str:
+    """Append the worn-weapon line only beside the vault captive. Changes nothing else."""
+    if character.location != "The Vault of Echoes":
+        return message
+    from .equipment import vault_captive_names_worn_craft
+
+    notice = vault_captive_names_worn_craft(character)
+    if not notice:
+        return message
+    return f"{message} {notice}"
+
+
 def try_moral_choice(
     character: CharacterState,
     action: str,
@@ -233,7 +245,7 @@ def try_moral_choice(
         message = choice.accept_message
         if xp_events:
             message = message + " " + " ".join(xp_events)
-        return True, message, True
+        return True, _vault_captive_line(character, message), True
 
     if any(_action_matches_keyword(text, kw) for kw in choice.decline_keywords):
         character.quest_flags[choice.flag_key] = True
@@ -246,7 +258,7 @@ def try_moral_choice(
             from .bandit_moral_aftermath import apply_refuse_camp_complication
 
             apply_refuse_camp_complication(character)
-        return False, choice.decline_message, True
+        return False, _vault_captive_line(character, choice.decline_message), True
 
     return None
 

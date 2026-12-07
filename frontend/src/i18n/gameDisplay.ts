@@ -233,6 +233,21 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
       `Při prvním sestupu do krypty chytá světlo zvonů zbraň, kterou jsi vyrobil a stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,
   ],
   [
+    /^The magic weapon still resting on your (.+) is still in your hand beside the captive\.$/i,
+    (weapon) =>
+      `Magická zbraň, kterou stále neseš, je pořád v ruce vedle vězně: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
+    /^The enchantment still resting on your (.+) is still in your hand beside the captive\.$/i,
+    (weapon) =>
+      `Očarování, které stále neseš, je pořád v ruce vedle vězně: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
+    /^The weapon you crafted still at your side, your (.+), is still in your hand beside the captive\.$/i,
+    (weapon) =>
+      `Zbraň, kterou jsi vyrobil a stále neseš, je pořád v ruce vedle vězně: ${displayInventoryLabel(weapon, 'cs')}.`,
+  ],
+  [
     BELL_WARDEN_LEVEL_BLOCK,
     (_name, current, needed) =>
       `${displayCreature('Bell Warden', 'cs')} je na tvoji současnou zkušenost příliš nebezpečný (jsi úroveň ${current}; dosáhni alespoň úrovně ${needed} vítěznými souboji a průzkumem, než zaútočíš).`,
