@@ -166,6 +166,16 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
                   {t('Equip')}
                 </button>
               )}
+              {equippedSlot === 'weapon' && onInventoryAction && (
+                <button
+                  type="button"
+                  className="ghost"
+                  disabled={busy || Boolean(equipTurnBlock)}
+                  onClick={() => fire(`unequip ${activeLabel}`)}
+                >
+                  {t('Sheathe weapon')}
+                </button>
+              )}
               {equippedSlot === 'armor' && onInventoryAction && (
                 <button
                   type="button"

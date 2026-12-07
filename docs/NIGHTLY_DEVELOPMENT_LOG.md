@@ -1,3 +1,9 @@
+## 2026-12-07 — The pack can sheathe a worn weapon
+
+- The shortsword card in the pack said it was equipped and offered no way to take it off. Wren opens that card and taps Sheathe weapon. The Equipped tag goes away, the sword stays in the pack, and reload keeps her hands empty.
+- `468298c` (Sera's Bless) is green. `c153d48` (Mage Armor) and `c11bffa` (typed sheathe) were still running; no job had failed. Sanctuary stays unmodeled.
+- Proof: `frontend/src/character/CharacterInventoryPanel.test.tsx` and `e2e/rogue-sheathe-from-pack.spec.ts` (local Playwright, 1 passed). Playwright ≠ Telegram WebView.
+
 ## 2026-12-07 — A rogue can sheathe the worn shortsword
 
 - "Take off the shortsword" used to refuse a weapon. Pell sheathes it. The shortsword stays in the pack, her hands are empty, and the spare dagger is not drawn for her. Reload keeps that. "Ready the shortsword" puts it back in hand. A sheathed shortsword can be dismantled while the dagger stays in the pack.
