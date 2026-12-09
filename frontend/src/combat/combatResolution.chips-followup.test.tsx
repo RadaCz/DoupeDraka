@@ -148,7 +148,7 @@ describe('SPEC-16 follow-up chip texts (points 1–7)', () => {
       dc: 13,
       success: false,
     };
-    expect(beatToChips(beat, 'cs')[0]?.label).toBe('Záchranný hod OBR: 11 vs OČ 13 — neúspěch');
+    expect(beatToChips(beat, 'cs')[0]?.label).toBe('Záchranný hod OBR: 9 +2 = 11 vs OČ 13 — neúspěch');
   });
 
   it('5 — opportunity reaction chip is Příležitostný útok', () => {
