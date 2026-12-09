@@ -4,9 +4,9 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Ch1 Mini App coding DoD largely closed. Natural L3 without vault survey grind asserted. Post-chapter Caldus Warden-report free text (CS/EN) maps to the existing report resolver. Mara corridor now echoes bandit mercy/refuse+IOU via existing facts. After CI green on the tip:
+Ch1 Mini App coding DoD largely closed. Natural L3 without vault survey grind asserted. Post-chapter Caldus Warden-report free text (CS/EN) maps to the existing report resolver. Mara corridor echoes bandit mercy/refuse+IOU. Natural return-bell CS/EN binds. After CI green on the tip:
 
-1. **Open Intent honesty** — remaining rooms/threads where valid CS/EN wording still fails only because it differs from a chip; clarification/reject never mutate.
+1. **Open Intent honesty** — remaining rooms/threads where valid CS/EN wording still fails only because it differs from a chip (e.g. pilgrim favor / refuse-IOU phrasing intercepted by market talk); clarification/reject never mutate.
 2. **NPC continuity** — further later-scene reactions to stored facts the player can notice (reuse `campaign_facts` / quest flags; no second memory engine).
 3. **Combat/resource clarity** on the existing spine when a player-visible gap appears.
 

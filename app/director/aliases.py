@@ -20,7 +20,21 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "shrine.return_bell",
         (
-            re.compile(r"(?:vrat|return|odevz|deliver).{0,32}(?:shrine )?bell", re.I),
+            # Chip-exact + natural EN/CS: give/hand/Vrátím/Předám + bell/zvon/brass.
+            re.compile(
+                r"(?:vrat|vr[aá]t|return|odevz|deliver|p[rř]ed[aá]|pred[aá]|give|hand|bring)"
+                r".{0,48}(?:(?:shrine )?bell|zvon|brass)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:give|hand|bring|take).{0,24}(?:the )?(?:shrine )?(?:bell|brass).{0,24}back",
+                re.I,
+            ),
+            re.compile(
+                r"(?:(?:shrine )?bell|zvon).{0,32}(?:caldus|svatyn|back)",
+                re.I,
+            ),
+            re.compile(r"return the shrine bell(?: to caldus)?", re.I),
         ),
     ),
     (
