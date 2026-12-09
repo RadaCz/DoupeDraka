@@ -4,7 +4,7 @@
 **Not** a feature backlog. Code + `NIGHTLY_DEVELOPMENT_STATE.md` beat this file.  
 **Sibling:** fun/retention checklist in [`PRODUCT_FUN_THESIS.md`](PRODUCT_FUN_THESIS.md).
 
-**Date:** 2026-12-06 · Branch context: `agent/nightly-development` (UI feel WIP may be dirty — this doc is analysis only).
+**Date:** 2026-12-09 · Branch context: `agent/nightly-development` (UI feel WIP may be dirty — this doc is analysis only).
 
 ---
 
@@ -72,7 +72,7 @@ North star (unchanged): *“I played a dungeon, my words mattered, the dice were
 2. **Every primary chip = distinct engine outcome** — object/NPC/quest-tied; demote or remove “Survey the area” as the hero verb.
 3. **Generic d6 explore is fallback, never the *feel* of progress** — focused inspect / Open Intent / quest steps own the spotlight.
 4. **Free-text honesty on Chapter One supported intents** — clarify concrete choices; never fake success (`narrative_only` that pretends the world moved).
-5. **Fantasy first glance + real Telegram resume** — atmosphere that reads as a dungeon in 60s; Android/iOS WebView + Railway SHA before broad invites.
+5. **Fantasy first glance + real Telegram resume** — atmosphere that reads as a dungeon in 60s; Android/iOS WebView + Railway SHA remain the **invite/release** gate (not the coding lead).
 
 ### STOP polishing / adding (explicit)
 
@@ -87,6 +87,6 @@ North star (unchanged): *“I played a dungeon, my words mattered, the dice were
 
 ## Next single ship (if any)
 
-**Not a feature sprawl.** Next product ship is human: **Railway runtime SHA confirm + Android/iOS Telegram WebView smoke** (`CLOSED_ALPHA_PLAYTEST_NOTES.md`), then Lite invites.
+**Coding lead:** Complete Player Experience gaps on Chapter One (prep→Warden, alternate consequences, honest Open Intent on existing rooms) — see [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md).
 
-If one *code* tune is allowed after green tip / without clobbering mid-WIP UI: **replace Survey-as-primary with object-tied chips + keep generic explore off the emotional critical path** — still one vertical feel fix, not a new system.
+**Invite/release gate (human, does not block coding):** Railway runtime SHA confirm + Android/iOS Telegram WebView smoke (`CLOSED_ALPHA_PLAYTEST_NOTES.md`), then Lite invites.

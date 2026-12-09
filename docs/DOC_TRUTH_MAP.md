@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-06 — playability mandate sole lead for coding agents; WebView/Railway human gate before invites; [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
+**Last aligned:** 2026-12-09 — sole coding lead = Complete Player Experience / Chapter One on the existing map; WebView/Railway = invite/release gate (not coding lead); [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
 
 ---
 
@@ -22,15 +22,15 @@
 
 ## Sole product lead (do not invent a parallel track)
 
-**Coding agents:** playability mandate #1–5 in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — finish Chapter One mechanical/playability gaps on the **existing** path (no new rooms).
+**Coding agents:** Complete Player Experience / Chapter One — finish remaining mechanical and consequence gaps on the **existing** path (no new rooms). Live stage tip: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). Product definition: [`design/GDD.md`](../design/GDD.md).
 
-**Humans (before closed invites):** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`CLOSED_ALPHA_PLAYTEST_NOTES.md`, `TELEGRAM_PHONE_QA.md`). Does **not** block nightly coding.
+**Humans (before closed invites):** Android + iOS Telegram WebView smoke + Railway runtime SHA confirm (`CLOSED_ALPHA_PLAYTEST_NOTES.md`, `TELEGRAM_PHONE_QA.md`). Invite/release gate — does **not** block nightly coding.
 
 **Then:** closed invites (Lite free) → Normal DM monetization → fantasy UI feel polish only as Alpha-path blockers vs `design/visual-reference/play-screen-fantasy-target.jpg`.
 
 **Freeze (rooms/non-goals only):** new locations, further Open Intent room modules, GEN-1, parallel action engines — **not** class/spell/economy/inventory MVP playability.
 
-Alpha Stage A–C Mini App slices are **DONE** on `main` @ `ba247ab` (PR #52 merge CI green). They are not the next **coding** lead. Friends-play blind spots: tracked in STATE § Urgent / Soon-after / Later.
+Alpha Stage A–C Mini App slices are **DONE** on `main`. They are not the next **coding** lead. Friends-play blind spots stay human-gated.
 
 **Stale pointers:** sprint `SPRINT_*` bodies may cite old HEAD/CI (e.g. `b3ba284` RED) — prefer STATE + REPO_STATUS + this map; do not mass-delete sprint history.
 
@@ -118,4 +118,4 @@ When editing a historical file, keep banner: **HISTORICAL — prefer STATE / REP
 - Many `SPRINT_*` bodies still claim old HEAD/CI (banner + HISTORY_INDEX is enough).
 - `CHANGELOG.md` “Unreleased” can lag tip; STATE is authoritative for nightly tip.
 - Deep README spell-effect prose may drift from casting contracts — fix when touching casting UX.
-- Czech diacritics policy drift (DECISIONS D19 vs current UI) — reconcile when next editing locale docs.
+- Czech product UI uses diacritics (reconciled vs old D19 ASCII claim); technical ids/keys may stay English.

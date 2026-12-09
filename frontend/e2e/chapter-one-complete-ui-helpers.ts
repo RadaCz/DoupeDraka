@@ -476,6 +476,19 @@ export async function resolveOpenCombatViaUi(
           continue;
         }
       }
+      // Cleric: while not critical, restore Bless before spending the Action on Cure Wounds
+      // so Bell Chorus still sees the concentration bonus. Healing Word (bonus) stays first.
+      if (state.character_class === 'cleric' && !flags.action_used && !criticalHp) {
+        await ensureCombatHub(page, 'abilities', true);
+        if (
+          !(state.concentration_spell || '').trim()
+          && spellSlotsRemaining(state) > 0
+          && await actionIdEnabled(page, 'spell-Bless')
+        ) {
+          await clickCombatActionId(page, 'spell-Bless', { ...meta, choice: 'spell-Bless' });
+          continue;
+        }
+      }
       // Cleric: heal before the Warden lands another swing.
       if (state.character_class === 'cleric' && !flags.action_used) {
         await ensureCombatHub(page, 'abilities', true);
@@ -549,9 +562,17 @@ export async function resolveOpenCombatViaUi(
       }
     }
 
-    // Cleric: Sacred Flame cantrip floor first; spend a slot only when the cantrip is blocked.
+    // Cleric: open with Bless when concentration is free so prep reaches Bell Chorus /
+    // attack rolls; Sacred Flame cantrip floor after. Re-cast if concentration dropped.
     if (state.character_class === 'cleric' && !flags.action_used) {
       await ensureCombatHub(page, 'abilities', true);
+      const needsBless = !(state.concentration_spell || '').trim()
+        && spellSlotsRemaining(state) > 0
+        && await actionIdEnabled(page, 'spell-Bless');
+      if (needsBless) {
+        await clickCombatActionId(page, 'spell-Bless', { ...meta, choice: 'spell-Bless' });
+        continue;
+      }
       const clericSpell = await firstEnabledCombatAction(page, [
         'spell-Sacred Flame',
         'spell-Guiding Bolt',

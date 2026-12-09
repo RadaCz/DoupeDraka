@@ -20,7 +20,7 @@
 | D16 | The narrator describes engine results; it never chooses mechanics | Narrator-quality tiers affect prose generation only. |
 | D17 | A spell costs a slot only when its effect resolves | Unsupported effects, invalid targets, missing slots and unavailable spells leave state unchanged; never pretend the effect happened. |
 | D18 | Encounter balance and random encounters are distinct features | The XP calculator is an optional planning aid; random exploration rolls are resolved and persisted by the deterministic engine. |
-| D19 | English is the default Mini App language; Czech UI uses no diacritics | Language choice is persisted in browser storage. This localizes UI strings only; server-generated narrative and reference content may remain English. |
+| D19 | English is the default Mini App language; **Czech product UI uses diacritics** | Language choice is persisted in browser storage. Localizes player-facing UI strings (with Czech diacritics). Technical ids/keys and some engine/reference content may remain English. (Supersedes the older “no diacritics” ASCII claim.) |
 | D20 | E2E uses synthetic signed Telegram initData and a temporary SQLite database | Browser tests exercise the actual API without real credentials, production data or collisions with normal development ports. |
 | D21 | Spell System MVP scope | Spell slots, not mana, fund casting; unmodeled spells consume no slot. The implemented class spell lists and effects are explicitly bounded and do not claim full SRD casting. |
 | D22 | Lite narration costs 0.0 ⚡; new users start with 100.0 ⚡ | Core play is free and the starter balance supports meaningful play on paid tiers. No-op turns remain free. Existing balances are not retroactively adjusted. |
