@@ -216,6 +216,10 @@ const BELL_WARDEN_LEVEL_BLOCK =
 
 const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
   [
+    /^You travel to (.+)\.$/i,
+    (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
+  ],
+  [
     /^Caldus notices the magic weapon still resting on your (.+)\.$/i,
     (weapon) =>
       `Caldus si všímá magické zbraně, kterou stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,

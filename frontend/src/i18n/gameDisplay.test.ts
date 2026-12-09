@@ -125,5 +125,8 @@ describe('gameDisplay', () => {
         'cs',
       ),
     ).toMatch(/prošlá cesta/i);
+    expect(presentEngineEventLine('You travel to The Sunken Corridor.', 'cs')).toMatch(
+      /Cestuješ do místa Potopená chodba/i,
+    );
   });
 });
