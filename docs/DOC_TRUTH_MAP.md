@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-09 — sole coding lead = Complete Player Experience / Chapter One on the existing map; WebView/Railway = invite/release gate (not coding lead); [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
+**Last aligned:** 2026-12-09 — sole product bible = [`design/GDD.md`](../design/GDD.md) (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC); tip honesty in STATE; WebView/Railway = invite/release gate; [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
 
 ---
 
@@ -106,10 +106,20 @@ Agents **must open and look at** the image files — not only paths in markdown 
 | `docs/*_ACCEPTANCE*.md`, old combat/AE audits | Historical unless REPO_STATUS marks open |
 | `docs/CLOSED_BETA_*`, Sprint 37/38 release packs | Prefer `CLOSED_ALPHA_PLAYTEST_NOTES.md` for current RC |
 | `design/miniapp-*.md`, older design briefs | Design archive unless REPO_STATUS says otherwise |
+| [`../design/direction.md`](../design/direction.md) | **Historical / deferred light parchment theme** — conflicts with shipped Fantasy Play dark chrome. Do not drive Mini App work. Owner decision pending (GDD proposal: keep Fantasy live). |
+| Nightly “push and stop until CI” / Phase-2-after-playtest wording in old prompts | **Obsolete workflow** — AGENTS + STATE win: continuous slices; playtest parallel; Phase 2 already shipped |
 
 When editing a historical file, keep banner: **HISTORICAL — prefer STATE / REPO_STATUS / DOC_TRUTH_MAP / HISTORY_INDEX.**
 
-**Do not** mega-rewrite or delete sprint history. **Do not** invent a parallel “mega status” doc.
+**Do not** mega-rewrite or delete sprint history. **Do not** invent a parallel “mega status” or MASTER_PRODUCT_SPEC doc.
+
+### Live visual authority
+
+| Doc | Role |
+|-----|------|
+| [`../design/FANTASY_PLAY_VISUAL_SYSTEM.md`](../design/FANTASY_PLAY_VISUAL_SYSTEM.md) | **Live** Mini App fantasy chrome (dark stone/metal/gold + Scene Context parchment) |
+| [`../design/visual-reference/play-screen-fantasy-target.jpg`](../design/visual-reference/play-screen-fantasy-target.jpg) | Fantasy composition target (must open image files) |
+| [`../design/direction.md`](../design/direction.md) | Deferred / historical light theme — not the coding lead |
 
 ---
 
@@ -119,3 +129,4 @@ When editing a historical file, keep banner: **HISTORICAL — prefer STATE / REP
 - `CHANGELOG.md` “Unreleased” can lag tip; STATE is authoritative for nightly tip.
 - Deep README spell-effect prose may drift from casting contracts — fix when touching casting UX.
 - Czech product UI uses diacritics (reconciled vs old D19 ASCII claim); technical ids/keys may stay English.
+- Owner must confirm visual: Fantasy live vs resurrecting `direction.md` parchment-light.
