@@ -1771,7 +1771,11 @@ export async function presentLedgerToCaldusViaUi(
   await waitForQuestFlag(request, token, characterId, 'vault_briefed_bandits');
 }
 
-/** Vault descent via map + combat deck until story award and level 3. */
+/**
+ * Vault descent via map + combat deck until story award and level 3.
+ * Story XP budget (bell + vault route + descent ± evidence) must reach L3 —
+ * do not survey-grind for XP (GDD pacing; masks real shortfalls).
+ */
 export async function completeVaultDescentViaUi(
   page: Page,
   request: APIRequestContext,
@@ -1779,12 +1783,23 @@ export async function completeVaultDescentViaUi(
   characterId: string,
 ) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    let state = await fetchCharacterState(request, token, characterId);
+    const state = await fetchCharacterState(request, token, characterId);
     if (
       state.quest_flags?.vault_first_descent_story_awarded
       && state.level >= 3
       && !state.in_combat
     ) {
+      return;
+    }
+    if (
+      state.quest_flags?.vault_first_descent_story_awarded
+      && state.level < 3
+      && !state.in_combat
+    ) {
+      expect(
+        false,
+        `Vault descent story XP left hero under L3 (no survey grind). ${bossLoopSnapshot(state, 0, 'vault')}`,
+      ).toBeTruthy();
       return;
     }
     if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
@@ -1800,27 +1815,9 @@ export async function completeVaultDescentViaUi(
       await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
       continue;
     }
-    // First entry should spawn the scripted descent fight; only survey if still underleveled after it.
-    if (!state.quest_flags?.vault_first_descent_story_awarded) {
-      // Not in combat yet (or fled): leave and re-enter so begin_vault_first_descent can fire.
-      await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
-      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
-      continue;
-    }
-    if (state.level < 3) {
-      const survey = page.locator('.suggested-actions-row button').filter({
-        hasText: /Survey|Search|Prozkoum|Prohled/i,
-      });
-      if (await survey.first().isVisible().catch(() => false)) {
-        await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
-      } else {
-        await submitAdventureAction(page, 'search the vault');
-      }
-      state = await fetchCharacterState(request, token, characterId);
-      if (state.in_combat) {
-        await resolveOpenCombatViaUi(page, request, token, characterId);
-      }
-    }
+    // Not awarded yet (or fled): leave and re-enter so begin_vault_first_descent can fire.
+    await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+    await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
   }
   const final = await fetchCharacterState(request, token, characterId);
   expect(

@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `3f4a09c` — CI repair: durable combat-tiles distance vs settings PATCH race (CI #603). Sanctuary still unstaged. |
+| **Branch tip** | Natural L3 pacing honesty — no vault survey grind in UI helpers; refuse-path XP budget proven. Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; owner Complete Spec incorporated; visual direction decision pending. |
 | **`main`** | `7a57620` merge of tip `03c0f93` — **CI #603 failed** e2e(extended) (`combat-tiles-320`). Tree identical to green `03c0f93`. Repair is on nightly; owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `03c0f93` — [CI #602](https://github.com/RadaCz/DoupeDraka/actions/runs/48385104735) success. Prior Mage Armor `b86c05b` — [CI #598](https://github.com/RadaCz/DoupeDraka/actions/runs/48367706654). Repair `3f4a09c` CI pending. |
 | **Local CPE evidence** | Echo-shard advantage journey; MW +1; Bless→Chorus; Mage Armor; combat-tiles-320 local PASS after DB distance patch (settings sync during test). Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI green for `3f4a09c`. Highest unfinished Ch1 player gap after green: natural L3 pacing without vault-search grind (do not lower gates), then Open Intent honesty / NPC continuity. Painted plates when owner commissions. WebView/Railway remain invite/release gates. |
+| **Next product gate** | Exact-SHA CI green for tip. Next Ch1 player gaps: Open Intent honesty, NPC continuity. Painted plates when owner commissions. WebView/Railway remain invite/release gates. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 

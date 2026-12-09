@@ -227,16 +227,22 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         prep_bits = vault_approach_prep_facts(character)
         if not flags.get("vault_first_descent_story_awarded"):
             hint = " Survive the vault's first descent, then press toward the Bell Warden's Pit."
+        elif character.level < 3:
+            # Story XP budget should already put the hero at L3; surveying is not the intended path.
+            hint = (
+                " Surveying will not replace the adventure's story awards — "
+                "rest or finish unfinished quests, then return when you are level 3."
+            )
         elif any("Optional:" in line for line in prep_bits) or (
             any(item.casefold() == "echo shard" for item in character.inventory)
             and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
         ):
             hint = (
                 " Optional prep still waits here — Echo shard on the bells, or the chained captive — "
-                "before you descend to the Bell Warden's Pit (level 3+)."
+                "before you descend to the Bell Warden's Pit."
             )
         else:
-            hint = " The Bell Warden's Pit waits below when you are at least level 3."
+            hint = " You are ready — travel to the Bell Warden's Pit when you choose."
     elif loc == "The Bell Warden's Pit":
         if not flags.get("chapter_one_complete"):
             from .chapter_one_prep import vault_pit_risk_summary

@@ -2026,10 +2026,12 @@ export async function completeVaultDescentViaEngine(
       await postCombatAttack(request, token, characterId, foe);
       continue;
     }
-    await postGameAction(request, token, characterId, 'search the vault');
+    // Re-enter for scripted descent — do not survey-grind for XP.
+    await postGameAction(request, token, characterId, 'travel to The Sunken Corridor');
+    await postGameAction(request, token, characterId, 'travel to The Vault of Echoes');
   }
   const final = await fetchCharacterState(request, token, characterId);
-  expect(final.level, `Vault descent should reach L3+, got L${final.level}`).toBeGreaterThanOrEqual(3);
+  expect(final.level, `Vault descent should reach L3+ without survey grind, got L${final.level}`).toBeGreaterThanOrEqual(3);
   if (options?.requireStoryAward !== false) {
     expect(final.quest_flags?.vault_first_descent_story_awarded).toBe(true);
   }

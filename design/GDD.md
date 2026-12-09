@@ -436,7 +436,7 @@ Two design authorities still conflict:
 | Gap | Remediation (one line) |
 |---|---|
 | Painted plates still 1/9 vs fantasy target | Commission remaining WebPs per `LOCATION_ART_BRIEFS.md`; wire via `locationPlateSrc`. |
-| Vault search XP grind smell in helpers / thin natural awards | Rebalance story XP or encounter awards so L3 is reachable without repeat search; do not lower Warden gate. |
+| Vault survey as XP path (helpers used to grind) | Story budget reaches L3 without evidence; UI helpers fail loudly instead of surveying — do not lower Warden gate. |
 | Detect Magic still not a mechanical effect | Model a real scene effect or keep it catalog-only — no fake success. |
 | Sanctuary dirty / unpinned | Keep unstaged until pin + condition contract exist. |
 | Telegram WebView + Railway SHA unverified | Human invite gate; run device + runtime SHA checks before closed invites. |
