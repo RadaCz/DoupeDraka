@@ -170,6 +170,12 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Zřícené márnice a popraskané lebky pamatují pohřební rituál, který se zvrtl.',
   'Chalk scrapes mark a frantic route down the pit rim — the freed vault scribe passed this way.':
     'Škrábance křídou značí zběsilou cestu po okraji jámy — tudy prošel osvobozený písař z komnaty.',
+  'Chalk scrapes mark a frantic route down the pit rim — the freed vault scribe passed this way. Below, the Bell Warden stirs, bells rattling as if searching for a voice that already escaped.':
+    'Škrábance křídou značí zběsilou cestu po okraji jámy — tudy prošel osvobozený písař z komnaty. Dole se hýbe Strážce zvonu a zvony řinčí, jako by hledaly hlas, který už unikl.',
+  'A second set of chains scrapes somewhere above the pit — the vault prisoner you left behind still answers when the Bell Warden\'s bells toll. The Warden itself stirs in the ring of scorched stone.':
+    'Druhá sada řetězů skřípe někde nad jámou — vězeň z komnaty, kterého jsi nechal, stále odpovídá, když Strážce zvoní. Sám Strážce se hýbe v kruhu vypáleného kamene.',
+  'The pit is quiet. Shackled bells hang still where the Bell Warden fell.':
+    'Jáma je tichá. Spoutané zvony visí nehybně tam, kde padl Strážce zvonu.',
   'Boot prints cross the shrine dust and continue toward a crowded bazaar.':
     'Otisky bot procházejí prachem svatyně a míří k rušnému tržišti.',
   "A trail of copper scales vanishes behind the market's shuttered stalls.":

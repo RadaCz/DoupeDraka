@@ -134,5 +134,11 @@ describe('gameDisplay', () => {
     expect(presentEngineEventLine('Your strength returns to 12.', 'cs')).toMatch(
       /Tvoje Síla se vrací na 12/i,
     );
+    expect(
+      presentEngineEventLine(
+        'The pit is quiet. Shackled bells hang still where the Bell Warden fell.',
+        'cs',
+      ),
+    ).toMatch(/Jáma je tichá/i);
   });
 });
