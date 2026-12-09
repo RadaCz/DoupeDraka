@@ -1089,6 +1089,19 @@ export async function travelToBellWardenPitViaMap(page: Page) {
 }
 
 export async function openMap(page: Page) {
+  // Level-up / victory overlays sit above Main nav and swallow Map hops.
+  const overlay = page.locator('.turn-moment-overlay');
+  if (await overlay.first().isVisible().catch(() => false)) {
+    const continueBtn = overlay.getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+    });
+    if (await continueBtn.first().isVisible().catch(() => false)) {
+      await continueBtn.first().click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(overlay).toHaveCount(0, { timeout: 15_000 });
+  }
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: /^More$|^Více$/i }).click();
   await page.getByRole('button', { name: /Map|Mapa/i }).click();

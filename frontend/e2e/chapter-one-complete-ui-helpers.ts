@@ -42,19 +42,23 @@ function moveLeftFt(state: CharacterSnapshot): number {
   return state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0;
 }
 
-/** Dismiss combat victory / defeat turn-moment overlays that intercept chip clicks. */
+/** Dismiss combat victory / defeat / level-up turn-moment overlays that intercept chip clicks. */
 export async function dismissTurnMomentIfPresent(page: Page) {
   const overlay = page.locator('.turn-moment-overlay');
-  if (!(await overlay.first().isVisible().catch(() => false))) return;
-  const continueBtn = overlay.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
-  });
-  if (await continueBtn.first().isVisible().catch(() => false)) {
-    await continueBtn.first().click();
-  } else {
-    await page.keyboard.press('Escape');
+  // Boss kills can stack victory then level-up — clear every overlay, not only the first.
+  for (let i = 0; i < 3; i += 1) {
+    if (!(await overlay.first().isVisible().catch(() => false))) return;
+    const continueBtn = overlay.getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+    });
+    if (await continueBtn.first().isVisible().catch(() => false)) {
+      await continueBtn.first().click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(overlay).toHaveCount(0, { timeout: 15_000 }).catch(() => undefined);
   }
-  // Must actually clear — swallowing a stuck Defeat overlay lets chip clicks no-op with no POST.
+  // Must actually clear — swallowing a stuck Defeat/level-up overlay lets Map/chip clicks no-op.
   await expect(overlay).toHaveCount(0, { timeout: 15_000 });
 }
 
@@ -1700,6 +1704,7 @@ export async function reportWardenVictoryToCaldusViaUi(
   token: string,
   characterId: string,
 ) {
+  await dismissTurnMomentIfPresent(page);
   await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
   await syncPlayScreen(page);
   let reported = Boolean(
@@ -1864,11 +1869,18 @@ export async function defeatBellWardenViaUiOnly(
     let state = await fetchCharacterState(request, activeToken, characterId);
     if (state.quest_flags?.chapter_one_complete) break;
 
+    // Level-up also uses "Continue adventure" — do not treat that as combat defeat recovery.
+    const defeatContinue = page.locator('.turn-moment-overlay.turn-moment-overlay-dim, .defeat-moment-card')
+      .getByRole('button', { name: /Continue adventure|Pokračovat/i });
+    const levelUpOpen = await page.locator('.turn-moment-overlay .level-up-card').isVisible().catch(() => false);
+    if (levelUpOpen) {
+      await dismissTurnMomentIfPresent(page);
+    }
     if (
       !state.in_combat
       || (state.hp ?? 1) <= 0
       || isMvpCombatDefeatRecovery(state)
-      || await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).isVisible().catch(() => false)
+      || await defeatContinue.isVisible().catch(() => false)
     ) {
       if (!state.quest_flags?.chapter_one_complete && state.in_combat === false && (state.hp ?? 0) > 1
         && /Bell Warden|Pit|Jáma/i.test(state.location ?? '')) {
@@ -1901,6 +1913,8 @@ export async function defeatBellWardenViaUiOnly(
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, {
     timeout: 60_000,
   });
+  // Killing blow can open Level Up after chapter_one_complete — clear before Caldus travel.
+  await dismissTurnMomentIfPresent(page);
   return activeToken;
 }
 
