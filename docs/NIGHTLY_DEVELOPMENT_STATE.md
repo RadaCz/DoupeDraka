@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. **Scene-first: all 9 Ch1 locations have scenic plate or WebP proof** (Cellar WebP; others scenic SVG + Czech). Return atmosphere memory. Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. **Magic Weapon attack/damage arithmetic proven** (deterministic engine: attack total, +1 damage, HP, beats; Sneak Attack separate). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `fc1deba` — Czech pit return atmosphere peeks. Sanctuary still unstaged. |
+| **Branch tip** | Magic Weapon combat arithmetic proof (this commit). Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
-| **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | Docs tip `7d9b060` after CI repair `0c7bebb` (Czech save-chip). Exact-SHA CI for tip pending GH auth in this session. Prior green `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). |
-| **Local CPE evidence** | Save→journal; scenic visual slice covers all 9 Ch1 locations (cellar WebP + corridor/shrine/market/bandit/vault/crypt/river/pit scenic); return atmosphere; SRD Ch1 holes (13); Czech travel + Strength Drain. Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI green for tip; deepen replay/adventure on existing Chapter One (no new rooms; owner commissions next painted plate). Human playtest parallel. |
+| **`main`** | `a208f9a` scene-first merge. No further agent merge unless owner asks. No Railway deploy from this line. |
+| **Last verified green** | `main`/`a208f9a` merge landed; exact-SHA CI for arithmetic tip pending this push. Prior green `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). |
+| **Local CPE evidence** | Save→journal; scenic plates all 9 Ch1 locations; return atmosphere; SRD Ch1 holes (13); `tests/test_magic_weapon_combat_arithmetic.py` (DEX 16 → atk +6 / dmg +4 with MW +1; HP 40→32→27; separate sneak beat). Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI green for arithmetic tip; deepen replay/adventure on existing Chapter One (no new rooms; owner commissions next painted plate). Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
