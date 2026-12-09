@@ -74,16 +74,29 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.present_bandit_ledger",
         (
             re.compile(r"talk to caldus about the bandit ledger", re.I),
+            # Chip CS label + natural doklad / důkaz wording.
+            re.compile(r"předložit caldusovi banditský (?:doklad|ledger)", re.I),
             re.compile(
-                r"(?:show|present|předlož|predloz|tell|explain).{0,32}caldus.{0,48}(?:ledger|bandit|camp)",
+                r"(?:show|present|hand|give|dej|předlož|predloz|předám|predam|ukaz|ukaž|ukáž|"
+                r"tell|explain|řekn|rekn|promluv|mluv).{0,40}"
+                r"caldus.{0,56}"
+                r"(?:ledger|doklad|důkaz|dukaz|bandit|lupič|lupi[cč]|camp|tábor|tabor|"
+                r"shrine goods|ukraden|zbož[ií]|zbozi)",
                 re.I,
             ),
             re.compile(
-                r"(?:show|present|předlož|predloz).{0,48}(?:ledger|shrine goods).{0,32}caldus",
+                r"(?:show|present|hand|give|dej|předlož|predloz|předám|predam|ukaz|ukaž|ukáž)."
+                r"{0,56}(?:ledger|doklad|důkaz|dukaz|shrine goods).{0,40}caldus",
                 re.I,
             ),
             re.compile(
-                r"(?:tell|explain).{0,32}caldus.{0,48}(?:discovered|stolen shrine|shrine goods)",
+                r"(?:tell|explain|řekn|rekn).{0,40}caldus.{0,56}"
+                r"(?:discovered|stolen shrine|shrine goods|ukraden|zbož[ií]|zbozi|svatyn)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:promluv|mluv|zept).{0,40}caldus.{0,48}"
+                r"(?:ledger|doklad|důkaz|dukaz|bandit|lupič|lupi)",
                 re.I,
             ),
         ),
@@ -545,6 +558,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(
                 r"(?:talk|speak|mluv|promluv|zept).{0,40}caldus"
                 r"(?!.*(?:bell|zvon|vault|krypt|ech|zelen|green hand|útržek|utrzek|fragment|"
+                r"ledger|doklad|důkaz|dukaz|bandit|lupič|lupi|tábor|tabor|"
                 r"warden|str[aá][zž]ce|strazce|pit|j[aá]m|report|ohl[aá]s|victory|fell|padl))",
                 re.I,
             ),
