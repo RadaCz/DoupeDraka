@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. **Authoritative saving throws now reach the journal** from the resolver (Bless / advantage / disadvantage / no-Bless; Warden Chorus DC 11 on the primary Rogue Mini App path; reload keeps the same roll). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | *(set after push)* — saving-throw journal + Rogue/Fighter resolution visibility. Sanctuary unstaged. |
+| **Branch tip** | `a014c09754a75f7794315ca55ce9c3b53f98a929` — saving-throw journal + Rogue/Fighter resolution visibility. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
 | **Last verified green** | Prior tip `6d5cdc0` — [CI #568 / run 47918002713](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). New tip awaits exact-SHA CI. |
