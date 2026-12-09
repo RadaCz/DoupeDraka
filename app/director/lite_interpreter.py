@@ -45,7 +45,9 @@ _GENERIC_TALK_RE = re.compile(
 _SPECIFIC_TOPIC_RE = re.compile(
     r"\b(?:about|o|na|regarding|concerning)\b|"
     r"\b(?:bell|zvon|vault|krypt|echo|ledger|doklad|bandit|green\s+hand|zelen|"
-    r"fragment|útržek|utrzek|altar|mísa|misa)\b",
+    r"fragment|útržek|utrzek|altar|mísa|misa|"
+    r"warden|str[aá][zž]ce|strazce|pit|j[aá]m[auy]?|report|ohl[aá]s|"
+    r"victory|fell|padl|poraz)\b",
     re.I,
 )
 

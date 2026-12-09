@@ -327,6 +327,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 and not flags.get("vault_hint_given")
                 and not flags.get("vault_unlocked")
             )
+            or (
+                flags.get("chapter_one_complete")
+                and not flags.get("caldus_warden_victory_reported")
+            )
         )
         if not quest_talk_pending:
             out.append(

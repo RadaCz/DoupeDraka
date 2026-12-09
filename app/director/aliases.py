@@ -34,6 +34,29 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.report_warden_victory",
+        (
+            re.compile(
+                r"(?:tell|report|ohl[aá]s|rekn|řekn|mluv|promluv|ask|talk|speak).{0,40}"
+                r"caldus.{0,48}(?:warden|str[aá][zž]ce|strazce|pit|j[aá]m[au]|victory|"
+                r"fell|padl|poraz|defeat)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:tell|report|ohl[aá]s|rekn|řekn).{0,40}"
+                r"(?:warden|str[aá][zž]ce|strazce).{0,32}"
+                r"(?:fell|padl|poraz|defeat|victory|caldus)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:warden|str[aá][zž]ce|strazce).{0,24}(?:fell|padl|poraz).{0,32}caldus",
+                re.I,
+            ),
+            re.compile(r"talk to caldus about the bell warden", re.I),
+            re.compile(r"tell caldus the warden fell", re.I),
+        ),
+    ),
+    (
         "shrine.present_bandit_ledger",
         (
             re.compile(r"talk to caldus about the bandit ledger", re.I),
@@ -480,7 +503,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(
                 r"(?:talk|speak|mluv|promluv|zept).{0,40}caldus"
-                r"(?!.*(?:bell|zvon|vault|krypt|ech|zelen|green hand|útržek|utrzek|fragment))",
+                r"(?!.*(?:bell|zvon|vault|krypt|ech|zelen|green hand|útržek|utrzek|fragment|"
+                r"warden|str[aá][zž]ce|strazce|pit|j[aá]m|report|ohl[aá]s|victory|fell|padl))",
                 re.I,
             ),
             re.compile(r"^talk to caldus$", re.I),

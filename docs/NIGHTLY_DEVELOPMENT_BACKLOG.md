@@ -4,9 +4,9 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Ch1 Mini App coding DoD largely closed. Natural L3 without vault survey grind asserted (helpers fail loudly; refuse/no-evidence budget proven). After CI green on the tip:
+Ch1 Mini App coding DoD largely closed. Natural L3 without vault survey grind asserted. Post-chapter Caldus Warden-report free text (CS/EN) maps to the existing report resolver. After CI green on the tip:
 
-1. **Open Intent honesty** — clarification/reject never mutate; valid CS/EN intents that already have resolvers must not fail only because wording differs from a chip.
+1. **Open Intent honesty** — remaining rooms/threads where valid CS/EN wording still fails only because it differs from a chip; clarification/reject never mutate.
 2. **NPC continuity** — later scenes react to stored facts the player can notice (reuse `campaign_facts` / quest flags; no second memory engine).
 3. **Combat/resource clarity** on the existing spine when a player-visible gap appears.
 
