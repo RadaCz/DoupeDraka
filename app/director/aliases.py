@@ -126,8 +126,18 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "vault.echo_shard_weakness",
         (
-            re.compile(r"(?:use|přilož|prilož|hold).{0,24}(?:echo )?shard.{0,24}bell", re.I),
+            re.compile(
+                r"(?:use|přilož|prilož|hold|použij|pouzij|použít|pouzit).{0,24}"
+                r"(?:echo\s+)?(?:shard|střep|strep).{0,24}(?:bell|zvon)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa).{0,32}"
+                r"(?:bell|zvon)",
+                re.I,
+            ),
             re.compile(r"use echo shard on the bells", re.I),
+            re.compile(r"použít střep ozvěny na zvony", re.I),
         ),
     ),
     (
@@ -369,12 +379,19 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"use the Echo shard to part the water", re.I),
             re.compile(
-                r"(?:use|použij|pouzij|press|resonate).{0,32}(?:echo )?shard.{0,40}"
+                r"(?:use|použij|pouzij|použít|pouzit|press|resonate|přilož|priloz).{0,32}"
+                r"(?:echo\s+)?(?:shard|střep|strep).{0,40}"
                 r"(?:water|river|part|vod)",
                 re.I,
             ),
             re.compile(
-                r"(?:part|rozhrň|rozhrn).{0,24}(?:water|vod).{0,32}(?:echo )?shard",
+                r"(?:střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa).{0,40}"
+                r"(?:water|vod|part|řek|rek)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:part|rozhrň|rozhrn).{0,24}(?:water|vod).{0,32}"
+                r"(?:echo\s+)?(?:shard|střep|strep)",
                 re.I,
             ),
         ),

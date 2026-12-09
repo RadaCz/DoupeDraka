@@ -35,6 +35,8 @@ def _hero_at_river(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("Opatrně přejdu po řetězu.", "balance"),
         ("Carefully balance along the ferry chain.", "balance"),
         ("Přiložím útržek echa k vodě.", "echo_shard"),
+        ("Přiložím střep ozvěny k vodě.", "echo_shard"),
+        ("Použiji střep ozvěny na vodu.", "echo_shard"),
         ("Use the echo shard to part the water.", "echo_shard"),
         ("Půjdu do Zapomenuté krypty.", "travel_crypt"),
         ("Travel to The Forgotten Crypt", "travel_crypt"),
@@ -82,6 +84,11 @@ def test_lite_maps_echo_shard_when_held():
     use = lite_interpret("Use the echo shard to part the water.", pkg, language="en")
     assert use is not None
     assert use.interaction_id == "river.use_echo_shard"
+
+    cs = lite_interpret("Přiložím střep ozvěny k vodě.", pkg, language="cs")
+    assert cs is not None
+    assert cs.interaction_id == "river.use_echo_shard"
+    assert cs.needs_clarification is False
 
 
 def test_secure_before_inspect_clarifies_without_mutation():

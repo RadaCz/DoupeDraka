@@ -49,12 +49,14 @@ _BALANCE_RE = re.compile(
     re.I,
 )
 
+# CS UI labels the item "střep ozvěny" — match that, not only English "shard".
 _ECHO_RE = re.compile(
-    r"(?:use|hold|press|part|přilož|priloz|použij|pouzij|rozestup).{0,40}"
-    r"(?:echo )?shard.{0,40}(?:water|vod|řek|rek|ferry|crossing)|"
-    r"(?:echo shard|útržek echa|utrzek echa).{0,40}"
+    r"(?:use|hold|press|part|přilož|priloz|použij|pouzij|použít|pouzit|rozestup).{0,40}"
+    r"(?:echo\s+)?(?:shard|střep|strep).{0,40}(?:water|vod|řek|rek|ferry|crossing)|"
+    r"(?:echo\s+shard|střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
+    r"echo\s+střep|echo\s+strep).{0,40}"
     r"(?:water|vod|part|rozestup|crossing)|"
-    r"(?:shard|útrž|utrz).{0,24}(?:on|na|proti|to).{0,24}"
+    r"(?:shard|střep|strep|útrž|utrz).{0,24}(?:on|na|proti|to|k).{0,24}"
     r"(?:water|vod|řek|rek)",
     re.I,
 )

@@ -44,6 +44,9 @@ def _hero_at_vault(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("jdi dál", "confirm_depart"),
         ("nech", "confirm_depart"),
         ("Přiložím útržek echa ke zvonům.", "echo_shard"),
+        ("Přiložím střep ozvěny ke zvonům.", "echo_shard"),
+        ("Použít střep ozvěny na zvony", "echo_shard"),
+        ("Použiji střep na zvony", "echo_shard"),
         ("Use the echo shard on the bells.", "echo_shard"),
         ("Hold the shard against the hanging bells.", "echo_shard"),
         ("Zkusím tu něco udělat.", "ambiguous"),
@@ -81,6 +84,12 @@ def test_lite_maps_echo_shard_when_held():
     use = lite_interpret("Use the echo shard on the bells.", pkg, language="en")
     assert use is not None
     assert use.interaction_id == "vault.echo_shard_weakness"
+
+    # CS UI label for the item/chip — free text must bind the same handler.
+    cs = lite_interpret("Použít střep ozvěny na zvony", pkg, language="cs")
+    assert cs is not None
+    assert cs.interaction_id == "vault.echo_shard_weakness"
+    assert cs.needs_clarification is False
 
 
 def test_free_before_hazard_clarifies_without_mutation():

@@ -33,12 +33,14 @@ _ABANDON_RE = re.compile(
     re.I,
 )
 
+# CS UI labels the item "střep ozvěny" — match that, not only English "shard".
 _ECHO_RE = re.compile(
-    r"(?:use|hold|press|přilož|priloz|přiložím|prilozim|použij|pouzij).{0,40}"
-    r"(?:echo )?shard.{0,40}(?:bell|zvon)|"
-    r"(?:echo shard|útržek echa|utrzek echa).{0,40}"
+    r"(?:use|hold|press|přilož|priloz|přiložím|prilozim|použij|pouzij|použít|pouzit).{0,40}"
+    r"(?:echo\s+)?(?:shard|střep|strep).{0,40}(?:bell|zvon)|"
+    r"(?:echo\s+shard|střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
+    r"echo\s+střep|echo\s+strep).{0,40}"
     r"(?:bell|zvon|weak|slab)|"
-    r"(?:shard|útrž|utrz).{0,24}(?:on|na|proti).{0,24}(?:bell|zvon)",
+    r"(?:shard|střep|strep|útrž|utrz).{0,24}(?:on|na|proti|ke|k).{0,24}(?:bell|zvon)",
     re.I,
 )
 
