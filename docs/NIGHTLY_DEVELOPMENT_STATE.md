@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Open Intent honesty: natural CS/EN Warden report to Caldus binds without chip-exact wording. Prior: natural L3 pacing (`cec46bf`). Sanctuary still unstaged. |
+| **Branch tip** | NPC continuity: Mara corridor coda + Scene Context recall refuse/IOU (and camp mercy) via existing `campaign_facts` / flags; reload keeps it. Prior: Open Intent Warden-report honesty `9f79bef` green #608. Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; owner Complete Spec incorporated; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93` — **CI #603 failed** e2e(extended) (`combat-tiles-320`). Tree identical to green `03c0f93`. Repair landed on nightly (`3f4a09c`); owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `b2a2aa1` — [CI #607](https://github.com/RadaCz/DoupeDraka/actions/runs/48403830859) success (docs honesty after `cec46bf`). Prior repair `3f4a09c` — [CI #604](https://github.com/RadaCz/DoupeDraka/actions/runs/48401190324). New product tip CI pending after this push. |
-| **Local CPE evidence** | Natural Warden-report free text → `shrine.report_warden_victory` → flag; clarification no mutate. Echo-shard; MW +1; Bless→Chorus; Mage Armor; L3 refuse budget. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: further Open Intent honesty, NPC continuity. Painted plates when owner commissions. WebView/Railway remain invite/release gates. |
+| **Last verified green** | Tip `9f79bef` — [CI #608](https://github.com/RadaCz/DoupeDraka/actions/runs/48407518783) success (Open Intent Warden-report honesty). Prior `b2a2aa1` — [CI #607](https://github.com/RadaCz/DoupeDraka/actions/runs/48403830859). New product tip CI pending after this push. |
+| **Local CPE evidence** | Mara refuse/IOU talk + corridor facts + campaign_recall + reload. Natural Warden-report free text → flag. Echo-shard; MW +1; Bless→Chorus; Mage Armor; L3 refuse budget. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: further Open Intent honesty, more NPC continuity, combat/resource clarity. Painted plates when owner commissions. WebView/Railway remain invite/release gates. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 

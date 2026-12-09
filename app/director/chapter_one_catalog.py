@@ -1079,6 +1079,25 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 )
             else:
                 facts.append("Mara keeps a lantern moving along the flooded stones.")
+            # Bandit moral path is independent of captive fate (matches Nib/Caldus stacking).
+            if flags.get("mc_helped_bandit"):
+                if flags.get("mc_bandit_slip_pressed"):
+                    facts.append(
+                        "Mara heard camp mercy and the green-hand slip pressed on Nib — both still echo here."
+                    )
+                else:
+                    facts.append(
+                        "Mara heard you spared a wounded bandit — mercy that still cools the market."
+                    )
+            elif flags.get("mc_refused_bandit"):
+                if flags.get("mc_bandit_refuse_iou_collected"):
+                    facts.append(
+                        "Mara heard Nib paid hush gold for the bloodstained IOU after hard justice at camp."
+                    )
+                else:
+                    facts.append(
+                        "Mara heard you refused a wounded bandit — hard justice still trails toward Nib."
+                    )
         else:
             facts.append("Mara keeps a lantern moving along the flooded stones.")
         if flags.get(track_flag(location_slug(CORRIDOR))):

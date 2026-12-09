@@ -5,10 +5,10 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | Open Intent Caldus Warden-report honesty (natural CS/EN). Prior tip `b2a2aa1` green #607. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | Mara corridor recalls bandit refuse/IOU (and mercy) via `campaign_facts`. Prior tip `9f79bef` green #608. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` (merged `03c0f93`). CI #603 e2e(extended) failed; repair `3f4a09c` on nightly. No further agent merge. |
-| **Last verified green** | `b2a2aa1` — [CI #607](https://github.com/RadaCz/DoupeDraka/actions/runs/48403830859). New tip CI pending. |
+| **Last verified green** | `9f79bef` — [CI #608](https://github.com/RadaCz/DoupeDraka/actions/runs/48407518783). New tip CI pending. |
 | **Alembic** | `v006` |
 | **Billing 37.4** | Deferred. Lite free. Normal paid narration unchanged. |
 | **Railway SHA** | **Not verified.** Invite/release gate — not the coding lead. |

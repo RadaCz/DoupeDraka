@@ -166,11 +166,12 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="bandit_camp",
             predicate="hero_helped_wounded_bandit",
             object_value="healing_potion",
-            # Market (Nib surcharge) + Shrine (Caldus hears the rumor) reuse the same flag.
+            # Market (Nib) + Shrine (Caldus) + Corridor (Mara coda) reuse the same flag.
             scene_locations=(
                 "The Bandit Camp",
                 "The Goblin Market",
                 "The Shrine of the Forgotten",
+                "The Sunken Corridor",
             ),
         ),
     ),
@@ -186,6 +187,7 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
                 "The Bandit Camp",
                 "The Goblin Market",
                 "The Shrine of the Forgotten",
+                "The Sunken Corridor",
             ),
         ),
     ),
@@ -208,7 +210,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="nib",
             predicate="pressed_with_runner_packing_slip",
             object_value="green_hand_admission",
-            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+                "The Sunken Corridor",
+            ),
         ),
     ),
     (
@@ -230,7 +236,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="nib",
             predicate="paid_hush_for_refuse_iou",
             object_value="3_gp",
-            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+                "The Sunken Corridor",
+            ),
         ),
     ),
     (
@@ -373,10 +383,10 @@ _RECALL_LINES: dict[str, str] = {
         "You smudged the shrine map fragment — Caldus can still finish naming the green hand."
     ),
     "moral:bandit_camp:helped_wounded_bandit": (
-        "You helped a wounded bandit at the camp — word of that mercy reaches Nib and Caldus."
+        "You helped a wounded bandit at the camp — word of that mercy reaches Nib, Caldus, and Mara."
     ),
     "moral:bandit_camp:refused_wounded_bandit": (
-        "You refused a wounded bandit — the camp went on alert and a bloodstained IOU remained."
+        "You refused a wounded bandit — hard justice Mara still hears along the corridor."
     ),
     "evidence:hero:bandit_runner_packing_slip": (
         "You pulled a green-hand packing slip from the loose fence board behind Nib's stall."
@@ -576,6 +586,7 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
     ) and npc_id in (
         "nib",
         "caldus",
+        "mara",
     ):
         return True
     return False
@@ -592,6 +603,14 @@ def _fact_relevant_to_location(fact_row: dict[str, Any], location: str) -> bool:
     if subject == "hero" and location in ("The Goblin Market", "The Shrine of the Forgotten"):
         return fact_row.get("kind") in ("secured_evidence", "shared_evidence", "bargain")
     if subject == "bandit_camp" and location == "The Bandit Camp":
+        return True
+    # Corridor Mara coda: bandit moral/IOU hush facts (covers older saves with stale locs).
+    if location == "The Sunken Corridor" and fact_row.get("fact_id") in (
+        "moral:bandit_camp:helped_wounded_bandit",
+        "moral:bandit_camp:refused_wounded_bandit",
+        "bargain:nib:runner_packing_slip_pressed",
+        "bargain:nib:refuse_iou_hush",
+    ):
         return True
     return False
 

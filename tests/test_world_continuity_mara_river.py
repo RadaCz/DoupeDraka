@@ -122,8 +122,61 @@ def test_mara_chapter_coda_after_report_without_captive_fork():
     assert "bells quiet" in joined or "warden fell" in joined
     assert "deeper pulse" in joined or "waterway" in joined
     assert "scribe" not in joined and "chains still hang" not in joined
+    # Bandit refuse + IOU hush must reach Mara (same world memory Caldus/Nib already use).
+    assert "hush" in joined or "iou" in joined or "hard justice" in joined
 
     facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
     assert "bells quiet" in facts or "warden fell" in facts
     assert "scribe" not in facts
     assert "abandoned prisoners" not in facts
+    assert "hush" in facts or "iou" in facts or "hard justice" in facts
+
+
+def test_mara_corridor_recalls_refuse_iou_after_reload():
+    """Stored refuse/IOU facts shape Mara talk + corridor recall and survive reload."""
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    game = GameEngine()
+    hero = game.create_character(1, "RefuseMemory", "human", "fighter")
+    hero.location = CORRIDOR
+    hero.quest_flags.update(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "mc_refused_bandit": True,
+            "mc_bandit_refuse_iou_collected": True,
+        }
+    )
+    assert record_fact_for_quest_flag(hero, "mc_refused_bandit")
+    assert record_fact_for_quest_flag(hero, "mc_bandit_refuse_iou_collected")
+
+    talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    assert talk is not None
+    assert not talk.state_changed
+    joined = " ".join(talk.events).casefold()
+    assert "hush" in joined or "iou" in joined
+    assert "hard justice" in joined or "refused" in joined
+
+    pkg = build_scene_package(hero)
+    facts = " ".join(pkg["description_facts"]).casefold()
+    assert "hush" in facts or "iou" in facts
+    recall = pkg.get("campaign_recall") or []
+    recall_ids = {row.get("fact_id") for row in recall}
+    assert "moral:bandit_camp:refused_wounded_bandit" in recall_ids
+    assert "bargain:nib:refuse_iou_hush" in recall_ids
+    assert any(
+        row.get("fact_id") == "bargain:nib:refuse_iou_hush"
+        for row in recall_campaign_facts(hero, location=CORRIDOR, npc_id="mara")
+    )
+
+    payload = encode_character_state(asdict(hero))
+    restored = load_character_state(decode_character_state(payload))
+    assert restored.quest_flags.get("mc_bandit_refuse_iou_collected")
+    restored.location = CORRIDOR
+    restored_pkg = build_scene_package(restored)
+    restored_facts = " ".join(restored_pkg["description_facts"]).casefold()
+    assert "hush" in restored_facts or "iou" in restored_facts
+    again, _ = game.resolve_action(restored, "talk to Mara", None)
+    again_joined = " ".join(again.events).casefold()
+    assert "hush" in again_joined or "iou" in again_joined
+    assert not again.state_changed

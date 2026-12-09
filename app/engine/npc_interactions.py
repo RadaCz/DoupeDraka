@@ -298,6 +298,28 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             "She heard chains still hang in the Vault. The corridor remembers when prisoners are left behind."
         )
 
+    # Bandit mercy/refuse is independent of captive fate — same stacking contract as Nib/Caldus.
+    if flags.get("mc_helped_bandit"):
+        if flags.get("mc_bandit_slip_pressed"):
+            lines.append(
+                "She heard you spared a wounded runner and later pressed Nib with the green-hand slip — "
+                "mercy with a paper trail still ripples through these tunnels."
+            )
+        else:
+            lines.append(
+                "She heard you spared a wounded bandit at the camp — mercy that still cools Nib's stall."
+            )
+    elif flags.get("mc_refused_bandit"):
+        if flags.get("mc_bandit_refuse_iou_collected"):
+            lines.append(
+                "She heard Nib paid hush gold for a bloodstained IOU after you refused the wounded runner — "
+                "hard justice with a paper trail."
+            )
+        else:
+            lines.append(
+                "She heard you refused a wounded bandit — hard justice that still left a debt trail toward the market."
+            )
+
     lines.append(
         "A deeper pulse still moves under the waterway — not yet named. Stay sharp if you linger here."
     )
