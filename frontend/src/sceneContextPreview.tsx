@@ -232,7 +232,14 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
   {
     id: 'shrine-caldus',
     label: 'Shrine of the Forgotten with Caldus',
-    events: afterTurn,
+    events: [
+      {
+        id: 41,
+        action: 'talk to Caldus about the shrine bell',
+        result: 'Caldus waits by the cracked altar, listening for news of the stolen shrine bell.',
+        created_at: '2026-03-21T12:20:00Z',
+      },
+    ],
     character: characterStub({
       id: 'shrine',
       name: 'Mira',
@@ -275,7 +282,14 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
   {
     id: 'market-nib',
     label: 'Goblin Market with Nib',
-    events: afterTurn,
+    events: [
+      {
+        id: 51,
+        action: 'ask Nib about the shrine bell',
+        result: 'Stall lanterns spit green sparks over mismatched charms.',
+        created_at: '2026-03-21T12:30:00Z',
+      },
+    ],
     character: characterStub({
       id: 'market',
       name: 'Mira',
@@ -350,6 +364,122 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
           {
             risk_id: 'cellar_panel_force_noise',
             summary: 'Forcing the panel may alert nearby threats on your next explore.',
+          },
+        ],
+      }),
+    }),
+  },
+  {
+    id: 'bandit-scenic',
+    label: 'Bandit Camp scenic SVG plate (no painted WebP)',
+    events: [
+      {
+        id: 61,
+        action: 'survey The Bandit Camp',
+        result: 'Cookfire smoke hangs under the cave lip; a ledger scrap flutters by a crate.',
+        created_at: '2026-03-21T12:40:00Z',
+      },
+    ],
+    character: characterStub({
+      id: 'bandit',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 2,
+      hp: 18,
+      max_hp: 22,
+      location: 'The Bandit Camp',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: pkg('The Bandit Camp', {
+        description_facts: [
+          'Cookfire smoke hangs under the cave lip.',
+          'A wounded runner watches from the shadows.',
+        ],
+        objects: [
+          {
+            object_id: 'bandit_cookfire',
+            label: 'Cookfire',
+            inspectable: true,
+            state: 'lit',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'bandit.survey_camp',
+            label: 'Survey the camp',
+            category: 'inspect',
+            suggested_action_text: 'survey the camp',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'bandit_patrol',
+            summary: 'A loud approach may wake the captain.',
+          },
+        ],
+        ui_suggestions: [
+          {
+            interaction_id: 'bandit.survey_camp',
+            label_key: 'Survey the camp',
+            action: 'survey the camp',
+            priority: 80,
+          },
+        ],
+      }),
+    }),
+  },
+  {
+    id: 'vault-scenic',
+    label: 'Vault of Echoes scenic SVG plate (no painted WebP)',
+    events: [
+      {
+        id: 71,
+        action: 'survey The Vault of Echoes',
+        result: 'Hanging bells shiver above a cold spiral pit.',
+        created_at: '2026-03-21T12:50:00Z',
+      },
+    ],
+    character: characterStub({
+      id: 'vault',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 3,
+      hp: 22,
+      max_hp: 28,
+      location: 'The Vault of Echoes',
+      quest_flags: { bell_quest_accepted: true, vault_unlocked: true },
+      scene_package: pkg('The Vault of Echoes', {
+        description_facts: [
+          'Hanging bells shiver above a cold spiral pit.',
+          'Echoes answer every footfall twice.',
+        ],
+        objects: [
+          {
+            object_id: 'vault_bell_row',
+            label: 'Hanging bells',
+            inspectable: true,
+            state: 'still',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'vault.survey_bells',
+            label: 'Study the hanging bells',
+            category: 'inspect',
+            suggested_action_text: 'study the hanging bells',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'vault_echo_alert',
+            summary: 'Loud noise may wake what sleeps below.',
+          },
+        ],
+        ui_suggestions: [
+          {
+            interaction_id: 'vault.survey_bells',
+            label_key: 'Study the hanging bells',
+            action: 'study the hanging bells',
+            priority: 80,
           },
         ],
       }),

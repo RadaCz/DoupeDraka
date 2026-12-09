@@ -197,26 +197,29 @@ function SceneSilhouette({ kind }: { kind: SceneKind }) {
       <svg className="play-scene-silhouette play-scene-plate" viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
         <defs>
           <radialGradient id="river-lantern" cx="18%" cy="46%" r="28%">
-            <stop offset="0%" stopColor="#e0b060" stopOpacity="0.5" />
+            <stop offset="0%" stopColor="#e0b060" stopOpacity="0.55" />
             <stop offset="100%" stopColor="#000" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="river-door" cx="82%" cy="42%" r="30%">
-            <stop offset="0%" stopColor="#7aa0b8" stopOpacity="0.4" />
+            <stop offset="0%" stopColor="#7aa0b8" stopOpacity="0.45" />
             <stop offset="100%" stopColor="#000" stopOpacity="0" />
           </radialGradient>
         </defs>
         <rect x="0" y="0" width="400" height="200" fill="url(#river-door)" />
         <rect x="0" y="0" width="400" height="200" fill="url(#river-lantern)" />
-        <path d="M0 188 V78 Q70 36 140 78 V188" fill="currentColor" opacity="0.18" />
-        <path d="M260 188 V78 Q330 36 400 78 V188" fill="currentColor" opacity="0.18" />
-        <path d="M48 58 v40" stroke="currentColor" strokeWidth="2" opacity="0.45" />
-        <circle cx="48" cy="104" r="7" fill="currentColor" opacity="0.55" />
-        <path d="M36 118 L48 104 L60 118" fill="currentColor" opacity="0.25" />
-        <rect x="332" y="62" width="18" height="48" rx="2" fill="currentColor" opacity="0.35" />
-        <path d="M8 142 C80 118 140 168 210 138 C280 108 340 160 392 132" fill="none" stroke="currentColor" strokeWidth="12" opacity="0.22" />
-        <path d="M8 158 C90 136 150 180 220 152 C290 124 350 170 392 148" fill="none" stroke="currentColor" strokeWidth="7" opacity="0.14" />
-        <ellipse cx="190" cy="168" rx="10" ry="4" fill="currentColor" opacity="0.35" />
-        <path d="M12 178 H388" stroke="currentColor" strokeWidth="2" opacity="0.1" />
+        <path d="M0 188 V70 Q70 28 140 70 V188" fill="currentColor" opacity="0.28" />
+        <path d="M260 188 V70 Q330 28 400 70 V188" fill="currentColor" opacity="0.28" />
+        <path d="M120 188 V96 Q200 48 280 96 V188" fill="currentColor" opacity="0.14" />
+        <path d="M48 52 v46" stroke="currentColor" strokeWidth="2.4" opacity="0.55" />
+        <circle cx="48" cy="104" r="9" fill="currentColor" opacity="0.62" />
+        <path d="M34 120 L48 104 L62 120" fill="currentColor" opacity="0.32" />
+        <rect x="328" y="58" width="22" height="54" rx="2" fill="currentColor" opacity="0.42" />
+        <path d="M332 58 h14 M335 70 h8" stroke="currentColor" strokeWidth="2" opacity="0.35" />
+        <path d="M8 138 C80 114 140 164 210 134 C280 104 340 156 392 128" fill="none" stroke="currentColor" strokeWidth="14" opacity="0.3" />
+        <path d="M8 156 C90 134 150 178 220 150 C290 122 350 168 392 146" fill="none" stroke="currentColor" strokeWidth="8" opacity="0.2" />
+        <ellipse cx="190" cy="168" rx="12" ry="5" fill="currentColor" opacity="0.4" />
+        <ellipse cx="248" cy="172" rx="8" ry="3" fill="currentColor" opacity="0.28" />
+        <path d="M12 178 H388" stroke="currentColor" strokeWidth="2" opacity="0.12" />
       </svg>
     );
   }

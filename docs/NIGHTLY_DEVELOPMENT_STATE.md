@@ -6,13 +6,13 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. **Scene-first Play plates:** Cellar WebP + scenic SVG plates (400×200) for all other Ch1 sceneKinds. Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. **Scene-first Play plates:** Cellar WebP + scenic SVG plates proven for corridor/shrine/market/bandit/vault sceneKinds. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `c76a20b` — scenic SVG plates + corridor visual proof. Sanctuary still unstaged. |
+| **Branch tip** | pending — scenic plate proof across Ch1 sceneKinds. Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
 | **Last verified green** | Docs tip `7d9b060` after CI repair `0c7bebb` (Czech save-chip). Exact-SHA CI for tip pending GH auth in this session. Prior green `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). |
-| **Local CPE evidence** | Save→journal on `a014c09`/`0c7bebb`. Scenic plates: unit + `playFantasyChrome` corridor band + `play-fantasy-visual-slice` corridor fixture (320/375/430 shots under `docs/pr-screenshots/play-fantasy-visual/`). Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Local CPE evidence** | Save→journal on `a014c09`/`0c7bebb`. Scenic plates: unit + corridor chrome + `play-fantasy-visual-slice` for cellar + corridor/shrine/market/bandit/vault (320/375/430 under `docs/pr-screenshots/play-fantasy-visual/`). Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
 | **Next product gate** | Exact-SHA CI green for scenic-plate tip; then deepen replay/adventure on existing Chapter One (no new rooms; owner commissions next painted plate). Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
