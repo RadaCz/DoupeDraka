@@ -84,6 +84,13 @@ test.describe('Fantasy Play visual slice', () => {
       czechChip: /Prostudovat visící zvony/i,
       czechFocus: /Visící zvony/i,
     },
+    {
+      fixture: 'crypt-scenic',
+      kind: 'crypt',
+      shot: 'play-crypt-scenic',
+      czechChip: /Prozkoumat zřícené márnice/i,
+      czechFocus: /Zřícená márnice/i,
+    },
   ] as const;
 
   for (const row of scenicCases) {

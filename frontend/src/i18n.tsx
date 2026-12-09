@@ -878,6 +878,16 @@ const cs: Record<string, string> = {
   'Study the wet tracks': 'Prozkoumat mokré stopy',
   'Survey the camp': 'Prozkoumat tábor',
   'Study the hanging bells': 'Prostudovat visící zvony',
+  'Study the collapsed biers': 'Prozkoumat zřícené márnice',
+  'Collapsed bier': 'Zřícená márnice',
+  'Disturbing the biers may choke the chamber with bone dust.':
+    'Rušení márnic může zaplnit komnatu kostním prachem.',
+  'Collapsed biers and cracked skulls remember a burial rite gone wrong.':
+    'Zřícené márnice a popraskané lebky pamatují pohřební rituál, který se zvrtl.',
+  'Collapsed biers lean toward the vault route.':
+    'Zřícené márnice se naklánějí k cestě do komnaty.',
+  'Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
+    'Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
   'Inspect the stone panel': 'Prohlednout kamennou desku',
   'Force the stone panel': 'Vynutit otevření kamenné desky',
   'Work the panel mechanism': 'Uvolnit mechanismus desky',

@@ -428,6 +428,64 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
     }),
   },
   {
+    id: 'crypt-scenic',
+    label: 'Forgotten Crypt scenic SVG plate (no painted WebP)',
+    events: [
+      {
+        id: 81,
+        action: 'survey The Forgotten Crypt',
+        result: 'Collapsed biers and cracked skulls remember a burial rite gone wrong.',
+        created_at: '2026-03-21T13:00:00Z',
+      },
+    ],
+    character: characterStub({
+      id: 'crypt',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 2,
+      hp: 18,
+      max_hp: 22,
+      location: 'The Forgotten Crypt',
+      quest_flags: { bell_quest_accepted: true, vault_unlocked: true },
+      scene_package: pkg('The Forgotten Crypt', {
+        description_facts: [
+          'Collapsed biers lean toward the vault route.',
+          'Cold draft from the unlocked echo chamber stirs bone dust across the floor.',
+        ],
+        objects: [
+          {
+            object_id: 'crypt_bier',
+            label: 'Collapsed bier',
+            inspectable: true,
+            state: 'broken',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'crypt.study_biers',
+            label: 'Study the collapsed biers',
+            category: 'inspect',
+            suggested_action_text: 'study the collapsed biers',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'crypt_bone_dust',
+            summary: 'Disturbing the biers may choke the chamber with bone dust.',
+          },
+        ],
+        ui_suggestions: [
+          {
+            interaction_id: 'crypt.study_biers',
+            label_key: 'Study the collapsed biers',
+            action: 'study the collapsed biers',
+            priority: 80,
+          },
+        ],
+      }),
+    }),
+  },
+  {
     id: 'vault-scenic',
     label: 'Vault of Echoes scenic SVG plate (no painted WebP)',
     events: [
