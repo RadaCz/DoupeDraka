@@ -443,7 +443,13 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"press nib with the bloodstained iou", re.I),
             re.compile(
-                r"(?:press|show|collect|ukaz|vymáh|vymah).{0,32}(?:nib)?.{0,24}(?:iou|úpis|upis|bloodstained)",
+                r"(?:press|show|collect|confront|ukaz|vymáh|vymah|předlož|predloz)"
+                r".{0,40}(?:nib)?.{0,24}"
+                r"(?:iou|úpis|upis|bloodstained|zakrvác|zakrvac|dluhopis)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:hush\s*gold|výkupné|vykupne).{0,40}(?:iou|úpis|upis|nib)",
                 re.I,
             ),
         ),
@@ -454,8 +460,12 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(r"claim the shrine pilgrim favor", re.I),
             re.compile(r"ask nib for pilgrim charity", re.I),
             re.compile(
-                r"(?:claim|ask|remind|vyžádej|vyzadej|získej|ziskej).{0,40}"
-                r"(?:pilgrim|poutnick|shrine favor|charity|milodar)",
+                r"(?:claim|ask|remind|collect|vyžádej|vyzadej|získej|ziskej|chci).{0,48}"
+                r"(?:pilgrim|poutnick|shrine favor|charity|milodar|charitu)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:pilgrim|poutnick|milodar).{0,40}(?:nib|favor|charity|gold|zlato|obětin|obetin)",
                 re.I,
             ),
         ),
@@ -466,8 +476,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(r"pay nib to wash the pilgrim coins", re.I),
             re.compile(r"wash the pilgrim-marked coins", re.I),
             re.compile(
-                r"(?:wash|launder|vyper|vyčist|vycist).{0,40}"
-                r"(?:pilgrim|altar|coin|minc|zlato)",
+                r"(?:wash|launder|clean|vyper|vyčist|vycist|smaž|smaz).{0,40}"
+                r"(?:pilgrim|altar|coin|minc|zlato|poutnick|marks|stopy)",
                 re.I,
             ),
         ),

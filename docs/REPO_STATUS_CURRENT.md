@@ -5,10 +5,10 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | CI repair: E2E DB-persist paralyzed for visual suite (CI #610). Prior product `0ecad54` return-bell. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | Open Intent market aftermath honesty (pilgrim favor / refuse-IOU / wash). Prior tip `d2334e7` green #611. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` (merged `03c0f93`). CI #603 e2e(extended) failed; repair `3f4a09c` on nightly. No further agent merge. |
-| **Last verified green** | `2a0ca9d` — [CI #609](https://github.com/RadaCz/DoupeDraka/actions/runs/48411116656). `0ecad54` CI #610 red (visual paralyzed race). |
+| **Last verified green** | `d2334e7` — [CI #611](https://github.com/RadaCz/DoupeDraka/actions/runs/48417360617). New tip CI pending. |
 | **Alembic** | `v006` |
 | **Billing 37.4** | Deferred. Lite free. Normal paid narration unchanged. |
 | **Railway SHA** | **Not verified.** Invite/release gate — not the coding lead. |
