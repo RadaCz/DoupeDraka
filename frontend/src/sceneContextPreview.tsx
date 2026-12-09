@@ -544,6 +544,68 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
     }),
   },
   {
+    id: 'pit-scenic',
+    label: "Bell Warden's Pit scenic SVG plate (no painted WebP)",
+    events: [
+      {
+        id: 101,
+        action: "travel to The Bell Warden's Pit",
+        result: 'Chalk scrapes mark a frantic route down the pit rim — the freed vault scribe passed this way.',
+        created_at: '2026-03-21T13:20:00Z',
+      },
+    ],
+    character: characterStub({
+      id: 'pit',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 3,
+      hp: 22,
+      max_hp: 28,
+      location: "The Bell Warden's Pit",
+      quest_flags: {
+        bell_quest_accepted: true,
+        vault_unlocked: true,
+        mc_freed_prisoner: true,
+      },
+      scene_package: pkg("The Bell Warden's Pit", {
+        description_facts: [
+          'Chalk scrapes mark a frantic route down the pit rim.',
+          'Below, shackled bells rattle as the Warden stirs.',
+        ],
+        objects: [
+          {
+            object_id: 'pit_rim',
+            label: 'Pit rim',
+            inspectable: true,
+            state: 'open',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'pit.study_rim',
+            label: 'Study the pit rim',
+            category: 'inspect',
+            suggested_action_text: 'study the pit rim',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'pit_warden_stir',
+            summary: 'Lingering on the rim may draw the Warden upward.',
+          },
+        ],
+        ui_suggestions: [
+          {
+            interaction_id: 'pit.study_rim',
+            label_key: 'Study the pit rim',
+            action: 'study the pit rim',
+            priority: 80,
+          },
+        ],
+      }),
+    }),
+  },
+  {
     id: 'vault-scenic',
     label: 'Vault of Echoes scenic SVG plate (no painted WebP)',
     events: [

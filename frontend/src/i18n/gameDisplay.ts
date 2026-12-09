@@ -168,6 +168,8 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Černá voda šeptá kolem ozvěnovitého kamene; proud ti tahá za boty.',
   'Collapsed biers and cracked skulls remember a burial rite gone wrong.':
     'Zřícené márnice a popraskané lebky pamatují pohřební rituál, který se zvrtl.',
+  'Chalk scrapes mark a frantic route down the pit rim — the freed vault scribe passed this way.':
+    'Škrábance křídou značí zběsilou cestu po okraji jámy — tudy prošel osvobozený písař z komnaty.',
   'Boot prints cross the shrine dust and continue toward a crowded bazaar.':
     'Otisky bot procházejí prachem svatyně a míří k rušnému tržišti.',
   "A trail of copper scales vanishes behind the market's shuttered stalls.":
