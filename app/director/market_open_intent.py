@@ -1,7 +1,8 @@
 """Goblin Market open-intent: natural language → existing ScenePackage handlers.
 
 Maps free-text onto ask-bell, stall inspect, ledger confront/bargains,
-and moral-aftermath chips (pilgrim favor / coin wash / refuse IOU).
+moral-aftermath chips (pilgrim favor / coin wash / refuse IOU),
+and mercy-runner tip chips (fence-board search / packing-slip press).
 Never rolls dice or mutates world state — only proposes interaction IDs.
 """
 
@@ -22,6 +23,8 @@ _POTION_DISCOUNT = "market.ledger_potion_discount"
 _CLAIM_FAVOR = "market.claim_pilgrim_favor"
 _WASH_COINS = "market.wash_pilgrim_coins"
 _PRESS_REFUSE_IOU = "market.press_refuse_iou"
+_SEARCH_RUNNER = "market.search_runner_cache"
+_PRESS_RUNNER_SLIP = "market.press_runner_slip"
 _SPEAK_NIB = "market.speak_nib"
 
 _ASK_BELL_RE = re.compile(
@@ -94,11 +97,32 @@ _PRESS_REFUSE_IOU_RE = re.compile(
     re.I,
 )
 
+_SEARCH_RUNNER_RE = re.compile(
+    r"(?:search|look|check|prohled|prohléd|prohledám|prohledam|hledej|hledám|hledam)."
+    r"{0,56}(?:fence|board|plank|prkno|desk[aouye]|plot|skrýš|skrys|cache)|"
+    r"(?:fence|board|plank|prkno|desk[aouye]|plot).{0,40}"
+    r"(?:behind|za|nib|stall|stánk\w*|stanek|runner|packing|lístk\w*|listek)|"
+    r"(?:behind|za).{0,24}(?:nib).{0,32}(?:fence|board|prkno|desk[aouye]|plot)|"
+    r"search the loose fence board behind nib",
+    re.I,
+)
+
+_PRESS_RUNNER_SLIP_RE = re.compile(
+    r"(?:show|press|ukaz|ukaž|ukáž|předlož|predloz).{0,40}(?:nib)?.{0,24}"
+    r"(?:packing\s*slip|runner'?s?\s*(?:packing\s*)?slip|balic[ií]\s*lí?ste?k\w*|"
+    r"balici\s*listek\w*|lí?ste?k\w*|listek\w*)|"
+    r"(?:admit|přizn|prizn|donu\w*).{0,48}(?:green\s*hand|zelen).{0,40}"
+    r"(?:slip|lí?ste?k\w*|listek\w*)|"
+    r"(?:green\s*hand|zelen).{0,40}(?:slip|lí?ste?k\w*|listek\w*).{0,24}nib|"
+    r"show nib the runner'?s packing slip",
+    re.I,
+)
+
 _TALK_NIB_RE = re.compile(
     r"(?:talk|speak|mluv|promluv|pozdrav).{0,24}nib|"
     r"(?:ask|zept).{0,24}nib(?!.{0,48}"
     r"(?:bell|zvon|ledger|doklad|pilgrim|poutnick|charity|milodar|favor|"
-    r"iou|úpis|upis|wash|vypr|coin|minc))",
+    r"iou|úpis|upis|wash|vypr|coin|minc|slip|lístek|listek|fence|prkno))",
     re.I,
 )
 
@@ -161,6 +185,10 @@ def classify_market_approach(text: str) -> str | None:
         hits.append("wash_coins")
     if _PRESS_REFUSE_IOU_RE.search(folded):
         hits.append("press_refuse_iou")
+    if _SEARCH_RUNNER_RE.search(folded):
+        hits.append("search_runner")
+    if _PRESS_RUNNER_SLIP_RE.search(folded):
+        hits.append("press_runner_slip")
     if _TALK_NIB_RE.search(folded):
         hits.append("talk_nib")
 
@@ -170,9 +198,14 @@ def classify_market_approach(text: str) -> str | None:
     if "potion_discount" in hits and "confront_ledger" in hits:
         hits = [h for h in hits if h != "confront_ledger"]
     # Prefer aftermath chips over bare talk / ledger 5gp demand.
-    aftermath = {"claim_favor", "wash_coins", "press_refuse_iou"}
+    aftermath = {"claim_favor", "wash_coins", "press_refuse_iou", "search_runner", "press_runner_slip"}
     if aftermath & set(hits):
         hits = [h for h in hits if h not in {"talk_nib", "demand_gold"}]
+    # Fence-board / packing-slip tip beats bare stall inspect.
+    if "search_runner" in hits and "inspect_stall" in hits:
+        hits = [h for h in hits if h != "inspect_stall"]
+    if "press_runner_slip" in hits and "inspect_stall" in hits:
+        hits = [h for h in hits if h != "inspect_stall"]
     # Prefer bell ask over bare talk.
     if "ask_bell" in hits and "talk_nib" in hits:
         hits = [h for h in hits if h != "talk_nib"]
@@ -213,6 +246,8 @@ def market_open_intent_proposal(
         "claim_favor": _CLAIM_FAVOR,
         "wash_coins": _WASH_COINS,
         "press_refuse_iou": _PRESS_REFUSE_IOU,
+        "search_runner": _SEARCH_RUNNER,
+        "press_runner_slip": _PRESS_RUNNER_SLIP,
         "talk_nib": _SPEAK_NIB,
     }
 
@@ -234,6 +269,14 @@ def market_open_intent_proposal(
             options.append("vyprat poutnické mince" if cs else "wash the pilgrim-marked coins")
         if _PRESS_REFUSE_IOU in interactions:
             options.append("předložit zakrvácený úpis" if cs else "press Nib with the bloodstained IOU")
+        if _SEARCH_RUNNER in interactions:
+            options.append(
+                "prohledat volné prkno za Nibem" if cs else "search the loose fence board behind Nib"
+            )
+        if _PRESS_RUNNER_SLIP in interactions:
+            options.append(
+                "ukázat Nibovi balicí lístek" if cs else "show Nib the runner's packing slip"
+            )
         if _SPEAK_NIB in interactions:
             options.append("promluvit s Nibem" if cs else "talk to Nib")
         if not options:
@@ -300,6 +343,16 @@ def market_open_intent_proposal(
                 if cs
                 else "Pressing Nib with the bloodstained IOU is not available right now."
             ),
+            "search_runner": (
+                "Volné prkno za stánkem teď není k prohledání."
+                if cs
+                else "Searching the loose fence board is not available right now."
+            ),
+            "press_runner_slip": (
+                "Balicí lístek běžce tu teď nelze Nibovi ukázat."
+                if cs
+                else "Showing Nib the runner's packing slip is not available right now."
+            ),
             "talk_nib": (
                 "Nib tu teď není k hovoru."
                 if cs
@@ -314,7 +367,7 @@ def market_open_intent_proposal(
             confidence=0.5,
         )
 
-    intent_kind = "talk" if approach != "inspect_stall" else "inspect"
+    intent_kind = "talk" if approach not in {"inspect_stall", "search_runner"} else "inspect"
     if approach in (
         "demand_gold",
         "potion_discount",
@@ -322,6 +375,7 @@ def market_open_intent_proposal(
         "claim_favor",
         "wash_coins",
         "press_refuse_iou",
+        "press_runner_slip",
     ):
         intent_kind = "talk"
     return StructuredActionProposal(

@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Open Intent honesty: natural CS/EN present-bandit-ledger → Caldus briefing (doklad/důkaz; chip CS doklad). Prior: CS Echo `střep ozvěny` `77c8023` green #613; market aftermath `afe49a6` #612. Sanctuary still unstaged. |
+| **Branch tip** | Open Intent honesty: mercy runner tip — natural CS/EN fence-board search + packing-slip press (no stall/talk steal). Prior: present-ledger `4b0138a` green #614; CS Echo `77c8023` #613. Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; owner Complete Spec incorporated; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93` — **CI #603 failed** e2e(extended) (`combat-tiles-320`). Tree identical to green `03c0f93`. Repair landed on nightly (`3f4a09c`); owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `77c8023` — [CI #613](https://github.com/RadaCz/DoupeDraka/actions/runs/48423956144) success (CS Echo-shard honesty). Prior `afe49a6` — [CI #612](https://github.com/RadaCz/DoupeDraka/actions/runs/48421179906). New product tip CI pending after this push. |
-| **Local CPE evidence** | CS doklad/důkaz / EN hand-give → shrine.present_bandit_ledger; bare speak_caldus no longer steals ledger talk. Echo střep ozvěny prior. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: further Open Intent honesty, NPC continuity, combat/resource clarity. WebView/Railway remain invite/release gates. |
+| **Last verified green** | Tip `4b0138a` — [CI #614](https://github.com/RadaCz/DoupeDraka/actions/runs/48427267245) success (present-ledger honesty). Prior `77c8023` — [CI #613](https://github.com/RadaCz/DoupeDraka/actions/runs/48423956144). New product tip CI pending after this push. |
+| **Local CPE evidence** | CS/EN fence prkno/deska → search_runner_cache; balicí lístek / green-hand slip → press_runner_slip; resolves packing slip. Present-ledger + Echo prior. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: further Open Intent honesty (e.g. green-hand Caldus), NPC continuity, combat/resource clarity. WebView/Railway remain invite/release gates. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 

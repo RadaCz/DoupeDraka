@@ -358,7 +358,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "market.inspect_stall",
         (
-            re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:stall|stánek|stanek|nib)", re.I),
+            # Stall wares only — bare "Nib" must not steal fence-board / packing-slip tips.
+            re.compile(r"(?:prohl[eé]d|inspect).{0,24}(?:stall|stánek|stanek|wares|zbož)", re.I),
             re.compile(r"inspect nib's stall", re.I),
         ),
     ),
@@ -451,9 +452,14 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "market.search_runner_cache",
         (
-            re.compile(r"search the loose fence board behind nib", re.I),
+            re.compile(r"search the loose fence board behind nib(?:'s stall)?", re.I),
             re.compile(
-                r"(?:search|prohledej|prohléd).{0,48}(?:fence|board|prkno|deska).{0,32}(?:nib|stall|stánek|stanek)?",
+                r"(?:search|look|check|prohledej|prohléd|prohled|hledej|hledám|hledam)."
+                r"{0,56}(?:fence|board|plank|prkno|desk[aouye]|plot|skrýš|skrys)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:behind|za).{0,24}nib.{0,40}(?:fence|board|prkno|desk[aouye]|plot)",
                 re.I,
             ),
         ),
@@ -463,7 +469,14 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"show nib the runner'?s packing slip", re.I),
             re.compile(
-                r"(?:show|press|ukaz|předlož|predloz).{0,32}(?:nib)?.{0,24}(?:packing slip|runner|lístek|listek)",
+                r"(?:show|press|ukaz|ukaž|ukáž|předlož|predloz).{0,40}(?:nib)?.{0,24}"
+                r"(?:packing\s*slip|runner'?s?\s*(?:packing\s*)?slip|balic[ií]\s*lí?ste?k\w*|"
+                r"balici\s*listek\w*|lí?ste?k\w*|listek\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:admit|přizn|prizn|donu\w*).{0,48}(?:green\s*hand|zelen).{0,40}"
+                r"(?:slip|lí?ste?k\w*|listek\w*)",
                 re.I,
             ),
         ),
@@ -569,7 +582,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "market.speak_nib",
         (
             re.compile(
-                r"(?:talk|speak|mluv|promluv|zept).{0,40}nib(?!.*(?:bell|zvon))", re.I
+                r"(?:talk|speak|mluv|promluv|zept).{0,40}nib"
+                r"(?!.*(?:bell|zvon|ledger|doklad|slip|lístek|listek|fence|prkno|"
+                r"pilgrim|poutnick|iou|úpis|upis))",
+                re.I,
             ),
             re.compile(r"^talk to nib$", re.I),
         ),
