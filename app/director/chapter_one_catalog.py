@@ -1055,8 +1055,8 @@ def build_description_facts(character: CharacterState) -> list[str]:
         elif flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
             facts.append("Scratches ring a heavy stone panel set into the wall.")
     elif character.location == CORRIDOR:
-        facts.append("Mara keeps a lantern moving along the flooded stones.")
         if flags.get("chapter_one_complete"):
+            # Lead with the post-chapter consequence — collapsed Play only surfaces the first extra fact.
             if flags.get("caldus_warden_victory_reported"):
                 facts.append(
                     "Mara already heard the shrine bells quiet — she knows Caldus was told the Warden fell."
@@ -1073,6 +1073,10 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "She heard chains still hang in the Vault — the corridor remembers abandoned prisoners."
                 )
+            else:
+                facts.append("Mara keeps a lantern moving along the flooded stones.")
+        else:
+            facts.append("Mara keeps a lantern moving along the flooded stones.")
         if flags.get(track_flag(location_slug(CORRIDOR))):
             facts.append("Wet footprints lead toward the shrine doors.")
         if flags.get(FLAG_STALKER_TRAIL_FOUND):

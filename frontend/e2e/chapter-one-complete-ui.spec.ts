@@ -14,6 +14,7 @@ import {
   reloadAndAssertChapterComplete,
   reloadMidAdventureAndContinueToMarket,
   reportWardenVictoryToCaldusViaUi,
+  talkMaraChapterCodaViaUi,
 } from './chapter-one-complete-ui-helpers.ts';
 import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
@@ -34,7 +35,8 @@ const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k
  * C bandit skill/social/combat evidence → resolved engine flags
  * D Bell Warden combat UI → victory journal + chapter_one_complete
  * E Caldus Warden report → refuse/IOU path echo in journal + caldus_warden_victory_reported
- * F final reload → flags/inventory/HP/journal continuity including report flag
+ * F Mara corridor coda → shrine bells quiet / Caldus knows Warden fell
+ * G final reload → flags/inventory/HP/journal continuity including report flag
  *
  * Optional Vault prep (Echo shard / prisoner) is intentionally skipped — still completable.
  */
@@ -130,6 +132,21 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
       { timeout: 20_000 },
     );
 
+    await talkMaraChapterCodaViaUi(page, request, token, characterId!);
+    phase('mara_coda');
+    await expect(journal).toContainText(
+      /shrine bells quiet|Caldus knows the Bell Warden|Bell Warden fell|deeper pulse/i,
+      { timeout: 20_000 },
+    );
+    const scene = page.getByTestId('adventure-scene-context');
+    await expect(scene).toContainText(
+      /shrine bells quiet|Caldus was told the Warden|Warden fell/i,
+      { timeout: 15_000 },
+    );
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(/Sunken Corridor|Potopen/i.test(state.location ?? '')).toBeTruthy();
+    expect(state.quest_flags?.caldus_warden_victory_reported).toBe(true);
+
     const sameId = characterId!;
     await reloadAndAssertChapterComplete(page, request, initData, sameId, {
       pathFlags: [
@@ -139,6 +156,10 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
       ],
     });
     phase('reload');
+    await expect(page.getByTestId('adventure-scene-context')).toContainText(
+      /shrine bells quiet|Caldus was told the Warden|Warden fell/i,
+      { timeout: 15_000 },
+    );
 
     const order = Object.keys(marks);
     const timings = order.map((key, index) => {

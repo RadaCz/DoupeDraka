@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. **Refuse/IOU finish path reports to Caldus** (journal + scene facts keep hush-gold paper trail; reload keeps `caldus_warden_victory_reported`). Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus report. **Mara corridor coda after report** (journal + collapsed scene lead with shrine bells quiet; reload keeps scene). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Caldus Warden report on refuse/IOU `chapter-one-complete-ui` path (this commit). Sanctuary still unstaged. |
+| **Branch tip** | Mara post-chapter coda on refuse finish Mini App path (this commit). Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | `a208f9a` scene-first merge. No further agent merge unless owner asks. No Railway deploy from this line. |
-| **Last verified green** | Prior tip `468e99e` — [CI #589](https://github.com/RadaCz/DoupeDraka/actions/runs/48342793454). Exact-SHA CI for this tip pending push. |
-| **Local CPE evidence** | Save→journal; scenic plates; MW arithmetic; `chapter-one-complete-ui` through Caldus report + IOU journal + reload; `test_caldus_ending_echoes_refuse_iou_hush_gold`. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for this tip; deepen Ch1 replay (Mara coda / abandon Pit divergence). Owner commissions next painted plate. Human playtest parallel. |
+| **Last verified green** | Prior tip `468e99e` — [CI #589](https://github.com/RadaCz/DoupeDraka/actions/runs/48342793454). Exact-SHA CI for `4f78361` (Caldus report) and this tip pending. |
+| **Local CPE evidence** | `chapter-one-complete-ui` through Caldus report + Mara coda + reload; MW arithmetic; scenic plates. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI; deepen Ch1 replay (abandon Pit divergence on alternate path). Owner commissions next painted plate. Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 

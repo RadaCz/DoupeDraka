@@ -1615,6 +1615,27 @@ export async function reportWardenVictoryToCaldusViaUi(
   await waitForQuestFlag(request, token, characterId, 'caldus_warden_victory_reported');
 }
 
+/** After Caldus report: corridor Mara coda — world remembers the Warden fall. */
+export async function talkMaraChapterCodaViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+  await syncPlayScreen(page);
+  const maraChip = page.locator('[data-interaction-id="corridor.talk_mara"]');
+  if (await maraChip.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await maraChip.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, 'talk to Mara');
+  }
+  await syncPlayScreen(page);
+}
+
 export async function presentLedgerToCaldusViaUi(
   page: Page,
   request: APIRequestContext,
