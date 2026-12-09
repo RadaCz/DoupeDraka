@@ -878,6 +878,14 @@ const cs: Record<string, string> = {
   'Study the wet tracks': 'Prozkoumat mokré stopy',
   'Survey the camp': 'Prozkoumat tábor',
   'Study the hanging bells': 'Prostudovat visící zvony',
+  'Study the current': 'Prozkoumat proud',
+  'Mossy ford': 'Mechovitý brod',
+  'A wrong step on the ford may dunk you into the black water.':
+    'Špatný krok na brodu tě může ponořit do černé vody.',
+  'Black water whispers past echoing stone; the current tugs at your boots.':
+    'Černá voda šeptá kolem ozvěnovitého kamene; proud ti tahá za boty.',
+  'Moss slick stones mark a ford toward the crypt.':
+    'Kameny kluzké od mechu značí brod směrem ke kryptě.',
   'Study the collapsed biers': 'Prozkoumat zřícené márnice',
   'Collapsed bier': 'Zřícená márnice',
   'Disturbing the biers may choke the chamber with bone dust.':

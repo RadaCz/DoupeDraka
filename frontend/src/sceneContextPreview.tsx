@@ -428,6 +428,64 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
     }),
   },
   {
+    id: 'river-scenic',
+    label: 'Underground River scenic SVG plate (no painted WebP)',
+    events: [
+      {
+        id: 91,
+        action: 'survey The Underground River',
+        result: 'Black water whispers past echoing stone; the current tugs at your boots.',
+        created_at: '2026-03-21T13:10:00Z',
+      },
+    ],
+    character: characterStub({
+      id: 'river',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 2,
+      hp: 18,
+      max_hp: 22,
+      location: 'The Underground River',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: pkg('The Underground River', {
+        description_facts: [
+          'Black water whispers past echoing stone; the current tugs at your boots.',
+          'Moss slick stones mark a ford toward the crypt.',
+        ],
+        objects: [
+          {
+            object_id: 'river_ford',
+            label: 'Mossy ford',
+            inspectable: true,
+            state: 'open',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'river.study_current',
+            label: 'Study the current',
+            category: 'inspect',
+            suggested_action_text: 'study the current',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'river_slip',
+            summary: 'A wrong step on the ford may dunk you into the black water.',
+          },
+        ],
+        ui_suggestions: [
+          {
+            interaction_id: 'river.study_current',
+            label_key: 'Study the current',
+            action: 'study the current',
+            priority: 80,
+          },
+        ],
+      }),
+    }),
+  },
+  {
     id: 'crypt-scenic',
     label: 'Forgotten Crypt scenic SVG plate (no painted WebP)',
     events: [
