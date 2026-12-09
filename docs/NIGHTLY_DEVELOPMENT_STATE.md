@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. **Cleric Bless → Bell Chorus** (this tip). Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. **Wizard Mage Armor live on Warden** (this tip). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Cleric Bless concentration reaches Bell Warden Chorus (this commit). Sanctuary still unstaged. |
+| **Branch tip** | Wizard Mage Armor still active through Bell Warden + reload (this commit). Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | `a208f9a` scene-first merge. No further agent merge unless owner asks. No Railway deploy from this line. |
-| **Last verified green** | Tip `81f6584` — [CI #595](https://github.com/RadaCz/DoupeDraka/actions/runs/48357241171) all jobs success. Prior: `faf856e` [#594-wizard](https://github.com/RadaCz/DoupeDraka/actions/runs/48356737962); `9fb3db5` [#594](https://github.com/RadaCz/DoupeDraka/actions/runs/48352989929); `5f7e1d4` [#592](https://github.com/RadaCz/DoupeDraka/actions/runs/48348374423). |
-| **Local CPE evidence** | MW +1 on Warden hit (rogue path); four-class Caldus reports; Cleric Bless→Chorus (this tip, CI pending). Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for tip; deepen remaining Ch1 prep-on-Warden gaps (Echo shard advantage visibility / Mage Armor on boss); painted plate when owner commissions. Human playtest parallel. |
+| **Last verified green** | Prior tip `81f6584` — [CI #595](https://github.com/RadaCz/DoupeDraka/actions/runs/48357241171). Bless tip `32b4737` CI pending/verify. This tip CI pending after push. |
+| **Local CPE evidence** | MW +1 on Warden; Cleric Bless→Chorus (local e2e); Wizard Mage Armor AC on Warden + reload (local e2e). Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI for tip; optional Echo-shard advantage beat visibility; painted plate when owner commissions. **Ch1 coding DoD largely closed** — WebView/Railway remain invite/release gates. Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 

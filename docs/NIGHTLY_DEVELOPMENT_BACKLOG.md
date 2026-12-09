@@ -4,10 +4,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Magic Weapon +1 on a real Warden hit is proven on the Rogue primary path (`rogue-spark-imbue.spec.ts`). Cleric Bless now reaches Bell Chorus on the Cleric finish path. Next highest unfinished prep→Warden gaps:
+Magic Weapon +1 on a real Warden hit is proven on the Rogue primary path. Cleric Bless reaches Bell Chorus. Wizard Mage Armor stays live through the Warden fight + reload (`wizard-cantrip-finish.spec.ts`).
+
+Optional remaining prep→Warden depth (not blocking Ch1 coding DoD):
 
 1. **Echo shard vault spend → first Warden attack advantage** visible in structured beat/chips + Mini App journey (engine already applies weakness advantage; primary paths leave Echo unspent — optional path, not a mandatory key).
-2. **Wizard Mage Armor still live in the Warden fight** (cellar-proven; finish path asserts Fire Bolt, not AC-on-boss).
 
 Do not lower the Warden level gate. Enchanted weapon is not a mandatory key.
 

@@ -5,10 +5,10 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | This commit — Cleric Bless reaches Bell Warden Chorus on the finish path. Sanctuary unstaged. Moving detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | This commit — Wizard Mage Armor still active through Bell Warden + reload. Sanctuary unstaged. Moving detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) CPE alignment |
 | **`main`** | `a208f9a` scene-first merge. No further agent merge. |
-| **Last verified green** | `81f6584` — [CI run 48357241171](https://github.com/RadaCz/DoupeDraka/actions/runs/48357241171). This tip’s CI is pending after push. |
+| **Last verified green** | `81f6584` — [CI run 48357241171](https://github.com/RadaCz/DoupeDraka/actions/runs/48357241171). Later tips (`32b4737` Bless, this Mage Armor) pending exact-SHA CI. |
 | **Alembic** | `v006` |
 | **Billing 37.4** | Deferred. Lite free. Normal paid narration unchanged. |
 | **Railway SHA** | **Not verified.** Invite/release gate — not the coding lead. |
