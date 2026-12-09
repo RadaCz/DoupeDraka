@@ -13,17 +13,20 @@ if str(REPO_ROOT) not in sys.path:
 from app.db import decode_character_state, encode_character_state  # noqa: E402
 
 
-def _parse_args(argv: list[str]) -> tuple[str, str, list[str], int | None, int | None]:
+def _parse_args(
+    argv: list[str],
+) -> tuple[str, str, list[str], int | None, int | None, str | None]:
     if len(argv) < 3:
         raise SystemExit(
             "usage: grant-character-spells.py <e2e.db> <character_id> "
-            "[spell ...] [--distance-ft N] [--movement-ft N]"
+            "[spell ...] [--distance-ft N] [--movement-ft N] [--condition ID]"
         )
     db_path = argv[1]
     character_id = argv[2]
     spells: list[str] = []
     distance_ft: int | None = None
     movement_ft: int | None = None
+    condition_id: str | None = None
     i = 3
     while i < len(argv):
         if argv[i] == "--distance-ft" and i + 1 < len(argv):
@@ -34,13 +37,19 @@ def _parse_args(argv: list[str]) -> tuple[str, str, list[str], int | None, int |
             movement_ft = int(argv[i + 1])
             i += 2
             continue
+        if argv[i] == "--condition" and i + 1 < len(argv):
+            condition_id = argv[i + 1]
+            i += 2
+            continue
         spells.append(argv[i])
         i += 1
-    return db_path, character_id, spells, distance_ft, movement_ft
+    return db_path, character_id, spells, distance_ft, movement_ft, condition_id
 
 
 def main() -> None:
-    db_path, character_id, spells, distance_ft, movement_ft = _parse_args(sys.argv)
+    db_path, character_id, spells, distance_ft, movement_ft, condition_id = _parse_args(
+        sys.argv
+    )
     conn = sqlite3.connect(db_path)
     row = conn.execute(
         "SELECT payload, version FROM characters WHERE id = ?",
@@ -76,6 +85,24 @@ def main() -> None:
             payload["combat_movement_remaining_ft"] = max(0, movement_ft)
         elif int(payload.get("combat_movement_remaining_ft") or 0) <= 0:
             payload["combat_movement_remaining_ft"] = max(0, int(payload.get("speed") or 30))
+    if condition_id:
+        # Durable vs page.route: settings PATCH / updateCharacter must keep conditions
+        # (same race class as combat-tiles distance — CI #603 / #610 paralyzed).
+        payload["in_combat"] = True
+        payload["combat_turn"] = "player"
+        cond = {
+            "condition_id": condition_id,
+            "source_id": "ghoul",
+        }
+        if condition_id == "paralyzed":
+            cond["repeat_save_ability"] = "constitution"
+            cond["repeat_save_dc"] = 10
+        payload["conditions"] = [cond]
+        flags = dict(payload.get("combat_flags") or {})
+        flags["action_used"] = False
+        flags["bonus_action_used"] = False
+        flags["reaction_used"] = False
+        payload["combat_flags"] = flags
     conn.execute(
         "UPDATE characters SET payload = ?, version = version + 1 WHERE id = ?",
         (encode_character_state(payload), character_id),

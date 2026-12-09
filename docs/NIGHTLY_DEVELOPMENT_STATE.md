@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Open Intent honesty: natural CS/EN return-bell wording binds to `shrine.return_bell` (zvon/give/hand; clarification no mutate). Prior: Mara refuse/IOU corridor continuity `2a0ca9d` green #609. Sanctuary still unstaged. |
+| **Branch tip** | CI repair: persist paralyzed condition in E2E DB for visual suite (page.route lost to settings PATCH — same race class as #603). Prior product tip: return-bell honesty `0ecad54`. Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; owner Complete Spec incorporated; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93` — **CI #603 failed** e2e(extended) (`combat-tiles-320`). Tree identical to green `03c0f93`. Repair landed on nightly (`3f4a09c`); owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `2a0ca9d` — [CI #609](https://github.com/RadaCz/DoupeDraka/actions/runs/48411116656) success (Mara refuse/IOU continuity). Prior `9f79bef` — [CI #608](https://github.com/RadaCz/DoupeDraka/actions/runs/48407518783). New product tip CI pending after this push. |
-| **Local CPE evidence** | Natural return-bell CS/EN → quest complete; clarification no mutate. Mara refuse/IOU talk + recall + reload. Warden-report free text. Echo-shard; MW +1; Bless→Chorus; Mage Armor; L3 refuse budget. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: pilgrim-favor / refuse-IOU Open Intent honesty (market interceptor), more NPC continuity, combat/resource clarity. Painted plates when owner commissions. WebView/Railway remain invite/release gates. |
+| **Last verified green** | Tip `2a0ca9d` — [CI #609](https://github.com/RadaCz/DoupeDraka/actions/runs/48411116656). `0ecad54` — [CI #610](https://github.com/RadaCz/DoupeDraka/actions/runs/48414022341) **failed** e2e(visual) `combat-paralyzed-screenshots` (route-only paralyzed overwritten). Repair pending CI. |
+| **Local CPE evidence** | Natural return-bell CS/EN → quest complete. Mara refuse/IOU recall. Warden-report free text. Echo-shard; MW +1; Bless→Chorus; Mage Armor. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI for this repair. Then pilgrim-favor / refuse-IOU Open Intent honesty (market interceptor). WebView/Railway remain invite/release gates. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 
@@ -26,6 +26,15 @@ Only one worker may edit or commit on `agent/nightly-development` at a time. Any
 Standing rules live in [`AGENTS.md`](../AGENTS.md) and in the GDD CPE section: five gates per stage; recurrence check on the second same defect; owner gives ideas, the agent triages; scene → wiring → one test; do not idle for CI between slices; a red CI pauses only that slice (max two repairs).
 
 Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 3). Do not stage Sanctuary. Do not merge to `main`. Do not invent a new chapter / consequence / E2E framework — connect what exists.
+
+## CI #610 classification (evidence)
+
+- **Tip:** `0ecad54` (return-bell aliases only — no combat UI product change).
+- **Failing job:** e2e(visual) — `combat-paralyzed-screenshots.spec.ts` (`paralyzed combat UI 360px`).
+- **Symptom:** combat deck showed full Attack/Cast actions; paralyzed status missing. Locale was CS (not a locale race).
+- **Cause:** GET `page.route` conditions patch overwritten by narration-language settings PATCH → `updateCharacter` from DB without paralyzed. Same race class as #603 distance patch.
+- **Not:** return-bell product regression; screenshot pixel drift.
+- **Repair:** DB-persist `--condition paralyzed` via `grant-character-spells.py` (this tip).
 
 ## CI #603 classification (evidence)
 
