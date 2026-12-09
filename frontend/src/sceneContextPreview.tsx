@@ -172,6 +172,64 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
     }),
   },
   {
+    id: 'corridor-scenic',
+    label: 'Sunken Corridor scenic SVG plate (no painted WebP)',
+    events: [
+      {
+        id: 31,
+        action: 'study the wet footprints',
+        result: 'Fresh tracks cross the wet stone toward the shrine light ahead.',
+        created_at: '2026-03-21T12:10:00Z',
+      },
+    ],
+    character: characterStub({
+      id: 'corridor',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 2,
+      hp: 18,
+      max_hp: 22,
+      location: 'The Sunken Corridor',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: pkg('The Sunken Corridor', {
+        description_facts: [
+          'Black water whispers past echoing stone.',
+          'Wet footprints trail toward the shrine light ahead.',
+        ],
+        objects: [
+          {
+            object_id: 'corridor_wet_tracks',
+            label: 'Wet footprints',
+            inspectable: true,
+            state: 'fresh',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'corridor.study_tracks',
+            label: 'Study the wet footprints',
+            category: 'inspect',
+            suggested_action_text: 'study the wet footprints',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'corridor_slippery_stone',
+            summary: 'Rushing the wet stone may cost footing.',
+          },
+        ],
+        ui_suggestions: [
+          {
+            interaction_id: 'corridor.study_tracks',
+            label_key: 'Study the wet footprints',
+            action: 'study the wet footprints',
+            priority: 80,
+          },
+        ],
+      }),
+    }),
+  },
+  {
     id: 'shrine-caldus',
     label: 'Shrine of the Forgotten with Caldus',
     events: afterTurn,

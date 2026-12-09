@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. **Authoritative saving throws now reach the journal** from the resolver (Bless / advantage / disadvantage / no-Bless; Warden Chorus DC 11 on the primary Rogue Mini App path; reload keeps the same roll). Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. **Scene-first Play plates:** Cellar WebP + scenic SVG plates (400×200) for all other Ch1 sceneKinds. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `0c7bebb` — CI repair for Czech save-chip breakdown assertion after `a014c09`. Sanctuary unstaged. |
+| **Branch tip** | pending — scenic SVG plates + corridor visual proof (Sanctuary still unstaged). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | Prior tip `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). Product `a014c09` failed frontend Vitest ([CI #570](https://github.com/RadaCz/DoupeDraka/actions/runs/48321870016)); repair `0c7bebb` pushed, exact-SHA CI pending. |
-| **Local CPE evidence** | Save→journal Mini App pass on `a014c09` path; chips-followup Czech assertion aligned on `0c7bebb`. No Telegram WebView. Sanctuary unstaged. Location plates remain 1/9 (no mass-generate). |
-| **Next product gate** | Green CI for `0c7bebb`; then scene-first Play presentation using existing SVG/WebP (owner commissions next painted plate). Human playtest parallel. |
+| **Last verified green** | Docs tip `7d9b060` after CI repair `0c7bebb` (Czech save-chip). Exact-SHA CI for tip pending GH auth in this session. Prior green `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). |
+| **Local CPE evidence** | Save→journal on `a014c09`/`0c7bebb`. Scenic plates: unit + `playFantasyChrome` corridor band + `play-fantasy-visual-slice` corridor fixture (320/375/430 shots under `docs/pr-screenshots/play-fantasy-visual/`). Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI green for scenic-plate tip; then deepen replay/adventure on existing Chapter One (no new rooms; owner commissions next painted plate). Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 

@@ -49,4 +49,20 @@ test.describe('Fantasy Play visual slice', () => {
 
     await shot(page, 'play-cellar-fantasy');
   });
+
+  test('corridor scenic SVG plate reads when no painted WebP ships', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/scene-context-preview.html?fixture=corridor-scenic');
+
+    await expect(page.getByTestId('fantasy-play-preview')).toBeVisible();
+    const plate = page.getByTestId('play-scene-illustration');
+    await expect(plate).toBeVisible();
+    await expect(plate).toHaveAttribute('data-scene-kind', 'river');
+    await expect(plate).toHaveAttribute('data-has-photo', 'false');
+    await expect(plate.locator('.play-scene-silhouette.play-scene-plate')).toHaveCount(1);
+    await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
+    await expect(page.locator('[data-play-composition="scene-dominant"]')).toHaveCount(1);
+
+    await shot(page, 'play-corridor-scenic');
+  });
 });

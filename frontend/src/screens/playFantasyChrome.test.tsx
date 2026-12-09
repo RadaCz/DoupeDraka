@@ -107,6 +107,52 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
   });
 
+  it('keeps a scenic plate band on Corridor when no painted WebP ships yet', () => {
+    const character = characterStub({
+      id: 'corridor-1',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 2,
+      hp: 18,
+      max_hp: 22,
+      location: 'The Sunken Corridor',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_sunken_corridor.default',
+        location_id: 'The Sunken Corridor',
+        description_facts: ['Black water whispers past echoing stone.'],
+        npcs_present: [],
+        objects: [],
+        interactions: [],
+        clues: [],
+        quest_context: { main_quest_step_id: 'bell_quest_accepted' },
+        risks: [],
+        ui_suggestions: [],
+      },
+    });
+    const props: PlayScreenProps = {
+      character,
+      events: [],
+      spells: [],
+      locations: [],
+      busy: false,
+      error: null,
+      narrationStatus: null,
+      onAction: vi.fn(),
+      onOpenSheet: vi.fn(),
+      onOpenQuests: vi.fn(),
+      onOpenMap: vi.fn(),
+    };
+    renderCs(<AdventureScreen {...props} />);
+    const plate = screen.getByTestId('play-scene-illustration');
+    expect(plate).toHaveAttribute('data-scene-kind', 'river');
+    expect(plate).toHaveAttribute('data-has-photo', 'false');
+    expect(plate.querySelector('.play-scene-silhouette.play-scene-plate')).toBeTruthy();
+    expect(document.querySelector('[data-play-composition="scene-dominant"]')).toBeTruthy();
+  });
+
   it('hides empty DM coaching on first Cellar visit', () => {
     const character = characterStub({
       id: '2',
