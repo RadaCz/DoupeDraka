@@ -220,6 +220,28 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
   ],
   [
+    /^Strength Drain: your Strength drops by (\d+) \(now (\d+)\)\.$/i,
+    (loss, now) => `Vysátí Síly: Síla klesá o ${loss} (teď ${now}).`,
+  ],
+  [
+    /^Your Strength is gone — the shadow's touch kills you\.$/i,
+    'Síla je pryč — dotek stínu tě zabíjí.',
+  ],
+  [
+    /^Your (strength|dexterity|constitution|intelligence|wisdom|charisma) returns to (\d+)\.$/i,
+    (ability, score) => {
+      const labels: Record<string, string> = {
+        strength: 'Síla',
+        dexterity: 'Obratnost',
+        constitution: 'Odolnost',
+        intelligence: 'Inteligence',
+        wisdom: 'Moudrost',
+        charisma: 'Charisma',
+      };
+      return `Tvoje ${labels[ability.toLowerCase()] ?? ability} se vrací na ${score}.`;
+    },
+  ],
+  [
     /^Caldus notices the magic weapon still resting on your (.+)\.$/i,
     (weapon) =>
       `Caldus si všímá magické zbraně, kterou stále neseš: ${displayInventoryLabel(weapon, 'cs')}.`,

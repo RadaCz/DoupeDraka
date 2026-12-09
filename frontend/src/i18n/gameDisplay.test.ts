@@ -128,5 +128,11 @@ describe('gameDisplay', () => {
     expect(presentEngineEventLine('You travel to The Sunken Corridor.', 'cs')).toMatch(
       /Cestuješ do místa Potopená chodba/i,
     );
+    expect(
+      presentEngineEventLine('Strength Drain: your Strength drops by 2 (now 10).', 'cs'),
+    ).toMatch(/Vysátí Síly: Síla klesá o 2 \(teď 10\)/i);
+    expect(presentEngineEventLine('Your strength returns to 12.', 'cs')).toMatch(
+      /Tvoje Síla se vrací na 12/i,
+    );
   });
 });
