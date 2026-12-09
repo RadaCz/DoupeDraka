@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara coda. **Alternate abandon path proves Pit answering-chains residue** before Warden. Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. **Fighter finish reports to Caldus** with refuse/IOU echo. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Alternate path Pit abandon divergence (this commit). Sanctuary still unstaged. |
+| **Branch tip** | Fighter Caldus Warden report on refuse finish (this commit). Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | `a208f9a` scene-first merge. No further agent merge unless owner asks. No Railway deploy from this line. |
-| **Last verified green** | Prior tip `468e99e` — [CI #589](https://github.com/RadaCz/DoupeDraka/actions/runs/48342793454). Exact-SHA CI for `4f78361`/`5f7e1d4`/this tip pending. |
-| **Local CPE evidence** | `chapter-one-complete-ui` Caldus+Mara; `chapter-one-alternate-path` Pit `pit_answering_chains` + guilt journal; MW arithmetic. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI green for tip; deepen Ch1 replay further or painted plate when owner commissions. Human playtest parallel. |
+| **Last verified green** | `468e99e` [CI #589](https://github.com/RadaCz/DoupeDraka/actions/runs/48342793454); `4f78361` [CI #591](https://github.com/RadaCz/DoupeDraka/actions/runs/48347295978); `5f7e1d4` [CI #592](https://github.com/RadaCz/DoupeDraka/actions/runs/48348374423). Tip CI pending. |
+| **Local CPE evidence** | MW arithmetic; `chapter-one-complete-ui` Caldus+Mara; alternate Pit chains; `fighter-dueling-finish` Caldus report+IOU. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI green for tip; Wizard/Cleric Caldus report or painted plate when owner commissions. Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 

@@ -4,7 +4,8 @@
  * Gareth: fresh Human Fighter (Dueling default) → Chapter One spine via UI →
  * Dueling hits land in real combat → Second Wind heals under pressure →
  * Action Surge once level allows → Bell Warden under existing gates →
- * engine `chapter_one_complete` → reload keeps fighting style, kit, flags.
+ * engine `chapter_one_complete` → Caldus Warden report (refuse/IOU echo) →
+ * reload keeps fighting style, kit, flags, and report residue.
  *
  * Auth + read-only state only. No API story/inventory/XP/flag seeds.
  * Helpers audited: chapter-one-complete-ui-helpers are UI-only.
@@ -26,6 +27,7 @@ import {
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
   reloadMidAdventureAndContinueToMarket,
+  reportWardenVictoryToCaldusViaUi,
   resumeAdventureAfterReload,
   submitAdventureAction,
 } from './chapter-one-complete-ui-helpers.ts';
@@ -233,13 +235,28 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
       'Action Surge must resolve in a real combat on this playthrough',
     ).toBeTruthy();
 
+    await reportWardenVictoryToCaldusViaUi(page, request, token, characterId!);
+    phase('caldus_report');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.caldus_warden_victory_reported).toBe(true);
+    expect(state.quest_flags?.mc_refused_bandit).toBe(true);
+    const reportJournal = await journalBlob(request, token, characterId!);
+    expect(reportJournal).toMatch(/hush gold|IOU|paper trail|hard justice|refused the wounded/i);
+
     const beforeReloadState = await fetchCharacterState(request, token, characterId!);
-    await reloadAndAssertChapterComplete(page, request, initData, characterId!);
+    await reloadAndAssertChapterComplete(page, request, initData, characterId!, {
+      pathFlags: [
+        'mc_refused_bandit',
+        'mc_bandit_refuse_iou_collected',
+        'caldus_warden_victory_reported',
+      ],
+    });
     phase('reload');
 
     token = await apiTelegramToken(request, initData);
     const kept = await fetchCharacterState(request, token, characterId!);
     expect(kept.quest_flags?.chapter_one_complete).toBe(true);
+    expect(kept.quest_flags?.caldus_warden_victory_reported).toBe(true);
     expect(kept.fighting_style).toBe('dueling');
     expect(kept.character_class).toBe('fighter');
     expect(kept.name).toBe(FIGHTER_NAME);
