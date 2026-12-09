@@ -177,6 +177,7 @@ def test_bell_chorus_uses_dc_11_with_preparation(monkeypatch):
             proficiency_bonus=2,
             proficient=False,
             total=12,
+            modifier=0,
             success=False,
             advantage=False,
             disadvantage=False,
@@ -188,7 +189,10 @@ def test_bell_chorus_uses_dc_11_with_preparation(monkeypatch):
         )
 
     monkeypatch.setattr(game, "resolve_saving_throw", _capture_save)
+    game._begin_turn_resolution()
+    game._record_resolution_beat({"kind": "attack", "actor": "hero"})
     events, facts = maybe_bell_warden_phase_transition(game, hero, monster)
+    game._record_resolution_beat({"kind": "attack", "actor": "enemy"})
     assert captured
     assert captured[0].ability == "wisdom"
     assert captured[0].dc == BELL_CHORUS_DC - 2
@@ -197,6 +201,28 @@ def test_bell_chorus_uses_dc_11_with_preparation(monkeypatch):
     assert hero.quest_flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
     joined = " ".join(events).casefold()
     assert "caldus" in joined
+
+    # The boss resolver records the save immediately in the shared event stream.
+    from app.engine.models import TurnResult
+
+    finalized = game._finalize_turn_result(
+        TurnResult("attack Bell Warden", events, True, class_facts=facts),
+        character=hero,
+        monster=monster,
+    )
+    chorus_beats = [
+        beat
+        for beat in finalized.resolution.get("beats", [])
+        if beat.get("kind") == "saving_throw"
+        and beat.get("source_id") == "bell_warden_bell_chorus"
+    ]
+    assert len(chorus_beats) == 1
+    assert chorus_beats[0]["dc"] == 11
+    assert chorus_beats[0]["roll"]["natural"] == 12
+    all_beats = finalized.resolution["beats"]
+    assert all_beats.index(chorus_beats[0]) < next(
+        index for index, beat in enumerate(all_beats) if beat.get("actor") == "enemy"
+    )
 
 
 def test_bell_chorus_stays_dc_13_without_preparation(monkeypatch):
@@ -214,6 +240,7 @@ def test_bell_chorus_stays_dc_13_without_preparation(monkeypatch):
             proficiency_bonus=2,
             proficient=False,
             total=14,
+            modifier=0,
             success=True,
             advantage=False,
             disadvantage=False,
@@ -248,6 +275,7 @@ def test_preparation_is_one_use(monkeypatch):
             proficiency_bonus=2,
             proficient=False,
             total=14,
+            modifier=0,
             success=True,
             advantage=False,
             disadvantage=False,

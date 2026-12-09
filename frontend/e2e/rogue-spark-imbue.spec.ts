@@ -2,9 +2,9 @@
  * Phase 1 primary Mini App journey (Complete Player Experience Stage A+).
  *
  * Reed: fresh Human Rogue → gameplay craft (no API story/inventory/flag seeds) →
- * Magic Weapon used in combat → bell/vault spine → free captive (moral fork) →
- * Bell Warden under existing level gate → engine `chapter_one_complete` →
- * Caldus report matches captive mercy → reload keeps craft, flags, inventory.
+ * Bandit choice + Caldus briefing → natural bell/vault progression → free captive →
+ * Bell Warden with the real +1 weapon, Rogue Sneak Attack, and DC 11 Chorus →
+ * Caldus report → reload keeps the complete campaign state.
  *
  * Supporting craft-to-pit narration checks stay. Warden/vault gates unchanged.
  * Echo shard unspent. Auth + read-only state only. Playwright ≠ Telegram WebView.
@@ -13,11 +13,13 @@
  * failure and the Attack / End turn shadow kill. Name must stay Reed.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
+import { fetchCharacterEvents, fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
+  completeBanditEvidenceAndRefuseViaUi,
   defeatBellWardenViaUiOnly,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
+  presentLedgerToCaldusViaUi,
   recoverAtSafeHubViaUi,
   resolveOpenCombatViaUi,
   resumeAdventureAfterReload,
@@ -44,7 +46,7 @@ type GearRow = {
   equipped?: boolean;
   attack_bonus?: number;
   crafted_from_green?: boolean;
-  enchantment?: { spell?: string; attack_bonus?: number };
+  enchantment?: { spell?: string; attack_bonus?: number; damage_bonus?: number };
 };
 
 function countItem(inventory: string[] | undefined, label: string): number {
@@ -183,6 +185,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
   expect(shortsword(state)?.attack_bonus).toBe(1);
+  expect(shortsword(state)?.enchantment?.damage_bonus).toBe(1);
   expect(shortsword(state)?.crafted_from_green).toBeFalsy();
 
   await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
@@ -212,6 +215,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   state = await fetchCharacterState(request, token, characterId!);
   expect(/Underground River|Podzemní/i.test(state.location ?? '')).toBeTruthy();
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  expect(shortsword(state)?.enchantment?.damage_bonus).toBe(1);
   expect(shortsword(state)?.attack_bonus).toBe(1);
   expect(shortsword(state)?.equipped).toBe(true);
   await submitAdventureAction(page, 'attack the kobold');
@@ -335,6 +339,19 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(state.quest_flags?.vault_unlocked).toBe(true);
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
+  // Keep the bandit decision inside the same campaign path: refusal opens the IOU/Nib
+  // aftermath, while the recovered ledger gives Caldus a real Warden Chorus preparation.
+  await completeBanditEvidenceAndRefuseViaUi(page, request, token, characterId!);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
+  expect(state.quest_flags?.mc_refused_bandit).toBe(true);
+  expect(state.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);
+
+  await presentLedgerToCaldusViaUi(page, request, token, characterId!);
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.vault_briefed_bandits).toBe(true);
+  await expect(journal).toContainText(/Bell Chorus|bandit ledger|shrine goods ledger/i);
+
   await submitAdventureAction(page, 'travel to The Sunken Corridor');
   await dismissTurnMomentIfPresent(page);
   state = await fetchCharacterState(request, token, characterId!);
@@ -376,7 +393,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   const combatCard = page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i });
   await expect(combatCard).toBeHidden();
 
-  await submitAdventureAction(page, 'free the prisoner');
+  await clickChipOrSubmit(page, 'vault.free_prisoner', 'free the prisoner');
   const freed = journal.locator('article').filter({ hasText: /chains give way/i }).last();
   await expect(freed).toContainText(/30 XP/i);
   await expect(freed).toContainText(/magic weapon still resting on your shortsword/i);
@@ -388,28 +405,9 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(state.location).toBe('The Vault of Echoes');
   expect(state.location).not.toBe("The Bell Warden's Pit");
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
-
-  await submitAdventureAction(page, 'search The Vault of Echoes');
-  state = await fetchCharacterState(request, token, characterId!);
-  if (state.in_combat) {
-    const surveyCard = page.getByRole('region', { name: /Latest combat beat|Poslední bojový moment|Poslední moment boje/i });
-    await expect(surveyCard).toContainText(/on this survey/i);
-    await expect(surveyCard).toContainText(/magic weapon still resting on your shortsword/i);
-    await expect(surveyCard).not.toContainText(/Underground River|Podzemní řeka/i);
-    await resolveOpenCombatViaUi(page, request, token, characterId!);
-    await dismissTurnMomentIfPresent(page);
-  } else {
-    const survey = journal.locator('article').filter({ hasText: /on this survey/i }).last();
-    await expect(survey).toContainText(/reveals nothing new/i);
-    await expect(survey).toContainText(/magic weapon still resting on your shortsword/i);
-    await expect(survey).toContainText(/still at your side/i);
-    await expect(combatCard).toBeHidden();
-  }
-  state = await fetchCharacterState(request, token, characterId!);
-  expect(countItem(state.inventory, 'Echo shard')).toBe(0);
-  expect(state.location).toBe('The Vault of Echoes');
-  expect(state.location).not.toBe("The Bell Warden's Pit");
-  expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  expect(state.level, 'Bell return, ledger resolution, descent, and captive rescue must reach level 3 naturally').toBeGreaterThanOrEqual(3);
+  expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
+  expect(state.quest_flags?.story_xp_bandit_evidence_awarded).toBe(true);
 
   await submitAdventureAction(page, "travel to The Bell Warden's Pit");
   const pit = journal.locator('article').filter({ hasText: /on the pit's rim/i }).last();
@@ -423,6 +421,7 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
   expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(state.quest_flags?.vault_briefed_bandits).toBe(true);
   expect(state.quest_flags?.chapter_one_complete).toBeFalsy();
 
   // Mid-path reload: craft + captive still true before the Warden.
@@ -441,35 +440,21 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(shortsword(kept)?.equipped).toBe(true);
   expect(kept.quest_flags?.vault_unlocked).toBe(true);
   expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(kept.quest_flags?.bandit_shrine_evidence).toBe(true);
+  expect(kept.quest_flags?.mc_refused_bandit).toBe(true);
+  expect(kept.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);
+  expect(kept.quest_flags?.vault_briefed_bandits).toBe(true);
+  expect(kept.level, 'The same saved campaign must still meet the Warden gate').toBeGreaterThanOrEqual(3);
   expect(kept.location).toBe("The Bell Warden's Pit");
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 
-  // Earn level 3 through existing vault survey XP if combat/story awards left her short.
-  // Do not lower the Warden gate.
-  for (let grind = 0; grind < 8 && (kept.level ?? 1) < 3; grind += 1) {
-    await recoverAtSafeHubViaUi(page, request, activeToken, characterId!);
-    activeToken = await apiTelegramToken(request, initData);
-    await mapTravelHandlingCombat(page, request, activeToken, characterId!, /Vault of Echoes|Krypt echa/i);
-    await submitAdventureAction(page, 'search The Vault of Echoes');
-    kept = await fetchCharacterState(request, activeToken, characterId!);
-    if (kept.in_combat) {
-      await resolveOpenCombatViaUi(page, request, activeToken, characterId!);
-      await dismissTurnMomentIfPresent(page);
-      const downed = page.getByRole('button', { name: /Revive hero|Obnovit hrdinu/i });
-      if (await downed.isVisible().catch(() => false)) await downed.click();
-      await dismissTurnMomentIfPresent(page);
-      kept = await fetchCharacterState(request, activeToken, characterId!);
-    }
-  }
-  expect(
-    kept.level,
-    'Legitimate chapter XP must reach level 3 before the Warden — do not lower the gate',
-  ).toBeGreaterThanOrEqual(3);
   expect(shortsword(kept)?.enchantment?.spell).toBe('magic weapon');
   expect(kept.quest_flags?.mc_freed_prisoner).toBe(true);
 
   await recoverAtSafeHubViaUi(page, request, activeToken, characterId!);
   activeToken = await apiTelegramToken(request, initData);
+  const beforeWardenEvents = await fetchCharacterEvents(request, activeToken, characterId!, 100);
+  const beforeWardenEventIds = new Set(beforeWardenEvents.map(event => event.id));
   activeToken = await defeatBellWardenViaUiOnly(page, request, activeToken, characterId!, initData);
   kept = await fetchCharacterState(request, activeToken, characterId!);
   expect(kept.quest_flags?.chapter_one_complete).toBe(true);
@@ -477,8 +462,63 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(shortsword(kept)?.enchantment?.spell).toBe('magic weapon');
   expect(shortsword(kept)?.attack_bonus).toBe(1);
   expect(countItem(kept.inventory, 'Echo shard')).toBe(0);
-  // Captive mercy is mechanical: free-prisoner beat promises round-1 reaction deny;
-  // chapter_one_complete proves the Warden fight finished with that state still true.
+  expect(kept.quest_flags?.vault_briefed_bandits_spent).toBe(true);
+
+  // Read the engine's persisted combat beats, not narrator prose: the ledger changed
+  // the Chorus DC, the imbued weapon landed a +1 hit, and Rogue Hide enabled Sneak Attack.
+  const afterWardenEvents = await fetchCharacterEvents(request, activeToken, characterId!, 100);
+  const wardenEvents = afterWardenEvents.filter(event => !beforeWardenEventIds.has(event.id));
+  const wardenBeats = wardenEvents.flatMap(event => {
+    const resolution = (event.resolution ?? {}) as Record<string, unknown>;
+    const beats = Array.isArray(resolution.beats) ? resolution.beats as Record<string, unknown>[] : [];
+    return beats;
+  });
+  expect(
+    wardenBeats.some(beat =>
+      beat.kind === 'attack'
+      && beat.actor === 'hero'
+      && Number(beat.item_attack_bonus) === 1
+      && Number(beat.item_damage_bonus) === 1
+      && typeof beat.attack_roll === 'object'
+      && beat.attack_roll !== null
+      && Number((beat.attack_roll as Record<string, unknown>).total) >= Number(beat.target_ac)
+      && String(beat.outcome).toLowerCase().includes('hit')),
+    'A real Warden hit must use Magic Weapon’s +1 in the engine attack roll',
+  ).toBe(true);
+  const chorusSave = wardenBeats.find(beat =>
+    beat.kind === 'saving_throw'
+    && beat.source_id === 'bell_warden_bell_chorus'
+    && Number(beat.dc) === 11);
+  expect(chorusSave, 'Bandit evidence briefed by Caldus must resolve the Warden Chorus at DC 11').toBeTruthy();
+  const chorusRoll = chorusSave?.roll as Record<string, unknown> | undefined;
+  expect(chorusRoll, 'Chorus save must carry the resolver roll').toBeTruthy();
+  expect(Number(chorusRoll!.modifier)).toBe(Number(chorusRoll!.total) - Number(chorusRoll!.natural));
+  const chorusBreakdown = Array.isArray(chorusRoll!.modifier_breakdown)
+    ? chorusRoll!.modifier_breakdown as Array<{ source?: string; value?: number }>
+    : [];
+  expect(chorusBreakdown.some(part => part.source === 'bless')).toBe(false);
+  expect(chorusBreakdown.some(part => part.source === 'ability')).toBe(true);
+  const chorusNatural = Number(chorusRoll!.natural);
+  const chorusTotal = Number(chorusRoll!.total);
+  const chorusOk = Boolean(chorusSave?.success);
+  // Combat panel and journal both render from the same beat via beatToChips.
+  await expect(journal).toContainText(new RegExp(
+    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
+    'i',
+  ));
+  expect(
+    wardenBeats.some(beat =>
+      beat.kind === 'damage'
+      && beat.source === 'sneak_attack'
+      && Number(beat.damage) > 0
+      && typeof beat.roll === 'object'
+      && beat.roll !== null
+      && String((beat.roll as Record<string, unknown>).dice).includes('d6')),
+    'Rogue Hide must resolve Sneak Attack as engine-recorded damage on a Warden hit',
+  ).toBe(true);
+  await expect(journal).toContainText(/(?:Sneak Attack|Kradmý útok): \+\d+ (?:damage|poškození)/);
+  await expect(journal).toContainText(/(?:Magic Weapon|Magická zbraň) \(\+1 (?:damage|poškození)\)/);
+
   await expect(journal).toContainText(
     /cannot use a reaction in round one|gratitude still echoes|cannot marshal a reaction|scribe you freed/i,
     { timeout: 60_000 },
@@ -525,14 +565,38 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(finished.quest_flags?.chapter_one_complete).toBe(true);
   expect(finished.quest_flags?.caldus_warden_victory_reported).toBe(true);
   expect(finished.quest_flags?.mc_freed_prisoner).toBe(true);
+  expect(finished.quest_flags?.bandit_shrine_evidence).toBe(true);
+  expect(finished.quest_flags?.mc_refused_bandit).toBe(true);
+  expect(finished.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);
   expect(finished.quest_flags?.vault_unlocked).toBe(true);
+  expect(finished.quest_flags?.vault_briefed_bandits_spent).toBe(true);
   expect(finished.quest_flags?.bell_quest_complete).toBe(true);
+  const finishedEvents = await fetchCharacterEvents(request, activeToken, characterId!, 100);
+  const persistedChorusSave = finishedEvents
+    .flatMap(event => {
+      const resolution = (event.resolution ?? {}) as Record<string, unknown>;
+      return Array.isArray(resolution.beats) ? resolution.beats as Record<string, unknown>[] : [];
+    })
+    .find(beat => beat.kind === 'saving_throw' && beat.source_id === 'bell_warden_bell_chorus');
+  const persistedChorusRoll = persistedChorusSave?.roll as Record<string, unknown> | undefined;
+  expect(persistedChorusRoll, 'Reloaded chorus save must keep the resolver roll').toBeTruthy();
+  expect(Number(persistedChorusRoll!.modifier)).toBe(
+    Number(persistedChorusRoll!.total) - Number(persistedChorusRoll!.natural),
+  );
+  expect(Number(persistedChorusRoll!.natural)).toBe(chorusNatural);
+  expect(Number(persistedChorusRoll!.total)).toBe(chorusTotal);
+  expect(Number(persistedChorusRoll!.modifier)).toBe(Number(chorusRoll!.modifier));
+  await expect(journal).toContainText(new RegExp(
+    `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11)`,
+    'i',
+  ));
   expect(finished.hp).toBe(beforeHp);
   expect(finished.level).toBe(beforeLevel);
   expect(countItem(finished.inventory, 'Green shard')).toBe(0);
   expect(countItem(finished.inventory, 'spark residue')).toBe(0);
   expect(countItem(finished.inventory, 'Echo shard')).toBe(0);
   expect(shortsword(finished)?.enchantment?.spell).toBe('magic weapon');
+  expect(shortsword(finished)?.enchantment?.damage_bonus).toBe(1);
   expect(shortsword(finished)?.attack_bonus).toBe(1);
   expect(shortsword(finished)?.equipped).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);

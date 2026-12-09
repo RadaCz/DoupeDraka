@@ -434,6 +434,10 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Krátký odpočinek: obnovíš $1 životů. Životy: $2/$3.',
   ],
   [
+    /^Hit die: 1d(\d+) \+ Constitution\.?$/i,
+    'Kostka životů: 1k$1 + Odolnost.',
+  ],
+  [
     /^You cannot rest while a fight is still raging\.?$/i,
     'Dokud zuří boj, nemůžeš odpočívat.',
   ],
@@ -465,6 +469,16 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/Constitution check: (\d+) vs DC (\d+) [-—] (success|failure)\.?/i, 'Test výdrže: $1 proti ST $2 — $3.'],
   [/Saving throw — (\w+)\. DC (\d+)/i, 'Záchranný hod — $1. ST $2.'],
   [/(.+) saving throw — (\w+)\. DC (\d+)/i, '$1 — záchranný hod na $2. ST $3.'],
+  [
+    /Roll (\d+)(?:\/(\d+) \((advantage|disadvantage)\))? ([+\-]?\d+) total save modifier = (\d+) — (success|failure)/i,
+    (natural, second, mode, modifier, total, outcome) => {
+      const dice = second
+        ? `${natural}/${second} (${mode === 'advantage' ? 'výhoda' : 'nevýhoda'})`
+        : natural;
+      const verdict = outcome === 'success' ? 'úspěch' : 'neúspěch';
+      return `Hod ${dice} ${modifier} celkový bonus záchrany = ${total} — ${verdict}`;
+    },
+  ],
   [/Roll (\d+) \+ (-?\d+) save = (\d+) — (success|failure)/i, 'Hod $1 + $2 = $3 — $4.'],
   [/You are paralyzed \(incapacitated\)\./i, 'Jsi paralyzovaný (neschopný jednat).'],
   [/The target loses focus — disadvantage on its next attack roll\./i,

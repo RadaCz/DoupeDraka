@@ -2,8 +2,9 @@ import type { TurnResolution } from '../types';
 import { useI18n } from '../i18n';
 import { localizeMechanicsLine, presentEngineEventLine } from '../i18n/gameDisplay';
 import { presentNarrationProse } from '../i18n/narrationPresent';
+import { beatToChips } from '../combat/combatResolution';
 
-const MECHANIC_LINE = /^(Attack roll:|Attack with\b|.*\bdamage\b|Saving throw:|Exploration roll:|Intelligence check:|Wisdom check:|Strength check:|Dexterity check:|Constitution check:|Charisma check:|.* vs (DC|AC) \d+)/i;
+const MECHANIC_LINE = /^(Attack roll:|Attack with\b|.*\bdamage\b|Saving throw[:—-]|Roll \d+(?:\/\d+)?(?: \([^)]+\))? [+\-]?\d+.*(?:total save modifier|=).*|Automatic failure —|Exploration roll:|Intelligence check:|Wisdom check:|Strength check:|Dexterity check:|Constitution check:|Charisma check:|.* vs (DC|AC) \d+)/i;
 const QUEST_LINE = /\b(quest|shrine bell|return the bell|caldus|nib|vault of echoes|bell warden|echo shard|úkol|zvon|chrámový zvon|nibovo|krypta|strážce zvonu)\b/i;
 const STATE_LINE = /\b(your hp:|hp:|gold|inventory|level up!|xp|recover \d+ hp|ready your|you ready your|spell slot)\b/i;
 const DISCOVERY_LINE = /^New discovery:/i;
@@ -188,6 +189,7 @@ export function blocksFromResolution(
     if (
       kind === 'attack'
       || kind === 'damage'
+      || kind === 'healing'
       || kind === 'spell_damage'
       || kind === 'saving_throw'
       || kind === 'check'
@@ -195,12 +197,32 @@ export function blocksFromResolution(
       const parts: string[] = [];
       if (message) parts.push(message);
       else {
+        if (kind === 'damage' || kind === 'healing') {
+          const chipId = kind === 'damage' ? 'bonus-damage' : 'healing';
+          const effectLabel = beatToChips(beat, locale).find(chip => chip.id === chipId)?.label;
+          if (effectLabel) parts.push(effectLabel);
+        }
         if (kind === 'attack' && beat.attack_roll) {
           parts.push(attackRollLine(beat, locale));
         }
+        if (kind === 'attack') {
+          const effectChips = beatToChips(beat, locale).filter(chip =>
+            chip.id === 'attack-dmg'
+            || chip.id === 'attack-dueling'
+            || chip.id === 'attack-item-dmg'
+          );
+          parts.push(...effectChips.map(chip => chip.label));
+        }
+        if (kind === 'saving_throw') {
+          const save = beatToChips(beat, locale).find(chip => chip.id === 'save');
+          if (save) parts.push(save.label);
+        }
         if (beat.outcome) parts.push(String(beat.outcome));
         const dmg = typeof beat.damage === 'number' ? beat.damage : beat.damage_rolled;
-        if ((kind === 'damage' || kind === 'spell_damage') && dmg != null) {
+        if (kind === 'spell_damage' && beat.subtype === 'saving_throw') {
+          const save = beatToChips(beat, locale).find(chip => chip.id === 'spell-save');
+          if (save) parts.push(save.label);
+        } else if (kind === 'spell_damage' && dmg != null) {
           parts.push(`Damage: ${dmg}`);
         }
       }

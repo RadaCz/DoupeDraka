@@ -15,6 +15,7 @@ from app.engine.equipment import (
     GREEN_SHARD_LABEL,
     INVENTORY_GEAR,
     item_attack_bonus,
+    item_damage_bonus,
     set_equipped_weapon,
     sync_item_instances,
 )
@@ -434,8 +435,10 @@ def test_first_shadow_spark_and_one_green_imbue_the_worn_sword():
     sword = next(entry for entry in hero.item_instances if entry.get("name") == "shortsword")
     assert sword["enchantment"]["spell"] == "magic weapon"
     assert sword["enchantment"]["attack_bonus"] == 1
+    assert sword["enchantment"]["damage_bonus"] == 1
     assert not sword.get("crafted_from_green")
     assert item_attack_bonus(hero) == 1
+    assert item_damage_bonus(hero) == 1
 
     from app.engine.class_features import mark_player_turn_start
     from app.engine.combat_positioning import ensure_encounter_distance
@@ -455,5 +458,7 @@ def test_first_shadow_spark_and_one_green_imbue_the_worn_sword():
     assert attack_beats
     roll = attack_beats[0]["attack_roll"]
     assert attack_beats[0]["item_attack_bonus"] == 1
+    if attack_beats[0]["outcome"] == "hit":
+        assert attack_beats[0]["item_damage_bonus"] == 1
     assert roll["modifier"] > attack_beats[0]["item_attack_bonus"]
     assert any(f"(d20 +{roll['modifier']})" in line for line in swung.events)

@@ -49,6 +49,7 @@ GREEN_CRAFT_LOOT: tuple[str, ...] = (
 _MAGIC_WEAPON = {
     "spell": "magic weapon",
     "attack_bonus": 1,
+    "damage_bonus": 1,
     "damage_dice": "",
     "damage_type": "",
 }
@@ -407,6 +408,7 @@ def _imbue_carried_weapon(
     entry["enchantment"] = {
         "spell": str(payload["spell"]),
         "attack_bonus": int(payload["attack_bonus"]),
+        "damage_bonus": int(payload.get("damage_bonus") or 0),
         "damage_dice": str(payload["damage_dice"]),
         "damage_type": str(payload["damage_type"]),
     }
@@ -532,6 +534,7 @@ def imbue_crafted_gear(
     entry["enchantment"] = {
         "spell": str(payload["spell"]),
         "attack_bonus": int(payload["attack_bonus"]),
+        "damage_bonus": int(payload.get("damage_bonus") or 0),
         "damage_dice": str(payload["damage_dice"]),
         "damage_type": str(payload["damage_type"]),
     }

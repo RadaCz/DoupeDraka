@@ -360,6 +360,24 @@ def item_attack_bonus(character: CharacterState) -> int:
     return 0
 
 
+def item_damage_bonus(character: CharacterState) -> int:
+    """Flat damage bonus explicitly granted by the equipped weapon's enchantment."""
+    for entry in character.item_instances:
+        if _equipped_slot(entry) != "weapon":
+            continue
+        enchantment = entry.get("enchantment")
+        if isinstance(enchantment, dict):
+            recorded = enchantment.get("damage_bonus")
+            if recorded is not None:
+                return int(recorded or 0)
+            # Existing campaign saves predate the explicit field; their Magic Weapon
+            # enchantment already carries the matching +1 attack bonus.
+            if str(enchantment.get("spell") or "").casefold() == "magic weapon":
+                return int(enchantment.get("attack_bonus") or 1)
+            return 0
+    return 0
+
+
 def equipped_weapon(character: CharacterState) -> WeaponDefinition:
     for entry in character.item_instances:
         if _equipped_slot(entry) == "weapon" and entry.get("definition_id") in WEAPONS:
@@ -446,10 +464,19 @@ def row_extras_from_instances(instances: list[dict]) -> dict[str, list[dict]]:
             continue
         extra: dict = {}
         ench = entry.get("enchantment")
-        if isinstance(ench, dict) and (ench.get("spell") or ench.get("attack_bonus") or ench.get("damage_dice")):
+        if isinstance(ench, dict) and (
+            ench.get("spell") or ench.get("attack_bonus") or ench.get("damage_bonus") or ench.get("damage_dice")
+        ):
+            spell = str(ench.get("spell") or "")
+            legacy_magic_weapon_bonus = (
+                int(ench.get("attack_bonus") or 1)
+                if spell.casefold() == "magic weapon" and ench.get("damage_bonus") is None
+                else 0
+            )
             extra["enchantment"] = {
-                "spell": str(ench.get("spell") or ""),
+                "spell": spell,
                 "attack_bonus": int(ench.get("attack_bonus") or 0),
+                "damage_bonus": int(ench.get("damage_bonus") or legacy_magic_weapon_bonus),
                 "damage_dice": str(ench.get("damage_dice") or ""),
                 "damage_type": str(ench.get("damage_type") or ""),
             }

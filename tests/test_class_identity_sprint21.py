@@ -3,7 +3,7 @@
 import random
 
 from app.engine.equipment import compute_armor_class, refresh_armor_class, set_equipped_weapon
-from app.engine.models import MonsterState
+from app.engine.models import MonsterState, TurnResult
 from app.engine.service import GameEngine
 
 
@@ -99,19 +99,25 @@ def test_second_wind_heals_once_per_rest_cycle():
     fighter.hp = 5
     fighter.second_wind_available = True
     begin(fighter)
-    ok, events, facts = __import__(
-        "app.engine.class_features", fromlist=["use_second_wind"]
-    ).use_second_wind(game, fighter)
-    assert ok and facts["healing"] > 0
+    result, _ = game.resolve_action(fighter, "second wind", None)
+    assert result.state_changed
+    assert result.class_facts["kind"] == "second_wind"
     assert fighter.second_wind_available is False
-    ok2, _, _ = __import__(
-        "app.engine.class_features", fromlist=["use_second_wind"]
-    ).use_second_wind(game, fighter)
-    assert not ok2
+    healing = next(beat for beat in result.resolution["beats"] if beat["kind"] == "healing")
+    assert healing["source"] == "second_wind"
+    assert healing["healing"] == result.class_facts["healing"]
+    assert healing["roll"]["dice"] == "1d10"
+    assert healing["resource_id"] == "second_wind"
+    assert healing["resource_available_after"] is False
+
+    rejected, _ = game.resolve_action(fighter, "second wind", None)
+    assert not rejected.state_changed
+    assert rejected.action_rejected
     from app.engine.class_features import on_short_rest_class_features
 
-    on_short_rest_class_features(fighter)
+    restore_events = on_short_rest_class_features(fighter)
     assert fighter.second_wind_available is True
+    assert any("available again" in event for event in restore_events)
 
 
 def test_rogue_expertise_doubles_proficiency_on_skill():
@@ -139,6 +145,66 @@ def test_sneak_attack_requires_advantage():
     _, facts2 = game.attack(rogue, monster)
     assert "sneak_attack" in facts2
     assert monster.hp < hp_before
+
+
+def test_magic_weapon_attack_bonus_changes_miss_to_hit_and_sneak_records_damage():
+    def resolve_hit(*, imbued: bool):
+        game = GameEngine(random.Random(9))
+        game.rng.randint = lambda low, high: 9 if high == 20 else high
+        rogue = game.create_character(
+            1,
+            "Test Rogue",
+            "human",
+            "rogue",
+            {"strength": 10, "dexterity": 16, "constitution": 12, "intelligence": 10, "wisdom": 10, "charisma": 10},
+        )
+        set_equipped_weapon(rogue, "shortsword")
+        if imbued:
+            weapon = next(item for item in rogue.item_instances if item.get("definition_id") == "shortsword")
+            weapon["enchantment"] = {
+                "spell": "magic weapon",
+                "attack_bonus": 1,
+                "damage_dice": "",
+                "damage_type": "",
+            }
+            weapon["attack_bonus"] = 1
+        begin(rogue)
+        rogue.combat_flags.update({"hidden": True, "attack_advantage": True})
+        warden = MonsterState(
+            name="Bell Warden",
+            hp=100,
+            max_hp=100,
+            armor_class=15,
+            template_key="bell_warden",
+        )
+        game._begin_turn_resolution()
+        events, facts = game.attack(rogue, warden)
+        result = game._finalize_turn_result(
+            TurnResult("attack Bell Warden", events, True, class_facts=facts),
+            character=rogue,
+            monster=warden,
+        )
+        return result.resolution["beats"], warden.hp
+
+    mundane_beats, mundane_hp = resolve_hit(imbued=False)
+    magic_beats, magic_hp = resolve_hit(imbued=True)
+    mundane_attack = next(beat for beat in mundane_beats if beat.get("kind") == "attack")
+    magic_attack = next(beat for beat in magic_beats if beat.get("kind") == "attack")
+    sneak = next(
+        beat for beat in magic_beats
+        if beat.get("kind") == "damage" and beat.get("source") == "sneak_attack"
+    )
+
+    assert mundane_attack["outcome"] == "miss"
+    assert magic_attack["outcome"] == "hit"
+    assert magic_attack["item_attack_bonus"] == 1
+    assert magic_attack["item_damage_bonus"] == 1
+    assert magic_attack["attack_roll"]["total"] == mundane_attack["attack_roll"]["total"] + 1
+    assert mundane_hp == 100
+    assert magic_hp == 84
+    assert sneak["damage"] == 6
+    assert sneak["roll"]["dice"] == "1d6"
+    assert sneak["enemy"]["hp_current"] == 84
 
 
 def test_cleric_life_domain_and_disciple_of_life_on_cure_wounds():

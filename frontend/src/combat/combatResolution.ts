@@ -80,6 +80,95 @@ function spellDamageDetail(beat: TurnResolutionBeat, damage: number, locale: Loc
   return `${what} (${rolled} → ${damage})`;
 }
 
+const DAMAGE_TYPE_CS: Record<string, string> = {
+  acid: 'kyselina',
+  bludgeoning: 'drtivé',
+  cold: 'chlad',
+  fire: 'oheň',
+  force: 'síla',
+  lightning: 'blesk',
+  necrotic: 'nekrotické',
+  piercing: 'bodné',
+  poison: 'jed',
+  psychic: 'psychické',
+  radiant: 'zářivé',
+  slashing: 'sečné',
+  thunder: 'hrom',
+};
+
+function damageTypeLabel(value: unknown, locale: Locale): string {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  const key = value.trim().toLowerCase();
+  if (locale === 'cs') return DAMAGE_TYPE_CS[key] ?? key;
+  return key.charAt(0).toUpperCase() + key.slice(1);
+}
+
+function displayEffectSpell(value: string, locale: Locale): string {
+  const cleaned = value.trim();
+  const canonical = cleaned.toLowerCase() === 'magic weapon' ? 'Magic Weapon' : cleaned;
+  return displaySpell(canonical, locale);
+}
+
+function effectSourceLabel(beat: TurnResolutionBeat, locale: Locale): string {
+  const source = typeof beat.source === 'string' ? beat.source : '';
+  const spell = typeof beat.spell_name === 'string' ? beat.spell_name.trim() : '';
+  if (source === 'sneak_attack') return locale === 'cs' ? 'Kradmý útok' : 'Sneak Attack';
+  if (source === 'second_wind') return locale === 'cs' ? 'Druhý dech' : 'Second Wind';
+  if (source === 'weapon_enchantment' && spell) return displayEffectSpell(spell, locale);
+  const localized = locale === 'cs' && typeof beat.source_label_cs === 'string'
+    ? beat.source_label_cs.trim()
+    : '';
+  const plain = typeof beat.source_label === 'string' ? beat.source_label.trim() : '';
+  return localized || plain || (locale === 'cs' ? 'Bonusový účinek' : 'Bonus effect');
+}
+
+function rollFormula(beat: TurnResolutionBeat): string {
+  const dice = typeof beat.roll?.dice === 'string' ? beat.roll.dice.trim() : '';
+  if (!dice) return '';
+  const modifier = beat.roll?.modifier ?? 0;
+  return modifier > 0 ? `${dice}+${modifier}` : modifier < 0 ? `${dice}${modifier}` : dice;
+}
+
+function savingThrowDetail(beat: TurnResolutionBeat, locale: Locale): string {
+  const roll = beat.roll;
+  if (roll?.automatic_failure || beat.automatic_failure === true) {
+    return locale === 'cs' ? 'automatické selhání' : 'automatic failure';
+  }
+  if (!roll) return '';
+  const natural = roll?.natural;
+  const total = roll?.total;
+  if (natural == null || total == null) return '';
+
+  const mode = roll.second_d20 != null
+    ? (roll.advantage
+      ? (locale === 'cs' ? ` (druhý ${roll.second_d20}; výhoda)` : ` (other ${roll.second_d20}; advantage)`)
+      : roll.disadvantage
+        ? (locale === 'cs' ? ` (druhý ${roll.second_d20}; nevýhoda)` : ` (other ${roll.second_d20}; disadvantage)`)
+        : (locale === 'cs' ? ` (druhý ${roll.second_d20})` : ` (other ${roll.second_d20})`))
+    : '';
+  const ability = displayAbilityAbbrev(String(beat.ability ?? ''), locale);
+  const parts = (roll.modifier_breakdown ?? [])
+    .filter(part => part.source === 'ability' || part.value !== 0)
+    .map(part => {
+      const signed = part.value >= 0 ? `+${part.value}` : String(part.value);
+      const source = part.source === 'ability'
+        ? ability
+        : part.source === 'proficiency'
+          ? (locale === 'cs' ? 'zdatnost' : 'proficiency')
+          : part.source === 'bless'
+            ? (locale === 'cs' ? 'Požehnání' : 'Bless')
+            : part.source === 'monster_save'
+              ? (locale === 'cs' ? 'bonus záchrany' : 'save bonus')
+              : part.source;
+      return `${signed} ${source}`;
+    });
+  if (parts.length === 0) {
+    const modifier = roll.modifier >= 0 ? `+${roll.modifier}` : String(roll.modifier);
+    parts.push(modifier);
+  }
+  return `${natural}${mode} ${parts.join(' ')} = ${total}`;
+}
+
 function shieldCastChip(beat: TurnResolutionBeat, locale: Locale): ResolutionChip {
   if (locale !== 'cs') {
     const ac = beat.ac;
@@ -179,6 +268,19 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         tone: 'hit',
       });
     }
+    const itemDamage = typeof beat.item_damage_bonus === 'number' ? beat.item_damage_bonus : 0;
+    if (itemDamage > 0 && beat.actor !== 'enemy') {
+      const source = typeof beat.item_damage_name === 'string' && beat.item_damage_name.trim()
+        ? displayEffectSpell(beat.item_damage_name, locale)
+        : (locale === 'cs' ? 'Zbraň' : 'Weapon');
+      chips.push({
+        id: `${kind}-item-dmg`,
+        label: locale === 'cs'
+          ? `${source} (+${itemDamage} poškození)`
+          : `${source} (+${itemDamage} damage)`,
+        tone: 'hit',
+      });
+    }
     const enemy = beat.enemy;
     if (enemy?.name) {
       const foe = displayCreature(enemy.name, locale);
@@ -188,6 +290,38 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     const hero = beat.hero;
     if (hero) {
       const chip = hpChip('hero-hp', locale === 'cs' ? 'Hrdina' : 'Hero', hero.hp_current, hero.hp_max, locale);
+      if (chip) chips.push(chip);
+    }
+    return chips;
+  }
+
+  if (kind === 'damage') {
+    const applied = typeof beat.damage === 'number' ? beat.damage : undefined;
+    const rolled = typeof beat.damage_rolled === 'number' ? beat.damage_rolled : undefined;
+    const amount = applied ?? rolled;
+    if (amount != null) {
+      const source = effectSourceLabel(beat, locale);
+      const formula = rollFormula(beat);
+      const type = damageTypeLabel(beat.damage_type, locale);
+      const amountLabel = applied === 0
+        ? (locale === 'cs' ? 'bez poškození' : 'no damage applied')
+        : locale === 'cs'
+          ? `+${amount} poškození${type ? ` (${type})` : ''}`
+          : `+${amount}${type ? ` ${type}` : ''} damage`;
+      const rollNote = formula ? ` (${formula})` : '';
+      const varianceNote = applied != null && rolled != null && applied !== rolled
+        ? (locale === 'cs' ? ` (hod ${rolled} → ${applied})` : ` (rolled ${rolled} → ${applied})`)
+        : '';
+      chips.push({
+        id: 'bonus-damage',
+        label: `${source}: ${amountLabel}${rollNote}${varianceNote}`,
+        tone: applied === 0 ? 'neutral' : 'hit',
+      });
+    }
+    const enemy = beat.enemy;
+    if (enemy?.name) {
+      const foe = displayCreature(enemy.name, locale);
+      const chip = hpChip('enemy-hp', foe, enemy.hp_current, enemy.hp_max, locale);
       if (chip) chips.push(chip);
     }
     return chips;
@@ -229,6 +363,21 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
     }
     const amount = typeof beat.healing === 'number' ? beat.healing : null;
     if (amount != null) {
+      if (beat.source === 'second_wind') {
+        const formula = rollFormula(beat);
+        const resourceState = beat.resource_available_after === false
+          ? (locale === 'cs' ? ' · vyčerpáno' : ' · spent')
+          : '';
+        const detail = formula ? ` (${formula})` : '';
+        chips.push({
+          id: 'healing',
+          label: locale === 'cs'
+            ? `Druhý dech: +${amount} ŽP${detail}${resourceState}`
+            : `Second Wind: +${amount} HP${detail}${resourceState}`,
+          tone: 'heal',
+        });
+        return chips;
+      }
       chips.push({
         id: 'healing',
         label: spell
@@ -252,8 +401,8 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       chips.push({
         id: 'save',
         label: locale === 'cs'
-          ? `Záchranný hod ${ability}: ${total} vs OČ ${dc} — ${verdict}`
-          : `${ability} save ${total} vs DC ${dc} — ${verdict}`,
+          ? `Záchranný hod ${ability}: ${savingThrowDetail(beat, locale) || total} vs OČ ${dc} — ${verdict}`
+          : `${ability} save: ${savingThrowDetail(beat, locale) || total} vs DC ${dc} — ${verdict}`,
         tone: ok ? 'hit' : 'miss',
       });
     }
@@ -348,11 +497,12 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
       });
     } else if (beat.subtype === 'saving_throw') {
       const ok = beat.success;
+      const saveDetail = savingThrowDetail(beat, locale);
       chips.push({
         id: 'spell-save',
         label: locale === 'cs'
-          ? `${spell}: záchrana ${ok ? 'úspěšná' : 'neúspěšná'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}`
-          : `${spell}: save ${ok ? 'success' : 'fail'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}`,
+          ? `${spell}: záchrana ${ok ? 'úspěšná' : 'neúspěšná'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}${saveDetail ? ` (${saveDetail} vs OČ ${beat.dc})` : ''}`
+          : `${spell}: save ${ok ? 'success' : 'fail'}${dmg != null ? `, ${spellDamageDetail(beat, dmg, locale)}` : ''}${saveDetail ? ` (${saveDetail} vs DC ${beat.dc})` : ''}`,
         tone: ok ? 'neutral' : 'hit',
       });
     }

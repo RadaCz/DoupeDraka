@@ -53,7 +53,7 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 - Stabilní základ: `main` (žádný agentní commit ani force-push na `main`).
 - Vývojová větev: `agent/nightly-development` only.
-- Po každém souvislém řezu na `agent/nightly-development` hned další řez. Na CI mezi řezy nečekej, mezi řezy se neptej a relaci neukončuj. Červené CI pozastaví jen ten řez (oprava, max 2), ne celou linii. Konec jen když je Chapter One handoff hotový, nebo blocker nejde obejít. Owner dává nápady; agent třídí. Scéna → wiring → jeden test. Hratelná kapitola je jediná linie. Žádný denní cron.
+- Po každém souvislém řezu na `agent/nightly-development` hned další řez. Na CI mezi řezy nečekej, mezi řezy se neptej a relaci neukončuj. Červené CI pozastaví jen ten řez (oprava, max 2), ne celou linii. Konec jen když je Chapter One handoff hotový, nebo blocker nejde obejít. Owner dává nápady; agent třídí. Scéna → wiring → jeden test. Žádný denní cron.
 - Jen **jeden** aktivní agentní běh; ignoruj starší CI, `main` a cizí workflow.
 - **Single-writer limit:** Only one worker may edit or commit on branch `agent/nightly-development` at a time. Any other agent must stop and report rather than touch the same files. No agent may start a new parallel stream without the owner explicitly asking. Section: `docs/NIGHTLY_DEVELOPMENT_STATE.md` § Single-writer limit.
 - Neopakuj stejnou práci na SHA, které už je ověřeně zelené.
@@ -67,6 +67,8 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 
 ### Product line — Complete Player Experience
 
+The persistent Roll&Die campaign is the product line. Chapter One is the current primary delivery. Shared engine foundations may progress alongside it when justified by concrete Chapter One player value or demonstrated campaign-wide reuse, using existing architecture. Do not expand story locations or implement Chapter Two content before the current Chapter One delivery is complete.
+
 Follow [`design/GDD.md`](design/GDD.md) **Complete Player Experience** mode. Progress = a finished player stage with real consequences and a UI-through-engine proof — not another Caldus sentence, pack button, or catalog spell. The live stage is whatever [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) names (Phase 1 A–C closed; Phase 2 Class Identity shipped; Phase 3A Open Intent accepted; **alternate Chapter One playthrough accepted** — next cuts deepen replay/adventure on the existing chapter, not new rooms or Market Phase 3B as the lead). Human playtest runs in parallel and does **not** block coding. Do not revive Bandit-echo / four-class spell-catalog / Nib / “next NPC sword glance” as the lead.
 
 **Every stage states five gates before work:** (1) player value, (2) integration of existing systems, (3) mechanical consequences in world state, (4) proof via full Mini App path + engine + persistence (primary journey must not API-seed story/inventory/flags), (5) quality — interesting decision vs checkbox.
@@ -79,7 +81,6 @@ Standing locks that stay here:
 
 - Owner gives ideas. The agent triages. Do not ask permission between slices.
 - Scene, then wiring, then one test — inside the active CPE stage.
-- The playable chapter is the only product line (finish a real alternate Ch1 playthrough before new rooms or Open Intent expansion).
 - Do not stop-wait-repeat on CI. After a coherent slice, start the next. A red CI pauses only that slice (max two repairs).
 - No new locations, further Open Intent room modules, GEN-1, second engine, chapter/consequence/E2E framework, or combat rewrite. Do not lower the vault or Bell Warden gates.
 - WebView and Railway SHA are the human invite gate. They do not block the next slice. Human playtest remains required before calling the product foundation done; it runs in parallel and does **not** block alternate-path coding.

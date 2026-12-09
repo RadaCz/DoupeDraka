@@ -192,6 +192,35 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
       afterBossJournal,
       'Second Wind must restore HP through the engine on this playthrough',
     ).toMatch(/Second Wind restores \d+ HP/);
+    await expect(
+      page.locator('.journal-mechanic').filter({
+        hasText: /(?:Second Wind: \+\d+ HP.*spent|Druhý dech: \+\d+ ŽP.*vyčerpáno)/,
+      }),
+    ).toHaveCount(1);
+
+    // The Fighter path must use the same persisted resolution stream as Rogue
+    // damage and the Warden save: source, actual healing, roll, resource state,
+    // and the HP snapshot must agree with the engine result the player saw.
+    const afterBossEvents = await fetchCharacterEvents(request, token, characterId!, 160);
+    const secondWindEntry = afterBossEvents
+      .flatMap((event) => {
+        const beats = event.resolution?.beats;
+        return Array.isArray(beats)
+          ? beats
+              .filter((beat): beat is Record<string, unknown> => typeof beat === 'object' && beat !== null)
+              .map((beat) => ({ event, beat }))
+          : [];
+      })
+      .find(({ beat }) => beat.kind === 'healing' && beat.source === 'second_wind');
+    expect(secondWindEntry, 'Second Wind must be a persisted shared healing beat').toBeDefined();
+    const secondWindBeat = secondWindEntry!.beat;
+    expect(secondWindBeat.healing).toBeGreaterThan(0);
+    expect(secondWindBeat.roll).toMatchObject({ dice: '1d10' });
+    expect(secondWindBeat.resource_id).toBe('second_wind');
+    expect(secondWindBeat.resource_available_after).toBe(false);
+    expect((secondWindBeat.hero as Record<string, unknown>)?.hp_current).toBeGreaterThan(0);
+    expect(secondWindEntry!.event.result).toContain(`Second Wind restores ${secondWindBeat.healing} HP`);
+
     expect(
       afterBossJournal,
       'Action Surge must fire as an extra action in a real combat',
@@ -204,6 +233,7 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
       'Action Surge must resolve in a real combat on this playthrough',
     ).toBeTruthy();
 
+    const beforeReloadState = await fetchCharacterState(request, token, characterId!);
     await reloadAndAssertChapterComplete(page, request, initData, characterId!);
     phase('reload');
 
@@ -214,6 +244,7 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     expect(kept.character_class).toBe('fighter');
     expect(kept.name).toBe(FIGHTER_NAME);
     expect(kept.level).toBeGreaterThanOrEqual(3);
+    expect(kept.second_wind_available).toBe(beforeReloadState.second_wind_available);
     const keptHp = kept.hp ?? 0;
     const keptMax = kept.max_hp ?? keptHp;
     expect(keptHp).toBeGreaterThan(0);
@@ -221,6 +252,10 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     const keptInv = (kept.inventory ?? []).map((item) => String(item).toLowerCase());
     expect(keptInv.some((item) => item.includes('shortsword'))).toBeTruthy();
     expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
+    const eventsAfterReload = await fetchCharacterEvents(request, token, characterId!, 160);
+    const keptSecondWindEvent = eventsAfterReload.find((event) => event.id === secondWindEntry!.event.id);
+    expect(keptSecondWindEvent, 'Reload must preserve the engine event that spent Second Wind').toBeDefined();
+    expect(keptSecondWindEvent!.resolution?.beats).toContainEqual(secondWindBeat);
 
     const order = Object.keys(marks);
     const timings = order.map((key, index) => {
