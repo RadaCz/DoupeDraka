@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates + Czech labels. **Corridor/Vault/Crypt/River remember chapter state on return.** Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `a05f03a` — Ch1 SRD four-holes contract tests. Sanctuary still unstaged. |
+| **Branch tip** | `63e479f` — Czech travel journal place names. Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
 | **Last verified green** | Docs tip `7d9b060` after CI repair `0c7bebb` (Czech save-chip). Exact-SHA CI for tip pending GH auth in this session. Prior green `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). |
-| **Local CPE evidence** | Save→journal on `a014c09`/`0c7bebb`. Scenic plates + Czech chips. Atmosphere return memory. SRD Ch1 holes locked in `tests/test_srd_ch1_four_holes.py` (13). Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Local CPE evidence** | Save→journal; scenic plates + Czech chips; return atmosphere; SRD Ch1 holes (13); Czech `You travel to …` peeks. Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
 | **Next product gate** | Exact-SHA CI green for tip; continue deepen replay/adventure on existing Chapter One (no new rooms; owner commissions next painted plate). Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
