@@ -6,16 +6,16 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. **Scene-first: all 9 Ch1 locations have scenic plate or WebP proof** (Cellar WebP; others scenic SVG + Czech). Return atmosphere memory. Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. **Wizard Mage Armor live on Warden** (this tip). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `fc1deba` — Czech pit return atmosphere peeks. Sanctuary still unstaged. |
+| **Branch tip** | Wizard Mage Armor still active through Bell Warden + reload (this commit). Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
-| **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | Docs tip `7d9b060` after CI repair `0c7bebb` (Czech save-chip). Exact-SHA CI for tip pending GH auth in this session. Prior green `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). |
-| **Local CPE evidence** | Save→journal; scenic visual slice covers all 9 Ch1 locations (cellar WebP + corridor/shrine/market/bandit/vault/crypt/river/pit scenic); return atmosphere; SRD Ch1 holes (13); Czech travel + Strength Drain. Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI green for tip; deepen replay/adventure on existing Chapter One (no new rooms; owner commissions next painted plate). Human playtest parallel. |
+| **`main`** | `a208f9a` scene-first merge. No further agent merge unless owner asks. No Railway deploy from this line. |
+| **Last verified green** | Tip `b86c05b` — [CI #598](https://github.com/RadaCz/DoupeDraka/actions/runs/48367706654) success. Prior Bless tip `32b4737` — [CI #597](https://github.com/RadaCz/DoupeDraka/actions/runs/48366953524) success. |
+| **Local CPE evidence** | MW +1 on Warden; Cleric Bless→Chorus (local e2e); Wizard Mage Armor AC on Warden + reload (local e2e). Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Optional Echo-shard advantage beat visibility; painted plate when owner commissions. **Ch1 coding DoD largely closed** — WebView/Railway remain invite/release gates. Human playtest parallel. |
 | **Alembic** | `v006` |
-| **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
+| **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 
 ## Single-writer limit
 
@@ -44,6 +44,10 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 **Integrated Rogue/Fighter local run (2026-12-08, dirty worktree based on `6d5cdc0`):** the updated primary Rogue run passes through Chapter One completion and reload with natural progression, ledger-caused DC 11 Chorus, +1 Magic Weapon attack and damage on a Warden hit, and engine-recorded Sneak Attack visible in the journal. The Fighter run independently passes with persisted Second Wind roll/healing/resource state and Dueling/Action Surge. Local test reports are not CI artifacts; acceptance remains limited to automated Chromium paths.
 
 **Authoritative saving throw → journal (local Mini App, pending exact-SHA CI):** resolver `modifier` + `modifier_breakdown` flow through `beat_saving_throw` into combat chips and journal (shared `beatToChips`). Warden Chorus on the primary Rogue path asserts DC 11, no Bless source, journal natural/total match, and reload persistence. Unit coverage: Bless+advantage, disadvantage, no-Bless, and single-beat dedupe when `save_facts` repeats a captured save.
+
+**Cleric Bless on Warden (`32b4737`, CI #597 green):** Life Domain Bless concentration is cast (and re-cast if dropped) during the Bell Warden fight via the shared combat UI resolver; `cleric-channel-finish.spec.ts` asserts the Bless cast line and `bless` in the Bell Chorus `modifier_breakdown`. House note: Magic Weapon craft imbue remains a house craft route; Bless itself is SRD-shaped concentration.
+
+**Wizard Mage Armor on Warden (`b86c05b`, CI #598 green):** Abjuration Mage Armor stays live through the Bell Warden fight and reload; `wizard-cantrip-finish.spec.ts` asserts AC/effect persistence on the Vertical Finish path. Sanctuary remains unstaged.
 
 World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
 

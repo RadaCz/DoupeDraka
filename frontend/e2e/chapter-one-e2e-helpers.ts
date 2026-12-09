@@ -154,6 +154,12 @@ export type CharacterSnapshot = {
   mage_armor_active?: boolean;
   abilities?: Record<string, number>;
   ability_drain?: Record<string, number>;
+  /** Present when the character payload includes the live ScenePackage. */
+  scene_package?: {
+    description_facts?: string[];
+    objects?: Array<{ object_id?: string; label?: string }>;
+    ui_suggestions?: Array<{ interaction_id?: string; label?: string }>;
+  } | null;
 };
 
 /**

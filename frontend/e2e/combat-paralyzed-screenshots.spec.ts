@@ -19,6 +19,9 @@ const SCREENSHOT_DIR = join(REPO_ROOT, 'docs/pr-screenshots/combat-paralyzed');
 
 const CONTINUE_BTN = /^Continue$|^Pokračovat$/i;
 const COMBAT_ACTIONS = /combat actions|bojové akce/i;
+/** Engine paralyzed-turn status — assert both locales (fixture prefers CS). */
+const PARALYZED_STATUS =
+  /Tento tah nemůžeš jednat|You are paralyzed this turn and cannot act/i;
 
 test.describe.configure({ mode: 'serial' });
 
@@ -50,14 +53,9 @@ for (const width of WIDTHS) {
     test.setTimeout(120_000);
     mkdirSync(SCREENSHOT_DIR, { recursive: true });
     const telegramId = E2E_TELEGRAM_ID.classIdentity + 4100 + width;
-    const initData = signedTelegramInitData(telegramId);
+    const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
     await page.setViewportSize({ width, height: 740 });
-    await mockTelegramWebApp(page, initData);
-    await page.addInitScript(() => {
-      try {
-        localStorage.setItem('app_locale', 'cs');
-      } catch { /* ignore */ }
-    });
+    await mockTelegramWebApp(page, initData, { locale: 'cs' });
     const token = await apiTelegramToken(request, initData);
 
     const response = await request.post(`${API}/characters`, {
@@ -103,8 +101,11 @@ for (const width of WIDTHS) {
     await waitForGameScreenIdle(page);
     await syncPlayScreen(page);
 
+    await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
     const deck = page.getByRole('group', { name: COMBAT_ACTIONS });
     await expect(deck).toBeVisible({ timeout: 30_000 });
+    // Prefer Czech (fixture locale); EN accepted only if copy path drifts mid-render.
+    await expect(deck.getByText(PARALYZED_STATUS)).toBeVisible();
     await expect(deck.getByText(/Tento tah nemůžeš jednat/i)).toBeVisible();
     const continueBtn = deck.getByRole('button', { name: CONTINUE_BTN });
     await expect(continueBtn).toBeVisible();
@@ -122,9 +123,8 @@ for (const width of WIDTHS) {
 test('paralyzed Continue sends end turn', async ({ page, request }) => {
   test.setTimeout(120_000);
   const telegramId = E2E_TELEGRAM_ID.classIdentity + 4199;
-  const initData = signedTelegramInitData(telegramId);
-  await mockTelegramWebApp(page, initData);
-  await page.addInitScript(() => localStorage.setItem('app_locale', 'cs'));
+  const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
+  await mockTelegramWebApp(page, initData, { locale: 'cs' });
   const token = await apiTelegramToken(request, initData);
 
   const response = await request.post(`${API}/characters`, {

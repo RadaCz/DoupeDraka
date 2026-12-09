@@ -4,24 +4,26 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-The walk to the Bell Warden’s Pit names the worn magic weapon. The rim still says the Warden stirs. She does not attack. The Echo shard stays unspent.
+Magic Weapon +1 on a real Warden hit is proven on the Rogue primary path. Cleric Bless reaches Bell Chorus. Wizard Mage Armor stays live through the Warden fight + reload (`wizard-cantrip-finish.spec.ts`).
 
-Next scene: the Warden fight still does not treat that sword as part of the chapter. The fight stays level 3. Do not lower that tier. The bells need the Echo shard, which this path does not take.
+Optional remaining prep→Warden depth (not blocking Ch1 coding DoD):
 
-Proof: extend `frontend/e2e/rogue-spark-imbue.spec.ts`. One path. No new room.
+1. **Echo shard vault spend → first Warden attack advantage** visible in structured beat/chips + Mini App journey (engine already applies weakness advantage; primary paths leave Echo unspent — optional path, not a mandatory key).
+
+Do not lower the Warden level gate. Enchanted weapon is not a mandatory key.
 
 ## Not this line
 
 - New locations or further Open Intent room modules
 - Spell-catalog commits, Sanctuary, another SRD extract
 - GEN-1, a second action engine, hybrid combat UI
-- Five-green catalog craft, green-shard drops, spending the Echo shard
+- Five-green catalog craft, green-shard drops, spending the Echo shard as the only craft story
 - Billing settlement 37.4, merge to `main`, production deploy
 - Docs that restate the GDD
 
 ## Human gate (does not block the slice)
 
-Android and iOS Telegram WebView, plus a Railway SHA that matches the intended `main`. Playwright is not that proof.
+Android and iOS Telegram WebView, plus a Railway SHA that matches the intended `main`. Playwright is not that proof. WebView/Railway = invite/release gate, **not** the coding lead.
 
 ## Do not reopen without a regression
 

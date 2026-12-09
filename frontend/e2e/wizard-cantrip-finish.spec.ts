@@ -3,7 +3,8 @@
  *
  * Aldric: fresh Elf Wizard → Chapter One spine via UI → Fire Bolt cantrip floor
  * in real combat → Mage Armor when the kit allows → Bell Warden under existing
- * gates → engine `chapter_one_complete` → reload keeps known cantrips and flags.
+ * gates → engine `chapter_one_complete` → Caldus Warden report (refuse/IOU echo) →
+ * reload keeps known cantrips, flags, and report residue.
  *
  * Auth + read-only state only. No API story/inventory/XP/flag seeds.
  * Playwright ≠ Telegram WebView. Name must stay Aldric.
@@ -23,6 +24,7 @@ import {
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
   reloadMidAdventureAndContinueToMarket,
+  reportWardenVictoryToCaldusViaUi,
   resumeAdventureAfterReload,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
@@ -129,6 +131,8 @@ test('Wizard primary: Fire Bolt cantrip floor through chapter_one_complete', asy
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
 
+    const beforeWardenEvents = await fetchCharacterEvents(request, token, characterId!, 100);
+    const beforeWardenEventIds = new Set(beforeWardenEvents.map((event) => event.id));
     const beforeBossJournal = await journalBlob(request, token, characterId!);
     token = await defeatBellWardenViaUiOnly(page, request, token, characterId!, initData);
     phase('boss');
@@ -137,6 +141,38 @@ test('Wizard primary: Fire Bolt cantrip floor through chapter_one_complete', asy
     expect(state.quest_flags?.chapter_one_complete).toBe(true);
     expect(state.character_class).toBe('wizard');
     expect(state.in_combat).toBeFalsy();
+    // Mage Armor lasts until armor or long rest — still up after the Warden falls.
+    expect(
+      state.mage_armor_active,
+      'Mage Armor prep must still be active after the Warden fight',
+    ).toBe(true);
+    const mageArmorAc = state.armor_class ?? 0;
+    expect(mageArmorAc, 'Mage Armor AC is 13 + DEX').toBeGreaterThanOrEqual(13);
+
+    const afterWardenEvents = await fetchCharacterEvents(request, token, characterId!, 160);
+    const wardenEvents = afterWardenEvents.filter((event) => !beforeWardenEventIds.has(event.id));
+    const wardenBeats = wardenEvents.flatMap((event) => {
+      const resolution = (event.resolution ?? {}) as Record<string, unknown>;
+      const beats = Array.isArray(resolution.beats) ? resolution.beats as Record<string, unknown>[] : [];
+      return beats;
+    });
+    const pitJournal = wardenEvents.map((event) => event.result ?? '').join('\n');
+    const allJournal = afterWardenEvents.map((event) => event.result ?? '').join('\n');
+    expect(
+      /Mage Armor: your AC becomes \d+/i.test(pitJournal)
+        || /Mage Armor: your AC becomes \d+/i.test(allJournal)
+        || /Mage Armor/i.test(pitJournal),
+      'Mage Armor must resolve through the engine on this playthrough before the Warden falls',
+    ).toBeTruthy();
+    // Prefer a pure Mage Armor target_ac; Shield reaction can raise AC mid-fight.
+    const wardenEnemyAttacks = wardenBeats.filter((beat) =>
+      beat.kind === 'attack' && beat.actor === 'enemy' && Number(beat.target_ac) > 0);
+    expect(wardenEnemyAttacks.length, 'Warden must swing at the hero').toBeGreaterThan(0);
+    expect(
+      wardenEnemyAttacks.some((beat) => Number(beat.target_ac) === mageArmorAc)
+        || wardenEnemyAttacks.some((beat) => Number(beat.target_ac) >= mageArmorAc),
+      'A Warden attack must roll against Mage Armor AC (or Shield on top of it)',
+    ).toBe(true);
 
     const afterBossJournal = await journalBlob(request, token, characterId!);
     const bossSlice = afterBossJournal.slice(beforeBossJournal.length);
@@ -149,12 +185,27 @@ test('Wizard primary: Fire Bolt cantrip floor through chapter_one_complete', asy
       'Fire Bolt cantrip floor must fire in descent or boss combat',
     ).toBeTruthy();
 
-    await reloadAndAssertChapterComplete(page, request, initData, characterId!);
+    await reportWardenVictoryToCaldusViaUi(page, request, token, characterId!);
+    phase('caldus_report');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.caldus_warden_victory_reported).toBe(true);
+    expect(state.quest_flags?.mc_refused_bandit).toBe(true);
+    const reportJournal = await journalBlob(request, token, characterId!);
+    expect(reportJournal).toMatch(/hush gold|IOU|paper trail|hard justice|refused the wounded/i);
+
+    await reloadAndAssertChapterComplete(page, request, initData, characterId!, {
+      pathFlags: [
+        'mc_refused_bandit',
+        'mc_bandit_refuse_iou_collected',
+        'caldus_warden_victory_reported',
+      ],
+    });
     phase('reload');
 
     token = await apiTelegramToken(request, initData);
     const kept = await fetchCharacterState(request, token, characterId!);
     expect(kept.quest_flags?.chapter_one_complete).toBe(true);
+    expect(kept.quest_flags?.caldus_warden_victory_reported).toBe(true);
     expect(kept.character_class).toBe('wizard');
     expect(kept.name).toBe(WIZARD_NAME);
     expect(kept.level).toBeGreaterThanOrEqual(3);
@@ -164,6 +215,7 @@ test('Wizard primary: Fire Bolt cantrip floor through chapter_one_complete', asy
     expect(keptHp).toBeLessThanOrEqual(keptMax);
     const keptKit = [...(kept.known_spells ?? []), ...(kept.prepared_spells ?? [])];
     expect(keptKit.some((name) => name.toLowerCase() === 'fire bolt')).toBeTruthy();
+    expect(kept.mage_armor_active, 'Reload must keep Mage Armor after the Warden path').toBe(true);
     expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 
     const order = Object.keys(marks);

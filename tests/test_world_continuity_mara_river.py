@@ -99,3 +99,31 @@ def test_mara_chapter_coda_prompts_caldus_report_before_told():
     assert "chains" in joined or "prisoner" in joined
     assert not talk.state_changed
     assert not hero.quest_flags.get("mara_warned")
+
+
+def test_mara_chapter_coda_after_report_without_captive_fork():
+    """Refuse-path finish skips Vault captive; Mara still names the Warden report."""
+    game = GameEngine()
+    hero = game.create_character(1, "RefuseCoda", "human", "fighter")
+    hero.location = CORRIDOR
+    hero.quest_flags.update(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "mc_refused_bandit": True,
+            "mc_bandit_refuse_iou_collected": True,
+        }
+    )
+
+    talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    assert talk is not None
+    assert not talk.state_changed
+    joined = " ".join(talk.events).casefold()
+    assert "bells quiet" in joined or "warden fell" in joined
+    assert "deeper pulse" in joined or "waterway" in joined
+    assert "scribe" not in joined and "chains still hang" not in joined
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "bells quiet" in facts or "warden fell" in facts
+    assert "scribe" not in facts
+    assert "abandoned prisoners" not in facts

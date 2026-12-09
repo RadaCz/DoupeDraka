@@ -156,7 +156,17 @@ function FactBlocks({
 
 /** Player-visible attack line. The total modifier includes a Magic Weapon +1 when the beat carries it. */
 export function attackRollLine(
-  beat: { attack_roll?: { total?: number; modifier?: number }; target_ac?: number; item_attack_bonus?: number },
+  beat: {
+    attack_roll?: {
+      total?: number;
+      modifier?: number;
+      second_d20?: number;
+      advantage?: boolean;
+      disadvantage?: boolean;
+    };
+    target_ac?: number;
+    item_attack_bonus?: number;
+  },
   locale: 'en' | 'cs',
 ): string {
   const roll = beat.attack_roll;
@@ -167,8 +177,15 @@ export function attackRollLine(
   const itemNote = item > 0
     ? (locale === 'cs' ? `, zbraň +${item}` : `, weapon +${item}`)
     : '';
+  const modeNote = roll?.second_d20 != null
+    ? (roll.advantage
+      ? (locale === 'cs' ? ` (druhý ${roll.second_d20}; výhoda)` : ` (other ${roll.second_d20}; advantage)`)
+      : roll.disadvantage
+        ? (locale === 'cs' ? ` (druhý ${roll.second_d20}; nevýhoda)` : ` (other ${roll.second_d20}; disadvantage)`)
+        : (locale === 'cs' ? ` (druhý ${roll.second_d20})` : ` (other ${roll.second_d20})`))
+    : '';
   const ac = beat.target_ac != null ? ` vs AC ${beat.target_ac}` : '';
-  return `Attack roll: ${total} (d20 ${signed}${itemNote})${ac}`;
+  return `Attack roll: ${total}${modeNote} (d20 ${signed}${itemNote})${ac}`;
 }
 
 /** Prefer structured resolution beats over English regex heuristics when present. */
@@ -210,6 +227,7 @@ export function blocksFromResolution(
             chip.id === 'attack-dmg'
             || chip.id === 'attack-dueling'
             || chip.id === 'attack-item-dmg'
+            || chip.id === 'attack-bell-weakness'
           );
           parts.push(...effectChips.map(chip => chip.label));
         }

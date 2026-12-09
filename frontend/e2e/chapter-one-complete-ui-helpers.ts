@@ -476,6 +476,19 @@ export async function resolveOpenCombatViaUi(
           continue;
         }
       }
+      // Cleric: while not critical, restore Bless before spending the Action on Cure Wounds
+      // so Bell Chorus still sees the concentration bonus. Healing Word (bonus) stays first.
+      if (state.character_class === 'cleric' && !flags.action_used && !criticalHp) {
+        await ensureCombatHub(page, 'abilities', true);
+        if (
+          !(state.concentration_spell || '').trim()
+          && spellSlotsRemaining(state) > 0
+          && await actionIdEnabled(page, 'spell-Bless')
+        ) {
+          await clickCombatActionId(page, 'spell-Bless', { ...meta, choice: 'spell-Bless' });
+          continue;
+        }
+      }
       // Cleric: heal before the Warden lands another swing.
       if (state.character_class === 'cleric' && !flags.action_used) {
         await ensureCombatHub(page, 'abilities', true);
@@ -549,9 +562,17 @@ export async function resolveOpenCombatViaUi(
       }
     }
 
-    // Cleric: Sacred Flame cantrip floor first; spend a slot only when the cantrip is blocked.
+    // Cleric: open with Bless when concentration is free so prep reaches Bell Chorus /
+    // attack rolls; Sacred Flame cantrip floor after. Re-cast if concentration dropped.
     if (state.character_class === 'cleric' && !flags.action_used) {
       await ensureCombatHub(page, 'abilities', true);
+      const needsBless = !(state.concentration_spell || '').trim()
+        && spellSlotsRemaining(state) > 0
+        && await actionIdEnabled(page, 'spell-Bless');
+      if (needsBless) {
+        await clickCombatActionId(page, 'spell-Bless', { ...meta, choice: 'spell-Bless' });
+        continue;
+      }
       const clericSpell = await firstEnabledCombatAction(page, [
         'spell-Sacred Flame',
         'spell-Guiding Bolt',
@@ -1033,6 +1054,54 @@ export async function completeBellQuestViaUi(
 
   await clickChipFast(page, /Vault|Krypt|Caldus|talk_caldus_vault/i);
   await waitForQuestFlag(request, token, characterId, 'vault_unlocked');
+}
+
+/** Optional Vault prep: spend Echo shard on the bells for first-strike Warden advantage. */
+export async function spendEchoShardOnVaultBellsViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(
+    (state.inventory ?? []).some((item) => /echo shard/i.test(String(item))),
+    `Echo shard required before vault spend. ${bossLoopSnapshot(state, 0, 'echo_missing')}`,
+  ).toBeTruthy();
+  expect(state.quest_flags?.warden_bell_weakness, 'Weakness must be unused before spend').toBeFalsy();
+
+  for (let attempt = 0; attempt < 8 && !state.quest_flags?.warden_bell_weakness; attempt += 1) {
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId, 64);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!/Vault of Echoes|Krypt echa/i.test(state.location ?? '')) {
+      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    const chip = page.locator('[data-interaction-id="vault.echo_shard_weakness"]');
+    if (await chip.isVisible().catch(() => false)) {
+      const stream = playStreamResponse(page);
+      await chip.click();
+      await stream;
+      await waitForUiActionSettled(page);
+    } else {
+      await submitAdventureAction(page, 'use echo shard on the bells');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+  }
+
+  expect(
+    state.quest_flags?.warden_bell_weakness,
+    `Echo shard vault spend failed. ${bossLoopSnapshot(state, 0, 'echo_spend')}`,
+  ).toBeTruthy();
+  expect(
+    (state.inventory ?? []).some((item) => /echo shard/i.test(String(item))),
+    'Echo shard must be consumed by vault bell spend',
+  ).toBeFalsy();
 }
 
 /** Crypt relic via UI — gold + Echo shard for shop budget / Warden prep. */
@@ -1587,6 +1656,41 @@ export async function abandonVaultCaptiveViaUi(
     state.quest_flags?.vault_guilt_stones_triggered,
     `Abandon guilt tremor missing after post-choice vault search. ${bossLoopSnapshot(state, 0, 'vault')}`,
   ).toBeTruthy();
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(
+    /Guilt for the chained prisoner|save DC increased/i,
+    { timeout: 20_000 },
+  );
+}
+
+/**
+ * Before facing the Warden: abandon residue must be visible at the Pit
+ * (answering chains object, no freed-scribe chalk).
+ */
+export async function assertAbandonedPitDivergenceViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await travelToPitHandlingCombat(page, request, token, characterId);
+  await syncPlayScreen(page);
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(/Bell Warden|Pit|Jáma/i.test(state.location ?? '')).toBeTruthy();
+  expect(state.in_combat).toBeFalsy();
+  expect(state.quest_flags?.mc_abandoned_prisoner).toBeTruthy();
+  const objects = (state.scene_package?.objects ?? []).map(
+    (row: { object_id?: string }) => String(row.object_id || ''),
+  );
+  expect(objects, bossLoopSnapshot(state, 0, 'pit')).toContain('pit_answering_chains');
+  expect(objects).not.toContain('pit_scribe_chalk_rim');
+  const facts = (state.scene_package?.description_facts ?? []).join(' ');
+  expect(facts).toMatch(/prisoner|chain|left/i);
+  expect(facts).not.toMatch(/chalk scrapes mark a frantic/i);
+  await expect(page.getByTestId('adventure-scene-context')).toContainText(
+    /chain|prisoner|left|answer/i,
+    { timeout: 15_000 },
+  );
 }
 
 /** After chapter victory: report to Caldus so path echoes land in the journal. */
@@ -1613,6 +1717,27 @@ export async function reportWardenVictoryToCaldusViaUi(
     }
   }
   await waitForQuestFlag(request, token, characterId, 'caldus_warden_victory_reported');
+}
+
+/** After Caldus report: corridor Mara coda — world remembers the Warden fall. */
+export async function talkMaraChapterCodaViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+  await syncPlayScreen(page);
+  const maraChip = page.locator('[data-interaction-id="corridor.talk_mara"]');
+  if (await maraChip.isVisible().catch(() => false)) {
+    const stream = playStreamResponse(page);
+    await maraChip.click();
+    await stream;
+    await waitForUiActionSettled(page);
+  } else {
+    await submitAdventureAction(page, 'talk to Mara');
+  }
+  await syncPlayScreen(page);
 }
 
 export async function presentLedgerToCaldusViaUi(

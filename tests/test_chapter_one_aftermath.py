@@ -61,6 +61,25 @@ def test_caldus_ending_echoes_refuse_bandit_and_freed_prisoner():
     assert "choices that shaped" in again_joined or "measures your path" in again_joined
 
 
+def test_caldus_ending_echoes_refuse_iou_hush_gold():
+    """Primary refuse path: IOU hush gold must own the bandit echo (not bare debt-trail)."""
+    game, hero = _shrine_after_victory(
+        mc_refused_bandit=True,
+        mc_bandit_refuse_iou_collected=True,
+    )
+    result, _ = game.resolve_action(hero, "talk to Caldus about the Bell Warden", None)
+    joined = " ".join(result.events).casefold()
+    assert "hush gold" in joined
+    assert "iou" in joined
+    assert "paper trail" in joined or "refused the wounded" in joined
+    assert "debt trail" not in joined  # IOU path replaces the bare refuse line
+    assert hero.quest_flags[FLAG_CALDUS_WARDEN_REPORT]
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "hush" in facts or "iou" in facts
+    assert "hard justice" in facts or "paper trail" in facts
+
+
 def test_caldus_ending_echoes_helped_bandit_abandon_and_ledger_hush():
     game, hero = _shrine_after_victory(
         mc_helped_bandit=True,

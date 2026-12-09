@@ -239,9 +239,23 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
           ? (signed ? ` (k20 ${signed}, zbraň +${item})` : ` (zbraň +${item})`)
           : (signed ? ` (d20 ${signed}, weapon +${item})` : ` (weapon +${item})`);
       }
+      const attackRoll = beat.attack_roll;
+      const modeNote = attackRoll?.second_d20 != null
+        ? (attackRoll.advantage
+          ? (locale === 'cs'
+            ? ` (druhý ${attackRoll.second_d20}; výhoda)`
+            : ` (other ${attackRoll.second_d20}; advantage)`)
+          : attackRoll.disadvantage
+            ? (locale === 'cs'
+              ? ` (druhý ${attackRoll.second_d20}; nevýhoda)`
+              : ` (other ${attackRoll.second_d20}; disadvantage)`)
+            : (locale === 'cs'
+              ? ` (druhý ${attackRoll.second_d20})`
+              : ` (other ${attackRoll.second_d20})`))
+        : '';
       const rollLabel = locale === 'cs'
-        ? `${src}: hod ${roll}${bonusNote} vs OČ ${ac} — ${out}`
-        : `${src}: roll ${roll}${bonusNote} vs AC ${ac} — ${out}`;
+        ? `${src}: hod ${roll}${modeNote}${bonusNote} vs OČ ${ac} — ${out}`
+        : `${src}: roll ${roll}${modeNote}${bonusNote} vs AC ${ac} — ${out}`;
       chips.push({ id: `${kind}-roll`, label: rollLabel, tone: outcomeTone(beat.outcome) });
     }
     const dmgObj = typeof beat.damage === 'object' && beat.damage !== null
@@ -278,6 +292,14 @@ export function beatToChips(beat: TurnResolutionBeat, locale: Locale): Resolutio
         label: locale === 'cs'
           ? `${source} (+${itemDamage} poškození)`
           : `${source} (+${itemDamage} damage)`,
+        tone: 'hit',
+      });
+    }
+    const advantageSources = Array.isArray(beat.advantage_sources) ? beat.advantage_sources : [];
+    if (advantageSources.includes('bell_weakness') && beat.actor !== 'enemy') {
+      chips.push({
+        id: `${kind}-bell-weakness`,
+        label: locale === 'cs' ? 'Slabina zvonů (výhoda)' : 'Bell weakness (advantage)',
         tone: 'hit',
       });
     }

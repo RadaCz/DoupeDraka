@@ -194,11 +194,50 @@ def test_bell_weakness_advantage_outcome_on_first_hit(monkeypatch):
         return RollResult("1d20", (v,), mod, v + mod), ""
 
     monkeypatch.setattr(game, "_d20_check", fake_d20)
+    game._begin_turn_resolution()
     events, _ = game.attack(hero, monster)
     assert hero.quest_flags.get(FLAG_WARDEN_WEAKNESS_SPENT)
     joined = " ".join(events).casefold()
     assert "hit" in joined and "advantage" in joined
     assert rolls == []
+    attack_beats = [b for b in game._resolution_beats if b.get("kind") == "attack"]
+    assert attack_beats, "first Warden strike must record an attack beat"
+    roll = attack_beats[0]["attack_roll"]
+    assert roll.get("advantage") is True
+    assert roll.get("natural") == 18
+    assert roll.get("second_d20") == 4
+    assert attack_beats[0].get("advantage_sources") == ["bell_weakness"]
+
+
+def test_bell_weakness_advantage_visible_on_miss_beat(monkeypatch):
+    """Optional Echo spend still surfaces structured advantage when the first strike misses."""
+    game = GameEngine()
+    hero = game.create_character(1, "F", "human", "fighter")
+    hero.quest_flags[FLAG_WARDEN_BELL_WEAKNESS] = True
+    monster = build_monster("normal", "bell_warden")
+    hero.in_combat = True
+    hero.combatant = {"name": monster.name, "template_key": "bell_warden"}
+    monster.armor_class = 30
+
+    rolls = [2, 5]
+
+    def fake_d20(char, mod):
+        from app.engine.models import RollResult
+
+        v = rolls.pop(0)
+        return RollResult("1d20", (v,), mod, v + mod), ""
+
+    monkeypatch.setattr(game, "_d20_check", fake_d20)
+    game._begin_turn_resolution()
+    events, _ = game.attack(hero, monster)
+    assert hero.quest_flags.get(FLAG_WARDEN_WEAKNESS_SPENT)
+    assert any("miss" in line.casefold() for line in events)
+    attack_beats = [b for b in game._resolution_beats if b.get("kind") == "attack"]
+    assert attack_beats
+    roll = attack_beats[0]["attack_roll"]
+    assert roll.get("advantage") is True
+    assert roll.get("second_d20") == 2
+    assert attack_beats[0].get("advantage_sources") == ["bell_weakness"]
 
 
 def test_consume_bell_weakness_only_clears_bell_flag():

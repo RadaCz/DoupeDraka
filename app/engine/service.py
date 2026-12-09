@@ -2830,6 +2830,31 @@ class GameEngine:
             beat_reaction_opportunity,
         )
 
+        roll_values = tuple(getattr(attack_roll, "values", ()) or ())
+        second_d20: int | None = None
+        if len(roll_values) >= 2:
+            if roll_values[0] == natural:
+                second_d20 = int(roll_values[1])
+            elif roll_values[1] == natural:
+                second_d20 = int(roll_values[0])
+            else:
+                second_d20 = int(roll_values[1])
+        # 2d20 rolls always append an advantage/disadvantage note (incl. guiding/stalker variants).
+        note_fold = lucky_note.casefold()
+        roll_disadvantage = len(roll_values) >= 2 and "disadvantage" in note_fold
+        roll_advantage = len(roll_values) >= 2 and "advantage" in note_fold and not roll_disadvantage
+        advantage_sources: list[str] = []
+        if weakness_prep and roll_advantage:
+            advantage_sources.append("bell_weakness")
+        if guiding_adv and roll_advantage:
+            advantage_sources.append("guiding_bolt")
+        attack_roll_meta = {
+            "second_d20": second_d20,
+            "advantage": roll_advantage,
+            "disadvantage": roll_disadvantage,
+            "advantage_sources": advantage_sources or None,
+        }
+
         if natural == 1:
             character.combat_flags["hidden"] = False
             character.combat_flags["attack_advantage"] = False
@@ -2847,6 +2872,7 @@ class GameEngine:
                     weapon=weapon_label,
                     opportunity=opportunity,
                     item_bonus=weapon_bonus,
+                    **attack_roll_meta,
                 )
             )
             return invis_end + [
@@ -2870,6 +2896,7 @@ class GameEngine:
                     weapon=weapon_label,
                     opportunity=opportunity,
                     item_bonus=weapon_bonus,
+                    **attack_roll_meta,
                 )
             )
             return invis_end + [
@@ -2902,6 +2929,7 @@ class GameEngine:
                 item_damage_bonus=weapon_damage_bonus,
                 item_damage_name=str((ench or {}).get("spell") or "") if weapon_damage_bonus else None,
                 dueling_bonus=dueling_bonus,
+                **attack_roll_meta,
             )
         )
         if opportunity:
