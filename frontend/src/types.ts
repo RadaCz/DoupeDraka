@@ -333,6 +333,8 @@ export interface TurnResolutionBeat {
   item_attack_bonus?: number;
   item_damage_bonus?: number;
   item_damage_name?: string;
+  /** Engine prep/sources that granted this attack's advantage (e.g. bell_weakness). */
+  advantage_sources?: string[];
   target_ac?: number;
   outcome?: string;
   weapon?: string;

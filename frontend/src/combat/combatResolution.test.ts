@@ -49,6 +49,32 @@ describe('AC16-4 resolution chips', () => {
     expect(plain).not.toContain('weapon +');
   });
 
+  it('surfaces Echo-shard Bell weakness advantage on the attack chip', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'attack',
+      actor: 'hero',
+      weapon: 'shortsword',
+      attack_roll: {
+        natural: 18,
+        second_d20: 4,
+        modifier: 5,
+        total: 23,
+        advantage: true,
+      },
+      advantage_sources: ['bell_weakness'],
+      target_ac: 16,
+      outcome: 'hit',
+      damage: { total: 8 },
+    };
+    const en = beatToChips(beat, 'en');
+    expect(en[0]?.label).toContain('(other 4; advantage)');
+    expect(en.some(c => c.id === 'attack-bell-weakness')).toBe(true);
+    expect(en.some(c => c.label === 'Bell weakness (advantage)')).toBe(true);
+    const cs = beatToChips(beat, 'cs');
+    expect(cs[0]?.label).toContain('(druhý 4; výhoda)');
+    expect(cs.some(c => c.label === 'Slabina zvonů (výhoda)')).toBe(true);
+  });
+
   it('shows Fire Bolt as spell attack label, not a weapon', () => {
     const beat: TurnResolutionBeat = {
       kind: 'attack',

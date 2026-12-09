@@ -130,4 +130,9 @@ export const E2E_TELEGRAM_ID = {
    * Name must stay Kara. Telegram id offsets by attempt*17 on social-miss restarts.
    */
   chapterOneAlternatePath: 781_100_001,
+  /**
+   * Optional Echo-shard vault spend → first Bell Warden attack advantage visible in beats/chips.
+   * Human fighter Edda. Name must stay Edda.
+   */
+  echoShardWardenAdvantage: 781_110_001,
 } as const;

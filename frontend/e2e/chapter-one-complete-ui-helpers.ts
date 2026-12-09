@@ -1056,6 +1056,54 @@ export async function completeBellQuestViaUi(
   await waitForQuestFlag(request, token, characterId, 'vault_unlocked');
 }
 
+/** Optional Vault prep: spend Echo shard on the bells for first-strike Warden advantage. */
+export async function spendEchoShardOnVaultBellsViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(
+    (state.inventory ?? []).some((item) => /echo shard/i.test(String(item))),
+    `Echo shard required before vault spend. ${bossLoopSnapshot(state, 0, 'echo_missing')}`,
+  ).toBeTruthy();
+  expect(state.quest_flags?.warden_bell_weakness, 'Weakness must be unused before spend').toBeFalsy();
+
+  for (let attempt = 0; attempt < 8 && !state.quest_flags?.warden_bell_weakness; attempt += 1) {
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId, 64);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!/Vault of Echoes|Krypt echa/i.test(state.location ?? '')) {
+      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    const chip = page.locator('[data-interaction-id="vault.echo_shard_weakness"]');
+    if (await chip.isVisible().catch(() => false)) {
+      const stream = playStreamResponse(page);
+      await chip.click();
+      await stream;
+      await waitForUiActionSettled(page);
+    } else {
+      await submitAdventureAction(page, 'use echo shard on the bells');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+  }
+
+  expect(
+    state.quest_flags?.warden_bell_weakness,
+    `Echo shard vault spend failed. ${bossLoopSnapshot(state, 0, 'echo_spend')}`,
+  ).toBeTruthy();
+  expect(
+    (state.inventory ?? []).some((item) => /echo shard/i.test(String(item))),
+    'Echo shard must be consumed by vault bell spend',
+  ).toBeFalsy();
+}
+
 /** Crypt relic via UI — gold + Echo shard for shop budget / Warden prep. */
 export async function claimCryptRelicViaUi(
   page: Page,

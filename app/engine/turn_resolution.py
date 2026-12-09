@@ -69,16 +69,27 @@ def beat_attack(
     item_damage_bonus: int = 0,
     item_damage_name: str | None = None,
     dueling_bonus: int = 0,
+    second_d20: int | None = None,
+    advantage: bool = False,
+    disadvantage: bool = False,
+    advantage_sources: list[str] | None = None,
 ) -> dict[str, Any]:
+    attack_roll: dict[str, Any] = {
+        "natural": natural,
+        "modifier": attack_modifier,
+        "total": attack_total,
+    }
+    if second_d20 is not None:
+        attack_roll["second_d20"] = second_d20
+    if advantage:
+        attack_roll["advantage"] = True
+    if disadvantage:
+        attack_roll["disadvantage"] = True
     beat: dict[str, Any] = {
         "kind": "attack",
         "actor": actor,
         "actor_name": actor_name,
-        "attack_roll": {
-            "natural": natural,
-            "modifier": attack_modifier,
-            "total": attack_total,
-        },
+        "attack_roll": attack_roll,
         "target_ac": target_ac,
         "outcome": outcome,
     }
@@ -90,6 +101,8 @@ def beat_attack(
             beat["item_damage_name"] = item_damage_name
     if dueling_bonus:
         beat["dueling_bonus"] = dueling_bonus
+    if advantage_sources:
+        beat["advantage_sources"] = list(advantage_sources)
     if spell_name:
         beat["spell_name"] = spell_name
     elif weapon:
