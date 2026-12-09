@@ -631,8 +631,21 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  color: #9eb6c8;
+  color: #c5d6e4;
+  opacity: 0.92;
   pointer-events: none;
+}
+
+.play-scene-illustration[data-location-key*='market'] .play-scene-silhouette.play-scene-plate,
+.play-scene-illustration[data-location-key*='shrine'] .play-scene-silhouette.play-scene-plate,
+.play-scene-illustration[data-location-key*='bandit'] .play-scene-silhouette.play-scene-plate,
+.play-scene-illustration[data-location-key*='camp'] .play-scene-silhouette.play-scene-plate {
+  color: #d8c49a;
+}
+
+.play-scene-illustration[data-location-key*='river'] .play-scene-silhouette.play-scene-plate,
+.play-scene-illustration[data-location-key*='corridor'] .play-scene-silhouette.play-scene-plate {
+  color: #b7d0de;
 }
 
 /* Tall phones: more cinematic plate. */

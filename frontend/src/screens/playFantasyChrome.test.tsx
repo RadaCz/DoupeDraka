@@ -107,6 +107,83 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
   });
 
+  it('keeps a scenic plate band on Corridor when no painted WebP ships yet', () => {
+    const character = characterStub({
+      id: 'corridor-1',
+      name: 'Chulimanga',
+      character_class: 'fighter',
+      level: 2,
+      hp: 18,
+      max_hp: 22,
+      location: 'The Sunken Corridor',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_sunken_corridor.default',
+        location_id: 'The Sunken Corridor',
+        description_facts: [
+          'Black water whispers past echoing stone.',
+          'Wet footprints trail toward the shrine light ahead.',
+        ],
+        npcs_present: [],
+        objects: [
+          {
+            object_id: 'corridor_wet_tracks',
+            label: 'Wet footprints',
+            inspectable: true,
+            state: 'fresh',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'corridor.study_tracks',
+            label: 'Study the wet footprints',
+            category: 'inspect',
+            suggested_action_text: 'study the wet footprints',
+          },
+        ],
+        clues: [],
+        quest_context: { main_quest_step_id: 'bell_quest_accepted' },
+        risks: [
+          {
+            risk_id: 'corridor_slippery_stone',
+            summary: 'Rushing the wet stone may cost footing.',
+          },
+        ],
+        ui_suggestions: [
+          {
+            interaction_id: 'corridor.study_tracks',
+            label_key: 'Study the wet footprints',
+            action: 'study the wet footprints',
+            priority: 80,
+          },
+        ],
+      },
+    });
+    const props: PlayScreenProps = {
+      character,
+      events: [],
+      spells: [],
+      locations: [],
+      busy: false,
+      error: null,
+      narrationStatus: null,
+      onAction: vi.fn(),
+      onOpenSheet: vi.fn(),
+      onOpenQuests: vi.fn(),
+      onOpenMap: vi.fn(),
+    };
+    renderCs(<AdventureScreen {...props} />);
+    const plate = screen.getByTestId('play-scene-illustration');
+    expect(plate).toHaveAttribute('data-scene-kind', 'river');
+    expect(plate).toHaveAttribute('data-has-photo', 'false');
+    expect(plate.querySelector('.play-scene-silhouette.play-scene-plate')).toBeTruthy();
+    expect(document.querySelector('[data-play-composition="scene-dominant"]')).toBeTruthy();
+    expect(screen.getByTestId('adventure-scene-context')).toHaveTextContent(/Mokré stopy/i);
+    expect(screen.getByRole('button', { name: /Prozkoumat mokré stopy/i })).toBeInTheDocument();
+  });
+
   it('hides empty DM coaching on first Cellar visit', () => {
     const character = characterStub({
       id: '2',

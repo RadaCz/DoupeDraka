@@ -86,6 +86,7 @@ def _save_result(*, success: bool, request) -> SavingThrowResult:
         proficiency_bonus=2,
         proficient=False,
         total=total,
+        modifier=0,
         success=success,
         advantage=False,
         disadvantage=False,

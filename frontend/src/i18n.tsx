@@ -627,6 +627,9 @@ const cs: Record<string, string> = {
   Trader: 'Obchodník',
   Scavenger: 'Sběrač',
   'Stone panel': 'Kamenná deska',
+  'Wet footprints': 'Mokré stopy',
+  Cookfire: 'Ohniště',
+  'Hanging bells': 'Visící zvony',
   'Broken ferry chain': 'Přetržený přívozní řetěz',
   'Chained prisoner': 'Spoutaný zajatec',
   'Cracked sarcophagus': 'Prasklý sarkofág',
@@ -638,6 +641,9 @@ const cs: Record<string, string> = {
   chained: 'spoutaný',
   claimed: 'vyzvednutý',
   hostile: 'nepřátelský',
+  fresh: 'čerstvé',
+  lit: 'hořící',
+  still: 'nehybné',
   'Try instead': 'Zkus raději',
   'Completed: {label}': 'Splněno: {label}',
   'Caldus keeps the Shrine of the Forgotten — he knows about the stolen bell.':
@@ -647,6 +653,50 @@ const cs: Record<string, string> = {
   'Nib runs a stall at the Goblin Market.': 'Nib má stánek na Gobliním trhu.',
   'Forcing the panel may alert nearby threats on your next explore.':
     'Násilné otevření desky může při příštím průzkumu přilákat blízká nebezpečí.',
+  'Rushing the wet stone may cost footing.':
+    'Spěch po mokré dlažbě může stát pevný postoj.',
+  'A loud approach may wake the captain.':
+    'Hlasitý přístup může vzbudit kapitána.',
+  'Loud noise may wake what sleeps below.':
+    'Hlasitý zvuk může vzbudit to, co spí dole.',
+  'Black water whispers past echoing stone.':
+    'Černá voda šeptá kolem ozvěnovitého kamene.',
+  'Black water still whispers past the stone, but the corridor feels like a road already walked — the shrine light ahead no longer holds the chapter\'s question.':
+    'Černá voda stále šeptá kolem kamene, ale chodba už působí jako prošlá cesta — světlo svatyně vpředu už nedrží otázku kapitoly.',
+  'Wet stone remembers hurried boots. The shrine light ahead waits for brass that already changed hands.':
+    'Mokrý kámen pamatuje spěšné boty. Světlo svatyně vpředu čeká na mosaz, která už změnila majitele.',
+  'Fresh draft from the cellar panel cools the flooded passage; wet footprints still trail toward the shrine light ahead.':
+    'Čerstvý průvan z panelu sklepa chladí zaplavenou chodbu; mokré stopy stále vedou ke světlu svatyně vpředu.',
+  'Hanging bells hang quieter now. The spiral pit remembers the Warden\'s fall, and every echo comes back thinner.':
+    'Visící zvony teď zní tišeji. Spirálová jáma pamatuje pád Strážce a každá ozvěna se vrací tenčí.',
+  'Broken bells hang from rusted chains. Empty shackles mark where the captive scribe slipped free — the pit rim still waits below.':
+    'Rozbité zvony visí na zrezivělých řetězech. Prázdná pouta značí, kde písař unikl — okraj jámy stále čeká dole.',
+  'Broken bells hang from rusted chains. A distant scrape answers from the prisoner you left — the Warden\'s pit still waits below.':
+    'Rozbité zvony visí na zrezivělých řetězech. Vzdálené škrábání odpovídá z vězně, kterého jsi nechal — jáma Strážce stále čeká dole.',
+  'Damp stone amplifies every footstep; the unlocked descent hums like a held breath.':
+    'Vlhký kámen zesiluje každý krok; odemčený sestup hučí jako zadržený dech.',
+  'Collapsed biers and cracked skulls keep their quiet. The burial rite\'s wrongness feels finished — only dust answers now.':
+    'Zřícené márnice a popraskané lebky drží ticho. Křivda pohřebního rituálu působí uzavřeně — teď odpovídá jen prach.',
+  'Collapsed biers lean toward the vault route. Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
+    'Zřícené márnice se naklánějí k cestě do komnaty. Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
+  'Black water still tugs at your boots, but the current no longer pulls toward an unanswered shrine theft.':
+    'Černá voda ti stále tahá za boty, ale proud už netáhne k nezodpovězené krádeži zvonu.',
+  'The underground current slides past mossy stone — the shrine bell\'s trail has already left this waterway behind.':
+    'Podzemní proud klouže kolem mechovitého kamene — stopa chrámového zvonu už tuhle vodní cestu opustila.',
+  'Wet footprints trail toward the shrine light ahead.':
+    'Mokré stopy vedou ke světlu svatyně vpředu.',
+  'Cookfire smoke hangs under the cave lip.':
+    'Kouř z ohniště visí pod okrajem jeskyně.',
+  'A wounded runner watches from the shadows.':
+    'Zraněný běžec sleduje ze stínů.',
+  'Hanging bells shiver above a cold spiral pit.':
+    'Visící zvony se chvějí nad studenou spirálovou jámou.',
+  'Echoes answer every footfall twice.':
+    'Ozvěny odpovídají každému kroku dvakrát.',
+  'Fresh tracks cross the wet stone toward the shrine light ahead.':
+    'Čerstvé stopy křižují mokrý kámen ke světlu svatyně vpředu.',
+  'Cookfire smoke hangs under the cave lip; a ledger scrap flutters by a crate.':
+    'Kouř z ohniště visí pod okrajem jeskyně; u bedny vlaje útržek ledgeru.',
   'You broke away from the fight — surveying again so soon will not find a new threat.':
     'Unikl jsi z boje — prohledávat znovu tak brzy žádnou novou hrozbu neodhalí.',
   'The fight just ended — surveying again so soon will not find a new threat.':
@@ -824,6 +874,38 @@ const cs: Record<string, string> = {
   'Try to escape': 'Pokusit se o útěk',
   'Recover your strength': 'Naber sily',
   'Study the fresh tracks': 'Prozkoumat čerstvé stopy',
+  'Study the wet footprints': 'Prozkoumat mokré stopy',
+  'Study the wet tracks': 'Prozkoumat mokré stopy',
+  'Survey the camp': 'Prozkoumat tábor',
+  'Study the hanging bells': 'Prostudovat visící zvony',
+  'Study the pit rim': 'Prozkoumat okraj jámy',
+  'Pit rim': 'Okraj jámy',
+  'Lingering on the rim may draw the Warden upward.':
+    'Zůstávat na okraji může přivábit Strážce nahoru.',
+  'Chalk scrapes mark a frantic route down the pit rim.':
+    'Škrábance křídou značí zběsilou cestu po okraji jámy.',
+  'Below, shackled bells rattle as the Warden stirs.':
+    'Dole řinčí spoutané zvony, jak se Strážce hýbe.',
+  'Chalk scrapes mark a frantic route down the pit rim — the freed vault scribe passed this way.':
+    'Škrábance křídou značí zběsilou cestu po okraji jámy — tudy prošel osvobozený písař z komnaty.',
+  'Study the current': 'Prozkoumat proud',
+  'Mossy ford': 'Mechovitý brod',
+  'A wrong step on the ford may dunk you into the black water.':
+    'Špatný krok na brodu tě může ponořit do černé vody.',
+  'Black water whispers past echoing stone; the current tugs at your boots.':
+    'Černá voda šeptá kolem ozvěnovitého kamene; proud ti tahá za boty.',
+  'Moss slick stones mark a ford toward the crypt.':
+    'Kameny kluzké od mechu značí brod směrem ke kryptě.',
+  'Study the collapsed biers': 'Prozkoumat zřícené márnice',
+  'Collapsed bier': 'Zřícená márnice',
+  'Disturbing the biers may choke the chamber with bone dust.':
+    'Rušení márnic může zaplnit komnatu kostním prachem.',
+  'Collapsed biers and cracked skulls remember a burial rite gone wrong.':
+    'Zřícené márnice a popraskané lebky pamatují pohřební rituál, který se zvrtl.',
+  'Collapsed biers lean toward the vault route.':
+    'Zřícené márnice se naklánějí k cestě do komnaty.',
+  'Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
+    'Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
   'Inspect the stone panel': 'Prohlednout kamennou desku',
   'Force the stone panel': 'Vynutit otevření kamenné desky',
   'Work the panel mechanism': 'Uvolnit mechanismus desky',

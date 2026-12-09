@@ -37,6 +37,7 @@ class SavingThrowResult:
     proficiency_bonus: int
     proficient: bool
     total: int
+    modifier: int
     success: bool
     advantage: bool
     disadvantage: bool
@@ -48,9 +49,14 @@ class SavingThrowResult:
     actor_type: str = "player"
     actor_name: str = ""
     automatic_failure: bool = False
+    modifier_breakdown: tuple[tuple[str, int], ...] = ()
 
     def to_facts(self) -> dict:
         payload = asdict(self)
+        payload["modifier_breakdown"] = [
+            {"source": source, "value": value}
+            for source, value in self.modifier_breakdown
+        ]
         payload["dice"] = "1d20"
         payload["succeeded"] = self.success
         return payload
@@ -80,21 +86,21 @@ def format_saving_throw_lines(result: SavingThrowResult, *, context: str = "") -
         adv = " (advantage)"
     elif result.disadvantage and not result.advantage:
         adv = " (disadvantage)"
-    prof = f" +{result.proficiency_bonus} proficiency" if result.proficient else ""
     outcome = "success" if result.success else "failure"
     actor = result.actor_name.strip()
     if result.actor_type == "monster" and actor:
         header = f"{actor} saving throw — {result.ability.title()}. DC {result.dc}{adv}."
-        mod = result.ability_modifier
-        roll_line = f"Roll {result.d20_roll} + {mod} save = {result.total} — {outcome}.{result.lucky_note}"
     else:
         header = f"Saving throw — {result.ability.title()}. DC {result.dc}{adv}."
-        roll_line = (
-            f"Roll {result.d20_roll} + {result.ability_modifier} ability"
-            f"{prof} = {result.total} — {outcome}.{result.lucky_note}"
-        )
     if result.automatic_failure:
         roll_line = f"Automatic failure — {result.ability.title()} save.{result.lucky_note}"
+    else:
+        dice = str(result.d20_roll)
+        if result.second_d20 is not None:
+            mode = "advantage" if result.advantage else "disadvantage"
+            dice = f"{result.d20_roll}/{result.second_d20} ({mode})"
+        modifier = f"+{result.modifier}" if result.modifier >= 0 else str(result.modifier)
+        roll_line = f"Roll {dice} {modifier} total save modifier = {result.total} — {outcome}.{result.lucky_note}"
     lines = [header, roll_line]
     if context:
         lines.insert(0, context)
@@ -135,6 +141,7 @@ def perform_saving_throw(
             proficiency_bonus=0,
             proficient=request.ability in character.saving_throw_proficiencies,
             total=0,
+            modifier=0,
             success=False,
             advantage=False,
             disadvantage=False,
@@ -152,7 +159,15 @@ def perform_saving_throw(
     proficient = request.ability in character.saving_throw_proficiencies
     from .concentration import bless_save_bonus
 
-    modifier = ability_mod + (prof if proficient else 0) + bless_save_bonus(character)
+    bless_bonus = bless_save_bonus(character)
+    modifier = ability_mod + (prof if proficient else 0) + bless_bonus
+    # Always keep the ability line so the journal can show the same sources the
+    # resolver used, including a +0 ability score with no Bless.
+    modifier_breakdown: list[tuple[str, int]] = [("ability", ability_mod)]
+    if proficient and prof:
+        modifier_breakdown.append(("proficiency", prof))
+    if bless_bonus:
+        modifier_breakdown.append(("bless", bless_bonus))
 
     from .race_features import halfling_lucky_reroll, saving_throw_racial_advantage
 
@@ -197,6 +212,7 @@ def perform_saving_throw(
         proficiency_bonus=prof if proficient else 0,
         proficient=proficient,
         total=total,
+        modifier=modifier,
         success=success,
         advantage=advantage,
         disadvantage=disadvantage,
@@ -207,6 +223,7 @@ def perform_saving_throw(
         natural_20=natural == 20,
         actor_type="player",
         actor_name=character.name,
+        modifier_breakdown=tuple(modifier_breakdown),
     )
 
 
@@ -255,6 +272,7 @@ def perform_monster_saving_throw(
         proficiency_bonus=0,
         proficient=False,
         total=total,
+        modifier=save_bonus,
         success=success,
         advantage=advantage,
         disadvantage=disadvantage,
@@ -265,9 +283,10 @@ def perform_monster_saving_throw(
         natural_20=natural == 20,
         actor_type="monster",
         actor_name=monster.name,
+        modifier_breakdown=(("monster_save", save_bonus),) if save_bonus else (),
     )
 
 
 def roll_result_compat(result: SavingThrowResult) -> RollResult:
     """Legacy RollResult for callers still expecting a tuple API."""
-    return RollResult("1d20", (result.d20_roll,), result.ability_modifier + result.proficiency_bonus, result.total)
+    return RollResult("1d20", (result.d20_roll,), result.modifier, result.total)

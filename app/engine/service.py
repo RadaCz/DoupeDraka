@@ -19,6 +19,7 @@ from .equipment import (
     equip_item_from_query,
     equipped_weapon,
     item_attack_bonus,
+    item_damage_bonus,
     migrate_item_instances,
     refresh_armor_class,
     set_equipped_weapon,
@@ -2783,6 +2784,7 @@ class GameEngine:
         from .concentration import bless_attack_bonus
 
         weapon_bonus = item_attack_bonus(character)
+        weapon_damage_bonus = item_damage_bonus(character)
         bonus = attack_modifier(character, weapon) + weapon_bonus + bless_attack_bonus(character)
         ammo_note = ""
         if weapon.weapon_type == "ranged" or (thrown and weapon.ammunition):
@@ -2821,7 +2823,12 @@ class GameEngine:
         invis_end: list[str] = []
         if concentration_active(character) and character.concentration_effect == "invisible":
             invis_end = clear_concentration(character, reason="you attacked")
-        from .turn_resolution import attack_outcome, beat_attack, beat_reaction_opportunity
+        from .turn_resolution import (
+            attack_outcome,
+            beat_attack,
+            beat_bonus_damage,
+            beat_reaction_opportunity,
+        )
 
         if natural == 1:
             character.combat_flags["hidden"] = False
@@ -2869,11 +2876,12 @@ class GameEngine:
                 f"Attack with {weapon_label}: {attack_roll.total} (d20 +{bonus}) vs AC {monster.armor_class} — miss.{lucky_note}",
             ], class_facts
         dueling_bonus = dueling_style_damage_bonus(character, weapon, thrown=thrown)
-        dmg_mod = damage_modifier(character, weapon) + dueling_bonus
+        dmg_mod = damage_modifier(character, weapon) + dueling_bonus + weapon_damage_bonus
         if dueling_bonus:
             class_facts["dueling_bonus"] = dueling_bonus
         damage = self.roll(weapon.damage, dmg_mod, natural == 20)
         monster.hp = max(0, monster.hp - max(1, damage.total))
+        ench = equipped_weapon_enchantment(character)
         self._record_resolution_beat(
             beat_attack(
                 actor="hero",
@@ -2891,6 +2899,8 @@ class GameEngine:
                 damage_type=getattr(weapon, "damage_type", None),
                 opportunity=opportunity,
                 item_bonus=weapon_bonus,
+                item_damage_bonus=weapon_damage_bonus,
+                item_damage_name=str((ench or {}).get("spell") or "") if weapon_damage_bonus else None,
                 dueling_bonus=dueling_bonus,
             )
         )
@@ -2904,7 +2914,6 @@ class GameEngine:
         ]
         if dueling_bonus:
             events.append(f"Dueling (+{dueling_bonus} damage).")
-        ench = equipped_weapon_enchantment(character)
         extra_dice = str((ench or {}).get("damage_dice") or "").strip()
         if extra_dice:
             extra = self.roll(extra_dice, 0, natural == 20)
@@ -2913,6 +2922,17 @@ class GameEngine:
                 monster.hp = max(0, monster.hp - dealt)
                 dtype = str((ench or {}).get("damage_type") or "force")
                 spell_name = str((ench or {}).get("spell") or "spell")
+                self._record_resolution_beat(
+                    beat_bonus_damage(
+                        source="weapon_enchantment",
+                        roll=extra,
+                        applied=dealt,
+                        character=character,
+                        monster=monster,
+                        spell_name=spell_name,
+                        damage_type=dtype,
+                    )
+                )
                 events.append(
                     f"Imbued {spell_name} deals {dealt} {dtype} damage; "
                     f"{monster.name} has {monster.hp}/{monster.max_hp} HP."
@@ -2922,6 +2942,16 @@ class GameEngine:
             extra, sneak_facts = apply_sneak_attack(self, character, weapon, critical=natural == 20)
             monster.hp = max(0, monster.hp - extra)
             class_facts["sneak_attack"] = sneak_facts
+            self._record_resolution_beat(
+                beat_bonus_damage(
+                    source="sneak_attack",
+                    roll=sneak_facts["roll"],
+                    applied=extra,
+                    dice=sneak_facts["dice"],
+                    character=character,
+                    monster=monster,
+                )
+            )
             events.append(
                 f"Sneak Attack +{extra} ({sneak_facts['dice']}). {monster.name} has {monster.hp}/{monster.max_hp} HP."
             )

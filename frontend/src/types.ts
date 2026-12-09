@@ -300,8 +300,16 @@ export interface ParticipantHp {
 
 export interface TurnResolutionRoll {
   natural?: number;
+  second_d20?: number;
   modifier: number;
   total: number;
+  advantage?: boolean;
+  disadvantage?: boolean;
+  automatic_failure?: boolean;
+  modifier_breakdown?: Array<{ source: string; value: number }>;
+  dice?: string;
+  rolls?: number[];
+  critical?: boolean;
 }
 
 export interface TurnResolutionBeat {
@@ -321,8 +329,10 @@ export interface TurnResolutionBeat {
   hero?: ParticipantHp;
   enemy?: ParticipantHp;
   attack_roll?: TurnResolutionRoll;
-  /** Enchantment on the weapon used for this swing. Magic Weapon is +1. */
+  /** Weapon's independent Magic Weapon bonuses for attack and damage rolls. */
   item_attack_bonus?: number;
+  item_damage_bonus?: number;
+  item_damage_name?: string;
   target_ac?: number;
   outcome?: string;
   weapon?: string;
@@ -331,6 +341,11 @@ export interface TurnResolutionBeat {
   half_damage_on_success?: boolean;
   distance_ft?: { from: number; to: number };
   healing?: number;
+  source?: string;
+  source_label?: string;
+  source_label_cs?: string;
+  resource_id?: string;
+  resource_available_after?: boolean;
   roll?: TurnResolutionRoll;
   dc?: number;
   ability?: string;

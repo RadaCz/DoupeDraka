@@ -22,6 +22,9 @@ const STATE_LABELS: Record<string, string> = {
   chained: 'chained',
   claimed: 'claimed',
   hostile: 'hostile',
+  fresh: 'fresh',
+  lit: 'lit',
+  still: 'still',
 };
 
 function localizeFact(text: string, locale: string, t: (value: string) => string): string {

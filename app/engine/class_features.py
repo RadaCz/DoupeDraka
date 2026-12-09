@@ -261,6 +261,19 @@ def use_second_wind(engine: GameEngine, character: CharacterState) -> tuple[bool
     character.hp = min(character.max_hp, character.hp + max(0, healing.total))
     gained = character.hp - before
     character.second_wind_available = False
+    from .turn_resolution import beat_healing
+
+    engine._record_resolution_beat(
+        beat_healing(
+            actor="hero",
+            amount=gained,
+            character=character,
+            source="second_wind",
+            roll=healing,
+            resource_id="second_wind",
+            resource_available_after=character.second_wind_available,
+        )
+    )
     facts = {
         "kind": "second_wind",
         "healing": gained,

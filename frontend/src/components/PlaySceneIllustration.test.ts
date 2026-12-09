@@ -37,4 +37,9 @@ describe('locationPlateSrc', () => {
     const painted = CHAPTER_ONE_PLAY_INVENTORY.filter(row => row.plate);
     expect(painted).toHaveLength(1);
   });
+
+  it('prefers a canonical location-name plate over the shared sceneKind fallback', () => {
+    expect(locationPlateSrc('The Whispering Cellar')).toBe('/locations/whispering-cellar.webp');
+    expect(locationPlateSrc('The Sunken Corridor')).toBeNull();
+  });
 });

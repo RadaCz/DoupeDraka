@@ -37,10 +37,14 @@ describe('AC16-4 resolution chips', () => {
       target_ac: 13,
       outcome: 'hit',
       item_attack_bonus: 1,
+      item_damage_bonus: 1,
+      item_damage_name: 'magic weapon',
       damage: { total: 7 },
     };
     expect(beatToChips(beat, 'en')[0]?.label).toContain('(d20 +6, weapon +1)');
     expect(beatToChips(beat, 'cs')[0]?.label).toContain('(k20 +6, zbraň +1)');
+    expect(beatToChips(beat, 'en').some(c => c.label === 'Magic Weapon (+1 damage)')).toBe(true);
+    expect(beatToChips(beat, 'cs').some(c => c.label === 'Magická zbraň (+1 poškození)')).toBe(true);
     const plain = beatToChips({ ...beat, item_attack_bonus: 0 }, 'en')[0]?.label ?? '';
     expect(plain).not.toContain('weapon +');
   });
@@ -123,6 +127,43 @@ describe('AC16-4 resolution chips', () => {
     expect(cure[0]?.label).toBe('Cure Wounds: +7 HP');
     const potion = beatToChips({ kind: 'healing', healing: 4 }, 'en');
     expect(potion[0]?.label).toBe('Healing +4');
+  });
+
+  it('shows the source, rolled formula, and applied amount for shared bonus-damage beats', () => {
+    const sneak = beatToChips({
+      kind: 'damage',
+      source: 'sneak_attack',
+      damage: 4,
+      damage_rolled: 4,
+      roll: { dice: '1d6', rolls: [4], modifier: 0, total: 4 },
+      enemy: { name: 'Bell Warden', hp_current: 23, hp_max: 40 },
+    }, 'en');
+    expect(sneak[0]?.label).toBe('Sneak Attack: +4 damage (1d6)');
+    expect(sneak.some(chip => chip.label.includes('23/40 HP'))).toBe(true);
+
+    const imbue = beatToChips({
+      kind: 'damage',
+      source: 'weapon_enchantment',
+      spell_name: 'magic weapon',
+      damage_type: 'force',
+      damage: 3,
+      damage_rolled: 4,
+      roll: { dice: '1d4', rolls: [4], modifier: 0, total: 4 },
+    }, 'cs');
+    expect(imbue[0]?.label).toBe('Magická zbraň: +3 poškození (síla) (1d4) (hod 4 → 3)');
+  });
+
+  it('shows Second Wind healing, die formula, and the spent shared resource state', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'healing',
+      source: 'second_wind',
+      healing: 8,
+      roll: { dice: '1d10', rolls: [5], modifier: 3, total: 8 },
+      resource_id: 'second_wind',
+      resource_available_after: false,
+    };
+    expect(beatToChips(beat, 'en')[0]?.label).toBe('Second Wind: +8 HP (1d10+3) · spent');
+    expect(beatToChips(beat, 'cs')[0]?.label).toBe('Druhý dech: +8 ŽP (1d10+3) · vyčerpáno');
   });
 
   it('names Mage Armor AC on the turn outcome', () => {
@@ -335,5 +376,56 @@ describe('AC16-4 resolution chips', () => {
     };
     const chips = beatToChips(beat, 'en');
     expect(chips.some(c => c.label === 'Sacred Flame: save fail, vulnerable to radiant (4 → 8)')).toBe(true);
+  });
+
+  it('shows the selected saving die and every shared modifier source', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'saving_throw',
+      ability: 'wisdom',
+      dc: 20,
+      success: true,
+      roll: {
+        natural: 16,
+        second_d20: 8,
+        modifier: 6,
+        total: 22,
+        advantage: true,
+        modifier_breakdown: [
+          { source: 'ability', value: 2 },
+          { source: 'proficiency', value: 2 },
+          { source: 'bless', value: 2 },
+        ],
+      },
+    };
+
+    expect(beatToChips(beat, 'en')[0]?.label).toBe(
+      'wisdom save: 16 (other 8; advantage) +2 wisdom +2 proficiency +2 Bless = 22 vs DC 20 — success',
+    );
+    expect(beatToChips(beat, 'cs')[0]?.label).toContain('16 (druhý 8; výhoda)');
+    expect(beatToChips(beat, 'cs')[0]?.label).toContain('+2 Požehnání = 22 vs OČ 20 — úspěch');
+  });
+
+  it('shows disadvantage without inventing a Bless bonus', () => {
+    const beat: TurnResolutionBeat = {
+      kind: 'saving_throw',
+      ability: 'dexterity',
+      dc: 12,
+      success: false,
+      roll: {
+        natural: 4,
+        second_d20: 17,
+        modifier: 3,
+        total: 7,
+        disadvantage: true,
+        modifier_breakdown: [{ source: 'ability', value: 3 }],
+      },
+    };
+
+    expect(beatToChips(beat, 'en')[0]?.label).toBe(
+      'dexterity save: 4 (other 17; disadvantage) +3 dexterity = 7 vs DC 12 — failure',
+    );
+    expect(beatToChips(beat, 'en')[0]?.label).not.toMatch(/Bless/i);
+    expect(beatToChips(beat, 'cs')[0]?.label).toContain('4 (druhý 17; nevýhoda)');
+    expect(beatToChips(beat, 'cs')[0]?.label).not.toMatch(/Požehnání/i);
   });
 });

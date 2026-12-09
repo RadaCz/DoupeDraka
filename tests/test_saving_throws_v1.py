@@ -66,6 +66,44 @@ def test_advantage_uses_higher_die():
     assert result.second_d20 == 4
 
 
+def test_saving_throw_facts_keep_the_resolved_modifier_and_effect_sources():
+    game = GameEngine(random.Random(0))
+    hero = _hero(game, cls="cleric")
+    hero.abilities["wisdom"] = 14
+    hero.concentration_spell = "Bless"
+    hero.concentration_effect = "bless"
+    hero.concentration_bonus = 2
+    rolls = iter([8, 16])
+    result = perform_saving_throw(
+        game,
+        hero,
+        SavingThrowRequest("wisdom", 20, "spell", "test_bless", advantage=True),
+        roll_d20=lambda: next(rolls),
+    )
+
+    assert result.d20_roll == 16
+    assert result.second_d20 == 8
+    assert result.modifier == 6  # Wisdom +2, proficiency +2, Bless +2.
+    assert result.total == 22
+    facts = result.to_facts()
+    assert facts["modifier"] == 6
+    assert facts["modifier_breakdown"] == [
+        {"source": "ability", "value": 2},
+        {"source": "proficiency", "value": 2},
+        {"source": "bless", "value": 2},
+    ]
+
+    from app.engine.saving_throws import format_saving_throw_lines
+    from app.engine.turn_resolution import beat_saving_throw
+
+    assert "Roll 16/8 (advantage) +6 total save modifier = 22" in format_saving_throw_lines(result)[1]
+    beat = beat_saving_throw(facts)
+    assert beat is not None
+    assert beat["roll"]["modifier"] == 6
+    assert beat["roll"]["second_d20"] == 8
+    assert beat["roll"]["modifier_breakdown"] == facts["modifier_breakdown"]
+
+
 def test_disadvantage_uses_lower_die():
     game = GameEngine(random.Random(0))
     hero = _hero(game)
@@ -78,6 +116,67 @@ def test_disadvantage_uses_lower_die():
     req = SavingThrowRequest("dexterity", 10, "test", "dis", disadvantage=True)
     result = perform_saving_throw(game, hero, req)
     assert result.d20_roll == 3
+
+
+def test_saving_throw_without_bless_keeps_advantage_and_disadvantage_distinct():
+    from app.engine.turn_resolution import beat_saving_throw, finalize_turn_resolution
+    from app.engine.models import TurnResult
+
+    game = GameEngine(random.Random(0))
+    hero = _hero(game, cls="fighter")
+    hero.abilities["dexterity"] = 16
+    assert hero.concentration_effect != "bless"
+
+    adv_rolls = iter([7, 15])
+    adv = perform_saving_throw(
+        game,
+        hero,
+        SavingThrowRequest("dexterity", 12, "trap", "no_bless_adv", advantage=True),
+        roll_d20=lambda: next(adv_rolls),
+    )
+    assert adv.d20_roll == 15
+    assert adv.second_d20 == 7
+    assert adv.modifier == 3  # Dex +3, no proficiency, no Bless.
+    assert adv.modifier_breakdown[0] == ("ability", 3)
+    assert "bless" not in {part[0] for part in adv.modifier_breakdown}
+    adv_beat = beat_saving_throw(adv.to_facts())
+    assert adv_beat is not None
+    assert adv_beat["roll"]["modifier"] == 3
+    assert adv_beat["roll"]["advantage"] is True
+    assert "bless" not in {
+        part["source"] for part in adv_beat["roll"]["modifier_breakdown"]
+    }
+
+    dis_rolls = iter([17, 4])
+    dis = perform_saving_throw(
+        game,
+        hero,
+        SavingThrowRequest("dexterity", 12, "trap", "no_bless_dis", disadvantage=True),
+        roll_d20=lambda: next(dis_rolls),
+    )
+    assert dis.d20_roll == 4
+    assert dis.second_d20 == 17
+    assert dis.modifier == 3
+    dis_beat = beat_saving_throw(dis.to_facts())
+    assert dis_beat is not None
+    assert dis_beat["roll"]["disadvantage"] is True
+    assert dis_beat["roll"]["modifier"] == dis.modifier
+
+    # Captured beat wins over the same save left in save_facts.
+    game._begin_turn_resolution()
+    game._record_resolution_beat(adv_beat)
+    finalized = finalize_turn_resolution(
+        TurnResult("look", ["ok"], True, save_facts={"save": adv.to_facts()}),
+        game._resolution_beats,
+        character=hero,
+    )
+    saves = [
+        beat
+        for beat in finalized.resolution["beats"]
+        if beat.get("kind") == "saving_throw" and beat.get("source_id") == "no_bless_adv"
+    ]
+    assert len(saves) == 1
+    assert saves[0]["roll"]["modifier"] == 3
 
 
 def test_advantage_and_disadvantage_cancel():

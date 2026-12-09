@@ -97,6 +97,15 @@ def maybe_bell_warden_phase_transition(
     else:
         events.extend(apply_dazed_on_failed_save(character, BELL_CHORUS_SOURCE_ID))
 
+    # Record the actual engine roll through the same resolution stream used by
+    # attacks, spells, and class-feature effects. class_facts remains available
+    # to existing callers but is not a second path into the player-facing outcome.
+    from .turn_resolution import beat_saving_throw
+
+    beat = beat_saving_throw(result.to_facts(), character=character, monster=monster)
+    if beat is not None:
+        engine._record_resolution_beat(beat)
+
     return events, facts
 
 

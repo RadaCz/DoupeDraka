@@ -90,7 +90,8 @@ class TestShadowAbility:
         assert shadow.damage_bonus == 2
         assert "shadow" not in ENEMY_SAVE_ABILITIES
         assert "shadow_strength_drain" not in ONCE_PER_COMBAT_SAVE_IDS
-        assert any("Strength" in note for note in SRD_UNMAPPED_MONSTER_TRAITS["shadow"])
+        assert any("spawn" in note.casefold() for note in SRD_UNMAPPED_MONSTER_TRAITS["shadow"])
+        assert not any("no ability-drain" in note.casefold() for note in SRD_UNMAPPED_MONSTER_TRAITS["shadow"])
 
 
 class TestGhoulAbility:

@@ -16,10 +16,88 @@ describe('journalBlocks', () => {
         target_ac: 12,
         outcome: 'hit',
         item_attack_bonus: 1,
+        item_damage_bonus: 1,
+        item_damage_name: 'Magic Weapon',
+        damage: { total: 9, dice: '1d6' },
       }],
     }, 'en');
     expect(blocks[0]?.text).toContain('(d20 +6, weapon +1)');
     expect(blocks[0]?.text).toContain('hit');
+    expect(blocks[0]?.text).toContain('Damage 9');
+    expect(blocks[0]?.text).toContain('Magic Weapon (+1 damage)');
+  });
+
+  it('uses shared effect beats to show named damage and resource-backed healing in the journal', () => {
+    const blocks = blocksFromResolution({
+      beats: [
+        {
+          kind: 'damage',
+          source: 'sneak_attack',
+          damage: 4,
+          damage_rolled: 4,
+          roll: { dice: '1d6', modifier: 0, total: 4 },
+        },
+        {
+          kind: 'healing',
+          source: 'second_wind',
+          healing: 8,
+          roll: { dice: '1d10', modifier: 3, total: 8 },
+          resource_id: 'second_wind',
+          resource_available_after: false,
+        },
+      ],
+    }, 'en');
+    expect(blocks.map(block => block.text)).toContain('Sneak Attack: +4 damage (1d6)');
+    expect(blocks.map(block => block.text)).toContain('Second Wind: +8 HP (1d10+3) · spent');
+  });
+
+  it('shows saving throw resolution and its resolved modifier in the journal', () => {
+    const blocks = blocksFromResolution({
+      beats: [{
+        kind: 'saving_throw',
+        ability: 'wisdom',
+        dc: 20,
+        success: true,
+        source: 'spell',
+        source_id: 'test_bless',
+        roll: {
+          natural: 16,
+          second_d20: 8,
+          modifier: 6,
+          total: 22,
+          advantage: true,
+          modifier_breakdown: [
+            { source: 'ability', value: 2 },
+            { source: 'proficiency', value: 2 },
+            { source: 'bless', value: 2 },
+          ],
+        },
+      }],
+    }, 'en');
+
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]?.text).toContain('16 (other 8; advantage) +2 wisdom +2 proficiency +2 Bless = 22 vs DC 20');
+  });
+
+  it('matches the combat panel save label for disadvantage without Bless', () => {
+    const beat = {
+      kind: 'saving_throw' as const,
+      ability: 'dexterity',
+      dc: 12,
+      success: false,
+      roll: {
+        natural: 4,
+        second_d20: 17,
+        modifier: 3,
+        total: 7,
+        disadvantage: true,
+        modifier_breakdown: [{ source: 'ability', value: 3 }],
+      },
+    };
+    const blocks = blocksFromResolution({ beats: [beat] }, 'en');
+    expect(blocks[0]?.text).toBe(
+      'dexterity save: 4 (other 17; disadvantage) +3 dexterity = 7 vs DC 12 — failure',
+    );
   });
 
   it('shows the d20 modifier when the weapon has no enchantment', () => {

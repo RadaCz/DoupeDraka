@@ -187,6 +187,7 @@ def test_pass1c_bell_chorus_dc_11_after_nib_and_caldus(monkeypatch):
             proficiency_bonus=2,
             proficient=False,
             total=10,
+            modifier=0,
             success=False,
             advantage=False,
             disadvantage=False,

@@ -66,6 +66,8 @@ def beat_attack(
     damage_type: str | None = None,
     opportunity: bool = False,
     item_bonus: int = 0,
+    item_damage_bonus: int = 0,
+    item_damage_name: str | None = None,
     dueling_bonus: int = 0,
 ) -> dict[str, Any]:
     beat: dict[str, Any] = {
@@ -82,6 +84,10 @@ def beat_attack(
     }
     if item_bonus:
         beat["item_attack_bonus"] = item_bonus
+    if item_damage_bonus:
+        beat["item_damage_bonus"] = item_damage_bonus
+        if item_damage_name:
+            beat["item_damage_name"] = item_damage_name
     if dueling_bonus:
         beat["dueling_bonus"] = dueling_bonus
     if spell_name:
@@ -162,6 +168,36 @@ def beat_damage_to_player(
     return attach_participant_hp(beat, character=character, monster=monster)
 
 
+def beat_bonus_damage(
+    *,
+    source: str,
+    roll: RollResult | dict,
+    applied: int,
+    dice: str | None = None,
+    character: CharacterState | None = None,
+    monster: MonsterState | None = None,
+    spell_name: str | None = None,
+    damage_type: str | None = None,
+) -> dict[str, Any]:
+    """Record extra damage that is part of an attack, such as an enchantment or class feature."""
+    roll_payload = roll_beat(roll)
+    beat: dict[str, Any] = {
+        "kind": "damage",
+        "actor": "hero",
+        "source": source,
+        "damage": int(applied),
+        "damage_rolled": int(roll_payload.get("total", applied)),
+        "roll": roll_payload,
+    }
+    if dice:
+        beat["roll"]["dice"] = dice
+    if spell_name:
+        beat["spell_name"] = spell_name
+    if damage_type:
+        beat["damage_type"] = damage_type
+    return attach_participant_hp(beat, character=character, monster=monster)
+
+
 def beat_movement(
     *,
     actor: str,
@@ -209,6 +245,10 @@ def beat_healing(
     character: CharacterState,
     monster: MonsterState | None = None,
     spell_name: str = "",
+    source: str | None = None,
+    roll: RollResult | dict | None = None,
+    resource_id: str | None = None,
+    resource_available_after: bool | None = None,
     max_hp_bonus: int | None = None,
     already_active: bool = False,
 ) -> dict[str, Any]:
@@ -219,11 +259,48 @@ def beat_healing(
     }
     if spell_name:
         beat["spell_name"] = spell_name
+    if source:
+        beat["source"] = source
+    if roll is not None:
+        beat["roll"] = roll_beat(roll)
+    if resource_id:
+        beat["resource_id"] = resource_id
+    if resource_available_after is not None:
+        beat["resource_available_after"] = resource_available_after
     if max_hp_bonus is not None:
         beat["max_hp_bonus"] = max_hp_bonus
     if already_active:
         beat["already_active"] = True
     return attach_participant_hp(beat, character=character, monster=monster)
+
+
+def _saving_throw_roll(save_facts: dict) -> dict[str, Any]:
+    """Keep the resolver's actual die selection and total modifier intact."""
+    natural = save_facts.get("d20_roll")
+    total = save_facts.get("total")
+    automatic_failure = bool(save_facts.get("automatic_failure"))
+    modifier = save_facts.get("modifier")
+    if modifier is None:
+        if natural is not None and total is not None and not automatic_failure:
+            modifier = int(total) - int(natural)
+        else:
+            modifier = int(save_facts.get("ability_modifier", 0)) + int(save_facts.get("proficiency_bonus", 0))
+
+    roll: dict[str, Any] = {
+        "natural": natural,
+        "modifier": int(modifier),
+        "total": total,
+    }
+    second_d20 = save_facts.get("second_d20")
+    if second_d20 is not None:
+        roll["second_d20"] = second_d20
+    for key in ("advantage", "disadvantage", "automatic_failure"):
+        if save_facts.get(key):
+            roll[key] = True
+    breakdown = save_facts.get("modifier_breakdown")
+    if isinstance(breakdown, list):
+        roll["modifier_breakdown"] = breakdown
+    return roll
 
 
 def beat_saving_throw(
@@ -242,11 +319,7 @@ def beat_saving_throw(
         "actor_name": save_facts.get("actor_name") or "",
         "ability": save_facts.get("ability"),
         "dc": save_facts.get("dc"),
-        "roll": {
-            "natural": save_facts.get("d20_roll"),
-            "modifier": save_facts.get("ability_modifier", 0) + save_facts.get("proficiency_bonus", 0),
-            "total": save_facts.get("total"),
-        },
+        "roll": _saving_throw_roll(save_facts),
         "success": save_facts.get("succeeded", save_facts.get("success")),
         "source": save_facts.get("source"),
         "source_id": save_facts.get("source_id"),
@@ -389,11 +462,7 @@ def beat_spell_save_damage(
         "actor": "hero",
         "spell_name": spell_name,
         "damage": damage,
-        "roll": {
-            "natural": save_facts.get("d20_roll"),
-            "modifier": save_facts.get("ability_modifier", 0) + save_facts.get("proficiency_bonus", 0),
-            "total": save_facts.get("total"),
-        },
+        "roll": _saving_throw_roll(save_facts),
         "ability": save_facts.get("ability"),
         "dc": save_facts.get("dc"),
         "success": save_facts.get("succeeded", save_facts.get("success")),
@@ -481,7 +550,21 @@ def finalize_turn_resolution(
     from .action_outcome import attach_action_outcome
 
     beats = deepcopy(captured_beats)
-    beats.extend(beats_from_save_facts(result.save_facts or {}, character=character, monster=monster))
+    # Keep one authoritative save beat: resolvers may both record immediately and
+    # leave save_facts for legacy callers. Prefer the already-captured beat.
+    recorded_save_ids = {
+        beat.get("source_id")
+        for beat in beats
+        if beat.get("kind") == "saving_throw" and beat.get("source_id")
+    }
+    for extra in beats_from_save_facts(result.save_facts or {}, character=character, monster=monster):
+        if (
+            extra.get("kind") == "saving_throw"
+            and extra.get("source_id")
+            and extra.get("source_id") in recorded_save_ids
+        ):
+            continue
+        beats.append(extra)
     if result.class_facts.get("reaction_shield"):
         shield = result.class_facts["reaction_shield"]
         beats.append(

@@ -134,8 +134,48 @@ function combatResultCs(result: string): string {
 const DISCOVERY_BODY_CS: Record<string, string> = {
   'Fresh tracks cross the dust and lead toward the sunken corridor.':
     'Čerstvé stopy kříží prach a vedou k potopené chodbě.',
+  'Fresh tracks cross the wet stone toward the shrine light ahead.':
+    'Čerstvé stopy křižují mokrý kámen ke světlu svatyně vpředu.',
   'Wet footprints lead toward a pale light beneath the shrine doors.':
     'Mokré otisky míří k bledému světlu pod dveřmi svatyně.',
+  'Cookfire smoke hangs under the cave lip; a ledger scrap flutters by a crate.':
+    'Kouř z ohniště visí pod okrajem jeskyně; u bedny vlaje útržek ledgeru.',
+  'Hanging bells shiver above a cold spiral pit.':
+    'Visící zvony se chvějí nad studenou spirálovou jámou.',
+  'Black water still whispers past the stone, but the corridor feels like a road already walked — the shrine light ahead no longer holds the chapter\'s question.':
+    'Černá voda stále šeptá kolem kamene, ale chodba už působí jako prošlá cesta — světlo svatyně vpředu už nedrží otázku kapitoly.',
+  'Wet stone remembers hurried boots. The shrine light ahead waits for brass that already changed hands.':
+    'Mokrý kámen pamatuje spěšné boty. Světlo svatyně vpředu čeká na mosaz, která už změnila majitele.',
+  'Fresh draft from the cellar panel cools the flooded passage; wet footprints still trail toward the shrine light ahead.':
+    'Čerstvý průvan z panelu sklepa chladí zaplavenou chodbu; mokré stopy stále vedou ke světlu svatyně vpředu.',
+  'Hanging bells hang quieter now. The spiral pit remembers the Warden\'s fall, and every echo comes back thinner.':
+    'Visící zvony teď zní tišeji. Spirálová jáma pamatuje pád Strážce a každá ozvěna se vrací tenčí.',
+  'Broken bells hang from rusted chains. Empty shackles mark where the captive scribe slipped free — the pit rim still waits below.':
+    'Rozbité zvony visí na zrezivělých řetězech. Prázdná pouta značí, kde písař unikl — okraj jámy stále čeká dole.',
+  'Broken bells hang from rusted chains. A distant scrape answers from the prisoner you left — the Warden\'s pit still waits below.':
+    'Rozbité zvony visí na zrezivělých řetězech. Vzdálené škrábání odpovídá z vězně, kterého jsi nechal — jáma Strážce stále čeká dole.',
+  'Damp stone amplifies every footstep; the unlocked descent hums like a held breath.':
+    'Vlhký kámen zesiluje každý krok; odemčený sestup hučí jako zadržený dech.',
+  'Collapsed biers and cracked skulls keep their quiet. The burial rite\'s wrongness feels finished — only dust answers now.':
+    'Zřícené márnice a popraskané lebky drží ticho. Křivda pohřebního rituálu působí uzavřeně — teď odpovídá jen prach.',
+  'Collapsed biers lean toward the vault route. Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
+    'Zřícené márnice se naklánějí k cestě do komnaty. Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
+  'Black water still tugs at your boots, but the current no longer pulls toward an unanswered shrine theft.':
+    'Černá voda ti stále tahá za boty, ale proud už netáhne k nezodpovězené krádeži zvonu.',
+  'The underground current slides past mossy stone — the shrine bell\'s trail has already left this waterway behind.':
+    'Podzemní proud klouže kolem mechovitého kamene — stopa chrámového zvonu už tuhle vodní cestu opustila.',
+  'Black water whispers past echoing stone; the current tugs at your boots.':
+    'Černá voda šeptá kolem ozvěnovitého kamene; proud ti tahá za boty.',
+  'Collapsed biers and cracked skulls remember a burial rite gone wrong.':
+    'Zřícené márnice a popraskané lebky pamatují pohřební rituál, který se zvrtl.',
+  'Chalk scrapes mark a frantic route down the pit rim — the freed vault scribe passed this way.':
+    'Škrábance křídou značí zběsilou cestu po okraji jámy — tudy prošel osvobozený písař z komnaty.',
+  'Chalk scrapes mark a frantic route down the pit rim — the freed vault scribe passed this way. Below, the Bell Warden stirs, bells rattling as if searching for a voice that already escaped.':
+    'Škrábance křídou značí zběsilou cestu po okraji jámy — tudy prošel osvobozený písař z komnaty. Dole se hýbe Strážce zvonu a zvony řinčí, jako by hledaly hlas, který už unikl.',
+  'A second set of chains scrapes somewhere above the pit — the vault prisoner you left behind still answers when the Bell Warden\'s bells toll. The Warden itself stirs in the ring of scorched stone.':
+    'Druhá sada řetězů skřípe někde nad jámou — vězeň z komnaty, kterého jsi nechal, stále odpovídá, když Strážce zvoní. Sám Strážce se hýbe v kruhu vypáleného kamene.',
+  'The pit is quiet. Shackled bells hang still where the Bell Warden fell.':
+    'Jáma je tichá. Spoutané zvony visí nehybně tam, kde padl Strážce zvonu.',
   'Boot prints cross the shrine dust and continue toward a crowded bazaar.':
     'Otisky bot procházejí prachem svatyně a míří k rušnému tržišti.',
   "A trail of copper scales vanishes behind the market's shuttered stalls.":
@@ -187,6 +227,32 @@ const BELL_WARDEN_LEVEL_BLOCK =
   /^(.+) is beyond your current experience \(you are level (\d+); reach at least level (\d+) by winning fights and exploring before you attack\)\.?$/i;
 
 const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
+  [
+    /^You travel to (.+)\.$/i,
+    (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
+  ],
+  [
+    /^Strength Drain: your Strength drops by (\d+) \(now (\d+)\)\.$/i,
+    (loss, now) => `Vysátí Síly: Síla klesá o ${loss} (teď ${now}).`,
+  ],
+  [
+    /^Your Strength is gone — the shadow's touch kills you\.$/i,
+    'Síla je pryč — dotek stínu tě zabíjí.',
+  ],
+  [
+    /^Your (strength|dexterity|constitution|intelligence|wisdom|charisma) returns to (\d+)\.$/i,
+    (ability, score) => {
+      const labels: Record<string, string> = {
+        strength: 'Síla',
+        dexterity: 'Obratnost',
+        constitution: 'Odolnost',
+        intelligence: 'Inteligence',
+        wisdom: 'Moudrost',
+        charisma: 'Charisma',
+      };
+      return `Tvoje ${labels[ability.toLowerCase()] ?? ability} se vrací na ${score}.`;
+    },
+  ],
   [
     /^Caldus notices the magic weapon still resting on your (.+)\.$/i,
     (weapon) =>
@@ -434,6 +500,10 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
     'Krátký odpočinek: obnovíš $1 životů. Životy: $2/$3.',
   ],
   [
+    /^Hit die: 1d(\d+) \+ Constitution\.?$/i,
+    'Kostka životů: 1k$1 + Odolnost.',
+  ],
+  [
     /^You cannot rest while a fight is still raging\.?$/i,
     'Dokud zuří boj, nemůžeš odpočívat.',
   ],
@@ -465,6 +535,16 @@ const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => stri
   [/Constitution check: (\d+) vs DC (\d+) [-—] (success|failure)\.?/i, 'Test výdrže: $1 proti ST $2 — $3.'],
   [/Saving throw — (\w+)\. DC (\d+)/i, 'Záchranný hod — $1. ST $2.'],
   [/(.+) saving throw — (\w+)\. DC (\d+)/i, '$1 — záchranný hod na $2. ST $3.'],
+  [
+    /Roll (\d+)(?:\/(\d+) \((advantage|disadvantage)\))? ([+\-]?\d+) total save modifier = (\d+) — (success|failure)/i,
+    (natural, second, mode, modifier, total, outcome) => {
+      const dice = second
+        ? `${natural}/${second} (${mode === 'advantage' ? 'výhoda' : 'nevýhoda'})`
+        : natural;
+      const verdict = outcome === 'success' ? 'úspěch' : 'neúspěch';
+      return `Hod ${dice} ${modifier} celkový bonus záchrany = ${total} — ${verdict}`;
+    },
+  ],
   [/Roll (\d+) \+ (-?\d+) save = (\d+) — (success|failure)/i, 'Hod $1 + $2 = $3 — $4.'],
   [/You are paralyzed \(incapacitated\)\./i, 'Jsi paralyzovaný (neschopný jednat).'],
   [/The target loses focus — disadvantage on its next attack roll\./i,
@@ -513,7 +593,9 @@ function localizeDiscoveryLine(line: string): string {
  */
 export function presentEngineEventLine(line: string, locale: Locale): string {
   if (locale !== 'cs' || !line.trim()) return line;
-  if (/^New discovery:/i.test(line.trim())) return localizeDiscoveryLine(line);
+  const trimmed = line.trim();
+  if (/^New discovery:/i.test(trimmed)) return localizeDiscoveryLine(line);
+  if (DISCOVERY_BODY_CS[trimmed]) return DISCOVERY_BODY_CS[trimmed];
   return localizeMechanicsLine(line, locale);
 }
 

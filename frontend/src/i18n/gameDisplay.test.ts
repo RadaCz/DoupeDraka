@@ -53,6 +53,7 @@ describe('gameDisplay', () => {
       /mince/,
     );
     expect(localizeMechanicsLine('You take a short rest and recover 4 HP. Your HP: 10/14.', 'cs')).toContain('4');
+    expect(localizeMechanicsLine('Hit die: 1d10 + Constitution.', 'cs')).toContain('1k10');
     expect(localizeMechanicsLine('You cannot take a long rest here — the ruins are too exposed. Retreat to the Whispering Cellar, the shrine, or Nib\'s market.', 'cs')).toMatch(
       /Šeptajícího sklepa/,
     );
@@ -112,5 +113,32 @@ describe('gameDisplay', () => {
     );
     expect(discovery).toMatch(/^Nový nález:/);
     expect(discovery).toMatch(/stopy/i);
+    expect(
+      presentEngineEventLine(
+        'Fresh tracks cross the wet stone toward the shrine light ahead.',
+        'cs',
+      ),
+    ).toMatch(/Čerstvé stopy křižují mokrý kámen/i);
+    expect(
+      presentEngineEventLine(
+        'Black water still whispers past the stone, but the corridor feels like a road already walked — the shrine light ahead no longer holds the chapter\'s question.',
+        'cs',
+      ),
+    ).toMatch(/prošlá cesta/i);
+    expect(presentEngineEventLine('You travel to The Sunken Corridor.', 'cs')).toMatch(
+      /Cestuješ do místa Potopená chodba/i,
+    );
+    expect(
+      presentEngineEventLine('Strength Drain: your Strength drops by 2 (now 10).', 'cs'),
+    ).toMatch(/Vysátí Síly: Síla klesá o 2 \(teď 10\)/i);
+    expect(presentEngineEventLine('Your strength returns to 12.', 'cs')).toMatch(
+      /Tvoje Síla se vrací na 12/i,
+    );
+    expect(
+      presentEngineEventLine(
+        'The pit is quiet. Shackled bells hang still where the Bell Warden fell.',
+        'cs',
+      ),
+    ).toMatch(/Jáma je tichá/i);
   });
 });

@@ -49,4 +49,83 @@ test.describe('Fantasy Play visual slice', () => {
 
     await shot(page, 'play-cellar-fantasy');
   });
+
+  const scenicCases = [
+    {
+      fixture: 'corridor-scenic',
+      kind: 'river',
+      shot: 'play-corridor-scenic',
+      czechChip: /Prozkoumat mokré stopy/i,
+      czechFocus: /Mokré stopy/i,
+    },
+    {
+      fixture: 'shrine-caldus',
+      kind: 'shrine',
+      shot: 'play-shrine-scenic',
+      czechChip: /Promluvit s Caldusem o zvonu/i,
+    },
+    {
+      fixture: 'market-nib',
+      kind: 'market',
+      shot: 'play-market-scenic',
+      czechChip: /Zeptat se Niba na chrámový zvon/i,
+    },
+    {
+      fixture: 'bandit-scenic',
+      kind: 'bandit',
+      shot: 'play-bandit-scenic',
+      czechChip: /Prozkoumat tábor/i,
+      czechFocus: /Ohniště/i,
+    },
+    {
+      fixture: 'vault-scenic',
+      kind: 'crypt',
+      shot: 'play-vault-scenic',
+      czechChip: /Prostudovat visící zvony/i,
+      czechFocus: /Visící zvony/i,
+    },
+    {
+      fixture: 'crypt-scenic',
+      kind: 'crypt',
+      shot: 'play-crypt-scenic',
+      czechChip: /Prozkoumat zřícené márnice/i,
+      czechFocus: /Zřícená márnice/i,
+    },
+    {
+      fixture: 'river-scenic',
+      kind: 'river',
+      shot: 'play-river-scenic',
+      czechChip: /Prozkoumat proud/i,
+      czechFocus: /Mechovitý brod/i,
+    },
+    {
+      fixture: 'pit-scenic',
+      kind: 'crypt',
+      shot: 'play-pit-scenic',
+      czechChip: /Prozkoumat okraj jámy/i,
+      czechFocus: /Okraj jámy/i,
+    },
+  ] as const;
+
+  for (const row of scenicCases) {
+    test(`${row.fixture} scenic SVG plate reads when no painted WebP ships`, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(`/scene-context-preview.html?fixture=${row.fixture}`);
+
+      await expect(page.getByTestId('fantasy-play-preview')).toBeVisible();
+      const plate = page.getByTestId('play-scene-illustration');
+      await expect(plate).toBeVisible();
+      await expect(plate).toHaveAttribute('data-scene-kind', row.kind);
+      await expect(plate).toHaveAttribute('data-has-photo', 'false');
+      await expect(plate.locator('.play-scene-silhouette.play-scene-plate')).toHaveCount(1);
+      await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
+      await expect(page.locator('[data-play-composition="scene-dominant"]')).toHaveCount(1);
+      await expect(page.getByRole('button', { name: row.czechChip })).toBeVisible();
+      if ('czechFocus' in row && row.czechFocus) {
+        await expect(page.getByTestId('adventure-scene-context')).toContainText(row.czechFocus);
+      }
+
+      await shot(page, row.shot);
+    });
+  }
 });
