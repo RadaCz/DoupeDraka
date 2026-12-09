@@ -119,5 +119,11 @@ describe('gameDisplay', () => {
         'cs',
       ),
     ).toMatch(/Čerstvé stopy křižují mokrý kámen/i);
+    expect(
+      presentEngineEventLine(
+        'Black water still whispers past the stone, but the corridor feels like a road already walked — the shrine light ahead no longer holds the chapter\'s question.',
+        'cs',
+      ),
+    ).toMatch(/prošlá cesta/i);
   });
 });

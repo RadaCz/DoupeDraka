@@ -142,6 +142,28 @@ const DISCOVERY_BODY_CS: Record<string, string> = {
     'Kouř z ohniště visí pod okrajem jeskyně; u bedny vlaje útržek ledgeru.',
   'Hanging bells shiver above a cold spiral pit.':
     'Visící zvony se chvějí nad studenou spirálovou jámou.',
+  'Black water still whispers past the stone, but the corridor feels like a road already walked — the shrine light ahead no longer holds the chapter\'s question.':
+    'Černá voda stále šeptá kolem kamene, ale chodba už působí jako prošlá cesta — světlo svatyně vpředu už nedrží otázku kapitoly.',
+  'Wet stone remembers hurried boots. The shrine light ahead waits for brass that already changed hands.':
+    'Mokrý kámen pamatuje spěšné boty. Světlo svatyně vpředu čeká na mosaz, která už změnila majitele.',
+  'Fresh draft from the cellar panel cools the flooded passage; wet footprints still trail toward the shrine light ahead.':
+    'Čerstvý průvan z panelu sklepa chladí zaplavenou chodbu; mokré stopy stále vedou ke světlu svatyně vpředu.',
+  'Hanging bells hang quieter now. The spiral pit remembers the Warden\'s fall, and every echo comes back thinner.':
+    'Visící zvony teď zní tišeji. Spirálová jáma pamatuje pád Strážce a každá ozvěna se vrací tenčí.',
+  'Broken bells hang from rusted chains. Empty shackles mark where the captive scribe slipped free — the pit rim still waits below.':
+    'Rozbité zvony visí na zrezivělých řetězech. Prázdná pouta značí, kde písař unikl — okraj jámy stále čeká dole.',
+  'Broken bells hang from rusted chains. A distant scrape answers from the prisoner you left — the Warden\'s pit still waits below.':
+    'Rozbité zvony visí na zrezivělých řetězech. Vzdálené škrábání odpovídá z vězně, kterého jsi nechal — jáma Strážce stále čeká dole.',
+  'Damp stone amplifies every footstep; the unlocked descent hums like a held breath.':
+    'Vlhký kámen zesiluje každý krok; odemčený sestup hučí jako zadržený dech.',
+  'Collapsed biers and cracked skulls keep their quiet. The burial rite\'s wrongness feels finished — only dust answers now.':
+    'Zřícené márnice a popraskané lebky drží ticho. Křivda pohřebního rituálu působí uzavřeně — teď odpovídá jen prach.',
+  'Collapsed biers lean toward the vault route. Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
+    'Zřícené márnice se naklánějí k cestě do komnaty. Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
+  'Black water still tugs at your boots, but the current no longer pulls toward an unanswered shrine theft.':
+    'Černá voda ti stále tahá za boty, ale proud už netáhne k nezodpovězené krádeži zvonu.',
+  'The underground current slides past mossy stone — the shrine bell\'s trail has already left this waterway behind.':
+    'Podzemní proud klouže kolem mechovitého kamene — stopa chrámového zvonu už tuhle vodní cestu opustila.',
   'Boot prints cross the shrine dust and continue toward a crowded bazaar.':
     'Otisky bot procházejí prachem svatyně a míří k rušnému tržišti.',
   "A trail of copper scales vanishes behind the market's shuttered stalls.":
