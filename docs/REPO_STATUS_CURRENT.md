@@ -5,7 +5,7 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | `3f4a09c` — combat-tiles CI #603 repair (durable DB distance vs settings PATCH). Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | `cec46bf` — natural L3 without vault survey grind. Prior CI repair `3f4a09c`. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` (merged `03c0f93`). CI #603 e2e(extended) failed; repair on nightly. No further agent merge. |
 | **Last verified green** | `03c0f93` — [CI #602](https://github.com/RadaCz/DoupeDraka/actions/runs/48385104735). Repair `3f4a09c` pending exact-SHA CI. |
