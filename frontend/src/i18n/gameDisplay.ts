@@ -134,8 +134,14 @@ function combatResultCs(result: string): string {
 const DISCOVERY_BODY_CS: Record<string, string> = {
   'Fresh tracks cross the dust and lead toward the sunken corridor.':
     'Čerstvé stopy kříží prach a vedou k potopené chodbě.',
+  'Fresh tracks cross the wet stone toward the shrine light ahead.':
+    'Čerstvé stopy křižují mokrý kámen ke světlu svatyně vpředu.',
   'Wet footprints lead toward a pale light beneath the shrine doors.':
     'Mokré otisky míří k bledému světlu pod dveřmi svatyně.',
+  'Cookfire smoke hangs under the cave lip; a ledger scrap flutters by a crate.':
+    'Kouř z ohniště visí pod okrajem jeskyně; u bedny vlaje útržek ledgeru.',
+  'Hanging bells shiver above a cold spiral pit.':
+    'Visící zvony se chvějí nad studenou spirálovou jámou.',
   'Boot prints cross the shrine dust and continue toward a crowded bazaar.':
     'Otisky bot procházejí prachem svatyně a míří k rušnému tržišti.',
   "A trail of copper scales vanishes behind the market's shuttered stalls.":
@@ -527,7 +533,9 @@ function localizeDiscoveryLine(line: string): string {
  */
 export function presentEngineEventLine(line: string, locale: Locale): string {
   if (locale !== 'cs' || !line.trim()) return line;
-  if (/^New discovery:/i.test(line.trim())) return localizeDiscoveryLine(line);
+  const trimmed = line.trim();
+  if (/^New discovery:/i.test(trimmed)) return localizeDiscoveryLine(line);
+  if (DISCOVERY_BODY_CS[trimmed]) return DISCOVERY_BODY_CS[trimmed];
   return localizeMechanicsLine(line, locale);
 }
 

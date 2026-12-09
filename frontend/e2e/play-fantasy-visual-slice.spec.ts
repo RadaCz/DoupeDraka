@@ -51,11 +51,39 @@ test.describe('Fantasy Play visual slice', () => {
   });
 
   const scenicCases = [
-    { fixture: 'corridor-scenic', kind: 'river', shot: 'play-corridor-scenic' },
-    { fixture: 'shrine-caldus', kind: 'shrine', shot: 'play-shrine-scenic' },
-    { fixture: 'market-nib', kind: 'market', shot: 'play-market-scenic' },
-    { fixture: 'bandit-scenic', kind: 'bandit', shot: 'play-bandit-scenic' },
-    { fixture: 'vault-scenic', kind: 'crypt', shot: 'play-vault-scenic' },
+    {
+      fixture: 'corridor-scenic',
+      kind: 'river',
+      shot: 'play-corridor-scenic',
+      czechChip: /Prozkoumat mokré stopy/i,
+      czechFocus: /Mokré stopy/i,
+    },
+    {
+      fixture: 'shrine-caldus',
+      kind: 'shrine',
+      shot: 'play-shrine-scenic',
+      czechChip: /Promluvit s Caldusem o zvonu/i,
+    },
+    {
+      fixture: 'market-nib',
+      kind: 'market',
+      shot: 'play-market-scenic',
+      czechChip: /Zeptat se Niba na chrámový zvon/i,
+    },
+    {
+      fixture: 'bandit-scenic',
+      kind: 'bandit',
+      shot: 'play-bandit-scenic',
+      czechChip: /Prozkoumat tábor/i,
+      czechFocus: /Ohniště/i,
+    },
+    {
+      fixture: 'vault-scenic',
+      kind: 'crypt',
+      shot: 'play-vault-scenic',
+      czechChip: /Prostudovat visící zvony/i,
+      czechFocus: /Visící zvony/i,
+    },
   ] as const;
 
   for (const row of scenicCases) {
@@ -71,6 +99,10 @@ test.describe('Fantasy Play visual slice', () => {
       await expect(plate.locator('.play-scene-silhouette.play-scene-plate')).toHaveCount(1);
       await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
       await expect(page.locator('[data-play-composition="scene-dominant"]')).toHaveCount(1);
+      await expect(page.getByRole('button', { name: row.czechChip })).toBeVisible();
+      if ('czechFocus' in row && row.czechFocus) {
+        await expect(page.getByTestId('adventure-scene-context')).toContainText(row.czechFocus);
+      }
 
       await shot(page, row.shot);
     });

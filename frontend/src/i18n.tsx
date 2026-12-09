@@ -627,6 +627,9 @@ const cs: Record<string, string> = {
   Trader: 'Obchodník',
   Scavenger: 'Sběrač',
   'Stone panel': 'Kamenná deska',
+  'Wet footprints': 'Mokré stopy',
+  Cookfire: 'Ohniště',
+  'Hanging bells': 'Visící zvony',
   'Broken ferry chain': 'Přetržený přívozní řetěz',
   'Chained prisoner': 'Spoutaný zajatec',
   'Cracked sarcophagus': 'Prasklý sarkofág',
@@ -638,6 +641,9 @@ const cs: Record<string, string> = {
   chained: 'spoutaný',
   claimed: 'vyzvednutý',
   hostile: 'nepřátelský',
+  fresh: 'čerstvé',
+  lit: 'hořící',
+  still: 'nehybné',
   'Try instead': 'Zkus raději',
   'Completed: {label}': 'Splněno: {label}',
   'Caldus keeps the Shrine of the Forgotten — he knows about the stolen bell.':
@@ -647,6 +653,28 @@ const cs: Record<string, string> = {
   'Nib runs a stall at the Goblin Market.': 'Nib má stánek na Gobliním trhu.',
   'Forcing the panel may alert nearby threats on your next explore.':
     'Násilné otevření desky může při příštím průzkumu přilákat blízká nebezpečí.',
+  'Rushing the wet stone may cost footing.':
+    'Spěch po mokré dlažbě může stát pevný postoj.',
+  'A loud approach may wake the captain.':
+    'Hlasitý přístup může vzbudit kapitána.',
+  'Loud noise may wake what sleeps below.':
+    'Hlasitý zvuk může vzbudit to, co spí dole.',
+  'Black water whispers past echoing stone.':
+    'Černá voda šeptá kolem ozvěnovitého kamene.',
+  'Wet footprints trail toward the shrine light ahead.':
+    'Mokré stopy vedou ke světlu svatyně vpředu.',
+  'Cookfire smoke hangs under the cave lip.':
+    'Kouř z ohniště visí pod okrajem jeskyně.',
+  'A wounded runner watches from the shadows.':
+    'Zraněný běžec sleduje ze stínů.',
+  'Hanging bells shiver above a cold spiral pit.':
+    'Visící zvony se chvějí nad studenou spirálovou jámou.',
+  'Echoes answer every footfall twice.':
+    'Ozvěny odpovídají každému kroku dvakrát.',
+  'Fresh tracks cross the wet stone toward the shrine light ahead.':
+    'Čerstvé stopy křižují mokrý kámen ke světlu svatyně vpředu.',
+  'Cookfire smoke hangs under the cave lip; a ledger scrap flutters by a crate.':
+    'Kouř z ohniště visí pod okrajem jeskyně; u bedny vlaje útržek ledgeru.',
   'You broke away from the fight — surveying again so soon will not find a new threat.':
     'Unikl jsi z boje — prohledávat znovu tak brzy žádnou novou hrozbu neodhalí.',
   'The fight just ended — surveying again so soon will not find a new threat.':
@@ -824,6 +852,10 @@ const cs: Record<string, string> = {
   'Try to escape': 'Pokusit se o útěk',
   'Recover your strength': 'Naber sily',
   'Study the fresh tracks': 'Prozkoumat čerstvé stopy',
+  'Study the wet footprints': 'Prozkoumat mokré stopy',
+  'Study the wet tracks': 'Prozkoumat mokré stopy',
+  'Survey the camp': 'Prozkoumat tábor',
+  'Study the hanging bells': 'Prostudovat visící zvony',
   'Inspect the stone panel': 'Prohlednout kamennou desku',
   'Force the stone panel': 'Vynutit otevření kamenné desky',
   'Work the panel mechanism': 'Uvolnit mechanismus desky',

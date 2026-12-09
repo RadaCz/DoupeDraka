@@ -113,5 +113,11 @@ describe('gameDisplay', () => {
     );
     expect(discovery).toMatch(/^Nový nález:/);
     expect(discovery).toMatch(/stopy/i);
+    expect(
+      presentEngineEventLine(
+        'Fresh tracks cross the wet stone toward the shrine light ahead.',
+        'cs',
+      ),
+    ).toMatch(/Čerstvé stopy křižují mokrý kámen/i);
   });
 });
