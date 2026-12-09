@@ -198,17 +198,32 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "shrine.ask_green_hand",
         (
-            re.compile(
-                r"(?:ask|show|tell|talk|zeptej|ukaž|ukaz).{0,32}(?:caldus)?.{0,24}"
-                r"(?:green hand|zelen|fragment|útržek|utrzek)",
-                re.I,
-            ),
-            re.compile(
-                r"(?:zept|promluv|mluv|chci se).{0,24}caldus.{0,40}"
-                r"(?:zelen|green hand|útržek|utrzek|fragment)",
-                re.I,
-            ),
             re.compile(r"ask Caldus about the green hand", re.I),
+            # Chip CS label.
+            re.compile(r"zeptej se calduse na zelenou ruku", re.I),
+            re.compile(
+                # Do not use bare "hand" — it false-hits the noun in "green hand".
+                r"(?:ask|show|give|tell|talk|explain|zeptej|zeptám|zeptam|ukaž|ukáž|ukaz|"
+                r"řekn|rekn|promluv|mluv).{0,40}(?:caldus)?.{0,32}"
+                r"(?:green\s*hand|green\s*(?:map|mark|brand|scrap|fragment)|"
+                r"zelen\w*|fragment|útržek|utrzek|značk\w*|znack\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:zept|promluv|mluv|chci se|řekn|rekn).{0,24}caldus.{0,48}"
+                r"(?:zelen\w*|green\s*hand|útržek|utrzek|fragment|značk\w*|znack\w*)",
+                re.I,
+            ),
+            # At the shrine, naming the green hand without Caldus still binds the ask chip.
+            re.compile(
+                r"(?:zept|zeptám|zeptam|ask).{0,32}(?:na |about )?(?:zelenou ruku|green hand)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:co znamen|what (?:does|is)|explain).{0,32}"
+                r"(?:zelen\w*\s*ruk|green\s*hand).{0,24}caldus",
+                re.I,
+            ),
         ),
     ),
     (
@@ -219,8 +234,10 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:map|fragment|útržek|utrzek|green hand|zelen)",
                 re.I,
             ),
+            # Solo study — not when the player is clearly asking Caldus.
             re.compile(
-                r"(?:co znamen|prohl[eé]d).{0,24}(?:útržek|utrzek|fragment|zelen)",
+                r"(?:co znamen|prohl[eé]d).{0,24}(?:útržek|utrzek|fragment|zelen)"
+                r"(?!.*caldus)",
                 re.I,
             ),
             re.compile(r"study the map fragment", re.I),
