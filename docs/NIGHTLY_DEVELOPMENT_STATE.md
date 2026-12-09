@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. **Authoritative saving throws now reach the journal** from the resolver (Bless / advantage / disadvantage / no-Bless; Warden Chorus DC 11 on the primary Rogue Mini App path; reload keeps the same roll). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `a014c09754a75f7794315ca55ce9c3b53f98a929` — saving-throw journal + Rogue/Fighter resolution visibility. Sanctuary unstaged. |
+| **Branch tip** | `0c7bebb` — CI repair for Czech save-chip breakdown assertion after `a014c09`. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
-| **Last verified green** | Prior tip `6d5cdc0` — [CI #568 / run 47918002713](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). New tip awaits exact-SHA CI. |
-| **Local CPE evidence** | `rogue-spark-imbue.spec.ts` local Mini App pass: Chorus save beat carries resolver `modifier` + breakdown (no Bless), journal shows the same natural/total/DC/verdict, reload keeps the roll. Bless/adv/disadv/no-Bless covered in unit + chip/journal tests. Screenshots checked (`docs/product-reality-check-screenshots/04-combat.png`, `08-journal.png`, combat fantasy/PR combat panels) — they show combat/journal chrome; they do not yet capture a Chorus save chip. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for this tip; unguided human playtest in parallel; scene-first presentation for remaining Chapter One locations (painted 1/9). |
+| **Last verified green** | Prior tip `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). Product `a014c09` failed frontend Vitest ([CI #570](https://github.com/RadaCz/DoupeDraka/actions/runs/48321870016)); repair `0c7bebb` pushed, exact-SHA CI pending. |
+| **Local CPE evidence** | Save→journal Mini App pass on `a014c09` path; chips-followup Czech assertion aligned on `0c7bebb`. No Telegram WebView. Sanctuary unstaged. Location plates remain 1/9 (no mass-generate). |
+| **Next product gate** | Green CI for `0c7bebb`; then scene-first Play presentation using existing SVG/WebP (owner commissions next painted plate). Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
