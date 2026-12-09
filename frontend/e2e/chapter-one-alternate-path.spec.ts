@@ -6,6 +6,7 @@ import {
 } from './chapter-one-e2e-helpers.ts';
 import {
   abandonVaultCaptiveViaUi,
+  assertAbandonedPitDivergenceViaUi,
   buyHealingPotionAtMarketViaUi,
   claimBanditMercyRunnerCacheViaUi,
   claimCryptRelicViaUi,
@@ -217,6 +218,8 @@ test('UI alternate: mercy green-hand social success through chapter_one_complete
     expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
 
     await recoverAtSafeHubViaUi(page, request, token, characterId);
+    await assertAbandonedPitDivergenceViaUi(page, request, token, characterId);
+    phase('pit_abandon_residue');
     token = await defeatBellWardenViaUiOnly(page, request, token, characterId, initData);
     phase('boss');
     state = await fetchCharacterState(request, token, characterId);

@@ -1587,6 +1587,41 @@ export async function abandonVaultCaptiveViaUi(
     state.quest_flags?.vault_guilt_stones_triggered,
     `Abandon guilt tremor missing after post-choice vault search. ${bossLoopSnapshot(state, 0, 'vault')}`,
   ).toBeTruthy();
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(
+    /Guilt for the chained prisoner|save DC increased/i,
+    { timeout: 20_000 },
+  );
+}
+
+/**
+ * Before facing the Warden: abandon residue must be visible at the Pit
+ * (answering chains object, no freed-scribe chalk).
+ */
+export async function assertAbandonedPitDivergenceViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await travelToPitHandlingCombat(page, request, token, characterId);
+  await syncPlayScreen(page);
+  const state = await fetchCharacterState(request, token, characterId);
+  expect(/Bell Warden|Pit|Jáma/i.test(state.location ?? '')).toBeTruthy();
+  expect(state.in_combat).toBeFalsy();
+  expect(state.quest_flags?.mc_abandoned_prisoner).toBeTruthy();
+  const objects = (state.scene_package?.objects ?? []).map(
+    (row: { object_id?: string }) => String(row.object_id || ''),
+  );
+  expect(objects, bossLoopSnapshot(state, 0, 'pit')).toContain('pit_answering_chains');
+  expect(objects).not.toContain('pit_scribe_chalk_rim');
+  const facts = (state.scene_package?.description_facts ?? []).join(' ');
+  expect(facts).toMatch(/prisoner|chain|left/i);
+  expect(facts).not.toMatch(/chalk scrapes mark a frantic/i);
+  await expect(page.getByTestId('adventure-scene-context')).toContainText(
+    /chain|prisoner|left|answer/i,
+    { timeout: 15_000 },
+  );
 }
 
 /** After chapter victory: report to Caldus so path echoes land in the journal. */
