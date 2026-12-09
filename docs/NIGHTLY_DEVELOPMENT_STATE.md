@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. Fighter + **Wizard finish report to Caldus** with refuse/IOU echo. Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. **All four class finishes report to Caldus** with refuse/IOU echo. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Wizard Caldus Warden report on refuse finish (this commit). Sanctuary still unstaged. |
+| **Branch tip** | Cleric Caldus Warden report on refuse finish (this commit). Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | `a208f9a` scene-first merge. No further agent merge unless owner asks. No Railway deploy from this line. |
 | **Last verified green** | Tip `9fb3db5` — [CI #594](https://github.com/RadaCz/DoupeDraka/actions/runs/48352989929) all jobs success. Prior: `5f7e1d4` [#592](https://github.com/RadaCz/DoupeDraka/actions/runs/48348374423); `4f78361` [#591](https://github.com/RadaCz/DoupeDraka/actions/runs/48347295978); `468e99e` [#589](https://github.com/RadaCz/DoupeDraka/actions/runs/48342793454). |
-| **Local CPE evidence** | MW arithmetic; Caldus+Mara on refuse UI; alternate Pit chains; Fighter+Wizard Caldus report+IOU. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Cleric Caldus report on class finish; painted plate when owner commissions. Human playtest parallel. |
+| **Local CPE evidence** | MW arithmetic; Caldus+Mara on refuse UI; alternate Pit chains; Fighter/Wizard/Cleric Caldus report+IOU. Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI for tip; painted plate when owner commissions; deepen remaining Ch1 consequence gaps. Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 

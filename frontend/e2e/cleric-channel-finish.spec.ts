@@ -3,7 +3,8 @@
  *
  * Heloise: fresh Human Cleric → Chapter One spine via UI → natural level 2+
  * unlocks Channel Divinity → Forgotten Crypt skeleton → Turn Undead + Sacred Flame
- * → Bell Warden under existing gates → engine `chapter_one_complete` → reload.
+ * → Bell Warden under existing gates → engine `chapter_one_complete` →
+ * Caldus Warden report (refuse/IOU echo) → reload keeps report residue.
  *
  * Auth + read-only state only. No API story/inventory/XP/flag seeds.
  * Playwright ≠ Telegram WebView. Name must stay Heloise.
@@ -26,6 +27,7 @@ import {
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
   reloadMidAdventureAndContinueToMarket,
+  reportWardenVictoryToCaldusViaUi,
   resolveOpenCombatViaUi,
   resumeAdventureAfterReload,
   submitAdventureAction,
@@ -341,12 +343,27 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     expect(state.character_class).toBe('cleric');
     expect(state.in_combat).toBeFalsy();
 
-    await reloadAndAssertChapterComplete(page, request, initData, characterId!);
+    await reportWardenVictoryToCaldusViaUi(page, request, token, characterId!);
+    phase('caldus_report');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.caldus_warden_victory_reported).toBe(true);
+    expect(state.quest_flags?.mc_refused_bandit).toBe(true);
+    const reportJournal = await journalBlob(request, token, characterId!);
+    expect(reportJournal).toMatch(/hush gold|IOU|paper trail|hard justice|refused the wounded/i);
+
+    await reloadAndAssertChapterComplete(page, request, initData, characterId!, {
+      pathFlags: [
+        'mc_refused_bandit',
+        'mc_bandit_refuse_iou_collected',
+        'caldus_warden_victory_reported',
+      ],
+    });
     phase('reload');
 
     token = await apiTelegramToken(request, initData);
     const kept = await fetchCharacterState(request, token, characterId!);
     expect(kept.quest_flags?.chapter_one_complete).toBe(true);
+    expect(kept.quest_flags?.caldus_warden_victory_reported).toBe(true);
     expect(kept.character_class).toBe('cleric');
     expect(kept.name).toBe(CLERIC_NAME);
     expect(kept.level).toBeGreaterThanOrEqual(3);
