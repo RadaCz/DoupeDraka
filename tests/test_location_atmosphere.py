@@ -78,3 +78,44 @@ def test_fail_forward_ready_camp_points_to_steel():
     line = location_arrival_atmosphere(hero)
     assert "steel" in line.casefold()
     assert "drills recruits" not in line.casefold()
+
+
+def test_corridor_atmosphere_after_panel_and_after_chapter():
+    _, hero = _hero("The Sunken Corridor", cellar_panel_opened=True, bell_quest_accepted=True)
+    mid = location_arrival_atmosphere(hero)
+    assert "wet footprints" in mid.casefold()
+    assert "mara" not in mid.casefold()
+
+    hero.quest_flags["chapter_one_complete"] = True
+    after = location_arrival_atmosphere(hero)
+    assert "already walked" in after.casefold()
+    package = build_scene_package(hero)
+    facts = " ".join(package.get("description_facts") or []).casefold()
+    assert "already walked" in facts
+
+
+def test_vault_atmosphere_remembers_freed_captive():
+    _, hero = _hero(
+        "The Vault of Echoes",
+        vault_unlocked=True,
+        mc_freed_prisoner=True,
+    )
+    line = location_arrival_atmosphere(hero)
+    assert "empty shackles" in line.casefold()
+    assert "captive" in line.casefold()
+    package = build_scene_package(hero)
+    facts = " ".join(package.get("description_facts") or []).casefold()
+    assert "empty shackles" in facts
+
+
+def test_return_travel_narrates_post_chapter_corridor():
+    game, hero = _hero(
+        "The Whispering Cellar",
+        cellar_panel_opened=True,
+        chapter_one_complete=True,
+    )
+    hero.visited_locations = ["The Whispering Cellar", "The Sunken Corridor"]
+    result, _ = game._travel(hero, "travel to The Sunken Corridor")
+    assert result.state_changed
+    assert hero.location == "The Sunken Corridor"
+    assert any("already walked" in line.casefold() for line in result.events)

@@ -15,6 +15,10 @@ SHRINE = "The Shrine of the Forgotten"
 MARKET = "The Goblin Market"
 PIT = "The Bell Warden's Pit"
 CELLAR = "The Whispering Cellar"
+CORRIDOR = "The Sunken Corridor"
+VAULT = "The Vault of Echoes"
+CRYPT = "The Forgotten Crypt"
+RIVER = "The Underground River"
 
 
 def location_arrival_atmosphere(character: CharacterState) -> str:
@@ -152,6 +156,72 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "A cold draft curls around the old stone stairs; "
                 "the opened panel still breathes toward the sunken corridor."
+            )
+        return baseline
+
+    if location == CORRIDOR:
+        if flags.get("chapter_one_complete"):
+            return (
+                "Black water still whispers past the stone, but the corridor feels like a road "
+                "already walked — the shrine light ahead no longer holds the chapter's question."
+            )
+        if flags.get("bell_acquired") or flags.get("bell_quest_complete"):
+            return (
+                "Wet stone remembers hurried boots. The shrine light ahead waits for brass "
+                "that already changed hands."
+            )
+        if flags.get("cellar_panel_opened") or flags.get("bell_quest_accepted"):
+            return (
+                "Fresh draft from the cellar panel cools the flooded passage; "
+                "wet footprints still trail toward the shrine light ahead."
+            )
+        return baseline
+
+    if location == VAULT:
+        if flags.get("chapter_one_complete"):
+            return (
+                "Hanging bells hang quieter now. The spiral pit remembers the Warden's fall, "
+                "and every echo comes back thinner."
+            )
+        if flags.get("mc_freed_prisoner"):
+            return (
+                "Broken bells hang from rusted chains. Empty shackles mark where the captive "
+                "scribe slipped free — the pit rim still waits below."
+            )
+        if flags.get("mc_abandoned_prisoner"):
+            return (
+                "Broken bells hang from rusted chains. A distant scrape answers from the "
+                "prisoner you left — the Warden's pit still waits below."
+            )
+        if flags.get("vault_unlocked"):
+            return (
+                "Damp stone amplifies every footstep; the unlocked descent hums like a held breath."
+            )
+        return baseline
+
+    if location == CRYPT:
+        if flags.get("chapter_one_complete"):
+            return (
+                "Collapsed biers and cracked skulls keep their quiet. The burial rite's wrongness "
+                "feels finished — only dust answers now."
+            )
+        if flags.get("vault_unlocked"):
+            return (
+                "Collapsed biers lean toward the vault route. Cold draft from the unlocked "
+                "echo chamber stirs bone dust across the floor."
+            )
+        return baseline
+
+    if location == RIVER:
+        if flags.get("chapter_one_complete"):
+            return (
+                "Black water still tugs at your boots, but the current no longer pulls toward "
+                "an unanswered shrine theft."
+            )
+        if flags.get("bell_acquired") or flags.get("bell_quest_complete"):
+            return (
+                "The underground current slides past mossy stone — the shrine bell's trail "
+                "has already left this waterway behind."
             )
         return baseline
 

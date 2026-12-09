@@ -12,8 +12,8 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | Believe `git` / `origin/main`. No further agent merge. No Railway deploy from this line. |
 | **Last verified green** | Docs tip `7d9b060` after CI repair `0c7bebb` (Czech save-chip). Exact-SHA CI for tip pending GH auth in this session. Prior green `6d5cdc0` — [CI #568](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713). |
-| **Local CPE evidence** | Save→journal on `a014c09`/`0c7bebb`. Scenic plates + Czech corridor/bandit/vault focus chips via chrome unit + `play-fantasy-visual-slice`. Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI green for tip; then deepen replay/adventure on existing Chapter One (no new rooms; owner commissions next painted plate). Human playtest parallel. |
+| **Local CPE evidence** | Save→journal on `a014c09`/`0c7bebb`. Scenic plates + Czech chips. Atmosphere return memory: `tests/test_location_atmosphere.py` (corridor after chapter; vault freed captive; travel narrates). Painted plates still 1/9. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI green for tip; continue deepen replay/adventure on existing Chapter One (no new rooms; owner commissions next painted plate). Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite gate. |
 
