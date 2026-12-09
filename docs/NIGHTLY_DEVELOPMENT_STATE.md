@@ -11,9 +11,9 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 | **Branch tip** | Wizard Mage Armor still active through Bell Warden + reload (this commit). Sanctuary still unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — product vision alignment + Chapter One CPE. |
 | **`main`** | `a208f9a` scene-first merge. No further agent merge unless owner asks. No Railway deploy from this line. |
-| **Last verified green** | Prior tip `81f6584` — [CI #595](https://github.com/RadaCz/DoupeDraka/actions/runs/48357241171). Bless tip `32b4737` CI pending/verify. This tip CI pending after push. |
+| **Last verified green** | Tip `b86c05b` — [CI #598](https://github.com/RadaCz/DoupeDraka/actions/runs/48367706654) success. Prior Bless tip `32b4737` — [CI #597](https://github.com/RadaCz/DoupeDraka/actions/runs/48366953524) success. |
 | **Local CPE evidence** | MW +1 on Warden; Cleric Bless→Chorus (local e2e); Wizard Mage Armor AC on Warden + reload (local e2e). Painted plates 1/9. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for tip; optional Echo-shard advantage beat visibility; painted plate when owner commissions. **Ch1 coding DoD largely closed** — WebView/Railway remain invite/release gates. Human playtest parallel. |
+| **Next product gate** | Optional Echo-shard advantage beat visibility; painted plate when owner commissions. **Ch1 coding DoD largely closed** — WebView/Railway remain invite/release gates. Human playtest parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 
@@ -45,7 +45,9 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 **Authoritative saving throw → journal (local Mini App, pending exact-SHA CI):** resolver `modifier` + `modifier_breakdown` flow through `beat_saving_throw` into combat chips and journal (shared `beatToChips`). Warden Chorus on the primary Rogue path asserts DC 11, no Bless source, journal natural/total match, and reload persistence. Unit coverage: Bless+advantage, disadvantage, no-Bless, and single-beat dedupe when `save_facts` repeats a captured save.
 
-**Cleric Bless on Warden (this tip):** Life Domain Bless concentration is cast (and re-cast if dropped) during the Bell Warden fight via the shared combat UI resolver; `cleric-channel-finish.spec.ts` asserts the Bless cast line and `bless` in the Bell Chorus `modifier_breakdown`. House note: Magic Weapon craft imbue remains a house craft route; Bless itself is SRD-shaped concentration.
+**Cleric Bless on Warden (`32b4737`, CI #597 green):** Life Domain Bless concentration is cast (and re-cast if dropped) during the Bell Warden fight via the shared combat UI resolver; `cleric-channel-finish.spec.ts` asserts the Bless cast line and `bless` in the Bell Chorus `modifier_breakdown`. House note: Magic Weapon craft imbue remains a house craft route; Bless itself is SRD-shaped concentration.
+
+**Wizard Mage Armor on Warden (`b86c05b`, CI #598 green):** Abjuration Mage Armor stays live through the Bell Warden fight and reload; `wizard-cantrip-finish.spec.ts` asserts AC/effect persistence on the Vertical Finish path. Sanctuary remains unstaged.
 
 World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
 
