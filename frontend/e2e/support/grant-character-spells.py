@@ -13,26 +13,34 @@ if str(REPO_ROOT) not in sys.path:
 from app.db import decode_character_state, encode_character_state  # noqa: E402
 
 
-def _parse_args(argv: list[str]) -> tuple[str, str, list[str], int | None]:
+def _parse_args(argv: list[str]) -> tuple[str, str, list[str], int | None, int | None]:
     if len(argv) < 3:
-        raise SystemExit("usage: grant-character-spells.py <e2e.db> <character_id> [spell ...] [--distance-ft N]")
+        raise SystemExit(
+            "usage: grant-character-spells.py <e2e.db> <character_id> "
+            "[spell ...] [--distance-ft N] [--movement-ft N]"
+        )
     db_path = argv[1]
     character_id = argv[2]
     spells: list[str] = []
     distance_ft: int | None = None
+    movement_ft: int | None = None
     i = 3
     while i < len(argv):
         if argv[i] == "--distance-ft" and i + 1 < len(argv):
             distance_ft = int(argv[i + 1])
             i += 2
             continue
+        if argv[i] == "--movement-ft" and i + 1 < len(argv):
+            movement_ft = int(argv[i + 1])
+            i += 2
+            continue
         spells.append(argv[i])
         i += 1
-    return db_path, character_id, spells, distance_ft
+    return db_path, character_id, spells, distance_ft, movement_ft
 
 
 def main() -> None:
-    db_path, character_id, spells, distance_ft = _parse_args(sys.argv)
+    db_path, character_id, spells, distance_ft, movement_ft = _parse_args(sys.argv)
     conn = sqlite3.connect(db_path)
     row = conn.execute(
         "SELECT payload, version FROM characters WHERE id = ?",
@@ -63,6 +71,11 @@ def main() -> None:
         payload["combat_flags"] = flags
         payload["max_hp"] = max(int(payload.get("max_hp") or 0), 24)
         payload["hp"] = max(int(payload.get("hp") or 0), 16)
+        # Durable vs page.route: settings PATCH returns DB state and must keep reach denial.
+        if movement_ft is not None:
+            payload["combat_movement_remaining_ft"] = max(0, movement_ft)
+        elif int(payload.get("combat_movement_remaining_ft") or 0) <= 0:
+            payload["combat_movement_remaining_ft"] = max(0, int(payload.get("speed") or 30))
     conn.execute(
         "UPDATE characters SET payload = ?, version = version + 1 WHERE id = ?",
         (encode_character_state(payload), character_id),

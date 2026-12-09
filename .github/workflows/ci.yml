@@ -256,12 +256,21 @@ jobs:
             echo "::warning::No reports/e2e-matrix-*.json"
           fi
           echo "Upload step below preserves full traces/screenshots/error-context."
+      - name: Stage Playwright diagnostics outside gitignore
+        if: failure()
+        run: |
+          # upload-artifact skips gitignored paths; .playwright-results is gitignored.
+          set -eu
+          mkdir -p reports/playwright-results-upload
+          if [ -d frontend/.playwright-results ]; then
+            cp -a frontend/.playwright-results/. reports/playwright-results-upload/ || true
+          fi
       - name: Upload Playwright diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-e2e-${{ matrix.suite }}
           path: |
-            frontend/.playwright-results/
+            reports/playwright-results-upload/
             reports/e2e-matrix-*.json
           if-no-files-found: warn
