@@ -1161,9 +1161,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 )
         elif flags.get("mc_refused_bandit"):
             if flags.get("caldus_warden_victory_reported"):
-                facts.append(
-                    "Caldus weighed your hard justice toward the wounded bandit when you reported the Warden's fall."
-                )
+                if flags.get("mc_bandit_refuse_iou_collected"):
+                    facts.append(
+                        "Caldus weighed Nib's hush gold for the IOU after you refused the wounded runner — "
+                        "hard justice with a paper trail."
+                    )
+                else:
+                    facts.append(
+                        "Caldus weighed your hard justice toward the wounded bandit when you reported the Warden's fall."
+                    )
             elif flags.get("chapter_one_complete"):
                 facts.append(
                     "Caldus still waits to weigh your bandit-camp hard justice against the Warden's fall."
