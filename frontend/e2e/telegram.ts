@@ -69,16 +69,23 @@ function homeDiagnostics(page: Page) {
   });
 }
 
-export async function mockTelegramWebApp(page: Page, initData: string) {
-  await page.addInitScript(() => {
+export async function mockTelegramWebApp(
+  page: Page,
+  initData: string,
+  options?: { locale?: 'en' | 'cs' },
+) {
+  const locale = options?.locale ?? 'en';
+  // One init script owns locale — a follow-up addInitScript('cs') after this used to race
+  // with the forced 'en' reset and flake Czech UI assertions on CI.
+  await page.addInitScript((appLocale: 'en' | 'cs') => {
     try {
-      localStorage.setItem('app_locale', 'en');
+      localStorage.setItem('app_locale', appLocale);
       localStorage.removeItem('active_character_id');
       localStorage.removeItem('api_token');
     } catch {
       /* storage may be blocked in about:blank */
     }
-  });
+  }, locale);
 
   const userJson = new URLSearchParams(initData).get('user') ?? '{}';
   const user = JSON.parse(userJson) as { id: number; first_name: string; language_code: string };
