@@ -6,9 +6,9 @@ It does not replace code, CI, or [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/N
 
 Chapter One reference briefs: [`chapter-1-requirements.md`](chapter-1-requirements.md), [`chapter-1-integrated-pass.md`](chapter-1-integrated-pass.md). They inform the design; they are not a competing product roadmap.
 
-Player loop one-pager: [`docs/CORE_LOOP.md`](../docs/CORE_LOOP.md). Chronology spine: [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md).
+Player loop one-pager: [`docs/CORE_LOOP.md`](../docs/CORE_LOOP.md). Chronology spine: [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md). Campaign content inventory: [`docs/CONTENT.md`](../docs/CONTENT.md).
 
-**Product vision alignment: 2026-12-08.** This revision records the owner’s product direction and separates that target from implementation evidence. Code, exact-SHA CI, player-path verification, Telegram WebView checks, and human playtests are different kinds of evidence; see “Current evidence snapshot” below.
+**Product vision alignment: 2026-12-09.** This revision aligns the live GDD to Chapter One **implementation at `b86c05b`**. Code, exact-SHA CI, player-path verification, Telegram WebView checks, and human playtests remain different evidence levels; see “Current evidence snapshot” below.
 
 ---
 
@@ -67,6 +67,8 @@ player text or contextual action → StructuredActionProposal → ScenePackage v
   → narrator describes only → NPC/world response → next scene
 ```
 
+Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handlers (`cellar_passage`, `npc_interactions`, `quests`, `skill_challenges`, …). Do **not** invent a parallel Open Action Engine.
+
 All game surfaces must support this loop. Character, inventory, journal, map, combat, and narration are not independent feature collections; their displayed facts must agree with the engine and with the world the player sees next.
 
 ### Mobile presentation
@@ -75,7 +77,7 @@ The Play screen should make the fantasy situation legible at a glance. The targe
 
 Combat keeps this same scene-first presentation while making turn, target, distance, action, and resource state readable. Avoid turning the main play surface into a dense text dashboard or substituting generic SVG silhouettes for finished location art. Use responsive layouts, safe areas, accessible labels, and touch targets appropriate to Telegram Mini Apps; Telegram supports full-screen portrait and landscape experiences and exposes safe-area information in its [Mini Apps documentation](https://core.telegram.org/bots/webapps).
 
-The fantasy target is [`visual-reference/play-screen-fantasy-target.jpg`](visual-reference/play-screen-fantasy-target.jpg). It is a design reference, not proof that the current UI matches it. Chapter One’s visual target covers all nine existing locations as a coherent set of scene illustrations; one finished plate is not chapter-wide completion. Illustration, atmosphere, hierarchy, and mobile interaction are part of the game experience, not a polish phase after mechanics.
+The fantasy target is [`visual-reference/play-screen-fantasy-target.jpg`](visual-reference/play-screen-fantasy-target.jpg). It is a design reference, not proof that the current UI matches it. Chapter One’s visual target covers all nine existing locations as a coherent set of scene illustrations; one finished painted plate is not chapter-wide completion. Illustration, atmosphere, hierarchy, and mobile interaction are part of the game experience, not a polish phase after mechanics.
 
 ## Complete Player Experience mode — definition of progress
 
@@ -112,7 +114,7 @@ Do not promote a claim to a higher evidence level because a nearby test passed. 
 - Reuse the current intent pipeline and specialized resolvers. Do not introduce a parallel action engine, memory store, chapter system, or consequence framework.
 - Keep `Action Outcome`, `EventRecord`, saved state, journal, NPC reaction, and next scene consistent. Ambiguous or rejected actions do not mutate state.
 - Lite remains free. Preserve the existing Normal narration and billing contract; this vision does not authorize billing work.
-- Keep the Vault and Bell Warden gates intact. Do not invent loot, spend the Echo shard, or lower a gate to satisfy a test.
+- Keep the Vault and Bell Warden gates intact. Do not invent loot, spend the Echo shard as a mandatory key, or lower a gate to satisfy a test.
 - Do not confuse a catalog of spells, classes, abilities, or items with a working RPG system. A rule matters when a real scene can use it and the resulting state can be observed.
 - The long-term product line is the persistent Roll&Die campaign. Chapter One on the existing map is the current delivery focus, not a limit on shared engine foundations that meet the criteria above. Chapter Two story content remains outside this release.
 - Physical WebView and Railway SHA checks remain required before closed invites. Human playtesting is required before calling the experience validated; neither blocks implementation on known gaps.
@@ -128,7 +130,7 @@ The following are design and quality constraints drawn from project history. Bra
 3. **One game across modes.** Exploration, social play, and combat use the same character, action pipeline, engine authority, state, and world. Combat is not a separate game; narration is not a substitute resolver.
 4. **A rule is real when play can use it.** A spell, class feature, item, or craft matters when the player can use it in a reachable situation and see an authoritative consequence. Catalog breadth is not system depth.
 5. **The world remembers through state.** Consequences must survive reload and be available to later scenes and NPCs. Do not rely on a narrator remembering unstructured chat.
-6. **Keep progression meaningful and gates intact.** The Vault of Echoes and Bell Warden’s Pit stay behind `vault_unlocked`. The Warden stays a tier-3 fight (level 3). The player must earn access through meaningful adventure events, never by being forced to repeat the same search or action for XP. Do not lower gates or add fake loot.
+6. **Keep progression meaningful and gates intact.** The Vault of Echoes and Bell Warden’s Pit stay behind `vault_unlocked`. The Warden stays a tier-3 fight (level ≥ 3). The player must earn access through meaningful adventure events, never by being forced to repeat the same search or action for XP. Do not lower gates or add fake loot.
 7. **Reuse the engine and intent pipeline.** Route free text to existing resolvers or a meaningful clarification. Rejected and unclear actions do not mutate state. Do not add a second action engine, memory store, or parallel consequence framework.
 8. **Keep the player informed.** The scene, action, roll, outcome, inventory, journal, NPC reaction, and next scene must agree. On a scene transition, close or hide the previous combat card, journal, or intro before the new scene becomes active.
 9. **Art and mobile UX carry meaning.** A location illustration, readable hierarchy, responsive controls, and concise scene text help the player understand where they are and what is at stake. They are part of the player experience, not decoration after mechanics.
@@ -149,13 +151,14 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 - A deterministic Python engine for HP, XP, inventory, rolls, combat, rests, and quests. AI narration describes the outcome. It does not grant loot or change DC.
 - Chapter One on the existing map: Whispering Cellar, Sunken Corridor, Shrine of the Forgotten, Goblin Market, Bandit Camp, Underground River, Forgotten Crypt, Vault of Echoes, Bell Warden’s Pit. Open Intent was wired for those rooms, then **further rooms were stopped**.
 - Mini App Stages A–C (cellar inspect, Mara/Caldus/altar/Nib, vault through Warden and the report to Caldus) landed on `main` and are not reopened without a regression.
-- Moral residue that survives reload: altar respect or theft, bandit help or refusal, captive freed or abandoned, ledger and hush gold. NPCs (Mara, Caldus, Nib) echo those flags after the chapter in commits the history index names.
-- Combat that is a real turn, not a chat coin-flip: distance, action economy, reactions, flee. Fantasy play/combat/character chrome exists; the painted target is still ahead of the live screen.
+- Moral residue that survives reload: altar respect or theft, bandit help or refusal, captive freed or abandoned, ledger and hush gold. NPCs (Mara, Caldus, Nib) echo those flags after the chapter.
+- Combat that is a real turn, not a chat coin-flip: distance, action economy, reactions, flee. Fantasy play/combat/character chrome exists; scenic SVG plates cover most locations; the painted WebP commission is still 1 of 9 vs the fantasy target.
 - Character creation for the four played classes (fighter, rogue, cleric, wizard), with a reference catalog that is wider than play.
-- Craft that the engine already resolved: dismantle a spare into a white shard, five whites into one green, imbue Magic Weapon on a worn mundane weapon with one green and one spark residue. The Echo shard is never spent. No encounter drops a green shard. Five greens for a catalog weapon stay scarce.
-- The pack offers that imbue only when the resolver would accept it (`532e41e` in the transcript). The button does not mark the sword enchanted; the journal does after the engine spends both reagents.
-- The enchanted shortsword stays visible in the fight the player is in (`8d2fd8b` on the crypt skeleton) and after she leaves for the river (`d89f09d`, kobold, even when the kobold strikes first).
-- Caldus, when she takes the bell errand, says the magic weapon is still on that sword (`fc0bb5a`). Nib, when he hands her the bell, does the same (`ea9aa3c`). Local Playwright on the natural Reed path passed for those slices. This document does not certify their CI.
+- Craft that the engine already resolved: dismantle a spare into a white shard, five whites into one green, imbue Magic Weapon on a worn mundane weapon with one green and one spark residue (`app/engine/item_crafting.py`). The Echo shard is never spent by craft. No encounter drops a green shard. Five greens for a catalog weapon stay scarce.
+- The pack offers that imbue only when the resolver would accept it. The button does not mark the sword enchanted; the journal does after the engine spends both reagents.
+- The enchanted shortsword stays visible in combat and after travel; Caldus and Nib name it on the bell errand and related scenes when those paths run.
+- Phase 2 Vertical Finish: Fighter, Cleric, and Wizard complete the Chapter One spine with class-identity features (`fighter-dueling-finish.spec.ts`, `cleric-channel-finish.spec.ts`, `wizard-cantrip-finish.spec.ts`). All four class finishes report the Warden fall to Caldus.
+- Cleric Bless concentration reaches Bell Chorus (`32b4737`). Wizard Mage Armor stays live through the Warden fight and reload (`b86c05b`). Magic Weapon +1 attack and damage arithmetic is engine-proven (`tests/test_magic_weapon_combat_arithmetic.py`, `468e99e`).
 
 ### What was attempted and stopped or left unfinished
 
@@ -166,43 +169,42 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 - **Green-shard drops and a five-green catalog craft as the play line.** Designed, then refused. The honest Chapter One craft is one green from spares the rogue can already find, plus the first shadow’s spark.
 - **Waiting on CI between commits.** The nightly prompt said push and stop until the exact SHA went green. Sessions idled, then repeated. This history explains the move toward continuous work; it is not a definition of product progress.
 - **Testing detached from the player journey.** Suites grew around craft buttons and spell names while the chapter conversation still ignored the sword. The lesson is to prove the integrated player outcome, not just the presence of a mechanic or catalog entry.
-- **Craft without a later scene.** The sword was true in the pack and in combat, and still invisible to Caldus. Later UI and engine work connected the sword to more scenes; the current evidence snapshot describes what the automated journeys prove now.
 - **Friends invites.** Checklist exists. Physical Telegram WebView and the Railway runtime SHA are not confirmed. Do not call Chromium a phone pass.
-- **Status docs can lag the branch.** At the 2026-12-08 alignment check, `docs/NIGHTLY_DEVELOPMENT_STATE.md` named `fe53d1c` while the branch tip had advanced to `6d5cdc0`; `docs/REPO_STATUS_CURRENT.md` was older still. The dated evidence snapshot below records the current checked SHA and exact CI run. When these documents drift again, use code and exact-SHA CI for implementation truth, then update the operational handoff as part of the relevant work.
-- **Returning the bell while Caldus still sees the sword.** Written into the working tree after `ea9aa3c` and not committed when this document was written. The Playtest for that return was interrupted. It is not shipped until a commit exists.
+- **Status docs can lag the branch.** When operational docs drift, use code and exact-SHA CI for implementation truth, then update the handoff as part of the relevant work.
 
 ### What failed in ways worth remembering
 
-- A journal line that contains both “an enemy appears” and the hero’s attack used to keep the combat intro up and hide the weapon bonus. The strike has to win over the intro (`8d2fd8b`).
-- When an enemy wins initiative, the first attack beat is theirs. The stakes line used to show only that miss and hide her enchanted hit (`d89f09d`).
+- A journal line that contains both “an enemy appears” and the hero’s attack used to keep the combat intro up and hide the weapon bonus. The strike has to win over the intro.
+- When an enemy wins initiative, the first attack beat is theirs. The stakes line used to show only that miss and hide her enchanted hit.
 - Map travel in the test harness can call a place unreachable while the adventure chip for the same hop is sitting on screen. Prefer the chip the player sees. Do not “fix” reach by opening the vault.
 - A dirty Sanctuary tree fails the SRD extract gate and a “not modeled” assertion. Deselect it. Do not weaken the assertion.
 - README’s “these spells have real effects” list is shorter and older than the engine. Do not treat README as the spell contract.
 
 ---
 
-## Current evidence snapshot — 2026-12-08
+## Current evidence snapshot — 2026-12-09 (aligned to `b86c05b`)
 
-This is a dated snapshot, not a second operational status document. For newer runtime facts, consult code, the exact Actions run, and [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). At the time of this alignment the live state document still named `fe53d1c`, while the checked branch tip was one commit ahead.
+This is a dated snapshot, not a second operational status document. For newer runtime facts, consult code, the exact Actions run, and [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). Product tip for this alignment is **`b86c05b`** even if a later docs-only tip-honesty commit sits on HEAD.
 
 | Claim | Evidence and limit |
 |---|---|
 | **Product direction** | Designed here: a persistent solo campaign, with Chapter One as its first complete adventure. Retention, fun, and the strength of the differentiator remain hypotheses. |
-| **Code revision** | `agent/nightly-development` at `6d5cdc0da57db5f87dbb3d8db04e7d62c348009e`. The working tree also had unrelated spell and combat work in progress; it is not part of this SHA or proof. |
-| **Exact-SHA CI** | GitHub Actions CI run [47918002713](https://github.com/RadaCz/DoupeDraka/actions/runs/47918002713) completed successfully for that exact SHA. This is CI evidence only. |
-| **Integrated automated paths** | [`rogue-spark-imbue.spec.ts`](../frontend/e2e/rogue-spark-imbue.spec.ts) covers a fresh Rogue journey through gameplay crafting, weapon use in combat, a captive choice, the Warden, `chapter_one_complete`, Caldus, and reload. [`chapter-one-complete-ui.spec.ts`](../frontend/e2e/chapter-one-complete-ui.spec.ts) covers the refusal and IOU path. [`chapter-one-alternate-path.spec.ts`](../frontend/e2e/chapter-one-alternate-path.spec.ts) covers mercy, a green-hand social success, chapter completion, Caldus, and reload. [`phase3a-bandit-open-intent.spec.ts`](../frontend/e2e/phase3a-bandit-open-intent.spec.ts) covers free-text evidence, Caldus’s reaction, and reload. These are automated Chromium journeys, not proof of enjoyment or mobile WebView quality. |
-| **Rules and pacing detail** | The primary path reaches and defeats the Warden under the existing level gate. If other XP awards leave the Rogue short, its test helper can repeat Vault searches up to eight times to reach level 3. That proves a route through the gate, not that the intended play feels well paced; repetitive search is an open gameplay concern. The path verifies Magic Weapon in an earlier fight; it does not assert the +1 bonus on a specific Warden hit. |
-| **Illustrated presentation** | The current commission record says 1 of 9 Chapter One locations has a shipped painted WebP; the remaining locations use SVG illustrations. The target image-led Play composition is designed but not yet delivered across the chapter. See [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md). |
+| **Code revision** | Product tip `b86c05b8f880348badddb25591e35aa4ff30e25a` — Wizard Mage Armor still active through Bell Warden + reload. Unrelated Sanctuary / spell WIP in a dirty tree is **not** part of this SHA. |
+| **Exact-SHA CI** | GitHub Actions CI run [#598](https://github.com/RadaCz/DoupeDraka/actions/runs/48367706654) completed successfully for `b86c05b`. Prior Bless tip `32b4737` — CI [#597](https://github.com/RadaCz/DoupeDraka/actions/runs/48366953524). |
+| **Integrated automated paths** | Primary Rogue: [`rogue-spark-imbue.spec.ts`](../frontend/e2e/rogue-spark-imbue.spec.ts) (craft → spine → free captive → Warden → `chapter_one_complete` → Caldus → reload). Refusal/IOU: [`chapter-one-complete-ui.spec.ts`](../frontend/e2e/chapter-one-complete-ui.spec.ts). Alternate mercy/abandon: [`chapter-one-alternate-path.spec.ts`](../frontend/e2e/chapter-one-alternate-path.spec.ts) + abandon Pit residue (`8aa2903`). Phase 3A Bandit Open Intent: [`phase3a-bandit-open-intent.spec.ts`](../frontend/e2e/phase3a-bandit-open-intent.spec.ts). Class Vertical Finish: Fighter / Cleric / Wizard specs; all four finishes report Warden fall to Caldus. Mara corridor coda after Caldus report (`5f7e1d4`). These are Chromium journeys, not WebView or fun proof. |
+| **Combat / class proof at tip** | Magic Weapon +1 attack and damage arithmetic (`tests/test_magic_weapon_combat_arithmetic.py`). Cleric Bless → Bell Chorus `modifier_breakdown` (`cleric-channel-finish.spec.ts`, `32b4737`). Wizard Mage Armor AC/effect through Warden + reload (`wizard-cantrip-finish.spec.ts`, `b86c05b`). Authoritative saves → journal chips (`beat_saving_throw` / `beatToChips`). |
+| **Rules and pacing detail** | Bell Warden remains level ≥ 3 / tier 3 behind `vault_unlocked`. Story XP in `app/engine/chapter_one_progression.py` is designed so bell + vault route + evidence + descent can reach L3 without survey grind. If other awards leave a hero short, some E2E helpers may still repeat Vault searches — that proves a gate route, not that repetitive search feels well paced (open gameplay concern). |
+| **Illustrated presentation** | Painted WebP: **1 of 9** (`frontend/public/locations/whispering-cellar.webp` via `locationPlateSrc` in `PlaySceneIllustration.tsx`). Remaining locations use scenic SVG plates (not the painted fantasy target). See [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md). |
 | **Telegram WebView / Railway** | Physical Android and iOS Telegram WebView play and the Railway runtime SHA are not verified. |
-| **Human playtest** | The target groups and fun claims have not been validated by unguided non-developer playtests. This evidence gap does not prevent implementation from continuing. |
+| **Human playtest** | Target groups and fun claims are not yet validated by unguided non-developer playtests. This gap does not freeze coding. |
 
-The current UI paths demonstrate meaningful parts of the loop, but they do not prove the full product vision. In particular, they do not certify the image-led presentation across locations, fun for the three target groups, or a later chapter consuming all carried-forward state.
+The current UI paths demonstrate meaningful parts of the loop, but they do not prove the full product vision. In particular, they do not certify painted image-led presentation across locations, fun for the three target groups, or a later chapter consuming all carried-forward state.
 
 ---
 
 ## Player loop
 
-**During a session.** The player sees an illustrated place and a concise, understandable situation. They type an intention or choose a relevant action. The existing engine decides the outcome. The scene and NPCs respond to that result; the journal and character surfaces show the same state.
+**During a session.** The player sees an illustrated place and a concise, understandable situation. They type an intention or choose a relevant action chip. The existing engine decides the outcome. The scene and NPCs respond to that result; the journal and character surfaces show the same state.
 
 **Between sessions.** The player can leave after a meaningful beat and return to the same hero, campaign facts, inventory, and obligations. A later scene uses that state, so the player sees that earlier choices mattered.
 
@@ -211,6 +213,16 @@ The current UI paths demonstrate meaningful parts of the loop, but they do not p
 ---
 
 ## Content pillars
+
+Content is organized as **three play pillars** inside one player loop. Chips and free text are the same contract in every pillar.
+
+### Three pillars (player loop)
+
+1. **Exploration.** Places, objects, hazards, and travel. Focused inspect / Open Intent handlers own spotlight progress; generic D6 `_explore` is a fallback, not the feel of advancement (`docs/CONTENT.md`, `docs/CORE_LOOP.md`).
+2. **Social.** Talk, pressure, evidence, and moral choices with Mara, Caldus, Nib, bandits, and the captive. Outcomes write quest flags and/or `campaign_facts` that later scenes can recall (`app/campaign_facts.py`, `app/director/chapter_one_catalog.py`).
+3. **Combat.** Turn economy, distance, class features, spells, flee, and boss prep. Combat is the same engine and character as exploration — not a separate minigame (`app/engine/service.py`, combat UI deck).
+
+### Product pillars (what must stay true)
 
 - **An understandable situation.** Every scene makes clear where the player is, what is happening, and what is at stake.
 - **Player-authored action.** Czech and English text and contextual actions lead to the same real game. Free text that only produces flavor while ignoring a valid intent is a broken promise.
@@ -222,13 +234,34 @@ The current UI paths demonstrate meaningful parts of the loop, but they do not p
 
 ---
 
+## Player agency
+
+- **Open Intent is the primary authored path.** Free text in Czech or English maps through `StructuredActionProposal` → ScenePackage validation → an existing engine resolver. Bandit Camp Phase 3A is the accepted multi-approach proof (`phase3a-bandit-open-intent.spec.ts`, director + `skill_challenges`).
+- **Chips are shortcuts, not a prison.** ScenePackage suggestions must be legal in the current scene and hit the same resolvers as typed intent. Extra chips are allowed when the situation needs them; three prominent chips is a layout target, not a hard cap.
+- **Clarify without mutation.** Ambiguous intent returns a meaningful clarification. Clarification does not spend resources, roll the world forward, or write quest flags.
+- **Reject without mutation.** Illegal or unsupported actions reject cleanly. Rejected outcomes must not change HP, XP, inventory, RNG state, or world flags.
+- **Class features pass through.** Scene handlers must not swallow available class powers (e.g. Second Wind mid-fight at Bandit Camp reaches `GameEngine`).
+
+---
+
+## Stakes and fairness
+
+- **Visible stakes before the roll when the UI can show them.** Combat distance, action/bonus/reaction availability, prepared spells, and pending reactions (Shield, Uncanny Dodge) should be readable before the player commits.
+- **Engine-owned rolls.** Attack, damage, skill, and saving throws resolve in the engine. Journals and combat chips must show the same totals the resolver used (`beat_saving_throw`, `modifier_breakdown`).
+- **Failure is real.** A failed Hide exposes the rogue (`attack_disadvantage` until turn reset in `try_hide_in_combat`). A failed skill check does not invent success flavor.
+- **Fail-forward where Chapter One already wires it.** Vault hazards, river slips, and moral residue change later DCs, atmosphere, or NPC tone without soft-locking the spine (e.g. abandon guilt tremor DC+2 in vault; Pit atmosphere from captive flags).
+- **Hidden vs visible information.** Monster exact HP bars and unrevealed prep may stay opaque; the player’s own AC, slots, gold, inventory, quest state, and journal facts must not lie. Echo-shard Warden advantage is optional prep — primary paths leave the shard unspent.
+- **No fake XP loops as design.** Story XP awards in `chapter_one_progression.py` are the intended L3 path. Repeating “search the vault” to farm level is an E2E helper concern and a pacing smell, not the desired player loop.
+
+---
+
 ## In scope and out of scope
 
 **Current delivery focus — Chapter One**
 
 - The existing Chapter One map, intent pipeline, resolvers, and persistence.
 - A complete player journey that integrates exploration, social play, and combat on the same character and campaign state.
-- Distinct ways through Chapter One (mercy, refusal, negotiation, craft) that change later possibilities and remain true at the ending and after reload.
+- Distinct ways through Chapter One (mercy, refusal, negotiation, craft, abandon) that change later possibilities and remain true at the ending and after reload.
 - Combat readability and resource decisions in the fights the player actually reaches.
 - Scene illustration and mobile presentation alongside gameplay, so the current journey communicates the intended fantasy experience.
 - Czech and English player-facing text and action input.
@@ -251,13 +284,75 @@ The current UI paths demonstrate meaningful parts of the loop, but they do not p
 
 ## Chapter One — the first complete adventure
 
-The existing map provides the material for this adventure: the Whispering Cellar opens the campaign; the stolen shrine bell gives the player a concrete obligation; Caldus names the problem; Nib and the Goblin Market connect it to the underworld; the corridor, river, crypt, bandit camp, altar, Vault, and Bell Warden’s Pit offer danger, discovery, and alternatives. The Vault and Pit remain gated by the real quest and level state.
+The existing map provides the material for this adventure: the Whispering Cellar opens the campaign; the stolen shrine bell gives the player a concrete obligation; Caldus names the problem; Nib and the Goblin Market connect it to the underworld; the corridor, river, crypt, bandit camp, altar, Vault, and Bell Warden’s Pit offer danger, discovery, and alternatives. The Vault and Pit remain gated by the real quest and level state (`vault_unlocked`, level ≥ 3).
 
-Chapter One should let the player choose how to deal with people and threats, rather than only choose which prepared scene to unlock. The important paths already represented in code include freeing or abandoning the captive, refusing the bandits or helping and negotiating with them, gathering evidence, and investing in a crafted weapon. These choices must change mechanical state and later reactions, not just dialogue. An alternative is meaningful when it changes at least one future possibility and leaves a consequence the player can recognize later.
+Chapter One should let the player choose how to deal with people and threats, rather than only choose which prepared scene to unlock. Important paths in code include freeing or abandoning the captive, refusing the bandits or helping and negotiating with them, gathering evidence, investing in a crafted weapon, and finishing as any of the four playable classes. These choices must change mechanical state and later reactions, not just dialogue.
 
-**What current automated paths prove:** the primary Rogue journey carries craft and captive decisions into the Warden encounter and chapter completion; the refusal route preserves its IOU and hush-gold residue; the alternate route can use the green hand to secure social evidence without fighting the captain. The linked E2Es also check Caldus’s report and reload state. This is meaningful integrated evidence, not proof that the whole Chapter One experience is complete or enjoyable.
+**What current automated paths prove (at `b86c05b` lineage):** the primary Rogue journey carries craft and captive decisions into the Warden encounter and chapter completion; refusal preserves IOU / hush-gold residue through Caldus; alternate mercy can use the green hand for social evidence; abandon leaves Pit residue; Mara has a corridor coda after the Caldus Warden report; all four classes report the Warden fall. Linked E2Es also check reload state. This is meaningful integrated evidence, not proof that the whole Chapter One experience is complete or enjoyable.
 
-**Current product gap:** the full visual presentation is not delivered. [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md) records painted art for 1 of 9 locations and SVG illustrations for the rest; all nine existing locations are in the Chapter One visual target. The Play screen still needs to read as an illustrated adventure scene with concise context, prominent suggestions, and free text, while preserving the engine proof described above.
+**Current product gap:** painted presentation is not delivered chapter-wide. [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md) records painted art for 1 of 9 locations; scenic SVG plates cover the rest. The Play screen still needs to read as the painted fantasy target across locations while preserving engine proof.
+
+### 1. Classes in Chapter One
+
+Four MVP classes are playable at creation: fighter, rogue, cleric, wizard (`app/engine/ruleset_v1.py`, `character_creation.py`). Scene-relevant features are modeled (Second Wind / Action Surge / Dueling; Sneak Attack and Hide; Channel Divinity and Bless; cantrips and Mage Armor). Reference catalog classes beyond these four are tooltips only. Vertical Finish E2Es prove each class can complete the spine without API story seeds.
+
+### 2. Spine and moral forks
+
+Spine: Cellar → Corridor/Mara → Shrine/Caldus + altar moral → Market/Nib + bell → Bandit evidence and wounded moral → optional River/Crypt → Vault prep (captive) → Pit / Bell Warden → report to Caldus → `chapter_one_complete`. Forks that must remain mechanical: altar take/respect, help/refuse bandits (IOU / ledger), free/abandon captive, craft or skip Magic Weapon imbue. Aftermath: Mara coda, Caldus tone, Pit atmosphere, Nib prices where flagged.
+
+### 3. Encounter structure (SRD-shaped)
+
+Random pools live in `app/engine/locations.py`. Scripted beats include first shadow (spark residue), crypt relic, vault descent spawn, and Bell Warden boss with phase-II Bell Chorus save. Chapter One may award different XP than raw SRD CR tables when `encounters.py` documents the house amount. Prep flags (ledger brief, freed prisoner, optional Echo-shard weakness) modify the Warden fight without becoming mandatory keys.
+
+### 4. Economy (SRD-derived, chapter-tuned)
+
+Gold, shop prices, and quest payouts are engine-owned (`app/engine/economy_balance.py`, `quests.py`). Bell return grants XP plus gold (`QUEST_BELL_RETURN_GOLD_GP`, reduced if `mc_took_altar_gold`). Nib bargain / `mc_bandit_owed` can change prices until chapter complete. Craft consumes white/green shards and spark residue — never the Echo shard (`item_crafting.py`). No green-shard combat drops.
+
+### 5. Progression
+
+MVP level cap is `MAX_MVP_LEVEL = 5` (`ruleset_v1.py`). Level-up threshold is 100 XP (`XP_THRESHOLD` / `XP_PER_LEVEL` in `service.py` and `chapter_one_progression.py`). Story XP awards (bell, vault route reveal, bandit evidence, first descent) are the designed path to the Warden’s level-3 gate. Hitting the vault gate by repeating search actions is a known pacing concern when helpers or players grind surveys.
+
+### 6. Memory surfaces
+
+Authoritative long-term memory is quest flags plus `campaign_facts` (`app/campaign_facts.py`). Lite NPC lines are **quest-flag templates** and do not iterate every Campaign Memory row ([`docs/CONTENT.md`](../docs/CONTENT.md)). ScenePackage may expose `campaign_recall` for Normal/presentation; Lite must stay free and honest about what it knows.
+
+---
+
+## Implementation contracts (code ↔ GDD names)
+
+These names are frozen to match code. Do not reintroduce older wording that contradicts them.
+
+### Magic Weapon craft imbue (house rule, not cast spell)
+
+Chapter One “Magic Weapon” on a worn sword is a **craft imbue**: one green shard + one `spark residue` via `imbue_crafted_gear` / `_imbue_carried_weapon` in `app/engine/item_crafting.py`, applied through equipment enchantment fields (`equipment.py` attack/damage bonus helpers). It is **not** casting the SRD Magic Weapon spell from a slot. Bless and other concentration spells remain SRD-shaped spell casts. Echo shard cannot be dismantled or spent as an imbue reagent.
+
+### Hide in combat (L1 house, L2+ Cunning Action label)
+
+`try_hide_in_combat` in `app/engine/class_features.py`: Rogues may Hide as a **bonus action from level 1** (intentional Ch1 deviation — SRD Hide is an action until Cunning Action at rogue 2). At level ≥ 2 the same action is labeled **Cunning Action: Hide**. Success is Stealth total ≥ 12 (not opposed Perception). Failure sets `attack_disadvantage` (homebrew “exposed”), not prone/frightened. Older “L1-only Hide” docs are obsolete; L2+ Dash/Disengage Cunning options are separate (`use_cunning_dash`, `use_cunning_disengage`).
+
+### Healing Word action economy (ENGINE vs RULESET)
+
+**ENGINE authority:** `SPELL_META["Healing Word"].casting_time == "bonus"` in `app/engine/spells.py`; spend path via `BONUS_ACTION_SPELLS` in `app/engine/combat_action_economy.py` and `frontend/src/combat/combatEconomy.ts` (`spellEconomySlot`). Play UI states that Healing Word uses the bonus action (`sharedPlayUI.tsx`). **RULESET / pin:** `data/srd/5e-bits-2014/5e-SRD-Spells.json` lists `"casting_time": "1 bonus action"`. Thin `app/engine/srd_spells.json` omits casting_time — display and economy must follow ENGINE + pin, never invent “1 action” from the thin file.
+
+### Uncanny Dodge UI / engine state
+
+Rogue Uncanny Dodge is implemented as a reaction window: `uncanny_dodge_offer_available` / `open_uncanny_dodge_reaction_window` in `app/engine/reactive_spells.py`, resolution in `GameEngine._resolve_uncanny_dodge_reaction` / `beat_reaction_uncanny_dodge`. Gate: rogue, level ≥ 5, reaction free, `uncanny_dodge_available`. Combat UI can offer `uncanny_dodge` when pending (`chapter-one-complete-ui-helpers.ts`). Chapter One’s Warden gate is level 3; Uncanny Dodge is reachable only near the MVP level cap, not on the default L3 boss path.
+
+### campaign_facts vs Lite NPC flag templates
+
+`app/campaign_facts.py` stores structured recall rows (with legacy backfill from quest flags). Lite NPC dialogue uses **quest-flag templates** and does not walk every `campaign_facts` row ([`docs/CONTENT.md`](../docs/CONTENT.md)). Do not require Lite to narrate full Campaign Memory; do not treat a Lite line as proof that a fact is absent from `campaign_facts`.
+
+### Painted plates 1/9 vs visual target
+
+Only The Whispering Cellar ships a painted WebP (`locationPlateSrc` → `/locations/whispering-cellar.webp`). Other Chapter One locations use scenic SVG plates (`PlaySceneIllustration.tsx`, scene previews). Fantasy target JPG remains the design bar, not current completion.
+
+### XP / vault search pacing
+
+Designed progression uses idempotent story XP in `chapter_one_progression.py`. Some E2E helpers still loop `search the vault` to reach level 3 when awards fall short (`chapter-one-complete-ui-helpers.ts` / `chapter-one-e2e-helpers.ts`). That helper behavior is not the intended player fantasy; fixing natural pacing without gate-lowering remains an open concern.
+
+### Echo shard — not consumed by craft, not a mandatory key
+
+Crypt relic can grant an Echo shard. Optional uses: vault bells prep (`chapter_one_prep.try_echo_shard_vault` — advantage on first Warden attack) or river parting (`waterway_arc.try_river_echo_shard`, consumes). Primary completion paths intentionally skip spending it. Craft dismantle/imbue must refuse Echo (`item_crafting.py`). Chapter completion does not require the shard.
 
 ---
 
@@ -303,9 +398,38 @@ This table describes player-facing scope, not a ban on building shared foundatio
 | The fights, items, and spells the existing chapter already calls | The rest of the 319 spells, as an effect is needed by a scene |
 | Four playable classes at low level, with only scene-relevant features modeled | More class depth when a reachable adventure situation needs it; other classes can remain reference catalog |
 | Conditions the pin lists and the engine enforces | A condition the pin does not list (Sanctuary) stays out |
-| Magic Weapon as an imbue on a carried weapon | The 362 magic items as a catalog browse |
+| Magic Weapon as a craft imbue on a carried weapon | The 362 magic items as a catalog browse |
 | Monsters the chapter spawns (shadow, skeleton, kobold, bandits, Warden, …) | The 334-monster book |
 | SRD 2014 / 5.1 | Not the 2024 revision |
+
+---
+
+## Known gaps (code short of GDD intent)
+
+| Gap | Remediation (one line) |
+|---|---|
+| Painted plates still 1/9 vs fantasy target | Commission remaining WebPs per `LOCATION_ART_BRIEFS.md`; wire via `locationPlateSrc`. |
+| Vault search XP grind smell in helpers / thin natural awards | Rebalance story XP or encounter awards so L3 is reachable without repeat search; do not lower Warden gate. |
+| Echo-shard Warden advantage beat not always visible in chips | Surface engine weakness advantage in structured beat/chips on the optional spend path. |
+| Detect Magic still not a mechanical effect | Model a real scene effect or keep it catalog-only — no fake success. |
+| Sanctuary dirty / unpinned | Keep unstaged until pin + condition contract exist. |
+| Telegram WebView + Railway SHA unverified | Human invite gate; run device + runtime SHA checks before closed invites. |
+| Human playtest not yet recorded | Run 2–3 unguided non-dev sessions; feed clarity/difficulty notes into fixes. |
+| Generic D6 `_explore` still present as progress feel | Demote survey chips; keep focused Open Intent / quest handlers as the spotlight. |
+
+---
+
+## CONTRADICTIONS (hard design decisions kept against naive SRD)
+
+These are intentional. Do not “fix” them to match a pure SRD reading without an owner decision.
+
+1. **Rogue L1 bonus-action Hide** — SRD makes Hide an action until Cunning Action (L2); Ch1 grants bonus Hide at L1 for solo Sneak Attack setup (`try_hide_in_combat`).
+2. **Magic Weapon via craft imbue** — not a leveled spell cast; house craft route with green shard + spark (`item_crafting.py`).
+3. **Hide success DC 12 flat** — not a contest vs passive Perception; failure applies exposed disadvantage, not SRD conditions.
+4. **Echo shard optional** — may be consumed for vault advantage or river crossing, but is never a mandatory chapter key and never a craft reagent.
+5. **Chapter XP ≠ always SRD CR XP** — `encounters.py` documents house awards where the chapter differs.
+6. **Lite NPC memory ≠ full `campaign_facts` walk** — flag templates only; structured facts still persist for Normal/recall and future chapters.
+7. **Warden level gate stays** — tier 3 / level ≥ 3 and `vault_unlocked` are not lowered for pacing convenience.
 
 ---
 
@@ -331,3 +455,4 @@ The product bet is the complete integration: an illustrated situation that is ea
 3. Use [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) for the current operational handoff, and [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md) for chronology. If a status document lags the checked branch, say so instead of repeating its old claim as current.
 4. Treat Chapter One as the current delivery focus and the persistent campaign as the product line. Preserve engine authority, campaign state, and gates. Develop shared foundations when their player value and campaign reuse are concrete; do not invent a parallel engine or mistake catalog breadth for a finished player experience.
 5. On every scene transition, hide or close the previous combat card, journal, or intro before the next scene becomes active. Verify that the previous screen is no longer visible or active.
+6. When code and this GDD disagree on an implementation claim, update this file and cite the path or symbol. Put intentional SRD deviations in CONTRADICTIONS, not in silent prose.
