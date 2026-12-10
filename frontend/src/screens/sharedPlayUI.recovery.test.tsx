@@ -66,4 +66,25 @@ describe('PlayJournal pending recovery', () => {
     fireEvent.click(retry);
     expect(onResume).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps Adventure journal log in the tree when scene-first layout has no events yet', () => {
+    render(
+      <LocaleProvider>
+        <PlayJournal
+          character={sampleCharacter}
+          economy={null}
+          events={[]}
+          busy={false}
+          turnPhase="recovering"
+          narrationStatus={null}
+          locations={[]}
+          onAction={vi.fn()}
+          onResumePending={vi.fn()}
+          preferPersistentScene
+        />
+      </LocaleProvider>,
+    );
+
+    expect(screen.getByRole('log', { name: /Adventure journal|Dobrodružný deník/i })).toBeInTheDocument();
+  });
 });

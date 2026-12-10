@@ -129,10 +129,11 @@ export function AdventureScreen(props: PlayScreenProps) {
     return presentEngineEventLine(sceneContext.atmosphere, locale);
   }, [sceneContext?.atmosphere, t, locale]);
 
-  const showDmPeek = events.length > 0
+  const showDmPeek = hasPersistentScene
+    || events.length > 0
     || Boolean(props.busy)
     || props.turnPhase === 'recovering'
-    || (!hasPersistentScene && events.length === 0);
+    || events.length === 0;
 
   return (
     <section

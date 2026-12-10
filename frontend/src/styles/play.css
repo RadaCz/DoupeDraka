@@ -1657,6 +1657,11 @@
   overflow: hidden;
 }
 
+/* Empty chronicle in peek must still paint a box (resume helpers wait on role=log visibility). */
+.play-scene-dominant .game-play-story-peek .journal-scene[role='log'] {
+  min-height: 2.5rem;
+}
+
 .play-scene-dominant .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
   display: none;
 }
