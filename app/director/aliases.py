@@ -180,8 +180,12 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.altar_take",
         (
             re.compile(r"\btake gold\b", re.I),
+            re.compile(r"\bpocket the coins\b", re.I),
+            # EN imperatives plus CS first-person (vezmu/seberu/ukradnu).
             re.compile(
-                r"\b(?:take|grab|vezmi|vem|seber)\b.{0,12}\b(?:the\s+)?(?:gold|zlato)\b",
+                r"(?:take|grab|pocket|steal|"
+                r"vezmu|vezmi|vem|seberu|seber|ukradnu|ukradni)."
+                r"{0,40}(?:the\s+)?(?:gold|zlato|coins|minc|ob[eě]tin|ob[eě]t|misky|misku)",
                 re.I,
             ),
         ),
@@ -190,8 +194,15 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.altar_respect",
         (
             re.compile(r"\bleave the offering\b", re.I),
+            re.compile(r"\brespect the altar\b", re.I),
+            # EN leave/respect plus CS first-person (nechám/respektuji/nesáhnu).
             re.compile(
-                r"\b(?:leave|nech)\b.{0,16}\b(?:the\s+)?(?:offering|ob[eě]t)",
+                r"(?:leave|respect|undisturbed|"
+                r"nechám|necham|nech|ponechám|ponecham|"
+                r"respektuji|respektuj|respekt|"
+                r"nesáhnu|nesahnu|nedotknu)."
+                r"{0,40}(?:the\s+)?(?:offering|ob[eě]tin|ob[eě]t|"
+                r"misku|mísy|misy|oltá[rř]|oltar|bowl|altar)",
                 re.I,
             ),
         ),
