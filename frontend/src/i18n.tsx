@@ -943,6 +943,7 @@ const cs: Record<string, string> = {
   'Study the toll carving on the wall': 'Prozkoumat rytinu mýta na stěně',
   'Return to the Vault for unfinished prep': 'Vrátit se do Komnaty kvůli nedokončené přípravě',
   'Catch your breath with Second Wind': 'Chyť druhý dech (Second Wind)',
+  'Heal yourself with Cure Wounds': 'Vyléč se kouzlem Léčení ran',
   'Study the claw marks on the lid': 'Prozkoumat škrábance na víku',
   'Cracked sarcophagus with claw-scarred lid': 'Popraskaný sarkofág s víkem poškrábaným zevnitř',
   'Study the wet tracks': 'Prozkoumat mokré stopy',

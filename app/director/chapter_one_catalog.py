@@ -844,6 +844,36 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        if (
+            (character.character_class or "").casefold() == "cleric"
+            and flags.get(VAULT_HAZARD_FLAG)
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and int((character.spell_slots or {}).get(1, 0) or 0) > 0
+            and any(
+                (s or "").casefold() == "cure wounds"
+                for s in (*(character.known_spells or []), *(character.prepared_spells or []))
+            )
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.cure_wounds",
+                    label="Heal yourself with Cure Wounds",
+                    category="cast",
+                    suggested_action_text="cast Cure Wounds",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [VAULT_HAZARD_FLAG],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "cast"},
+                    outcomes_summary=(
+                        "Cleric Cure Wounds: spend a 1st-level slot to mend falling-stone wounds "
+                        "before the captive choice or the Pit."
+                    ),
+                )
+            )
         out.append(_survey_ix(VAULT))
 
     elif loc == CRYPT:
@@ -2541,6 +2571,20 @@ def build_description_facts(character: CharacterState) -> list[str]:
         ):
             facts.append(
                 "You still have Second Wind — catch your breath here before the chains or the Pit."
+            )
+        if (
+            (character.character_class or "").casefold() == "cleric"
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and int((character.spell_slots or {}).get(1, 0) or 0) > 0
+            and any(
+                (s or "").casefold() == "cure wounds"
+                for s in (*(character.known_spells or []), *(character.prepared_spells or []))
+            )
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Cure Wounds is prepared — mend the falling-stone wounds before the chains or the Pit."
             )
     if character.location == CELLAR:
         slug = location_slug(CELLAR)

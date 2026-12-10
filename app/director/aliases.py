@@ -202,6 +202,15 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "vault.cure_wounds",
+        (
+            re.compile(r"cast\s+cure\s+wounds", re.I),
+            re.compile(r"Heal yourself with Cure Wounds", re.I),
+            re.compile(r"cure\s+wounds", re.I),
+            re.compile(r"l[eé]čen[ií]\s+ran", re.I),
+        ),
+    ),
+    (
         "vault.free_prisoner",
         (
             re.compile(
