@@ -49,7 +49,7 @@ When ending a run, update the snapshot table above and append a dated block per 
 
 **Operating contract:** [`AGENTS.md`](../AGENTS.md) + [`docs/agent-skills/README.md`](agent-skills/README.md) (skills **1–15**, mirrored in [`.cursor/rules/`](../.cursor/rules/)). [`definition-of-done.md`](agent-skills/definition-of-done.md) — every row has **Done when**. [`stability-gate.md`](agent-skills/stability-gate.md) — **items 9+ do not start until item 7 is DONE** (exact-SHA green). While CI is red on tip, only **item 7** repairs (max **two** commits per failure class) plus **item 8** speedup if green.
 
-**Product scope:** [`design/GDD.md`](../design/GDD.md), [`design/chapter-1-requirements.md`](../design/chapter-1-requirements.md). **No new rooms.** Item **27** (human playtest) may run in parallel with **23–26** once item **21** exists; must finish before item **28**.
+**Product scope:** [`design/GDD.md`](../design/GDD.md), [`design/chapter-1-requirements.md`](../design/chapter-1-requirements.md). **No new rooms.** Item **27** (human playtest) may run in parallel with **23–26** once item **21** exists; must finish before item **28**. **Prerekvizita před 17:** [`docs/GAME_DESIGN_RECOMMENDATION.md`](GAME_DESIGN_RECOMMENDATION.md) (architektura pro friend slice — bez nové položky ve frontě).
 
 | # | Status | One-line | Done when |
 |---|--------|----------|-----------|
@@ -87,6 +87,40 @@ When ending a run, update the snapshot table above and append a dated block per 
 *(Items **27–29** are the former backward-plan tail: playtest → invite → acceptance.)*
 
 **Out of queue (by design):** WebSocket tests (SSE only); Telegram Bot inbound webhooks; load/soak until invite-scale abuse; billing **37.4** code without owner approval (item **12** waits).
+
+Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done when** text only — no `queue-dod` contract row. **Items 17–30** use the contract below.
+
+## Definition of Done — items 17–30
+
+Canonical machine registry: [`docs/queue-dod-contracts.json`](../queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces via `queue-dod-require`).
+
+### Contract template
+
+| Field | Required content |
+|--------|------------------|
+| **Done (one sentence)** | Single testable pass/fail statement |
+| **Touch paths** | Globs that may change while doing the item |
+| **CI gate** | Job name + pytest marker or Playwright suite that proves it |
+| **Out of scope** | Explicit exclusions to prevent scope creep |
+
+### Item contracts (17–30)
+
+| # | Done (one testable sentence) | Touch paths (summary) | CI gate | Out of scope (summary) |
+|---|------------------------------|------------------------|---------|-------------------------|
+| **17** | Friend journey beats in STATE each map to a named E2E spec or a documented gap. | `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `design/*` | n/a — owner review | New rooms; engine changes |
+| **18** | Item-17 beats mapped to tests; ≥1 assertion tightened. | `tests/**`, `frontend/e2e/**`, STATE | `backend` + `e2e (critical journeys)` | Weaker assertions |
+| **19** | Continue/Map/Quests/Overview engine-backed; duplicate FE routing gone; pytest + one e2e. | `app/engine/**`, `app/api.py`, `frontend/src/**` | `backend` + `e2e (journey spine)` | Ch2 map; parallel FE quest state |
+| **20** | ORIENT→STAKES→chips + quiet nav + resume criteria in STATE for 21–24. | STATE, `design/GDD.md`, screenshots docs | n/a — STATE sign-off | Full UI code (item 23) |
+| **21** | Caldus/journal reflects prep flags; pytest + UI spec anti-generic defeat. | `app/engine/**`, `frontend/src/**`, chapter tests | `backend` + journey e2e | Ch2 aftermath |
+| **22** | Pit + Bell Warden boss scenes on Play; ≥1 Playwright proof each. | `app/engine/**`, `frontend/src/**`, `frontend/e2e/**` | `e2e (journey *)` | Combat rewrite; lower gates |
+| **23** | Scene-first Play UI at 320–430 px with documented screenshot. | `frontend/src/**`, responsive e2e | `frontend` + `e2e (responsive layout)` | WebView in CI |
+| **24** | Friend-path location plates inventoried or exempt in STATE. | `frontend/src/**`, `localization/**`, STATE | `frontend` build | Full art pass; new locations |
+| **25** | EN critical Chapter One + Open Intent corridors with proof test. | `app/engine/**`, `localization/**`, `frontend/src/**`, tests/e2e | `backend` + `e2e (journey spine)` | Full-game EN |
+| **26** | `service.py` split with unchanged behavior; pytest fast layer green. | `app/engine/service.py`, `app/engine/**` | `backend` `-m not slow` | Second engine |
+| **27** | `CLOSED_ALPHA_PLAYTEST_NOTES.md` with 2–3 WebView sessions W1–W11. | playtest docs | Human — dated SHA | CI WebView automation |
+| **28** | Playtest triage amends only items 21–23 in STATE with owner sign-off. | STATE | n/a | Reopen 23 without sign-off |
+| **29** | Invite evidence: Railway SHA = green tip; WebView PASS; guide accurate. | `FRIENDS_PLAYTEST_GUIDE.md`, STATE | n/a | Agent deploy; merge main |
+| **30** | Owner finishes Ch1 on prod WebView; checklist complete; owner merges `main`. | STATE | Owner acceptance | Agent merge; Ch2 |
 
 ### Test & quality layers reference (item 16 gate)
 
