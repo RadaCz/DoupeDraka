@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `bc10325` — master **20 DONE** (scene-first UX contract); prior `683e334` ci-fix JournalScreen. CI **#787** on `bc10325` **in_progress** ([48657078554](https://github.com/RadaCz/DoupeDraka/actions/runs/48657078554); not verified yet). **#786** on `683e334` **cancelled** (frontend had **success** before supersede). **Last verified green:** `1373e21` / **#777** until **#787** success. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `07f34c6` — master **21** reactive defeat (`586eb71` engine + `07f34c6` spine e2e); prior `421d37e` STATE. CI on `07f34c6` **pending** (not verified yet). **Last verified green:** `1373e21` / **#777** until tip CI success. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead (queued):** master **21** — reactive defeat + Caldus coda. Master **20** **DONE** on `bc10325`. CPE **17–19** **DONE**. Ekonomika **1–5** **DONE**; gate **16** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
+| **Next product work** | **Lead:** await CI green on **21** (`07f34c6`), then master **22** boss-as-scene. CPE **17–20** **DONE**; **21** shipped locally (ci-as-truth pending). Ekonomika **1–5** **DONE**; gate **16** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -219,7 +219,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **18** | **DONE** | Assertion–intent audit | [`friend-player-assertion-intent-audit.json`](friend-player-assertion-intent-audit.json) + § **Assertion–intent audit**; gate `friend-player-assertion-intent-audit`; tightened lite recall pytest + spine reload journal. |
 | **19** | **DONE** | Engine authority (Continue / Map / Quests) | `b2b32e5` + `81482e8`: `main_quest_step_id` / `completed_step_ids` in quest_context; FE steps from engine catalog JSON; `continue-map-quests-nav` + `tests/test_chapter_one_quest_routing_authority.py` (local exit **0**). |
 | **20** | **DONE** | Scene-first UX build contract | § **Scene-first UX build contract** + [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json); gate `friend-player-scene-first-ux-contract`. |
-| **21** | QUEUED | Reactive defeat + Caldus coda | Journal/report reflects prep choices; pytest + ≥1 UI journal spec — not generic-only defeat. |
+| **21** | **ACTIVE** | Reactive defeat + Caldus coda | `586eb71`/`07f34c6`: `bell_warden_defeat_echo_lines` (spent prep flags only) wired in `_chapter_one_boss_rewards`; `tests/test_chapter_one_reactive_defeat.py` (local **6 passed**); spine journal assert post-Warden. CI green pending. |
 | **22** | QUEUED | Boss-as-scene (Pit / Bell Warden) | Engage, phases, victory on Play; ≥1 vertical proof spec per item **20**. |
 | **23** | QUEUED | Scene-first Play UI | Illustration + situation + chips + composer; mobile 320–430 browser-verified. |
 | **24** | QUEUED | Location plates (minimum) | Plates for item **17** friend path documented; 8/9 gap named if exempt. |
@@ -405,6 +405,13 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 **Důkaz (local):** `python -m pytest tests/test_chapter_one_quest_routing_authority.py tests/test_chapter_coda_objective.py -q` exit **0**; `vitest` `questProgress.test.ts` + `crossScreenConsistency.test.ts` + `sceneContextModel.test.ts` exit **0**. E2E anchor: `continue-map-quests-nav.spec.ts` (CI **not verified** on `81482e8`).  
 **Safety metric SHA:** `8bf28d7` / `144a81e` on branch; coding tip **`81482e8`**.  
 **Next actions:** master **20** scene-first UX contract; await CI **#784** on `afc2009`.
+
+### Session handoff (2025-12-11, CPE master **21** reactive defeat)
+
+**Rozhodnutí:** Bell Warden boss reward copy extends engine `bell_warden_defeat_echo_lines` (prisoner path, echo shard spent, Bell Chorus **spent** flags only — no false prep memory); spine e2e journal asserts reactive line before Caldus report.  
+**Důkaz (local):** `python -m pytest tests/test_chapter_one_reactive_defeat.py -q` — **6 passed**, exit **0**; `tests/test_chapter_one_aftermath.py` + `test_sprint22_chapter_one_completion.py` — **16 passed**, exit **0**; `npm run typecheck:e2e` exit **0**.  
+**Commits:** `586eb71` engine-backend; `07f34c6` harness-ci spine. Tip **`07f34c6`**. CI on tip **not verified** (gh unavailable this session).  
+**Next actions:** ci-as-truth green on `07f34c6`, mark **21** DONE, lead **22**.
 
 ### Session handoff (2025-12-10, CPE master **20** DONE)
 
