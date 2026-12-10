@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `81482e8` — CPE **A** master **19** **DONE** (`b2b32e5` engine quest routing + `81482e8` UI quest_context / Continue resume); safety metric landed (`8bf28d7` / `144a81e` lineage). CI on tip **not verified yet** (ci-as-truth). **Last verified green:** `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `afc2009` — master **19 DONE** (`b2b32e5`/`81482e8` + docs `afc2009`); safety metric `d4b6c6e`. CI **#784** on tip **queued** (not verified yet; ci-as-truth). **Last verified green:** `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
@@ -373,7 +373,7 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 **Rozhodnutí:** Engine owns chapter-one quest open/complete routing (`app.engine.quests`); `quest_context` carries `main_quest_step_id` + `completed_step_ids`; UI reads `/reference` + scene package (removed parallel `CHAPTER_ONE_STEPS` array). Continue → Play unified via `navigation/adventureResume.ts`.  
 **Důkaz (local):** `python -m pytest tests/test_chapter_one_quest_routing_authority.py tests/test_chapter_coda_objective.py -q` exit **0**; `vitest` `questProgress.test.ts` + `crossScreenConsistency.test.ts` + `sceneContextModel.test.ts` exit **0**. E2E anchor: `continue-map-quests-nav.spec.ts` (CI **not verified** on `81482e8`).  
 **Safety metric SHA:** `8bf28d7` / `144a81e` on branch; coding tip **`81482e8`**.  
-**Next actions:** master **20** scene-first UX contract in STATE; await CI on `81482e8`.
+**Next actions:** master **20** scene-first UX contract; await CI **#784** on `afc2009`.
 
 ### Session handoff (2025-12-10, AGENTS safety metric)
 
