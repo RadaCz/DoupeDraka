@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | *(this commit)* — master **18** assertion–intent audit. Prior tip `1373e21` — CI **#777** success ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)) on `1373e216d5b817cc306e4bcb67c116ada6b88bac`. Prior machine green `e110951` / **#750**. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `d4e9465` — master **18 DONE** (`b783113`/`78d294f`/`d4e9465`); verified green **`1373e21`** CI **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). CI na tip **`d4e9465` in progress** ([#48653022396](https://github.com/RadaCz/DoupeDraka/actions/runs/48653022396); not verified yet). Prior machine green `e110951` / **#750**. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`86cef19`**; CI na tip **not verified** (owner override; `gh` auth nedostupné lokálně). Prior green: `f55ab09` / **#748**. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | Master **18** landing (this push). **Lead next:** **#6** item **19** or § **#1** SRD krok 1. **#3** **DONE**; **#4** **QUEUED**; **#5** **DONE**. |
+| **Next product work** | **Lead:** **#6** master **19** (engine authority Continue/Map/Quests) or § **#1** SRD krok 1. **#3**/**#5** **DONE**; master **17–18** **DONE**; **#4** **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
