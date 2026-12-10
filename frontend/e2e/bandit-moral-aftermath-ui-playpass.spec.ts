@@ -304,6 +304,14 @@ test('Refuse branch: camp scrap → Market IOU hush via UI', async ({
 
   const goldBefore = (await fetchCharacterState(request, token, characterId)).gold ?? 0;
   await expandSceneContext(page);
+  const heatScene = await fetchCharacterState(request, token, characterId) as SceneState;
+  const recallIds = new Set(
+    (heatScene.scene_package?.campaign_recall || []).map(row => row.fact_id),
+  );
+  expect(recallIds.has('moral:bandit_camp:refused_wounded_bandit')).toBe(true);
+  await postGameAction(request, token, characterId, 'talk to Nib');
+  const nibHeat = await fetchCharacterState(request, token, characterId);
+  expect(nibHeat.quest_flags?.mc_refused_bandit).toBeTruthy();
   await expect(page.locator('[data-interaction-id="market.press_refuse_iou"]')).toBeVisible({
     timeout: 20_000,
   });
@@ -318,6 +326,10 @@ test('Refuse branch: camp scrap → Market IOU hush via UI', async ({
   }, { timeout: 30_000 }).toBe(true);
   const after = await fetchCharacterState(request, token, characterId) as SceneState;
   expect((after.gold ?? 0) - goldBefore).toBeGreaterThanOrEqual(3);
+  const afterRecall = new Set(
+    (after.scene_package?.campaign_recall || []).map(row => row.fact_id),
+  );
+  expect(afterRecall.has('bargain:nib:refuse_iou_hush')).toBe(true);
 
   await page.reload();
   await clickOverviewResumeOrEnter(page);
