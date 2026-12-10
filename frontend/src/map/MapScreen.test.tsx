@@ -121,7 +121,7 @@ describe('MapScreen', () => {
       ...hero,
       in_combat: true,
       combat_round: 1,
-      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, ac: 13 },
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
       quest_flags: { bell_quest_accepted: true },
     } as Character;
     const onContinue = () => undefined;

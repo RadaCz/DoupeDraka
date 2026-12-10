@@ -44,7 +44,7 @@ describe('QuestChronicle Bell Warden objective', () => {
       ...hero(3),
       in_combat: true,
       combat_round: 1,
-      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, ac: 13 },
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
     } as Character;
     renderQuest(
       <QuestChronicle character={fighting} onContinueAdventure={() => undefined} />,

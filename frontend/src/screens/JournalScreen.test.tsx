@@ -77,6 +77,9 @@ describe('JournalScreen interrupt resume', () => {
   it('orients mid-fight interrupt with Return to the fight', () => {
     const onContinue = vi.fn();
     const fighting = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
       location: 'The Whispering Cellar',
       in_combat: true,
       combat_turn: 'player',
