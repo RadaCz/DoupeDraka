@@ -112,21 +112,50 @@ def _recovery_interactions(character: CharacterState) -> list[dict[str, Any]]:
     # advertise rest chips that click into a silent no-op (Stage C stream hang).
     if character.in_combat or character.hp <= 0 or character.hp >= character.max_hp:
         return []
+    from app.engine.class_hit_dice import hit_dice_remaining
     from app.engine.economy_balance import long_rest_allowed, short_rest_allowed
 
     rows: list[dict[str, Any]] = []
     if short_rest_allowed(character):
-        rows.append(
-            interaction_to_dict(
-                interaction_id="rest.short",
-                label="Take a short rest",
-                category="rest",
-                suggested_action_text="take a short rest",
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "rest"},
-                outcomes_summary="Recover 1d6+CON HP once; refresh again after a long rest at a safe hub.",
-            )
+        # Rogue at the vault stones choke: class identity is Hit Dice, not Second Wind/Cure.
+        rogue_vault_stones = (
+            (character.character_class or "").casefold() == "rogue"
+            and character.location == VAULT
+            and bool(character.quest_flags.get(VAULT_HAZARD_FLAG))
+            and hit_dice_remaining(character) > 0
+            and not character.quest_flags.get("chapter_one_complete")
         )
+        if rogue_vault_stones:
+            rows.append(
+                interaction_to_dict(
+                    interaction_id="vault.rogue_short_rest",
+                    label="Bind your wounds (short rest)",
+                    category="rest",
+                    suggested_action_text="take a short rest",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [VAULT_HAZARD_FLAG],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "rest"},
+                    outcomes_summary=(
+                        "Rogue Hit Die: spend your short rest to mend falling-stone wounds "
+                        "before the captive choice or the Pit."
+                    ),
+                )
+            )
+        else:
+            rows.append(
+                interaction_to_dict(
+                    interaction_id="rest.short",
+                    label="Take a short rest",
+                    category="rest",
+                    suggested_action_text="take a short rest",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "rest"},
+                    outcomes_summary="Recover 1d6+CON HP once; refresh again after a long rest at a safe hub.",
+                )
+            )
     if long_rest_allowed(character):
         rows.append(
             interaction_to_dict(
@@ -2630,6 +2659,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Mage Armor can still harden your defenses before the chains or the Pit."
             )
+        if (
+            (character.character_class or "").casefold() == "rogue"
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            from app.engine.class_hit_dice import hit_dice_remaining
+            from app.engine.economy_balance import short_rest_allowed
+
+            if short_rest_allowed(character) and hit_dice_remaining(character) > 0:
+                facts.append(
+                    "A short rest still lets you spend a Hit Die here before the chains or the Pit."
+                )
     if character.location == CELLAR:
         slug = location_slug(CELLAR)
         if flags.get("cellar_panel_opened"):

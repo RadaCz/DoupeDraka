@@ -220,6 +220,14 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "vault.rogue_short_rest",
+        (
+            re.compile(r"Bind your wounds \(short rest\)", re.I),
+            re.compile(r"bind your wounds", re.I),
+            re.compile(r"o[šs]et[rř]i?\s+r[aá]ny", re.I),
+        ),
+    ),
+    (
         "vault.free_prisoner",
         (
             re.compile(

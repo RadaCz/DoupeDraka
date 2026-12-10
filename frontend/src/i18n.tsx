@@ -945,6 +945,7 @@ const cs: Record<string, string> = {
   'Catch your breath with Second Wind': 'Chyť druhý dech (Second Wind)',
   'Heal yourself with Cure Wounds': 'Vyléč se kouzlem Léčení ran',
   'Brace with Mage Armor': 'Zpevni se Mágovou zbrojí',
+  'Bind your wounds (short rest)': 'Ošetři rány (krátký odpočinek)',
   'Study the claw marks on the lid': 'Prozkoumat škrábance na víku',
   'Cracked sarcophagus with claw-scarred lid': 'Popraskaný sarkofág s víkem poškrábaným zevnitř',
   'Study the wet tracks': 'Prozkoumat mokré stopy',
