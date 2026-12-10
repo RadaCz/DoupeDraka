@@ -15,7 +15,10 @@ import {
   travelToLocation,
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
-import { submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  resumeAdventureAfterReload,
+  submitAdventureAction,
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   mockTelegramWebApp,
@@ -27,6 +30,21 @@ import {
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
+
+/**
+ * Mini App reload re-auths Telegram and may prune older API keys (max 5/user).
+ * Remint before any further request-fixture API calls.
+ */
+async function reloadResumeRemint(
+  page: Page,
+  request: Parameters<typeof fetchCharacterState>[0],
+  initData: string,
+): Promise<string> {
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  return apiTelegramToken(request, initData);
+}
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(360_000);
@@ -138,11 +156,13 @@ async function prepShrineEngaged(
 test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, request }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.altarMoralAftermathUi + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
   const characterId = await createHero(request, token, 'Altar Respect UI');
 
   await prepShrineEngaged(request, token, characterId);
   await openPlayWithCharacter(page, initData, characterId);
+  // openPlayWithCharacter reloads once — remint before API polls.
+  token = await apiTelegramToken(request, initData);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="shrine.altar_respect"]')).toBeVisible({
@@ -161,11 +181,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
     return /Goblin Market|Gobliní/i.test(state.location ?? '');
   }, { timeout: 45_000 }).toBe(true);
 
-  await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
-  await waitForAdventureComposerReady(page);
+  token = await reloadResumeRemint(page, request, initData);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="market.claim_pilgrim_favor"]')).toBeVisible({
@@ -185,11 +201,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
   const after = await fetchCharacterState(request, token, characterId);
   expect((after.gold ?? 0) - beforeGold).toBeGreaterThanOrEqual(8);
 
-  await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
-  await waitForAdventureComposerReady(page);
+  token = await reloadResumeRemint(page, request, initData);
   await expandSceneContext(page);
   await expect(page.locator('[data-interaction-id="market.claim_pilgrim_favor"]')).toHaveCount(0);
   await shot(page, 'market-favor-reload');
@@ -201,11 +213,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
     return /Shrine|Chrám|Forgotten|Svatyn/i.test(state.location ?? '');
   }, { timeout: 45_000 }).toBe(true);
 
-  await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
-  await waitForAdventureComposerReady(page);
+  token = await reloadResumeRemint(page, request, initData);
   await expandSceneContext(page);
   const shrineFacts = await page.getByTestId('adventure-scene-context').innerText();
   expect(shrineFacts).toMatch(/Nib|charity|pilgrim|favor|milodar/i);
@@ -216,11 +224,7 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
   await expect(journal).toContainText(/charity|pilgrim|paid|milodar/i, { timeout: 45_000 });
   await shot(page, 'shrine-caldus-after-favor');
 
-  await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
-  await waitForAdventureComposerReady(page);
+  token = await reloadResumeRemint(page, request, initData);
   const reloaded = await fetchCharacterState(request, token, characterId);
   expect(reloaded.quest_flags?.mc_altar_favor_claimed).toBe(true);
   expect(reloaded.quest_flags?.mc_respected_altar).toBe(true);
@@ -239,11 +243,12 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
 test('Take branch: shrine → Market wash clears coin heat via UI', async ({ page, request }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.altarMoralAftermathUi + 40 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
   const characterId = await createHero(request, token, 'Altar Take UI');
 
   await prepShrineEngaged(request, token, characterId);
   await openPlayWithCharacter(page, initData, characterId);
+  token = await apiTelegramToken(request, initData);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="shrine.altar_take"]')).toBeVisible({
@@ -262,11 +267,7 @@ test('Take branch: shrine → Market wash clears coin heat via UI', async ({ pag
     return /Goblin Market|Gobliní/i.test(state.location ?? '');
   }, { timeout: 45_000 }).toBe(true);
 
-  await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
-  await waitForAdventureComposerReady(page);
+  token = await reloadResumeRemint(page, request, initData);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="market.wash_pilgrim_coins"]')).toBeVisible({
@@ -282,11 +283,7 @@ test('Take branch: shrine → Market wash clears coin heat via UI', async ({ pag
     return Boolean(state.quest_flags?.mc_altar_coins_washed);
   }, { timeout: 30_000 }).toBe(true);
 
-  await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
-  await waitForAdventureComposerReady(page);
+  token = await reloadResumeRemint(page, request, initData);
   await expandSceneContext(page);
   await expect(page.locator('[data-interaction-id="market.wash_pilgrim_coins"]')).toHaveCount(0);
   const reloaded = await fetchCharacterState(request, token, characterId) as SceneState;
