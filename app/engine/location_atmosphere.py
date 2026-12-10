@@ -138,6 +138,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "Market noise continues, yet Nib keeps one ear cocked as if vault chains "
                 "still answer — abandoned prisoners heat his stall."
             )
+        if flags.get("river_chain_secured") and not flags.get("chapter_one_complete"):
+            return (
+                "Market noise continues, yet Nib nods at news from the flooded road — "
+                "Mara's secured ferry softens his potion prices while goods move safer."
+            )
         if flags.get("bell_acquired") or flags.get("bell_quest_complete"):
             return (
                 "Nib minds his stall of mismatched charms. The stolen shrine bell "

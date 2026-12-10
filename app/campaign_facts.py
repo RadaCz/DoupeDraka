@@ -409,7 +409,13 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="mara",
             predicate="hero_secured_ferry_chain",
             object_value="underground_river_crossing",
-            scene_locations=("The Sunken Corridor", "The Underground River", "The Forgotten Crypt"),
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Underground River",
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (
@@ -571,7 +577,8 @@ _RECALL_LINES: dict[str, str] = {
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
     "warning:mara:waterway_danger": "Mara already warned you about something stalking the waterway.",
     "challenge:river:ferry_chain_secured": (
-        "You secured the Underground River ferry chain — Mara knows the crossing holds."
+        "You secured the Underground River ferry chain — Mara knows the crossing holds, "
+        "and Nib softens potions while that safer goods route lasts."
     ),
     "challenge:river:ferry_chain_slipped": (
         "The ferry chain slipped when you tried to secure it — Mara noticed your wet boots."

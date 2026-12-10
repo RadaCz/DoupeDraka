@@ -18,9 +18,11 @@ from .economy_balance import (
     FLAG_MC_BANDIT_OWED,
     VAULT_ABANDON_HEAT_SURCHARGE_GP,
     VAULT_SCRIBE_MERCY_DISCOUNT_GP,
+    WATERWAY_SAFE_ROUTE_DISCOUNT_GP,
     healing_potion_price_gp,
     vault_abandon_heat_active,
     vault_scribe_mercy_active,
+    waterway_safe_route_active,
 )
 from .models import CharacterState, TurnResult
 
@@ -65,6 +67,16 @@ def _caldus_altar_tone(flags: dict[str, bool]) -> str:
             )
         return "He seems reassured by the untouched offering bowl."
     return ""
+
+
+def _caldus_waterway_line(flags: dict[str, bool]) -> str:
+    """Mara's secured ferry reaches the shrine — points at Nib's softer prices."""
+    if not waterway_safe_route_active(flags):
+        return ""
+    return (
+        "Caldus has heard Mara's ferry line holds — safer goods on the waterway. "
+        "Nib softens healing potions at the Goblin Market while that route lasts."
+    )
 
 
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
@@ -529,6 +541,11 @@ def _mara_waterway_outcome_lines(flags: dict[str, bool]) -> list[str]:
             "Mara's lantern dips toward the black water. "
             "She heard the ferry line hold — the Underground River crossing is yours to use toward the Forgotten Crypt."
         )
+        if waterway_safe_route_active(flags):
+            lines.append(
+                "She already sent word down the shrine road — Nib softens healing potions while that "
+                "safer ferry route holds. Take the market road if you need the price."
+            )
     elif flags.get(FLAG_RIVER_SHARD_PARTED):
         lines.append(
             "Mara eyes the empty place at your belt where an Echo shard once hung. "
@@ -653,7 +670,12 @@ def resolve_npc_talk(
         heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
         altar_tone = _caldus_altar_tone(flags)
         mercy_line = _caldus_bandit_mercy_line(flags)
-        prefix = ([altar_tone] if altar_tone else []) + ([mercy_line] if mercy_line else [])
+        waterway_line = _caldus_waterway_line(flags)
+        prefix = (
+            ([altar_tone] if altar_tone else [])
+            + ([mercy_line] if mercy_line else [])
+            + ([waterway_line] if waterway_line else [])
+        )
 
         from .discoveries import (
             FLAG_GREEN_HAND_LORE,
@@ -888,6 +910,13 @@ def resolve_npc_talk(
                 f" He heard vault chains still answer for a prisoner you left — healing potions are "
                 f"{price} gp (+{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp heat) while those scrapes travel."
             )
+        waterway_note = ""
+        if waterway_safe_route_active(flags):
+            price = healing_potion_price_gp(flags)
+            waterway_note = (
+                f" Mara's secured ferry reached him — safer goods on the waterway, so healing potions "
+                f"are {price} gp ({WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp softer while that route holds)."
+            )
         green_hand_note = ""
         if flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
             green_hand_note = (
@@ -899,6 +928,7 @@ def resolve_npc_talk(
             line += green_hand_note
             line += altar_note
             line += captive_note
+            line += waterway_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
@@ -917,6 +947,7 @@ def resolve_npc_talk(
             line += green_hand_note
             line += altar_note
             line += captive_note
+            line += waterway_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
@@ -932,6 +963,7 @@ def resolve_npc_talk(
         line += green_hand_note
         line += altar_note
         line += captive_note
+        line += waterway_note
         line += evidence_hint
         if owed_note:
             line += owed_note

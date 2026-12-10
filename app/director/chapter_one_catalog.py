@@ -1417,10 +1417,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="The freed scribe's chalk marks lead back toward the Vault and the Pit.",
                 )
             )
-        # Quiet free / abandon also change Market options via Nib's prices (living NPC payoff).
+        # Living-NPC Market payoffs: vault captive fate + Mara's secured ferry.
         from app.engine.economy_balance import (
             vault_abandon_heat_active,
             vault_scribe_mercy_active,
+            waterway_safe_route_active,
         )
 
         if (
@@ -1465,6 +1466,27 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "travel"},
                     outcomes_summary=(
                         "Answering vault chains heat Nib's stall — healing potions cost more."
+                    ),
+                )
+            )
+        elif (
+            waterway_safe_route_active(flags)
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.seek_safer_waterway_prices",
+                    label="Seek Nib's softer potions after Mara's ferry held",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["river_chain_secured"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Mara's secured ferry softens Nib's healing potions until the chapter ends."
                     ),
                 )
             )
@@ -2231,6 +2253,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 f"Answering vault chains heat Nib's stall — healing potions cost "
                 f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp more while those scrapes travel."
             )
+        from app.engine.economy_balance import (
+            WATERWAY_SAFE_ROUTE_DISCOUNT_GP,
+            waterway_safe_route_active,
+        )
+
+        if waterway_safe_route_active(flags):
+            facts.append(
+                f"Mara's secured ferry softens Nib — healing potions are "
+                f"{WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp cheaper while that safer route holds."
+            )
         if flags.get("nib_ledger_bargain_gold"):
             facts.append("Nib already paid you for silence about the bandit ledger — the stall feels colder toward you.")
         elif flags.get("nib_ledger_bargain_discount"):
@@ -2690,6 +2722,21 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     "summary": (
                         f"Answering vault chains heat Nib's stall — healing potions cost "
                         f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp more."
+                    ),
+                }
+            )
+        from app.engine.economy_balance import (
+            WATERWAY_SAFE_ROUTE_DISCOUNT_GP,
+            waterway_safe_route_active,
+        )
+
+        if waterway_safe_route_active(flags):
+            risks.append(
+                {
+                    "risk_id": "market_waterway_safe_route",
+                    "summary": (
+                        f"Mara's secured ferry softens Nib — healing potions are "
+                        f"{WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp cheaper while that route holds."
                     ),
                 }
             )
