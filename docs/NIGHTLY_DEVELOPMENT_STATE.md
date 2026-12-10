@@ -117,6 +117,13 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 **Open threads:** **#1** — P0 extension-map entity registry + shop/moral catalog wiring pushed; zbývá uzavření #1 kotvy vs tabulka řádků P1; CI na tip+ pending.  
 **Next actions:** SRD P0 class feature + spell cast keys (engine-backend only); ne bandit WIP ani e2e.
 
+### Session handoff (2025-12-10, snapshot — docs only)
+
+**Rozhodnutí:** Owner-approved docs-only push; **žádný** engine/e2e commit v tomto kroku.  
+**Open threads:** **#1** ACTIVE; **#3** bandit **PAUSED** (owner resume po **#1**). **Necommitovaný WIP** v working tree (~203 řádků): `campaign_facts.py`, `economy_balance.py`, `npc_interactions.py`, bandit continuity pytest, `bandit-moral-aftermath-ui-playpass.spec.ts`, playtest-4 action-retry screenshots — moral-hook → facts/Nib ekonomika; **nesmí** mixovat do docs commitu.  
+**CI:** Last verified green **`e110951`** / **#750**; coding tip **`86cef19`**; docs tip **`a8467a4`**; CI na **`86cef19`**+ not re-checked (owner AUTONOMIE).  
+**Next actions:** Uzavřít engine-backend WIP jako samostatný commit po gatech; pak CI na nový tip.
+
 ## Produktová fronta (SRD-first)
 
 **Účel:** Jedna **řazená produktová fronta** po structural archivu **1–15** (CI **#745** / `4dc6471`). Nahrazuje dřívější lead z § Pořadí integrace a přeřazuje **17–30** za gate **#5** (master **16**). SRD inventář (audit [95f19ad9](95f19ad9-85fe-46a6-8a98-d37fc73c8279)): **35/319** kouzel modeled, **17/334** monster šablon, **4/12** MVP povolání, magic items ~none, ekonomika questů ≠ SRD price list.

@@ -5,7 +5,8 @@
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Coding tip (branch)** | `86cef19` — P0 extension-map entity registry + catalog wiring (see STATE). |
+| **Coding tip (branch)** | `86cef19` — P0 extension-map entity registry + catalog wiring; docs tip **`a8467a4`** (see STATE § handoff 2025-12-10 snapshot). |
+| **Working tree** | **Dirty** — bandit moral/facts WIP (engine + tests + e2e + screenshots); **not** in this docs commit. |
 | **Last verified green (STATE)** | `e110951` — CI **#750** (owner-verified; see STATE § Snapshot). Tip **`86cef19`** CI not re-checked this AUTONOMIE session. Prior: `f55ab09` / **#748**. |
 | **Chapter One acceptance** | Dvě vrstvy **(A) strojová** / **(B) lidský release** + poznámka validace bez přátel — detail v [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § **Acceptance vrstvy (Chapter One)**. |
 | **Product queue headline** | **#1 SRD krok 1** **ACTIVE** — P0 data + ENGINE_EXTENSION_MAP entity ids + shop/moral catalog wiring; bandit slice **#3** **PAUSED**. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (Postgres → **#4**). |
