@@ -9,6 +9,22 @@ Before any work on this repo — code, docs, tasks, or anything else — read [`
 **Then:** `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
 **Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
 
+### AUTONOMIE — every worker (read before coding)
+
+Every coding worker (local, Cursor Cloud, `nightly-game-dev`, other subagents) must read **in full** before product or operational work:
+
+- [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) — continuous execution from STATE (on branch; canonical with commits `c535561`, `e8e3ce7`).
+- [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) — implementation model slugs + **AUTONOMIE** expectations for parent **Task** prompts.
+
+**Execution contract (mandatory):**
+
+- **Do not pause for the owner** when CI is **pending** or **red** on work you already committed and pushed — keep executing the **STATE** queue (`Produktová fronta`, acceptance layers) for items that are **QUEUED**, **ACTIVE**, or owner-approved.
+- After **commit + push**, take the **next actionable** queue item; do **not** stop merely because Actions is still running on the new tip.
+- On CI **failure** on your tip: diagnose and **fix forward** per regression response (**max two** fix-forward commits per failure class) **without asking**.
+- **Ask only** before destructive ops (delete data, force push, hard reset, mass file delete, weakening tests, production secrets) or when the **queue is empty** with no standing owner directive and no clear next slice in STATE.
+
+This complements Operating contract § **AUTONOMIE** and skill #6; it does **not** waive stability gate, clean-commit, cost-push, verification-before-claim, or ci-as-truth (owner green override still applies when documented).
+
 ## Subagent models
 
 Implementation workers (`nightly-game-dev`, `generalPurpose`, `explore`, and custom `.cursor/agents/*`): canonical slug **`composer-2.5`**. Parent coordinators must set `model` on every **Task** invocation — see [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc).

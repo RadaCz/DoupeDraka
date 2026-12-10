@@ -2,12 +2,14 @@
 
 **Pointer:** Operational truth (tip, CI run #, product queue, blockers) lives in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § Snapshot and § **Produktová fronta (SRD-first)**. This file is a **short mirror** — when values diverge, **STATE wins**.
 
+**AUTONOMIE:** Every worker reads [`.cursor/rules/autonomy.mdc`](../.cursor/rules/autonomy.mdc) + [`.cursor/rules/subagent-model.mdc`](../.cursor/rules/subagent-model.mdc) at startup (`AGENTS.md` § Startup). Do not stop for owner when CI is pending/red; continue STATE after push; fix CI (≤2 fix-forward) without asking — mirror in `AGENTS.md` § Startup **AUTONOMIE**.
+
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Coding tip (branch)** | `42d7c7f` — bandit **#3** DONE (`a01151f` engine, `03af342` e2e); see STATE § handoff bandit #3. |
-| **Working tree** | **Clean** expected after docs commit (bandit WIP landed). |
-| **Last verified green (STATE)** | `e110951` — CI **#750** (owner-verified; see STATE § Snapshot). Tip **`86cef19`** CI not re-checked this AUTONOMIE session. Prior: `f55ab09` / **#748**. |
+| **Coding tip (branch)** | `3ae99d0` — docs-rules ekonomika krok 1 paper catalog; full queue/CI in STATE § Snapshot. |
+| **Working tree** | **Clean** expected at tip; verify with `git status`. |
+| **Last verified green (STATE)** | See STATE § Snapshot for run # + `head_sha`; this mirror updates only on material tip changes. |
 | **Chapter One acceptance** | Dvě vrstvy **(A) strojová** / **(B) lidský release** + poznámka validace bez přátel — detail v [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § **Acceptance vrstvy (Chapter One)**. |
 | **Product queue headline** | **#1 SRD krok 1** **ACTIVE**; bandit slice **#3** **DONE** (local pytest + e2e). Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (Postgres → **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible |
