@@ -341,12 +341,13 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="hero_freed_vault_scribe",
             object_value="chained_scribe",
-            # Free text sends the scribe into the corridor — Mara mid-chapter must see them.
+            # Free text sends the scribe into the corridor — Mara/Nib/Caldus must see them.
             scene_locations=(
                 "The Vault of Echoes",
                 "The Sunken Corridor",
                 "The Bell Warden's Pit",
                 "The Shrine of the Forgotten",
+                "The Goblin Market",
             ),
         ),
     ),
@@ -363,6 +364,7 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
                 "The Sunken Corridor",
                 "The Bell Warden's Pit",
                 "The Shrine of the Forgotten",
+                "The Goblin Market",
             ),
         ),
     ),
@@ -543,7 +545,8 @@ _RECALL_LINES: dict[str, str] = {
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
     ),
     "moral:vault:freed_chained_scribe": (
-        "You freed the chained vault scribe — chalk arrows and Mara's corridor lantern still mark that mercy."
+        "You freed the chained vault scribe — chalk arrows, Mara's lantern, and Nib's softer potions "
+        "still mark that quiet mercy (noisy frees buy no market discount)."
     ),
     "prep:vault:scribe_chalk_chorus": (
         "You studied the freed scribe's chalk — their Bell Chorus rhythm tip still steadies the pit."
@@ -561,7 +564,8 @@ _RECALL_LINES: dict[str, str] = {
         "A Bell Chorus scrap from the captain's stash still steadies the first pit save."
     ),
     "moral:vault:abandoned_chained_prisoner": (
-        "You left the vault prisoner chained — answering chain scrapes still reach the Sunken Corridor."
+        "You left the vault prisoner chained — answering scrapes still reach the corridor, "
+        "Caldus withholds shrine healing, and Nib charges potion heat."
     ),
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",

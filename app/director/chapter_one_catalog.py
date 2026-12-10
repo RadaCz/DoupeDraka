@@ -1417,7 +1417,58 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="The freed scribe's chalk marks lead back toward the Vault and the Pit.",
                 )
             )
+        # Quiet free / abandon also change Market options via Nib's prices (living NPC payoff).
+        from app.engine.economy_balance import (
+            vault_abandon_heat_active,
+            vault_scribe_mercy_active,
+        )
+
+        if (
+            vault_scribe_mercy_active(flags)
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.seek_scribe_mercy_prices",
+                    label="Seek Nib's softer potions after the quiet vault free",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_freed_prisoner"],
+                        "quest_flags_absent": [
+                            "mc_freed_prisoner_noisy",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Word of the quiet free softens Nib's healing potions until the chapter ends."
+                    ),
+                )
+            )
         elif (
+            vault_abandon_heat_active(flags)
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.face_abandon_market_heat",
+                    label="Face Nib's abandon heat at the Market",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_abandoned_prisoner"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Answering vault chains heat Nib's stall — healing potions cost more."
+                    ),
+                )
+            )
+        if (
             flags.get("mc_abandoned_prisoner")
             and flags.get("vault_unlocked")
             and not flags.get("chapter_one_complete")
@@ -2159,6 +2210,27 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Hard justice at the bandit camp left a colder market — a scrap may still name Nib."
                 )
+        from app.engine.economy_balance import (
+            VAULT_ABANDON_HEAT_SURCHARGE_GP,
+            VAULT_SCRIBE_MERCY_DISCOUNT_GP,
+            vault_abandon_heat_active,
+            vault_scribe_mercy_active,
+        )
+
+        if vault_scribe_mercy_active(flags):
+            facts.append(
+                f"Word of the quiet vault free softens Nib — healing potions are "
+                f"{VAULT_SCRIBE_MERCY_DISCOUNT_GP} gp cheaper until the chapter ends."
+            )
+        elif flags.get("mc_freed_prisoner_noisy") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Nib heard the vault ring when you yanked the scribe free — that noisy free buys no mercy price."
+            )
+        elif vault_abandon_heat_active(flags):
+            facts.append(
+                f"Answering vault chains heat Nib's stall — healing potions cost "
+                f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp more while those scrapes travel."
+            )
         if flags.get("nib_ledger_bargain_gold"):
             facts.append("Nib already paid you for silence about the bandit ledger — the stall feels colder toward you.")
         elif flags.get("nib_ledger_bargain_discount"):
@@ -2593,6 +2665,34 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                 ),
             }
         )
+    if loc == MARKET and not flags.get("chapter_one_complete"):
+        from app.engine.economy_balance import (
+            VAULT_ABANDON_HEAT_SURCHARGE_GP,
+            VAULT_SCRIBE_MERCY_DISCOUNT_GP,
+            vault_abandon_heat_active,
+            vault_scribe_mercy_active,
+        )
+
+        if vault_scribe_mercy_active(flags):
+            risks.append(
+                {
+                    "risk_id": "market_scribe_mercy_price",
+                    "summary": (
+                        f"Quiet vault free softens Nib — healing potions are "
+                        f"{VAULT_SCRIBE_MERCY_DISCOUNT_GP} gp cheaper while that mercy holds."
+                    ),
+                }
+            )
+        elif vault_abandon_heat_active(flags):
+            risks.append(
+                {
+                    "risk_id": "market_abandon_heat",
+                    "summary": (
+                        f"Answering vault chains heat Nib's stall — healing potions cost "
+                        f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp more."
+                    ),
+                }
+            )
     return risks
 
 

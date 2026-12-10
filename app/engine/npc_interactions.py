@@ -16,7 +16,11 @@ from .economy_balance import (
     BANDIT_OWED_POTION_SURCHARGE_GP,
     FLAG_CALDUS_RESPECT_HEAL_USED,
     FLAG_MC_BANDIT_OWED,
+    VAULT_ABANDON_HEAT_SURCHARGE_GP,
+    VAULT_SCRIBE_MERCY_DISCOUNT_GP,
     healing_potion_price_gp,
+    vault_abandon_heat_active,
+    vault_scribe_mercy_active,
 )
 from .models import CharacterState, TurnResult
 
@@ -253,11 +257,25 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
                 "She saw a freed vault scribe dash past her lantern with chalk still on their sleeves — "
                 "follow those marks and study the notes if you want their Bell Chorus tip."
             )
+        if vault_scribe_mercy_active(flags):
+            lines.append(
+                "She also heard Nib softens healing potions while word of that quiet free holds — "
+                "take the shrine road to his stall if you need the mercy price."
+            )
+        elif flags.get("mc_freed_prisoner_noisy"):
+            lines.append(
+                "She adds that Nib heard the vault ring — that noisy free buys no mercy price at his stall."
+            )
     elif flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
         lines.append(
             "She hears answering chain scrapes from the Vault when the bells stir — "
             "the prisoner you left still listens; return before the Pit if guilt will not wait."
         )
+        if vault_abandon_heat_active(flags):
+            lines.append(
+                "She warns Nib already charges heat for those answering chains — "
+                "potions cost more at his stall until the chapter ends."
+            )
     if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
         if flags.get("mc_bandit_slip_pressed"):
             lines.append(
@@ -592,6 +610,13 @@ def _try_caldus_respect_heal(
         return [], False
     if character.hp >= character.max_hp or roll_heal is None:
         return [], False
+    # Abandoned vault chains reach the shrine — Caldus will not bind that wound mid-chapter.
+    if flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
+        return [
+            "Caldus's hand stops short of a healing prayer — word reached him that vault chains "
+            "still answer for the prisoner you left. He will not bind that wound while those "
+            "scrapes still travel the stone."
+        ], False
     amount = roll_heal()
     restored = min(character.max_hp - character.hp, amount)
     if restored <= 0:
@@ -846,6 +871,23 @@ def resolve_npc_talk(
             )
         elif flags.get("mc_altar_coins_washed") and not flags.get("chapter_one_complete"):
             altar_note = " He already washed the pilgrim marks from your altar coins."
+        captive_note = ""
+        if vault_scribe_mercy_active(flags):
+            price = healing_potion_price_gp(flags)
+            captive_note = (
+                f" Word of the quiet vault free reached him — healing potions are {price} gp "
+                f"({VAULT_SCRIBE_MERCY_DISCOUNT_GP} gp softer while that mercy holds)."
+            )
+        elif flags.get("mc_freed_prisoner_noisy") and not flags.get("chapter_one_complete"):
+            captive_note = (
+                " He heard the vault rang when you yanked the scribe free — no mercy price from that noise."
+            )
+        elif vault_abandon_heat_active(flags):
+            price = healing_potion_price_gp(flags)
+            captive_note = (
+                f" He heard vault chains still answer for a prisoner you left — healing potions are "
+                f"{price} gp (+{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp heat) while those scrapes travel."
+            )
         green_hand_note = ""
         if flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
             green_hand_note = (
@@ -856,6 +898,7 @@ def resolve_npc_talk(
             line = "Nib keeps his distance. The shrine bell affair is closed."
             line += green_hand_note
             line += altar_note
+            line += captive_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
@@ -873,6 +916,7 @@ def resolve_npc_talk(
                 )
             line += green_hand_note
             line += altar_note
+            line += captive_note
             line += evidence_hint
             if owed_note:
                 line += owed_note
@@ -887,6 +931,7 @@ def resolve_npc_talk(
             line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
         line += green_hand_note
         line += altar_note
+        line += captive_note
         line += evidence_hint
         if owed_note:
             line += owed_note

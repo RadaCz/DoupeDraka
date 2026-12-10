@@ -17,8 +17,27 @@ ALTAR_PILGRIM_FAVOR_GP = 8
 ALTAR_COIN_WASH_COST_GP = 5
 ALTAR_COIN_HEAT_SURCHARGE_GP = 5
 BANDIT_OWED_POTION_SURCHARGE_GP = 10
+# Quiet vault free softens Nib; abandon heats the stall (noisy free grants neither).
+VAULT_SCRIBE_MERCY_DISCOUNT_GP = 5
+VAULT_ABANDON_HEAT_SURCHARGE_GP = 5
 FLAG_MC_BANDIT_OWED = "mc_bandit_owed"
 FLAG_CALDUS_RESPECT_HEAL_USED = "caldus_respect_heal_used"
+
+
+def vault_scribe_mercy_active(quest_flags: dict) -> bool:
+    """Quiet free reached the market — Nib softens potions until chapter end."""
+    return bool(
+        quest_flags.get("mc_freed_prisoner")
+        and not quest_flags.get("mc_freed_prisoner_noisy")
+        and not quest_flags.get("chapter_one_complete")
+    )
+
+
+def vault_abandon_heat_active(quest_flags: dict) -> bool:
+    """Abandoned chains still answer — Nib charges heat until chapter end."""
+    return bool(
+        quest_flags.get("mc_abandoned_prisoner") and not quest_flags.get("chapter_one_complete")
+    )
 
 # --- Shop (Nib's stall) ---
 HEALING_POTION_PRICE_GP = 45
@@ -49,8 +68,12 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
         and not quest_flags.get("chapter_one_complete")
     ):
         price += ALTAR_COIN_HEAT_SURCHARGE_GP
+    if vault_abandon_heat_active(quest_flags):
+        price += VAULT_ABANDON_HEAT_SURCHARGE_GP
     if quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
         price = max(0, price - NIB_LEDGER_POTION_DISCOUNT_GP)
+    if vault_scribe_mercy_active(quest_flags):
+        price = max(0, price - VAULT_SCRIBE_MERCY_DISCOUNT_GP)
     return price
 
 

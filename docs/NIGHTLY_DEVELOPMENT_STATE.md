@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner audit: deepen living NPCs / class identity / 9-location adventure — **stop thin deed→option churn**. Human playtest + WebView parallel (do not halt coding). No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Bandit leave/return stash + class Market mercy. Sanctuary unstaged. |
+| **Branch tip** | Vault prisoner → Nib/Caldus cross-home payoffs. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Class Market mercy; return to emptied camp → stash gold + Chorus scrap (DC 11); reload pytest. Sanctuary unstaged. |
-| **Next product work** | Living-NPC knowledge gaps, or further leave/return on emptier locations. Tip CI repair if red. |
+| **Local CPE evidence** | Quiet free softens Nib potions (−5); abandon heats (+5) + blocks Caldus respect heal; corridor Market travel; reload pytest. Sanctuary unstaged. |
+| **Next product work** | Mara/waterway → other NPC homes, or further leave/return / class depth. Tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

@@ -124,6 +124,20 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "Market noise continues, yet Nib glances at your pack — "
                 "he can smell trouble when shrine goods proof walks into his stall."
             )
+        if (
+            flags.get("mc_freed_prisoner")
+            and not flags.get("mc_freed_prisoner_noisy")
+            and not flags.get("chapter_one_complete")
+        ):
+            return (
+                "Market noise continues, yet Nib's claws ease when he sees you — "
+                "word of the quiet vault free softens his potion prices."
+            )
+        if flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
+            return (
+                "Market noise continues, yet Nib keeps one ear cocked as if vault chains "
+                "still answer — abandoned prisoners heat his stall."
+            )
         if flags.get("bell_acquired") or flags.get("bell_quest_complete"):
             return (
                 "Nib minds his stall of mismatched charms. The stolen shrine bell "
