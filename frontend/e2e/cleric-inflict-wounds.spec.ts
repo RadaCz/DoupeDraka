@@ -9,7 +9,9 @@ import {
   advanceIntoMeleeIfNeeded,
   fetchCharacterState,
   postGameAction,
+  resolvePendingReactionForE2E,
   syncPlayScreen,
+  waitForPlayerCombatTurn,
 } from './chapter-one-e2e-helpers.ts';
 import {
   clickOverviewResume,
@@ -63,33 +65,44 @@ function inflictWoundsCastable(
   );
 }
 
-/** Touch range — mirror ``advanceIntoMeleeIfNeeded`` plus Sprint when movement is not enough. */
-async function closeForInflictWounds(
+function readyToCastInflictWounds(
+  state: Awaited<ReturnType<typeof fetchCharacterState>>,
+): boolean {
+  if (!state.in_combat || state.combat_turn !== 'player') return false;
+  if (state.combat_flags?.action_used) return false;
+  return inflictWoundsCastable(state);
+}
+
+/** Touch range: close with movement; Sprint spends the action, so end turn and reopen on the next player turn. */
+async function waitUntilInflictWoundsUiReady(
   request: APIRequestContext,
   token: string,
   characterId: string,
 ) {
-  for (let attempt = 0; attempt < 16; attempt += 1) {
+  await expect.poll(async () => {
+    await resolvePendingReactionForE2E(request, token, characterId);
     let state = await fetchCharacterState(request, token, characterId);
-    if (inflictWoundsCastable(state)) return;
-    if (!state.in_combat || state.combat_turn !== 'player') {
+    if (readyToCastInflictWounds(state)) return true;
+    if (!state.in_combat) return false;
+    if (state.combat_turn !== 'player') {
       await postGameAction(request, token, characterId, 'end turn');
-      continue;
+      return false;
     }
     await advanceIntoMeleeIfNeeded(request, token, characterId);
     state = await fetchCharacterState(request, token, characterId);
-    if (inflictWoundsCastable(state)) return;
+    if (readyToCastInflictWounds(state)) return true;
     const flags = state.combat_flags ?? {};
-    if (!flags.action_used) {
+    if (!flags.action_used && !inflictWoundsCastable(state)) {
       await postGameAction(request, token, characterId, 'sprint');
-    } else {
+      await postGameAction(request, token, characterId, 'end turn');
+      return false;
+    }
+    if (flags.action_used) {
       await postGameAction(request, token, characterId, 'end turn');
     }
-  }
-  await expect.poll(
-    async () => inflictWoundsCastable(await fetchCharacterState(request, token, characterId)),
-    { timeout: 30_000 },
-  ).toBe(true);
+    return false;
+  }, { timeout: 90_000, intervals: [250, 500, 1000] }).toBe(true);
+  await waitForPlayerCombatTurn(request, token, characterId, 60_000);
 }
 
 test('Cleric creation keeps Inflict Wounds and combat casts it', async ({ page, request }) => {
@@ -146,7 +159,7 @@ test('Cleric creation keeps Inflict Wounds and combat casts it', async ({ page, 
   await syncPlayScreen(page);
   await dismissTurnMomentIfPresent(page);
 
-  await closeForInflictWounds(request, token, characterId!);
+  await waitUntilInflictWoundsUiReady(request, token, characterId!);
   await syncPlayScreen(page);
   const spellButton = await inflictWoundsButton(page);
   await expect(spellButton).toBeEnabled({ timeout: 15_000 });
