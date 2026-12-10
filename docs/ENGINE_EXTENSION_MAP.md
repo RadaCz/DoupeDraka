@@ -105,7 +105,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 
 ## Chapter One — SRD krok 1 (první vrstva mapy)
 
-**Účel:** Pojmenovat jen to, s čím hráč v Chapter One **skutečně vstupuje do interakce nebo boje** — ne celý pin (319 kouzel / 334 monsterů). Inventura pinu vs engine: [SRD krok 1 entity inventory](95f19ad9-85fe-46a6-8a98-d37fc73c8279); počty lokálně `PYTHONPATH=. python reports/srd_inventory_scratch.py`. Scénová realita: `locations.encounter_pool`, `encounters.MONSTERS`, `MODELED_SPELL_EFFECTS`, `chapter_one_catalog`, boss `bell_warden`, bandit camp, vault `ghoul`/`shadow`, market Nib / lektvarová ekonomie (`design/GDD.md` spine).
+**Účel:** Pojmenovat jen to, s čím hráč v Chapter One **skutečně vstupuje do interakce nebo boje** — ne celý pin (319 kouzel / 334 monsterů). Inventura pinu vs engine: [SRD krok 1 entity inventory](95f19ad9-85fe-46a6-8a98-d37fc73c8279); počty lokálně `PYTHONPATH=. python docs/archive/temp/srd_inventory_scratch.py`. Scénová realita: `locations.encounter_pool`, `encounters.MONSTERS`, `MODELED_SPELL_EFFECTS`, `chapter_one_catalog`, boss `bell_warden`, bandit camp, vault `ghoul`/`shadow`, market Nib / lektvarová ekonomie (`design/GDD.md` spine).
 
 **Mimo Ch1 (out of scope):** ~284 pin kouzel bez `MODELED_SPELL_EFFECTS`; ~317 pin monsterů bez `MONSTERS` šablony (vč. draci); **8** nepřítomných MVP tříd (`barbarian`, `bard`, … — pouze `reference.CLASS_SPECS`); `ogre` má šablonu, ale **není** v žádném Ch1 `encounter_pool`; ~362 magic items bez generického resolveru; Detect Magic / Sanctuary — GDD gap, ne Ch1 lead.
 

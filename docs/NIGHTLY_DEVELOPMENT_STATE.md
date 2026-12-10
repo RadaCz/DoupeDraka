@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `4dc6471` — CI **#745** green all **20** jobs on `4dc6471` ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954)). Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § Produktová fronta **#4**). |
+| **Branch tip** | `f55ab09` — CI **#748** green all **20** jobs on `f55ab095ce300acd61185c0d6c955654fcfca56d` ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48622970942)). Prior: `4dc6471` / **#745**. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § Produktová fronta **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `4dc6471` — CI **#745** success (all **20** jobs including four regression shards, `docker-alembic`, `backend-postgres` `pytest -m "not slow"` + live HTTP). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954). |
+| **Last verified green** | `f55ab09` — CI **#748** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48622970942). Prior green: `4dc6471` / **#745**. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
 | **Next product work** | § **Produktová fronta (SRD-first)** — **#1 SRD krok 1** (map pin/katalog → [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) + test kotvy) is **ACTIVE lead**. Then **#2** SRD vertikální řezy po kategoriích → **#3** bandit slice (**`PAUSED`** until **#1** DONE; owner unpause) → **#4** Postgres billing **37.4** každý push → **#5** quality gate **16** → **#6** pokračování CPE (**A/B/C**, dříve **17–30**). Structural master **1–15** archiv **DONE** (**#745** / `4dc6471`; **12** **PARTIAL** PG billing — viz fronta **#4**). Docs ordering lineage: `4b54f55` → tato fronta (**2025-12-10** Rada). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
@@ -322,3 +322,108 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
 
 **Playtest (parallel):** 2–3 non-devs, unguided. Notes feed clarity/difficulty/fun fixes. WebView/Railway remain the invite gate.
+
+## Dokumentace — konsolidace
+
+**Datum inventury:** 2025-12-10  
+**Rozsah:** `docs/**/*.md` (**130** souborů) + `docs/queue-dod-contracts.json` (mimo tabulku — živý DoD registr). Metoda: [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md), [`HISTORY_INDEX.md`](HISTORY_INDEX.md), grep `MASTER_PRODUCT_SPEC` / `clean-main` / zastaralé tipy, vzorkování ENGINE/DEPLOYMENT/CONTENT/Narrator/Telegram/Combat rodin; **kód + tento STATE** > ostatní status MD. CI stav inventury **not verified** v této relaci. Lokální / `origin` tip při zápisu sekce: **`f55ab09`** (SRD krok 1 mapa + harness dedupe); CI **#748** na tom SHA — **pending** (`gh run view 48622970942`, 2025-12-10). [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md): obsah SRD krok 1 odpovídá modulům; box „Exact tip“ uvnitř souboru (**`ebc1d5b`**) je **zastaralý** vs tip **`f55ab09`** — **sync** při uzavření fronty **#1**.
+
+**Souhrn:** **~40 živá** · **~78 mrtvá** (vč. **51×** `SPRINT_*` muzeum) · **~12 smíšená**
+
+| Cesta / rodina | Stav | Jedinečný obsah (1 řádek) | Překryv | Akce |
+|----------------|------|---------------------------|---------|------|
+| [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) | živá | Hierarchie living vs historical + visual gates | STATE, GDD, AGENTS | **nechat (SSOT index)** |
+| [`HISTORY_INDEX.md`](HISTORY_INDEX.md) | živá | Chronologie bez čtení 51 sprintů | NIGHTLY_LOG, CHANGELOG | **nechat (SSOT čas)** |
+| [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | živá | Tip, CI#, fronta SRD-first, handoff | GDD nekopírovat | **nechat (SSOT operace)** |
+| [`CORE_LOOP.md`](CORE_LOOP.md) | živá | Hráčský beat + Mini App feel kontrakt | GDD CPE, PRODUCT_FUN_THESIS | **nechat** |
+| [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) | živá (pointer) | Krátký mirror § Snapshot + fronta headline | STATE SSOT | **synced 2025-12-10** — pointer-only na STATE |
+| [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) | živá | Prioritní backlog hráčské hodnoty | § Produktová fronta, `queue-dod-contracts.json` | **nechat**; dedup s frontou při editaci |
+| [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md) | živá | Append-only nightly narativ | HISTORY_INDEX | **nechat** |
+| [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) | živá | Cloud agent trigger + CI orchestrace | AGENTS, `.cursor/agents/*` | **nechat**; staré „wait for CI“ v těle sprintů, ne zde |
+| [`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) | živá | Railway/CI safety pro cloud agent | DEPLOYMENT | **nechat** |
+| [`GAME_DESIGN_RECOMMENDATION.md`](GAME_DESIGN_RECOMMENDATION.md) | živá | Architektura položek 17–30 (DTO, intent) | GDD, ENGINE_EXTENSION_MAP | **nechat**; queue gating text starší než SRD-first |
+| [`ARCHITECTURE_ASSESSMENT.md`](ARCHITECTURE_ASSESSMENT.md) | živá | 2026-12-06 strukturální honesty test vrstev | ARCHITECTURE.md | **nechat** (dokud není nový audit) |
+| [`ALPHA_1_DEVELOPMENT_LEDGER.md`](ALPHA_1_DEVELOPMENT_LEDGER.md) | živá | Stručný Alpha/RC handoff | HISTORY_INDEX | **nechat (pointer)** |
+| [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) | smíšená | Open Intent pipeline kontrakt; room fáze **FROZEN** | AGENTS, `scene_package.py`, GDD | **nechat**; banner jen |
+| [`ENGINE.md`](ENGINE.md) | živá | Intent routing, quest/travel/talk pravidla | `app/engine/service.py`, CONTENT | **nechat (SSOT engine chování)** |
+| [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) | smíšená | SRD krok 1 mapa modulů + extensibility sondy | STATE § SRD, `srd_catalog.py` | **nechat**; **sync tip box** při #1 |
+| [`ENGINE_DEPENDENCY_MAP_V1.md`](ENGINE_DEPENDENCY_MAP_V1.md) | smíšená | Regrese matice po shared module (Sprint 28) | `agent-skills/blast-radius-map.md` | **sloučit** do blast-radius / ENGINE.md appendix |
+| [`CONTENT.md`](CONTENT.md) | živá | Kapitola 1 lokace/questy (odkaz na `locations.py`) | design content, ENGINE | **nechat** |
+| [`DEPLOYMENT.md`](DEPLOYMENT.md) | živá | Local + Telegram tunnel + PG/Alembic | README, NIGHTLY_CLOUD | **nechat** |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | živá | Runtime vrstvy + ScenePackage autorita | GDD, ENGINE | **nechat** |
+| [`docs/RULESET_v1.md`](RULESET_v1.md) | smíšená | Stub → [`design/RULESET_v1.md`](../design/RULESET_v1.md) | design RULESET | **nechat stub** nebo redirect-only |
+| [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) | živá | W1–W11 + invite checklist | TELEGRAM_PHONE_QA | **nechat (SSOT invite)** |
+| [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) | živá | Device log tabulka | CLOSED_ALPHA | **nechat** |
+| [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) | živá | CS+EN handout pro přátele | CLOSED_ALPHA | **nechat** |
+| [`PRODUCT_FUN_THESIS.md`](PRODUCT_FUN_THESIS.md) | živá | Fun/retention + RC feel checklist | CORE_LOOP | **nechat** |
+| [`LOCATION_ART_BRIEFS.md`](LOCATION_ART_BRIEFS.md) | živá | Commission pack destiček 2–9 | visual-reference | **nechat** |
+| [`PRIVACY_AND_DATA.md`](PRIVACY_AND_DATA.md) | živá | Draft privacy + DELETE API map | `app/api.py` legal routes | **nechat** |
+| [`docs/agent-skills/**`](agent-skills/README.md) (**18×** MD) | živá | 15 operating skills + README | AGENTS, `.cursor/rules/` | **nechat (SSOT agent proces)** |
+| [`docs/queue-dod-contracts.json`](queue-dod-contracts.json) | živá | DoD 17–30 machine registry | STATE § DoD | **nechat** |
+| [`docs/archive/sprints/SPRINT_*.md`](archive/sprints/SPRINT_12_INTERNAL_PLAYTEST_ACCEPTANCE.md) (**51×**) | mrtvá (archiv) | Sprint acceptance/report archiv | HISTORY_INDEX, pytest názvy | **moved 2025-12-10** → `docs/archive/sprints/` |
+| [`MASTER_PLAN_STATUS.md`](MASTER_PLAN_STATUS.md) | mrtvá | Starý master-plan status + SHAs | DOC_TRUTH_MAP, STATE | **smazat-kandidát**; odkaz v HISTORY |
+| [`PRODUCT_REALITY_CHECK.md`](PRODUCT_REALITY_CHECK.md) | mrtvá | Listopad 2025 audit | `product-reality-check-screenshots/` (živé PNG) | **archiv**; složka screenshotů **nechat** |
+| [`CLOSED_BETA_*`](CLOSED_BETA_PLAYTEST_GUIDE.md) (**2×**) | mrtvá | Closed Beta onboarding | CLOSED_ALPHA | **smazat-kandidát** nebo sloučit do ALPHA |
+| [`NARRATOR_V1.md`](NARRATOR_V1.md) / [`NARRATOR_V2.md`](NARRATOR_V2.md) | mrtvá / smíšená | Narrator P1/P2 historie (`clean-main`, starý `main` SHA) | `app/narrator.py`, SPRINT_13 | **sloučit** do jednoho „Narrator contracts“ nebo archiv |
+| [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) | živá | Jednotný fyzický Telegram / invite QA SSOT | CLOSED_ALPHA, TELEGRAM_PHONE_QA, FRIENDS | **new 2025-12-10**; nahrazuje archiv `archive/qa/PHYSICAL_*`, `TELEGRAM_MOBILE_QA_V1` |
+| [`docs/archive/qa/`](archive/qa/PHYSICAL_TELEGRAM_QA_V1.md) PHYSICAL V1/V2 + MOBILE V1 | mrtvá (archiv) | Starší QA protokoly (obsah sloučen) | QA_PLAYTEST_PROTOCOL | **moved 2025-12-10** |
+| [`ADVENTURE_EXPERIENCE_V1_*`](ADVENTURE_EXPERIENCE_V1_AUDIT.md) (**2×**) + [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md) | mrtvá | AE-1/2/3 audit a DM vize pre-ship | SCENE_PACKAGE spec, shipped director | **archiv**; pravda v kódu + SCENE_PACKAGE §1 |
+| [`SCENE_PACKAGE_V1_SPEC.md`](SCENE_PACKAGE_V1_SPEC.md) | smíšená | Detailní ScenePackage V1 spec @ starý SHA | `scene_package.py`, OPEN_INTENT | **nechat** dokud není přepsáno; sync reconciliation § |
+| [`SPELLCASTING_CONTRACT_V1.md`](SPELLCASTING_CONTRACT_V1.md) | smíšená | Casting kontrakty V1 | `spells.py`, sprint 31–33 | **sloučit** do ENGINE.md nebo design SPELL |
+| [`COMBAT_*`](COMBAT_COMPLETE_AUDIT.md) (**6×**) + [`COMBAT_FEEL_P0_REPORT.md`](COMBAT_FEEL_P0_REPORT.md) | mrtvá | Combat audity/specs pre-Alpha | ENGINE, sprint 25–34 | **archiv rodina** |
+| [`PRODUCT_UX_*`](PRODUCT_UX_AUDIT_V1.md) + [`PRODUCT_GAP_REGISTER_V1.md`](PRODUCT_GAP_REGISTER_V1.md) + [`PRODUCT_EXPERIENCE_REVAMP_1_AUDIT.md`](PRODUCT_EXPERIENCE_REVAMP_1_AUDIT.md) (**4×**) | mrtvá | UX redesign audity V1 | CORE_LOOP, FANTASY_PLAY (design/) | **archiv** |
+| [`GAMEPLAY_*`](GAMEPLAY_CONTRACTS_V1.md) (**2×**) | mrtvá | Gameplay completeness V1 | GDD | **archiv** |
+| [`STAGING_*`](STAGING_RUNBOOK_V1.md) (**2×**) + [`DEVELOPMENT_WORKFLOW_V1.md`](DEVELOPMENT_WORKFLOW_V1.md) | smíšená | Staging/runbook + workflow V1 | DEPLOYMENT, CLOSED_ALPHA | **sloučit** do DEPLOYMENT appendix |
+| [`E2E_HARNESS_CHECKPOINT_37_4.md`](E2E_HARNESS_CHECKPOINT_37_4.md) | smíšená | Harness snapshot sprint 37.4 | `frontend/e2e/run-tests.mjs`, item 16 | **nechat** do gate 16 DONE |
+| [`CHAPTER_ONE_*SPRINT_11*`](CHAPTER_ONE_ACCEPTANCE_QA_SPRINT_11_3.md) (**2×**) | mrtvá | Chapter One progression sprint 11 | SPRINT_22, e2e spine | **archiv** |
+| [`TEST_STRATEGY_AND_GAMEPLAY_DIAGNOSIS.md`](TEST_STRATEGY_AND_GAMEPLAY_DIAGNOSIS.md) | mrtvá | Starší test/gameplay diagnostika | ARCHITECTURE_ASSESSMENT | **archiv** |
+| [`AUDIT_4b167ea_*`](AUDIT_4b167ea_REMEDIATION_REPORT.md) + [`FINAL_CHANGE_AUDIT.md`](FINAL_CHANGE_AUDIT.md) | mrtvá | Point-in-time remediations | git log | **archiv** |
+| [`DESIGN_RESEARCH.md`](DESIGN_RESEARCH.md) | smíšená | Design research poznámky | GDD | **nechat** nebo přesun do `design/` |
+
+### Priorita konsolidace (plán — bez mazání v této relaci)
+
+1. **Sync status vrstvy:** sjednotit `REPO_STATUS_CURRENT.md` s § Snapshot (nebo ztenčit na pointer-only na STATE) — odstranit dvojí HEAD/CI/Alembic pravdu.
+2. **ENGINE trojice:** aktualizovat tip v `ENGINE_EXTENSION_MAP.md` při SRD #1; `ENGINE_DEPENDENCY_MAP_V1` sloučit do `agent-skills/blast-radius-map.md` + krátký appendix v `ENGINE.md`.
+3. **QA/Telegram:** jeden živý protokol (`CLOSED_ALPHA` + `TELEGRAM_PHONE_QA`); `PHYSICAL_*` / `TELEGRAM_MOBILE_QA_V1` označit archiv nebo smazat-kandidát.
+4. **Muzeum sprintů:** ponechat `HISTORY_INDEX` + DOC_TRUTH banner; volitelně `docs/archive/SPRINT_*` move (51 souborů) — **ne** hromadné mazání těla.
+5. **Narrator + ScenePackage:** jeden living „Director/Narrator contracts“ z `SCENE_PACKAGE_V1_SPEC` reconciliation + aktuální `narrator.py` billing; V1/V2 narrator archiv.
+
+### Výsledek provedení (2025-12-10)
+
+Owner-approved consolidation (**no commit** in agent pass). Local working tree tip při provedení: **`f55ab09`** (§ Snapshot výše může vést novější ověřeně zelený SHA).
+
+| Akce | Počet / cesta |
+|------|----------------|
+| Sprint soubory přesunuty | **51×** `docs/SPRINT_*.md` → [`docs/archive/sprints/`](archive/sprints/) (`git mv`) |
+| QA mrtvé přesunuty | **3×** → [`docs/archive/qa/`](archive/qa/) (`PHYSICAL_TELEGRAM_QA_V1.md`, `PHYSICAL_TELEGRAM_QA_V2.md`, `TELEGRAM_MOBILE_QA_V1.md`) |
+| Nový QA SSOT | [`docs/QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) — sloučení archivovaných QA + odkazy na živé CLOSED_ALPHA / TELEGRAM_PHONE_QA / FRIENDS (**tyto 3 beze změny**) |
+| REPO_STATUS sync | [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) — mirror `f55ab09` / CI **#748**, Alembic **v007**, fronta **#1 ACTIVE**; STATE jako SSOT |
+| Cross-links | [`HISTORY_INDEX.md`](HISTORY_INDEX.md), [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md) — pointer na `archive/sprints/` + QA_PLAYTEST_PROTOCOL |
+| **~40 živých** | Beze změny obsahu (kromě REPO_STATUS reclass → pointer mirror; nový QA_PLAYTEST_PROTOCOL) |
+
+**Zbývá smíšená (~11):** `OPEN_INTENT_GAMEPLAY_ROADMAP`, `ENGINE_EXTENSION_MAP`, `ENGINE_DEPENDENCY_MAP_V1`, `RULESET_v1` stub, `SCENE_PACKAGE_V1_SPEC`, `SPELLCASTING_CONTRACT_V1`, `STAGING_*` + `DEVELOPMENT_WORKFLOW_V1`, `E2E_HARNESS_CHECKPOINT_37_4`, `DESIGN_RESEARCH` — plán sloučení beze změny v této relaci.
+
+### Repohygiena (2025-12-10)
+
+Owner **repohygiena** pass (**no commit**). Cíl: root / `reports/` scratch vs [`docs/archive/temp/`](archive/temp/). **Konsolidace konflikt:** § výše (`### Výsledek provedení`) z paralelní docs relace beze změny; tento blok jen doplňuje inventuru odpadu.
+
+| Kategorie | Akce |
+|-----------|------|
+| **Přesunuto (git)** | **21** položek root `tmp-*` / `tmp_*` → `docs/archive/temp/` (14× CI/diagnostic JSON+TXT, 4× agent one-off `.py`, `tmp-729-responsive/` vč. e2e-matrix + Playwright PNG) |
+| **Přesunuto (untracked)** | `reports/srd_inventory_scratch.py` → `docs/archive/temp/srd_inventory_scratch.py`; odkaz v [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) aktualizován |
+| **Smazáno (untracked, generovaný odpad)** | 53× root `tmp-*.log` / `tmp-*.zip`; 3× extrahované artifact dirs (`tmp-e2e-603-artifact/`, `tmp-visual-artifact/`, `tmp_ci_art_altar/`); `.tmp_patch.py`, `.tmp_patch2.py`, `.api_full_working_backup.py`; 8× `*.bak*` pod `app/`, `tests/`, `data/` |
+| **Přeskočeno** | `docs/pr-screenshots/**`; pit/vault pytest+e2e (produkt, ne leftover); `test_flask*` (nenalezeno); tracked `*.scratch` (0); `reports/agent-local-repro.json` (**neexistuje**); bulk `reports/**` zbytek (**gitignore** — viz níže) |
+
+**`reports/` (gitignored, neměněno hromadně):** ~800+ lokálních CI/log/matrix artefaktů ponecháno na disku; jen `srd_inventory_scratch.py` přesunuto. Doporučení owner: občasné `Remove-Item reports/*` lokálně nebo přidat `tmp-*.log` / root `tmp-*` do `.gitignore` (root `tmp-*` už nejsou tracked po tomto přesunu).
+
+#### Druhý průchod (owner, **no commit**)
+
+Glob/root inventura: žádné `*pomoc*`, `*pomo*`, `*pomočka*`, root `*.py`, `docs/` scratch mimo [`archive/temp/`](archive/temp/) (5× helper `.py` + CI JSON/TXT z prvního průchodu). `*pit*` / `*spell*` zásahy jen produkt (`tests/`, `frontend/e2e/*.spec.ts`, `docs/pr-screenshots/**`) — **přeskočeno**.
+
+| Kategorie | Akce |
+|-----------|------|
+| **Smazáno (generovaný odpad, gitignored)** | **35×** root dot-artifacts: 2× `.aider*`; 14× `.e2e-*` (vč. spell-save sprint log); 8× `.pytest-flake*`; 8× `.pytest-sprint*` + `.pytest-out.txt` + `.pytest-run.log`; `.pytest-strict-once.txt`; `.pytest-verify-full.txt`; `.vitest-gate.txt` |
+| **Přesunuto** | — (nic nového; `tmp-*` / `tmp_*` / `srd_inventory_scratch.py` už v `docs/archive/temp/` z prvního průchodu, část staged `git mv`) |
+| **Přeskočeno** | `frontend/e2e/**` (vč. `support/grant-character-spells.py`, `chapter-one-e2e-helpers.ts`); `reports/**` bulk; bandit WIP / `app/` |
+
+**Smazané cesty (relativně k root):** `.aider.chat.history.md`, `.aider.input.history`, `.e2e-api-probe-err.txt`, `.e2e-api-probe-out.txt`, `.e2e-audit-chapter.txt`, `.e2e-bw-isolated.txt`, `.e2e-full-7phase.txt`, `.e2e-full-run-sprint192.txt`, `.e2e-full-run-sprint201.txt`, `.e2e-run1-log.txt`, `.e2e-run2-log.txt`, `.e2e-spell-save.txt`, `.e2e-sprint211-run.txt`, `.e2e-sprint211-run2.txt`, `.e2e-sprint3731-full.txt`, `.e2e-sprint3731-full2.txt`, `.pytest-flake-log-run1.txt`, `.pytest-flake-run-1.txt`, `.pytest-flake-run-2.txt`, `.pytest-flake-run-4.txt`, `.pytest-flake-run-6.txt`, `.pytest-flake-run-9.txt`, `.pytest-flake-run-10.txt`, `.pytest-flake-run-11.txt`, `.pytest-out.txt`, `.pytest-run.log`, `.pytest-sprint252-full.txt`, `.pytest-sprint27-diagnosis-2026-11-11.txt`, `.pytest-sprint27-diagnosis-full.txt`, `.pytest-sprint27-diagnosis-v2.txt`, `.pytest-sprint27-diagnosis-v3.txt`, `.pytest-sprint373-fast.txt`, `.pytest-strict-once.txt`, `.pytest-verify-full.txt`, `.vitest-gate.txt`.

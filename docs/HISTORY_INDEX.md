@@ -16,7 +16,7 @@ Do **not** treat this file as a backlog. Append rows when a milestone ships; do 
 | Nightly narrative | [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md) |
 | Decision “why” | [`../DECISIONS.md`](../DECISIONS.md) |
 | Session changelog | [`../CHANGELOG.md`](../CHANGELOG.md) |
-| Old sprint acceptance | `docs/SPRINT_*` (**HISTORICAL** — link only) |
+| Old sprint acceptance | `docs/archive/sprints/SPRINT_*` (**HISTORICAL** — link only) |
 | PR to `main` (Alpha 1.0) | [#49](https://github.com/RadaCz/DoupeDraka/pull/49) → merge `48bfe37` |
 
 ---
@@ -39,7 +39,7 @@ Do **not** treat this file as a backlog. Append rows when a milestone ships; do 
 | **2026-12-05…06 — Bandit Open Intent P2** | Stealth/social free text → skill challenges. | **`8db9373`** (#322) |
 | **2026-12-05 — On `main`: Open Intent Cellar M1.x** | Natural CS listen/force; Scene Context; mid-adventure reload; Action Outcome contract. | `caaf903`…`e78e381` baseline; screenshots `open-intent-m13/` |
 | **2026-12-04…05 — Living world (DM-2…4)** | Mara/Caldus/Nib talk; campaign facts; Mara waterway; chapter depth / AE consequences. | `c7c2e16`, `991ce85`, `617c8ac`, … — detail in CHANGELOG |
-| **Earlier — Combat / class / spells / chapter journey** | Action economy, reactions, spellcasting contracts, character creation, Chapter One E2E spine. | `docs/SPRINT_16_*`…`SPRINT_38_*` (**HISTORICAL**); CHANGELOG older sections |
+| **Earlier — Combat / class / spells / chapter journey** | Action economy, reactions, spellcasting contracts, character creation, Chapter One E2E spine. | `docs/archive/sprints/SPRINT_16_*`…`SPRINT_38_*` (**HISTORICAL**); CHANGELOG older sections |
 
 ---
 
