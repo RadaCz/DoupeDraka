@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Ask Nib → shrine bell opens living return path (Market chip + fact + inventory/Quests lead). Sanctuary unstaged. |
+| **Branch tip** | Under-level vault→Pit no longer sells a ready climax (scout chip + facts align with Quests L3 gate). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Ask Nib grants bell → `market.return_bell_to_caldus` + pack fact; inventory/Quests callout; travel→return clears. WebView not claimed. |
-| **Next product work** | Next begin→end break that still splits pillars 1–6 (class/explore/NPC/combat/consequences/finish); tip CI repair if red. |
+| **Local CPE evidence** | Vault open at L&lt;3 → `prep.scout_pit_rim_underleveled` (not ready travel); vault/pit facts name L3 + XP paths; L3 restores Pit travel. WebView not claimed. |
+| **Next product work** | Next begin→end break that still splits pillars 1–6; tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

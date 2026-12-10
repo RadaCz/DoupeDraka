@@ -74,6 +74,17 @@ def _survey_ix(location: str, priority: int = 10, *, exhausted: bool = False) ->
     )
 
 
+def _underleveled_for_warden(character: CharacterState) -> bool:
+    """Vault route open, chapter unfinished, hero below the Bell Warden level gate."""
+    flags = character.quest_flags
+    return (
+        not character.in_combat
+        and character.level < 3
+        and bool(flags.get("vault_unlocked"))
+        and not flags.get("chapter_one_complete")
+    )
+
+
 def _inject_missing_travel_exits(out: list[dict[str, Any]], character: CharacterState) -> None:
     """Ensure legal graph exits appear as chips so exhausted surveys are not the only path."""
     if character.in_combat:
@@ -93,6 +104,28 @@ def _inject_missing_travel_exits(out: list[dict[str, Any]], character: Character
         if any(dest.casefold() in text for text in existing_actions):
             continue
         short = dest[4:] if dest.startswith("The ") else dest
+        # Under level 3: do not advertise the climax as a ready fight — scout/prep only.
+        if dest == PIT and _underleveled_for_warden(character):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="prep.scout_pit_rim_underleveled",
+                    label="Scout the Pit rim (fight at level 3)",
+                    category="travel",
+                    suggested_action_text=action,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                        "max_level": 2,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "You can study the rim and toll carving, but the Warden fight waits until level 3 — "
+                        "crypt relic, bandit camp, or vault fights still harden you."
+                    ),
+                )
+            )
+            continue
         out.append(
             interaction_to_dict(
                 interaction_id=f"travel.to_{location_slug(dest)}",
@@ -3597,15 +3630,25 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("The Bell Warden's silence marks the end of this chapter.")
         else:
             facts.append("Shackled bells rattle on rusted chains across the pit.")
+            if _underleveled_for_warden(character):
+                facts.append(
+                    "The Warden stirs, but you are not ready to face it (need level 3). "
+                    "Study the rim or leave for the crypt relic, bandit camp, or vault fights."
+                )
             if flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"):
                 facts.append(
                     "The wall carving still warns: the Warden keeps tolls even in death — "
                     "brace a Wisdom save when the Bell Chorus rings at half strength."
                 )
-            elif not flags.get("chapter_one_complete"):
+            elif not flags.get("chapter_one_complete") and character.level >= 3:
                 facts.append(
                     "A weathered carving on the pit wall waits to be read — "
                     "it may name the Warden's toll before you strike."
+                )
+            elif not flags.get("chapter_one_complete") and character.level < 3:
+                facts.append(
+                    "A weathered carving on the pit wall waits to be read — "
+                    "it may name the Warden's toll before you are strong enough to strike."
                 )
             # Captive fate must be readable here — before combat, not only at chapter end.
             if flags.get("mc_freed_prisoner"):
@@ -3694,6 +3737,11 @@ def build_description_facts(character: CharacterState) -> list[str]:
         ):
             facts.append(
                 "You are strong enough — the Bell Warden's Pit waits through the sealed descent."
+            )
+        elif _underleveled_for_warden(character):
+            facts.append(
+                "The Bell Warden's Pit lies below, but you need more experience (level 3) before that fight — "
+                "crypt relic, bandit camp, or vault fights still harden you."
             )
     elif character.location == CRYPT:
         if flags.get("crypt_relic_claimed"):

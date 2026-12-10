@@ -6,7 +6,7 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · shrine ledger fact · **Market bell → Caldus return journey** (this tip).
+**Shipped tip line:** … · Market bell return · **under-level Pit scout honesty** (this tip).
 
 Owner binding: one integrated adventure begin→end (pillars 1–6 together). Four blockers = one chapter. **Stop** Talk-hint micro-cuts / isolated chips.
 

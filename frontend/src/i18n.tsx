@@ -138,6 +138,12 @@ const cs: Record<string, string> = {
     'Hledej kryptovou relikvii, abys zesílil',
   'Press the Bandit Camp for experience and evidence':
     'Prozkoumej Tábor banditů pro zkušenosti a důkazy',
+  'Scout the Pit rim (fight at level 3)':
+    'Prozkoumej okraj Jámy (souboj od 3. úrovně)',
+  'The Bell Warden\'s Pit lies below, but you need more experience (level 3) before that fight — crypt relic, bandit camp, or vault fights still harden you.':
+    'Jáma Zvonového strážce leží níž, ale před soubojem potřebuješ víc zkušeností (3. úroveň) — kryptová relikvie, tábor banditů nebo boje ve Vaultu tě ještě zocelí.',
+  'The Warden stirs, but you are not ready to face it (need level 3). Study the rim or leave for the crypt relic, bandit camp, or vault fights.':
+    'Strážce se hýbe, ale nejsi připravený ho čelit (potřeba 3. úroveň). Prostuduj okraj nebo odejdi za kryptovou relikvií, táborem banditů či boji ve Vaultu.',
   'Stone panel': 'Kamenná deska',
   'Offering bowl': 'Obětní mísa',
   "Nib's stall": 'Nibův stánek',
