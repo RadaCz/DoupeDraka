@@ -72,9 +72,9 @@ def validate_divine_domain(domain: str) -> str:
 
 
 def default_rogue_expertise_skills(proficiencies: list[str]) -> list[str]:
-    """Prefer Stealth for Ch1 sneak/hide identity; fill remaining from other proficiencies."""
+    """Prefer Stealth (Hide) + Sleight of Hand (tools/vault) for Ch1 class identity."""
     ordered: list[str] = []
-    preferred = ("Stealth", "Acrobatics", "Sleight of Hand", "Perception", "Investigation", "Athletics")
+    preferred = ("Stealth", "Sleight of Hand", "Acrobatics", "Perception", "Investigation", "Athletics")
     pool = [skill for skill in proficiencies if skill]
     for skill in preferred:
         if skill in pool and skill not in ordered:

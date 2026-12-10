@@ -24,10 +24,8 @@ def _vault_ready(cls: str):
 def test_rogue_tools_chip_and_quiet_free_blocks_warden(monkeypatch):
     game, hero = _vault_ready("rogue")
     assert any("thieves" in i.casefold() and "tool" in i.casefold() for i in hero.inventory)
-    # Make Expertise on Sleight of Hand visible for this vault beat.
-    if "Sleight of Hand" not in hero.skill_proficiencies:
-        hero.skill_proficiencies.append("Sleight of Hand")
-    hero.expertise_skills = ["Sleight of Hand", "Stealth"]
+    assert "Sleight of Hand" in hero.skill_proficiencies
+    assert "Sleight of Hand" in hero.expertise_skills
     ids = {row["interaction_id"] for row in build_scene_package(hero)["interactions"]}
     assert "vault.free_prisoner_tools" in ids
     assert "vault.free_prisoner_mage_hand" not in ids
