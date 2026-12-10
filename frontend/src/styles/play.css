@@ -4079,12 +4079,20 @@
     max-height: min(26vh, 164px) !important;
   }
 
-  @media (max-height: 640px) {
+  /* Include 375×667 — auto-expanded Scene Context must not crush the plate under 100px. */
+  @media (max-height: 680px) {
     .play-scene-illustration,
     .game-screen.text-first.play-scene-dominant .play-scene-illustration {
       min-height: 100px !important;
-      height: clamp(100px, 22vh, 128px) !important;
-      max-height: min(28vh, 136px) !important;
+      height: clamp(100px, 20vh, 128px) !important;
+      max-height: min(26vh, 136px) !important;
+    }
+
+    .adventure-scene-context.is-open,
+    .play-situation.adventure-scene-context.is-open {
+      max-height: min(20dvh, 112px) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
     }
   }
 
@@ -4116,7 +4124,9 @@
   }
 
   .adventure-scene-context.is-open {
-    max-height: min(28dvh, 140px) !important;
+    max-height: min(24dvh, 120px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
   }
 
   .adventure-scene-thumb,
