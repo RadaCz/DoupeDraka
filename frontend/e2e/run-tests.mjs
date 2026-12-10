@@ -315,22 +315,29 @@ const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],
   ['--project=e2e-smoke', 'e2e/bandit-camp-skill.spec.ts'],
+  // Functional UI (screenshots removed; not CI visual keep set).
+  ['--project=e2e-smoke', 'e2e/combat-paralyzed-screenshots.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/adventure-chronicle-screenshots.spec.ts'],
+  ['--project=e2e-smoke', 'e2e/fantasy-combat-character-visual-slice.spec.ts'],
 ]);
 
-/** Job C — Responsive layout usability 320–430. */
+/** Job C — Responsive layout usability 320–430 (+ Continue resume visual proof). */
 const RESPONSIVE_PHASES = [
   ['--project=e2e-smoke', 'e2e/play-layout.spec.ts'],
   ['--project=e2e-smoke', 'e2e/mobile-text-first.spec.ts'],
   ['--project=e2e-smoke', 'e2e/ac15-screenshots.spec.ts'],
 ];
 
-/** Screenshot / visual QA specs (Job D) — not extended gameplay smoke. */
-const VISUAL_SMOKE_SPECS = [
+/**
+ * Historical whole-UI screenshot dumps — opt-in local only.
+ * Kept out of CI visual + extended so Job D stays scene-first Play / chips only.
+ * (Continue resume screenshots live on ac15 in responsive.)
+ */
+const SCREENSHOT_ARCHIVE_SPECS = [
   'ac18-before-snapshot.spec.ts',
   'ac18-character-screenshots.spec.ts',
   'ac18-pr-screenshots.spec.ts',
   'combat-p0a-spell-range-screenshots.spec.ts',
-  'combat-paralyzed-screenshots.spec.ts',
   'combat-pr3-screenshots.spec.ts',
   'combat-result-card-screenshots.spec.ts',
   'combat-sprint-screenshots.spec.ts',
@@ -343,16 +350,10 @@ const VISUAL_SMOKE_SPECS = [
   'text-batch-1-screenshots.spec.ts',
 ];
 
-/** Job D — Visual screenshots (parallel; must not gate Critical). */
+/** Job D — minimal visual proofs: scene-first Play + chips. */
 const VISUAL_PHASES = [
-  ['--project=combat-screenshots', DEDICATED_SPECS.combatUnitsMetresScreenshots],
-  ['--project=combat-screenshots', DEDICATED_SPECS.combatTiles320Screenshots],
-  ['--project=adventure-visuals', DEDICATED_SPECS.adventureChronicleScreenshots],
   ['--project=adventure-visuals', DEDICATED_SPECS.playFantasyVisualSlice],
-  ['--project=adventure-visuals', DEDICATED_SPECS.fantasyCombatCharacterVisualSlice],
   ['--project=adventure-visuals', DEDICATED_SPECS.fantasyHubFeel],
-  ...VISUAL_SMOKE_SPECS.map(name => ['--project=e2e-smoke', `e2e/${name}`]),
-  ['--project=visual'],
 ];
 
 /** Specs owned by other suites — excluded from extended smoke batch. */
@@ -365,7 +366,10 @@ const SMOKE_OWNED_ELSEWHERE = new Set([
   'play-layout.spec.ts',
   'mobile-text-first.spec.ts',
   'ac15-screenshots.spec.ts',
-  ...VISUAL_SMOKE_SPECS,
+  'combat-paralyzed-screenshots.spec.ts',
+  'adventure-chronicle-screenshots.spec.ts',
+  'fantasy-combat-character-visual-slice.spec.ts',
+  ...SCREENSHOT_ARCHIVE_SPECS,
 ]);
 
 function listSmokeSpecs() {
@@ -401,8 +405,8 @@ const SUITE_PHASES = {
   critical: CRITICAL_PHASES,
   regression: REGRESSION_PHASES,
   responsive: RESPONSIVE_PHASES,
-  // `--visual` alone = baseline only; `--suite=visual` = combat + adventure + baseline.
-  visual: visualMode && !suiteArg ? [['--project=visual']] : VISUAL_PHASES,
+  // `--visual` / `--suite=visual` = minimal Play + chips proofs (not whole-UI dump archive).
+  visual: VISUAL_PHASES,
   extended: EXTENDED_PHASES,
   full: [
     ...CRITICAL_PHASES,

@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Bounded CI recovery — resume/combat labels, Scene Context auto-expand, crypt/bandit survey determinism, Market chip preference, CS coda hint, Caldus quiet reaction line, Adventure-first map hop. Sanctuary unstaged. |
+| **Branch tip** | Visual suite trim (Play / Continue / chips only) on top of bounded CI recovery tip. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — this recovery awaits exact-SHA green. |

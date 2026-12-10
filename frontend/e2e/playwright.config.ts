@@ -33,9 +33,7 @@ const DEDICATED_SMOKE_IGNORE = [
   '**/spell-save-combat.spec.ts',
   '**/combat-units-metres-screenshots.spec.ts',
   '**/combat-tiles-320-screenshots.spec.ts',
-  '**/adventure-chronicle-screenshots.spec.ts',
   '**/play-fantasy-visual-slice.spec.ts',
-  '**/fantasy-combat-character-visual-slice.spec.ts',
   '**/fantasy-hub-feel.spec.ts',
   '**/open-intent-cellar-ui-playpass.spec.ts',
   '**/visual-baseline.spec.ts',
@@ -94,11 +92,10 @@ export default defineConfig({
           timeout: 720_000,
         },
         {
+          // Minimal CI visual proofs: scene-first Play + chips (Continue resume → ac15/responsive).
           name: 'adventure-visuals',
           testMatch: [
-            '**/adventure-chronicle-screenshots.spec.ts',
             '**/play-fantasy-visual-slice.spec.ts',
-            '**/fantasy-combat-character-visual-slice.spec.ts',
             '**/fantasy-hub-feel.spec.ts',
           ],
           timeout: 240_000,

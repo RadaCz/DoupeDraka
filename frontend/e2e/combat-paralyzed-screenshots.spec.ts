@@ -1,7 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startCellarCombat, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
@@ -16,7 +15,6 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 const API = 'http://127.0.0.1:8001';
 const WIDTHS = [320, 360, 375, 390, 430] as const;
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const SCREENSHOT_DIR = join(REPO_ROOT, 'docs/pr-screenshots/combat-paralyzed');
 
 const CONTINUE_BTN = /^Continue$|^Pokračovat$/i;
 const COMBAT_ACTIONS = /combat actions|bojové akce/i;
@@ -71,9 +69,8 @@ async function assertControlFullyInViewportWithoutScroll(page: Page, control: Lo
 }
 
 for (const width of WIDTHS) {
-  test(`paralyzed combat UI ${width}px`, async ({ page, request }, testInfo) => {
+  test(`paralyzed combat UI ${width}px`, async ({ page, request }) => {
     test.setTimeout(120_000);
-    mkdirSync(SCREENSHOT_DIR, { recursive: true });
     const telegramId = E2E_TELEGRAM_ID.classIdentity + 4100 + width;
     const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
     await page.setViewportSize({ width, height: 740 });
@@ -138,10 +135,7 @@ for (const width of WIDTHS) {
     if (width === 320) {
       await assertControlFullyInViewportWithoutScroll(page, continueBtn);
     }
-
-    const outfile = join(SCREENSHOT_DIR, `combat-paralyzed-${width}px.png`);
-    await page.locator('.combat-screen.combat-v2').screenshot({ path: outfile });
-    await testInfo.attach(`combat-paralyzed-${width}px`, { path: outfile, contentType: 'image/png' });
+    // Screenshot capture removed — functional asserts stay; CI visual keep set is Play/Continue/chips.
   });
 }
 

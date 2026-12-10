@@ -1,6 +1,7 @@
 /**
  * Fantasy Play visual slice — AdventureScreen hierarchy vs design reference.
  * Uses the static scene-context preview (real React + ScenePackage data).
+ * CI visual keep: one cellar scene-first screenshot (+ chip asserts on scenic fixtures).
  * Screenshots: docs/pr-screenshots/play-fantasy-visual/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
  * Playwright Chromium ≠ Telegram WebView.
  */
@@ -54,54 +55,46 @@ test.describe('Fantasy Play visual slice', () => {
     {
       fixture: 'corridor-scenic',
       kind: 'river',
-      shot: 'play-corridor-scenic',
       czechChip: /Prozkoumat mokré stopy/i,
       czechFocus: /Mokré stopy/i,
     },
     {
       fixture: 'shrine-caldus',
       kind: 'shrine',
-      shot: 'play-shrine-scenic',
       czechChip: /Promluvit s Caldusem o zvonu/i,
     },
     {
       fixture: 'market-nib',
       kind: 'market',
-      shot: 'play-market-scenic',
       czechChip: /Zeptat se Niba na chrámový zvon/i,
     },
     {
       fixture: 'bandit-scenic',
       kind: 'bandit',
-      shot: 'play-bandit-scenic',
       czechChip: /Prozkoumat tábor/i,
       czechFocus: /Ohniště/i,
     },
     {
       fixture: 'vault-scenic',
       kind: 'crypt',
-      shot: 'play-vault-scenic',
       czechChip: /Prostudovat visící zvony/i,
       czechFocus: /Visící zvony/i,
     },
     {
       fixture: 'crypt-scenic',
       kind: 'crypt',
-      shot: 'play-crypt-scenic',
       czechChip: /Prozkoumat zřícené márnice/i,
       czechFocus: /Zřícená márnice/i,
     },
     {
       fixture: 'river-scenic',
       kind: 'river',
-      shot: 'play-river-scenic',
       czechChip: /Prozkoumat proud/i,
       czechFocus: /Mechovitý brod/i,
     },
     {
       fixture: 'pit-scenic',
       kind: 'crypt',
-      shot: 'play-pit-scenic',
       czechChip: /Prozkoumat okraj jámy/i,
       czechFocus: /Okraj jámy/i,
     },
@@ -124,8 +117,7 @@ test.describe('Fantasy Play visual slice', () => {
       if ('czechFocus' in row && row.czechFocus) {
         await expect(page.getByTestId('adventure-scene-context')).toContainText(row.czechFocus);
       }
-
-      await shot(page, row.shot);
+      // No per-room screenshot dump — CI visual keeps cellar scene-first only.
     });
   }
 });

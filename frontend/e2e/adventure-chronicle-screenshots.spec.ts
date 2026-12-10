@@ -112,7 +112,7 @@ test.describe('Adventure Chronicle visuals', () => {
   });
 
   for (const width of WIDTHS) {
-    test(`Chronicle + inventory screenshots @ ${width}px`, async ({ page }, testInfo) => {
+    test(`Chronicle + inventory reads @ ${width}px`, async ({ page }) => {
       test.setTimeout(180_000);
       const height = width >= 1280 ? 900 : 740;
       await page.setViewportSize({ width, height });
@@ -121,26 +121,18 @@ test.describe('Adventure Chronicle visuals', () => {
       await openQuestsChronicle(page, prepared.optionalLeadsCharacterId);
       await expect(page.getByText(/Optional leads|Volitelné stopy/i)).toBeVisible();
       await expect(page.getByText(/bandit|ledger|evidence/i).first()).toBeVisible();
-      let shot = await page.screenshot({ fullPage: true });
-      await testInfo.attach(`chronicle-optional-leads-${width}`, { body: shot, contentType: 'image/png' });
 
       // openQuestsChronicle activates + reloads onto Overview→Quests; do not syncPlay
       // (that waits for Adventure journal/combat and can stall on the home Overview).
       await mockTelegramWebApp(page, prepared.briefingInitData);
       await openQuestsChronicle(page, prepared.briefingCharacterId);
       await expect(page.getByText(/Bell Warden|Caldus|briefing|chorus/i).first()).toBeVisible();
-      shot = await page.screenshot({ fullPage: true });
-      await testInfo.attach(`chronicle-bell-briefing-${width}`, { body: shot, contentType: 'image/png' });
 
       await mockTelegramWebApp(page, prepared.briefingInitData);
       await openCharacterInventory(page, prepared.briefingCharacterId);
       await expect(page.getByText(/Shrine goods ledger/i)).toBeVisible();
-      shot = await page.locator('.character-screen, section.char-v2, main').first().screenshot();
-      await testInfo.attach(`inventory-ledger-${width}`, { body: shot, contentType: 'image/png' });
-
       await expect(page.getByText(/echo shard/i)).toBeVisible({ timeout: 20_000 });
-      shot = await page.locator('.character-screen, section.char-v2, main').first().screenshot();
-      await testInfo.attach(`inventory-echo-shard-${width}`, { body: shot, contentType: 'image/png' });
+      // Screenshot capture removed — not in CI visual keep set (Play / Continue / chips).
     });
   }
 });
