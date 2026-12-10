@@ -20,6 +20,8 @@ FLAG_VAULT_BRIEFED_BANDITS_SPENT = "vault_briefed_bandits_spent"
 FLAG_SCRIBE_CHORUS_TIP = "vault_scribe_chorus_tip"
 FLAG_SCRIBE_CHORUS_TIP_SPENT = "vault_scribe_chorus_tip_spent"
 FLAG_SCRIBE_CHALK_UNREADABLE = "vault_scribe_chalk_unreadable"
+FLAG_DETECT_MAGIC_CHORUS_TIP = "vault_detect_magic_chorus_tip"
+FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT = "vault_detect_magic_chorus_tip_spent"
 SCRIBE_CHALK_NOISY_DC = 12
 COMBAT_FLAG_BELL_WARDEN_WEAKNESS_ADVANTAGE = "bell_warden_weakness_advantage"
 ECHO_SHARD_LABEL = "Echo shard"
@@ -38,15 +40,28 @@ def _has_echo_shard(character: CharacterState) -> bool:
     return any(item.casefold() == ECHO_SHARD_LABEL.casefold() for item in character.inventory)
 
 
+def knows_detect_magic(character: CharacterState) -> bool:
+    spells = {str(s).casefold() for s in (character.known_spells or [])}
+    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
+    return "detect magic" in spells
+
+
+def spend_level_one_spell_slot(character: CharacterState) -> tuple[bool, str]:
+    """Spend one 1st-level slot for exploration Detect Magic. Returns (ok, line)."""
+    slots = character.spell_slots or {}
+    if int(slots.get(1, 0) or 0) <= 0:
+        return False, "You need a 1st-level spell slot to weave Detect Magic here."
+    remaining = int(slots.get(1, 0)) - 1
+    if remaining <= 0:
+        character.spell_slots = {int(k): int(v) for k, v in slots.items() if int(k) != 1}
+    else:
+        character.spell_slots = {**{int(k): int(v) for k, v in slots.items()}, 1: remaining}
+    return True, f"Spell slot level 1 spent; remaining slots: {character.spell_slots}."
+
+
 def chorus_prep_active(flags: dict) -> bool:
-    """Either Caldus ledger briefing or studied scribe chalk softens the first Bell Chorus."""
-    caldus = bool(
-        flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
-    )
-    scribe = bool(
-        flags.get(FLAG_SCRIBE_CHORUS_TIP) and not flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT)
-    )
-    return caldus or scribe
+    """Caldus briefing, scribe chalk, or Detect Magic softens the first Bell Chorus."""
+    return bool(chorus_prep_sources(flags))
 
 
 def chorus_prep_sources(flags: dict) -> list[str]:
@@ -55,6 +70,10 @@ def chorus_prep_sources(flags: dict) -> list[str]:
         sources.append("caldus")
     if flags.get(FLAG_SCRIBE_CHORUS_TIP) and not flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
         sources.append("scribe")
+    if flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP) and not flags.get(
+        FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT
+    ):
+        sources.append("detect_magic")
     return sources
 
 
@@ -67,6 +86,11 @@ def spend_chorus_prep(flags: dict) -> list[str]:
     if flags.get(FLAG_SCRIBE_CHORUS_TIP) and not flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
         flags[FLAG_SCRIBE_CHORUS_TIP_SPENT] = True
         spent.append("scribe")
+    if flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP) and not flags.get(
+        FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT
+    ):
+        flags[FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT] = True
+        spent.append("detect_magic")
     return spent
 
 
@@ -209,6 +233,62 @@ def try_study_scribe_chalk(
     )
 
 
+def try_detect_magic_vault_bells(character: CharacterState, action: str) -> TurnResult | None:
+    """Wizard/Cleric Detect Magic reads Bell Chorus rhythm from the vault bells (costs a slot)."""
+    if character.location != VAULT_LOCATION or character.in_combat:
+        return None
+    folded = _fold(action)
+    wants = knows_detect_magic(character) and any(
+        token in folded
+        for token in (
+            "detect magic",
+            "reveal the vault bells",
+            "reveal the bells with",
+            "read the bells with",
+            "sense magic on the bells",
+            "odhal kouzlo",
+            "zjisti magii",
+        )
+    )
+    if not wants:
+        return None
+    if not knows_detect_magic(character):
+        return TurnResult(
+            action,
+            ["You do not know Detect Magic — the vault bells stay mute to you."],
+            False,
+            costs_adventure_mana=False,
+        )
+    flags = character.quest_flags
+    if chorus_prep_active(flags) or flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP):
+        return TurnResult(
+            action,
+            [
+                "You already know the Bell Chorus rhythm — Detect Magic will not teach it twice."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    ok, slot_line = spend_level_one_spell_slot(character)
+    if not ok:
+        return TurnResult(action, [slot_line], False, costs_adventure_mana=False)
+
+    flags[FLAG_DETECT_MAGIC_CHORUS_TIP] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_DETECT_MAGIC_CHORUS_TIP)
+    return TurnResult(
+        action,
+        [
+            "Detect Magic: aura lines crawl across the hanging bells — a staggered pulse you can brace for.",
+            "Your first Bell Chorus Wisdom save in the pit will be easier (DC 11 instead of 13).",
+            slot_line,
+        ],
+        True,
+        costs_adventure_mana=False,
+    )
+
+
 def try_echo_shard_vault(character: CharacterState, action: str) -> TurnResult | None:
     """Use echo shard in the Vault to reveal Bell Warden bell weakness (one time)."""
     if character.location != VAULT_LOCATION or character.in_combat:
@@ -323,14 +403,19 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
         )
     elif chorus_prep_active(flags):
         sources = chorus_prep_sources(flags)
-        if "caldus" in sources and "scribe" in sources:
+        if len(sources) > 1:
             lines.append(
-                "Caldus's briefing and the scribe's chalk both hold: the first Bell Chorus "
-                "Wisdom save will be DC 11 instead of 13."
+                "Bell Chorus preparation holds from more than one source: the first Wisdom save "
+                "will be DC 11 instead of 13."
             )
         elif "scribe" in sources:
             lines.append(
                 "The freed scribe's chalk still holds: the first Bell Chorus Wisdom save "
+                "will be DC 11 instead of 13."
+            )
+        elif "detect_magic" in sources:
+            lines.append(
+                "Detect Magic still maps the vault bells: the first Bell Chorus Wisdom save "
                 "will be DC 11 instead of 13."
             )
         else:
@@ -445,6 +530,12 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
             and not flags.get("chapter_one_complete")
         ):
             open_opts.append("study scribe chalk for Chorus tip")
+        if (
+            knows_detect_magic(character)
+            and not flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
+            and not flags.get("chapter_one_complete")
+        ):
+            open_opts.append("Detect Magic on vault bells")
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
         ready.append("first-strike advantage")
     elif _has_echo_shard(character) and not flags.get(FLAG_WARDEN_BELL_WEAKNESS):

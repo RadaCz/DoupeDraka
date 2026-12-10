@@ -3376,11 +3376,19 @@ class GameEngine:
             if ledger_bargain is not None:
                 return ledger_bargain, monster
 
-            from .chapter_one_prep import try_echo_shard_vault, try_study_scribe_chalk
+            from .chapter_one_prep import (
+                try_detect_magic_vault_bells,
+                try_echo_shard_vault,
+                try_study_scribe_chalk,
+            )
 
             chalk_study = try_study_scribe_chalk(self, character, action)
             if chalk_study is not None:
                 return chalk_study, monster
+
+            detect_bells = try_detect_magic_vault_bells(character, action)
+            if detect_bells is not None:
+                return detect_bells, monster
 
             shard_use = try_echo_shard_vault(character, action)
             if shard_use is not None:

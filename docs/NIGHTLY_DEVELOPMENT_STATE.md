@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner audit: deepen living NPCs / class identity / 9-location adventure — **stop thin deed→option churn**. Human playtest + WebView parallel (do not halt coding). No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Freed-scribe chalk → Bell Chorus prep (living NPC knowledge). Sanctuary unstaged. |
+| **Branch tip** | Detect Magic crypt+vault + scribe chalk Chorus prep. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Quiet free: study chalk → Chorus DC 11; noisy free: Investigation recovers or ruins tip; tip spends on Bell Chorus; Caldus/Mara/facts/reload (pytest). Sanctuary unstaged. |
-| **Next product work** | Biggest remaining of 3: **class identity across explore/social/combat** (beyond one-room wrappers) or leave/return explore depth. Tip CI repair if red. |
+| **Local CPE evidence** | Scribe chalk → Chorus; Detect Magic claims crypt relic (slot, no shadow) + maps vault bells → Chorus DC 11; reload pytest. Sanctuary unstaged. |
+| **Next product work** | Remaining of 3: Fighter/Rogue/Cleric multi-situation identity, or leave/return explore that changes options. Tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

@@ -155,6 +155,21 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "vault_detect_magic_chorus_tip",
+        CampaignFact(
+            fact_id="prep:vault:detect_magic_chorus",
+            kind="shared_evidence",
+            subject_id="hero",
+            predicate="mapped_bell_chorus_with_detect_magic",
+            object_value="bell_chorus_rhythm",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Bell Warden's Pit",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
         "caldus_warden_victory_reported",
         CampaignFact(
             fact_id="story:caldus:warden_victory_reported",
@@ -505,6 +520,9 @@ _RECALL_LINES: dict[str, str] = {
     "prep:vault:scribe_chalk_ruined": (
         "The noisy free ruined the scribe's chalk — their Bell Chorus tip is gone for this chapter."
     ),
+    "prep:vault:detect_magic_chorus": (
+        "Detect Magic mapped the vault bells — their Bell Chorus rhythm tip still steadies the pit."
+    ),
     "moral:vault:abandoned_chained_prisoner": (
         "You left the vault prisoner chained — answering chain scrapes still reach the Sunken Corridor."
     ),
@@ -698,6 +716,7 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         "moral:vault:abandoned_chained_prisoner",
         "prep:vault:scribe_chalk_chorus",
         "prep:vault:scribe_chalk_ruined",
+        "prep:vault:detect_magic_chorus",
         "evidence:caldus:bandit_ledger_shared",
         "moral:caldus:respected_altar",
         "moral:caldus:stole_altar_offering",
@@ -744,6 +763,7 @@ def _fact_relevant_to_location(fact_row: dict[str, Any], location: str) -> bool:
         "moral:vault:abandoned_chained_prisoner",
         "prep:vault:scribe_chalk_chorus",
         "prep:vault:scribe_chalk_ruined",
+        "prep:vault:detect_magic_chorus",
         "moral:caldus:respected_altar",
         "moral:caldus:stole_altar_offering",
     ):

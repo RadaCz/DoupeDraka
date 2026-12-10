@@ -6,10 +6,13 @@ from typing import Any
 
 from app.engine.chapter_one_prep import (
     ECHO_SHARD_LABEL,
+    FLAG_DETECT_MAGIC_CHORUS_TIP,
     FLAG_VAULT_BRIEFED_BANDITS,
     FLAG_VAULT_BRIEFED_BANDITS_SPENT,
     FLAG_WARDEN_BELL_WEAKNESS,
     FLAG_WARDEN_WEAKNESS_SPENT,
+    chorus_prep_active,
+    knows_detect_magic,
     scribe_chalk_study_eligible,
     vault_approach_prep_facts,
     vault_pit_risk_summary,
@@ -586,6 +589,29 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        if (
+            knows_detect_magic(character)
+            and not chorus_prep_active(flags)
+            and not flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.detect_magic_bells",
+                    label="Reveal the vault bells with Detect Magic",
+                    category="cast",
+                    suggested_action_text="reveal the vault bells with Detect Magic",
+                    preconditions={"not_in_combat": True},
+                    resolution={
+                        "type": "handler",
+                        "handler": "chapter_one_prep.try_detect_magic_vault_bells",
+                    },
+                    outcomes_summary=(
+                        "Spend a 1st-level slot: map Bell Chorus rhythm (DC 11 once in the pit)."
+                    ),
+                )
+            )
         out.append(_survey_ix(VAULT))
 
     elif loc == CRYPT:
@@ -624,6 +650,27 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         ),
                     )
                 )
+                if knows_detect_magic(character) and not character.in_combat:
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="crypt.detect_magic_wards",
+                            label="Reveal the wards with Detect Magic",
+                            category="cast",
+                            suggested_action_text="reveal the wards with Detect Magic",
+                            preconditions={
+                                "quest_flags_required": ["crypt_sarcophagus_inspected"],
+                                "quest_flags_absent": ["crypt_relic_claimed"],
+                                "not_in_combat": True,
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "crypt_relic.try_crypt_relic_action",
+                            },
+                            outcomes_summary=(
+                                "Spend a 1st-level slot: claim the echo shard safely — no shadow spawn."
+                            ),
+                        )
+                    )
         out.append(_survey_ix(CRYPT))
 
     elif loc == MARKET:

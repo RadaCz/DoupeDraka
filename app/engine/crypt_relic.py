@@ -203,6 +203,32 @@ def try_crypt_relic_action(
                 ),
                 None,
             )
+
+        from .chapter_one_prep import knows_detect_magic, spend_level_one_spell_slot
+
+        wants_detect = knows_detect_magic(character) and any(
+            token in folded
+            for token in (
+                "detect magic",
+                "reveal the wards with",
+                "reveal the relic with",
+                "sense magic on the ward",
+                "sense magic on the relic",
+            )
+        )
+        if wants_detect:
+            ok, slot_line = spend_level_one_spell_slot(character)
+            if not ok:
+                return TurnResult(action, [slot_line], False, costs_adventure_mana=False), None
+            grant = _grant_crypt_relic(character, action, level_up)
+            grant.events = [
+                "Detect Magic: the brittle wards flare as hollow shells — you slip the echo shard free "
+                "without waking the burial shadow.",
+                slot_line,
+                *grant.events,
+            ]
+            return grant, None
+
         skill = _skill_for_action(folded)
         check, success, lucky = engine.skill_check(character, skill, CRYPT_SKILL_DC)
         if success:

@@ -57,14 +57,19 @@ def maybe_bell_warden_phase_transition(
     if prep_active:
         chorus_dc = BELL_CHORUS_DC - 2
 
-    if prep_active and "caldus" in prep_sources and "scribe" in prep_sources:
+    if prep_active and len(prep_sources) > 1:
         events.append(
-            "Caldus's warning and the scribe's chalk ticks align — Wisdom save "
-            f"(DC {chorus_dc}) to keep your footing as the Bell Chorus hits."
+            "Prepared Bell Chorus rhythms align in your mind — Wisdom save "
+            f"(DC {chorus_dc}) to keep your footing as the sound hits."
         )
     elif prep_active and "scribe" in prep_sources:
         events.append(
             "The freed scribe's chalk ticks flash in your mind — Wisdom save "
+            f"(DC {chorus_dc}) to keep your footing as the Bell Chorus hits."
+        )
+    elif prep_active and "detect_magic" in prep_sources:
+        events.append(
+            "Detect Magic's aura-map of the bells flares — Wisdom save "
             f"(DC {chorus_dc}) to keep your footing as the Bell Chorus hits."
         )
     elif prep_active:
@@ -92,12 +97,12 @@ def maybe_bell_warden_phase_transition(
 
     result = engine.resolve_saving_throw(character, request)
     spent = spend_chorus_prep(flags)
-    if "caldus" in spent and "scribe" in spent:
-        events.append(
-            "You steady yourself using Caldus's warning and the scribe's chalk rhythm together."
-        )
+    if len(spent) > 1:
+        events.append("You steady yourself using every Bell Chorus tip you prepared.")
     elif "scribe" in spent:
         events.append("You steady yourself using the scribe's chalk rhythm.")
+    elif "detect_magic" in spent:
+        events.append("You steady yourself using the Detect Magic aura-map of the bells.")
     elif "caldus" in spent:
         events.append("You steady yourself using Caldus's warning about the chorus rhythm.")
     events.extend(
