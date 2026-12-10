@@ -1312,6 +1312,39 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
+        elif flags.get(track_flag(slug)) and not flags.get("chapter_one_complete") and not character.in_combat:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.ask_mara_tracks",
+                    label="Ask Mara about the wet footprints",
+                    category="talk",
+                    suggested_action_text="ask Mara about the wet footprints",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["disc_track_sunken_corridor"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Mara answers the trail you logged — shrine doors ahead, waterway danger behind."
+                    ),
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.follow_tracks_to_shrine",
+                    label="Follow the wet tracks to the shrine",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["disc_track_sunken_corridor"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="The logged footprints climb under the shrine doors.",
+                )
+            )
         if not flags.get("mara_warned") and not flags.get("heard_waterway_danger"):
             out.append(
                 interaction_to_dict(
@@ -2145,7 +2178,10 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "market heat rises."
                 )
         if flags.get(track_flag(location_slug(CORRIDOR))):
-            facts.append("Wet footprints lead toward the shrine doors.")
+            facts.append(
+                "Wet footprints you already studied still climb toward the shrine doors — "
+                "ask Mara about them, or follow the trail under the light."
+            )
         if flags.get(FLAG_STALKER_TRAIL_FOUND):
             facts.append("You marked the flooded stalker's trail racing toward the shrine.")
         elif flags.get("corridor_stalker_spooked") or flags.get("_corridor_stalker_spook_consumed"):
@@ -2165,6 +2201,13 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("Caldus tends the shrine with guarded relief after the bell's return.")
         elif flags.get("bell_quest_accepted"):
             facts.append("Caldus watches the road toward the Goblin Market.")
+        if (
+            (flags.get(track_flag(location_slug(CORRIDOR))) or flags.get("shrine_trail_noted"))
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Damp footprints from the Sunken Corridor still mark your arrival — Caldus noticed the trail."
+            )
         if (
             flags.get("vault_unlocked")
             and not flags.get("chapter_one_complete")

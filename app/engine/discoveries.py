@@ -328,6 +328,9 @@ def exploration_discovery_message(
         flags["cellar_panel_marked"] = True
     if kind == "track" and character.location == "The Sunken Corridor":
         flags["shrine_trail_noted"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
     return f"New discovery: {text}", True
 
 
@@ -660,12 +663,16 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             )
         flags[key] = True
         flags["shrine_trail_noted"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
         location = LOCATIONS[loc]
         return TurnResult(
             action,
             [
                 f"New discovery: {location.track_discovery}",
                 "Mara's lantern catches the same trail toward the shrine.",
+                "Ask Mara about those wet footprints, or follow them under the shrine doors before they dry.",
             ],
             True,
             costs_adventure_mana=False,

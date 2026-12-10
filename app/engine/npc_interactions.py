@@ -79,6 +79,18 @@ def _caldus_waterway_line(flags: dict[str, bool]) -> str:
     )
 
 
+def _caldus_corridor_trail_line(flags: dict[str, bool]) -> str:
+    """Wet corridor footprints logged before arriving — shrine caretaker notices the damp trail."""
+    if flags.get("chapter_one_complete"):
+        return ""
+    if not (flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted")):
+        return ""
+    return (
+        "Caldus glances at the damp prints you tracked from the flooded corridor — "
+        "Mara's lantern already marked that same trail under these doors."
+    )
+
+
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
     """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
     # Chapter-end report weaves these beats via `_caldus_chapter_path_echoes` instead.
@@ -225,6 +237,11 @@ def _caldus_warden_report_talk(action: str) -> bool:
 def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
     """Mid-chapter Mara echoes — same moral axes as coda, before chapter_one_complete."""
     lines: list[str] = []
+    if flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted"):
+        lines.append(
+            "She already watched you study the wet footprints toward the shrine doors — "
+            "that trail still matters more than idle talk."
+        )
     if flags.get("bandit_shrine_evidence"):
         lines.append("She adds that bandits have been hauling fenced shrine goods through these tunnels.")
     if flags.get("cellar_panel_opened"):
@@ -671,10 +688,12 @@ def resolve_npc_talk(
         altar_tone = _caldus_altar_tone(flags)
         mercy_line = _caldus_bandit_mercy_line(flags)
         waterway_line = _caldus_waterway_line(flags)
+        trail_line = _caldus_corridor_trail_line(flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
             + ([mercy_line] if mercy_line else [])
             + ([waterway_line] if waterway_line else [])
+            + ([trail_line] if trail_line else [])
         )
 
         from .discoveries import (
@@ -994,9 +1013,32 @@ def resolve_npc_talk(
                 False,
                 costs_adventure_mana=False,
             )
+        folded = action.casefold()
+        asking_tracks = any(
+            token in folded
+            for token in (
+                "footprint",
+                "track",
+                "wet",
+                "stop",
+                "stopy",
+                "stoup",
+            )
+        ) and any(
+            token in folded
+            for token in ("ask", "mara", "about", "zeptej", "stopy", "footprint", "track")
+        )
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             lines = _mara_waterway_outcome_lines(flags)
             lines.extend(_mara_followup_lines(flags))
+            if asking_tracks and (
+                flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted")
+            ):
+                lines.insert(
+                    0,
+                    "Mara nods at the wet trail you already logged — it climbs under the shrine doors "
+                    "while the waterway still pulls toward the river.",
+                )
             return TurnResult(
                 action,
                 lines,
@@ -1013,6 +1055,11 @@ def resolve_npc_talk(
             "Follow the current into the Underground River if you mean to see what dragged the ferry chain.",
             "New discovery: Danger follows the waterway.",
         ]
+        if flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted"):
+            first_lines.insert(
+                1,
+                "She saw you study the wet footprints first — shrine light ahead, danger in the current behind.",
+            )
         # If the player already made vault/camp choices before first Mara talk, still echo them.
         first_lines.extend(_mara_followup_lines(flags))
         return TurnResult(

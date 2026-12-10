@@ -1014,6 +1014,12 @@ const cs: Record<string, string> = {
   'Read the bounty notice': 'Přečíst odměnu',
   'Follow the bounty lead to the Goblin Market': 'Sledovat stopu odměny na Gobliní trh',
   'Confront Nib with the camp bounty': 'Konfrontovat Niba táborovou odměnou',
+  'Ask Mara about the wet footprints': 'Zeptat se Mary na mokré stopy',
+  'Follow the wet tracks to the shrine': 'Sledovat mokré stopy ke svatyni',
+  'Mara answers the trail you logged — shrine doors ahead, waterway danger behind.':
+    'Mara odpoví na stopu, kterou jsi zaznamenal — dveře svatyně vpředu, nebezpečí vodní cesty vzadu.',
+  'The logged footprints climb under the shrine doors.':
+    'Zaznamenané stopy stoupají pod dveře svatyně.',
   'The singed bounty names Nib\'s market as the shrine-goods fence — confront him there.':
     'Opálená odměna jmenuje Nibův trh jako překupnu chrámového zboží — konfrontuj ho tam.',
   'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':

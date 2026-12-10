@@ -413,6 +413,21 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "disc_track_sunken_corridor",
+        CampaignFact(
+            fact_id="clue:corridor:wet_tracks_to_shrine",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_wet_footprints_toward_shrine",
+            object_value="shrine_door_trail",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
         "mara_warned",
         CampaignFact(
             fact_id="warning:mara:waterway_danger",
@@ -605,6 +620,10 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
+    "clue:corridor:wet_tracks_to_shrine": (
+        "You studied wet footprints in the Sunken Corridor — they lead under the shrine doors, "
+        "and Mara's lantern already caught the same trail."
+    ),
     "warning:mara:waterway_danger": "Mara already warned you about something stalking the waterway.",
     "challenge:river:ferry_chain_secured": (
         "You secured the Underground River ferry chain — Mara knows the crossing holds, "

@@ -612,6 +612,28 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.ask_mara_tracks",
+        (
+            re.compile(r"ask Mara about the wet footprints", re.I),
+            re.compile(
+                r"(?:ask|zeptej|zmíň|zmin).{0,24}(?:mara|her|ní|ni).{0,40}"
+                r"(?:footprint|track|wet|stop|stopy)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "corridor.follow_tracks_to_shrine",
+        (
+            re.compile(r"Follow the wet tracks to the shrine", re.I),
+            re.compile(
+                r"(?:follow|sleduj|jdi).{0,24}(?:track|footprint|stop|stopy).{0,40}"
+                r"(?:shrine|svatyn)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "bandit.read_bounty",
         (
             re.compile(r"(?:prohl[eé]d|inspect|read).{0,24}(?:bounty|notice|plakát|plakat)", re.I),
