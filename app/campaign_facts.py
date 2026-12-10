@@ -549,6 +549,28 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "nib_shop_healing_potion_bought",
+        CampaignFact(
+            fact_id="trade:nib:healing_potion_purchased",
+            kind="trade",
+            subject_id="nib",
+            predicate="sold_healing_potion_to_hero",
+            object_value="healing_potion",
+            scene_locations=("The Goblin Market", "The Sunken Corridor"),
+        ),
+    ),
+    (
+        "nib_shop_shortsword_plus_1_bought",
+        CampaignFact(
+            fact_id="trade:nib:shortsword_plus_1_purchased",
+            kind="trade",
+            subject_id="nib",
+            predicate="sold_enchanted_shortsword_to_hero",
+            object_value="shortsword_plus_1",
+            scene_locations=("The Goblin Market", "The Sunken Corridor"),
+        ),
+    ),
+    (
         "disc_track_sunken_corridor",
         CampaignFact(
             fact_id="clue:corridor:wet_tracks_to_shrine",
@@ -823,6 +845,12 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
+    "trade:nib:healing_potion_purchased": (
+        "Nib remembers you bought a healing potion at his stall — repeat fence talk stays wary."
+    ),
+    "trade:nib:shortsword_plus_1_purchased": (
+        "Nib remembers the enchanted shortsword left his counter — no second blade while that sale still names you."
+    ),
     "clue:corridor:wet_tracks_to_shrine": (
         "You studied wet footprints in the Sunken Corridor — they lead under the shrine doors, "
         "and Mara's lantern already caught the same trail."

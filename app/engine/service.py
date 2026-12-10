@@ -1580,6 +1580,9 @@ class GameEngine:
 
             if character.quest_flags.pop(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, None):
                 character.quest_flags[FLAG_NIB_LEDGER_DISCOUNT_CONSUMED] = True
+        from .shop import record_nib_shop_purchase
+
+        recorded = record_nib_shop_purchase(character, listing.key, price_gp)
         return TurnResult(
             action,
             [f"You buy {listing.shelf_name} from Nib for {price_gp} gp."],
@@ -1587,6 +1590,7 @@ class GameEngine:
             purchase_facts={
                 "item_name": listing.shelf_name,
                 "gold_spent": price_gp,
+                "purchase_recorded": recorded,
             },
         )
 

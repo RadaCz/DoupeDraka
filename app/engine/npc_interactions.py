@@ -17,6 +17,8 @@ from .economy_balance import (
     BANDIT_REFUSE_POTION_SURCHARGE_GP,
     FLAG_CALDUS_RESPECT_HEAL_USED,
     FLAG_MC_BANDIT_OWED,
+    FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
+    FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT,
     MARKET_BRASS_RUMOR_SURCHARGE_GP,
     VAULT_ABANDON_HEAT_SURCHARGE_GP,
     VAULT_SCRIBE_MERCY_DISCOUNT_GP,
@@ -24,6 +26,7 @@ from .economy_balance import (
     bandit_refuse_heat_active,
     healing_potion_price_gp,
     market_unsanctioned_rumor_heat_active,
+    shortsword_plus_one_price_gp,
     vault_abandon_heat_active,
     vault_scribe_mercy_active,
     waterway_safe_route_active,
@@ -514,6 +517,18 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
     return lines
 
 
+def _nib_shop_purchase_recall_note(flags: dict[str, bool]) -> str:
+    """Leading-space fragment for in-chapter Nib talk."""
+    if flags.get(FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT):
+        return (
+            " He remembers the enchanted shortsword already left his counter — "
+            "no second blade while that sale still names you."
+        )
+    if flags.get(FLAG_NIB_SHOP_HEALING_POTION_BOUGHT):
+        return " He remembers you already bought a healing potion from this stall."
+    return ""
+
+
 def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
     """Post–Chapter One Nib talk: ledger bargain + moral path using existing flags only."""
     lines: list[str] = []
@@ -600,6 +615,14 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             lines.append(
                 "Hard justice from the bandit camp still cools his greeting, even with the Warden gone."
             )
+
+    if flags.get(FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT):
+        lines.append(
+            "He still measures every traveler who walked away with his enchanted shortsword — "
+            "that sale closed his fence line for the chapter."
+        )
+    elif flags.get(FLAG_NIB_SHOP_HEALING_POTION_BOUGHT):
+        lines.append("He remembers the healing potion he sold you — his stall stays wary on repeat visits.")
 
     return lines
 
@@ -1087,10 +1110,16 @@ def resolve_npc_talk(
                 )
                 if flags.get("mc_bandit_refuse_scrap_taken"):
                     refuse_note += " He smells the bloodstained paper you carry."
+                if not flags.get(FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT):
+                    blade = shortsword_plus_one_price_gp(flags)
+                    refuse_note += (
+                        f" His enchanted shortsword is {blade} gp while that IOU trail stays open."
+                    )
             else:
                 refuse_note = (
                     " He has heard you refused a wounded runner; the market feels colder for it."
                 )
+        purchase_note = _nib_shop_purchase_recall_note(flags)
         altar_note = ""
         if flags.get("mc_respected_altar") and not flags.get("chapter_one_complete"):
             if flags.get("mc_altar_favor_claimed"):
@@ -1183,6 +1212,7 @@ def resolve_npc_talk(
             if owed_note:
                 line += owed_note
             line += refuse_note
+            line += purchase_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         if not flags.get("bell_quest_accepted"):
             if flags.get("bell_market_rumor"):
@@ -1210,6 +1240,7 @@ def resolve_npc_talk(
             if owed_note:
                 line += owed_note
             line += refuse_note
+            line += purchase_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         if flags.get("bell_market_rumor"):
             line = (
@@ -1228,6 +1259,7 @@ def resolve_npc_talk(
         if owed_note:
             line += owed_note
         line += refuse_note
+        line += purchase_note
         return TurnResult(action, [line], False, costs_adventure_mana=False)
 
     if npc_id == "mara":

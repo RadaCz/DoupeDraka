@@ -29,6 +29,8 @@ WATERWAY_SAFE_ROUTE_DISCOUNT_GP = 5
 MARKET_BRASS_RUMOR_SURCHARGE_GP = 5
 FLAG_MC_BANDIT_OWED = "mc_bandit_owed"
 FLAG_CALDUS_RESPECT_HEAL_USED = "caldus_respect_heal_used"
+FLAG_NIB_SHOP_HEALING_POTION_BOUGHT = "nib_shop_healing_potion_bought"
+FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT = "nib_shop_shortsword_plus_1_bought"
 
 
 def vault_scribe_mercy_active(quest_flags: dict) -> bool:
@@ -87,26 +89,36 @@ def bell_return_gold_gp(quest_flags: dict) -> int:
     return gold
 
 
-def healing_potion_price_gp(quest_flags: dict) -> int:
-    """Nib's potion price; surcharge while the bandit owes a favor (until chapter ends)."""
-    from .nib_ledger_bargain import FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, NIB_LEDGER_POTION_DISCOUNT_GP
-
-    price = HEALING_POTION_PRICE_GP
+def nib_market_heat_surcharge_gp(quest_flags: dict) -> int:
+    """Moral/market heat on Nib buys except potion-only discounts (ledger, waterway, vault mercy)."""
+    extra = 0
     if quest_flags.get(FLAG_MC_BANDIT_OWED) and not quest_flags.get("chapter_one_complete"):
-        price += BANDIT_OWED_POTION_SURCHARGE_GP
+        extra += BANDIT_OWED_POTION_SURCHARGE_GP
     if bandit_refuse_heat_active(quest_flags):
-        price += BANDIT_REFUSE_POTION_SURCHARGE_GP
-    # Pilgrim-marked altar coin heat (see altar_moral_aftermath) — keep check local to avoid import cycles.
+        extra += BANDIT_REFUSE_POTION_SURCHARGE_GP
     if (
         quest_flags.get("mc_took_altar_gold")
         and not quest_flags.get("mc_altar_coins_washed")
         and not quest_flags.get("chapter_one_complete")
     ):
-        price += ALTAR_COIN_HEAT_SURCHARGE_GP
+        extra += ALTAR_COIN_HEAT_SURCHARGE_GP
     if vault_abandon_heat_active(quest_flags):
-        price += VAULT_ABANDON_HEAT_SURCHARGE_GP
+        extra += VAULT_ABANDON_HEAT_SURCHARGE_GP
     if market_unsanctioned_rumor_heat_active(quest_flags):
-        price += MARKET_BRASS_RUMOR_SURCHARGE_GP
+        extra += MARKET_BRASS_RUMOR_SURCHARGE_GP
+    return extra
+
+
+def shortsword_plus_one_price_gp(quest_flags: dict) -> int:
+    """Enchanted blade at Nib's stall; moral heat stacks like potion surcharges (no potion discounts)."""
+    return SHORTSWORD_PLUS_ONE_PRICE_GP + nib_market_heat_surcharge_gp(quest_flags)
+
+
+def healing_potion_price_gp(quest_flags: dict) -> int:
+    """Nib's potion price; surcharge while the bandit owes a favor (until chapter ends)."""
+    from .nib_ledger_bargain import FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, NIB_LEDGER_POTION_DISCOUNT_GP
+
+    price = HEALING_POTION_PRICE_GP + nib_market_heat_surcharge_gp(quest_flags)
     if quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
         price = max(0, price - NIB_LEDGER_POTION_DISCOUNT_GP)
     if vault_scribe_mercy_active(quest_flags):

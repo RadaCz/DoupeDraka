@@ -6,10 +6,13 @@ import re
 from .chapter_one_economy_prices import list_price_gp as catalog_list_price_gp
 from .chapter_one_srd_data import HEALING_POTION_ITEM_KEY
 from .economy_balance import (
+    FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
+    FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT,
     SHORTSWORD_PLUS_ONE_PRICE_GP,
     gear_sellback_gp,
     healing_potion_price_gp,
     healing_potion_sellback_gp,
+    shortsword_plus_one_price_gp,
 )
 from .models import CharacterState
 
@@ -90,9 +93,30 @@ _ALL_SELL_MATCH_LISTINGS: tuple[ShopListing, ...] = tuple(
 
 
 def listing_price_for_character(character: CharacterState, listing: ShopListing) -> int:
+    flags = character.quest_flags
     if listing.key == "healing_potion":
-        return healing_potion_price_gp(character.quest_flags)
+        return healing_potion_price_gp(flags)
+    if listing.key == "shortsword_plus_1":
+        return shortsword_plus_one_price_gp(flags)
     return listing.price_gp
+
+
+_SHOP_PURCHASE_FLAG_BY_KEY: dict[str, str] = {
+    "healing_potion": FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
+    "shortsword_plus_1": FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT,
+}
+
+
+def record_nib_shop_purchase(character: CharacterState, listing_key: str, price_gp: int) -> bool:
+    """Set quest flag + campaign fact on first Nib shop buy (no parallel purchase memory)."""
+    flag_name = _SHOP_PURCHASE_FLAG_BY_KEY.get(listing_key)
+    if not flag_name or character.quest_flags.get(flag_name):
+        return False
+    character.quest_flags[flag_name] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, flag_name)
+    return True
 
 
 def listing_sellback_gp(listing: ShopListing) -> int | None:
