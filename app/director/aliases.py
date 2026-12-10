@@ -460,8 +460,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "bandit.search_refuse_scrap",
         (
             re.compile(r"search the bloodstained scrap", re.I),
+            # Natural CS/EN: pick up / zvednu / prohledám + bloody scrap / IOU / papír.
             re.compile(
-                r"(?:search|inspect|prohledej|seber).{0,40}(?:scrap|iou|úpis|upis|zakrvác|zakrvac|zraněn|zranen)",
+                r"(?:search|inspect|look|check|pick\s*up|take|grab|"
+                r"prohledej|prohléd|prohled|hledej|hledám|hledam|seber|zvedn|zved|vezmi|vem)."
+                r"{0,48}(?:scrap|iou|úpis|upis|dluhopis|papír|papir|note|paper|"
+                r"zakrvác|zakrvac|bloody|bloodstained|zraněn|zranen)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:scrap|iou|úpis|upis|dluhopis|papír|papir|zakrvác|zakrvac|bloody|bloodstained)."
+                r"{0,32}(?:search|inspect|pick|take|grab|prohled|seber|zved)",
                 re.I,
             ),
         ),
