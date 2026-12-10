@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from .chapter_one_srd_data import (
+    BANDIT_CAMP_SOCIAL_DC,
+    BANDIT_CAMP_STEALTH_DC,
+    BANDIT_SHRINE_EVIDENCE_FLAG,
+)
 from .economy_balance import BANDIT_CAMP_EVIDENCE_GOLD_GP
 from .models import TurnResult
 
@@ -12,7 +17,7 @@ if TYPE_CHECKING:
     from .service import GameEngine
 
 BANDIT_CAMP = "The Bandit Camp"
-FLAG_EVIDENCE = "bandit_shrine_evidence"
+FLAG_EVIDENCE = BANDIT_SHRINE_EVIDENCE_FLAG
 FLAG_STEALTH_DONE = "bandit_stealth_challenge_done"
 FLAG_SOCIAL_DONE = "bandit_social_challenge_done"
 FLAG_ALERTED = "bandit_camp_alerted"
@@ -22,8 +27,8 @@ CAPTAIN_STASH_GOLD_GP = 5
 CHALLENGE_STEALTH = "bandit_camp_stealth"
 CHALLENGE_SOCIAL = "bandit_camp_social"
 
-STEALTH_DC = 13
-SOCIAL_DC = 14
+STEALTH_DC = BANDIT_CAMP_STEALTH_DC
+SOCIAL_DC = BANDIT_CAMP_SOCIAL_DC
 
 
 def _fold(action: str) -> str:

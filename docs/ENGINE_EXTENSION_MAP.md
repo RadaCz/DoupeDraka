@@ -7,9 +7,9 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip | `ebc1d5b` — Wizard full-resource long rest no-op + Fighter e2e HP typing |
+| Tip | `6207f6c` — docs acceptance vrstvy; prior engine `e110951` P0 SRD catalog |
 | Prior Fighter product | `61dea4d` |
-| Last verified green | `d7339e7` (do not copy onto later SHAs until CI says so) |
+| Last verified green | `e110951` / CI **#750** (see STATE § Snapshot) |
 
 ## Three layers (as they exist)
 
@@ -134,8 +134,8 @@ You should **not** need a second combat engine or a parallel rest system if you 
 | Kouzlo (MODELED) | **Inflict Wounds**, **Sleep**, **Ray of Frost** | P2 | Creation swaps + cellar cast e2e | `spells.py` | `cleric-inflict-wounds.spec.ts`, `wizard-sleep.spec.ts`, `wizard-ray-of-frost.spec.ts` |
 | Kouzlo (MODELED) | **Light**, **Guidance**, **Spare the Dying** | P2 | Utility cantrips (Ch1 holes) | stejné | `wizard-light.spec.ts`, `cleric-spare-the-dying.spec.ts`, `test_srd_ch1_four_holes.py` |
 | Kouzlo (MODELED) | **Guiding Bolt**, **Thunderwave** (registry) | P2 | Modeled, mimo každý primary UI proof | `test_chapter_one_combat_spells.py` | same file |
-| Monstrum | `bandit` | P0 | Camp boje; crossbow spare | `encounters.MONSTERS`, crossbow helper | `test_srd_bandit_crossbow.py`, `bandit-camp-skill.spec.ts` |
-| Monstrum | `bandit_captain`, `bandit_captain_alerted` | P0 | Evidence fight / underlevel varianta | `encounters.resolve_bandit_captain_encounter_key` | `chapter-one-complete-ui.spec.ts`, `phase3a-bandit-open-intent.spec.ts` |
+| Monstrum | `bandit` | P0 | Camp boje; crossbow spare | `chapter_one_srd_data.CHAPTER_ONE_BANDIT_MONSTER_KEYS`, `encounters.MONSTERS` | `test_chapter_one_srd_data.py`, `test_srd_bandit_crossbow.py`, `bandit-camp-skill.spec.ts` |
+| Monstrum | `bandit_captain`, `bandit_captain_alerted` | P0 | Evidence fight / underlevel varianta | `chapter_one_srd_data`, `encounters.resolve_bandit_captain_encounter_key` | `test_chapter_one_srd_data.py`, `chapter-one-complete-ui.spec.ts`, `phase3a-bandit-open-intent.spec.ts` |
 | Monstrum | `shadow` | P1 | Crypt echo; Strength drain | `encounters.py`, `srd_shadow_drain.py` | `test_srd_shadow_strength_drain.py`, `rogue-hide-shadow.spec.ts` |
 | Monstrum | `ghoul` | P1 | Paralyzing claws (vault/crypt pools) | `encounters.py`, `combat_effects.py` | `ghoul-paralysis-combat.spec.ts` |
 | Monstrum | `skeleton` | P1 | Undead + Turn Undead | `encounters.py` | `cleric-channel-finish.spec.ts` |
@@ -151,17 +151,17 @@ You should **not** need a second combat engine or a parallel rest system if you 
 | Stav / efekt | concentration (Bless, Mage Armor, …) | P1 | Buff spells na journey | `concentration.py` | `cleric-bless.spec.ts`, `wizard-mage-armor.spec.ts` |
 | Stav / efekt | `frightened`, `blinded`, `poisoned` (attack hooks) | P2 | SRD clause subset | `conditions.py`, `SRD_CONDITION_RULES` | `test_srd51_chapter_one.py`, `test_srd_condition_attack_rules.py` |
 | Stav / efekt | Sleep → unconscious | P2 | Wizard slot e2e | `spells.py` | `wizard-sleep.spec.ts`, `test_chapter_one_combat_spells.py` |
-| Dovednost | **Stealth** (camp DC **13**) | P0 | Phase 3A + chip sneak | `skill_challenges.py`, `bandit_open_intent` | `phase3a-bandit-open-intent.spec.ts`, `bandit-camp-skill.spec.ts` |
-| Dovednost | **Persuasion**, **Deception**, **Intimidation** (DC **14**) | P0 | Open Intent social evidence | stejné | `phase3a-bandit-open-intent.spec.ts`, `chapter-one-alternate-path.spec.ts` |
+| Dovednost | **Stealth** (camp DC **13**) | P0 | Phase 3A + chip sneak | `chapter_one_srd_data.BANDIT_CAMP_STEALTH_DC` → `skill_challenges.py`, `bandit_open_intent` | `test_chapter_one_srd_data.py`, `phase3a-bandit-open-intent.spec.ts`, `bandit-camp-skill.spec.ts` |
+| Dovednost | **Persuasion**, **Deception**, **Intimidation** (DC **14**) | P0 | Open Intent social evidence | `chapter_one_srd_data.BANDIT_CAMP_SOCIAL_DC` + `BANDIT_CAMP_SOCIAL_SKILL_KEYS` → `skill_challenges.py` | `test_chapter_one_srd_data.py`, `phase3a-bandit-open-intent.spec.ts`, `chapter-one-alternate-path.spec.ts` |
 | Dovednost | Perception / Investigation (explore survey) | P1 | Clues všech místností | `chapter_one_catalog`, `discoveries.py` | `crypt-open-intent.spec.ts`, `corridor-open-intent.spec.ts` |
 | Vybavení | MVP zbraně + zbroje (`longsword`, `shortsword`, `light-crossbow`) | P1 | Start gear + bandit crossbow | `equipment.py` | `test_srd51_chapter_one.py`, `test_srd_bandit_crossbow.py` |
-| Vybavení | `healing potion` (drink + shop item) | P0 | Moral „help“ + Nib shop | `service.py`, `moral_choices.py` | `test_ae1_consequences.py`, `test_chapter_one_journey.py` |
+| Vybavení | `healing potion` (drink + shop item) | P0 | Moral „help“ + Nib shop | `chapter_one_srd_data.HEALING_POTION_ITEM_KEY`, `service.py`, `moral_choices.py` | `test_chapter_one_srd_data.py`, `test_ae1_consequences.py`, `test_chapter_one_journey.py` |
 | Vybavení | Magic Weapon **craft imbue** (ne spell slot) | P1 | Rogue spark primary; GDD CONTRADICTION | `item_crafting.py` | `rogue-spark-imbue.spec.ts`, `green-crafted-imbue.spec.ts` |
-| Ekonomika | `healing_potion_price_gp` + surcharges (owed / refuse / altar / vault) | P0 | Nib ceny nesou moral residue — ne SRD NPC | `economy_balance.py` | `test_ae1_consequences.py`, `bandit-moral-aftermath-ui-playpass.spec.ts` |
-| Ekonomika | `mc_bandit_owed`, refuse IOU flags | P0 | Help vs refuse → market heat (**#3**) | `bandit_moral_aftermath.py`, `campaign_facts.py` | `test_world_continuity_bandit_mercy_nib.py`, `test_campaign_facts.py` |
+| Ekonomika | `healing_potion_price_gp` + surcharges (owed / refuse / altar / vault) | P0 | Nib ceny nesou moral residue — ne SRD NPC | `chapter_one_srd_data.CHAPTER_ONE_HEALING_POTION_ECONOMY`, `economy_balance.py` | `test_chapter_one_srd_data.py`, `test_ae1_consequences.py`, `bandit-moral-aftermath-ui-playpass.spec.ts` |
+| Ekonomika | `mc_bandit_owed`, refuse IOU flags | P0 | Help vs refuse → market heat (**#3**) | `chapter_one_srd_data` moral flag catalog, `bandit_moral_aftermath.py`, `campaign_facts.py` | `test_chapter_one_srd_data.py`, `test_world_continuity_bandit_mercy_nib.py`, `test_campaign_facts.py` |
 | Ekonomika | Quest gold + explore scavenge | P1 | Pacing k Warden L3 | `economy_balance.py`, `quests.py` | `test_sprint22_chapter_one_completion.py` |
-| Narrative (non-SRD) | Zraněný bandita — `mc_wounded_bandit_*` moral | P0 | Moral hook, ne `MONSTERS` entita | `moral_choices.py`, `chapter_one_catalog` | `bandit-moral-aftermath-ui-playpass.spec.ts` |
-| Narrative (non-SRD) | `bandit_shrine_evidence`, ledger | P0 | Social → Caldus vault brief | `skill_challenges.py`, `campaign_facts.py` | `vault-captive-pit-ui.spec.ts`, `chapter-one-spine-ui.spec.ts` |
+| Narrative (non-SRD) | Zraněný bandita — `mc_wounded_bandit_*` moral | P0 | Moral hook, ne `MONSTERS` entita | `chapter_one_srd_data` MORAL_* catalog, `moral_choices.py`, `chapter_one_catalog` | `test_chapter_one_srd_data.py`, `bandit-moral-aftermath-ui-playpass.spec.ts` |
+| Narrative (non-SRD) | `bandit_shrine_evidence`, ledger | P0 | Social → Caldus vault brief | `chapter_one_srd_data.BANDIT_SHRINE_EVIDENCE_FLAG` → `skill_challenges.FLAG_EVIDENCE`, `campaign_facts.py` | `test_chapter_one_srd_data.py`, `vault-captive-pit-ui.spec.ts`, `chapter-one-spine-ui.spec.ts` |
 | Metadata | Pin `srd_spell_facts` / slovník | P1 | UI honesty; ne cast resolver | `srd_catalog.py`, `reference.py` | `test_srd_spell_consumer.py`, `test_srd_5ebits_pin.py` |
 | Harness | Continue / Map / Quests nav anchor | P1 | Jeden běh na CI shard; lokální `regression` dedupe | `e2e-harness-config.mjs` | `continue-map-quests-nav.spec.ts`, `test_e2e_harness_validation.py` |
 

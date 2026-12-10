@@ -19,6 +19,13 @@ from app.engine.chapter_one_srd_data import (
 )
 from app.engine.economy_balance import FLAG_MC_BANDIT_OWED, HEALING_POTION_PRICE_GP
 from app.engine.ruleset_v1 import MVP_CLASSES
+from app.engine.skill_challenges import FLAG_EVIDENCE, SOCIAL_DC, STEALTH_DC
+def test_skill_challenges_imports_p0_dcs_and_evidence_flag():
+    assert STEALTH_DC == BANDIT_CAMP_STEALTH_DC
+    assert SOCIAL_DC == BANDIT_CAMP_SOCIAL_DC
+    assert FLAG_EVIDENCE == BANDIT_SHRINE_EVIDENCE_FLAG
+
+
 def test_mvp_class_keys_match_ruleset_v1():
     assert CHAPTER_ONE_MVP_CLASS_KEYS == MVP_CLASSES
     assert CHAPTER_ONE_MVP_CLASS_KEYS == frozenset({"fighter", "rogue", "cleric", "wizard"})
