@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `827226a` — Ekonomika krok **3** (`f05a809` engine Nib shop moral purchases); prior `e7fe405` ekonomika krok 2. **Last verified green (CI):** `e110951` / **#750** ([run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)) — CI na nový tip **pending** po push. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § **#4**). |
+| **Branch tip** | `6ceb0aa` — Ekonomika krok **5** (Nib shop UI gp z `nib_shop_offers`); engine `6df0b2b`; prior krok **3** `5b17352`/`f05a809`. **Last verified green (CI):** `e110951` / **#750** ([run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)) — CI na tip **`6ceb0aa` pending** (not verified yet; ci-as-truth). Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`86cef19`**; CI na tip **not verified** (owner override; `gh` auth nedostupné lokálně). Prior green: `f55ab09` / **#748**. |
@@ -177,7 +177,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 
 **Pravidla:** jedna položka = jeden commit; další vrstva až po zelené lokální/CI důkazu předchozí (stejný princip vrstvení jako § **Produktová fronta** **#3** bandit slice — **DONE**).
 
-**Stav:** krok **1** **DONE** (`docs/ECONOMY_CHAPTER_ONE.md`); krok **2** **DONE** (`chapter_one_economy_prices.py`); krok **3** **DONE** (shop pytest + moral purchase facts); kroky **4–5** viz tabulka.
+**Stav:** krok **1** **DONE** (`docs/ECONOMY_CHAPTER_ONE.md`); krok **2** **DONE** (`chapter_one_economy_prices.py`); krok **3** **DONE** (shop pytest + moral purchase facts); krok **4** **SKIP**; krok **5** **DONE** (`6ceb0aa` + `6df0b2b` — `nib_shop_offers` API + Play/Character gp ceny).
 
 **Vazba:** doplňuje SRD inventář (mezera „Ekonomika / ceny questů“ v § **SRD 5.1 začlenění**) a Nib shop; morální nákupní vrstva je v **krok 3** (`campaign_facts` / refuse heat z bandit **#3**) — bez paralelní paměti.
 
@@ -187,7 +187,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **2** | **DONE** | **Datový modul cen** — konstanty v `app/engine` (ne hardcoded UI), stejný styl jako bandit slice / `chapter_one_srd_data` + `economy_balance` | `chapter_one_economy_prices.py` — **18** řádků; `shop.py` / `economy_balance` / Nib služby importují list gp; `tests/test_chapter_one_economy_prices.py` exit **0** (`ade43e1`). |
 | **3** | **DONE** | **Nib shop + moral link** — catalog ceny; afford/not afford; moral heat na potion i `shortsword +1`; nákup → `campaign_facts` + Nib recall | `tests/test_chapter_one_nib_economy_moral.py` + bandit continuity; flags `nib_shop_healing_potion_bought`, `nib_shop_shortsword_plus_1_bought`; facts `trade:nib:*_purchased` |
 | **4** | **SKIP** | *(sloučeno do krok 3)* — morální nákupní residue | viz krok **3** |
-| **5** | **NEZAČATO** | **Frontend** — obchod zobrazí ceny z engine/API | Mini App shop UI ukazuje gp ceny z autority; jeden e2e nebo UI test pokud fronta vyžaduje |
+| **5** | **DONE** | **Frontend** — obchod zobrazí ceny z engine/API | Play + Character Nib chips zobrazují `price_gp` z `nib_shop_offers` (moral surcharge v ceně); `tests/test_nib_shop_ui_offers.py` + `gameActions.marketShop.test.ts` exit **0** (`6ceb0aa`). |
 
 ## Master queue (single writer) — structural archive **1–15** + numbering pro DoD **16–30**
 
