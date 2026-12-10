@@ -48,7 +48,7 @@ function moveLeftFt(state: CharacterSnapshot): number {
 export async function dismissTurnMomentIfPresent(page: Page) {
   const overlay = page.locator('.turn-moment-overlay');
   // Boss kills can stack victory then level-up — clear every overlay, not only the first.
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < 8; i += 1) {
     if (!(await overlay.first().isVisible().catch(() => false))) return;
     const continueBtn = overlay.getByRole('button', {
       name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
