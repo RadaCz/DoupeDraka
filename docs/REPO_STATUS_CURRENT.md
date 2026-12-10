@@ -5,16 +5,16 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | Echo-flaw→Corridor vault chip + prior captive/Chorus corridor options. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | RC handoff + class-shaped camp/crypt slices (`90ebebc`). Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
-| **`main`** | `7a57620` (merged `03c0f93`). CI #603 e2e(extended) failed; repair `3f4a09c` on nightly. No further agent merge. |
-| **Last verified green** | `b2eed0e` — [CI #632](https://github.com/RadaCz/DoupeDraka/actions/runs/48470128379). Tip `c91cb3c` / this tip CI pending. |
+| **`main`** | `7a57620` Ch1 coding tip merge. No further agent merge. |
+| **Last verified green** | `5c4b0bc` — CI #642. Tips `d75a622` / `f6bd918` / `90ebebc` pending exact-SHA CI. |
 | **Alembic** | `v006` |
 | **Billing 37.4** | Deferred. Lite free. Normal paid narration unchanged. |
-| **Railway SHA** | **Not verified.** Invite/release gate — not the coding lead. |
+| **Railway SHA** | **Not verified.** Exact owner ask in `CLOSED_ALPHA_PLAYTEST_NOTES.md`. |
 | **Telegram WebView** | **Not tested.** Playwright ≠ phone. Invite/release gate. |
 | **Invites** | Conditional on WebView + Railway SHA. |
 
-Stages A–C of Chapter One are on `main`. Open Intent rooms on the existing map are shipped and frozen. GEN-1 is not implemented. Hybrid combat stays evaluate-only. Ch1 Mini App coding DoD largely closed; remaining work deepens pacing/honesty/UX on the existing chapter.
+Stages A–C of Chapter One are on `main`. Open Intent rooms on the existing map are shipped and frozen. GEN-1 is not implemented. Hybrid combat stays evaluate-only. Highest remaining first-release barriers are external (Railway SHA, physical WebView, human playtest) plus optional painted plates.
 
 Older sprint acceptance files are historical. Chronology: [`HISTORY_INDEX.md`](HISTORY_INDEX.md).
