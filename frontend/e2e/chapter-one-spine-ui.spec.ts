@@ -233,6 +233,10 @@ test('Chapter One spine: crypt, captive, Bell Warden, Caldus echo', async ({
   await page.reload({ timeout: 20_000 });
   await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
+  await expect(journal).toContainText(
+    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
+    { timeout: 20_000 },
+  );
   const reloaded = await fetchCharacterState(request, token, characterId!);
   expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
   expect(reloaded.quest_flags?.mc_freed_prisoner).toBe(true);
