@@ -370,6 +370,84 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        elif (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.collect_runner_cache",
+                    label="Collect the runner's fence tip at Nib's stall",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_helped_bandit"],
+                        "quest_flags_absent": [
+                            "mc_bandit_runner_cache_found",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The wounded runner tipped a loose fence board behind Nib's stall."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("mc_bandit_slip_pressed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.press_runner_slip_at_market",
+                    label="Press Nib with the runner's packing slip",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_runner_cache_found"],
+                        "quest_flags_absent": [
+                            "mc_bandit_slip_pressed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Show the packing slip at Nib's stall before the green-hand proof cools."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_refuse_scrap_taken")
+            and not flags.get("mc_bandit_refuse_iou_collected")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.press_refuse_iou_at_market",
+                    label="Press Nib with the bloodstained IOU",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_refuse_scrap_taken"],
+                        "quest_flags_absent": [
+                            "mc_bandit_refuse_iou_collected",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The refused runner's IOU still buys hush gold at Nib's market stall."
+                    ),
+                )
+            )
         # Generic speak must not compete with the active shrine quest talk chip.
         quest_talk_pending = (
             (not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"))
@@ -954,6 +1032,84 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        elif (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_for_runner_cache",
+                    label="Return toward the shrine for the runner's fence tip at Nib's",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_helped_bandit"],
+                        "quest_flags_absent": [
+                            "mc_bandit_runner_cache_found",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Camp mercy still points to a loose fence board behind Nib's stall."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("mc_bandit_slip_pressed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_to_press_slip",
+                    label="Return toward the shrine to press Nib with the packing slip",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_runner_cache_found"],
+                        "quest_flags_absent": [
+                            "mc_bandit_slip_pressed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The runner's packing slip still waits to force Nib's green-hand admission."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_refuse_scrap_taken")
+            and not flags.get("mc_bandit_refuse_iou_collected")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_to_press_iou",
+                    label="Return toward the shrine to press Nib with the bloodstained IOU",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_refuse_scrap_taken"],
+                        "quest_flags_absent": [
+                            "mc_bandit_refuse_iou_collected",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Hard justice still trails toward Nib — the IOU buys hush gold at his stall."
+                    ),
+                )
+            )
         # Captive fate changes corridor options: chalk trail vs answering chains back to the Vault.
         if (
             flags.get("mc_freed_prisoner")
@@ -1344,14 +1500,25 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     facts.append(
                         "Mara heard camp mercy and the green-hand slip pressed on Nib — both still echo here."
                     )
+                elif flags.get("mc_bandit_runner_cache_found"):
+                    facts.append(
+                        "Mara heard you lifted a packing slip from Nib's fence — press it on him via the "
+                        "shrine road before that proof cools."
+                    )
                 else:
                     facts.append(
-                        "Mara heard you spared a wounded bandit — mercy that still cools the market."
+                        "Mara heard you spared a wounded bandit — the shrine road still leads to his "
+                        "fence-board tip behind Nib's stall."
                     )
             elif flags.get("mc_refused_bandit"):
                 if flags.get("mc_bandit_refuse_iou_collected"):
                     facts.append(
                         "Mara heard Nib paid hush gold for the bloodstained IOU after hard justice at camp."
+                    )
+                elif flags.get("mc_bandit_refuse_scrap_taken"):
+                    facts.append(
+                        "Mara heard you carry a bloodstained IOU — the shrine road still leads to Nib's "
+                        "hush gold."
                     )
                 else:
                     facts.append(

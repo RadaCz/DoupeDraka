@@ -222,14 +222,25 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
             lines.append(
                 "She heard camp mercy and the green-hand slip pressed on Nib — both still cool the market."
             )
+        elif flags.get("mc_bandit_runner_cache_found"):
+            lines.append(
+                "She heard you pulled a packing slip from Nib's fence board — take the shrine road "
+                "and press it on him before that green-hand proof cools."
+            )
         else:
             lines.append(
-                "She heard you spared a wounded bandit at the camp — mercy that still cools Nib's stall."
+                "She heard you spared a wounded bandit — take the shrine road to Nib's stall and "
+                "search the loose fence board he tipped before that mercy cools."
             )
     elif flags.get("mc_refused_bandit") and not flags.get("chapter_one_complete"):
         if flags.get("mc_bandit_refuse_iou_collected"):
             lines.append(
                 "She heard Nib paid hush gold for a bloodstained IOU after you refused the wounded runner."
+            )
+        elif flags.get("mc_bandit_refuse_scrap_taken"):
+            lines.append(
+                "She heard you carry a bloodstained IOU from hard justice at camp — take the shrine "
+                "road and press Nib for hush gold before he shrugs it off."
             )
         else:
             lines.append(
