@@ -1,0 +1,10 @@
+---
+description: Local repro first; track CI runs/minutes per session
+alwaysApply: true
+---
+
+# Cost awareness (mandatory)
+
+Investigate with local gates before push. Batch intent per push. Report session CI run #s and approximate burn when material.
+
+Canonical: `AGENTS.md` § Operating contract #10.

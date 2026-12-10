@@ -1,0 +1,10 @@
+---
+description: Run proof before stating pass, fail, or fixed
+alwaysApply: true
+---
+
+# Verification before claim (mandatory)
+
+Every pass/fail/fixed statement must cite a command you ran (exit 0/1) or CI run # per ci-as-truth. Otherwise say "not verified yet" and run the gate.
+
+Canonical: `AGENTS.md` § Operating contract #4.

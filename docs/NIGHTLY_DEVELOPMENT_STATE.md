@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `318cbe8` — E2E harness config split + validate gate. CI #721 red (regression + `typecheck:e2e`). Sanctuary unstaged. |
+| **Branch tip** | `2803eed` — `e2e-dedicated` project + harness smoke-ignore collision check + `typecheck:e2e` d.mts. CI **#724** pending on push (after `7d77eba` e2e-deps, `2fc9434` agent skills). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Recovery lineage CI pending exact-SHA green on tip with spine engage fix. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Queue locked** until exact-SHA green (record accepted run # + SHA in § Queue). Then item **1** CI rewrite (`e2e-deps`, journeys). Scene-first UI is item **12**. Tip `318cbe8` — CI **#721** regression ~33s + frontend `typecheck:e2e` (harness `.mjs` types). |
+| **Next product work** | **Queue locked** until exact-SHA green on tip (**#724** or later). Then item **1** CI rewrite (journeys shards remain). Scene-first UI is item **12**. Recent fixes: dedicated phases → `e2e-dedicated` (not ignored `e2e-smoke`). |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -39,9 +39,13 @@ Standing rules live in [`AGENTS.md`](../AGENTS.md) and in the GDD CPE section: f
 
 Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 3). Do not stage Sanctuary. Do not merge to `main`. Do not invent a new chapter / consequence / E2E framework — connect what exists.
 
+## Session handoff (agent)
+
+When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
 ## Post-green ordered queue (single writer)
 
-**Agent discipline:** [`docs/agent-skills/autonomous-backlog.md`](agent-skills/autonomous-backlog.md) — when idle or between owner directives, take the **next actionable item below** without waiting for assignment; pause only for product decisions. Pre-action reflection + clean commits apply to every slice (`AGENTS.md` § Operating contract).
+**Agent discipline:** Full mandatory skill set — [`docs/agent-skills/README.md`](agent-skills/README.md) (10 skills: pre-action, blast-radius, clean commits, verification-before-claim, post-action verification, autonomous backlog, context preservation, CI-as-truth, auto-diagnose-on-red, cost-awareness). `AGENTS.md` § Operating contract + `.cursor/rules/*.mdc`. When idle, take the **next actionable queue item** without assignment; pause only for product decisions.
 
 **Unlock gate:** exact-SHA **green** CI on `agent/nightly-development` before **any** item starts. Record the accepted **run # + tip SHA** in this section when green (baseline for later items).
 

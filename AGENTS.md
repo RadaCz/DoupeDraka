@@ -65,28 +65,50 @@ Pre-action reflection (below) is the **landing** counterpart: proactive implicat
 
 ## Operating contract (mandatory — every run)
 
-Three skills apply on **every** agent run. Full detail: [`docs/agent-skills/`](docs/agent-skills/). Skipping any skill is a process failure.
+**Ten skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
 
 ### 1. Pre-action reflection (before commit / push / structural change)
 
 1. List **every file** that will change (staged and intended unstaged).
-2. Predict which **CI jobs, E2E suites, `frontend` checks, migrations, rate-limit gates, or harness validators** those paths touch (map in [`docs/agent-skills/pre-action-reflection.md`](docs/agent-skills/pre-action-reflection.md)).
-3. **Flag predicted breakage before executing** — job name, suite, phase, or gate and why.
-4. Post the reflection block in chat (template in that file). **Only then** commit, push, or land the structural change — or split/repair first per clean commits.
+2. Predict blast radius using [`docs/agent-skills/blast-radius-map.md`](docs/agent-skills/blast-radius-map.md).
+3. **Flag predicted breakage before executing** — job, suite, phase, or gate and why.
+4. Post the reflection block ([`pre-action-reflection.md`](docs/agent-skills/pre-action-reflection.md)). **Only then** commit, push, or land the change — or split/repair per clean commits.
 
-### 2. Autonomous backlog (between tasks)
+### 2. Blast radius map (reference)
 
-- **Living queue:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) (post-green ordered queue + active CPE stage). Inventory-audit gaps go **into that queue**, not a parallel list.
-- When idle or after finishing an instructed slice, **take the next actionable queue item** without waiting for the owner to assign it.
-- **Pause only** for product decisions, standing-lock changes, or explicit owner override. Triage owner ideas into the queue.
+Canonical job/suite/gate map and silent-config patterns: [`blast-radius-map.md`](docs/agent-skills/blast-radius-map.md). Used by pre-action and post-action verification — not a separate chat ritual.
 
 ### 3. Clean commits (every `git commit`)
 
-- One commit = **one logical change** and **one commit class** (`harness-ci`, `product-ui`, `engine-backend`, `docs-rules`, `ci-fix-only` — see [`docs/agent-skills/clean-commits.md`](docs/agent-skills/clean-commits.md)).
-- **Never mix** product UI (`frontend/src/**`) with harness/CI fixes in the same commit.
-- Before committing: `git status` + `git diff --cached --name-only`. **Refuse to commit** if unrelated paths are staged; unstage and commit separately.
+One commit = one logical change + one commit class ([`clean-commits.md`](docs/agent-skills/clean-commits.md)). **Never mix** `frontend/src/**` with harness/CI. Verify `git status` + `git diff --cached --name-only` before commit; refuse unrelated staged paths.
 
-Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror this section with `alwaysApply: true`.
+### 4. Verification before claim
+
+Before stating pass, fail, or fixed: run the proof in [`verification-before-claim.md`](docs/agent-skills/verification-before-claim.md). Local pass must be labeled; it is not CI green.
+
+### 5. Post-action verification (after implement, before push)
+
+Run path-specific gates from [`post-action-verification.md`](docs/agent-skills/post-action-verification.md) (harness validate, `typecheck:e2e`, targeted pytest/Playwright). Post what ran and exit codes; then push if appropriate.
+
+### 6. Autonomous backlog (between tasks)
+
+Living queue: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). When idle or after a slice, take the **next actionable queue item** without waiting for assignment. Pause only for product decisions, standing locks, or explicit owner override ([`autonomous-backlog.md`](docs/agent-skills/autonomous-backlog.md)).
+
+### 7. Context preservation (session handoff)
+
+Update STATE snapshot + optional session handoff block ([`context-preservation.md`](docs/agent-skills/context-preservation.md)): decisions, open threads, CI runs this session, next actions. New runs read STATE first — not chat memory.
+
+### 8. CI as truth
+
+Never claim green without **CI run # + exact `head_sha` + success**. [`ci-as-truth.md`](docs/agent-skills/ci-as-truth.md). STATE “last verified green” only from completed green CI on that SHA.
+
+### 9. Auto-diagnose on red
+
+On CI failure: agent fetches jobs/annotations, reproduces locally, classifies, reports job/phase/error — **do not ask the owner to paste logs** ([`auto-diagnose-on-red.md`](docs/agent-skills/auto-diagnose-on-red.md)). Max two repair commits per failure class.
+
+### 10. Cost awareness
+
+Investigate locally first; push to verify. Track workflow runs triggered this session and report material CI burn ([`cost-awareness.md`](docs/agent-skills/cost-awareness.md)).
 
 ## Git a CI (nightly / cloud)
 
@@ -147,3 +169,4 @@ PR reviewers: use `.github/PULL_REQUEST_TEMPLATE.md` blast-radius + rate-limit c
 - Spouštět GEN-1 / nový action engine / billing settlement 37.4 bez výslovného schválení
 - Shipovat nové HTTP route bez rate-limit inventory + contract test ve stejném commitu (viz výše)
 - Commit nebo push bez pre-action reflection bloku; míchat commit classy (zejm. UI + harness/CI); čekat na ownera pro další položku fronty, když STATE queue má akční krok
+- Tvrdit „green“ / „fixed“ bez CI run # na přesném SHA; tvrdit výsledek bez verification-before-claim; žádat ownera o CI log místo auto-diagnose; pushovat bez post-action verification gateů pro dotčené cesty

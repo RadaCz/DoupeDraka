@@ -1,0 +1,10 @@
+---
+description: Mandatory CI/job blast radius reference for predictions
+alwaysApply: true
+---
+
+# Blast radius map (mandatory reference)
+
+Use `docs/agent-skills/blast-radius-map.md` when predicting which CI jobs, E2E suites, and gates a change touches. Include silent-config patterns (e.g. dedicated spec on e2e-smoke).
+
+Canonical: `AGENTS.md` § Operating contract #2.

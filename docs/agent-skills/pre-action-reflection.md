@@ -30,22 +30,9 @@ If prediction is “unknown”, treat as **high risk**: fetch or run the smalles
 **Proceeding:** yes | no — (reason)
 ```
 
-## CI & system touch map (quick reference)
+## CI & system touch map
 
-| Paths (examples) | CI jobs / gates |
-|------------------|-----------------|
-| `app/**`, `tests/test_*.py` (backend) | `backend`, `backend-postgres`, `backend-slow` |
-| `alembic/**` | `docker-alembic`, `backend-postgres` |
-| `app/api.py`, `app/rate_limit_policy.py`, new routes | Above + `tests/test_api_rate_limits.py`, `tests/test_rate_limit_route_gate.py` |
-| `frontend/src/**` | `frontend` (vitest, typecheck, build); E2E specs that drive UI |
-| `frontend/e2e/**`, `frontend/e2e/playwright.config.ts`, `frontend/package.json` (e2e scripts) | All `e2e (critical\|regression\|responsive\|visual\|extended)` + harness validate step; `frontend` if config is `.ts` importing `.mjs` |
-| `tests/test_e2e_harness*.py`, `tests/test_e2e_runner*.py` | `backend` + E2E jobs (indirect) |
-| `.github/workflows/ci.yml` | Entire workflow matrix |
-| `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/agent-skills/**`, `.cursor/rules/**` | None for docs-only commit; full CI if code ships in the same commit |
-
-**E2E suites:** `critical`, `regression`, `responsive`, `visual`, `extended` — phase lists in `frontend/e2e/e2e-harness-config.mjs`.
-
-**Not Playwright:** Telegram WebView / Railway human gates — note separately; do not claim green CI = ship.
+Use the full [**blast-radius map**](blast-radius-map.md) (jobs, suites, silent-config patterns). Predictions must name concrete job/step names from that doc.
 
 ## Relation to “Proactive implications”
 
