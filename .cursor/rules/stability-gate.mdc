@@ -1,0 +1,10 @@
+---
+description: No new feature work while CI red without approval
+alwaysApply: true
+---
+
+# Stability gate (mandatory)
+
+Do not start new feature/structural work while CI is red on tip or prior slice is unresolved. Green exact-SHA CI first, or explicit caller approval to proceed on red (documented).
+
+Canonical: `AGENTS.md` § Operating contract #15.

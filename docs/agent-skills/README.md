@@ -20,13 +20,23 @@ Every skill has a matching [`.cursor/rules/`](../../.cursor/rules/) file with `a
 |---|--------|------|------|
 | 6 | Autonomous backlog | [autonomous-backlog.md](autonomous-backlog.md) | Idle, between tasks, after a slice |
 | 7 | Context preservation | [context-preservation.md](context-preservation.md) | End of session; STATE snapshot updates |
+| 13 | Definition of done | [definition-of-done.md](definition-of-done.md) | Before starting work; before marking done |
 
-## CI & cost
+## CI, cost & stability
 
 | # | Skill | File | When |
 |---|--------|------|------|
 | 8 | CI as truth | [ci-as-truth.md](ci-as-truth.md) | Any “green/fixed” claim; after push |
-| 9 | Auto-diagnose on red | [auto-diagnose-on-red.md](auto-diagnose-on-red.md) | CI or gate failure — agent fetches/repros |
+| 9 | Auto-diagnose on red | [auto-diagnose-on-red.md](auto-diagnose-on-red.md) | CI or gate failure |
 | 10 | Cost awareness | [cost-awareness.md](cost-awareness.md) | Every session; before extra pushes |
+| 14 | Regression response | [regression-response.md](regression-response.md) | New failures after a change |
+| 15 | Stability gate | [stability-gate.md](stability-gate.md) | Before new feature/structural work |
 
-Skipping any skill is a process failure. Failure modes these address: mixed UI/harness commits, validator gaps (e.g. DEDICATED_SPECS vs `e2e-smoke`), unpushed “local green”, log paste requests, CI minute burn, fix-one-break-another without pre/post gates.
+## Documentation & config
+
+| # | Skill | File | When |
+|---|--------|------|------|
+| 11 | Documentation coherence | [documentation-coherence.md](documentation-coherence.md) | Edits to living markdown |
+| 12 | Config dual-end validation | [config-dual-end-validation.md](config-dual-end-validation.md) | Derived lists (harness, Playwright, phases) |
+
+Skipping any skill is a process failure.

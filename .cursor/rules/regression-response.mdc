@@ -1,0 +1,10 @@
+---
+description: On regression, choose revert vs fix forward; do not pile work on red
+alwaysApply: true
+---
+
+# Regression response (mandatory)
+
+When a commit adds red: diagnose, choose revert or fix forward with reasoning, address before unrelated work. Max two fix-forward commits per failure class.
+
+Canonical: `AGENTS.md` § Operating contract #14.

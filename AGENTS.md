@@ -65,7 +65,7 @@ Pre-action reflection (below) is the **landing** counterpart: proactive implicat
 
 ## Operating contract (mandatory — every run)
 
-**Ten skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
+**Fifteen skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
 
 ### 1. Pre-action reflection (before commit / push / structural change)
 
@@ -109,6 +109,26 @@ On CI failure: agent fetches jobs/annotations, reproduces locally, classifies, r
 ### 10. Cost awareness
 
 Investigate locally first; push to verify. Track workflow runs triggered this session and report material CI burn ([`cost-awareness.md`](docs/agent-skills/cost-awareness.md)).
+
+### 11. Documentation coherence (any doc edit)
+
+Use canonical terminology, heading hierarchy, and status vocabulary ([`documentation-coherence.md`](docs/agent-skills/documentation-coherence.md)). On concept/path renames, grep and update cross-references. Doc claims about tip, CI, queue, or build status must match STATE or update STATE in the same commit. No stale links to removed docs (e.g. `MASTER_PRODUCT_SPEC.md`).
+
+### 12. Config dual-end validation (derived config)
+
+Lists that derive runtime config (e.g. `DEDICATED_SPECS` → ignore globs, suite phases, Playwright projects) must be validated at **source and consumer** in the same change ([`config-dual-end-validation.md`](docs/agent-skills/config-dual-end-validation.md)). Extend `validate-e2e-harness.mjs` + pytest when adding derivations.
+
+### 13. Definition of done (before / after work)
+
+Write explicit, verifiable completion criteria before starting; do not mark done or take the next queue item until verified ([`definition-of-done.md`](docs/agent-skills/definition-of-done.md)). If none given, ask or propose criteria first.
+
+### 14. Regression response (when red increases)
+
+When a change adds CI failures: diagnose, choose **revert vs fix forward** with stated reasoning, address before unrelated work ([`regression-response.md`](docs/agent-skills/regression-response.md)). Max two fix-forward commits per failure class.
+
+### 15. Stability gate (before new work)
+
+Do not start new feature or structural work while CI is red on tip or a prior slice is unresolved ([`stability-gate.md`](docs/agent-skills/stability-gate.md)). Restore exact-SHA green first, or get explicit caller approval to proceed on red (documented).
 
 ## Git a CI (nightly / cloud)
 
@@ -170,3 +190,4 @@ PR reviewers: use `.github/PULL_REQUEST_TEMPLATE.md` blast-radius + rate-limit c
 - Shipovat nové HTTP route bez rate-limit inventory + contract test ve stejném commitu (viz výše)
 - Commit nebo push bez pre-action reflection bloku; míchat commit classy (zejm. UI + harness/CI); čekat na ownera pro další položku fronty, když STATE queue má akční krok
 - Tvrdit „green“ / „fixed“ bez CI run # na přesném SHA; tvrdit výsledek bez verification-before-claim; žádat ownera o CI log místo auto-diagnose; pushovat bez post-action verification gateů pro dotčené cesty
+- Novou feature / strukturální práci při červeném CI na tipu bez stability gate schválení; měnit derived config bez dual-end validation; „hotovo“ bez definition-of-done; nechat regresi bez revert/fix-forward rozhodnutí

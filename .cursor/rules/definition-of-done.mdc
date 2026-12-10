@@ -1,0 +1,10 @@
+---
+description: Written completion criteria before work; verify before marking done
+alwaysApply: true
+---
+
+# Definition of done (mandatory)
+
+State explicit, verifiable completion criteria before starting. Do not mark done or take the next queue item until verified. If none given, ask or propose criteria first.
+
+Canonical: `AGENTS.md` § Operating contract #13.

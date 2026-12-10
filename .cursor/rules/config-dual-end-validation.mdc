@@ -1,0 +1,10 @@
+---
+description: Validate config at source and derived consumer together
+alwaysApply: true
+---
+
+# Config dual-end validation (mandatory)
+
+Derived config (ignore globs, phases, projects from `DEDICATED_SPECS`, etc.) must be validated at **source and consumer** in the same change. Extend `validate-e2e-harness.mjs` + pytest when adding derivations.
+
+Canonical: `AGENTS.md` § Operating contract #12.
