@@ -43,11 +43,14 @@ DOD_META_PATHS = frozenset(
         "tests/test_friend_player_journey_beats_registry.py",
         "tests/test_friend_player_assertion_intent_audit.py",
         "docs/friend-player-assertion-intent-audit.json",
+        "docs/friend-player-scene-first-ux-contract.json",
+        "tests/test_friend_player_scene_first_ux_contract.py",
     }
 )
 
 FRIEND_PLAYER_BEATS_PATH = REPO / "docs" / "friend-player-journey-beats.json"
 FRIEND_PLAYER_ASSERTION_INTENT_PATH = REPO / "docs" / "friend-player-assertion-intent-audit.json"
+FRIEND_PLAYER_SCENE_FIRST_UX_PATH = REPO / "docs" / "friend-player-scene-first-ux-contract.json"
 
 PRODUCT_IMPLEMENTATION_PREFIXES = (
     "frontend/src/",
@@ -482,6 +485,61 @@ def cmd_friend_player_assertion_intent_audit(_: argparse.Namespace) -> int:
     return 0
 
 
+def _path_on_disk(rel: str) -> bool:
+    path = REPO / rel.rstrip("/")
+    if rel.endswith("/"):
+        return path.is_dir()
+    return path.is_file()
+
+
+def cmd_friend_player_scene_first_ux_contract(_: argparse.Namespace) -> int:
+    if not FRIEND_PLAYER_SCENE_FIRST_UX_PATH.is_file():
+        _die(f"scene-first-ux GATE: missing {FRIEND_PLAYER_SCENE_FIRST_UX_PATH}")
+    try:
+        payload = json.loads(FRIEND_PLAYER_SCENE_FIRST_UX_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"scene-first-ux GATE: unreadable contract: {exc}")
+    if payload.get("master_queue_item") != 20:
+        _die("scene-first-ux GATE: master_queue_item must be 20")
+    regions = payload.get("shell_regions") or []
+    required_region_ids = {"orient", "stakes", "affordance", "quiet_nav"}
+    found = {r.get("id") for r in regions}
+    if not required_region_ids.issubset(found):
+        _die(f"scene-first-ux GATE: shell_regions must include {sorted(required_region_ids)}")
+    downstream = payload.get("downstream_acceptance") or []
+    downstream_items = {int(d.get("item")) for d in downstream if d.get("item") is not None}
+    if downstream_items != {21, 22, 23, 24}:
+        _die("scene-first-ux GATE: downstream_acceptance must cover items 21–24 exactly")
+    missing: list[str] = []
+    for rel in payload.get("machine_proofs") or []:
+        if not _path_on_disk(rel):
+            missing.append(f"machine_proofs: {rel}")
+    for crit in payload.get("resume_criteria") or []:
+        for rel in crit.get("machine_proofs") or []:
+            if not _path_on_disk(rel):
+                missing.append(f"{crit.get('id')}: {rel}")
+    for shot in payload.get("screenshot_evidence") or []:
+        rel = shot.get("path")
+        if rel and not _path_on_disk(rel):
+            missing.append(f"screenshot: {rel}")
+    if missing:
+        _die(
+            "scene-first-ux GATE: proof paths missing on disk:\n"
+            + "\n".join(f"  {line}" for line in missing)
+        )
+    state = (REPO / "docs" / "NIGHTLY_DEVELOPMENT_STATE.md").read_text(encoding="utf-8")
+    if payload.get("status") == "DONE" and "### Scene-first UX build contract (master **20**" not in state:
+        _die(
+            "scene-first-ux GATE: STATE must contain "
+            "§ Scene-first UX build contract (master **20**) when status DONE"
+        )
+    print(
+        f"scene-first-ux contract OK (status={payload.get('status')}, "
+        f"regions={len(regions)}, downstream={len(downstream)})"
+    )
+    return 0
+
+
 def cmd_queue_dod_contracts(_: argparse.Namespace) -> int:
     _load_queue_dod_contracts()
     print(f"queue-dod contracts OK ({len(QUEUE_DOD_ITEM_IDS)} items, digest {queue_dod_contracts_digest()})")
@@ -766,6 +824,10 @@ def main() -> int:
         "friend-player-assertion-intent-audit",
         help="Validate master queue item 18 assertion-intent audit registry",
     )
+    sub.add_parser(
+        "friend-player-scene-first-ux-contract",
+        help="Validate master queue item 20 scene-first UX build contract",
+    )
     p_dod = sub.add_parser("dod-stamp", help="Stamp active queue items after DoD contract posted")
     p_dod.add_argument("--items", nargs="+", required=True)
 
@@ -777,6 +839,7 @@ def main() -> int:
         "quality-gate-16-contracts": cmd_quality_gate_16_contracts,
         "friend-player-journey-beats-contracts": cmd_friend_player_journey_beats_contracts,
         "friend-player-assertion-intent-audit": cmd_friend_player_assertion_intent_audit,
+        "friend-player-scene-first-ux-contract": cmd_friend_player_scene_first_ux_contract,
         "dod-stamp": cmd_dod_stamp,
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,

@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `afc2009` — master **19 DONE** (`b2b32e5`/`81482e8` + docs `afc2009`); safety metric `d4b6c6e`. CI **#784** on tip **queued** (not verified yet; ci-as-truth). **Last verified green:** `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `683e334` — ci-fix-only JournalScreen Still open (`683e334`); master **20** docs land pending push this session. CI **#786** on `683e334` — poll this session (ci-as-truth when `conclusion=success`). **Last verified green:** `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)) until **#786** closes green. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead (queued):** master **20** — scene-first UX build contract (CPE **A** / § **Produktová fronta** **#6**). Master **19** **DONE** on `81482e8`. Ekonomika **1–5** **DONE**; master **16** **DONE**; CPE **17–18** **DONE**. § **#1** SRD krok 1 **ACTIVE** (parallel inventory). **#3**/**#5** **DONE**; **#4** billing PG **QUEUED**. |
+| **Next product work** | **Lead (ACTIVE→DONE this slice):** master **20** scene-first UX contract. **Next queued:** master **21** reactive defeat + Caldus coda. Master **19** **DONE** on `81482e8`. Ekonomika **1–5** **DONE**; master **16** **DONE**; CPE **17–19** **DONE**. § **#1** SRD krok 1 **ACTIVE** (parallel). **#3**/**#5** **DONE**; **#4** billing PG **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -218,7 +218,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **17** | **DONE** | Chapter One — friend player definition | [`friend-player-journey-beats.json`](friend-player-journey-beats.json) + § **Friend player definition**; pytest registry `tests/test_friend_player_journey_beats_registry.py`. |
 | **18** | **DONE** | Assertion–intent audit | [`friend-player-assertion-intent-audit.json`](friend-player-assertion-intent-audit.json) + § **Assertion–intent audit**; gate `friend-player-assertion-intent-audit`; tightened lite recall pytest + spine reload journal. |
 | **19** | **DONE** | Engine authority (Continue / Map / Quests) | `b2b32e5` + `81482e8`: `main_quest_step_id` / `completed_step_ids` in quest_context; FE steps from engine catalog JSON; `continue-map-quests-nav` + `tests/test_chapter_one_quest_routing_authority.py` (local exit **0**). |
-| **20** | QUEUED | Scene-first UX build contract | Written ORIENT→STAKES→chips, quiet nav, Scene Context, resume criteria in STATE — feeds **21–24**. |
+| **20** | **DONE** | Scene-first UX build contract | § **Scene-first UX build contract** + [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json); gate `friend-player-scene-first-ux-contract`. |
 | **21** | QUEUED | Reactive defeat + Caldus coda | Journal/report reflects prep choices; pytest + ≥1 UI journal spec — not generic-only defeat. |
 | **22** | QUEUED | Boss-as-scene (Pit / Bell Warden) | Engage, phases, victory on Play; ≥1 vertical proof spec per item **20**. |
 | **23** | QUEUED | Scene-first Play UI | Illustration + situation + chips + composer; mobile 320–430 browser-verified. |
@@ -256,7 +256,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | **17** | **DONE** — Friend journey beats in STATE/registry each map to a named E2E spec or a documented gap. | `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `design/*`, `docs/friend-player-journey-beats.json` | `pytest tests/test_friend_player_journey_beats_registry.py` exit **0** | New rooms; engine changes |
 | **18** | Item-17 beats mapped to tests; ≥1 assertion tightened. | `tests/**`, `frontend/e2e/**`, STATE | `backend` + `e2e (critical journeys)` | Weaker assertions |
 | **19** | Continue/Map/Quests/Overview engine-backed; duplicate FE routing gone; pytest + one e2e. | `app/engine/**`, `app/api.py`, `frontend/src/**` | `backend` + `e2e (journey spine)` | Ch2 map; parallel FE quest state |
-| **20** | ORIENT→STAKES→chips + quiet nav + resume criteria in STATE for 21–24. | STATE, `design/GDD.md`, screenshots docs | n/a — STATE sign-off | Full UI code (item 23) |
+| **20** | **DONE** — ORIENT→STAKES→chips + quiet nav + resume criteria in STATE for 21–24. | STATE, `design/GDD.md`, screenshots docs | `friend-player-scene-first-ux-contract` + pytest registry | Full UI code (item 23) |
 | **21** | Caldus/journal reflects prep flags; pytest + UI spec anti-generic defeat. | `app/engine/**`, `frontend/src/**`, chapter tests | `backend` + journey e2e | Ch2 aftermath |
 | **22** | Pit + Bell Warden boss scenes on Play; ≥1 Playwright proof each. | `app/engine/**`, `frontend/src/**`, `frontend/e2e/**` | `e2e (journey *)` | Combat rewrite; lower gates |
 | **23** | Scene-first Play UI at 320–430 px with documented screenshot. | `frontend/src/**`, responsive e2e | `frontend` + `e2e (responsive layout)` | WebView in CI |
@@ -337,6 +337,37 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 
 Playwright **≠** Telegram WebView (layer **B** items **27–30**).
 
+### Scene-first UX build contract (master **20** / CPE **A** / fronta **#6**) — **DONE 2025-12-10**
+
+**Registry:** [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json). **Machine check:** `python tools/agent_gates.py friend-player-scene-first-ux-contract` + `pytest tests/test_friend_player_scene_first_ux_contract.py`. **Design mirrors:** [`design/FANTASY_PLAY_VISUAL_SYSTEM.md`](../design/FANTASY_PLAY_VISUAL_SYSTEM.md), [`design/GDD.md`](../design/GDD.md) § Mobile presentation, [`docs/CORE_LOOP.md`](CORE_LOOP.md). **Screenshot gate (reviewed):** `docs/product-reality-check-screenshots/02-adventure-explore.png`, `08-journal.png`; hub chrome `docs/pr-screenshots/feel-overhaul/`.
+
+| Region | Player job | Build rule (items **21–24** inherit) |
+|--------|------------|--------------------------------------|
+| **ORIENT** | Where am I? | Location title + scenic plate + optional atmosphere from **ScenePackage** only — not parallel React map state. |
+| **STAKES** | What matters? | Objective (`main_quest_step_id`), risks, focal NPCs/objects, **echoLine** from `buildSceneContextView` — answers “what next?” without opening Overview. |
+| **Affordance** | What can I do? | Engine `ui_suggestions` chips + CS/EN composer; chips are shortcuts into the intent pipeline, not alternate rules. |
+| **DM peek** | What just happened? | Real journal beats only; no coaching placeholder on first visit. |
+| **Quiet nav** | Hub without stealing the scene | Four-tab bottom nav subordinate to composer; Continue/Map/Quests engine-backed (item **19**). |
+
+**Scene Context field map:** `locationId`, `atmosphere` / `extraFacts`, `objective`, `risks`, `npcs` / `objects`, `echoLine` — all from ScenePackage + `visibleQuestTimelineForCharacter` (see registry `scene_context_fields`).
+
+**Resume criteria (machine-backed):**
+
+| Criterion | Pass when | Proof |
+|-----------|-----------|-------|
+| Play reload | Same location + Scene Context + log visibility after reload | `telegram-webview-resume.spec.ts`, `chapter-one-spine-ui.spec.ts` |
+| Journal interrupt | Resume card: place, Still open, echo, last beat, Continue / Return to fight | `JournalScreen.test.tsx`, `telegram-webview-resume.spec.ts` |
+| Scene transition | Prior layer (journal, combat card, intro) closed before next scene active | GDD/AGENTS transition rule, `play-layout.spec.ts` |
+
+**Downstream acceptance checkboxes (reference only — proof lands in items 21–24):**
+
+- [ ] **21** — Defeat / Caldus coda uses persisted flags in echo + journal; not generic-only when prep flags exist.
+- [ ] **22** — Pit / Bell Warden = phased **scene mode** on Play (orient + stakes preserved), not a separate app shell.
+- [ ] **23** — 320–430 px screenshot matches region order vs fantasy target + FANTASY_PLAY_VISUAL_SYSTEM.
+- [ ] **24** — Friend-path plates inventory: WebP vs SVG per `location_id`; 8/9 gap named.
+
+**Out of scope here:** full Play reskin code (**23**), new locations, combat rewrite.
+
 ### CI matrix wall-clock (item 8 — measured via `gh run view`)
 
 Metric = **matrix critical path**: wall time from first `e2e (*)` job start to last `e2e (*)` job finish (parallel GHA matrix). Source: GitHub Actions job timestamps, not Playwright phase JSON.
@@ -374,6 +405,13 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 **Důkaz (local):** `python -m pytest tests/test_chapter_one_quest_routing_authority.py tests/test_chapter_coda_objective.py -q` exit **0**; `vitest` `questProgress.test.ts` + `crossScreenConsistency.test.ts` + `sceneContextModel.test.ts` exit **0**. E2E anchor: `continue-map-quests-nav.spec.ts` (CI **not verified** on `81482e8`).  
 **Safety metric SHA:** `8bf28d7` / `144a81e` on branch; coding tip **`81482e8`**.  
 **Next actions:** master **20** scene-first UX contract; await CI **#784** on `afc2009`.
+
+### Session handoff (2025-12-10, CPE master **20** DONE)
+
+**Rozhodnutí:** Scene-first build contract locked in [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json) + § **Scene-first UX build contract** — ORIENT→STAKES→affordance shell, Scene Context field map, resume criteria, downstream checkboxes for **21–24**. GDD § Mobile presentation cross-ref.  
+**Důkaz (local):** `python tools/agent_gates.py friend-player-scene-first-ux-contract` exit **0**; `pytest tests/test_friend_player_scene_first_ux_contract.py -q` — **2 passed**, exit **0**.  
+**CI:** run **#786** on `683e334` (ci-fix-only JournalScreen) — conclusion tracked at commit time (ci-as-truth).  
+**Next actions:** master **21** reactive defeat + Caldus coda (engine + UI vertical).
 
 ### Session handoff (2025-12-10, AGENTS safety metric)
 
