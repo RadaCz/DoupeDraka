@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `4dc6471` — structural **11–15** **DONE** on CI **#745** green all **20** jobs on `4dc6471` ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954)). |
+| **Branch tip** | `4dc6471` — CI **#745** green all **20** jobs on `4dc6471` ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954)). Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § Produktová fronta **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `4dc6471` — CI **#745** success (all **20** jobs including four regression shards, `docker-alembic`, `backend-postgres` `pytest -m "not slow"` + live HTTP). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954). |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Active lead:** § **SRD 5.1 začlenění** — **Pořadí integrace** **krok 1** (mapování SRD entit v enginu) — **NEJBLIŽŠÍ DALŠÍ KROK** before bandit and before item **16**. Master queue **11–15** **DONE** on CI **#745** / `4dc6471`. Then § **Nápady** item **1** (bandit facts → NPC consequences) — **`PAUSED`** until **SRD krok 1** complete (owner Rada **2025-12-10**); owner unpause after krok 1. Then item **16** (quality-layers docs gate), explicitly **after SRD krok 1** (bandit may run between krok 1 and **16** per owner order). Item **10** DONE on **#743** / `e5006ba`. **Historical:** item **16** waived for bandit slice only while it was lead — does **not** mark **16** DONE. No product **17+** until item **16** DONE. |
+| **Next product work** | § **Produktová fronta (SRD-first)** — **#1 SRD krok 1** (map pin/katalog → [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) + test kotvy) is **ACTIVE lead**. Then **#2** SRD vertikální řezy po kategoriích → **#3** bandit slice (**`PAUSED`** until **#1** DONE; owner unpause) → **#4** Postgres billing **37.4** každý push → **#5** quality gate **16** → **#6** pokračování CPE (**A/B/C**, dříve **17–30**). Structural master **1–15** archiv **DONE** (**#745** / `4dc6471`; **12** **PARTIAL** PG billing — viz fronta **#4**). Docs ordering lineage: `4b54f55` → tato fronta (**2025-12-10** Rada). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -49,13 +49,12 @@ When ending a run, update the snapshot table above and append a dated block per 
 
 Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejsou jen jednorázová poznámka v chatu. Agent je čte při plánování řezů; priorita může předběhnout strukturální položky master fronty, pokud to owner výslovně řekne.
 
-1. **Bandit-facts slice — EXISTING BANDIT FACTS → NPC CONSEQUENCES** — **`PAUSED`** (owner Rada **2025-12-10**)  
-   Propojit už existující `campaign_facts` / bandit koridory (mercy, refuse, bounty, ledger, …) na **viditelné důsledky u NPC** — dialogue, nabídky, Scene Context / recall napříč Market, Nib, Caldus atd., bez nové paměťové architektury (reuse `app/campaign_facts.py`, chapter-one catalog, stávající resolvery).  
-   **Historie pořadí:** dříve měl tento řez jít **před** master-queue položkami **11–15** (structural CI / E2E konsolidace). **Rozhodnutí z hovoru 2025-12-10 (dříve):** owner výslovně nařadil tuto prioritu; **gate 16** (quality-layers docs gate před produktem **17+**) je pro tento slice **waived** — bez čekání na podpis § Test & quality layers, pokud je slice aktivní lead.  
-   **Aktuální stav (Rada 2025-12-10, přeřazení SRD-first):** **`PAUSED`** do dokončení § **SRD 5.1 začlenění** **krok 1** (mapování SRD entit v enginu) — **ne** jen master-queue **11–15** (ty **DONE** na CI **#745** / `4dc6471`). **Historická poznámka:** dříve bandit čekal na **11–15** DONE včetně **12** PG billing — owner **2025-12-10 (ci-as-truth #745)** označil **11–15** **DONE**; aktivní gate pro bandit je nyní **SRD krok 1**. Po **SRD krok 1** DONE obnovit implementaci (owner unpause); gate-16 výjimka platí znovu pro bandit slice jako aktivní lead, dokud owner nezmění pořadí — **ne** označuje **16** DONE. **Žádné** nové bandit→NPC product kódování, dokud **SRD krok 1** není hotový.
+1. **Bandit — moral hook → NPC důsledky** — **`PAUSED`** until § **Produktová fronta** **#1** DONE (owner Rada **2025-12-10**).  
+   **Model:** zraněný bandita = **morální háček** (scéna / koridor), **ne** samostatná NPC entita; důsledky jdou přes **`campaign_facts`** a **pojmenované NPC** (Mara, Caldus, Nib, …) — dialogue, ceny, recall, Scene Context — bez druhé paměťové vrstvy (reuse `app/campaign_facts.py`, chapter-one catalog, stávající resolvery). Evidence z relací: bandit/Mara/Caldus/Nib wiring ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)).  
+   **Pořadí:** po **SRD #1** a před **#5** (quality gate **16**); produktová fronta **#3**. Gate-16 výjimka platí znovu jen když je bandit **aktivní lead** — **ne** označuje **16** DONE. Žádné nové bandit→NPC kódování do **#1** hotovo.
 
 2. **SRD 5.1 jako herní základ (ne jen dokumentace)**  
-   Owner mandát 2025-12-10: SRD má být **inspirace a mechanický základ**, ne pouze JSON v repu. Inventář a pořadí integrace: § **SRD 5.1 začlenění** níže. Implementace jen po scéně / existujícím resolveru — žádný paralelní action engine.
+   Owner mandát 2025-12-10: SRD = **mechanický základ**, ne jen JSON v repu. Inventář: § **SRD 5.1 začlenění** (evidence SRD audit [95f19ad9](95f19ad9-85fe-46a6-8a98-d37fc73c8279)). **Pořadí práce:** § **Produktová fronta (SRD-first)** — ne § Pořadí integrace (zkrácený odkaz). Implementace jen po scéně / existujícím resolveru.
 
 ## SRD 5.1 začlenění
 
@@ -67,7 +66,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 
 | Doména | Katalog / reference | Implementováno v engine (Chapter One relevantní) | Testovací kotvy |
 |--------|---------------------|-----------------------------------------------------|-----------------|
-| **Povolání** | Pin: 12 tříd (`5e-SRD-Classes.json`); `reference.py` `CLASS_SPECS` pro všechny třídy | **MVP hratelné:** Fighter, Rogue, Cleric, Wizard (`MVP_CLASSES`); features: Second Wind, Action Surge, Sneak Attack, Hide/Cunning, Channel, cantrips, … (`class_features.py`, `feature_resources.py`) | `test_srd_class_hit_dice.py`, `test_srd51_chapter_one.py` |
+| **Povolání** | Pin: 12 tříd (`5e-SRD-Classes.json`); `reference.py` `CLASS_SPECS` pro všechny třídy | **4/12 MVP hratelné:** Fighter, Rogue, Cleric, Wizard (`MVP_CLASSES`); features: Second Wind, Action Surge, Sneak Attack, Hide/Cunning, Channel, cantrips, … (`class_features.py`, `feature_resources.py`) | `test_srd_class_hit_dice.py`, `test_srd51_chapter_one.py` |
 | **Kouzla** | Pin: **319** jmen; `srd51_spells.json` ≥300; tenký `app/engine/srd_spells.json` pro `/reference` | **35** efektů v `MODELED_SPELL_EFFECTS` (`spells.py`); fakta z pinu přes `srd_spell_facts`; **9** částečně modelovaných s `SPELL_UNMAPPED_RIDERS` | `test_srd_spell_consumer.py`, `test_srd_utility_cantrips.py`, `test_srd51_chapter_one.py` |
 | **Schopnosti / rasy** | Pin rasy 9; subclass v Ruleset jen flavor | MVP rasy Human/Elf/Dwarf/Halfling — mix modeled + **deferred** traitů (`race_features.py`); ostatní rasy/povolání `mvp_playable: false` | `test_srd51_chapter_one.py` |
 | **Monstra / encounter** | Pin: **334**; boss Bell Warden mimo SRD | **17** `MONSTERS` šablon (`encounters.py`); house XP/HP u bandit/shadow/Warden; `SRD_UNMAPPED_MONSTER_TRAITS` dokumentuje mezery | `test_srd_bandit_crossbow.py`, `test_srd_shadow_strength_drain.py`, `test_srd51_chapter_one.py` |
@@ -86,7 +85,8 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | `SPELL_UNMAPPED_RIDERS` (Acid Splash druhý cíl, Chill Touch heal block, …) | **Částečná mechanika** | Zavřít rider jen pokud bojová scéna rider používá |
 | Racial deferred (Trance, Dwarven Combat Training, …) | **Backlog** | Ne blocker pro friend slice |
 | 8 nepřít. povolání + subclass mechaniky | **Mimo MVP** | Reference API pouze |
-| Pin equipment / magic items vs 15+5 engine defs | **Backlog** | Loot v Ch1 jde přes engine inventář, ne full SRD browse |
+| Pin equipment / magic items vs 15+5 engine defs | **Backlog** | Magic items ~**none** modeled; loot přes engine inventář, ne full SRD browse |
+| Ekonomika / ceny questů | **House, ne SRD** | Quest odměny a shardy ≠ SRD equipment price list (`economy_balance.py` house pravidla) |
 | 317 pin monsterů bez šablony | **Backlog** | Rozšířit `MONSTERS` až s novou lokací — zakázáno v Ch1 |
 | `SRD_CONDITION_RULES` unmapped (exhaustion levels, prone crawl, …) | **Smíšené** | Mapovat při aplikaci stavu v encounter; ne big-bang effect graph |
 | Monster resist/immunity/damage type on swings | **Gap u shadow atd.** | V `SRD_UNMAPPED_MONSTER_TRAITS` — vědomě zjednodušeno |
@@ -95,29 +95,50 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 
 Úmyslné odchylky: Rogue L1 bonus Hide, DC 12 stealth, Magic Weapon imbue, house XP, Echo shard, Lite memory, Warden level gate — plný seznam [`design/GDD.md`](../design/GDD.md) § CONTRADICTIONS. Bandit XP 70 vs SRD 25 je **house** (dokumentováno v `encounters.py`).
 
-### Pořadí integrace (SRD fáze — **nenahrazuje** master frontu **16** / **17–30**; structural **11–15** **DONE** **#745** / `4dc6471`)
+### Pořadí integrace (zkráceno — autoritativní fronta: § **Produktová fronta (SRD-first)**)
 
-1. **Mapování SRD entit v enginu** — **NEJBLIŽŠÍ DALŠÍ KROK** (owner Rada **2025-12-10**, SRD jako skeleton před banditem a před item **16**). Explicitní mapa pin/katalog → `app/engine/*` modul + test kotva (rozšířit [`docs/ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) a řádky v tabulce Inventář výše tam, kde chybí autorita); žádný hromadný import — jen pojmenované entity pro Chapter One journey. Dokončit **před** obnovením banditu a **před** podpisem item **16**.
-2. **Bandit slice dokončit** — § **Nápady** item **1** (campaign facts → NPC); **`PAUSED`** do **krok 1** hotový (owner **2025-12-10**); souvisí se sociálními DC a NPC recall, ne s hromadným SRD importem. Necommitovaná bandit práce na disku zůstává; resume až po **krok 1** (owner unpause).
-3. **Item 16** — § **Test & quality layers reference** sign-off; **QUEUED** explicitně **po SRD krok 1** (a po banditu dle owner pořadí: krok 1 → bandit → **16**). Žádný produkt **17+** bez **16** DONE.
-4. **Pin a slovník (udržba)** — `tests/test_srd_5ebits_pin.py`, `test_srd_extract_gate.py`, `test_srd_bible_gate.py` musí zůstat zelené při každém engine tokenu stavu/damage; žádný návrat k PDF runtime loaderu.
-5. **Scene-first spell modeling** — pro každé nové jméno: `MODELED_SPELL_EFFECTS` + `SPELL_CASTING_META` + koncentrace/ekonomie podle pinu; vzor `test_srd_spell_consumer.py`; metadata vždy `srd_spell_facts`.
-6. **Condition closure on demand** — když encounter aplikuje stav z pinu 15, doplnit predikát v `conditions.py` a snížit `unmapped` — ne přepis celé `SRD_CONDITION_RULES`.
-7. **Chapter-spawned monsters only** — rozšířit šablony jen pro existující spawn (`encounters.py`); aktualizovat `SRD_UNMAPPED_MONSTER_TRAITS` místo skrytého zjednodušení.
-8. **Queue 17–25 product slices** — SRD hloubka **uvnitř** friend journey / boss (**22**), scene-first (**23**), EN (**25**): např. Warden fáze, paralyzed/le spread, skill DC prezentace v UI — vždy jeden resolver + jeden test (**blokováno** do item **16** DONE).
-9. **Detekce backlogu po Ch1** — feats (`srd51_feats.json`), full magic item katalog, reference-only třídy — až po item **30** / owner schválení nové lokace.
+**Řídicí pořadí** (owner Rada **2025-12-10**, nástupce docs `4b54f55`): produktová fronta **#1–#6** níže. Tato podsekce zůstává jen jako **technické mantinely** při řezu:
+
+- **Pin / slovník (udržba):** `test_srd_5ebits_pin.py`, `test_srd_extract_gate.py`, `test_srd_bible_gate.py` zelené; žádný PDF runtime loader.
+- **Modeling pravidla:** spell = `MODELED_SPELL_EFFECTS` + meta + `srd_spell_facts`; condition on demand v `conditions.py`; monstra jen chapter spawn v `encounters.py`.
+- **Po Ch1 / po CPE #30:** feats, full magic items, reference-only třídy — owner + nová lokace.
 
 **Vazba na dokumentaci:** [`design/RULESET_v1.md`](../design/RULESET_v1.md) (MVP scope), [`docs/ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) (rozšiřitelnost bez druhého engine).
 
 ### Session handoff (2025-12-10, SRD plan — docs only)
 
-**Rozhodnutí:** Owner požaduje SRD jako herní základ; tato sekce je **plán** (inventář + pořadí). Owner **2025-12-10 (SRD skeleton first):** **krok 1** mapování entit je **lead** před banditem a před item **16**.  
-**Open threads:** Master **11–15** **DONE** on CI **#745** / `4dc6471`; **SRD krok 1** aktivní; Bandit→NPC **`PAUSED`** until **SRD krok 1** (ne 11–15); item **16** **QUEUED** after **SRD krok 1**; Detect Magic / Sanctuary per GDD Known gaps.  
-**Next actions:** Dokončit **SRD krok 1** (entity map); owner unpause bandit; item **16** sign-off; SRD modeling ve vertikálních řezech dle pořadí výše; při každém spell/condition/monster řezu aktualizovat tabulku Mezery.
+**Rozhodnutí:** SRD inventář + mantinely v této sekci; **řazení práce** = § **Produktová fronta (SRD-first)**.  
+**Open threads:** **#1** ACTIVE; **#3** bandit **PAUSED**; master **12** **PARTIAL**; **11**, **13–15** **DONE** #745; Detect Magic / Sanctuary per GDD.  
+**Next actions:** Viz produktová fronta; při řezu aktualizovat tabulku Mezery.
 
-## Master queue (single writer)
+## Produktová fronta (SRD-first)
 
-**North star (item 30):** Rada can hand the Telegram Mini App to friends and finish Chapter One (primary path minimum) with scene-first Play, visible consequences, and Caldus coda — **release path** = Railway SHA matches tested tip + documented WebView gate (owner merge to `main`, not agent).
+**Účel:** Jedna **řazená produktová fronta** po structural archivu **1–15** (CI **#745** / `4dc6471`). Nahrazuje dřívější lead z § Pořadí integrace a přeřazuje **17–30** za gate **#5** (master **16**). SRD inventář (audit [95f19ad9](95f19ad9-85fe-46a6-8a98-d37fc73c8279)): **35/319** kouzel modeled, **17/334** monster šablon, **4/12** MVP povolání, magic items ~none, ekonomika questů ≠ SRD price list.
+
+| # | Status | Proč + co (jedna věta) | Done when |
+|---|--------|------------------------|-----------|
+| **1** | **ACTIVE** | **SRD krok 1** — skeleton před mechanikou: mapovat pin/katalog → `app/engine/*` modul + [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) řádky + **test kotvy** pro Chapter One journey; žádný hromadný import. | Chybějící autorita v ENGINE_EXTENSION_MAP doplněna; každý Ch1-relevantní pin má pojmenovaný engine modul a ≥1 pytest kotvu; inventář tabulka výše aktualizovaná. |
+| **2** | QUEUED | **SRD vertikální řezy po kategoriích** — spells / monsters / conditions / equipment, které Ch1 skutečně potřebuje, **vrstveně** (jeden resolver + jeden test na řez), ne bulk import pinu. | Každý řez uzavřený testem; `MODELED_SPELL_EFFECTS` / `MONSTERS` / conditions jen kde scéna vyžaduje; mezery tabulka snížená u dotčených řádků. |
+| **3** | **PAUSED** | **Bandit slice** — první **entita s reálnou mechanikou** po SRD vrstvách: moral hook (zraněný bandita ≠ NPC) → **viditelné důsledky** u Mara/Caldus/Nib přes `campaign_facts` ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)); § **Nápady** item **1**. | Refuse/help/owed mění nabídky a recall u pojmenovaných NPC; playpass + continuity pytest; bez paralelní paměti. **Resume:** owner po **#1** DONE. |
+| **4** | QUEUED | **12 billing Postgres** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (dokončit mezeru za master **12 PARTIAL** na #745). | `backend-postgres` workflow trvale obsahuje green billing 37.4 důkaz; owner uzavře **12** z PARTIAL → DONE nebo nechá PARTIAL jen historicky. |
+| **5** | QUEUED | **16 quality gate** — podepsat § **Test & quality layers reference**; **blokuje** pokračování **#6** / dříve **17+** dokud není DONE. | Explicitní sign-off v STATE u tabulky quality layers; žádný friend/scene-first product commit mimo výjimku bandit **#3** jako lead. |
+| **6** | QUEUED | **Pokračování CPE** — složit dřívější master **17–30** do podfronty **A / B / C** (north star **30** zachován). | Všechny řádky **A–C** DONE dle tabulek níže; item **30** = friends vertical slice accepted. |
+
+### Pokračování po #5 — dříve master queue 17–30 (A / B / C)
+
+**North star (dříve #30):** Rada předá Mini App přátelům a dokončí Chapter One na production WebView — scene-first Play, viditelné důsledky, Caldus coda; **release path** = Railway SHA = tested tip + WebView gate (owner merge `main`).
+
+| Skupina | Dříve # | Témata |
+|---------|---------|--------|
+| **A — Definition & engine** | **17–22** | Friend player definition; assertion–intent audit; Continue/Map/Quests authority; scene-first build contract; reactive defeat + Caldus coda; boss-as-scene (Pit / Bell Warden). |
+| **B — Scene & depth** | **23–26** | Scene-first Play UI (320–430); location plates minimum; EN critical paths; `service.py` modular split (owner scope). |
+| **C — Release path** | **27–30** | Unguided human playtest (parallel po **21**); playtest → triage **21–23**; invite gate evidence; **friends vertical slice accepted** (owner). |
+
+`queue-dod-contracts.json` a tabulka **Definition of Done — items 17–30** níže zůstávají **mapováním # → A/B/C**; agent bere pořadí z této fronty (**#1** lead), ne z čísel **17** jako dalšího kroku před **#5**.
+
+## Master queue (single writer) — structural archive **1–15** + numbering pro DoD **16–30**
+
+**North star:** stejný jako § **Produktová fronta** **#6** / dříve item **30** (friends Chapter One na WebView).
 
 **Operating contract:** [`AGENTS.md`](../AGENTS.md) + [`docs/agent-skills/README.md`](agent-skills/README.md) (skills **1–15**, mirrored in [`.cursor/rules/`](../.cursor/rules/)). [`definition-of-done.md`](agent-skills/definition-of-done.md) — every row has **Done when**. [`stability-gate.md`](agent-skills/stability-gate.md) — **items 9+ do not start until item 7 is DONE** (exact-SHA green). While CI is red on tip, only **item 7** repairs (max **two** commits per failure class) plus **item 8** speedup if green.
 
@@ -136,11 +157,11 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | **9** | **DONE** | Structural CI — Mini App API on live server | CI **#735** `backend-postgres` with `DOUPE_LIVE_HTTP=1` + `tests/test_live_http_mini_app.py`. |
 | **10** | **DONE** | Structural CI — expanded Postgres pytest | CI **#743** / `e5006ba`: `backend-postgres` → **`pytest -q -m "not slow"`** with `DOUPE_LIVE_HTTP=1`; contract `tests/test_backend_postgres_ci_contract.py`. |
 | **11** | **DONE** | Structural CI — live HTTP integration | CI **#745** / `4dc6471`: **uvicorn** + **httpx** critical paths (auth, create, action + SSE until `event: complete`); live HTTP / SSE complete in PG job; SSE only (no WebSocket). |
-| **12** | **DONE** | Structural CI — billing on Postgres (37.4) | CI **#745** / `4dc6471`: billing settlement **37.4** proven in `backend-postgres` job on tip ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954)). |
+| **12** | **PARTIAL** | Structural CI — billing on Postgres (37.4) | CI **#745** / `4dc6471`: billing **37.4** evidenced on that run ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954)); owner **2025-12-10:** považovat za **PARTIAL** dokud není prokázáno **na každém push** — dokončit přes § **Produktová fronta** **#4**. Položky **11**, **13–15** **DONE** na #745. |
 | **13** | **DONE** | Structural CI — security & abuse hygiene | CI **#745** / `4dc6471`: dependency audit (allowlist) + live-HTTP rate-limit / Telegram init-data abuse tests green on tip. |
 | **14** | **DONE** | E2E infrastructure consolidation | Shared `lib/` layers (`timeouts`, `labels`, `navigation`, `waits`, `pending-turn`, `mobile-layout`); `telegram-webview-resume` + `playtest-4-action-retry` use only shared helpers; README canonical section; brittle gate extended; mega-helpers re-export — no new parallel resume patterns (unchanged criteria — closed on tip lineage before **#745**). |
 | **15** | **DONE** | Harness / journey closure | CI **#745** / `4dc6471`: regression + extended green on tip; nav matrix; Continue / Map / Quests nav integrity in ≥1 journey spec (`continue-map-quests` lineage). |
-| **16** | QUEUED | Quality layers gate (docs) | § **Test & quality layers reference** below signed off; explicitně **po SRD 5.1 Pořadí integrace krok 1** (mapování entit v enginu); **no product coding** on items **17+** until **16** DONE. |
+| **16** | QUEUED | Quality layers gate (docs) | = § **Produktová fronta** **#5**; after **#1–#4** a bandit **#3** per owner order; **no** **17+** / **#6 A–C** until **16** DONE. |
 | **17** | QUEUED | Chapter One — friend player definition | STATE subsection: what a friend must experience (primary + alternate spine, captive/bandit, Bell Warden → Caldus, reload, scene-first, lite) vs E2E — GDD + chapter-one-requirements. |
 | **18** | QUEUED | Assertion–intent audit | Critical e2e/pytest mapped to item **17**; ≥1 tightened contract per gap — no weakened gates. |
 | **19** | QUEUED | Engine authority (Continue / Map / Quests) | Single engine-backed Continue/Map/Quests/Overview; duplicate frontend quest routing removed; pytest + one UI spec. |
@@ -156,15 +177,15 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | **29** | QUEUED | Invite gate evidence | Railway runtime SHA = tested tip; WebView PASS; `FRIENDS_PLAYTEST_GUIDE.md` accurate. |
 | **30** | QUEUED | **Friends vertical slice accepted** | Rada completes primary Chapter One on production WebView; release checklist complete (owner merges `main`). |
 
-*(Items **27–29** are the former backward-plan tail: playtest → invite → acceptance.)*
+*(Items **27–29** = § **Produktová fronta** skupina **C**.)*
 
-**Out of queue (by design):** WebSocket tests (SSE only); Telegram Bot inbound webhooks; load/soak until invite-scale abuse; billing **37.4** code without owner approval (item **12** waits).
+**Out of queue (by design):** WebSocket tests (SSE only); Telegram Bot inbound webhooks; load/soak until invite-scale abuse; billing **37.4** **code** bez owner schválení (structural důkaz = fronta **#4**).
 
-Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done when** text only — no `queue-dod` contract row. **Items 17–30** use the contract below.
+Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done when** text only — no `queue-dod` contract row. **Items 17–30** = pokračování **#6 A–C**; use the contract below when **#5** DONE.
 
-## Definition of Done — items 17–30
+## Definition of Done — items 17–30 (mapuje § Produktová fronta **#6 A–C**)
 
-Canonical machine registry: [`docs/queue-dod-contracts.json`](../queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces via `queue-dod-require`).
+**Gate:** aktivní až po § **Produktová fronta** **#5** (master **16**) DONE. Canonical machine registry: [`docs/queue-dod-contracts.json`](../queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces via `queue-dod-require`).
 
 ### Contract template
 
@@ -226,9 +247,9 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 
 ### Session handoff (2025-12-10, Priority Directive — bandit facts inventory)
 
-**Gate:** Item **16** NOT DONE — product **17+** still blocked until **16** DONE. **GATE EXCEPTION (owner 2025-12-10, historical):** bandit-facts → NPC slice had waiver while lead; slice **`PAUSED`** until **SRD krok 1** (owner Rada **2025-12-10**, SRD skeleton first); dříve gate **11–15** DONE — nyní **11–15** **DONE** on **#745**; waiver applies again when bandit resumes after **SRD krok 1**; do **not** mark **16** DONE or claim § Test & quality layers sign-off from bandit alone.  
+**Gate:** Item **16** NOT DONE — product **17+** still blocked until **16** DONE. **GATE EXCEPTION (owner 2025-12-10, historical):** bandit-facts → NPC slice had waiver while lead; slice **`PAUSED`** until **SRD krok 1** (owner Rada **2025-12-10**, SRD skeleton first); dříve gate structural archiv — nyní **11**, **13–15** **DONE** / **12** **PARTIAL** on **#745**; waiver applies again when bandit resumes after **SRD krok 1**; do **not** mark **16** DONE or claim § Test & quality layers sign-off from bandit alone.  
 **CI truth:** **#745** success on `4dc6471` (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954). Items **11–15** **DONE** on that run.  
-**Item 10–16 gaps (headlines):** **11** — **DONE** (#745 live HTTP / SSE `event: complete`); **12** — **DONE** (#745 Postgres billing **37.4**); **13** — **DONE** (dep audit + abuse); **14** — **DONE** (unchanged); **15** — **DONE** (regression+extended + continue-map-quests); **16** — sign off § Test & quality layers reference (**after SRD krok 1**).  
+**Item 10–16 gaps (headlines):** **11** — **DONE** (#745); **12** — **PARTIAL** (#745 PG billing **37.4** — fronta **#4**); **13–15** — **DONE**; **16** — fronta **#5** after **#1–#4** / bandit **#3**.  
 **Bandit slice gap (`PAUSED` — resume after **SRD krok 1**):** UI refuse→IOU→Nib hush largely in `bandit-moral-aftermath-ui-playpass.spec.ts`; missing **mechanical** Caldus/Mara consequence (refuse does not change potion price like help/owed); missing **paired** NPC recall negative among chapter NPCs (`_fact_relevant_to_npc` grants caldus/nib/mara same bandit facts); extend playpass + continuity pytest — **no** parallel memory store. Owner **2025-12-10:** keep **PAUSED** until **SRD krok 1** complete.  
 **SRD plan:** § **SRD 5.1 začlenění** inventoried 2025-12-10; **krok 1** (mapování entit v enginu) = **active lead** before bandit and before **16**.  
 **Next actions:** **SRD krok 1**; owner unpause bandit; item **16**; **no** bandit product slice until **SRD krok 1** DONE.
@@ -236,7 +257,7 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 ### Session handoff (2025-12-10, ci-as-truth #745 — queue 11–15)
 
 **CI truth:** **#745** success on `4dc6471` — all **20** jobs ([run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954)).  
-**Queue:** **11–15** **DONE** (včetně **12** billing PG na #745). **16** **QUEUED** after **SRD Pořadí integrace krok 1**.  
+**Queue:** **11**, **13–15** **DONE** #745; **12** **PARTIAL**; produktová fronta **#1–#6** (viz nový handoff). **16** = fronta **#5**.  
 **Bandit (§ Nápady 1):** **`PAUSED`** until **SRD krok 1** complete (owner **2025-12-10** SRD-first reorder); **11–15** no longer gate bandit.  
 **Next actions:** **SRD krok 1** (lead); bandit resume (owner); **16** sign-off; no bandit product coding until **SRD krok 1** DONE.
 
@@ -244,6 +265,12 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 
 **Rozhodnutí:** Pořadí produktové práce: **SRD krok 1** → bandit (unpause owner) → item **16** → **17+** (blocked until **16** DONE). Master **11–15** **DONE** on **#745** / `4dc6471`.  
 **Next actions:** Dokončit mapování SRD entit v enginu (krok 1); align ENGINE_EXTENSION_MAP + inventář tabulka; pak bandit; pak **16**.
+
+### Session handoff (2025-12-10, owner Rada — Produktová fronta SRD-first)
+
+**Rozhodnutí:** Nová § **Produktová fronta (SRD-first)** **#1–#6** nahrazuje lead z `4b54f55` a přeřazuje bandit za SRD vrstvy **#1–#2**. Master **12** = **PARTIAL** (PG billing 37.4 na #745, dokončit **#4**). **11**, **13–15** **DONE** na #745. Bandit = moral hook + `campaign_facts` + Mara/Caldus/Nib, ne bandit-NPC entita.  
+**CI truth:** **#745** / `4dc6471` (local docs-only edit — CI not re-run this handoff).  
+**Next actions:** **#1** SRD krok 1 (ACTIVE); **#2** řezy; unpause **#3**; **#4** billing PG; **#5** sign **16**; **#6** A→B→C.
 
 ## CI #719 classification (evidence) — brittle gate tip `149a12f`
 
