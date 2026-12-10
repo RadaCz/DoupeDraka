@@ -7,7 +7,7 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip | `fa260bd`+ — P1 spine monster + modeled-spell pytest kotvy v `chapter_one_srd_data.py`; prior P0 registry `86cef19` |
+| Tip | `10d4776` — P1 spine monster + modeled-spell pytest kotvy; prior `fa260bd`, P0 registry `86cef19` |
 | Prior Fighter product | `61dea4d` |
 | Last verified green | `e110951` / CI **#750** (see STATE § Snapshot) |
 
