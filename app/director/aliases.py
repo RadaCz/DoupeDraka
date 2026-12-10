@@ -148,17 +148,33 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "vault.echo_shard_weakness",
         (
             re.compile(
-                r"(?:use|přilož|prilož|hold|použij|pouzij|použít|pouzit).{0,24}"
-                r"(?:echo\s+)?(?:shard|střep|strep).{0,24}(?:bell|zvon)",
+                r"(?:use|spend|přilož|prilož|hold|použij|pouzij|použít|pouzit|vlo[zž]|vložím|vlozim)."
+                r"{0,24}(?:echo\s+)?(?:shard|střep|strep|střípek|stripek|střípkem|stripkem)."
+                r"{0,24}(?:bell|zvon)",
                 re.I,
             ),
             re.compile(
-                r"(?:střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa).{0,32}"
-                r"(?:bell|zvon)",
+                r"(?:střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
+                r"střípek\s+ozvěny|stripek\s+ozveny).{0,32}(?:bell|zvon)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:shard|střep|strep|stříp|strip|útrž|utrz).{0,24}"
+                r"(?:on|na|proti|ke|k|do|to|against).{0,24}(?:bell|zvon)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:weaken|oslab).{0,48}"
+                r"(?:echo\s+shard|střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
+                r"střípek\s+ozvěny|stripek\s+ozveny|střípkem(?:\s+ozvěny)?|stripkem(?:\s+ozveny)?|"
+                r"(?:echo\s+)?(?:shard|střep|strep|střípek|stripek))",
                 re.I,
             ),
             re.compile(r"use echo shard on the bells", re.I),
             re.compile(r"použít střep ozvěny na zvony", re.I),
+            re.compile(r"weaken (?:the )?(?:warden|bells) with the echo shard", re.I),
+            re.compile(r"vložím střep do zvonů", re.I),
+            re.compile(r"oslabím (?:zvony|strážce) střípkem(?: ozvěny)?", re.I),
         ),
     ),
     (

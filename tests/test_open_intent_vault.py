@@ -47,8 +47,14 @@ def _hero_at_vault(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("Přiložím střep ozvěny ke zvonům.", "echo_shard"),
         ("Použít střep ozvěny na zvony", "echo_shard"),
         ("Použiji střep na zvony", "echo_shard"),
+        ("Vložím střep do zvonů", "echo_shard"),
+        ("Oslabím zvony střípkem ozvěny", "echo_shard"),
+        ("Oslabím strážce střípkem", "echo_shard"),
         ("Use the echo shard on the bells.", "echo_shard"),
         ("Hold the shard against the hanging bells.", "echo_shard"),
+        ("Weaken the warden with the echo shard.", "echo_shard"),
+        ("Weaken the bells with the echo shard.", "echo_shard"),
+        ("Spend the echo shard on the bells.", "echo_shard"),
         ("Zkusím tu něco udělat.", "ambiguous"),
         ("What should I do about the prisoner?", "ambiguous"),
         ("travel to The Forgotten Crypt", None),
@@ -90,6 +96,30 @@ def test_lite_maps_echo_shard_when_held():
     assert cs is not None
     assert cs.interaction_id == "vault.echo_shard_weakness"
     assert cs.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Weaken the warden with the echo shard.", "en"),
+        ("Weaken the bells with the echo shard.", "en"),
+        ("Vložím střep do zvonů", "cs"),
+        ("Oslabím strážce střípkem ozvěny", "cs"),
+        ("Oslabím zvony střípkem", "cs"),
+    ],
+)
+def test_natural_weaken_echo_shard_binds_when_held(phrase, language):
+    """Weaken/vložit/oslabím wording must bind the chip, not narrate away."""
+    _, hero = _hero_at_vault()
+    hero.inventory.append("Echo shard")
+    pkg = build_scene_package(hero)
+    assert "vault.echo_shard_weakness" in {row["interaction_id"] for row in pkg["interactions"]}
+
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "vault.echo_shard_weakness"
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
 
 
 def test_free_before_hazard_clarifies_without_mutation():

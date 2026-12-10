@@ -33,14 +33,22 @@ _ABANDON_RE = re.compile(
     re.I,
 )
 
-# CS UI labels the item "střep ozvěny" — match that, not only English "shard".
+# CS UI labels the item "střep ozvěny" / "střípek" — match those, not only English "shard".
 _ECHO_RE = re.compile(
-    r"(?:use|hold|press|přilož|priloz|přiložím|prilozim|použij|pouzij|použít|pouzit).{0,40}"
-    r"(?:echo\s+)?(?:shard|střep|strep).{0,40}(?:bell|zvon)|"
+    r"(?:use|hold|press|spend|přilož|priloz|přiložím|prilozim|použij|pouzij|použít|pouzit|"
+    r"vlo[zž]|vložím|vlozim).{0,40}"
+    r"(?:echo\s+)?(?:shard|střep|strep|střípek|stripek|střípkem|stripkem|útržek|utrzek).{0,40}"
+    r"(?:bell|zvon)|"
     r"(?:echo\s+shard|střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
-    r"echo\s+střep|echo\s+strep).{0,40}"
-    r"(?:bell|zvon|weak|slab)|"
-    r"(?:shard|střep|strep|útrž|utrz).{0,24}(?:on|na|proti|ke|k).{0,24}(?:bell|zvon)",
+    r"echo\s+střep|echo\s+strep|střípek\s+ozvěny|stripek\s+ozveny).{0,40}"
+    r"(?:bell|zvon|weak|slab|warden|stráž|straz)|"
+    r"(?:shard|střep|strep|stříp|strip|útrž|utrz).{0,24}"
+    r"(?:on|na|proti|ke|k|do|to|against|with|s ).{0,24}(?:bell|zvon)|"
+    # Natural "weaken … with the echo shard" / "oslabím … střípkem ozvěny" (object before item).
+    r"(?:weaken|oslab).{0,48}"
+    r"(?:echo\s+shard|střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
+    r"střípek\s+ozvěny|stripek\s+ozveny|střípkem(?:\s+ozvěny)?|stripkem(?:\s+ozveny)?|"
+    r"(?:echo\s+)?(?:shard|střep|strep|střípek|stripek))",
     re.I,
 )
 
