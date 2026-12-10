@@ -144,3 +144,59 @@ def test_caldus_talk_unwashed_theft_keeps_lingering_gaze():
     text = " ".join(result.events).casefold()
     assert "gaze lingers" in text or "cracked altar" in text
     assert "washed the pilgrim" not in text
+
+
+def test_claim_favor_at_market_changes_caldus_talk_after_reload():
+    """Respect → Market claim favor → Shrine Caldus names Nib charity; survives reload shape."""
+    from app.campaign_facts import recall_lines_for_context
+
+    game, hero = _hero_at_shrine(respected=True)
+    respect_talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    respect_text = " ".join(respect_talk.events).casefold()
+    assert "reassured" in respect_text or "untouched" in respect_text or "offering" in respect_text
+    assert "already paid pilgrim charity" not in respect_text
+
+    hero.location = MARKET
+    before_gold = hero.gold
+    claim, _ = game.resolve_action(hero, "claim the shrine pilgrim favor", None)
+    assert claim.state_changed
+    assert hero.quest_flags.get(FLAG_FAVOR_CLAIMED)
+    assert hero.gold == before_gold + ALTAR_PILGRIM_FAVOR_GP
+
+    # ScenePackage at shrine already promised Caldus knows — talk must deliver.
+    hero.location = SHRINE
+    pkg = build_scene_package(hero)
+    assert any(
+        "nib" in f.casefold() and "charity" in f.casefold() for f in pkg["description_facts"]
+    )
+    recall = " ".join(
+        recall_lines_for_context(hero, location=SHRINE, npc_id="caldus")
+    ).casefold()
+    assert "paid pilgrim charity" in recall or (
+        "charity" in recall and "nib" in recall and "paid" in recall
+    )
+
+    before_flags = dict(hero.quest_flags)
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    text = " ".join(talk.events).casefold()
+    assert "nib" in text
+    assert "charity" in text or "pilgrim charity" in text
+    assert "paid" in text
+    assert hero.quest_flags == before_flags
+
+    # Reload shape: fresh engine + copied persisted flags/inventory/gold/location.
+    game2 = GameEngine()
+    hero2 = game2.create_character(2, "AltarFavorReload", "human", "fighter")
+    hero2.location = SHRINE
+    hero2.gold = hero.gold
+    hero2.inventory = list(hero.inventory)
+    hero2.quest_flags = dict(hero.quest_flags)
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(hero2, FLAG_FAVOR_CLAIMED)
+    talk2, _ = game2.resolve_action(hero2, "talk to Caldus", None)
+    text2 = " ".join(talk2.events).casefold()
+    assert "nib" in text2
+    assert "charity" in text2 or "pilgrim charity" in text2
+    assert "paid" in text2
+    assert hero2.quest_flags.get(FLAG_FAVOR_CLAIMED)

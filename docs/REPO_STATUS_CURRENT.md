@@ -5,10 +5,10 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | Caldus wash-talk NPC continuity. Prior green `b2eed0e` #632. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | Favor→Caldus cross-location continuity (Market charity → Shrine talk). Prior tip `c91cb3c`. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` (merged `03c0f93`). CI #603 e2e(extended) failed; repair `3f4a09c` on nightly. No further agent merge. |
-| **Last verified green** | `b2eed0e` — [CI #632](https://github.com/RadaCz/DoupeDraka/actions/runs/48470128379). This tip CI pending. |
+| **Last verified green** | `b2eed0e` — [CI #632](https://github.com/RadaCz/DoupeDraka/actions/runs/48470128379). Tip `c91cb3c` / this tip CI pending. |
 | **Alembic** | `v006` |
 | **Billing 37.4** | Deferred. Lite free. Normal paid narration unchanged. |
 | **Railway SHA** | **Not verified.** Invite/release gate — not the coding lead. |

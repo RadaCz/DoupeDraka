@@ -608,6 +608,12 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         "mara",
     ):
         return True
+    # Market altar bargains are paid at Nib's stall but Caldus at the shrine already knows.
+    if fact_row.get("fact_id") in (
+        "bargain:nib:pilgrim_favor_charity",
+        "bargain:nib:washed_pilgrim_coins",
+    ) and npc_id == "caldus":
+        return True
     if fact_row.get("fact_id") == "prep:vault:echo_shard_bell_weakness" and npc_id in (
         "caldus",
         "mara",

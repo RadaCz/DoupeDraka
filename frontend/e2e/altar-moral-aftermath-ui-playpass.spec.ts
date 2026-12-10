@@ -15,6 +15,7 @@ import {
   travelToLocation,
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
+import { submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   mockTelegramWebApp,
@@ -24,6 +25,8 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+
+const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(360_000);
@@ -190,6 +193,47 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
   await expandSceneContext(page);
   await expect(page.locator('[data-interaction-id="market.claim_pilgrim_favor"]')).toHaveCount(0);
   await shot(page, 'market-favor-reload');
+
+  // Cross-location whole: Market charity must change Caldus talk at the shrine.
+  await postGameAction(request, token, characterId, 'travel to The Shrine of the Forgotten');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId);
+    return /Shrine|Chrám|Forgotten|Svatyn/i.test(state.location ?? '');
+  }, { timeout: 45_000 }).toBe(true);
+
+  await page.reload();
+  await page.getByRole('button', {
+    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
+  }).first().click();
+  await waitForAdventureComposerReady(page);
+  await expandSceneContext(page);
+  const shrineFacts = await page.getByTestId('adventure-scene-context').innerText();
+  expect(shrineFacts).toMatch(/Nib|charity|pilgrim|favor|milodar/i);
+
+  await submitAdventureAction(page, 'talk to Caldus');
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(/Nib/i, { timeout: 45_000 });
+  await expect(journal).toContainText(/charity|pilgrim|paid|milodar/i, { timeout: 45_000 });
+  await shot(page, 'shrine-caldus-after-favor');
+
+  await page.reload();
+  await page.getByRole('button', {
+    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
+  }).first().click();
+  await waitForAdventureComposerReady(page);
+  const reloaded = await fetchCharacterState(request, token, characterId);
+  expect(reloaded.quest_flags?.mc_altar_favor_claimed).toBe(true);
+  expect(reloaded.quest_flags?.mc_respected_altar).toBe(true);
+  await submitAdventureAction(page, 'talk to Caldus');
+  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(
+    /Nib/i,
+    { timeout: 45_000 },
+  );
+  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(
+    /charity|pilgrim|paid|milodar/i,
+    { timeout: 45_000 },
+  );
+  await shot(page, 'shrine-caldus-favor-reload');
 });
 
 test('Take branch: shrine → Market wash clears coin heat via UI', async ({ page, request }, testInfo) => {

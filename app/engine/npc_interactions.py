@@ -52,6 +52,12 @@ def _caldus_altar_tone(flags: dict[str, bool]) -> str:
             )
         return "His gaze lingers on the cracked altar before he speaks."
     if flags.get("mc_respected_altar"):
+        # Favor is paid at Nib's stall; Caldus at the shrine must echo that market gift.
+        if flags.get("mc_altar_favor_claimed"):
+            return (
+                "He knows Nib already paid pilgrim charity for the offering you left untouched — "
+                "that market gift still steadies the shrine."
+            )
         return "He seems reassured by the untouched offering bowl."
     return ""
 
@@ -85,9 +91,15 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
     lines: list[str] = []
 
     if flags.get("mc_respected_altar"):
-        lines.append(
-            "He thanks you again for leaving the altar offering untouched — that respect steadied the shrine through the fight."
-        )
+        if flags.get("mc_altar_favor_claimed"):
+            lines.append(
+                "He thanks you again for leaving the altar offering — and that Nib already paid pilgrim charity "
+                "for that respect still steadies the shrine through the fight."
+            )
+        else:
+            lines.append(
+                "He thanks you again for leaving the altar offering untouched — that respect steadied the shrine through the fight."
+            )
     elif flags.get("mc_took_altar_gold"):
         if flags.get("mc_altar_coins_washed"):
             lines.append(
