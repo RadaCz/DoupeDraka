@@ -366,7 +366,11 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 ### Session handoff (2025-12-10, AGENTS competitive principles + STATE queue sync)
 
 **Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Competitive research principles** — engine/content separation + Chapter One player-feel test; data/UI commit split cross-ref **clean-commits**. STATE snapshot: ekonomika **1–5**, gate **16**, CPE **17–18** **DONE**; **lead** master **19**; ci-as-truth **#777** on `1373e21`; `d4e9465` **#778 cancelled** (no green claim).  
-**Open threads:** CI na nový docs tip po push; **#4** billing PG; § **#1** SRD parallel.  
+**Open threads:** CI na nový docs tip po push; **#4** billing PG; § **#1** SRD parallel.
+
+### Session handoff (2025-12-10, AGENTS safety metric)
+
+**Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Safety metric (pause vs proceed)** added as **first rule block** (before Startup): **PAUSE** only (a) delete/rewrite player-facing content, (b) autonomy-rule edits, (c) local test failure; **PROCEED** otherwise including pending CI and next queue item. Tip of landing commit: see **Branch tip** snapshot row. **CPE 19** not started.  
 **Next actions:** Pick master **19** when run starts — engine Continue/Map/Quests authority (`dod-stamp`).
 
 ### Session handoff (2025-12-10, fronta **#1** SRD P1 kotvy)

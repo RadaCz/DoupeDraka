@@ -2,6 +2,24 @@
 
 Canonical rules for any coding agent (local or Cursor Cloud).
 
+## Safety metric (pause vs proceed)
+
+**Single list of when a worker may idle for owner verification.** No other pause conditions are allowed beyond (a)–(c) below.
+
+### PAUSE only when
+
+1. **(a)** A commit would **delete or rewrite existing player-facing content** (scenes, copy, quests, UI plates tied to shipped player experience) — stop and get owner confirmation before landing the destructive rewrite.
+2. **(b)** A change **touches the autonomy rule itself** (e.g. `.cursor/rules/autonomy.mdc`, `.cursor/rules/subagent-model.mdc` § **AUTONOMIE**, AGENTS § **AUTONOMIE**, or equivalent queue-auto-advance contract).
+3. **(c)** **Local tests fail** on the change you are about to commit or push — fix or revert before proceeding; do not push known-red local proof.
+
+### PROCEED in all other cases
+
+Including **pending CI**, **unverified builds**, and **starting the next STATE queue item** — without waiting for the owner and without waiting for prior Actions to turn green.
+
+### Agent gates (not owner pauses)
+
+`python tools/agent_gates.py` **HALT** (stability-gate, clean-commit, cost-push, reflection-require, etc.) is a **mechanical stop**: fix the gate failure or take the allowed repair path. That is **not** an invitation to idle for owner approval unless the failing work also matches **(a)–(c)** above.
+
 ## Startup — step 0
 
 Before any work on this repo — code, docs, tasks, or anything else — read [`design/GDD.md`](design/GDD.md) **in full**. Not optional. Not a suggestion. This is step zero, before every other instruction in this file. Skipping it is a process failure and should be caught in review.
