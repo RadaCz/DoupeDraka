@@ -24,6 +24,14 @@ from .engine.service import GameEngine
 from .engine.race_features import enrich_character_dict
 from .engine.rng_state import bind_engine_rng, capture_engine_rng
 from .billing_policy import narration_charge_applies
+from .billing_settlement import (
+    BILLING_HELD,
+    BILLING_NONE,
+    BILLING_REFUNDED,
+    BILLING_SETTLED,
+    debit_ledger_ref,
+    refund_ledger_ref,
+)
 from .e2e_rng import build_e2e_rng_identity, parse_e2e_rng_base
 from .time_utils import utc_now
 
@@ -263,7 +271,14 @@ async def require_energy(session, user_id: int, tier: str) -> User:
         raise HTTPException(402, "Not enough narrator credits for this turn. Top up to continue.")
     return record
 
-async def atomic_debit_energy(session, user_id: int, tier: str, detail: str) -> int:
+async def atomic_debit_energy(
+    session,
+    user_id: int,
+    tier: str,
+    detail: str,
+    *,
+    ledger_ref: str | None = None,
+) -> int:
     """Debit one turn with a conditional UPDATE so concurrent turns cannot lose a charge."""
     cost = economy.turn_cost(tier)
     if cost == 0:
@@ -271,6 +286,15 @@ async def atomic_debit_energy(session, user_id: int, tier: str, detail: str) -> 
         if record is None:
             raise HTTPException(401, "User not found")
         return record.energy_tenths
+    if ledger_ref:
+        existing = await session.scalar(
+            select(EnergyTransaction).where(EnergyTransaction.ledger_ref == ledger_ref)
+        )
+        if existing is not None:
+            record = await session.get(User, user_id)
+            if record is None:
+                raise HTTPException(401, "User not found")
+            return record.energy_tenths
     result = await session.execute(
         update(User)
         .where(User.id == user_id, User.energy_tenths >= cost)
@@ -284,17 +308,34 @@ async def atomic_debit_energy(session, user_id: int, tier: str, detail: str) -> 
     session.add(EnergyTransaction(
         user_id=user_id, amount_tenths=-cost, reason="turn",
         detail=detail[:128], balance_after=balance,
+        ledger_ref=ledger_ref,
     ))
     return balance
 
 
-async def atomic_refund_energy(session, user_id: int, tenths: int, detail: str) -> int:
+async def atomic_refund_energy(
+    session,
+    user_id: int,
+    tenths: int,
+    detail: str,
+    *,
+    ledger_ref: str | None = None,
+) -> int:
     """Restore credits when paid narration was not delivered (E2b)."""
     if tenths <= 0:
         record = await session.get(User, user_id)
         if record is None:
             raise HTTPException(401, "User not found")
         return record.energy_tenths
+    if ledger_ref:
+        existing = await session.scalar(
+            select(EnergyTransaction).where(EnergyTransaction.ledger_ref == ledger_ref)
+        )
+        if existing is not None:
+            record = await session.get(User, user_id)
+            if record is None:
+                raise HTTPException(401, "User not found")
+            return record.energy_tenths
     result = await session.execute(
         update(User)
         .where(User.id == user_id)
@@ -311,8 +352,44 @@ async def atomic_refund_energy(session, user_id: int, tenths: int, detail: str) 
         reason="refund",
         detail=detail[:128],
         balance_after=balance,
+        ledger_ref=ledger_ref,
     ))
     return balance
+
+
+async def recover_held_receipt_billing(receipt_key: str) -> ActionResponse | None:
+    """Refund a held receipt exactly once after a crash between debit and reconcile."""
+    if not receipt_key:
+        return None
+    async with Session() as session:
+        receipt = await session.get(ActionReceipt, receipt_key)
+        if receipt is None or receipt.billing_status != BILLING_HELD:
+            return None
+        debit = await session.scalar(
+            select(EnergyTransaction).where(EnergyTransaction.ledger_ref == debit_ledger_ref(receipt_key))
+        )
+        stored = decode_state(receipt.response)
+        refund_tenths = -debit.amount_tenths if debit is not None else 0
+        if refund_tenths > 0:
+            balance = await atomic_refund_energy(
+                session,
+                receipt.owner_id,
+                refund_tenths,
+                f"held-recovery:{receipt_key[:12]}",
+                ledger_ref=refund_ledger_ref(receipt_key),
+            )
+        else:
+            account = await session.get(User, receipt.owner_id)
+            if account is None:
+                return None
+            balance = account.energy_tenths
+        stored["energy_tenths"] = balance
+        stored["energy"] = economy.to_units(balance)
+        receipt.response = encode_state(stored)
+        receipt.billing_status = BILLING_REFUNDED
+        receipt.status = "complete"
+        await session.commit()
+        return ActionResponse(**stored)
 
 
 def _engine_unhandled_unknown(result: TurnResult) -> bool:
@@ -372,6 +449,7 @@ async def reconcile_narrator_billing(
                 user_id,
                 charged_tenths,
                 f"narration:{narration_status}:{action_detail[:96]}",
+                ledger_ref=refund_ledger_ref(receipt_key) if receipt_key else None,
             )
             if receipt_key:
                 receipt = await session.get(ActionReceipt, receipt_key)
@@ -381,8 +459,15 @@ async def reconcile_narrator_billing(
                     stored["energy"] = economy.to_units(balance)
                     stored["narration_status"] = narration_status
                     receipt.response = encode_state(stored)
+                    receipt.billing_status = BILLING_REFUNDED
             await session.commit()
             refunded = charged_tenths
+    elif charged_tenths > 0 and narration_status == "narrated" and receipt_key:
+        async with Session() as session:
+            receipt = await session.get(ActionReceipt, receipt_key)
+            if receipt is not None:
+                receipt.billing_status = BILLING_SETTLED
+                await session.commit()
     net_charged = charged_tenths - refunded
     response.energy_tenths = balance
     response.energy = economy.to_units(balance)
@@ -1157,6 +1242,11 @@ async def replay_receipt(
         if receipt is None:
             return None
         _assert_receipt_matches_request(receipt, user, character_id, action)
+        if receipt.billing_status == BILLING_HELD:
+            await session.commit()
+            recovered = await recover_held_receipt_billing(key)
+            if recovered is not None:
+                return recovered
         return _decode_action_receipt_response(decode_state(receipt.response))
 
 
@@ -1688,7 +1778,13 @@ async def commit_action_turn(
             charged_tenths = 0
             try:
                 if bill_narration and economy.turn_cost(billing_tier) > 0:
-                    balance = await atomic_debit_energy(session, user.id, billing_tier, text)
+                    balance = await atomic_debit_energy(
+                        session,
+                        user.id,
+                        billing_tier,
+                        text,
+                        ledger_ref=debit_ledger_ref(key) if key else None,
+                    )
                     charged_tenths = economy.turn_cost(billing_tier)
                 else:
                     balance = account.energy_tenths
@@ -1738,6 +1834,7 @@ async def commit_action_turn(
                     response=_encode_action_receipt_response(response, text),
                     created_at=receipt_created_at,
                     expires_at=receipt_created_at + IDEMPOTENCY_WINDOW,
+                    billing_status=BILLING_HELD if charged_tenths > 0 else BILLING_NONE,
                 ))
             try:
                 await session.commit()
