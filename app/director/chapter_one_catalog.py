@@ -874,6 +874,36 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        if (
+            (character.character_class or "").casefold() == "wizard"
+            and flags.get(VAULT_HAZARD_FLAG)
+            and not bool(getattr(character, "mage_armor_active", False))
+            and int((character.spell_slots or {}).get(1, 0) or 0) > 0
+            and any(
+                (s or "").casefold() == "mage armor"
+                for s in (*(character.known_spells or []), *(character.prepared_spells or []))
+            )
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.mage_armor",
+                    label="Brace with Mage Armor",
+                    category="cast",
+                    suggested_action_text="cast Mage Armor",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [VAULT_HAZARD_FLAG],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "cast"},
+                    outcomes_summary=(
+                        "Wizard Mage Armor: spend a 1st-level slot for 13+DEX AC until long rest — "
+                        "harden up after falling stones before the captive choice or the Pit."
+                    ),
+                )
+            )
         out.append(_survey_ix(VAULT))
 
     elif loc == CRYPT:
@@ -2585,6 +2615,20 @@ def build_description_facts(character: CharacterState) -> list[str]:
         ):
             facts.append(
                 "Cure Wounds is prepared — mend the falling-stone wounds before the chains or the Pit."
+            )
+        if (
+            (character.character_class or "").casefold() == "wizard"
+            and not bool(getattr(character, "mage_armor_active", False))
+            and int((character.spell_slots or {}).get(1, 0) or 0) > 0
+            and any(
+                (s or "").casefold() == "mage armor"
+                for s in (*(character.known_spells or []), *(character.prepared_spells or []))
+            )
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Mage Armor can still harden your defenses before the chains or the Pit."
             )
     if character.location == CELLAR:
         slug = location_slug(CELLAR)

@@ -211,6 +211,15 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "vault.mage_armor",
+        (
+            re.compile(r"cast\s+mage\s+armor", re.I),
+            re.compile(r"Brace with Mage Armor", re.I),
+            re.compile(r"mage\s+armor", re.I),
+            re.compile(r"m[aá]gov[aá]\s+zbroj", re.I),
+        ),
+    ),
+    (
         "vault.free_prisoner",
         (
             re.compile(
