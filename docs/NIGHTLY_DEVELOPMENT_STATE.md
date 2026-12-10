@@ -13,7 +13,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`86cef19`**; CI na tip **not verified** (owner override; `gh` auth nedostupné lokálně). Prior green: `f55ab09` / **#748**. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | § **Produktová fronta (SRD-first)** — **#1 SRD krok 1** (map pin/katalog → [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) + test kotvy) is **ACTIVE lead**. **#3** bandit slice **DONE** (local pytest + `bandit-moral-aftermath-ui-playpass` green **`2025-12-10`**). Then **#2** SRD vertikální řezy → **#4** Postgres billing **37.4** → **#5** quality gate **16** → **#6** CPE (**A/B/C**). Structural master **1–15** archiv **DONE** (**#745** / `4dc6471`; **12** **PARTIAL** PG billing — viz fronta **#4**). |
+| **Next product work** | **#5 / master 16 DONE** (2025-12-10) — spine gate [`quality-gate-16-spine.json`](quality-gate-16-spine.json). **Lead:** § **Produktová fronta** **#1** SRD krok 1 and/or **#6** CPE **A** (item **17+**) per owner — **not** started in gate-16 run. **#3** bandit **DONE**; **#4** billing PG **QUEUED**; structural **12** **PARTIAL**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -141,7 +141,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | **2** | QUEUED | **SRD vertikální řezy po kategoriích** — spells / monsters / conditions / equipment, které Ch1 skutečně potřebuje, **vrstveně** (jeden resolver + jeden test na řez), ne bulk import pinu. | Každý řez uzavřený testem; `MODELED_SPELL_EFFECTS` / `MONSTERS` / conditions jen kde scéna vyžaduje; mezery tabulka snížená u dotčených řádků. |
 | **3** | **DONE** | **Bandit slice** — moral hook (zraněný bandita ≠ NPC) → **viditelné důsledky** u Mara/Caldus/Nib přes `campaign_facts` ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)); § **Nápady** item **1**. | **Met:** refuse/help/owed mění nabídky a recall u pojmenovaných NPC; `test_world_continuity_bandit_mercy_nib` + ae1/campaign_facts; e2e playpass **3/3** local (`03af342`). CI tip pending. |
 | **4** | QUEUED | **12 billing Postgres** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (dokončit mezeru za master **12 PARTIAL** na #745). | `backend-postgres` workflow trvale obsahuje green billing 37.4 důkaz; owner uzavře **12** z PARTIAL → DONE nebo nechá PARTIAL jen historicky. |
-| **5** | QUEUED | **16 quality gate** — podepsat § **Test & quality layers reference**; **blokuje** pokračování **#6** / dříve **17+** dokud není DONE. | Explicitní sign-off v STATE u tabulky quality layers; žádný friend/scene-first product commit mimo výjimku bandit **#3** jako lead. |
+| **5** | **DONE** | **16 quality gate** — § **Test & quality layers reference** podepsán; primární strojový spine + registry [`quality-gate-16-spine.json`](quality-gate-16-spine.json); **odblokováno #6** / master **17+** (stále vyžaduje `dod-stamp` per item). | Explicitní sign-off níže; `chapter-one-spine-ui.spec.ts` na CI `e2e (journey spine)`; mechanical `queue-dod-require` aktivní. |
 | **6** | QUEUED | **Pokračování CPE** — složit dřívější master **17–30** do podfronty **A / B / C** (north star **30** zachován). | Všechny řádky **A–C** DONE dle tabulek níže; item **30** = friends vertical slice accepted. |
 
 ### Acceptance vrstvy (Chapter One)
@@ -214,7 +214,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **13** | **DONE** | Structural CI — security & abuse hygiene | CI **#745** / `4dc6471`: dependency audit (allowlist) + live-HTTP rate-limit / Telegram init-data abuse tests green on tip. |
 | **14** | **DONE** | E2E infrastructure consolidation | Shared `lib/` layers (`timeouts`, `labels`, `navigation`, `waits`, `pending-turn`, `mobile-layout`); `telegram-webview-resume` + `playtest-4-action-retry` use only shared helpers; README canonical section; brittle gate extended; mega-helpers re-export — no new parallel resume patterns (unchanged criteria — closed on tip lineage before **#745**). |
 | **15** | **DONE** | Harness / journey closure | CI **#745** / `4dc6471`: regression + extended green on tip; nav matrix; Continue / Map / Quests nav integrity in ≥1 journey spec (`continue-map-quests` lineage). |
-| **16** | QUEUED | Quality layers gate (docs) | = § **Produktová fronta** **#5**; after **#1–#4** a bandit **#3** per owner order; **no** **17+** / **#6 A–C** until **16** DONE. |
+| **16** | **DONE** | Quality layers gate (docs + spine CI) | Registry **DONE** [`quality-gate-16-spine.json`](quality-gate-16-spine.json); primary spine `e2e/chapter-one-spine-ui.spec.ts` on **`e2e (journey spine)`**; § Test & quality layers signed off; **17+** unblocked for execution (DoD stamp still required per item). |
 | **17** | QUEUED | Chapter One — friend player definition | STATE subsection: what a friend must experience (primary + alternate spine, captive/bandit, Bell Warden → Caldus, reload, scene-first, lite) vs E2E — GDD + chapter-one-requirements. |
 | **18** | QUEUED | Assertion–intent audit | Critical e2e/pytest mapped to item **17**; ≥1 tightened contract per gap — no weakened gates. |
 | **19** | QUEUED | Engine authority (Continue / Map / Quests) | Single engine-backed Continue/Map/Quests/Overview; duplicate frontend quest routing removed; pytest + one UI spec. |
@@ -238,7 +238,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 
 ## Definition of Done — items 17–30 (mapuje § Produktová fronta **#6 A–C**)
 
-**Gate:** aktivní až po § **Produktová fronta** **#5** (master **16**) DONE. Canonical machine registry: [`docs/queue-dod-contracts.json`](../queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces via `queue-dod-require`).
+**Gate:** aktivní od § **Produktová fronta** **#5** / master **16** **DONE** (2025-12-10). Spine prerequisite: [`docs/quality-gate-16-spine.json`](quality-gate-16-spine.json). Canonical DoD registry: [`docs/queue-dod-contracts.json`](../queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces `quality-gate-16` + `queue-dod-require`).
 
 ### Contract template
 
@@ -268,23 +268,39 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | **29** | Invite evidence: Railway SHA = green tip; WebView PASS; guide accurate. | `FRIENDS_PLAYTEST_GUIDE.md`, STATE | n/a | Agent deploy; merge main |
 | **30** | Owner finishes Ch1 on prod WebView; checklist complete; owner merges `main`. | STATE | Owner acceptance | Agent merge; Ch2 |
 
-### Test & quality layers reference (item 16 gate)
+### Test & quality layers reference (item 16 gate) — **SIGNED OFF (DONE 2025-12-10)**
 
-| Layer | Gap to close |
-|--------|----------------|
-| Assertion–intent | Tests prove player outcomes, not only flags/DOM |
-| Reactive narration | Kill + coda reflect choices; not generic-only defeat |
-| Player-feeling playtest | WebView humans → design, not only CI |
-| Scene-first UI fidelity | 320–430 hierarchy, chips, quiet nav vs GDD |
-| Content vs GDD delivery | Chapter One complete stage vs promised breadth |
-| Mechanics↔XP↔narration | One engine truth in journal, facts, chips |
-| Playable CI gate | Finishable journey + nav integrity, not typecheck alone |
-| Ops (rate limits, billing, migrations) | Parity with `AGENTS.md` / invite gates; structural CI items **9–13** |
-| E2E helper coherence | Single navigation/wait/resume model — item **14** |
-| A11y / locale parity | EN+CS critical paths |
-| Flake / env hygiene | Shared-cause on repeat failure classes |
+**Owner sign-off:** Master **16** / fronta **#5** uzavřeno. **Co blokuje 17–30:** dokud registry `quality-gate-16-spine.json` neměla `status: DONE`, `queue-dod-require` odmítal product-path commity pro items **17–30**. Po **16 DONE** pokračuje **#6** / **17+** podle fronty; každý item **17–30** stále vyžaduje `dod-stamp` + vlastní DoD.
 
-*Call discussion Dec 2025: Bell Warden verification — in-fight prep branches meaningful; defeat moment generic; Caldus `_caldus_chapter_path_echoes` meaningful but flag-catalog; spine e2e shallow vs `test_chapter_one_aftermath.py`.*
+**Primary machine spine (layer A — blocks 17–30 mechanically):**
+
+| Field | Value |
+|--------|--------|
+| Spec | `frontend/e2e/chapter-one-spine-ui.spec.ts` |
+| Test | `Chapter One spine: crypt, captive, Bell Warden, Caldus echo` |
+| CI job | `e2e (journey spine)` (matrix `journey-spine`) |
+| Harness | `DEDICATED_SPECS.chapterOneSpine` — first phase in `JOURNEY_SPINE_PHASES` |
+| Proves | Mini App create → crypt discovery → captive clarify/free → Bell Warden UI → Caldus journal echo → **reload persistence** (`chapter_one_complete`, captive, crypt flags) |
+| API setup | Fixture-only (bell quest, vault, descent, heal, hazard) — **not** primary player proof per GDD evidence table |
+| Playwright | **≠** Telegram WebView (layer B remains human) |
+
+| Quality layer | Gap / intent | **Machine** proof | **Human** proof | Sign-off |
+|---------------|--------------|-------------------|-----------------|----------|
+| Playable CI gate (spine) | Finishable Ch1 friend path unattended | **`chapter-one-spine-ui.spec.ts`** on every push (`journey-spine` job) | WebView full journey (#27–#30) | **DONE** — spine is the registered gate |
+| Assertion–intent | Outcomes not only flags/DOM | Spine + `chapter-one-complete-ui` / pytest aftermath contracts (deepen in **18**) | Playtest triage **28** | **PARTIAL** — spine covers spine; **18** continues audit |
+| Reactive narration | Coda reflects choices | Spine Caldus captive echo; class finish specs | Unguided read of defeat/coda | **PARTIAL** — generic defeat moments still open (**21**) |
+| Scene-first UI fidelity | 320–430 vs GDD | `responsive` job + alpha stage specs | Screenshot + WebView (#23) | **PARTIAL** — item **23** |
+| Content vs GDD delivery | Ch1 complete stage breadth | Critical + journey shards (not one spec for all 9 locations) | Owner **30** | **PARTIAL** — by design; spine ≠ full breadth |
+| Mechanics↔XP↔narration | One engine truth | Journal/log assertions in spine + engine pytest | — | **PARTIAL** — ongoing CPE slices |
+| Ops (rate limits, billing, migrations) | AGENTS parity | Structural **9–13** DONE; **12** PARTIAL → fronta **#4** | Railway invite **29** | **DONE** (structural); billing cadence **PARTIAL** |
+| E2E helper coherence | Single resume/nav model | Item **14** DONE; spine uses shared helpers | — | **DONE** |
+| Player-feeling playtest | Fun / friction | Playwright proxy only | **Required** for release (#27) | **Human NOT DONE** — does not block **17** start |
+| A11y / locale parity | EN+CS critical paths | Partial e2e/pytest | Item **25** | **QUEUED** (**25**) |
+| Flake / env hygiene | Shared-cause on repeats | Harness timeouts + `local-repro-mark` contract | — | **DONE** (process) |
+
+*Historical note (Dec 2025): Bell Warden in-fight prep vs generic defeat — tracked under items **21–22**, not reopened for gate **16**.*
+
+**Companion specs (not the item-16 primary gate):** `chapter-one-complete-ui.spec.ts` (critical journeys), `chapter-one-alternate-path.spec.ts`, class finish specs, alpha stage UI — still run in CI; DoD **17–30** may map beats to these in item **17**.
 
 ### CI matrix wall-clock (item 8 — measured via `gh run view`)
 
@@ -298,9 +314,16 @@ Metric = **matrix critical path**: wall time from first `e2e (*)` job start to l
 
 Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 errors** (local). Regression suite **47** phases (was **57** with journeys inline).
 
-### Session handoff (2025-12-10, Priority Directive — bandit facts inventory)
+### Session handoff (2025-12-10, quality gate **16** DONE)
 
-**Gate:** Item **16** NOT DONE — product **17+** still blocked until **16** DONE. **GATE EXCEPTION (owner 2025-12-10, historical):** bandit-facts → NPC slice had waiver while lead; slice **`PAUSED`** until **SRD krok 1** (owner Rada **2025-12-10**, SRD skeleton first); dříve gate structural archiv — nyní **11**, **13–15** **DONE** / **12** **PARTIAL** on **#745**; waiver applies again when bandit resumes after **SRD krok 1**; do **not** mark **16** DONE or claim § Test & quality layers sign-off from bandit alone.  
+**Gate 16:** **DONE** — registry [`quality-gate-16-spine.json`](quality-gate-16-spine.json); primary spine `chapter-one-spine-ui.spec.ts` / CI `e2e (journey spine)`; § Test & quality layers signed off; `queue-dod-require` checks **16** before items **17–30**. **Stopped after #16** per owner — **#17+ not started** this run.  
+**Local spine:** `npm run test:e2e -- --project=e2e-dedicated e2e/chapter-one-spine-ui.spec.ts --retries=0` — **1 passed**, exit **0** (`582eb3c` base, 2025-12-10).  
+**CI:** pending on push (ci-as-truth).  
+**Next (owner):** **#6** CPE A / item **17** or continue **#1** SRD — not auto-started here.
+
+### Session handoff (2025-12-10, Priority Directive — bandit facts inventory) — *historical*
+
+**Gate (historical):** Item **16** was NOT DONE at time of writing. **GATE EXCEPTION (owner 2025-12-10, historical):** bandit-facts → NPC slice had waiver while lead; slice **`PAUSED`** until **SRD krok 1** (owner Rada **2025-12-10**, SRD skeleton first); dříve gate structural archiv — nyní **11**, **13–15** **DONE** / **12** **PARTIAL** on **#745**; waiver applies again when bandit resumes after **SRD krok 1**; do **not** mark **16** DONE or claim § Test & quality layers sign-off from bandit alone.  
 **CI truth:** **#745** success on `4dc6471` (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48616565954). Items **11–15** **DONE** on that run.  
 **Item 10–16 gaps (headlines):** **11** — **DONE** (#745); **12** — **PARTIAL** (#745 PG billing **37.4** — fronta **#4**); **13–15** — **DONE**; **16** — fronta **#5** after **#1–#4** / bandit **#3**.  
 **Bandit slice gap (`PAUSED` — resume after **SRD krok 1**):** UI refuse→IOU→Nib hush largely in `bandit-moral-aftermath-ui-playpass.spec.ts`; missing **mechanical** Caldus/Mara consequence (refuse does not change potion price like help/owed); missing **paired** NPC recall negative among chapter NPCs (`_fact_relevant_to_npc` grants caldus/nib/mara same bandit facts); extend playpass + continuity pytest — **no** parallel memory store. Owner **2025-12-10:** keep **PAUSED** until **SRD krok 1** complete.  

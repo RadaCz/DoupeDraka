@@ -23,6 +23,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 STAMP_PATH = REPO / ".agent" / "reflection-stamp.json"
 DOD_STAMP_PATH = REPO / ".agent" / "dod-commit-stamp.json"
+QUALITY_GATE_16_PATH = REPO / "docs" / "quality-gate-16-spine.json"
 QUEUE_DOD_CONTRACTS_PATH = REPO / "docs" / "queue-dod-contracts.json"
 QUEUE_DOD_ITEM_IDS = tuple(str(i) for i in range(17, 31))
 LOCAL_REPRO_PATH = REPO / "reports" / "agent-local-repro.json"
@@ -31,11 +32,13 @@ BRANCH = "agent/nightly-development"
 DOD_META_PATHS = frozenset(
     {
         "docs/queue-dod-contracts.json",
+        "docs/quality-gate-16-spine.json",
         "docs/NIGHTLY_DEVELOPMENT_STATE.md",
         "docs/agent-skills/definition-of-done.md",
         ".cursor/rules/definition-of-done.mdc",
         "tools/agent_gates.py",
         "tests/test_agent_gates.py",
+        "tests/test_quality_gate_16_spine.py",
     }
 )
 
@@ -318,6 +321,45 @@ def is_queue_dod_meta_commit(staged: list[str]) -> bool:
     return True
 
 
+def _load_quality_gate_16() -> dict:
+    if not QUALITY_GATE_16_PATH.is_file():
+        _die(f"quality-gate-16 GATE: missing {QUALITY_GATE_16_PATH}")
+    try:
+        payload = json.loads(QUALITY_GATE_16_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"quality-gate-16 GATE: unreadable registry: {exc}")
+    for key in ("schema_version", "status", "primary_spine"):
+        if key not in payload:
+            _die(f"quality-gate-16 GATE: registry missing field {key!r}")
+    spine = payload["primary_spine"]
+    for key in ("spec_path", "harness_suite", "harness_dedicated_key"):
+        if key not in spine:
+            _die(f"quality-gate-16 GATE: primary_spine missing {key!r}")
+    return payload
+
+
+def quality_gate_16_done() -> bool:
+    if not QUALITY_GATE_16_PATH.is_file():
+        return False
+    try:
+        payload = json.loads(QUALITY_GATE_16_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return False
+    return payload.get("status") == "DONE"
+
+
+def cmd_quality_gate_16_contracts(_: argparse.Namespace) -> int:
+    payload = _load_quality_gate_16()
+    spec = payload["primary_spine"]["spec_path"]
+    if not (REPO / spec).is_file():
+        _die(f"quality-gate-16 GATE: spine spec missing on disk: {spec}")
+    print(
+        f"quality-gate-16 registry OK (status={payload['status']}, spine={spec}, "
+        f"blocks items {payload.get('blocks_queue_items', '17-30')})"
+    )
+    return 0
+
+
 def cmd_queue_dod_contracts(_: argparse.Namespace) -> int:
     _load_queue_dod_contracts()
     print(f"queue-dod contracts OK ({len(QUEUE_DOD_ITEM_IDS)} items, digest {queue_dod_contracts_digest()})")
@@ -350,6 +392,12 @@ def cmd_queue_dod_require(_: argparse.Namespace) -> int:
     matched = matched_queue_dod_items(product_paths)
     if not matched:
         return 0
+    if not quality_gate_16_done():
+        _die(
+            "queue-dod GATE (items 17–30): master item 16 / quality-gate-16 not DONE.\n"
+            f"  Complete § Produktová fronta #5 and set status DONE in {QUALITY_GATE_16_PATH.name}.\n"
+            f"  Matched queue items on this commit: {sorted(matched)}"
+        )
     if not DOD_STAMP_PATH.is_file():
         _die(
             "queue-dod GATE (items 17–30): product-path commit without dod-commit stamp.\n"
@@ -584,6 +632,10 @@ def main() -> int:
         help="Alembic uniqueness + API mock signatures when alembic/db/api staged",
     )
     sub.add_parser("queue-dod-contracts", help="Validate items 17-30 DoD contract registry")
+    sub.add_parser(
+        "quality-gate-16-contracts",
+        help="Validate item-16 spine registry (blocks queue-dod until DONE)",
+    )
     p_dod = sub.add_parser("dod-stamp", help="Stamp active queue items after DoD contract posted")
     p_dod.add_argument("--items", nargs="+", required=True)
 
@@ -592,6 +644,7 @@ def main() -> int:
         "clean-commit": cmd_clean_commit,
         "backend-surface": cmd_backend_surface,
         "queue-dod-contracts": cmd_queue_dod_contracts,
+        "quality-gate-16-contracts": cmd_quality_gate_16_contracts,
         "dod-stamp": cmd_dod_stamp,
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,

@@ -10,6 +10,12 @@
 3. **If the owner gives no criterion**, ask for one **or** propose a short bullet list and treat approval (or STATE queue text) as the contract before coding.
 4. **Queue items** inherit criteria from STATE item text + unlock gate (exact-SHA green). Sub-slices need their own sub-criteria (e.g. “harness fix” vs “full matrix green”).
 5. **Docs-only tasks** still need done-ness: e.g. “AGENTS lists 15 skills; README index matches; no contradiction with STATE tip.”
+6. **Master item 16 / Produktová fronta #5 (quality layers)** — done when:
+   - [`docs/quality-gate-16-spine.json`](../quality-gate-16-spine.json) has `"status": "DONE"`.
+   - § **Test & quality layers reference** in STATE is signed off (machine vs human explicit).
+   - Primary machine spine `frontend/e2e/chapter-one-spine-ui.spec.ts` is scheduled on CI job **`e2e (journey spine)`** (`journey-spine` harness suite).
+   - `python tools/agent_gates.py quality-gate-16-contracts` exit **0**; `pytest tests/test_quality_gate_16_spine.py` exit **0**.
+   - **Blocks items 17–30:** `clean-commit` → `queue-dod-require` refuses product-path commits matching queue **17–30** until item **16** registry is **DONE** (then still needs `.agent/dod-commit-stamp.json` per item).
 
 ## Anti-patterns
 

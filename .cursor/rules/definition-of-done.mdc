@@ -11,4 +11,4 @@ Canonical: `AGENTS.md` § Operating contract #13. Machine registry: `docs/queue-
 
 **Hard gate:** **HALT** marking done or advancing queue until Done when criteria verified (`verification-before-claim`).
 
-**Hard gate (commit):** Staged **product-path** files (`frontend/src/`, `app/`, `localization/`, `tests/`, `frontend/e2e/`) that match a queue item **17–30** `touch_paths` pattern → `python tools/agent_gates.py clean-commit` runs **`queue-dod-require`** (needs `.agent/dod-commit-stamp.json` from `dod-stamp --items …`). Structural CI items **11–16** are **not** gated. Contract-only commits (meta paths only) are exempt.
+**Hard gate (commit):** Staged **product-path** files (`frontend/src/`, `app/`, `localization/`, `tests/`, `frontend/e2e/`) that match a queue item **17–30** `touch_paths` pattern → `python tools/agent_gates.py clean-commit` runs **`queue-dod-require`** (requires master **16** DONE in [`docs/quality-gate-16-spine.json`](../docs/quality-gate-16-spine.json), then `.agent/dod-commit-stamp.json` from `dod-stamp --items …`). Structural CI items **11–16** are **not** gated. Contract-only commits (meta paths only) are exempt.
