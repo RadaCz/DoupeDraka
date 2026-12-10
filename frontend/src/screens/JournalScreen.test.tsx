@@ -66,7 +66,7 @@ describe('JournalScreen interrupt resume', () => {
     );
     expect(screen.getByTestId('journal-still-open-objective')).toHaveAttribute('data-still-open', 'true');
     expect(screen.getByTestId('journal-still-open-objective')).toHaveTextContent(
-      /Obtain the bell from Nib|Získej|Nib/i,
+      /Recover the stolen shrine bell|Ziskej.*zvon|Caldus|Shrine of the Forgotten/i,
     );
     expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent(/bounty|odměn|Nib/i);
     expect(screen.getByTestId('journal-resume-last-beat')).toHaveTextContent(/Caldus|zvon|bell/i);
