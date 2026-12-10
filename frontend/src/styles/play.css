@@ -3798,6 +3798,23 @@
   color: var(--fantasy-parchment-ink, #2a1f14);
 }
 
+.home-resume-echo {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c9a45c) 28%, transparent);
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 8%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--fantasy-parchment-ink, #2a1f14);
+}
+
+.home-resume-echo .eyebrow {
+  display: block;
+  margin: 0 0 4px;
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 85%, var(--muted));
+}
+
 .home-fantasy-screen .home-resume-beat-block {
   border-left-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 70%, #5a3f24);
   background: color-mix(in srgb, #fff 18%, transparent);

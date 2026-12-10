@@ -80,6 +80,9 @@ export function HomeScreen({
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const resumePlace = character ? displayLocation(character.location, locale) : '';
+  const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
+    .map(row => String(row.summary || '').trim())
+    .find(Boolean) ?? null;
   const fight = character ? combatInterruptView(character) : null;
   return (
     <section className="screen home-screen home-screen-campaign home-fantasy-screen" data-testid="overview-fantasy-screen">
@@ -197,6 +200,12 @@ export function HomeScreen({
                 </p>
               </div>
             )}
+            {memoryEcho ? (
+              <p className="home-resume-echo" data-testid="overview-resume-echo">
+                <span className="eyebrow">{t('They remember')}</span>
+                {memoryEcho}
+              </p>
+            ) : null}
             {questStakes && <p className="hub-quest-stakes">{t(questStakes)}</p>}
             {lastBeat && (
               <blockquote className="hub-last-beat home-resume-beat-block" data-testid="overview-last-beat">
