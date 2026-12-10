@@ -2,7 +2,7 @@
 
 **Living.** This is the owner checklist for friends-ready closed alpha. Doc map: [`DOC_TRUTH_MAP.md`](DOC_TRUTH_MAP.md).
 
-**Phase:** Closed Alpha **1.0 release candidate** after PR #52 → `main` @ `ba247ab` (Play world-stage + E2E migration).  
+**Phase:** Closed Alpha **1.0 release candidate** — friends invite target is `main`; coding tip is `agent/nightly-development`.  
 **Physical Telegram WebView is still NOT VERIFIED** (Playwright ≠ WebView).  
 **Railway runtime SHA is NOT VERIFIED** — do not claim production matches `main` until checked in Railway.  
 **UI agents:** open `docs/product-reality-check-screenshots/` and `docs/pr-screenshots/` images when changing Play chrome — paths alone are not a visual gate.
@@ -11,19 +11,29 @@
 
 | Fact | Value |
 |------|--------|
-| `origin/main` | `ba247ab` Merge PR #52 (Play world-stage Hra + E2E migration) |
-| Merge-commit CI | [#47679217900](https://github.com/RadaCz/DoupeDraka/actions/runs/47679217900) **GREEN** |
-| Nightly sync @ `ba247ab` | [#47679758860](https://github.com/RadaCz/DoupeDraka/actions/runs/47679758860) **GREEN** |
-| Critical gate | `chapter-one-complete-ui` + Alpha Stage A–C — green on tip |
+| `origin/main` (invite target) | `7a57620` — Ch1 coding tip merge (tree matches prior green nightly coding tip) |
+| Nightly tip (not for friends until merged) | Follow [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — currently class-shaped camp/crypt slices |
+| Critical gate | `chapter-one-complete-ui` + Alpha Stage A–C + four class Vertical Finish specs |
 | Railway / WebView | Still **NOT VERIFIED** — invites remain conditional |
 
 ## What to invite players to do
 
-1. Open the Mini App → create a hero (wizard or fighter).
+1. Open the Mini App → create a hero (**try at least one of fighter / rogue / cleric / wizard** across the group).
 2. Play Chapter One in **Lite** (free): cellar → shrine/market → decisions → vault → Bell Warden.
 3. Use free text in Czech or English when chips feel incomplete; chips should help, not cage.
 4. Leave mid-adventure, reopen, continue the same character.
 5. After the Warden falls, return to Caldus and tell him — listen for the deeper-rhythm coda.
+
+## Focused questions (facilitator — after session)
+
+Ask without coaching. One line each is enough:
+
+1. At the **Bandit Camp**, did you feel you could choose steel vs sneak/talk, or did the UI force one path?
+2. In the **Forgotten Crypt**, did studying the relic feel like *your* class (History/lore vs search), or a generic button?
+3. Did earlier morals (altar / wounded bandit / captive) change **later options**, not only dialogue?
+4. Where did you first feel stuck or guess the “correct” verb?
+5. After reload, did the world still match what you remembered?
+6. Would you open the Mini App again tomorrow for another session? Why / why not?
 
 ## What should feel true
 
@@ -53,7 +63,7 @@ Record **PASS / FAIL / BLOCKED / NOT TESTED** per platform. One Android PASS ≠
 ### Preflight (facilitator)
 
 - [ ] Railway dashboard: deploy branch is **`main` only** (not `agent/nightly-development`)
-- [ ] Railway runtime SHA recorded: `________` (must match invited `main` tip with **green** merge CI; current `main` = `ba247ab` green)
+- [ ] Railway runtime SHA recorded: `________` (must match invited `main` tip; current invite target `main` = `7a57620`)
 - [ ] BotFather Mini App URL points at that Railway host
 - [ ] Lite is default; no paid provider required for this invite
 
@@ -95,6 +105,12 @@ Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 
 ## Ready for human playtest?
 
-**CONDITIONAL** — `main` @ `ba247ab` merge CI **GREEN**; **block invites** until Railway runtime SHA is confirmed and Android/iOS WebView smoke (W1–W11, N3–N6) are filled. Friends-play blind spots tracked in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). See [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md).
+**CONDITIONAL** — invite target `main` @ `7a57620`; **block invites** until Railway runtime SHA is confirmed and Android/iOS WebView smoke (W1–W11, N3–N6) are filled. Exact owner asks below. Friends-play blind spots tracked in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). See [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md).
+
+### Exact owner asks (access/decision required)
+
+1. **Railway:** open the service → confirm deploy source is `main` only → paste **runtime SHA** here: `________` (must equal invited `main` tip).
+2. **WebView:** run W1–W11 on **one Android** and **one iOS** Telegram build; mark PASS/FAIL in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md).
+3. **Art direction (optional, not invite-blocking):** Fantasy painted plates vs current scenic SVG — commission decision for plates 2–9.
 
 **Session expectations for facilitators:** plan **45–90 minutes** for a focused first-session slice; full Chapter One can approach **~2 hours** with exploration. Lite offline turns are typically **~25 s** per action (narration generation) — set friend expectations accordingly.

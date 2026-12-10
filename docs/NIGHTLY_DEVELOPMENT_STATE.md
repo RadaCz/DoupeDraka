@@ -8,14 +8,26 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; **do not STOP on polish/WebView excuses**. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Crypt relic study chip rolls a proficient skill (History for default cleric). Prior tip `d75a622` Bandit Camp voluntary captain fight. Sanctuary unstaged. |
+| **Branch tip** | RC handoff refresh + class-shaped camp/crypt slices. Coding tip SHA this commit; prior product tips `f6bd918` (crypt History) / `d75a622` (fighter camp steel). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `5c4b0bc` — CI #642 success. Tips `d75a622` + this SHA CI pending. |
 | **Local CPE evidence** | Pytest: default cleric crypt chip is `recall the relic's history` and rolls History; wizard keeps Investigation. Prior tip: L1 fighter voluntary alerted captain + ledger. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | RC playtest script + WebView verification checklist. Remaining class/option holes only if a broken playpass appears. Art still 1/9 painted. |
+| **Next product gate** | **External:** owner Railway SHA + Android/iOS WebView (exact asks in CLOSED_ALPHA). Coding: only if a broken integrated playpass appears. Art still 1/9 painted. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
+
+## Release-candidate tip handoff
+
+| Build | SHA | Role |
+|-------|-----|------|
+| Nightly coding tip | this commit | Class-shaped Bandit Camp steel + crypt proficient study; RC docs refreshed |
+| Invite / Railway target | `main` @ `7a57620` | Friends play **only** after Railway runtime SHA matches + WebView PASS |
+| Prior green nightly (altar chip) | `5c4b0bc` | CI #642 |
+
+**Playtest script + WebView procedure:** [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) (focused questions + W1–W11). Friends blurb: [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md). Device log: [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md).
+
+**Exact owner asks before invites:** (1) paste Railway runtime SHA, (2) Android + iOS W1–W11 results, (3) optional art commission for plates 2–9.
 
 ## Single-writer limit
 
