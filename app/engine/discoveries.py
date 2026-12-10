@@ -1173,3 +1173,95 @@ def try_press_camp_bounty(character: CharacterState, action: str) -> TurnResult 
     else:
         lines.append("The fence admission sticks even with the bell affair closed.")
     return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+
+FLAG_ANSWERING_ECHO_STUDIED = "corridor_answering_echo_studied"
+
+
+def try_corridor_answering_echo(character: CharacterState, action: str) -> TurnResult | None:
+    """Study answering vault-chain scrapes in the corridor — abandon guilt becomes living OPTIONS."""
+    folded = _fold_action(action)
+    if character.location != "The Sunken Corridor":
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "answering",
+            "scrap",
+            "chain",
+            "řetěz",
+            "retez",
+            "skříp",
+            "skrip",
+            "ozvěn",
+            "ozven",
+        )
+    ):
+        return None
+    # Avoid stealing river ferry-chain inspect wording when the player is not naming the echo.
+    if "ferry" in folded or "převoz" in folded or "prevoz" in folded:
+        return None
+    # Do not steal Mara/Nib talk about answering chains — inspect verbs only.
+    if any(
+        token in folded
+        for token in ("ask", "talk", "speak", "zeptej", "promluv", "mara", "nib", "caldus")
+    ):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "inspect",
+            "study",
+            "listen",
+            "hear",
+            "prohl",
+            "poslou",
+            "slyš",
+            "slys",
+            "zkoum",
+        )
+    ):
+        return None
+
+    flags = character.quest_flags
+    if not flags.get("mc_abandoned_prisoner"):
+        return TurnResult(
+            action,
+            [
+                "The flooded corridor is quiet — no answering chain scrapes pull from the Vault."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_ANSWERING_ECHO_STUDIED):
+        return TurnResult(
+            action,
+            [
+                "The answering scrapes still rise when the bells stir — you already logged that guilt. "
+                "Return to the Vault, ask Mara, or face Nib's abandon heat."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_ANSWERING_ECHO_STUDIED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.economy_balance import (
+        VAULT_ABANDON_HEAT_SURCHARGE_GP,
+        healing_potion_price_gp,
+        vault_abandon_heat_active,
+    )
+
+    record_fact_for_quest_flag(character, FLAG_ANSWERING_ECHO_STUDIED)
+    lines = [
+        "New discovery: Answering chain scrapes rise from the Vault when the bells stir — "
+        "the prisoner you left still listens through the flooded stone.",
+        "Ask Mara about those answering chains, return toward the Vault, or face Nib's abandon heat at the Market.",
+    ]
+    if vault_abandon_heat_active(flags):
+        price = healing_potion_price_gp(flags)
+        lines.append(
+            f"Nib already charges for those scrapes — healing potions are {price} gp "
+            f"(+{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp heat) until the chapter ends."
+        )
+    return TurnResult(action, lines, True, costs_adventure_mana=False)

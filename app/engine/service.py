@@ -3825,6 +3825,7 @@ class GameEngine:
             ), monster
 
         from .discoveries import (
+            try_corridor_answering_echo,
             try_focused_inspect,
             try_green_hand_map_action,
             try_press_camp_bounty,
@@ -3841,6 +3842,10 @@ class GameEngine:
         bounty_press = try_press_camp_bounty(character, action)
         if bounty_press is not None:
             return bounty_press, monster
+
+        answering_echo = try_corridor_answering_echo(character, action)
+        if answering_echo is not None:
+            return answering_echo, monster
 
         from .cellar_passage import try_cellar_panel_action
 

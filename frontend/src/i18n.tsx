@@ -1028,6 +1028,16 @@ const cs: Record<string, string> = {
     'Mara odpoví na stopu, kterou jsi zaznamenal — dveře svatyně vpředu, nebezpečí vodní cesty vzadu.',
   'The logged footprints climb under the shrine doors.':
     'Zaznamenané stopy stoupají pod dveře svatyně.',
+  'Study the answering chain scrapes': 'Prostudovat odpovídající skřípání řetězů',
+  'Ask Mara about the answering chains': 'Zeptat se Mary na odpovídající řetězy',
+  'Return toward the answering vault chains': 'Vrátit se k odpovídajícím řetězům v trezoru',
+  'Answering chain scrapes from the Vault': 'Odpovídající skřípání řetězů z trezoru',
+  'Mara answers the scrapes you logged — Vault guilt and Nib abandon heat.':
+    'Mara odpoví na skřípání, které jsi zaznamenal — vina trezoru a Nibův příplatek za opuštění.',
+  'Chain scrapes pull you back toward the Vault before the Pit.':
+    'Skřípání řetězů tě táhne zpět k trezoru před jámou.',
+  'Log the abandoned prisoner\'s answering scrapes — Mara, Nib heat, and Vault return open.':
+    'Zaznamenej odpovídající skřípání opuštěného vězně — otevře Mary, Nibův příplatek a návrat do trezoru.',
   'The singed bounty names Nib\'s market as the shrine-goods fence — confront him there.':
     'Opálená odměna jmenuje Nibův trh jako překupnu chrámového zboží — konfrontuj ho tam.',
   'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':

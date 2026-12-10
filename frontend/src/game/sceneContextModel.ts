@@ -45,7 +45,7 @@ const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
   bandit_captain_stash: ['stash', 'captain'],
   corridor_wet_tracks: ['wet footprints', 'tracks', 'footprints'],
   corridor_scribe_chalk_marks: ['chalk'],
-  corridor_answering_chain_echo: ['chain'],
+  corridor_answering_chain_echo: ['chain', 'answering', 'scrapes', 'řetěz'],
   river_ferry_chain: ['ferry', 'chain'],
   vault_captive: ['prisoner', 'captive'],
   vault_scribe_chalk_trail: ['chalk'],

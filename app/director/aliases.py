@@ -652,6 +652,40 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.inspect_answering_echo",
+        (
+            re.compile(r"inspect the answering chain scrapes", re.I),
+            re.compile(r"study the answering chain scrapes", re.I),
+            re.compile(
+                r"(?:inspect|study|listen|prohl|poslou|zkoum).{0,32}"
+                r"(?:answering|scrap|chain|řetěz|retez|skříp|skrip|ozvěn|ozven)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "corridor.ask_mara_answering_chains",
+        (
+            re.compile(r"ask Mara about the answering chains", re.I),
+            re.compile(
+                r"(?:ask|zeptej|zmíň|zmin).{0,24}(?:mara|her|ní|ni).{0,40}"
+                r"(?:answering|chain|scrap|řetěz|retez|skříp|skrip)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "corridor.return_answering_chains",
+        (
+            re.compile(r"Return toward the answering vault chains", re.I),
+            re.compile(
+                r"(?:return|vra[tť]|jdi).{0,32}"
+                r"(?:answering|vault|chain|řetěz|retez|komnat)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "bandit.read_bounty",
         (
             re.compile(r"(?:prohl[eé]d|inspect|read).{0,24}(?:bounty|notice|plakát|plakat)", re.I),

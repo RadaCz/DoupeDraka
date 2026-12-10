@@ -93,6 +93,20 @@ def _caldus_corridor_trail_line(flags: dict[str, bool]) -> str:
     )
 
 
+def _caldus_answering_echo_line(flags: dict[str, bool]) -> str:
+    """Corridor study of abandoned-chain scrapes reaches the shrine before the Pit."""
+    if flags.get("chapter_one_complete"):
+        return ""
+    if not (
+        flags.get("mc_abandoned_prisoner") and flags.get("corridor_answering_echo_studied")
+    ):
+        return ""
+    return (
+        "Caldus already heard you studied the answering scrapes in the corridor — "
+        "guilt still stains the vault stone, and Nib charges abandon heat at the Market."
+    )
+
+
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
     """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
     # Chapter-end report weaves these beats via `_caldus_chapter_path_echoes` instead.
@@ -183,10 +197,16 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
                 "that mercy bought a quieter opening, and their chalk may still teach the Bell Chorus rhythm."
             )
     elif flags.get("mc_abandoned_prisoner"):
-        lines.append(
-            "When you admit leaving the chained prisoner, his face hardens — "
-            "guilt, he warns, still stains the vault stone."
-        )
+        if flags.get("corridor_answering_echo_studied"):
+            lines.append(
+                "When you admit leaving the chained prisoner, his face hardens — "
+                "he already heard you studied those answering scrapes; guilt still stains the vault stone."
+            )
+        else:
+            lines.append(
+                "When you admit leaving the chained prisoner, his face hardens — "
+                "guilt, he warns, still stains the vault stone."
+            )
 
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         lines.append(
@@ -298,10 +318,16 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
                 "She adds that Nib heard the vault ring — that noisy free buys no mercy price at his stall."
             )
     elif flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
-        lines.append(
-            "She hears answering chain scrapes from the Vault when the bells stir — "
-            "the prisoner you left still listens; return before the Pit if guilt will not wait."
-        )
+        if flags.get("corridor_answering_echo_studied"):
+            lines.append(
+                "She saw you study the answering scrapes — the prisoner you left still listens. "
+                "Return to the Vault before the Pit, or face Nib's abandon heat at the Market."
+            )
+        else:
+            lines.append(
+                "She hears answering chain scrapes from the Vault when the bells stir — "
+                "the prisoner you left still listens; study those scrapes if guilt will not wait."
+            )
         if vault_abandon_heat_active(flags):
             lines.append(
                 "She warns Nib already charges heat for those answering chains — "
@@ -691,11 +717,13 @@ def resolve_npc_talk(
         mercy_line = _caldus_bandit_mercy_line(flags)
         waterway_line = _caldus_waterway_line(flags)
         trail_line = _caldus_corridor_trail_line(flags)
+        echo_line = _caldus_answering_echo_line(flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
             + ([mercy_line] if mercy_line else [])
             + ([waterway_line] if waterway_line else [])
             + ([trail_line] if trail_line else [])
+            + ([echo_line] if echo_line else [])
         )
 
         from .discoveries import (
@@ -1039,10 +1067,33 @@ def resolve_npc_talk(
             token in folded
             for token in ("ask", "mara", "about", "zeptej", "stopy", "footprint", "track")
         )
+        asking_answering = any(
+            token in folded
+            for token in (
+                "answering",
+                "chain",
+                "scrap",
+                "řetěz",
+                "retez",
+                "skříp",
+                "skrip",
+                "ozvěn",
+                "ozven",
+            )
+        ) and any(
+            token in folded
+            for token in ("ask", "mara", "about", "zeptej", "chain", "answering")
+        )
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             lines = _mara_waterway_outcome_lines(flags)
             lines.extend(_mara_followup_lines(flags))
-            if asking_tracks and (
+            if asking_answering and flags.get("corridor_answering_echo_studied"):
+                lines.insert(
+                    0,
+                    "Mara answers the scrapes you logged — return to the Vault before the Pit, "
+                    "or face Nib's abandon heat while those chains still answer.",
+                )
+            elif asking_tracks and (
                 flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted")
             ):
                 lines.insert(
@@ -1066,7 +1117,12 @@ def resolve_npc_talk(
             "Follow the current into the Underground River if you mean to see what dragged the ferry chain.",
             "New discovery: Danger follows the waterway.",
         ]
-        if flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted"):
+        if asking_answering and flags.get("corridor_answering_echo_studied"):
+            first_lines.insert(
+                1,
+                "She already heard those answering scrapes — Vault guilt and Nib abandon heat before the Pit.",
+            )
+        elif flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted"):
             first_lines.insert(
                 1,
                 "She saw you study the wet footprints first — shrine light ahead, danger in the current behind.",

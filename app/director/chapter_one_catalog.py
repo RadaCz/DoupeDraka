@@ -1690,6 +1690,51 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and not flags.get("chapter_one_complete")
             and not character.in_combat
         ):
+            if not flags.get("corridor_answering_echo_studied"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="corridor.inspect_answering_echo",
+                        label="Study the answering chain scrapes",
+                        category="inspect",
+                        suggested_action_text="inspect the answering chain scrapes",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["mc_abandoned_prisoner", "vault_unlocked"],
+                            "quest_flags_absent": [
+                                "corridor_answering_echo_studied",
+                                "chapter_one_complete",
+                            ],
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "discoveries.try_corridor_answering_echo",
+                        },
+                        outcomes_summary=(
+                            "Log the abandoned prisoner's answering scrapes — Mara, Nib heat, and Vault return open."
+                        ),
+                    )
+                )
+            else:
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="corridor.ask_mara_answering_chains",
+                        label="Ask Mara about the answering chains",
+                        category="talk",
+                        suggested_action_text="ask Mara about the answering chains",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": [
+                                "mc_abandoned_prisoner",
+                                "corridor_answering_echo_studied",
+                            ],
+                            "quest_flags_absent": ["chapter_one_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "talk"},
+                        outcomes_summary=(
+                            "Mara answers the scrapes you logged — Vault guilt and Nib abandon heat."
+                        ),
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="corridor.return_answering_chains",
@@ -2108,9 +2153,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "She heard a freed Vault scribe fled these tunnels — mercy that still ripples here."
                 )
             elif flags.get("mc_abandoned_prisoner"):
-                facts.append(
-                    "She heard chains still hang in the Vault — the corridor remembers abandoned prisoners."
-                )
+                if flags.get("corridor_answering_echo_studied"):
+                    facts.append(
+                        "She heard you study the answering scrapes — ask her, return to the Vault, "
+                        "or face Nib's abandon heat while those chains still answer."
+                    )
+                else:
+                    facts.append(
+                        "She heard chains still hang in the Vault — the corridor remembers abandoned prisoners."
+                    )
             else:
                 facts.append("Mara keeps a lantern moving along the flooded stones.")
             # Bandit moral path is independent of captive fate (matches Nib/Caldus stacking).
@@ -2153,10 +2204,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "marks still lead back toward the Vault."
                 )
             elif flags.get("mc_abandoned_prisoner"):
-                facts.append(
-                    "Mara hears answering chain scrapes from the Vault when bells stir — "
-                    "the prisoner you left still listens."
-                )
+                if flags.get("corridor_answering_echo_studied"):
+                    facts.append(
+                        "You already studied the answering scrapes — ask Mara, return to the Vault, "
+                        "or face Nib's abandon heat while those chains still answer."
+                    )
+                else:
+                    facts.append(
+                        "Mara hears answering chain scrapes from the Vault when bells stir — "
+                        "study those scrapes before the Pit if guilt will not wait."
+                    )
             if flags.get("mc_helped_bandit"):
                 if flags.get("mc_bandit_slip_pressed"):
                     facts.append(
@@ -2340,6 +2397,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Caldus noted you left the Vault prisoner chained — guilt that still stains that stone."
             )
+        elif (
+            flags.get("mc_abandoned_prisoner")
+            and flags.get("corridor_answering_echo_studied")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus already heard you studied the answering scrapes — "
+                "return to the Vault or face Nib's abandon heat before the Pit."
+            )
         if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and flags.get("caldus_warden_victory_reported"):
             facts.append(
                 "Caldus heard the Vault bells answer your Echo shard — that spent insight edged the first Warden strike."
@@ -2493,10 +2559,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Nib heard the vault ring when you yanked the scribe free — that noisy free buys no mercy price."
             )
         elif vault_abandon_heat_active(flags):
-            facts.append(
-                f"Answering vault chains heat Nib's stall — healing potions cost "
-                f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp more while those scrapes travel."
-            )
+            if flags.get("corridor_answering_echo_studied"):
+                facts.append(
+                    f"You logged the answering scrapes — Nib still heats potions by "
+                    f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp while those chains answer."
+                )
+            else:
+                facts.append(
+                    f"Answering vault chains heat Nib's stall — healing potions cost "
+                    f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp more while those scrapes travel."
+                )
         from app.engine.economy_balance import (
             WATERWAY_SAFE_ROUTE_DISCOUNT_GP,
             waterway_safe_route_active,
@@ -2695,9 +2767,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")
             if not flags.get("chapter_one_complete"):
-                facts.append(
-                    "When the pit bells stir, the chained figure flinches — they still hear the Warden."
-                )
+                if flags.get("corridor_answering_echo_studied"):
+                    facts.append(
+                        "Your corridor study of the answering scrapes still holds — "
+                        "the chained figure flinches when the pit bells stir."
+                    )
+                else:
+                    facts.append(
+                        "When the pit bells stir, the chained figure flinches — they still hear the Warden."
+                    )
         facts.extend(vault_approach_prep_facts(character))
         if (
             flags.get("vault_unlocked")
@@ -2843,12 +2921,13 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
         elif flags.get("mc_abandoned_prisoner") and flags.get("vault_unlocked") and not flags.get(
             "chapter_one_complete"
         ):
+            echo_studied = bool(flags.get("corridor_answering_echo_studied"))
             objects.append(
                 {
                     "object_id": "corridor_answering_chain_echo",
                     "label": "Answering chain scrapes from the Vault",
-                    "inspectable": True,
-                    "state": "ominous",
+                    "inspectable": not echo_studied,
+                    "state": "studied" if echo_studied else "ominous",
                 }
             )
         else:

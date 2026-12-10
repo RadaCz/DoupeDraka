@@ -402,6 +402,22 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "corridor_answering_echo_studied",
+        CampaignFact(
+            fact_id="clue:corridor:answering_chain_echo",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_answering_vault_chain_echo",
+            object_value="abandoned_prisoner_scrapes",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
+        ),
+    ),
+    (
         "nib_ledger_bargain_gold",
         CampaignFact(
             fact_id="bargain:nib:ledger_gold_buyout",
@@ -632,6 +648,10 @@ _RECALL_LINES: dict[str, str] = {
     "moral:vault:abandoned_chained_prisoner": (
         "You left the vault prisoner chained — answering scrapes still reach the corridor, "
         "Caldus withholds shrine healing, and Nib charges potion heat."
+    ),
+    "clue:corridor:answering_chain_echo": (
+        "You studied the answering chain scrapes in the Sunken Corridor — the abandoned prisoner "
+        "still listens from the Vault, and Mara and Nib already know the cost."
     ),
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
