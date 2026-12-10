@@ -4,7 +4,12 @@ from __future__ import annotations
 
 from app.campaign_facts import recall_lines_for_context, record_fact_for_quest_flag
 from app.director.scene_package import build_scene_package
-from app.engine.chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS, FLAG_VAULT_BRIEFED_BANDITS_SPENT
+from app.engine.chapter_one_prep import (
+    FLAG_VAULT_BRIEFED_BANDITS,
+    FLAG_VAULT_BRIEFED_BANDITS_SPENT,
+    FLAG_WARDEN_BELL_WEAKNESS,
+    FLAG_WARDEN_WEAKNESS_SPENT,
+)
 from app.engine.service import GameEngine
 
 CORRIDOR = "The Sunken Corridor"
@@ -91,3 +96,25 @@ def test_brief_corridor_survives_reload_shape():
     assert "chorus" in " ".join(talk.events).casefold() or "wisdom" in " ".join(
         talk.events
     ).casefold()
+
+
+def test_echo_flaw_unlocks_corridor_chip_until_spent():
+    _, ready = _hero(**{FLAG_WARDEN_BELL_WEAKNESS: True})
+    pkg = build_scene_package(ready)
+    assert "corridor.press_vault_echo_flaw" in _ids(pkg)
+
+    _, spent = _hero(
+        **{
+            FLAG_WARDEN_BELL_WEAKNESS: True,
+            FLAG_WARDEN_WEAKNESS_SPENT: True,
+        }
+    )
+    assert "corridor.press_vault_echo_flaw" not in _ids(build_scene_package(spent))
+
+    _, freed_wins = _hero(
+        mc_freed_prisoner=True,
+        **{FLAG_WARDEN_BELL_WEAKNESS: True},
+    )
+    freed_ids = _ids(build_scene_package(freed_wins))
+    assert "corridor.follow_scribe_chalk" in freed_ids
+    assert "corridor.press_vault_echo_flaw" not in freed_ids

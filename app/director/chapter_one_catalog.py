@@ -9,6 +9,7 @@ from app.engine.chapter_one_prep import (
     FLAG_VAULT_BRIEFED_BANDITS,
     FLAG_VAULT_BRIEFED_BANDITS_SPENT,
     FLAG_WARDEN_BELL_WEAKNESS,
+    FLAG_WARDEN_WEAKNESS_SPENT,
     vault_approach_prep_facts,
     vault_pit_risk_summary,
 )
@@ -890,17 +891,20 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Chain scrapes pull you back toward the Vault before the Pit.",
                 )
             )
-        # Caldus Bell Chorus briefing still unspent — Mara points the tip back into the Vault.
+        # Prep tips still unspent — Mara points them back into the Vault (captive chips win).
+        _captive_travel = {
+            ix.get("interaction_id")
+            for ix in out
+            if ix.get("interaction_id")
+            in ("corridor.follow_scribe_chalk", "corridor.return_answering_chains")
+        }
         if (
             flags.get(FLAG_VAULT_BRIEFED_BANDITS)
             and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
             and flags.get("vault_unlocked")
             and not flags.get("chapter_one_complete")
             and not character.in_combat
-            and "corridor.follow_scribe_chalk"
-            not in {ix.get("interaction_id") for ix in out}
-            and "corridor.return_answering_chains"
-            not in {ix.get("interaction_id") for ix in out}
+            and not _captive_travel
         ):
             out.append(
                 interaction_to_dict(
@@ -921,6 +925,35 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "engine_intent", "intent_kind": "travel"},
                     outcomes_summary="Spend the easier first Bell Chorus Wisdom save before it goes cold.",
+                )
+            )
+        if (
+            flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+            and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT)
+            and flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+            and not _captive_travel
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.press_vault_echo_flaw",
+                    label="Press into the Vault while the Echo bell flaw holds",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            FLAG_WARDEN_BELL_WEAKNESS,
+                            "vault_unlocked",
+                        ],
+                        "quest_flags_absent": [
+                            FLAG_WARDEN_WEAKNESS_SPENT,
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Spend first-strike advantage from the Echo shard before it cools.",
                 )
             )
         out.append(_survey_ix(loc))
@@ -1218,7 +1251,12 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     facts.append(
                         "Mara heard you refused a wounded bandit — hard justice still trails toward Nib."
                     )
-            if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+            if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+                facts.append(
+                    "Mara can feel an Echo bell flaw still on you — press the Vault before that "
+                    "first-strike advantage cools."
+                )
+            elif flags.get(FLAG_WARDEN_BELL_WEAKNESS):
                 facts.append(
                     "Mara can feel a spent Echo tone on you — Vault bells already answered that shard before the Pit."
                 )
