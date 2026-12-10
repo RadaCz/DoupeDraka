@@ -124,6 +124,37 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "vault_scribe_chorus_tip",
+        CampaignFact(
+            fact_id="prep:vault:scribe_chalk_chorus",
+            kind="shared_evidence",
+            subject_id="hero",
+            predicate="studied_freed_scribe_chorus_chalk",
+            object_value="bell_chorus_rhythm",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Bell Warden's Pit",
+                "The Sunken Corridor",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "vault_scribe_chalk_unreadable",
+        CampaignFact(
+            fact_id="prep:vault:scribe_chalk_ruined",
+            kind="shared_evidence",
+            subject_id="hero",
+            predicate="lost_noisy_scribe_chorus_chalk",
+            object_value="bell_chorus_rhythm",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Sunken Corridor",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
         "caldus_warden_victory_reported",
         CampaignFact(
             fact_id="story:caldus:warden_victory_reported",
@@ -468,6 +499,12 @@ _RECALL_LINES: dict[str, str] = {
     "moral:vault:freed_chained_scribe": (
         "You freed the chained vault scribe — chalk arrows and Mara's corridor lantern still mark that mercy."
     ),
+    "prep:vault:scribe_chalk_chorus": (
+        "You studied the freed scribe's chalk — their Bell Chorus rhythm tip still steadies the pit."
+    ),
+    "prep:vault:scribe_chalk_ruined": (
+        "The noisy free ruined the scribe's chalk — their Bell Chorus tip is gone for this chapter."
+    ),
     "moral:vault:abandoned_chained_prisoner": (
         "You left the vault prisoner chained — answering chain scrapes still reach the Sunken Corridor."
     ),
@@ -659,6 +696,8 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         "bargain:nib:refuse_iou_hush",
         "moral:vault:freed_chained_scribe",
         "moral:vault:abandoned_chained_prisoner",
+        "prep:vault:scribe_chalk_chorus",
+        "prep:vault:scribe_chalk_ruined",
         "evidence:caldus:bandit_ledger_shared",
         "moral:caldus:respected_altar",
         "moral:caldus:stole_altar_offering",
@@ -703,6 +742,8 @@ def _fact_relevant_to_location(fact_row: dict[str, Any], location: str) -> bool:
         "evidence:caldus:bandit_ledger_shared",
         "moral:vault:freed_chained_scribe",
         "moral:vault:abandoned_chained_prisoner",
+        "prep:vault:scribe_chalk_chorus",
+        "prep:vault:scribe_chalk_ruined",
         "moral:caldus:respected_altar",
         "moral:caldus:stole_altar_offering",
     ):

@@ -10,6 +10,7 @@ from app.engine.chapter_one_prep import (
     FLAG_VAULT_BRIEFED_BANDITS_SPENT,
     FLAG_WARDEN_BELL_WEAKNESS,
     FLAG_WARDEN_WEAKNESS_SPENT,
+    scribe_chalk_study_eligible,
     vault_approach_prep_facts,
     vault_pit_risk_summary,
 )
@@ -545,6 +546,43 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "chapter_one_prep.try_echo_shard_vault"},
                     outcomes_summary=(
                         "Optional: consume the Echo shard for advantage on your first attack vs the Bell Warden."
+                    ),
+                )
+            )
+        if scribe_chalk_study_eligible(character):
+            noisy = bool(flags.get("mc_freed_prisoner_noisy"))
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.study_scribe_chalk",
+                    label=(
+                        "Study the smeared scribe chalk"
+                        if noisy
+                        else "Study the scribe's chalk notes"
+                    ),
+                    category="inspect",
+                    suggested_action_text=(
+                        "study the smeared scribe chalk"
+                        if noisy
+                        else "study the scribe's chalk notes"
+                    ),
+                    preconditions={
+                        "quest_flags_required": ["mc_freed_prisoner"],
+                        "quest_flags_absent": [
+                            "vault_scribe_chorus_tip",
+                            "vault_scribe_chalk_unreadable",
+                            "chapter_one_complete",
+                        ],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "chapter_one_prep.try_study_scribe_chalk",
+                    },
+                    requires_roll=noisy,
+                    outcomes_summary=(
+                        "Investigation DC 12: recover the smudged Bell Chorus tip (noisy free)."
+                        if noisy
+                        else "Learn the Bell Chorus rhythm the freed scribe chalked on the vault wall."
                     ),
                 )
             )
@@ -2287,12 +2325,20 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 }
             )
         elif flags.get("mc_freed_prisoner") and not flags.get("chapter_one_complete"):
+            if flags.get("vault_scribe_chorus_tip") or flags.get("vault_scribe_chalk_unreadable"):
+                chalk_state = (
+                    "studied"
+                    if flags.get("vault_scribe_chorus_tip")
+                    else "ruined"
+                )
+            else:
+                chalk_state = "smeared" if flags.get("mc_freed_prisoner_noisy") else "open"
             objects.append(
                 {
                     "object_id": "vault_scribe_chalk_trail",
                     "label": "Chalk trail toward the pit",
-                    "inspectable": True,
-                    "state": "open",
+                    "inspectable": chalk_state in ("open", "smeared"),
+                    "state": chalk_state,
                 }
             )
         elif flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from .chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS, FLAG_VAULT_BRIEFED_BANDITS_SPENT
+from .chapter_one_prep import chorus_prep_active, chorus_prep_sources, spend_chorus_prep
 from .encounters import monster_template_key
 from .saving_throws import SavingThrowRequest, format_saving_throw_lines
 
@@ -52,13 +52,22 @@ def maybe_bell_warden_phase_transition(
     ]
     flags = character.quest_flags
     chorus_dc = BELL_CHORUS_DC
-    caldus_prep = bool(
-        flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
-    )
-    if caldus_prep:
+    prep_active = chorus_prep_active(flags)
+    prep_sources = chorus_prep_sources(flags)
+    if prep_active:
         chorus_dc = BELL_CHORUS_DC - 2
 
-    if caldus_prep:
+    if prep_active and "caldus" in prep_sources and "scribe" in prep_sources:
+        events.append(
+            "Caldus's warning and the scribe's chalk ticks align — Wisdom save "
+            f"(DC {chorus_dc}) to keep your footing as the Bell Chorus hits."
+        )
+    elif prep_active and "scribe" in prep_sources:
+        events.append(
+            "The freed scribe's chalk ticks flash in your mind — Wisdom save "
+            f"(DC {chorus_dc}) to keep your footing as the Bell Chorus hits."
+        )
+    elif prep_active:
         events.append(
             "Caldus's warning rings in your ears: the Bell Chorus has a rhythm — Wisdom save "
             f"(DC {chorus_dc}) to keep your footing as the sound hits."
@@ -82,8 +91,14 @@ def maybe_bell_warden_phase_transition(
     from .conditions import apply_dazed_on_failed_save
 
     result = engine.resolve_saving_throw(character, request)
-    if caldus_prep:
-        flags[FLAG_VAULT_BRIEFED_BANDITS_SPENT] = True
+    spent = spend_chorus_prep(flags)
+    if "caldus" in spent and "scribe" in spent:
+        events.append(
+            "You steady yourself using Caldus's warning and the scribe's chalk rhythm together."
+        )
+    elif "scribe" in spent:
+        events.append("You steady yourself using the scribe's chalk rhythm.")
+    elif "caldus" in spent:
         events.append("You steady yourself using Caldus's warning about the chorus rhythm.")
     events.extend(
         format_saving_throw_lines(

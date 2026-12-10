@@ -132,15 +132,25 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
             )
 
     if flags.get("mc_freed_prisoner"):
-        if flags.get("mc_freed_prisoner_noisy"):
+        if flags.get("vault_scribe_chorus_tip") and not flags.get("vault_scribe_chorus_tip_spent"):
+            lines.append(
+                "He recognizes the Bell Chorus rhythm chalked by the scribe you freed — "
+                "that tip still softens the first Wisdom save in the pit (DC 11)."
+            )
+        elif flags.get("vault_scribe_chalk_unreadable"):
+            lines.append(
+                "He mourns that the noisy free ruined the scribe's chalk — "
+                "their Bell Chorus tip is gone; only quieter mercy would have left it readable."
+            )
+        elif flags.get("mc_freed_prisoner_noisy"):
             lines.append(
                 "When you mention wrenching the chained scribe free, he nods — mercy still, "
-                "but he warns the vault heard that yank, so the Warden keeps its first-strike reaction."
+                "but he warns the vault heard that yank. Study any chalk they left before the pit."
             )
         else:
             lines.append(
                 "When you mention freeing the chained scribe in the Vault, he smiles — "
-                "that mercy, he says, bought you a breath against the Warden's first strike."
+                "that mercy bought a quieter opening, and their chalk may still teach the Bell Chorus rhythm."
             )
     elif flags.get("mc_abandoned_prisoner"):
         lines.append(
@@ -212,17 +222,36 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
             "She caught Caldus's Bell Chorus tip on you — press into the Vault while that easier first "
             "Wisdom save still holds."
         )
+    elif (
+        flags.get("vault_scribe_chorus_tip")
+        and not flags.get("vault_scribe_chorus_tip_spent")
+        and not flags.get("chapter_one_complete")
+    ):
+        lines.append(
+            "She can feel the scribe's chalk rhythm on you — press the Pit while that easier first "
+            "Bell Chorus Wisdom save (DC 11) still holds."
+        )
     # Captive fate is independent of bandit goods rumor — do not elif across axes.
     if flags.get("mc_freed_prisoner") and not flags.get("chapter_one_complete"):
-        if flags.get("mc_freed_prisoner_noisy"):
+        if flags.get("vault_scribe_chorus_tip"):
+            lines.append(
+                "She saw the freed scribe's chalk marks — and she knows you already studied their "
+                "Bell Chorus tip before the Pit."
+            )
+        elif flags.get("vault_scribe_chalk_unreadable"):
+            lines.append(
+                "She saw chalk ruin where the noisy free smeared the scribe's notes — "
+                "that Chorus tip is lost."
+            )
+        elif flags.get("mc_freed_prisoner_noisy"):
             lines.append(
                 "She saw a freed vault scribe dash past with chalk on their sleeves — and she heard the "
-                "yank that freed them ring the vault. Follow the marks, but expect the Warden still reacts."
+                "yank that freed them ring the vault. Follow the marks and study them before the Pit."
             )
         else:
             lines.append(
                 "She saw a freed vault scribe dash past her lantern with chalk still on their sleeves — "
-                "follow those marks back toward the Vault if you mean to press the Warden."
+                "follow those marks and study the notes if you want their Bell Chorus tip."
             )
     elif flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
         lines.append(

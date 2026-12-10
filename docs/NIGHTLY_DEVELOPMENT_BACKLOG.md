@@ -6,11 +6,13 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** vault quiet/force free · noisy-free NPC/prep truth · folk_hero/soldier DC edges · **hermit river DC−2** (this tip).
+**Shipped tip line:** … · hermit river DC−2 · **scribe chalk → Chorus prep** (this tip; living NPC knowledge).
 
-1. Keep shipping: remaining deed→option hole (`acolyte_shrine_sanctuary_lore`), leave/return truth, mobile play quality.
+Owner audit priorities (interconnected): (1) living NPC knowledge→later options, (2) four-class identity across modes, (3) complete 9-location adventure. **Stop** thin background deed→DC edges as the mission.
+
+1. Next depth: class approaches that work in multiple situation types, or leave/return explore that changes options — not another one-flag dialogue.
 2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
-3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants unless they block a real path.
+3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants / background-feature DC micro-edges unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.
 
 External Railway SHA + Android/iOS WebView + human playtest + art plates 2–9 = **parallel release validation**, not the coding lead and not a halt.
