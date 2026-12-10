@@ -942,6 +942,8 @@ const cs: Record<string, string> = {
   'Confront Nib with the broken-moon token': 'Konfrontovat Niba žetonem zlomeného měsíce',
   'Study the toll carving on the wall': 'Prozkoumat rytinu mýta na stěně',
   "Ask Caldus about the Warden's tolls": 'Zeptat se Calda na mýto Strážce',
+  'Ask Caldus about the vault shrine tag': 'Zeptat se Calda na štítek z Komnaty',
+  'Follow the vault tag charge to Nib': 'Sledovat štítek z Komnaty k Nibovi',
   'Return to the Vault for unfinished prep': 'Vrátit se do Komnaty kvůli nedokončené přípravě',
   'Catch your breath with Second Wind': 'Chyť druhý dech (Second Wind)',
   'Heal yourself with Cure Wounds': 'Vyléč se kouzlem Léčení ran',

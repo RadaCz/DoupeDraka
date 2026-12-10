@@ -16,9 +16,28 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             ),
             re.compile(r"talk to caldus about the (?:shrine )?bell", re.I),
             re.compile(r"ask Caldus about the market brass rumor", re.I),
+            re.compile(r"ask Caldus about the vault(?: shrine)? tag", re.I),
+            re.compile(r"Ask Caldus about the vault shrine tag", re.I),
             re.compile(
                 r"(?:ask|sanction|zept).{0,24}caldus.{0,40}"
                 r"(?:brass|rumor|market|trh|klep|mosaz)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:ask|talk|speak|zept|promluv).{0,24}caldus.{0,40}"
+                r"(?:vault|komnat).{0,24}(?:tag|štít|stit|cedul)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "shrine.follow_vault_tag_to_market",
+        (
+            re.compile(r"Follow the vault tag charge to Nib", re.I),
+            re.compile(
+                r"(?:follow|take|bring|jdi|odnes).{0,40}"
+                r"(?:vault tag|tag charge|štít|stit).{0,40}"
+                r"(?:nib|market|trh)",
                 re.I,
             ),
         ),
@@ -59,10 +78,12 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.talk_caldus_vault",
         (
             re.compile(
-                r"(?:zept|promluv|mluv|ask|talk|speak).{0,24}caldus.{0,40}(?:vault|krypt|ech)",
+                r"(?:zept|promluv|mluv|ask|talk|speak).{0,24}caldus.{0,40}"
+                r"(?:vault of echoes|komnat(?:a|u)? ozv|krypt(?!.*tag))",
                 re.I,
             ),
-            re.compile(r"talk to caldus about the vault(?: of echoes)?", re.I),
+            re.compile(r"talk to caldus about the vault(?: of echoes)?(?!.*tag)", re.I),
+            re.compile(r"ask caldus about the vault of echoes", re.I),
         ),
     ),
     (

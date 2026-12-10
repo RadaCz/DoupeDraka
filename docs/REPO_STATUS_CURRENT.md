@@ -5,7 +5,7 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | Bandit survey bounty → Market confront + pit toll→Caldus coaching prior. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | Vault tag → Caldus accept + Market follow + bounty/toll prior. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` Ch1 coding tip merge. No further agent merge. |
 | **Last verified green** | `6721b43` — CI #648. Later tips pending exact-SHA CI (do not idle). |

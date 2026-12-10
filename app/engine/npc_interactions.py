@@ -140,9 +140,14 @@ def _caldus_vault_shrine_tag_line(flags: dict[str, bool]) -> str:
             "Caldus saw the vault shrine tag in your report — return the stolen brass now; "
             "the tag's charge will not wait."
         )
+    if flags.get("bell_quest_accepted"):
+        return (
+            "Caldus nods at the vault shrine tag you studied — the charge is accepted; "
+            "Nib at the Goblin Market still holds the trail to the stolen brass."
+        )
     return (
-        "Caldus nods at the vault shrine tag you studied — 'return what was stolen' still "
-        "binds this shrine; recover the brass or sanction the hunt here."
+        "Caldus nods at the vault shrine tag you studied — ask him about the vault tag "
+        "to accept 'return what was stolen' as the shrine charge."
     )
 
 

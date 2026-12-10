@@ -275,6 +275,12 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 bell_summary = (
                     "Accept the bell recovery — Nib's unsanctioned gossip heat cools with Caldus's trust."
                 )
+            elif flags.get("disc_clue_vault_of_echoes"):
+                bell_label = "Ask Caldus about the vault shrine tag"
+                bell_action = "ask Caldus about the vault tag"
+                bell_summary = (
+                    "Accept the recovery — the vault tag's 'return what was stolen' becomes the shrine charge."
+                )
             else:
                 bell_label = "Talk to Caldus about the shrine bell"
                 bell_action = "talk to Caldus about the shrine bell"
@@ -291,6 +297,39 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "quest_step", "quest_step": "accept_caldus"},
                     outcomes_summary=bell_summary,
+                )
+            )
+        elif (
+            flags.get("bell_quest_accepted")
+            and flags.get("disc_clue_vault_of_echoes")
+            and not flags.get("bell_acquired")
+            and not flags.get("bell_found")
+            and not flags.get("bell_quest_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.follow_vault_tag_to_market",
+                    label="Follow the vault tag charge to Nib",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "bell_quest_accepted",
+                            "disc_clue_vault_of_echoes",
+                        ],
+                        "quest_flags_absent": [
+                            "bell_acquired",
+                            "bell_found",
+                            "bell_quest_complete",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The vault tag charge is accepted — ask Nib about the shrine bell at the Market."
+                    ),
                 )
             )
         if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
@@ -3027,9 +3066,14 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Caldus awaits the stolen brass you carry — the vault shrine tag already charged return."
                 )
+            elif flags.get("bell_quest_accepted"):
+                facts.append(
+                    "The vault tag charge is accepted — follow it to Nib at the Goblin Market for the stolen bell."
+                )
             else:
                 facts.append(
-                    "Caldus heard you studied the vault shrine tag — return what was stolen still binds him."
+                    "Caldus heard you studied the vault shrine tag — ask him about it to accept "
+                    "'return what was stolen' as the shrine charge."
                 )
         if (
             flags.get("crypt_relic_claimed")
