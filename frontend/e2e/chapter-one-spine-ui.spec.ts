@@ -54,6 +54,9 @@ test.setTimeout(420_000);
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'chapter-one-spine');
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
+/** Substrings unique to `bell_warden_defeat_echo_lines` (not captive prep / Caldus hints). */
+const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
+  /pit falls silent|quiet mercy in the Vault denied|before you broke it at last|before you struck it down|final blow silences the bells|never walked free — guilt|only your steel ended the Warden|Vault bells answered your Echo shard|spent insight edged the strike/i;
 
 function mayWritePrScreenshots(): boolean {
   return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
@@ -195,10 +198,7 @@ test('Chapter One spine: crypt, captive, Bell Warden, Caldus echo', async ({
   await shot(page, 'warden-down');
 
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  await expect(journal).toContainText(
-    /quiet mercy|denied the Warden's first reaction|first reaction|tichou milost/i,
-    { timeout: 20_000 },
-  );
+  await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
 
   // --- Player: tell Caldus; ending text must reflect the same-session captive choice. ---
   await mapTravelHandlingCombat(page, request, token, characterId!, /Shrine of the Forgotten|Svatyn/i);
