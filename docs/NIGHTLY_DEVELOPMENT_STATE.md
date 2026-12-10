@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Visual suite trim (Play / Continue / chips only) on top of bounded CI recovery tip. Sanctuary unstaged. |
+| **Branch tip** | Bounded CI recovery tip + visual trim + short-viewport Scene Context scroll cap (`526221f`). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — this recovery awaits exact-SHA green. |
-| **Local CPE evidence** | Focused App.test + crypt/bandit/l10n/NPC/playtest pytest green locally. Full tip CI pending after push. WebView not claimed. |
-| **Next product work** | No new gameplay until this recovery tip is exact-SHA green; then reassess largest begin→end blocker. |
+| **Last verified green** | Tip `6721b43` — CI #648 success. Recovery lineage CI pending exact-SHA green (2 repairs spent). |
+| **Local CPE evidence** | Focused pytest + App.test + full responsive E2E green locally on recovery fixes. WebView not claimed. |
+| **Next product work** | Await exact-SHA green on tip; no new gameplay feature until recovery accepted. Then reassess largest begin→end blocker. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
