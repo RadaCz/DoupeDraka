@@ -133,15 +133,36 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "vault.free_prisoner",
         (
-            re.compile(r"(?:free|osvobo[dď]|release).{0,24}(?:prisoner|v[eě]zn)", re.I),
+            re.compile(
+                # \bpust avoids matching inside Czech opustím (abandon).
+                r"(?:free|osvobo[dď]|release|\bpust(?:ím|im|it)?).{0,32}"
+                r"(?:prisoner|captive|v[eě]zn|zajate?c\w*|scribe|písa[rř]\w*|pisar\w*)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:break|rozbij|cut|přeříz|preriz|přesek|presek).{0,24}"
+                r"(?:chain|řetěz|retez)",
+                re.I,
+            ),
             re.compile(r"free the prisoner", re.I),
+            re.compile(r"osvobodím zajatce", re.I),
+            re.compile(r"cut the prisoner's chains", re.I),
+            re.compile(r"přeříznu řetězy zajatci", re.I),
         ),
     ),
     (
         "vault.abandon_prisoner",
         (
-            re.compile(r"(?:leave|nech|ignore).{0,24}(?:prisoner|v[eě]zn|them)", re.I),
+            re.compile(
+                r"(?:leave|abandon|nech|ignore|ignoruj|opust(?:ím|im|it)?).{0,32}"
+                r"(?:prisoner|captive|v[eě]zn|zajate?c\w*|them|scribe|písa[rř]\w*|pisar\w*)",
+                re.I,
+            ),
             re.compile(r"leave them", re.I),
+            re.compile(r"abandon the chained scribe", re.I),
+            re.compile(r"opustím zajatce", re.I),
+            re.compile(r"ignoruji zajatce", re.I),
+            re.compile(r"nechám písaře v řetězech", re.I),
         ),
     ),
     (

@@ -31,10 +31,19 @@ def _hero_at_vault(**flags: bool) -> tuple[GameEngine, CharacterState]:
     [
         ("Osvobodím vězně z řetězů.", "free"),
         ("Rozbiju řetězy a osvobodím zajatce.", "free"),
+        ("Osvobodím zajatce", "free"),
+        ("Přeříznu řetězy zajatci", "free"),
+        ("Pustím zajatého písaře", "free"),
         ("I'll free the prisoner.", "free"),
         ("Break the chains and release the captive.", "free"),
+        ("Cut the prisoner's chains.", "free"),
+        ("Release the chained scribe.", "free"),
         ("Nechám vězně a jdu dál.", "abandon"),
+        ("Opustím zajatce", "abandon"),
+        ("Ignoruji zajatce", "abandon"),
+        ("Nechám písaře v řetězech", "abandon"),
         ("Leave them and move on.", "abandon"),
+        ("Abandon the chained scribe.", "abandon"),
         ("Ignore the captive.", "abandon"),
         ("leave", "confirm_depart"),
         ("walk", "confirm_depart"),
@@ -79,6 +88,33 @@ def test_lite_maps_free_and_abandon_after_hazard():
     leave = lite_interpret("Leave them and move on.", pkg, language="en")
     assert leave is not None
     assert leave.interaction_id == "vault.abandon_prisoner"
+
+
+@pytest.mark.parametrize(
+    "phrase,language,interaction_id",
+    [
+        ("Cut the prisoner's chains.", "en", "vault.free_prisoner"),
+        ("Release the chained scribe.", "en", "vault.free_prisoner"),
+        ("Abandon the chained scribe.", "en", "vault.abandon_prisoner"),
+        ("Osvobodím zajatce", "cs", "vault.free_prisoner"),
+        ("Přeříznu řetězy zajatci", "cs", "vault.free_prisoner"),
+        ("Pustím zajatého písaře", "cs", "vault.free_prisoner"),
+        ("Opustím zajatce", "cs", "vault.abandon_prisoner"),
+        ("Ignoruji zajatce", "cs", "vault.abandon_prisoner"),
+        ("Nechám písaře v řetězech", "cs", "vault.abandon_prisoner"),
+    ],
+)
+def test_natural_zajatec_scribe_binds_after_hazard(phrase, language, interaction_id):
+    """CS zajatec/písař and EN cut-chains/scribe must bind captive chips, not narrate."""
+    _, hero = _hero_at_vault(vault_falling_stones_triggered=True)
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
 
 
 def test_lite_maps_echo_shard_when_held():

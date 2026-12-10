@@ -17,19 +17,25 @@ _FREE = "vault.free_prisoner"
 _ABANDON = "vault.abandon_prisoner"
 _ECHO = "vault.echo_shard_weakness"
 
+# CS players say zajatec/písař; EN often "cut chains" / "chained scribe".
+_CAPTIVE = (
+    r"(?:prisoner|captive|v[eě]ze[nň]|zajate?c\w*|scribe|písa[rř]\w*|pisar\w*)"
+)
 _FREE_RE = re.compile(
-    r"(?:free|release|rescue|osvobo[dď]|rozbij|open|otevř|otevr).{0,40}"
-    r"(?:prisoner|captive|v[eě]ze[nň]|řetěz|retez|chains)|"
-    r"(?:break|rozbij).{0,24}(?:chain|řetěz|retez)|"
-    r"(?:help|pomoz).{0,24}(?:prisoner|captive|v[eě]zn)",
+    # \bpust avoids matching inside Czech opustím (abandon).
+    rf"(?:free|release|rescue|osvobo[dď]|\bpust(?:ím|im|it)?|open|otevř|otevr).{{0,40}}"
+    rf"(?:{_CAPTIVE}|řetěz|retez|chains)|"
+    r"(?:break|rozbij|cut|přeříz|preriz|přesek|presek).{0,24}(?:chain|řetěz|retez)|"
+    rf"(?:help|pomoz).{{0,24}}(?:prisoner|captive|v[eě]zn|zajate)",
     re.I,
 )
 
 _ABANDON_RE = re.compile(
-    r"(?:leave|abandon|ignore|walk (?:away|on)|nech(?:ám|am)?|"
-    r"odejdi|jdi dál|jdi dal|move on).{0,40}"
-    r"(?:prisoner|captive|them|him|her|v[eě]zn|je)|"
-    r"(?:leave them|nech(?:ám|am)? (?:ho|ji|je)|ignore the captive)",
+    rf"(?:leave|abandon|ignore|ignoruj|walk (?:away|on)|nech(?:ám|am)?|"
+    rf"odejdi|jdi dál|jdi dal|move on|opust(?:ím|im|it)?).{{0,40}}"
+    rf"(?:{_CAPTIVE}|them|him|her|v[eě]zn|je)|"
+    r"(?:leave them|nech(?:ám|am)? (?:ho|ji|je)|ignore the captive)|"
+    rf"(?:nech(?:ám|am)?).{{0,32}}(?:řetěz|retez|chain)",
     re.I,
 )
 
