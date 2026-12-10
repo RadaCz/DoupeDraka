@@ -244,6 +244,39 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "mc_freed_prisoner",
+        CampaignFact(
+            fact_id="moral:vault:freed_chained_scribe",
+            kind="moral_choice",
+            subject_id="hero",
+            predicate="hero_freed_vault_scribe",
+            object_value="chained_scribe",
+            # Free text sends the scribe into the corridor — Mara mid-chapter must see them.
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Sunken Corridor",
+                "The Bell Warden's Pit",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "mc_abandoned_prisoner",
+        CampaignFact(
+            fact_id="moral:vault:abandoned_chained_prisoner",
+            kind="moral_choice",
+            subject_id="hero",
+            predicate="hero_abandoned_vault_prisoner",
+            object_value="chained_prisoner",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Sunken Corridor",
+                "The Bell Warden's Pit",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
         "nib_ledger_bargain_gold",
         CampaignFact(
             fact_id="bargain:nib:ledger_gold_buyout",
@@ -415,6 +448,12 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
+    "moral:vault:freed_chained_scribe": (
+        "You freed the chained vault scribe — chalk arrows and Mara's corridor lantern still mark that mercy."
+    ),
+    "moral:vault:abandoned_chained_prisoner": (
+        "You left the vault prisoner chained — answering chain scrapes still reach the Sunken Corridor."
     ),
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
@@ -602,6 +641,8 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         "moral:bandit_camp:refused_wounded_bandit",
         "bargain:nib:runner_packing_slip_pressed",
         "bargain:nib:refuse_iou_hush",
+        "moral:vault:freed_chained_scribe",
+        "moral:vault:abandoned_chained_prisoner",
     ) and npc_id in (
         "nib",
         "caldus",

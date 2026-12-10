@@ -846,6 +846,49 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         outcomes_summary="Follow Mara's warning downstream to the broken ferry.",
                     )
                 )
+        # Captive fate changes corridor options: chalk trail vs answering chains back to the Vault.
+        if (
+            flags.get("mc_freed_prisoner")
+            and flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.follow_scribe_chalk",
+                    label="Follow the scribe's chalk trail toward the Vault",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_freed_prisoner", "vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="The freed scribe's chalk marks lead back toward the Vault and the Pit.",
+                )
+            )
+        elif (
+            flags.get("mc_abandoned_prisoner")
+            and flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_answering_chains",
+                    label="Return toward the answering vault chains",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_abandoned_prisoner", "vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Chain scrapes pull you back toward the Vault before the Pit.",
+                )
+            )
         out.append(_survey_ix(loc))
 
     elif loc == RIVER:
@@ -1104,6 +1147,35 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 )
         else:
             facts.append("Mara keeps a lantern moving along the flooded stones.")
+            # Mid-chapter moral memory — same axes as coda, before chapter_one_complete.
+            if flags.get("mc_freed_prisoner"):
+                facts.append(
+                    "Mara saw a freed vault scribe dash past with chalk on their sleeves — "
+                    "marks still lead back toward the Vault."
+                )
+            elif flags.get("mc_abandoned_prisoner"):
+                facts.append(
+                    "Mara hears answering chain scrapes from the Vault when bells stir — "
+                    "the prisoner you left still listens."
+                )
+            if flags.get("mc_helped_bandit"):
+                if flags.get("mc_bandit_slip_pressed"):
+                    facts.append(
+                        "Mara heard camp mercy and the green-hand slip pressed on Nib — both still echo here."
+                    )
+                else:
+                    facts.append(
+                        "Mara heard you spared a wounded bandit — mercy that still cools the market."
+                    )
+            elif flags.get("mc_refused_bandit"):
+                if flags.get("mc_bandit_refuse_iou_collected"):
+                    facts.append(
+                        "Mara heard Nib paid hush gold for the bloodstained IOU after hard justice at camp."
+                    )
+                else:
+                    facts.append(
+                        "Mara heard you refused a wounded bandit — hard justice still trails toward Nib."
+                    )
             if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
                 facts.append(
                     "Mara can feel a spent Echo tone on you — Vault bells already answered that shard before the Pit."
@@ -1541,6 +1613,25 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 "state": "secured" if river_crossing_complete(flags) else "broken",
             }
         )
+    elif loc == CORRIDOR and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
+        if flags.get("mc_freed_prisoner"):
+            objects.append(
+                {
+                    "object_id": "corridor_scribe_chalk_marks",
+                    "label": "Chalk marks toward the Vault",
+                    "inspectable": True,
+                    "state": "open",
+                }
+            )
+        elif flags.get("mc_abandoned_prisoner"):
+            objects.append(
+                {
+                    "object_id": "corridor_answering_chain_echo",
+                    "label": "Answering chain scrapes from the Vault",
+                    "inspectable": True,
+                    "state": "ominous",
+                }
+            )
     elif loc == VAULT:
         choice = get_moral_choice_for_location(VAULT)
         if (

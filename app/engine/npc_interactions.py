@@ -190,11 +190,41 @@ def _caldus_warden_report_talk(action: str) -> bool:
 
 
 def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
+    """Mid-chapter Mara echoes — same moral axes as coda, before chapter_one_complete."""
     lines: list[str] = []
     if flags.get("bandit_shrine_evidence"):
         lines.append("She adds that bandits have been hauling fenced shrine goods through these tunnels.")
     if flags.get("cellar_panel_opened"):
         lines.append("She notes the old cellar passage is open again — the scratches by the panel were not rumor.")
+    # Captive fate is independent of bandit goods rumor — do not elif across axes.
+    if flags.get("mc_freed_prisoner") and not flags.get("chapter_one_complete"):
+        lines.append(
+            "She saw a freed vault scribe dash past her lantern with chalk still on their sleeves — "
+            "follow those marks back toward the Vault if you mean to press the Warden."
+        )
+    elif flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
+        lines.append(
+            "She hears answering chain scrapes from the Vault when the bells stir — "
+            "the prisoner you left still listens; return before the Pit if guilt will not wait."
+        )
+    if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
+        if flags.get("mc_bandit_slip_pressed"):
+            lines.append(
+                "She heard camp mercy and the green-hand slip pressed on Nib — both still cool the market."
+            )
+        else:
+            lines.append(
+                "She heard you spared a wounded bandit at the camp — mercy that still cools Nib's stall."
+            )
+    elif flags.get("mc_refused_bandit") and not flags.get("chapter_one_complete"):
+        if flags.get("mc_bandit_refuse_iou_collected"):
+            lines.append(
+                "She heard Nib paid hush gold for a bloodstained IOU after you refused the wounded runner."
+            )
+        else:
+            lines.append(
+                "She heard you refused a wounded bandit — hard justice that still trails toward the market."
+            )
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get("chapter_one_complete"):
         lines.append(
             "She can feel a spent Echo tone on you — Vault bells already answered that shard; "
@@ -791,13 +821,16 @@ def resolve_npc_talk(
         from app.campaign_facts import record_fact_for_quest_flag
 
         record_fact_for_quest_flag(character, "mara_warned")
+        first_lines = [
+            "Mara lowers her voice: something tracks the flooded corridor. "
+            "Follow the current into the Underground River if you mean to see what dragged the ferry chain.",
+            "New discovery: Danger follows the waterway.",
+        ]
+        # If the player already made vault/camp choices before first Mara talk, still echo them.
+        first_lines.extend(_mara_followup_lines(flags))
         return TurnResult(
             action,
-            [
-                "Mara lowers her voice: something tracks the flooded corridor. "
-                "Follow the current into the Underground River if you mean to see what dragged the ferry chain.",
-                "New discovery: Danger follows the waterway.",
-            ],
+            first_lines,
             True,
             costs_adventure_mana=False,
         )
