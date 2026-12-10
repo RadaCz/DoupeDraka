@@ -4,10 +4,10 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Owner rescue mandate: **P1 natural L3 proven** (no survey grind; Warden gate intact). **P2 class identity:** Mage Hand cellar panel (this tip) + prior camp steel / History study / combat finishes.
+Owner rescue mandate: **P1 natural L3 proven**. **P2 Mage Hand panel** `a31b542`. **P3 Crypt return continuity** (this tip).
 
 1. **Exact-SHA CI** for this tip — repair if red (max 2).
-2. **Priority 3** — connected 9-location experience holes only if player-visible.
+2. Reassess remaining connected-experience holes only if player-visible.
 3. **External gates** — Railway SHA + Android/iOS WebView + human playtest; art plates 2–9 owner.
 4. **STOP** OI synonym / Bandit talk polish / cosmetic chips unless they block a real path.
 

@@ -640,6 +640,7 @@ const cs: Record<string, string> = {
   broken: 'přetržený',
   chained: 'spoutaný',
   claimed: 'vyzvednutý',
+  warded: 'ochráněný',
   hostile: 'nepřátelský',
   fresh: 'čerstvé',
   lit: 'hořící',
@@ -679,6 +680,18 @@ const cs: Record<string, string> = {
     'Zřícené márnice a popraskané lebky drží ticho. Křivda pohřebního rituálu působí uzavřeně — teď odpovídá jen prach.',
   'Collapsed biers lean toward the vault route. Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
     'Zřícené márnice se naklánějí k cestě do komnaty. Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
+  'Collapsed biers frame an empty niche. The echo shard already rides in your pack — only dust answers from the cracked sarcophagus.':
+    'Zřícené márnice rámují prázdný výklenek. Úlomek ozvěny už máš v batohu — z popraskaného sarkofágu odpovídá jen prach.',
+  'The cracked sarcophagus stands open on a humming niche. An echo shard glows behind brittle wards — study them before you take it.':
+    'Popraskaný sarkofág stojí otevřený nad hučícím výklenkem. Úlomek ozvěny září za křehkými ochranami — nejdřív je prostuduj, než ho vezmeš.',
+  'The cracked sarcophagus stands open on a humming niche. Wards already lashed once — a shadow rose here, and the echo shard still waits behind brittle magic.':
+    'Popraskaný sarkofág stojí otevřený nad hučícím výklenkem. Ochrany už jednou šlehly — tady vstal stín a úlomek ozvěny stále čeká za křehkou magií.',
+  'The cracked sarcophagus niche is empty — the echo shard is already in your pack.':
+    'Výklenek popraskaného sarkofágu je prázdný — úlomek ozvěny už máš v batohu.',
+  'An echo shard glows behind brittle wards in the open sarcophagus — study them before taking it.':
+    'Úlomek ozvěny září za křehkými ochranami v otevřeném sarkofágu — nejdřív je prostuduj, než ho vezmeš.',
+  'Wards on the open niche already lashed once and raised a shadow — the echo shard still waits.':
+    'Ochrany na otevřeném výklenku už jednou šlehly a vyvolaly stín — úlomek ozvěny stále čeká.',
   'Black water still tugs at your boots, but the current no longer pulls toward an unanswered shrine theft.':
     'Černá voda ti stále tahá za boty, ale proud už netáhne k nezodpovězené krádeži zvonu.',
   'The underground current slides past mossy stone — the shrine bell\'s trail has already left this waterway behind.':

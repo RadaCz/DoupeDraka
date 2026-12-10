@@ -21,6 +21,7 @@ const STATE_LABELS: Record<string, string> = {
   broken: 'broken',
   chained: 'chained',
   claimed: 'claimed',
+  warded: 'warded',
   hostile: 'hostile',
   fresh: 'fresh',
   lit: 'lit',

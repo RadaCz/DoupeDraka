@@ -205,6 +205,21 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "Collapsed biers and cracked skulls keep their quiet. The burial rite's wrongness "
                 "feels finished — only dust answers now."
             )
+        if flags.get("crypt_relic_claimed"):
+            return (
+                "Collapsed biers frame an empty niche. The echo shard already rides in your pack — "
+                "only dust answers from the cracked sarcophagus."
+            )
+        if flags.get("crypt_sarcophagus_inspected"):
+            if flags.get("crypt_echo_shadow_spawned"):
+                return (
+                    "The cracked sarcophagus stands open on a humming niche. Wards already lashed once — "
+                    "a shadow rose here, and the echo shard still waits behind brittle magic."
+                )
+            return (
+                "The cracked sarcophagus stands open on a humming niche. An echo shard glows behind "
+                "brittle wards — study them before you take it."
+            )
         if flags.get("vault_unlocked"):
             return (
                 "Collapsed biers lean toward the vault route. Cold draft from the unlocked "

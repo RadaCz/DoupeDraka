@@ -2077,6 +2077,20 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "You are strong enough — the Bell Warden's Pit waits through the sealed descent."
             )
+    elif character.location == CRYPT:
+        if flags.get("crypt_relic_claimed"):
+            facts.append(
+                "The cracked sarcophagus niche is empty — the echo shard is already in your pack."
+            )
+        elif flags.get("crypt_sarcophagus_inspected"):
+            if flags.get("crypt_echo_shadow_spawned"):
+                facts.append(
+                    "Wards on the open niche already lashed once and raised a shadow — the echo shard still waits."
+                )
+            else:
+                facts.append(
+                    "An echo shard glows behind brittle wards in the open sarcophagus — study them before taking it."
+                )
     from app.engine.combat_continuity import post_combat_description_fact
 
     post_combat = post_combat_description_fact(character)
@@ -2171,12 +2185,18 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             or flags.get("crypt_sarcophagus_inspected")
         ):
             return objects
+        if flags.get("crypt_relic_claimed"):
+            sarcophagus_state = "claimed"
+        elif flags.get("crypt_sarcophagus_inspected"):
+            sarcophagus_state = "warded"
+        else:
+            sarcophagus_state = "sealed"
         objects.append(
             {
                 "object_id": "crypt_sarcophagus",
                 "label": "Cracked sarcophagus",
                 "inspectable": not flags.get("crypt_relic_claimed"),
-                "state": "claimed" if flags.get("crypt_relic_claimed") else "sealed",
+                "state": sarcophagus_state,
             }
         )
     elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
