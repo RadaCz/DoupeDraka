@@ -26,11 +26,30 @@ Extended operator contract (post-commit / post-CI continuation, ask-only list): 
 
 ## AUTONOMIE (mandatory — parent + workers)
 
-- Work continuously from [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) queue (**Produktová fronta**, acceptance layers) without stopping for confirmation on already-queued or owner-approved steps.
-- Do **not** re-verify CI when the owner declares green; proceed to the next queue item (owner override on ci-as-truth for that session until STATE is updated).
-- Do **not** ask permission between vertical slices on the active **fronta** item.
-- **Ask** only before destructive ops: delete data, force push, hard reset, mass file delete, weakening tests, production secrets.
-- Parent coordinators invoking **Task** must pass this autonomy expectation to `nightly-game-dev` prompts (and equivalent implementation workers on the same fronta).
+### Queue auto-advance (execution — no idle)
+
+- On **slice or queue-item completion** (that item’s commit pushed, or explicit handoff when the slice has no commit): immediately take the **next actionable** row from [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) — **Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued — **without** an owner ping and **without** waiting for CI **success** on the prior push.
+- Work continuously on already-queued or owner-approved steps; do **not** ask permission between vertical slices on the active **fronta** item or when advancing to the next STATE row.
+- Do **not** stop after **commit + push** because CI is **pending**, **in progress**, or **red** on that SHA; Actions on the prior SHA may run in the background while you **start** the next queued slice.
+- Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** for that session until STATE is updated).
+
+### Stability gate vs queue progression
+
+- **Queue progression** (select next item, read STATE/GDD, diagnose, `ci-fix-only` / harness / STATE repair commits) does **not** require green CI on a **previous** slice’s push and does **not** mean idling until Actions succeeds.
+- Before **any product/engine file edit** while CI is **red** on `origin/agent/nightly-development` tip: [`.cursor/rules/stability-gate.mdc`](stability-gate.mdc) — `python tools/agent_gates.py stability-gate --working-tree`. **Exit non-zero → HALT** new product edits; only `ci-fix-only` / harness / STATE paths until exact-SHA green (or documented owner override in chat).
+- If **your** push made tip red: [`.cursor/rules/regression-response.mdc`](regression-response.mdc) on that failure class (**max two** fix-forward commits) **without asking**; regression repair **is** queue work — start it without waiting for green on the breaking push. Unrelated **new** product/feature edits on a red tip remain blocked by stability gate until repair or green tip.
+
+**Ask** only before destructive ops: delete data, force push, hard reset, mass file delete, weakening tests, production secrets; or when the **queue is empty** with no standing owner directive.
+
+### Task worker prompts (parent coordinator)
+
+When invoking `nightly-game-dev` (or other implementation workers on the live fronta), include in the **Task** prompt:
+
+- Finish the active STATE row → **commit + push** → **immediately begin** the next actionable queue item (no pause for owner, **no wait for prior CI green**).
+- Honor stability gate before product/engine **edits** on a red origin tip; interleave `ci-fix-only` / harness repair per regression-response without stalling queue **execution**.
+- Do not re-ask for slices already **QUEUED**, **ACTIVE**, or owner-approved in STATE / chat.
+
+Parent coordinators **must** pass this autonomy expectation — do not re-ask for slices already queued or owner-approved.
 
 Canonical mirror: `AGENTS.md` § Operating contract — **AUTONOMIE**.
 

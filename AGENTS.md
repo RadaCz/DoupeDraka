@@ -18,12 +18,14 @@ Every coding worker (local, Cursor Cloud, `nightly-game-dev`, other subagents) m
 
 **Execution contract (mandatory):**
 
-- **Do not pause for the owner** when CI is **pending** or **red** on work you already committed and pushed — keep executing the **STATE** queue (`Produktová fronta`, acceptance layers) for items that are **QUEUED**, **ACTIVE**, or owner-approved.
-- After **commit + push**, take the **next actionable** queue item; do **not** stop merely because Actions is still running on the new tip.
-- On CI **failure** on your tip: diagnose and **fix forward** per regression response (**max two** fix-forward commits per failure class) **without asking**.
+- On **slice or queue-item completion** (commit pushed for that item, or explicit handoff when there is no commit): immediately take the **next actionable** row from STATE — **Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued — **without** an owner ping and **without** waiting for CI **success** on the prior push.
+- **Do not pause for the owner** and **do not idle** when CI is **pending**, **in progress**, or **red** on a push you already made — keep **executing** the STATE queue for items that are **QUEUED**, **ACTIVE**, or owner-approved.
+- After **commit + push** of the current item, **begin** the next queued slice; queue progression does **not** wait for Actions to finish or turn green on the previous SHA (prior runs may continue in the background).
+- On CI **failure** on your tip: diagnose and **fix forward** per regression response (**max two** fix-forward commits per failure class) **without asking**; that repair slice is queue work and does not require waiting for green before you **start** it.
+- Before **product/engine file edits** while origin tip CI is **red**: stability gate (Operating contract #15) still **HALT**s unrelated new product work — only `ci-fix-only` / harness / STATE repair paths until exact-SHA green (or documented owner override). Auto-advance applies to **execution** (next item, diagnosis, allowed repair commits), not bypassing stability gate for new feature edits on a red tip.
 - **Ask only** before destructive ops (delete data, force push, hard reset, mass file delete, weakening tests, production secrets) or when the **queue is empty** with no standing owner directive and no clear next slice in STATE.
 
-This complements Operating contract § **AUTONOMIE** and skill #6; it does **not** waive stability gate, clean-commit, cost-push, verification-before-claim, or ci-as-truth (owner green override still applies when documented).
+This complements Operating contract § **AUTONOMIE** and skill #6; it does **not** waive stability gate, clean-commit, cost-push, verification-before-claim, or ci-as-truth (owner green override still applies to **claims** when documented).
 
 ## Subagent models
 
@@ -116,13 +118,16 @@ Living queue: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STA
 
 ### AUTONOMIE (mandatory — parent + workers)
 
-Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extended continuous execution) + [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) § **AUTONOMIE** (Task worker prompts). Complements skill #6; does not replace hard gates (stability, verification-before-claim, ci-as-truth) except the documented owner green override.
+Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extended continuous execution) + [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) § **AUTONOMIE** (Task worker prompts). Complements skill #6; does not replace hard gates (stability, verification-before-claim, ci-as-truth) except the documented owner green override on **claims**.
 
-- Work continuously from STATE queue (**Produktová fronta**, acceptance layers) without stopping for confirmation on already-queued or owner-approved steps.
-- Do **not** re-verify CI when the owner declares green; proceed to the next queue item (owner override on ci-as-truth for that session until STATE is updated).
-- Do **not** ask permission between vertical slices on the active **fronta** item.
-- **Ask** only before destructive ops: delete data, force push, hard reset, mass file delete, weakening tests, production secrets.
-- Parent coordinators invoking **Task** must pass this autonomy expectation to `nightly-game-dev` prompts.
+- On **slice or queue-item completion**: immediately take the **next actionable** STATE row (**Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued) without owner confirmation and **without** waiting for CI green on the prior push.
+- Work continuously on already-queued or owner-approved steps; do **not** ask permission between vertical slices on the active **fronta** item or when advancing to the next STATE row.
+- Do **not** stop after **commit + push** because CI is **pending** or **red** on that SHA; **begin** the next queued slice while prior Actions may still run.
+- **Queue progression** (next item, read/plan, `ci-fix-only` / harness / STATE repair) does not require green CI on a previous slice’s push. **Product/engine edits** on a red origin tip still require stability gate (#15) — repair/regression work is allowed queue execution on red tip.
+- If **your** push made tip red: regression response (**max two** fix-forward per failure class) without asking; then continue the queue. Do **not** idle waiting for green before **starting** the repair slice or the next queued item when gate allows the edit class.
+- Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** until STATE is updated).
+- Parent coordinators invoking **Task** must pass the § **Task worker prompts** block in `subagent-model.mdc` to `nightly-game-dev` prompts.
+- **Ask** only before destructive ops: delete data, force push, hard reset, mass file delete, weakening tests, production secrets; or when the **queue is empty** with no standing owner directive.
 
 ### 7. Context preservation (session handoff)
 
