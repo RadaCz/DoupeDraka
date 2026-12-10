@@ -62,7 +62,7 @@ When ending a run, update the snapshot table above and append a dated block per 
 | **7** | **DONE** | **CI truth — full workflow green on tip** | CI **#730** success on `84a502af5cd32e69d6201f7b0f06828c034e13dd` — all jobs green including `e2e (regression)` phase 50 `telegram-webview-resume`. |
 | **8** | **DONE** | CI speedup (wall-clock) | CI **#735** on `ae6ca01`: matrix critical path **~405 s** (bottleneck `e2e (critical journeys)`); vs #730 **1022 s** / #721 **305 s** (§ below). |
 | **9** | **DONE** | Structural CI — Mini App API on live server | CI **#735** `backend-postgres` with `DOUPE_LIVE_HTTP=1` + `tests/test_live_http_mini_app.py`. |
-| **10** | QUEUED | Structural CI — expanded Postgres pytest | `backend-postgres` runs **`pytest -q -m "not slow"`** (≥90% fast suite) after `alembic upgrade head`, not only three modules; green run # on tip. |
+| **10** | **IN PROGRESS** | Structural CI — expanded Postgres pytest | `backend-postgres` → **`pytest -q -m "not slow"`** (pushed; CI run # pending on tip). |
 | **11** | QUEUED | Structural CI — live HTTP integration | Required job: **uvicorn** + **httpx** critical paths (auth, create, action + SSE until `event: complete`); green run #; SSE only (no WebSocket). |
 | **12** | QUEUED | Structural CI — billing on Postgres (37.4) | Owner-approved settlement + `v006` on branch: `test_sprint37_4_billing_settlement` (or successor) in PG job every push; tier/billing contracts green on Postgres. |
 | **13** | QUEUED | Structural CI — security & abuse hygiene | Beyond `secret_scan.py`: dependency audit (allowlist) + live-HTTP rate-limit / Telegram init-data abuse tests; green on tip. |

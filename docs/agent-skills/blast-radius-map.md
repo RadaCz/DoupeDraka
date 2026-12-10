@@ -7,7 +7,7 @@
 | Job | Typical trigger paths |
 |-----|------------------------|
 | `backend` | `app/**`, `tests/test_*.py` (fast), `scripts/secret_scan.py`, `requirements*.txt` |
-| `backend-postgres` | `app/**`, `alembic/**`, `tests/test_concurrency.py`, `tests/test_alembic*.py`, `tests/test_live_http_mini_app.py` (when `DOUPE_LIVE_HTTP=1`) — **`alembic upgrade` + `alembic check`** (model vs migration; not only pytest head assertions) |
+| `backend-postgres` | `app/**`, `alembic/**`, **full fast layer** `pytest -q -m "not slow"` on Postgres (same selector as `backend`; item **10**), plus `DOUPE_LIVE_HTTP=1` live HTTP — **`alembic upgrade` + `alembic check`** before pytest |
 | `backend-slow` | `tests/**` with `@pytest.mark.slow` |
 | `docker-alembic` | `Dockerfile`, `alembic/**`, `localization/**` |
 | `frontend` | `frontend/src/**`, `frontend/package.json`, `frontend/tsconfig*.json`, vitest tests |
