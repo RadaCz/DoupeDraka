@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `f55ab09` — CI **#748** green all **20** jobs on `f55ab095ce300acd61185c0d6c955654fcfca56d` ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48622970942)). Prior: `4dc6471` / **#745**. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § Produktová fronta **#4**). |
+| **Branch tip** | `e110951` — CI **#750** green all **20** jobs on `e110951868573b6a10a5c0138eae1e1f1be42a2b` ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). Prior: `f55ab09` / **#748**. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § Produktová fronta **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `f55ab09` — CI **#748** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48622970942). Prior green: `4dc6471` / **#745**. |
+| **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Prior green: `f55ab09` / **#748**. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
 | **Next product work** | § **Produktová fronta (SRD-first)** — **#1 SRD krok 1** (map pin/katalog → [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) + test kotvy) is **ACTIVE lead**. Then **#2** SRD vertikální řezy po kategoriích → **#3** bandit slice (**`PAUSED`** until **#1** DONE; owner unpause) → **#4** Postgres billing **37.4** každý push → **#5** quality gate **16** → **#6** pokračování CPE (**A/B/C**, dříve **17–30**). Structural master **1–15** archiv **DONE** (**#745** / `4dc6471`; **12** **PARTIAL** PG billing — viz fronta **#4**). Docs ordering lineage: `4b54f55` → tato fronta (**2025-12-10** Rada). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
@@ -123,6 +123,23 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | **4** | QUEUED | **12 billing Postgres** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (dokončit mezeru za master **12 PARTIAL** na #745). | `backend-postgres` workflow trvale obsahuje green billing 37.4 důkaz; owner uzavře **12** z PARTIAL → DONE nebo nechá PARTIAL jen historicky. |
 | **5** | QUEUED | **16 quality gate** — podepsat § **Test & quality layers reference**; **blokuje** pokračování **#6** / dříve **17+** dokud není DONE. | Explicitní sign-off v STATE u tabulky quality layers; žádný friend/scene-first product commit mimo výjimku bandit **#3** jako lead. |
 | **6** | QUEUED | **Pokračování CPE** — složit dřívější master **17–30** do podfronty **A / B / C** (north star **30** zachován). | Všechny řádky **A–C** DONE dle tabulek níže; item **30** = friends vertical slice accepted. |
+
+### Acceptance vrstvy (Chapter One)
+
+Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojová (bez dostupných lidí); lidský release zůstává north star, když je invite možný.
+
+| Vrstva | Cíl | Done when (stručně) |
+|--------|-----|---------------------|
+| **(A) Strojová acceptance (machine)** | **Product north-star vrstva A:** Chapter One **primary friend spine** musí jít **start → finish bez lidského zásahu** v CI / automatizované journey — Playwright e2e spine od create přes `chapter_one_complete` / Caldus coda až po **reload persistence** jako pojmenovaný důkaz. | Pojmenovaný e2e journey spec (nebo ekvivalentní spine v regression/critical) prokazuje celý friend spine na tipu **bez** manuálního kroku; persistence po reload uzavřena v tom samém důkazu. |
+| **(B) Lidský release (human)** | **Finální verifikace**, až budou lidé k dispozici: beze změny north star **#27–#30**, WebView, Railway SHA = tested tip, **W1–W11**, friends vertical slice (owner **30**). | **Volitelný gate** — neblokuje prohlášení **vrstva A** DONE; blokuje až owner **release** / merge `main` dle skupiny **C**. |
+
+**Vazby:** Vrstva **(A)** je **oddělená** od master **16** / fronta **#5** („quality layers“ docs sign-off), ale **s ní sladěná** — **16** nepřebírá roli celé friend spine; **(A)** je produktový north-star pro „Chapter One hratelné bez zásahu“. **Playwright ≠ Telegram WebView** — strojová vrstva je **automatizovaný proxy** pro „bez zásahu“, ne náhrada fyzického QA.
+
+#### Poznámka ownera (Rada) — validace bez přátel
+
+- Tým **nemá přátele** na WebView playtest **teď**; Chapter One musí být **navržený a postavený** tak, aby fungoval **bez lidských testerů** jako **primární validační cesta** (vrstva **A**).
+- Důvod, proč lidé hrají D&D — **sociální narrace, improvizace, sdílená rozhodnutí** — přenést do **engine designu + chování NPC** (dialogue, nabídky, `campaign_facts`, stávající resolvery; **ne** druhá AI paměťová vrstva — viz [`AGENTS.md`](../AGENTS.md)).
+- **Lidský release** (vrstva **B**) zůstává platný north star pro invite; spouští se, až bude k dispozici Railway SHA + WebView, ne jako blocker pro uzavření strojové acceptance.
 
 ### Pokračování po #5 — dříve master queue 17–30 (A / B / C)
 
