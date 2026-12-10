@@ -107,12 +107,11 @@ function inspectActionForObject(
 }
 
 function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestStep | null {
+  const stepId = pkg.quest_context?.main_quest_step_id;
   const { active } = visibleQuestTimelineForCharacter(character);
   if (!active) return null;
-  const stepId = pkg.quest_context?.main_quest_step_id;
-  // Prefer the player-safe visible timeline; package step id is a consistency check only.
-  if (stepId && stepId !== active.id && active.id !== 'bell_quest_accepted') {
-    // Keep visibleQuestTimeline as the sole spoiler-safe objective source.
+  if (stepId && stepId !== active.id) {
+    // visibleQuestTimeline already prefers engine main_quest_step_id from the package.
   }
   return active;
 }

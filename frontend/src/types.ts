@@ -156,6 +156,8 @@ export interface ScenePackageInteraction {
 
 export interface ScenePackageQuestContext {
   main_quest_step_id?: string | null;
+  /** Engine-computed done steps — Map / Quests / Overview use this instead of FE-only routing. */
+  completed_step_ids?: string[];
   active_side_quests?: string[];
   completed_flags?: string[];
   /** Engine-authored current objective before later quest steps take over. */

@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `057e31c` — docs-rules **AGENTS § Safety metric (pause vs proceed)** **2025-12-10**; prior coding/docs lineage `2467ed6`. CPE **17**/**18** **DONE**; master **19** **queued** (not started). CI on tip **not verified yet** after push. **Last verified green:** `1373e21` — CI **#777** success ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `d4b6c6e` — **AGENTS § Safety metric (pause vs proceed)** first block (`144a81e` → `d4b6c6e` reconcile); prior `2467ed6` competitive principles. CPE **17**/**18** **DONE**; master **19** **ACTIVE** (quest/routing slice in progress — uncommitted WIP possible on worker). CI on `d4b6c6e` **not verified yet**. **Last verified green:** `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
@@ -370,7 +370,7 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 
 ### Session handoff (2025-12-10, AGENTS safety metric)
 
-**Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Safety metric (pause vs proceed)** (owner exact wording **2025-12-10**) first section; **HALT gates** vs owner pause reconciled in Startup + Operating contract. Tip SHA: `057e31c`. **CPE 19** not started.  
+**Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Safety metric (pause vs proceed)** first section; **HALT gates** vs owner pause reconciled. Authoritative docs tip: **`d4b6c6e`** (supersedes `144a81e`). **CPE 19** started after safety metric lands — engine Continue/Map/Quests authority slice in progress.  
 **Next actions:** Pick master **19** when run starts — engine Continue/Map/Quests authority (`dod-stamp`).
 
 ### Session handoff (2025-12-10, fronta **#1** SRD P1 kotvy)

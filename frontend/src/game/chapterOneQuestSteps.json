@@ -1,0 +1,44 @@
+[
+  {
+    "id": "bell_quest_accepted",
+    "label": "Recover the stolen shrine bell",
+    "hint": "At the Shrine of the Forgotten, talk to Caldus about the bell.",
+    "location": "The Shrine of the Forgotten"
+  },
+  {
+    "id": "bell_acquired",
+    "label": "Obtain the bell from Nib",
+    "hint": "Travel to the Goblin Market and ask Nib about the shrine bell.",
+    "location": "The Goblin Market"
+  },
+  {
+    "id": "bell_quest_complete",
+    "label": "Return the bell to Caldus",
+    "hint": "Return to the shrine and give the bell back to Caldus.",
+    "location": "The Shrine of the Forgotten"
+  },
+  {
+    "id": "vault_hint_given",
+    "label": "Learn about the Vault of Echoes",
+    "hint": "Return to the Shrine of the Forgotten and speak with Caldus again. After the bell is returned, he reveals the path to the Vault of Echoes.",
+    "location": "The Shrine of the Forgotten"
+  },
+  {
+    "id": "vault_first_descent",
+    "label": "Brave the Vault of Echoes",
+    "hint": "From the shrine, descend into the Vault of Echoes — Caldus warned of danger. Survive the first descent and grow strong enough (at least level 3) before the Bell Warden.",
+    "location": "The Vault of Echoes"
+  },
+  {
+    "id": "chapter_one_complete",
+    "label": "Defeat the Bell Warden",
+    "hint": "Enter the Bell Warden's Pit when you are at least level 3, then face the Warden.",
+    "location": "The Bell Warden's Pit"
+  },
+  {
+    "id": "caldus_warden_victory_reported",
+    "label": "Tell Caldus the Warden fell",
+    "hint": "Return to the Shrine of the Forgotten and report the Bell Warden's fall — the chapter coda waits there.",
+    "location": "The Shrine of the Forgotten"
+  }
+]
