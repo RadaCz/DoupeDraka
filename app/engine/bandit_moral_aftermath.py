@@ -329,51 +329,85 @@ def try_bandit_moral_aftermath(
                 False,
                 costs_adventure_mana=False,
             )
-        from .cellar_passage import _has_thieves_tools
+        from .cellar_passage import carries_thieves_tools, knows_guidance, _has_thieves_tools
 
-        # Same kit as the cellar panel: carrying thieves' tools softens this Investigation.
-        tool = _has_thieves_tools(character)
-        use_tools = bool(tool)
-        cache_dc = RUNNER_CACHE_INVESTIGATION_DC
-        tool_note = ""
-        if use_tools:
-            cache_dc = max(8, RUNNER_CACHE_INVESTIGATION_DC - 2)
-            tool_note = f" (thieves' tools — {tool})"
-        check, success, lucky = engine.skill_check(character, "Investigation", cache_dc)
-        # Fail-forward: the tip always yields the slip; a miss just snags you — unless tools guide the pry.
+        approach = _runner_cache_approach(folded, character)
+        # Carrying thieves' tools still softens a plain search (same kit as the cellar panel).
+        if approach == "investigation" and carries_thieves_tools(character):
+            approach = "thieves_tools"
+        prelude: list[str] = []
+        skill = "Investigation"
+        dc = RUNNER_CACHE_INVESTIGATION_DC
+        challenge_id = "bandit_runner_cache"
+        quiet_fail = False
+        if approach == "thieves_tools":
+            tool = _has_thieves_tools(character) or "thieves' tools"
+            prelude = [f"You work the loose fence pins with {tool} — quiet Rogue work."]
+            skill = "Investigation"
+            dc = RUNNER_CACHE_TOOLS_DC
+            challenge_id = "bandit_runner_cache_tools"
+            quiet_fail = True
+        elif approach == "athletics":
+            prelude = ["Fighter steel: you wrench the fence board with raw Athletics."]
+            skill = "Athletics"
+            dc = RUNNER_CACHE_INVESTIGATION_DC
+            challenge_id = "bandit_runner_cache_force"
+        elif approach == "guidance":
+            from .concentration import EFFECT_GUIDANCE, start_concentration
+
+            if not knows_guidance(character):
+                return TurnResult(
+                    action,
+                    ["You do not know Guidance — search the board without the cantrip."],
+                    False,
+                    costs_adventure_mana=False,
+                )
+            guidance_roll = engine.roll("1d4", 0).total
+            prelude = start_concentration(
+                character,
+                spell_name="Guidance",
+                effect=EFFECT_GUIDANCE,
+                bless_roll=guidance_roll,
+            )
+            challenge_id = "bandit_runner_cache_guidance"
+
+        check, success, lucky = engine.skill_check(character, skill, dc)
+        # Fail-forward: the tip always yields the slip; a miss just snags you (unless tools).
         flags[FLAG_RUNNER_CACHE_FOUND] = True
         _add_item(character, PACKING_SLIP_ITEM)
         from app.campaign_facts import record_fact_for_quest_flag
 
         record_fact_for_quest_flag(character, FLAG_RUNNER_CACHE_FOUND)
         snag = ""
-        if not success and not use_tools:
+        if not success and not quiet_fail:
             lost = min(1, max(0, character.hp - 1)) if character.hp > 1 else 0
             if lost:
                 character.hp -= lost
                 snag = f" A nail catches your wrist (−{lost} HP), but the board still gives."
             else:
                 snag = " The board sticks; you wrench it free without finding a softer grip."
-        elif not success and use_tools:
-            snag = " The board sticks, but your picks keep the nails from biting."
+        elif not success and quiet_fail:
+            snag = " The pins stick once, but the tools keep you from tearing skin."
+        press_hint = preferred_slip_press_action(character)
         return TurnResult(
             action,
             [
-                f"Investigation check: {check.total} vs DC {cache_dc} — "
-                f"{'success' if success else 'failure'}.{lucky}{tool_note}{snag}",
+                *prelude,
+                f"{skill} check: {check.total} vs DC {dc} — "
+                f"{'success' if success else 'failure'}.{lucky}{snag}",
                 "Behind the loose fence board you find a runner's packing slip marked with a green hand — "
                 "proof the stall fences shrine brass.",
-                "Show Nib the packing slip while the rumor of your mercy still burns.",
+                f"Press Nib while the mercy rumor burns — try: {press_hint}.",
             ],
             True,
             save_facts={
                 "skill": {
-                    "challenge_id": "bandit_runner_cache",
-                    "skill": "Investigation",
-                    "dc": cache_dc,
+                    "challenge_id": challenge_id,
+                    "skill": skill,
+                    "dc": dc,
                     "total": check.total,
                     "success": success,
-                    "thieves_tools": use_tools,
+                    "approach": approach,
                 }
             },
             costs_adventure_mana=False,
@@ -398,6 +432,7 @@ def try_bandit_moral_aftermath(
                 False,
                 costs_adventure_mana=False,
             )
+        approach = _slip_press_approach(folded, character)
         flags[FLAG_SLIP_PRESSED] = True
         already_knew = bool(flags.get("green_hand_lore"))
         if not already_knew:
@@ -405,6 +440,7 @@ def try_bandit_moral_aftermath(
         if _has_item(character, PACKING_SLIP_ITEM):
             _remove_item(character, PACKING_SLIP_ITEM)
         from app.campaign_facts import record_fact_for_quest_flag
+        from .economy_balance import FLAG_MC_BANDIT_OWED, healing_potion_price_gp
 
         record_fact_for_quest_flag(character, FLAG_SLIP_PRESSED)
         brand_line = (
@@ -412,20 +448,50 @@ def try_bandit_moral_aftermath(
             if not already_knew
             else "Nib flinches — you already knew the green hand, and he knows you can prove it."
         )
-        use_line = (
-            "You can flash that brand if you still need to bluff a bandit captain — "
-            "or keep pressing Nib while the mercy rumor lives."
-            if not already_knew
-            else "The slip still sours him; healing potions stay expensive while word of your mercy travels."
-        )
+        events = ["You slap the runner's packing slip on Nib's counter.", brand_line]
+        # Class social approaches cool the mercy surcharge; a plain show leaves market heat.
+        if approach in ("intimidation", "deception", "persuasion") and flags.get(FLAG_MC_BANDIT_OWED):
+            flags[FLAG_MC_BANDIT_OWED] = False
+            price = healing_potion_price_gp(flags)
+            if approach == "intimidation":
+                character.gold += SLIP_INTIMIDATION_BONUS_GP
+                events.append(
+                    f"Fighter steel in your voice: Nib shoves {SLIP_INTIMIDATION_BONUS_GP} gp across the counter "
+                    f"and drops the mercy surcharge — healing potions are {price} gp again."
+                )
+            elif approach == "deception":
+                events.append(
+                    f"Rogue bluff: you imply Caldus already has a copy. Nib cools the mercy surcharge — "
+                    f"healing potions are {price} gp again."
+                )
+            else:
+                events.append(
+                    f"Cleric persuasion: you speak for the runner he abandoned. Nib softens and drops "
+                    f"the mercy surcharge — healing potions are {price} gp again."
+                )
+        elif approach in ("intimidation", "deception", "persuasion"):
+            if approach == "intimidation":
+                character.gold += SLIP_INTIMIDATION_BONUS_GP
+                events.append(
+                    f"Fighter steel: Nib pays {SLIP_INTIMIDATION_BONUS_GP} gp hush so the slip never reaches Caldus."
+                )
+            else:
+                events.append(
+                    "Your class-shaped pressure sticks — Nib owns the brand, and the market hears it."
+                )
+        else:
+            events.append(
+                "You can flash that brand if you still need to bluff a bandit captain — "
+                "or press him harder with steel, a bluff, or a sermon to cool the mercy surcharge on potions."
+                if not already_knew
+                else "The slip still sours him; healing potions stay expensive while word of your mercy travels "
+                "unless you press with Intimidation, a bluff, or persuasion."
+            )
         return TurnResult(
             action,
-            [
-                "You slap the runner's packing slip on Nib's counter.",
-                brand_line,
-                use_line,
-            ],
+            events,
             True,
+            save_facts={"slip_press_approach": approach},
             costs_adventure_mana=False,
         )
 

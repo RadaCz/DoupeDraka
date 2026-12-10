@@ -760,19 +760,31 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and not flags.get("chapter_one_complete")
             and not character.in_combat
         ):
-            from app.engine.cellar_passage import carries_thieves_tools
+            from app.engine.bandit_moral_aftermath import preferred_runner_cache_action
+            from app.engine.cellar_passage import carries_thieves_tools, knows_guidance
 
+            cache_action = preferred_runner_cache_action(character)
             tools_help = carries_thieves_tools(character)
+            fighter_force = (character.character_class or "").casefold() == "fighter" and not tools_help
+            cleric_guide = knows_guidance(character) and not tools_help and not fighter_force
+            if tools_help:
+                label = "Pick the fence board with thieves' tools"
+                summary = "Investigation DC 10 with thieves' tools — packing slip; miss avoids the nail snag."
+            elif fighter_force:
+                label = "Force open the fence board"
+                summary = "Athletics DC 12 — packing slip; miss can snag a nail (−1 HP)."
+            elif cleric_guide:
+                label = "Search the fence board with Guidance"
+                summary = "Guidance then Investigation DC 12 — packing slip."
+            else:
+                label = "Search the loose fence board behind Nib's stall"
+                summary = "Investigation DC 12 — packing slip; miss can snag a nail (−1 HP)."
             out.append(
                 interaction_to_dict(
                     interaction_id="market.search_runner_cache",
-                    label=(
-                        "Pick the fence board with thieves' tools"
-                        if tools_help
-                        else "Search the loose fence board behind Nib's stall"
-                    ),
+                    label=label,
                     category="inspect",
-                    suggested_action_text="search the loose fence board behind Nib's stall",
+                    suggested_action_text=cache_action,
                     preconditions={
                         "quest_flags_required": ["mc_helped_bandit"],
                         "quest_flags_absent": ["mc_bandit_runner_cache_found", "chapter_one_complete"],
@@ -783,11 +795,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
                     },
                     requires_roll=True,
-                    outcomes_summary=(
-                        "Investigation DC 10 with thieves' tools — packing slip; miss avoids the nail snag."
-                        if tools_help
-                        else "Investigation DC 12 — packing slip; miss can snag a nail (−1 HP)."
-                    ),
+                    outcomes_summary=summary,
                 )
             )
         if (
@@ -796,12 +804,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and not flags.get("chapter_one_complete")
             and not character.in_combat
         ):
+            from app.engine.bandit_moral_aftermath import preferred_slip_press_action
+
+            slip_action = preferred_slip_press_action(character)
+            klass = (character.character_class or "").casefold()
+            if klass == "fighter":
+                slip_label = "Intimidate Nib with the packing slip"
+                slip_summary = "Admit green hand + cool mercy potion surcharge + 2 gp hush."
+            elif klass == "rogue":
+                slip_label = "Bluff Nib with the packing slip"
+                slip_summary = "Admit green hand + cool mercy potion surcharge."
+            elif klass == "cleric":
+                slip_label = "Persuade Nib with the packing slip"
+                slip_summary = "Admit green hand + cool mercy potion surcharge."
+            else:
+                slip_label = "Show Nib the runner's packing slip"
+                slip_summary = "Admit green hand; class pressure can cool the mercy potion surcharge."
             out.append(
                 interaction_to_dict(
                     interaction_id="market.press_runner_slip",
-                    label="Show Nib the runner's packing slip",
+                    label=slip_label,
                     category="talk",
-                    suggested_action_text="show Nib the runner's packing slip",
+                    suggested_action_text=slip_action,
                     preconditions={
                         "quest_flags_required": ["mc_bandit_runner_cache_found"],
                         "quest_flags_absent": ["mc_bandit_slip_pressed", "chapter_one_complete"],
@@ -811,7 +835,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "type": "handler",
                         "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
                     },
-                    outcomes_summary="Force Nib to admit the green hand fence brand.",
+                    outcomes_summary=slip_summary,
                 )
             )
         if (
