@@ -5,7 +5,7 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | Captive→Corridor Mara options (chalk/chains chips + mid-chapter talk). Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | Vault-brief→Corridor Chorus tip chip + Mara mid-chapter. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` (merged `03c0f93`). CI #603 e2e(extended) failed; repair `3f4a09c` on nightly. No further agent merge. |
 | **Last verified green** | `b2eed0e` — [CI #632](https://github.com/RadaCz/DoupeDraka/actions/runs/48470128379). Tip `c91cb3c` / this tip CI pending. |

@@ -7,6 +7,7 @@ from typing import Any
 from app.engine.chapter_one_prep import (
     ECHO_SHARD_LABEL,
     FLAG_VAULT_BRIEFED_BANDITS,
+    FLAG_VAULT_BRIEFED_BANDITS_SPENT,
     FLAG_WARDEN_BELL_WEAKNESS,
     vault_approach_prep_facts,
     vault_pit_risk_summary,
@@ -889,6 +890,39 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Chain scrapes pull you back toward the Vault before the Pit.",
                 )
             )
+        # Caldus Bell Chorus briefing still unspent — Mara points the tip back into the Vault.
+        if (
+            flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
+            and flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+            and "corridor.follow_scribe_chalk"
+            not in {ix.get("interaction_id") for ix in out}
+            and "corridor.return_answering_chains"
+            not in {ix.get("interaction_id") for ix in out}
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.press_vault_chorus_tip",
+                    label="Press into the Vault while Caldus's Chorus tip holds",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            FLAG_VAULT_BRIEFED_BANDITS,
+                            "vault_unlocked",
+                        ],
+                        "quest_flags_absent": [
+                            FLAG_VAULT_BRIEFED_BANDITS_SPENT,
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Spend the easier first Bell Chorus Wisdom save before it goes cold.",
+                )
+            )
         out.append(_survey_ix(loc))
 
     elif loc == RIVER:
@@ -1148,6 +1182,14 @@ def build_description_facts(character: CharacterState) -> list[str]:
         else:
             facts.append("Mara keeps a lantern moving along the flooded stones.")
             # Mid-chapter moral memory — same axes as coda, before chapter_one_complete.
+            if (
+                flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+                and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
+            ):
+                facts.append(
+                    "Mara caught Caldus's Bell Chorus tip on you — press the Vault while that "
+                    "easier first Wisdom save still holds."
+                )
             if flags.get("mc_freed_prisoner"):
                 facts.append(
                     "Mara saw a freed vault scribe dash past with chalk on their sleeves — "

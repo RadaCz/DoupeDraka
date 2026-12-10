@@ -3,7 +3,8 @@
  *
  * Fresh Rogue via UI → bell unlock via UI → Bandit Camp free-text approaches
  * (persuade / sneak — not chip labels) → engine skill challenge →
- * bandit_shrine_evidence → Caldus vault_briefed_bandits (visible) → reload keeps both.
+ * bandit_shrine_evidence → Caldus vault_briefed_bandits (visible) → Corridor Mara
+ * Chorus-tip chip → reload keeps both.
  *
  * Auth + read-only state only. No API story/inventory/XP/flag seeds.
  * Playwright ≠ Telegram WebView. Name must stay Liora.
@@ -177,6 +178,16 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     const caldusBlob = await fetchCharacterJournalText(request, token, characterId!, 40);
     expect(/caldus/i.test(caldusBlob) && /bandit|ledger|fence|shrine goods/i.test(caldusBlob)).toBeTruthy();
 
+    // Cross-location: Caldus briefing changes Corridor options + Mara talk.
+    await mapTravelHandlingCombat(page, request, token, characterId!, /Sunken Corridor|Potopen|Chodb/i);
+    token = await apiTelegramToken(request, initData);
+    await expect(page.locator('[data-interaction-id="corridor.press_vault_chorus_tip"]')).toBeVisible({
+      timeout: 20_000,
+    });
+    await submitAdventureAction(page, 'talk to Mara');
+    await expect(journal).toContainText(/chorus|wisdom|vault|Caldus/i, { timeout: 45_000 });
+    phase('corridor-chorus');
+
     await page.reload();
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
@@ -184,9 +195,12 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     expect(reloaded.quest_flags?.bandit_shrine_evidence).toBe(true);
     expect(reloaded.quest_flags?.vault_briefed_bandits).toBe(true);
     expect(reloaded.inventory?.some((item) => /shrine goods ledger/i.test(String(item)))).toBeTruthy();
+    await expect(page.locator('[data-interaction-id="corridor.press_vault_chorus_tip"]')).toBeVisible({
+      timeout: 20_000,
+    });
 
     const journalAfter = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-    await expect(journalAfter).toContainText(/Caldus|bandit|ledger|doklad|fence|shrine goods/i, {
+    await expect(journalAfter).toContainText(/Caldus|bandit|ledger|doklad|fence|shrine goods|chorus|wisdom/i, {
       timeout: 45_000,
     });
     const reloadedBlob = await fetchCharacterJournalText(request, token, characterId!, 40);

@@ -107,7 +107,12 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_shared_bandit_ledger",
             object_value="shrine_goods_ledger",
-            scene_locations=("The Shrine of the Forgotten", "The Vault of Echoes"),
+            # Corridor Mara mid-chapter points the Chorus tip back toward the Vault.
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Vault of Echoes",
+                "The Sunken Corridor",
+            ),
         ),
     ),
     (
@@ -423,7 +428,10 @@ _RECALL_LINES: dict[str, str] = {
     "bargain:nib:washed_pilgrim_coins": (
         "Nib washed the pilgrim marks from the altar coins you took — the market surcharge is gone."
     ),
-    "evidence:caldus:bandit_ledger_shared": "Caldus remembers you shared the Shrine goods ledger and studied the Bell Chorus with him.",
+    "evidence:caldus:bandit_ledger_shared": (
+        "Caldus coached you on the Bell Chorus from the Shrine goods ledger — "
+        "that easier first Wisdom save still waits in the Vault."
+    ),
     "evidence:hero:bandit_ledger_secured": "You secured proof that bandits fenced stolen shrine goods.",
     "evidence:hero:green_hand_fence_brand": (
         "You identified the green hand as a Goblin Market fence brand for stolen shrine brass."
@@ -643,6 +651,7 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         "bargain:nib:refuse_iou_hush",
         "moral:vault:freed_chained_scribe",
         "moral:vault:abandoned_chained_prisoner",
+        "evidence:caldus:bandit_ledger_shared",
     ) and npc_id in (
         "nib",
         "caldus",
@@ -675,12 +684,15 @@ def _fact_relevant_to_location(fact_row: dict[str, Any], location: str) -> bool:
         return fact_row.get("kind") in ("secured_evidence", "shared_evidence", "bargain")
     if subject == "bandit_camp" and location == "The Bandit Camp":
         return True
-    # Corridor Mara coda: bandit moral/IOU hush facts (covers older saves with stale locs).
+    # Corridor Mara: bandit moral/IOU hush + Caldus Chorus briefing (covers older saves).
     if location == "The Sunken Corridor" and fact_row.get("fact_id") in (
         "moral:bandit_camp:helped_wounded_bandit",
         "moral:bandit_camp:refused_wounded_bandit",
         "bargain:nib:runner_packing_slip_pressed",
         "bargain:nib:refuse_iou_hush",
+        "evidence:caldus:bandit_ledger_shared",
+        "moral:vault:freed_chained_scribe",
+        "moral:vault:abandoned_chained_prisoner",
     ):
         return True
     return False

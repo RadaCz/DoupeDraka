@@ -7,6 +7,7 @@ from collections.abc import Callable
 
 from .chapter_one_prep import (
     FLAG_VAULT_BRIEFED_BANDITS,
+    FLAG_VAULT_BRIEFED_BANDITS_SPENT,
     FLAG_WARDEN_BELL_WEAKNESS,
     FLAG_WARDEN_WEAKNESS_SPENT,
 )
@@ -196,6 +197,15 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
         lines.append("She adds that bandits have been hauling fenced shrine goods through these tunnels.")
     if flags.get("cellar_panel_opened"):
         lines.append("She notes the old cellar passage is open again — the scratches by the panel were not rumor.")
+    if (
+        flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+        and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
+        and not flags.get("chapter_one_complete")
+    ):
+        lines.append(
+            "She caught Caldus's Bell Chorus tip on you — press into the Vault while that easier first "
+            "Wisdom save still holds."
+        )
     # Captive fate is independent of bandit goods rumor — do not elif across axes.
     if flags.get("mc_freed_prisoner") and not flags.get("chapter_one_complete"):
         lines.append(
