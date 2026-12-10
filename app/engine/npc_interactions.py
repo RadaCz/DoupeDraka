@@ -6,10 +6,17 @@ import re
 from collections.abc import Callable
 
 from .chapter_one_prep import (
+    FLAG_CAMP_CHORUS_TIP_SPENT,
+    FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT,
+    FLAG_SCRIBE_CHALK_UNREADABLE,
+    FLAG_SCRIBE_CHORUS_TIP_SPENT,
     FLAG_VAULT_BRIEFED_BANDITS,
     FLAG_VAULT_BRIEFED_BANDITS_SPENT,
     FLAG_WARDEN_BELL_WEAKNESS,
     FLAG_WARDEN_WEAKNESS_SPENT,
+    PRISONER_ABANDONED_FLAG,
+    PRISONER_FREED_FLAG,
+    PRISONER_FREED_NOISY_FLAG,
 )
 from .economy_balance import (
     ALTAR_COIN_HEAT_SURCHARGE_GP,
@@ -246,6 +253,82 @@ def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
             "Caldus has heard you refused a wounded bandit — hard justice that still left a debt trail to Nib."
         )
     return ""
+
+
+def _bell_chorus_prep_spent_sources(flags: dict[str, bool]) -> list[str]:
+    """Sources whose Bell Chorus coaching fired during the Warden fight (spent flags only)."""
+    spent: list[str] = []
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+        spent.append("caldus")
+    if flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
+        spent.append("scribe")
+    if flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT):
+        spent.append("detect_magic")
+    if flags.get(FLAG_CAMP_CHORUS_TIP_SPENT):
+        spent.append("camp")
+    return spent
+
+
+def bell_warden_defeat_echo_lines(flags: dict[str, bool]) -> list[str]:
+    """Player-facing beats when the Bell Warden falls — pit prep only (aligned with Caldus path echoes)."""
+    lines: list[str] = []
+
+    if flags.get(PRISONER_FREED_FLAG):
+        if flags.get(PRISONER_FREED_NOISY_FLAG):
+            lines.append(
+                "The vault still remembers the violent free — the Warden kept its opening reaction, "
+                "yet your final blow silences the bells."
+            )
+        elif flags.get("mc_freed_prisoner_tools"):
+            lines.append(
+                "Thieves' tools turned the locks without a yell — that quiet craft denied the Warden's "
+                "first reaction before you broke it at last."
+            )
+        elif flags.get("mc_freed_prisoner_mage_hand"):
+            lines.append(
+                "Arcane quiet freed the scribe without a vault outcry — the Warden never marshaled its "
+                "opening reaction before you struck it down."
+            )
+        elif flags.get(FLAG_SCRIBE_CHALK_UNREADABLE):
+            lines.append(
+                "You freed the scribe, but smeared chalk stole any Bell Chorus tip — only your steel ended the Warden."
+            )
+        else:
+            lines.append(
+                "Quiet mercy in the Vault denied the Warden's first reaction — "
+                "that breath still lingers as the pit falls silent."
+            )
+    elif flags.get(PRISONER_ABANDONED_FLAG):
+        lines.append(
+            "The chained scribe never walked free — guilt weights the silence as the Bell Warden crumbles."
+        )
+
+    if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+        lines.append(
+            "Vault bells answered your Echo shard — that spent insight edged the strike that broke the Warden."
+        )
+
+    chorus_spent = _bell_chorus_prep_spent_sources(flags)
+    if chorus_spent:
+        if len(chorus_spent) > 1:
+            lines.append(
+                "Bell Chorus preparation steadied you when the Warden rang — every tip you earned mattered in that save."
+            )
+        elif "scribe" in chorus_spent:
+            lines.append("The scribe's chalk rhythm steadied your will when the Bell Chorus hit.")
+        elif "detect_magic" in chorus_spent:
+            lines.append("Detect Magic's bell-map steadied your will when the Bell Chorus hit.")
+        elif "camp" in chorus_spent:
+            lines.append("The captain's stolen Chorus scrap steadied your will when the bells rang.")
+        elif "caldus" in chorus_spent:
+            lines.append("Caldus's chorus warning steadied your will when the Warden's bells rang.")
+
+    if not lines:
+        lines.append(
+            "No vault mercy or bell-craft softened the fight — only your victory leaves the pit quiet."
+        )
+
+    return lines
 
 
 def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:

@@ -463,12 +463,16 @@ class GameEngine:
             return []
         character.quest_flags["chapter_one_complete"] = True
         character.gold += CHAPTER_BOSS_GOLD_GP
-        return [
+        from .npc_interactions import bell_warden_defeat_echo_lines
+
+        lines = [
             "Chapter complete: the shrine's bells fall silent. "
             f"You claim {CHAPTER_BOSS_GOLD_GP} gold from the vault and earn a clear route back to the surface.",
             "Return to Caldus at the Shrine of the Forgotten — he will want to hear how the Warden fell, "
             "and what still stirs beneath the quiet.",
         ]
+        lines.extend(bell_warden_defeat_echo_lines(character.quest_flags))
+        return lines
 
     @staticmethod
     def _roll_facts(result: RollResult) -> dict:
