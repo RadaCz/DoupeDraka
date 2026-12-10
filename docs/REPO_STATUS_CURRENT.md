@@ -5,7 +5,7 @@
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Coding tip (branch)** | `8e2c380` — bandit **#3** DONE (`a01151f` engine, `03af342` e2e); see STATE § handoff bandit #3. |
+| **Coding tip (branch)** | `a71e26c` — bandit **#3** DONE (`a01151f` engine, `03af342` e2e); see STATE § handoff bandit #3. |
 | **Working tree** | **Clean** expected after docs commit (bandit WIP landed). |
 | **Last verified green (STATE)** | `e110951` — CI **#750** (owner-verified; see STATE § Snapshot). Tip **`86cef19`** CI not re-checked this AUTONOMIE session. Prior: `f55ab09` / **#748**. |
 | **Chapter One acceptance** | Dvě vrstvy **(A) strojová** / **(B) lidský release** + poznámka validace bez přátel — detail v [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § **Acceptance vrstvy (Chapter One)**. |
