@@ -291,6 +291,8 @@ Chapter One should let the player choose how to deal with people and threats, ra
 
 **What current automated paths prove (Ch1 coding tip lineage through `d934466` / `03c0f93`):** the primary Rogue journey carries craft and captive decisions into the Warden encounter and chapter completion; refusal preserves IOU / hush-gold residue through Caldus; alternate mercy can use the green hand for social evidence; abandon leaves Pit residue; Mara has a corridor coda after the Caldus Warden report; all four classes report the Warden fall; optional Echo-shard vault spend surfaces first-attack advantage in structured beats/chips. Linked E2Es also check reload state. This is meaningful integrated evidence, not proof that the whole Chapter One experience is complete or enjoyable.
 
+**Friend player beat map (item 17):** verifiable journey beats for invites and machine acceptance layer A — each tied to a named E2E spec, pytest anchor, or documented gap — live in [`docs/friend-player-journey-beats.json`](../docs/friend-player-journey-beats.json) and [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) § Friend player definition.
+
 **Current product gap:** painted presentation is not delivered chapter-wide. [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md) records painted art for 1 of 9 locations; scenic SVG plates cover the rest. The Play screen still needs to read as the painted fantasy target across locations while preserving engine proof.
 
 ### 1. Classes in Chapter One

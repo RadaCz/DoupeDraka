@@ -13,8 +13,10 @@
       "done_one_liner": "STATE subsection lists verifiable friend journey beats (primary + alternate spine, captive/bandit, Bell Warden→Caldus, reload, scene-first, lite) each mapped to an existing E2E spec name or explicit not-yet-covered gap.",
       "touch_paths": [
         "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "docs/friend-player-journey-beats.json",
         "design/chapter-1-requirements.md",
-        "design/GDD.md"
+        "design/GDD.md",
+        "tests/test_friend_player_journey_beats_registry.py"
       ],
       "ci_gate": {
         "job": "n/a",

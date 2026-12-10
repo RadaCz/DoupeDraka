@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `e94ed62` — product slice **`10d4776`** (fronta **#1** P1 spine kotvy); prior `fa260bd`, `b5368e4` **gate 16 DONE**. **Last verified green (CI):** owner session override (ci-as-truth waive **claims**); prior machine green `e110951` / **#750**; CI na tip **`e94ed62`** not verified yet. Structural **11**, **13–15** **DONE**; **16** **DONE**; **12** **PARTIAL** (PG billing — § **#4**). |
+| **Branch tip** | `e9ec19d` (prior `e94ed62`, `b5368e4` gate **16** land) — item **17** commit pending. **CI `b5368e4`:** **#771** `completed`/`cancelled` ([48646816013](https://github.com/RadaCz/DoupeDraka/actions/runs/48646816013)) — **not green** (superseded). Prior machine green `e110951` / **#750**. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`86cef19`**; CI na tip **not verified** (owner override; `gh` auth nedostupné lokálně). Prior green: `f55ab09` / **#748**. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead:** § **Produktová fronta** **#1** SRD krok 1 — P1 spine monster + modeled-spell pytest kotvy (tento commit); zbývá uzavření celé tabulky **#1** / případně **#6** item **17**. **#3** bandit **DONE**; **#4** billing PG **QUEUED**; **#5** **DONE**. |
+| **Next product work** | Master **17** landing (this push). **Lead next:** **#6** item **18** or § **#1** SRD krok 1. **#3** **DONE**; **#4** **QUEUED**; **#5** **DONE**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -215,7 +215,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **14** | **DONE** | E2E infrastructure consolidation | Shared `lib/` layers (`timeouts`, `labels`, `navigation`, `waits`, `pending-turn`, `mobile-layout`); `telegram-webview-resume` + `playtest-4-action-retry` use only shared helpers; README canonical section; brittle gate extended; mega-helpers re-export — no new parallel resume patterns (unchanged criteria — closed on tip lineage before **#745**). |
 | **15** | **DONE** | Harness / journey closure | CI **#745** / `4dc6471`: regression + extended green on tip; nav matrix; Continue / Map / Quests nav integrity in ≥1 journey spec (`continue-map-quests` lineage). |
 | **16** | **DONE** | Quality layers gate (docs + spine CI) | Registry **DONE** [`quality-gate-16-spine.json`](quality-gate-16-spine.json); primary spine `e2e/chapter-one-spine-ui.spec.ts` on **`e2e (journey spine)`**; § Test & quality layers signed off; **17+** unblocked for execution (DoD stamp still required per item). |
-| **17** | QUEUED | Chapter One — friend player definition | STATE subsection: what a friend must experience (primary + alternate spine, captive/bandit, Bell Warden → Caldus, reload, scene-first, lite) vs E2E — GDD + chapter-one-requirements. |
+| **17** | **DONE** | Chapter One — friend player definition | [`friend-player-journey-beats.json`](friend-player-journey-beats.json) + § **Friend player definition**; pytest registry `tests/test_friend_player_journey_beats_registry.py`. |
 | **18** | QUEUED | Assertion–intent audit | Critical e2e/pytest mapped to item **17**; ≥1 tightened contract per gap — no weakened gates. |
 | **19** | QUEUED | Engine authority (Continue / Map / Quests) | Single engine-backed Continue/Map/Quests/Overview; duplicate frontend quest routing removed; pytest + one UI spec. |
 | **20** | QUEUED | Scene-first UX build contract | Written ORIENT→STAKES→chips, quiet nav, Scene Context, resume criteria in STATE — feeds **21–24**. |
@@ -253,7 +253,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 
 | # | Done (one testable sentence) | Touch paths (summary) | CI gate | Out of scope (summary) |
 |---|------------------------------|------------------------|---------|-------------------------|
-| **17** | Friend journey beats in STATE each map to a named E2E spec or a documented gap. | `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `design/*` | n/a — owner review | New rooms; engine changes |
+| **17** | **DONE** — Friend journey beats in STATE/registry each map to a named E2E spec or a documented gap. | `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `design/*`, `docs/friend-player-journey-beats.json` | `pytest tests/test_friend_player_journey_beats_registry.py` exit **0** | New rooms; engine changes |
 | **18** | Item-17 beats mapped to tests; ≥1 assertion tightened. | `tests/**`, `frontend/e2e/**`, STATE | `backend` + `e2e (critical journeys)` | Weaker assertions |
 | **19** | Continue/Map/Quests/Overview engine-backed; duplicate FE routing gone; pytest + one e2e. | `app/engine/**`, `app/api.py`, `frontend/src/**` | `backend` + `e2e (journey spine)` | Ch2 map; parallel FE quest state |
 | **20** | ORIENT→STAKES→chips + quiet nav + resume criteria in STATE for 21–24. | STATE, `design/GDD.md`, screenshots docs | n/a — STATE sign-off | Full UI code (item 23) |
@@ -300,7 +300,25 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 
 *Historical note (Dec 2025): Bell Warden in-fight prep vs generic defeat — tracked under items **21–22**, not reopened for gate **16**.*
 
-**Companion specs (not the item-16 primary gate):** `chapter-one-complete-ui.spec.ts` (critical journeys), `chapter-one-alternate-path.spec.ts`, class finish specs, alpha stage UI — still run in CI; DoD **17–30** may map beats to these in item **17**.
+**Companion specs (not the item-16 primary gate):** `chapter-one-complete-ui.spec.ts` (critical journeys), `chapter-one-alternate-path.spec.ts`, class finish specs, alpha stage UI — still run in CI; item **17** maps beats below; item **18** tightens assertions.
+
+### Friend player definition (master **17** / CPE **A** / fronta **#6**) — **DONE 2025-12-10**
+
+**Registry:** [`friend-player-journey-beats.json`](friend-player-journey-beats.json). **Machine check:** `tests/test_friend_player_journey_beats_registry.py`. **Design mirrors:** [`design/chapter-1-requirements.md`](../design/chapter-1-requirements.md) § Friend player beats; [`design/GDD.md`](../design/GDD.md) Chapter One friend beat pointer.
+
+| Beat | Friend must feel | E2E proof (spec path) | Pytest / gap |
+|------|----------------|------------------------|--------------|
+| Primary spine | Finish Ch1 unattended: crypt → captive → Warden → Caldus echo + reload | `chapter-one-spine-ui.spec.ts` (**gate 16**), `chapter-one-complete-ui.spec.ts` | — |
+| Alternate spine | Second credible game (mercy / social proof) | `chapter-one-alternate-path.spec.ts`, `phase3a-bandit-open-intent.spec.ts` | — |
+| Bandit moral | Help/refuse wounded bandit changes later state + reload | `bandit-moral-aftermath-ui-playpass.spec.ts` | `test_world_continuity_bandit_mercy_nib.py`, `test_chapter_one_nib_economy_moral.py` |
+| Captive fork | Free/abandon changes Pit + reload | `vault-captive-pit-ui-playpass.spec.ts`, spine captive steps | `test_open_intent_vault.py` |
+| Bell Warden → Caldus | Boss on Play; report + class finishes | spine + `fighter-dueling-finish`, `cleric-channel-finish`, `wizard-cantrip-finish` | **Gap:** reactive defeat copy (**21**) |
+| Reload persistence | Resume keeps journal/flags; scene-first resume | spine, `telegram-webview-resume.spec.ts`, bandit playpass | — |
+| Scene-first Play | ORIENT/situation/chips at 320–430; layers close on transition | `telegram-webview-resume`, `fantasy-hub-feel`, `play-fantasy-visual-slice`, `play-layout` | **Gap:** full location plates (**24**) |
+| Lite tier | Free/offline lite; same structured resolver where wired | *(no friend-journey e2e yet)* | `test_lite_narration_stays_offline`, `test_lite_and_normal_same_structured_recall`, open-intent vault — **Gap:** lite playpass e2e (**18**) |
+| Four classes | Each MVP class can finish spine | class `*-finish.spec.ts` (+ rogue via primary/alternate) | Rogue: no dedicated `*-finish` spec (documented in registry) |
+
+Playwright **≠** Telegram WebView (layer **B** items **27–30**).
 
 ### CI matrix wall-clock (item 8 — measured via `gh run view`)
 
@@ -314,12 +332,11 @@ Metric = **matrix critical path**: wall time from first `e2e (*)` job start to l
 
 Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 errors** (local). Regression suite **47** phases (was **57** with journeys inline).
 
-### Session handoff (2025-12-10, quality gate **16** DONE)
+### Session handoff (2025-12-10, master **17** DONE)
 
-**Gate 16:** **DONE** — registry [`quality-gate-16-spine.json`](quality-gate-16-spine.json); primary spine `chapter-one-spine-ui.spec.ts` / CI `e2e (journey spine)`; § Test & quality layers signed off; `queue-dod-require` checks **16** before items **17–30**. **Stopped after #16** per owner — **#17+ not started** this run.  
-**Local spine:** `npm run test:e2e -- --project=e2e-dedicated e2e/chapter-one-spine-ui.spec.ts --retries=0` — **1 passed**, exit **0** (`582eb3c` base, 2025-12-10).  
-**CI:** pending on push (ci-as-truth).  
-**Next (owner):** **#6** CPE A / item **17** or continue **#1** SRD — not auto-started here.
+**CI (`b5368e4`, gate 16 land):** run **#771** / `b5368e4` — `status=completed`, `conclusion=cancelled` ([48646816013](https://github.com/RadaCz/DoupeDraka/actions/runs/48646816013)) — superseded before matrix finished; **not ci-as-truth green on that SHA**. Follow-on docs `fa260bd` → **#772** success ([48646940289](https://github.com/RadaCz/DoupeDraka/actions/runs/48646940289)).  
+**Item 17:** registry + STATE table + design cross-refs; `pytest tests/test_friend_player_journey_beats_registry.py` — **4 passed** exit **0**.  
+**Next:** CPE **A** item **18** (assertion–intent audit); parallel § **#1** SRD krok 1 when scheduled.
 
 ### Session handoff (2025-12-10, fronta **#1** SRD P1 kotvy)
 

@@ -33,14 +33,18 @@ DOD_META_PATHS = frozenset(
     {
         "docs/queue-dod-contracts.json",
         "docs/quality-gate-16-spine.json",
+        "docs/friend-player-journey-beats.json",
         "docs/NIGHTLY_DEVELOPMENT_STATE.md",
         "docs/agent-skills/definition-of-done.md",
         ".cursor/rules/definition-of-done.mdc",
         "tools/agent_gates.py",
         "tests/test_agent_gates.py",
         "tests/test_quality_gate_16_spine.py",
+        "tests/test_friend_player_journey_beats_registry.py",
     }
 )
+
+FRIEND_PLAYER_BEATS_PATH = REPO / "docs" / "friend-player-journey-beats.json"
 
 PRODUCT_IMPLEMENTATION_PREFIXES = (
     "frontend/src/",
@@ -295,6 +299,8 @@ def matched_queue_dod_items(staged: list[str]) -> set[str]:
     items = payload["items"]
     hit: set[str] = set()
     for path in staged:
+        if _normalized(path) in DOD_META_PATHS:
+            continue
         for item_id in QUEUE_DOD_ITEM_IDS:
             for pattern in items[item_id]["touch_paths"]:
                 if _path_matches_touch_pattern(path, pattern):
@@ -356,6 +362,65 @@ def cmd_quality_gate_16_contracts(_: argparse.Namespace) -> int:
     print(
         f"quality-gate-16 registry OK (status={payload['status']}, spine={spec}, "
         f"blocks items {payload.get('blocks_queue_items', '17-30')})"
+    )
+    return 0
+
+
+REQUIRED_FRIEND_BEAT_IDS = frozenset(
+    {
+        "primary_friend_spine",
+        "alternate_friend_spine",
+        "bandit_moral_fork",
+        "captive_mercy_abandon",
+        "bell_warden_to_caldus",
+        "reload_persistence",
+        "scene_first_play",
+        "lite_free_tier",
+    }
+)
+
+
+def _load_friend_player_beats() -> dict:
+    if not FRIEND_PLAYER_BEATS_PATH.is_file():
+        _die(f"friend-player-beats GATE: missing {FRIEND_PLAYER_BEATS_PATH}")
+    try:
+        payload = json.loads(FRIEND_PLAYER_BEATS_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"friend-player-beats GATE: unreadable registry: {exc}")
+    if payload.get("master_queue_item") != 17:
+        _die("friend-player-beats GATE: master_queue_item must be 17")
+    for beat_id in REQUIRED_FRIEND_BEAT_IDS:
+        if not any(b.get("id") == beat_id for b in payload.get("beats") or []):
+            _die(f"friend-player-beats GATE: missing beat {beat_id!r}")
+    return payload
+
+
+def cmd_friend_player_journey_beats_contracts(_: argparse.Namespace) -> int:
+    payload = _load_friend_player_beats()
+    missing: list[str] = []
+    for beat in payload.get("beats") or []:
+        for spec in beat.get("e2e_specs") or []:
+            rel = spec.get("path")
+            if rel and not (REPO / rel).is_file():
+                missing.append(f"{beat['id']}: {rel}")
+        for anchor in beat.get("pytest_anchors") or []:
+            path_part = anchor.split("::", 1)[0]
+            if not (REPO / path_part).is_file():
+                missing.append(f"{beat['id']}: {anchor}")
+    if missing:
+        _die(
+            "friend-player-beats GATE: proof paths missing on disk:\n"
+            + "\n".join(f"  {line}" for line in missing)
+        )
+    gate16 = _load_quality_gate_16()
+    spine = gate16["primary_spine"]["spec_path"]
+    primary = next(b for b in payload["beats"] if b["id"] == "primary_friend_spine")
+    paths = {s["path"] for s in primary.get("e2e_specs") or []}
+    if spine not in paths:
+        _die(f"friend-player-beats GATE: primary spine must include gate-16 spec {spine}")
+    print(
+        f"friend-player-beats registry OK (status={payload.get('status')}, "
+        f"beats={len(payload.get('beats') or [])})"
     )
     return 0
 
@@ -636,6 +701,10 @@ def main() -> int:
         "quality-gate-16-contracts",
         help="Validate item-16 spine registry (blocks queue-dod until DONE)",
     )
+    sub.add_parser(
+        "friend-player-journey-beats-contracts",
+        help="Validate master queue item 17 friend journey beat registry",
+    )
     p_dod = sub.add_parser("dod-stamp", help="Stamp active queue items after DoD contract posted")
     p_dod.add_argument("--items", nargs="+", required=True)
 
@@ -645,6 +714,7 @@ def main() -> int:
         "backend-surface": cmd_backend_surface,
         "queue-dod-contracts": cmd_queue_dod_contracts,
         "quality-gate-16-contracts": cmd_quality_gate_16_contracts,
+        "friend-player-journey-beats-contracts": cmd_friend_player_journey_beats_contracts,
         "dod-stamp": cmd_dod_stamp,
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,

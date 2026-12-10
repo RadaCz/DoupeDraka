@@ -102,6 +102,10 @@ The six items stay, in this order, under that goal. This list replaces the earli
 
 **Spell-modeling is stopped as its own chain.** Do not add commits whose only job is to name another spell result or to model another spell. In-flight spell work, including anything still unstaged, stays unstaged unless a later item in this list actually needs it. Sanctuary stays unmodeled until an extract actually contains it. Do not ship it to fill a list.
 
+## Friend player beats (invite / CPE)
+
+What a friend must experience in Chapter One — primary and alternate spines, bandit and captive forks, Bell Warden → Caldus, reload, scene-first Play, and lite tier expectations — is enumerated in [`docs/friend-player-journey-beats.json`](../docs/friend-player-journey-beats.json). Each beat maps to a named Playwright spec, pytest anchor, or an explicit **gap** for items **18+**. Operational handoff: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) § **Friend player definition (item 17)**.
+
 ## Commit discipline
 
 Fewer, more meaningful commits. A commit has to change what the player can do, see, or rely on.
