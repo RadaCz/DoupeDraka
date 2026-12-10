@@ -1012,6 +1012,12 @@ const cs: Record<string, string> = {
   'Ask Nib about the shrine bell': 'Zeptat se Niba na chrámový zvon',
   'Face the Bell Warden': 'Postav se Strážci zvonu',
   'Read the bounty notice': 'Přečíst odměnu',
+  'Follow the bounty lead to the Goblin Market': 'Sledovat stopu odměny na Gobliní trh',
+  'Confront Nib with the camp bounty': 'Konfrontovat Niba táborovou odměnou',
+  'The singed bounty names Nib\'s market as the shrine-goods fence — confront him there.':
+    'Opálená odměna jmenuje Nibův trh jako překupnu chrámového zboží — konfrontuj ho tam.',
+  'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':
+    'Použij táborovou odměnu — Nib přizná překupní cestu chrámového zboží.',
   'Inspect the sarcophagus': 'Prozkoumat sarkofág',
   'Study the echo relic': 'Prostudovat ozvěnnou relikvii',
   'Use echo shard on the bells': 'Použít střep ozvěny na zvony',

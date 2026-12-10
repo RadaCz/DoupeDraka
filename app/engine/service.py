@@ -3824,7 +3824,11 @@ class GameEngine:
                 action_rejected=True,
             ), monster
 
-        from .discoveries import try_focused_inspect, try_green_hand_map_action
+        from .discoveries import (
+            try_focused_inspect,
+            try_green_hand_map_action,
+            try_press_camp_bounty,
+        )
 
         focused = try_focused_inspect(character, action)
         if focused is not None:
@@ -3833,6 +3837,10 @@ class GameEngine:
         green_hand = try_green_hand_map_action(self, character, action)
         if green_hand is not None:
             return green_hand, monster
+
+        bounty_press = try_press_camp_bounty(character, action)
+        if bounty_press is not None:
+            return bounty_press, monster
 
         from .cellar_passage import try_cellar_panel_action
 

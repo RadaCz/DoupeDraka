@@ -923,9 +923,23 @@ def resolve_npc_talk(
                 " His eyes flick to the green hand brand you carry — the fence mark for shrine brass — "
                 "and he swallows hard."
             )
+        bounty_note = ""
+        if flags.get("bandit_bounty_pressed_on_nib") and not flags.get("chapter_one_complete"):
+            bounty_note = (
+                " He still flinches at the camp bounty wording you slammed on his counter."
+            )
+        elif (
+            flags.get("bandit_bounty_read")
+            and not flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            bounty_note = (
+                " His eyes flick to your pack — he smells singed bounty parchment from the camp."
+            )
         if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
             line = "Nib keeps his distance. The shrine bell affair is closed."
             line += green_hand_note
+            line += bounty_note
             line += altar_note
             line += captive_note
             line += waterway_note
@@ -945,6 +959,7 @@ def resolve_npc_talk(
                     "Nib sells charms and avoids your gaze. Without Caldus's sanction he won't discuss sacred theft."
                 )
             line += green_hand_note
+            line += bounty_note
             line += altar_note
             line += captive_note
             line += waterway_note
@@ -961,6 +976,7 @@ def resolve_npc_talk(
         else:
             line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
         line += green_hand_note
+        line += bounty_note
         line += altar_note
         line += captive_note
         line += waterway_note

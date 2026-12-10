@@ -827,6 +827,35 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         if (
+            flags.get("bandit_bounty_read")
+            and not flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.press_camp_bounty",
+                    label="Confront Nib with the camp bounty",
+                    category="talk",
+                    suggested_action_text="confront Nib with the camp bounty",
+                    preconditions={
+                        "quest_flags_required": ["bandit_bounty_read"],
+                        "quest_flags_absent": [
+                            "bandit_bounty_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "discoveries.try_press_camp_bounty",
+                    },
+                    outcomes_summary=(
+                        "Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route."
+                    ),
+                )
+            )
+        if (
             flags.get("mc_helped_bandit")
             and not flags.get("mc_bandit_runner_cache_found")
             and not flags.get("chapter_one_complete")
@@ -1192,6 +1221,32 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "engine_intent", "intent_kind": "travel"},
                     outcomes_summary="Hard justice from this camp still buys hush gold at Nib's stall.",
+                )
+            )
+        elif (
+            flags.get("bandit_bounty_read")
+            and not flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.follow_bounty_to_market",
+                    label="Follow the bounty lead to the Goblin Market",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["bandit_bounty_read"],
+                        "quest_flags_absent": [
+                            "bandit_bounty_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The singed bounty names Nib's market as the shrine-goods fence — confront him there."
+                    ),
                 )
             )
         elif flags.get("bandit_shrine_evidence") and not character.in_combat:
@@ -2279,6 +2334,21 @@ def build_description_facts(character: CharacterState) -> list[str]:
             )
         elif flags.get("mc_altar_coins_washed") and not flags.get("chapter_one_complete"):
             facts.append("Nib already washed the pilgrim marks from your altar coins; the surcharge is gone.")
+        if (
+            flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Nib already admitted the Bandit Camp bounty names his stalls as a shrine-goods fence."
+            )
+        elif (
+            flags.get("bandit_bounty_read")
+            and not flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "A singed Bandit Camp bounty still points at Nib — confront him with it before the notice cools."
+            )
         if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
             facts.append(
                 "Word of your mercy at the bandit camp reached Nib — healing potions cost more while that rumor lives."

@@ -619,6 +619,32 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "market.press_camp_bounty",
+        (
+            re.compile(r"confront Nib with the camp bounty", re.I),
+            re.compile(
+                r"(?:confront|press|show|konfront|ukáž|ukaz).{0,32}"
+                r"(?:nib|him|mu).{0,32}(?:bounty|odměn|odmen|notice|plakát|plakat)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:bounty|odměn|odmen|notice).{0,32}(?:nib|market|trh)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "bandit.follow_bounty_to_market",
+        (
+            re.compile(r"Follow the bounty lead to the Goblin Market", re.I),
+            re.compile(
+                r"(?:follow|take|bring).{0,24}(?:bounty|odměn|odmen).{0,40}"
+                r"(?:market|trh|nib)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "bandit.help_wounded",
         (
             # EN + CS imperative/first-person help/heal (not bare "give").

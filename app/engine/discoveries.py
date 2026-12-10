@@ -504,6 +504,9 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
                 )
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         flags["bandit_bounty_read"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, "bandit_bounty_read")
         lines = [
             "New discovery: A singed bounty notice offers gold for proof that bandits fenced shrine goods to the Goblin Market.",
         ]
@@ -516,6 +519,9 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             lines.append(
                 "Try sneaking past sentries, bluffing the captain, or fighting your way to evidence."
             )
+        lines.append(
+            "The bounty names the Goblin Market as the fence — confront Nib there before the notice cools."
+        )
         return TurnResult(action, lines, True, costs_adventure_mana=False)
 
     if loc == "The Whispering Cellar" and any(
@@ -1043,3 +1049,102 @@ def try_river_chain_secure(
         first_slip,
         costs_adventure_mana=False,
     )
+
+
+FLAG_BOUNTY_PRESSED = "bandit_bounty_pressed_on_nib"
+
+
+def try_press_camp_bounty(character: CharacterState, action: str) -> TurnResult | None:
+    """Confront Nib with the Bandit Camp bounty notice — living OPTIONS after environment inspect."""
+    folded = _fold_action(action)
+    if not any(
+        token in folded
+        for token in (
+            "bounty",
+            "odměn",
+            "odmen",
+            "notice",
+            "plakát",
+            "plakat",
+            "fence",
+            "překup",
+            "prekup",
+        )
+    ):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "confront",
+            "press",
+            "show",
+            "ask nib",
+            "ask him",
+            "confront nib",
+            "press nib",
+            "ukáž",
+            "ukaz",
+            "konfront",
+            "zeptej",
+            "zmíň",
+            "zmin",
+        )
+    ) and "camp bounty" not in folded and "bounty notice" not in folded:
+        # Require Nib/confront wording, or the catalog phrase.
+        if "nib" not in folded:
+            return None
+
+    if character.location != "The Goblin Market":
+        if "nib" in folded or "bounty" in folded:
+            return TurnResult(
+                action,
+                ["Nib and his stall are at the Goblin Market — take the bounty lead there."],
+                False,
+                costs_adventure_mana=False,
+            )
+        return None
+
+    flags = character.quest_flags
+    if not flags.get("bandit_bounty_read"):
+        return TurnResult(
+            action,
+            [
+                "Nib shrugs at empty accusations — you have not read the Bandit Camp bounty notice yet."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_BOUNTY_PRESSED):
+        return TurnResult(
+            action,
+            [
+                "Nib already admitted the camp bounty names his stalls as a shrine-goods fence. "
+                "The rumor still cools his greeting."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_BOUNTY_PRESSED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BOUNTY_PRESSED)
+    # Soft living lead into the bell ask without auto-granting the bell.
+    if not flags.get("bell_market_rumor"):
+        flags["bell_market_rumor"] = True
+
+    lines = [
+        "You slam the singed bounty wording onto Nib's counter. He goes pale.",
+        "Nib admits shrine brass moves through Goblin Market hands — the notice names his fence route.",
+    ]
+    if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get("bell_found"):
+        lines.append(
+            "He still won't hand over the shrine bell, but the rumor is hot — ask him about the shrine bell next."
+        )
+    elif not flags.get("bell_quest_accepted"):
+        lines.append(
+            "Without Caldus's sanction he still won't name the bell thief — but the fence admission sticks."
+        )
+    else:
+        lines.append("The fence admission sticks even with the bell affair closed.")
+    return TurnResult(action, lines, True, costs_adventure_mana=False)

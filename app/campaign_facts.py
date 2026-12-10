@@ -238,6 +238,28 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "bandit_bounty_read",
+        CampaignFact(
+            fact_id="clue:bandit:bounty_market_fence",
+            kind="discovery",
+            subject_id="bandit_camp",
+            predicate="read_bounty_notice_for_fenced_shrine_goods",
+            object_value="goblin_market_fence_route",
+            scene_locations=("The Bandit Camp", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "bandit_bounty_pressed_on_nib",
+        CampaignFact(
+            fact_id="bargain:nib:camp_bounty_confronted",
+            kind="bargain",
+            subject_id="nib",
+            predicate="confronted_with_camp_bounty_notice",
+            object_value="shrine_goods_fence_admission",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten", "The Bandit Camp"),
+        ),
+    ),
+    (
         "bandit_shrine_evidence",
         CampaignFact(
             fact_id="evidence:hero:bandit_ledger_secured",
@@ -526,6 +548,14 @@ _RECALL_LINES: dict[str, str] = {
         "that easier first Wisdom save still waits in the Vault."
     ),
     "evidence:hero:bandit_ledger_secured": "You secured proof that bandits fenced stolen shrine goods.",
+    "clue:bandit:bounty_market_fence": (
+        "A singed Bandit Camp bounty notice offered gold for proof that shrine goods were fenced "
+        "to the Goblin Market — Nib still owes an answer."
+    ),
+    "bargain:nib:camp_bounty_confronted": (
+        "You confronted Nib with the camp bounty notice — he admitted shrine brass moves through "
+        "his stalls and the rumor still cools his prices."
+    ),
     "evidence:hero:green_hand_fence_brand": (
         "You identified the green hand as a Goblin Market fence brand for stolen shrine brass."
     ),
