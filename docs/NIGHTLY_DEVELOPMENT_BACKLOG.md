@@ -6,11 +6,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · Rogue tools cache · **Fighter/Rogue/Cleric Market mercy identity** (this tip).
+**Shipped tip line:** … · class Market mercy · **Bandit leave/return captain stash** (this tip).
 
 Owner audit priorities (interconnected): (1) living NPC knowledge→later options, (2) four-class identity across modes, (3) complete 9-location adventure. **Stop** thin background deed→DC edges as the mission.
 
-1. Next depth: leave/return explore that changes options, or living-NPC knowledge that opens later play — not chip polish.
+1. Next depth: living-NPC knowledge→later options, or leave/return on other emptied locations — not chip polish.
 2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
 3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants / background-feature DC micro-edges unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.

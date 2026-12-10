@@ -170,6 +170,37 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "bandit_captain_stash_looted",
+        CampaignFact(
+            fact_id="loot:bandit_camp:captain_abandoned_stash",
+            kind="secured_evidence",
+            subject_id="hero",
+            predicate="looted_abandoned_captain_stash",
+            object_value="5_gp",
+            scene_locations=(
+                "The Bandit Camp",
+                "The Goblin Market",
+                "The Sunken Corridor",
+            ),
+        ),
+    ),
+    (
+        "bandit_captain_chorus_tip",
+        CampaignFact(
+            fact_id="prep:vault:camp_captain_chorus",
+            kind="shared_evidence",
+            subject_id="hero",
+            predicate="found_captain_bell_chorus_scrap",
+            object_value="bell_chorus_rhythm",
+            scene_locations=(
+                "The Bandit Camp",
+                "The Vault of Echoes",
+                "The Bell Warden's Pit",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
         "caldus_warden_victory_reported",
         CampaignFact(
             fact_id="story:caldus:warden_victory_reported",
@@ -522,6 +553,12 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "prep:vault:detect_magic_chorus": (
         "Detect Magic mapped the vault bells — their Bell Chorus rhythm tip still steadies the pit."
+    ),
+    "loot:bandit_camp:captain_abandoned_stash": (
+        "You returned to the emptied Bandit Camp and looted the captain's abandoned stash."
+    ),
+    "prep:vault:camp_captain_chorus": (
+        "A Bell Chorus scrap from the captain's stash still steadies the first pit save."
     ),
     "moral:vault:abandoned_chained_prisoner": (
         "You left the vault prisoner chained — answering chain scrapes still reach the Sunken Corridor."

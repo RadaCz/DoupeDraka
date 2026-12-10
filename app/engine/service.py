@@ -3363,6 +3363,12 @@ class GameEngine:
             if aftermath is not None:
                 return aftermath, None
 
+            from .skill_challenges import try_bandit_captain_stash
+
+            captain_stash = try_bandit_captain_stash(character, action)
+            if captain_stash is not None:
+                return captain_stash, None
+
             from .altar_moral_aftermath import try_altar_moral_aftermath
 
             altar_aftermath = try_altar_moral_aftermath(self, character, action)

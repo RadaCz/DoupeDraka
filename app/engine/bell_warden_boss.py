@@ -72,6 +72,11 @@ def maybe_bell_warden_phase_transition(
             "Detect Magic's aura-map of the bells flares — Wisdom save "
             f"(DC {chorus_dc}) to keep your footing as the Bell Chorus hits."
         )
+    elif prep_active and "camp" in prep_sources:
+        events.append(
+            "The captain's stolen Chorus scrap ticks in your pack — Wisdom save "
+            f"(DC {chorus_dc}) to keep your footing as the Bell Chorus hits."
+        )
     elif prep_active:
         events.append(
             "Caldus's warning rings in your ears: the Bell Chorus has a rhythm — Wisdom save "
@@ -103,6 +108,8 @@ def maybe_bell_warden_phase_transition(
         events.append("You steady yourself using the scribe's chalk rhythm.")
     elif "detect_magic" in spent:
         events.append("You steady yourself using the Detect Magic aura-map of the bells.")
+    elif "camp" in spent:
+        events.append("You steady yourself using the captain's stolen Chorus scrap.")
     elif "caldus" in spent:
         events.append("You steady yourself using Caldus's warning about the chorus rhythm.")
     events.extend(

@@ -50,6 +50,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "drills once rattled."
             )
         if flags.get("bandit_shrine_evidence"):
+            if not flags.get("bandit_captain_stash_looted"):
+                return (
+                    "Cookfires smolder untended. The captain's drill-yard is empty — "
+                    "a false-bottom cot still waits if you returned for the abandoned stash."
+                )
             return (
                 "Cookfires smolder untended. The captain's drill-yard is empty — "
                 "whoever held the shrine ledger is gone, and the camp knows it."

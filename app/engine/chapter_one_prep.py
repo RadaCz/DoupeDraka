@@ -22,6 +22,8 @@ FLAG_SCRIBE_CHORUS_TIP_SPENT = "vault_scribe_chorus_tip_spent"
 FLAG_SCRIBE_CHALK_UNREADABLE = "vault_scribe_chalk_unreadable"
 FLAG_DETECT_MAGIC_CHORUS_TIP = "vault_detect_magic_chorus_tip"
 FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT = "vault_detect_magic_chorus_tip_spent"
+FLAG_CAMP_CHORUS_TIP = "bandit_captain_chorus_tip"
+FLAG_CAMP_CHORUS_TIP_SPENT = "bandit_captain_chorus_tip_spent"
 SCRIBE_CHALK_NOISY_DC = 12
 COMBAT_FLAG_BELL_WARDEN_WEAKNESS_ADVANTAGE = "bell_warden_weakness_advantage"
 ECHO_SHARD_LABEL = "Echo shard"
@@ -74,6 +76,8 @@ def chorus_prep_sources(flags: dict) -> list[str]:
         FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT
     ):
         sources.append("detect_magic")
+    if flags.get(FLAG_CAMP_CHORUS_TIP) and not flags.get(FLAG_CAMP_CHORUS_TIP_SPENT):
+        sources.append("camp")
     return sources
 
 
@@ -91,6 +95,9 @@ def spend_chorus_prep(flags: dict) -> list[str]:
     ):
         flags[FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT] = True
         spent.append("detect_magic")
+    if flags.get(FLAG_CAMP_CHORUS_TIP) and not flags.get(FLAG_CAMP_CHORUS_TIP_SPENT):
+        flags[FLAG_CAMP_CHORUS_TIP_SPENT] = True
+        spent.append("camp")
     return spent
 
 
@@ -416,6 +423,11 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
         elif "detect_magic" in sources:
             lines.append(
                 "Detect Magic still maps the vault bells: the first Bell Chorus Wisdom save "
+                "will be DC 11 instead of 13."
+            )
+        elif "camp" in sources:
+            lines.append(
+                "The captain's Chorus scrap still holds: the first Bell Chorus Wisdom save "
                 "will be DC 11 instead of 13."
             )
         else:

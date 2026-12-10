@@ -1123,6 +1123,32 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         elif flags.get("bandit_shrine_evidence") and not character.in_combat:
+            from app.engine.skill_challenges import captain_stash_eligible
+
+            if captain_stash_eligible(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="bandit.search_captain_stash",
+                        label="Search the abandoned captain's stash",
+                        category="inspect",
+                        suggested_action_text="search the captain's abandoned stash",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["bandit_shrine_evidence"],
+                            "quest_flags_absent": [
+                                "bandit_captain_stash_looted",
+                                "chapter_one_complete",
+                            ],
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "skill_challenges.try_bandit_captain_stash",
+                        },
+                        outcomes_summary=(
+                            "Leave/return: 5 gp plus a Bell Chorus scrap if you lack vault prep."
+                        ),
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.return_with_ledger",
@@ -2253,6 +2279,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     facts.append("His dying shout put the camp on alert.")
             if flags.get("bandit_shrine_evidence"):
                 facts.append("A return path to the Goblin Market is open if you mean to press Nib — or Caldus — with the ledger.")
+                if not flags.get("bandit_captain_stash_looted") and not flags.get("chapter_one_complete"):
+                    facts.append(
+                        "The emptied yard still hides the captain's abandoned stash — search it before you leave for good."
+                    )
+                elif flags.get("bandit_captain_chorus_tip") and not flags.get(
+                    "bandit_captain_chorus_tip_spent"
+                ):
+                    facts.append(
+                        "You already took the captain's Chorus scrap — it still softens the first pit Wisdom save."
+                    )
             elif flags.get("bandit_camp_alerted"):
                 facts.append("Soft approaches here are harder while the camp stays on alert.")
     elif character.location == RIVER:

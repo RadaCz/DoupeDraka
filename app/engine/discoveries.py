@@ -219,8 +219,13 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
     elif loc == "The Bandit Camp":
         if not flags.get("bandit_shrine_evidence"):
             hint = " The bounty, stealth, bluff, or a fight can still yield shrine-theft evidence."
+        elif not flags.get("bandit_captain_stash_looted"):
+            hint = (
+                " The ledger is yours — but returning to this emptied yard can still yield "
+                "the captain's abandoned stash before you press the Market."
+            )
         else:
-            hint = " You have what you came for — return to the Goblin Market with the ledger."
+            hint = " You emptied the captain's stash — return to the Goblin Market with the ledger."
     elif loc == "The Vault of Echoes":
         from .chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS, vault_approach_prep_facts
 
