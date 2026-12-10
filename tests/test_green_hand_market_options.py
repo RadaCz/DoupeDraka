@@ -65,6 +65,11 @@ def test_press_nib_with_green_hand_persists_and_opens_market_options():
     assert pkg2 is not None
     assert all(ix["interaction_id"] != "market.press_green_hand_brand" for ix in pkg2["interactions"])
     assert any("already admitted" in fact.casefold() for fact in pkg2["description_facts"])
+    assert any(
+        row.get("fact_id") == "bargain:nib:green_hand_brand_pressed"
+        and "pressed Nib" in str(row.get("summary") or "")
+        for row in (pkg2.get("campaign_recall") or [])
+    )
 
     talk, _ = game.resolve_action(hero, "talk to Nib", None)
     assert any("green hand" in line.casefold() for line in talk.events)

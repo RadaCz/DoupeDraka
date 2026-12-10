@@ -766,7 +766,12 @@ _RECALL_LINES: dict[str, str] = {
         "his stalls and the rumor still cools his prices."
     ),
     "evidence:hero:green_hand_fence_brand": (
-        "You identified the green hand as a Goblin Market fence brand for stolen shrine brass."
+        "You identified the green hand as a Goblin Market fence brand for stolen shrine brass — "
+        "confront Nib with it before the mark cools."
+    ),
+    "bargain:nib:green_hand_brand_pressed": (
+        "You pressed Nib with the green hand fence brand — he admitted shrine brass crates "
+        "move through his stalls and the rumor still cools his greeting."
     ),
     "evidence:hero:green_hand_smudged": (
         "You smudged the shrine map fragment — Caldus can still finish naming the green hand."
