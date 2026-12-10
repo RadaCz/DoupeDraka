@@ -14,12 +14,14 @@ from .chapter_one_prep import (
 from .economy_balance import (
     ALTAR_COIN_HEAT_SURCHARGE_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
+    BANDIT_REFUSE_POTION_SURCHARGE_GP,
     FLAG_CALDUS_RESPECT_HEAL_USED,
     FLAG_MC_BANDIT_OWED,
     MARKET_BRASS_RUMOR_SURCHARGE_GP,
     VAULT_ABANDON_HEAT_SURCHARGE_GP,
     VAULT_SCRIBE_MERCY_DISCOUNT_GP,
     WATERWAY_SAFE_ROUTE_DISCOUNT_GP,
+    bandit_refuse_heat_active,
     healing_potion_price_gp,
     market_unsanctioned_rumor_heat_active,
     vault_abandon_heat_active,
@@ -803,6 +805,12 @@ def _try_caldus_respect_heal(
             "still answer for the prisoner you left. He will not bind that wound while those "
             "scrapes still travel the stone."
         ], False
+    if bandit_refuse_heat_active(flags):
+        return [
+            "Caldus keeps his healing prayer folded — hard justice at the bandit camp still travels, "
+            "and the bloodstained IOU trail has not closed at Nib's stall. He will not bind that "
+            "wound while that debt still names the market."
+        ], False
     amount = roll_heal()
     restored = min(character.max_hp - character.hp, amount)
     if restored <= 0:
@@ -1071,10 +1079,14 @@ def resolve_npc_talk(
                 refuse_note = (
                     " He still flinches at the hush gold he paid for that bloodstained IOU."
                 )
-            elif flags.get("mc_bandit_refuse_scrap_taken"):
+            elif bandit_refuse_heat_active(flags):
+                price = healing_potion_price_gp(flags)
                 refuse_note = (
-                    " His claws twitch — he smells the bloodstained IOU you carry from the camp."
+                    f" He heard you refused a wounded runner — healing potions are {price} gp "
+                    f"({BANDIT_REFUSE_POTION_SURCHARGE_GP} gp above usual) until the IOU trail closes."
                 )
+                if flags.get("mc_bandit_refuse_scrap_taken"):
+                    refuse_note += " He smells the bloodstained paper you carry."
             else:
                 refuse_note = (
                     " He has heard you refused a wounded runner; the market feels colder for it."

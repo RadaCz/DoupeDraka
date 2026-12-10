@@ -6,10 +6,12 @@ from app.db import decode_character_state, encode_character_state
 from app.engine.economy_balance import (
     ALTAR_BELL_RETURN_GOLD_PENALTY_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
+    BANDIT_REFUSE_POTION_SURCHARGE_GP,
     FLAG_CALDUS_RESPECT_HEAL_USED,
     FLAG_MC_BANDIT_OWED,
     HEALING_POTION_PRICE_GP,
     QUEST_BELL_RETURN_GOLD_GP,
+    bandit_refuse_heat_active,
     healing_potion_price_gp,
 )
 from app.engine.moral_choices import try_moral_choice
@@ -120,6 +122,32 @@ def test_nib_potion_surcharge_while_bandit_owed():
 def test_nib_surcharge_cleared_after_chapter_complete():
     flags = {FLAG_MC_BANDIT_OWED: True, "chapter_one_complete": True}
     assert healing_potion_price_gp(flags) == HEALING_POTION_PRICE_GP
+
+
+def test_nib_potion_surcharge_while_bandit_refuse_heat():
+    flags = {"mc_refused_bandit": True, "mc_bandit_refuse_scrap_taken": True}
+    assert bandit_refuse_heat_active(flags)
+    assert healing_potion_price_gp(flags) == (
+        HEALING_POTION_PRICE_GP + BANDIT_REFUSE_POTION_SURCHARGE_GP
+    )
+    flags["mc_bandit_refuse_iou_collected"] = True
+    assert not bandit_refuse_heat_active(flags)
+    assert healing_potion_price_gp(flags) == HEALING_POTION_PRICE_GP
+
+
+def test_caldus_respect_heal_blocked_while_bandit_refuse_heat():
+    game = GameEngine()
+    hero = game.create_character(1, "Cleric", "human", "cleric")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags["mc_respected_altar"] = True
+    hero.quest_flags["mc_refused_bandit"] = True
+    hero.hp = max(1, hero.max_hp - 5)
+    before = hero.hp
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    assert hero.hp == before
+    assert not hero.quest_flags.get(FLAG_CALDUS_RESPECT_HEAL_USED)
+    blob = " ".join(talk.events).casefold()
+    assert "iou" in blob or "refus" in blob or "hard justice" in blob
 
 
 def test_ae1_flags_survive_encode_decode():

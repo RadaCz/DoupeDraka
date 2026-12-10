@@ -8,12 +8,21 @@ from app.campaign_facts import recall_campaign_facts
 from app.db import decode_character_state, encode_character_state
 from app.director.scene_package import build_scene_package
 from app.engine.equipment import load_character_state
+from app.engine.economy_balance import (
+    BANDIT_REFUSE_POTION_SURCHARGE_GP,
+    HEALING_POTION_PRICE_GP,
+    bandit_refuse_heat_active,
+    healing_potion_price_gp,
+)
 from app.engine.service import GameEngine
+from app.engine.shop import shop_catalog_message
 
 BANDIT = "The Bandit Camp"
 MARKET = "The Goblin Market"
 SHRINE = "The Shrine of the Forgotten"
+CORRIDOR = "The Sunken Corridor"
 MERCY_FACT = "moral:bandit_camp:helped_wounded_bandit"
+REFUSE_FACT = "moral:bandit_camp:refused_wounded_bandit"
 
 
 def test_bandit_mercy_shapes_market_and_shrine_after_travel_and_reload():
@@ -85,3 +94,73 @@ def test_bandit_mercy_shapes_market_and_shrine_after_travel_and_reload():
         row.get("fact_id") == MERCY_FACT
         for row in recall_campaign_facts(restored, location=MARKET, npc_id="nib")
     )
+
+
+def test_bandit_refuse_shapes_market_heat_and_paired_npc_recall():
+    game = GameEngine()
+    hero = game.create_character(1, "Refuse", "human", "fighter")
+    hero.location = BANDIT
+    hero.quest_flags["bandit_bounty_read"] = True
+
+    refuse, _ = game.resolve_action(hero, "ignore the wounded bandit", None)
+    assert refuse.state_changed
+    assert hero.quest_flags.get("mc_refused_bandit")
+    assert any(row.get("fact_id") == REFUSE_FACT for row in hero.campaign_facts)
+    assert bandit_refuse_heat_active(hero.quest_flags)
+
+    scrap, _ = game.resolve_action(hero, "search the bloodstained scrap", None)
+    assert scrap.state_changed
+
+    travel, _ = game.resolve_action(hero, "travel to The Goblin Market", None)
+    assert hero.location == MARKET
+    assert healing_potion_price_gp(hero.quest_flags) == (
+        HEALING_POTION_PRICE_GP + BANDIT_REFUSE_POTION_SURCHARGE_GP
+    )
+    assert f"{HEALING_POTION_PRICE_GP + BANDIT_REFUSE_POTION_SURCHARGE_GP} gp" in shop_catalog_message(
+        hero
+    )
+
+    nib_talk, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_blob = " ".join(nib_talk.events)
+    assert str(HEALING_POTION_PRICE_GP + BANDIT_REFUSE_POTION_SURCHARGE_GP) in nib_blob
+    assert "iou" in nib_blob.casefold() or "refus" in nib_blob.casefold()
+
+    assert any(
+        row.get("fact_id") == REFUSE_FACT
+        for row in recall_campaign_facts(hero, location=MARKET, npc_id="nib")
+    )
+    assert not any(
+        row.get("fact_id") == REFUSE_FACT
+        for row in recall_campaign_facts(hero, location=SHRINE, npc_id="caldus")
+    )
+
+    press, _ = game.resolve_action(hero, "press Nib with the bloodstained IOU", None)
+    assert press.state_changed
+    assert not bandit_refuse_heat_active(hero.quest_flags)
+    assert healing_potion_price_gp(hero.quest_flags) == HEALING_POTION_PRICE_GP
+
+    hero.location = CORRIDOR
+    hero.quest_flags["mara_warned"] = True
+    mara_talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    mara_blob = " ".join(mara_talk.events).casefold()
+    assert "refus" in mara_blob or "hard" in mara_blob or "iou" in mara_blob
+    assert any(
+        row.get("fact_id") == REFUSE_FACT
+        for row in recall_campaign_facts(hero, location=CORRIDOR, npc_id="mara")
+    )
+
+    hero.location = SHRINE
+    hero.quest_flags["mc_respected_altar"] = True
+    hero.hp = max(1, hero.max_hp - 4)
+    before_hp = hero.hp
+    caldus, _ = game.resolve_action(hero, "talk to Caldus", None)
+    assert hero.hp > before_hp
+    assert any(
+        row.get("fact_id") == "bargain:nib:refuse_iou_hush"
+        for row in recall_campaign_facts(hero, location=SHRINE, npc_id="caldus")
+    )
+
+    payload = encode_character_state(asdict(hero))
+    restored = load_character_state(decode_character_state(payload))
+    assert restored.quest_flags.get("mc_bandit_refuse_iou_collected")
+    assert healing_potion_price_gp(restored.quest_flags) == HEALING_POTION_PRICE_GP

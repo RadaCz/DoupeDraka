@@ -415,10 +415,10 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="bandit_camp",
             predicate="hero_refused_wounded_bandit",
             object_value="healing_potion",
+            # Shrine omits bare refuse — Caldus learns after IOU hush (bargain fact), not camp cruelty.
             scene_locations=(
                 "The Bandit Camp",
                 "The Goblin Market",
-                "The Shrine of the Forgotten",
                 "The Sunken Corridor",
             ),
         ),
@@ -1011,15 +1011,23 @@ def fact_recall_line(fact_row: dict[str, Any]) -> str:
 
 def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
     subject = str(fact_row.get("subject_id", ""))
+    fact_id = str(fact_row.get("fact_id", ""))
     if subject == npc_id:
         return True
+    # Bandit moral axes: mercy reaches all three homes; bare refuse stays off Caldus until IOU hush.
+    if fact_id == "moral:bandit_camp:helped_wounded_bandit":
+        return npc_id in ("nib", "caldus", "mara")
+    if fact_id == "moral:bandit_camp:refused_wounded_bandit":
+        return npc_id in ("nib", "mara")
+    if fact_id == "evidence:hero:bandit_refuse_iou":
+        return npc_id in ("nib", "mara")
+    if fact_id == "bargain:nib:refuse_iou_hush":
+        return npc_id in ("nib", "mara", "caldus")
+    if fact_id == "bargain:nib:runner_packing_slip_pressed":
+        return npc_id in ("nib", "caldus", "mara")
     if subject == "hero" and npc_id in ("caldus", "nib", "mara"):
         return fact_row.get("kind") in ("secured_evidence", "moral_choice", "bargain")
-    if fact_row.get("fact_id") in (
-        "moral:bandit_camp:helped_wounded_bandit",
-        "moral:bandit_camp:refused_wounded_bandit",
-        "bargain:nib:runner_packing_slip_pressed",
-        "bargain:nib:refuse_iou_hush",
+    if fact_id in (
         "moral:vault:freed_chained_scribe",
         "moral:vault:abandoned_chained_prisoner",
         "prep:vault:scribe_chalk_chorus",
@@ -1060,6 +1068,11 @@ def _fact_relevant_to_location(fact_row: dict[str, Any], location: str) -> bool:
         return fact_row.get("kind") in ("secured_evidence", "shared_evidence", "bargain")
     if subject == "bandit_camp" and location == "The Bandit Camp":
         return True
+    if location == "The Shrine of the Forgotten" and fact_row.get("fact_id") in (
+        "moral:bandit_camp:refused_wounded_bandit",
+        "evidence:hero:bandit_refuse_iou",
+    ):
+        return False
     # Corridor Mara: bandit moral/IOU hush + Caldus Chorus briefing (covers older saves).
     if location == "The Sunken Corridor" and fact_row.get("fact_id") in (
         "moral:bandit_camp:helped_wounded_bandit",

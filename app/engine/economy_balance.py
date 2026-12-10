@@ -17,6 +17,8 @@ ALTAR_PILGRIM_FAVOR_GP = 8
 ALTAR_COIN_WASH_COST_GP = 5
 ALTAR_COIN_HEAT_SURCHARGE_GP = 5
 BANDIT_OWED_POTION_SURCHARGE_GP = 10
+# Refuse path: Nib heats potions until the IOU hush closes (mirrors mercy owed, smaller heat).
+BANDIT_REFUSE_POTION_SURCHARGE_GP = 5
 # Quiet vault free softens Nib; abandon heats the stall (noisy free grants neither).
 VAULT_SCRIBE_MERCY_DISCOUNT_GP = 5
 VAULT_ABANDON_HEAT_SURCHARGE_GP = 5
@@ -51,6 +53,16 @@ def waterway_safe_route_active(quest_flags: dict) -> bool:
     )
 
 
+def bandit_refuse_heat_active(quest_flags: dict) -> bool:
+    """Hard justice at camp — Nib charges potion heat until IOU hush gold is paid."""
+    return bool(
+        quest_flags.get("mc_refused_bandit")
+        and not quest_flags.get("mc_bandit_refuse_iou_collected")
+        and not quest_flags.get("mc_helped_bandit")
+        and not quest_flags.get("chapter_one_complete")
+    )
+
+
 def market_unsanctioned_rumor_heat_active(quest_flags: dict) -> bool:
     """Stall gossip / bounty rumor without Caldus's bell quest — Nib heats prices until sanctioned."""
     return bool(
@@ -81,6 +93,8 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
     price = HEALING_POTION_PRICE_GP
     if quest_flags.get(FLAG_MC_BANDIT_OWED) and not quest_flags.get("chapter_one_complete"):
         price += BANDIT_OWED_POTION_SURCHARGE_GP
+    if bandit_refuse_heat_active(quest_flags):
+        price += BANDIT_REFUSE_POTION_SURCHARGE_GP
     # Pilgrim-marked altar coin heat (see altar_moral_aftermath) — keep check local to avoid import cycles.
     if (
         quest_flags.get("mc_took_altar_gold")
