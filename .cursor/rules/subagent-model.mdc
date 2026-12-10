@@ -22,6 +22,8 @@ When the parent agent invokes the **Task** tool (subagents), **always** set `mod
 
 When invoking `nightly-game-dev` (or other implementation workers on the live fronta), pass the **AUTONOMIE** expectation below in the Task prompt — do not re-ask for slices already queued or owner-approved.
 
+Extended operator contract (post-commit / post-CI continuation, ask-only list): [`.cursor/rules/autonomy.mdc`](autonomy.mdc).
+
 ## AUTONOMIE (mandatory — parent + workers)
 
 - Work continuously from [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) queue (**Produktová fronta**, acceptance layers) without stopping for confirmation on already-queued or owner-approved steps.

@@ -100,7 +100,7 @@ Living queue: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STA
 
 ### AUTONOMIE (mandatory — parent + workers)
 
-Cursor rule: [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) § **AUTONOMIE**. Complements skill #6; does not replace hard gates (stability, verification-before-claim, ci-as-truth) except the documented owner green override.
+Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extended continuous execution) + [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) § **AUTONOMIE** (Task worker prompts). Complements skill #6; does not replace hard gates (stability, verification-before-claim, ci-as-truth) except the documented owner green override.
 
 - Work continuously from STATE queue (**Produktová fronta**, acceptance layers) without stopping for confirmation on already-queued or owner-approved steps.
 - Do **not** re-verify CI when the owner declares green; proceed to the next queue item (owner override on ci-as-truth for that session until STATE is updated).

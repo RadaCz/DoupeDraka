@@ -1,0 +1,36 @@
+---
+description: Owner-approved continuous execution from STATE queue after green CI
+alwaysApply: true
+---
+
+# AUTONOMIE — continuous queue execution
+
+**Related:** model slug rules stay in [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § **AUTONOMIE** (Task prompts). This file is the **extended** operator contract for when to stop vs continue.
+
+## When to keep working
+
+After each **completed commit** and **verified green CI** on that commit's SHA (`origin/agent/nightly-development` tip):
+
+- Automatically take the **next actionable** item from [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md):
+  - **Produktová fronta (SRD-first)**
+  - **Kapitola 1 — Ekonomika** (vertikální řez)
+  - **Acceptance vrstvy** when explicitly queued
+- Do **not** wait for Rada to confirm the next slice when it is already **QUEUED**, **ACTIVE**, or owner-approved in STATE / chat.
+- Do **not** stop after push merely because CI is running — **verify** CI on the new tip; on failure, repair per [`regression-response.mdc`](regression-response.mdc) (**max two** fix-forward commits per failure class) **without** asking.
+
+## When to ask
+
+Ask only before:
+
+- **Deleting** files or user data
+- **Destructively overwriting** existing code (force push, hard reset, mass delete, weakening tests, production secrets)
+- **Queue empty** with no standing owner directive and no clear next slice in STATE
+
+Otherwise: scene → wiring → one test; gates from `AGENTS.md` still apply (stability, clean-commit, cost-push, verification-before-claim, ci-as-truth).
+
+## CI and owner override
+
+- **Verify** CI after push; local pass ≠ CI green.
+- When the owner declares green for the session, do **not** block on re-fetching CI — proceed to the next queue item until STATE is updated (pairs with `subagent-model.mdc` / `ci-as-truth.mdc` owner override).
+
+Canonical mirror: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE** and skill #6 **Autonomous backlog**.
