@@ -125,9 +125,11 @@ def test_lite_and_normal_same_structured_recall():
     hero.location = MARKET
     hero.quest_flags["nib_ledger_bargain_discount"] = True
     record_fact_for_quest_flag(hero, "nib_ledger_bargain_discount")
-    a = structured_campaign_recall(hero, location=MARKET)
-    b = structured_campaign_recall(copy.deepcopy(hero), location=MARKET)
-    assert a == b
+    recall = structured_campaign_recall(hero, location=MARKET, npc_id="nib")
+    fact_ids = {row["fact_id"] for row in recall}
+    assert "bargain:nib:ledger_potion_discount" in fact_ids
+    duplicate = structured_campaign_recall(copy.deepcopy(hero), location=MARKET, npc_id="nib")
+    assert recall == duplicate
 
 
 def test_journal_archive_unchanged():

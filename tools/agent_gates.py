@@ -41,10 +41,13 @@ DOD_META_PATHS = frozenset(
         "tests/test_agent_gates.py",
         "tests/test_quality_gate_16_spine.py",
         "tests/test_friend_player_journey_beats_registry.py",
+        "tests/test_friend_player_assertion_intent_audit.py",
+        "docs/friend-player-assertion-intent-audit.json",
     }
 )
 
 FRIEND_PLAYER_BEATS_PATH = REPO / "docs" / "friend-player-journey-beats.json"
+FRIEND_PLAYER_ASSERTION_INTENT_PATH = REPO / "docs" / "friend-player-assertion-intent-audit.json"
 
 PRODUCT_IMPLEMENTATION_PREFIXES = (
     "frontend/src/",
@@ -425,6 +428,60 @@ def cmd_friend_player_journey_beats_contracts(_: argparse.Namespace) -> int:
     return 0
 
 
+def _proof_path_exists(rel: str) -> bool:
+    path_part = rel.split("::", 1)[0]
+    return (REPO / path_part).is_file()
+
+
+def cmd_friend_player_assertion_intent_audit(_: argparse.Namespace) -> int:
+    registry = _load_friend_player_beats()
+    registry_ids = {b["id"] for b in registry.get("beats") or []}
+    if not FRIEND_PLAYER_ASSERTION_INTENT_PATH.is_file():
+        _die(f"assertion-intent GATE: missing {FRIEND_PLAYER_ASSERTION_INTENT_PATH}")
+    try:
+        audit = json.loads(FRIEND_PLAYER_ASSERTION_INTENT_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"assertion-intent GATE: unreadable audit: {exc}")
+    if audit.get("master_queue_item") != 18:
+        _die("assertion-intent GATE: master_queue_item must be 18")
+    audit_beats = audit.get("beats") or []
+    audit_ids = {b.get("beat_id") for b in audit_beats}
+    if audit_ids != registry_ids:
+        missing = registry_ids - audit_ids
+        extra = audit_ids - registry_ids
+        _die(
+            "assertion-intent GATE: beat ids must match item-17 registry.\n"
+            f"  missing: {sorted(missing)}\n"
+            f"  extra: {sorted(extra)}"
+        )
+    missing_proofs: list[str] = []
+    for entry in audit_beats:
+        proofs = entry.get("machine_proofs") or []
+        if not proofs:
+            missing_proofs.append(f"{entry.get('beat_id')}: no machine_proofs")
+            continue
+        for rel in proofs:
+            if not _proof_path_exists(rel):
+                missing_proofs.append(f"{entry.get('beat_id')}: {rel}")
+    tightened = audit.get("tightened_assertions") or []
+    if len(tightened) < 1:
+        _die("assertion-intent GATE: need >=1 tightened_assertions entry")
+    for item in tightened:
+        rel = item.get("path")
+        if not rel or not _proof_path_exists(rel):
+            missing_proofs.append(f"tightened: {rel}")
+    if missing_proofs:
+        _die(
+            "assertion-intent GATE: proof paths missing on disk:\n"
+            + "\n".join(f"  {line}" for line in missing_proofs)
+        )
+    print(
+        f"assertion-intent audit OK (status={audit.get('status')}, "
+        f"beats={len(audit_beats)}, tightened={len(tightened)})"
+    )
+    return 0
+
+
 def cmd_queue_dod_contracts(_: argparse.Namespace) -> int:
     _load_queue_dod_contracts()
     print(f"queue-dod contracts OK ({len(QUEUE_DOD_ITEM_IDS)} items, digest {queue_dod_contracts_digest()})")
@@ -705,6 +762,10 @@ def main() -> int:
         "friend-player-journey-beats-contracts",
         help="Validate master queue item 17 friend journey beat registry",
     )
+    sub.add_parser(
+        "friend-player-assertion-intent-audit",
+        help="Validate master queue item 18 assertion-intent audit registry",
+    )
     p_dod = sub.add_parser("dod-stamp", help="Stamp active queue items after DoD contract posted")
     p_dod.add_argument("--items", nargs="+", required=True)
 
@@ -715,6 +776,7 @@ def main() -> int:
         "queue-dod-contracts": cmd_queue_dod_contracts,
         "quality-gate-16-contracts": cmd_quality_gate_16_contracts,
         "friend-player-journey-beats-contracts": cmd_friend_player_journey_beats_contracts,
+        "friend-player-assertion-intent-audit": cmd_friend_player_assertion_intent_audit,
         "dod-stamp": cmd_dod_stamp,
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,
