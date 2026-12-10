@@ -6,14 +6,19 @@ authoritative behavior stays in encounters, skill_challenges, economy_balance, m
 
 from __future__ import annotations
 
+from typing import Mapping
+
 from .economy_balance import (
+    ALTAR_COIN_HEAT_SURCHARGE_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
+    BANDIT_REFUSE_POTION_SURCHARGE_GP,
     FLAG_MC_BANDIT_OWED,
     HEALING_POTION_PRICE_GP,
     HEALING_POTION_SELLBACK_GP,
+    MARKET_BRASS_RUMOR_SURCHARGE_GP,
+    VAULT_ABANDON_HEAT_SURCHARGE_GP,
 )
-from .encounters import MONSTERS
-from .ruleset_v1 import MVP_CLASSES
+from .ruleset_v1 import MVP_CLASSES, class_mvp_playable
 
 # --- MVP classes (4/12 SRD; full creation support in ruleset_v1) ---
 CHAPTER_ONE_MVP_CLASS_KEYS: frozenset[str] = MVP_CLASSES
@@ -22,9 +27,13 @@ CHAPTER_ONE_MVP_CLASS_KEYS: frozenset[str] = MVP_CLASSES
 CHAPTER_ONE_BANDIT_MONSTER_KEYS: frozenset[str] = frozenset(
     {"bandit", "bandit_captain", "bandit_captain_alerted"}
 )
+CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS: frozenset[str] = frozenset(
+    k for k in CHAPTER_ONE_BANDIT_MONSTER_KEYS if k != "bandit"
+)
 
 # --- Bandit camp skill challenge DCs (Phase 3A Open Intent) ---
 BANDIT_CAMP_STEALTH_DC = 13
+BANDIT_CAMP_STEALTH_SKILL_KEY = "Stealth"
 BANDIT_CAMP_SOCIAL_DC = 14
 BANDIT_CAMP_SOCIAL_SKILL_KEYS: tuple[str, ...] = (
     "Persuasion",
@@ -34,19 +43,72 @@ BANDIT_CAMP_SOCIAL_SKILL_KEYS: tuple[str, ...] = (
 
 # --- Healing potion item + Nib economy hooks (data keys; pricing in economy_balance) ---
 HEALING_POTION_ITEM_KEY = "healing_potion"
-CHAPTER_ONE_HEALING_POTION_ECONOMY = {
+
+# Quest-flag keys that drive Nib potion surcharges (catalog mirrors healing_potion_price_gp).
+FLAG_MC_HELPED_BANDIT = "mc_helped_bandit"
+FLAG_MC_REFUSED_BANDIT = "mc_refused_bandit"
+FLAG_MC_BANDIT_REFUSE_IOU_COLLECTED = "mc_bandit_refuse_iou_collected"
+FLAG_MC_TOOK_ALTAR_GOLD = "mc_took_altar_gold"
+FLAG_MC_ALTAR_COINS_WASHED = "mc_altar_coins_washed"
+FLAG_MC_ABANDONED_PRISONER = "mc_abandoned_prisoner"
+FLAG_BELL_MARKET_RUMOR = "bell_market_rumor"
+FLAG_BELL_QUEST_ACCEPTED = "bell_quest_accepted"
+FLAG_CHAPTER_ONE_COMPLETE = "chapter_one_complete"
+
+CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG: tuple[Mapping[str, object], ...] = (
+    {
+        "id": "bandit_owed",
+        "gp": BANDIT_OWED_POTION_SURCHARGE_GP,
+        "when_flag": FLAG_MC_BANDIT_OWED,
+        "unless_flag": FLAG_CHAPTER_ONE_COMPLETE,
+    },
+    {
+        "id": "bandit_refuse_heat",
+        "gp": BANDIT_REFUSE_POTION_SURCHARGE_GP,
+        "when_flag": FLAG_MC_REFUSED_BANDIT,
+        "unless_flags": (
+            FLAG_MC_BANDIT_REFUSE_IOU_COLLECTED,
+            FLAG_MC_HELPED_BANDIT,
+            FLAG_CHAPTER_ONE_COMPLETE,
+        ),
+    },
+    {
+        "id": "altar_coin_heat",
+        "gp": ALTAR_COIN_HEAT_SURCHARGE_GP,
+        "when_flag": FLAG_MC_TOOK_ALTAR_GOLD,
+        "unless_flags": (FLAG_MC_ALTAR_COINS_WASHED, FLAG_CHAPTER_ONE_COMPLETE),
+    },
+    {
+        "id": "vault_abandon_heat",
+        "gp": VAULT_ABANDON_HEAT_SURCHARGE_GP,
+        "when_flag": FLAG_MC_ABANDONED_PRISONER,
+        "unless_flag": FLAG_CHAPTER_ONE_COMPLETE,
+    },
+    {
+        "id": "market_brass_rumor_heat",
+        "gp": MARKET_BRASS_RUMOR_SURCHARGE_GP,
+        "when_flag": FLAG_BELL_MARKET_RUMOR,
+        "unless_flags": (FLAG_BELL_QUEST_ACCEPTED, FLAG_CHAPTER_ONE_COMPLETE),
+    },
+)
+
+CHAPTER_ONE_HEALING_POTION_ECONOMY: dict[str, object] = {
     "base_price_gp": HEALING_POTION_PRICE_GP,
     "sellback_gp": HEALING_POTION_SELLBACK_GP,
     "owed_flag": FLAG_MC_BANDIT_OWED,
     "owed_surcharge_gp": BANDIT_OWED_POTION_SURCHARGE_GP,
+    "refuse_surcharge_gp": BANDIT_REFUSE_POTION_SURCHARGE_GP,
+    "surcharge_catalog": CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG,
 }
 
 # --- Wounded bandit moral catalog flags (narrative hook; not a MONSTERS entry) ---
 MORAL_WOUNDED_BANDIT_SEEN_FLAG = "mc_wounded_bandit_seen"
+MORAL_WOUNDED_BANDIT_PREFIX = "mc_wounded_bandit_"
+MORAL_WOUNDED_BANDIT_PREFIX_FLAGS: frozenset[str] = frozenset({MORAL_WOUNDED_BANDIT_SEEN_FLAG})
 MORAL_WOUNDED_BANDIT_OUTCOME_FLAGS: frozenset[str] = frozenset(
     {
-        "mc_helped_bandit",
-        "mc_refused_bandit",
+        FLAG_MC_HELPED_BANDIT,
+        FLAG_MC_REFUSED_BANDIT,
     }
 )
 MORAL_WOUNDED_BANDIT_AFTERMATH_FLAGS: frozenset[str] = frozenset(
@@ -54,8 +116,15 @@ MORAL_WOUNDED_BANDIT_AFTERMATH_FLAGS: frozenset[str] = frozenset(
         "mc_bandit_runner_cache_found",
         "mc_bandit_slip_pressed",
         "mc_bandit_refuse_scrap_taken",
-        "mc_bandit_refuse_iou_collected",
+        FLAG_MC_BANDIT_REFUSE_IOU_COLLECTED,
         FLAG_MC_BANDIT_OWED,
+    }
+)
+MORAL_WOUNDED_BANDIT_QUEST_FLAG_KEYS: frozenset[str] = frozenset(
+    {
+        MORAL_WOUNDED_BANDIT_SEEN_FLAG,
+        *MORAL_WOUNDED_BANDIT_OUTCOME_FLAGS,
+        *MORAL_WOUNDED_BANDIT_AFTERMATH_FLAGS,
     }
 )
 
@@ -63,8 +132,28 @@ MORAL_WOUNDED_BANDIT_AFTERMATH_FLAGS: frozenset[str] = frozenset(
 BANDIT_SHRINE_EVIDENCE_FLAG = "bandit_shrine_evidence"
 
 
+def chapter_one_mvp_class_playable(key: str) -> bool:
+    """True when the class key is one of the four Chapter One MVP playables."""
+    return class_mvp_playable(key)
+
+
+def normalize_chapter_one_mvp_class_key(key: str) -> str:
+    """Lowercase strip for catalog comparisons (creation still uses ruleset_v1 validate)."""
+    return key.strip().casefold()
+
+
+def is_bandit_camp_social_skill(skill: str) -> bool:
+    return skill in BANDIT_CAMP_SOCIAL_SKILL_KEYS
+
+
+def is_moral_wounded_bandit_quest_flag(flag_key: str) -> bool:
+    return flag_key in MORAL_WOUNDED_BANDIT_QUEST_FLAG_KEYS
+
+
 def chapter_one_p0_monsters_registered() -> bool:
     """All P0 bandit templates exist in encounters.MONSTERS."""
+    from .encounters import MONSTERS
+
     return all(key in MONSTERS for key in CHAPTER_ONE_BANDIT_MONSTER_KEYS)
 
 
@@ -73,13 +162,18 @@ def chapter_one_p0_summary() -> dict:
     return {
         "mvp_classes": sorted(CHAPTER_ONE_MVP_CLASS_KEYS),
         "bandit_monsters": sorted(CHAPTER_ONE_BANDIT_MONSTER_KEYS),
+        "bandit_captain_monsters": sorted(CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS),
         "bandit_camp_stealth_dc": BANDIT_CAMP_STEALTH_DC,
+        "bandit_camp_stealth_skill": BANDIT_CAMP_STEALTH_SKILL_KEY,
         "bandit_camp_social_dc": BANDIT_CAMP_SOCIAL_DC,
         "bandit_camp_social_skills": list(BANDIT_CAMP_SOCIAL_SKILL_KEYS),
         "healing_potion_item_key": HEALING_POTION_ITEM_KEY,
         "healing_potion_economy": dict(CHAPTER_ONE_HEALING_POTION_ECONOMY),
+        "healing_potion_surcharge_ids": [row["id"] for row in CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG],
         "moral_wounded_bandit_seen": MORAL_WOUNDED_BANDIT_SEEN_FLAG,
+        "moral_wounded_bandit_prefix_flags": sorted(MORAL_WOUNDED_BANDIT_PREFIX_FLAGS),
         "moral_wounded_bandit_outcomes": sorted(MORAL_WOUNDED_BANDIT_OUTCOME_FLAGS),
         "moral_wounded_bandit_aftermath": sorted(MORAL_WOUNDED_BANDIT_AFTERMATH_FLAGS),
+        "moral_wounded_bandit_all_flags": sorted(MORAL_WOUNDED_BANDIT_QUEST_FLAG_KEYS),
         "bandit_shrine_evidence_flag": BANDIT_SHRINE_EVIDENCE_FLAG,
     }
