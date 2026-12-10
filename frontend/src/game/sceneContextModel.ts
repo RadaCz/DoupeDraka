@@ -21,9 +21,19 @@ export interface SceneContextObjectView {
   label: string;
   state: string;
   inspectAction: string | null;
-  /** Scene Context button verb — Free/Help for moral furniture, Inspect otherwise. */
-  actionVerb: 'inspect' | 'free' | 'help';
+  /** Scene Context button verb — matches living OPTIONS, not a generic Inspect. */
+  actionVerb: 'inspect' | 'free' | 'help' | 'search' | 'study';
 }
+
+const OBJECT_ACTION_VERBS: Record<string, SceneContextObjectView['actionVerb']> = {
+  vault_captive: 'free',
+  bandit_wounded_runner: 'help',
+  market_fence_board: 'search',
+  vault_scribe_chalk_trail: 'study',
+  pit_scribe_chalk_rim: 'study',
+  corridor_scribe_chalk_marks: 'study',
+  crypt_sarcophagus: 'study',
+};
 
 export interface SceneContextView {
   locationId: string;
@@ -41,7 +51,7 @@ const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
   cellar_stone_panel: ['panel', 'stone panel'],
   shrine_offering_bowl: ['offering bowl', 'bowl', 'altar'],
   market_nib_stall: ["nib's stall", 'stall', 'nib'],
-  market_fence_board: ['fence board', 'loose fence', 'packing'],
+  market_fence_board: ['fence board', 'loose fence', 'packing', 'force open'],
   bandit_bounty_notice: ['bounty', 'notice'],
   bandit_wounded_runner: ['wounded', 'bandit', 'help the bandit'],
   bandit_captain_stash: ['stash', 'captain'],
@@ -169,21 +179,13 @@ export function buildSceneContextView(character: Character): SceneContextView | 
       talkAction: talkActionForNpc(npc, interactions),
     }));
 
-  const objects = (pkg.objects ?? []).map(object => {
-    const actionVerb: SceneContextObjectView['actionVerb'] =
-      object.object_id === 'vault_captive'
-        ? 'free'
-        : object.object_id === 'bandit_wounded_runner'
-          ? 'help'
-          : 'inspect';
-    return {
-      objectId: object.object_id,
-      label: object.label,
-      state: object.state,
-      inspectAction: inspectActionForObject(object, interactions),
-      actionVerb,
-    };
-  });
+  const objects = (pkg.objects ?? []).map(object => ({
+    objectId: object.object_id,
+    label: object.label,
+    state: object.state,
+    inspectAction: inspectActionForObject(object, interactions),
+    actionVerb: OBJECT_ACTION_VERBS[object.object_id] ?? 'inspect',
+  }));
 
   const risks = (pkg.risks ?? []).map((risk: ScenePackageRisk) => ({
     riskId: risk.risk_id,

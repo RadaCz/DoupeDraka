@@ -380,6 +380,38 @@ describe('buildSceneContextView', () => {
     expect(buildSceneContextView(character)).toBeNull();
   });
 
+  it('labels market fence Search into the runner-cache action', () => {
+    const market = characterStub({
+      id: '6',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      scene_package: fullPkg('The Goblin Market', {
+        objects: [
+          {
+            object_id: 'market_fence_board',
+            label: 'Loose fence board behind the stall',
+            inspectable: true,
+            state: 'loose',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'market.search_runner_cache',
+            label: "Force open the fence board behind Nib's stall",
+            category: 'manipulate',
+            suggested_action_text: "force open the fence board behind Nib's stall",
+          },
+        ],
+      }),
+    });
+    const view = buildSceneContextView(market);
+    expect(view?.objects[0]?.actionVerb).toBe('search');
+    expect(view?.objects[0]?.inspectAction).toBe(
+      "force open the fence board behind Nib's stall",
+    );
+  });
+
   it('wires pit toll carving and corridor brass token Inspect actions for mobile scene context', () => {
     const pit = characterStub({
       id: '4',

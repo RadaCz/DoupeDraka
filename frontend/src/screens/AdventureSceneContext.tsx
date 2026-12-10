@@ -151,7 +151,11 @@ function SceneContextBody({
                           ? 'Free'
                           : object.actionVerb === 'help'
                             ? 'Help'
-                            : 'Inspect',
+                            : object.actionVerb === 'search'
+                              ? 'Search'
+                              : object.actionVerb === 'study'
+                                ? 'Study'
+                                : 'Inspect',
                       )}
                     </button>
                   ) : null}

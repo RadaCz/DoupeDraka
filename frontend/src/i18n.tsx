@@ -669,6 +669,8 @@ const cs: Record<string, string> = {
   Inspect: 'Prozkoumat',
   Free: 'Osvobodit',
   Help: 'Pomoci',
+  Search: 'Prohledat',
+  Study: 'Prostudovat',
   Caretaker: 'Správce',
   Trader: 'Obchodník',
   Scavenger: 'Sběrač',
