@@ -122,6 +122,73 @@ def test_resolve_action_wrong_bg_no_side_effects():
     assert hero.gold == before[1]
 
 
+def test_soldier_bandit_layout_lowers_stealth_dc_and_reloads(monkeypatch):
+    """Military bearing changes the later Stealth cost — not talk-only."""
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.skill_challenges import STEALTH_DC
+
+    game, hero = _hero("soldier", BANDIT_CAMP)
+    invoke, _ = game.resolve_action(hero, "invoke military rank", None)
+    assert invoke.state_changed
+    assert hero.quest_flags.get("soldier_bandit_layout")
+
+    payload = encode_character_state(asdict(hero))
+    restored = load_character_state(decode_character_state(payload))
+    assert restored.quest_flags.get("soldier_bandit_layout")
+
+    seen: list[int] = []
+
+    def fake(self, character, skill, dc):
+        seen.append(dc)
+        return RollResult("1d20", (12,), 2, 14), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", fake)
+    result, _ = game.resolve_action(restored, "sneak past the bandit sentries", None)
+    assert result.state_changed
+    assert seen == [STEALTH_DC - 2]
+    assert "soldier layout" in result.events[0].lower()
+    assert restored.quest_flags.get("bandit_shrine_evidence")
+
+
+def test_hermit_river_revelation_lowers_crossing_dcs_and_reloads(monkeypatch):
+    """Hermit insight softens later ferry Athletics / Acrobatics — not talk-only."""
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.discoveries import RIVER_CHAIN_ATHLETICS_DC
+    from app.engine.waterway_arc import RIVER_ACROBATICS_DC, river_approach_dc
+
+    game, hero = _hero("hermit", "The Underground River")
+    share, _ = game.resolve_action(hero, "share hermit discovery", None)
+    assert share.state_changed
+    assert hero.quest_flags.get("hermit_river_revelation")
+    assert river_approach_dc(hero.quest_flags, RIVER_CHAIN_ATHLETICS_DC) == RIVER_CHAIN_ATHLETICS_DC - 2
+
+    payload = encode_character_state(asdict(hero))
+    restored = load_character_state(decode_character_state(payload))
+    assert restored.quest_flags.get("hermit_river_revelation")
+
+    seen: list[tuple[str, int]] = []
+
+    def fake(self, character, skill, dc):
+        seen.append((skill, dc))
+        return RollResult("1d20", (12,), 2, 14), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", fake)
+    secure, _ = game.resolve_action(restored, "secure the ferry chain", None)
+    assert secure.state_changed
+    assert seen == [("Athletics", RIVER_CHAIN_ATHLETICS_DC - 2)]
+    assert "hermit insight" in secure.events[0].lower()
+    assert restored.quest_flags.get("river_chain_secured")
+
+    game2, balancer = _hero("hermit", "The Underground River")
+    game2.resolve_action(balancer, "share hermit discovery", None)
+    seen.clear()
+    monkeypatch.setattr(GameEngine, "skill_check", fake)
+    balance, _ = game2.resolve_action(balancer, "carefully balance along the ferry chain", None)
+    assert balance.state_changed
+    assert seen == [("Acrobatics", RIVER_ACROBATICS_DC - 2)]
+    assert balancer.quest_flags.get("river_acrobatics_crossed")
+
+
 def test_stealth_disadvantage_uses_lower_roll_for_success(monkeypatch):
     game = GameEngine(random.Random(31))
     hero = game.create_character(1, "S", "human", "rogue")

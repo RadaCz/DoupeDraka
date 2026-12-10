@@ -344,9 +344,17 @@ export function PlayMarketTradeCard({
             className="play-npc-topic"
             disabled={busy}
             data-action={chip.action}
+            data-price-gp={chip.priceGp ?? undefined}
+            data-afford={chip.afford === false ? 'false' : undefined}
+            data-testid={chip.priceGp != null ? 'play-market-trade-chip' : undefined}
             onClick={() => onAction(chip.action)}
           >
             <strong>{chip.label}</strong>
+            {chip.priceGp != null ? (
+              <span className="tabular-nums" data-testid="play-market-trade-price">
+                {chip.priceGp} {t('gp')}
+              </span>
+            ) : null}
           </button>
         ))}
       </div>

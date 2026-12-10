@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "master_queue_item": 18,
+  "produktova_fronta": "#6 A",
+  "status": "DONE",
+  "signed_off": "2025-12-10",
+  "title": "Assertion–intent audit (item 17 beats)",
+  "source_registry": "docs/friend-player-journey-beats.json",
+  "beats": [
+    {
+      "beat_id": "create_and_onboard",
+      "machine_proofs": [
+        "frontend/e2e/chapter-one-complete-ui.spec.ts",
+        "frontend/e2e/chapter-one-spine-ui.spec.ts"
+      ]
+    },
+    {
+      "beat_id": "primary_friend_spine",
+      "machine_proofs": [
+        "frontend/e2e/chapter-one-spine-ui.spec.ts",
+        "frontend/e2e/chapter-one-complete-ui.spec.ts"
+      ]
+    },
+    {
+      "beat_id": "alternate_friend_spine",
+      "machine_proofs": [
+        "frontend/e2e/chapter-one-alternate-path.spec.ts",
+        "frontend/e2e/phase3a-bandit-open-intent.spec.ts"
+      ]
+    },
+    {
+      "beat_id": "bandit_moral_fork",
+      "machine_proofs": [
+        "frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts",
+        "tests/test_world_continuity_bandit_mercy_nib.py",
+        "tests/test_chapter_one_nib_economy_moral.py"
+      ]
+    },
+    {
+      "beat_id": "captive_mercy_abandon",
+      "machine_proofs": [
+        "frontend/e2e/vault-captive-pit-ui-playpass.spec.ts",
+        "frontend/e2e/chapter-one-spine-ui.spec.ts",
+        "tests/test_open_intent_vault.py"
+      ]
+    },
+    {
+      "beat_id": "bell_warden_to_caldus",
+      "machine_proofs": [
+        "frontend/e2e/chapter-one-spine-ui.spec.ts",
+        "frontend/e2e/fighter-dueling-finish.spec.ts",
+        "frontend/e2e/cleric-channel-finish.spec.ts",
+        "frontend/e2e/wizard-cantrip-finish.spec.ts"
+      ]
+    },
+    {
+      "beat_id": "reload_persistence",
+      "machine_proofs": [
+        "frontend/e2e/chapter-one-spine-ui.spec.ts",
+        "frontend/e2e/telegram-webview-resume.spec.ts",
+        "frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts"
+      ]
+    },
+    {
+      "beat_id": "scene_first_play",
+      "machine_proofs": [
+        "frontend/e2e/telegram-webview-resume.spec.ts",
+        "frontend/e2e/fantasy-hub-feel.spec.ts",
+        "frontend/e2e/play-fantasy-visual-slice.spec.ts",
+        "frontend/e2e/play-layout.spec.ts",
+        "tests/test_e2e_brittle_selector_gate.py"
+      ]
+    },
+    {
+      "beat_id": "lite_free_tier",
+      "machine_proofs": [
+        "tests/test_memory_hardening.py::test_lite_narration_stays_offline",
+        "tests/test_campaign_facts.py::test_lite_and_normal_same_structured_recall",
+        "tests/test_open_intent_vault.py"
+      ]
+    },
+    {
+      "beat_id": "four_class_finishes",
+      "machine_proofs": [
+        "frontend/e2e/fighter-dueling-finish.spec.ts",
+        "frontend/e2e/cleric-channel-finish.spec.ts",
+        "frontend/e2e/wizard-cantrip-finish.spec.ts",
+        "frontend/e2e/chapter-one-complete-ui.spec.ts",
+        "frontend/e2e/chapter-one-alternate-path.spec.ts",
+        "frontend/e2e/chapter-one-spine-ui.spec.ts"
+      ]
+    }
+  ],
+  "tightened_assertions": [
+    {
+      "path": "tests/test_campaign_facts.py",
+      "test": "test_lite_and_normal_same_structured_recall",
+      "player_outcome": "Ledger bargain discount must appear as bargain:nib:ledger_potion_discount in Nib market structured recall (lite and normal share the same engine facts)."
+    },
+    {
+      "path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
+      "test": "Chapter One spine: crypt, captive, Bell Warden, Caldus echo",
+      "player_outcome": "After full-page reload, the adventure journal must still show the captive-aware Caldus coda — not only persisted quest_flags."
+    }
+  ],
+  "deferred_gaps": [
+    "bell_warden_to_caldus — reactive defeat copy tied to prep: master item 21",
+    "scene_first_play — full GDD location plates: master item 24",
+    "four_class_finishes — rogue without dedicated *-finish spec: covered by complete/alternate/spine",
+    "lite_free_tier — dedicated lite billing_tier Playwright journey: pytest tightened this slice; optional e2e later"
+  ],
+  "registry_docs": [
+    "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+    "docs/queue-dod-contracts.json"
+  ]
+}

@@ -12,6 +12,7 @@ import {
   pitBlockedByLevel,
   travelAllowedDestination,
 } from '../chapterOneMap';
+import { combatInterruptView } from '../combat/combatInterruptCopy';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
 import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
 import {
@@ -82,7 +83,10 @@ export function MapScreen({
   const { active } = visibleQuestTimelineForCharacter(character, questStepsFromCatalog(questCatalog));
   const levelGateNotice = bellWardenLevelGateNotice(character, t);
   const questTagLabel = active ? t(active.label) : t('Quest destination');
-  const node = locations.find(item => item.name === character.location);
+  const fight = combatInterruptView(character);
+  const memoryEcho = (character.scene_package?.campaign_recall ?? [])
+    .map(row => String(row.summary || '').trim())
+    .find(Boolean) ?? null;
   const edges = mapEdges(locations);
   const visiblePlaces = sortPlacesByRelevance(visibleChapterPlaces(character, locations));
   const routesHere = reachableFromCurrent(character, locations);
@@ -111,19 +115,54 @@ export function MapScreen({
         <h1>{t('Map')}</h1>
       </div>
 
-      <article className="map-current-card map-fantasy-current">
-        <p className="eyebrow">{t('You are here')}</p>
-        <h2>
+      <article
+        className="map-current-card map-fantasy-current map-resume-card"
+        data-testid="map-resume-card"
+        aria-labelledby="map-you-are-here"
+      >
+        <p className="eyebrow">{t('Resume where you left off')}</p>
+        <p className="eyebrow map-you-are-here-label">{t('You are here')}</p>
+        <h2 id="map-you-are-here" data-testid="map-resume-location">
           <span aria-hidden="true">{mapLocationEmoji(character.location)}</span>{' '}
           {displayLocation(character.location, locale)}
         </h2>
-        {currentBeat && <p>{t(currentBeat)}</p>}
+        {fight ? (
+          <div
+            className="map-resume-combat"
+            data-testid="map-combat-interrupt"
+            data-in-combat="true"
+            role="status"
+          >
+            <p className="eyebrow">{t('Combat in progress')}</p>
+            <p>
+              {fight.enemyName
+                ? (
+                  <>
+                    <strong>{t(fight.enemyName)}</strong>
+                    {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
+                  </>
+                )
+                : t('A fight is still open — return to Play to finish it.')}
+            </p>
+            <p className="map-resume-combat-turn">
+              {fight.playerTurn
+                ? t('Your turn — return to Play to choose an action.')
+                : t('Enemy turn — return to Play to see the next beat.')}
+            </p>
+          </div>
+        ) : null}
+        {currentBeat && !fight ? <p>{t(currentBeat)}</p> : null}
         <p className="map-explored-meta" data-testid="map-explored-count">
           {t('Explored places')}: {exploredCount}
         </p>
         {active && (
-          <p className="map-quest-context">
-            <span className="eyebrow">{t('CURRENT OBJECTIVE')}</span>
+          <p
+            className="map-quest-context"
+            data-testid="map-still-open-objective"
+            data-still-open="true"
+            data-what-next="true"
+          >
+            <span className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</span>
             <strong className="map-quest-objective-label">{t(active.label)}</strong>
             {active.location === character.location
               ? t('Your quest leads you here.')
@@ -135,14 +174,28 @@ export function MapScreen({
             ) : null}
           </p>
         )}
+        {memoryEcho ? (
+          <p className="map-resume-echo" data-testid="map-resume-echo">
+            <span className="eyebrow">{t('They remember')}</span>
+            {memoryEcho}
+          </p>
+        ) : null}
+        {onContinueAdventure ? (
+          <button
+            type="button"
+            className="primary map-resume-continue"
+            data-testid="map-continue-adventure"
+            data-action={fight ? 'return-to-fight' : 'continue-adventure'}
+            disabled={busy}
+            onClick={onContinueAdventure}
+          >
+            {fight ? t('Return to the fight') : t('Continue adventure')}{' '}
+            <span aria-hidden="true">→</span>
+          </button>
+        ) : null}
       </article>
 
       <div className="map-quick-links" role="navigation" aria-label={t('Map links')}>
-        {onContinueAdventure && (
-          <button type="button" className="primary" disabled={busy} onClick={onContinueAdventure}>
-            {t('Continue adventure')}
-          </button>
-        )}
         {onOpenQuests && (
           <button type="button" className="text-button" onClick={onOpenQuests}>
             {t('Current quest')}

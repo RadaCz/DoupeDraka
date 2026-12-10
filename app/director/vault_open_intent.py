@@ -14,31 +14,54 @@ from .models import StructuredActionProposal
 VAULT = "The Vault of Echoes"
 
 _FREE = "vault.free_prisoner"
+_FREE_FORCE = "vault.free_prisoner_force"
 _ABANDON = "vault.abandon_prisoner"
 _ECHO = "vault.echo_shard_weakness"
 
+# CS players say zajatec/písař; EN often "cut chains" / "chained scribe".
+_CAPTIVE = (
+    r"(?:prisoner|captive|v[eě]ze[nň]|zajate?c\w*|scribe|písa[rř]\w*|pisar\w*)"
+)
+_FREE_FORCE_RE = re.compile(
+    r"(?:force|yank|wrench|athletics|vynutit|vyrvat).{0,40}"
+    rf"(?:chain|řetěz|retez|okov|{_CAPTIVE})|"
+    r"(?:break|rozbij|cut|přeříz|preriz|přesek|presek).{0,24}(?:chain|řetěz|retez)|"
+    r"force the prisoner'?s? chains",
+    re.I,
+)
 _FREE_RE = re.compile(
-    r"(?:free|release|rescue|osvobo[dď]|rozbij|open|otevř|otevr).{0,40}"
-    r"(?:prisoner|captive|v[eě]ze[nň]|řetěz|retez|chains)|"
-    r"(?:break|rozbij).{0,24}(?:chain|řetěz|retez)|"
-    r"(?:help|pomoz).{0,24}(?:prisoner|captive|v[eě]zn)",
+    # \bpust avoids matching inside Czech opustím (abandon). Quiet mercy — not force/break.
+    rf"(?:free|release|rescue|osvobo[dď]|\bpust(?:ím|im|it)?|open|otevř|otevr).{{0,40}}"
+    rf"(?:{_CAPTIVE}|řetěz|retez|chains)|"
+    rf"(?:help|pomoz).{{0,24}}(?:prisoner|captive|v[eě]zn|zajate)",
     re.I,
 )
 
 _ABANDON_RE = re.compile(
-    r"(?:leave|abandon|ignore|walk (?:away|on)|nech(?:ám|am)?|"
-    r"odejdi|jdi dál|jdi dal|move on).{0,40}"
-    r"(?:prisoner|captive|them|him|her|v[eě]zn|je)|"
-    r"(?:leave them|nech(?:ám|am)? (?:ho|ji|je)|ignore the captive)",
+    rf"(?:leave|abandon|ignore|ignoruj|walk (?:away|on)|nech(?:ám|am)?|"
+    rf"odejdi|jdi dál|jdi dal|move on|opust(?:ím|im|it)?).{{0,40}}"
+    rf"(?:{_CAPTIVE}|them|him|her|v[eě]zn|je)|"
+    r"(?:leave them|nech(?:ám|am)? (?:ho|ji|je)|ignore the captive)|"
+    rf"(?:nech(?:ám|am)?).{{0,32}}(?:řetěz|retez|chain)",
     re.I,
 )
 
+# CS UI labels the item "střep ozvěny" / "střípek" — match those, not only English "shard".
 _ECHO_RE = re.compile(
-    r"(?:use|hold|press|přilož|priloz|přiložím|prilozim|použij|pouzij).{0,40}"
-    r"(?:echo )?shard.{0,40}(?:bell|zvon)|"
-    r"(?:echo shard|útržek echa|utrzek echa).{0,40}"
-    r"(?:bell|zvon|weak|slab)|"
-    r"(?:shard|útrž|utrz).{0,24}(?:on|na|proti).{0,24}(?:bell|zvon)",
+    r"(?:use|hold|press|spend|přilož|priloz|přiložím|prilozim|použij|pouzij|použít|pouzit|"
+    r"vlo[zž]|vložím|vlozim).{0,40}"
+    r"(?:echo\s+)?(?:shard|střep|strep|střípek|stripek|střípkem|stripkem|útržek|utrzek).{0,40}"
+    r"(?:bell|zvon)|"
+    r"(?:echo\s+shard|střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
+    r"echo\s+střep|echo\s+strep|střípek\s+ozvěny|stripek\s+ozveny).{0,40}"
+    r"(?:bell|zvon|weak|slab|warden|stráž|straz)|"
+    r"(?:shard|střep|strep|stříp|strip|útrž|utrz).{0,24}"
+    r"(?:on|na|proti|ke|k|do|to|against|with|s ).{0,24}(?:bell|zvon)|"
+    # Natural "weaken … with the echo shard" / "oslabím … střípkem ozvěny" (object before item).
+    r"(?:weaken|oslab).{0,48}"
+    r"(?:echo\s+shard|střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
+    r"střípek\s+ozvěny|stripek\s+ozveny|střípkem(?:\s+ozvěny)?|stripkem(?:\s+ozveny)?|"
+    r"(?:echo\s+)?(?:shard|střep|strep|střípek|stripek))",
     re.I,
 )
 
@@ -72,7 +95,7 @@ def _fold(text: str) -> str:
 
 
 def classify_vault_approach(text: str) -> str | None:
-    """Return free|abandon|echo_shard|confirm_depart|ambiguous|None."""
+    """Return free|free_force|abandon|echo_shard|confirm_depart|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -80,7 +103,10 @@ def classify_vault_approach(text: str) -> str | None:
         return "ambiguous"
 
     hits: list[str] = []
-    if _FREE_RE.search(folded):
+    # Force/break before quiet free so "cut the chains" is the noisy Athletics path.
+    if _FREE_FORCE_RE.search(folded):
+        hits.append("free_force")
+    elif _FREE_RE.search(folded):
         hits.append("free")
     if _ABANDON_RE.search(folded):
         hits.append("abandon")
@@ -116,6 +142,7 @@ def vault_open_intent_proposal(
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     id_by_approach = {
         "free": _FREE,
+        "free_force": _FREE_FORCE,
         "abandon": _ABANDON,
         "echo_shard": _ECHO,
     }
@@ -124,6 +151,8 @@ def vault_open_intent_proposal(
         options: list[str] = []
         if _FREE in interactions:
             options.append("osvobodit vězně" if cs else "free the prisoner")
+        if _FREE_FORCE in interactions:
+            options.append("vynutit řetězy" if cs else "force the prisoner's chains")
         if _ABANDON in interactions:
             options.append("nechat vězně" if cs else "leave the prisoner")
         if _ECHO in interactions:

@@ -38,6 +38,7 @@ import {
   shouldInvalidateSessionToken,
 } from './authSession';
 import { canGoBackFrom, goBackScreen, navigateScreen } from './navigationHistory';
+import { continueToAdventure } from './navigation/adventureResume';
 import { MVP_RULESET_DISPLAY_FALLBACK } from './game/mvpRulesetDisplay';
 import { isFallenError, questStepCompletionLine } from './game/gameActions';
 import { formatTurnDelta } from './game/turnDelta';
@@ -1186,7 +1187,7 @@ function AppContent() {
             unfinishedTurn={Boolean(
               pendingTurn && character && pendingTurn.characterId === character.id,
             )}
-            onContinue={() => navigate('game')}
+            onContinue={() => continueToAdventure(navigate)}
             onCreate={() => navigate('create')}
             onPreset={createPreset}
             onOpenMap={() => navigate('map')}
@@ -1264,7 +1265,7 @@ function AppContent() {
             }}
             onOpenQuests={() => navigate('quests')}
             onOpenJournal={() => navigate('journal')}
-            onContinueAdventure={() => navigate('game')}
+            onContinueAdventure={() => continueToAdventure(navigate)}
             questCatalog={catalog?.quests}
           />
         )}
@@ -1275,10 +1276,16 @@ function AppContent() {
             journalEvents={events}
             onOpenJournal={() => navigate('journal')}
             onOpenMap={() => navigate('map')}
-            onContinueAdventure={() => navigate('game')}
+            onContinueAdventure={() => continueToAdventure(navigate)}
           />
         )}
-        {screen === 'journal' && <JournalScreen events={events} character={character} />}
+        {screen === 'journal' && (
+          <JournalScreen
+            events={events}
+            character={character}
+            onContinueAdventure={() => continueToAdventure(navigate)}
+          />
+        )}
         {screen === 'character' && (
           <CharacterScreen
             character={character}
@@ -1289,6 +1296,7 @@ function AppContent() {
             onSelect={selectCharacter}
             onCreate={() => navigate('create')}
             onOpenTools={() => navigate('tools')}
+            onContinueAdventure={() => continueToAdventure(navigate)}
             busy={busy}
             error={screen === 'character' && error && !busy ? error : undefined}
             onInventoryAction={action => {

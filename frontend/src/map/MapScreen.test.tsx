@@ -30,8 +30,29 @@ const pitReadyFlags = {
 
 const allLocations: LocationReference[] = [
   { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'], arrival_beat: 'A cold draft.' },
-  { name: 'The Sunken Corridor', connections: ['The Whispering Cellar', 'The Vault of Echoes', "The Bell Warden's Pit"], arrival_beat: 'Mara warns you.' },
-  { name: 'The Vault of Echoes', connections: ['The Sunken Corridor', "The Bell Warden's Pit"], arrival_beat: 'Damp stone.' },
+  {
+    name: 'The Sunken Corridor',
+    connections: ['The Whispering Cellar', 'The Shrine of the Forgotten', 'The Vault of Echoes', 'The Underground River'],
+    arrival_beat: 'Mara warns you.',
+  },
+  {
+    name: 'The Shrine of the Forgotten',
+    connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
+    arrival_beat: 'Caldus waits.',
+  },
+  {
+    name: 'The Goblin Market',
+    connections: ['The Shrine of the Forgotten', 'The Bandit Camp'],
+    arrival_beat: 'Nib watches.',
+  },
+  { name: 'The Bandit Camp', connections: ['The Goblin Market'], arrival_beat: 'Campfires.' },
+  {
+    name: 'The Vault of Echoes',
+    connections: ['The Sunken Corridor', "The Bell Warden's Pit", 'The Forgotten Crypt', 'The Shrine of the Forgotten'],
+    arrival_beat: 'Damp stone.',
+  },
+  { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'], arrival_beat: 'Bone dust.' },
+  { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'], arrival_beat: 'Black water.' },
   { name: "The Bell Warden's Pit", connections: ['The Vault of Echoes'], arrival_beat: 'Chains rattle.' },
 ];
 
@@ -45,10 +66,79 @@ describe('MapScreen', () => {
       <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,
     );
     expect(screen.getByRole('heading', { level: 2, name: /Whispering Cellar/i })).toBeInTheDocument();
+    expect(screen.getByTestId('map-resume-card')).toBeInTheDocument();
+    expect(screen.getByTestId('map-resume-location')).toHaveTextContent(/Whispering Cellar/i);
     expect(screen.getByTestId('map-node-current')).toBeInTheDocument();
     expect(screen.getByTestId('map-explored-count')).toHaveTextContent(/1|Explored/i);
     expect(screen.getByRole('heading', { name: /Reachable from here/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
+  });
+
+  it('surfaces living campaign recall on map continue path', () => {
+    const withRecall = {
+      ...hero,
+      location: 'The Goblin Market',
+      visited_locations: ['The Whispering Cellar', 'The Goblin Market'],
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_goblin_market.default',
+        location_id: 'The Goblin Market',
+        description_facts: [],
+        npcs_present: [],
+        objects: [],
+        interactions: [],
+        clues: [],
+        quest_context: {},
+        risks: [],
+        ui_suggestions: [],
+        campaign_recall: [
+          {
+            fact_id: 'bargain:nib:green_hand_brand_pressed',
+            summary: 'You pressed Nib with the green hand fence brand — he admitted shrine brass crates.',
+          },
+        ],
+      },
+    } as Character;
+    const marketLocations: LocationReference[] = [
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'], arrival_beat: 'Crowded stalls.' },
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market'], arrival_beat: 'Quiet stone.' },
+    ];
+    renderMap(
+      <MapScreen
+        character={withRecall}
+        locations={marketLocations}
+        onTravel={() => undefined}
+        onContinueAdventure={() => undefined}
+      />,
+    );
+    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/green hand|Nib/i);
+    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/They remember|Pamatují/i);
+  });
+
+  it('orients mid-fight interrupt with enemy and Return to the fight', () => {
+    const fighting = {
+      ...hero,
+      in_combat: true,
+      combat_round: 1,
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+      quest_flags: { bell_quest_accepted: true },
+    } as Character;
+    const onContinue = () => undefined;
+    renderMap(
+      <MapScreen
+        character={fighting}
+        locations={locations}
+        onTravel={() => undefined}
+        onContinueAdventure={onContinue}
+      />,
+    );
+    expect(screen.getByTestId('map-combat-interrupt')).toHaveAttribute('data-in-combat', 'true');
+    expect(screen.getByTestId('map-combat-interrupt')).toHaveTextContent(/Goblin scout/i);
+    expect(screen.getByTestId('map-combat-interrupt')).toHaveTextContent(/7\/7/);
+    expect(screen.getByTestId('map-continue-adventure')).toHaveAttribute('data-action', 'return-to-fight');
+    expect(screen.getByTestId('map-continue-adventure')).toHaveTextContent(/Return to the fight|Vrátit se do boje/i);
+    expect(screen.getByTestId('map-still-open-objective')).toHaveAttribute('data-still-open', 'true');
   });
 
   it('shows empty guidance without catalog data', () => {
@@ -58,7 +148,7 @@ describe('MapScreen', () => {
     expect(screen.getByText(/Location data is not available/i)).toBeInTheDocument();
   });
 
-  it('labels the Bell Warden pit with the active quest objective', () => {
+  it('orients under-level vault heroes to level prep before the pit', () => {
     const preBoss = {
       ...hero,
       level: 2,
@@ -69,9 +159,35 @@ describe('MapScreen', () => {
     renderMap(
       <MapScreen character={preBoss} locations={allLocations} onTravel={() => undefined} />,
     );
-    expect(screen.getAllByText(/Defeat the Bell Warden/i).length).toBeGreaterThan(0);
+    expect(screen.getByTestId('map-still-open-objective')).toHaveTextContent(
+      /Reach level 3 before the Bell Warden/i,
+    );
+    expect(screen.getByTestId('map-still-open-objective')).toHaveTextContent(
+      /Forgotten Crypt|crypt relic/i,
+    );
     expect(screen.getByText(/Bell Warden requires at least level/i)).toBeInTheDocument();
     expect(screen.getByText(/Od 3\. úrovně|From level 3/i)).toBeInTheDocument();
+  });
+
+  it('from the shrine under level 3 highlights Vault hop not non-adjacent Crypt', () => {
+    const atShrine = {
+      ...hero,
+      level: 2,
+      location: 'The Shrine of the Forgotten',
+      visited_locations: [
+        'The Whispering Cellar',
+        'The Sunken Corridor',
+        'The Shrine of the Forgotten',
+      ],
+      quest_flags: pitReadyFlags,
+    } as Character;
+    renderMap(
+      <MapScreen character={atShrine} locations={allLocations} onTravel={() => undefined} />,
+    );
+    const objective = screen.getByTestId('map-still-open-objective');
+    expect(objective).toHaveTextContent(/Reach level 3 before the Bell Warden/i);
+    expect(objective).toHaveTextContent(/Vault of Echoes|Komnat/i);
+    expect(objective).not.toHaveTextContent(/Head to.*Forgotten Crypt|Head to.*Zapomenut/i);
   });
 
   it('hides the level tag on the pit node when the hero is level 3', () => {

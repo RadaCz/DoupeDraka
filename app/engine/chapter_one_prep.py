@@ -3,18 +3,33 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 from .equipment import sync_item_instances
 from .models import CharacterState, TurnResult
+
+if TYPE_CHECKING:
+    from .service import GameEngine
 
 VAULT_LOCATION = "The Vault of Echoes"
 FLAG_WARDEN_BELL_WEAKNESS = "warden_bell_weakness"
 FLAG_WARDEN_WEAKNESS_SPENT = "warden_bell_weakness_spent"
 FLAG_VAULT_BRIEFED_BANDITS = "vault_briefed_bandits"
 FLAG_VAULT_BRIEFED_BANDITS_SPENT = "vault_briefed_bandits_spent"
+# Freed scribe leaves chalk notes — studying them teaches Chorus rhythm (same DC path as Caldus).
+FLAG_SCRIBE_CHORUS_TIP = "vault_scribe_chorus_tip"
+FLAG_SCRIBE_CHORUS_TIP_SPENT = "vault_scribe_chorus_tip_spent"
+FLAG_SCRIBE_CHALK_UNREADABLE = "vault_scribe_chalk_unreadable"
+FLAG_DETECT_MAGIC_CHORUS_TIP = "vault_detect_magic_chorus_tip"
+FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT = "vault_detect_magic_chorus_tip_spent"
+FLAG_CAMP_CHORUS_TIP = "bandit_captain_chorus_tip"
+FLAG_CAMP_CHORUS_TIP_SPENT = "bandit_captain_chorus_tip_spent"
+SCRIBE_CHALK_NOISY_DC = 12
 COMBAT_FLAG_BELL_WARDEN_WEAKNESS_ADVANTAGE = "bell_warden_weakness_advantage"
 ECHO_SHARD_LABEL = "Echo shard"
 PRISONER_FREED_FLAG = "mc_freed_prisoner"
+# Loud Athletics free — still mercy XP, but the Warden keeps round-one reaction.
+PRISONER_FREED_NOISY_FLAG = "mc_freed_prisoner_noisy"
 PRISONER_ABANDONED_FLAG = "mc_abandoned_prisoner"
 VAULT_HAZARD_ABANDON_DC_BONUS = 2
 
@@ -25,6 +40,260 @@ def _fold(action: str) -> str:
 
 def _has_echo_shard(character: CharacterState) -> bool:
     return any(item.casefold() == ECHO_SHARD_LABEL.casefold() for item in character.inventory)
+
+
+def knows_detect_magic(character: CharacterState) -> bool:
+    spells = {str(s).casefold() for s in (character.known_spells or [])}
+    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
+    return "detect magic" in spells
+
+
+def spend_level_one_spell_slot(character: CharacterState) -> tuple[bool, str]:
+    """Spend one 1st-level slot for exploration Detect Magic. Returns (ok, line)."""
+    slots = character.spell_slots or {}
+    if int(slots.get(1, 0) or 0) <= 0:
+        return False, "You need a 1st-level spell slot to weave Detect Magic here."
+    remaining = int(slots.get(1, 0)) - 1
+    if remaining <= 0:
+        character.spell_slots = {int(k): int(v) for k, v in slots.items() if int(k) != 1}
+    else:
+        character.spell_slots = {**{int(k): int(v) for k, v in slots.items()}, 1: remaining}
+    return True, f"Spell slot level 1 spent; remaining slots: {character.spell_slots}."
+
+
+def chorus_prep_active(flags: dict) -> bool:
+    """Caldus briefing, scribe chalk, or Detect Magic softens the first Bell Chorus."""
+    return bool(chorus_prep_sources(flags))
+
+
+def chorus_prep_sources(flags: dict) -> list[str]:
+    sources: list[str] = []
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+        sources.append("caldus")
+    if flags.get(FLAG_SCRIBE_CHORUS_TIP) and not flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
+        sources.append("scribe")
+    if flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP) and not flags.get(
+        FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT
+    ):
+        sources.append("detect_magic")
+    if flags.get(FLAG_CAMP_CHORUS_TIP) and not flags.get(FLAG_CAMP_CHORUS_TIP_SPENT):
+        sources.append("camp")
+    return sources
+
+
+def spend_chorus_prep(flags: dict) -> list[str]:
+    """Mark every active Chorus tip spent when the Bell Chorus fires once."""
+    spent: list[str] = []
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+        flags[FLAG_VAULT_BRIEFED_BANDITS_SPENT] = True
+        spent.append("caldus")
+    if flags.get(FLAG_SCRIBE_CHORUS_TIP) and not flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
+        flags[FLAG_SCRIBE_CHORUS_TIP_SPENT] = True
+        spent.append("scribe")
+    if flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP) and not flags.get(
+        FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT
+    ):
+        flags[FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT] = True
+        spent.append("detect_magic")
+    if flags.get(FLAG_CAMP_CHORUS_TIP) and not flags.get(FLAG_CAMP_CHORUS_TIP_SPENT):
+        flags[FLAG_CAMP_CHORUS_TIP_SPENT] = True
+        spent.append("camp")
+    return spent
+
+
+def scribe_chalk_study_eligible(character: CharacterState) -> bool:
+    if character.in_combat or character.location != VAULT_LOCATION:
+        return False
+    flags = character.quest_flags
+    if not flags.get(PRISONER_FREED_FLAG):
+        return False
+    if flags.get(FLAG_SCRIBE_CHORUS_TIP) or flags.get(FLAG_SCRIBE_CHALK_UNREADABLE):
+        return False
+    if flags.get("chapter_one_complete"):
+        return False
+    return True
+
+
+def try_study_scribe_chalk(
+    engine: "GameEngine",
+    character: CharacterState,
+    action: str,
+) -> TurnResult | None:
+    """Study chalk the freed scribe left — living NPC knowledge that softens Bell Chorus.
+
+    Quiet mercy leaves clear notes. Noisy force-free smudges them: Investigation vs DC 12
+    recovers the rhythm once; failure loses the tip for this chapter.
+    """
+    if character.location != VAULT_LOCATION or character.in_combat:
+        return None
+    folded = _fold(action)
+    studying = any(
+        token in folded
+        for token in (
+            "study the scribe",
+            "read the chalk",
+            "study the chalk",
+            "study the smeared",
+            "smeared scribe chalk",
+            "scribe chalk",
+            "scribe's chalk",
+            "scribes chalk",
+            "chalk notes",
+            "chalk trail",
+            "follow the chalk",
+            "inspect the chalk",
+            "chalk marks",
+            "křída",
+            "krida",
+            "kříd",
+            "pisar",
+            "písař",
+        )
+    )
+    if not studying:
+        return None
+
+    flags = character.quest_flags
+    if not flags.get(PRISONER_FREED_FLAG):
+        return TurnResult(
+            action,
+            [
+                "No chalk trail waits here — only a freed scribe leaves readable notes on these stones."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_SCRIBE_CHORUS_TIP):
+        return TurnResult(
+            action,
+            [
+                "You already learned the Bell Chorus rhythm from the scribe's chalk — "
+                "it will steady your first Wisdom save in the pit."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_SCRIBE_CHALK_UNREADABLE):
+        return TurnResult(
+            action,
+            [
+                "The chalk is ruined beyond reading — the noisy free smeared the scribe's rhythm notes."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    noisy = bool(flags.get(PRISONER_FREED_NOISY_FLAG))
+    if noisy:
+        roll, success, detail = engine.skill_check(
+            character, "Investigation", SCRIBE_CHALK_NOISY_DC
+        )
+        skill_facts = {
+            "skill": "Investigation",
+            "dc": SCRIBE_CHALK_NOISY_DC,
+            "total": roll.total,
+            "success": success,
+            "challenge_id": "vault_scribe_chalk_noisy",
+        }
+        if not success:
+            flags[FLAG_SCRIBE_CHALK_UNREADABLE] = True
+            record_fact_for_quest_flag(character, FLAG_SCRIBE_CHALK_UNREADABLE)
+            return TurnResult(
+                action,
+                [
+                    f"Investigation check {roll.total} vs DC {SCRIBE_CHALK_NOISY_DC} — failure.{detail}",
+                    "Water and chain-crash smeared the scribe's chalk into grey streaks. "
+                    "Whatever Bell Chorus tip they meant to leave is lost for this chapter.",
+                ],
+                True,
+                save_facts={"skill": skill_facts},
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_SCRIBE_CHORUS_TIP] = True
+        record_fact_for_quest_flag(character, FLAG_SCRIBE_CHORUS_TIP)
+        return TurnResult(
+            action,
+            [
+                f"Investigation check {roll.total} vs DC {SCRIBE_CHALK_NOISY_DC} — success.{detail}",
+                "Under the smear you recover staggered tick-marks — the scribe's Bell Chorus rhythm.",
+                "Your first Bell Chorus Wisdom save in the pit will be easier (DC 11 instead of 13).",
+            ],
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_SCRIBE_CHORUS_TIP] = True
+    record_fact_for_quest_flag(character, FLAG_SCRIBE_CHORUS_TIP)
+    return TurnResult(
+        action,
+        [
+            "Clear chalk ticks climb the vault wall — the freed scribe mapped the Bell Chorus rhythm "
+            "before they fled.",
+            "Your first Bell Chorus Wisdom save in the pit will be easier (DC 11 instead of 13).",
+            "Mercy left knowledge in the stone, not only a quieter opening strike.",
+        ],
+        True,
+        costs_adventure_mana=False,
+    )
+
+
+def try_detect_magic_vault_bells(character: CharacterState, action: str) -> TurnResult | None:
+    """Wizard/Cleric Detect Magic reads Bell Chorus rhythm from the vault bells (costs a slot)."""
+    if character.location != VAULT_LOCATION or character.in_combat:
+        return None
+    folded = _fold(action)
+    wants = knows_detect_magic(character) and any(
+        token in folded
+        for token in (
+            "detect magic",
+            "reveal the vault bells",
+            "reveal the bells with",
+            "read the bells with",
+            "sense magic on the bells",
+            "odhal kouzlo",
+            "zjisti magii",
+        )
+    )
+    if not wants:
+        return None
+    if not knows_detect_magic(character):
+        return TurnResult(
+            action,
+            ["You do not know Detect Magic — the vault bells stay mute to you."],
+            False,
+            costs_adventure_mana=False,
+        )
+    flags = character.quest_flags
+    if chorus_prep_active(flags) or flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP):
+        return TurnResult(
+            action,
+            [
+                "You already know the Bell Chorus rhythm — Detect Magic will not teach it twice."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    ok, slot_line = spend_level_one_spell_slot(character)
+    if not ok:
+        return TurnResult(action, [slot_line], False, costs_adventure_mana=False)
+
+    flags[FLAG_DETECT_MAGIC_CHORUS_TIP] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_DETECT_MAGIC_CHORUS_TIP)
+    return TurnResult(
+        action,
+        [
+            "Detect Magic: aura lines crawl across the hanging bells — a staggered pulse you can brace for.",
+            "Your first Bell Chorus Wisdom save in the pit will be easier (DC 11 instead of 13).",
+            slot_line,
+        ],
+        True,
+        costs_adventure_mana=False,
+    )
 
 
 def try_echo_shard_vault(character: CharacterState, action: str) -> TurnResult | None:
@@ -71,6 +340,9 @@ def try_echo_shard_vault(character: CharacterState, action: str) -> TurnResult |
             break
     sync_item_instances(character)
     flags[FLAG_WARDEN_BELL_WEAKNESS] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_WARDEN_BELL_WEAKNESS)
     return TurnResult(
         action,
         [
@@ -96,6 +368,9 @@ def prisoner_freed_blocks_enemy_reaction(character: CharacterState) -> str | Non
     if character.combatant.get("template_key") != "bell_warden":
         return None
     if not character.quest_flags.get(PRISONER_FREED_FLAG):
+        return None
+    # Chains yanked by force still freed the scribe, but the vault heard — no soft open.
+    if character.quest_flags.get(PRISONER_FREED_NOISY_FLAG):
         return None
     if character.combat_round >= 2:
         return None
@@ -129,21 +404,73 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
     flags = character.quest_flags
     lines: list[str] = []
 
-    if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT) and flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
         lines.append(
-            "Caldus's Bell Chorus coaching is spent — the first Wisdom save already used the easier DC."
+            "Bell Chorus coaching is spent — the first Wisdom save already used the easier DC."
         )
-    elif flags.get(FLAG_VAULT_BRIEFED_BANDITS):
-        lines.append(
-            "Caldus's ledger briefing still holds: the first Bell Chorus Wisdom save will be DC 11 instead of 13."
-        )
-    elif flags.get("bandit_shrine_evidence") and flags.get("bell_quest_complete") and (
-        flags.get("vault_hint_given") or flags.get("vault_unlocked")
-    ):
-        if any("shrine goods ledger" in item.casefold() for item in character.inventory):
+    elif chorus_prep_active(flags):
+        sources = chorus_prep_sources(flags)
+        if len(sources) > 1:
             lines.append(
-                "Optional: show Caldus the Shrine goods ledger at the shrine for easier Bell Chorus resistance."
+                "Bell Chorus preparation holds from more than one source: the first Wisdom save "
+                "will be DC 11 instead of 13."
             )
+        elif "scribe" in sources:
+            lines.append(
+                "The freed scribe's chalk still holds: the first Bell Chorus Wisdom save "
+                "will be DC 11 instead of 13."
+            )
+        elif "detect_magic" in sources:
+            lines.append(
+                "Detect Magic still maps the vault bells: the first Bell Chorus Wisdom save "
+                "will be DC 11 instead of 13."
+            )
+        elif "camp" in sources:
+            lines.append(
+                "The captain's Chorus scrap still holds: the first Bell Chorus Wisdom save "
+                "will be DC 11 instead of 13."
+            )
+        else:
+            lines.append(
+                "Caldus's ledger briefing still holds: the first Bell Chorus Wisdom save will be DC 11 instead of 13."
+            )
+    else:
+        if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+            lines.append(
+                "Caldus's Bell Chorus coaching is spent — the first Wisdom save already used the easier DC."
+            )
+        if flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
+            lines.append(
+                "The scribe's chalk tip is spent — the first Wisdom save already used the easier DC."
+            )
+        if flags.get(FLAG_SCRIBE_CHALK_UNREADABLE):
+            lines.append(
+                "The noisy free ruined the scribe's chalk — no Bell Chorus tip remains on these stones."
+            )
+        elif (
+            flags.get(PRISONER_FREED_FLAG)
+            and not flags.get(FLAG_SCRIBE_CHORUS_TIP)
+            and not flags.get("chapter_one_complete")
+        ):
+            if flags.get(PRISONER_FREED_NOISY_FLAG):
+                lines.append(
+                    "Optional: study the smeared scribe chalk (Investigation) — recover their "
+                    "Bell Chorus rhythm before the pit."
+                )
+            else:
+                lines.append(
+                    "Optional: study the scribe's chalk notes — mercy left a Bell Chorus rhythm tip."
+                )
+        if (
+            not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+            and flags.get("bandit_shrine_evidence")
+            and flags.get("bell_quest_complete")
+            and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+        ):
+            if any("shrine goods ledger" in item.casefold() for item in character.inventory):
+                lines.append(
+                    "Optional: show Caldus the Shrine goods ledger at the shrine for easier Bell Chorus resistance."
+                )
 
     if flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
         lines.append("The Echo shard's bell flaw was already spent on your first strike.")
@@ -157,9 +484,15 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
         )
 
     if flags.get(PRISONER_FREED_FLAG):
-        lines.append(
-            "The freed scribe's escape still unsettles the bells — the Bell Warden cannot use a reaction in round one."
-        )
+        if flags.get(PRISONER_FREED_NOISY_FLAG):
+            lines.append(
+                "You wrenched the scribe free — they fled, but the vault noise means the Bell Warden "
+                "still has its reaction in round one."
+            )
+        else:
+            lines.append(
+                "The freed scribe's escape still unsettles the bells — the Bell Warden cannot use a reaction in round one."
+            )
     elif flags.get(PRISONER_ABANDONED_FLAG):
         from .combat_effects import VAULT_GUILT_HAZARD_FLAG
 
@@ -191,22 +524,39 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
     flags = character.quest_flags
     ready: list[str] = []
     open_opts: list[str] = []
-    if flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+    if chorus_prep_active(flags):
         ready.append("Bell Chorus DC 11 once")
-    elif (
-        flags.get("bandit_shrine_evidence")
-        and flags.get("bell_quest_complete")
-        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
-        and any("shrine goods ledger" in item.casefold() for item in character.inventory)
-        and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
-    ):
-        open_opts.append("Caldus ledger briefing")
+    else:
+        if (
+            flags.get("bandit_shrine_evidence")
+            and flags.get("bell_quest_complete")
+            and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+            and any("shrine goods ledger" in item.casefold() for item in character.inventory)
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+        ):
+            open_opts.append("Caldus ledger briefing")
+        if (
+            flags.get(PRISONER_FREED_FLAG)
+            and not flags.get(FLAG_SCRIBE_CHORUS_TIP)
+            and not flags.get(FLAG_SCRIBE_CHALK_UNREADABLE)
+            and not flags.get("chapter_one_complete")
+        ):
+            open_opts.append("study scribe chalk for Chorus tip")
+        if (
+            knows_detect_magic(character)
+            and not flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
+            and not flags.get("chapter_one_complete")
+        ):
+            open_opts.append("Detect Magic on vault bells")
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
         ready.append("first-strike advantage")
     elif _has_echo_shard(character) and not flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         open_opts.append("Echo shard on vault bells")
     if flags.get(PRISONER_FREED_FLAG):
-        ready.append("no Warden reaction in round 1")
+        if flags.get(PRISONER_FREED_NOISY_FLAG):
+            ready.append("scribe freed (noisy — Warden keeps round-1 reaction)")
+        else:
+            ready.append("no Warden reaction in round 1")
     elif flags.get(PRISONER_ABANDONED_FLAG):
         ready.append("vault hazards DC +2")
     parts: list[str] = ["Level 3+ boss fight."]

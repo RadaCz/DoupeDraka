@@ -16,6 +16,7 @@ import {
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
   submitAdventureAction,
+  tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -158,10 +159,7 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   await expect(secondWind).toHaveCount(0);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
-    await continueBtn.click();
-  }
+  await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   const told = await fetchCharacterState(
     request,

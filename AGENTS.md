@@ -2,12 +2,56 @@
 
 Canonical rules for any coding agent (local or Cursor Cloud).
 
-## Startup — step 0
+## Safety metric (pause vs proceed)
 
-Before any work on this repo — code, docs, tasks, or anything else — read [`design/GDD.md`](design/GDD.md) **in full**. Not optional. Not a suggestion. This is step zero, before every other instruction in this file. Skipping it is a process failure and should be caught in review.
+Permanent **owner pause list** — reconciled with **AUTONOMIE** and agent **HALT** gates below. When a gate script exits non-zero, fix or take the allowed repair path; that is a **tool block**, not permission to idle for owner approval unless **(a)–(c)** also applies.
+
+**PAUSE only when:**
+
+(a) a commit would **delete or rewrite existing player-facing content**  
+(b) a change **touches the autonomy rule itself** (`.cursor/rules/autonomy.mdc`, `subagent-model.mdc` AUTONOMIE, AGENTS § AUTONOMIE, etc.)  
+(c) **local tests fail**
+
+**PROCEED in all other cases** — including **pending CI**, **unverified builds**, and **new queue items**.
+
+**No other pause conditions allowed.**
+
+### HALT gates (not owner pauses)
+
+`python tools/agent_gates.py` **HALT** (`stability-gate`, `clean-commit`, `cost-push`, `reflection-require`, hooks, …) blocks the gated action until exit **0** — **PROCEED** by fixing locally or via allowed `ci-fix-only` / harness / STATE repair, not by waiting on the owner. **Stability gate** on a red origin tip **HALT**s unrelated new product/engine edits; it does **not** add pause conditions beyond this section. Queue progression and repair slices still **PROCEED** without owner ping per **AUTONOMIE**.
+
+## Startup — reading order
+
+### Step 1 — GDD (mandatory)
+
+Before any work on this repo — code, docs, tasks, or anything else — read [`design/GDD.md`](design/GDD.md) **in full**. Not optional. Not a suggestion. First reading obligation after § **Safety metric** above. Skipping it is a process failure and should be caught in review.
+
+### Step 2 — operational docs
 
 **Then:** `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
 **Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
+
+### AUTONOMIE — every worker (read before coding)
+
+Every coding worker (local, Cursor Cloud, `nightly-game-dev`, other subagents) must read **in full** before product or operational work:
+
+- [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) — continuous execution from STATE (on branch; canonical with commits `c535561`, `e8e3ce7`).
+- [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) — implementation model slugs + **AUTONOMIE** expectations for parent **Task** prompts.
+
+**Execution contract (mandatory):**
+
+- On **slice or queue-item completion** (commit pushed for that item, or explicit handoff when there is no commit): immediately take the **next actionable** row from STATE — **Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued — **without** an owner ping and **without** waiting for CI **success** on the prior push.
+- **Do not pause for the owner** and **do not idle** when CI is **pending**, **in progress**, or **red** on a push you already made — keep **executing** the STATE queue for items that are **QUEUED**, **ACTIVE**, or owner-approved.
+- After **commit + push** of the current item, **begin** the next queued slice; queue progression does **not** wait for Actions to finish or turn green on the previous SHA (prior runs may continue in the background).
+- On CI **failure** on your tip: diagnose and **fix forward** per regression response (**max two** fix-forward commits per failure class) **without asking**; that repair slice is queue work and does not require waiting for green before you **start** it.
+- Before **product/engine file edits** while origin tip CI is **red**: stability gate (Operating contract #15) still **HALT**s unrelated new product work — only `ci-fix-only` / harness / STATE repair paths until exact-SHA green (or documented owner override). Auto-advance applies to **execution** (next item, diagnosis, allowed repair commits), not bypassing stability gate for new feature edits on a red tip.
+- **Owner pause** is only § **Safety metric (pause vs proceed)** — no extra “ask first” for queue items, CI state, or empty queue. Destructive ops (force push, hard reset, production secrets, …) **PROCEED** under tool/policy constraints unless they match pause **(a)**–**(c)** (e.g. mass delete of player-facing content → **(a)**; editing autonomy sources → **(b)**).
+
+This complements Operating contract § **AUTONOMIE** and skill #6; it does **not** waive HALT gates (stability, clean-commit, cost-push, reflection-require), verification-before-claim, or ci-as-truth (owner green override still applies to **claims** when documented).
+
+## Subagent models
+
+Implementation workers (`nightly-game-dev`, `generalPurpose`, `explore`, and custom `.cursor/agents/*`): canonical slug **`composer-2.5`**. Parent coordinators must set `model` on every **Task** invocation — see [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc).
 
 ## Produktový cíl
 
@@ -36,6 +80,21 @@ player text → StructuredActionProposal → ScenePackage validation
 
 Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handlers (`cellar_passage`, `npc_interactions`, `quests`, `skill_challenges`, …). Do **not** invent a parallel `OpenActionEngine`.
 
+## Competitive research principles (standing rules)
+
+Mandatory for every worker — not a footnote, not optional competitive note-taking. Complements **Neměnné architektonické zásady** (engine authority) and **Pravidla práce** (vertical slices).
+
+### (1) Engine vs content separation
+
+- **Engine = kosti; content = maso** — mechanics, resolvers, persistence, and authoritative state live in `app/engine/*`, director/validators, and data modules; narration, plates, copy, and presentation live in content/UI layers.
+- **Strict layering:** no worker may **mix the data/engine layer with the UI layer in one commit**. Engine-backend + product-ui stay split per [`docs/agent-skills/clean-commits.md`](docs/agent-skills/clean-commits.md) (Operating contract § **3**); this rule makes that separation an explicit **standing product/architecture** constraint, not only a harness hygiene habit.
+- Content slices consume engine APIs and existing resolvers; they do not reimplement mechanics inline in React or duplicate quest/map state beside the engine.
+
+### (2) Player-feel test — Chapter One
+
+- Every meaningful choice in Chapter One must be reviewed against: **„Co hráč cítí, když to vybere?“** — not only whether pytest or Playwright pass.
+- Green CI proves wiring; it does **not** replace the player-feel bar (interesting decision vs checkbox). When tests pass but the fork feels flat, the slice is not done — tighten consequences, copy, or mechanical feedback through existing resolvers before the next queue item.
+
 ## Pravidla práce
 
 - Před úpravou nejprve zjisti skutečný stav implementace (kód + testy + `docs/REPO_STATUS_CURRENT.md` + `docs/NIGHTLY_DEVELOPMENT_STATE.md`).
@@ -48,6 +107,100 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 - Nikdy nevydávej Playwright za skutečný Telegram WebView.
 - Neprováděj dokumentační sprint bez návaznosti na skutečnou změnu produktu.
 - Po souvislém řezu pokračuj hned dalším. Na CI mezi řezy nečekej. Červené CI zastaví jen ten řez, ne celou linii.
+
+### Proactive implications (standing rule)
+
+The owner brings ideas and direction; the agent owns **thinking through all implications** of any change — not only the immediate surface fix.
+
+**Before starting work:**
+
+- Surface what else could break (CI shards, harness budgets, persistence, narration/billing, WebView vs Playwright, rate limits, migrations).
+- Name missing or disconnected layers (config vs spec vs runner vs product contract).
+- State what should be built **alongside** the asked slice (validation gates, tests, docs truth) when omission would recreate silent failure.
+
+**Do not wait for the owner to discover a gap.** Flag it first — in chat or STATE when material — then implement or sequence it in the vertical slice unless explicitly out of scope.
+
+Pre-action reflection (below) is the **landing** counterpart: proactive implications before coding; reflection before commit/push.
+
+## Operating contract (mandatory — every run)
+
+**Fifteen skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
+
+### 1. Pre-action reflection (before commit / push / structural change)
+
+1. List **every file** that will change (staged and intended unstaged).
+2. Predict blast radius using [`docs/agent-skills/blast-radius-map.md`](docs/agent-skills/blast-radius-map.md).
+3. **Flag predicted breakage before executing** — job, suite, phase, or gate and why.
+4. Post the reflection block ([`pre-action-reflection.md`](docs/agent-skills/pre-action-reflection.md)). **Only then** commit, push, or land the change — or split/repair per clean commits.
+
+### 2. Blast radius map (reference)
+
+Canonical job/suite/gate map and silent-config patterns: [`blast-radius-map.md`](docs/agent-skills/blast-radius-map.md). Used by pre-action and post-action verification — not a separate chat ritual.
+
+### 3. Clean commits (every `git commit`)
+
+One commit = one logical change + one commit class ([`clean-commits.md`](docs/agent-skills/clean-commits.md)). **Never mix** `frontend/src/**` with harness/CI. Verify `git status` + `git diff --cached --name-only` before commit; refuse unrelated staged paths.
+
+### 4. Verification before claim
+
+Before stating pass, fail, or fixed: run the proof in [`verification-before-claim.md`](docs/agent-skills/verification-before-claim.md). Local pass must be labeled; it is not CI green.
+
+### 5. Post-action verification (after implement, before push)
+
+Run path-specific gates from [`post-action-verification.md`](docs/agent-skills/post-action-verification.md) (harness validate, `typecheck:e2e`, targeted pytest/Playwright). Post what ran and exit codes; then push if appropriate.
+
+### 6. Autonomous backlog (between tasks)
+
+Living queue: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). When idle or after a slice, take the **next actionable queue item** without waiting for assignment. **PROCEED** per § **Safety metric**; standing locks and owner override on **claims** do not add pause conditions ([`autonomous-backlog.md`](docs/agent-skills/autonomous-backlog.md)).
+
+### AUTONOMIE (mandatory — parent + workers)
+
+Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extended continuous execution) + [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) § **AUTONOMIE** (Task worker prompts). Complements skill #6; does not replace hard gates (stability, verification-before-claim, ci-as-truth) except the documented owner green override on **claims**.
+
+- On **slice or queue-item completion**: immediately take the **next actionable** STATE row (**Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued) without owner confirmation and **without** waiting for CI green on the prior push.
+- Work continuously on already-queued or owner-approved steps; do **not** ask permission between vertical slices on the active **fronta** item or when advancing to the next STATE row.
+- Do **not** stop after **commit + push** because CI is **pending** or **red** on that SHA; **begin** the next queued slice while prior Actions may still run.
+- **Queue progression** (next item, read/plan, `ci-fix-only` / harness / STATE repair) does not require green CI on a previous slice’s push. **Product/engine edits** on a red origin tip still require stability gate (#15) — repair/regression work is allowed queue execution on red tip.
+- If **your** push made tip red: regression response (**max two** fix-forward per failure class) without asking; then continue the queue. Do **not** idle waiting for green before **starting** the repair slice or the next queued item when gate allows the edit class.
+- Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** until STATE is updated).
+- Parent coordinators invoking **Task** must pass the § **Task worker prompts** block in `subagent-model.mdc` to `nightly-game-dev` prompts.
+- **Owner pause** only § **Safety metric (pause vs proceed)** — see Startup reconciliation above.
+
+### 7. Context preservation (session handoff)
+
+Update STATE snapshot + optional session handoff block ([`context-preservation.md`](docs/agent-skills/context-preservation.md)): decisions, open threads, CI runs this session, next actions. New runs read STATE first — not chat memory.
+
+### 8. CI as truth
+
+Never claim green without **CI run # + exact `head_sha` + success**. [`ci-as-truth.md`](docs/agent-skills/ci-as-truth.md). STATE “last verified green” only from completed green CI on that SHA.
+
+### 9. Auto-diagnose on red
+
+On CI failure: agent fetches jobs/annotations, reproduces locally, classifies, reports job/phase/error — **do not ask the owner to paste logs** ([`auto-diagnose-on-red.md`](docs/agent-skills/auto-diagnose-on-red.md)). Max two repair commits per failure class.
+
+### 10. Cost awareness
+
+Investigate locally first; push to verify. Track workflow runs triggered this session and report material CI burn ([`cost-awareness.md`](docs/agent-skills/cost-awareness.md)).
+
+### 11. Documentation coherence (any doc edit)
+
+Use canonical terminology, heading hierarchy, and status vocabulary ([`documentation-coherence.md`](docs/agent-skills/documentation-coherence.md)). On concept/path renames, grep and update cross-references. Doc claims about tip, CI, queue, or build status must match STATE or update STATE in the same commit. No stale links to removed docs (e.g. `MASTER_PRODUCT_SPEC.md`).
+
+### 12. Config dual-end validation (derived config)
+
+Lists that derive runtime config (e.g. `DEDICATED_SPECS` → ignore globs, suite phases, Playwright projects) must be validated at **source and consumer** in the same change ([`config-dual-end-validation.md`](docs/agent-skills/config-dual-end-validation.md)). Extend `validate-e2e-harness.mjs` + pytest when adding derivations.
+
+### 13. Definition of done (before / after work)
+
+Write explicit, verifiable completion criteria before starting; do not mark done or take the next queue item until verified ([`definition-of-done.md`](docs/agent-skills/definition-of-done.md)). If none given, ask or propose criteria first.
+
+### 14. Regression response (when red increases)
+
+When a change adds CI failures: diagnose, choose **revert vs fix forward** with stated reasoning, address before unrelated work ([`regression-response.md`](docs/agent-skills/regression-response.md)). Max two fix-forward commits per failure class.
+
+### 15. Stability gate (before new work)
+
+Do not start new feature or structural work while CI is red on tip or a prior slice is unresolved ([`stability-gate.md`](docs/agent-skills/stability-gate.md)). Restore exact-SHA green first, or get explicit caller approval to proceed on red (documented). This is a **HALT** on disallowed **edit class**, not an § **Safety metric** owner pause — **PROCEED** with allowed repair / queue rows without idle.
 
 ## Git a CI (nightly / cloud)
 
@@ -107,3 +260,6 @@ PR reviewers: use `.github/PULL_REQUEST_TEMPLATE.md` blast-radius + rate-limit c
 - Oslabovat test assertions jen kvůli zelenému CI
 - Spouštět GEN-1 / nový action engine / billing settlement 37.4 bez výslovného schválení
 - Shipovat nové HTTP route bez rate-limit inventory + contract test ve stejném commitu (viz výše)
+- Commit nebo push bez pre-action reflection bloku; míchat commit classy (zejm. UI + harness/CI); **mixovat datovou/engine vrstvu s UI vrstvou v jednom commitu** (viz § **Competitive research principles**); čekat na ownera pro další položku fronty, když STATE queue má akční krok
+- Tvrdit „green“ / „fixed“ bez CI run # na přesném SHA; tvrdit výsledek bez verification-before-claim; žádat ownera o CI log místo auto-diagnose; pushovat bez post-action verification gateů pro dotčené cesty
+- Novou feature / strukturální práci při červeném CI na tipu bez stability gate schválení; měnit derived config bez dual-end validation; „hotovo“ bez definition-of-done; nechat regresi bez revert/fix-forward rozhodnutí

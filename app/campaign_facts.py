@@ -63,7 +63,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_stole_shrine_offering",
             object_value="shrine_altar_gold",
-            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+                "The Sunken Corridor",
+            ),
         ),
     ),
     (
@@ -74,7 +78,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_respected_shrine_offering",
             object_value="shrine_altar_gold",
-            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+                "The Sunken Corridor",
+            ),
         ),
     ),
     (
@@ -107,7 +115,89 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_shared_bandit_ledger",
             object_value="shrine_goods_ledger",
-            scene_locations=("The Shrine of the Forgotten", "The Vault of Echoes"),
+            # Corridor Mara mid-chapter points the Chorus tip back toward the Vault.
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Vault of Echoes",
+                "The Sunken Corridor",
+            ),
+        ),
+    ),
+    (
+        "vault_scribe_chorus_tip",
+        CampaignFact(
+            fact_id="prep:vault:scribe_chalk_chorus",
+            kind="shared_evidence",
+            subject_id="hero",
+            predicate="studied_freed_scribe_chorus_chalk",
+            object_value="bell_chorus_rhythm",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Bell Warden's Pit",
+                "The Sunken Corridor",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "vault_scribe_chalk_unreadable",
+        CampaignFact(
+            fact_id="prep:vault:scribe_chalk_ruined",
+            kind="shared_evidence",
+            subject_id="hero",
+            predicate="lost_noisy_scribe_chorus_chalk",
+            object_value="bell_chorus_rhythm",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Sunken Corridor",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "vault_detect_magic_chorus_tip",
+        CampaignFact(
+            fact_id="prep:vault:detect_magic_chorus",
+            kind="shared_evidence",
+            subject_id="hero",
+            predicate="mapped_bell_chorus_with_detect_magic",
+            object_value="bell_chorus_rhythm",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Bell Warden's Pit",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "bandit_captain_stash_looted",
+        CampaignFact(
+            fact_id="loot:bandit_camp:captain_abandoned_stash",
+            kind="secured_evidence",
+            subject_id="hero",
+            predicate="looted_abandoned_captain_stash",
+            object_value="5_gp",
+            scene_locations=(
+                "The Bandit Camp",
+                "The Goblin Market",
+                "The Sunken Corridor",
+            ),
+        ),
+    ),
+    (
+        "bandit_captain_chorus_tip",
+        CampaignFact(
+            fact_id="prep:vault:camp_captain_chorus",
+            kind="shared_evidence",
+            subject_id="hero",
+            predicate="found_captain_bell_chorus_scrap",
+            object_value="bell_chorus_rhythm",
+            scene_locations=(
+                "The Bandit Camp",
+                "The Vault of Echoes",
+                "The Bell Warden's Pit",
+                "The Shrine of the Forgotten",
+            ),
         ),
     ),
     (
@@ -137,6 +227,21 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_pressed_on_nib",
+        CampaignFact(
+            fact_id="bargain:nib:green_hand_brand_pressed",
+            kind="bargain",
+            subject_id="nib",
+            predicate="confronted_with_green_hand_fence_brand",
+            object_value="shrine_brass_fence_admission",
+            scene_locations=(
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+                "The Bandit Camp",
+            ),
+        ),
+    ),
+    (
         "green_hand_smudged",
         CampaignFact(
             fact_id="evidence:hero:green_hand_smudged",
@@ -145,6 +250,133 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             predicate="smudged_green_hand_fragment",
             object_value="map_fragment",
             scene_locations=("The Shrine of the Forgotten",),
+        ),
+    ),
+    (
+        "disc_clue_goblin_market",
+        CampaignFact(
+            fact_id="clue:market:nib_stall_brass_rumor",
+            kind="discovery",
+            subject_id="nib",
+            predicate="inspected_nib_stall_for_stolen_brass",
+            object_value="shrine_bell_market_rumor",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "disc_clue_vault_of_echoes",
+        CampaignFact(
+            fact_id="clue:vault:shrine_tag_keyring",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_vault_shrine_tag_keyring",
+            object_value="return_what_was_stolen",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
+        ),
+    ),
+    (
+        "pit_rim_captive_echo_studied",
+        CampaignFact(
+            fact_id="clue:pit:captive_rim_echo",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_pit_rim_captive_echo",
+            object_value="pre_warden_captive_consequence",
+            scene_locations=("The Bell Warden's Pit", "The Vault of Echoes"),
+        ),
+    ),
+    (
+        "pit_toll_carving_studied",
+        CampaignFact(
+            fact_id="clue:pit:warden_toll_carving",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_pit_warden_toll_carving",
+            object_value="bell_chorus_wisdom_warning",
+            scene_locations=("The Bell Warden's Pit", "The Vault of Echoes", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "sage_vault_toll_lore",
+        CampaignFact(
+            fact_id="lore:vault:warden_toll_chorus",
+            kind="discovery",
+            subject_id="hero",
+            predicate="learned_warden_toll_and_bell_chorus",
+            object_value="wisdom_save_warning",
+            scene_locations=("The Vault of Echoes", "The Bell Warden's Pit", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "disc_clue_forgotten_crypt",
+        CampaignFact(
+            fact_id="clue:crypt:claw_marks_lid",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_sarcophagus_claw_marks",
+            object_value="echo_shard_wards",
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "crypt_sarcophagus_inspected",
+        CampaignFact(
+            fact_id="clue:crypt:sarcophagus_opened",
+            kind="discovery",
+            subject_id="hero",
+            predicate="opened_crypt_sarcophagus_wards",
+            object_value="echo_shard_visible",
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "crypt_relic_claimed",
+        CampaignFact(
+            fact_id="loot:crypt:echo_shard_claimed",
+            kind="discovery",
+            subject_id="hero",
+            predicate="claimed_crypt_echo_shard",
+            object_value="echo_shard",
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "bandit_bounty_read",
+        CampaignFact(
+            fact_id="clue:bandit:bounty_market_fence",
+            kind="discovery",
+            subject_id="bandit_camp",
+            predicate="read_bounty_notice_for_fenced_shrine_goods",
+            object_value="goblin_market_fence_route",
+            scene_locations=("The Bandit Camp", "The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "bandit_bounty_pressed_on_nib",
+        CampaignFact(
+            fact_id="bargain:nib:camp_bounty_confronted",
+            kind="bargain",
+            subject_id="nib",
+            predicate="confronted_with_camp_bounty_notice",
+            object_value="shrine_goods_fence_admission",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten", "The Bandit Camp"),
         ),
     ),
     (
@@ -166,11 +398,12 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="bandit_camp",
             predicate="hero_helped_wounded_bandit",
             object_value="healing_potion",
-            # Market (Nib surcharge) + Shrine (Caldus hears the rumor) reuse the same flag.
+            # Market (Nib) + Shrine (Caldus) + Corridor (Mara coda) reuse the same flag.
             scene_locations=(
                 "The Bandit Camp",
                 "The Goblin Market",
                 "The Shrine of the Forgotten",
+                "The Sunken Corridor",
             ),
         ),
     ),
@@ -182,10 +415,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="bandit_camp",
             predicate="hero_refused_wounded_bandit",
             object_value="healing_potion",
+            # Shrine omits bare refuse — Caldus learns after IOU hush (bargain fact), not camp cruelty.
             scene_locations=(
                 "The Bandit Camp",
                 "The Goblin Market",
-                "The Shrine of the Forgotten",
+                "The Sunken Corridor",
             ),
         ),
     ),
@@ -208,7 +442,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="nib",
             predicate="pressed_with_runner_packing_slip",
             object_value="green_hand_admission",
-            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+                "The Sunken Corridor",
+            ),
         ),
     ),
     (
@@ -230,7 +468,62 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="nib",
             predicate="paid_hush_for_refuse_iou",
             object_value="3_gp",
-            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+                "The Sunken Corridor",
+            ),
+        ),
+    ),
+    (
+        "mc_freed_prisoner",
+        CampaignFact(
+            fact_id="moral:vault:freed_chained_scribe",
+            kind="moral_choice",
+            subject_id="hero",
+            predicate="hero_freed_vault_scribe",
+            object_value="chained_scribe",
+            # Free text sends the scribe into the corridor — Mara/Nib/Caldus must see them.
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Sunken Corridor",
+                "The Bell Warden's Pit",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
+        ),
+    ),
+    (
+        "mc_abandoned_prisoner",
+        CampaignFact(
+            fact_id="moral:vault:abandoned_chained_prisoner",
+            kind="moral_choice",
+            subject_id="hero",
+            predicate="hero_abandoned_vault_prisoner",
+            object_value="chained_prisoner",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Sunken Corridor",
+                "The Bell Warden's Pit",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
+        ),
+    ),
+    (
+        "corridor_answering_echo_studied",
+        CampaignFact(
+            fact_id="clue:corridor:answering_chain_echo",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_answering_vault_chain_echo",
+            object_value="abandoned_prisoner_scrapes",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (
@@ -256,6 +549,69 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "nib_shop_healing_potion_bought",
+        CampaignFact(
+            fact_id="trade:nib:healing_potion_purchased",
+            kind="trade",
+            subject_id="nib",
+            predicate="sold_healing_potion_to_hero",
+            object_value="healing_potion",
+            scene_locations=("The Goblin Market", "The Sunken Corridor"),
+        ),
+    ),
+    (
+        "nib_shop_shortsword_plus_1_bought",
+        CampaignFact(
+            fact_id="trade:nib:shortsword_plus_1_purchased",
+            kind="trade",
+            subject_id="nib",
+            predicate="sold_enchanted_shortsword_to_hero",
+            object_value="shortsword_plus_1",
+            scene_locations=("The Goblin Market", "The Sunken Corridor"),
+        ),
+    ),
+    (
+        "disc_track_sunken_corridor",
+        CampaignFact(
+            fact_id="clue:corridor:wet_tracks_to_shrine",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_wet_footprints_toward_shrine",
+            object_value="shrine_door_trail",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "disc_clue_sunken_corridor",
+        CampaignFact(
+            fact_id="clue:corridor:broken_moon_brass_token",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_broken_moon_brass_token",
+            object_value="goblin_market_fence_mark",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "corridor_brass_moon_pressed_on_nib",
+        CampaignFact(
+            fact_id="bargain:nib:broken_moon_token_pressed",
+            kind="bargain",
+            subject_id="nib",
+            predicate="confronted_with_broken_moon_brass_token",
+            object_value="shrine_brass_fence_admission",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten", "The Sunken Corridor"),
+        ),
+    ),
+    (
         "mara_warned",
         CampaignFact(
             fact_id="warning:mara:waterway_danger",
@@ -274,7 +630,13 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="mara",
             predicate="hero_secured_ferry_chain",
             object_value="underground_river_crossing",
-            scene_locations=("The Sunken Corridor", "The Underground River", "The Forgotten Crypt"),
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Underground River",
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
         ),
     ),
     (
@@ -343,6 +705,22 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             scene_locations=("The Sunken Corridor", "The Underground River", "The Forgotten Crypt"),
         ),
     ),
+    (
+        "warden_bell_weakness",
+        CampaignFact(
+            fact_id="prep:vault:echo_shard_bell_weakness",
+            kind="preparation",
+            subject_id="caldus",
+            predicate="hero_mapped_warden_bells_with_echo_shard",
+            object_value="bell_warden_first_strike_advantage",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+                "The Sunken Corridor",
+                "The Pit",
+            ),
+        ),
+    ),
 )
 
 _NPC_HOME: dict[str, str] = {
@@ -364,19 +742,67 @@ _RECALL_LINES: dict[str, str] = {
     "bargain:nib:washed_pilgrim_coins": (
         "Nib washed the pilgrim marks from the altar coins you took — the market surcharge is gone."
     ),
-    "evidence:caldus:bandit_ledger_shared": "Caldus remembers you shared the Shrine goods ledger and studied the Bell Chorus with him.",
+    "evidence:caldus:bandit_ledger_shared": (
+        "Caldus coached you on the Bell Chorus from the Shrine goods ledger — "
+        "that easier first Wisdom save still waits in the Vault."
+    ),
     "evidence:hero:bandit_ledger_secured": "You secured proof that bandits fenced stolen shrine goods.",
+    "clue:market:nib_stall_brass_rumor": (
+        "You inspected Nib's stall — stolen shrine brass gossip still heats his prices until "
+        "Caldus sanctions the bell recovery."
+    ),
+    "clue:vault:shrine_tag_keyring": (
+        "You studied a rusted vault key ring whose shrine tag reads 'return what was stolen' — "
+        "Caldus at the shrine still waits on that charge."
+    ),
+    "clue:pit:captive_rim_echo": (
+        "You studied the pit rim's captive echo — chalk from a freed scribe or answering chains "
+        "from the prisoner you left — before facing the Bell Warden."
+    ),
+    "clue:pit:warden_toll_carving": (
+        "You studied the pit wall carving — 'The Warden keeps tolls even in death' — "
+        "and learned the Bell Chorus will force a Wisdom save at half strength."
+    ),
+    "lore:vault:warden_toll_chorus": (
+        "You learned the Bell Warden's toll lore — when the bells ring in unison at half strength, "
+        "a Wisdom save decides whether the chorus dazes you."
+    ),
+    "clue:crypt:claw_marks_lid": (
+        "You logged claw marks under the Forgotten Crypt sarcophagus lid — something tried to get out, "
+        "and the echo shard wards still wait to be studied."
+    ),
+    "clue:crypt:sarcophagus_opened": (
+        "You opened the Forgotten Crypt sarcophagus — an echo shard glows behind brittle wards; "
+        "study them before claiming it, then take it to the Vault bells."
+    ),
+    "loot:crypt:echo_shard_claimed": (
+        "You claimed the Forgotten Crypt's echo shard — take it to the Vault bells before the Pit, "
+        "or spend it on the river crossing if that still blocks you."
+    ),
+    "clue:bandit:bounty_market_fence": (
+        "A singed Bandit Camp bounty notice offered gold for proof that shrine goods were fenced "
+        "to the Goblin Market — Nib still owes an answer."
+    ),
+    "bargain:nib:camp_bounty_confronted": (
+        "You confronted Nib with the camp bounty notice — he admitted shrine brass moves through "
+        "his stalls and the rumor still cools his prices."
+    ),
     "evidence:hero:green_hand_fence_brand": (
-        "You identified the green hand as a Goblin Market fence brand for stolen shrine brass."
+        "You identified the green hand as a Goblin Market fence brand for stolen shrine brass — "
+        "confront Nib with it before the mark cools."
+    ),
+    "bargain:nib:green_hand_brand_pressed": (
+        "You pressed Nib with the green hand fence brand — he admitted shrine brass crates "
+        "move through his stalls and the rumor still cools his greeting."
     ),
     "evidence:hero:green_hand_smudged": (
         "You smudged the shrine map fragment — Caldus can still finish naming the green hand."
     ),
     "moral:bandit_camp:helped_wounded_bandit": (
-        "You helped a wounded bandit at the camp — word of that mercy reaches Nib and Caldus."
+        "You helped a wounded bandit at the camp — word of that mercy reaches Nib, Caldus, and Mara."
     ),
     "moral:bandit_camp:refused_wounded_bandit": (
-        "You refused a wounded bandit — the camp went on alert and a bloodstained IOU remained."
+        "You refused a wounded bandit — hard justice Mara still hears along the corridor."
     ),
     "evidence:hero:bandit_runner_packing_slip": (
         "You pulled a green-hand packing slip from the loose fence board behind Nib's stall."
@@ -390,11 +816,57 @@ _RECALL_LINES: dict[str, str] = {
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
     ),
+    "moral:vault:freed_chained_scribe": (
+        "You freed the chained vault scribe — chalk arrows, Mara's lantern, and Nib's softer potions "
+        "still mark that quiet mercy (noisy frees buy no market discount)."
+    ),
+    "prep:vault:scribe_chalk_chorus": (
+        "You studied the freed scribe's chalk — their Bell Chorus rhythm tip still steadies the pit."
+    ),
+    "prep:vault:scribe_chalk_ruined": (
+        "The noisy free ruined the scribe's chalk — their Bell Chorus tip is gone for this chapter."
+    ),
+    "prep:vault:detect_magic_chorus": (
+        "Detect Magic mapped the vault bells — their Bell Chorus rhythm tip still steadies the pit."
+    ),
+    "loot:bandit_camp:captain_abandoned_stash": (
+        "You returned to the emptied Bandit Camp and looted the captain's abandoned stash."
+    ),
+    "prep:vault:camp_captain_chorus": (
+        "A Bell Chorus scrap from the captain's stash still steadies the first pit save."
+    ),
+    "moral:vault:abandoned_chained_prisoner": (
+        "You left the vault prisoner chained — answering scrapes still reach the corridor, "
+        "Caldus withholds shrine healing, and Nib charges potion heat."
+    ),
+    "clue:corridor:answering_chain_echo": (
+        "You studied the answering chain scrapes in the Sunken Corridor — the abandoned prisoner "
+        "still listens from the Vault, and Mara and Nib already know the cost."
+    ),
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
+    "trade:nib:healing_potion_purchased": (
+        "Nib remembers you bought a healing potion at his stall — repeat fence talk stays wary."
+    ),
+    "trade:nib:shortsword_plus_1_purchased": (
+        "Nib remembers the enchanted shortsword left his counter — no second blade while that sale still names you."
+    ),
+    "clue:corridor:wet_tracks_to_shrine": (
+        "You studied wet footprints in the Sunken Corridor — they lead under the shrine doors, "
+        "and Mara's lantern already caught the same trail."
+    ),
+    "clue:corridor:broken_moon_brass_token": (
+        "You logged a brass token stamped with a broken moon in the corridor silt — "
+        "a Goblin Market fence mark Mara and Nib both recognize."
+    ),
+    "bargain:nib:broken_moon_token_pressed": (
+        "You pressed Nib with the broken-moon brass token — he admitted shrine brass moves "
+        "through his stalls and the rumor still cools his greeting."
+    ),
     "warning:mara:waterway_danger": "Mara already warned you about something stalking the waterway.",
     "challenge:river:ferry_chain_secured": (
-        "You secured the Underground River ferry chain — Mara knows the crossing holds."
+        "You secured the Underground River ferry chain — Mara knows the crossing holds, "
+        "and Nib softens potions while that safer goods route lasts."
     ),
     "challenge:river:ferry_chain_slipped": (
         "The ferry chain slipped when you tried to secure it — Mara noticed your wet boots."
@@ -413,6 +885,9 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "challenge:river:echo_shard_parted": (
         "You spent an Echo shard parting the Underground River — Mara knows that cost."
+    ),
+    "prep:vault:echo_shard_bell_weakness": (
+        "You spent an Echo shard mapping a flaw in the Vault bells — Caldus and Mara can sense that spent insight."
     ),
 }
 
@@ -564,18 +1039,46 @@ def fact_recall_line(fact_row: dict[str, Any]) -> str:
 
 def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
     subject = str(fact_row.get("subject_id", ""))
+    fact_id = str(fact_row.get("fact_id", ""))
     if subject == npc_id:
         return True
+    # Bandit moral axes: mercy reaches all three homes; bare refuse stays off Caldus until IOU hush.
+    if fact_id == "moral:bandit_camp:helped_wounded_bandit":
+        return npc_id in ("nib", "caldus", "mara")
+    if fact_id == "moral:bandit_camp:refused_wounded_bandit":
+        return npc_id in ("nib", "mara")
+    if fact_id == "evidence:hero:bandit_refuse_iou":
+        return npc_id in ("nib", "mara")
+    if fact_id == "bargain:nib:refuse_iou_hush":
+        return npc_id in ("nib", "mara", "caldus")
+    if fact_id == "bargain:nib:runner_packing_slip_pressed":
+        return npc_id in ("nib", "caldus", "mara")
     if subject == "hero" and npc_id in ("caldus", "nib", "mara"):
         return fact_row.get("kind") in ("secured_evidence", "moral_choice", "bargain")
-    if fact_row.get("fact_id") in (
-        "moral:bandit_camp:helped_wounded_bandit",
-        "moral:bandit_camp:refused_wounded_bandit",
-        "bargain:nib:runner_packing_slip_pressed",
-        "bargain:nib:refuse_iou_hush",
+    if fact_id in (
+        "moral:vault:freed_chained_scribe",
+        "moral:vault:abandoned_chained_prisoner",
+        "prep:vault:scribe_chalk_chorus",
+        "prep:vault:scribe_chalk_ruined",
+        "prep:vault:detect_magic_chorus",
+        "evidence:caldus:bandit_ledger_shared",
+        "moral:caldus:respected_altar",
+        "moral:caldus:stole_altar_offering",
     ) and npc_id in (
         "nib",
         "caldus",
+        "mara",
+    ):
+        return True
+    # Market altar bargains are paid at Nib's stall but Caldus at the shrine already knows.
+    if fact_row.get("fact_id") in (
+        "bargain:nib:pilgrim_favor_charity",
+        "bargain:nib:washed_pilgrim_coins",
+    ) and npc_id == "caldus":
+        return True
+    if fact_row.get("fact_id") == "prep:vault:echo_shard_bell_weakness" and npc_id in (
+        "caldus",
+        "mara",
     ):
         return True
     return False
@@ -592,6 +1095,27 @@ def _fact_relevant_to_location(fact_row: dict[str, Any], location: str) -> bool:
     if subject == "hero" and location in ("The Goblin Market", "The Shrine of the Forgotten"):
         return fact_row.get("kind") in ("secured_evidence", "shared_evidence", "bargain")
     if subject == "bandit_camp" and location == "The Bandit Camp":
+        return True
+    if location == "The Shrine of the Forgotten" and fact_row.get("fact_id") in (
+        "moral:bandit_camp:refused_wounded_bandit",
+        "evidence:hero:bandit_refuse_iou",
+    ):
+        return False
+    # Corridor Mara: bandit moral/IOU hush + Caldus Chorus briefing (covers older saves).
+    if location == "The Sunken Corridor" and fact_row.get("fact_id") in (
+        "moral:bandit_camp:helped_wounded_bandit",
+        "moral:bandit_camp:refused_wounded_bandit",
+        "bargain:nib:runner_packing_slip_pressed",
+        "bargain:nib:refuse_iou_hush",
+        "evidence:caldus:bandit_ledger_shared",
+        "moral:vault:freed_chained_scribe",
+        "moral:vault:abandoned_chained_prisoner",
+        "prep:vault:scribe_chalk_chorus",
+        "prep:vault:scribe_chalk_ruined",
+        "prep:vault:detect_magic_chorus",
+        "moral:caldus:respected_altar",
+        "moral:caldus:stole_altar_offering",
+    ):
         return True
     return False
 

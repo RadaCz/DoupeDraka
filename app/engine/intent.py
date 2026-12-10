@@ -134,7 +134,9 @@ _QUEST_ADDRESS_VERB = (
 )
 QUEST_CALDUS_PATTERN = re.compile(
     rf"\b{_QUEST_ADDRESS_VERB}\s+(?:to\s+|with\s+|s\s+)?caldus\b"
-    rf".+?\b(?:about\s+)?(?:the\s+)?(?:shrine\s+bell|stolen\s+bell|zvon)\b",
+    rf".+?\b(?:about\s+)?(?:the\s+)?"
+    rf"(?:shrine\s+bell|stolen\s+bell|zvon|market\s+brass\s+rumor|brass\s+rumor|"
+    rf"sanction(?:\s+the\s+market)?|mosazn\w*\s+klep)\b",
     re.IGNORECASE,
 )
 QUEST_NIB_PATTERN = re.compile(

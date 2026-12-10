@@ -32,7 +32,38 @@ const base: Character = {
   verbose: false,
 };
 
+const marketOffers = {
+  nib_shop_offers: [
+    {
+      kind: 'buy' as const,
+      listing_key: 'healing_potion',
+      action: 'buy healing potion',
+      display_name: 'Healing Potion (2d4+2 HP)',
+      price_gp: 45,
+      afford: true,
+    },
+    {
+      kind: 'buy' as const,
+      listing_key: 'shortsword_plus_1',
+      action: 'buy shortsword +1',
+      display_name: 'Shortsword +1',
+      price_gp: 95,
+      afford: false,
+    },
+  ],
+};
+
 describe('resolveMarketShopChips', () => {
+  it('surfaces engine gp prices from nib_shop_offers', () => {
+    const chips = resolveMarketShopChips({ ...base, ...marketOffers }, t);
+    const potion = chips.find(c => c.action === 'buy healing potion');
+    expect(potion?.priceGp).toBe(45);
+    expect(potion?.afford).toBe(true);
+    const blade = chips.find(c => c.action === 'buy shortsword +1');
+    expect(blade?.priceGp).toBe(95);
+    expect(blade?.afford).toBe(false);
+  });
+
   it('offers buy at Goblin Market', () => {
     const chips = resolveMarketShopChips(base, t);
     expect(chips.some(c => c.action === 'buy healing potion')).toBe(true);

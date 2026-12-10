@@ -288,6 +288,27 @@ def default_class_skills(character_class: str, background_key: str) -> list[str]
     background = MVP_BACKGROUNDS[background_key]
     bg_skills = set(background["skill_proficiencies"])
     options, count = CLASS_SKILL_PICKS[character_class]
+    # Rogue Ch1 fantasy: Sleight of Hand + Investigation before generic Athletics/Intimidation
+    # so Expertise and thieves'-tools vault frees are visible without custom skill picks.
+    if character_class == "rogue":
+        preferred = (
+            "Sleight of Hand",
+            "Stealth",
+            "Acrobatics",
+            "Investigation",
+            "Perception",
+            "Insight",
+            "Deception",
+            "Persuasion",
+            "Athletics",
+            "Intimidation",
+            "Performance",
+        )
+        ordered = [skill for skill in preferred if skill in options and skill not in bg_skills]
+        ordered.extend(
+            skill for skill in options if skill not in bg_skills and skill not in ordered
+        )
+        return ordered[:count]
     return [skill for skill in options if skill not in bg_skills][:count]
 
 

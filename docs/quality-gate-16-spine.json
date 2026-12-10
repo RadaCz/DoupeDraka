@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "status": "DONE",
+  "title": "Master queue item 16 / Produktová fronta #5 — quality layers gate",
+  "signed_off": "2025-12-10",
+  "blocks_queue_items": "17-30",
+  "blocks_produktova_fronta": "#6 (CPE A/B/C)",
+  "primary_spine": {
+    "spec_path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
+    "harness_dedicated_key": "chapterOneSpine",
+    "harness_suite": "journey-spine",
+    "ci_matrix_label": "journey spine",
+    "ci_job_name": "e2e (journey spine)",
+    "playwright_project": "e2e-dedicated",
+    "test_title": "Chapter One spine: crypt, captive, Bell Warden, Caldus echo"
+  },
+  "machine_acceptance_layer_a": {
+    "description": "Chapter One friend spine start→finish without human intervention in CI; reload persistence in the same spec.",
+    "api_fixture_scope": "Bell quest, vault unlock, descent, heal, falling-stones — not primary player proof; UI proves crypt, captive, Warden, Caldus echo, reload.",
+    "playwright_is_not": "Telegram WebView"
+  },
+  "human_acceptance_layer_b": {
+    "description": "Unguided WebView playtest, Railway SHA invite gate, owner item 27–30 — optional for layer A; required for release.",
+    "ci_substitute": false
+  },
+  "companion_specs_not_primary_gate": [
+    "frontend/e2e/chapter-one-complete-ui.spec.ts",
+    "frontend/e2e/chapter-one-alternate-path.spec.ts",
+    "frontend/e2e/alpha-chapter-ui-stage-finale.spec.ts"
+  ],
+  "registry_docs": [
+    "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+    "docs/agent-skills/definition-of-done.md",
+    "docs/queue-dod-contracts.json"
+  ]
+}

@@ -184,7 +184,7 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.getByRole('button', { name: /Prozkoumat mokré stopy/i })).toBeInTheDocument();
   });
 
-  it('hides empty DM coaching on first Cellar visit', () => {
+  it('scene-first first Cellar visit keeps world stage primary and a modest journal peek', () => {
     const character = characterStub({
       id: '2',
       name: 'Novice',
@@ -211,7 +211,8 @@ describe('Fantasy Play chrome hierarchy', () => {
     };
     renderCs(<AdventureScreen {...props} />);
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
-    expect(screen.queryByTestId('play-story-peek')).toBeNull();
+    expect(screen.getByTestId('play-story-peek')).toBeInTheDocument();
+    expect(screen.getByRole('log', { name: /Adventure journal|Dobrodružný deník/i })).toBeInTheDocument();
     expect(screen.getByTestId('play-world-location')).toBeInTheDocument();
     expect(screen.getByTestId('adventure-scene-context')).toBeInTheDocument();
     expect(screen.getByTestId('play-first-turn-hint')).toBeInTheDocument();

@@ -29,6 +29,10 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+  clickOverviewResumeOrEnter
+} from './chapter-one-complete-ui-helpers.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(360_000);
@@ -74,11 +78,7 @@ async function openPlayWithCharacter(
     localStorage.setItem('app_locale', 'en');
   }, characterId);
   await page.reload();
-  const continueBtn = page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Enter the adventure|Vstoupit/i,
-  });
-  await expect(continueBtn.first()).toBeVisible({ timeout: 25_000 });
-  await continueBtn.first().click();
+  await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   await syncPlayScreen(page);
 }
@@ -212,9 +212,7 @@ test('Help branch: camp decision → Market fence tip → green-hand lore via UI
   }, { timeout: 30_000 }).toBe(true);
 
   await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
+  await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   await expandSceneContext(page);
   const reloaded = await fetchCharacterState(request, token, characterId) as SceneState;
@@ -250,9 +248,7 @@ test('give potion reaches the wounded bandit, and reload keeps the mercy', async
   expect((helped.inventory || []).some(item => /potion/i.test(item))).toBeFalsy();
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   const kept = await fetchCharacterState(request, token, characterId);
   expect(kept.quest_flags?.mc_helped_bandit).toBeTruthy();
@@ -308,6 +304,14 @@ test('Refuse branch: camp scrap → Market IOU hush via UI', async ({
 
   const goldBefore = (await fetchCharacterState(request, token, characterId)).gold ?? 0;
   await expandSceneContext(page);
+  const heatScene = await fetchCharacterState(request, token, characterId) as SceneState;
+  const recallIds = new Set(
+    (heatScene.scene_package?.campaign_recall || []).map(row => row.fact_id),
+  );
+  expect(recallIds.has('moral:bandit_camp:refused_wounded_bandit')).toBe(true);
+  await postGameAction(request, token, characterId, 'talk to Nib');
+  const nibHeat = await fetchCharacterState(request, token, characterId);
+  expect(nibHeat.quest_flags?.mc_refused_bandit).toBeTruthy();
   await expect(page.locator('[data-interaction-id="market.press_refuse_iou"]')).toBeVisible({
     timeout: 20_000,
   });
@@ -322,11 +326,13 @@ test('Refuse branch: camp scrap → Market IOU hush via UI', async ({
   }, { timeout: 30_000 }).toBe(true);
   const after = await fetchCharacterState(request, token, characterId) as SceneState;
   expect((after.gold ?? 0) - goldBefore).toBeGreaterThanOrEqual(3);
+  const afterRecall = new Set(
+    (after.scene_package?.campaign_recall || []).map(row => row.fact_id),
+  );
+  expect(afterRecall.has('bargain:nib:refuse_iou_hush')).toBe(true);
 
   await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
+  await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   const reloaded = await fetchCharacterState(request, token, characterId) as SceneState;
   expect(reloaded.quest_flags?.mc_refused_bandit).toBeTruthy();

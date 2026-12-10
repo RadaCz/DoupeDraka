@@ -101,17 +101,17 @@ Then inspect **code**, not only docs.
 
 **Canonical:** [`design/GDD.md`](../design/GDD.md) CPE mode + live tip in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md).
 
-**Phase 1 A–C are coded** (primary Rogue journey in `rogue-spark-imbue.spec.ts`). Active coding after green tip: CI repair if red, else **Phase 2** only after STATE says playtest notes landed — or the next unfinished item STATE names. Do **not** lead with Bandit-echo, four-class spell gaps, catalog spells, Nib sell-loop, or “next NPC sword glance.”
+**Phase 1 A–C coded. Phase 2 Class Identity shipped. Phase 3A + alternate Ch1 accepted.** Active coding after green tip: CI repair if red, else the highest unfinished **Chapter One player** gap STATE/GDD names (pacing, Open Intent honesty, NPC continuity, combat/resources UX — not new rooms). Human playtest runs **in parallel** and does **not** block coding. Do **not** lead with Bandit-echo, four-class spell catalog gaps, Sanctuary, Nib sell-loop, or “next NPC sword glance.”
 
 Before coding a stage, state the five gates (player value, integration, mechanical consequences, UI+engine+persistence proof, quality). Primary journey e2e: no API story/inventory/flag seeds. Supporting tests stay. Recurrence: second same defect → shared-cause check. No new chapter/consequence/E2E framework.
 
-**Queued:** Stage B (mechanical consequences) → Stage C (reload honesty) → human playtest → Phases 2–5 (class styles, Open Intent depth, combat feel, fantasy presentation).
+**Queued (deepen existing chapter):** natural L3 without vault-search grind → Open Intent honesty → NPC memory/continuity → combat/resource clarity → fantasy presentation when art is commissioned → release prep (WebView/Railway).
 
-**Humans — invite gate (does not block Stage A–C coding):** Android + iOS Telegram WebView + Railway SHA. Playwright ≠ WebView.
+**Humans — invite gate (does not block coding):** Android + iOS Telegram WebView + Railway SHA. Playwright ≠ WebView.
 
 **Freeze:** STOP new locations, further Open Intent rooms, GEN-1, parallel engines, vault/Warden gate lowering, Sanctuary while unpinned.
 
-Alpha Chapter One Stages A–C rooms are **DONE** on `main` — fix regressions only; do not re-ship those rooms as “new product.” The CPE Phase 1 journey unification is the product line.
+Alpha Chapter One Stages A–C rooms are **DONE** on `main` — fix regressions only; do not re-ship those rooms as “new product.” [`AGENTS.md`](../AGENTS.md) wins over any stale wording in this prompt.
 
 ## One-run loop (after SUCCESS gate)
 

@@ -34,6 +34,8 @@ import {
 } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { MVP_RULESET_DISPLAY_FALLBACK } from '../game/mvpRulesetDisplay';
+import { visibleQuestTimelineForCharacter } from '../questProgress';
+import { combatInterruptView } from '../combat/combatInterruptCopy';
 
 export function CharacterScreen({
   character,
@@ -43,6 +45,7 @@ export function CharacterScreen({
   onCreate,
   onOpenTools,
   onInventoryAction,
+  onContinueAdventure,
   busy,
   error,
   maxLevel,
@@ -55,6 +58,8 @@ export function CharacterScreen({
   onCreate: () => void;
   onOpenTools?: () => void;
   onInventoryAction?: (action: string) => void;
+  /** Return to Play mid-fight after checking gear. */
+  onContinueAdventure?: () => void;
   busy?: boolean;
   error?: string;
   /** Chapter level cap from `/reference` → `ruleset.max_level`. */
@@ -63,6 +68,15 @@ export function CharacterScreen({
   xpPerLevel?: number;
 }) {
   const { t, locale } = useI18n();
+
+  const stillOpenObjective = useMemo(
+    () => (character ? visibleQuestTimelineForCharacter(character).active : null),
+    [character],
+  );
+  const fight = useMemo(
+    () => (character ? combatInterruptView(character) : null),
+    [character],
+  );
 
   const spellRows = useMemo(
     () => (character ? heroSpellRows(character, spells) : []),
@@ -154,6 +168,56 @@ export function CharacterScreen({
             </p>
           </div>
         </div>
+        {fight ? (
+          <div
+            className="char-v2-combat-interrupt char-v2-combat-interrupt-lead"
+            data-testid="character-combat-interrupt"
+            data-in-combat="true"
+            role="status"
+          >
+            <p className="char-v2-condition char-v2-combat">{t('Combat in progress')}</p>
+            <p className="char-v2-combat-enemy">
+              {fight.enemyName
+                ? (
+                  <>
+                    <strong>{t(fight.enemyName)}</strong>
+                    {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
+                  </>
+                )
+                : t('A fight is still open — return to Play to finish it.')}
+            </p>
+            <p className="char-v2-combat-turn">
+              {fight.playerTurn
+                ? t('Your turn — drink a potion here or return to Play for attacks.')
+                : t('Enemy turn — return to Play to see the next beat.')}
+            </p>
+            {onContinueAdventure ? (
+              <button
+                type="button"
+                className="primary char-v2-return-fight"
+                data-testid="character-return-to-fight"
+                onClick={onContinueAdventure}
+              >
+                {t('Return to the fight')} <span aria-hidden="true">→</span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {stillOpenObjective ? (
+          <div
+            className="char-v2-still-open"
+            data-testid="character-still-open-objective"
+            data-still-open="true"
+            data-what-next="true"
+            aria-label={t('CURRENT OBJECTIVE')}
+          >
+            <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
+            <p className="char-v2-still-open-label">
+              <strong>{t(stillOpenObjective.label)}</strong>
+              <span> — {t(stillOpenObjective.hint)}</span>
+            </p>
+          </div>
+        ) : null}
         <div className="char-v2-vitals-primary" aria-label={t('Hero vitals')}>
           <span className="char-v2-vital">
             <small>{t('Hit points short')}</small>
@@ -200,9 +264,6 @@ export function CharacterScreen({
         ) : null}
         {character.invisible && (
           <p className="char-v2-condition" role="status">{t('Condition')}: {t('Invisible')}</p>
-        )}
-        {character.in_combat && (
-          <p className="char-v2-condition char-v2-combat" role="status">{t('Combat in progress')}</p>
         )}
       </header>
 
@@ -268,9 +329,16 @@ export function CharacterScreen({
                 className="play-npc-topic"
                 disabled={busy}
                 data-action={chip.action}
+                data-price-gp={chip.priceGp ?? undefined}
+                data-testid={chip.priceGp != null ? 'char-market-trade-chip' : undefined}
                 onClick={() => onInventoryAction(chip.action)}
               >
                 <strong>{chip.label}</strong>
+                {chip.priceGp != null ? (
+                  <span className="tabular-nums" data-testid="char-market-trade-price">
+                    {chip.priceGp} {t('gp')}
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>
@@ -283,6 +351,7 @@ export function CharacterScreen({
           character={character}
           busy={busy}
           onInventoryAction={onInventoryAction}
+          onContinueAdventure={onContinueAdventure}
         />
       </section>
 

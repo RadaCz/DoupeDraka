@@ -120,3 +120,63 @@ def test_clarification_path_does_not_warn_mara():
     # Clarification proposals must not be executed as talk; flags stay clean.
     assert not hero.quest_flags.get("mara_warned")
     assert game is not None
+
+
+def _post_chapter_shrine_hero(**extra_flags):
+    flags = {
+        "bell_quest_accepted": True,
+        "bell_quest_complete": True,
+        "bell_found": True,
+        "bell_acquired": True,
+        "vault_hint_given": True,
+        "vault_unlocked": True,
+        "chapter_one_complete": True,
+    }
+    flags.update(extra_flags)
+    return _hero(SHRINE, **flags)
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Tell Caldus the Warden fell", "en"),
+        ("talk to Caldus about the Bell Warden", "en"),
+        ("report the Warden victory to Caldus", "en"),
+        ("tell Caldus about the pit", "en"),
+        ("Ohlásím Caldusovi, že Strážce padl", "cs"),
+        ("Řekni Caldusovi o Bell Wardenovi", "cs"),
+        ("Promluvím s Caldusem o jámě", "cs"),
+    ],
+)
+def test_post_chapter_warden_report_maps_from_natural_wording(phrase, language):
+    _, hero = _post_chapter_shrine_hero()
+    pkg = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in pkg["interactions"]}
+    assert "shrine.report_warden_victory" in ids
+    assert "shrine.speak_caldus" not in ids
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "shrine.report_warden_victory"
+    assert proposal.needs_clarification is False
+    assert "bell warden" in proposal.normalized_action.casefold()
+
+
+def test_natural_warden_report_sets_flag_and_clarification_does_not():
+    game, hero = _post_chapter_shrine_hero()
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("Tell Caldus the Warden fell", pkg, language="en")
+    assert proposal and proposal.interaction_id == "shrine.report_warden_victory"
+    result, _ = game.resolve_action(hero, proposal.normalized_action, None)
+    assert result.state_changed is True
+    assert hero.quest_flags.get("caldus_warden_victory_reported") is True
+    events = " ".join(result.events).casefold()
+    assert "warden" in events
+
+    game2, hero2 = _post_chapter_shrine_hero()
+    before = dict(hero2.quest_flags)
+    pkg2 = build_scene_package(hero2)
+    clarify = lite_interpret("Something with Caldus", pkg2, language="en")
+    assert clarify and clarify.needs_clarification
+    assert clarify.interaction_id is None
+    assert hero2.quest_flags == before
+    assert not hero2.quest_flags.get("caldus_warden_victory_reported")

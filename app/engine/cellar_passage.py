@@ -80,6 +80,21 @@ def _has_pry_tool(character: CharacterState) -> str | None:
     return None
 
 
+def _has_thieves_tools(character: CharacterState) -> str | None:
+    for item in character.inventory:
+        folded = item.casefold()
+        if "thieves" in folded and "tool" in folded:
+            return item
+        if "zloděj" in folded or "zlodej" in folded:
+            if "nářad" in folded or "narad" in folded or "tool" in folded:
+                return item
+    return None
+
+
+def carries_thieves_tools(character: CharacterState) -> bool:
+    return _has_thieves_tools(character) is not None
+
+
 def _pry_tokens(folded: str) -> bool:
     return any(
         token in folded
@@ -172,10 +187,86 @@ def _recall_tokens(folded: str) -> bool:
     ) and any(token in folded for token in ("panel", "open", "passage", "desku", "otevř", "otevr"))
 
 
-def _detect_approach(folded: str, flags: dict) -> str | None:
+def knows_mage_hand(character: CharacterState) -> bool:
+    spells = {str(s).casefold() for s in (character.known_spells or [])}
+    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
+    return "mage hand" in spells
+
+
+def knows_guidance(character: CharacterState) -> bool:
+    spells = {str(s).casefold() for s in (character.known_spells or [])}
+    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
+    return "guidance" in spells
+
+
+def _mage_hand_tokens(folded: str) -> bool:
+    if "open the panel with mage hand" in folded:
+        return True
+    if "mage hand" in folded and _panel_tokens(folded):
+        return True
+    return any(
+        token in folded
+        for token in (
+            "spectral hand",
+            "kouzelnou ruku",
+            "kouzelna ruka",
+            "kouzelná ruka",
+        )
+    ) and _panel_tokens(folded)
+
+
+def _guidance_tokens(folded: str) -> bool:
+    if "open the panel with guidance" in folded:
+        return True
+    if "guidance" in folded and _panel_tokens(folded):
+        return True
+    return any(
+        token in folded
+        for token in (
+            "vedení",
+            "vedeni",
+            "boží vedení",
+            "bozi vedeni",
+        )
+    ) and _panel_tokens(folded)
+
+
+def _thieves_tools_tokens(folded: str) -> bool:
+    if "pick the panel with thieves' tools" in folded:
+        return True
+    if "pick the panel with thieves tools" in folded:
+        return True
+    if ("thieves" in folded and "tool" in folded) and _panel_tokens(folded):
+        return True
+    if any(token in folded for token in ("lockpick", "lock pick", "pick the lock", "picklocks")) and (
+        _panel_tokens(folded) or "panel" in folded or "desku" in folded
+    ):
+        return True
+    return any(
+        token in folded
+        for token in (
+            "zlodějské nářadí",
+            "zlodejske naradi",
+            "paklíč",
+            "paklic",
+        )
+    ) and _panel_tokens(folded)
+
+
+def _detect_approach(
+    folded: str,
+    flags: dict,
+    character: CharacterState | None = None,
+) -> str | None:
     slug = _slug()
     has_track = bool(flags.get(track_flag(slug)))
     ready = panel_known(flags)
+    if character is not None and knows_mage_hand(character) and _mage_hand_tokens(folded):
+        return "mage_hand"
+    if character is not None and knows_guidance(character) and _guidance_tokens(folded):
+        return "guidance"
+    if character is not None and _has_thieves_tools(character) and _thieves_tools_tokens(folded):
+        return "thieves_tools"
     pry = _pry_tokens(folded)
     dex = _dex_tokens(folded, panel_ready=ready) or (pry and ready)
     force = _force_tokens(folded)
@@ -311,23 +402,12 @@ def try_cellar_panel_action(
     ):
         return try_cellar_find_support(character, action)
 
-    approach = _detect_approach(folded, flags)
+    approach = _detect_approach(folded, flags, character)
     if approach is None:
         if _recall_tokens(folded) and not flags.get(track_flag(_slug())):
             return TurnResult(
                 action,
                 ["You need to study the cellar tracks before you can line up the hidden panel."],
-                False,
-                costs_adventure_mana=False,
-            )
-        if (
-            _force_tokens(folded)
-            or _pry_tokens(folded)
-            or _dex_tokens(folded, panel_ready=panel_known(flags))
-        ) and not panel_known(flags):
-            return TurnResult(
-                action,
-                ["You notice scratches on the wall, but have not found the stone panel yet — inspect it first."],
                 False,
                 costs_adventure_mana=False,
             )
@@ -344,13 +424,63 @@ def try_cellar_panel_action(
             )
         return _open_panel(character, action, level_up, quiet=True, noisy=False)
 
+    # Scene already names the sealed panel — acting on it marks the discovery (no blind inspect gate).
     if not panel_known(flags):
-        return TurnResult(
-            action,
-            ["Inspect the scratched stone panel before trying to open it."],
-            False,
-            costs_adventure_mana=False,
+        flags["cellar_panel_marked"] = True
+
+    guidance_prelude: list[str] = []
+    panel_skill = "Dexterity"
+    if approach == "mage_hand":
+        if not knows_mage_hand(character):
+            return TurnResult(
+                action,
+                ["You do not know Mage Hand — try force, the mechanism pins, or another approach."],
+                False,
+                costs_adventure_mana=False,
+            )
+        # Arm the existing Mage Hand advantage contract, then use the quiet Dexterity path.
+        character.quest_flags["mage_hand_ready"] = True
+        approach = "dex"
+        challenge_id = "cellar_panel_mage_hand"
+    elif approach == "guidance":
+        if not knows_guidance(character):
+            return TurnResult(
+                action,
+                ["You do not know Guidance — try force, the mechanism pins, or another approach."],
+                False,
+                costs_adventure_mana=False,
+            )
+        from .concentration import EFFECT_GUIDANCE, start_concentration
+
+        # Cast Guidance first so the existing skill_check path spends the d4 on this open.
+        guidance_roll = engine.roll("1d4", 0).total
+        guidance_prelude = start_concentration(
+            character,
+            spell_name="Guidance",
+            effect=EFFECT_GUIDANCE,
+            bless_roll=guidance_roll,
         )
+        approach = "dex"
+        challenge_id = "cellar_panel_guidance"
+    elif approach == "thieves_tools":
+        tool = _has_thieves_tools(character)
+        if not tool:
+            return TurnResult(
+                action,
+                [
+                    "You need thieves' tools in your pack to pick this panel — "
+                    "try force, the mechanism pins, or another approach."
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        approach = "dex"
+        panel_skill = "Sleight of Hand"
+        challenge_id = "cellar_panel_thieves_tools"
+        action = f"{action} (using {tool})"
+        guidance_prelude.append(f"You work the stone pins with {tool}.")
+    else:
+        challenge_id = "cellar_panel_dex"
 
     if approach == "pry":
         tool = _has_pry_tool(character)
@@ -396,26 +526,28 @@ def try_cellar_panel_action(
             costs_adventure_mana=False,
         )
 
-    check, success, lucky = engine.skill_check(character, "Dexterity", DEX_DC)
+    check, success, lucky = engine.skill_check(character, panel_skill, DEX_DC)
     skill_facts = {
-        "skill": "Dexterity",
+        "skill": panel_skill,
         "dc": DEX_DC,
         "total": check.total,
         "success": success,
-        "challenge_id": "cellar_panel_dex",
+        "challenge_id": challenge_id,
     }
+    check_line = f"{panel_skill} check: {check.total} vs DC {DEX_DC}"
     if success:
         result = _open_panel(character, action, level_up, quiet=True, noisy=False)
-        result.events.insert(
-            0,
-            f"Dexterity check: {check.total} vs DC {DEX_DC} — success.{lucky}",
-        )
+        result.events[:0] = [
+            *guidance_prelude,
+            f"{check_line} — success.{lucky}",
+        ]
         result.save_facts = {"skill": skill_facts}
         return result
     return TurnResult(
         action,
         [
-            f"Dexterity check: {check.total} vs DC {DEX_DC} — failure.{lucky}",
+            *guidance_prelude,
+            f"{check_line} — failure.{lucky}",
             "The pins slip back into place — the panel remains closed.",
         ],
         True,

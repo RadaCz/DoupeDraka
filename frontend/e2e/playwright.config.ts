@@ -1,6 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS,
+  PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH,
+} from './e2e-harness-config.mjs';
 
 const frontendRoot = fileURLToPath(new URL('..', import.meta.url));
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
@@ -20,31 +24,15 @@ const apiCommand = process.platform === 'win32'
   ? `"${e2ePython}" -m uvicorn app.api:app --host 127.0.0.1 --port 8001`
   : `${e2ePython} -m uvicorn app.api:app --host 127.0.0.1 --port 8001`;
 
-/** Specs with their own runner phase — must not also execute under e2e-smoke. */
-const DEDICATED_SMOKE_IGNORE = [
-  '**/first-session.spec.ts',
-  '**/chapter-one-quest.spec.ts',
-  '**/chapter-one-complete-ui.spec.ts',
-  '**/bell-warden-ui.spec.ts',
-  '**/fallen.spec.ts',
-  '**/combat-reactions.spec.ts',
-  '**/ghoul-paralysis-combat.spec.ts',
-  '**/saving-throw-combat.spec.ts',
-  '**/spell-save-combat.spec.ts',
-  '**/combat-units-metres-screenshots.spec.ts',
-  '**/combat-tiles-320-screenshots.spec.ts',
-  '**/adventure-chronicle-screenshots.spec.ts',
-  '**/play-fantasy-visual-slice.spec.ts',
-  '**/fantasy-combat-character-visual-slice.spec.ts',
-  '**/fantasy-hub-feel.spec.ts',
-  '**/open-intent-cellar-ui-playpass.spec.ts',
-  '**/visual-baseline.spec.ts',
-];
+/** Specs with their own runner phase — must not also execute under e2e-smoke (see e2e-harness-config.mjs). */
+const DEDICATED_SMOKE_IGNORE: string[] = [...PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS];
 
 export default defineConfig({
   testDir: '.',
   testMatch: visualOnly ? ['**/visual-baseline.spec.ts'] : undefined,
   testIgnore: visualOnly ? [] : ['**/visual-baseline.spec.ts'],
+  // Single worker per process: fixed ports 8001/5174 + one SQLite DB per Playwright process.
+  // CI speedup uses GHA matrix journey shards (e2e-harness-config.mjs), not workers > 1 here.
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
@@ -94,19 +82,25 @@ export default defineConfig({
           timeout: 720_000,
         },
         {
+          // Minimal CI visual proofs: scene-first Play + chips (Continue resume → ac15/responsive).
           name: 'adventure-visuals',
           testMatch: [
-            '**/adventure-chronicle-screenshots.spec.ts',
             '**/play-fantasy-visual-slice.spec.ts',
-            '**/fantasy-combat-character-visual-slice.spec.ts',
             '**/fantasy-hub-feel.spec.ts',
           ],
           timeout: 240_000,
         },
         {
+          // Single-spec runner phases for DEDICATED_SPECS (must not use e2e-smoke — testIgnore would skip them).
+          name: 'e2e-dedicated',
+          testMatch: [...PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH],
+          timeout: 720_000,
+        },
+        {
           name: 'e2e-smoke',
           testIgnore: DEDICATED_SMOKE_IGNORE,
-          timeout: 120_000,
+          // Long chapter / playpass specs set test.setTimeout above the legacy 120s default.
+          timeout: 720_000,
         },
       ],
   use: {

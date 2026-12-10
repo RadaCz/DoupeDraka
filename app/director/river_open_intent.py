@@ -41,20 +41,23 @@ _SECURE_RE = re.compile(
 
 _BALANCE_RE = re.compile(
     r"(?:balance|carefully|acrobatic|přeléz|prelez|přeběž|prebez|"
-    r"opatrn|vyvaž|vyvaz).{0,40}"
-    r"(?:chain|řetěz|retez|ferry|přívoz|privoz|crossing|přechod|prechod)|"
-    r"(?:walk|creep|slip).{0,24}(?:along|across).{0,24}"
-    r"(?:chain|ferry)|"
-    r"(?:carefully balance|balance along)",
+    r"přejd|prejd|cross|opatrn|vyvaž|vyvaz).{0,40}"
+    r"(?:chain|řetěz|retez|ferry|přívoz|privoz|crossing|přechod|prechod|"
+    r"stone|stones|kamen|kluzk|slick|wet)|"
+    r"(?:walk|creep|slip|přejd|prejd).{0,24}(?:along|across|po).{0,24}"
+    r"(?:chain|ferry|stone|stones|kamen|kluzk|slick|wet)|"
+    r"(?:carefully balance|balance along|balance across)",
     re.I,
 )
 
+# CS UI labels the item "střep ozvěny" — match that, not only English "shard".
 _ECHO_RE = re.compile(
-    r"(?:use|hold|press|part|přilož|priloz|použij|pouzij|rozestup).{0,40}"
-    r"(?:echo )?shard.{0,40}(?:water|vod|řek|rek|ferry|crossing)|"
-    r"(?:echo shard|útržek echa|utrzek echa).{0,40}"
+    r"(?:use|hold|press|part|přilož|priloz|použij|pouzij|použít|pouzit|rozestup).{0,40}"
+    r"(?:echo\s+)?(?:shard|střep|strep).{0,40}(?:water|vod|řek|rek|ferry|crossing)|"
+    r"(?:echo\s+shard|střep\s+ozvěny|strep\s+ozveny|útržek\s+echa|utrzek\s+echa|"
+    r"echo\s+střep|echo\s+strep).{0,40}"
     r"(?:water|vod|part|rozestup|crossing)|"
-    r"(?:shard|útrž|utrz).{0,24}(?:on|na|proti|to).{0,24}"
+    r"(?:shard|střep|strep|útrž|utrz).{0,24}(?:on|na|proti|to|k).{0,24}"
     r"(?:water|vod|řek|rek)",
     re.I,
 )

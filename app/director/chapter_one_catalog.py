@@ -6,8 +6,14 @@ from typing import Any
 
 from app.engine.chapter_one_prep import (
     ECHO_SHARD_LABEL,
+    FLAG_DETECT_MAGIC_CHORUS_TIP,
     FLAG_VAULT_BRIEFED_BANDITS,
+    FLAG_VAULT_BRIEFED_BANDITS_SPENT,
     FLAG_WARDEN_BELL_WEAKNESS,
+    FLAG_WARDEN_WEAKNESS_SPENT,
+    chorus_prep_active,
+    knows_detect_magic,
+    scribe_chalk_study_eligible,
     vault_approach_prep_facts,
     vault_pit_risk_summary,
 )
@@ -28,7 +34,11 @@ from app.engine.waterway_arc import (
 from app.engine.locations import LOCATIONS, travel_allowed, visible_connections
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
-from app.engine.quests import CHAPTER_ONE_STEPS, opening_bell_objective
+from app.engine.quests import (
+    completed_chapter_one_step_ids,
+    main_quest_step_id,
+    opening_bell_objective,
+)
 
 from .chapter_one_scenes import (
     CRYPT,
@@ -68,6 +78,17 @@ def _survey_ix(location: str, priority: int = 10, *, exhausted: bool = False) ->
     )
 
 
+def _underleveled_for_warden(character: CharacterState) -> bool:
+    """Vault route open, chapter unfinished, hero below the Bell Warden level gate."""
+    flags = character.quest_flags
+    return (
+        not character.in_combat
+        and character.level < 3
+        and bool(flags.get("vault_unlocked"))
+        and not flags.get("chapter_one_complete")
+    )
+
+
 def _inject_missing_travel_exits(out: list[dict[str, Any]], character: CharacterState) -> None:
     """Ensure legal graph exits appear as chips so exhausted surveys are not the only path."""
     if character.in_combat:
@@ -87,6 +108,28 @@ def _inject_missing_travel_exits(out: list[dict[str, Any]], character: Character
         if any(dest.casefold() in text for text in existing_actions):
             continue
         short = dest[4:] if dest.startswith("The ") else dest
+        # Under level 3: do not advertise the climax as a ready fight — scout/prep only.
+        if dest == PIT and _underleveled_for_warden(character):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="prep.scout_pit_rim_underleveled",
+                    label="Scout the Pit rim (fight at level 3)",
+                    category="travel",
+                    suggested_action_text=action,
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                        "max_level": 2,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "You can study the rim and toll carving, but the Warden fight waits until level 3 — "
+                        "crypt relic, bandit camp, or vault fights still harden you."
+                    ),
+                )
+            )
+            continue
         out.append(
             interaction_to_dict(
                 interaction_id=f"travel.to_{location_slug(dest)}",
@@ -106,21 +149,50 @@ def _recovery_interactions(character: CharacterState) -> list[dict[str, Any]]:
     # advertise rest chips that click into a silent no-op (Stage C stream hang).
     if character.in_combat or character.hp <= 0 or character.hp >= character.max_hp:
         return []
+    from app.engine.class_hit_dice import hit_dice_remaining
     from app.engine.economy_balance import long_rest_allowed, short_rest_allowed
 
     rows: list[dict[str, Any]] = []
     if short_rest_allowed(character):
-        rows.append(
-            interaction_to_dict(
-                interaction_id="rest.short",
-                label="Take a short rest",
-                category="rest",
-                suggested_action_text="take a short rest",
-                preconditions={"not_in_combat": True},
-                resolution={"type": "engine_intent", "intent_kind": "rest"},
-                outcomes_summary="Recover 1d6+CON HP once; refresh again after a long rest at a safe hub.",
-            )
+        # Rogue at the vault stones choke: class identity is Hit Dice, not Second Wind/Cure.
+        rogue_vault_stones = (
+            (character.character_class or "").casefold() == "rogue"
+            and character.location == VAULT
+            and bool(character.quest_flags.get(VAULT_HAZARD_FLAG))
+            and hit_dice_remaining(character) > 0
+            and not character.quest_flags.get("chapter_one_complete")
         )
+        if rogue_vault_stones:
+            rows.append(
+                interaction_to_dict(
+                    interaction_id="vault.rogue_short_rest",
+                    label="Bind your wounds (short rest)",
+                    category="rest",
+                    suggested_action_text="take a short rest",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [VAULT_HAZARD_FLAG],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "rest"},
+                    outcomes_summary=(
+                        "Rogue Hit Die: spend your short rest to mend falling-stone wounds "
+                        "before the captive choice or the Pit."
+                    ),
+                )
+            )
+        else:
+            rows.append(
+                interaction_to_dict(
+                    interaction_id="rest.short",
+                    label="Take a short rest",
+                    category="rest",
+                    suggested_action_text="take a short rest",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "engine_intent", "intent_kind": "rest"},
+                    outcomes_summary="Recover 1d6+CON HP once; refresh again after a long rest at a safe hub.",
+                )
+            )
     if long_rest_allowed(character):
         rows.append(
             interaction_to_dict(
@@ -136,6 +208,144 @@ def _recovery_interactions(character: CharacterState) -> list[dict[str, Any]]:
     return rows
 
 
+def _report_warden_coda_travel(character: CharacterState) -> list[dict[str, Any]]:
+    """After the Warden falls, every non-shrine location must still point at Caldus."""
+    flags = character.quest_flags
+    if character.in_combat or character.location == SHRINE:
+        return []
+    if not flags.get("chapter_one_complete") or flags.get("caldus_warden_victory_reported"):
+        return []
+    return [
+        interaction_to_dict(
+            interaction_id="coda.return_report_caldus",
+            label="Return to the shrine to tell Caldus the Warden fell",
+            category="travel",
+            suggested_action_text="travel to The Shrine of the Forgotten",
+            preconditions={
+                "not_in_combat": True,
+                "quest_flags_required": ["chapter_one_complete"],
+                "quest_flags_absent": ["caldus_warden_victory_reported"],
+            },
+            resolution={"type": "engine_intent", "intent_kind": "travel"},
+            outcomes_summary="Chapter coda: report the Warden's fall to Caldus at the shrine.",
+        )
+    ]
+
+
+def _first_hop_toward(
+    start: str, goal: str, quest_flags: dict[str, Any]
+) -> str | None:
+    """Next legal travel stop on the shortest open route toward goal (existing graph only)."""
+    if start == goal or goal not in LOCATIONS or start not in LOCATIONS:
+        return None
+    from collections import deque
+
+    queue: deque[str] = deque([start])
+    parent: dict[str, str | None] = {start: None}
+    while queue:
+        current = queue.popleft()
+        for nxt in visible_connections(current, quest_flags):
+            if nxt in parent:
+                continue
+            parent[nxt] = current
+            if nxt == goal:
+                cursor = nxt
+                while parent[cursor] != start:
+                    prev = parent[cursor]
+                    if prev is None:
+                        return cursor
+                    cursor = prev
+                return cursor
+            queue.append(nxt)
+    return None
+
+
+def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
+    """Under level 3 with vault open — point at concrete XP paths, not a dead Pit chip."""
+    flags = character.quest_flags
+    if character.in_combat or character.level >= 3:
+        return []
+    if not flags.get("vault_unlocked") or flags.get("chapter_one_complete"):
+        return []
+    rows: list[dict[str, Any]] = []
+    loc = character.location
+
+    def _short(place: str) -> str:
+        return place[4:] if place.startswith("The ") else place
+
+    if loc != CRYPT and not flags.get("crypt_relic_claimed"):
+        hop = _first_hop_toward(loc, CRYPT, flags)
+        if hop:
+            direct = hop == CRYPT
+            rows.append(
+                interaction_to_dict(
+                    interaction_id=(
+                        "prep.seek_crypt_relic_power"
+                        if direct
+                        else "prep.seek_crypt_relic_via_route"
+                    ),
+                    label=(
+                        "Seek the crypt relic to grow stronger"
+                        if direct
+                        else f"Seek the crypt relic via {_short(hop)}"
+                    ),
+                    category="travel",
+                    suggested_action_text=f"travel to {hop}",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["crypt_relic_claimed", "chapter_one_complete"],
+                        "max_level": 2,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Crypt relic XP helps reach level 3 before the Bell Warden."
+                        if direct
+                        else (
+                            f"Travel to {_short(hop)} on the way to the Forgotten Crypt — "
+                            "relic XP helps reach level 3 before the Bell Warden."
+                        )
+                    ),
+                )
+            )
+    if loc != "The Bandit Camp" and not flags.get("bandit_shrine_evidence"):
+        hop = _first_hop_toward(loc, "The Bandit Camp", flags)
+        if hop:
+            direct = hop == "The Bandit Camp"
+            rows.append(
+                interaction_to_dict(
+                    interaction_id=(
+                        "prep.seek_bandit_camp_power"
+                        if direct
+                        else "prep.seek_bandit_camp_via_route"
+                    ),
+                    label=(
+                        "Press the Bandit Camp for experience and evidence"
+                        if direct
+                        else f"Press the Bandit Camp via {_short(hop)}"
+                    ),
+                    category="travel",
+                    suggested_action_text=f"travel to {hop}",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["bandit_shrine_evidence", "chapter_one_complete"],
+                        "max_level": 2,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Camp fights and the ledger award XP toward the Warden level gate."
+                        if direct
+                        else (
+                            f"Travel to {_short(hop)} on the way to the Bandit Camp — "
+                            "fights and the ledger award XP toward the Warden level gate."
+                        )
+                    ),
+                )
+            )
+    return rows
+
+
 def _finalize_location_interactions(
     out: list[dict[str, Any]], character: CharacterState
 ) -> list[dict[str, Any]]:
@@ -143,6 +353,8 @@ def _finalize_location_interactions(
     _inject_missing_travel_exits(out, character)
     exhausted = primary_discoveries_exhausted(character)
     recovery = _recovery_interactions(character)
+    coda = _report_warden_coda_travel(character)
+    level_prep = _level_gate_xp_travel(character)
     non_survey = [row for row in out if row.get("interaction_id") != "explore.survey"]
     surveys = [row for row in out if row.get("interaction_id") == "explore.survey"]
     if not surveys:
@@ -151,8 +363,8 @@ def _finalize_location_interactions(
         surveys = [_survey_ix(character.location, priority=1, exhausted=True)]
     elif non_survey:
         surveys = [_survey_ix(character.location, priority=5, exhausted=False)]
-    # Recovery and travel/talk first; survey last when other chips exist.
-    return recovery + non_survey + surveys
+    # Recovery, coda, level-gate XP paths, then travel/talk; survey last when others exist.
+    return recovery + coda + level_prep + non_survey + surveys
 
 
 def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, Any]]:
@@ -162,17 +374,67 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
     if loc == SHRINE:
         if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
+            if flags.get("bell_market_rumor"):
+                bell_label = "Ask Caldus to sanction the market brass rumor"
+                bell_action = "ask Caldus about the market brass rumor"
+                bell_summary = (
+                    "Accept the bell recovery — Nib's unsanctioned gossip heat cools with Caldus's trust."
+                )
+            elif flags.get("disc_clue_vault_of_echoes"):
+                bell_label = "Ask Caldus about the vault shrine tag"
+                bell_action = "ask Caldus about the vault tag"
+                bell_summary = (
+                    "Accept the recovery — the vault tag's 'return what was stolen' becomes the shrine charge."
+                )
+            else:
+                bell_label = "Talk to Caldus about the shrine bell"
+                bell_action = "talk to Caldus about the shrine bell"
+                bell_summary = "Accept the stolen shrine bell recovery quest."
             out.append(
                 interaction_to_dict(
                     interaction_id="shrine.talk_caldus_bell",
-                    label="Talk to Caldus about the shrine bell",
+                    label=bell_label,
                     category="talk",
-                    suggested_action_text="talk to Caldus about the shrine bell",
+                    suggested_action_text=bell_action,
                     preconditions={
                         "quest_flags_absent": ["bell_quest_accepted", "bell_quest_complete"],
                         "not_in_combat": True,
                     },
                     resolution={"type": "quest_step", "quest_step": "accept_caldus"},
+                    outcomes_summary=bell_summary,
+                )
+            )
+        elif (
+            flags.get("bell_quest_accepted")
+            and flags.get("disc_clue_vault_of_echoes")
+            and not flags.get("bell_acquired")
+            and not flags.get("bell_found")
+            and not flags.get("bell_quest_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.follow_vault_tag_to_market",
+                    label="Follow the vault tag charge to Nib",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            "bell_quest_accepted",
+                            "disc_clue_vault_of_echoes",
+                        ],
+                        "quest_flags_absent": [
+                            "bell_acquired",
+                            "bell_found",
+                            "bell_quest_complete",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The vault tag charge is accepted — ask Nib about the shrine bell at the Market."
+                    ),
                 )
             )
         if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
@@ -214,6 +476,30 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         if (
+            (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"))
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.ask_caldus_warden_tolls",
+                    label="Ask Caldus about the Warden's tolls",
+                    category="talk",
+                    suggested_action_text="ask Caldus about the Warden's tolls",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_any": ["pit_toll_carving_studied", "sage_vault_toll_lore"],
+                        "quest_flags_absent": [FLAG_VAULT_BRIEFED_BANDITS, "chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Caldus teaches the Bell Chorus rhythm from the pit carving — "
+                        "first Wisdom save DC 11."
+                    ),
+                )
+            )
+        if (
             flags.get("bell_quest_complete")
             and not flags.get("vault_hint_given")
             and not flags.get("vault_unlocked")
@@ -230,6 +516,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "not_in_combat": True,
                     },
                     resolution={"type": "quest_step", "quest_step": "accept_caldus"},
+                )
+            )
+        if (
+            flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.descend_to_vault",
+                    label="Descend into the Vault of Echoes",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Caldus opened the sealed descent — enter the Vault of Echoes from the shrine."
+                    ),
                 )
             )
         if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
@@ -296,14 +604,21 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
-            # One Investigation attempt only — after a smudge, Caldus finishes the clue.
+            # One study attempt only — after a smudge, Caldus finishes the clue.
             if not flags.get("green_hand_smudged"):
+                from app.engine.discoveries import (
+                    preferred_green_hand_study_action,
+                    preferred_green_hand_study_skill,
+                )
+
+                study_action = preferred_green_hand_study_action(character)
+                study_skill = preferred_green_hand_study_skill(character)
                 out.append(
                     interaction_to_dict(
                         interaction_id="shrine.study_map_fragment",
                         label="Study the map fragment",
                         category="inspect",
-                        suggested_action_text="study the map fragment",
+                        suggested_action_text=study_action,
                         preconditions={
                             "quest_flags_required": [clue_key],
                             "quest_flags_absent": ["green_hand_lore", "green_hand_smudged"],
@@ -313,8 +628,170 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                             "type": "handler",
                             "handler": "discoveries.try_green_hand_map_action",
                         },
+                        requires_roll=True,
+                        outcomes_summary=(
+                            f"{study_skill} DC 13 (Investigation/History/Religion by approach); "
+                            "smudge fails forward to Caldus."
+                        ),
                     )
                 )
+        if (
+            flags.get("green_hand_lore")
+            and not flags.get("green_hand_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.follow_green_hand_to_market",
+                    label="Follow the green hand brand to Nib",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["green_hand_lore"],
+                        "quest_flags_absent": [
+                            "green_hand_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The green hand fence brand points at Nib's stalls — confront him there."
+                    ),
+                )
+            )
+        # Altar aftermath still unspent — labeled Market travel replaces generic exit.
+        if (
+            flags.get("mc_respected_altar")
+            and not flags.get("mc_altar_favor_claimed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.collect_pilgrim_favor",
+                    label="Collect pilgrim charity at Nib's stall",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_respected_altar"],
+                        "quest_flags_absent": [
+                            "mc_altar_favor_claimed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Caldus's trust for the untouched offering buys pilgrim charity at Nib's market."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.wash_pilgrim_heat",
+                    label="Wash pilgrim-marked coins at Nib's stall",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_took_altar_gold"],
+                        "quest_flags_absent": [
+                            "mc_altar_coins_washed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Pay Nib to wash the pilgrim marks before market heat raises potion prices."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.collect_runner_cache",
+                    label="Collect the runner's fence tip at Nib's stall",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_helped_bandit"],
+                        "quest_flags_absent": [
+                            "mc_bandit_runner_cache_found",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The wounded runner tipped a loose fence board behind Nib's stall."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("mc_bandit_slip_pressed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.press_runner_slip_at_market",
+                    label="Press Nib with the runner's packing slip",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_runner_cache_found"],
+                        "quest_flags_absent": [
+                            "mc_bandit_slip_pressed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Show the packing slip at Nib's stall before the green-hand proof cools."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_refuse_scrap_taken")
+            and not flags.get("mc_bandit_refuse_iou_collected")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.press_refuse_iou_at_market",
+                    label="Press Nib with the bloodstained IOU",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_refuse_scrap_taken"],
+                        "quest_flags_absent": [
+                            "mc_bandit_refuse_iou_collected",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The refused runner's IOU still buys hush gold at Nib's market stall."
+                    ),
+                )
+            )
         # Generic speak must not compete with the active shrine quest talk chip.
         quest_talk_pending = (
             (not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"))
@@ -326,6 +803,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 flags.get("bell_quest_complete")
                 and not flags.get("vault_hint_given")
                 and not flags.get("vault_unlocked")
+            )
+            or (
+                flags.get("chapter_one_complete")
+                and not flags.get("caldus_warden_victory_reported")
             )
         )
         if not quest_talk_pending:
@@ -344,31 +825,99 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
     elif loc == VAULT:
         choice = get_moral_choice_for_location(VAULT)
         if choice and _moral_choice_surface_eligible(character, choice):
-            out.extend(
-                [
+            from app.engine.cellar_passage import (
+                carries_thieves_tools,
+                knows_guidance,
+                knows_mage_hand,
+            )
+
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.free_prisoner",
+                    label="Free the prisoner",
+                    category="manipulate",
+                    suggested_action_text="free the prisoner",
+                    preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    outcomes_summary=(
+                        "Quiet mercy: blocks the Bell Warden's reaction in round one of the pit fight."
+                    ),
+                )
+            )
+            if carries_thieves_tools(character):
+                out.append(
                     interaction_to_dict(
-                        interaction_id="vault.free_prisoner",
-                        label="Free the prisoner",
+                        interaction_id="vault.free_prisoner_tools",
+                        label="Pick the chains with thieves' tools",
                         category="manipulate",
-                        suggested_action_text="free the prisoner",
+                        suggested_action_text="pick the prisoner's chains with thieves' tools",
                         preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                         resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                        requires_roll=True,
                         outcomes_summary=(
-                            "Optional mercy: blocks the Bell Warden's reaction in round one of the pit fight."
+                            "Sleight of Hand DC 12 with thieves' tools (Rogue Expertise helps) — "
+                            "quiet mercy; Warden loses round-one reaction."
                         ),
-                    ),
+                    )
+                )
+            if knows_mage_hand(character):
+                out.append(
                     interaction_to_dict(
-                        interaction_id="vault.abandon_prisoner",
-                        label="Leave the prisoner",
-                        category="manipulate",
-                        suggested_action_text="leave them",
+                        interaction_id="vault.free_prisoner_mage_hand",
+                        label="Free the prisoner with Mage Hand",
+                        category="cast",
+                        suggested_action_text="free the prisoner with Mage Hand",
                         preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                         resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                        requires_roll=True,
                         outcomes_summary=(
-                            "Optional refusal: the next vault falling-stone Dexterity save is 2 harder (DC +2)."
+                            "Mage Hand grants advantage on Sleight of Hand DC 12 — quiet mercy; "
+                            "Warden loses round-one reaction."
                         ),
+                    )
+                )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.free_prisoner_force",
+                    label="Force the prisoner's chains",
+                    category="manipulate",
+                    suggested_action_text="force the prisoner's chains",
+                    preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    requires_roll=True,
+                    outcomes_summary=(
+                        "Athletics DC 13: frees the scribe, but the vault noise leaves the "
+                        "Bell Warden's round-one reaction intact."
                     ),
-                ]
+                )
+            )
+            if knows_guidance(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="vault.free_prisoner_force_guidance",
+                        label="Force the chains with Guidance",
+                        category="cast",
+                        suggested_action_text="force the prisoner's chains with Guidance",
+                        preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                        resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Guidance adds 1d4 to Athletics DC 13 — still noisy; Warden keeps round-one reaction."
+                        ),
+                    )
+                )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.abandon_prisoner",
+                    label="Leave the prisoner",
+                    category="manipulate",
+                    suggested_action_text="leave them",
+                    preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    outcomes_summary=(
+                        "Optional refusal: the next vault falling-stone Dexterity save is 2 harder (DC +2)."
+                    ),
+                )
             )
         if any(i.casefold() == "echo shard" for i in character.inventory) and not flags.get(
             FLAG_WARDEN_BELL_WEAKNESS
@@ -386,11 +935,238 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        if scribe_chalk_study_eligible(character):
+            noisy = bool(flags.get("mc_freed_prisoner_noisy"))
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.study_scribe_chalk",
+                    label=(
+                        "Study the smeared scribe chalk"
+                        if noisy
+                        else "Study the scribe's chalk notes"
+                    ),
+                    category="inspect",
+                    suggested_action_text=(
+                        "study the smeared scribe chalk"
+                        if noisy
+                        else "study the scribe's chalk notes"
+                    ),
+                    preconditions={
+                        "quest_flags_required": ["mc_freed_prisoner"],
+                        "quest_flags_absent": [
+                            "vault_scribe_chorus_tip",
+                            "vault_scribe_chalk_unreadable",
+                            "chapter_one_complete",
+                        ],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "chapter_one_prep.try_study_scribe_chalk",
+                    },
+                    requires_roll=noisy,
+                    outcomes_summary=(
+                        "Investigation DC 12: recover the smudged Bell Chorus tip (noisy free)."
+                        if noisy
+                        else "Learn the Bell Chorus rhythm the freed scribe chalked on the vault wall."
+                    ),
+                )
+            )
+        if (
+            knows_detect_magic(character)
+            and not chorus_prep_active(flags)
+            and not flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.detect_magic_bells",
+                    label="Reveal the vault bells with Detect Magic",
+                    category="cast",
+                    suggested_action_text="reveal the vault bells with Detect Magic",
+                    preconditions={"not_in_combat": True},
+                    resolution={
+                        "type": "handler",
+                        "handler": "chapter_one_prep.try_detect_magic_vault_bells",
+                    },
+                    outcomes_summary=(
+                        "Spend a 1st-level slot: map Bell Chorus rhythm (DC 11 once in the pit)."
+                    ),
+                )
+            )
+        vault_clue = clue_flag(location_slug(VAULT))
+        if (
+            not flags.get(vault_clue)
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.inspect_shrine_tag",
+                    label="Inspect the rusted key ring",
+                    category="inspect",
+                    suggested_action_text="inspect the rusted key ring",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_absent": [vault_clue, "chapter_one_complete"],
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "discoveries.try_vault_shrine_tag",
+                    },
+                    outcomes_summary=(
+                        "Log the shrine tag — return what was stolen opens Caldus and bell-return OPTIONS."
+                    ),
+                )
+            )
+        elif (
+            flags.get(vault_clue)
+            and not flags.get("bell_quest_complete")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            if flags.get("bell_acquired") or flags.get("bell_found"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="vault.return_tag_bell",
+                        label="Return the stolen bell with the shrine tag",
+                        category="travel",
+                        suggested_action_text="travel to The Shrine of the Forgotten",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": [vault_clue],
+                            "quest_flags_any": ["bell_acquired", "bell_found"],
+                            "quest_flags_absent": ["bell_quest_complete", "chapter_one_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary=(
+                            "The vault tag demands return — take the stolen brass to Caldus now."
+                        ),
+                    )
+                )
+            else:
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="vault.take_tag_to_caldus",
+                        label="Take the shrine tag charge to Caldus",
+                        category="travel",
+                        suggested_action_text="travel to The Shrine of the Forgotten",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": [vault_clue],
+                            "quest_flags_absent": ["bell_quest_complete", "chapter_one_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary=(
+                            "Ask Caldus about the vault tag — return what was stolen."
+                        ),
+                    )
+                )
+        if (
+            (character.character_class or "").casefold() == "fighter"
+            and flags.get(VAULT_HAZARD_FLAG)
+            and bool(getattr(character, "second_wind_available", False))
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.second_wind",
+                    label="Catch your breath with Second Wind",
+                    category="class",
+                    suggested_action_text="second wind",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [VAULT_HAZARD_FLAG],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "class_feature"},
+                    outcomes_summary=(
+                        "Fighter Second Wind: spend your once-per-rest recovery to heal after falling stones "
+                        "before the captive choice or the Pit."
+                    ),
+                )
+            )
+        if (
+            (character.character_class or "").casefold() == "cleric"
+            and flags.get(VAULT_HAZARD_FLAG)
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and int((character.spell_slots or {}).get(1, 0) or 0) > 0
+            and any(
+                (s or "").casefold() == "cure wounds"
+                for s in (*(character.known_spells or []), *(character.prepared_spells or []))
+            )
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.cure_wounds",
+                    label="Heal yourself with Cure Wounds",
+                    category="cast",
+                    suggested_action_text="cast Cure Wounds",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [VAULT_HAZARD_FLAG],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "cast"},
+                    outcomes_summary=(
+                        "Cleric Cure Wounds: spend a 1st-level slot to mend falling-stone wounds "
+                        "before the captive choice or the Pit."
+                    ),
+                )
+            )
+        if (
+            (character.character_class or "").casefold() == "wizard"
+            and flags.get(VAULT_HAZARD_FLAG)
+            and not bool(getattr(character, "mage_armor_active", False))
+            and int((character.spell_slots or {}).get(1, 0) or 0) > 0
+            and any(
+                (s or "").casefold() == "mage armor"
+                for s in (*(character.known_spells or []), *(character.prepared_spells or []))
+            )
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.mage_armor",
+                    label="Brace with Mage Armor",
+                    category="cast",
+                    suggested_action_text="cast Mage Armor",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [VAULT_HAZARD_FLAG],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "cast"},
+                    outcomes_summary=(
+                        "Wizard Mage Armor: spend a 1st-level slot for 13+DEX AC until long rest — "
+                        "harden up after falling stones before the captive choice or the Pit."
+                    ),
+                )
+            )
         out.append(_survey_ix(VAULT))
 
     elif loc == CRYPT:
         if not flags.get("crypt_relic_claimed"):
             if not flags.get("crypt_sarcophagus_inspected"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="crypt.inspect_claw_marks",
+                        label="Study the claw marks on the lid",
+                        category="inspect",
+                        suggested_action_text="inspect the claw marks on the sarcophagus lid",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                        outcomes_summary=(
+                            "Log the inside claw marks — open the sarcophagus wards and unlock study/claim OPTIONS."
+                        ),
+                    )
+                )
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.inspect_sarcophagus",
@@ -399,24 +1175,80 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         suggested_action_text="inspect the cracked sarcophagus",
                         preconditions={"not_in_combat": True},
                         resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                        outcomes_summary=(
+                            "Open the cracked lid — claw marks from inside lead to the echo shard wards."
+                        ),
                     )
                 )
             else:
+                from app.engine.crypt_relic import preferred_relic_study_action, preferred_relic_study_skill
+
+                study_action = preferred_relic_study_action(character)
+                study_skill = preferred_relic_study_skill(character)
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.investigate_relic",
                         label="Study the echo relic",
                         category="investigate",
-                        suggested_action_text="investigate the relic",
+                        suggested_action_text=study_action,
                         preconditions={
                             "quest_flags_required": ["crypt_sarcophagus_inspected"],
                             "not_in_combat": True,
                         },
                         resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
                         requires_roll=True,
-                        outcomes_summary="History or Investigation DC 12; shadow on first failure.",
+                        outcomes_summary=(
+                            f"{study_skill} DC 12 (History/Arcana/Religion/Investigation by approach); "
+                            "shadow on first failure."
+                        ),
                     )
                 )
+                if knows_detect_magic(character) and not character.in_combat:
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="crypt.detect_magic_wards",
+                            label="Reveal the wards with Detect Magic",
+                            category="cast",
+                            suggested_action_text="reveal the wards with Detect Magic",
+                            preconditions={
+                                "quest_flags_required": ["crypt_sarcophagus_inspected"],
+                                "quest_flags_absent": ["crypt_relic_claimed"],
+                                "not_in_combat": True,
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "crypt_relic.try_crypt_relic_action",
+                            },
+                            outcomes_summary=(
+                                "Spend a 1st-level slot: claim the echo shard safely — no shadow spawn."
+                            ),
+                        )
+                    )
+        elif (
+            flags.get("crypt_relic_claimed")
+            and any(i.casefold() == "echo shard" for i in character.inventory)
+            and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.take_shard_to_vault_bells",
+                    label="Take the Echo shard to the Vault bells",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["crypt_relic_claimed"],
+                        "quest_flags_absent": [FLAG_WARDEN_BELL_WEAKNESS, "chapter_one_complete"],
+                        "inventory_any": ["Echo shard"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Spend the crypt shard on Vault bells for first-strike advantage vs the Warden."
+                    ),
+                )
+            )
         out.append(_survey_ix(CRYPT))
 
     elif loc == MARKET:
@@ -500,18 +1332,149 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "quest_step", "quest_step": "ask_nib"},
                 )
             )
+        # Bell in hand — living return path must start here, not only after traveling to the shrine.
+        if (
+            (flags.get("bell_acquired") or flags.get("bell_found"))
+            and not flags.get("bell_quest_complete")
+            and not character.in_combat
+            and any(item.casefold() == "shrine bell" for item in (character.inventory or []))
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.return_bell_to_caldus",
+                    label="Return the shrine bell to Caldus",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_any": ["bell_acquired", "bell_found"],
+                        "quest_flags_absent": ["bell_quest_complete"],
+                        "inventory_any": ["Shrine bell"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The stolen shrine bell is yours — take it to Caldus at the Shrine of the Forgotten."
+                    ),
+                )
+            )
+        if (
+            flags.get("bandit_bounty_read")
+            and not flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.press_camp_bounty",
+                    label="Confront Nib with the camp bounty",
+                    category="talk",
+                    suggested_action_text="confront Nib with the camp bounty",
+                    preconditions={
+                        "quest_flags_required": ["bandit_bounty_read"],
+                        "quest_flags_absent": [
+                            "bandit_bounty_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "discoveries.try_press_camp_bounty",
+                    },
+                    outcomes_summary=(
+                        "Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route."
+                    ),
+                )
+            )
+        if (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.press_brass_moon_token",
+                    label="Confront Nib with the broken-moon token",
+                    category="talk",
+                    suggested_action_text="confront Nib with the broken-moon brass token",
+                    preconditions={
+                        "quest_flags_required": ["disc_clue_sunken_corridor"],
+                        "quest_flags_absent": [
+                            "corridor_brass_moon_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "discoveries.try_press_brass_moon_token",
+                    },
+                    outcomes_summary=(
+                        "Use the corridor broken-moon brass token — Nib admits the shrine-goods fence route."
+                    ),
+                )
+            )
+        if (
+            flags.get("green_hand_lore")
+            and not flags.get("green_hand_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.press_green_hand_brand",
+                    label="Confront Nib with the green hand brand",
+                    category="talk",
+                    suggested_action_text="confront Nib with the green hand brand",
+                    preconditions={
+                        "quest_flags_required": ["green_hand_lore"],
+                        "quest_flags_absent": [
+                            "green_hand_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "discoveries.try_press_green_hand_brand",
+                    },
+                    outcomes_summary=(
+                        "Use the shrine green hand fence brand — Nib admits the stolen-brass crate route."
+                    ),
+                )
+            )
         if (
             flags.get("mc_helped_bandit")
             and not flags.get("mc_bandit_runner_cache_found")
             and not flags.get("chapter_one_complete")
             and not character.in_combat
         ):
+            from app.engine.bandit_moral_aftermath import preferred_runner_cache_action
+            from app.engine.cellar_passage import carries_thieves_tools, knows_guidance
+
+            cache_action = preferred_runner_cache_action(character)
+            tools_help = carries_thieves_tools(character)
+            fighter_force = (character.character_class or "").casefold() == "fighter" and not tools_help
+            cleric_guide = knows_guidance(character) and not tools_help and not fighter_force
+            if tools_help:
+                label = "Pick the fence board with thieves' tools"
+                summary = "Investigation DC 10 with thieves' tools — packing slip; miss avoids the nail snag."
+            elif fighter_force:
+                label = "Force open the fence board"
+                summary = "Athletics DC 12 — packing slip; miss can snag a nail (−1 HP)."
+            elif cleric_guide:
+                label = "Search the fence board with Guidance"
+                summary = "Guidance then Investigation DC 12 — packing slip."
+            else:
+                label = "Search the loose fence board behind Nib's stall"
+                summary = "Investigation DC 12 — packing slip; miss can snag a nail (−1 HP)."
             out.append(
                 interaction_to_dict(
                     interaction_id="market.search_runner_cache",
-                    label="Search the loose fence board behind Nib's stall",
+                    label=label,
                     category="inspect",
-                    suggested_action_text="search the loose fence board behind Nib's stall",
+                    suggested_action_text=cache_action,
                     preconditions={
                         "quest_flags_required": ["mc_helped_bandit"],
                         "quest_flags_absent": ["mc_bandit_runner_cache_found", "chapter_one_complete"],
@@ -522,7 +1485,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
                     },
                     requires_roll=True,
-                    outcomes_summary="Investigation — the wounded runner's tip yields a green-hand packing slip.",
+                    outcomes_summary=summary,
                 )
             )
         if (
@@ -531,12 +1494,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and not flags.get("chapter_one_complete")
             and not character.in_combat
         ):
+            from app.engine.bandit_moral_aftermath import preferred_slip_press_action
+
+            slip_action = preferred_slip_press_action(character)
+            klass = (character.character_class or "").casefold()
+            if klass == "fighter":
+                slip_label = "Intimidate Nib with the packing slip"
+                slip_summary = "Admit green hand + cool mercy potion surcharge + 2 gp hush."
+            elif klass == "rogue":
+                slip_label = "Bluff Nib with the packing slip"
+                slip_summary = "Admit green hand + cool mercy potion surcharge."
+            elif klass == "cleric":
+                slip_label = "Persuade Nib with the packing slip"
+                slip_summary = "Admit green hand + cool mercy potion surcharge."
+            else:
+                slip_label = "Show Nib the runner's packing slip"
+                slip_summary = "Admit green hand; class pressure can cool the mercy potion surcharge."
             out.append(
                 interaction_to_dict(
                     interaction_id="market.press_runner_slip",
-                    label="Show Nib the runner's packing slip",
+                    label=slip_label,
                     category="talk",
-                    suggested_action_text="show Nib the runner's packing slip",
+                    suggested_action_text=slip_action,
                     preconditions={
                         "quest_flags_required": ["mc_bandit_runner_cache_found"],
                         "quest_flags_absent": ["mc_bandit_slip_pressed", "chapter_one_complete"],
@@ -546,7 +1525,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "type": "handler",
                         "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
                     },
-                    outcomes_summary="Force Nib to admit the green hand fence brand.",
+                    outcomes_summary=slip_summary,
                 )
             )
         if (
@@ -643,6 +1622,30 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
+        # Independent of stall inspect — brass/bounty/green-hand presses set rumor without the clue.
+        if (
+            flags.get("bell_market_rumor")
+            and not flags.get("bell_quest_accepted")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.take_rumor_to_caldus",
+                    label="Take the brass rumor to Caldus for sanction",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["bell_market_rumor"],
+                        "quest_flags_absent": ["bell_quest_accepted", "chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Unsanctioned stall gossip heats Nib's potions — Caldus's trust cools the heat."
+                    ),
+                )
+            )
         out.append(_survey_ix(loc))
 
     elif loc == "The Bandit Camp":
@@ -670,26 +1673,33 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         if not flags.get("bandit_social_challenge_done") and not flags.get("bandit_shrine_evidence"):
+            from app.engine.skill_challenges import (
+                preferred_bandit_social_action,
+                preferred_bandit_social_skill,
+            )
+
+            social_action = preferred_bandit_social_action(character)
+            social_skill = preferred_bandit_social_skill(character)
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.bluff_captain",
                     label="Talk past the captain",
                     category="talk",
-                    # Default chip stays bluff; Open Intent may normalize to persuade/intimidate.
-                    suggested_action_text="bluff the bandit captain",
+                    suggested_action_text=social_action,
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "skill_challenges.try_skill_challenge"},
                     requires_roll=True,
-                    outcomes_summary="Persuade, bluff, or intimidate — engine rolls the skill you attempt.",
+                    outcomes_summary=(
+                        f"{social_skill} vs the captain (Deception/Intimidation/Persuasion by approach)."
+                    ),
                 )
             )
-        # Fail-forward combat must lead the chip row — moral beats stay available but secondary.
-        if (
-            not flags.get("bandit_shrine_evidence")
-            and flags.get("bandit_stealth_challenge_done")
-            and flags.get("bandit_social_challenge_done")
-            and not character.in_combat
-        ):
+        # Captain fight is always a legal ledger approach (fighter steel, or fail-forward after soft paths).
+        # Soft chips stay first until both are spent; then combat leads the row.
+        if not flags.get("bandit_shrine_evidence") and not character.in_combat:
+            soft_spent = bool(
+                flags.get("bandit_stealth_challenge_done") and flags.get("bandit_social_challenge_done")
+            )
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.attack_captain",
@@ -698,7 +1708,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="attack the bandit captain",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "engine_intent", "intent_kind": "attack"},
-                    outcomes_summary="Fight for the shrine goods ledger after stealth and talk failed.",
+                    outcomes_summary=(
+                        "Fight for the shrine goods ledger after stealth and talk failed."
+                        if soft_spent
+                        else "Force the shrine goods ledger by steel — optional instead of stealth or talk."
+                    ),
                 )
             )
         choice = get_moral_choice_for_location(loc)
@@ -747,7 +1761,134 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Take the bloodstained IOU left when you refused the wounded runner.",
                 )
             )
-        if flags.get("bandit_shrine_evidence") and not character.in_combat:
+        # Labeled Market exits — mercy/refuse leftovers outrank generic ledger return on the same hop.
+        if (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.collect_runner_cache_at_market",
+                    label="Take the runner's tip to Nib's fence board",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_helped_bandit"],
+                        "quest_flags_absent": [
+                            "mc_bandit_runner_cache_found",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Camp mercy points straight to the loose fence board behind Nib's stall."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("mc_bandit_slip_pressed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.press_slip_at_market",
+                    label="Press Nib with the runner's packing slip",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_runner_cache_found"],
+                        "quest_flags_absent": [
+                            "mc_bandit_slip_pressed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Show the packing slip at Nib's stall before green-hand proof cools.",
+                )
+            )
+        elif (
+            flags.get("mc_bandit_refuse_scrap_taken")
+            and not flags.get("mc_bandit_refuse_iou_collected")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.press_iou_at_market",
+                    label="Press Nib with the bloodstained IOU",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_refuse_scrap_taken"],
+                        "quest_flags_absent": [
+                            "mc_bandit_refuse_iou_collected",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Hard justice from this camp still buys hush gold at Nib's stall.",
+                )
+            )
+        elif (
+            flags.get("bandit_bounty_read")
+            and not flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.follow_bounty_to_market",
+                    label="Follow the bounty lead to the Goblin Market",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["bandit_bounty_read"],
+                        "quest_flags_absent": [
+                            "bandit_bounty_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The singed bounty names Nib's market as the shrine-goods fence — confront him there."
+                    ),
+                )
+            )
+        elif flags.get("bandit_shrine_evidence") and not character.in_combat:
+            from app.engine.skill_challenges import captain_stash_eligible
+
+            if captain_stash_eligible(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="bandit.search_captain_stash",
+                        label="Search the abandoned captain's stash",
+                        category="inspect",
+                        suggested_action_text="search the captain's abandoned stash",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["bandit_shrine_evidence"],
+                            "quest_flags_absent": [
+                                "bandit_captain_stash_looted",
+                                "chapter_one_complete",
+                            ],
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "skill_challenges.try_bandit_captain_stash",
+                        },
+                        outcomes_summary=(
+                            "Leave/return: 5 gp plus a Bell Chorus scrap if you lack vault prep."
+                        ),
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.return_with_ledger",
@@ -773,6 +1914,66 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         )
         slug = location_slug(CORRIDOR)
+        if not flags.get(clue_flag(slug)):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.inspect_brass_token",
+                    label="Study the brass token in the silt",
+                    category="inspect",
+                    suggested_action_text="inspect the brass token in the silt",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                    outcomes_summary=(
+                        "Log the broken-moon brass token — Mara and Nib recognize the fence mark."
+                    ),
+                )
+            )
+        elif (
+            flags.get(clue_flag(slug))
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.ask_mara_brass_token",
+                    label="Ask Mara about the brass token",
+                    category="talk",
+                    suggested_action_text="ask Mara about the brass token",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["disc_clue_sunken_corridor"],
+                        "quest_flags_absent": [
+                            "corridor_brass_moon_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Mara names the broken moon as a Goblin Market fence stamp — press Nib with it."
+                    ),
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.follow_brass_token_to_market",
+                    label="Follow the broken-moon mark toward the Market",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["disc_clue_sunken_corridor"],
+                        "quest_flags_absent": [
+                            "corridor_brass_moon_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The silt token's broken moon points through the shrine road toward Nib's stalls."
+                    ),
+                )
+            )
         if not flags.get(track_flag(slug)):
             out.append(
                 interaction_to_dict(
@@ -782,6 +1983,39 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="inspect the wet footprints",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
+        elif flags.get(track_flag(slug)) and not flags.get("chapter_one_complete") and not character.in_combat:
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.ask_mara_tracks",
+                    label="Ask Mara about the wet footprints",
+                    category="talk",
+                    suggested_action_text="ask Mara about the wet footprints",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["disc_track_sunken_corridor"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Mara answers the trail you logged — shrine doors ahead, waterway danger behind."
+                    ),
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.follow_tracks_to_shrine",
+                    label="Follow the wet tracks to the shrine",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["disc_track_sunken_corridor"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="The logged footprints climb under the shrine doors.",
                 )
             )
         if not flags.get("mara_warned") and not flags.get("heard_waterway_danger"):
@@ -797,6 +2031,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         else:
             if not stalker_challenge_resolved(flags):
+                from app.engine.waterway_arc import knows_light
+
                 out.append(
                     interaction_to_dict(
                         interaction_id="corridor.face_stalker",
@@ -812,6 +2048,25 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         outcomes_summary="DEX save DC 13; failure deals 1d4 and rattles you once.",
                     )
                 )
+                if knows_light(character):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="corridor.face_stalker_light",
+                            label="Reveal the stalker with Light",
+                            category="investigate",
+                            suggested_action_text="reveal the waterway stalker with Light",
+                            preconditions={
+                                "quest_flags_any": ["mara_warned", "heard_waterway_danger"],
+                                "not_in_combat": True,
+                            },
+                            resolution={"type": "handler", "handler": "waterway_arc.try_corridor_stalker"},
+                            requires_roll=True,
+                            outcomes_summary=(
+                                "Light grants Perception advantage DC 13 — mark the shrine trail; "
+                                "failure rattles without spray damage."
+                            ),
+                        )
+                    )
             elif flags.get(FLAG_STALKER_TRAIL_FOUND):
                 out.append(
                     interaction_to_dict(
@@ -842,6 +2097,363 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         outcomes_summary="Follow Mara's warning downstream to the broken ferry.",
                     )
                 )
+        # Unspent altar aftermath — Mara points back to the shrine road toward Nib.
+        if (
+            flags.get("mc_respected_altar")
+            and not flags.get("mc_altar_favor_claimed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_for_pilgrim_favor",
+                    label="Return toward the shrine for pilgrim charity at Nib's",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_respected_altar"],
+                        "quest_flags_absent": [
+                            "mc_altar_favor_claimed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The shrine road still leads to Nib's pilgrim charity for the untouched offering."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_to_wash_coins",
+                    label="Return toward the shrine to wash pilgrim-marked coins",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_took_altar_gold"],
+                        "quest_flags_absent": [
+                            "mc_altar_coins_washed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The shrine road still leads to Nib — wash the pilgrim marks before market heat bites."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_for_runner_cache",
+                    label="Return toward the shrine for the runner's fence tip at Nib's",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_helped_bandit"],
+                        "quest_flags_absent": [
+                            "mc_bandit_runner_cache_found",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Camp mercy still points to a loose fence board behind Nib's stall."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("mc_bandit_slip_pressed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_to_press_slip",
+                    label="Return toward the shrine to press Nib with the packing slip",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_runner_cache_found"],
+                        "quest_flags_absent": [
+                            "mc_bandit_slip_pressed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The runner's packing slip still waits to force Nib's green-hand admission."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_refuse_scrap_taken")
+            and not flags.get("mc_bandit_refuse_iou_collected")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_to_press_iou",
+                    label="Return toward the shrine to press Nib with the bloodstained IOU",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_refuse_scrap_taken"],
+                        "quest_flags_absent": [
+                            "mc_bandit_refuse_iou_collected",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Hard justice still trails toward Nib — the IOU buys hush gold at his stall."
+                    ),
+                )
+            )
+        # Captive fate changes corridor options: chalk trail vs answering chains back to the Vault.
+        if (
+            flags.get("mc_freed_prisoner")
+            and flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.follow_scribe_chalk",
+                    label="Follow the scribe's chalk trail toward the Vault",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_freed_prisoner", "vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="The freed scribe's chalk marks lead back toward the Vault and the Pit.",
+                )
+            )
+        # Living-NPC Market payoffs: vault captive fate + Mara's secured ferry.
+        from app.engine.economy_balance import (
+            vault_abandon_heat_active,
+            vault_scribe_mercy_active,
+            waterway_safe_route_active,
+        )
+
+        if (
+            vault_scribe_mercy_active(flags)
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.seek_scribe_mercy_prices",
+                    label="Seek Nib's softer potions after the quiet vault free",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_freed_prisoner"],
+                        "quest_flags_absent": [
+                            "mc_freed_prisoner_noisy",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Word of the quiet free softens Nib's healing potions until the chapter ends."
+                    ),
+                )
+            )
+        elif (
+            vault_abandon_heat_active(flags)
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.face_abandon_market_heat",
+                    label="Face Nib's abandon heat at the Market",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_abandoned_prisoner"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Answering vault chains heat Nib's stall — healing potions cost more."
+                    ),
+                )
+            )
+        elif (
+            waterway_safe_route_active(flags)
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.seek_safer_waterway_prices",
+                    label="Seek Nib's softer potions after Mara's ferry held",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["river_chain_secured"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Mara's secured ferry softens Nib's healing potions until the chapter ends."
+                    ),
+                )
+            )
+        if (
+            flags.get("mc_abandoned_prisoner")
+            and flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            if not flags.get("corridor_answering_echo_studied"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="corridor.inspect_answering_echo",
+                        label="Study the answering chain scrapes",
+                        category="inspect",
+                        suggested_action_text="inspect the answering chain scrapes",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["mc_abandoned_prisoner", "vault_unlocked"],
+                            "quest_flags_absent": [
+                                "corridor_answering_echo_studied",
+                                "chapter_one_complete",
+                            ],
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "discoveries.try_corridor_answering_echo",
+                        },
+                        outcomes_summary=(
+                            "Log the abandoned prisoner's answering scrapes — Mara, Nib heat, and Vault return open."
+                        ),
+                    )
+                )
+            else:
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="corridor.ask_mara_answering_chains",
+                        label="Ask Mara about the answering chains",
+                        category="talk",
+                        suggested_action_text="ask Mara about the answering chains",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": [
+                                "mc_abandoned_prisoner",
+                                "corridor_answering_echo_studied",
+                            ],
+                            "quest_flags_absent": ["chapter_one_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "talk"},
+                        outcomes_summary=(
+                            "Mara answers the scrapes you logged — Vault guilt and Nib abandon heat."
+                        ),
+                    )
+                )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_answering_chains",
+                    label="Return toward the answering vault chains",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_abandoned_prisoner", "vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Chain scrapes pull you back toward the Vault before the Pit.",
+                )
+            )
+        # Prep tips still unspent — Mara points them back into the Vault (captive chips win).
+        _captive_travel = {
+            ix.get("interaction_id")
+            for ix in out
+            if ix.get("interaction_id")
+            in ("corridor.follow_scribe_chalk", "corridor.return_answering_chains")
+        }
+        if (
+            flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
+            and flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+            and not _captive_travel
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.press_vault_chorus_tip",
+                    label="Press into the Vault while Caldus's Chorus tip holds",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            FLAG_VAULT_BRIEFED_BANDITS,
+                            "vault_unlocked",
+                        ],
+                        "quest_flags_absent": [
+                            FLAG_VAULT_BRIEFED_BANDITS_SPENT,
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Spend the easier first Bell Chorus Wisdom save before it goes cold.",
+                )
+            )
+        if (
+            flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+            and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT)
+            and flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+            and not _captive_travel
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.press_vault_echo_flaw",
+                    label="Press into the Vault while the Echo bell flaw holds",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [
+                            FLAG_WARDEN_BELL_WEAKNESS,
+                            "vault_unlocked",
+                        ],
+                        "quest_flags_absent": [
+                            FLAG_WARDEN_WEAKNESS_SPENT,
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Spend first-strike advantage from the Echo shard before it cools.",
+                )
+            )
         out.append(_survey_ix(loc))
 
     elif loc == RIVER:
@@ -859,6 +2471,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         elif not river_crossing_complete(flags):
+            from app.engine.cellar_passage import knows_guidance
+
             out.append(
                 interaction_to_dict(
                     interaction_id="river.secure_chain",
@@ -874,6 +2488,24 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Athletics DC 13; failure is slippery but does not start combat.",
                 )
             )
+            if knows_guidance(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.secure_chain_guidance",
+                        label="Secure the ferry chain with Guidance",
+                        category="investigate",
+                        suggested_action_text="secure the ferry chain with Guidance",
+                        preconditions={
+                            "quest_flags_required": [clue_key],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Guidance adds 1d4 to Athletics DC 13 — opens the crypt crossing; Mara remembers."
+                        ),
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="river.balance_chain",
@@ -889,6 +2521,24 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Acrobatics DC 14; failure deals 1d6, no combat, retry allowed.",
                 )
             )
+            if knows_guidance(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.balance_chain_guidance",
+                        label="Balance the ferry chain with Guidance",
+                        category="investigate",
+                        suggested_action_text="carefully balance along the ferry chain with Guidance",
+                        preconditions={
+                            "quest_flags_required": [clue_key],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "waterway_arc.try_river_acrobatics_cross"},
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Guidance adds 1d4 to Acrobatics DC 14 — careful crossing; slip still hurts."
+                        ),
+                    )
+                )
             if any(item.casefold() == ECHO_SHARD_LABEL.casefold() for item in character.inventory):
                 out.append(
                     interaction_to_dict(
@@ -923,6 +2573,108 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         clue_key = clue_flag(cellar_slug)
         track_key = track_flag(cellar_slug)
         if not flags.get("cellar_panel_opened"):
+            from app.engine.cellar_passage import (
+                carries_thieves_tools,
+                knows_guidance,
+                knows_mage_hand,
+            )
+
+            # First actionable beat: class-shaped opens are live (scene already names the sealed panel).
+            panel_pre = {"not_in_combat": True}
+            panel_chips = [
+                interaction_to_dict(
+                    interaction_id="cellar.panel_force",
+                    label="Force the stone panel",
+                    category="manipulate",
+                    suggested_action_text="force open the stone panel",
+                    preconditions=dict(panel_pre),
+                    resolution={
+                        "type": "handler",
+                        "handler": "cellar_passage.try_cellar_panel_action",
+                    },
+                    requires_roll=True,
+                    outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
+                ),
+                interaction_to_dict(
+                    interaction_id="cellar.panel_dex",
+                    label="Work the panel mechanism",
+                    category="manipulate",
+                    suggested_action_text="work the panel mechanism",
+                    preconditions=dict(panel_pre),
+                    resolution={
+                        "type": "handler",
+                        "handler": "cellar_passage.try_cellar_panel_action",
+                    },
+                    requires_roll=True,
+                    outcomes_summary="Dexterity DC 12; opens the panel quietly.",
+                ),
+            ]
+            if knows_mage_hand(character):
+                panel_chips.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_mage_hand",
+                        label="Open the panel with Mage Hand",
+                        category="manipulate",
+                        suggested_action_text="open the panel with Mage Hand",
+                        preconditions=dict(panel_pre),
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Mage Hand grants advantage on Dexterity DC 12 — quiet open, no noise alert."
+                        ),
+                    )
+                )
+            if knows_guidance(character):
+                panel_chips.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_guidance",
+                        label="Open the panel with Guidance",
+                        category="manipulate",
+                        suggested_action_text="open the panel with Guidance",
+                        preconditions=dict(panel_pre),
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Guidance adds 1d4 to Dexterity DC 12 — quiet open, no noise alert."
+                        ),
+                    )
+                )
+            if carries_thieves_tools(character):
+                panel_chips.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_thieves_tools",
+                        label="Pick the panel with thieves' tools",
+                        category="manipulate",
+                        suggested_action_text="pick the panel with thieves' tools",
+                        preconditions=dict(panel_pre),
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Sleight of Hand DC 12 with thieves' tools — quiet open, no noise alert."
+                        ),
+                    )
+                )
+            klass = (character.character_class or "").casefold()
+            preferred = {
+                "fighter": ("cellar.panel_force", "cellar.panel_dex"),
+                "rogue": ("cellar.panel_thieves_tools", "cellar.panel_dex", "cellar.panel_force"),
+                "wizard": ("cellar.panel_mage_hand", "cellar.panel_dex", "cellar.panel_force"),
+                "cleric": ("cellar.panel_guidance", "cellar.panel_dex", "cellar.panel_force"),
+            }.get(klass, ("cellar.panel_dex", "cellar.panel_force"))
+            order = {iid: idx for idx, iid in enumerate(preferred)}
+            panel_chips.sort(
+                key=lambda row: order.get(str(row.get("interaction_id")), 50)
+            )
+            out.extend(panel_chips)
             if not flags.get("cellar_panel_marked") and not flags.get(clue_key):
                 out.append(
                     interaction_to_dict(
@@ -932,45 +2684,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         suggested_action_text="inspect the stone panel",
                         preconditions={"not_in_combat": True},
                         resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                        outcomes_summary="Optional study — class approaches already work on the sealed panel.",
                     )
-                )
-            open_any = ("cellar_panel_marked", clue_key)
-            if flags.get("cellar_panel_marked") or flags.get(clue_key):
-                out.extend(
-                    [
-                        interaction_to_dict(
-                            interaction_id="cellar.panel_force",
-                            label="Force the stone panel",
-                            category="manipulate",
-                            suggested_action_text="force open the stone panel",
-                            preconditions={
-                                "quest_flags_any": list(open_any),
-                                "not_in_combat": True,
-                            },
-                            resolution={
-                                "type": "handler",
-                                "handler": "cellar_passage.try_cellar_panel_action",
-                            },
-                            requires_roll=True,
-                            outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
-                        ),
-                        interaction_to_dict(
-                            interaction_id="cellar.panel_dex",
-                            label="Work the panel mechanism",
-                            category="manipulate",
-                            suggested_action_text="work the panel mechanism",
-                            preconditions={
-                                "quest_flags_any": list(open_any),
-                                "not_in_combat": True,
-                            },
-                            resolution={
-                                "type": "handler",
-                                "handler": "cellar_passage.try_cellar_panel_action",
-                            },
-                            requires_roll=True,
-                            outcomes_summary="Dexterity DC 12; opens the panel quietly.",
-                        ),
-                    ]
                 )
             if flags.get(track_key):
                 out.append(
@@ -1008,6 +2723,162 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
     elif loc == PIT:
         if flags.get("vault_unlocked") and not flags.get("chapter_one_complete") and not character.in_combat:
+            if not flags.get("pit_toll_carving_studied"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="pit.inspect_toll_carving",
+                        label="Study the toll carving on the wall",
+                        category="inspect",
+                        suggested_action_text="inspect the toll carving on the wall",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["vault_unlocked"],
+                            "quest_flags_absent": [
+                                "pit_toll_carving_studied",
+                                "chapter_one_complete",
+                            ],
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "discoveries.try_pit_toll_carving",
+                        },
+                        outcomes_summary=(
+                            "Log the Warden's toll carving — learn the Bell Chorus Wisdom warning "
+                            "and see what prep still waits."
+                        ),
+                    )
+                )
+            elif flags.get("pit_toll_carving_studied") and flags.get("sage_vault_toll_lore"):
+                # Zero-prep first-timers still need OPTIONS — not only when risk summary names leftovers.
+                if not flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="pit.ask_caldus_after_toll",
+                            label="Ask Caldus about the Warden's tolls",
+                            category="travel",
+                            suggested_action_text="travel to The Shrine of the Forgotten",
+                            preconditions={
+                                "not_in_combat": True,
+                                "quest_flags_required": [
+                                    "pit_toll_carving_studied",
+                                    "sage_vault_toll_lore",
+                                ],
+                                "quest_flags_absent": [
+                                    FLAG_VAULT_BRIEFED_BANDITS,
+                                    "chapter_one_complete",
+                                ],
+                            },
+                            resolution={"type": "engine_intent", "intent_kind": "travel"},
+                            outcomes_summary=(
+                                "Take the pit carving lore to Caldus — he teaches the Bell Chorus rhythm "
+                                "(first Wisdom save DC 11)."
+                            ),
+                        )
+                    )
+                if (
+                    "Still optional" in vault_pit_risk_summary(character)
+                    or not chorus_prep_active(flags)
+                ):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="pit.return_vault_after_toll_lore",
+                            label="Return to the Vault for unfinished prep",
+                            category="travel",
+                            suggested_action_text="travel to The Vault of Echoes",
+                            preconditions={
+                                "not_in_combat": True,
+                                "quest_flags_required": [
+                                    "pit_toll_carving_studied",
+                                    "sage_vault_toll_lore",
+                                ],
+                                "quest_flags_absent": ["chapter_one_complete"],
+                            },
+                            resolution={"type": "engine_intent", "intent_kind": "travel"},
+                            outcomes_summary=(
+                                "Toll lore warns of the Chorus — finish Echo, Detect Magic, chalk, "
+                                "or Caldus coaching first."
+                            ),
+                        )
+                    )
+            if not flags.get("pit_rim_captive_echo_studied"):
+                if flags.get("mc_freed_prisoner"):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="pit.inspect_scribe_chalk_rim",
+                            label="Study the chalk scrapes on the rim",
+                            category="inspect",
+                            suggested_action_text="inspect the chalk scrapes on the pit rim",
+                            preconditions={
+                                "not_in_combat": True,
+                                "quest_flags_required": ["mc_freed_prisoner", "vault_unlocked"],
+                                "quest_flags_absent": [
+                                    "pit_rim_captive_echo_studied",
+                                    "chapter_one_complete",
+                                ],
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "discoveries.try_pit_rim_captive_echo",
+                            },
+                            outcomes_summary=(
+                                "Log the freed scribe's rim trail — last prep reminder before the Warden."
+                            ),
+                        )
+                    )
+                elif flags.get("mc_abandoned_prisoner"):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="pit.inspect_answering_chains",
+                            label="Study the answering chains",
+                            category="inspect",
+                            suggested_action_text="inspect the answering chains from the vault",
+                            preconditions={
+                                "not_in_combat": True,
+                                "quest_flags_required": ["mc_abandoned_prisoner", "vault_unlocked"],
+                                "quest_flags_absent": [
+                                    "pit_rim_captive_echo_studied",
+                                    "chapter_one_complete",
+                                ],
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "discoveries.try_pit_rim_captive_echo",
+                            },
+                            outcomes_summary=(
+                                "Log the abandoned prisoner's answering toll — guilt cost before the fight."
+                            ),
+                        )
+                    )
+            elif (
+                flags.get("pit_rim_captive_echo_studied")
+                and flags.get("mc_freed_prisoner")
+                and not flags.get("vault_scribe_chorus_tip")
+                and not flags.get("vault_scribe_chalk_unreadable")
+            ):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="pit.return_vault_chalk_prep",
+                        label="Return to the Vault for unread chalk",
+                        category="travel",
+                        suggested_action_text="travel to The Vault of Echoes",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": [
+                                "pit_rim_captive_echo_studied",
+                                "mc_freed_prisoner",
+                            ],
+                            "quest_flags_absent": [
+                                "vault_scribe_chorus_tip",
+                                "vault_scribe_chalk_unreadable",
+                                "chapter_one_complete",
+                            ],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary=(
+                            "Rim chalk reminds you — scribe notes in the Vault may still soften the Pit."
+                        ),
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="pit.attack_warden",
@@ -1045,15 +2916,93 @@ def build_description_facts(character: CharacterState) -> list[str]:
         return []
     # Lead with state-aware atmosphere so the scene never claims a dead captain still drills.
     facts = [location_arrival_atmosphere(character)]
-    if character.location == VAULT and character.quest_flags.get(VAULT_HAZARD_FLAG):
-        facts.append("Falling stones have already shaken this stretch of the vault.")
     flags = character.quest_flags
+    if character.location == VAULT and flags.get(VAULT_HAZARD_FLAG):
+        facts.append("Falling stones have already shaken this stretch of the vault.")
+        if (
+            (character.character_class or "").casefold() == "fighter"
+            and bool(getattr(character, "second_wind_available", False))
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "You still have Second Wind — catch your breath here before the chains or the Pit."
+            )
+        if (
+            (character.character_class or "").casefold() == "cleric"
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and int((character.spell_slots or {}).get(1, 0) or 0) > 0
+            and any(
+                (s or "").casefold() == "cure wounds"
+                for s in (*(character.known_spells or []), *(character.prepared_spells or []))
+            )
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Cure Wounds is prepared — mend the falling-stone wounds before the chains or the Pit."
+            )
+        if (
+            (character.character_class or "").casefold() == "wizard"
+            and not bool(getattr(character, "mage_armor_active", False))
+            and int((character.spell_slots or {}).get(1, 0) or 0) > 0
+            and any(
+                (s or "").casefold() == "mage armor"
+                for s in (*(character.known_spells or []), *(character.prepared_spells or []))
+            )
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Mage Armor can still harden your defenses before the chains or the Pit."
+            )
+        if (
+            (character.character_class or "").casefold() == "rogue"
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            from app.engine.class_hit_dice import hit_dice_remaining
+            from app.engine.economy_balance import short_rest_allowed
+
+            if short_rest_allowed(character) and hit_dice_remaining(character) > 0:
+                facts.append(
+                    "A short rest still lets you spend a Hit Die here before the chains or the Pit."
+                )
     if character.location == CELLAR:
         slug = location_slug(CELLAR)
         if flags.get("cellar_panel_opened"):
             facts.append("A stone panel stands open along the cellar wall.")
         elif flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
             facts.append("Scratches ring a heavy stone panel set into the wall.")
+        else:
+            facts.append(
+                "A heavy stone panel sits sealed in the wall — cold draft and faint scratches mark the crack."
+            )
+        # Opening identity: class shapes how the sealed panel reads before the shrine quest opens.
+        if not flags.get("bell_quest_accepted") and not flags.get("chapter_one_complete"):
+            klass = (character.character_class or "").casefold()
+            if klass == "fighter":
+                facts.append(
+                    "As a Fighter, force stuck panels and meet threats with steel — "
+                    "Strength and your blade matter here."
+                )
+            elif klass == "rogue":
+                facts.append(
+                    "As a Rogue, try stealth, careful searches, and thieves' tools — "
+                    "Dexterity opens what force would break."
+                )
+            elif klass == "cleric":
+                facts.append(
+                    "As a Cleric, Guidance and sacred insight steady hard checks — "
+                    "Wisdom and your faith shape this cellar."
+                )
+            elif klass == "wizard":
+                facts.append(
+                    "As a Wizard, Mage Hand and cantrips reach what hands cannot — "
+                    "Intelligence and prepared spells matter here."
+                )
     elif character.location == CORRIDOR:
         if flags.get("chapter_one_complete"):
             # Lead with the post-chapter consequence — collapsed Play only surfaces the first extra fact.
@@ -1070,15 +3019,139 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "She heard a freed Vault scribe fled these tunnels — mercy that still ripples here."
                 )
             elif flags.get("mc_abandoned_prisoner"):
-                facts.append(
-                    "She heard chains still hang in the Vault — the corridor remembers abandoned prisoners."
-                )
+                if flags.get("corridor_answering_echo_studied"):
+                    facts.append(
+                        "She heard you study the answering scrapes — ask her, return to the Vault, "
+                        "or face Nib's abandon heat while those chains still answer."
+                    )
+                else:
+                    facts.append(
+                        "She heard chains still hang in the Vault — the corridor remembers abandoned prisoners."
+                    )
             else:
                 facts.append("Mara keeps a lantern moving along the flooded stones.")
+            # Bandit moral path is independent of captive fate (matches Nib/Caldus stacking).
+            if flags.get("mc_helped_bandit"):
+                if flags.get("mc_bandit_slip_pressed"):
+                    facts.append(
+                        "Mara heard camp mercy and the green-hand slip pressed on Nib — both still echo here."
+                    )
+                else:
+                    facts.append(
+                        "Mara heard you spared a wounded bandit — mercy that still cools the market."
+                    )
+            elif flags.get("mc_refused_bandit"):
+                if flags.get("mc_bandit_refuse_iou_collected"):
+                    facts.append(
+                        "Mara heard Nib paid hush gold for the bloodstained IOU after hard justice at camp."
+                    )
+                else:
+                    facts.append(
+                        "Mara heard you refused a wounded bandit — hard justice still trails toward Nib."
+                    )
+            if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+                facts.append(
+                    "Mara still hears how Vault bells answered your Echo shard — that spent insight edged the first Warden strike."
+                )
         else:
             facts.append("Mara keeps a lantern moving along the flooded stones.")
+            # Mid-chapter moral memory — same axes as coda, before chapter_one_complete.
+            if (
+                flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+                and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT)
+            ):
+                facts.append(
+                    "Mara caught Caldus's Bell Chorus tip on you — press the Vault while that "
+                    "easier first Wisdom save still holds."
+                )
+            if flags.get("mc_freed_prisoner"):
+                facts.append(
+                    "Mara saw a freed vault scribe dash past with chalk on their sleeves — "
+                    "marks still lead back toward the Vault."
+                )
+            elif flags.get("mc_abandoned_prisoner"):
+                if flags.get("corridor_answering_echo_studied"):
+                    facts.append(
+                        "You already studied the answering scrapes — ask Mara, return to the Vault, "
+                        "or face Nib's abandon heat while those chains still answer."
+                    )
+                else:
+                    facts.append(
+                        "Mara hears answering chain scrapes from the Vault when bells stir — "
+                        "study those scrapes before the Pit if guilt will not wait."
+                    )
+            if flags.get("mc_helped_bandit"):
+                if flags.get("mc_bandit_slip_pressed"):
+                    facts.append(
+                        "Mara heard camp mercy and the green-hand slip pressed on Nib — both still echo here."
+                    )
+                elif flags.get("mc_bandit_runner_cache_found"):
+                    facts.append(
+                        "Mara heard you lifted a packing slip from Nib's fence — press it on him via the "
+                        "shrine road before that proof cools."
+                    )
+                else:
+                    facts.append(
+                        "Mara heard you spared a wounded bandit — the shrine road still leads to his "
+                        "fence-board tip behind Nib's stall."
+                    )
+            elif flags.get("mc_refused_bandit"):
+                if flags.get("mc_bandit_refuse_iou_collected"):
+                    facts.append(
+                        "Mara heard Nib paid hush gold for the bloodstained IOU after hard justice at camp."
+                    )
+                elif flags.get("mc_bandit_refuse_scrap_taken"):
+                    facts.append(
+                        "Mara heard you carry a bloodstained IOU — the shrine road still leads to Nib's "
+                        "hush gold."
+                    )
+                else:
+                    facts.append(
+                        "Mara heard you refused a wounded bandit — hard justice still trails toward Nib."
+                    )
+            if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+                facts.append(
+                    "Mara can feel an Echo bell flaw still on you — press the Vault before that "
+                    "first-strike advantage cools."
+                )
+            elif flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+                facts.append(
+                    "Mara can feel a spent Echo tone on you — Vault bells already answered that shard before the Pit."
+                )
+            if (
+                flags.get("mc_respected_altar")
+                and not flags.get("mc_altar_favor_claimed")
+            ):
+                facts.append(
+                    "Mara heard Caldus trusts the untouched offering — pilgrim charity still waits at Nib's "
+                    "if you take the shrine road."
+                )
+            elif (
+                flags.get("mc_took_altar_gold")
+                and not flags.get("mc_altar_coins_washed")
+            ):
+                facts.append(
+                    "Mara smells pilgrim-marked coin on you — wash it at Nib's via the shrine road before "
+                    "market heat rises."
+                )
         if flags.get(track_flag(location_slug(CORRIDOR))):
-            facts.append("Wet footprints lead toward the shrine doors.")
+            facts.append(
+                "Wet footprints you already studied still climb toward the shrine doors — "
+                "ask Mara about them, or follow the trail under the light."
+            )
+        if (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "The broken-moon brass token you logged still points at Nib's fence stalls — "
+                "ask Mara about the stamp, or follow the mark to the Goblin Market."
+            )
+        elif flags.get("corridor_brass_moon_pressed_on_nib") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Nib already flinched at the broken-moon brass token you pressed on his counter."
+            )
         if flags.get(FLAG_STALKER_TRAIL_FOUND):
             facts.append("You marked the flooded stalker's trail racing toward the shrine.")
         elif flags.get("corridor_stalker_spooked") or flags.get("_corridor_stalker_spook_consumed"):
@@ -1099,13 +3172,20 @@ def build_description_facts(character: CharacterState) -> list[str]:
         elif flags.get("bell_quest_accepted"):
             facts.append("Caldus watches the road toward the Goblin Market.")
         if (
+            (flags.get(track_flag(location_slug(CORRIDOR))) or flags.get("shrine_trail_noted"))
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Damp footprints from the Sunken Corridor still mark your arrival — Caldus noticed the trail."
+            )
+        if (
             flags.get("vault_unlocked")
             and not flags.get("chapter_one_complete")
             and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
         ):
             facts.append(
-                "The Vault of Echoes stands open through the Sunken Corridor — "
-                "prepare before the Bell Warden's Pit."
+                "The Vault of Echoes stands open — descend from the shrine "
+                "(or through the Sunken Corridor) before the Bell Warden's Pit."
             )
         if flags.get("mc_respected_altar"):
             if flags.get("caldus_warden_victory_reported"):
@@ -1196,6 +3276,50 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Caldus noted you left the Vault prisoner chained — guilt that still stains that stone."
             )
+        elif (
+            flags.get("mc_abandoned_prisoner")
+            and flags.get("corridor_answering_echo_studied")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus already heard you studied the answering scrapes — "
+                "return to the Vault or face Nib's abandon heat before the Pit."
+            )
+        if (
+            flags.get("disc_clue_vault_of_echoes")
+            and not flags.get("bell_quest_complete")
+            and not flags.get("chapter_one_complete")
+        ):
+            if flags.get("bell_acquired") or flags.get("bell_found"):
+                facts.append(
+                    "Caldus awaits the stolen brass you carry — the vault shrine tag already charged return."
+                )
+            elif flags.get("bell_quest_accepted"):
+                facts.append(
+                    "The vault tag charge is accepted — follow it to Nib at the Goblin Market for the stolen bell."
+                )
+            else:
+                facts.append(
+                    "Caldus heard you studied the vault shrine tag — ask him about it to accept "
+                    "'return what was stolen' as the shrine charge."
+                )
+        if (
+            flags.get("crypt_relic_claimed")
+            and any(i.casefold() == "echo shard" for i in character.inventory)
+            and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus senses the crypt Echo shard you claimed — take it to the Vault bells before the Pit."
+            )
+        if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and flags.get("caldus_warden_victory_reported"):
+            facts.append(
+                "Caldus heard the Vault bells answer your Echo shard — that spent insight edged the first Warden strike."
+            )
+        elif flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Caldus can sense you already mapped a Vault-bell flaw with an Echo shard — use it on the first strike."
+            )
         if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
             facts.append(
                 "Caldus keeps the bandit ledger nearby — he has already coached you on resisting the Bell Chorus."
@@ -1210,11 +3334,83 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
             )
+        if (
+            flags.get("bell_market_rumor")
+            and not flags.get("bell_quest_accepted")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Market brass gossip reached you without shrine trust — ask Caldus to sanction the recovery "
+                "before Nib's potion heat cools."
+            )
+        if (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus notices the broken-moon brass token from the corridor silt — "
+                "a Goblin Market fence stamp; press Nib with it or ask him to sanction the hunt."
+            )
+        elif flags.get("corridor_brass_moon_pressed_on_nib") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Caldus heard you pressed Nib with the broken-moon brass token — the fence admission stuck."
+            )
+        if (
+            (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"))
+            and not flags.get("chapter_one_complete")
+        ):
+            if flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(
+                FLAG_VAULT_BRIEFED_BANDITS_SPENT
+            ):
+                facts.append(
+                    "Caldus already taught you the Bell Chorus rhythm from the Warden's toll lore — "
+                    "first Wisdom save DC 11."
+                )
+            elif not flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+                facts.append(
+                    "Caldus knows you learned the Warden's toll lore — ask him about the Warden's tolls "
+                    "to learn the Bell Chorus rhythm before you strike."
+                )
+            else:
+                facts.append(
+                    "Caldus knows you learned the Warden's toll lore — the Bell Chorus already tested that tip."
+                )
+        if (
+            (flags.get("crypt_sarcophagus_inspected") or flags.get("disc_clue_forgotten_crypt"))
+            and not flags.get("crypt_relic_claimed")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus heard you found claw marks under the crypt sarcophagus lid — "
+                "finish the wards and bring any Echo shard to the Vault bells."
+            )
+        if (
+            flags.get("bandit_shrine_evidence")
+            and flags.get("bell_quest_complete")
+            and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+            and not flags.get("chapter_one_complete")
+            and any(item.casefold() == "shrine goods ledger" for item in (character.inventory or []))
+        ):
+            facts.append(
+                "The Shrine goods ledger still waits for Caldus — show it to him for Bell Chorus preparation."
+            )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
-            facts.append(
-                "You know the green hand brand: Goblin Market fence mark for stolen shrine brass."
-            )
+            if flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
+                facts.append(
+                    "You know the green hand brand — and Nib already admitted it brands crates bound for his stalls."
+                )
+            elif not flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
+                facts.append(
+                    "You know the green hand brand: Goblin Market fence mark for stolen shrine brass — "
+                    "take it to Nib before the mark cools."
+                )
+            else:
+                facts.append(
+                    "You know the green hand brand: Goblin Market fence mark for stolen shrine brass."
+                )
         elif flags.get(clue_flag(slug)):
             if flags.get("green_hand_smudged"):
                 facts.append(
@@ -1228,7 +3424,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
         if flags.get("bell_market_rumor") and not (
             flags.get("bell_acquired") or flags.get("bell_quest_complete")
         ):
-            facts.append("Gossip still circles the stolen shrine brass.")
+            if not flags.get("bell_quest_accepted"):
+                from app.engine.economy_balance import (
+                    MARKET_BRASS_RUMOR_SURCHARGE_GP,
+                    healing_potion_price_gp,
+                )
+
+                price = healing_potion_price_gp(flags)
+                facts.append(
+                    f"Unsanctioned stall gossip heats Nib's potions to {price} gp "
+                    f"(+{MARKET_BRASS_RUMOR_SURCHARGE_GP} gp) — take the brass rumor to Caldus for sanction."
+                )
+            else:
+                facts.append("Gossip still circles the stolen shrine brass.")
         if (
             flags.get("bell_quest_accepted")
             and not flags.get("bell_acquired")
@@ -1238,6 +3446,14 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Nib's stall may know where the stolen shrine brass went — "
                 "ask him about the shrine bell."
+            )
+        elif (
+            (flags.get("bell_acquired") or flags.get("bell_found"))
+            and not flags.get("bell_quest_complete")
+            and any(item.casefold() == "shrine bell" for item in (character.inventory or []))
+        ):
+            facts.append(
+                "The shrine bell is in your pack — return it to Caldus at the Shrine of the Forgotten."
             )
         if (
             flags.get("mc_respected_altar")
@@ -1259,6 +3475,52 @@ def build_description_facts(character: CharacterState) -> list[str]:
             )
         elif flags.get("mc_altar_coins_washed") and not flags.get("chapter_one_complete"):
             facts.append("Nib already washed the pilgrim marks from your altar coins; the surcharge is gone.")
+        if (
+            flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Nib already admitted the Bandit Camp bounty names his stalls as a shrine-goods fence."
+            )
+        elif (
+            flags.get("bandit_bounty_read")
+            and not flags.get("bandit_bounty_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "A singed Bandit Camp bounty still points at Nib — confront him with it before the notice cools."
+            )
+        if (
+            flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Nib already admitted the broken-moon brass token marks his shrine-goods fence route."
+            )
+        elif (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "A broken-moon brass token from the corridor silt still points at Nib — "
+                "confront him with it before the stamp cools."
+            )
+        if (
+            flags.get("green_hand_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Nib already admitted the green hand brands crates of stolen shrine brass bound for his stalls."
+            )
+        elif (
+            flags.get("green_hand_lore")
+            and not flags.get("green_hand_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "The green hand fence brand still points at Nib — confront him with it before the mark cools."
+            )
         if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
             facts.append(
                 "Word of your mercy at the bandit camp reached Nib — healing potions cost more while that rumor lives."
@@ -1288,6 +3550,43 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Hard justice at the bandit camp left a colder market — a scrap may still name Nib."
                 )
+        from app.engine.economy_balance import (
+            VAULT_ABANDON_HEAT_SURCHARGE_GP,
+            VAULT_SCRIBE_MERCY_DISCOUNT_GP,
+            vault_abandon_heat_active,
+            vault_scribe_mercy_active,
+        )
+
+        if vault_scribe_mercy_active(flags):
+            facts.append(
+                f"Word of the quiet vault free softens Nib — healing potions are "
+                f"{VAULT_SCRIBE_MERCY_DISCOUNT_GP} gp cheaper until the chapter ends."
+            )
+        elif flags.get("mc_freed_prisoner_noisy") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Nib heard the vault ring when you yanked the scribe free — that noisy free buys no mercy price."
+            )
+        elif vault_abandon_heat_active(flags):
+            if flags.get("corridor_answering_echo_studied"):
+                facts.append(
+                    f"You logged the answering scrapes — Nib still heats potions by "
+                    f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp while those chains answer."
+                )
+            else:
+                facts.append(
+                    f"Answering vault chains heat Nib's stall — healing potions cost "
+                    f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp more while those scrapes travel."
+                )
+        from app.engine.economy_balance import (
+            WATERWAY_SAFE_ROUTE_DISCOUNT_GP,
+            waterway_safe_route_active,
+        )
+
+        if waterway_safe_route_active(flags):
+            facts.append(
+                f"Mara's secured ferry softens Nib — healing potions are "
+                f"{WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp cheaper while that safer route holds."
+            )
         if flags.get("nib_ledger_bargain_gold"):
             facts.append("Nib already paid you for silence about the bandit ledger — the stall feels colder toward you.")
         elif flags.get("nib_ledger_bargain_discount"):
@@ -1408,6 +3707,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     facts.append("His dying shout put the camp on alert.")
             if flags.get("bandit_shrine_evidence"):
                 facts.append("A return path to the Goblin Market is open if you mean to press Nib — or Caldus — with the ledger.")
+                if not flags.get("bandit_captain_stash_looted") and not flags.get("chapter_one_complete"):
+                    facts.append(
+                        "The emptied yard still hides the captain's abandoned stash — search it before you leave for good."
+                    )
+                elif flags.get("bandit_captain_chorus_tip") and not flags.get(
+                    "bandit_captain_chorus_tip_spent"
+                ):
+                    facts.append(
+                        "You already took the captain's Chorus scrap — it still softens the first pit Wisdom save."
+                    )
             elif flags.get("bandit_camp_alerted"):
                 facts.append("Soft approaches here are harder while the camp stays on alert.")
     elif character.location == RIVER:
@@ -1435,6 +3744,26 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("The Bell Warden's silence marks the end of this chapter.")
         else:
             facts.append("Shackled bells rattle on rusted chains across the pit.")
+            if _underleveled_for_warden(character):
+                facts.append(
+                    "The Warden stirs, but you are not ready to face it (need level 3). "
+                    "Study the rim or leave for the crypt relic, bandit camp, or vault fights."
+                )
+            if flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"):
+                facts.append(
+                    "The wall carving still warns: the Warden keeps tolls even in death — "
+                    "brace a Wisdom save when the Bell Chorus rings at half strength."
+                )
+            elif not flags.get("chapter_one_complete") and character.level >= 3:
+                facts.append(
+                    "A weathered carving on the pit wall waits to be read — "
+                    "it may name the Warden's toll before you strike."
+                )
+            elif not flags.get("chapter_one_complete") and character.level < 3:
+                facts.append(
+                    "A weathered carving on the pit wall waits to be read — "
+                    "it may name the Warden's toll before you are strong enough to strike."
+                )
             # Captive fate must be readable here — before combat, not only at chapter end.
             if flags.get("mc_freed_prisoner"):
                 facts.append(
@@ -1449,17 +3778,70 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.extend(vault_approach_prep_facts(character))
     elif character.location == VAULT:
         if flags.get("mc_freed_prisoner"):
-            facts.append("Broken chains hang where the captive was freed.")
+            if flags.get("mc_freed_prisoner_noisy"):
+                facts.append(
+                    "Broken chains hang where you wrenched the captive free — the vault still rings from that noise."
+                )
+            elif flags.get("mc_freed_prisoner_tools"):
+                facts.append(
+                    "Broken chains hang where your thieves' tools whispered the locks open — quiet craft."
+                )
+            elif flags.get("mc_freed_prisoner_mage_hand"):
+                facts.append(
+                    "Broken chains hang where Mage Hand turned the locks — no scrape left in the stone."
+                )
+            else:
+                facts.append("Broken chains hang where the captive was freed.")
             if not flags.get("chapter_one_complete"):
                 facts.append(
                     "Fresh chalk arrows spiral toward the pit mouth — the freed scribe fled that way."
                 )
+            if flags.get("mc_freed_prisoner_noisy") and not flags.get("chapter_one_complete"):
+                facts.append(
+                    "That noisy free left the Bell Warden's round-one reaction intact — press the pit carefully."
+                )
+            elif (
+                (
+                    flags.get("mc_freed_prisoner_tools")
+                    or flags.get("mc_freed_prisoner_mage_hand")
+                )
+                and not flags.get("chapter_one_complete")
+            ):
+                facts.append(
+                    "Quiet class craft still blocks the Bell Warden's reaction in round one — Face the Pit when ready."
+                )
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")
             if not flags.get("chapter_one_complete"):
+                if flags.get("corridor_answering_echo_studied"):
+                    facts.append(
+                        "Your corridor study of the answering scrapes still holds — "
+                        "the chained figure flinches when the pit bells stir."
+                    )
+                else:
+                    facts.append(
+                        "When the pit bells stir, the chained figure flinches — they still hear the Warden."
+                    )
+        vault_clue = clue_flag(location_slug(VAULT))
+        if flags.get(vault_clue) and not flags.get("chapter_one_complete"):
+            if flags.get("bell_acquired") or flags.get("bell_found"):
+                if not flags.get("bell_quest_complete"):
+                    facts.append(
+                        "The vault shrine tag still reads 'return what was stolen' — "
+                        "you already carry the brass; take it to Caldus."
+                    )
+                else:
+                    facts.append(
+                        "The vault shrine tag still hangs on the rusted ring — you already returned what was stolen."
+                    )
+            else:
                 facts.append(
-                    "When the pit bells stir, the chained figure flinches — they still hear the Warden."
+                    "You logged the vault shrine tag — take that charge to Caldus: return what was stolen."
                 )
+        elif not flags.get("chapter_one_complete"):
+            facts.append(
+                "A rusted key ring near the bells holds a shrine tag — inspect it before the Pit costs more."
+            )
         facts.extend(vault_approach_prep_facts(character))
         if (
             flags.get("vault_unlocked")
@@ -1470,6 +3852,45 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "You are strong enough — the Bell Warden's Pit waits through the sealed descent."
             )
+        elif _underleveled_for_warden(character):
+            facts.append(
+                "The Bell Warden's Pit lies below, but you need more experience (level 3) before that fight — "
+                "crypt relic, bandit camp, or vault fights still harden you."
+            )
+    elif character.location == CRYPT:
+        if flags.get("crypt_relic_claimed"):
+            if (
+                any(i.casefold() == "echo shard" for i in character.inventory)
+                and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+                and not flags.get("chapter_one_complete")
+            ):
+                facts.append(
+                    "The niche is empty — take the Echo shard to the Vault bells before the Pit, "
+                    "or spend it on the river if the crossing still blocks you."
+                )
+            else:
+                facts.append(
+                    "The cracked sarcophagus niche is empty — the echo shard is already in your pack "
+                    "or spent onward from here."
+                )
+        elif flags.get("crypt_sarcophagus_inspected"):
+            if flags.get("crypt_echo_shadow_spawned"):
+                facts.append(
+                    "Wards on the open niche already lashed once and raised a shadow — the echo shard still waits."
+                )
+            else:
+                facts.append(
+                    "Claw marks scar the open lid from the inside — an echo shard glows behind brittle wards; "
+                    "study them before taking it."
+                )
+        elif flags.get(clue_flag(location_slug(CRYPT))):
+            facts.append(
+                "Claw marks scar the sarcophagus lid from the inside — inspect it to open the echo shard wards."
+            )
+        else:
+            facts.append(
+                "A nameless sarcophagus waits in the niche — claw marks may scar its lid from the inside."
+            )
     from app.engine.combat_continuity import post_combat_description_fact
 
     post_combat = post_combat_description_fact(character)
@@ -1479,27 +3900,160 @@ def build_description_facts(character: CharacterState) -> list[str]:
 
 
 def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
+    """Always-present place furniture for Chapter One — not plate+verbs alone.
+
+    Objects appear before the player guesses the inspect verb. States track discovery
+    so reload and Scene Context agree with engine flags.
+    """
     flags = character.quest_flags
     loc = character.location
     objects: list[dict[str, Any]] = []
     if loc == CELLAR:
-        slug = location_slug(CELLAR)
-        if flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)) or flags.get("cellar_panel_opened"):
+        if flags.get("cellar_panel_opened"):
+            panel_state = "open"
+        elif flags.get("cellar_panel_marked") or flags.get(clue_flag(location_slug(CELLAR))):
+            panel_state = "marked"
+        else:
+            panel_state = "sealed"
+        objects.append(
+            {
+                "object_id": "cellar_stone_panel",
+                "label": "Stone panel",
+                "inspectable": not flags.get("cellar_panel_opened"),
+                "state": panel_state,
+            }
+        )
+    elif loc == SHRINE:
+        slug = location_slug(SHRINE)
+        if flags.get("mc_took_altar_gold"):
+            bowl_state = "empty"
+        elif flags.get("mc_respected_altar"):
+            bowl_state = "respected"
+        elif flags.get(clue_flag(slug)):
+            bowl_state = "studied"
+        else:
+            bowl_state = "full"
+        objects.append(
+            {
+                "object_id": "shrine_offering_bowl",
+                "label": "Offering bowl",
+                "inspectable": not flags.get(clue_flag(slug)),
+                "state": bowl_state,
+            }
+        )
+    elif loc == MARKET:
+        stall_state = "closed" if flags.get("chapter_one_complete") else "open"
+        objects.append(
+            {
+                "object_id": "market_nib_stall",
+                "label": "Nib's stall",
+                "inspectable": True,
+                "state": stall_state,
+            }
+        )
+        if (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+        ):
             objects.append(
                 {
-                    "object_id": "cellar_stone_panel",
-                    "label": "Stone panel",
-                    "inspectable": not flags.get("cellar_panel_opened"),
-                    "state": "open" if flags.get("cellar_panel_opened") else "sealed",
+                    "object_id": "market_fence_board",
+                    "label": "Loose fence board behind the stall",
+                    "inspectable": True,
+                    "state": "loose",
                 }
             )
-    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))):
+    elif loc == BANDIT_CAMP:
+        if not flags.get("bandit_bounty_read"):
+            objects.append(
+                {
+                    "object_id": "bandit_bounty_notice",
+                    "label": "Bounty notice",
+                    "inspectable": True,
+                    "state": "pinned",
+                }
+            )
+        if (
+            not flags.get("mc_helped_bandit")
+            and not flags.get("mc_refused_bandit")
+            and not flags.get("chapter_one_complete")
+        ):
+            objects.append(
+                {
+                    "object_id": "bandit_wounded_runner",
+                    "label": "Wounded bandit runner",
+                    # Moral chips own the verbs — object is place furniture, not a fake Inspect→help.
+                    "inspectable": False,
+                    "state": "bleeding",
+                }
+            )
+        if flags.get("bandit_shrine_evidence"):
+            objects.append(
+                {
+                    "object_id": "bandit_captain_stash",
+                    "label": "Captain's abandoned stash",
+                    "inspectable": not flags.get("bandit_captain_stash_looted"),
+                    "state": "looted" if flags.get("bandit_captain_stash_looted") else "hidden",
+                }
+            )
+    elif loc == CORRIDOR:
+        brass_logged = bool(flags.get("disc_clue_sunken_corridor"))
+        objects.append(
+            {
+                "object_id": "corridor_broken_moon_brass_token",
+                "label": "Brass token stamped with a broken moon",
+                "inspectable": not brass_logged,
+                "state": "logged" if brass_logged else "silt",
+            }
+        )
+        if flags.get("mc_freed_prisoner") and flags.get("vault_unlocked") and not flags.get(
+            "chapter_one_complete"
+        ):
+            objects.append(
+                {
+                    "object_id": "corridor_scribe_chalk_marks",
+                    "label": "Chalk marks toward the Vault",
+                    "inspectable": True,
+                    "state": "open",
+                }
+            )
+        elif flags.get("mc_abandoned_prisoner") and flags.get("vault_unlocked") and not flags.get(
+            "chapter_one_complete"
+        ):
+            echo_studied = bool(flags.get("corridor_answering_echo_studied"))
+            objects.append(
+                {
+                    "object_id": "corridor_answering_chain_echo",
+                    "label": "Answering chain scrapes from the Vault",
+                    "inspectable": not echo_studied,
+                    "state": "studied" if echo_studied else "ominous",
+                }
+            )
+        else:
+            track_state = "logged" if flags.get(track_flag(location_slug(CORRIDOR))) else "fresh"
+            objects.append(
+                {
+                    "object_id": "corridor_wet_tracks",
+                    "label": "Wet tracks through the flooded corridor",
+                    "inspectable": track_state == "fresh",
+                    "state": track_state,
+                }
+            )
+    elif loc == RIVER:
+        # Always visible once the player reaches the river — inspect logs the chain clue.
+        if river_crossing_complete(flags) or flags.get("river_chain_secured"):
+            chain_state = "secured"
+        elif flags.get(clue_flag(location_slug(RIVER))) or flags.get("river_chain_slipped"):
+            chain_state = "broken"
+        else:
+            chain_state = "broken"
         objects.append(
             {
                 "object_id": "river_ferry_chain",
                 "label": "Broken ferry chain",
                 "inspectable": not river_crossing_complete(flags),
-                "state": "secured" if river_crossing_complete(flags) else "broken",
+                "state": chain_state,
             }
         )
     elif loc == VAULT:
@@ -1520,12 +4074,20 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 }
             )
         elif flags.get("mc_freed_prisoner") and not flags.get("chapter_one_complete"):
+            if flags.get("vault_scribe_chorus_tip") or flags.get("vault_scribe_chalk_unreadable"):
+                chalk_state = (
+                    "studied"
+                    if flags.get("vault_scribe_chorus_tip")
+                    else "ruined"
+                )
+            else:
+                chalk_state = "smeared" if flags.get("mc_freed_prisoner_noisy") else "open"
             objects.append(
                 {
                     "object_id": "vault_scribe_chalk_trail",
                     "label": "Chalk trail toward the pit",
-                    "inspectable": True,
-                    "state": "open",
+                    "inspectable": chalk_state in ("open", "smeared"),
+                    "state": chalk_state,
                 }
             )
         elif flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
@@ -1537,30 +4099,52 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                     "state": "chained",
                 }
             )
+        # Always-present shrine-tag key ring — inspect opens Caldus / return-bell OPTIONS.
+        if not flags.get("chapter_one_complete"):
+            tag_studied = bool(flags.get(clue_flag(location_slug(VAULT))))
+            objects.append(
+                {
+                    "object_id": "vault_shrine_tag_keyring",
+                    "label": "Rusted key ring with a shrine tag",
+                    "inspectable": not tag_studied,
+                    "state": "studied" if tag_studied else "ominous",
+                }
+            )
     elif loc == CRYPT:
-        slug = location_slug(CRYPT)
-        if not (
-            flags.get(track_flag(slug))
-            or flags.get(clue_flag(slug))
-            or flags.get("crypt_sarcophagus_inspected")
-        ):
-            return objects
+        if flags.get("crypt_relic_claimed"):
+            sarcophagus_state = "claimed"
+        elif flags.get("crypt_sarcophagus_inspected"):
+            sarcophagus_state = "warded"
+        elif flags.get(clue_flag(location_slug(CRYPT))):
+            sarcophagus_state = "claw-scarred"
+        else:
+            sarcophagus_state = "sealed"
         objects.append(
             {
                 "object_id": "crypt_sarcophagus",
-                "label": "Cracked sarcophagus",
+                "label": "Cracked sarcophagus with claw-scarred lid",
                 "inspectable": not flags.get("crypt_relic_claimed"),
-                "state": "claimed" if flags.get("crypt_relic_claimed") else "sealed",
+                "state": sarcophagus_state,
             }
         )
     elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
+        toll_studied = bool(flags.get("pit_toll_carving_studied"))
+        objects.append(
+            {
+                "object_id": "pit_warden_toll_carving",
+                "label": "Wall carving: Warden keeps tolls",
+                "inspectable": not toll_studied,
+                "state": "studied" if toll_studied else "carved",
+            }
+        )
+        rim_studied = bool(flags.get("pit_rim_captive_echo_studied"))
         if flags.get("mc_freed_prisoner"):
             objects.append(
                 {
                     "object_id": "pit_scribe_chalk_rim",
                     "label": "Chalk scrapes on the pit rim",
-                    "inspectable": True,
-                    "state": "open",
+                    "inspectable": not rim_studied,
+                    "state": "studied" if rim_studied else "open",
                 }
             )
         elif flags.get("mc_abandoned_prisoner"):
@@ -1568,8 +4152,8 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 {
                     "object_id": "pit_answering_chains",
                     "label": "Answering chains from the vault",
-                    "inspectable": True,
-                    "state": "chained",
+                    "inspectable": not rim_studied,
+                    "state": "studied" if rim_studied else "chained",
                 }
             )
         objects.append(
@@ -1594,15 +4178,25 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
         risks.append(breath)
     if loc == CELLAR:
         slug = location_slug(CELLAR)
-        if not flags.get("cellar_panel_opened") and (
-            flags.get("cellar_panel_marked") or flags.get(clue_flag(slug))
-        ):
-            risks.append(
-                {
-                    "risk_id": "cellar_panel_force_noise",
-                    "summary": "Forcing the panel may alert nearby threats on your next explore.",
-                }
-            )
+        if not flags.get("cellar_panel_opened"):
+            if flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
+                risks.append(
+                    {
+                        "risk_id": "cellar_panel_force_noise",
+                        "summary": "Forcing the panel may alert nearby threats on your next explore.",
+                    }
+                )
+            else:
+                # First glance: sealed furniture is a problem, not empty atmosphere.
+                risks.append(
+                    {
+                        "risk_id": "cellar_panel_sealed_draft",
+                        "summary": (
+                            "Cold draft and fresh scratches mark a sealed stone panel — "
+                            "forcing it later may alert nearby threats."
+                        ),
+                    }
+                )
     elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_crossing_complete(
         flags
     ):
@@ -1656,7 +4250,159 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                 ),
             }
         )
+    if loc == MARKET and not flags.get("chapter_one_complete"):
+        from app.engine.economy_balance import (
+            VAULT_ABANDON_HEAT_SURCHARGE_GP,
+            VAULT_SCRIBE_MERCY_DISCOUNT_GP,
+            vault_abandon_heat_active,
+            vault_scribe_mercy_active,
+        )
+
+        if vault_scribe_mercy_active(flags):
+            risks.append(
+                {
+                    "risk_id": "market_scribe_mercy_price",
+                    "summary": (
+                        f"Quiet vault free softens Nib — healing potions are "
+                        f"{VAULT_SCRIBE_MERCY_DISCOUNT_GP} gp cheaper while that mercy holds."
+                    ),
+                }
+            )
+        elif vault_abandon_heat_active(flags):
+            risks.append(
+                {
+                    "risk_id": "market_abandon_heat",
+                    "summary": (
+                        f"Answering vault chains heat Nib's stall — healing potions cost "
+                        f"{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp more."
+                    ),
+                }
+            )
+        from app.engine.economy_balance import (
+            WATERWAY_SAFE_ROUTE_DISCOUNT_GP,
+            waterway_safe_route_active,
+        )
+
+        if waterway_safe_route_active(flags):
+            risks.append(
+                {
+                    "risk_id": "market_waterway_safe_route",
+                    "summary": (
+                        f"Mara's secured ferry softens Nib — healing potions are "
+                        f"{WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp cheaper while that route holds."
+                    ),
+                }
+            )
     return risks
+
+
+def _caldus_talk_action_hint(character: CharacterState) -> str:
+    """Scene Context Talk must match the living Caldus chip, not a stale bell default."""
+    flags = character.quest_flags
+    if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+        return "talk to Caldus about the Bell Warden"
+    if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
+        "bell_quest_complete"
+    ):
+        return "return the shrine bell to Caldus"
+    if (
+        (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"))
+        and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+        and not flags.get("chapter_one_complete")
+    ):
+        return "ask Caldus about the Warden's tolls"
+    if (
+        flags.get("bandit_shrine_evidence")
+        and flags.get("bell_quest_complete")
+        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+        and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+    ):
+        return "talk to Caldus about the bandit ledger"
+    if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
+        if flags.get("bell_market_rumor"):
+            return "ask Caldus about the market brass rumor"
+        if flags.get("disc_clue_vault_of_echoes"):
+            return "ask Caldus about the vault tag"
+        # Bowl logged / smudged — finish naming the brand before generic bell accept.
+        # Otherwise Talk steers past shrine.ask_green_hand and Market confront never opens.
+        shrine_clue = clue_flag(location_slug(SHRINE))
+        if flags.get(shrine_clue) and not flags.get("green_hand_lore"):
+            return "ask Caldus about the green hand"
+        return "talk to Caldus about the shrine bell"
+    if (
+        flags.get("bell_quest_complete")
+        and not flags.get("vault_hint_given")
+        and not flags.get("vault_unlocked")
+    ):
+        return "talk to Caldus about the vault of echoes"
+    shrine_clue = clue_flag(location_slug(SHRINE))
+    if flags.get(shrine_clue) and not flags.get("green_hand_lore"):
+        return "ask Caldus about the green hand"
+    return "talk to Caldus"
+
+
+def _nib_talk_action_hint(character: CharacterState) -> str:
+    """Scene Context Talk follows the hottest Market confront / bell chip."""
+    flags = character.quest_flags
+    if (
+        flags.get("bell_quest_accepted")
+        and not flags.get("bell_acquired")
+        and not flags.get("bell_found")
+    ):
+        return "ask Nib about the shrine bell"
+    if (
+        flags.get("bandit_shrine_evidence")
+        and not flags.get("nib_ledger_bargain_resolved")
+        and not flags.get("chapter_one_complete")
+        and any(item.casefold() == "shrine goods ledger" for item in (character.inventory or []))
+    ):
+        return "confront Nib with the bandit ledger"
+    if (
+        flags.get("bandit_bounty_read")
+        and not flags.get("bandit_bounty_pressed_on_nib")
+        and not flags.get("chapter_one_complete")
+    ):
+        return "confront Nib with the camp bounty"
+    if (
+        flags.get("disc_clue_sunken_corridor")
+        and not flags.get("corridor_brass_moon_pressed_on_nib")
+        and not flags.get("chapter_one_complete")
+    ):
+        return "confront Nib with the broken-moon brass token"
+    if (
+        flags.get("green_hand_lore")
+        and not flags.get("green_hand_pressed_on_nib")
+        and not flags.get("chapter_one_complete")
+    ):
+        return "confront Nib with the green hand brand"
+    if flags.get("bell_market_rumor") and not flags.get("bell_quest_accepted"):
+        return "talk to Nib"
+    return "talk to Nib"
+
+
+def _mara_talk_action_hint(character: CharacterState) -> str:
+    """Scene Context Talk prefers brass / tracks / river living OPTIONS over bare hello."""
+    flags = character.quest_flags
+    if (
+        flags.get("disc_clue_sunken_corridor")
+        and not flags.get("corridor_brass_moon_pressed_on_nib")
+        and not flags.get("chapter_one_complete")
+    ):
+        return "ask Mara about the brass token"
+    # Ask-chip only appears after disc_track; shrine_trail alone still needs the inspect first.
+    if (
+        flags.get(track_flag(location_slug(CORRIDOR)))
+        and not flags.get("chapter_one_complete")
+    ):
+        return "ask Mara about the wet footprints"
+    if (
+        river_crossing_complete(flags)
+        or flags.get(FLAG_RIVER_CHAIN_SLIPPED)
+        or flags.get("river_acrobatics_slipped")
+        or stalker_challenge_resolved(flags)
+    ):
+        return "talk to Mara about the river crossing"
+    return "talk to Mara"
 
 
 def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
@@ -1669,7 +4415,7 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "display_name": "Caldus",
                 "role": "caretaker",
                 "talk_available": True,
-                "talk_action_hint": "talk to Caldus about the shrine bell",
+                "talk_action_hint": _caldus_talk_action_hint(character),
             }
         )
     elif loc == "The Goblin Market":
@@ -1679,7 +4425,7 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "display_name": "Nib",
                 "role": "trader",
                 "talk_available": True,
-                "talk_action_hint": "ask Nib about the shrine bell",
+                "talk_action_hint": _nib_talk_action_hint(character),
             }
         )
     elif loc == CORRIDOR:
@@ -1689,40 +4435,17 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "display_name": "Mara",
                 "role": "scavenger",
                 "talk_available": True,
-                "talk_action_hint": (
-                    "talk to Mara about the river crossing"
-                    if river_crossing_complete(character.quest_flags)
-                    or character.quest_flags.get(FLAG_RIVER_CHAIN_SLIPPED)
-                    or character.quest_flags.get("river_acrobatics_slipped")
-                    or stalker_challenge_resolved(character.quest_flags)
-                    else "talk to Mara"
-                ),
+                "talk_action_hint": _mara_talk_action_hint(character),
             }
         )
     return npcs
 
 
-def _step_open(step_id: str, flags: dict[str, bool]) -> bool:
-    if flags.get("chapter_one_complete"):
-        return False
-    if step_id == "bell_acquired":
-        return not (flags.get("bell_acquired") or flags.get("bell_found"))
-    if step_id == "vault_hint_given":
-        return not (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
-    if step_id == "vault_first_descent":
-        return not flags.get("vault_first_descent_story_awarded")
-    return not flags.get(step_id)
-
-
 def build_quest_context(character: CharacterState) -> dict[str, Any]:
     flags = character.quest_flags
-    next_id = None
-    for step in CHAPTER_ONE_STEPS:
-        if _step_open(step.id, flags):
-            next_id = step.id
-            break
     context: dict[str, Any] = {
-        "main_quest_step_id": next_id,
+        "main_quest_step_id": main_quest_step_id(flags),
+        "completed_step_ids": completed_chapter_one_step_ids(flags),
         "active_side_quests": ["crypt_relic"] if not flags.get("crypt_relic_claimed") else [],
         "completed_flags": [
             k
@@ -1755,15 +4478,29 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
             seen_actions.add(chip.action.casefold())
 
     priority = 55
-    for row in interactions:
+    # Story/travel chips before prep XP hops so a shared "travel to X" action keeps the
+    # labeled bounty/ledger/moral Market route instead of only "Seek the crypt relic via…".
+    ordered_interactions = sorted(
+        interactions,
+        key=lambda row: (
+            1 if str(row.get("interaction_id") or "").startswith("prep.") else 0,
+            0,
+        ),
+    )
+    for row in ordered_interactions:
         action = row.get("suggested_action_text")
         iid = str(row.get("interaction_id") or "")
         if not action or iid == "explore.survey":
             continue
         if iid in seen_ids or action.casefold() in seen_actions:
             continue
-        # Fail-forward captain fight outranks moral chips at camp.
-        row_priority = 95 if iid == "bandit.attack_captain" else priority
+        # After soft paths are spent, captain fight outranks moral chips. Before that, keep
+        # sneak/talk ahead so steel is a real choice without burying class-friendly approaches.
+        soft_spent = bool(
+            character.quest_flags.get("bandit_stealth_challenge_done")
+            and character.quest_flags.get("bandit_social_challenge_done")
+        )
+        row_priority = 95 if iid == "bandit.attack_captain" and soft_spent else priority
         suggestions.append(
             UiSuggestion(
                 interaction_id=iid,
@@ -1774,7 +4511,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
         )
         seen_ids.add(iid)
         seen_actions.add(action.casefold())
-        if iid != "bandit.attack_captain":
+        if not (iid == "bandit.attack_captain" and soft_spent):
             priority -= 5
 
     survey = next((r for r in interactions if r.get("interaction_id") == "explore.survey"), None)

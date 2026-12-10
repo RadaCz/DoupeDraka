@@ -18,6 +18,8 @@ from app.engine.crypt_relic import (
     FLAG_CLAIMED,
     FLAG_SARCOPHAGUS_INSPECTED,
     FLAG_SHADOW_SPAWNED,
+    preferred_relic_study_action,
+    preferred_relic_study_skill,
     try_crypt_relic_action,
 )
 from app.engine.encounters import build_monster, monster_template_key
@@ -60,6 +62,44 @@ def test_crypt_skill_success_grants_rewards():
     assert any("Echo shard" in item for item in hero.inventory)
 
 
+def test_cleric_relic_chip_rolls_history_not_investigation():
+    """Default cleric is History-trained, not Investigation — the study chip must match."""
+    from app.director.scene_package import build_scene_package
+
+    game = GameEngine()
+    hero = game.create_character(1, "Sera", "human", "cleric")
+    hero.location = "The Forgotten Crypt"
+    hero.quest_flags[FLAG_SARCOPHAGUS_INSPECTED] = True
+    assert "History" in hero.skill_proficiencies
+    assert "Investigation" not in hero.skill_proficiencies
+    assert preferred_relic_study_action(hero) == "recall the relic's history"
+    assert preferred_relic_study_skill(hero) == "History"
+
+    chip = next(
+        row
+        for row in build_scene_package(hero)["ui_suggestions"]
+        if row["interaction_id"] == "crypt.investigate_relic"
+    )
+    assert chip["action"] == "recall the relic's history"
+
+    seen: list[str] = []
+
+    def capture_check(char, skill, dc, **kw):
+        from app.engine.models import RollResult
+
+        seen.append(skill)
+        return RollResult("1d20", (20,), 0, 20 + game.skill_modifier(char, skill)), True, ""
+
+    monkeypatch_skill = game.skill_check
+    game.skill_check = capture_check  # type: ignore[method-assign]
+    result, monster = try_crypt_relic_action(game, hero, chip["action"], game._level_up)
+    game.skill_check = monkeypatch_skill  # type: ignore[method-assign]
+    assert monster is None
+    assert result.state_changed
+    assert seen == ["History"]
+    assert hero.quest_flags.get(FLAG_CLAIMED)
+
+
 def test_crypt_fail_spawns_shadow_once(monkeypatch):
     game = GameEngine()
     hero = game.create_character(1, "F", "human", "fighter")
@@ -96,6 +136,8 @@ def test_echo_shard_use_without_item_rejected():
 
 
 def test_echo_shard_consumed_and_weakness_flag():
+    from app.campaign_facts import fact_recall_line
+
     game = GameEngine()
     hero = game.create_character(1, "H", "human", "fighter")
     hero.location = "The Vault of Echoes"
@@ -104,6 +146,9 @@ def test_echo_shard_consumed_and_weakness_flag():
     assert result.state_changed
     assert hero.quest_flags.get(FLAG_WARDEN_BELL_WEAKNESS)
     assert "Echo shard" not in hero.inventory
+    fact_ids = {row.get("fact_id") for row in (hero.campaign_facts or [])}
+    assert "prep:vault:echo_shard_bell_weakness" in fact_ids
+    assert any("echo shard" in (fact_recall_line(row) or "").casefold() for row in hero.campaign_facts)
 
 
 def test_bell_warden_first_attack_advantage(monkeypatch):

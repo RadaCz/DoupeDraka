@@ -327,6 +327,8 @@ class GameEngine:
             rebuild_wizard_spellbook(character, choices.level_one_spells)
         if character.character_class == "cleric":
             apply_life_domain_prepared_spells(character)
+        # Stamp Sprint-21 identity so reload does not re-grant spent Second Wind / Arcane Recovery.
+        character.quest_flags["s21_class_identity_v1"] = True
         refresh_armor_class(character)
         from .race_features import hydrate_race_on_load
 
@@ -461,12 +463,16 @@ class GameEngine:
             return []
         character.quest_flags["chapter_one_complete"] = True
         character.gold += CHAPTER_BOSS_GOLD_GP
-        return [
+        from .npc_interactions import bell_warden_defeat_echo_lines
+
+        lines = [
             "Chapter complete: the shrine's bells fall silent. "
             f"You claim {CHAPTER_BOSS_GOLD_GP} gold from the vault and earn a clear route back to the surface.",
             "Return to Caldus at the Shrine of the Forgotten — he will want to hear how the Warden fell, "
             "and what still stirs beneath the quiet.",
         ]
+        lines.extend(bell_warden_defeat_echo_lines(character.quest_flags))
+        return lines
 
     @staticmethod
     def _roll_facts(result: RollResult) -> dict:
@@ -1578,6 +1584,9 @@ class GameEngine:
 
             if character.quest_flags.pop(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE, None):
                 character.quest_flags[FLAG_NIB_LEDGER_DISCOUNT_CONSUMED] = True
+        from .shop import record_nib_shop_purchase
+
+        recorded = record_nib_shop_purchase(character, listing.key, price_gp)
         return TurnResult(
             action,
             [f"You buy {listing.shelf_name} from Nib for {price_gp} gp."],
@@ -1585,6 +1594,7 @@ class GameEngine:
             purchase_facts={
                 "item_name": listing.shelf_name,
                 "gold_spent": price_gp,
+                "purchase_recorded": recorded,
             },
         )
 
@@ -3189,10 +3199,18 @@ class GameEngine:
 
             events.extend(ensure_encounter_distance(character, monster_template_key(monster)))
             if target_key == "bandit_captain_alerted":
-                events.append(
-                    "The captain is already rattled from the failed infiltration — "
-                    "he fights without his full guard."
-                )
+                from .encounters import bandit_camp_captain_fail_forward
+
+                if bandit_camp_captain_fail_forward(character):
+                    events.append(
+                        "The captain is already rattled from the failed infiltration — "
+                        "he fights without his full guard."
+                    )
+                else:
+                    events.append(
+                        "You force the fight before soft approaches — "
+                        "the captain meets steel without his full guard."
+                    )
         elif monster is None:
             return (
                 TurnResult(action, ["No enemy is in front of you."], False),
@@ -3342,7 +3360,9 @@ class GameEngine:
         if monster is None and not character.in_combat:
             from .moral_choices import try_moral_choice
 
-            choice_result = try_moral_choice(character, action, level_up=self._level_up)
+            choice_result = try_moral_choice(
+                character, action, level_up=self._level_up, engine=self
+            )
             if choice_result is not None:
                 _accepted, message, changed = choice_result
                 return TurnResult(action, [message], changed, costs_adventure_mana=False), None
@@ -3352,6 +3372,12 @@ class GameEngine:
             aftermath = try_bandit_moral_aftermath(self, character, action)
             if aftermath is not None:
                 return aftermath, None
+
+            from .skill_challenges import try_bandit_captain_stash
+
+            captain_stash = try_bandit_captain_stash(character, action)
+            if captain_stash is not None:
+                return captain_stash, None
 
             from .altar_moral_aftermath import try_altar_moral_aftermath
 
@@ -3366,7 +3392,19 @@ class GameEngine:
             if ledger_bargain is not None:
                 return ledger_bargain, monster
 
-            from .chapter_one_prep import try_echo_shard_vault
+            from .chapter_one_prep import (
+                try_detect_magic_vault_bells,
+                try_echo_shard_vault,
+                try_study_scribe_chalk,
+            )
+
+            chalk_study = try_study_scribe_chalk(self, character, action)
+            if chalk_study is not None:
+                return chalk_study, monster
+
+            detect_bells = try_detect_magic_vault_bells(character, action)
+            if detect_bells is not None:
+                return detect_bells, monster
 
             shard_use = try_echo_shard_vault(character, action)
             if shard_use is not None:
@@ -3796,7 +3834,14 @@ class GameEngine:
                 action_rejected=True,
             ), monster
 
-        from .discoveries import try_focused_inspect, try_green_hand_map_action
+        from .discoveries import (
+            try_corridor_answering_echo,
+            try_focused_inspect,
+            try_green_hand_map_action,
+            try_press_brass_moon_token,
+            try_press_camp_bounty,
+            try_press_green_hand_brand,
+        )
 
         focused = try_focused_inspect(character, action)
         if focused is not None:
@@ -3805,6 +3850,38 @@ class GameEngine:
         green_hand = try_green_hand_map_action(self, character, action)
         if green_hand is not None:
             return green_hand, monster
+
+        brass_moon = try_press_brass_moon_token(character, action)
+        if brass_moon is not None:
+            return brass_moon, monster
+
+        bounty_press = try_press_camp_bounty(character, action)
+        if bounty_press is not None:
+            return bounty_press, monster
+
+        green_hand_press = try_press_green_hand_brand(character, action)
+        if green_hand_press is not None:
+            return green_hand_press, monster
+
+        answering_echo = try_corridor_answering_echo(character, action)
+        if answering_echo is not None:
+            return answering_echo, monster
+
+        from .discoveries import try_vault_shrine_tag
+
+        vault_tag = try_vault_shrine_tag(character, action)
+        if vault_tag is not None:
+            return vault_tag, monster
+
+        from .discoveries import try_pit_rim_captive_echo, try_pit_toll_carving
+
+        pit_rim = try_pit_rim_captive_echo(character, action)
+        if pit_rim is not None:
+            return pit_rim, monster
+
+        pit_toll = try_pit_toll_carving(character, action)
+        if pit_toll is not None:
+            return pit_toll, monster
 
         from .cellar_passage import try_cellar_panel_action
 

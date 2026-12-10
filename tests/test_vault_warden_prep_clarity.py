@@ -104,6 +104,24 @@ def test_vault_exhausted_guidance_mentions_optional_prep():
     assert "optional" in text or "shard" in text or "captive" in text
 
 
+def test_vault_exhausted_guidance_omits_resolved_captive():
+    from app.engine.combat_effects import VAULT_HAZARD_FLAG
+
+    _, hero = _hero(
+        vault_first_descent_story_awarded=True,
+        mc_freed_prisoner=True,
+        **{VAULT_HAZARD_FLAG: True},
+    )
+    hero.inventory.append("Echo shard")
+    slug = location_slug(VAULT)
+    hero.quest_flags[track_flag(slug)] = True
+    hero.quest_flags[clue_flag(slug)] = True
+    text = exhausted_revisit_guidance(hero).casefold()
+    assert "echo shard" in text
+    assert "captive" not in text
+    assert "prisoner" not in text
+
+
 def test_skipping_prep_still_allows_pit_fight_summary():
     _, hero = _hero(PIT)
     summary = vault_pit_risk_summary(hero).casefold()

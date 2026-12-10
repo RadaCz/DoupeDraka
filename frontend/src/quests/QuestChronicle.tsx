@@ -1,4 +1,5 @@
 import type { Character, JournalEvent, QuestCatalog } from '../types';
+import { combatInterruptView } from '../combat/combatInterruptCopy';
 import { useI18n } from '../i18n';
 import { displayLocation } from '../i18n/gameDisplay';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
@@ -41,6 +42,11 @@ export function QuestChronicle({
   const journalSnippets = questJournalSnippets(journalEvents);
   const leads = optionalLeads(character);
   const preparations = bellWardenPreparations(character);
+  const fight = combatInterruptView(character);
+  const resumePlace = displayLocation(character.location, locale);
+  const memoryEcho = (character.scene_package?.campaign_recall ?? [])
+    .map(row => String(row.summary || '').trim())
+    .find(Boolean) ?? null;
 
   const renderChronicleCards = (cards: ReturnType<typeof optionalLeads>, sectionId: string) => (
     <ul className="adventure-chronicle-list" aria-labelledby={sectionId}>
@@ -62,6 +68,57 @@ export function QuestChronicle({
         <p className="eyebrow">{t('CAMPAIGN')}</p>
         <h1>{t('Quests')}</h1>
       </div>
+      <article
+        className="quest-resume-card"
+        data-testid="quest-resume-card"
+        aria-labelledby="quest-resume-title"
+      >
+        <p className="eyebrow">{t('Resume where you left off')}</p>
+        <h2 id="quest-resume-title" data-testid="quest-resume-location">{resumePlace}</h2>
+        {fight ? (
+          <div
+            className="quest-resume-combat"
+            data-testid="quest-combat-interrupt"
+            data-in-combat="true"
+            role="status"
+          >
+            <p className="eyebrow">{t('Combat in progress')}</p>
+            <p>
+              {fight.enemyName
+                ? (
+                  <>
+                    <strong>{t(fight.enemyName)}</strong>
+                    {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
+                  </>
+                )
+                : t('A fight is still open — return to Play to finish it.')}
+            </p>
+            <p className="quest-resume-combat-turn">
+              {fight.playerTurn
+                ? t('Your turn — return to Play to choose an action.')
+                : t('Enemy turn — return to Play to see the next beat.')}
+            </p>
+          </div>
+        ) : null}
+        {memoryEcho ? (
+          <p className="quest-resume-echo" data-testid="quest-resume-echo">
+            <span className="eyebrow">{t('They remember')}</span>
+            {memoryEcho}
+          </p>
+        ) : null}
+        {onContinueAdventure ? (
+          <button
+            type="button"
+            className="primary quest-resume-continue"
+            data-testid="quest-continue-adventure"
+            data-action={fight ? 'return-to-fight' : 'continue-adventure'}
+            onClick={onContinueAdventure}
+          >
+            {fight ? t('Return to the fight') : t('Continue adventure')}{' '}
+            <span aria-hidden="true">→</span>
+          </button>
+        ) : null}
+      </article>
       <article className="quest-main-card quest-v2-main">
         <p className="eyebrow">{t('MAIN QUEST')}</p>
         <h2>{t('The lost shrine bell')}</h2>
@@ -69,8 +126,13 @@ export function QuestChronicle({
         {stakes && <p className="quest-stakes">{t(stakes)}</p>}
       </article>
       {active ? (
-        <article className={`quest-next-card quest-v2-active ${atNextLocation ? 'here' : ''}`}>
-          <p className="eyebrow">{t('CURRENT OBJECTIVE')}</p>
+        <article
+          className={`quest-next-card quest-v2-active ${atNextLocation ? 'here' : ''}`}
+          data-testid="quest-still-open-objective"
+          data-still-open="true"
+          data-what-next="true"
+        >
+          <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
           <h2>{t(active.label)}</h2>
           <p>{t(active.hint)}</p>
           {levelGateNotice ? (
@@ -85,11 +147,11 @@ export function QuestChronicle({
             </p>
           )}
           <div className="quest-v2-actions">
-            {onContinueAdventure && (
+            {onContinueAdventure && !fight ? (
               <button type="button" className="primary" onClick={onContinueAdventure}>
                 {t('Continue adventure')}
               </button>
-            )}
+            ) : null}
             {active.location && onOpenMap && (
               <button type="button" className="text-button" onClick={() => onOpenMap(active.location)}>
                 {t('Open map')}

@@ -50,6 +50,11 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "drills once rattled."
             )
         if flags.get("bandit_shrine_evidence"):
+            if not flags.get("bandit_captain_stash_looted"):
+                return (
+                    "Cookfires smolder untended. The captain's drill-yard is empty — "
+                    "a false-bottom cot still waits if you returned for the abandoned stash."
+                )
             return (
                 "Cookfires smolder untended. The captain's drill-yard is empty — "
                 "whoever held the shrine ledger is gone, and the camp knows it."
@@ -118,6 +123,25 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "Market noise continues, yet Nib glances at your pack — "
                 "he can smell trouble when shrine goods proof walks into his stall."
+            )
+        if (
+            flags.get("mc_freed_prisoner")
+            and not flags.get("mc_freed_prisoner_noisy")
+            and not flags.get("chapter_one_complete")
+        ):
+            return (
+                "Market noise continues, yet Nib's claws ease when he sees you — "
+                "word of the quiet vault free softens his potion prices."
+            )
+        if flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
+            return (
+                "Market noise continues, yet Nib keeps one ear cocked as if vault chains "
+                "still answer — abandoned prisoners heat his stall."
+            )
+        if flags.get("river_chain_secured") and not flags.get("chapter_one_complete"):
+            return (
+                "Market noise continues, yet Nib nods at news from the flooded road — "
+                "Mara's secured ferry softens his potion prices while goods move safer."
             )
         if flags.get("bell_acquired") or flags.get("bell_quest_complete"):
             return (
@@ -204,6 +228,21 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "Collapsed biers and cracked skulls keep their quiet. The burial rite's wrongness "
                 "feels finished — only dust answers now."
+            )
+        if flags.get("crypt_relic_claimed"):
+            return (
+                "Collapsed biers frame an empty niche. The echo shard already rides in your pack — "
+                "only dust answers from the cracked sarcophagus."
+            )
+        if flags.get("crypt_sarcophagus_inspected"):
+            if flags.get("crypt_echo_shadow_spawned"):
+                return (
+                    "The cracked sarcophagus stands open on a humming niche. Wards already lashed once — "
+                    "a shadow rose here, and the echo shard still waits behind brittle magic."
+                )
+            return (
+                "The cracked sarcophagus stands open on a humming niche. An echo shard glows behind "
+                "brittle wards — study them before you take it."
             )
         if flags.get("vault_unlocked"):
             return (

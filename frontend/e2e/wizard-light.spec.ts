@@ -5,7 +5,11 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
-import { dismissTurnMomentIfPresent, submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  clickOverviewResume,
+  dismissTurnMomentIfPresent,
+  submitAdventureAction,
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   completeWizardWizardCaster,
@@ -70,9 +74,7 @@ test('Wizard Light names the Perception advantage, and reload keeps it', async (
   expect(cast.quest_flags?.light_perception_ready).toBe(true);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await syncPlayScreen(page);
   const kept = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
   expect(kept.name).toBe(WIZARD_NAME);

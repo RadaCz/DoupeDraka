@@ -1,0 +1,42 @@
+{
+  "headHint": "local-working-tree",
+  "continueOnError": false,
+  "python": {
+    "path": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+    "version": "Python 3.12.16",
+    "prefix": "/opt/hostedtoolcache/Python/3.12.16/x64",
+    "basePrefix": "/opt/hostedtoolcache/Python/3.12.16/x64"
+  },
+  "suiteResult": "NOT GREEN (fail/timeout/skip — do not treat as full-suite pass)",
+  "exitCode": 1,
+  "totalMs": 30383,
+  "phases": [
+    {
+      "index": 1,
+      "label": "--project=e2e-smoke e2e/play-layout.spec.ts",
+      "specs": [
+        "play-layout.spec.ts"
+      ],
+      "status": "PASS",
+      "durationMs": 21780
+    },
+    {
+      "index": 2,
+      "label": "--project=e2e-smoke e2e/mobile-text-first.spec.ts",
+      "specs": [
+        "mobile-text-first.spec.ts"
+      ],
+      "status": "FAIL",
+      "durationMs": 7500
+    },
+    {
+      "index": 3,
+      "label": "--project=e2e-smoke e2e/ac15-screenshots.spec.ts",
+      "specs": [
+        "ac15-screenshots.spec.ts"
+      ],
+      "status": "NOT RUN",
+      "durationMs": 0
+    }
+  ]
+}

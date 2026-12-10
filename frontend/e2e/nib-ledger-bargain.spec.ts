@@ -15,6 +15,9 @@ import {
   waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(180_000);
@@ -47,7 +50,7 @@ test('Nib ledger gold compensation chip resolves once', async ({ page, request }
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+  await clickOverviewResume(page);
   await waitForGameScreenIdle(page);
   await waitForAdventureComposerReady(page);
   await syncCombatOrAdventurePlay(page);

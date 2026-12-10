@@ -1,0 +1,21 @@
+---
+description: Mandatory pre-action reflection before commit, push, or structural changes
+alwaysApply: true
+---
+
+# Pre-action reflection (mandatory — HARD GATE for shared modules)
+
+Before any **commit**, **push**, or **structural change**:
+
+1. List every file that will change.
+2. Predict CI jobs / E2E suites / frontend checks (blast-radius map).
+3. Flag predicted breakage **before** executing.
+4. Post the reflection template from `docs/agent-skills/pre-action-reflection.md` in chat.
+
+**Shared modules** (`sharedPlayUI`, `service.py`, harness `run-tests.mjs`, `chapter-one-*-helpers`, `ci.yml`, STATE, …):
+
+1. Post reflection in chat.
+2. `python tools/agent_gates.py reflection-stamp --paths <those files>`
+3. Before edit continues: `python tools/agent_gates.py reflection-require` must exit **0** or **HALT**.
+
+Canonical: `AGENTS.md` § Operating contract #1.

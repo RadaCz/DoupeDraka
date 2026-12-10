@@ -12,6 +12,7 @@ import {
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
   submitAdventureAction,
+  tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -129,10 +130,7 @@ test('Cleric: Sacred Flame exploits the crypt shadow, reload', async ({ page, re
   });
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
-    await continueBtn.click();
-  }
+  await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   const told = await fetchCharacterState(
     request,

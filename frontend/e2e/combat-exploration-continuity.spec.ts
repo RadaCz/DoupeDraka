@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 import {
   resolveOpenCombatViaUi,
   submitAdventureAction,
+  tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -23,6 +24,7 @@ import {
   waitForAdventureComposerReady,
   CELLAR_HEADING,
 } from './telegram.ts';
+import { assertContinueMapQuestsNav } from './lib/navigation.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -134,10 +136,7 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   expect(foeHp).toBeGreaterThan(0);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
-    await continueBtn.click();
-  }
+  await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   await expect(deck).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('combat-enemy-hp')).toContainText(`${foeHp}/${foeMax}`);
@@ -197,4 +196,5 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   expect((reloaded.scene_package?.description_facts ?? []).join(' ')).toMatch(POST_COMBAT_SCENE);
   await expect(page.getByTestId('adventure-scene-context')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('group', { name: /combat actions|bojové akce/i })).toBeHidden();
+  await assertContinueMapQuestsNav(page);
 });

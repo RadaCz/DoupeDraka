@@ -125,9 +125,11 @@ def test_lite_and_normal_same_structured_recall():
     hero.location = MARKET
     hero.quest_flags["nib_ledger_bargain_discount"] = True
     record_fact_for_quest_flag(hero, "nib_ledger_bargain_discount")
-    a = structured_campaign_recall(hero, location=MARKET)
-    b = structured_campaign_recall(copy.deepcopy(hero), location=MARKET)
-    assert a == b
+    recall = structured_campaign_recall(hero, location=MARKET, npc_id="nib")
+    fact_ids = {row["fact_id"] for row in recall}
+    assert "bargain:nib:ledger_potion_discount" in fact_ids
+    duplicate = structured_campaign_recall(copy.deepcopy(hero), location=MARKET, npc_id="nib")
+    assert recall == duplicate
 
 
 def test_journal_archive_unchanged():
@@ -250,3 +252,51 @@ def test_dm2b_mara_talk_unchanged_without_extra_memory():
     hero.quest_flags["bandit_shrine_evidence"] = True
     second, _ = game.resolve_action(hero, "talk to Mara", None)
     assert any("bandit" in e.casefold() for e in second.events)
+
+
+REFUSE_FACT = "moral:bandit_camp:refused_wounded_bandit"
+MERCY_FACT = "moral:bandit_camp:helped_wounded_bandit"
+
+
+def test_bandit_moral_recall_paired_positive_and_negative_by_npc():
+    """Mercy reaches Caldus; bare refuse does not — IOU hush reopens Caldus recall."""
+    game = GameEngine()
+    helped = game.create_character(1, "Mercy", "human", "fighter")
+    helped.location = MARKET
+    helped.quest_flags["mc_helped_bandit"] = True
+    record_fact_for_quest_flag(helped, "mc_helped_bandit")
+    assert any(
+        r["fact_id"] == MERCY_FACT for r in recall_campaign_facts(helped, npc_id="caldus")
+    )
+    assert not any(
+        r["fact_id"] == REFUSE_FACT for r in recall_campaign_facts(helped, npc_id="caldus")
+    )
+
+    refused = game.create_character(2, "Hard", "human", "fighter")
+    refused.location = MARKET
+    refused.quest_flags["mc_refused_bandit"] = True
+    record_fact_for_quest_flag(refused, "mc_refused_bandit")
+    assert any(
+        r["fact_id"] == REFUSE_FACT for r in recall_campaign_facts(refused, npc_id="mara")
+    )
+    assert any(
+        r["fact_id"] == REFUSE_FACT for r in recall_campaign_facts(refused, npc_id="nib")
+    )
+    assert not any(
+        r["fact_id"] == REFUSE_FACT for r in recall_campaign_facts(refused, npc_id="caldus")
+    )
+    assert not any(
+        r["fact_id"] == MERCY_FACT for r in recall_campaign_facts(refused, npc_id="mara")
+    )
+    refused.location = SHRINE
+    assert not any(
+        r["fact_id"] == REFUSE_FACT
+        for r in recall_campaign_facts(refused, location=SHRINE, npc_id="caldus")
+    )
+
+    refused.quest_flags["mc_bandit_refuse_iou_collected"] = True
+    record_fact_for_quest_flag(refused, "mc_bandit_refuse_iou_collected")
+    assert any(
+        r["fact_id"] == "bargain:nib:refuse_iou_hush"
+        for r in recall_campaign_facts(refused, location=SHRINE, npc_id="caldus")
+    )

@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-09 — sole coding lead = Complete Player Experience / Chapter One on the existing map; WebView/Railway = invite/release gate (not coding lead); [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
+**Last aligned:** 2026-12-09 — sole product bible = [`design/GDD.md`](../design/GDD.md) (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC); tip honesty in STATE; WebView/Railway = invite/release gate; [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
 
 ---
 
@@ -32,7 +32,7 @@
 
 Alpha Stage A–C Mini App slices are **DONE** on `main`. They are not the next **coding** lead. Friends-play blind spots stay human-gated.
 
-**Stale pointers:** sprint `SPRINT_*` bodies may cite old HEAD/CI (e.g. `b3ba284` RED) — prefer STATE + REPO_STATUS + this map; do not mass-delete sprint history.
+**Stale pointers:** sprint bodies under `docs/archive/sprints/SPRINT_*` may cite old HEAD/CI (e.g. `b3ba284` RED) — prefer STATE + REPO_STATUS + this map; do not mass-delete sprint history.
 
 ---
 
@@ -50,8 +50,9 @@ Hard living set for agents (always):
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
 | [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) | Prioritized player-value backlog |
 | [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) | Canonical HEAD / CI / milestone snapshot |
-| [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) | Invite + WebView checklist |
-| [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) | Device QA table |
+| [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) | Unified physical Telegram / invite QA SSOT |
+| [`CLOSED_ALPHA_PLAYTEST_NOTES.md`](CLOSED_ALPHA_PLAYTEST_NOTES.md) | Invite + WebView checklist (W1–W11 detail) |
+| [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) | Device QA result table |
 | [`PRODUCT_FUN_THESIS.md`](PRODUCT_FUN_THESIS.md) | Fun/retention thesis + RC feel checklist |
 | [`FRIENDS_PLAYTEST_GUIDE.md`](FRIENDS_PLAYTEST_GUIDE.md) | CS+EN friends invite handout |
 | [`HISTORY_INDEX.md`](HISTORY_INDEX.md) | Chronology spine (not a backlog) |
@@ -61,6 +62,7 @@ Also living (update when touching that area):
 
 | Doc | Role |
 |-----|------|
+| [`GAME_DESIGN_RECOMMENDATION.md`](GAME_DESIGN_RECOMMENDATION.md) | Architektura pro frontu **17–30** (snapshot DTO, intent pipeline, scene-first shell) — Rada / owner |
 | [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) | Full nightly operating prompt |
 | [`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) | Cloud/CI/Railway safety |
 | [`ALPHA_1_DEVELOPMENT_LEDGER.md`](ALPHA_1_DEVELOPMENT_LEDGER.md) | Concise Alpha/RC handoff ledger |
@@ -102,20 +104,32 @@ Agents **must open and look at** the image files — not only paths in markdown 
 | [`OPEN_INTENT_GAMEPLAY_ROADMAP.md`](OPEN_INTENT_GAMEPLAY_ROADMAP.md) | **Architecture contract still valid**; room-expansion phases **FROZEN** |
 | [`MASTER_PLAN_STATUS.md`](MASTER_PLAN_STATUS.md) | Historical master-plan + thin pointer — SHAs often stale |
 | [`PRODUCT_REALITY_CHECK.md`](PRODUCT_REALITY_CHECK.md) | Nov 2025 audit — historical; screenshots folder still a **living visual gate** |
-| `docs/SPRINT_*` | Sprint archives — **HISTORICAL**; use [`HISTORY_INDEX.md`](HISTORY_INDEX.md) then open one file if needed |
+| `docs/archive/sprints/SPRINT_*` | Sprint archives — **HISTORICAL**; use [`HISTORY_INDEX.md`](HISTORY_INDEX.md) then open one file if needed |
+| `docs/archive/qa/PHYSICAL_TELEGRAM_QA_*`, `TELEGRAM_MOBILE_QA_V1` | Superseded by [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) |
 | `docs/*_ACCEPTANCE*.md`, old combat/AE audits | Historical unless REPO_STATUS marks open |
 | `docs/CLOSED_BETA_*`, Sprint 37/38 release packs | Prefer `CLOSED_ALPHA_PLAYTEST_NOTES.md` for current RC |
 | `design/miniapp-*.md`, older design briefs | Design archive unless REPO_STATUS says otherwise |
+| [`../design/direction.md`](../design/direction.md) | **Historical / deferred light parchment theme** — conflicts with shipped Fantasy Play dark chrome. Do not drive Mini App work. Owner decision pending (GDD proposal: keep Fantasy live). |
+| Nightly “push and stop until CI” / Phase-2-after-playtest wording in old prompts | **Obsolete workflow** — AGENTS + STATE win: continuous slices; playtest parallel; Phase 2 already shipped |
 
 When editing a historical file, keep banner: **HISTORICAL — prefer STATE / REPO_STATUS / DOC_TRUTH_MAP / HISTORY_INDEX.**
 
-**Do not** mega-rewrite or delete sprint history. **Do not** invent a parallel “mega status” doc.
+**Do not** mega-rewrite or delete sprint history. **Do not** invent a parallel “mega status” or MASTER_PRODUCT_SPEC doc.
+
+### Live visual authority
+
+| Doc | Role |
+|-----|------|
+| [`../design/FANTASY_PLAY_VISUAL_SYSTEM.md`](../design/FANTASY_PLAY_VISUAL_SYSTEM.md) | **Live** Mini App fantasy chrome (dark stone/metal/gold + Scene Context parchment) |
+| [`../design/visual-reference/play-screen-fantasy-target.jpg`](../design/visual-reference/play-screen-fantasy-target.jpg) | Fantasy composition target (must open image files) |
+| [`../design/direction.md`](../design/direction.md) | Deferred / historical light theme — not the coding lead |
 
 ---
 
 ## Remaining doc debt (honest, non-blocking)
 
-- Many `SPRINT_*` bodies still claim old HEAD/CI (banner + HISTORY_INDEX is enough).
+- Many `archive/sprints/SPRINT_*` bodies still claim old HEAD/CI (banner + HISTORY_INDEX is enough).
 - `CHANGELOG.md` “Unreleased” can lag tip; STATE is authoritative for nightly tip.
 - Deep README spell-effect prose may drift from casting contracts — fix when touching casting UX.
 - Czech product UI uses diacritics (reconciled vs old D19 ASCII claim); technical ids/keys may stay English.
+- Owner must confirm visual: Fantasy live vs resurrecting `direction.md` parchment-light.

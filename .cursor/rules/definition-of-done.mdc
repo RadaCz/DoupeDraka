@@ -1,0 +1,14 @@
+---
+description: Written completion criteria before work; verify before marking done
+alwaysApply: true
+---
+
+# Definition of done (mandatory)
+
+State explicit, verifiable completion criteria before starting. Do not mark done or take the next queue item until verified. If none given, ask or propose criteria first.
+
+Canonical: `AGENTS.md` § Operating contract #13. Machine registry: `docs/queue-dod-contracts.json` (items **17–30** only). Human mirror: `docs/NIGHTLY_DEVELOPMENT_STATE.md` § **Definition of Done — items 17–30**.
+
+**Hard gate:** **HALT** marking done or advancing queue until Done when criteria verified (`verification-before-claim`).
+
+**Hard gate (commit):** Staged **product-path** files (`frontend/src/`, `app/`, `localization/`, `tests/`, `frontend/e2e/`) that match a queue item **17–30** `touch_paths` pattern → `python tools/agent_gates.py clean-commit` runs **`queue-dod-require`** (requires master **16** DONE in [`docs/quality-gate-16-spine.json`](../docs/quality-gate-16-spine.json), then `.agent/dod-commit-stamp.json` from `dod-stamp --items …`). Structural CI items **11–16** are **not** gated. Contract-only commits (meta paths only) are exempt.

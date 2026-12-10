@@ -16,6 +16,172 @@ export const CHAPTER_ONE_LAYOUT: Record<string, { x: number; y: number }> = {
   [BELL_WARDEN_PIT]: { x: 38, y: 92 },
 };
 
+/**
+ * Mirrors `app.engine.locations.LOCATIONS` undirected edges (incl. shrine↔vault after unlock).
+ * Keep in sync with backend `tests/test_locations.py` / `test_shrine_vault_descent.py`.
+ */
+export const CHAPTER_ONE_CONNECTIONS: Record<string, readonly string[]> = {
+  'The Whispering Cellar': ['The Sunken Corridor'],
+  'The Sunken Corridor': [
+    'The Shrine of the Forgotten',
+    'The Whispering Cellar',
+    'The Vault of Echoes',
+    'The Underground River',
+  ],
+  'The Shrine of the Forgotten': ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
+  'The Goblin Market': ['The Shrine of the Forgotten', 'The Bandit Camp'],
+  'The Vault of Echoes': [
+    'The Sunken Corridor',
+    BELL_WARDEN_PIT,
+    'The Forgotten Crypt',
+    'The Shrine of the Forgotten',
+  ],
+  [BELL_WARDEN_PIT]: ['The Vault of Echoes'],
+  'The Forgotten Crypt': ['The Vault of Echoes', 'The Underground River'],
+  'The Bandit Camp': ['The Goblin Market'],
+  'The Underground River': ['The Sunken Corridor', 'The Forgotten Crypt'],
+};
+
+function shortPlace(place: string): string {
+  return place.startsWith('The ') ? place.slice(4) : place;
+}
+
+/** Next legal travel stop on the shortest open route — mirrors backend `_first_hop_toward`. */
+export function firstHopToward(
+  start: string,
+  goal: string,
+  quests: Record<string, boolean>,
+): string | null {
+  if (!start || !goal || start === goal) return null;
+  if (!CHAPTER_ONE_CONNECTIONS[start] || !CHAPTER_ONE_CONNECTIONS[goal]) return null;
+
+  const visible = (place: string) =>
+    (CHAPTER_ONE_CONNECTIONS[place] ?? []).filter(route => travelAllowedDestination(route, quests));
+
+  const queue: string[] = [start];
+  const parent = new Map<string, string | null>([[start, null]]);
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    for (const nxt of visible(current)) {
+      if (parent.has(nxt)) continue;
+      parent.set(nxt, current);
+      if (nxt === goal) {
+        let cursor = nxt;
+        while (parent.get(cursor) !== start) {
+          const prev = parent.get(cursor);
+          if (prev == null) return cursor;
+          cursor = prev;
+        }
+        return cursor;
+      }
+      queue.push(nxt);
+    }
+  }
+  return null;
+}
+
+export type LevelGateXpQuestTarget = {
+  location: string;
+  hint: string;
+  goal: string;
+};
+
+/**
+ * Under-L3 Quests/Map target: same first hop Play XP chips use (crypt → bandit → vault fights).
+ */
+export function levelGateXpQuestTarget(
+  currentLocation: string | undefined,
+  flags: Record<string, boolean>,
+  opts?: { preferVaultDescent?: boolean },
+): LevelGateXpQuestTarget {
+  const loc = currentLocation || 'The Vault of Echoes';
+  const vault = 'The Vault of Echoes';
+  const crypt = 'The Forgotten Crypt';
+  const camp = 'The Bandit Camp';
+
+  if (opts?.preferVaultDescent && !flags.vault_first_descent_story_awarded) {
+    if (loc === vault) {
+      return {
+        location: vault,
+        goal: vault,
+        hint:
+          'Survive the vault first descent and gather experience here — reach level 3 before the Bell Warden.',
+      };
+    }
+    const hop = firstHopToward(loc, vault, flags) ?? vault;
+    if (hop === vault) {
+      return {
+        location: hop,
+        goal: vault,
+        hint:
+          'Descend into the Vault of Echoes for the first descent and experience — reach level 3 before the Bell Warden.',
+      };
+    }
+    return {
+      location: hop,
+      goal: vault,
+      hint: `Travel to the ${shortPlace(hop)} toward the Vault of Echoes — gather experience, then the Pit at level 3.`,
+    };
+  }
+
+  if (!flags.crypt_relic_claimed) {
+    if (loc === crypt) {
+      return {
+        location: crypt,
+        goal: crypt,
+        hint:
+          'Claim the crypt relic here for experience — or press the Bandit Camp / vault fights — then the Pit at level 3.',
+      };
+    }
+    const hop = firstHopToward(loc, crypt, flags) ?? crypt;
+    if (hop === crypt) {
+      return {
+        location: hop,
+        goal: crypt,
+        hint:
+          'Claim the crypt relic in the Forgotten Crypt — or press the Bandit Camp / vault fights — then the Pit at level 3.',
+      };
+    }
+    return {
+      location: hop,
+      goal: crypt,
+      hint: `Travel to the ${shortPlace(hop)} toward the crypt relic — grow to level 3 before the Bell Warden.`,
+    };
+  }
+
+  if (!flags.bandit_shrine_evidence) {
+    if (loc === camp) {
+      return {
+        location: camp,
+        goal: camp,
+        hint:
+          'Clear the Bandit Camp for experience and evidence — or press vault fights — then the Pit at level 3.',
+      };
+    }
+    const hop = firstHopToward(loc, camp, flags) ?? camp;
+    if (hop === camp) {
+      return {
+        location: hop,
+        goal: camp,
+        hint:
+          'Press the Bandit Camp for experience and evidence — or vault fights — then the Pit at level 3.',
+      };
+    }
+    return {
+      location: hop,
+      goal: camp,
+      hint: `Travel to the ${shortPlace(hop)} toward the Bandit Camp — grow to level 3 before the Bell Warden.`,
+    };
+  }
+
+  return {
+    location: loc === vault ? vault : (firstHopToward(loc, vault, flags) ?? vault),
+    goal: vault,
+    hint:
+      'Press vault fights for experience — you already hold the crypt relic and bandit evidence — then the Pit at level 3.',
+  };
+}
+
 export function pitBlockedByLevel(level: number, quests: Record<string, boolean>): boolean {
   if (quests.chapter_one_complete) return false;
   return Boolean(quests.vault_unlocked) && level < BELL_WARDEN_MIN_LEVEL;

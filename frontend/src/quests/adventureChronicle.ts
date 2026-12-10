@@ -11,6 +11,7 @@ export type ChronicleCard = {
 };
 
 const SHRINE_LEDGER = 'shrine goods ledger';
+const SHRINE_BELL = 'shrine bell';
 const ECHO_SHARD = 'echo shard';
 
 const STATUS_LABEL: Record<ChronicleCardStatus, string> = {
@@ -104,6 +105,40 @@ function banditEvidenceLead(character: Character, flags: Record<string, boolean>
   };
 }
 
+function shrineBellReturnLead(character: Character, flags: Record<string, boolean>): ChronicleCard | null {
+  if (flags.bell_quest_complete) {
+    return {
+      id: 'lead.shrine_bell_return',
+      titleKey: 'The shrine bell',
+      bodyKey: 'You returned the bell to Caldus; the shrine falls quiet again.',
+      status: 'complete',
+      statusLabelKey: STATUS_LABEL.complete,
+    };
+  }
+  const holding = hasInventoryItem(character, SHRINE_BELL);
+  if (!(flags.bell_acquired || flags.bell_found) && !holding) return null;
+  if (!holding && (flags.bell_acquired || flags.bell_found)) {
+    // Flag set but item missing — still point at the shrine return beat.
+    return {
+      id: 'lead.shrine_bell_return',
+      titleKey: 'The shrine bell',
+      bodyKey:
+        'You secured the shrine bell from Nib at the Goblin Market. Return it to Caldus at the Shrine of the Forgotten.',
+      status: 'actionable',
+      statusLabelKey: STATUS_LABEL.actionable,
+    };
+  }
+  if (!holding) return null;
+  return {
+    id: 'lead.shrine_bell_return',
+    titleKey: 'The shrine bell',
+    bodyKey:
+      'You recovered the shrine bell. Return it to Caldus at the Shrine of the Forgotten before the Vault grows louder.',
+    status: 'actionable',
+    statusLabelKey: STATUS_LABEL.actionable,
+  };
+}
+
 function cryptRelicLead(flags: Record<string, boolean>): ChronicleCard | null {
   if (flags.crypt_relic_claimed) {
     return {
@@ -158,6 +193,7 @@ function vaultPrisonerLead(flags: Record<string, boolean>): ChronicleCard | null
 export function optionalLeads(character: Character): ChronicleCard[] {
   const flags = character.quest_flags ?? {};
   const cards = [
+    shrineBellReturnLead(character, flags),
     banditEvidenceLead(character, flags),
     cryptRelicLead(flags),
     vaultPrisonerLead(flags),
@@ -277,6 +313,18 @@ export function bellWardenPreparations(character: Character): ChronicleCard[] {
 export function inventoryAdventureCallout(character: Character, itemLabel: string): string | null {
   const flags = character.quest_flags ?? {};
   const key = itemLabel.toLowerCase();
+
+  if (key === SHRINE_BELL) {
+    if (flags.bell_quest_complete) {
+      return 'The shrine bell is home with Caldus — the Vault of Echoes is the path that remains.';
+    }
+    if (flags.bell_acquired || flags.bell_found) {
+      return (
+        'You recovered the shrine bell. Return it to Caldus at the Shrine of the Forgotten before the Vault grows louder.'
+      );
+    }
+    return 'A stolen shrine bell. Caldus at the Shrine of the Forgotten will reward its return.';
+  }
 
   if (key === SHRINE_LEDGER) {
     if (!flags.bandit_shrine_evidence) return null;

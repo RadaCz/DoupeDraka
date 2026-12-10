@@ -118,6 +118,88 @@ const cs: Record<string, string> = {
     'Klepni na čip nebo napiš akci — čeština nebo angličtina. Pravidla rozhodnou výsledek.',
   'Use a chip below or describe your action in Czech or English.':
     'Použij čip níže nebo popiš akci česky nebo anglicky.',
+  'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.':
+    'Jako Bojovník páč zaseknuté panely a hrozby řeš ocelí — tady rozhoduje Síla a čepel.',
+  'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.':
+    'Jako Zloděj zkus plížení, pečlivé prohlídky a zlodějské nástroje — Obratnost otevře, co by Síla zlomila.',
+  'As a Cleric, Guidance and sacred insight steady hard checks — Wisdom and your faith shape this cellar.':
+    'Jako Kněz vedení a posvátný vhled stabilizují těžké kontroly — tady tvaruje sklep Moudrost a víra.',
+  'As a Wizard, Mage Hand and cantrips reach what hands cannot — Intelligence and prepared spells matter here.':
+    'Jako Čaroděj Magická ruka a cantripy dosáhnou, kam ruce nestačí — tady rozhoduje Inteligence a připravená kouzla.',
+  'Return to the Shrine of the Forgotten and report the Bell Warden\'s fall — the chapter coda waits there.':
+    'Vrať se do Svatyně Zapomenutých a ohlas pád Zvonového strážce — coda kapitoly tam čeká.',
+  'Return to the shrine to tell Caldus the Warden fell':
+    'Vrať se do svatyně a řekni Caldusovi, že Strážce padl',
+  'Reach level 3 before the Bell Warden':
+    'Dosáhni 3. úrovně před Zvonovým strážcem',
+  'Claim the crypt relic, clear the Bandit Camp, or press vault fights for experience — then enter the Pit at level 3.':
+    'Získej kryptovou relikvii, vyčisti Tábor banditů nebo tlač boje ve Vaultu — pak vstup do Jámy na 3. úrovni.',
+  'Survive the vault first descent and gather experience here — reach level 3 before the Bell Warden.':
+    'Přežij první sestup do Vaultu a sbírej zkušenosti tady — dosáhni 3. úrovně před Zvonovým strážcem.',
+  'Descend into the Vault of Echoes for the first descent and experience — reach level 3 before the Bell Warden.':
+    'Sestup do Komnaty ozvěn pro první sestup a zkušenosti — dosáhni 3. úrovně před Zvonovým strážcem.',
+  'Travel to the Vault of Echoes toward the crypt relic — grow to level 3 before the Bell Warden.':
+    'Cestuj do Komnaty ozvěn za kryptovou relikvií — zesíl na 3. úroveň před Zvonovým strážcem.',
+  'Travel to the Goblin Market toward the Bandit Camp — grow to level 3 before the Bell Warden.':
+    'Cestuj na Gobliní trh směrem k Táboru banditů — zesíl na 3. úroveň před Zvonovým strážcem.',
+  'Claim the crypt relic in the Forgotten Crypt — or press the Bandit Camp / vault fights — then the Pit at level 3.':
+    'Získej kryptovou relikvii v Zapomenuté kryptě — nebo tlač Tábor banditů / boje ve Vaultu — pak Jáma na 3. úrovni.',
+  'Claim the crypt relic here for experience — or press the Bandit Camp / vault fights — then the Pit at level 3.':
+    'Získej kryptovou relikvii tady pro zkušenosti — nebo tlač Tábor banditů / boje ve Vaultu — pak Jáma na 3. úrovni.',
+  'Press the Bandit Camp for experience and evidence — or vault fights — then the Pit at level 3.':
+    'Prozkoumej Tábor banditů pro zkušenosti a důkazy — nebo boje ve Vaultu — pak Jáma na 3. úrovni.',
+  'Clear the Bandit Camp for experience and evidence — or press vault fights — then the Pit at level 3.':
+    'Vyčisti Tábor banditů pro zkušenosti a důkazy — nebo tlač boje ve Vaultu — pak Jáma na 3. úrovni.',
+  'Press vault fights for experience — you already hold the crypt relic and bandit evidence — then the Pit at level 3.':
+    'Tlač boje ve Vaultu pro zkušenosti — relikvii i banditské důkazy už máš — pak Jáma na 3. úrovni.',
+  'Travel to the Sunken Corridor toward the Vault of Echoes — gather experience, then the Pit at level 3.':
+    'Cestuj do Potopené chodby směrem ke Komnatě ozvěn — sbírej zkušenosti, pak Jáma na 3. úrovni.',
+  'Travel to the Shrine of the Forgotten toward the Bandit Camp — grow to level 3 before the Bell Warden.':
+    'Cestuj do Svatyně Zapomenutých směrem k Táboru banditů — zesíl na 3. úroveň před Zvonovým strážcem.',
+  'Travel to the Shrine of the Forgotten toward the crypt relic — grow to level 3 before the Bell Warden.':
+    'Cestuj do Svatyně Zapomenutých za kryptovou relikvií — zesíl na 3. úroveň před Zvonovým strážcem.',
+  'Seek the crypt relic to grow stronger':
+    'Hledej kryptovou relikvii, abys zesílil',
+  'Seek the crypt relic via Vault of Echoes':
+    'Hledej kryptovou relikvii přes Komnatu ozvěn',
+  'Seek the crypt relic via Shrine of the Forgotten':
+    'Hledej kryptovou relikvii přes Svatyni Zapomenutých',
+  'Press the Bandit Camp for experience and evidence':
+    'Prozkoumej Tábor banditů pro zkušenosti a důkazy',
+  'Press the Bandit Camp via Goblin Market':
+    'Prozkoumej Tábor banditů přes Gobliní trh',
+  'Press the Bandit Camp via Shrine of the Forgotten':
+    'Prozkoumej Tábor banditů přes Svatyni Zapomenutých',
+  'Scout the Pit rim (fight at level 3)':
+    'Prozkoumej okraj Jámy (souboj od 3. úrovně)',
+  'The Bell Warden\'s Pit lies below, but you need more experience (level 3) before that fight — crypt relic, bandit camp, or vault fights still harden you.':
+    'Jáma Zvonového strážce leží níž, ale před soubojem potřebuješ víc zkušeností (3. úroveň) — kryptová relikvie, tábor banditů nebo boje ve Vaultu tě ještě zocelí.',
+  'The Warden stirs, but you are not ready to face it (need level 3). Study the rim or leave for the crypt relic, bandit camp, or vault fights.':
+    'Strážce se hýbe, ale nejsi připravený ho čelit (potřeba 3. úroveň). Prostuduj okraj nebo odejdi za kryptovou relikvií, táborem banditů či boji ve Vaultu.',
+  'Stone panel': 'Kamenná deska',
+  'Offering bowl': 'Obětní mísa',
+  "Nib's stall": 'Nibův stánek',
+  'Loose fence board behind the stall': 'Uvolněná prkna za stánkem',
+  'Bounty notice': 'Oznámení o odměně',
+  'Wounded bandit runner': 'Zraněný banditský běžec',
+  "Captain's abandoned stash": 'Opuštěná kapitanova skrýš',
+  'Wet tracks through the flooded corridor': 'Mokré stopy zatopenou chodbou',
+  'Broken ferry chain': 'Přetržený přívozní řetěz',
+  scratched: 'se škrábanci',
+  full: 'plná',
+  empty: 'prázdná',
+  respected: 'uctěná',
+  studied: 'prozkoumaná',
+  closed: 'zavřený',
+  loose: 'uvolněná',
+  pinned: 'přibitá',
+  wounded: 'zraněný',
+  hidden: 'skrytá',
+  looted: 'vypleněná',
+  logged: 'zaznamenané',
+  ominous: 'zlověstné',
+  smeared: 'rozmazaná',
+  ruined: 'zničená',
   'LAST STORY BEAT': 'POSLEDNÍ PŘÍBĚH',
   'Quest log': 'Deník úkolů',
   'All beats': 'Vše',
@@ -310,7 +392,6 @@ const cs: Record<string, string> = {
   'Buy healing potion': 'Koupit lečivý lektvar',
   'Sell healing potion': 'Prodat lečivý lektvar',
   'Buy & sell': 'Koupit a prodat',
-  "Nib's stall": 'Nibův stánek',
   'Market trade': 'Obchod na trhu',
   'Trade healing potions with Nib at the Goblin Market.':
     'Obchoduj s lečivými lektvary u Niba na Gobliním trhu.',
@@ -623,14 +704,16 @@ const cs: Record<string, string> = {
   'Show scene': 'Zobrazit scénu',
   'Hide scene': 'Skrýt scénu',
   Inspect: 'Prozkoumat',
+  Free: 'Osvobodit',
+  Help: 'Pomoci',
+  Search: 'Prohledat',
+  Study: 'Prostudovat',
   Caretaker: 'Správce',
   Trader: 'Obchodník',
   Scavenger: 'Sběrač',
-  'Stone panel': 'Kamenná deska',
   'Wet footprints': 'Mokré stopy',
   Cookfire: 'Ohniště',
   'Hanging bells': 'Visící zvony',
-  'Broken ferry chain': 'Přetržený přívozní řetěz',
   'Chained prisoner': 'Spoutaný zajatec',
   'Cracked sarcophagus': 'Prasklý sarkofág',
   'Bell Warden': 'Strážce zvonů',
@@ -640,6 +723,7 @@ const cs: Record<string, string> = {
   broken: 'přetržený',
   chained: 'spoutaný',
   claimed: 'vyzvednutý',
+  warded: 'ochráněný',
   hostile: 'nepřátelský',
   fresh: 'čerstvé',
   lit: 'hořící',
@@ -679,6 +763,22 @@ const cs: Record<string, string> = {
     'Zřícené márnice a popraskané lebky drží ticho. Křivda pohřebního rituálu působí uzavřeně — teď odpovídá jen prach.',
   'Collapsed biers lean toward the vault route. Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
     'Zřícené márnice se naklánějí k cestě do komnaty. Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
+  'Collapsed biers frame an empty niche. The echo shard already rides in your pack — only dust answers from the cracked sarcophagus.':
+    'Zřícené márnice rámují prázdný výklenek. Úlomek ozvěny už máš v batohu — z popraskaného sarkofágu odpovídá jen prach.',
+  'The cracked sarcophagus stands open on a humming niche. An echo shard glows behind brittle wards — study them before you take it.':
+    'Popraskaný sarkofág stojí otevřený nad hučícím výklenkem. Úlomek ozvěny září za křehkými ochranami — nejdřív je prostuduj, než ho vezmeš.',
+  'The cracked sarcophagus stands open on a humming niche. Wards already lashed once — a shadow rose here, and the echo shard still waits behind brittle magic.':
+    'Popraskaný sarkofág stojí otevřený nad hučícím výklenkem. Ochrany už jednou šlehly — tady vstal stín a úlomek ozvěny stále čeká za křehkou magií.',
+  'The cracked sarcophagus niche is empty — the echo shard is already in your pack.':
+    'Výklenek popraskaného sarkofágu je prázdný — úlomek ozvěny už máš v batohu.',
+  'An echo shard glows behind brittle wards in the open sarcophagus — study them before taking it.':
+    'Úlomek ozvěny září za křehkými ochranami v otevřeném sarkofágu — nejdřív je prostuduj, než ho vezmeš.',
+  'Wards on the open niche already lashed once and raised a shadow — the echo shard still waits.':
+    'Ochrany na otevřeném výklenku už jednou šlehly a vyvolaly stín — úlomek ozvěny stále čeká.',
+  ' The open sarcophagus still hums with wards — study the echo shard carefully before claiming it.':
+    ' Otevřený sarkofág stále hučí ochranami — pečlivě prostuduj úlomek ozvěny, než si ho vezmeš.',
+  " The open niche is still warded — study the relic again after the shadow's lash, or press on toward the vault.":
+    ' Otevřený výklenek je stále chráněný — po šlehu stínu znovu prostuduj relikvii, nebo pokračuj k trezoru.',
   'Black water still tugs at your boots, but the current no longer pulls toward an unanswered shrine theft.':
     'Černá voda ti stále tahá za boty, ale proud už netáhne k nezodpovězené krádeži zvonu.',
   'The underground current slides past mossy stone — the shrine bell\'s trail has already left this waterway behind.':
@@ -875,6 +975,21 @@ const cs: Record<string, string> = {
   'Recover your strength': 'Naber sily',
   'Study the fresh tracks': 'Prozkoumat čerstvé stopy',
   'Study the wet footprints': 'Prozkoumat mokré stopy',
+  'Study the brass token in the silt': 'Prozkoumat mosazný žeton v bahně',
+  'Ask Mara about the brass token': 'Zeptat se Mary na mosazný žeton',
+  'Follow the broken-moon mark toward the Market': 'Sledovat pečeť zlomeného měsíce k Tržišti',
+  'Confront Nib with the broken-moon token': 'Konfrontovat Niba žetonem zlomeného měsíce',
+  'Study the toll carving on the wall': 'Prozkoumat rytinu mýta na stěně',
+  "Ask Caldus about the Warden's tolls": 'Zeptat se Calda na mýto Strážce',
+  'Ask Caldus about the vault shrine tag': 'Zeptat se Calda na štítek z Komnaty',
+  'Follow the vault tag charge to Nib': 'Sledovat štítek z Komnaty k Nibovi',
+  'Return to the Vault for unfinished prep': 'Vrátit se do Komnaty kvůli nedokončené přípravě',
+  'Catch your breath with Second Wind': 'Chyť druhý dech (Second Wind)',
+  'Heal yourself with Cure Wounds': 'Vyléč se kouzlem Léčení ran',
+  'Brace with Mage Armor': 'Zpevni se Mágovou zbrojí',
+  'Bind your wounds (short rest)': 'Ošetři rány (krátký odpočinek)',
+  'Study the claw marks on the lid': 'Prozkoumat škrábance na víku',
+  'Cracked sarcophagus with claw-scarred lid': 'Popraskaný sarkofág s víkem poškrábaným zevnitř',
   'Study the wet tracks': 'Prozkoumat mokré stopy',
   'Survey the camp': 'Prozkoumat tábor',
   'Study the hanging bells': 'Prostudovat visící zvony',
@@ -909,6 +1024,21 @@ const cs: Record<string, string> = {
   'Inspect the stone panel': 'Prohlednout kamennou desku',
   'Force the stone panel': 'Vynutit otevření kamenné desky',
   'Work the panel mechanism': 'Uvolnit mechanismus desky',
+  'Open the panel with Mage Hand': 'Otevřít desku Kouzelnou rukou',
+  'Open the panel with Guidance': 'Otevřít desku Vedením',
+  "Pick the panel with thieves' tools": 'Vypáčit desku zlodějským nářadím',
+  'Secure the ferry chain with Guidance': 'Zajistit přívozní řetěz Vedením',
+  'Balance the ferry chain with Guidance': 'Přejít přívozní řetěz Vedením',
+  'Reveal the stalker with Light': 'Odhalit pronásledovatele Světlem',
+  "Force the prisoner's chains": 'Vynutit vězňovy řetězy',
+  'Broken chains hang where you wrenched the captive free — the vault still rings from that noise.':
+    'Zlomené řetězy visí tam, kde jsi vězně vytrhl silou — trezor z toho hluku ještě zní.',
+  "That noisy free left the Bell Warden's round-one reaction intact — press the pit carefully.":
+    'To hlučné osvobození nechalo Strážci zvonů reakci v prvním kole — do jámy jdi opatrně.',
+  "When you mention wrenching the chained scribe free, he nods — mercy still, but he warns the vault heard that yank, so the Warden keeps its first-strike reaction.":
+    'Když zmíníš, že jsi písaře z řetězů vyrval silou, kývne — milosrdenství ano, ale varuje, že trezor ten tah slyšel, takže Strážce si nechá reakci na první úder.',
+  "You wrenched the scribe free — they fled, but the vault noise means the Bell Warden still has its reaction in round one.":
+    'Písaře jsi vyrval silou — uprchl, ale hluk trezoru znamená, že Strážce zvonů si v prvním kole reakci nechá.',
   'Use the tracks to open the panel': 'Použít stopy k otevření desky',
   'Take the hidden passage to the corridor': 'Vejít skrytým průchodem do chodby',
   'Search for more clues': 'Hledat další stopy',
@@ -919,7 +1049,7 @@ const cs: Record<string, string> = {
   'Talk to Caldus': 'Promluvit s Caldusem',
   'Talk to Caldus about the shrine bell': 'Promluvit s Caldusem o chrámovém zvonu',
   'Talk to Caldus about the bell': 'Promluvit s Caldusem o zvonu',
-  'Show the bandit ledger to Caldus': 'Předložit Caldusovi banditský ledger',
+  'Show the bandit ledger to Caldus': 'Předložit Caldusovi banditský doklad',
   'Confront Nib with the bandit ledger': 'Konfrontovat Niba s banditským ledgerem',
   'Take the ledger to Caldus at the Shrine': 'Vznést doklad Caldusovi do svatyně',
   'Demand 5 gp compensation': 'Požadovat odškodné 5 zl',
@@ -936,6 +1066,71 @@ const cs: Record<string, string> = {
   'Ask Nib about the shrine bell': 'Zeptat se Niba na chrámový zvon',
   'Face the Bell Warden': 'Postav se Strážci zvonu',
   'Read the bounty notice': 'Přečíst odměnu',
+  'Follow the bounty lead to the Goblin Market': 'Sledovat stopu odměny na Gobliní trh',
+  'Confront Nib with the camp bounty': 'Konfrontovat Niba táborovou odměnou',
+  'Confront Nib with the green hand brand': 'Konfrontovat Niba značkou zelené ruky',
+  'Follow the green hand brand to Nib': 'Sledovat značku zelené ruky k Nibovi',
+  'Take the brass rumor to Caldus for sanction':
+    'Vznést mosazné klepy k Caldusovi o požehnání',
+  'Ask Caldus to sanction the market brass rumor':
+    'Požádat Calduse o požehnání tržních mosazných klepů',
+  'Unsanctioned stall gossip heats Nib\'s potions — Caldus\'s trust cools the heat.':
+    'Neschválené klepy u stánku zdražují Nibovy lektvary — Caldusova důvěra ten příplatek zchladí.',
+  'Accept the bell recovery — Nib\'s unsanctioned gossip heat cools with Caldus\'s trust.':
+    'Přijmi záchranu zvonu — Nibův příplatek za neschválené klepy s Caldusovou důvěrou zmizí.',
+  'Ask Mara about the wet footprints': 'Zeptat se Mary na mokré stopy',
+  'Follow the wet tracks to the shrine': 'Sledovat mokré stopy ke svatyni',
+  'Mara answers the trail you logged — shrine doors ahead, waterway danger behind.':
+    'Mara odpoví na stopu, kterou jsi zaznamenal — dveře svatyně vpředu, nebezpečí vodní cesty vzadu.',
+  'The logged footprints climb under the shrine doors.':
+    'Zaznamenané stopy stoupají pod dveře svatyně.',
+  'Study the answering chain scrapes': 'Prostudovat odpovídající skřípání řetězů',
+  'Ask Mara about the answering chains': 'Zeptat se Mary na odpovídající řetězy',
+  'Return toward the answering vault chains': 'Vrátit se k odpovídajícím řetězům v trezoru',
+  'Answering chain scrapes from the Vault': 'Odpovídající skřípání řetězů z trezoru',
+  'Mara answers the scrapes you logged — Vault guilt and Nib abandon heat.':
+    'Mara odpoví na skřípání, které jsi zaznamenal — vina trezoru a Nibův příplatek za opuštění.',
+  'Chain scrapes pull you back toward the Vault before the Pit.':
+    'Skřípání řetězů tě táhne zpět k trezoru před jámou.',
+  'Log the abandoned prisoner\'s answering scrapes — Mara, Nib heat, and Vault return open.':
+    'Zaznamenej odpovídající skřípání opuštěného vězně — otevře Mary, Nibův příplatek a návrat do trezoru.',
+  'Inspect the rusted key ring': 'Prohlédnout zrezivělý svazek klíčů',
+  'Rusted key ring with a shrine tag': 'Zrezivělý svazek klíčů se svatynním štítkem',
+  'Take the shrine tag charge to Caldus': 'Vznést příkaz ze štítku k Caldusovi',
+  'Return the stolen bell with the shrine tag': 'Vrátit ukradený zvon se svatynním štítkem',
+  'Log the shrine tag — return what was stolen opens Caldus and bell-return OPTIONS.':
+    'Zaznamenej svatynní štítek — „vrať, co bylo ukradeno“ otevře Calduse a vrácení zvonu.',
+  'Ask Caldus about the vault tag — return what was stolen.':
+    'Zeptej se Calduse na štítek z trezoru — vrať, co bylo ukradeno.',
+  'The vault tag demands return — take the stolen brass to Caldus now.':
+    'Štítek z trezoru žádá návrat — odnes ukradenou mosaz Caldusovi teď.',
+  'Study the chalk scrapes on the rim': 'Prostudovat škrábance křídou na okraji',
+  'Study the answering chains': 'Prostudovat odpovídající řetězy',
+  'Return to the Vault for unread chalk': 'Vrátit se do trezoru pro nepřečtenou křídu',
+  'Chalk scrapes on the pit rim': 'Škrábance křídou na okraji jámy',
+  'Answering chains from the vault': 'Odpovídající řetězy z trezoru',
+  'Log the freed scribe\'s rim trail — last prep reminder before the Warden.':
+    'Zaznamenej stopu osvobozeného písaře na okraji — poslední příprava před Strážcem.',
+  'Log the abandoned prisoner\'s answering toll — guilt cost before the fight.':
+    'Zaznamenej odpovídající zvonění opuštěného vězně — cena viny před bojem.',
+  'Rim chalk reminds you — scribe notes in the Vault may still soften the Pit.':
+    'Křída na okraji připomíná — poznámky písaře v trezoru ještě mohou změkčit Jámu.',
+  'Take the Echo shard to the Vault bells': 'Odnést střep ozvěny ke zvonům trezoru',
+  'Spend the crypt shard on Vault bells for first-strike advantage vs the Warden.':
+    'Utrať střep z krypty na zvonech trezoru pro výhodu prvního úderu proti Strážci.',
+  "Pick the chains with thieves' tools": 'Vypáčit řetězy zlodějským nářadím',
+  'Free the prisoner with Mage Hand': 'Osvobodit vězně Kouzelnou rukou',
+  'Force the chains with Guidance': 'Vynutit řetězy Vedením',
+  "Sleight of Hand DC 12 with thieves' tools (Rogue Expertise helps) — quiet mercy; Warden loses round-one reaction.":
+    'Obratnost rukou ON 12 se zlodějským nářadím (Expertise pomáhá) — tiché milosrdenství; Strážce ztratí reakci v 1. kole.',
+  'Mage Hand grants advantage on Sleight of Hand DC 12 — quiet mercy; Warden loses round-one reaction.':
+    'Kouzelná ruka dává výhodu na Obratnost rukou ON 12 — tiché milosrdenství; Strážce ztratí reakci v 1. kole.',
+  'Guidance adds 1d4 to Athletics DC 13 — still noisy; Warden keeps round-one reaction.':
+    'Vedení přidá 1k4 k Atletice ON 13 — stále hlučné; Strážce si nechá reakci v 1. kole.',
+  'The singed bounty names Nib\'s market as the shrine-goods fence — confront him there.':
+    'Opálená odměna jmenuje Nibův trh jako překupnu chrámového zboží — konfrontuj ho tam.',
+  'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':
+    'Použij táborovou odměnu — Nib přizná překupní cestu chrámového zboží.',
   'Inspect the sarcophagus': 'Prozkoumat sarkofág',
   'Study the echo relic': 'Prostudovat ozvěnnou relikvii',
   'Use echo shard on the bells': 'Použít střep ozvěny na zvony',
@@ -955,6 +1150,16 @@ const cs: Record<string, string> = {
   'Refuse the wounded bandit': 'Odmítnout zraněného banditu',
   'Return to the Goblin Market with the ledger': 'Vrátit se s dokladem na Gobliní trh',
   'Return the shrine bell': 'Vraťit chrámový zvon',
+  'Return the shrine bell to Caldus': 'Vrátit chrámový zvon Caldusovi',
+  'The shrine bell is in your pack — return it to Caldus at the Shrine of the Forgotten.':
+    'Chrámový zvon máš v batohu — vrať ho Caldusovi do Svatyně zapomenutých.',
+  'You recovered the shrine bell. Return it to Caldus at the Shrine of the Forgotten before the Vault grows louder.':
+    'Získal jsi chrámový zvon. Vrať ho Caldusovi do Svatyně zapomenutých, než Komnata ozvěn zesílí.',
+  'You secured the shrine bell from Nib at the Goblin Market. Return it to Caldus at the Shrine of the Forgotten.':
+    'Získal jsi chrámový zvon od Niba na Gobliním trhu. Vrať ho Caldusovi do Svatyně zapomenutých.',
+  'The shrine bell is home with Caldus — the Vault of Echoes is the path that remains.':
+    'Chrámový zvon je doma u Calduse — zbývá cesta do Komnaty ozvěn.',
+  'The shrine bell': 'Chrámový zvon',
   'At the Shrine of the Forgotten, talk to Caldus about the bell.':
     'Ve Svatyni zapomenutých promluv s Caldusem o zvonu.',
   'Travel to the Goblin Market and ask Nib about the shrine bell.':
@@ -1379,6 +1584,20 @@ const cs: Record<string, string> = {
   'You can rest, heal, and try the fight again when ready.':
     'Můžeš odpočívat, léčit se a do boje se vrátit, až budeš připraven.',
   'Combat in progress': 'Probíhá boj',
+  'Return to the fight': 'Vrátit se do boje',
+  'Your turn — return to Play to choose an action.':
+    'Tvůj tah — vrať se do Hry a zvol akci.',
+  'A fight is still open — return to Play to finish it.':
+    'Boj stále běží — vrať se do Hry a dokonči ho.',
+  'Your turn — choose an action in Play.': 'Tvůj tah — zvol akci v Hře.',
+  'Enemy turn — return to Play to see the next beat.':
+    'Tah nepřítele — vrať se do Hry kvůli dalšímu úderu.',
+  'Your turn — drink a potion here or return to Play for attacks.':
+    'Tvůj tah — vypij lektvar tady, nebo se vrať do Hry k útokům.',
+  'Combat in progress — potions work on your turn; attacks stay on the Play tab.':
+    'Probíhá boj — lektvary fungují v tvém tahu; útoky zůstávají v Hře.',
+  'Enemy turn in combat — wait before drinking a potion or swapping gear.':
+    'Tah nepřítele v boji — počkej, než vypiješ lektvar nebo vyměníš výstroj.',
   'Set out': 'Vydat se',
   'No description yet for this place.': 'K tomuto místu zatím není popis.',
   'You are already here.': 'Už jsi tady.',
@@ -1499,6 +1718,12 @@ const cs: Record<string, string> = {
     'Caldus odkryl cestu do Komnaty ozvěn pod sklepem.',
   "Nib's stall may know where the stolen shrine brass went — ask him about the shrine bell.":
     'Nibův stánek možná ví, kam zmizela ukradená chrámová mosaz — zeptej se ho na chrámový zvon.',
+  'Descend into the Vault of Echoes':
+    'Sestup do Komnaty ozvěn',
+  'From the shrine, descend into the Vault of Echoes — survive the first descent and grow strong enough (at least level 3) before the Bell Warden.':
+    'Ze svatyně sestup do Komnaty ozvěn — přežij první sestup a zesíl (alespoň 3. úroveň) před Zvonovým strážcem.',
+  'The Vault of Echoes stands open — descend from the shrine (or through the Sunken Corridor) before the Bell Warden\'s Pit.':
+    'Komnata ozvěn je otevřená — sestup ze svatyně (nebo přes Potopenou chodbu) před Jámou Zvonového strážce.',
   "The Vault of Echoes stands open through the Sunken Corridor — prepare before the Bell Warden's Pit.":
     'Komnata ozvěn je otevřená přes Potopenou chodbu — připrav se, než vstoupíš do Jámy Strážce zvonu.',
   "You are strong enough — the Bell Warden's Pit waits through the sealed descent.":

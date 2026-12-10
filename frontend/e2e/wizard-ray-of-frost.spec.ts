@@ -5,7 +5,10 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
-import { submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  submitAdventureAction,
+  tryClickOverviewResume
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   CELLAR_HEADING,
   ENTER_ADVENTURE_BTN,
@@ -130,10 +133,7 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
   expect(cast.in_combat).toBe(true);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
-    await continueBtn.click();
-  }
+  await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   const kept = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
   expect(kept.name).toBe(WIZARD_NAME);

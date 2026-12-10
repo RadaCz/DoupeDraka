@@ -21,7 +21,19 @@ export interface SceneContextObjectView {
   label: string;
   state: string;
   inspectAction: string | null;
+  /** Scene Context button verb — matches living OPTIONS, not a generic Inspect. */
+  actionVerb: 'inspect' | 'free' | 'help' | 'search' | 'study';
 }
+
+const OBJECT_ACTION_VERBS: Record<string, SceneContextObjectView['actionVerb']> = {
+  vault_captive: 'free',
+  bandit_wounded_runner: 'help',
+  market_fence_board: 'search',
+  vault_scribe_chalk_trail: 'study',
+  pit_scribe_chalk_rim: 'study',
+  corridor_scribe_chalk_marks: 'study',
+  crypt_sarcophagus: 'study',
+};
 
 export interface SceneContextView {
   locationId: string;
@@ -37,9 +49,24 @@ export interface SceneContextView {
 
 const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
   cellar_stone_panel: ['panel', 'stone panel'],
+  shrine_offering_bowl: ['offering bowl', 'bowl', 'altar'],
+  market_nib_stall: ["nib's stall", 'stall', 'nib'],
+  market_fence_board: ['fence board', 'loose fence', 'packing', 'force open'],
+  bandit_bounty_notice: ['bounty', 'notice'],
+  bandit_wounded_runner: ['wounded', 'bandit', 'help the bandit'],
+  bandit_captain_stash: ['stash', 'captain'],
+  corridor_wet_tracks: ['wet footprints', 'tracks', 'footprints'],
+  corridor_broken_moon_brass_token: ['brass token', 'brass', 'broken moon', 'token', 'silt', 'mosaz'],
+  corridor_scribe_chalk_marks: ['chalk'],
+  corridor_answering_chain_echo: ['chain', 'answering', 'scrapes', 'řetěz'],
+  vault_shrine_tag_keyring: ['key ring', 'keyring', 'shrine tag', 'tag', 'klíč'],
+  pit_warden_toll_carving: ['toll', 'carving', 'wall', 'mýt', 'myt', 'rytin'],
+  pit_scribe_chalk_rim: ['chalk', 'rim', 'scribe'],
+  pit_answering_chains: ['chain', 'answering', 'scrapes'],
   river_ferry_chain: ['ferry', 'chain'],
   vault_captive: ['prisoner', 'captive'],
-  crypt_sarcophagus: ['sarcophagus'],
+  vault_scribe_chalk_trail: ['chalk'],
+  crypt_sarcophagus: ['sarcophagus', 'claw', 'lid'],
   pit_bell_warden: ['bell warden', 'warden'],
 };
 
@@ -80,12 +107,11 @@ function inspectActionForObject(
 }
 
 function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestStep | null {
+  const stepId = pkg.quest_context?.main_quest_step_id;
   const { active } = visibleQuestTimelineForCharacter(character);
   if (!active) return null;
-  const stepId = pkg.quest_context?.main_quest_step_id;
-  // Prefer the player-safe visible timeline; package step id is a consistency check only.
-  if (stepId && stepId !== active.id && active.id !== 'bell_quest_accepted') {
-    // Keep visibleQuestTimeline as the sole spoiler-safe objective source.
+  if (stepId && stepId !== active.id) {
+    // visibleQuestTimeline already prefers engine main_quest_step_id from the package.
   }
   return active;
 }
@@ -157,6 +183,7 @@ export function buildSceneContextView(character: Character): SceneContextView | 
     label: object.label,
     state: object.state,
     inspectAction: inspectActionForObject(object, interactions),
+    actionVerb: OBJECT_ACTION_VERBS[object.object_id] ?? 'inspect',
   }));
 
   const risks = (pkg.risks ?? []).map((risk: ScenePackageRisk) => ({

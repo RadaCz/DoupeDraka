@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
-import { describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { CHAPTER_ONE_LAYOUT } from '../chapterOneMap';
 import {
   actionRejectionCoach,
@@ -160,7 +160,7 @@ describe('AC15-5 rejected action coach', () => {
     }
   });
 
-  it('offers pit travel at level 2 when the vault is open', () => {
+  it('points under-level heroes at XP prep, not the Pit boss gate', () => {
     const hero = characterStub({
       id: '1',
       name: 'A',
@@ -169,8 +169,9 @@ describe('AC15-5 rejected action coach', () => {
       location: 'The Vault of Echoes',
       quest_flags: pitProgressFlags,
     });
+    // Level gate: active objective is XP prep (crypt/camp), never soft-lock into the Pit at L2.
     const travel = resolveQuestTravelAction(hero, vaultPitLocations, s => s);
-    expect(travel?.action).toBe("travel to The Bell Warden's Pit");
+    expect(travel?.action).not.toBe("travel to The Bell Warden's Pit");
   });
 });
 
@@ -197,6 +198,36 @@ describe('AC15-6 home resume card', () => {
     );
     expect(screen.getByText(/Pokračuj tam, kde jsi skončil|Resume where you left off/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /Šeptající sklep|Whispering Cellar/i })).toBeInTheDocument();
+  });
+
+  it('orients mid-fight interrupt with enemy and Return to the fight', () => {
+    const onContinue = vi.fn();
+    const hero = characterStub({
+      id: '1',
+      name: 'A',
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      in_combat: true,
+      combat_turn: 'player',
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+      quest_flags: {},
+    });
+    renderCs(
+      <HomeScreen
+        character={hero}
+        characters={[hero]}
+        presets={[]}
+        economy={null}
+        events={[]}
+        onContinue={onContinue}
+        onCreate={() => undefined}
+        onPreset={() => undefined}
+      />,
+    );
+    expect(screen.getByTestId('overview-combat-interrupt')).toHaveAttribute('data-in-combat', 'true');
+    expect(screen.getByTestId('overview-combat-interrupt')).toHaveTextContent(/Goblin scout/i);
+    fireEvent.click(screen.getByTestId('overview-return-to-fight'));
+    expect(onContinue).toHaveBeenCalledTimes(1);
   });
 });
 

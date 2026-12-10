@@ -1,0 +1,12 @@
+---
+description: On CI red, fetch and diagnose yourself — never ask for pasted logs
+alwaysApply: true
+---
+
+# Auto-diagnose on red (mandatory)
+
+On workflow failure: use GitHub API / `gh`, annotations, artifacts (or local repro if 403). Report job, step, error class, root cause. Do not ask the owner to paste CI output first.
+
+Canonical: `AGENTS.md` § Operating contract #9.
+
+**Hard gate:** On CI red, run `local-repro-mark` when reproduced locally; do not push for diagnosis alone (`cost-push`).

@@ -5,7 +5,11 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
-import { dismissTurnMomentIfPresent, submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  clickOverviewResume,
+  dismissTurnMomentIfPresent,
+  submitAdventureAction
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   completeCharacterWizard,
@@ -94,9 +98,7 @@ test('Sheathed rogue swing names the unarmed strike, and reload keeps empty hand
   expect(wornWeapon(swung)).toBeNull();
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await syncPlayScreen(page);
   const kept = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!) as typeof state;
   expect(kept.name).toBe(ROGUE_NAME);

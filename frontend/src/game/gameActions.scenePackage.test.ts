@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { playActionChips } from './gameActions';
+import {
+  playActionChips,
+  preferredBanditSocialAction,
+  preferredCryptRelicStudyAction,
+  resolveBanditCampChips,
+  resolveCryptRelicChips,
+} from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
 // LocationReference used by quest-priority graph fixtures below.
 import { characterStub } from '../test/characterStub';
@@ -578,6 +584,57 @@ describe('playActionChips quest priority contract', () => {
     expect(market?.key.startsWith('quest-travel-')).toBe(true);
   });
 
+  it('preserves labeled altar Market-route chip instead of stomping with quest-travel', () => {
+    const character = stub({
+      location: 'The Shrine of the Forgotten',
+      quest_flags: {
+        bell_quest_accepted: true,
+        mc_respected_altar: true,
+      },
+      scene_package: pkgFor('The Shrine of the Forgotten', [
+        {
+          interaction_id: 'shrine.speak_caldus',
+          label_key: 'Speak with Caldus',
+          action: 'talk to Caldus',
+          priority: 70,
+        },
+        {
+          interaction_id: 'shrine.inspect_bowl',
+          label_key: 'Inspect the offering bowl',
+          action: 'inspect the offering bowl',
+          priority: 60,
+        },
+        {
+          interaction_id: 'shrine.collect_pilgrim_favor',
+          label_key: "Collect pilgrim charity at Nib's stall",
+          action: 'travel to The Goblin Market',
+          priority: 55,
+        },
+        {
+          interaction_id: 'travel.to_sunken_corridor',
+          label_key: 'Travel to Sunken Corridor',
+          action: 'travel to The Sunken Corridor',
+          priority: 50,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Shrine of the Forgotten',
+          priority: 10,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], shrineGraph, t, false, false);
+    const favor = chips.find(c => c.key === 'shrine.collect_pilgrim_favor');
+    expect(favor).toBeTruthy();
+    expect(favor?.label).toMatch(/pilgrim charity|Nib/i);
+    expect(favor?.action?.toLowerCase()).toBe('travel to the goblin market');
+    expect(chips.some(c => c.key.startsWith('quest-travel-') && /goblin market/i.test(c.action ?? ''))).toBe(
+      false,
+    );
+    expect(chips[0]?.key).toBe('shrine.collect_pilgrim_favor');
+  });
+
   it('keeps the refuse IOU chip when quest travel and the ledger row fill the cap', () => {
     const character = stub({
       location: 'The Goblin Market',
@@ -896,5 +953,41 @@ describe('playActionChips quest priority contract', () => {
     });
     const chips = playActionChips(character, [], [], t, false, false);
     expect(chips.some(c => c.key === 'rest.short' || c.key === 'rest.long' || c.key.startsWith('rest.'))).toBe(false);
+  });
+
+  it('crypt relic study prefers History when Investigation is untrained', () => {
+    const cleric = stub({
+      character_class: 'cleric',
+      location: 'The Forgotten Crypt',
+      skill_proficiencies: ['History', 'Insight', 'Medicine', 'Religion'],
+      quest_flags: { crypt_sarcophagus_inspected: true },
+    });
+    expect(preferredCryptRelicStudyAction(cleric)).toBe("recall the relic's history");
+    expect(resolveCryptRelicChips(cleric, t)[0]?.action).toBe("recall the relic's history");
+
+    const wizard = stub({
+      character_class: 'wizard',
+      location: 'The Forgotten Crypt',
+      skill_proficiencies: ['Arcana', 'History', 'Insight', 'Investigation'],
+      quest_flags: { crypt_sarcophagus_inspected: true },
+    });
+    expect(preferredCryptRelicStudyAction(wizard)).toBe('investigate the relic');
+  });
+
+  it('bandit talk chip prefers Intimidation when Deception is untrained', () => {
+    const fighter = stub({
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Athletics', 'Acrobatics', 'Intimidation', 'Survival'],
+    });
+    expect(preferredBanditSocialAction(fighter)).toBe('intimidate the bandit captain');
+    expect(resolveBanditCampChips(fighter, t).some(c => c.action === 'intimidate the bandit captain')).toBe(true);
+
+    const rogue = stub({
+      character_class: 'rogue',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Deception', 'Stealth', 'Acrobatics', 'Perception'],
+    });
+    expect(preferredBanditSocialAction(rogue)).toBe('bluff the bandit captain');
   });
 });

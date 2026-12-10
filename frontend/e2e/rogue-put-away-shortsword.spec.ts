@@ -5,7 +5,10 @@
  */
 import { expect, test } from '@playwright/test';
 import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
-import { submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  clickOverviewResume,
+  submitAdventureAction
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   completeCharacterWizard,
@@ -57,9 +60,7 @@ test('Put away the shortsword sheathes it, and reload keeps empty hands', async 
   expect(state.quest_flags?.weapon_sheathed).toBe(true);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   const kept = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!) as typeof state;
   expect(kept.name).toBe(ROGUE_NAME);

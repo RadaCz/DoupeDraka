@@ -40,7 +40,7 @@ LOCATIONS = {
         ),
         Location(
             name="The Shrine of the Forgotten",
-            connections=("The Goblin Market", "The Sunken Corridor"),
+            connections=("The Goblin Market", "The Sunken Corridor", "The Vault of Echoes"),
             encounter_pool=("bandit", "ghoul", "wolf", "skeleton", "cultist"),
             track_discovery="Boot prints cross the shrine dust and continue toward a crowded bazaar.",
             clue_discovery="An offering bowl hides a map fragment marked with a green hand.",
@@ -56,7 +56,12 @@ LOCATIONS = {
         ),
         Location(
             name="The Vault of Echoes",
-            connections=("The Sunken Corridor", "The Bell Warden's Pit", "The Forgotten Crypt"),
+            connections=(
+                "The Sunken Corridor",
+                "The Bell Warden's Pit",
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+            ),
             encounter_pool=("ghoul", "bandit", "wolf", "skeleton", "orc", "animated_armor", "shadow"),
             track_discovery="Bell scratches mark a spiral path deeper into the vault.",
             clue_discovery="A rusted key ring holds a shrine tag that reads 'return what was stolen'.",

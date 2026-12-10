@@ -36,10 +36,50 @@ _LOCATION_OBJECT_CUES: dict[str, tuple[str, ...]] = {
         "brace",
         "support",
     ),
-    "The Sunken Corridor": ("track", "footprint", "stop", "stopy", "stoup", "water", "vodu"),
+    "The Sunken Corridor": (
+        "track",
+        "footprint",
+        "stop",
+        "stopy",
+        "stoup",
+        "water",
+        "vodu",
+        "brass",
+        "token",
+        "moon",
+        "silt",
+        "žeton",
+        "zeton",
+        "měsíc",
+        "mesic",
+    ),
     "The Goblin Market": ("stall", "stánek", "stanek", "nib"),
     "The Bandit Camp": ("bounty", "notice", "poster", "plakát", "plakat"),
     "The Underground River": ("chain", "ferry", "řetěz", "retez", "převoz", "prevoz"),
+    "The Forgotten Crypt": (
+        "sarcophagus",
+        "claw",
+        "marks",
+        "lid",
+        "coffin",
+        "relic",
+        "rakev",
+        "drápy",
+        "drapy",
+        "víko",
+        "viko",
+    ),
+    "The Vault of Echoes": (
+        "key",
+        "keyring",
+        "tag",
+        "bell",
+        "klíč",
+        "klic",
+        "štítek",
+        "stitok",
+        "zvon",
+    ),
 }
 
 
@@ -52,10 +92,13 @@ def _focused_inspect_allowed(character: CharacterState, folded: str) -> bool:
         "inspect",
         "listen",
         "examine",
+        "study",
         "prohléd",
         "prohlédn",
         "prohled",
         "prozkoumej",
+        "studuj",
+        "prostuduj",
         "poslouch",
         "naslouchej",
         "zaposlouch",
@@ -219,24 +262,54 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
     elif loc == "The Bandit Camp":
         if not flags.get("bandit_shrine_evidence"):
             hint = " The bounty, stealth, bluff, or a fight can still yield shrine-theft evidence."
+        elif not flags.get("bandit_captain_stash_looted"):
+            hint = (
+                " The ledger is yours — but returning to this emptied yard can still yield "
+                "the captain's abandoned stash before you press the Market."
+            )
         else:
-            hint = " You have what you came for — return to the Goblin Market with the ledger."
+            hint = " You emptied the captain's stash — return to the Goblin Market with the ledger."
     elif loc == "The Vault of Echoes":
         from .chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS, vault_approach_prep_facts
 
         prep_bits = vault_approach_prep_facts(character)
         if not flags.get("vault_first_descent_story_awarded"):
             hint = " Survive the vault's first descent, then press toward the Bell Warden's Pit."
-        elif any("Optional:" in line for line in prep_bits) or (
-            any(item.casefold() == "echo shard" for item in character.inventory)
-            and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
-        ):
+        elif character.level < 3:
+            # Story XP budget should already put the hero at L3; surveying is not the intended path.
             hint = (
-                " Optional prep still waits here — Echo shard on the bells, or the chained captive — "
-                "before you descend to the Bell Warden's Pit (level 3+)."
+                " Surveying will not replace the adventure's story awards — "
+                "rest or finish unfinished quests, then return when you are level 3."
             )
         else:
-            hint = " The Bell Warden's Pit waits below when you are at least level 3."
+            open_bits: list[str] = []
+            for line in prep_bits:
+                if "Optional:" not in line:
+                    continue
+                folded_line = line.casefold()
+                if "echo shard" in folded_line:
+                    open_bits.append("Echo shard on the bells")
+                elif "captive" in folded_line or "prisoner" in folded_line:
+                    open_bits.append("the chained captive")
+                elif "ledger" in folded_line:
+                    open_bits.append("Caldus ledger briefing at the shrine")
+            if (
+                any(item.casefold() == "echo shard" for item in character.inventory)
+                and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+                and "Echo shard on the bells" not in open_bits
+            ):
+                open_bits.insert(0, "Echo shard on the bells")
+            if open_bits:
+                if len(open_bits) == 1:
+                    named = open_bits[0]
+                else:
+                    named = ", ".join(open_bits[:-1]) + ", or " + open_bits[-1]
+                hint = (
+                    f" Optional prep still waits here — {named} — "
+                    "before you descend to the Bell Warden's Pit."
+                )
+            else:
+                hint = " You are ready — travel to the Bell Warden's Pit when you choose."
     elif loc == "The Bell Warden's Pit":
         if not flags.get("chapter_one_complete"):
             from .chapter_one_prep import vault_pit_risk_summary
@@ -245,10 +318,21 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         else:
             hint = " The chapter's toll is paid; the vault corridor remains open behind you."
     elif loc == "The Forgotten Crypt":
-        if not flags.get("crypt_relic_claimed"):
-            hint = " The sarcophagus still waits for a careful investigation."
-        else:
+        if flags.get("crypt_relic_claimed"):
             hint = " The relic is claimed — the vault or river routes can take you onward."
+        elif flags.get("crypt_sarcophagus_inspected"):
+            if flags.get("crypt_echo_shadow_spawned"):
+                hint = (
+                    " The open niche is still warded — study the relic again after the shadow's lash, "
+                    "or press on toward the vault."
+                )
+            else:
+                hint = (
+                    " The open sarcophagus still hums with wards — study the echo shard carefully "
+                    "before claiming it."
+                )
+        else:
+            hint = " The sarcophagus still waits for a careful investigation."
     elif loc == "The Underground River":
         from .waterway_arc import river_crossing_complete
 
@@ -283,10 +367,60 @@ def exploration_discovery_message(
     flags[key] = True
     if kind == "clue" and character.location == "The Goblin Market":
         flags["bell_market_rumor"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
     if kind == "clue" and character.location == "The Whispering Cellar":
         flags["cellar_panel_marked"] = True
+    if kind == "clue" and character.location == "The Vault of Echoes":
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
+    if kind == "clue" and character.location == "The Sunken Corridor":
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
+    if kind == "clue" and character.location == "The Bell Warden's Pit":
+        # Wall carving survey teaches the same Chorus warning Sage researchers already know.
+        flags["pit_toll_carving_studied"] = True
+        flags["sage_vault_toll_lore"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, "pit_toll_carving_studied")
+        record_fact_for_quest_flag(character, "sage_vault_toll_lore")
+    if kind == "clue" and character.location == "The Forgotten Crypt":
+        # Claw marks on the sarcophagus lid are the inspect — open study/claim OPTIONS.
+        from app.campaign_facts import record_fact_for_quest_flag
+        from app.engine.crypt_relic import FLAG_CLAIMED, FLAG_SARCOPHAGUS_INSPECTED
+
+        record_fact_for_quest_flag(character, key)
+        if not flags.get(FLAG_CLAIMED) and not flags.get(FLAG_SARCOPHAGUS_INSPECTED):
+            flags[FLAG_SARCOPHAGUS_INSPECTED] = True
+            record_fact_for_quest_flag(character, FLAG_SARCOPHAGUS_INSPECTED)
+            return (
+                f"New discovery: {text} "
+                "An echo shard glows behind brittle wards — study them (History, Investigation, "
+                "Arcana, Religion, or Detect Magic) before you claim it.",
+                True,
+            )
+    if kind == "clue" and character.location == "The Bandit Camp":
+        # Survey finding the bounty is the read — open Market confront / follow OPTIONS.
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
+        if not flags.get("bandit_bounty_read"):
+            flags["bandit_bounty_read"] = True
+            record_fact_for_quest_flag(character, "bandit_bounty_read")
+            return (
+                f"New discovery: {text} "
+                "The notice names the Goblin Market as the fence — confront Nib there before it cools.",
+                True,
+            )
     if kind == "track" and character.location == "The Sunken Corridor":
         flags["shrine_trail_noted"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
     return f"New discovery: {text}", True
 
 
@@ -463,6 +597,9 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
                 )
             return TurnResult(action, [line], False, costs_adventure_mana=False)
         flags["bandit_bounty_read"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, "bandit_bounty_read")
         lines = [
             "New discovery: A singed bounty notice offers gold for proof that bandits fenced shrine goods to the Goblin Market.",
         ]
@@ -475,6 +612,9 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             lines.append(
                 "Try sneaking past sentries, bluffing the captain, or fighting your way to evidence."
             )
+        lines.append(
+            "The bounty names the Goblin Market as the fence — confront Nib there before the notice cools."
+        )
         return TurnResult(action, lines, True, costs_adventure_mana=False)
 
     if loc == "The Whispering Cellar" and any(
@@ -598,6 +738,48 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
         )
 
     if loc == "The Sunken Corridor" and any(
+        token in folded
+        for token in (
+            "brass",
+            "token",
+            "moon",
+            "silt",
+            "žeton",
+            "zeton",
+            "měsíc",
+            "mesic",
+        )
+    ):
+        slug = location_slug(loc)
+        key = clue_flag(slug)
+        if flags.get(key):
+            return TurnResult(
+                action,
+                [
+                    "The broken-moon brass token still lies logged in your notes — "
+                    "Ask Mara what the mark means, or take it to Nib at the Goblin Market.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags[key] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
+        location = LOCATIONS[loc]
+        return TurnResult(
+            action,
+            [
+                f"New discovery: {location.clue_discovery}",
+                "The broken moon is a Goblin Market fence mark — Mara knows the stamp, "
+                "and Nib will flinch if you press him with it.",
+                "Ask Mara about the brass token, or follow the mark toward the Goblin Market.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    if loc == "The Sunken Corridor" and any(
         token in folded for token in ("track", "footprint", "stop", "stopy", "stoup")
     ):
         slug = location_slug(loc)
@@ -613,12 +795,16 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             )
         flags[key] = True
         flags["shrine_trail_noted"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
         location = LOCATIONS[loc]
         return TurnResult(
             action,
             [
                 f"New discovery: {location.track_discovery}",
                 "Mara's lantern catches the same trail toward the shrine.",
+                "Ask Mara about those wet footprints, or follow them under the shrine doors before they dry.",
             ],
             True,
             costs_adventure_mana=False,
@@ -665,8 +851,23 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
     if loc == "The Goblin Market" and ("stall" in folded or "nib" in folded):
         discovery, is_new = exploration_discovery_message(character, kind="clue")
         lines = [discovery]
+        from app.engine.economy_balance import (
+            MARKET_BRASS_RUMOR_SURCHARGE_GP,
+            healing_potion_price_gp,
+            market_unsanctioned_rumor_heat_active,
+        )
+
         if is_new:
-            lines.append("Speak with Caldus at the shrine before pressing Nib about theft.")
+            lines.append(
+                "Speak with Caldus at the shrine before pressing Nib about theft — "
+                "take the brass rumor to him for sanction."
+            )
+        if market_unsanctioned_rumor_heat_active(flags):
+            price = healing_potion_price_gp(flags)
+            lines.append(
+                f"Nib smells unsanctioned brass gossip — healing potions are {price} gp "
+                f"(+{MARKET_BRASS_RUMOR_SURCHARGE_GP} gp heat) until Caldus trusts the recovery."
+            )
         return TurnResult(
             action,
             lines,
@@ -674,7 +875,114 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             costs_adventure_mana=False,
         )
 
+    if loc == "The Vault of Echoes" and any(
+        token in folded
+        for token in (
+            "key",
+            "keyring",
+            "key ring",
+            "tag",
+            "shrine tag",
+            "stolen",
+            "klíč",
+            "klic",
+            "štítek",
+            "stitok",
+            "visačk",
+            "visack",
+        )
+    ):
+        vault_tag = try_vault_shrine_tag(character, action)
+        if vault_tag is not None:
+            return vault_tag
+
     return None
+
+
+FLAG_VAULT_SHRINE_TAG_STUDIED = "disc_clue_vault_of_echoes"
+
+
+def try_vault_shrine_tag(character: CharacterState, action: str) -> TurnResult | None:
+    """Study the vault key ring's shrine tag — 'return what was stolen' becomes living OPTIONS."""
+    if character.location != "The Vault of Echoes":
+        return None
+    if character.in_combat:
+        return None
+    folded = _fold_action(action)
+    if not any(
+        token in folded
+        for token in (
+            "key",
+            "keyring",
+            "tag",
+            "stolen",
+            "klíč",
+            "klic",
+            "štítek",
+            "stitok",
+            "visačk",
+            "visack",
+            "return what",
+        )
+    ):
+        return None
+    if any(token in folded for token in ("ask", "talk", "speak", "zeptej", "promluv", "caldus", "mara", "nib")):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "inspect",
+            "study",
+            "read",
+            "examine",
+            "prohl",
+            "zkoum",
+            "čti",
+            "cti",
+            "přeč",
+            "prec",
+        )
+    ):
+        # Allow chip text "inspect the rusted key ring" already covered; bare "key ring" via survey OK.
+        if "key" not in folded and "tag" not in folded and "klíč" not in folded and "klic" not in folded:
+            return None
+
+    flags = character.quest_flags
+    key = FLAG_VAULT_SHRINE_TAG_STUDIED
+    if flags.get(key):
+        lines = [
+            "The rusted key ring still holds the shrine tag — return what was stolen. "
+            "Take that charge to Caldus, or return the bell if you already carry it.",
+        ]
+        if flags.get("bell_acquired") or flags.get("bell_found"):
+            if not flags.get("bell_quest_complete"):
+                lines.append("You already hold shrine brass — return the bell at the shrine.")
+        return TurnResult(action, lines, False, costs_adventure_mana=False)
+
+    flags[key] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, key)
+    lines = [
+        "New discovery: A rusted key ring holds a shrine tag that reads 'return what was stolen'.",
+    ]
+    if flags.get("bell_quest_complete"):
+        lines.append(
+            "You already returned the shrine brass — Caldus will still recognize this vault tag as proof."
+        )
+    elif flags.get("bell_acquired") or flags.get("bell_found"):
+        lines.append(
+            "You already carry the stolen shrine brass — take the tag's charge to Caldus and return the bell."
+        )
+    elif flags.get("bell_quest_accepted"):
+        lines.append(
+            "Ask Caldus at the shrine about this tag, or keep hunting the stolen brass the tag demands."
+        )
+    else:
+        lines.append(
+            "Take the shrine tag's charge to Caldus — he can sanction the recovery of what was stolen."
+        )
+    return TurnResult(action, lines, True, costs_adventure_mana=False)
 
 
 def shrine_clue_logged(flags: dict) -> bool:
@@ -728,17 +1036,46 @@ def green_hand_action_intent(folded: str) -> str | None:
             "examine",
             "inspect",
             "read",
+            "recall",
+            "history",
             "prostud",
             "rozlušt",
             "rozlust",
             "prozkoum",
             "přečt",
             "prect",
+            "histor",
+            "připomeň",
+            "pripomen",
         )
     ):
         return "study"
     # Bare "green hand" / fragment at the shrine defaults to study.
     return "study"
+
+
+def preferred_green_hand_study_action(character: CharacterState) -> str:
+    """Chip text that rolls a skill the hero is trained for when Investigation is not."""
+    skills = {str(s) for s in (character.skill_proficiencies or [])}
+    if "Investigation" in skills:
+        return "study the map fragment"
+    if "History" in skills:
+        return "recall the map fragment's history"
+    if "Religion" in skills:
+        return "study the map fragment's sacred mark"
+    return "study the map fragment"
+
+
+def _green_hand_study_skill(folded: str) -> str:
+    if any(token in folded for token in ("history", "recall", "histor", "připomeň", "pripomen")):
+        return "History"
+    if any(token in folded for token in ("religion", "sacred", "ritual", "posvát", "posvat")):
+        return "Religion"
+    return "Investigation"
+
+
+def preferred_green_hand_study_skill(character: CharacterState) -> str:
+    return _green_hand_study_skill(_fold_action(preferred_green_hand_study_action(character)))
 
 
 def grant_green_hand_lore(character: CharacterState) -> None:
@@ -757,8 +1094,8 @@ def grant_green_hand_lore(character: CharacterState) -> None:
 def green_hand_lore_known_lines() -> list[str]:
     return [
         "You already know the green hand: a Goblin Market fence brand for stolen shrine brass. "
-        "It points toward Nib's stalls — and the Bandit Camp that supplies them. "
-        "Use it before you confront their captain if you still can.",
+        "Take the brand to Nib's stalls — confront him before the mark cools — "
+        "and use it before you confront the bandit captain if you still can.",
     ]
 
 
@@ -832,16 +1169,17 @@ def try_green_hand_map_action(
             costs_adventure_mana=False,
         )
 
-    # Investigation study — single skill path with fail-forward to Caldus.
+    # Single study attempt — Investigation by default; History/Religion when the action asks.
+    skill = _green_hand_study_skill(folded)
     check, success, lucky = engine.skill_check(
-        character, "Investigation", GREEN_HAND_INVESTIGATION_DC
+        character, skill, GREEN_HAND_INVESTIGATION_DC
     )
     if success:
         grant_green_hand_lore(character)
         return TurnResult(
             action,
             [
-                f"Investigation check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — success.{lucky}",
+                f"{skill} check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — success.{lucky}",
                 "Under the charcoal you find the same green hand used to brand crates bound for the Goblin Market.",
                 "The mark also smells faintly of camp smoke — bandits fence shrine goods under this brand. "
                 "Use that knowledge before you confront their captain; talk will come easier once.",
@@ -857,7 +1195,7 @@ def try_green_hand_map_action(
     return TurnResult(
         action,
         [
-            f"Investigation check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — failure.{lucky}",
+            f"{skill} check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — failure.{lucky}",
             "Your thumb smears the charcoal. You only make out that the mark belongs somewhere in the market — "
             "not which stall forged it.",
             "Ask Caldus about the green hand to finish the reading — further study would only destroy the evidence.",
@@ -917,15 +1255,40 @@ def try_river_chain_secure(
             costs_adventure_mana=False,
         )
     from app.campaign_facts import record_fact_for_quest_flag
+    from .cellar_passage import knows_guidance
+    from .concentration import EFFECT_GUIDANCE, start_concentration
 
-    roll, success, _detail = engine.skill_check(character, "Athletics", RIVER_CHAIN_ATHLETICS_DC)
+    guidance_prelude: list[str] = []
+    wants_guidance = knows_guidance(character) and any(
+        token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
+    )
+    if wants_guidance:
+        # Cast Guidance first so skill_check spends the existing cantrip die on this Athletics check.
+        guidance_roll = engine.roll("1d4", 0).total
+        guidance_prelude = start_concentration(
+            character,
+            spell_name="Guidance",
+            effect=EFFECT_GUIDANCE,
+            bless_roll=guidance_roll,
+        )
+
+    from .waterway_arc import river_approach_dc
+
+    river_dc = river_approach_dc(flags, RIVER_CHAIN_ATHLETICS_DC)
+    hermit_note = (
+        " (hermit insight — the broken chain's telltale grip)"
+        if flags.get("hermit_river_revelation")
+        else ""
+    )
+    roll, success, detail = engine.skill_check(character, "Athletics", river_dc)
     if success:
         flags[FLAG_RIVER_CHAIN_SECURED] = True
         record_fact_for_quest_flag(character, FLAG_RIVER_CHAIN_SECURED)
         return TurnResult(
             action,
             [
-                f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — success.",
+                *guidance_prelude,
+                f"Athletics check {roll.total} vs DC {river_dc} — success.{detail}{hermit_note}",
                 "You lash the chain to a cracked pillar. The current still whispers, but the ferry line holds.",
                 "The secured crossing opens a safer path toward the Forgotten Crypt — Mara will want to hear this.",
             ],
@@ -939,10 +1302,598 @@ def try_river_chain_secure(
     return TurnResult(
         action,
         [
-            f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — failure.",
+            *guidance_prelude,
+            f"Athletics check {roll.total} vs DC {river_dc} — failure.{detail}{hermit_note}",
             "Your knot slips in the wet dark. You pull back soaked and shaken — the chain is still loose in the current.",
             "You can try again, or return to Mara with the unfinished work.",
         ],
         first_slip,
         costs_adventure_mana=False,
     )
+
+
+FLAG_BOUNTY_PRESSED = "bandit_bounty_pressed_on_nib"
+FLAG_BRASS_MOON_PRESSED = "corridor_brass_moon_pressed_on_nib"
+FLAG_CORRIDOR_BRASS_CLUE = "disc_clue_sunken_corridor"
+FLAG_GREEN_HAND_PRESSED = "green_hand_pressed_on_nib"
+
+
+def try_press_brass_moon_token(character: CharacterState, action: str) -> TurnResult | None:
+    """Confront Nib with the corridor broken-moon brass token — living OPTIONS after silt inspect."""
+    folded = _fold_action(action)
+    if not any(
+        token in folded
+        for token in (
+            "brass",
+            "token",
+            "moon",
+            "žeton",
+            "zeton",
+            "měsíc",
+            "mesic",
+            "broken moon",
+        )
+    ):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "confront",
+            "press",
+            "show",
+            "ask nib",
+            "ask him",
+            "confront nib",
+            "press nib",
+            "ukáž",
+            "ukaz",
+            "konfront",
+            "zeptej",
+            "zmíň",
+            "zmin",
+        )
+    ) and "broken moon" not in folded and "brass token" not in folded:
+        if "nib" not in folded:
+            return None
+
+    if character.location != "The Goblin Market":
+        if "nib" in folded or "brass" in folded or "token" in folded or "moon" in folded:
+            return TurnResult(
+                action,
+                ["Nib and his stall are at the Goblin Market — take the broken-moon token there."],
+                False,
+                costs_adventure_mana=False,
+            )
+        return None
+
+    flags = character.quest_flags
+    if not flags.get(FLAG_CORRIDOR_BRASS_CLUE):
+        return TurnResult(
+            action,
+            [
+                "Nib shrugs — you have not logged the broken-moon brass token from the corridor silt yet."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_BRASS_MOON_PRESSED):
+        return TurnResult(
+            action,
+            [
+                "Nib already admitted the broken-moon stamp marks his fence route. "
+                "The rumor still cools his greeting."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_BRASS_MOON_PRESSED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BRASS_MOON_PRESSED)
+    if not flags.get("bell_market_rumor"):
+        flags["bell_market_rumor"] = True
+
+    lines = [
+        "You set the broken-moon brass token on Nib's counter. He goes pale.",
+        "Nib admits the stamp marks shrine brass that moves through Goblin Market hands.",
+    ]
+    if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get("bell_found"):
+        lines.append(
+            "He still won't hand over the shrine bell, but the rumor is hot — ask him about the shrine bell next."
+        )
+    elif not flags.get("bell_quest_accepted"):
+        lines.append(
+            "Without Caldus's sanction he still won't name the bell thief — but the fence admission sticks."
+        )
+    return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+
+def try_press_green_hand_brand(character: CharacterState, action: str) -> TurnResult | None:
+    """Confront Nib with the shrine green-hand fence brand — living OPTIONS after Caldus/study."""
+    folded = _fold_action(action)
+    if not any(
+        token in folded
+        for token in (
+            "green hand",
+            "green-hand",
+            "zelenou ruk",
+            "zelena ruk",
+            "zelená ruk",
+            "brand",
+            "fence brand",
+            "znack",
+            "značk",
+        )
+    ):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "confront",
+            "press",
+            "show",
+            "ask nib",
+            "ask him",
+            "confront nib",
+            "press nib",
+            "ukáž",
+            "ukaz",
+            "konfront",
+            "zeptej",
+            "zmíň",
+            "zmin",
+        )
+    ) and "green hand brand" not in folded and "fence brand" not in folded:
+        if "nib" not in folded:
+            return None
+
+    if character.location != "The Goblin Market":
+        if "nib" in folded or "green hand" in folded or "brand" in folded:
+            return TurnResult(
+                action,
+                ["Nib and his stall are at the Goblin Market — take the green hand brand there."],
+                False,
+                costs_adventure_mana=False,
+            )
+        return None
+
+    flags = character.quest_flags
+    if not flags.get(FLAG_GREEN_HAND_LORE):
+        return TurnResult(
+            action,
+            [
+                "Nib shrugs at empty accusations — you have not learned the green hand fence brand yet."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_GREEN_HAND_PRESSED):
+        return TurnResult(
+            action,
+            [
+                "Nib already admitted the green hand brands crates bound for his stalls. "
+                "The rumor still cools his greeting."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_GREEN_HAND_PRESSED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_GREEN_HAND_PRESSED)
+    if not flags.get("bell_market_rumor"):
+        flags["bell_market_rumor"] = True
+
+    lines = [
+        "You set the green hand brand against Nib's counter. He goes pale.",
+        "Nib admits the mark brands crates of stolen shrine brass bound for Goblin Market hands.",
+    ]
+    if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get("bell_found"):
+        lines.append(
+            "He still won't hand over the shrine bell, but the rumor is hot — ask him about the shrine bell next."
+        )
+    elif not flags.get("bell_quest_accepted"):
+        lines.append(
+            "Without Caldus's sanction he still won't name the bell thief — but the fence admission sticks."
+        )
+    else:
+        lines.append("The fence admission sticks even with the bell affair closed.")
+    return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+
+def try_press_camp_bounty(character: CharacterState, action: str) -> TurnResult | None:
+    """Confront Nib with the Bandit Camp bounty notice — living OPTIONS after environment inspect."""
+    folded = _fold_action(action)
+    if not any(
+        token in folded
+        for token in (
+            "bounty",
+            "odměn",
+            "odmen",
+            "notice",
+            "plakát",
+            "plakat",
+            "fence",
+            "překup",
+            "prekup",
+        )
+    ):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "confront",
+            "press",
+            "show",
+            "ask nib",
+            "ask him",
+            "confront nib",
+            "press nib",
+            "ukáž",
+            "ukaz",
+            "konfront",
+            "zeptej",
+            "zmíň",
+            "zmin",
+        )
+    ) and "camp bounty" not in folded and "bounty notice" not in folded:
+        # Require Nib/confront wording, or the catalog phrase.
+        if "nib" not in folded:
+            return None
+
+    if character.location != "The Goblin Market":
+        if "nib" in folded or "bounty" in folded:
+            return TurnResult(
+                action,
+                ["Nib and his stall are at the Goblin Market — take the bounty lead there."],
+                False,
+                costs_adventure_mana=False,
+            )
+        return None
+
+    flags = character.quest_flags
+    if not flags.get("bandit_bounty_read"):
+        return TurnResult(
+            action,
+            [
+                "Nib shrugs at empty accusations — you have not read the Bandit Camp bounty notice yet."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_BOUNTY_PRESSED):
+        return TurnResult(
+            action,
+            [
+                "Nib already admitted the camp bounty names his stalls as a shrine-goods fence. "
+                "The rumor still cools his greeting."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_BOUNTY_PRESSED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BOUNTY_PRESSED)
+    # Soft living lead into the bell ask without auto-granting the bell.
+    if not flags.get("bell_market_rumor"):
+        flags["bell_market_rumor"] = True
+
+    lines = [
+        "You slam the singed bounty wording onto Nib's counter. He goes pale.",
+        "Nib admits shrine brass moves through Goblin Market hands — the notice names his fence route.",
+    ]
+    if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get("bell_found"):
+        lines.append(
+            "He still won't hand over the shrine bell, but the rumor is hot — ask him about the shrine bell next."
+        )
+    elif not flags.get("bell_quest_accepted"):
+        lines.append(
+            "Without Caldus's sanction he still won't name the bell thief — but the fence admission sticks."
+        )
+    else:
+        lines.append("The fence admission sticks even with the bell affair closed.")
+    return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+
+FLAG_ANSWERING_ECHO_STUDIED = "corridor_answering_echo_studied"
+
+
+def try_corridor_answering_echo(character: CharacterState, action: str) -> TurnResult | None:
+    """Study answering vault-chain scrapes in the corridor — abandon guilt becomes living OPTIONS."""
+    folded = _fold_action(action)
+    if character.location != "The Sunken Corridor":
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "answering",
+            "scrap",
+            "chain",
+            "řetěz",
+            "retez",
+            "skříp",
+            "skrip",
+            "ozvěn",
+            "ozven",
+        )
+    ):
+        return None
+    # Avoid stealing river ferry-chain inspect wording when the player is not naming the echo.
+    if "ferry" in folded or "převoz" in folded or "prevoz" in folded:
+        return None
+    # Do not steal Mara/Nib talk about answering chains — inspect verbs only.
+    if any(
+        token in folded
+        for token in ("ask", "talk", "speak", "zeptej", "promluv", "mara", "nib", "caldus")
+    ):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "inspect",
+            "study",
+            "listen",
+            "hear",
+            "prohl",
+            "poslou",
+            "slyš",
+            "slys",
+            "zkoum",
+        )
+    ):
+        return None
+
+    flags = character.quest_flags
+    if not flags.get("mc_abandoned_prisoner"):
+        return TurnResult(
+            action,
+            [
+                "The flooded corridor is quiet — no answering chain scrapes pull from the Vault."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_ANSWERING_ECHO_STUDIED):
+        return TurnResult(
+            action,
+            [
+                "The answering scrapes still rise when the bells stir — you already logged that guilt. "
+                "Return to the Vault, ask Mara, or face Nib's abandon heat."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_ANSWERING_ECHO_STUDIED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.economy_balance import (
+        VAULT_ABANDON_HEAT_SURCHARGE_GP,
+        healing_potion_price_gp,
+        vault_abandon_heat_active,
+    )
+
+    record_fact_for_quest_flag(character, FLAG_ANSWERING_ECHO_STUDIED)
+    lines = [
+        "New discovery: Answering chain scrapes rise from the Vault when the bells stir — "
+        "the prisoner you left still listens through the flooded stone.",
+        "Ask Mara about those answering chains, return toward the Vault, or face Nib's abandon heat at the Market.",
+    ]
+    if vault_abandon_heat_active(flags):
+        price = healing_potion_price_gp(flags)
+        lines.append(
+            f"Nib already charges for those scrapes — healing potions are {price} gp "
+            f"(+{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp heat) until the chapter ends."
+        )
+    return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+
+FLAG_PIT_RIM_STUDIED = "pit_rim_captive_echo_studied"
+
+
+def try_pit_rim_captive_echo(character: CharacterState, action: str) -> TurnResult | None:
+    """Pit rim chalk/chains were inspectable furniture with no lead — log last prep before the Warden."""
+    if character.location != "The Bell Warden's Pit":
+        return None
+    if character.in_combat:
+        return None
+    folded = _fold_action(action)
+    if any(token in folded for token in ("ask", "talk", "speak", "zeptej", "promluv", "mara", "nib", "caldus")):
+        return None
+    chalkish = any(
+        token in folded
+        for token in ("chalk", "rim", "scribe", "manacle", "kříd", "krid", "okraj", "písař", "pisar")
+    )
+    chainish = any(
+        token in folded
+        for token in (
+            "answering",
+            "chain",
+            "scrap",
+            "řetěz",
+            "retez",
+            "skříp",
+            "skrip",
+        )
+    )
+    if not chalkish and not chainish:
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "inspect",
+            "study",
+            "listen",
+            "hear",
+            "read",
+            "prohl",
+            "poslou",
+            "zkoum",
+            "slyš",
+            "slys",
+        )
+    ):
+        return None
+
+    flags = character.quest_flags
+    if not flags.get("vault_unlocked") or flags.get("chapter_one_complete"):
+        return None
+
+    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.chapter_one_prep import chorus_prep_active, vault_pit_risk_summary
+    from app.engine.combat_effects import VAULT_GUILT_HAZARD_FLAG
+
+    if flags.get("mc_freed_prisoner") and chalkish:
+        if flags.get(FLAG_PIT_RIM_STUDIED):
+            return TurnResult(
+                action,
+                [
+                    "Chalk scrapes still mark the pit rim where the freed scribe fled. "
+                    + vault_pit_risk_summary(character),
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_PIT_RIM_STUDIED] = True
+        record_fact_for_quest_flag(character, FLAG_PIT_RIM_STUDIED)
+        lines = [
+            "New discovery: Chalk scrapes and a snapped manacle link mark where the freed vault scribe "
+            "fled the rim — the Warden's bells still hunt a voice that is already gone.",
+        ]
+        if chorus_prep_active(flags):
+            lines.append(
+                "Your Bell Chorus tip still holds — Face the Bell Warden while that softer first save lasts."
+            )
+        elif flags.get("mc_freed_prisoner_noisy"):
+            lines.append(
+                "The noisy free left the Warden's round-one reaction intact — Face the Bell Warden carefully, "
+                "or return to the Vault only if chalk study still waits."
+            )
+        else:
+            lines.append(
+                "Face the Bell Warden when ready — or return to the Vault if scribe chalk still waits unread."
+            )
+        return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+    if flags.get("mc_abandoned_prisoner") and chainish:
+        if flags.get(FLAG_PIT_RIM_STUDIED):
+            return TurnResult(
+                action,
+                [
+                    "Answering chains still answer each toll from the vault behind you. "
+                    + vault_pit_risk_summary(character),
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_PIT_RIM_STUDIED] = True
+        record_fact_for_quest_flag(character, FLAG_PIT_RIM_STUDIED)
+        lines = [
+            "New discovery: An answering chain scrape answers each toll from the vault behind you — "
+            "the prisoner you left still hears every bell.",
+        ]
+        if flags.get(VAULT_GUILT_HAZARD_FLAG) or flags.get("mc_abandoned_prisoner"):
+            lines.append(
+                "Guilt still hardens the stone — Face the Bell Warden knowing the next falling-stone "
+                "save is harder, or return to the Vault only if unfinished prep remains."
+            )
+        else:
+            lines.append("Face the Bell Warden when you choose — the answering scrapes will not quiet.")
+        return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+    return None
+
+
+FLAG_PIT_TOLL_CARVING = "pit_toll_carving_studied"
+FLAG_WARDEN_TOLL_LORE = "sage_vault_toll_lore"
+
+
+def try_pit_toll_carving(character: CharacterState, action: str) -> TurnResult | None:
+    """Pit wall carving 'Warden keeps tolls' — place teaches Bell Chorus Wisdom warning + prep OPTIONS."""
+    if character.location != "The Bell Warden's Pit":
+        return None
+    if character.in_combat:
+        return None
+    folded = _fold_action(action)
+    if any(token in folded for token in ("ask", "talk", "speak", "zeptej", "promluv", "mara", "nib", "caldus")):
+        return None
+    carvingish = any(
+        token in folded
+        for token in (
+            "toll",
+            "carving",
+            "carved",
+            "wall",
+            "inscription",
+            "death",
+            "mýt",
+            "myt",
+            "rytin",
+            "nápis",
+            "napis",
+            "zeď",
+            "zed",
+        )
+    )
+    if not carvingish:
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "inspect",
+            "study",
+            "read",
+            "examine",
+            "prohl",
+            "zkoum",
+            "čti",
+            "cti",
+            "studuj",
+        )
+    ):
+        return None
+
+    flags = character.quest_flags
+    if not flags.get("vault_unlocked") or flags.get("chapter_one_complete"):
+        return None
+
+    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.chapter_one_prep import vault_pit_risk_summary
+
+    slug = location_slug(character.location)
+    clue_key = clue_flag(slug)
+
+    if flags.get(FLAG_PIT_TOLL_CARVING) and flags.get(FLAG_WARDEN_TOLL_LORE):
+        return TurnResult(
+            action,
+            [
+                "The carving still reads: 'The Warden keeps tolls even in death.' "
+                + vault_pit_risk_summary(character),
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_PIT_TOLL_CARVING] = True
+    flags[FLAG_WARDEN_TOLL_LORE] = True
+    flags[clue_key] = True
+    record_fact_for_quest_flag(character, FLAG_PIT_TOLL_CARVING)
+    record_fact_for_quest_flag(character, FLAG_WARDEN_TOLL_LORE)
+
+    summary = vault_pit_risk_summary(character)
+    lines = [
+        "New discovery: Carved into the wall: 'The Warden keeps tolls even in death.'",
+        "The stone names the Bell Chorus — when the Warden's bells ring in unison at half strength, "
+        "a Wisdom save decides whether the echo dazes you.",
+        summary,
+    ]
+    if "Still optional" in summary:
+        lines.append(
+            "Return to the Vault for unfinished prep, or Face the Bell Warden with the toll lore already in mind."
+        )
+    else:
+        lines.append("Face the Bell Warden when ready — the toll carving has already warned you of the Chorus.")
+    return TurnResult(action, lines, True, costs_adventure_mana=False)

@@ -40,6 +40,18 @@ describe('firstSessionPlayHint', () => {
     expect(hint).toMatch(/chip/i);
   });
 
+  it('names Fighter tools on the first cellar glance', () => {
+    const hint = firstSessionPlayHint(cellarHero, t);
+    expect(hint).toMatch(/Fighter/i);
+    expect(hint).toMatch(/steel|Strength|force/i);
+  });
+
+  it('names Rogue tools on the first cellar glance', () => {
+    const hint = firstSessionPlayHint({ ...cellarHero, character_class: 'rogue' }, t);
+    expect(hint).toMatch(/Rogue/i);
+    expect(hint).toMatch(/stealth|tools|Dexterity/i);
+  });
+
   it('returns null in combat', () => {
     expect(firstSessionPlayHint({ ...cellarHero, in_combat: true }, t)).toBeNull();
   });

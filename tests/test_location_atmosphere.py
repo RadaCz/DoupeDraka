@@ -108,6 +108,71 @@ def test_vault_atmosphere_remembers_freed_captive():
     assert "empty shackles" in facts
 
 
+def test_crypt_atmosphere_after_sarcophagus_inspect():
+    _, hero = _hero("The Forgotten Crypt")
+    before = location_arrival_atmosphere(hero)
+    assert "burial rite gone wrong" in before.casefold()
+
+    hero.quest_flags["crypt_sarcophagus_inspected"] = True
+    after = location_arrival_atmosphere(hero)
+    assert "echo shard" in after.casefold()
+    assert "wards" in after.casefold()
+    assert "burial rite gone wrong" not in after.casefold()
+    package = build_scene_package(hero)
+    facts = " ".join(package.get("description_facts") or []).casefold()
+    assert "echo shard" in facts
+    assert "wards" in facts
+    objects = package.get("objects") or []
+    sarcophagus = next(obj for obj in objects if obj.get("object_id") == "crypt_sarcophagus")
+    assert sarcophagus.get("state") == "warded"
+
+
+def test_crypt_return_after_relic_claimed_empty_niche():
+    _, hero = _hero(
+        "The Forgotten Crypt",
+        crypt_sarcophagus_inspected=True,
+        crypt_relic_claimed=True,
+    )
+    line = location_arrival_atmosphere(hero)
+    assert "empty niche" in line.casefold() or "already" in line.casefold()
+    assert "burial rite gone wrong" not in line.casefold()
+    package = build_scene_package(hero)
+    facts = " ".join(package.get("description_facts") or []).casefold()
+    assert "already in your pack" in facts
+    objects = package.get("objects") or []
+    sarcophagus = next(obj for obj in objects if obj.get("object_id") == "crypt_sarcophagus")
+    assert sarcophagus.get("state") == "claimed"
+
+
+def test_return_travel_narrates_inspected_crypt():
+    game, hero = _hero(
+        "The Vault of Echoes",
+        crypt_sarcophagus_inspected=True,
+        vault_unlocked=True,
+    )
+    hero.visited_locations = ["The Vault of Echoes", "The Forgotten Crypt"]
+    result, _ = game._travel(hero, "travel to The Forgotten Crypt")
+    assert result.state_changed
+    assert hero.location == "The Forgotten Crypt"
+    assert any("echo shard" in line.casefold() for line in result.events)
+    assert not any("burial rite gone wrong" in line.casefold() for line in result.events)
+
+
+def test_crypt_survey_after_inspect_does_not_claim_untouched():
+    from app.engine.discoveries import clue_flag, exhausted_revisit_guidance, location_slug, track_flag
+
+    _, hero = _hero(
+        "The Forgotten Crypt",
+        crypt_sarcophagus_inspected=True,
+    )
+    slug = location_slug("The Forgotten Crypt")
+    hero.quest_flags[track_flag(slug)] = True
+    hero.quest_flags[clue_flag(slug)] = True
+    text = exhausted_revisit_guidance(hero).casefold()
+    assert "wards" in text or "study" in text
+    assert "still waits for a careful investigation" not in text
+
+
 def test_return_travel_narrates_post_chapter_corridor():
     game, hero = _hero(
         "The Whispering Cellar",

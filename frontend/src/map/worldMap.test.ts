@@ -24,12 +24,12 @@ const locations: LocationReference[] = [
   },
   {
     name: 'The Vault of Echoes',
-    connections: ['The Sunken Corridor'],
+    connections: ['The Sunken Corridor', 'The Shrine of the Forgotten'],
     arrival_beat: 'Damp stone amplifies every footstep.',
   },
   {
     name: 'The Shrine of the Forgotten',
-    connections: ['The Goblin Market', 'The Sunken Corridor'],
+    connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
     arrival_beat: 'Caldus asks about the bell.',
   },
 ];
@@ -99,6 +99,25 @@ describe('engineVisibleConnections', () => {
     expect(
       engineVisibleConnections(corridorHero.location, { vault_unlocked: true }, locations),
     ).toContain('The Vault of Echoes');
+  });
+
+  it('opens shrine→vault when Caldus unlocks the route', () => {
+    const shrineHero = {
+      ...hero,
+      location: 'The Shrine of the Forgotten',
+      visited_locations: ['The Whispering Cellar', 'The Sunken Corridor', 'The Shrine of the Forgotten'],
+      quest_flags: { vault_unlocked: true },
+    } as Character;
+    expect(
+      engineVisibleConnections(shrineHero.location, shrineHero.quest_flags ?? {}, locations),
+    ).toContain('The Vault of Echoes');
+    expect(travelEligibility('The Vault of Echoes', shrineHero, locations).canTravel).toBe(true);
+    expect(isQuestDestination('The Vault of Echoes', {
+      id: 'vault_first_descent',
+      label: 'Brave the Vault of Echoes',
+      hint: 'From the shrine, descend into the Vault of Echoes.',
+      location: 'The Vault of Echoes',
+    })).toBe(true);
   });
 });
 

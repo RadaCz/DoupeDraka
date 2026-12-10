@@ -30,25 +30,53 @@ def _is_crypt_location(character: CharacterState) -> bool:
 
 
 def _is_inspect_step(folded: str) -> bool:
-    if any(
+    """True when the player targets the sarcophagus / claw-scarred lid — not bare survey explore."""
+    furniture = any(
+        token in folded
+        for token in (
+            "sarcophagus",
+            "coffin",
+            "relic",
+            "niche",
+            "claw",
+            "marks",
+            "lid",
+            "cracked",
+            "drápy",
+            "drapy",
+            "víko",
+            "viko",
+            "rakev",
+            "rakvi",
+            "sarkof",
+        )
+    )
+    if not furniture:
+        return False
+    return any(
         token in folded
         for token in (
             "inspect",
             "examine",
             "search",
             "explore",
+            "study",
+            "look",
+            "open",
             "prozkoumej",
             "prohléd",
             "prohled",
+            "studuj",
+            "otevř",
+            "otevr",
+            "claw",
+            "marks",
+            "lid",
             "sarcophagus",
-            "cracked",
+            "coffin",
             "relic",
-            "niche",
-            "crypt",
         )
-    ):
-        return True
-    return False
+    )
 
 
 def _is_skill_step(folded: str) -> bool:
@@ -68,6 +96,11 @@ def _is_skill_step(folded: str) -> bool:
             "ritual",
             "magic",
             "ward",
+            "arcana",
+            "arcane",
+            "religion",
+            "burial",
+            "sacred",
             "zanalyz",
             "prozkoumej relik",
             "ziskat relik",
@@ -76,9 +109,31 @@ def _is_skill_step(folded: str) -> bool:
 
 
 def _skill_for_action(folded: str) -> str:
-    if any(token in folded for token in ("history", "recall", "decipher", "ritual")):
+    if any(token in folded for token in ("history", "recall", "decipher")):
         return "History"
+    if any(token in folded for token in ("arcana", "arcane")):
+        return "Arcana"
+    if any(token in folded for token in ("religion", "ritual", "burial", "sacred")):
+        return "Religion"
     return "Investigation"
+
+
+def preferred_relic_study_action(character: CharacterState) -> str:
+    """Chip/action text that rolls a skill the hero is actually trained for when possible."""
+    skills = {str(s) for s in (character.skill_proficiencies or [])}
+    if "Investigation" in skills:
+        return "investigate the relic"
+    if "History" in skills:
+        return "recall the relic's history"
+    if "Arcana" in skills:
+        return "study the relic's arcane wards"
+    if "Religion" in skills:
+        return "study the relic's burial ritual"
+    return "investigate the relic"
+
+
+def preferred_relic_study_skill(character: CharacterState) -> str:
+    return _skill_for_action(_fold(preferred_relic_study_action(character)))
 
 
 def _grant_crypt_relic(
@@ -97,10 +152,14 @@ def _grant_crypt_relic(
     )
     if "Echo shard" not in character.inventory:
         character.inventory.append("Echo shard")
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_CLAIMED)
     return TurnResult(
         action,
         [
             f"You safely claim the echo shard and {CRYPT_RELIC_GOLD_GP} gold from the forgotten burial.",
+            "Take the Echo shard to the Vault bells before the Pit — or spend it on the river if the crossing still blocks you.",
             *xp_events,
         ],
         True,
@@ -134,7 +193,14 @@ def try_crypt_relic_action(
             )
         return None
 
-    if _is_inspect_step(folded) and not _is_skill_step(folded):
+    clawish = any(
+        token in folded for token in ("claw", "marks", "lid", "drápy", "drapy", "víko", "viko")
+    )
+    # "Study the claw marks" must open the lid before skill-study of the relic wards.
+    lid_inspect = _is_inspect_step(folded) and (
+        not _is_skill_step(folded) or (clawish and not flags.get(FLAG_SARCOPHAGUS_INSPECTED))
+    )
+    if lid_inspect:
         if flags.get(FLAG_SARCOPHAGUS_INSPECTED):
             return (
                 TurnResult(
@@ -149,14 +215,29 @@ def try_crypt_relic_action(
                 None,
             )
         flags[FLAG_SARCOPHAGUS_INSPECTED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+        from app.engine.discoveries import clue_flag, location_slug
+
+        # Claw marks on the lid are the same furniture as the survey clue.
+        clue_key = clue_flag(location_slug(CRYPT_LOCATION))
+        if not flags.get(clue_key):
+            flags[clue_key] = True
+            record_fact_for_quest_flag(character, clue_key)
+        record_fact_for_quest_flag(character, FLAG_SARCOPHAGUS_INSPECTED)
+        lines = [
+            (
+                "New discovery: A nameless sarcophagus lid bears claw marks from the inside. "
+                "An echo shard glows behind brittle warding magic — you cannot simply grab it."
+                if clawish
+                else "New discovery: An echo shard glows behind a cracked sarcophagus, "
+                "sealed by brittle warding magic — you cannot simply grab it."
+            ),
+            "Study the relic (History, Investigation, Arcana, Religion, or Detect Magic) to claim it safely.",
+        ]
         return (
             TurnResult(
                 action,
-                [
-                    "New discovery: An echo shard glows behind a cracked sarcophagus, "
-                    "sealed by brittle warding magic — you cannot simply grab it.",
-                    "Study the relic (History or Investigation) to claim it safely.",
-                ],
+                lines,
                 True,
                 costs_adventure_mana=False,
             ),
@@ -176,6 +257,32 @@ def try_crypt_relic_action(
                 ),
                 None,
             )
+
+        from .chapter_one_prep import knows_detect_magic, spend_level_one_spell_slot
+
+        wants_detect = knows_detect_magic(character) and any(
+            token in folded
+            for token in (
+                "detect magic",
+                "reveal the wards with",
+                "reveal the relic with",
+                "sense magic on the ward",
+                "sense magic on the relic",
+            )
+        )
+        if wants_detect:
+            ok, slot_line = spend_level_one_spell_slot(character)
+            if not ok:
+                return TurnResult(action, [slot_line], False, costs_adventure_mana=False), None
+            grant = _grant_crypt_relic(character, action, level_up)
+            grant.events = [
+                "Detect Magic: the brittle wards flare as hollow shells — you slip the echo shard free "
+                "without waking the burial shadow.",
+                slot_line,
+                *grant.events,
+            ]
+            return grant, None
+
         skill = _skill_for_action(folded)
         check, success, lucky = engine.skill_check(character, skill, CRYPT_SKILL_DC)
         if success:

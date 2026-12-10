@@ -8,7 +8,12 @@ from .engine.locations import LOCATIONS
 from .engine.models import CharacterState, MonsterState
 from .campaign_facts import recall_lines_for_context
 from .engine.npc_presence import npc_presence_for_location
-from .engine.quests import CHAPTER_ONE_STEPS, SIDE_QUESTS
+from .engine.quests import (
+    CHAPTER_ONE_STEPS,
+    SIDE_QUESTS,
+    main_quest_step_id,
+    quest_step_is_complete,
+)
 
 
 from .journal_prose import narration_beats_from_journal as _narration_beats_from_journal
@@ -29,8 +34,9 @@ def _quest_hint_for_flags(step_id: str, hint: str, flags: dict[str, bool]) -> st
 
 
 def _quest_progress(flags: dict[str, bool]) -> dict[str, Any]:
-    completed = [step.id for step in CHAPTER_ONE_STEPS if flags.get(step.id)]
-    active = next((step for step in CHAPTER_ONE_STEPS if not flags.get(step.id)), None)
+    completed = [step.id for step in CHAPTER_ONE_STEPS if quest_step_is_complete(step.id, flags)]
+    active_id = main_quest_step_id(flags)
+    active = next((step for step in CHAPTER_ONE_STEPS if step.id == active_id), None)
     side = [
         {
             "id": q.id,

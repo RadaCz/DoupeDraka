@@ -13,6 +13,7 @@ import {
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
   submitAdventureAction,
+  tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -138,10 +139,7 @@ test('Rogue: Hide against the crypt shadow sets up Sneak Attack, reload', async 
   await expect(page.getByText(/Bonus action — spent|Bonusová akce — použit/i)).toBeVisible();
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
-    await continueBtn.click();
-  }
+  await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   const told = await fetchCharacterState(
     request,

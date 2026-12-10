@@ -9,7 +9,10 @@ import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
 } from './chapter-one-e2e-helpers.ts';
-import { submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  clickOverviewResume,
+  submitAdventureAction
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   completeCharacterWizard,
@@ -74,9 +77,7 @@ test('Five white shards fuse into one green shard when the player says so', asyn
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   const kept = await fetchCharacterState(
     request,

@@ -34,7 +34,13 @@ def _hero_at_river(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("Lash the chain tight.", "secure"),
         ("Opatrně přejdu po řetězu.", "balance"),
         ("Carefully balance along the ferry chain.", "balance"),
+        ("balance across the wet stones", "balance"),
+        ("I balance across the slick stones", "balance"),
+        ("Přejdu po kluzkých kamenech", "balance"),
+        ("Přejdu po kluzkém řetězu", "balance"),
         ("Přiložím útržek echa k vodě.", "echo_shard"),
+        ("Přiložím střep ozvěny k vodě.", "echo_shard"),
+        ("Použiji střep ozvěny na vodu.", "echo_shard"),
         ("Use the echo shard to part the water.", "echo_shard"),
         ("Půjdu do Zapomenuté krypty.", "travel_crypt"),
         ("Travel to The Forgotten Crypt", "travel_crypt"),
@@ -73,6 +79,31 @@ def test_lite_maps_secure_and_balance_after_clue():
     assert balance.interaction_id == "river.balance_chain"
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Carefully balance along the ferry chain.", "en"),
+        ("balance across the wet stones", "en"),
+        ("I balance across the slick stones", "en"),
+        ("Walk carefully across the wet stones", "en"),
+        ("Opatrně přejdu po řetězu.", "cs"),
+        ("Přejdu po kluzkých kamenech", "cs"),
+        ("Přejdu po kluzkém řetězu", "cs"),
+    ],
+)
+def test_natural_balance_wet_stones_binds(phrase, language):
+    _, hero = _hero_at_river(**{CLUE: True})
+    pkg = build_scene_package(hero)
+    assert "river.balance_chain" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "river.balance_chain"
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
+
+
 def test_lite_maps_echo_shard_when_held():
     _, hero = _hero_at_river(**{CLUE: True})
     hero.inventory.append("Echo shard")
@@ -82,6 +113,11 @@ def test_lite_maps_echo_shard_when_held():
     use = lite_interpret("Use the echo shard to part the water.", pkg, language="en")
     assert use is not None
     assert use.interaction_id == "river.use_echo_shard"
+
+    cs = lite_interpret("Přiložím střep ozvěny k vodě.", pkg, language="cs")
+    assert cs is not None
+    assert cs.interaction_id == "river.use_echo_shard"
+    assert cs.needs_clarification is False
 
 
 def test_secure_before_inspect_clarifies_without_mutation():

@@ -461,6 +461,8 @@
 /* Scene illustration — embedded environment band (not a photo card). */
 .play-scene-illustration {
   position: relative;
+  /* Decorative band only — must not steal clicks from composer / pending-turn recovery. */
+  pointer-events: none;
   flex: 1 1 auto;
   /* Common phones: ~140–180px so the place reads as a dungeon, not a strip. */
   min-height: clamp(140px, 28vh, 200px);
@@ -1653,6 +1655,11 @@
   min-height: 56px;
   max-height: min(18vh, 112px);
   overflow: hidden;
+}
+
+/* Empty chronicle in peek must still paint a box (resume helpers wait on role=log visibility). */
+.play-scene-dominant .game-play-story-peek .journal-scene[role='log'] {
+  min-height: 2.5rem;
 }
 
 .play-scene-dominant .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
@@ -3771,8 +3778,48 @@
   color: var(--fantasy-parchment-ink, #2a1f14);
 }
 
+.home-resume-combat {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #c45c5c 40%, transparent);
+  background: color-mix(in srgb, #c45c5c 10%, transparent);
+}
+
+.home-resume-combat .eyebrow {
+  margin: 0 0 4px;
+  color: color-mix(in srgb, #f0a0a0 90%, var(--muted));
+}
+
+.home-resume-combat p {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.home-resume-combat-turn {
+  color: var(--muted);
+}
+
 .home-fantasy-screen .home-resume-goal strong {
   color: var(--fantasy-parchment-ink, #2a1f14);
+}
+
+.home-resume-echo {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c9a45c) 28%, transparent);
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 8%, transparent);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: var(--fantasy-parchment-ink, #2a1f14);
+}
+
+.home-resume-echo .eyebrow {
+  display: block;
+  margin: 0 0 4px;
+  color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 85%, var(--muted));
 }
 
 .home-fantasy-screen .home-resume-beat-block {
@@ -4039,12 +4086,20 @@
     max-height: min(26vh, 164px) !important;
   }
 
-  @media (max-height: 640px) {
+  /* Include 375×667 — auto-expanded Scene Context must not crush the plate under 100px. */
+  @media (max-height: 680px) {
     .play-scene-illustration,
     .game-screen.text-first.play-scene-dominant .play-scene-illustration {
       min-height: 100px !important;
-      height: clamp(100px, 22vh, 128px) !important;
-      max-height: min(28vh, 136px) !important;
+      height: clamp(100px, 20vh, 128px) !important;
+      max-height: min(26vh, 136px) !important;
+    }
+
+    .adventure-scene-context.is-open,
+    .play-situation.adventure-scene-context.is-open {
+      max-height: min(20dvh, 112px) !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
     }
   }
 
@@ -4076,7 +4131,9 @@
   }
 
   .adventure-scene-context.is-open {
-    max-height: min(28dvh, 140px) !important;
+    max-height: min(24dvh, 120px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
   }
 
   .adventure-scene-thumb,

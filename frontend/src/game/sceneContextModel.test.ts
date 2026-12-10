@@ -98,10 +98,67 @@ describe('buildSceneContextView', () => {
       label: 'Stone panel',
       state: 'sealed',
       inspectAction: 'inspect the stone panel',
+      actionVerb: 'inspect',
     });
     expect(view?.risks[0]?.riskId).toBe('cellar_panel_force_noise');
     expect(view?.objective?.label).toMatch(/shrine bell/i);
     expect(view?.objective?.hint).toMatch(/cellar|underground/i);
+  });
+
+  it('wires shrine bowl and market stall inspect actions from package objects', () => {
+    const shrine = characterStub({
+      id: '2',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Shrine of the Forgotten',
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        objects: [
+          {
+            object_id: 'shrine_offering_bowl',
+            label: 'Offering bowl',
+            inspectable: true,
+            state: 'full',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'shrine.inspect_bowl',
+            label: 'Inspect the offering bowl',
+            category: 'inspect',
+            suggested_action_text: 'inspect the offering bowl',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(shrine)?.objects[0]?.inspectAction).toBe(
+      'inspect the offering bowl',
+    );
+
+    const market = characterStub({
+      id: '3',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      scene_package: fullPkg('The Goblin Market', {
+        objects: [
+          {
+            object_id: 'market_nib_stall',
+            label: "Nib's stall",
+            inspectable: true,
+            state: 'open',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'market.inspect_stall',
+            label: "Inspect Nib's stall",
+            category: 'inspect',
+            suggested_action_text: "inspect Nib's stall",
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(market)?.objects[0]?.inspectAction).toBe("inspect Nib's stall");
   });
 
   it('shows a shrine objective once the hero has left the cellar', () => {
@@ -321,5 +378,95 @@ describe('buildSceneContextView', () => {
       scene_package: fullPkg('The Whispering Cellar'),
     });
     expect(buildSceneContextView(character)).toBeNull();
+  });
+
+  it('labels market fence Search into the runner-cache action', () => {
+    const market = characterStub({
+      id: '6',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      scene_package: fullPkg('The Goblin Market', {
+        objects: [
+          {
+            object_id: 'market_fence_board',
+            label: 'Loose fence board behind the stall',
+            inspectable: true,
+            state: 'loose',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'market.search_runner_cache',
+            label: "Force open the fence board behind Nib's stall",
+            category: 'manipulate',
+            suggested_action_text: "force open the fence board behind Nib's stall",
+          },
+        ],
+      }),
+    });
+    const view = buildSceneContextView(market);
+    expect(view?.objects[0]?.actionVerb).toBe('search');
+    expect(view?.objects[0]?.inspectAction).toBe(
+      "force open the fence board behind Nib's stall",
+    );
+  });
+
+  it('wires pit toll carving and corridor brass token Inspect actions for mobile scene context', () => {
+    const pit = characterStub({
+      id: '4',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: "The Bell Warden's Pit",
+      scene_package: fullPkg("The Bell Warden's Pit", {
+        objects: [
+          {
+            object_id: 'pit_warden_toll_carving',
+            label: 'Wall carving: Warden keeps tolls',
+            inspectable: true,
+            state: 'carved',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'pit.inspect_toll_carving',
+            label: 'Study the toll carving on the wall',
+            category: 'inspect',
+            suggested_action_text: 'inspect the toll carving on the wall',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(pit)?.objects[0]?.inspectAction).toBe(
+      'inspect the toll carving on the wall',
+    );
+
+    const corridor = characterStub({
+      id: '5',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Sunken Corridor',
+      scene_package: fullPkg('The Sunken Corridor', {
+        objects: [
+          {
+            object_id: 'corridor_broken_moon_brass_token',
+            label: 'Brass token stamped with a broken moon',
+            inspectable: true,
+            state: 'silt',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'corridor.inspect_brass_token',
+            label: 'Study the brass token in the silt',
+            category: 'inspect',
+            suggested_action_text: 'inspect the brass token in the silt',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(corridor)?.objects[0]?.inspectAction).toBe(
+      'inspect the brass token in the silt',
+    );
   });
 });

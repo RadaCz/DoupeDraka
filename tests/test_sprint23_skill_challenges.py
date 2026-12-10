@@ -114,6 +114,55 @@ def test_stealth_evidence_story_path_reaches_level_three_without_survey(monkeypa
     assert hero.level >= 3
 
 
+def test_intimidation_fighter_talk_chip_rolls_intimidation(monkeypatch):
+    """When Deception is untrained but Intimidation is proficient, the talk chip must match."""
+    from app.director.scene_package import build_scene_package
+    from app.engine.skill_challenges import (
+        preferred_bandit_social_action,
+        preferred_bandit_social_skill,
+    )
+
+    game, hero = _camp_hero("fighter")
+    hero.skill_proficiencies = ["Athletics", "Acrobatics", "Intimidation", "Survival"]
+    assert preferred_bandit_social_action(hero) == "intimidate the bandit captain"
+    assert preferred_bandit_social_skill(hero) == "Intimidation"
+
+    chip = next(
+        row
+        for row in build_scene_package(hero)["ui_suggestions"]
+        if row["interaction_id"] == "bandit.bluff_captain"
+    )
+    assert chip["action"] == "intimidate the bandit captain"
+
+    seen: list[str] = []
+
+    def capture(self, character, skill, dc):
+        seen.append(skill)
+        return RollResult("1d20", (18,), 2, 20), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", capture)
+    result, _ = game.resolve_action(hero, chip["action"], None)
+    assert result.state_changed
+    assert seen == ["Intimidation"]
+    assert hero.quest_flags[FLAG_EVIDENCE]
+    assert hero.quest_flags[FLAG_SOCIAL_DONE]
+
+
+def test_default_rogue_talk_chip_stays_deception():
+    from app.director.scene_package import build_scene_package
+    from app.engine.skill_challenges import preferred_bandit_social_action
+
+    _, hero = _camp_hero("rogue")
+    assert "Deception" in hero.skill_proficiencies
+    assert preferred_bandit_social_action(hero) == "bluff the bandit captain"
+    chip = next(
+        row
+        for row in build_scene_package(hero)["ui_suggestions"]
+        if row["interaction_id"] == "bandit.bluff_captain"
+    )
+    assert chip["action"] == "bluff the bandit captain"
+
+
 def test_bandit_stealth_fail_allows_social_path(monkeypatch):
     game, hero = _camp_hero()
 
@@ -161,18 +210,61 @@ def test_bandit_captain_fail_forward_allows_level_one_attack():
     assert any("rattled" in line.casefold() for line in result.events)
 
 
-def test_bandit_fail_forward_requires_both_paths_and_camp():
-    from app.engine.encounters import monster_allowed_for_character
+def test_voluntary_captain_fight_available_before_skill_paths():
+    """Fighter steel is a real camp approach — no Stealth/Deception tax before the chip."""
+    from app.director.scene_package import build_scene_package
+    from app.engine.encounters import (
+        bandit_camp_captain_fail_forward,
+        bandit_camp_captain_fight_allowed,
+        monster_allowed_for_character,
+    )
 
     game, hero = _camp_hero("fighter")
     assert hero.level == 1
-    assert not monster_allowed_for_character(hero, "bandit_captain")
-    blocked, monster = game.resolve_action(hero, "attack the bandit captain", None)
-    assert not blocked.state_changed
-    assert monster is None
+    assert not hero.quest_flags.get(FLAG_STEALTH_DONE)
+    assert not hero.quest_flags.get(FLAG_SOCIAL_DONE)
+    assert bandit_camp_captain_fight_allowed(hero)
+    assert not bandit_camp_captain_fail_forward(hero)
+    assert monster_allowed_for_character(hero, "bandit_captain")
 
-    hero.quest_flags[FLAG_STEALTH_DONE] = True
+    ordered = build_scene_package(hero)["ui_suggestions"]
+    ids = [row["interaction_id"] for row in ordered]
+    assert "bandit.attack_captain" in ids
+    assert "bandit.sneak_sentries" in ids
+    # Soft approaches stay ahead until spent; steel is available but not forced first.
+    assert ids.index("bandit.sneak_sentries") < ids.index("bandit.attack_captain")
+
+    result, monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert result.state_changed
+    assert hero.in_combat
+    assert monster is not None
+    assert monster.template_key == "bandit_captain_alerted"
+    joined = " ".join(result.events).casefold()
+    assert "force the fight" in joined
+    assert "failed infiltration" not in joined
+
+    from app.engine.skill_challenges import bandit_captain_defeat_rewards
+
+    reward_lines = bandit_captain_defeat_rewards(hero, defeated_key="bandit_captain_alerted")
+    assert reward_lines
+    assert hero.quest_flags.get(FLAG_EVIDENCE)
+    # Evidence already seized — camp waiver closes.
+    hero.in_combat = False
+    hero.combatant = None
     assert not monster_allowed_for_character(hero, "bandit_captain")
+
+    hero.location = "The Whispering Cellar"
+    assert not monster_allowed_for_character(hero, "bandit_captain")
+    away, away_monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert not away.state_changed
+    assert away_monster is None
+
+
+def test_bandit_fail_forward_still_requires_camp_for_waiver():
+    from app.engine.encounters import monster_allowed_for_character
+
+    game, hero = _camp_hero("fighter")
+    hero.quest_flags[FLAG_STEALTH_DONE] = True
     hero.quest_flags[FLAG_SOCIAL_DONE] = True
     assert monster_allowed_for_character(hero, "bandit_captain")
 

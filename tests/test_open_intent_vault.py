@@ -30,11 +30,21 @@ def _hero_at_vault(**flags: bool) -> tuple[GameEngine, CharacterState]:
     "phrase,approach",
     [
         ("Osvobodím vězně z řetězů.", "free"),
-        ("Rozbiju řetězy a osvobodím zajatce.", "free"),
+        ("Rozbiju řetězy a osvobodím zajatce.", "free_force"),
+        ("Osvobodím zajatce", "free"),
+        ("Přeříznu řetězy zajatci", "free_force"),
+        ("Pustím zajatého písaře", "free"),
         ("I'll free the prisoner.", "free"),
-        ("Break the chains and release the captive.", "free"),
+        ("Break the chains and release the captive.", "free_force"),
+        ("Cut the prisoner's chains.", "free_force"),
+        ("Release the chained scribe.", "free"),
+        ("Force the prisoner's chains.", "free_force"),
         ("Nechám vězně a jdu dál.", "abandon"),
+        ("Opustím zajatce", "abandon"),
+        ("Ignoruji zajatce", "abandon"),
+        ("Nechám písaře v řetězech", "abandon"),
         ("Leave them and move on.", "abandon"),
+        ("Abandon the chained scribe.", "abandon"),
         ("Ignore the captive.", "abandon"),
         ("leave", "confirm_depart"),
         ("walk", "confirm_depart"),
@@ -44,8 +54,17 @@ def _hero_at_vault(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("jdi dál", "confirm_depart"),
         ("nech", "confirm_depart"),
         ("Přiložím útržek echa ke zvonům.", "echo_shard"),
+        ("Přiložím střep ozvěny ke zvonům.", "echo_shard"),
+        ("Použít střep ozvěny na zvony", "echo_shard"),
+        ("Použiji střep na zvony", "echo_shard"),
+        ("Vložím střep do zvonů", "echo_shard"),
+        ("Oslabím zvony střípkem ozvěny", "echo_shard"),
+        ("Oslabím strážce střípkem", "echo_shard"),
         ("Use the echo shard on the bells.", "echo_shard"),
         ("Hold the shard against the hanging bells.", "echo_shard"),
+        ("Weaken the warden with the echo shard.", "echo_shard"),
+        ("Weaken the bells with the echo shard.", "echo_shard"),
+        ("Spend the echo shard on the bells.", "echo_shard"),
         ("Zkusím tu něco udělat.", "ambiguous"),
         ("What should I do about the prisoner?", "ambiguous"),
         ("travel to The Forgotten Crypt", None),
@@ -72,6 +91,33 @@ def test_lite_maps_free_and_abandon_after_hazard():
     assert leave.interaction_id == "vault.abandon_prisoner"
 
 
+@pytest.mark.parametrize(
+    "phrase,language,interaction_id",
+    [
+        ("Cut the prisoner's chains.", "en", "vault.free_prisoner_force"),
+        ("Release the chained scribe.", "en", "vault.free_prisoner"),
+        ("Abandon the chained scribe.", "en", "vault.abandon_prisoner"),
+        ("Osvobodím zajatce", "cs", "vault.free_prisoner"),
+        ("Přeříznu řetězy zajatci", "cs", "vault.free_prisoner_force"),
+        ("Pustím zajatého písaře", "cs", "vault.free_prisoner"),
+        ("Opustím zajatce", "cs", "vault.abandon_prisoner"),
+        ("Ignoruji zajatce", "cs", "vault.abandon_prisoner"),
+        ("Nechám písaře v řetězech", "cs", "vault.abandon_prisoner"),
+    ],
+)
+def test_natural_zajatec_scribe_binds_after_hazard(phrase, language, interaction_id):
+    """CS zajatec/písař and EN cut-chains/scribe must bind captive chips, not narrate."""
+    _, hero = _hero_at_vault(vault_falling_stones_triggered=True)
+    pkg = build_scene_package(hero)
+    assert interaction_id in {row["interaction_id"] for row in pkg["interactions"]}
+
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == interaction_id
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
+
+
 def test_lite_maps_echo_shard_when_held():
     _, hero = _hero_at_vault()
     hero.inventory.append("Echo shard")
@@ -81,6 +127,36 @@ def test_lite_maps_echo_shard_when_held():
     use = lite_interpret("Use the echo shard on the bells.", pkg, language="en")
     assert use is not None
     assert use.interaction_id == "vault.echo_shard_weakness"
+
+    # CS UI label for the item/chip — free text must bind the same handler.
+    cs = lite_interpret("Použít střep ozvěny na zvony", pkg, language="cs")
+    assert cs is not None
+    assert cs.interaction_id == "vault.echo_shard_weakness"
+    assert cs.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Weaken the warden with the echo shard.", "en"),
+        ("Weaken the bells with the echo shard.", "en"),
+        ("Vložím střep do zvonů", "cs"),
+        ("Oslabím strážce střípkem ozvěny", "cs"),
+        ("Oslabím zvony střípkem", "cs"),
+    ],
+)
+def test_natural_weaken_echo_shard_binds_when_held(phrase, language):
+    """Weaken/vložit/oslabím wording must bind the chip, not narrate away."""
+    _, hero = _hero_at_vault()
+    hero.inventory.append("Echo shard")
+    pkg = build_scene_package(hero)
+    assert "vault.echo_shard_weakness" in {row["interaction_id"] for row in pkg["interactions"]}
+
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "vault.echo_shard_weakness"
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
 
 
 def test_free_before_hazard_clarifies_without_mutation():

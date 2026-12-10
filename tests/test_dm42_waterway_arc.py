@@ -129,6 +129,56 @@ def test_stalker_success_and_idempotent_revisit():
     assert second and not second.state_changed
 
 
+def test_folk_hero_mara_bond_lowers_stalker_dc_and_reloads():
+    """Rustic hospitality is not talk-only — stalker DEX DC drops by 2 and survives reload."""
+    from app.engine.waterway_arc import STALKER_SAVE_DC, stalker_challenge_dc
+
+    game, hero = _hero()
+    _warn(hero)
+    hero.quest_flags["folk_hero_mara_bond"] = True
+    assert stalker_challenge_dc(hero.quest_flags) == STALKER_SAVE_DC - 2
+
+    seen: list[int] = []
+
+    def _capture(character, request):
+        seen.append(request.dc)
+        return _save_result(success=True, request=request)
+
+    game.resolve_saving_throw = _capture
+    result, _ = game.resolve_action(hero, "listen for the waterway stalker", None)
+    assert result.state_changed
+    assert seen == [STALKER_SAVE_DC - 2]
+    assert hero.quest_flags.get(FLAG_STALKER_TRAIL_FOUND)
+    assert any("Mara's bond" in line for line in result.events)
+
+    payload = encode_character_state(asdict(hero))
+    restored = load_character_state(decode_character_state(payload))
+    assert restored.quest_flags.get("folk_hero_mara_bond")
+    assert restored.quest_flags.get(FLAG_STALKER_TRAIL_FOUND)
+    assert stalker_challenge_dc(restored.quest_flags) == STALKER_SAVE_DC - 2
+
+
+def test_folk_hero_mara_bond_lowers_light_perception_dc(monkeypatch):
+    game, hero = _hero()
+    _warn(hero)
+    hero.quest_flags["folk_hero_mara_bond"] = True
+    hero.known_spells = list(hero.known_spells or []) + ["Light"]
+    captured: dict = {}
+
+    def fake_check(self, character, skill, dc, **kwargs):
+        captured["skill"] = skill
+        captured["dc"] = dc
+        return self.roll("1d20", 10), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", fake_check)
+    result, _ = game.resolve_action(
+        hero, "reveal the waterway stalker with Light", None
+    )
+    assert result.state_changed
+    assert captured == {"skill": "Perception", "dc": 11}
+    assert hero.quest_flags.get(FLAG_STALKER_TRAIL_FOUND)
+
+
 def test_stalker_failure_damage_and_no_repeat():
     game, hero = _hero()
     _warn(hero)

@@ -130,13 +130,37 @@ def test_xp_budget_main_path_fighter():
     assert hero.level >= 3
 
 
+def test_xp_budget_without_bandit_evidence_still_reaches_l3():
+    """Refuse / skip-evidence paths must still hit L3 after descent — no survey grind."""
+    from tests.combat_turn_helpers import resolve_combat_action_for_simulation
+
+    game = GameEngine(random.Random(7))
+    hero = game.create_character(1, "NoEvidence", "human", "rogue")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags = {"bell_found": True, "bell_acquired": True, "mc_refused_bandit": True}
+    hero.inventory.append("Shrine bell")
+    resolve_main_quest_step(hero, "return", "return_bell", game._level_up)
+    resolve_main_quest_step(hero, "talk", "accept_caldus", game._level_up)
+    assert not hero.quest_flags.get("story_xp_bandit_evidence_awarded")
+    hero.location = "The Sunken Corridor"
+    hero.quest_flags["vault_unlocked"] = True
+    hero.quest_flags["vault_hint_given"] = True
+    _, monster = game._travel(hero, "travel to The Vault of Echoes")
+    while monster and monster.hp > 0:
+        _, monster = resolve_combat_action_for_simulation(
+            game, hero, f"attack {monster.name}", monster
+        )
+    assert hero.quest_flags[FLAG_VAULT_DESCENT_STORY_XP]
+    assert hero.level >= 3, f"expected L3 without evidence/survey, got L{hero.level} xp={hero.xp}"
+
+
 def test_crypt_triggers_level_up_when_enough_xp():
     game = GameEngine(random.Random(3))
     hero = game.create_character(1, "C", "human", "wizard")
     hero.location = "The Forgotten Crypt"
     from app.engine.crypt_relic import try_crypt_relic_action
 
-    try_crypt_relic_action(game, hero, "search crypt", game._level_up)
+    try_crypt_relic_action(game, hero, "inspect the sarcophagus", game._level_up)
 
     def pass_check(char, skill, dc, **kw):
         from app.engine.models import RollResult
@@ -147,6 +171,7 @@ def test_crypt_triggers_level_up_when_enough_xp():
     try_crypt_relic_action(game, hero, "investigate the relic", game._level_up)
     assert hero.quest_flags["crypt_relic_claimed"]
     assert hero.xp == 10
+    assert "Echo shard" in hero.inventory
 
 
 def test_bell_warden_gate_unchanged():

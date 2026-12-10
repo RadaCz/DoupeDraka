@@ -102,9 +102,10 @@ test.describe('text-first mobile layout', () => {
       const artRect = illustration?.getBoundingClientRect();
       const storyRect = story?.getBoundingClientRect();
       const composerRect = composer.getBoundingClientRect();
-      // First visit: world stage owns the middle (DM peek hidden until real events).
+      // Scene-first: world stage owns the middle; journal peek stays modest until real events.
       const worldBottom = storyRect ? Math.max(worldRect.bottom, storyRect.bottom) : worldRect.bottom;
       const worldHeight = Math.max(0, worldBottom - worldRect.top);
+      const peekHeight = storyRect?.height ?? 0;
       return {
         artHeight: artRect?.height ?? 0,
         worldHeight,
@@ -113,12 +114,15 @@ test.describe('text-first mobile layout', () => {
         composerTop: composerRect.top,
         worldBottom,
         sceneDominant: document.querySelector('[data-play-composition="scene-dominant"]') != null,
-        emptyDmHidden: !story,
+        peekHeight,
+        journalLog: !!document.querySelector('[role="log"][aria-label*="journal"], [role="log"][aria-label*="deník"]'),
       };
     });
     expect(layout).toBeTruthy();
     expect(layout!.sceneDominant).toBe(true);
-    expect(layout!.emptyDmHidden).toBe(true);
+    expect(layout!.peekHeight).toBeGreaterThan(0);
+    expect(layout!.peekHeight).toBeLessThanOrEqual(120);
+    expect(layout!.journalLog).toBe(true);
     expect(layout!.artHeight).toBeGreaterThanOrEqual(100);
     expect(layout!.worldShare).toBeGreaterThan(0.25);
     expect(layout!.worldHeight).toBeGreaterThan(180);

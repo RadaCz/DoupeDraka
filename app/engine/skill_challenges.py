@@ -5,6 +5,11 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from .chapter_one_srd_data import (
+    BANDIT_CAMP_SOCIAL_DC,
+    BANDIT_CAMP_STEALTH_DC,
+    BANDIT_SHRINE_EVIDENCE_FLAG,
+)
 from .economy_balance import BANDIT_CAMP_EVIDENCE_GOLD_GP
 from .models import TurnResult
 
@@ -12,16 +17,18 @@ if TYPE_CHECKING:
     from .service import GameEngine
 
 BANDIT_CAMP = "The Bandit Camp"
-FLAG_EVIDENCE = "bandit_shrine_evidence"
+FLAG_EVIDENCE = BANDIT_SHRINE_EVIDENCE_FLAG
 FLAG_STEALTH_DONE = "bandit_stealth_challenge_done"
 FLAG_SOCIAL_DONE = "bandit_social_challenge_done"
 FLAG_ALERTED = "bandit_camp_alerted"
+FLAG_CAPTAIN_STASH_LOOTED = "bandit_captain_stash_looted"
+CAPTAIN_STASH_GOLD_GP = 5
 
 CHALLENGE_STEALTH = "bandit_camp_stealth"
 CHALLENGE_SOCIAL = "bandit_camp_social"
 
-STEALTH_DC = 13
-SOCIAL_DC = 14
+STEALTH_DC = BANDIT_CAMP_STEALTH_DC
+SOCIAL_DC = BANDIT_CAMP_SOCIAL_DC
 
 
 def _fold(action: str) -> str:
@@ -87,6 +94,23 @@ def _social_challenge_action(folded: str) -> tuple[str, bool]:
     if any(token in folded for token in ("bluff", "lie", "deceiv", "oklam", "lž", "zlh")):
         return "Deception", True
     return "Persuasion", True
+
+
+def preferred_bandit_social_action(character) -> str:
+    """Chip text that rolls a social skill the hero is trained for when possible."""
+    skills = {str(s) for s in (getattr(character, "skill_proficiencies", None) or [])}
+    if "Deception" in skills:
+        return "bluff the bandit captain"
+    if "Intimidation" in skills:
+        return "intimidate the bandit captain"
+    if "Persuasion" in skills:
+        return "persuade the bandit captain"
+    return "bluff the bandit captain"
+
+
+def preferred_bandit_social_skill(character) -> str:
+    skill, _ = _social_challenge_action(_fold(preferred_bandit_social_action(character)))
+    return skill or "Deception"
 
 
 def _award_bandit_evidence(character, level_up=None) -> tuple[list[str], dict]:
@@ -211,6 +235,9 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
 
     flags = character.quest_flags
     if flags.get(FLAG_EVIDENCE):
+        stash = try_bandit_captain_stash(character, action)
+        if stash is not None:
+            return stash
         if _stealth_challenge_action(folded) or _social_challenge_action(folded)[1]:
             return TurnResult(
                 action,
@@ -230,20 +257,25 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             )
         flags[FLAG_STEALTH_DONE] = True
         mod_note = ""
+        stealth_dc = STEALTH_DC
+        # Soldier military-rank layout: knowing the tent lanes softens the sneak DC.
+        if flags.get("soldier_bandit_layout"):
+            stealth_dc = max(8, STEALTH_DC - 2)
+            mod_note = " (soldier layout — easier routes between tents)"
         if flags.get(FLAG_ALERTED):
-            mod_note = " The camp is on alert — disadvantage on Stealth."
-        check, _, lucky = engine.skill_check(character, "Stealth", STEALTH_DC)
+            mod_note += " The camp is on alert — disadvantage on Stealth."
+        check, _, lucky = engine.skill_check(character, "Stealth", stealth_dc)
         if flags.get(FLAG_ALERTED):
             # Roll twice and keep lower (disadvantage); outcome follows the kept roll.
-            check2, _, lucky2 = engine.skill_check(character, "Stealth", STEALTH_DC)
+            check2, _, lucky2 = engine.skill_check(character, "Stealth", stealth_dc)
             if check2.total < check.total:
                 check, lucky = check2, lucky2
             mod_note += " (disadvantage applied)"
-        success = check.total >= STEALTH_DC
+        success = check.total >= stealth_dc
         skill_facts = {
             "challenge_id": CHALLENGE_STEALTH,
             "skill": "Stealth",
-            "dc": STEALTH_DC,
+            "dc": stealth_dc,
             "total": check.total,
             "success": success,
         }
@@ -257,7 +289,7 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             return TurnResult(
                 action,
                 [
-                    f"Stealth check: {check.total} vs DC {STEALTH_DC} — success.{lucky}{mod_note}",
+                    f"Stealth check: {check.total} vs DC {stealth_dc} — success.{lucky}{mod_note}",
                     "You slip between tents and photograph the stolen goods stash in your mind.",
                     *reward_lines,
                 ],
@@ -277,7 +309,7 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
         return TurnResult(
             action,
             [
-                f"Stealth check: {check.total} vs DC {STEALTH_DC} — failure.{lucky}{mod_note}",
+                f"Stealth check: {check.total} vs DC {stealth_dc} — failure.{lucky}{mod_note}",
                 next_hint,
             ],
             True,
@@ -350,4 +382,89 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             costs_adventure_mana=False,
         )
 
+    stash = try_bandit_captain_stash(character, action)
+    if stash is not None:
+        return stash
+
     return None
+
+
+def captain_stash_eligible(character) -> bool:
+    flags = character.quest_flags
+    return (
+        character.location == BANDIT_CAMP
+        and not character.in_combat
+        and bool(flags.get(FLAG_EVIDENCE))
+        and not flags.get(FLAG_CAPTAIN_STASH_LOOTED)
+        and not flags.get("chapter_one_complete")
+    )
+
+
+def _is_captain_stash_search(folded: str) -> bool:
+    if "search the abandoned captain" in folded or "search the captain's abandoned stash" in folded:
+        return True
+    if "loot the captain" in folded and ("stash" in folded or "tent" in folded):
+        return True
+    stash = any(token in folded for token in ("stash", "cache", "skrýš", "skrys", "kořist", "korist"))
+    captain = any(token in folded for token in ("captain", "kapitán", "kapitan", "tent", "stan"))
+    search = any(
+        token in folded
+        for token in ("search", "loot", "rifle", "prohledej", "prohled", "seber", "vyplen")
+    )
+    abandoned = any(
+        token in folded for token in ("abandon", "empty", "desert", "opušt", "opust", "prázdn", "prazdn")
+    )
+    return (stash and search) or (captain and search and (stash or abandoned or "tent" in folded))
+
+
+def try_bandit_captain_stash(character, action: str) -> TurnResult | None:
+    """Leave/return payoff: after the ledger is taken, the emptied camp still hides a stash.
+
+    Gold plus an optional Bell Chorus rhythm scrap — vault prep without a second Caldus trip.
+    """
+    if character.location != BANDIT_CAMP or character.in_combat:
+        return None
+    folded = _fold(action)
+    if not _is_captain_stash_search(folded):
+        return None
+    flags = character.quest_flags
+    if not flags.get(FLAG_EVIDENCE):
+        return TurnResult(
+            action,
+            [
+                "The captain's tent is still watched — take the shrine goods ledger first. "
+                "Only an emptied yard leaves that stash unguarded."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_CAPTAIN_STASH_LOOTED):
+        return TurnResult(
+            action,
+            ["You already emptied the captain's abandoned stash — only cold ash remains."],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    from app.campaign_facts import record_fact_for_quest_flag
+    from .chapter_one_prep import FLAG_CAMP_CHORUS_TIP, chorus_prep_active
+
+    flags[FLAG_CAPTAIN_STASH_LOOTED] = True
+    character.gold += CAPTAIN_STASH_GOLD_GP
+    record_fact_for_quest_flag(character, FLAG_CAPTAIN_STASH_LOOTED)
+    events = [
+        "Returning to the emptied drill-yard, you pry open a false bottom in the captain's cot.",
+        f"You take {CAPTAIN_STASH_GOLD_GP} gp from a cloth wrap.",
+    ]
+    if not chorus_prep_active(flags):
+        flags[FLAG_CAMP_CHORUS_TIP] = True
+        record_fact_for_quest_flag(character, FLAG_CAMP_CHORUS_TIP)
+        events.append(
+            "Under the coins: a scrap of sheet-music ticks — a Bell Chorus rhythm the captain stole "
+            "from vault runners. Your first Bell Chorus Wisdom save will be easier (DC 11 instead of 13)."
+        )
+    else:
+        events.append(
+            "A torn scrap of vault sheet-music is already familiar — you already know that Bell Chorus rhythm."
+        )
+    return TurnResult(action, events, True, costs_adventure_mana=False)

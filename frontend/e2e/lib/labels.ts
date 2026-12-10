@@ -1,0 +1,31 @@
+/**
+ * Canonical UI labels for E2E. Resume synonyms must stay on one line so the
+ * brittle-selector gate can see fight/revive copy next to Continue.
+ */
+export {
+  ACTION_TEXTBOX,
+  CELLAR_HEADING,
+  HOME_HEADING,
+  SEND_ACTION_BTN,
+} from '../telegram.ts';
+
+export const ADVENTURE_JOURNAL =
+  /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
+
+export const MAIN_NAV = /Main navigation|Hlavní navigace/i;
+
+export const OVERVIEW_RESUME_ACTION =
+  '[data-action="continue-adventure"], [data-action="return-to-fight"], [data-action="continue-to-revive"]';
+
+export const OVERVIEW_RESUME_NAME =
+  /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Return to the fight|Vrátit se do boje|Continue to revive|Přejít k obnovení/i;
+
+export const OVERVIEW_RESUME_OR_ENTER_NAME =
+  /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Return to the fight|Vrátit se do boje|Continue to revive|Přejít k obnovení|Enter the adventure|Vstoupit do dobrodružství|Vstoupit/i;
+
+export const MAP_HEADING = /^Map$|^Mapa$/i;
+export const QUESTS_HEADING = /^Quests$|^Úkoly$/i;
+export const ADVENTURE_NAV = /^Adventure$|^Hra$/i;
+export const OVERVIEW_NAV = /^Home$|^Overview$|^Přehled$/i;
+export const MORE_NAV = /^More$|^Více$/i;
+export const QUESTS_NAV = /^Quests\b|^Úkoly\b/i;

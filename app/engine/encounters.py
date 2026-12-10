@@ -11,6 +11,10 @@ rendered into the legacy "1d6+2" string for `MonsterState`, which keeps stored
 import re
 from dataclasses import dataclass, replace
 
+from .chapter_one_srd_data import (
+    CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS,
+    CHAPTER_ONE_BANDIT_MONSTER_KEYS,
+)
 from .locations import LOCATIONS
 from .models import DIFFICULTIES, CharacterState, MonsterState
 
@@ -67,7 +71,7 @@ MONSTERS = {
     "bandit_captain": MonsterTemplate(
         "bandit_captain", "Bandit captain", 3, 28, 15, 5, "1d8", 3, 150,
     ),
-    # Fail-forward under the tier-3 gate: rattled captain after spent stealth+social paths.
+    # Under the tier-3 gate: weaker captain for voluntary early steel OR spent soft paths.
     # Tuned so a level-one party can win with healing (~75% across classes in Monte Carlo),
     # while the full captain remains the L3+ threat.
     "bandit_captain_alerted": MonsterTemplate(
@@ -174,23 +178,29 @@ def minimum_level_for_tier(tier: int) -> int:
     return 4
 
 
-def bandit_camp_captain_fail_forward(character: CharacterState) -> bool:
-    """After both Bandit Camp skill paths fail, fighting the captain is the story way to the ledger."""
+def bandit_camp_captain_fight_allowed(character: CharacterState) -> bool:
+    """At Bandit Camp without ledger evidence, fighting the captain is a legal ledger path."""
     if character.location != "The Bandit Camp":
         return False
-    flags = character.quest_flags
-    if flags.get("bandit_shrine_evidence"):
+    return not bool(character.quest_flags.get("bandit_shrine_evidence"))
+
+
+def bandit_camp_captain_fail_forward(character: CharacterState) -> bool:
+    """Both soft approaches spent — combat leads the chip row and fail-forward copy."""
+    if not bandit_camp_captain_fight_allowed(character):
         return False
+    flags = character.quest_flags
     return bool(flags.get("bandit_stealth_challenge_done") and flags.get("bandit_social_challenge_done"))
 
 
-BANDIT_CAPTAIN_TEMPLATE_KEYS = frozenset({"bandit_captain", "bandit_captain_alerted"})
+BANDIT_CAPTAIN_TEMPLATE_KEYS = CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS
+CHAPTER_ONE_P0_BANDIT_MONSTER_KEYS = CHAPTER_ONE_BANDIT_MONSTER_KEYS
 
 
 def resolve_bandit_captain_encounter_key(character: CharacterState) -> str:
-    """Pick full vs alerted captain. Underleveled fail-forward uses the weaker alerted fight."""
+    """Pick full vs alerted captain. Underleveled camp fights use the weaker alerted fight."""
     full = MONSTERS["bandit_captain"]
-    if bandit_camp_captain_fail_forward(character) and not tier_allowed_for_level(
+    if bandit_camp_captain_fight_allowed(character) and not tier_allowed_for_level(
         full, character.level
     ):
         return "bandit_captain_alerted"
@@ -225,7 +235,7 @@ def attack_block_message(character: CharacterState, key: str) -> str:
             )
         return f"No {template.name.lower()} is here for you to fight."
 
-    # Universal tier gate. Fail-forward captain is allowed by monster_allowed_for_character
+    # Universal tier gate. Camp captain fights are allowed by monster_allowed_for_character
     # and remapped to bandit_captain_alerted at encounter build — this branch is denial-only.
     if not tier_allowed_for_level(template, character.level):
         return (
@@ -348,7 +358,7 @@ def monster_allowed_for_character(character: CharacterState, key: str) -> bool:
     1) catalog + location pool
     2) encounter-specific prerequisites (Bell Warden pit + vault)
     3) universal tier/level gate
-    4) single fail-forward waiver: Bandit Camp captain after both skill paths are spent
+    4) single camp waiver: Bandit Camp captain while ledger evidence is still open
        (creation remaps underleveled fights to bandit_captain_alerted)
     """
     if key not in MONSTERS:
@@ -367,8 +377,8 @@ def monster_allowed_for_character(character: CharacterState, key: str) -> bool:
     if tier_allowed_for_level(MONSTERS[key], character.level):
         return True
 
-    # Only the Bandit Camp captain fail-forward may waive the tier gate.
-    return key == "bandit_captain" and bandit_camp_captain_fail_forward(character)
+    # Only the Bandit Camp captain may waive the tier gate (voluntary steel or fail-forward).
+    return key == "bandit_captain" and bandit_camp_captain_fight_allowed(character)
 
 
 def resolve_template(target: str | None) -> MonsterTemplate:

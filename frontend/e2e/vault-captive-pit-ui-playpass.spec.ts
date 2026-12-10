@@ -21,6 +21,11 @@ import {
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  clickOverviewResumeOrEnter,
+  resumeAdventureAfterReload,
+  submitAdventureAction
+} from './chapter-one-complete-ui-helpers.ts';
+import {
   ACTION_TEXTBOX,
   SEND_ACTION_BTN,
   apiTelegramToken,
@@ -32,8 +37,22 @@ import {
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
+const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
+
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(360_000);
+
+/** Mini App reload re-auths and may prune older API keys — remint before request-fixture calls. */
+async function reloadResumeRemint(
+  page: Page,
+  request: Parameters<typeof fetchCharacterState>[0],
+  initData: string,
+): Promise<string> {
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await waitForAdventureComposerReady(page);
+  return apiTelegramToken(request, initData);
+}
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'vault-captive-pit');
@@ -72,11 +91,7 @@ async function openPlayWithCharacter(page: Page, initData: string, characterId: 
     localStorage.setItem('app_locale', 'en');
   }, characterId);
   await page.reload();
-  const continueBtn = page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Enter the adventure|Vstoupit/i,
-  });
-  await expect(continueBtn.first()).toBeVisible({ timeout: 25_000 });
-  await continueBtn.first().click();
+  await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   await syncPlayScreen(page);
 }
@@ -203,11 +218,12 @@ test('Free captive: Pit shows scribe chalk consequence + reload keeps it', async
 }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.vaultCaptivePitUi + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
   const characterId = await createHero(request, token, 'Captive Free Pit UI');
 
   await prepVaultCaptiveReady(request, token, characterId);
   await openPlayWithCharacter(page, initData, characterId);
+  token = await apiTelegramToken(request, initData);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="vault.free_prisoner"]')).toBeVisible({
@@ -225,6 +241,31 @@ test('Free captive: Pit shows scribe chalk consequence + reload keeps it', async
   expect(vaultScene).toMatch(/chalk|scribe|freed|chain/i);
   await shot(page, 'vault-after-free');
 
+  // Cross-location whole: freed scribe flees into the corridor — Mara + chalk chip appear.
+  await postGameAction(request, token, characterId, 'travel to The Sunken Corridor');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return /Sunken Corridor|Potopen|Corridor|Chodb/i.test(snap.location ?? '');
+  }, { timeout: 45_000 }).toBe(true);
+  token = await reloadResumeRemint(page, request, initData);
+  await expandSceneContext(page);
+  const corridorScene = await page.getByTestId('adventure-scene-context').innerText();
+  expect(corridorScene).toMatch(/scribe|chalk|Mara/i);
+  await expect(page.locator('[data-interaction-id="corridor.follow_scribe_chalk"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  await submitAdventureAction(page, 'talk to Mara');
+  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(
+    /scribe|chalk/i,
+    { timeout: 45_000 },
+  );
+  await shot(page, 'corridor-after-free');
+  await clickInteraction(page, 'corridor.follow_scribe_chalk');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return /Vault of Echoes|Krypt echa|Vault/i.test(snap.location ?? '');
+  }, { timeout: 45_000 }).toBe(true);
+
   await travelToPitViaUi(page, request, token, characterId);
   await syncPlayScreen(page);
   await expandSceneContext(page);
@@ -241,11 +282,7 @@ test('Free captive: Pit shows scribe chalk consequence + reload keeps it', async
   expect(objects).toContain('pit_scribe_chalk_rim');
   expect(objects).not.toContain('pit_answering_chains');
 
-  await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
-  await waitForAdventureComposerReady(page);
+  token = await reloadResumeRemint(page, request, initData);
   await syncPlayScreen(page);
   await expandSceneContext(page);
 
@@ -267,11 +304,12 @@ test('Abandon captive: Pit shows answering-chain consequence + reload keeps it',
 }, testInfo) => {
   const telegramId = E2E_TELEGRAM_ID.vaultCaptivePitUi + 40 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
-  const token = await apiTelegramToken(request, initData);
+  let token = await apiTelegramToken(request, initData);
   const characterId = await createHero(request, token, 'Captive Abandon Pit UI');
 
   await prepVaultCaptiveReady(request, token, characterId);
   await openPlayWithCharacter(page, initData, characterId);
+  token = await apiTelegramToken(request, initData);
   await expandSceneContext(page);
 
   await expect(page.locator('[data-interaction-id="vault.abandon_prisoner"]')).toBeVisible({
@@ -306,11 +344,7 @@ test('Abandon captive: Pit shows answering-chain consequence + reload keeps it',
   expect(objects).toContain('pit_answering_chains');
   expect(objects).not.toContain('pit_scribe_chalk_rim');
 
-  await page.reload();
-  await page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Enter the adventure|Vstoupit/i,
-  }).first().click();
-  await waitForAdventureComposerReady(page);
+  token = await reloadResumeRemint(page, request, initData);
   await syncPlayScreen(page);
   await expandSceneContext(page);
 

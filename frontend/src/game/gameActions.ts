@@ -1,10 +1,10 @@
 import type { Locale } from '../i18n';
 import { backgroundFeatureAvailable, backgroundFeatureFor } from '../character/backgroundFeatures';
 import { latestStoryBeatForOverview } from '../journal/journalPresentation';
-import type { Character, JournalEvent, LocationReference } from '../types';
+import type { Character, JournalEvent, LocationReference, NibShopOffer } from '../types';
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
-import { chapterOneQuestProgress, visibleQuestTimeline, visibleQuestTimelineForCharacter } from '../questProgress';
+import { chapterOneQuestProgress, visibleQuestTimelineForCharacter } from '../questProgress';
 import { displayInventoryLabel } from '../i18n/gameDisplay';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
@@ -30,6 +30,9 @@ export function shortRestChipAllowed(character: Character): boolean {
 export interface SuggestedAction {
   label: string;
   action: string;
+  /** Player-facing gp line from engine ``nib_shop_offers`` (not client literals). */
+  priceGp?: number;
+  afford?: boolean;
 }
 
 export interface QuickAction {
@@ -65,13 +68,40 @@ const NIB_SELL_INVENTORY_LABELS = [
   'shield',
 ] as const;
 
-/** Nib stall buy/sell chips — engine verbs only (exploration, not combat). */
+function marketChipLabelForOffer(
+  offer: NibShopOffer,
+  t: (value: string) => string,
+  locale: Locale,
+): string {
+  const name = displayInventoryLabel(offer.display_name, locale);
+  if (offer.kind === 'buy') {
+    if (offer.listing_key === 'healing_potion') {
+      return t('Buy healing potion');
+    }
+    return `${t('Buy')} ${name}`;
+  }
+  if (offer.listing_key === 'healing_potion') {
+    return t('Sell healing potion');
+  }
+  return `${t('Sell')} ${name}`;
+}
+
+/** Nib stall buy/sell chips — engine verbs and gp from ``character.nib_shop_offers``. */
 export function resolveMarketShopChips(
   character: Character,
   t: (value: string) => string,
   locale: Locale = 'en',
 ): SuggestedAction[] {
   if (character.in_combat || character.location !== 'The Goblin Market') return [];
+  const offers = character.nib_shop_offers;
+  if (offers?.length) {
+    return offers.map(offer => ({
+      label: marketChipLabelForOffer(offer, t, locale),
+      action: offer.action,
+      priceGp: offer.price_gp,
+      afford: offer.afford,
+    }));
+  }
   const chips: SuggestedAction[] = [
     { label: t('Buy healing potion'), action: 'buy healing potion' },
   ];
@@ -156,7 +186,17 @@ export function resolveBackgroundFeatureChip(
   return { label: t(spec.chipLabelKey), action: spec.chipAction };
 }
 
-/** Forgotten Crypt relic chain (inspect → History/Investigation). */
+/** Prefer a proficient crypt-study skill when Investigation is not trained. */
+export function preferredCryptRelicStudyAction(character: Character): string {
+  const skills = new Set(character.skill_proficiencies ?? []);
+  if (skills.has('Investigation')) return 'investigate the relic';
+  if (skills.has('History')) return "recall the relic's history";
+  if (skills.has('Arcana')) return "study the relic's arcane wards";
+  if (skills.has('Religion')) return "study the relic's burial ritual";
+  return 'investigate the relic';
+}
+
+/** Forgotten Crypt relic chain (inspect → History/Investigation/Arcana/Religion). */
 export function resolveCryptRelicChips(
   character: Character,
   t: (value: string) => string,
@@ -174,7 +214,7 @@ export function resolveCryptRelicChips(
   } else {
     chips.push({
       label: t('Study the echo relic'),
-      action: 'investigate the relic',
+      action: preferredCryptRelicStudyAction(character),
     });
   }
   return chips;
@@ -199,6 +239,15 @@ export function resolveVaultPrepChips(
   }];
 }
 
+/** Prefer a proficient camp social skill when Deception is untrained. */
+export function preferredBanditSocialAction(character: Character): string {
+  const skills = new Set(character.skill_proficiencies ?? []);
+  if (skills.has('Deception')) return 'bluff the bandit captain';
+  if (skills.has('Intimidation')) return 'intimidate the bandit captain';
+  if (skills.has('Persuasion')) return 'persuade the bandit captain';
+  return 'bluff the bandit captain';
+}
+
 /** Optional Bandit Camp skill challenges (engine `skill_challenges.py`). */
 export function resolveBanditCampChips(
   character: Character,
@@ -216,7 +265,7 @@ export function resolveBanditCampChips(
     chips.push({ label: t('Sneak past sentries'), action: 'sneak past the bandit sentries' });
   }
   if (!quests.bandit_social_challenge_done) {
-    chips.push({ label: t('Bluff the captain'), action: 'bluff the bandit captain' });
+    chips.push({ label: t('Talk past the captain'), action: preferredBanditSocialAction(character) });
   }
   return chips;
 }
@@ -455,14 +504,20 @@ export function playActionChips(
     if (questTravel) {
       // ScenePackage travel exits often share the same action string — promote that chip
       // to the quest-travel key so scoring keeps the active objective in the capped row.
+      // Labeled continuity/aftermath travel (altar charity, coin wash, runner cache, IOU)
+      // must keep its interaction_id + player-facing label; only generic "Travel to …"
+      // exits are rewritten to quest-travel.
       const travelAction = questTravel.action.toLowerCase();
       const existingTravel = out.findIndex(chip => (chip.action ?? '').toLowerCase() === travelAction);
       if (existingTravel >= 0) {
-        out[existingTravel] = {
-          ...out[existingTravel],
-          key: `quest-travel-${questTravel.action}`,
-          label: questTravel.label,
-        };
+        const existing = out[existingTravel];
+        if (isGenericTravelChipLabel(existing.label)) {
+          out[existingTravel] = {
+            ...existing,
+            key: `quest-travel-${questTravel.action}`,
+            label: questTravel.label,
+          };
+        }
       } else {
         push(`quest-travel-${questTravel.action}`, questTravel.label, questTravel.action);
       }
@@ -599,6 +654,11 @@ function isMoralAftermathPlayChip(chip: { key: string }): boolean {
   }
 }
 
+/** Generic graph exits use "Travel to …"; labeled aftermath routes use consequence copy. */
+function isGenericTravelChipLabel(label: string): boolean {
+  return /^travel to\b/i.test(label.trim());
+}
+
 /** Higher = more important for the capped Adventure suggestion row. */
 export function scorePlayChip(
   chip: PlayActionChip,
@@ -611,6 +671,15 @@ export function scorePlayChip(
 
   // Only the active quest-travel chip is top priority — not every ScenePackage exit.
   if (key.startsWith('quest-travel-')) return 1000;
+  // Labeled continuity travel that replaced a generic exit (same destination as quest travel).
+  if (
+    action.startsWith('travel to ')
+    && !isGenericTravelChipLabel(chip.label)
+    && key.includes('.')
+    && !key.startsWith('travel.')
+  ) {
+    return 1000;
+  }
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
@@ -620,11 +689,27 @@ export function scorePlayChip(
     && !flags.caldus_warden_victory_reported
     && (
       key === 'shrine.report_warden_victory'
+      || key === 'coda.return_report_caldus'
       || key === 'caldus-warden-report'
       || /talk to caldus about the bell warden|tell caldus.*(warden|fell)/i.test(action)
+      || (/travel to the shrine of the forgotten/i.test(action) && /tell caldus|warden fell/i.test(chip.label || ''))
     )
   ) {
     return 970;
+  }
+
+  // Under-level prep: concrete XP paths beat Survey while the Pit stays gated.
+  if (
+    !flags.chapter_one_complete
+    && flags.vault_unlocked
+    && character.level < BELL_WARDEN_MIN_LEVEL
+    && (
+      key === 'prep.seek_crypt_relic_power'
+      || key === 'prep.seek_bandit_camp_power'
+      || /crypt relic to grow|bandit camp for experience/i.test(chip.label || '')
+    )
+  ) {
+    return 965;
   }
 
   // Active quest verbs — must beat Survey/Inspect/travel-exit clutter after the cap.
@@ -704,7 +789,7 @@ export function primaryPlayChipKey(
       if (match) return match.key;
     }
   }
-  const { active } = visibleQuestTimeline(character.quest_flags ?? {});
+  const { active } = visibleQuestTimelineForCharacter(character);
   const questTravel = resolveQuestTravelAction(character, locations, t);
   if (active && questTravel) {
     return chips.find(c => c.action === questTravel.action)?.key ?? chips[0].key;
@@ -730,6 +815,35 @@ export function primaryPlayChipKey(
   return chips.find(c => c.key === 'explore' || c.key === 'explore.survey')?.key ?? chips[0].key;
 }
 
+/** Class-shaped first glance — what this hero's tools mean before the shrine quest opens. */
+function classOpeningAbilityHint(
+  character: Character,
+  t: (value: string) => string,
+): string | null {
+  const klass = String(character.character_class || '').toLowerCase();
+  if (klass === 'fighter') {
+    return t(
+      'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.',
+    );
+  }
+  if (klass === 'rogue') {
+    return t(
+      'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.',
+    );
+  }
+  if (klass === 'cleric') {
+    return t(
+      'As a Cleric, Guidance and sacred insight steady hard checks — Wisdom and your faith shape this cellar.',
+    );
+  }
+  if (klass === 'wizard') {
+    return t(
+      'As a Wizard, Mage Hand and cantrips reach what hands cannot — Intelligence and prepared spells matter here.',
+    );
+  }
+  return null;
+}
+
 /** One short line before the first resolved turn — world-stage hint, not a coaching placeholder. */
 export function firstSessionPlayHint(
   character: Character,
@@ -737,13 +851,16 @@ export function firstSessionPlayHint(
 ): string | null {
   if (character.in_combat || character.hp <= 0) return null;
   const quests = character.quest_flags ?? {};
+  const classHint = classOpeningAbilityHint(character, t);
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
-    return t(
+    const base = t(
       'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.',
     );
+    return classHint ? `${classHint} ${base}` : base;
   }
   if (character.location === 'The Whispering Cellar') {
-    return t('Tap a chip or type your action — Czech or English. The rules decide what happens.');
+    const base = t('Tap a chip or type your action — Czech or English. The rules decide what happens.');
+    return classHint ? `${classHint} ${base}` : base;
   }
   return t('Use a chip below or describe your action in Czech or English.');
 }
@@ -755,7 +872,7 @@ export function bellWardenLevelGateNotice(
 ): string | null {
   if (character.in_combat) return null;
   if (character.quest_flags?.chapter_one_complete) return null;
-  const { active } = visibleQuestTimeline(character.quest_flags ?? {});
+  const { active } = visibleQuestTimelineForCharacter(character);
   if (!active || active.id !== 'chapter_one_complete') return null;
   if (character.level >= BELL_WARDEN_MIN_LEVEL) return null;
   return formatBellWardenLevelGateNotice(character.level, t);
@@ -764,7 +881,7 @@ export function bellWardenLevelGateNotice(
 export function scenePrompt(character: Character, events: JournalEvent[], t: (value: string) => string) {
   if (character.hp <= 0) return t('You have fallen. The cellar falls quiet around you.');
   if (character.in_combat) return t('A hostile creature is in front of you. Fight or make a run for it.');
-  const { active } = visibleQuestTimeline(character.quest_flags ?? {});
+  const { active } = visibleQuestTimelineForCharacter(character);
   if (active && !character.quest_flags?.bell_quest_accepted && character.location === 'The Whispering Cellar') {
     return t('A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.');
   }

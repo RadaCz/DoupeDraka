@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from .chapter_one_economy_prices import list_price_gp as catalog_list_price_gp
 from .models import CharacterState, TurnResult
 
 MARKET = "The Goblin Market"
@@ -15,8 +16,8 @@ FLAG_NIB_LEDGER_BARGAIN_GOLD = "nib_ledger_bargain_gold"
 FLAG_NIB_LEDGER_BARGAIN_DISCOUNT = "nib_ledger_bargain_discount"
 FLAG_NIB_LEDGER_DISCOUNT_CONSUMED = "nib_ledger_discount_consumed"
 
-NIB_LEDGER_COMPENSATION_GP = 5
-NIB_LEDGER_POTION_DISCOUNT_GP = 5
+NIB_LEDGER_COMPENSATION_GP = catalog_list_price_gp("market.nib_ledger_bargain_gold")
+NIB_LEDGER_POTION_DISCOUNT_GP = abs(catalog_list_price_gp("market.nib_ledger_bargain_discount"))
 
 
 def _fold(action: str) -> str:

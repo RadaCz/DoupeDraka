@@ -1,5 +1,6 @@
 /**
- * Fantasy hub feel overhaul — Play + Overview + Inventory + Map at phone widths.
+ * Fantasy hub feel — Play scene-first + chips at phone widths (functional chrome asserts).
+ * CI visual keep: one play-chips screenshot per width (not Overview/Inventory/Map dumps).
  * Screenshots: docs/pr-screenshots/feel-overhaul/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
  * Playwright Chromium ≠ Telegram WebView.
  */
@@ -48,14 +49,12 @@ for (const [index, width] of WIDTHS.entries()) {
     await expect(overview).toBeVisible({ timeout: 20_000 });
     await expect(page.getByTestId('overview-location')).toBeVisible();
     await expect(overview.locator('.home-fantasy-resume')).toBeVisible();
-    await shot(page, 'overview', width);
 
     await nav.getByRole('button', { name: /^Character$/i }).click();
     const pack = page.getByTestId('inventory-fantasy-pack');
     await expect(pack).toBeVisible({ timeout: 15_000 });
     await pack.scrollIntoViewIfNeeded();
     await expect(pack.getByText(/YOUR PACK|TVŮJ BATOH/i)).toBeVisible();
-    await shot(page, 'inventory', width);
 
     await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
     await waitForAdventureComposerReady(page);
@@ -74,13 +73,13 @@ for (const [index, width] of WIDTHS.entries()) {
       /What will you do\?|Co uděláš\?/,
     );
     await expect(page.locator('.suggested-chip').first()).toBeVisible();
-    await shot(page, 'play', width);
+    // Minimal visual keep: scene-first Play + chips (not Overview/Inventory/Map dump).
+    await shot(page, 'play-chips', width);
 
     await nav.getByRole('button', { name: /^Overview$/i }).click();
     await page.getByRole('button', { name: /^Map$/i }).click();
     const map = page.getByTestId('map-fantasy-screen');
     await expect(map).toBeVisible({ timeout: 15_000 });
     await expect(map.locator('.map-fantasy-current')).toBeVisible();
-    await shot(page, 'map', width);
   });
 }

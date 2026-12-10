@@ -1,5 +1,7 @@
 # Design Direction
 
+> **HISTORICAL / DEFERRED light parchment theme** — prefer [`FANTASY_PLAY_VISUAL_SYSTEM.md`](FANTASY_PLAY_VISUAL_SYSTEM.md) + STATE / DOC_TRUTH_MAP for Mini App work. Owner decision pending (GDD proposal: keep Fantasy live). Do not drive nightly coding from this file.
+>
 > Set by the designer via set_design_direction. Forwarded automatically into build briefs for this project. Update it with another set_design_direction call — do not hand-edit.
 
 ## Feel

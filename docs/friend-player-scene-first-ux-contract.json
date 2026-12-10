@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "master_queue_item": 20,
+  "produktova_fronta": "#6 A",
+  "status": "DONE",
+  "signed_off": "2025-12-10",
+  "title": "Scene-first UX build contract",
+  "playwright_is_not": "Telegram WebView",
+  "design_mirrors": [
+    "design/FANTASY_PLAY_VISUAL_SYSTEM.md",
+    "design/visual-reference/play-screen-fantasy-target.jpg",
+    "docs/CORE_LOOP.md",
+    "docs/GAME_DESIGN_RECOMMENDATION.md"
+  ],
+  "screenshot_evidence": [
+    {
+      "path": "docs/product-reality-check-screenshots/02-adventure-explore.png",
+      "note": "Play shell — world title, plate, situation block, chips, composer, quiet bottom nav"
+    },
+    {
+      "path": "docs/product-reality-check-screenshots/08-journal.png",
+      "note": "Hub journal — prose-first log; resume card lives on Journal interrupt path (item 5)"
+    },
+    {
+      "path": "docs/pr-screenshots/feel-overhaul/overview-320px.png",
+      "note": "Hub feel slice — Overview / Map / Inventory at 320px (fantasy-hub-feel spec lineage)"
+    }
+  ],
+  "shell_regions": [
+    {
+      "id": "hero_hud",
+      "player_job": "Who am I and how hurt am I?",
+      "data_authority": "Character sheet fields from engine snapshot (HP, AC, name, class·level).",
+      "ui_anchors": ["AdventureScreen hero row", "CombatScreen hero strip"],
+      "width_gate_px": [320, 430]
+    },
+    {
+      "id": "orient",
+      "player_job": "Where am I?",
+      "sequence": ["location title", "scenic plate (WebP or SVG vignette)", "optional atmosphere line from ScenePackage"],
+      "data_authority": "ScenePackage.location_id, description_facts, scene atmosphere — not React quest state.",
+      "ui_anchors": ["`.play-scene-illustration`", "location title in world block"],
+      "width_gate_px": [320, 430]
+    },
+    {
+      "id": "stakes",
+      "player_job": "What matters right now?",
+      "sequence": ["objective (quest step from engine)", "risks", "focal NPCs/objects", "echo line (campaign_recall)"],
+      "data_authority": "buildSceneContextView(character) → SceneContextView only from ScenePackage + visibleQuestTimeline.",
+      "ui_anchors": ["AdventureSceneContext", "sceneContextModel.ts"],
+      "width_gate_px": [320, 430]
+    },
+    {
+      "id": "affordance",
+      "player_job": "What can I do?",
+      "sequence": ["contextual chips from ui_suggestions", "composer free text (CS/EN)"],
+      "data_authority": "ScenePackage.ui_suggestions + intent pipeline — chips are shortcuts, not parallel rules.",
+      "ui_anchors": ["composer", "suggestion chips", "Open Intent panel when shown"],
+      "width_gate_px": [320, 430]
+    },
+    {
+      "id": "dm_peek",
+      "player_job": "What just happened in fiction?",
+      "sequence": ["latest real journal beats only — hide placeholder coaching on first visit"],
+      "data_authority": "Journal events from engine; narrator does not mutate mechanics.",
+      "ui_anchors": ["Adventure DM peek strip"],
+      "width_gate_px": [320, 430]
+    },
+    {
+      "id": "quiet_nav",
+      "player_job": "Move between hub surfaces without stealing focus from the scene.",
+      "rules": [
+        "Bottom nav four tabs: Přehled / Hra / Postava / Více — visually subordinate to composer.",
+        "Continue → Play uses engine-backed resume (adventureResume.ts) — no duplicate FE routing (item 19).",
+        "Map / Quests surfaces show engine projections; returning to Play restores same scene package."
+      ],
+      "ui_anchors": ["BottomNav", "navigation/adventureResume.ts", "continue-map-quests-nav.spec.ts"],
+      "width_gate_px": [320, 430]
+    }
+  ],
+  "scene_context_fields": [
+    {
+      "field": "locationId",
+      "stakes_role": "ORIENT anchor",
+      "source": "ScenePackage.location_id"
+    },
+    {
+      "field": "atmosphere + extraFacts",
+      "stakes_role": "ORIENT texture",
+      "source": "ScenePackage description_facts"
+    },
+    {
+      "field": "objective",
+      "stakes_role": "STAKES — answer what next?",
+      "source": "main_quest_step_id → visibleQuestTimelineForCharacter"
+    },
+    {
+      "field": "risks",
+      "stakes_role": "STAKES — threat readable",
+      "source": "ScenePackage.risks"
+    },
+    {
+      "field": "npcs / objects",
+      "stakes_role": "STAKES — focal interactables",
+      "source": "ScenePackage npcs_present / objects + interaction hints"
+    },
+    {
+      "field": "echoLine",
+      "stakes_role": "STAKES — consequence memory",
+      "source": "campaign_recall promotion in sceneContextModel"
+    }
+  ],
+  "resume_criteria": [
+    {
+      "id": "play_reload",
+      "pass_when": "After Telegram close/reopen or hard reload, Play shows same location + Scene Context + journal log role visible where wired.",
+      "machine_proofs": [
+        "frontend/e2e/telegram-webview-resume.spec.ts",
+        "frontend/e2e/chapter-one-spine-ui.spec.ts"
+      ]
+    },
+    {
+      "id": "journal_interrupt",
+      "pass_when": "Journal opened mid-adventure shows resume card: place, Still open objective, memory echo, last beat, Continue (or Return to fight in combat).",
+      "machine_proofs": [
+        "frontend/src/screens/JournalScreen.test.tsx",
+        "frontend/e2e/telegram-webview-resume.spec.ts"
+      ]
+    },
+    {
+      "id": "scene_transition_close",
+      "pass_when": "Entering combat, boss, or new exploration scene closes previous layer (journal overlay, intro card) before next scene is interactive.",
+      "machine_proofs": [
+        "AGENTS.md",
+        "frontend/e2e/play-layout.spec.ts"
+      ]
+    }
+  ],
+  "downstream_acceptance": [
+    {
+      "item": 21,
+      "checkbox": "Defeat / Caldus coda copy uses persisted flags surfaced in Scene Context echo + journal — not generic-only when prep flags exist.",
+      "must_preserve": ["stakes.echoLine", "objective", "dm_peek journal substrings"]
+    },
+    {
+      "item": 22,
+      "checkbox": "Pit / Bell Warden engagements keep orient + stakes regions on Play; phased boss reads as scene mode swap, not a separate app.",
+      "must_preserve": ["shell_regions.orient", "shell_regions.stakes", "scene_transition_close"]
+    },
+    {
+      "item": 23,
+      "checkbox": "320–430 px screenshot proof matches shell_regions order and FANTASY_PLAY_VISUAL_SYSTEM hierarchy.",
+      "must_preserve": ["width_gate_px", "design/visual-reference/play-screen-fantasy-target.jpg"]
+    },
+    {
+      "item": 24,
+      "checkbox": "Friend-path location plates inventory names which orient region uses WebP vs SVG; 8/9 gap explicit.",
+      "must_preserve": ["orient.scenic plate", "friend-player-journey-beats location beats"]
+    }
+  ],
+  "machine_proofs": [
+    "frontend/e2e/telegram-webview-resume.spec.ts",
+    "frontend/e2e/play-fantasy-visual-slice.spec.ts",
+    "frontend/e2e/play-layout.spec.ts",
+    "frontend/e2e/fantasy-hub-feel.spec.ts",
+    "frontend/src/screens/JournalScreen.test.tsx",
+    "tests/test_e2e_brittle_selector_gate.py"
+  ],
+  "out_of_scope": [
+    "Full UI reskin code (item 23)",
+    "New locations or Open Intent rooms",
+    "Combat mechanics rewrite (item 22 uses existing engine)"
+  ]
+}

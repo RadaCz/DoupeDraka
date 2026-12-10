@@ -14,6 +14,9 @@ import {
   waitForCharacterInventoryIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
 
 const ROGUE_NAME = 'Wren';
 
@@ -61,9 +64,7 @@ test('Rogue sheathes the shortsword from the pack, and reload keeps empty hands'
   expect(sheathed.quest_flags?.weapon_sheathed).toBe(true);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
   await waitForCharacterInventoryIdle(page);

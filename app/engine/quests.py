@@ -74,7 +74,7 @@ CHAPTER_ONE_STEPS: tuple[QuestStepPublic, ...] = (
     QuestStepPublic(
         "vault_first_descent",
         "Brave the Vault of Echoes",
-        "Travel into the vault — Caldus warned of danger. Survive the first descent and grow strong enough (at least level 3) before the Bell Warden.",
+        "From the shrine, descend into the Vault of Echoes — Caldus warned of danger. Survive the first descent and grow strong enough (at least level 3) before the Bell Warden.",
         "The Vault of Echoes",
     ),
     QuestStepPublic(
@@ -82,6 +82,12 @@ CHAPTER_ONE_STEPS: tuple[QuestStepPublic, ...] = (
         "Defeat the Bell Warden",
         "Enter the Bell Warden's Pit when you are at least level 3, then face the Warden.",
         "The Bell Warden's Pit",
+    ),
+    QuestStepPublic(
+        "caldus_warden_victory_reported",
+        "Tell Caldus the Warden fell",
+        "Return to the Shrine of the Forgotten and report the Bell Warden's fall — the chapter coda waits there.",
+        "The Shrine of the Forgotten",
     ),
 )
 
@@ -168,6 +174,55 @@ def quest_catalog() -> dict:
     }
 
 
+def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
+    """Whether a chapter-one step is done — canonical for API, director, and UI contract tests."""
+    if step_id == "caldus_warden_victory_reported":
+        return bool(flags.get("caldus_warden_victory_reported"))
+    if flags.get("chapter_one_complete"):
+        return True
+    if step_id == "bell_acquired":
+        return bool(flags.get("bell_acquired") or flags.get("bell_found"))
+    if step_id == "vault_hint_given":
+        return bool(
+            flags.get("vault_hint_given")
+            or flags.get("vault_unlocked")
+            or flags.get("chapter_one_complete")
+        )
+    if step_id == "vault_first_descent":
+        return bool(
+            flags.get("vault_first_descent_story_awarded") or flags.get("chapter_one_complete")
+        )
+    return bool(flags.get(step_id))
+
+
+def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
+    """Whether this step is the engine's next unresolved chapter-one objective."""
+    if step_id == "caldus_warden_victory_reported":
+        return bool(
+            flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported")
+        )
+    if flags.get("chapter_one_complete"):
+        return False
+    if step_id == "bell_acquired":
+        return not (flags.get("bell_acquired") or flags.get("bell_found"))
+    if step_id == "vault_hint_given":
+        return not (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+    if step_id == "vault_first_descent":
+        return not flags.get("vault_first_descent_story_awarded")
+    return not flags.get(step_id)
+
+
+def main_quest_step_id(flags: dict[str, bool]) -> str | None:
+    for step in CHAPTER_ONE_STEPS:
+        if quest_step_is_open(step.id, flags):
+            return step.id
+    return None
+
+
+def completed_chapter_one_step_ids(flags: dict[str, bool]) -> list[str]:
+    return [step.id for step in CHAPTER_ONE_STEPS if quest_step_is_complete(step.id, flags)]
+
+
 def resolve_main_quest_step(
     character: CharacterState,
     action: str,
@@ -235,16 +290,19 @@ def resolve_main_quest_step(
                 False,
                 costs_adventure_mana=False,
             )
+        had_unsanctioned_rumor = bool(flags.get("bell_market_rumor"))
         flags["bell_quest_accepted"] = True
+        accept_lines = [
+            "You agree to recover the stolen shrine bell. "
+            "Caldus says Nib at the Goblin Market may know where it went.",
+        ]
+        if had_unsanctioned_rumor:
+            accept_lines.append(
+                "His sanction cools the market heat — Nib's potion surcharge for unsanctioned brass gossip ends."
+            )
         return TurnResult(
             action,
-            _bell_talk_with_worn_craft(
-                character,
-                [
-                    "You agree to recover the stolen shrine bell. "
-                    "Caldus says Nib at the Goblin Market may know where it went."
-                ],
-            ),
+            _bell_talk_with_worn_craft(character, accept_lines),
             True,
         )
 

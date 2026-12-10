@@ -17,6 +17,7 @@ import { displayLocation } from './i18n/gameDisplay';
 import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from './questProgress';
 import { questStakesMessage } from './quests/questStory';
 import { latestStoryBeatForOverview } from './journal/journalPresentation';
+import { combatInterruptView } from './combat/combatInterruptCopy';
 import { type JournalFilter } from './journalCategories';
 import { InviteShareCard } from './components/InviteShareCard';
 import { JournalChronicle } from './journal/JournalChronicle';
@@ -79,6 +80,10 @@ export function HomeScreen({
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const resumePlace = character ? displayLocation(character.location, locale) : '';
+  const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
+    .map(row => String(row.summary || '').trim())
+    .find(Boolean) ?? null;
+  const fight = character ? combatInterruptView(character) : null;
   return (
     <section className="screen home-screen home-screen-campaign home-fantasy-screen" data-testid="overview-fantasy-screen">
       <div className="welcome-banner home-fantasy-banner">
@@ -161,6 +166,31 @@ export function HomeScreen({
           <article className="home-resume-card home-fantasy-resume" aria-labelledby="home-resume-title">
             <p className="eyebrow">{t('Resume where you left off')}</p>
             <h2 id="home-resume-title" data-testid="overview-location">{resumePlace}</h2>
+            {fight ? (
+              <div
+                className="home-resume-combat"
+                data-testid="overview-combat-interrupt"
+                data-in-combat="true"
+                role="status"
+              >
+                <p className="eyebrow">{t('Combat in progress')}</p>
+                <p>
+                  {fight.enemyName
+                    ? (
+                      <>
+                        <strong>{t(fight.enemyName)}</strong>
+                        {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
+                      </>
+                    )
+                    : t('A fight is still open — return to Play to finish it.')}
+                </p>
+                <p className="home-resume-combat-turn">
+                  {fight.playerTurn
+                    ? t('Your turn — choose an action in Play.')
+                    : t('Enemy turn — return to Play to see the next beat.')}
+                </p>
+              </div>
+            ) : null}
             {questTimeline?.active && (
               <div className="home-resume-goal" data-testid="overview-objective" data-still-open="true">
                 <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
@@ -170,6 +200,12 @@ export function HomeScreen({
                 </p>
               </div>
             )}
+            {memoryEcho ? (
+              <p className="home-resume-echo" data-testid="overview-resume-echo">
+                <span className="eyebrow">{t('They remember')}</span>
+                {memoryEcho}
+              </p>
+            ) : null}
             {questStakes && <p className="hub-quest-stakes">{t(questStakes)}</p>}
             {lastBeat && (
               <blockquote className="hub-last-beat home-resume-beat-block" data-testid="overview-last-beat">
@@ -202,10 +238,12 @@ export function HomeScreen({
             <button
               type="button"
               className="primary continue-button"
-              data-action="continue-adventure"
+              data-action={fight ? 'return-to-fight' : 'continue-adventure'}
+              data-testid={fight ? 'overview-return-to-fight' : undefined}
               onClick={onContinue}
             >
-              {t('Continue adventure')} <span aria-hidden="true">→</span>
+              {fight ? t('Return to the fight') : t('Continue adventure')}{' '}
+              <span aria-hidden="true">→</span>
             </button>
           )}
           <div className="home-shortcut-row">
@@ -410,11 +448,14 @@ export function QuestScreen({
 export function JournalScreen({
   events,
   character,
+  onContinueAdventure,
 }: {
   events: JournalEvent[];
   character: Character | null;
+  /** Return to Play after an interrupt — journal alone is not enough orientation. */
+  onContinueAdventure?: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [filter, setFilter] = useState<JournalFilter>('all');
   const filters: Array<{ id: JournalFilter; label: string }> = [
     { id: 'all', label: t('All beats') },
@@ -425,9 +466,91 @@ export function JournalScreen({
     { id: 'quest', label: t('Quest beats') },
     { id: 'rewards', label: t('Rewards & consequences') },
   ];
+  const questTimeline = character
+    ? visibleQuestTimelineForCharacter(character)
+    : null;
+  const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
+  const resumePlace = character ? displayLocation(character.location, locale) : '';
+  const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
+    .map(row => String(row.summary || '').trim())
+    .find(Boolean) ?? null;
+  const fight = character ? combatInterruptView(character) : null;
   return (
-    <section className="screen journal-screen journal-screen-v2">
+    <section className="screen journal-screen journal-screen-v2" data-testid="journal-fantasy-screen">
       <div className="page-title"><p className="eyebrow">{t('HISTORY')}</p><h1>{t('Journal')}</h1><p>{t('Chronicle of your adventure — newest entries at the bottom.')}</p></div>
+      {character ? (
+        <article
+          className="journal-resume-card"
+          aria-labelledby="journal-resume-title"
+          data-testid="journal-resume-card"
+        >
+          <p className="eyebrow">{t('Resume where you left off')}</p>
+          <h2 id="journal-resume-title" data-testid="journal-resume-location">{resumePlace}</h2>
+          {fight ? (
+            <div
+              className="journal-resume-combat"
+              data-testid="journal-combat-interrupt"
+              data-in-combat="true"
+              role="status"
+            >
+              <p className="eyebrow">{t('Combat in progress')}</p>
+              <p>
+                {fight.enemyName
+                  ? (
+                    <>
+                      <strong>{t(fight.enemyName)}</strong>
+                      {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
+                    </>
+                  )
+                  : t('A fight is still open — return to Play to finish it.')}
+              </p>
+              <p className="journal-resume-combat-turn">
+                {fight.playerTurn
+                  ? t('Your turn — return to Play to choose an action.')
+                  : t('Enemy turn — return to Play to see the next beat.')}
+              </p>
+            </div>
+          ) : null}
+          {questTimeline?.active ? (
+            <div
+              className="journal-resume-goal"
+              data-testid="journal-still-open-objective"
+              data-still-open="true"
+              data-what-next="true"
+            >
+              <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
+              <p>
+                <strong>{t(questTimeline.active.label)}</strong>
+                <span> — {t(questTimeline.active.hint)}</span>
+              </p>
+            </div>
+          ) : null}
+          {memoryEcho ? (
+            <p className="journal-resume-echo" data-testid="journal-resume-echo">
+              <span className="eyebrow">{t('They remember')}</span>
+              {memoryEcho}
+            </p>
+          ) : null}
+          {lastBeat ? (
+            <blockquote className="journal-resume-beat" data-testid="journal-resume-last-beat">
+              <p className="eyebrow">{t('LAST STORY BEAT')}</p>
+              <p>{lastBeat}</p>
+            </blockquote>
+          ) : null}
+          {onContinueAdventure ? (
+            <button
+              type="button"
+              className="primary journal-resume-continue"
+              data-testid="journal-continue-adventure"
+              data-action={fight ? 'return-to-fight' : 'continue-adventure'}
+              onClick={onContinueAdventure}
+            >
+              {fight ? t('Return to the fight') : t('Continue adventure')}{' '}
+              <span aria-hidden="true">→</span>
+            </button>
+          ) : null}
+        </article>
+      ) : null}
       <div className="journal-filter-row" role="tablist" aria-label={t('Filter journal')}>
         {filters.map(item => (
           <button

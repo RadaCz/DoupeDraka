@@ -1,0 +1,18 @@
+---
+description: Local repro first; track CI runs/minutes per session
+alwaysApply: true
+---
+
+# Cost awareness (mandatory — HARD GATE)
+
+After reproducing a CI/local failure on the current tip, mark it:
+
+`python tools/agent_gates.py local-repro-mark --failure-class <name> --command "<repro cmd>"`
+
+Before **push**:
+
+`python tools/agent_gates.py cost-push`
+
+**Exit non-zero → HALT** — do not push to re-run CI for the same failure; fix locally or clear `reports/agent-local-repro.json` after the fix.
+
+Canonical: `AGENTS.md` § Operating contract #10.

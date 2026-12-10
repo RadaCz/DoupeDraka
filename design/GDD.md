@@ -8,7 +8,7 @@ Chapter One reference briefs: [`chapter-1-requirements.md`](chapter-1-requiremen
 
 Player loop one-pager: [`docs/CORE_LOOP.md`](../docs/CORE_LOOP.md). Chronology spine: [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md). Campaign content inventory: [`docs/CONTENT.md`](../docs/CONTENT.md).
 
-**Product vision alignment: 2026-12-09.** This revision aligns the live GDD to Chapter One **implementation at `b86c05b`**. Code, exact-SHA CI, player-path verification, Telegram WebView checks, and human playtests remain different evidence levels; see “Current evidence snapshot” below.
+**Product vision alignment: 2026-12-09.** This GDD is the sole product bible. The owner’s Complete Game / Product / Development Specification (v1.0) is incorporated here — do **not** create `MASTER_PRODUCT_SPEC.md` or a competing mega-doc. Live operational tip: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). Code, exact-SHA CI, player-path verification, Telegram WebView checks, and human playtests remain different evidence levels; see “Current evidence snapshot” below.
 
 ---
 
@@ -78,6 +78,8 @@ The Play screen should make the fantasy situation legible at a glance. The targe
 Combat keeps this same scene-first presentation while making turn, target, distance, action, and resource state readable. Avoid turning the main play surface into a dense text dashboard or substituting generic SVG silhouettes for finished location art. Use responsive layouts, safe areas, accessible labels, and touch targets appropriate to Telegram Mini Apps; Telegram supports full-screen portrait and landscape experiences and exposes safe-area information in its [Mini Apps documentation](https://core.telegram.org/bots/webapps).
 
 The fantasy target is [`visual-reference/play-screen-fantasy-target.jpg`](visual-reference/play-screen-fantasy-target.jpg). It is a design reference, not proof that the current UI matches it. Chapter One’s visual target covers all nine existing locations as a coherent set of scene illustrations; one finished painted plate is not chapter-wide completion. Illustration, atmosphere, hierarchy, and mobile interaction are part of the game experience, not a polish phase after mechanics.
+
+**Scene-first build contract (master queue 20):** ORIENT (place + plate) → STAKES (objective, risks, focal NPCs/objects, echo) → affordance (chips + composer) on one Play shell, with quiet bottom nav and engine-backed resume. Machine registry: [`docs/friend-player-scene-first-ux-contract.json`](../docs/friend-player-scene-first-ux-contract.json). STATE § **Scene-first UX build contract** lists acceptance checkboxes for items **21–24**. Visual system detail: [`FANTASY_PLAY_VISUAL_SYSTEM.md`](FANTASY_PLAY_VISUAL_SYSTEM.md).
 
 ## Complete Player Experience mode — definition of progress
 
@@ -182,21 +184,22 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 
 ---
 
-## Current evidence snapshot — 2026-12-09 (aligned to `b86c05b`)
+## Current evidence snapshot — 2026-12-09 (Ch1 coding tip lineage)
 
-This is a dated snapshot, not a second operational status document. For newer runtime facts, consult code, the exact Actions run, and [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). Product tip for this alignment is **`b86c05b`** even if a later docs-only tip-honesty commit sits on HEAD.
+This is a dated snapshot, not a second operational status document. For newer runtime facts, consult code, the exact Actions run, and [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md).
 
 | Claim | Evidence and limit |
 |---|---|
 | **Product direction** | Designed here: a persistent solo campaign, with Chapter One as its first complete adventure. Retention, fun, and the strength of the differentiator remain hypotheses. |
-| **Code revision** | Product tip `b86c05b8f880348badddb25591e35aa4ff30e25a` — Wizard Mage Armor still active through Bell Warden + reload. Unrelated Sanctuary / spell WIP in a dirty tree is **not** part of this SHA. |
-| **Exact-SHA CI** | GitHub Actions CI run [#598](https://github.com/RadaCz/DoupeDraka/actions/runs/48367706654) completed successfully for `b86c05b`. Prior Bless tip `32b4737` — CI [#597](https://github.com/RadaCz/DoupeDraka/actions/runs/48366953524). |
-| **Integrated automated paths** | Primary Rogue: [`rogue-spark-imbue.spec.ts`](../frontend/e2e/rogue-spark-imbue.spec.ts) (craft → spine → free captive → Warden → `chapter_one_complete` → Caldus → reload). Refusal/IOU: [`chapter-one-complete-ui.spec.ts`](../frontend/e2e/chapter-one-complete-ui.spec.ts). Alternate mercy/abandon: [`chapter-one-alternate-path.spec.ts`](../frontend/e2e/chapter-one-alternate-path.spec.ts) + abandon Pit residue (`8aa2903`). Phase 3A Bandit Open Intent: [`phase3a-bandit-open-intent.spec.ts`](../frontend/e2e/phase3a-bandit-open-intent.spec.ts). Class Vertical Finish: Fighter / Cleric / Wizard specs; all four finishes report Warden fall to Caldus. Mara corridor coda after Caldus report (`5f7e1d4`). These are Chromium journeys, not WebView or fun proof. |
-| **Combat / class proof at tip** | Magic Weapon +1 attack and damage arithmetic (`tests/test_magic_weapon_combat_arithmetic.py`). Cleric Bless → Bell Chorus `modifier_breakdown` (`cleric-channel-finish.spec.ts`, `32b4737`). Wizard Mage Armor AC/effect through Warden + reload (`wizard-cantrip-finish.spec.ts`, `b86c05b`). Authoritative saves → journal chips (`beat_saving_throw` / `beatToChips`). |
-| **Rules and pacing detail** | Bell Warden remains level ≥ 3 / tier 3 behind `vault_unlocked`. Story XP in `app/engine/chapter_one_progression.py` is designed so bell + vault route + evidence + descent can reach L3 without survey grind. If other awards leave a hero short, some E2E helpers may still repeat Vault searches — that proves a gate route, not that repetitive search feels well paced (open gameplay concern). |
-| **Illustrated presentation** | Painted WebP: **1 of 9** (`frontend/public/locations/whispering-cellar.webp` via `locationPlateSrc` in `PlaySceneIllustration.tsx`). Remaining locations use scenic SVG plates (not the painted fantasy target). See [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md). |
-| **Telegram WebView / Railway** | Physical Android and iOS Telegram WebView play and the Railway runtime SHA are not verified. |
-| **Human playtest** | Target groups and fun claims are not yet validated by unguided non-developer playtests. This gap does not freeze coding. |
+| **Code revision (agent tip)** | `agent/nightly-development` tip records live in STATE. Product line includes Echo-shard Warden advantage (`d934466`), Czech paralyzed locale race fix (`03c0f93`), and combat-tiles settings-PATCH durability (`3f4a09c`). Sanctuary / spell WIP in a dirty tree is **not** part of any tip. |
+| **Exact-SHA CI** | Tip `03c0f93` — [CI #602](https://github.com/RadaCz/DoupeDraka/actions/runs/48385104735) success. CI repair `3f4a09c` pending exact-SHA CI after push. Prior Mage Armor `b86c05b` — [#598](https://github.com/RadaCz/DoupeDraka/actions/runs/48367706654). |
+| **`main` merge honesty** | Owner merge `7a57620` (tree-identical to `03c0f93`) failed [CI #603](https://github.com/RadaCz/DoupeDraka/actions/runs/48391606636) on **e2e(extended)** — `combat-tiles-320` missing `.combat-tactical-hint-deck` after narration-language settings PATCH clobbered a GET `page.route` patch. Classified as **test harness race** (same tree green on #602), not product regression. Repair on nightly: `3f4a09c`. Agent does not merge/deploy. |
+| **Integrated automated paths** | Primary Rogue: [`rogue-spark-imbue.spec.ts`](../frontend/e2e/rogue-spark-imbue.spec.ts). Refusal/IOU: [`chapter-one-complete-ui.spec.ts`](../frontend/e2e/chapter-one-complete-ui.spec.ts). Alternate mercy/abandon: [`chapter-one-alternate-path.spec.ts`](../frontend/e2e/chapter-one-alternate-path.spec.ts). Phase 3A Bandit Open Intent: [`phase3a-bandit-open-intent.spec.ts`](../frontend/e2e/phase3a-bandit-open-intent.spec.ts). Class Vertical Finish + Caldus report. Optional Echo vault prep: [`echo-shard-warden-advantage.spec.ts`](../frontend/e2e/echo-shard-warden-advantage.spec.ts). Chromium ≠ WebView or fun. |
+| **Combat / class proof** | Magic Weapon +1 arithmetic; Cleric Bless → Chorus; Wizard Mage Armor through Warden; Echo weakness advantage in beats/chips when spent; authoritative saves → journal. |
+| **Rules and pacing detail** | Bell Warden remains level ≥ 3 / tier 3 behind `vault_unlocked`. Story XP is designed for L3 without survey grind; some E2E helpers may still repeat Vault searches — open pacing concern, not a gate-lowering excuse. |
+| **Illustrated presentation** | Painted WebP: **1 of 9**. Remaining locations use scenic SVG plates. See [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md). |
+| **Telegram WebView / Railway** | Physical Android/iOS WebView and Railway runtime SHA are not verified. |
+| **Human playtest** | Not yet validated by unguided non-developer playtests. Does not freeze coding. |
 
 The current UI paths demonstrate meaningful parts of the loop, but they do not prove the full product vision. In particular, they do not certify painted image-led presentation across locations, fun for the three target groups, or a later chapter consuming all carried-forward state.
 
@@ -288,7 +291,9 @@ The existing map provides the material for this adventure: the Whispering Cellar
 
 Chapter One should let the player choose how to deal with people and threats, rather than only choose which prepared scene to unlock. Important paths in code include freeing or abandoning the captive, refusing the bandits or helping and negotiating with them, gathering evidence, investing in a crafted weapon, and finishing as any of the four playable classes. These choices must change mechanical state and later reactions, not just dialogue.
 
-**What current automated paths prove (at `b86c05b` lineage):** the primary Rogue journey carries craft and captive decisions into the Warden encounter and chapter completion; refusal preserves IOU / hush-gold residue through Caldus; alternate mercy can use the green hand for social evidence; abandon leaves Pit residue; Mara has a corridor coda after the Caldus Warden report; all four classes report the Warden fall. Linked E2Es also check reload state. This is meaningful integrated evidence, not proof that the whole Chapter One experience is complete or enjoyable.
+**What current automated paths prove (Ch1 coding tip lineage through `d934466` / `03c0f93`):** the primary Rogue journey carries craft and captive decisions into the Warden encounter and chapter completion; refusal preserves IOU / hush-gold residue through Caldus; alternate mercy can use the green hand for social evidence; abandon leaves Pit residue; Mara has a corridor coda after the Caldus Warden report; all four classes report the Warden fall; optional Echo-shard vault spend surfaces first-attack advantage in structured beats/chips. Linked E2Es also check reload state. This is meaningful integrated evidence, not proof that the whole Chapter One experience is complete or enjoyable.
+
+**Friend player beat map (item 17):** verifiable journey beats for invites and machine acceptance layer A — each tied to a named E2E spec, pytest anchor, or documented gap — live in [`docs/friend-player-journey-beats.json`](../docs/friend-player-journey-beats.json) and [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) § Friend player definition.
 
 **Current product gap:** painted presentation is not delivered chapter-wide. [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md) records painted art for 1 of 9 locations; scenic SVG plates cover the rest. The Play screen still needs to read as the painted fantasy target across locations while preserving engine proof.
 
@@ -404,18 +409,44 @@ This table describes player-facing scope, not a ban on building shared foundatio
 
 ---
 
+## Owner frozen mandate (incorporated — do not fork)
+
+Frozen 2026-12-09 as the last Chapter One completion instruction. Finish the adventure; do not reinvent the product.
+
+1. **RPG ≠ story route alone.** Class, abilities, equipment, and judgment must matter — or we shipped an interactive story, not an RPG.
+2. **Freedom with engine trust.** The player may propose solutions; the engine decides legality, cost, roll, and outcome.
+3. **Chapter One is not a feature checklist.** Systems must be good where the player needs them. No grind, no mandatory enchanted weapon, no single correct path.
+4. **Do not move the finish line.** Once the agreed DoD is met, new ideas are future work — not new blockers.
+
+**Content item dimensions (never collapse):** reference → mechanical → rules-correct → integrated in a player path → presented → persisted → reusable (second natural case). A catalog row is not a working ability.
+
+**Softlock gate before calling Ch1 player-ready:** required items recoverable; gates understandable; optional routes do not silently void the spine; L3 reachable without grind; no hidden developer-only actions; reject/clarify never mutate; UI/journal/world agree.
+
+**Release readiness is a separate gate** from coding DoD: Railway SHA, Android + iOS Telegram WebView, auth/resume, Lite free / Normal billing integrity, then unguided human playtest. Playwright ≠ WebView.
+
+### Visual direction — owner decision needed
+
+Two design authorities still conflict:
+
+| Source | Claim |
+|---|---|
+| [`direction.md`](direction.md) | Light parchment / printed-module / Literata+Source Serif / oxblood accent; “do not hand-edit.” |
+| [`FANTASY_PLAY_VISUAL_SYSTEM.md`](FANTASY_PLAY_VISUAL_SYSTEM.md) + shipped UI | Telegram-dark stone/metal/gold chrome; parchment only on Scene Context; Literata + Manrope; fantasy target JPG. |
+
+**Proposal (needs owner pick — agents must not rewrite both):** keep **Fantasy Play / dark chrome** as the live Mini App visual system; mark `direction.md` **historical / deferred light theme** in [`docs/DOC_TRUTH_MAP.md`](../docs/DOC_TRUTH_MAP.md). Do not re-skin Play to parchment-light without an explicit owner decision.
+
 ## Known gaps (code short of GDD intent)
 
 | Gap | Remediation (one line) |
 |---|---|
 | Painted plates still 1/9 vs fantasy target | Commission remaining WebPs per `LOCATION_ART_BRIEFS.md`; wire via `locationPlateSrc`. |
-| Vault search XP grind smell in helpers / thin natural awards | Rebalance story XP or encounter awards so L3 is reachable without repeat search; do not lower Warden gate. |
-| Echo-shard Warden advantage beat not always visible in chips | Surface engine weakness advantage in structured beat/chips on the optional spend path. |
+| Vault survey as XP path (helpers used to grind) | Story budget reaches L3 without evidence; UI helpers fail loudly instead of surveying — do not lower Warden gate. |
 | Detect Magic still not a mechanical effect | Model a real scene effect or keep it catalog-only — no fake success. |
 | Sanctuary dirty / unpinned | Keep unstaged until pin + condition contract exist. |
 | Telegram WebView + Railway SHA unverified | Human invite gate; run device + runtime SHA checks before closed invites. |
 | Human playtest not yet recorded | Run 2–3 unguided non-dev sessions; feed clarity/difficulty notes into fixes. |
 | Generic D6 `_explore` still present as progress feel | Demote survey chips; keep focused Open Intent / quest handlers as the spotlight. |
+| `direction.md` vs Fantasy Visual System | Owner decides; proposal above — Fantasy live, direction deferred. |
 
 ---
 

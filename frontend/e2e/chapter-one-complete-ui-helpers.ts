@@ -13,18 +13,38 @@ import {
   fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
+  endCombatTurnViaUiIfSpent,
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
   openMap,
   refreshAdventureUiAfterFixtureMutation,
+  settleFreshPlayerTurnAfterEngage,
   syncPlayScreen,
   waitForQuestFlag,
   type CharacterSnapshot,
   type JournalEventSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
+import { ADVENTURE_JOURNAL } from './lib/labels.ts';
+import {
+  clickOverviewResume,
+  clickOverviewResumeOrEnter,
+  resumeAdventureAfterReload,
+  tryClickOverviewResume,
+} from './lib/navigation.ts';
 
-const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
+export {
+  ADVENTURE_JOURNAL,
+  OVERVIEW_RESUME_ACTION,
+  OVERVIEW_RESUME_NAME,
+  OVERVIEW_RESUME_OR_ENTER_NAME,
+} from './lib/labels.ts';
+export {
+  clickOverviewResume,
+  clickOverviewResumeOrEnter,
+  resumeAdventureAfterReload,
+  tryClickOverviewResume,
+};
 const COMBAT_DECK = /combat actions|bojové akce/i;
 const END_TURN_BTN = /^End turn\b|^Konec tahu\b/i;
 const MELEE_REACH_FT = 5;
@@ -42,19 +62,23 @@ function moveLeftFt(state: CharacterSnapshot): number {
   return state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0;
 }
 
-/** Dismiss combat victory / defeat turn-moment overlays that intercept chip clicks. */
+/** Dismiss combat victory / defeat / level-up turn-moment overlays that intercept chip clicks. */
 export async function dismissTurnMomentIfPresent(page: Page) {
   const overlay = page.locator('.turn-moment-overlay');
-  if (!(await overlay.first().isVisible().catch(() => false))) return;
-  const continueBtn = overlay.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
-  });
-  if (await continueBtn.first().isVisible().catch(() => false)) {
-    await continueBtn.first().click();
-  } else {
-    await page.keyboard.press('Escape');
+  // Boss kills can stack victory then level-up — clear every overlay, not only the first.
+  for (let i = 0; i < 8; i += 1) {
+    if (!(await overlay.first().isVisible().catch(() => false))) return;
+    const continueBtn = overlay.getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+    });
+    if (await continueBtn.first().isVisible().catch(() => false)) {
+      await continueBtn.first().click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(overlay).toHaveCount(0, { timeout: 15_000 }).catch(() => undefined);
   }
-  // Must actually clear — swallowing a stuck Defeat overlay lets chip clicks no-op with no POST.
+  // Must actually clear — swallowing a stuck Defeat/level-up overlay lets Map/chip clicks no-op.
   await expect(overlay).toHaveCount(0, { timeout: 15_000 });
 }
 
@@ -608,6 +632,23 @@ export async function resolveOpenCombatViaUi(
       }
     }
 
+    // Fighter: Second Wind is the class heal. A 40% HP gate never opened once max HP
+    // rose — the Warden died while the fighter was still above it, so the playthrough
+    // never showed the restore. In melee, a wounded fighter spends the bonus before Attack.
+    if (
+      state.character_class === 'fighter'
+      && !flags.bonus_action_used
+      && (state.hp ?? maxHp) < maxHp
+      && dist <= MELEE_REACH_FT
+    ) {
+      await ensureCombatHub(page, 'abilities', true);
+      if (await actionIdEnabled(page, 'second_wind')) {
+        await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind_wounded' });
+        continue;
+      }
+      await ensureCombatHub(page, 'abilities', false);
+    }
+
     // Rogue: Hide (bonus) before Attack so Sneak Attack lands — needed for the Warden
     // on the craft→complete primary path (Fighter/Wizard already have class branches).
     if (
@@ -694,8 +735,22 @@ export async function resolveOpenCombatViaUi(
       continue;
     }
 
+    // Stale client or Sprint 25 engage economy: resync and close spent turns before failing.
+    await syncPlayScreen(page);
+    const screen = page.locator('section.game-screen, section.combat-screen').first();
+    await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 }).catch(() => undefined);
+    if (await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId)) {
+      continue;
+    }
+    const paralyzedContinue = deck.locator('[data-combat-action-id="paralyzed_continue"]');
+    if (await paralyzedContinue.isEnabled().catch(() => false)) {
+      await clickCombatActionId(page, 'paralyzed_continue', { ...meta, choice: 'paralyzed_continue' });
+      continue;
+    }
+
     throw new Error(
       `UI combat: no legal enabled action. ${bossLoopSnapshot(state, round, 'no_btn')} `
+      + `combat_flags=${JSON.stringify(flags)} `
       + `deck=[${deckRows.join(' | ')}] url=${page.url()}`,
     );
   }
@@ -863,6 +918,88 @@ function shortestPath(from: string, to: string): string[] | null {
   return null;
 }
 
+/**
+ * GDD: Map may report unreachable while Adventure still offers labeled contextual travel.
+ * Prefer that chip; only open Map when Adventure has no destination-bound travel action.
+ */
+async function tryAdventureContextualTravelToNamed(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  destName: string,
+  fromName: string | null,
+): Promise<boolean> {
+  await backToAdventure(page).catch(() => undefined);
+  await waitForUiActionSettled(page);
+  const place = LOCATION_BUTTON[destName]!;
+  const destTravel = new RegExp(`travel to ${destName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+  const row = page.locator('.suggested-actions-row button');
+  if (!(await row.first().isVisible({ timeout: 3_000 }).catch(() => false))) {
+    return false;
+  }
+  const count = await row.count();
+  let bestIndex = -1;
+  let bestScore = -1;
+  let bestInteractionId = '';
+  for (let index = 0; index < count; index += 1) {
+    const button = row.nth(index);
+    const text = ((await button.textContent()) ?? '').trim();
+    const action = ((await button.getAttribute('data-action')) ?? '').trim();
+    const interactionId = ((await button.getAttribute('data-interaction-id')) ?? '').trim();
+    const actionHits = destTravel.test(action) || (/^travel to /i.test(action) && place.test(action));
+    const labeledHits =
+      place.test(text)
+      && /travel|follow|return|take|press|descend|vydej|vra[tť]|cest|follow the|return to/i.test(
+        `${text} ${action} ${interactionId}`,
+      );
+    if (!actionHits && !labeledHits) continue;
+    let score = text.length;
+    if (destTravel.test(action)) score += 1000;
+    if (/bandit\.|market\.|shrine\.|quest-travel|vault\.|corridor\./i.test(interactionId)) score += 500;
+    if (/^Travel to |^Cestuj /i.test(text)) score += 50;
+    if (score > bestScore) {
+      bestScore = score;
+      bestIndex = index;
+      bestInteractionId = interactionId;
+    }
+  }
+  if (bestIndex < 0) return false;
+
+  const target = bestInteractionId
+    ? page.locator(`.suggested-actions-row button[data-interaction-id="${bestInteractionId}"]`).first()
+    : row.nth(bestIndex);
+  await expect(target).toBeVisible({ timeout: 10_000 });
+  await expect(target).toBeEnabled({ timeout: 15_000 });
+  const dataAction = ((await target.getAttribute('data-action')) ?? '').trim();
+  expect(dataAction, `Contextual travel chip for ${destName} has empty data-action`).not.toEqual('');
+  const streamDone = playStreamResponse(page);
+  await target.click();
+  await streamDone;
+  await waitForUiActionSettled(page);
+
+  let state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    await syncPlayScreen(page);
+    await resolveOpenCombatViaUi(page, request, token, characterId);
+    state = await fetchCharacterState(request, token, characterId);
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      return true;
+    }
+    expect(
+      state.in_combat,
+      `Combat still open after contextual travel. ${bossLoopSnapshot(state, 0, 'adventure_travel_combat')}`,
+    ).toBeFalsy();
+    await syncPlayScreen(page);
+    return true;
+  }
+
+  const here = matchLocationName(state.location ?? '');
+  if (here === destName) return true;
+  // Chip posted but did not move — let Map try the same hop.
+  if (!here || here === fromName) return false;
+  return true;
+}
 async function mapHopToNamed(
   page: Page,
   request: APIRequestContext,
@@ -870,6 +1007,31 @@ async function mapHopToNamed(
   characterId: string,
   destName: string,
 ) {
+  const before = await fetchCharacterState(request, token, characterId);
+  const beforeHere = matchLocationName(before.location ?? '');
+  if (beforeHere === destName && !before.in_combat) {
+    await backToAdventure(page).catch(() => undefined);
+    return;
+  }
+
+  const usedContextual = await tryAdventureContextualTravelToNamed(
+    page,
+    request,
+    token,
+    characterId,
+    destName,
+    beforeHere,
+  );
+  if (usedContextual) {
+    const after = await fetchCharacterState(request, token, characterId);
+    const afterHere = matchLocationName(after.location ?? '');
+    if (afterHere === destName || after.in_combat || isMvpCombatDefeatRecovery(after)) {
+      await backToAdventure(page).catch(() => undefined);
+      return;
+    }
+    // Contextual chip fired but did not reach dest (e.g. clarification) — fall through to Map.
+  }
+
   const place = LOCATION_BUTTON[destName]!;
   await openMap(page);
   // Prefer exact full name (Reachable / Known lists) over abbreviated map-graph tiles.
@@ -1700,6 +1862,7 @@ export async function reportWardenVictoryToCaldusViaUi(
   token: string,
   characterId: string,
 ) {
+  await dismissTurnMomentIfPresent(page);
   await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
   await syncPlayScreen(page);
   let reported = Boolean(
@@ -1771,7 +1934,11 @@ export async function presentLedgerToCaldusViaUi(
   await waitForQuestFlag(request, token, characterId, 'vault_briefed_bandits');
 }
 
-/** Vault descent via map + combat deck until story award and level 3. */
+/**
+ * Vault descent via map + combat deck until story award and level 3.
+ * Story XP budget (bell + vault route + descent ± evidence) must reach L3 —
+ * do not survey-grind for XP (GDD pacing; masks real shortfalls).
+ */
 export async function completeVaultDescentViaUi(
   page: Page,
   request: APIRequestContext,
@@ -1779,12 +1946,23 @@ export async function completeVaultDescentViaUi(
   characterId: string,
 ) {
   for (let attempt = 0; attempt < 10; attempt += 1) {
-    let state = await fetchCharacterState(request, token, characterId);
+    const state = await fetchCharacterState(request, token, characterId);
     if (
       state.quest_flags?.vault_first_descent_story_awarded
       && state.level >= 3
       && !state.in_combat
     ) {
+      return;
+    }
+    if (
+      state.quest_flags?.vault_first_descent_story_awarded
+      && state.level < 3
+      && !state.in_combat
+    ) {
+      expect(
+        false,
+        `Vault descent story XP left hero under L3 (no survey grind). ${bossLoopSnapshot(state, 0, 'vault')}`,
+      ).toBeTruthy();
       return;
     }
     if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
@@ -1800,27 +1978,9 @@ export async function completeVaultDescentViaUi(
       await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
       continue;
     }
-    // First entry should spawn the scripted descent fight; only survey if still underleveled after it.
-    if (!state.quest_flags?.vault_first_descent_story_awarded) {
-      // Not in combat yet (or fled): leave and re-enter so begin_vault_first_descent can fire.
-      await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
-      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
-      continue;
-    }
-    if (state.level < 3) {
-      const survey = page.locator('.suggested-actions-row button').filter({
-        hasText: /Survey|Search|Prozkoum|Prohled/i,
-      });
-      if (await survey.first().isVisible().catch(() => false)) {
-        await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
-      } else {
-        await submitAdventureAction(page, 'search the vault');
-      }
-      state = await fetchCharacterState(request, token, characterId);
-      if (state.in_combat) {
-        await resolveOpenCombatViaUi(page, request, token, characterId);
-      }
-    }
+    // Not awarded yet (or fled): leave and re-enter so begin_vault_first_descent can fire.
+    await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+    await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
   }
   const final = await fetchCharacterState(request, token, characterId);
   expect(
@@ -1858,6 +2018,7 @@ export async function defeatBellWardenViaUiOnly(
       const probe = await fetchCharacterState(request, activeToken, characterId);
       return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
     }, { timeout: 30_000 }).toBe(true);
+    await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
   };
 
   await engage();
@@ -1865,13 +2026,23 @@ export async function defeatBellWardenViaUiOnly(
   for (let attempt = 0; attempt < 5; attempt += 1) {
     activeToken = await apiTelegramToken(request, initData);
     let state = await fetchCharacterState(request, activeToken, characterId);
+    if (attempt > 0) {
+      await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+    }
     if (state.quest_flags?.chapter_one_complete) break;
 
+    // Level-up also uses "Continue adventure" — do not treat that as combat defeat recovery.
+    const defeatContinue = page.locator('.turn-moment-overlay.turn-moment-overlay-dim, .defeat-moment-card')
+      .getByRole('button', { name: /Continue adventure|Pokračovat/i });
+    const levelUpOpen = await page.locator('.turn-moment-overlay .level-up-card').isVisible().catch(() => false);
+    if (levelUpOpen) {
+      await dismissTurnMomentIfPresent(page);
+    }
     if (
       !state.in_combat
       || (state.hp ?? 1) <= 0
       || isMvpCombatDefeatRecovery(state)
-      || await page.getByRole('button', { name: /Continue adventure|Pokračovat/i }).isVisible().catch(() => false)
+      || await defeatContinue.isVisible().catch(() => false)
     ) {
       if (!state.quest_flags?.chapter_one_complete && state.in_combat === false && (state.hp ?? 0) > 1
         && /Bell Warden|Pit|Jáma/i.test(state.location ?? '')) {
@@ -1904,20 +2075,15 @@ export async function defeatBellWardenViaUiOnly(
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, {
     timeout: 60_000,
   });
+  // Killing blow can open Level Up after chapter_one_complete — clear before Caldus travel.
+  await dismissTurnMomentIfPresent(page);
   return activeToken;
 }
 
-/** After Mini App reload: Overview → Continue adventure (or Adventure nav). */
-export async function resumeAdventureAfterReload(page: Page) {
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
-    await continueBtn.click();
-  } else {
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
-  }
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
-}
+/**
+ * Overview resume lives in `lib/navigation.ts` and is re-exported above.
+ * Do not add a second Continue / Return to the fight implementation here.
+ */
 
 /**
  * Mid-chapter proof: after vault_unlocked, reload Mini App, then continue via real UI travel

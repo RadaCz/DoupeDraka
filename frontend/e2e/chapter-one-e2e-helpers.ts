@@ -1089,6 +1089,19 @@ export async function travelToBellWardenPitViaMap(page: Page) {
 }
 
 export async function openMap(page: Page) {
+  // Level-up / victory overlays sit above Main nav and swallow Map hops.
+  const overlay = page.locator('.turn-moment-overlay');
+  if (await overlay.first().isVisible().catch(() => false)) {
+    const continueBtn = overlay.getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+    });
+    if (await continueBtn.first().isVisible().catch(() => false)) {
+      await continueBtn.first().click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+    await expect(overlay).toHaveCount(0, { timeout: 15_000 });
+  }
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: /^More$|^Více$/i }).click();
   await page.getByRole('button', { name: /Map|Mapa/i }).click();
@@ -1218,7 +1231,7 @@ export async function endCombatTurnViaUiIfSpent(
   return true;
 }
 
-async function settleFreshPlayerTurnAfterEngage(
+export async function settleFreshPlayerTurnAfterEngage(
   page: Page,
   request: APIRequestContext,
   token: string,
@@ -2026,10 +2039,12 @@ export async function completeVaultDescentViaEngine(
       await postCombatAttack(request, token, characterId, foe);
       continue;
     }
-    await postGameAction(request, token, characterId, 'search the vault');
+    // Re-enter for scripted descent — do not survey-grind for XP.
+    await postGameAction(request, token, characterId, 'travel to The Sunken Corridor');
+    await postGameAction(request, token, characterId, 'travel to The Vault of Echoes');
   }
   const final = await fetchCharacterState(request, token, characterId);
-  expect(final.level, `Vault descent should reach L3+, got L${final.level}`).toBeGreaterThanOrEqual(3);
+  expect(final.level, `Vault descent should reach L3+ without survey grind, got L${final.level}`).toBeGreaterThanOrEqual(3);
   if (options?.requireStoryAward !== false) {
     expect(final.quest_flags?.vault_first_descent_story_awarded).toBe(true);
   }

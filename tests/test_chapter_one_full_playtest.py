@@ -119,7 +119,26 @@ def _bandit_evidence(game: GameEngine, hero) -> None:
             _win_combat(game, hero)
     assert hero.quest_flags.get("bandit_shrine_evidence"), hero.quest_flags
     assert LEDGER in hero.inventory or any("ledger" in i.casefold() for i in hero.inventory)
-    assert "bandit.return_with_ledger" in _ui_ids(hero)
+    # Catalog may prioritize follow_bounty / moral-aftermath Market travel over return_with_ledger.
+    market_bound = {
+        "bandit.return_with_ledger",
+        "bandit.follow_bounty_to_market",
+        "bandit.collect_runner_cache_at_market",
+        "bandit.press_slip_at_market",
+        "bandit.press_iou_at_market",
+    }
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    suggestion_ids = {row["interaction_id"] for row in pkg["ui_suggestions"]}
+    assert suggestion_ids & market_bound, suggestion_ids
+    labeled_market = [
+        row
+        for row in pkg["ui_suggestions"]
+        if row.get("interaction_id") in market_bound
+        or "goblin market" in (row.get("action") or row.get("suggested_action_text") or "").casefold()
+        or "goblin market" in (row.get("label") or row.get("label_key") or "").casefold()
+    ]
+    assert labeled_market, pkg["ui_suggestions"]
 
 
 def _defeat_boss(game: GameEngine, hero) -> None:

@@ -21,10 +21,26 @@ const STATE_LABELS: Record<string, string> = {
   broken: 'broken',
   chained: 'chained',
   claimed: 'claimed',
+  warded: 'warded',
   hostile: 'hostile',
   fresh: 'fresh',
   lit: 'lit',
   still: 'still',
+  marked: 'scratched',
+  full: 'full',
+  empty: 'empty',
+  respected: 'respected',
+  studied: 'studied',
+  closed: 'closed',
+  loose: 'loose',
+  pinned: 'pinned',
+  bleeding: 'wounded',
+  hidden: 'hidden',
+  looted: 'looted',
+  logged: 'logged',
+  ominous: 'ominous',
+  smeared: 'smeared',
+  ruined: 'ruined',
 };
 
 function localizeFact(text: string, locale: string, t: (value: string) => string): string {
@@ -130,7 +146,17 @@ function SceneContextBody({
                       data-action={object.inspectAction}
                       onClick={() => onAction(object.inspectAction!)}
                     >
-                      {t('Inspect')}
+                      {t(
+                        object.actionVerb === 'free'
+                          ? 'Free'
+                          : object.actionVerb === 'help'
+                            ? 'Help'
+                            : object.actionVerb === 'search'
+                              ? 'Search'
+                              : object.actionVerb === 'study'
+                                ? 'Study'
+                                : 'Inspect',
+                      )}
                     </button>
                   ) : null}
                 </li>
@@ -189,8 +215,17 @@ export function AdventureSceneContext({
   const view = useMemo(() => buildSceneContextView(character), [character]);
   const [open, setOpen] = useState(expandedByDefault);
 
+  // On arrive / reload: open place furniture so Inspect isn't buried behind Details.
+  // Re-run only on location/scene change so a manual collapse survives later turns.
   useEffect(() => {
-    setOpen(expandedByDefault);
+    const glance = buildSceneContextView(character);
+    if (!glance) {
+      setOpen(expandedByDefault);
+      return;
+    }
+    const placeNeedsGlance = glance.objects.length > 0 || glance.risks.length > 0;
+    setOpen(expandedByDefault || placeNeedsGlance);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- character identity via location/scene_id
   }, [character.location, character.scene_package?.scene_id, expandedByDefault]);
 
   if (!view || !sceneContextHasDetails(view)) return null;

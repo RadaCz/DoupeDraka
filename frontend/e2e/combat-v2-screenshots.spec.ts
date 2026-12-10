@@ -9,6 +9,9 @@ import {
   waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
 const ARTIFACTS = '/opt/cursor/artifacts';
@@ -42,7 +45,7 @@ for (const width of WIDTHS) {
     await startCellarCombat(request, token, fighter.id, 'goblin scout');
     await page.goto('/');
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-    await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+    await clickOverviewResume(page);
     await waitForGameScreenIdle(page);
 
     const combat = page.locator('.combat-screen.combat-v2');

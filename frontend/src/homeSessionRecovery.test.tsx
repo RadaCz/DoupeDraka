@@ -80,4 +80,57 @@ describe('HomeScreen session recovery hint', () => {
     fireEvent.click(shortcuts[0]);
     expect(onContinue).toHaveBeenCalled();
   });
+
+  it('surfaces living campaign recall on overview continue path', () => {
+    localStorage.setItem('app_locale', 'en');
+    const withRecall: Character = {
+      ...hero,
+      location: 'The Goblin Market',
+      quest_flags: { green_hand_pressed_on_nib: true, bell_market_rumor: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_goblin_market.default',
+        location_id: 'The Goblin Market',
+        description_facts: [],
+        npcs_present: [],
+        objects: [],
+        interactions: [],
+        clues: [],
+        quest_context: {},
+        risks: [],
+        ui_suggestions: [],
+        campaign_recall: [
+          {
+            fact_id: 'bargain:nib:green_hand_brand_pressed',
+            summary:
+              'You pressed Nib with the green hand fence brand — he admitted shrine brass crates move through his stalls.',
+          },
+        ],
+      },
+    };
+    render(
+      <LocaleProvider>
+        <HomeScreen
+          character={withRecall}
+          characters={[withRecall]}
+          presets={[]}
+          economy={null}
+          events={[
+            {
+              id: 1,
+              action: 'confront Nib with the green hand brand',
+              result: 'Nib goes pale at the fence mark.',
+              created_at: '2026-01-01T00:00:00Z',
+            },
+          ]}
+          onContinue={vi.fn()}
+          onCreate={vi.fn()}
+          onPreset={vi.fn()}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/green hand|Nib/i);
+    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/They remember|Pamatují/i);
+  });
 });

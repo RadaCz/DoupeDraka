@@ -95,6 +95,65 @@ export async function assertPlayStoryFillsMiddle(page: Page) {
   })).toBe(true);
 }
 
+const MOBILE_PLAY_WIDTHS = [320, 375, 430] as const;
+
+/**
+ * Pending-turn retry must not be covered by the decorative scene illustration hit-box (320–430px).
+ * Passes when the plate uses pointer-events: none and is not above the control in the hit stack.
+ */
+export async function assertRetryControlReceivesPointer(page: Page, control: Locator) {
+  const width = page.viewportSize()?.width ?? 390;
+  expect(
+    width,
+    'assertRetryControlReceivesPointer expects a mobile play viewport (320–430px)',
+  ).toBeGreaterThanOrEqual(320);
+  expect(width).toBeLessThanOrEqual(430);
+
+  await expect(control).toBeVisible();
+  await expect.poll(async () => control.evaluate((btn) => {
+    const rect = btn.getBoundingClientRect();
+    if (rect.width < 4 || rect.height < 4) {
+      return 'control has no hit area';
+    }
+    const illustration = document.querySelector('[data-testid="play-scene-illustration"]') as HTMLElement | null;
+    if (illustration) {
+      const pe = getComputedStyle(illustration).pointerEvents;
+      if (pe !== 'none') {
+        return `play-scene-illustration pointer-events=${pe} (expected none)`;
+      }
+    }
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const stack = document.elementsFromPoint(x, y);
+    if (stack.length === 0) return 'elementsFromPoint returned empty stack';
+    let btnIndex = -1;
+    let illIndex = -1;
+    stack.forEach((el, index) => {
+      if (btn.contains(el)) btnIndex = index;
+      if (illustration && (el === illustration || illustration.contains(el))) illIndex = index;
+    });
+    if (illIndex >= 0 && btnIndex >= 0 && illIndex < btnIndex) {
+      return 'play-scene-illustration intercepts pointer events';
+    }
+    return 'ok';
+  }), {
+    message: 'retry control must not sit under the scene illustration hit-box',
+    timeout: 15_000,
+  }).toBe('ok');
+}
+
+/** Assert retry hit-test on standard Chapter One mobile widths (320, 375, 430). */
+export async function assertRetryControlReceivesPointerOnMobileWidths(
+  page: Page,
+  control: Locator,
+) {
+  const height = page.viewportSize()?.height ?? 760;
+  for (const w of MOBILE_PLAY_WIDTHS) {
+    await page.setViewportSize({ width: w, height });
+    await assertRetryControlReceivesPointer(page, control);
+  }
+}
+
 export async function assertJournalScrolledToLatest(page: Page) {
   await expect.poll(async () => page.evaluate(() => {
     const journal = document.querySelector('.journal-scene');

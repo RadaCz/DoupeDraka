@@ -14,6 +14,9 @@ import {
 } from './telegram.ts';
 import { csMetres } from './combat-metres-locale.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -92,7 +95,7 @@ for (const width of WIDTHS) {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-    await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+    await clickOverviewResume(page);
     await waitForGameScreenIdle(page);
     await syncPlayScreen(page);
 
@@ -157,7 +160,7 @@ test('combat units metres paralyzed 375px (no movement row)', async ({ page, req
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+  await clickOverviewResume(page);
   await waitForGameScreenIdle(page);
   await syncPlayScreen(page);
 

@@ -79,6 +79,33 @@
   hyphens: auto;
 }
 
+.char-v2-still-open {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface-raised, #1a2420) 88%, transparent);
+}
+
+.char-v2-still-open .eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.char-v2-still-open-label {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.char-v2-still-open-label span {
+  color: var(--muted);
+}
+
 .char-v2-vitals-primary,
 .char-v2-vitals-secondary {
   display: flex;
@@ -494,6 +521,83 @@
   font-size: 0.72rem;
   line-height: 1.35;
   letter-spacing: 0.02em;
+}
+
+.character-fantasy-screen .char-v2-still-open {
+  border-color: var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 35%, transparent));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 90%, transparent) 0%,
+      color-mix(in srgb, var(--fantasy-stone-0, #07090c) 88%, transparent) 100%
+    );
+}
+
+.character-fantasy-screen .char-v2-still-open .eyebrow {
+  color: color-mix(in srgb, var(--muted) 80%, var(--fantasy-gold, #c9a45c));
+}
+
+.character-fantasy-screen .char-v2-still-open-label strong {
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.char-v2-combat-interrupt {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #c45c5c 45%, transparent);
+  background: color-mix(in srgb, #c45c5c 12%, transparent);
+}
+
+.char-v2-combat-interrupt-lead {
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 430px) {
+  .char-v2-combat-interrupt-lead {
+    margin-top: 6px;
+  }
+
+  .char-v2-return-fight {
+    min-height: 44px;
+  }
+}
+
+.char-v2-combat-interrupt .char-v2-condition {
+  margin: 0 0 4px;
+}
+
+.char-v2-combat-enemy,
+.char-v2-combat-turn {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.char-v2-return-fight {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.inventory-combat-callout {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #c45c5c 40%, transparent);
+  background: color-mix(in srgb, #c45c5c 10%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.inventory-combat-callout > p {
+  margin: 0;
+}
+
+.inventory-return-fight {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 44px;
 }
 
 .character-fantasy-screen .char-v2-vital small {

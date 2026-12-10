@@ -16,24 +16,28 @@ CRYPT = "The Forgotten Crypt"
 _INSPECT = "crypt.inspect_sarcophagus"
 _INVESTIGATE = "crypt.investigate_relic"
 
+# Players often say coffin/rakev; chip copy says sarcophagus/sarkofág.
 _INSPECT_RE = re.compile(
     r"(?:inspect|examine|search|prohléd|prohled|prozkoum|zkoum).{0,40}"
-    r"(?:sarcophag|sarkof|niche|hrob|hrobk|tomb|cracked)|"
-    r"(?:sarcophag|sarkof|niche|hrobk).{0,24}"
+    r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrob|hrobk|tomb|cracked)|"
+    r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrobk).{0,24}"
     r"(?:inspect|examine|prohléd|prohled|prozkoum)|"
-    r"(?:look|kouk).{0,24}(?:at|na|over).{0,24}"
-    r"(?:sarcophag|sarkof|niche|hrob|cracked)|"
-    r"(?:open|otevř|otevr).{0,24}(?:sarcophag|sarkof|hrob)",
+    r"(?:look|kouk).{0,24}(?:at|na|over|inside|do|dovnitř|dovnitr).{0,24}"
+    r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrob|cracked)|"
+    r"(?:open|otevř|otevr).{0,24}(?:sarcophag|sarkof|coffin|rakev|rakvi|hrob)",
     re.I,
 )
 
 _INVESTIGATE_RE = re.compile(
     r"(?:investigat|study|analyz|decipher|recall|claim|secure|disarm|"
-    r"studuj|prozkoum|zanalyz|rozlušt|rozlust|získat|ziskat|vezmu).{0,40}"
-    r"(?:relic|relik|echo|shard|útrž|utrz|ward|ochran)|"
+    r"take|grab|pick\s*up|seber|zvedn|zved|"
+    r"studuj|prozkoum|zanalyz|rozlušt|rozlust|"
+    r"získat|ziskat|získám|ziskam|získej|ziskej|vezmu|vem).{0,40}"
+    r"(?:relic|relik|echo|shard|střep|strep|útrž|utrz|ward|ochran)|"
     r"(?:history|investigation).{0,32}(?:relic|relik|ward|sarcophag|sarkof)|"
-    r"(?:relic|relik|echo shard|útržek echa|utrzek echa).{0,32}"
-    r"(?:study|investigat|claim|secure|studuj|prozkoum|vezmu)|"
+    r"(?:relic|relik|echo\s+shard|střep\s+ozvěny|strep\s+ozveny|"
+    r"útržek\s+echa|utrzek\s+echa).{0,32}"
+    r"(?:study|investigat|claim|secure|take|grab|studuj|prozkoum|vezmu|seber|získ)|"
     r"(?:study|investigat|prozkoum).{0,24}(?:the )?(?:wards|warding|ochran)",
     re.I,
 )

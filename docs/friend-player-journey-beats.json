@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "master_queue_item": 17,
+  "produktova_fronta": "#6 A",
+  "status": "DONE",
+  "signed_off": "2025-12-10",
+  "title": "Chapter One — friend player definition",
+  "playwright_is_not": "Telegram WebView",
+  "beats": [
+    {
+      "id": "create_and_onboard",
+      "friend_must_feel": "Friend lands in Mini App, creates a hero, and reaches Play without API story seeds on the primary proof path.",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/chapter-one-complete-ui.spec.ts",
+          "note": "Primary rogue journey — wizard create, map travel, composer"
+        },
+        {
+          "path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
+          "note": "Machine spine — same session create through Caldus echo"
+        }
+      ],
+      "pytest_anchors": [],
+      "gaps": []
+    },
+    {
+      "id": "primary_friend_spine",
+      "friend_must_feel": "One continuous Chapter One path: crypt touchpoint, captive clarify/free, Bell Warden on Play, Caldus echo, chapter complete — unattended in CI.",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
+          "test_title": "Chapter One spine: crypt, captive, Bell Warden, Caldus echo",
+          "ci_job": "e2e (journey spine)",
+          "registry": "docs/quality-gate-16-spine.json"
+        },
+        {
+          "path": "frontend/e2e/chapter-one-complete-ui.spec.ts",
+          "note": "Deeper primary rogue vertical slice (bandit evidence, reload mid-journey)"
+        }
+      ],
+      "pytest_anchors": [],
+      "gaps": []
+    },
+    {
+      "id": "alternate_friend_spine",
+      "friend_must_feel": "A second credible Chapter One game: mercy → social proof → evidence without captain-combat fallback.",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/chapter-one-alternate-path.spec.ts",
+          "note": "Strict mercy → green hand → Caldus ledger path"
+        },
+        {
+          "path": "frontend/e2e/phase3a-bandit-open-intent.spec.ts",
+          "note": "Open Intent bandit shrine evidence → Caldus brief → reload"
+        }
+      ],
+      "pytest_anchors": [],
+      "gaps": []
+    },
+    {
+      "id": "bandit_moral_fork",
+      "friend_must_feel": "Help or refuse the wounded bandit changes later NPC recall, market heat, and persisted flags after reload.",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts",
+          "note": "Help / potion / refuse + Nib heat playpass"
+        }
+      ],
+      "pytest_anchors": [
+        "tests/test_world_continuity_bandit_mercy_nib.py",
+        "tests/test_chapter_one_nib_economy_moral.py"
+      ],
+      "gaps": []
+    },
+    {
+      "id": "captive_mercy_abandon",
+      "friend_must_feel": "Free or abandon the vault captive changes Pit atmosphere and journal; choice survives reload.",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/vault-captive-pit-ui-playpass.spec.ts",
+          "note": "Free vs abandon Pit consequence specs"
+        },
+        {
+          "path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
+          "note": "Captive bare-leave clarify + free chip in spine order"
+        }
+      ],
+      "pytest_anchors": ["tests/test_open_intent_vault.py"],
+      "gaps": []
+    },
+    {
+      "id": "bell_warden_to_caldus",
+      "friend_must_feel": "Boss fight readable on Play; victory reported to Caldus with class-shaped finish where applicable.",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
+          "note": "Bell Warden UI defeat + Caldus journal echo (captive-aware)"
+        },
+        {
+          "path": "frontend/e2e/fighter-dueling-finish.spec.ts",
+          "note": "Fighter class finish reports Warden fall"
+        },
+        {
+          "path": "frontend/e2e/cleric-channel-finish.spec.ts",
+          "note": "Cleric class finish"
+        },
+        {
+          "path": "frontend/e2e/wizard-cantrip-finish.spec.ts",
+          "note": "Wizard class finish"
+        }
+      ],
+      "pytest_anchors": [],
+      "gaps": [
+        "Reactive defeat copy that reflects prep choices end-to-end — deepen in master item 21 (not spine-generic only)"
+      ]
+    },
+    {
+      "id": "reload_persistence",
+      "friend_must_feel": "After reload, adventure resumes with journal/log and flags still true; no scene leak from prior screen.",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/chapter-one-spine-ui.spec.ts",
+          "note": "Spine reload persistence (chapter_one_complete, captive, crypt)"
+        },
+        {
+          "path": "frontend/e2e/telegram-webview-resume.spec.ts",
+          "note": "Journal log visible on scene-first resume after reload"
+        },
+        {
+          "path": "frontend/e2e/bandit-moral-aftermath-ui-playpass.spec.ts",
+          "note": "Bandit moral flags after reload"
+        }
+      ],
+      "pytest_anchors": [],
+      "gaps": []
+    },
+    {
+      "id": "scene_first_play",
+      "friend_must_feel": "Play shows situation-first layout (scene context, chips, composer) at phone widths; prior combat/journal layers close before next scene.",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/telegram-webview-resume.spec.ts",
+          "note": "Resume + journal log contract"
+        },
+        {
+          "path": "frontend/e2e/fantasy-hub-feel.spec.ts",
+          "note": "Scene-first + chips at 320–430"
+        },
+        {
+          "path": "frontend/e2e/play-fantasy-visual-slice.spec.ts",
+          "note": "Cellar scene-first visual keep"
+        },
+        {
+          "path": "frontend/e2e/play-layout.spec.ts",
+          "note": "Play layout / composer affordances"
+        }
+      ],
+      "pytest_anchors": ["tests/test_e2e_brittle_selector_gate.py"],
+      "gaps": [
+        "Full GDD fantasy plate parity across all nine locations — item 24; painted art still 1/9 per GDD"
+      ]
+    },
+    {
+      "id": "lite_free_tier",
+      "friend_must_feel": "Lite narration stays free/offline-capable; structured actions resolve the same engine path as Normal where wired.",
+      "e2e_specs": [],
+      "pytest_anchors": [
+        "tests/test_memory_hardening.py::test_lite_narration_stays_offline",
+        "tests/test_campaign_facts.py::test_lite_and_normal_same_structured_recall",
+        "tests/test_open_intent_vault.py"
+      ],
+      "gaps": [
+        "No dedicated friend-journey Playwright spec on billing_tier=lite — pytest recall tightened in item 18; optional lite e2e later"
+      ]
+    },
+    {
+      "id": "four_class_finishes",
+      "friend_must_feel": "Each MVP class can complete Chapter One spine/report without API story seeds (rogue via primary/alternate specs above).",
+      "e2e_specs": [
+        {
+          "path": "frontend/e2e/fighter-dueling-finish.spec.ts"
+        },
+        {
+          "path": "frontend/e2e/cleric-channel-finish.spec.ts"
+        },
+        {
+          "path": "frontend/e2e/wizard-cantrip-finish.spec.ts"
+        }
+      ],
+      "pytest_anchors": [],
+      "gaps": [
+        "Rogue lacks a dedicated *-finish.spec.ts; covered by chapter-one-complete-ui + alternate-path + spine"
+      ]
+    }
+  ],
+  "registry_docs": [
+    "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+    "docs/queue-dod-contracts.json",
+    "design/chapter-1-requirements.md",
+    "design/GDD.md"
+  ]
+}

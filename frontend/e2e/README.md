@@ -57,6 +57,37 @@ phase only.
 
 Visual baseline: `npm run test:e2e:visual` (`E2E_SUITE=visual`).
 
+## Canonical helper layers (`lib/`)
+
+Shared E2E behavior lives in `lib/` so specs do not grow a second resume or retry path:
+
+| Layer | Module | Owns |
+|-------|--------|------|
+| timeouts | `lib/timeouts.ts` | Resume, nav, and pending-turn budgets |
+| labels | `lib/labels.ts` | Continue / Map / Quests / composer labels |
+| navigation | `lib/navigation.ts` | `clickOverviewResume`, `resumeAdventureAfterReload`, Continue→Map→Quests |
+| waits | `lib/waits.ts` | Composer and game-screen idle waits |
+| pending-turn | `lib/pending-turn.ts` | Stream wait + retry button label |
+| mobile-layout | `lib/mobile-layout.ts` | Retry hit-testing and mobile layout asserts |
+
+`telegram-webview-resume.spec.ts` and `playtest-4-action-retry.spec.ts` import those layers only (Telegram sign-in stays in `telegram.ts`). `chapter-one-complete-ui-helpers.ts` re-exports the resume API from `lib/navigation.ts` and must not define another copy.
+
+## Brittle UI selectors (do not regress)
+
+Overview resume labels **change with world state** (Continue adventure ↔ Return to the fight ↔
+Continue to revive). Specs must **not** hardcode one EN/CS label or a sole
+`data-action="continue-adventure"`.
+
+Use the shared map/helpers in `lib/navigation.ts` (re-exported from `chapter-one-complete-ui-helpers.ts`):
+
+- `OVERVIEW_RESUME_ACTION` / `OVERVIEW_RESUME_NAME` / `OVERVIEW_RESUME_OR_ENTER_NAME`
+- `clickOverviewResume` / `tryClickOverviewResume` / `clickOverviewResumeOrEnter` /
+  `resumeAdventureAfterReload`
+
+Prefer `data-testid` / `data-action` / role+shared constants over raw Czech/English copy.
+CI gate: `tests/test_e2e_brittle_selector_gate.py` (fails the suite if specs reintroduce the
+incomplete Continue regex or sole continue-adventure action).
+
 ## Screenshot / visual specs
 
 Specs such as `playtest-*-screenshots.spec.ts` and `combat-*-screenshots.spec.ts` (including

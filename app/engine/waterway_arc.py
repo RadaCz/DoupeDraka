@@ -41,12 +41,48 @@ CORRIDOR_STALKER_HAZARD = SaveEffectDefinition(
     outcome_fail_en="Icy spray and a thrashing shape clip you as you flinch back.",
 )
 
+
+def stalker_challenge_dc(flags: dict) -> int:
+    """Folk Hero Mara bond softens the waterway stalker check (DEX save or Perception)."""
+    dc = STALKER_SAVE_DC
+    if flags.get("folk_hero_mara_bond"):
+        dc = max(8, STALKER_SAVE_DC - 2)
+    return dc
+
+
+def _with_stalker_dc(definition: SaveEffectDefinition, dc: int) -> SaveEffectDefinition:
+    if dc == definition.dc:
+        return definition
+    return SaveEffectDefinition(
+        ability=definition.ability,
+        dc=dc,
+        damage_dice=definition.damage_dice,
+        damage_bonus=definition.damage_bonus,
+        on_fail=definition.on_fail,
+        on_success=definition.on_success,
+        source=definition.source,
+        source_id=definition.source_id,
+        context_en=definition.context_en,
+        outcome_success_en=definition.outcome_success_en,
+        outcome_fail_en=definition.outcome_fail_en,
+        on_fail_condition=definition.on_fail_condition,
+        save_tags=definition.save_tags,
+        damage_type=definition.damage_type,
+    )
+
 # --- River alternatives ---
 FLAG_RIVER_ACROBATICS_CROSSED = "river_acrobatics_crossed"
 FLAG_RIVER_ACROBATICS_SLIPPED = "river_acrobatics_slipped"
 FLAG_RIVER_SHARD_PARTED = "river_shard_parted"
 RIVER_ACROBATICS_DC = 14
 RIVER_ACROBATICS_FAIL_DAMAGE = "1d6"
+
+
+def river_approach_dc(flags: dict, base: int) -> int:
+    """Hermit river revelation softens Athletics / Acrobatics ferry approaches."""
+    if flags.get("hermit_river_revelation"):
+        return max(8, base - 2)
+    return base
 
 
 def _fold(action: str) -> str:
@@ -79,12 +115,22 @@ def _consume_echo_shard(character: CharacterState) -> bool:
     return False
 
 
+def knows_light(character: CharacterState) -> bool:
+    spells = {str(s).casefold() for s in (character.known_spells or [])}
+    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
+    return "light" in spells
+
+
 def try_corridor_stalker(
     engine: GameEngine,
     character: CharacterState,
     action: str,
 ) -> TurnResult | None:
-    """One-time DEX save after Mara's waterway warning — no unrelated combat."""
+    """One-time DEX save after Mara's waterway warning — no unrelated combat.
+
+    Wizards (and anyone who knows Light) may instead cast Light and roll Perception
+    with advantage: success marks the shrine trail; failure rattles without the spray damage.
+    """
     if character.in_combat or character.location != "The Sunken Corridor":
         return None
     folded = _fold(action)
@@ -99,6 +145,7 @@ def try_corridor_stalker(
             "waterway stalker",
             "flooded stalker",
             "something follows",
+            "reveal the waterway",
             "stopovat",
             "sleduj stín",
             "sleduj stin",
@@ -138,11 +185,73 @@ def try_corridor_stalker(
 
     from app.campaign_facts import record_fact_for_quest_flag
 
-    result, damage, events = resolve_save_effect(engine, character, CORRIDOR_STALKER_HAZARD)
+    stalker_dc = stalker_challenge_dc(flags)
+    bond_note = (
+        " (Mara's bond — wet stones she showed you ease the dodge)"
+        if flags.get("folk_hero_mara_bond")
+        else ""
+    )
+
+    wants_light = knows_light(character) and any(
+        token in folded for token in ("light", "světlo", "svetlo", "cast light")
+    )
+    if wants_light:
+        # Existing Light contract: next Perception check has advantage, then the flag clears.
+        character.quest_flags["light_perception_ready"] = True
+        prelude = [
+            "Light: you touch a wet stone and bright light floods the flooded corridor. "
+            "Your next Perception check has advantage."
+        ]
+        roll, success, detail = engine.skill_check(character, "Perception", stalker_dc)
+        skill_facts = {
+            "skill": "Perception",
+            "dc": stalker_dc,
+            "total": roll.total,
+            "success": success,
+            "challenge_id": "corridor_stalker_light",
+        }
+        if success:
+            flags[FLAG_STALKER_TRAIL_FOUND] = True
+            flags["shrine_trail_noted"] = True
+            record_fact_for_quest_flag(character, FLAG_STALKER_TRAIL_FOUND)
+            return TurnResult(
+                action,
+                [
+                    *prelude,
+                    f"Perception check {roll.total} vs DC {stalker_dc} — success.{detail}{bond_note}",
+                    "In the bright light, claw-wet prints race toward the Shrine of the Forgotten — "
+                    "you can follow that disturbance to the shrine doors.",
+                    "Mara will want to know you faced what follows the water.",
+                ],
+                True,
+                save_facts={"skill": skill_facts},
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_CORRIDOR_STALKER_SPOOKED] = True
+        record_fact_for_quest_flag(character, FLAG_CORRIDOR_STALKER_SPOOKED)
+        return TurnResult(
+            action,
+            [
+                *prelude,
+                f"Perception check {roll.total} vs DC {stalker_dc} — failure.{detail}{bond_note}",
+                "Even lit, the shape slips under black water before you pin its trail. "
+                "You are rattled — the next time a random threat springs in this corridor, "
+                "your first strike will be at disadvantage.",
+            ],
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
+
+    hazard = _with_stalker_dc(CORRIDOR_STALKER_HAZARD, stalker_dc)
+    result, damage, events = resolve_save_effect(engine, character, hazard)
+    if bond_note and events:
+        # Annotate the save summary line so the bond is visible in Action Outcome.
+        events[0] = f"{events[0]}{bond_note}"
     save_facts = {
         "save": result.to_facts(),
         "damage": damage,
-        "hazard_id": CORRIDOR_STALKER_HAZARD.source_id,
+        "hazard_id": hazard.source_id,
     }
 
     if result.success:
@@ -242,15 +351,37 @@ def try_river_acrobatics_cross(
         return TurnResult(action, [msg], False, costs_adventure_mana=False)
 
     from app.campaign_facts import record_fact_for_quest_flag
+    from .cellar_passage import knows_guidance
+    from .concentration import EFFECT_GUIDANCE, start_concentration
 
-    roll, success, _detail = engine.skill_check(character, "Acrobatics", RIVER_ACROBATICS_DC)
+    guidance_prelude: list[str] = []
+    wants_guidance = knows_guidance(character) and any(
+        token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
+    )
+    if wants_guidance:
+        guidance_roll = engine.roll("1d4", 0).total
+        guidance_prelude = start_concentration(
+            character,
+            spell_name="Guidance",
+            effect=EFFECT_GUIDANCE,
+            bless_roll=guidance_roll,
+        )
+
+    river_dc = river_approach_dc(flags, RIVER_ACROBATICS_DC)
+    hermit_note = (
+        " (hermit insight — the broken chain's telltale grip)"
+        if flags.get("hermit_river_revelation")
+        else ""
+    )
+    roll, success, detail = engine.skill_check(character, "Acrobatics", river_dc)
     if success:
         flags[FLAG_RIVER_ACROBATICS_CROSSED] = True
         record_fact_for_quest_flag(character, FLAG_RIVER_ACROBATICS_CROSSED)
         return TurnResult(
             action,
             [
-                f"Acrobatics check {roll.total} vs DC {RIVER_ACROBATICS_DC} — success.",
+                *guidance_prelude,
+                f"Acrobatics check {roll.total} vs DC {river_dc} — success.{detail}{hermit_note}",
                 "You edge along the slick links and reach the far stones without lashing the ferry down.",
                 "The crypt side is reachable — Mara will recognize a careful crossing when she sees you dry.",
             ],
@@ -260,7 +391,8 @@ def try_river_acrobatics_cross(
 
     first_slip = not flags.get(FLAG_RIVER_ACROBATICS_SLIPPED)
     events = [
-        f"Acrobatics check {roll.total} vs DC {RIVER_ACROBATICS_DC} — failure.",
+        *guidance_prelude,
+        f"Acrobatics check {roll.total} vs DC {river_dc} — failure.{detail}{hermit_note}",
     ]
     damage = engine.roll(RIVER_ACROBATICS_FAIL_DAMAGE).total
     character.hp = max(0, character.hp - damage)

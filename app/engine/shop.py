@@ -3,12 +3,16 @@
 from dataclasses import dataclass
 import re
 
+from .chapter_one_economy_prices import list_price_gp as catalog_list_price_gp
+from .chapter_one_srd_data import HEALING_POTION_ITEM_KEY
 from .economy_balance import (
-    HEALING_POTION_PRICE_GP,
+    FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
+    FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT,
     SHORTSWORD_PLUS_ONE_PRICE_GP,
     gear_sellback_gp,
     healing_potion_price_gp,
     healing_potion_sellback_gp,
+    shortsword_plus_one_price_gp,
 )
 from .models import CharacterState
 
@@ -30,9 +34,9 @@ SHOP_LOCATION = "The Goblin Market"
 
 SHOP_LISTINGS: tuple[ShopListing, ...] = (
     ShopListing(
-        key="healing_potion",
+        key=HEALING_POTION_ITEM_KEY,
         aliases=("healing potion", "potion", "lektvar"),
-        price_gp=HEALING_POTION_PRICE_GP,
+        price_gp=catalog_list_price_gp(HEALING_POTION_ITEM_KEY),
         inventory_label="healing potion",
         shelf_name="Healing Potion (2d4+2 HP)",
         sellable=True,
@@ -89,9 +93,30 @@ _ALL_SELL_MATCH_LISTINGS: tuple[ShopListing, ...] = tuple(
 
 
 def listing_price_for_character(character: CharacterState, listing: ShopListing) -> int:
+    flags = character.quest_flags
     if listing.key == "healing_potion":
-        return healing_potion_price_gp(character.quest_flags)
+        return healing_potion_price_gp(flags)
+    if listing.key == "shortsword_plus_1":
+        return shortsword_plus_one_price_gp(flags)
     return listing.price_gp
+
+
+_SHOP_PURCHASE_FLAG_BY_KEY: dict[str, str] = {
+    "healing_potion": FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
+    "shortsword_plus_1": FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT,
+}
+
+
+def record_nib_shop_purchase(character: CharacterState, listing_key: str, price_gp: int) -> bool:
+    """Set quest flag + campaign fact on first Nib shop buy (no parallel purchase memory)."""
+    flag_name = _SHOP_PURCHASE_FLAG_BY_KEY.get(listing_key)
+    if not flag_name or character.quest_flags.get(flag_name):
+        return False
+    character.quest_flags[flag_name] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, flag_name)
+    return True
 
 
 def listing_sellback_gp(listing: ShopListing) -> int | None:
@@ -100,6 +125,51 @@ def listing_sellback_gp(listing: ShopListing) -> int | None:
     if listing.key == "healing_potion":
         return healing_potion_sellback_gp()
     return gear_sellback_gp(listing.inventory_label)
+
+
+def _buy_action_for_listing(listing: ShopListing) -> str:
+    if listing.key == "shortsword_plus_1":
+        return "buy shortsword +1"
+    return f"buy {listing.inventory_label}"
+
+
+def nib_shop_offers_for_character(character: CharacterState) -> list[dict[str, object]]:
+    """Read-only trade rows for Mini App UI — prices match ``listing_price_for_character``."""
+    if character.in_combat or character.location != SHOP_LOCATION:
+        return []
+    inv_keys = {item.casefold().strip() for item in character.inventory}
+    offers: list[dict[str, object]] = []
+    for listing in SHOP_LISTINGS:
+        if listing.inventory_label.casefold() in inv_keys:
+            continue
+        price_gp = listing_price_for_character(character, listing)
+        offers.append(
+            {
+                "kind": "buy",
+                "listing_key": listing.key,
+                "action": _buy_action_for_listing(listing),
+                "display_name": listing.shelf_name,
+                "price_gp": price_gp,
+                "afford": character.gold >= price_gp,
+            }
+        )
+    for listing in _ALL_SELL_MATCH_LISTINGS:
+        if listing.inventory_label.casefold() not in inv_keys:
+            continue
+        sell_gp = listing_sellback_gp(listing)
+        if sell_gp is None:
+            continue
+        offers.append(
+            {
+                "kind": "sell",
+                "listing_key": listing.key,
+                "action": f"sell {listing.inventory_label}",
+                "display_name": listing.shelf_name,
+                "price_gp": sell_gp,
+                "afford": True,
+            }
+        )
+    return offers
 
 
 def shop_catalog_message(character: CharacterState | None = None) -> str:
