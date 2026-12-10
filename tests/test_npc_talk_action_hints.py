@@ -35,6 +35,35 @@ def test_caldus_hint_follows_vault_tag_then_toll_coaching():
     }
 
 
+def test_caldus_hint_finishes_green_hand_before_bell_accept():
+    """Smudge/bowl without lore — Talk must hit ask_green_hand, not generic bell accept."""
+    game = GameEngine()
+    hero = game.create_character(1, "Hint", "human", "fighter")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags["disc_clue_shrine_of_the_forgotten"] = True
+    hero.quest_flags["green_hand_smudged"] = True
+
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    assert _npc_hint(pkg, "caldus") == "ask Caldus about the green hand"
+    assert "shrine.ask_green_hand" in {row["interaction_id"] for row in pkg["interactions"]}
+    ask = next(i for i in pkg["interactions"] if i["interaction_id"] == "shrine.ask_green_hand")
+    assert ask["suggested_action_text"] == _npc_hint(pkg, "caldus")
+
+
+def test_nib_hint_follows_ledger_confront():
+    game = GameEngine()
+    hero = game.create_character(1, "Hint", "human", "fighter")
+    hero.location = "The Goblin Market"
+    hero.inventory = ["Shrine goods ledger"]
+    hero.quest_flags["bandit_shrine_evidence"] = True
+
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    assert _npc_hint(pkg, "nib") == "confront Nib with the bandit ledger"
+    assert "market.confront_ledger" in {row["interaction_id"] for row in pkg["interactions"]}
+
+
 def test_nib_hint_follows_bounty_confront():
     game = GameEngine()
     hero = game.create_character(1, "Hint", "human", "fighter")

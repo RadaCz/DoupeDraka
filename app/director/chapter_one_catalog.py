@@ -4117,6 +4117,11 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
             return "ask Caldus about the market brass rumor"
         if flags.get("disc_clue_vault_of_echoes"):
             return "ask Caldus about the vault tag"
+        # Bowl logged / smudged — finish naming the brand before generic bell accept.
+        # Otherwise Talk steers past shrine.ask_green_hand and Market confront never opens.
+        shrine_clue = clue_flag(location_slug(SHRINE))
+        if flags.get(shrine_clue) and not flags.get("green_hand_lore"):
+            return "ask Caldus about the green hand"
         return "talk to Caldus about the shrine bell"
     if (
         flags.get("bell_quest_complete")
@@ -4139,6 +4144,13 @@ def _nib_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("bell_found")
     ):
         return "ask Nib about the shrine bell"
+    if (
+        flags.get("bandit_shrine_evidence")
+        and not flags.get("nib_ledger_bargain_resolved")
+        and not flags.get("chapter_one_complete")
+        and any(item.casefold() == "shrine goods ledger" for item in (character.inventory or []))
+    ):
+        return "confront Nib with the bandit ledger"
     if (
         flags.get("bandit_bounty_read")
         and not flags.get("bandit_bounty_pressed_on_nib")
