@@ -83,6 +83,8 @@ describe('visibleQuestTimeline', () => {
       vault_unlocked: true,
     }, undefined, null, 3);
     expect(active?.id).toBe('vault_first_descent');
+    expect(active?.location).toBe('The Vault of Echoes');
+    expect(active?.hint).toMatch(/from the shrine/i);
     expect(active?.hint).toMatch(/level 3/i);
   });
 

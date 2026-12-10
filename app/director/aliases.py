@@ -122,6 +122,18 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.descend_to_vault",
+        (
+            re.compile(
+                r"(?:descend|vstoup|sestup|enter|go|head|travel).{0,40}"
+                r"(?:vault of echoes|komnat(?:a|u)? ozv|vault)",
+                re.I,
+            ),
+            re.compile(r"descend into the vault(?: of echoes)?", re.I),
+            re.compile(r"travel to The Vault of Echoes", re.I),
+        ),
+    ),
+    (
         "shrine.report_warden_victory",
         (
             re.compile(

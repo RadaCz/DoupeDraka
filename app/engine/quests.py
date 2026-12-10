@@ -74,7 +74,7 @@ CHAPTER_ONE_STEPS: tuple[QuestStepPublic, ...] = (
     QuestStepPublic(
         "vault_first_descent",
         "Brave the Vault of Echoes",
-        "Travel into the vault — Caldus warned of danger. Survive the first descent and grow strong enough (at least level 3) before the Bell Warden.",
+        "From the shrine, descend into the Vault of Echoes — Caldus warned of danger. Survive the first descent and grow strong enough (at least level 3) before the Bell Warden.",
         "The Vault of Echoes",
     ),
     QuestStepPublic(

@@ -1689,6 +1689,12 @@ const cs: Record<string, string> = {
     'Caldus odkryl cestu do Komnaty ozvěn pod sklepem.',
   "Nib's stall may know where the stolen shrine brass went — ask him about the shrine bell.":
     'Nibův stánek možná ví, kam zmizela ukradená chrámová mosaz — zeptej se ho na chrámový zvon.',
+  'Descend into the Vault of Echoes':
+    'Sestup do Komnaty ozvěn',
+  'From the shrine, descend into the Vault of Echoes — survive the first descent and grow strong enough (at least level 3) before the Bell Warden.':
+    'Ze svatyně sestup do Komnaty ozvěn — přežij první sestup a zesíl (alespoň 3. úroveň) před Zvonovým strážcem.',
+  'The Vault of Echoes stands open — descend from the shrine (or through the Sunken Corridor) before the Bell Warden\'s Pit.':
+    'Komnata ozvěn je otevřená — sestup ze svatyně (nebo přes Potopenou chodbu) před Jámou Zvonového strážce.',
   "The Vault of Echoes stands open through the Sunken Corridor — prepare before the Bell Warden's Pit.":
     'Komnata ozvěn je otevřená přes Potopenou chodbu — připrav se, než vstoupíš do Jámy Strážce zvonu.',
   "You are strong enough — the Bell Warden's Pit waits through the sealed descent.":

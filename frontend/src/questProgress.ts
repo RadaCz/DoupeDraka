@@ -55,7 +55,7 @@ const CHAPTER_ONE_STEPS: QuestStep[] = [
   {
     id: 'vault_first_descent',
     label: 'Brave the Vault of Echoes',
-    hint: 'Travel into the vault — survive the first descent and grow strong enough (at least level 3) before the Bell Warden.',
+    hint: 'From the shrine, descend into the Vault of Echoes — survive the first descent and grow strong enough (at least level 3) before the Bell Warden.',
     location: 'The Vault of Echoes',
   },
   {

@@ -446,6 +446,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "quest_step", "quest_step": "accept_caldus"},
                 )
             )
+        if (
+            flags.get("vault_unlocked")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.descend_to_vault",
+                    label="Descend into the Vault of Echoes",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Caldus opened the sealed descent — enter the Vault of Echoes from the shrine."
+                    ),
+                )
+            )
         if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
             out.append(
                 interaction_to_dict(
@@ -3070,8 +3092,8 @@ def build_description_facts(character: CharacterState) -> list[str]:
             and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
         ):
             facts.append(
-                "The Vault of Echoes stands open through the Sunken Corridor — "
-                "prepare before the Bell Warden's Pit."
+                "The Vault of Echoes stands open — descend from the shrine "
+                "(or through the Sunken Corridor) before the Bell Warden's Pit."
             )
         if flags.get("mc_respected_altar"):
             if flags.get("caldus_warden_victory_reported"):
