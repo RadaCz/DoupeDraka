@@ -275,6 +275,28 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "pit_toll_carving_studied",
+        CampaignFact(
+            fact_id="clue:pit:warden_toll_carving",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_pit_warden_toll_carving",
+            object_value="bell_chorus_wisdom_warning",
+            scene_locations=("The Bell Warden's Pit", "The Vault of Echoes", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "sage_vault_toll_lore",
+        CampaignFact(
+            fact_id="lore:vault:warden_toll_chorus",
+            kind="discovery",
+            subject_id="hero",
+            predicate="learned_warden_toll_and_bell_chorus",
+            object_value="wisdom_save_warning",
+            scene_locations=("The Vault of Echoes", "The Bell Warden's Pit", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "crypt_relic_claimed",
         CampaignFact(
             fact_id="loot:crypt:echo_shard_claimed",
@@ -669,6 +691,14 @@ _RECALL_LINES: dict[str, str] = {
     "clue:pit:captive_rim_echo": (
         "You studied the pit rim's captive echo — chalk from a freed scribe or answering chains "
         "from the prisoner you left — before facing the Bell Warden."
+    ),
+    "clue:pit:warden_toll_carving": (
+        "You studied the pit wall carving — 'The Warden keeps tolls even in death' — "
+        "and learned the Bell Chorus will force a Wisdom save at half strength."
+    ),
+    "lore:vault:warden_toll_chorus": (
+        "You learned the Bell Warden's toll lore — when the bells ring in unison at half strength, "
+        "a Wisdom save decides whether the chorus dazes you."
     ),
     "loot:crypt:echo_shard_claimed": (
         "You claimed the Forgotten Crypt's echo shard — take it to the Vault bells before the Pit, "

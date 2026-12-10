@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Corridor broken-moon brass token → Mara/Caldus/Nib living OPTIONS (after mobile resume). Sanctuary unstaged. |
+| **Branch tip** | Pit wall toll carving → Bell Chorus lore + Vault prep OPTIONS. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Brass-token inspect writes campaign fact + Mara/Market OPTIONS; Nib press persists; Caldus notices; pytest green. Prior tip: mobile mid-fight resume. Sanctuary unstaged. WebView not claimed. |
-| **Next product work** | Remaining class-across-modes / place-as-environment beats, or leftover thin inspect→OPTIONS. Tip CI repair if red. |
+| **Local CPE evidence** | Pit toll carving sets sage_vault_toll_lore (Chorus Wisdom warning) + return-for-prep OPTIONS; Caldus notices; pytest green. Sanctuary unstaged. WebView not claimed. |
+| **Next product work** | Remaining class-across-modes beats, or leftover thin inspect→OPTIONS (crypt survey claw marks). Tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

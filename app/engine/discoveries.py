@@ -367,6 +367,14 @@ def exploration_discovery_message(
         from app.campaign_facts import record_fact_for_quest_flag
 
         record_fact_for_quest_flag(character, key)
+    if kind == "clue" and character.location == "The Bell Warden's Pit":
+        # Wall carving survey teaches the same Chorus warning Sage researchers already know.
+        flags["pit_toll_carving_studied"] = True
+        flags["sage_vault_toll_lore"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, "pit_toll_carving_studied")
+        record_fact_for_quest_flag(character, "sage_vault_toll_lore")
     if kind == "track" and character.location == "The Sunken Corridor":
         flags["shrine_trail_noted"] = True
         from app.campaign_facts import record_fact_for_quest_flag
@@ -1661,3 +1669,95 @@ def try_pit_rim_captive_echo(character: CharacterState, action: str) -> TurnResu
         return TurnResult(action, lines, True, costs_adventure_mana=False)
 
     return None
+
+
+FLAG_PIT_TOLL_CARVING = "pit_toll_carving_studied"
+FLAG_WARDEN_TOLL_LORE = "sage_vault_toll_lore"
+
+
+def try_pit_toll_carving(character: CharacterState, action: str) -> TurnResult | None:
+    """Pit wall carving 'Warden keeps tolls' — place teaches Bell Chorus Wisdom warning + prep OPTIONS."""
+    if character.location != "The Bell Warden's Pit":
+        return None
+    if character.in_combat:
+        return None
+    folded = _fold_action(action)
+    if any(token in folded for token in ("ask", "talk", "speak", "zeptej", "promluv", "mara", "nib", "caldus")):
+        return None
+    carvingish = any(
+        token in folded
+        for token in (
+            "toll",
+            "carving",
+            "carved",
+            "wall",
+            "inscription",
+            "death",
+            "mýt",
+            "myt",
+            "rytin",
+            "nápis",
+            "napis",
+            "zeď",
+            "zed",
+        )
+    )
+    if not carvingish:
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "inspect",
+            "study",
+            "read",
+            "examine",
+            "prohl",
+            "zkoum",
+            "čti",
+            "cti",
+            "studuj",
+        )
+    ):
+        return None
+
+    flags = character.quest_flags
+    if not flags.get("vault_unlocked") or flags.get("chapter_one_complete"):
+        return None
+
+    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.chapter_one_prep import vault_pit_risk_summary
+
+    slug = location_slug(character.location)
+    clue_key = clue_flag(slug)
+
+    if flags.get(FLAG_PIT_TOLL_CARVING) and flags.get(FLAG_WARDEN_TOLL_LORE):
+        return TurnResult(
+            action,
+            [
+                "The carving still reads: 'The Warden keeps tolls even in death.' "
+                + vault_pit_risk_summary(character),
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_PIT_TOLL_CARVING] = True
+    flags[FLAG_WARDEN_TOLL_LORE] = True
+    flags[clue_key] = True
+    record_fact_for_quest_flag(character, FLAG_PIT_TOLL_CARVING)
+    record_fact_for_quest_flag(character, FLAG_WARDEN_TOLL_LORE)
+
+    summary = vault_pit_risk_summary(character)
+    lines = [
+        "New discovery: Carved into the wall: 'The Warden keeps tolls even in death.'",
+        "The stone names the Bell Chorus — when the Warden's bells ring in unison at half strength, "
+        "a Wisdom save decides whether the echo dazes you.",
+        summary,
+    ]
+    if "Still optional" in summary:
+        lines.append(
+            "Return to the Vault for unfinished prep, or Face the Bell Warden with the toll lore already in mind."
+        )
+    else:
+        lines.append("Face the Bell Warden when ready — the toll carving has already warned you of the Chorus.")
+    return TurnResult(action, lines, True, costs_adventure_mana=False)

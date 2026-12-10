@@ -940,6 +940,8 @@ const cs: Record<string, string> = {
   'Ask Mara about the brass token': 'Zeptat se Mary na mosazný žeton',
   'Follow the broken-moon mark toward the Market': 'Sledovat pečeť zlomeného měsíce k Tržišti',
   'Confront Nib with the broken-moon token': 'Konfrontovat Niba žetonem zlomeného měsíce',
+  'Study the toll carving on the wall': 'Prozkoumat rytinu mýta na stěně',
+  'Return to the Vault for unfinished prep': 'Vrátit se do Komnaty kvůli nedokončené přípravě',
   'Study the wet tracks': 'Prozkoumat mokré stopy',
   'Survey the camp': 'Prozkoumat tábor',
   'Study the hanging bells': 'Prostudovat visící zvony',

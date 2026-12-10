@@ -146,6 +146,23 @@ def _caldus_vault_shrine_tag_line(flags: dict[str, bool]) -> str:
     )
 
 
+def _caldus_pit_toll_lore_line(flags: dict[str, bool]) -> str:
+    """Pit wall toll carving studied — caretaker confirms the Bell Chorus Wisdom warning."""
+    if flags.get("chapter_one_complete"):
+        return ""
+    if not (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore")):
+        return ""
+    if flags.get("pit_toll_carving_studied"):
+        return (
+            "Caldus nods at the pit carving you studied — 'The Warden keeps tolls even in death' — "
+            "brace a Wisdom save when the Bell Chorus rings at half strength."
+        )
+    return (
+        "Caldus recognizes the vault toll lore you carry — when the Warden's bells ring in unison, "
+        "a Wisdom save decides whether the chorus dazes you."
+    )
+
+
 def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) -> str:
     """Crypt diversion paid off — unused Echo shard should reach Vault bells before the Pit."""
     if flags.get("chapter_one_complete"):
@@ -785,6 +802,7 @@ def resolve_npc_talk(
         brass_moon_line = _caldus_brass_moon_line(flags)
         echo_line = _caldus_answering_echo_line(flags)
         tag_line = _caldus_vault_shrine_tag_line(flags)
+        toll_lore_line = _caldus_pit_toll_lore_line(flags)
         crypt_line = _caldus_crypt_shard_line(character, flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
@@ -794,6 +812,7 @@ def resolve_npc_talk(
             + ([brass_moon_line] if brass_moon_line else [])
             + ([echo_line] if echo_line else [])
             + ([tag_line] if tag_line else [])
+            + ([toll_lore_line] if toll_lore_line else [])
             + ([crypt_line] if crypt_line else [])
         )
 

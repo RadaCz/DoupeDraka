@@ -3858,11 +3858,15 @@ class GameEngine:
         if vault_tag is not None:
             return vault_tag, monster
 
-        from .discoveries import try_pit_rim_captive_echo
+        from .discoveries import try_pit_rim_captive_echo, try_pit_toll_carving
 
         pit_rim = try_pit_rim_captive_echo(character, action)
         if pit_rim is not None:
             return pit_rim, monster
+
+        pit_toll = try_pit_toll_carving(character, action)
+        if pit_toll is not None:
+            return pit_toll, monster
 
         from .cellar_passage import try_cellar_panel_action
 

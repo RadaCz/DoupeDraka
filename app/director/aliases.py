@@ -745,6 +745,28 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "pit.inspect_toll_carving",
+        (
+            re.compile(r"inspect the toll carving on the wall", re.I),
+            re.compile(r"Study the toll carving on the wall", re.I),
+            re.compile(
+                r"(?:prohl[eé]d|inspect|examine|study|read|čti|cti).{0,40}"
+                r"(?:toll|carving|carved|wall|inscription|mýt|myt|rytin|nápis|napis)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "pit.return_vault_after_toll_lore",
+        (
+            re.compile(r"Return to the Vault for unfinished prep", re.I),
+            re.compile(
+                r"(?:return|vrať|vrat).{0,40}(?:vault|komnat).{0,40}(?:prep|příprav|priprav)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "pit.return_vault_chalk_prep",
         (
             re.compile(r"Return to the Vault for unread chalk", re.I),

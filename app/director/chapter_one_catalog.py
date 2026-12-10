@@ -2324,6 +2324,53 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
     elif loc == PIT:
         if flags.get("vault_unlocked") and not flags.get("chapter_one_complete") and not character.in_combat:
+            if not flags.get("pit_toll_carving_studied"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="pit.inspect_toll_carving",
+                        label="Study the toll carving on the wall",
+                        category="inspect",
+                        suggested_action_text="inspect the toll carving on the wall",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["vault_unlocked"],
+                            "quest_flags_absent": [
+                                "pit_toll_carving_studied",
+                                "chapter_one_complete",
+                            ],
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "discoveries.try_pit_toll_carving",
+                        },
+                        outcomes_summary=(
+                            "Log the Warden's toll carving — learn the Bell Chorus Wisdom warning "
+                            "and see what prep still waits."
+                        ),
+                    )
+                )
+            elif (
+                flags.get("pit_toll_carving_studied")
+                and flags.get("sage_vault_toll_lore")
+                and "Still optional" in vault_pit_risk_summary(character)
+            ):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="pit.return_vault_after_toll_lore",
+                        label="Return to the Vault for unfinished prep",
+                        category="travel",
+                        suggested_action_text="travel to The Vault of Echoes",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": ["pit_toll_carving_studied", "sage_vault_toll_lore"],
+                            "quest_flags_absent": ["chapter_one_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary=(
+                            "Toll lore warns of the Chorus — finish Echo, Detect Magic, chalk, or Caldus prep first."
+                        ),
+                    )
+                )
             if not flags.get("pit_rim_captive_echo_studied"):
                 if flags.get("mc_freed_prisoner"):
                     out.append(
@@ -2801,6 +2848,13 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Caldus heard you pressed Nib with the broken-moon brass token — the fence admission stuck."
             )
+        if (
+            (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"))
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus knows you learned the Warden's toll lore — brace a Wisdom save for the Bell Chorus."
+            )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
             facts.append(
@@ -3116,6 +3170,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("The Bell Warden's silence marks the end of this chapter.")
         else:
             facts.append("Shackled bells rattle on rusted chains across the pit.")
+            if flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"):
+                facts.append(
+                    "The wall carving still warns: the Warden keeps tolls even in death — "
+                    "brace a Wisdom save when the Bell Chorus rings at half strength."
+                )
+            elif not flags.get("chapter_one_complete"):
+                facts.append(
+                    "A weathered carving on the pit wall waits to be read — "
+                    "it may name the Warden's toll before you strike."
+                )
             # Captive fate must be readable here — before combat, not only at chapter end.
             if flags.get("mc_freed_prisoner"):
                 facts.append(
@@ -3470,6 +3534,15 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             }
         )
     elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
+        toll_studied = bool(flags.get("pit_toll_carving_studied"))
+        objects.append(
+            {
+                "object_id": "pit_warden_toll_carving",
+                "label": "Wall carving: Warden keeps tolls",
+                "inspectable": not toll_studied,
+                "state": "studied" if toll_studied else "carved",
+            }
+        )
         rim_studied = bool(flags.get("pit_rim_captive_echo_studied"))
         if flags.get("mc_freed_prisoner"):
             objects.append(
