@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `42d7c7f` — bandit **#3** DONE + STATE (`a01151f` engine, `03af342` e2e); prior `a01139d` / `86cef19` SRD P0. **Last verified green (CI):** `e110951` / **#750** ([run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)) — CI na nový tip **pending** po push. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § **#4**). |
+| **Branch tip** | `827226a` — Ekonomika krok **3** (`f05a809` engine Nib shop moral purchases); prior `e7fe405` ekonomika krok 2. **Last verified green (CI):** `e110951` / **#750** ([run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)) — CI na nový tip **pending** po push. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`86cef19`**; CI na tip **not verified** (owner override; `gh` auth nedostupné lokálně). Prior green: `f55ab09` / **#748**. |
