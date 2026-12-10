@@ -150,6 +150,20 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "vault.free_prisoner_force",
+        (
+            re.compile(r"force the prisoner'?s? chains", re.I),
+            re.compile(
+                r"(?:break|rozbij|cut|přeříz|preriz|přesek|presek|force|yank|wrench).{0,24}"
+                r"(?:chain|řetěz|retez)",
+                re.I,
+            ),
+            re.compile(r"cut the prisoner'?s? chains", re.I),
+            re.compile(r"přeříznu řetězy zajatci", re.I),
+            re.compile(r"break the chains with athletics", re.I),
+        ),
+    ),
+    (
         "vault.free_prisoner",
         (
             re.compile(
@@ -158,15 +172,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:prisoner|captive|v[eě]zn|zajate?c\w*|scribe|písa[rř]\w*|pisar\w*)",
                 re.I,
             ),
-            re.compile(
-                r"(?:break|rozbij|cut|přeříz|preriz|přesek|presek).{0,24}"
-                r"(?:chain|řetěz|retez)",
-                re.I,
-            ),
             re.compile(r"free the prisoner", re.I),
             re.compile(r"osvobodím zajatce", re.I),
-            re.compile(r"cut the prisoner's chains", re.I),
-            re.compile(r"přeříznu řetězy zajatci", re.I),
         ),
     ),
     (

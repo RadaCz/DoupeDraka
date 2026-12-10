@@ -503,7 +503,20 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                         resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
                         outcomes_summary=(
-                            "Optional mercy: blocks the Bell Warden's reaction in round one of the pit fight."
+                            "Quiet mercy: blocks the Bell Warden's reaction in round one of the pit fight."
+                        ),
+                    ),
+                    interaction_to_dict(
+                        interaction_id="vault.free_prisoner_force",
+                        label="Force the prisoner's chains",
+                        category="manipulate",
+                        suggested_action_text="force the prisoner's chains",
+                        preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                        resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Athletics DC 13: frees the scribe, but the vault noise leaves the "
+                            "Bell Warden's round-one reaction intact."
                         ),
                     ),
                     interaction_to_dict(
@@ -2161,10 +2174,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.extend(vault_approach_prep_facts(character))
     elif character.location == VAULT:
         if flags.get("mc_freed_prisoner"):
-            facts.append("Broken chains hang where the captive was freed.")
+            if flags.get("mc_freed_prisoner_noisy"):
+                facts.append(
+                    "Broken chains hang where you wrenched the captive free — the vault still rings from that noise."
+                )
+            else:
+                facts.append("Broken chains hang where the captive was freed.")
             if not flags.get("chapter_one_complete"):
                 facts.append(
                     "Fresh chalk arrows spiral toward the pit mouth — the freed scribe fled that way."
+                )
+            if flags.get("mc_freed_prisoner_noisy") and not flags.get("chapter_one_complete"):
+                facts.append(
+                    "That noisy free left the Bell Warden's round-one reaction intact — press the pit carefully."
                 )
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")

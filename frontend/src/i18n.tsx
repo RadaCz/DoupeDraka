@@ -932,6 +932,11 @@ const cs: Record<string, string> = {
   'Secure the ferry chain with Guidance': 'Zajistit přívozní řetěz Vedením',
   'Balance the ferry chain with Guidance': 'Přejít přívozní řetěz Vedením',
   'Reveal the stalker with Light': 'Odhalit pronásledovatele Světlem',
+  "Force the prisoner's chains": 'Vynutit vězňovy řetězy',
+  'Broken chains hang where you wrenched the captive free — the vault still rings from that noise.':
+    'Zlomené řetězy visí tam, kde jsi vězně vytrhl silou — trezor z toho hluku ještě zní.',
+  "That noisy free left the Bell Warden's round-one reaction intact — press the pit carefully.":
+    'To hlučné osvobození nechalo Strážci zvonů reakci v prvním kole — do jámy jdi opatrně.',
   'Use the tracks to open the panel': 'Použít stopy k otevření desky',
   'Take the hidden passage to the corridor': 'Vejít skrytým průchodem do chodby',
   'Search for more clues': 'Hledat další stopy',

@@ -194,16 +194,58 @@ def _vault_captive_line(character: CharacterState, message: str) -> str:
     return f"{message} {notice}"
 
 
+VAULT_FORCE_FREE_DC = 13
+FLAG_FREED_PRISONER_NOISY = "mc_freed_prisoner_noisy"
+
+
+def _vault_force_free_tokens(text: str) -> bool:
+    """Athletics yank/break — distinct from quiet mercy free."""
+    if "force the prisoner's chains" in text or "force the prisoners chains" in text:
+        return True
+    if "break the chains with athletics" in text:
+        return True
+    force_verbs = (
+        "force",
+        "yank",
+        "rip",
+        "wrench",
+        "athletics",
+        "vynutit",
+        "vyrvat",
+        "rozrýt",
+    )
+    chainish = any(token in text for token in ("chain", "řetěz", "retez", "okov", "prisoner", "captive", "zajate", "vězn", "vezn"))
+    if any(token in text for token in force_verbs) and chainish:
+        return True
+    if any(
+        token in text
+        for token in (
+            "break the chain",
+            "break the chains",
+            "cut the chain",
+            "cut the chains",
+            "rozbij řetěz",
+            "rozbij retez",
+            "přeřízni řetěz",
+            "prerizni retez",
+        )
+    ):
+        return True
+    return False
+
+
 def try_moral_choice(
     character: CharacterState,
     action: str,
     level_up=None,
+    engine=None,
 ) -> tuple[bool, str, bool] | None:
     """
     Check if a moral choice is pending for the current location and the action
     resolves it. Returns (accepted, message, state_changed) or None if no choice fired.
 
     Pass ``level_up`` (GameEngine._level_up) so reward XP can cross level thresholds.
+    Pass ``engine`` so vault force-free can roll Athletics (quiet free stays a decision).
     """
     choice = get_moral_choice_for_location(character.location)
     if choice is None:
@@ -213,7 +255,9 @@ def try_moral_choice(
 
     text = action.strip().casefold()
 
-    if any(_action_matches_keyword(text, kw) for kw in choice.accept_keywords):
+    if any(_action_matches_keyword(text, kw) for kw in choice.accept_keywords) or (
+        choice.location == "The Vault of Echoes" and _vault_force_free_tokens(text)
+    ):
         if choice.location == "The Bandit Camp":
             potion = _find_healing_potion(character)
             if potion is None:
@@ -236,6 +280,32 @@ def try_moral_choice(
             if xp_events:
                 message = message + " " + " ".join(xp_events)
             return True, message, True
+        if choice.location == "The Vault of Echoes" and _vault_force_free_tokens(text) and engine is not None:
+            roll, success, detail = engine.skill_check(
+                character, "Athletics", VAULT_FORCE_FREE_DC
+            )
+            if not success:
+                return (
+                    False,
+                    f"Athletics check {roll.total} vs DC {VAULT_FORCE_FREE_DC} — failure.{detail} "
+                    "The chains bite into stone — try again with force, or free the prisoner quietly.",
+                    True,
+                )
+            character.quest_flags[choice.flag_key] = True
+            character.quest_flags[choice.accept_flag] = True
+            character.quest_flags[FLAG_FREED_PRISONER_NOISY] = True
+            xp_events = _grant_moral_xp(character, choice.accept_reward_xp, level_up)
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, choice.accept_flag)
+            message = (
+                f"Athletics check {roll.total} vs DC {VAULT_FORCE_FREE_DC} — success.{detail} "
+                "You wrench the chains free. The vault rings with the noise — the scribe flees with a nod, "
+                "but the Bell Warden will still have its reaction in round one. You gain 30 XP."
+            )
+            if xp_events:
+                message = message + " " + " ".join(xp_events)
+            return True, _vault_captive_line(character, message), True
         character.quest_flags[choice.flag_key] = True
         character.quest_flags[choice.accept_flag] = True
         character.gold += choice.accept_reward_gold

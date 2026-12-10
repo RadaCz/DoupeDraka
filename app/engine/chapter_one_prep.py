@@ -15,6 +15,8 @@ FLAG_VAULT_BRIEFED_BANDITS_SPENT = "vault_briefed_bandits_spent"
 COMBAT_FLAG_BELL_WARDEN_WEAKNESS_ADVANTAGE = "bell_warden_weakness_advantage"
 ECHO_SHARD_LABEL = "Echo shard"
 PRISONER_FREED_FLAG = "mc_freed_prisoner"
+# Loud Athletics free — still mercy XP, but the Warden keeps round-one reaction.
+PRISONER_FREED_NOISY_FLAG = "mc_freed_prisoner_noisy"
 PRISONER_ABANDONED_FLAG = "mc_abandoned_prisoner"
 VAULT_HAZARD_ABANDON_DC_BONUS = 2
 
@@ -99,6 +101,9 @@ def prisoner_freed_blocks_enemy_reaction(character: CharacterState) -> str | Non
     if character.combatant.get("template_key") != "bell_warden":
         return None
     if not character.quest_flags.get(PRISONER_FREED_FLAG):
+        return None
+    # Chains yanked by force still freed the scribe, but the vault heard — no soft open.
+    if character.quest_flags.get(PRISONER_FREED_NOISY_FLAG):
         return None
     if character.combat_round >= 2:
         return None

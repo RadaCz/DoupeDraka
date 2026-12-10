@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; **do not STOP on polish/WebView excuses**. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Wizard Light reveals corridor stalker trail (beyond cellar). Sanctuary unstaged. |
+| **Branch tip** | Vault captive quiet free vs Athletics force (noisy). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — do not idle on CI between slices. |
-| **Local CPE evidence** | **P1** L3. Cellar class quartet. River Guidance secure/balance. **Wizard Light** corridor stalker → Perception advantage → `stalker_trail_found` (no spray damage on fail); reload + follow-trail chip. Sanctuary unstaged. |
-| **Next product work** | Vault/NPC social consequences or remaining class identity holes. External gates parallel — not a coding stop. |
+| **Local CPE evidence** | Cellar quartet · river Guidance · corridor Light · **vault free**: quiet mercy keeps Warden reaction block; Athletics force frees but `mc_freed_prisoner_noisy` leaves reaction intact. Reload + vault facts. Sanctuary unstaged. |
+| **Next product work** | More NPC/social consequence holes; tip CI repair if red. External gates parallel — not a coding stop. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

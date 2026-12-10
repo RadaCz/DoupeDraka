@@ -3350,7 +3350,9 @@ class GameEngine:
         if monster is None and not character.in_combat:
             from .moral_choices import try_moral_choice
 
-            choice_result = try_moral_choice(character, action, level_up=self._level_up)
+            choice_result = try_moral_choice(
+                character, action, level_up=self._level_up, engine=self
+            )
             if choice_result is not None:
                 _accepted, message, changed = choice_result
                 return TurnResult(action, [message], changed, costs_adventure_mana=False), None

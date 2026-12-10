@@ -14,6 +14,7 @@ from .models import StructuredActionProposal
 VAULT = "The Vault of Echoes"
 
 _FREE = "vault.free_prisoner"
+_FREE_FORCE = "vault.free_prisoner_force"
 _ABANDON = "vault.abandon_prisoner"
 _ECHO = "vault.echo_shard_weakness"
 
@@ -21,11 +22,17 @@ _ECHO = "vault.echo_shard_weakness"
 _CAPTIVE = (
     r"(?:prisoner|captive|v[eě]ze[nň]|zajate?c\w*|scribe|písa[rř]\w*|pisar\w*)"
 )
+_FREE_FORCE_RE = re.compile(
+    r"(?:force|yank|wrench|athletics|vynutit|vyrvat).{0,40}"
+    rf"(?:chain|řetěz|retez|okov|{_CAPTIVE})|"
+    r"(?:break|rozbij|cut|přeříz|preriz|přesek|presek).{0,24}(?:chain|řetěz|retez)|"
+    r"force the prisoner'?s? chains",
+    re.I,
+)
 _FREE_RE = re.compile(
-    # \bpust avoids matching inside Czech opustím (abandon).
+    # \bpust avoids matching inside Czech opustím (abandon). Quiet mercy — not force/break.
     rf"(?:free|release|rescue|osvobo[dď]|\bpust(?:ím|im|it)?|open|otevř|otevr).{{0,40}}"
     rf"(?:{_CAPTIVE}|řetěz|retez|chains)|"
-    r"(?:break|rozbij|cut|přeříz|preriz|přesek|presek).{0,24}(?:chain|řetěz|retez)|"
     rf"(?:help|pomoz).{{0,24}}(?:prisoner|captive|v[eě]zn|zajate)",
     re.I,
 )
@@ -88,7 +95,7 @@ def _fold(text: str) -> str:
 
 
 def classify_vault_approach(text: str) -> str | None:
-    """Return free|abandon|echo_shard|confirm_depart|ambiguous|None."""
+    """Return free|free_force|abandon|echo_shard|confirm_depart|ambiguous|None."""
     folded = _fold(text)
     if not folded:
         return None
@@ -96,7 +103,10 @@ def classify_vault_approach(text: str) -> str | None:
         return "ambiguous"
 
     hits: list[str] = []
-    if _FREE_RE.search(folded):
+    # Force/break before quiet free so "cut the chains" is the noisy Athletics path.
+    if _FREE_FORCE_RE.search(folded):
+        hits.append("free_force")
+    elif _FREE_RE.search(folded):
         hits.append("free")
     if _ABANDON_RE.search(folded):
         hits.append("abandon")
@@ -132,6 +142,7 @@ def vault_open_intent_proposal(
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     id_by_approach = {
         "free": _FREE,
+        "free_force": _FREE_FORCE,
         "abandon": _ABANDON,
         "echo_shard": _ECHO,
     }
@@ -140,6 +151,8 @@ def vault_open_intent_proposal(
         options: list[str] = []
         if _FREE in interactions:
             options.append("osvobodit vězně" if cs else "free the prisoner")
+        if _FREE_FORCE in interactions:
+            options.append("vynutit řetězy" if cs else "force the prisoner's chains")
         if _ABANDON in interactions:
             options.append("nechat vězně" if cs else "leave the prisoner")
         if _ECHO in interactions:
