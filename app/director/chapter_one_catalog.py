@@ -884,7 +884,82 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Take the bloodstained IOU left when you refused the wounded runner.",
                 )
             )
-        if flags.get("bandit_shrine_evidence") and not character.in_combat:
+        # Labeled Market exits — mercy/refuse leftovers outrank generic ledger return on the same hop.
+        if (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.collect_runner_cache_at_market",
+                    label="Take the runner's tip to Nib's fence board",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_helped_bandit"],
+                        "quest_flags_absent": [
+                            "mc_bandit_runner_cache_found",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Camp mercy points straight to the loose fence board behind Nib's stall."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("mc_bandit_slip_pressed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.press_slip_at_market",
+                    label="Press Nib with the runner's packing slip",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_runner_cache_found"],
+                        "quest_flags_absent": [
+                            "mc_bandit_slip_pressed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Show the packing slip at Nib's stall before green-hand proof cools.",
+                )
+            )
+        elif (
+            flags.get("mc_bandit_refuse_scrap_taken")
+            and not flags.get("mc_bandit_refuse_iou_collected")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="bandit.press_iou_at_market",
+                    label="Press Nib with the bloodstained IOU",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_bandit_refuse_scrap_taken"],
+                        "quest_flags_absent": [
+                            "mc_bandit_refuse_iou_collected",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary="Hard justice from this camp still buys hush gold at Nib's stall.",
+                )
+            )
+        elif flags.get("bandit_shrine_evidence") and not character.in_combat:
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.return_with_ledger",

@@ -127,3 +127,46 @@ def test_runner_cache_corridor_survives_reload_shape():
     talk, _ = game2.resolve_action(hero2, "talk to Mara", None)
     joined = " ".join(talk.events).casefold()
     assert "fence" in joined or "nib" in joined or "runner" in joined
+
+
+def test_bandit_camp_mercy_outranks_ledger_return_on_market_exit():
+    game, hero = _hero(
+        "The Bandit Camp",
+        mc_helped_bandit=True,
+        mc_wounded_bandit_seen=True,
+        bandit_shrine_evidence=True,
+    )
+    ids = _ids(build_scene_package(hero))
+    assert "bandit.collect_runner_cache_at_market" in ids
+    assert "bandit.return_with_ledger" not in ids
+    travel, _ = game.resolve_action(hero, "travel to The Goblin Market", None)
+    assert travel.state_changed
+    assert hero.location == MARKET
+    assert "market.search_runner_cache" in _ids(build_scene_package(hero))
+
+
+def test_bandit_camp_iou_travel_when_scrap_taken():
+    _, hero = _hero(
+        "The Bandit Camp",
+        mc_refused_bandit=True,
+        mc_wounded_bandit_seen=True,
+        mc_bandit_refuse_scrap_taken=True,
+        bandit_shrine_evidence=True,
+    )
+    ids = _ids(build_scene_package(hero))
+    assert "bandit.press_iou_at_market" in ids
+    assert "bandit.return_with_ledger" not in ids
+
+
+def test_bandit_camp_ledger_return_when_aftermath_spent():
+    _, hero = _hero(
+        "The Bandit Camp",
+        mc_helped_bandit=True,
+        mc_bandit_runner_cache_found=True,
+        mc_bandit_slip_pressed=True,
+        bandit_shrine_evidence=True,
+    )
+    ids = _ids(build_scene_package(hero))
+    assert "bandit.return_with_ledger" in ids
+    assert "bandit.collect_runner_cache_at_market" not in ids
+    assert "bandit.press_slip_at_market" not in ids
