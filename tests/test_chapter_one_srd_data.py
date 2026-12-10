@@ -19,6 +19,8 @@ from app.engine.chapter_one_srd_data import (
     CHAPTER_ONE_HEALING_POTION_ECONOMY,
     CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG,
     CHAPTER_ONE_MVP_CLASS_KEYS,
+    CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS,
+    CHAPTER_ONE_P0_MVP_CLASS_ENTITY_IDS,
     FLAG_MC_BANDIT_OWED,
     FLAG_MC_REFUSED_BANDIT,
     HEALING_POTION_ITEM_KEY,
@@ -49,8 +51,14 @@ from app.engine.economy_balance import (
     MARKET_BRASS_RUMOR_SURCHARGE_GP,
     VAULT_ABANDON_HEAT_SURCHARGE_GP,
 )
-from app.engine.encounters import BANDIT_CAPTAIN_TEMPLATE_KEYS
+from app.engine.encounters import (
+    BANDIT_CAPTAIN_TEMPLATE_KEYS,
+    CHAPTER_ONE_P0_BANDIT_MONSTER_KEYS,
+    MONSTERS,
+)
+from app.engine.moral_choices import MORAL_CHOICES
 from app.engine.ruleset_v1 import MVP_CLASSES
+from app.engine.shop import SHOP_LISTINGS
 from app.engine.skill_challenges import FLAG_EVIDENCE, SOCIAL_DC, STEALTH_DC
 from app.engine.spells import (
     P0_CHAPTER_ONE_FULL_CASTER_L1_SLOTS,
@@ -58,6 +66,26 @@ from app.engine.spells import (
     spell_slot_progression,
 )
 from app.engine.feature_resources import SHORT_REST_EXHAUSTIBLE_FEATURES
+
+
+def test_p0_extension_map_authority_rows():
+    assert CHAPTER_ONE_P0_MVP_CLASS_ENTITY_IDS == CHAPTER_ONE_MVP_CLASS_KEYS
+    assert CHAPTER_ONE_P0_MVP_CLASS_ENTITY_IDS == frozenset({"fighter", "rogue", "cleric", "wizard"})
+    assert CHAPTER_ONE_BANDIT_MONSTER_KEYS == CHAPTER_ONE_P0_BANDIT_MONSTER_KEYS
+    for key in CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS:
+        if key in CHAPTER_ONE_BANDIT_MONSTER_KEYS:
+            assert key in MONSTERS
+    assert USE_SECOND_WIND_ACTION_KEY in CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS
+    assert HEALING_POTION_ITEM_KEY in CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS
+    assert BANDIT_SHRINE_EVIDENCE_FLAG in CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS
+    assert "spell_slots_cast_path" in CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS
+    assert "healing_potion_economy" in CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS
+    assert "moral_wounded_bandit_catalog" in CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS
+    bandit_moral = next(c for c in MORAL_CHOICES if c.flag_key == MORAL_WOUNDED_BANDIT_SEEN_FLAG)
+    assert bandit_moral.accept_flag in MORAL_WOUNDED_BANDIT_OUTCOME_FLAGS
+    assert bandit_moral.decline_flag in MORAL_WOUNDED_BANDIT_OUTCOME_FLAGS
+    potion_listing = next(row for row in SHOP_LISTINGS if row.key == HEALING_POTION_ITEM_KEY)
+    assert potion_listing.price_gp == CHAPTER_ONE_HEALING_POTION_ECONOMY["base_price_gp"]
 
 
 def test_p0_class_power_and_spell_slot_catalog():
@@ -147,3 +175,4 @@ def test_healing_potion_and_moral_flag_catalog():
     assert summary["p0_class_power_action_keys"] == ["use_second_wind"]
     assert summary["p0_spellcasting_classes"] == ["cleric", "wizard"]
     assert summary["p0_full_caster_l1_slots"] == {1: 2}
+    assert set(summary["p0_extension_map_entity_ids"]) == set(CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS)

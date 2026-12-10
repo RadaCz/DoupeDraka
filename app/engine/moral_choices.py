@@ -8,6 +8,11 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from .chapter_one_srd_data import (
+    FLAG_MC_HELPED_BANDIT,
+    FLAG_MC_REFUSED_BANDIT,
+    MORAL_WOUNDED_BANDIT_SEEN_FLAG,
+)
 from .economy_balance import FLAG_MC_BANDIT_OWED
 from .equipment import sync_item_instances
 
@@ -36,7 +41,7 @@ def _find_healing_potion(character: CharacterState) -> str | None:
 
 MORAL_CHOICES: tuple[MoralChoice, ...] = (
     MoralChoice(
-        flag_key="mc_wounded_bandit_seen",
+        flag_key=MORAL_WOUNDED_BANDIT_SEEN_FLAG,
         location="The Bandit Camp",
         prompt=(
             "A wounded bandit lies against the wall, too hurt to fight. "
@@ -61,7 +66,7 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
             "odmitnout pomoc",
             "odmit pomoc",
         ),
-        accept_flag="mc_helped_bandit",
+        accept_flag=FLAG_MC_HELPED_BANDIT,
         accept_reward_xp=20,
         accept_message=(
             "You hand over a healing potion. The bandit's eyes widen with surprise. "
@@ -69,7 +74,7 @@ MORAL_CHOICES: tuple[MoralChoice, ...] = (
             "a loose fence board behind the stall hides a runner's packing slip. "
             "You gain 20 XP for the act of mercy."
         ),
-        decline_flag="mc_refused_bandit",
+        decline_flag=FLAG_MC_REFUSED_BANDIT,
         decline_message=(
             "You step past without a word. The bandit cries out once — sentries stir — "
             "and a bloodstained scrap flutters from his hand as his breathing fades."

@@ -11,7 +11,10 @@ rendered into the legacy "1d6+2" string for `MonsterState`, which keeps stored
 import re
 from dataclasses import dataclass, replace
 
-from .chapter_one_srd_data import CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS
+from .chapter_one_srd_data import (
+    CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS,
+    CHAPTER_ONE_BANDIT_MONSTER_KEYS,
+)
 from .locations import LOCATIONS
 from .models import DIFFICULTIES, CharacterState, MonsterState
 
@@ -191,6 +194,7 @@ def bandit_camp_captain_fail_forward(character: CharacterState) -> bool:
 
 
 BANDIT_CAPTAIN_TEMPLATE_KEYS = CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS
+CHAPTER_ONE_P0_BANDIT_MONSTER_KEYS = CHAPTER_ONE_BANDIT_MONSTER_KEYS
 
 
 def resolve_bandit_captain_encounter_key(character: CharacterState) -> str:

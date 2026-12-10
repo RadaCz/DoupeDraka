@@ -149,6 +149,26 @@ CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS: frozenset[str] = frozenset({"cleric", "w
 # Full-caster L1 table row (matches spells._full_caster_slots index 0 — data pin only).
 CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS: dict[int, int] = {1: 2}
 
+# ENGINE_EXTENSION_MAP.md P0 rows — entity ids for audit/tests (no mechanics).
+CHAPTER_ONE_P0_MVP_CLASS_ENTITY_IDS: frozenset[str] = frozenset(
+    {"fighter", "rogue", "cleric", "wizard"}
+)
+CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS: frozenset[str] = frozenset(
+    {
+        *CHAPTER_ONE_P0_MVP_CLASS_ENTITY_IDS,
+        USE_SECOND_WIND_ACTION_KEY,
+        "spell_slots_cast_path",
+        *CHAPTER_ONE_BANDIT_MONSTER_KEYS,
+        BANDIT_CAMP_STEALTH_SKILL_KEY.casefold(),
+        "bandit_camp_social_skills",
+        HEALING_POTION_ITEM_KEY,
+        "healing_potion_economy",
+        FLAG_MC_BANDIT_OWED,
+        "moral_wounded_bandit_catalog",
+        BANDIT_SHRINE_EVIDENCE_FLAG,
+    }
+)
+
 
 def chapter_one_mvp_class_playable(key: str) -> bool:
     """True when the class key is one of the four Chapter One MVP playables."""
@@ -197,4 +217,6 @@ def chapter_one_p0_summary() -> dict:
         "p0_class_power_action_keys": sorted(CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS),
         "p0_spellcasting_classes": sorted(CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS),
         "p0_full_caster_l1_slots": dict(CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS),
+        "p0_extension_map_entity_ids": sorted(CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS),
+        "p0_mvp_class_entity_ids": sorted(CHAPTER_ONE_P0_MVP_CLASS_ENTITY_IDS),
     }
