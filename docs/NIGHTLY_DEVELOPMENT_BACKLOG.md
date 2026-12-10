@@ -4,14 +4,16 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Owner rescue mandate: **P1** proven. **P2** Mage Hand `a31b542`. **P3** crypt return + survey/vault prep hint accuracy (this tip).
+Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-1. **Exact-SHA CI** for tip — repair if red (max 2).
-2. **External gates** — Railway SHA + Android/iOS WebView + human playtest; art plates 2–9 owner.
-3. **STOP** OI synonym / Bandit talk polish / cosmetic chips unless they block a real path.
+**Shipped tip line:** P1 L3 · Mage Hand · Crypt return/survey · **Cleric Guidance cellar** (this tip).
+
+1. Keep shipping code-fixable player gaps: Rogue explore identity, social/explore/combat continuity, leave/return truth, engine↔UI↔journal consistency, mobile play quality.
+2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
+3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.
 
-Optional when owner commissions art: painted plates 2–9 per `LOCATION_ART_BRIEFS.md`.
+External Railway SHA + Android/iOS WebView + human playtest + art plates 2–9 = **parallel release validation**, not the coding lead and not a halt.
 
 ## Not this line
 
@@ -22,10 +24,7 @@ Optional when owner commissions art: painted plates 2–9 per `LOCATION_ART_BRIE
 - Billing settlement 37.4, merge to `main`, production deploy
 - Docs that restate the GDD / MASTER_PRODUCT_SPEC
 - Re-skinning to `design/direction.md` parchment-light without owner decision
-
-## Human gate (does not block the slice)
-
-Android and iOS Telegram WebView, plus a Railway SHA that matches the intended `main`. Playwright is not that proof. WebView/Railway = invite/release gate, **not** the coding lead.
+- Treating WebView/Railway/playtest as the sole remaining product gate that stops implementation
 
 ## Do not reopen without a regression
 

@@ -369,6 +369,20 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "cellar.panel_guidance",
+        (
+            re.compile(r"open the panel with guidance", re.I),
+            re.compile(
+                r"(?:guidance|veden[ií]).{0,40}(?:panel|desku|stone|kamenn)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:panel|desku|stone|kamenn).{0,40}(?:guidance|veden[ií])",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "cellar.panel_recall",
         (
             re.compile(r"(?:stopy|track|recall|vzpom).{0,40}(?:panel|otevř|otevr|open)", re.I),

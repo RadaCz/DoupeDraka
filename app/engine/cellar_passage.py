@@ -178,6 +178,12 @@ def knows_mage_hand(character: CharacterState) -> bool:
     return "mage hand" in spells
 
 
+def knows_guidance(character: CharacterState) -> bool:
+    spells = {str(s).casefold() for s in (character.known_spells or [])}
+    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
+    return "guidance" in spells
+
+
 def _mage_hand_tokens(folded: str) -> bool:
     if "open the panel with mage hand" in folded:
         return True
@@ -194,6 +200,22 @@ def _mage_hand_tokens(folded: str) -> bool:
     ) and _panel_tokens(folded)
 
 
+def _guidance_tokens(folded: str) -> bool:
+    if "open the panel with guidance" in folded:
+        return True
+    if "guidance" in folded and _panel_tokens(folded):
+        return True
+    return any(
+        token in folded
+        for token in (
+            "vedení",
+            "vedeni",
+            "boží vedení",
+            "bozi vedeni",
+        )
+    ) and _panel_tokens(folded)
+
+
 def _detect_approach(
     folded: str,
     flags: dict,
@@ -204,6 +226,8 @@ def _detect_approach(
     ready = panel_known(flags)
     if character is not None and knows_mage_hand(character) and _mage_hand_tokens(folded):
         return "mage_hand"
+    if character is not None and knows_guidance(character) and _guidance_tokens(folded):
+        return "guidance"
     pry = _pry_tokens(folded)
     dex = _dex_tokens(folded, panel_ready=ready) or (pry and ready)
     force = _force_tokens(folded)
@@ -353,6 +377,7 @@ def try_cellar_panel_action(
             or _pry_tokens(folded)
             or _dex_tokens(folded, panel_ready=panel_known(flags))
             or _mage_hand_tokens(folded)
+            or _guidance_tokens(folded)
         ) and not panel_known(flags):
             return TurnResult(
                 action,
@@ -381,6 +406,7 @@ def try_cellar_panel_action(
             costs_adventure_mana=False,
         )
 
+    guidance_prelude: list[str] = []
     if approach == "mage_hand":
         if not knows_mage_hand(character):
             return TurnResult(
@@ -393,6 +419,26 @@ def try_cellar_panel_action(
         character.quest_flags["mage_hand_ready"] = True
         approach = "dex"
         challenge_id = "cellar_panel_mage_hand"
+    elif approach == "guidance":
+        if not knows_guidance(character):
+            return TurnResult(
+                action,
+                ["You do not know Guidance — try force, the mechanism pins, or another approach."],
+                False,
+                costs_adventure_mana=False,
+            )
+        from .concentration import EFFECT_GUIDANCE, start_concentration
+
+        # Cast Guidance first so the existing skill_check path spends the d4 on this open.
+        guidance_roll = engine.roll("1d4", 0).total
+        guidance_prelude = start_concentration(
+            character,
+            spell_name="Guidance",
+            effect=EFFECT_GUIDANCE,
+            bless_roll=guidance_roll,
+        )
+        approach = "dex"
+        challenge_id = "cellar_panel_guidance"
     else:
         challenge_id = "cellar_panel_dex"
 
@@ -450,15 +496,16 @@ def try_cellar_panel_action(
     }
     if success:
         result = _open_panel(character, action, level_up, quiet=True, noisy=False)
-        result.events.insert(
-            0,
+        result.events[:0] = [
+            *guidance_prelude,
             f"Dexterity check: {check.total} vs DC {DEX_DC} — success.{lucky}",
-        )
+        ]
         result.save_facts = {"skill": skill_facts}
         return result
     return TurnResult(
         action,
         [
+            *guidance_prelude,
             f"Dexterity check: {check.total} vs DC {DEX_DC} — failure.{lucky}",
             "The pins slip back into place — the panel remains closed.",
         ],

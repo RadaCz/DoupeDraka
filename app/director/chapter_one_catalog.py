@@ -1417,7 +1417,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             open_any = ("cellar_panel_marked", clue_key)
             if flags.get("cellar_panel_marked") or flags.get(clue_key):
-                from app.engine.cellar_passage import knows_mage_hand
+                from app.engine.cellar_passage import knows_guidance, knows_mage_hand
 
                 panel_chips = [
                     interaction_to_dict(
@@ -1471,6 +1471,27 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                             requires_roll=True,
                             outcomes_summary=(
                                 "Mage Hand grants advantage on Dexterity DC 12 — quiet open, no noise alert."
+                            ),
+                        )
+                    )
+                if knows_guidance(character):
+                    panel_chips.append(
+                        interaction_to_dict(
+                            interaction_id="cellar.panel_guidance",
+                            label="Open the panel with Guidance",
+                            category="manipulate",
+                            suggested_action_text="open the panel with Guidance",
+                            preconditions={
+                                "quest_flags_any": list(open_any),
+                                "not_in_combat": True,
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "cellar_passage.try_cellar_panel_action",
+                            },
+                            requires_roll=True,
+                            outcomes_summary=(
+                                "Guidance adds 1d4 to Dexterity DC 12 — quiet open, no noise alert."
                             ),
                         )
                     )
