@@ -6,9 +6,9 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** P1 L3 · Mage Hand · Crypt return/survey · Cleric Guidance · **Rogue thieves' tools cellar** (this tip).
+**Shipped tip line:** cellar class quartet · **river Guidance secure** (this tip).
 
-1. Keep shipping code-fixable gaps beyond cellar: social consequences, river/vault class approaches, NPC knowledge, leave/return truth, engine↔UI↔journal, mobile play quality.
+1. Keep shipping beyond-cellar gaps: river balance Guidance, vault/NPC class approaches, social consequences, leave/return truth, engine↔UI↔journal, mobile play quality.
 2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
 3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.

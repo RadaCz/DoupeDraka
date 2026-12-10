@@ -1340,6 +1340,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         elif not river_crossing_complete(flags):
+            from app.engine.cellar_passage import knows_guidance
+
             out.append(
                 interaction_to_dict(
                     interaction_id="river.secure_chain",
@@ -1355,6 +1357,24 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Athletics DC 13; failure is slippery but does not start combat.",
                 )
             )
+            if knows_guidance(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.secure_chain_guidance",
+                        label="Secure the ferry chain with Guidance",
+                        category="investigate",
+                        suggested_action_text="secure the ferry chain with Guidance",
+                        preconditions={
+                            "quest_flags_required": [clue_key],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Guidance adds 1d4 to Athletics DC 13 — opens the crypt crossing; Mara remembers."
+                        ),
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="river.balance_chain",

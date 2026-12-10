@@ -983,15 +983,32 @@ def try_river_chain_secure(
             costs_adventure_mana=False,
         )
     from app.campaign_facts import record_fact_for_quest_flag
+    from .cellar_passage import knows_guidance
+    from .concentration import EFFECT_GUIDANCE, start_concentration
 
-    roll, success, _detail = engine.skill_check(character, "Athletics", RIVER_CHAIN_ATHLETICS_DC)
+    guidance_prelude: list[str] = []
+    wants_guidance = knows_guidance(character) and any(
+        token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
+    )
+    if wants_guidance:
+        # Cast Guidance first so skill_check spends the existing cantrip die on this Athletics check.
+        guidance_roll = engine.roll("1d4", 0).total
+        guidance_prelude = start_concentration(
+            character,
+            spell_name="Guidance",
+            effect=EFFECT_GUIDANCE,
+            bless_roll=guidance_roll,
+        )
+
+    roll, success, detail = engine.skill_check(character, "Athletics", RIVER_CHAIN_ATHLETICS_DC)
     if success:
         flags[FLAG_RIVER_CHAIN_SECURED] = True
         record_fact_for_quest_flag(character, FLAG_RIVER_CHAIN_SECURED)
         return TurnResult(
             action,
             [
-                f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — success.",
+                *guidance_prelude,
+                f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — success.{detail}",
                 "You lash the chain to a cracked pillar. The current still whispers, but the ferry line holds.",
                 "The secured crossing opens a safer path toward the Forgotten Crypt — Mara will want to hear this.",
             ],
@@ -1005,7 +1022,8 @@ def try_river_chain_secure(
     return TurnResult(
         action,
         [
-            f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — failure.",
+            *guidance_prelude,
+            f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — failure.{detail}",
             "Your knot slips in the wet dark. You pull back soaked and shaken — the chain is still loose in the current.",
             "You can try again, or return to Mara with the unfinished work.",
         ],
