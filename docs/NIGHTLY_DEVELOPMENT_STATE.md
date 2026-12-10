@@ -173,6 +173,22 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 
 `queue-dod-contracts.json` a tabulka **Definition of Done — items 17–30** níže zůstávají **mapováním # → A/B/C**; agent bere pořadí z této fronty (**#1** lead), ne z čísel **17** jako dalšího kroku před **#5**.
 
+## Kapitola 1 — Ekonomika (vertikální řez)
+
+**Pravidla:** jedna položka = jeden commit; další vrstva až po zelené lokální/CI důkazu předchozí (stejný princip vrstvení jako § **Produktová fronta** **#3** bandit slice — **DONE**).
+
+**Stav:** krok **1** **DONE** (`docs/ECONOMY_CHAPTER_ONE.md`); kroky **2–5** **NEZAČATO**.
+
+**Vazba:** doplňuje SRD inventář (mezera „Ekonomika / ceny questů“ v § **SRD 5.1 začlenění**) a Nib shop; morální vrstva **#4** navazuje na `campaign_facts` / refuse heat z bandit **#3** — bez paralelní paměti.
+
+| # | Status | Co | Done when |
+|---|--------|-----|-----------|
+| **1** | **DONE** | **Ceník Chapter One na papír** — 10× zbroj, 5× lektvar, 3× služba; u každé cena v gp, SRD pin odkaz, poznámka zda engine umí prodat/aplikovat | [`ECONOMY_CHAPTER_ONE.md`](ECONOMY_CHAPTER_ONE.md) — **18** řádků + gap sloupec; oddálený `shortsword +1` poznámka. |
+| **2** | **NEZAČATO** | **Datový modul cen** — konstanty v `app/engine` (ne hardcoded UI), stejný styl jako bandit slice / `chapter_one_srd_data` + `economy_balance` | Modul + importy; žádné ceny jen ve frontendu |
+| **3** | **NEZAČATO** | **Testy Nib shop** — prodává za ty ceny; hráč se zůstatkem afford / not afford | pytest (a případně jeden targeted engine test) exit **0** |
+| **4** | **NEZAČATO** | **Propojení s morálními volbami** — Nib si pamatuje nákupy, jiné chování příště (`campaign_facts` / flags, ne paralelní paměť) | refuse/help/owed/refuse heat + purchase history ovlivní nabídku/recall; testy |
+| **5** | **NEZAČATO** | **Frontend** — obchod zobrazí ceny z engine/API | Mini App shop UI ukazuje gp ceny z autority; jeden e2e nebo UI test pokud fronta vyžaduje |
+
 ## Master queue (single writer) — structural archive **1–15** + numbering pro DoD **16–30**
 
 **North star:** stejný jako § **Produktová fronta** **#6** / dříve item **30** (friends Chapter One na WebView).
