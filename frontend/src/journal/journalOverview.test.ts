@@ -9,8 +9,17 @@ describe('Overview quest pulse', () => {
     expect(questStakesMessage({})).toBeTruthy();
   });
 
-  it('marks chapter complete with no active step', () => {
+  it('keeps Tell Caldus active until the chapter coda is reported', () => {
     const { active } = visibleQuestTimeline({ chapter_one_complete: true });
+    expect(active?.id).toBe('caldus_warden_victory_reported');
+    expect(active?.label).toMatch(/Tell Caldus/i);
+  });
+
+  it('clears the active objective after the Caldus report', () => {
+    const { active } = visibleQuestTimeline({
+      chapter_one_complete: true,
+      caldus_warden_victory_reported: true,
+    });
     expect(active).toBeNull();
   });
 });

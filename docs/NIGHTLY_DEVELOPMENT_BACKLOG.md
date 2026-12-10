@@ -6,11 +6,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · prisoner→Nib/Caldus · **Mara ferry → Nib soft prices** (this tip).
+**Shipped tip line:** … · Mara ferry prices · **chapter coda Tell-Caldus objective + class first glance** (this tip).
 
-Owner audit priorities (interconnected): (1) living NPC knowledge→later options, (2) four-class identity across modes, (3) complete 9-location adventure. **Stop** thin background deed→DC edges as the mission.
+Owner binding: begin→end friend journey. Four blockers = one chapter: living world / real D&D options / nine environments / mobile+Telegram prep. **Stop** isolated feature churn.
 
-1. Next depth: class identity beyond Market mercy, or leave/return on Crypt/River — not chip polish.
+1. Next: largest remaining begin→end break (mid-spine clarity, environment depth, or mobile continue) — not leave/return micro-edges.
 2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
 3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants / background-feature DC micro-edges unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.

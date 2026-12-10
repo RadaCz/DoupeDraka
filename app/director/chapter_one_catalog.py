@@ -142,6 +142,30 @@ def _recovery_interactions(character: CharacterState) -> list[dict[str, Any]]:
     return rows
 
 
+def _report_warden_coda_travel(character: CharacterState) -> list[dict[str, Any]]:
+    """After the Warden falls, every non-shrine location must still point at Caldus."""
+    flags = character.quest_flags
+    if character.in_combat or character.location == SHRINE:
+        return []
+    if not flags.get("chapter_one_complete") or flags.get("caldus_warden_victory_reported"):
+        return []
+    return [
+        interaction_to_dict(
+            interaction_id="coda.return_report_caldus",
+            label="Return to the shrine to tell Caldus the Warden fell",
+            category="travel",
+            suggested_action_text="travel to The Shrine of the Forgotten",
+            preconditions={
+                "not_in_combat": True,
+                "quest_flags_required": ["chapter_one_complete"],
+                "quest_flags_absent": ["caldus_warden_victory_reported"],
+            },
+            resolution={"type": "engine_intent", "intent_kind": "travel"},
+            outcomes_summary="Chapter coda: report the Warden's fall to Caldus at the shrine.",
+        )
+    ]
+
+
 def _finalize_location_interactions(
     out: list[dict[str, Any]], character: CharacterState
 ) -> list[dict[str, Any]]:
@@ -149,6 +173,7 @@ def _finalize_location_interactions(
     _inject_missing_travel_exits(out, character)
     exhausted = primary_discoveries_exhausted(character)
     recovery = _recovery_interactions(character)
+    coda = _report_warden_coda_travel(character)
     non_survey = [row for row in out if row.get("interaction_id") != "explore.survey"]
     surveys = [row for row in out if row.get("interaction_id") == "explore.survey"]
     if not surveys:
@@ -157,8 +182,8 @@ def _finalize_location_interactions(
         surveys = [_survey_ix(character.location, priority=1, exhausted=True)]
     elif non_survey:
         surveys = [_survey_ix(character.location, priority=5, exhausted=False)]
-    # Recovery and travel/talk first; survey last when other chips exist.
-    return recovery + non_survey + surveys
+    # Recovery, chapter coda, and travel/talk first; survey last when other chips exist.
+    return recovery + coda + non_survey + surveys
 
 
 def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, Any]]:
@@ -2787,6 +2812,12 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
 
 
 def _step_open(step_id: str, flags: dict[str, bool]) -> bool:
+    # Chapter coda: Warden defeat is not the last visible objective — report to Caldus.
+    if step_id == "caldus_warden_victory_reported":
+        return bool(
+            flags.get("chapter_one_complete")
+            and not flags.get("caldus_warden_victory_reported")
+        )
     if flags.get("chapter_one_complete"):
         return False
     if step_id == "bell_acquired":

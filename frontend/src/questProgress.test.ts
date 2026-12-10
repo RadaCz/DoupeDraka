@@ -15,10 +15,21 @@ describe('chapterOneQuestProgress', () => {
     expect(next?.id).toBe('bell_quest_complete');
   });
 
-  it('marks the arc complete when chapter_one_complete is set', () => {
+  it('keeps the Caldus report open after the Warden falls', () => {
     const { next, steps } = chapterOneQuestProgress({ chapter_one_complete: true });
+    expect(next?.id).toBe('caldus_warden_victory_reported');
+    expect(next?.label).toMatch(/Tell Caldus/i);
+    expect(
+      steps.filter(step => step.id !== 'caldus_warden_victory_reported').every(step => step.status === 'done'),
+    ).toBe(true);
+  });
+
+  it('closes the arc after reporting the Warden fall to Caldus', () => {
+    const { next } = chapterOneQuestProgress({
+      chapter_one_complete: true,
+      caldus_warden_victory_reported: true,
+    });
     expect(next).toBeNull();
-    expect(steps.every(step => step.status === 'done')).toBe(true);
   });
 });
 

@@ -6,7 +6,8 @@ export type QuestStepId =
   | 'bell_quest_complete'
   | 'vault_hint_given'
   | 'vault_first_descent'
-  | 'chapter_one_complete';
+  | 'chapter_one_complete'
+  | 'caldus_warden_victory_reported';
 
 export interface QuestStep {
   id: QuestStepId | string;
@@ -63,9 +64,19 @@ const CHAPTER_ONE_STEPS: QuestStep[] = [
     hint: "Enter the Bell Warden's Pit when you are at least level 3, then face the Warden.",
     location: "The Bell Warden's Pit",
   },
+  {
+    id: 'caldus_warden_victory_reported',
+    label: 'Tell Caldus the Warden fell',
+    hint: "Return to the Shrine of the Forgotten and report the Bell Warden's fall — the chapter coda waits there.",
+    location: 'The Shrine of the Forgotten',
+  },
 ];
 
 function stepDone(id: QuestStepId | string, flags: Record<string, boolean>) {
+  // Coda stays open after the Warden falls until the shrine report lands.
+  if (id === 'caldus_warden_victory_reported') {
+    return Boolean(flags.caldus_warden_victory_reported);
+  }
   if (flags.chapter_one_complete) return true;
   if (id === 'bell_acquired') return Boolean(flags.bell_acquired || flags.bell_found);
   if (id === 'vault_hint_given') {
@@ -168,7 +179,12 @@ export function visibleQuestTimeline(
   const quests = flags;
   let active = { ...next };
   let teaser: string | null = null;
-  if (!quests.bell_quest_accepted) {
+  // Spoiler-safe opening copy only before Caldus accepts — never rewrite the coda.
+  if (
+    !quests.bell_quest_accepted
+    && !quests.chapter_one_complete
+    && next.id !== 'caldus_warden_victory_reported'
+  ) {
     const opening = openingBellCopy(objectiveSource);
     active = {
       ...next,

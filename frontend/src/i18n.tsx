@@ -118,6 +118,18 @@ const cs: Record<string, string> = {
     'Klepni na čip nebo napiš akci — čeština nebo angličtina. Pravidla rozhodnou výsledek.',
   'Use a chip below or describe your action in Czech or English.':
     'Použij čip níže nebo popiš akci česky nebo anglicky.',
+  'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.':
+    'Jako Bojovník páč zaseknuté panely a hrozby řeš ocelí — tady rozhoduje Síla a čepel.',
+  'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.':
+    'Jako Zloděj zkus plížení, pečlivé prohlídky a zlodějské nástroje — Obratnost otevře, co by Síla zlomila.',
+  'As a Cleric, Guidance and sacred insight steady hard checks — Wisdom and your faith shape this cellar.':
+    'Jako Kněz vedení a posvátný vhled stabilizují těžké kontroly — tady tvaruje sklep Moudrost a víra.',
+  'As a Wizard, Mage Hand and cantrips reach what hands cannot — Intelligence and prepared spells matter here.':
+    'Jako Čaroděj Magická ruka a cantripy dosáhnou, kam ruce nestačí — tady rozhoduje Inteligence a připravená kouzla.',
+  'Return to the Shrine of the Forgotten and report the Bell Warden\'s fall — the chapter coda waits there.':
+    'Vrať se do Svatyně Zapomenutých a ohlas pád Zvonového strážce — coda kapitoly tam čeká.',
+  'Return to the shrine to tell Caldus the Warden fell':
+    'Vrať se do svatyně a řekni Caldusovi, že Strážce padl',
   'LAST STORY BEAT': 'POSLEDNÍ PŘÍBĚH',
   'Quest log': 'Deník úkolů',
   'All beats': 'Vše',

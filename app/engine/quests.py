@@ -83,6 +83,12 @@ CHAPTER_ONE_STEPS: tuple[QuestStepPublic, ...] = (
         "Enter the Bell Warden's Pit when you are at least level 3, then face the Warden.",
         "The Bell Warden's Pit",
     ),
+    QuestStepPublic(
+        "caldus_warden_victory_reported",
+        "Tell Caldus the Warden fell",
+        "Return to the Shrine of the Forgotten and report the Bell Warden's fall — the chapter coda waits there.",
+        "The Shrine of the Forgotten",
+    ),
 )
 
 _CELLAR = "The Whispering Cellar"

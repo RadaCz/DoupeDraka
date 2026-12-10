@@ -659,8 +659,10 @@ export function scorePlayChip(
     && !flags.caldus_warden_victory_reported
     && (
       key === 'shrine.report_warden_victory'
+      || key === 'coda.return_report_caldus'
       || key === 'caldus-warden-report'
       || /talk to caldus about the bell warden|tell caldus.*(warden|fell)/i.test(action)
+      || (/travel to the shrine of the forgotten/i.test(action) && /tell caldus|warden fell/i.test(chip.label || ''))
     )
   ) {
     return 970;
@@ -769,6 +771,35 @@ export function primaryPlayChipKey(
   return chips.find(c => c.key === 'explore' || c.key === 'explore.survey')?.key ?? chips[0].key;
 }
 
+/** Class-shaped first glance — what this hero's tools mean before the shrine quest opens. */
+function classOpeningAbilityHint(
+  character: Character,
+  t: (value: string) => string,
+): string | null {
+  const klass = String(character.character_class || '').toLowerCase();
+  if (klass === 'fighter') {
+    return t(
+      'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.',
+    );
+  }
+  if (klass === 'rogue') {
+    return t(
+      'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.',
+    );
+  }
+  if (klass === 'cleric') {
+    return t(
+      'As a Cleric, Guidance and sacred insight steady hard checks — Wisdom and your faith shape this cellar.',
+    );
+  }
+  if (klass === 'wizard') {
+    return t(
+      'As a Wizard, Mage Hand and cantrips reach what hands cannot — Intelligence and prepared spells matter here.',
+    );
+  }
+  return null;
+}
+
 /** One short line before the first resolved turn — world-stage hint, not a coaching placeholder. */
 export function firstSessionPlayHint(
   character: Character,
@@ -776,13 +807,16 @@ export function firstSessionPlayHint(
 ): string | null {
   if (character.in_combat || character.hp <= 0) return null;
   const quests = character.quest_flags ?? {};
+  const classHint = classOpeningAbilityHint(character, t);
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
-    return t(
+    const base = t(
       'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.',
     );
+    return classHint ? `${classHint} ${base}` : base;
   }
   if (character.location === 'The Whispering Cellar') {
-    return t('Tap a chip or type your action — Czech or English. The rules decide what happens.');
+    const base = t('Tap a chip or type your action — Czech or English. The rules decide what happens.');
+    return classHint ? `${classHint} ${base}` : base;
   }
   return t('Use a chip below or describe your action in Czech or English.');
 }
