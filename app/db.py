@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from .time_utils import utc_now, utc_now_plus
 from pathlib import Path
-from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, Text, text
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Integer, String, Text, text
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy.pool import NullPool
@@ -63,8 +63,10 @@ class EnergyTransaction(Base):
     reason: Mapped[str] = mapped_column(String(32))
     detail: Mapped[str] = mapped_column(String(128), default="")
     balance_after: Mapped[int] = mapped_column(Integer)
-    ledger_ref: Mapped[str | None] = mapped_column(String(96), nullable=True, unique=True)
+    ledger_ref: Mapped[str | None] = mapped_column(String(96), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False, index=True)
+    __table_args__ = (Index("ix_energy_transactions_ledger_ref", "ledger_ref", unique=True),)
+
 class ApiKey(Base):
     __tablename__ = "api_keys"
     token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
