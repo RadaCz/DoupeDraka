@@ -122,6 +122,34 @@ def test_resolve_action_wrong_bg_no_side_effects():
     assert hero.gold == before[1]
 
 
+def test_soldier_bandit_layout_lowers_stealth_dc_and_reloads(monkeypatch):
+    """Military bearing changes the later Stealth cost — not talk-only."""
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.skill_challenges import STEALTH_DC
+
+    game, hero = _hero("soldier", BANDIT_CAMP)
+    invoke, _ = game.resolve_action(hero, "invoke military rank", None)
+    assert invoke.state_changed
+    assert hero.quest_flags.get("soldier_bandit_layout")
+
+    payload = encode_character_state(asdict(hero))
+    restored = load_character_state(decode_character_state(payload))
+    assert restored.quest_flags.get("soldier_bandit_layout")
+
+    seen: list[int] = []
+
+    def fake(self, character, skill, dc):
+        seen.append(dc)
+        return RollResult("1d20", (12,), 2, 14), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", fake)
+    result, _ = game.resolve_action(restored, "sneak past the bandit sentries", None)
+    assert result.state_changed
+    assert seen == [STEALTH_DC - 2]
+    assert "soldier layout" in result.events[0].lower()
+    assert restored.quest_flags.get("bandit_shrine_evidence")
+
+
 def test_stealth_disadvantage_uses_lower_roll_for_success(monkeypatch):
     game = GameEngine(random.Random(31))
     hero = game.create_character(1, "S", "human", "rogue")

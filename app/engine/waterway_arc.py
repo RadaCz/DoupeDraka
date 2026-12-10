@@ -41,6 +41,35 @@ CORRIDOR_STALKER_HAZARD = SaveEffectDefinition(
     outcome_fail_en="Icy spray and a thrashing shape clip you as you flinch back.",
 )
 
+
+def stalker_challenge_dc(flags: dict) -> int:
+    """Folk Hero Mara bond softens the waterway stalker check (DEX save or Perception)."""
+    dc = STALKER_SAVE_DC
+    if flags.get("folk_hero_mara_bond"):
+        dc = max(8, STALKER_SAVE_DC - 2)
+    return dc
+
+
+def _with_stalker_dc(definition: SaveEffectDefinition, dc: int) -> SaveEffectDefinition:
+    if dc == definition.dc:
+        return definition
+    return SaveEffectDefinition(
+        ability=definition.ability,
+        dc=dc,
+        damage_dice=definition.damage_dice,
+        damage_bonus=definition.damage_bonus,
+        on_fail=definition.on_fail,
+        on_success=definition.on_success,
+        source=definition.source,
+        source_id=definition.source_id,
+        context_en=definition.context_en,
+        outcome_success_en=definition.outcome_success_en,
+        outcome_fail_en=definition.outcome_fail_en,
+        on_fail_condition=definition.on_fail_condition,
+        save_tags=definition.save_tags,
+        damage_type=definition.damage_type,
+    )
+
 # --- River alternatives ---
 FLAG_RIVER_ACROBATICS_CROSSED = "river_acrobatics_crossed"
 FLAG_RIVER_ACROBATICS_SLIPPED = "river_acrobatics_slipped"
@@ -149,6 +178,13 @@ def try_corridor_stalker(
 
     from app.campaign_facts import record_fact_for_quest_flag
 
+    stalker_dc = stalker_challenge_dc(flags)
+    bond_note = (
+        " (Mara's bond — wet stones she showed you ease the dodge)"
+        if flags.get("folk_hero_mara_bond")
+        else ""
+    )
+
     wants_light = knows_light(character) and any(
         token in folded for token in ("light", "světlo", "svetlo", "cast light")
     )
@@ -159,10 +195,10 @@ def try_corridor_stalker(
             "Light: you touch a wet stone and bright light floods the flooded corridor. "
             "Your next Perception check has advantage."
         ]
-        roll, success, detail = engine.skill_check(character, "Perception", STALKER_SAVE_DC)
+        roll, success, detail = engine.skill_check(character, "Perception", stalker_dc)
         skill_facts = {
             "skill": "Perception",
-            "dc": STALKER_SAVE_DC,
+            "dc": stalker_dc,
             "total": roll.total,
             "success": success,
             "challenge_id": "corridor_stalker_light",
@@ -175,7 +211,7 @@ def try_corridor_stalker(
                 action,
                 [
                     *prelude,
-                    f"Perception check {roll.total} vs DC {STALKER_SAVE_DC} — success.{detail}",
+                    f"Perception check {roll.total} vs DC {stalker_dc} — success.{detail}{bond_note}",
                     "In the bright light, claw-wet prints race toward the Shrine of the Forgotten — "
                     "you can follow that disturbance to the shrine doors.",
                     "Mara will want to know you faced what follows the water.",
@@ -190,7 +226,7 @@ def try_corridor_stalker(
             action,
             [
                 *prelude,
-                f"Perception check {roll.total} vs DC {STALKER_SAVE_DC} — failure.{detail}",
+                f"Perception check {roll.total} vs DC {stalker_dc} — failure.{detail}{bond_note}",
                 "Even lit, the shape slips under black water before you pin its trail. "
                 "You are rattled — the next time a random threat springs in this corridor, "
                 "your first strike will be at disadvantage.",
@@ -200,11 +236,15 @@ def try_corridor_stalker(
             costs_adventure_mana=False,
         )
 
-    result, damage, events = resolve_save_effect(engine, character, CORRIDOR_STALKER_HAZARD)
+    hazard = _with_stalker_dc(CORRIDOR_STALKER_HAZARD, stalker_dc)
+    result, damage, events = resolve_save_effect(engine, character, hazard)
+    if bond_note and events:
+        # Annotate the save summary line so the bond is visible in Action Outcome.
+        events[0] = f"{events[0]}{bond_note}"
     save_facts = {
         "save": result.to_facts(),
         "damage": damage,
-        "hazard_id": CORRIDOR_STALKER_HAZARD.source_id,
+        "hazard_id": hazard.source_id,
     }
 
     if result.success:

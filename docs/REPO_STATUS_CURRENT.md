@@ -5,10 +5,10 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | RC handoff + class-shaped camp/crypt slices (`90ebebc`). Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | Background deed→DC edges (folk_hero stalker / soldier Stealth). Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` Ch1 coding tip merge. No further agent merge. |
-| **Last verified green** | `5c4b0bc` — CI #642. Tips `d75a622` / `f6bd918` / `90ebebc` pending exact-SHA CI. |
+| **Last verified green** | `6721b43` — CI #648. Later tips pending exact-SHA CI (do not idle). |
 | **Alembic** | `v006` |
 | **Billing 37.4** | Deferred. Lite free. Normal paid narration unchanged. |
 | **Railway SHA** | **Not verified.** Exact owner ask in `CLOSED_ALPHA_PLAYTEST_NOTES.md`. |

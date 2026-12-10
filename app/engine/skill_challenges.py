@@ -247,20 +247,25 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             )
         flags[FLAG_STEALTH_DONE] = True
         mod_note = ""
+        stealth_dc = STEALTH_DC
+        # Soldier military-rank layout: knowing the tent lanes softens the sneak DC.
+        if flags.get("soldier_bandit_layout"):
+            stealth_dc = max(8, STEALTH_DC - 2)
+            mod_note = " (soldier layout — easier routes between tents)"
         if flags.get(FLAG_ALERTED):
-            mod_note = " The camp is on alert — disadvantage on Stealth."
-        check, _, lucky = engine.skill_check(character, "Stealth", STEALTH_DC)
+            mod_note += " The camp is on alert — disadvantage on Stealth."
+        check, _, lucky = engine.skill_check(character, "Stealth", stealth_dc)
         if flags.get(FLAG_ALERTED):
             # Roll twice and keep lower (disadvantage); outcome follows the kept roll.
-            check2, _, lucky2 = engine.skill_check(character, "Stealth", STEALTH_DC)
+            check2, _, lucky2 = engine.skill_check(character, "Stealth", stealth_dc)
             if check2.total < check.total:
                 check, lucky = check2, lucky2
             mod_note += " (disadvantage applied)"
-        success = check.total >= STEALTH_DC
+        success = check.total >= stealth_dc
         skill_facts = {
             "challenge_id": CHALLENGE_STEALTH,
             "skill": "Stealth",
-            "dc": STEALTH_DC,
+            "dc": stealth_dc,
             "total": check.total,
             "success": success,
         }
@@ -274,7 +279,7 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
             return TurnResult(
                 action,
                 [
-                    f"Stealth check: {check.total} vs DC {STEALTH_DC} — success.{lucky}{mod_note}",
+                    f"Stealth check: {check.total} vs DC {stealth_dc} — success.{lucky}{mod_note}",
                     "You slip between tents and photograph the stolen goods stash in your mind.",
                     *reward_lines,
                 ],
@@ -294,7 +299,7 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
         return TurnResult(
             action,
             [
-                f"Stealth check: {check.total} vs DC {STEALTH_DC} — failure.{lucky}{mod_note}",
+                f"Stealth check: {check.total} vs DC {stealth_dc} — failure.{lucky}{mod_note}",
                 next_hint,
             ],
             True,

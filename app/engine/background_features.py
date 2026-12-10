@@ -194,8 +194,10 @@ def _resolve_feature(spec: BackgroundFeatureSpec, character, action: str) -> Tur
             action,
             [
                 "Mara claps you on the shoulder — common folk remember you. "
-                "She warns that something hunts the flooded corridor toward the shrine light.",
-                "New discovery: Rustic hospitality — Mara trusts you with the waterway's danger.",
+                "She warns that something hunts the flooded corridor toward the shrine light, "
+                "and she shows you which wet stones give a half-second to dodge.",
+                "New discovery: Rustic hospitality — Mara's bond eases the waterway stalker's lash "
+                "(Dexterity / Perception DC −2 when you face it).",
             ],
             True,
             save_facts=facts,
@@ -226,8 +228,10 @@ def _resolve_feature(spec: BackgroundFeatureSpec, character, action: str) -> Tur
             action,
             [
                 "You straighten your insignia; a nervous lookout salutes. "
-                "They mutter that stolen shrine goods are logged in the captain's tent before sale at the Goblin Market.",
-                "New discovery: Military bearing — the bandits' ledger sits with their captain.",
+                "They mutter that stolen shrine goods are logged in the captain's tent before sale at the Goblin Market, "
+                "and they point out the dead angles between sentry lanes.",
+                "New discovery: Military bearing — camp layout softens sneaking past sentries "
+                "(Stealth DC −2 while that layout holds).",
             ],
             True,
             save_facts=facts,
