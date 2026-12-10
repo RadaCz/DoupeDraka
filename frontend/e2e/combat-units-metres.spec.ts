@@ -66,7 +66,7 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+  await page.locator('[data-action="continue-adventure"], [data-action="return-to-fight"]').first().click();
   await waitForGameScreenIdle(page);
   await syncPlayScreen(page);
 

@@ -5,7 +5,11 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
-import { dismissTurnMomentIfPresent, submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  clickOverviewResume,
+  dismissTurnMomentIfPresent,
+  submitAdventureAction,
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   completeWizardCleric,
@@ -97,9 +101,7 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
   expect(cast.prepared_spells ?? []).toContain('Cure Wounds');
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await syncPlayScreen(page);
   const kept = await fetchCharacterState(request, await apiTelegramToken(request, initData), characterId!);
   expect(kept.name).toBe(CLERIC_NAME);

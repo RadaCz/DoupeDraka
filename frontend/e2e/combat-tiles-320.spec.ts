@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startCellarCombat, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
+import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
 import { csMetres } from './combat-metres-locale.ts';
 import {
   apiTelegramToken,
@@ -83,7 +84,8 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+  // API-started combat → Overview offers Return to the fight, not Continue adventure.
+  await clickOverviewResume(page);
   await waitForGameScreenIdle(page);
   await syncPlayScreen(page);
 

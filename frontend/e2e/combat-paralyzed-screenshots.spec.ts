@@ -119,7 +119,7 @@ for (const width of WIDTHS) {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-    await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+    await page.locator('[data-action="continue-adventure"], [data-action="return-to-fight"]').first().click();
     await waitForGameScreenIdle(page);
     await syncPlayScreen(page);
 

@@ -2025,9 +2025,26 @@ export async function defeatBellWardenViaUiOnly(
   return activeToken;
 }
 
-/** After Mini App reload: Overview → Continue adventure (or Adventure nav). */
+/**
+ * Overview primary resume CTA.
+ * Mid-fight reload swaps Continue adventure → Return to the fight (same onClick).
+ */
+export const OVERVIEW_RESUME_ACTION =
+  '[data-action="continue-adventure"], [data-action="return-to-fight"], [data-action="continue-to-revive"]';
+
+export const OVERVIEW_RESUME_NAME =
+  /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Return to the fight|Vrátit se do boje|Continue to revive|Přejít k obnovení/i;
+
+/** Click Overview resume whether the hero is exploring, mid-fight, or awaiting revive. */
+export async function clickOverviewResume(page: Page, timeout = 20_000) {
+  const resume = page.locator(OVERVIEW_RESUME_ACTION).first();
+  await expect(resume).toBeVisible({ timeout });
+  await resume.click();
+}
+
+/** After Mini App reload: Overview → Continue / Return to the fight (or Adventure nav). */
 export async function resumeAdventureAfterReload(page: Page) {
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  const continueBtn = page.getByRole('button', { name: OVERVIEW_RESUME_NAME });
   if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
     await continueBtn.click();
   } else {
