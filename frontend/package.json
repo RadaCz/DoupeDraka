@@ -9,6 +9,7 @@
     "test": "vitest",
     "test:run": "vitest run",
     "test:e2e": "node e2e/run-tests.mjs",
+    "test:e2e:validate": "node e2e/validate-e2e-harness.mjs",
     "test:e2e:critical": "node e2e/run-tests.mjs --suite=critical",
     "test:e2e:regression": "node e2e/run-tests.mjs --suite=regression",
     "test:e2e:responsive": "node e2e/run-tests.mjs --suite=responsive",

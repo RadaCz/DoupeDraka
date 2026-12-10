@@ -232,6 +232,8 @@ jobs:
         run: |
           echo "Playwright cache hit: ${{ steps.playwright-cache.outputs.cache-hit }}"
           echo "E2E suite: ${{ matrix.suite }}"
+      - name: Validate E2E harness contract
+        run: cd frontend && node e2e/validate-e2e-harness.mjs
       - name: Playwright E2E suite
         env:
           E2E_PYTHON: python

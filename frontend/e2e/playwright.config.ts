@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS } from './e2e-harness-config.mjs';
 
 const frontendRoot = fileURLToPath(new URL('..', import.meta.url));
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
@@ -20,24 +21,8 @@ const apiCommand = process.platform === 'win32'
   ? `"${e2ePython}" -m uvicorn app.api:app --host 127.0.0.1 --port 8001`
   : `${e2ePython} -m uvicorn app.api:app --host 127.0.0.1 --port 8001`;
 
-/** Specs with their own runner phase — must not also execute under e2e-smoke. */
-const DEDICATED_SMOKE_IGNORE = [
-  '**/first-session.spec.ts',
-  '**/chapter-one-quest.spec.ts',
-  '**/chapter-one-complete-ui.spec.ts',
-  '**/bell-warden-ui.spec.ts',
-  '**/fallen.spec.ts',
-  '**/combat-reactions.spec.ts',
-  '**/ghoul-paralysis-combat.spec.ts',
-  '**/saving-throw-combat.spec.ts',
-  '**/spell-save-combat.spec.ts',
-  '**/combat-units-metres-screenshots.spec.ts',
-  '**/combat-tiles-320-screenshots.spec.ts',
-  '**/play-fantasy-visual-slice.spec.ts',
-  '**/fantasy-hub-feel.spec.ts',
-  '**/open-intent-cellar-ui-playpass.spec.ts',
-  '**/visual-baseline.spec.ts',
-];
+/** Specs with their own runner phase — must not also execute under e2e-smoke (see e2e-harness-config.mjs). */
+const DEDICATED_SMOKE_IGNORE = PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS;
 
 export default defineConfig({
   testDir: '.',
@@ -103,7 +88,8 @@ export default defineConfig({
         {
           name: 'e2e-smoke',
           testIgnore: DEDICATED_SMOKE_IGNORE,
-          timeout: 120_000,
+          // Long chapter / playpass specs set test.setTimeout above the legacy 120s default.
+          timeout: 720_000,
         },
       ],
   use: {
