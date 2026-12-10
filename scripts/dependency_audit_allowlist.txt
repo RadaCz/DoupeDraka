@@ -1,0 +1,13 @@
+# Vulnerability ids (PYSEC-*, GHSA-*, CVE-*) or package:<distribution> exceptions.
+# A finding is ignored when its id, an alias, or its package name is listed.
+# Empty allowlist means every pip-audit finding fails the backend job.
+#
+# pypdf is the offline SRD PDF reader (scripts/extract_srd51_*.py only).
+# The pin stays pypdf>=5.1,<6 because those extractors depend on 5.x text
+# splits. Advisories are fixed in pypdf>=6.21.4, which is outside that pin.
+# The game server does not import pypdf.
+package:pypdf
+
+# PYSEC-2026-1845 (pytest tmpdir) is fixed in pytest 9.0.3.
+# pytest-asyncio 0.26 still requires pytest<9, so the runner stays on 8.x.
+PYSEC-2026-1845
