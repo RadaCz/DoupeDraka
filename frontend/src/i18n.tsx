@@ -1115,6 +1115,16 @@ const cs: Record<string, string> = {
   'Refuse the wounded bandit': 'Odmítnout zraněného banditu',
   'Return to the Goblin Market with the ledger': 'Vrátit se s dokladem na Gobliní trh',
   'Return the shrine bell': 'Vraťit chrámový zvon',
+  'Return the shrine bell to Caldus': 'Vrátit chrámový zvon Caldusovi',
+  'The shrine bell is in your pack — return it to Caldus at the Shrine of the Forgotten.':
+    'Chrámový zvon máš v batohu — vrať ho Caldusovi do Svatyně zapomenutých.',
+  'You recovered the shrine bell. Return it to Caldus at the Shrine of the Forgotten before the Vault grows louder.':
+    'Získal jsi chrámový zvon. Vrať ho Caldusovi do Svatyně zapomenutých, než Komnata ozvěn zesílí.',
+  'You secured the shrine bell from Nib at the Goblin Market. Return it to Caldus at the Shrine of the Forgotten.':
+    'Získal jsi chrámový zvon od Niba na Gobliním trhu. Vrať ho Caldusovi do Svatyně zapomenutých.',
+  'The shrine bell is home with Caldus — the Vault of Echoes is the path that remains.':
+    'Chrámový zvon je doma u Calduse — zbývá cesta do Komnaty ozvěn.',
+  'The shrine bell': 'Chrámový zvon',
   'At the Shrine of the Forgotten, talk to Caldus about the bell.':
     'Ve Svatyni zapomenutých promluv s Caldusem o zvonu.',
   'Travel to the Goblin Market and ask Nib about the shrine bell.':

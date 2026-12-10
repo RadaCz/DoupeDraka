@@ -78,6 +78,18 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "market.return_bell_to_caldus",
+        (
+            re.compile(r"Return the shrine bell to Caldus", re.I),
+            re.compile(
+                r"(?:return|take|bring|vrat|vr[aá]t|odnes|dones).{0,40}"
+                r"(?:(?:shrine )?bell|zvon).{0,40}"
+                r"(?:caldus|shrine|svatyn)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "shrine.return_bell",
         (
             # Chip-exact + natural EN/CS: give/hand/Vrátím/Předám + bell/zvon/brass.

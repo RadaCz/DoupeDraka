@@ -149,6 +149,17 @@ describe('inventoryAdventureCallout', () => {
     expect(text).toMatch(/Caldus/i);
   });
 
+  it('points shrine bell in pack at Caldus return', () => {
+    const text = inventoryAdventureCallout(
+      hero({
+        inventory: ['Shrine bell'],
+        quest_flags: { bell_quest_accepted: true, bell_acquired: true },
+      }),
+      'Shrine bell',
+    );
+    expect(text).toMatch(/Return it to Caldus|Vrát/i);
+  });
+
   it('removes echo shard callout after weakness revealed', () => {
     expect(
       inventoryAdventureCallout(
@@ -156,5 +167,29 @@ describe('inventoryAdventureCallout', () => {
         'Echo shard',
       ),
     ).toBeNull();
+  });
+});
+
+describe('optionalLeads shrine bell return', () => {
+  it('surfaces actionable return lead when the bell is in pack', () => {
+    const leads = optionalLeads(
+      hero({
+        inventory: ['Shrine bell'],
+        quest_flags: { bell_quest_accepted: true, bell_acquired: true },
+      }),
+    );
+    expect(
+      leads.some(l => l.id === 'lead.shrine_bell_return' && l.status === 'actionable'),
+    ).toBe(true);
+  });
+
+  it('marks shrine bell lead complete after return', () => {
+    const leads = optionalLeads(
+      hero({
+        quest_flags: { bell_quest_complete: true },
+      }),
+    );
+    const lead = leads.find(l => l.id === 'lead.shrine_bell_return');
+    expect(lead?.status).toBe('complete');
   });
 });

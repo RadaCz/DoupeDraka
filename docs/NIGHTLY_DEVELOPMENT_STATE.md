@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Shrine ledger scene fact matches present chip; Map/Quest They-remember + Caldus/Nib Talk prior. Sanctuary unstaged. |
+| **Branch tip** | Ask Nib → shrine bell opens living return path (Market chip + fact + inventory/Quests lead). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Ledger in pack at shrine after bell → description_facts name Caldus show-ledger. Prior: Map/Quest echo; Caldus green-hand Talk. WebView not claimed. |
-| **Next product work** | Remaining thin inspect/NPC gaps or further mobile continue polish; tip CI repair if red. |
+| **Local CPE evidence** | Ask Nib grants bell → `market.return_bell_to_caldus` + pack fact; inventory/Quests callout; travel→return clears. WebView not claimed. |
+| **Next product work** | Next begin→end break that still splits pillars 1–6 (class/explore/NPC/combat/consequences/finish); tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

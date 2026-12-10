@@ -1205,6 +1205,31 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "quest_step", "quest_step": "ask_nib"},
                 )
             )
+        # Bell in hand — living return path must start here, not only after traveling to the shrine.
+        if (
+            (flags.get("bell_acquired") or flags.get("bell_found"))
+            and not flags.get("bell_quest_complete")
+            and not character.in_combat
+            and any(item.casefold() == "shrine bell" for item in (character.inventory or []))
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.return_bell_to_caldus",
+                    label="Return the shrine bell to Caldus",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_any": ["bell_acquired", "bell_found"],
+                        "quest_flags_absent": ["bell_quest_complete"],
+                        "inventory_any": ["Shrine bell"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The stolen shrine bell is yours — take it to Caldus at the Shrine of the Forgotten."
+                    ),
+                )
+            )
         if (
             flags.get("bandit_bounty_read")
             and not flags.get("bandit_bounty_pressed_on_nib")
@@ -3274,6 +3299,14 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Nib's stall may know where the stolen shrine brass went — "
                 "ask him about the shrine bell."
+            )
+        elif (
+            (flags.get("bell_acquired") or flags.get("bell_found"))
+            and not flags.get("bell_quest_complete")
+            and any(item.casefold() == "shrine bell" for item in (character.inventory or []))
+        ):
+            facts.append(
+                "The shrine bell is in your pack — return it to Caldus at the Shrine of the Forgotten."
             )
         if (
             flags.get("mc_respected_altar")
