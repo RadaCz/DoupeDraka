@@ -170,7 +170,7 @@
         "tests/test_open_intent_vault.py"
       ],
       "gaps": [
-        "No dedicated friend-journey Playwright spec on billing_tier=lite — machine proof is pytest-only until item 18 maps or adds e2e"
+        "No dedicated friend-journey Playwright spec on billing_tier=lite — pytest recall tightened in item 18; optional lite e2e later"
       ]
     },
     {

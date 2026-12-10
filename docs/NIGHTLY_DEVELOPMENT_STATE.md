@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `34aaac7` — master **17** friend beat registry; gate **16** land `b5368e4`. **CI `b5368e4`:** **#771** `completed`/`cancelled` ([48646816013](https://github.com/RadaCz/DoupeDraka/actions/runs/48646816013)) — **not green** (superseded). CI na `34aaac7` pending (ci-as-truth). Prior machine green `e110951` / **#750**. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | *(this commit)* — master **18** assertion–intent audit. Prior tip `1373e21` — CI **#777** success ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)) on `1373e216d5b817cc306e4bcb67c116ada6b88bac`. Prior machine green `e110951` / **#750**. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`86cef19`**; CI na tip **not verified** (owner override; `gh` auth nedostupné lokálně). Prior green: `f55ab09` / **#748**. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | Master **17** landing (this push). **Lead next:** **#6** item **18** or § **#1** SRD krok 1. **#3** **DONE**; **#4** **QUEUED**; **#5** **DONE**. |
+| **Next product work** | Master **18** landing (this push). **Lead next:** **#6** item **19** or § **#1** SRD krok 1. **#3** **DONE**; **#4** **QUEUED**; **#5** **DONE**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -216,7 +216,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **15** | **DONE** | Harness / journey closure | CI **#745** / `4dc6471`: regression + extended green on tip; nav matrix; Continue / Map / Quests nav integrity in ≥1 journey spec (`continue-map-quests` lineage). |
 | **16** | **DONE** | Quality layers gate (docs + spine CI) | Registry **DONE** [`quality-gate-16-spine.json`](quality-gate-16-spine.json); primary spine `e2e/chapter-one-spine-ui.spec.ts` on **`e2e (journey spine)`**; § Test & quality layers signed off; **17+** unblocked for execution (DoD stamp still required per item). |
 | **17** | **DONE** | Chapter One — friend player definition | [`friend-player-journey-beats.json`](friend-player-journey-beats.json) + § **Friend player definition**; pytest registry `tests/test_friend_player_journey_beats_registry.py`. |
-| **18** | QUEUED | Assertion–intent audit | Critical e2e/pytest mapped to item **17**; ≥1 tightened contract per gap — no weakened gates. |
+| **18** | **DONE** | Assertion–intent audit | [`friend-player-assertion-intent-audit.json`](friend-player-assertion-intent-audit.json) + § **Assertion–intent audit**; gate `friend-player-assertion-intent-audit`; tightened lite recall pytest + spine reload journal. |
 | **19** | QUEUED | Engine authority (Continue / Map / Quests) | Single engine-backed Continue/Map/Quests/Overview; duplicate frontend quest routing removed; pytest + one UI spec. |
 | **20** | QUEUED | Scene-first UX build contract | Written ORIENT→STAKES→chips, quiet nav, Scene Context, resume criteria in STATE — feeds **21–24**. |
 | **21** | QUEUED | Reactive defeat + Caldus coda | Journal/report reflects prep choices; pytest + ≥1 UI journal spec — not generic-only defeat. |
@@ -287,7 +287,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | Quality layer | Gap / intent | **Machine** proof | **Human** proof | Sign-off |
 |---------------|--------------|-------------------|-----------------|----------|
 | Playable CI gate (spine) | Finishable Ch1 friend path unattended | **`chapter-one-spine-ui.spec.ts`** on every push (`journey-spine` job) | WebView full journey (#27–#30) | **DONE** — spine is the registered gate |
-| Assertion–intent | Outcomes not only flags/DOM | Spine + `chapter-one-complete-ui` / pytest aftermath contracts (deepen in **18**) | Playtest triage **28** | **PARTIAL** — spine covers spine; **18** continues audit |
+| Assertion–intent | Outcomes not only flags/DOM | Spine reload journal + tightened lite recall pytest; full beat map in item **18** audit | Playtest triage **28** | **PARTIAL** — deferred gaps **21** / **24** / lite e2e |
 | Reactive narration | Coda reflects choices | Spine Caldus captive echo; class finish specs | Unguided read of defeat/coda | **PARTIAL** — generic defeat moments still open (**21**) |
 | Scene-first UI fidelity | 320–430 vs GDD | `responsive` job + alpha stage specs | Screenshot + WebView (#23) | **PARTIAL** — item **23** |
 | Content vs GDD delivery | Ch1 complete stage breadth | Critical + journey shards (not one spec for all 9 locations) | Owner **30** | **PARTIAL** — by design; spine ≠ full breadth |
@@ -300,7 +300,24 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 
 *Historical note (Dec 2025): Bell Warden in-fight prep vs generic defeat — tracked under items **21–22**, not reopened for gate **16**.*
 
-**Companion specs (not the item-16 primary gate):** `chapter-one-complete-ui.spec.ts` (critical journeys), `chapter-one-alternate-path.spec.ts`, class finish specs, alpha stage UI — still run in CI; item **17** maps beats below; item **18** tightens assertions.
+**Companion specs (not the item-16 primary gate):** `chapter-one-complete-ui.spec.ts` (critical journeys), `chapter-one-alternate-path.spec.ts`, class finish specs, alpha stage UI — still run in CI; item **17** maps beats below; item **18** audit + tightened assertions (**DONE**).
+
+### Assertion–intent audit (master **18** / CPE **A** / fronta **#6**) — **DONE 2025-12-10**
+
+**Registry:** [`friend-player-assertion-intent-audit.json`](friend-player-assertion-intent-audit.json) (one row per item-**17** beat id → `machine_proofs`). **Machine check:** `tests/test_friend_player_assertion_intent_audit.py` + `python tools/agent_gates.py friend-player-assertion-intent-audit`.
+
+| Beat id (item 17) | ≥1 machine proof | Tightened this slice |
+|-------------------|------------------|----------------------|
+| `create_and_onboard` | `chapter-one-complete-ui`, `chapter-one-spine-ui` | — |
+| `primary_friend_spine` | spine + complete-ui | spine reload: journal keeps Caldus captive coda |
+| `alternate_friend_spine` | alternate-path + phase3a-bandit-open-intent | — |
+| `bandit_moral_fork` | bandit-moral playpass + world continuity + nib economy moral pytest | — |
+| `captive_mercy_abandon` | vault-captive playpass + spine + open-intent vault pytest | — |
+| `bell_warden_to_caldus` | spine + three class `*-finish` specs | reactive defeat copy → **21** |
+| `reload_persistence` | spine + webview-resume + bandit playpass | spine reload journal assertion |
+| `scene_first_play` | webview-resume, fantasy-hub-feel, play-fantasy, play-layout + brittle gate | plates → **24** |
+| `lite_free_tier` | lite offline pytest + **tightened** structured recall + open-intent vault | `bargain:nib:ledger_potion_discount` must appear at Nib |
+| `four_class_finishes` | three `*-finish` + rogue via complete/alternate/spine | rogue `*-finish` gap documented |
 
 ### Friend player definition (master **17** / CPE **A** / fronta **#6**) — **DONE 2025-12-10**
 
@@ -315,7 +332,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | Bell Warden → Caldus | Boss on Play; report + class finishes | spine + `fighter-dueling-finish`, `cleric-channel-finish`, `wizard-cantrip-finish` | **Gap:** reactive defeat copy (**21**) |
 | Reload persistence | Resume keeps journal/flags; scene-first resume | spine, `telegram-webview-resume.spec.ts`, bandit playpass | — |
 | Scene-first Play | ORIENT/situation/chips at 320–430; layers close on transition | `telegram-webview-resume`, `fantasy-hub-feel`, `play-fantasy-visual-slice`, `play-layout` | **Gap:** full location plates (**24**) |
-| Lite tier | Free/offline lite; same structured resolver where wired | *(no friend-journey e2e yet)* | `test_lite_narration_stays_offline`, `test_lite_and_normal_same_structured_recall`, open-intent vault — **Gap:** lite playpass e2e (**18**) |
+| Lite tier | Free/offline lite; same structured resolver where wired | *(no friend-journey lite e2e yet)* | `test_lite_narration_stays_offline`, **tightened** `test_lite_and_normal_same_structured_recall`, open-intent vault — optional lite e2e later |
 | Four classes | Each MVP class can finish spine | class `*-finish.spec.ts` (+ rogue via primary/alternate) | Rogue: no dedicated `*-finish` spec (documented in registry) |
 
 Playwright **≠** Telegram WebView (layer **B** items **27–30**).
@@ -336,7 +353,14 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 
 **CI (`b5368e4`, gate 16 land):** run **#771** / `b5368e4` — `status=completed`, `conclusion=cancelled` ([48646816013](https://github.com/RadaCz/DoupeDraka/actions/runs/48646816013)) — superseded before matrix finished; **not ci-as-truth green on that SHA**. Follow-on docs `fa260bd` → **#772** success ([48646940289](https://github.com/RadaCz/DoupeDraka/actions/runs/48646940289)).  
 **Item 17:** registry + STATE table + design cross-refs; `pytest tests/test_friend_player_journey_beats_registry.py` — **4 passed** exit **0**.  
-**Next:** CPE **A** item **18** (assertion–intent audit); parallel § **#1** SRD krok 1 when scheduled.
+**Next:** CPE **A** item **19** (engine authority Continue/Map/Quests); parallel § **#1** SRD krok 1 when scheduled.
+
+### Session handoff (2025-12-10, master **18** DONE)
+
+**CI (`1373e21`):** run **#777** / `1373e216d5b817cc306e4bcb67c116ada6b88bac` — `status=completed`, `conclusion=success` ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)).  
+**Item 18:** `friend-player-assertion-intent-audit.json` + gate; tightened `test_lite_and_normal_same_structured_recall` + spine reload journal assertion.  
+**Local:** `pytest tests/test_friend_player_assertion_intent_audit.py tests/test_campaign_facts.py::test_lite_and_normal_same_structured_recall -q` — exit **0** (full matrix pending push CI).  
+**Next:** item **19**.
 
 ### Session handoff (2025-12-10, fronta **#1** SRD P1 kotvy)
 
