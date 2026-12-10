@@ -99,9 +99,20 @@ describe('CharacterScreen V2', () => {
     expect(screen.getByTestId('character-combat-interrupt')).toHaveAttribute('data-in-combat', 'true');
     expect(screen.getByTestId('character-combat-interrupt')).toHaveTextContent(/Goblin scout/i);
     expect(screen.getByTestId('character-combat-interrupt')).toHaveTextContent(/7\/7/);
+    expect(screen.getByTestId('character-return-to-fight')).toHaveTextContent(/Return to the fight|Vrátit se do boje/i);
     expect(screen.getByTestId('character-still-open-objective')).toHaveTextContent(
       /Return the bell to Caldus/i,
     );
+    const identity = screen.getByTestId('character-combat-interrupt').parentElement;
+    expect(identity).toBeTruthy();
+    const interruptIdx = Array.from(identity!.children).indexOf(
+      screen.getByTestId('character-combat-interrupt'),
+    );
+    const stillOpenIdx = Array.from(identity!.children).indexOf(
+      screen.getByTestId('character-still-open-objective'),
+    );
+    expect(interruptIdx).toBeGreaterThanOrEqual(0);
+    expect(stillOpenIdx).toBeGreaterThan(interruptIdx);
     fireEvent.click(screen.getByTestId('character-return-to-fight'));
     expect(onContinue).toHaveBeenCalledTimes(1);
   });

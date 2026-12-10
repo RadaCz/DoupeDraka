@@ -549,6 +549,21 @@
   background: color-mix(in srgb, #c45c5c 12%, transparent);
 }
 
+.char-v2-combat-interrupt-lead {
+  margin-top: 8px;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 430px) {
+  .char-v2-combat-interrupt-lead {
+    margin-top: 6px;
+  }
+
+  .char-v2-return-fight {
+    min-height: 44px;
+  }
+}
+
 .char-v2-combat-interrupt .char-v2-condition {
   margin: 0 0 4px;
 }
@@ -573,6 +588,16 @@
   background: color-mix(in srgb, #c45c5c 10%, transparent);
   font-size: 0.82rem;
   line-height: 1.35;
+}
+
+.inventory-combat-callout > p {
+  margin: 0;
+}
+
+.inventory-return-fight {
+  width: 100%;
+  margin-top: 8px;
+  min-height: 44px;
 }
 
 .character-fantasy-screen .char-v2-vital small {

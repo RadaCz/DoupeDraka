@@ -73,4 +73,29 @@ describe('JournalScreen interrupt resume', () => {
     fireEvent.click(screen.getByTestId('journal-continue-adventure'));
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
+
+  it('orients mid-fight interrupt with Return to the fight', () => {
+    const onContinue = vi.fn();
+    const fighting = characterStub({
+      location: 'The Whispering Cellar',
+      in_combat: true,
+      combat_turn: 'player',
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+      quest_flags: { bell_quest_accepted: true },
+    });
+    render(
+      <LocaleProvider>
+        <JournalScreen
+          events={[]}
+          character={fighting}
+          onContinueAdventure={onContinue}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('journal-combat-interrupt')).toHaveAttribute('data-in-combat', 'true');
+    expect(screen.getByTestId('journal-combat-interrupt')).toHaveTextContent(/Goblin scout/i);
+    expect(screen.getByTestId('journal-continue-adventure')).toHaveAttribute('data-action', 'return-to-fight');
+    fireEvent.click(screen.getByTestId('journal-continue-adventure'));
+    expect(onContinue).toHaveBeenCalledTimes(1);
+  });
 });

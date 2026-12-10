@@ -168,6 +168,41 @@ export function CharacterScreen({
             </p>
           </div>
         </div>
+        {fight ? (
+          <div
+            className="char-v2-combat-interrupt char-v2-combat-interrupt-lead"
+            data-testid="character-combat-interrupt"
+            data-in-combat="true"
+            role="status"
+          >
+            <p className="char-v2-condition char-v2-combat">{t('Combat in progress')}</p>
+            <p className="char-v2-combat-enemy">
+              {fight.enemyName
+                ? (
+                  <>
+                    <strong>{t(fight.enemyName)}</strong>
+                    {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
+                  </>
+                )
+                : t('A fight is still open — return to Play to finish it.')}
+            </p>
+            <p className="char-v2-combat-turn">
+              {fight.playerTurn
+                ? t('Your turn — drink a potion here or return to Play for attacks.')
+                : t('Enemy turn — return to Play to see the next beat.')}
+            </p>
+            {onContinueAdventure ? (
+              <button
+                type="button"
+                className="primary char-v2-return-fight"
+                data-testid="character-return-to-fight"
+                onClick={onContinueAdventure}
+              >
+                {t('Return to the fight')} <span aria-hidden="true">→</span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {stillOpenObjective ? (
           <div
             className="char-v2-still-open"
@@ -230,41 +265,6 @@ export function CharacterScreen({
         {character.invisible && (
           <p className="char-v2-condition" role="status">{t('Condition')}: {t('Invisible')}</p>
         )}
-        {fight ? (
-          <div
-            className="char-v2-combat-interrupt"
-            data-testid="character-combat-interrupt"
-            data-in-combat="true"
-            role="status"
-          >
-            <p className="char-v2-condition char-v2-combat">{t('Combat in progress')}</p>
-            <p className="char-v2-combat-enemy">
-              {fight.enemyName
-                ? (
-                  <>
-                    <strong>{t(fight.enemyName)}</strong>
-                    {fight.enemyHpLine ? ` · HP ${fight.enemyHpLine}` : ''}
-                  </>
-                )
-                : t('A fight is still open — return to Play to finish it.')}
-            </p>
-            <p className="char-v2-combat-turn">
-              {fight.playerTurn
-                ? t('Your turn — drink a potion here or return to Play for attacks.')
-                : t('Enemy turn — return to Play to see the next beat.')}
-            </p>
-            {onContinueAdventure ? (
-              <button
-                type="button"
-                className="primary char-v2-return-fight"
-                data-testid="character-return-to-fight"
-                onClick={onContinueAdventure}
-              >
-                {t('Return to the fight')} <span aria-hidden="true">→</span>
-              </button>
-            ) : null}
-          </div>
-        ) : null}
       </header>
 
       {error && (
@@ -344,6 +344,7 @@ export function CharacterScreen({
           character={character}
           busy={busy}
           onInventoryAction={onInventoryAction}
+          onContinueAdventure={onContinueAdventure}
         />
       </section>
 

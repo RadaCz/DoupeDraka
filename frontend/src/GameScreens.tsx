@@ -495,6 +495,11 @@ export function JournalScreen({
                   )
                   : t('A fight is still open — return to Play to finish it.')}
               </p>
+              <p className="journal-resume-combat-turn">
+                {fight.playerTurn
+                  ? t('Your turn — return to Play to choose an action.')
+                  : t('Enemy turn — return to Play to see the next beat.')}
+              </p>
             </div>
           ) : null}
           {questTimeline?.active ? (
@@ -528,6 +533,7 @@ export function JournalScreen({
               type="button"
               className="primary journal-resume-continue"
               data-testid="journal-continue-adventure"
+              data-action={fight ? 'return-to-fight' : 'continue-adventure'}
               onClick={onContinueAdventure}
             >
               {fight ? t('Return to the fight') : t('Continue adventure')}{' '}

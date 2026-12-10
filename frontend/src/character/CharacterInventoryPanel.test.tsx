@@ -212,6 +212,7 @@ describe('CharacterInventoryPanel', () => {
   });
 
   it('orients inventory mid-fight with enemy and potion guidance', () => {
+    const onContinue = vi.fn();
     wrap(
       <CharacterInventoryPanel
         character={{
@@ -221,11 +222,15 @@ describe('CharacterInventoryPanel', () => {
           combat_turn: 'player',
           combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
         }}
+        onContinueAdventure={onContinue}
       />,
     );
     const callout = screen.getByTestId('inventory-combat-interrupt');
     expect(callout).toHaveAttribute('data-in-combat', 'true');
     expect(callout).toHaveTextContent(/Goblin scout/i);
     expect(callout).toHaveTextContent(/potion|lektvar|Play|Hře/i);
+    expect(screen.getByTestId('inventory-return-to-fight')).toHaveAttribute('data-action', 'return-to-fight');
+    fireEvent.click(screen.getByTestId('inventory-return-to-fight'));
+    expect(onContinue).toHaveBeenCalledTimes(1);
   });
 });

@@ -1519,6 +1519,8 @@ const cs: Record<string, string> = {
     'Můžeš odpočívat, léčit se a do boje se vrátit, až budeš připraven.',
   'Combat in progress': 'Probíhá boj',
   'Return to the fight': 'Vrátit se do boje',
+  'Your turn — return to Play to choose an action.':
+    'Tvůj tah — vrať se do Hry a zvol akci.',
   'A fight is still open — return to Play to finish it.':
     'Boj stále běží — vrať se do Hry a dokonči ho.',
   'Your turn — choose an action in Play.': 'Tvůj tah — zvol akci v Hře.',

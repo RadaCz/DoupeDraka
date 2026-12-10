@@ -68,9 +68,15 @@
 }
 
 .journal-resume-combat p {
-  margin: 0;
+  margin: 0 0 4px;
   font-size: 0.86rem;
   line-height: 1.35;
+}
+
+.journal-resume-combat-turn {
+  margin-bottom: 0 !important;
+  color: var(--muted);
+  font-size: 0.8rem !important;
 }
 
 .journal-resume-echo,
@@ -101,6 +107,69 @@
 .journal-resume-continue {
   width: 100%;
   margin-top: 4px;
+}
+
+.quest-resume-card {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle, color-mix(in srgb, var(--gold, #c9a45c) 28%, transparent));
+  border-radius: 12px;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--surface-raised, #141a18) 92%, transparent) 0%,
+      color-mix(in srgb, var(--surface, #0c100e) 90%, transparent) 100%
+    );
+}
+
+.quest-resume-card > .eyebrow {
+  margin: 0 0 4px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.quest-resume-card h2 {
+  margin: 0 0 10px;
+  font: 700 clamp(1.05rem, 4vw, 1.25rem)/1.2 var(--font-journal, Georgia, serif);
+  color: var(--fantasy-gold-bright, var(--text, #f2efe6));
+}
+
+.quest-resume-combat {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #c45c5c 40%, transparent);
+  background: color-mix(in srgb, #c45c5c 10%, transparent);
+}
+
+.quest-resume-combat .eyebrow {
+  margin: 0 0 4px;
+}
+
+.quest-resume-combat p {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.quest-resume-combat-turn {
+  margin-bottom: 0 !important;
+  color: var(--muted);
+  font-size: 0.8rem !important;
+}
+
+.quest-resume-continue {
+  width: 100%;
+  margin-top: 4px;
+  min-height: 44px;
+}
+
+@media (max-width: 430px) {
+  .quest-resume-card {
+    padding: 12px 12px;
+  }
 }
 
 .journal-screen-v2 .journal-chronicle-page {

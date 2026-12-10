@@ -22,9 +22,15 @@ type Props = {
   character: Character;
   busy?: boolean;
   onInventoryAction?: (action: string) => void;
+  onContinueAdventure?: () => void;
 };
 
-export function CharacterInventoryPanel({ character, busy = false, onInventoryAction }: Props) {
+export function CharacterInventoryPanel({
+  character,
+  busy = false,
+  onInventoryAction,
+  onContinueAdventure,
+}: Props) {
   const { t, locale } = useI18n();
   const [selected, setSelected] = useState<string | null>(null);
   const [lastSent, setLastSent] = useState('');
@@ -163,17 +169,31 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
           {t('Tap an item to read it. Equip weapons and armor, or drink a potion when wounded.')}
         </p>
         {fight ? (
-          <p
+          <div
             className="inventory-combat-callout"
             data-testid="inventory-combat-interrupt"
             data-in-combat="true"
             role="status"
           >
-            {fight.playerTurn
-              ? t('Combat in progress — potions work on your turn; attacks stay on the Play tab.')
-              : t('Enemy turn in combat — wait before drinking a potion or swapping gear.')}
-            {fight.enemyName ? ` (${t(fight.enemyName)}${fight.enemyHpLine ? ` ${fight.enemyHpLine}` : ''})` : ''}
-          </p>
+            <p>
+              {fight.playerTurn
+                ? t('Combat in progress — potions work on your turn; attacks stay on the Play tab.')
+                : t('Enemy turn in combat — wait before drinking a potion or swapping gear.')}
+              {fight.enemyName ? ` (${t(fight.enemyName)}${fight.enemyHpLine ? ` ${fight.enemyHpLine}` : ''})` : ''}
+            </p>
+            {onContinueAdventure ? (
+              <button
+                type="button"
+                className="primary inventory-return-fight"
+                data-testid="inventory-return-to-fight"
+                data-action="return-to-fight"
+                disabled={busy}
+                onClick={onContinueAdventure}
+              >
+                {t('Return to the fight')} <span aria-hidden="true">→</span>
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </header>
       {renderGrid(t('Weapons'), grouped.weapons)}

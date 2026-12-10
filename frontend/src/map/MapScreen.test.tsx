@@ -45,10 +45,37 @@ describe('MapScreen', () => {
       <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,
     );
     expect(screen.getByRole('heading', { level: 2, name: /Whispering Cellar/i })).toBeInTheDocument();
+    expect(screen.getByTestId('map-resume-card')).toBeInTheDocument();
+    expect(screen.getByTestId('map-resume-location')).toHaveTextContent(/Whispering Cellar/i);
     expect(screen.getByTestId('map-node-current')).toBeInTheDocument();
     expect(screen.getByTestId('map-explored-count')).toHaveTextContent(/1|Explored/i);
     expect(screen.getByRole('heading', { name: /Reachable from here/i })).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
+  });
+
+  it('orients mid-fight interrupt with enemy and Return to the fight', () => {
+    const fighting = {
+      ...hero,
+      in_combat: true,
+      combat_round: 1,
+      combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, ac: 13 },
+      quest_flags: { bell_quest_accepted: true },
+    } as Character;
+    const onContinue = () => undefined;
+    renderMap(
+      <MapScreen
+        character={fighting}
+        locations={locations}
+        onTravel={() => undefined}
+        onContinueAdventure={onContinue}
+      />,
+    );
+    expect(screen.getByTestId('map-combat-interrupt')).toHaveAttribute('data-in-combat', 'true');
+    expect(screen.getByTestId('map-combat-interrupt')).toHaveTextContent(/Goblin scout/i);
+    expect(screen.getByTestId('map-combat-interrupt')).toHaveTextContent(/7\/7/);
+    expect(screen.getByTestId('map-continue-adventure')).toHaveAttribute('data-action', 'return-to-fight');
+    expect(screen.getByTestId('map-continue-adventure')).toHaveTextContent(/Return to the fight|Vrátit se do boje/i);
+    expect(screen.getByTestId('map-still-open-objective')).toHaveAttribute('data-still-open', 'true');
   });
 
   it('shows empty guidance without catalog data', () => {
@@ -58,7 +85,7 @@ describe('MapScreen', () => {
     expect(screen.getByText(/Location data is not available/i)).toBeInTheDocument();
   });
 
-  it('labels the Bell Warden pit with the active quest objective', () => {
+  it('orients under-level vault heroes to level prep before the pit', () => {
     const preBoss = {
       ...hero,
       level: 2,
@@ -69,7 +96,9 @@ describe('MapScreen', () => {
     renderMap(
       <MapScreen character={preBoss} locations={allLocations} onTravel={() => undefined} />,
     );
-    expect(screen.getAllByText(/Defeat the Bell Warden/i).length).toBeGreaterThan(0);
+    expect(screen.getByTestId('map-still-open-objective')).toHaveTextContent(
+      /Reach level 3 before the Bell Warden/i,
+    );
     expect(screen.getByText(/Bell Warden requires at least level/i)).toBeInTheDocument();
     expect(screen.getByText(/Od 3\. úrovně|From level 3/i)).toBeInTheDocument();
   });
