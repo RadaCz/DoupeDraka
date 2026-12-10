@@ -113,3 +113,34 @@ def test_altar_decision_messages_hint_market_and_persist_after_reload_shape():
     assert took.state_changed
     assert thief.quest_flags.get("mc_took_altar_gold")
     assert "wash" in " ".join(took.events).casefold() or "nib" in " ".join(took.events).casefold()
+
+
+def test_caldus_talk_recalls_washed_pilgrim_coins():
+    """Shrine campaign fact exists after wash; Caldus talk must echo it (not only Nib)."""
+    from app.campaign_facts import recall_lines_for_context, record_fact_for_quest_flag
+
+    game, hero = _hero_at_shrine(took=True)
+    hero.quest_flags[FLAG_COINS_WASHED] = True
+    record_fact_for_quest_flag(hero, FLAG_COINS_WASHED)
+    hero.location = SHRINE
+
+    facts = " ".join(
+        recall_lines_for_context(hero, location=SHRINE, npc_id="caldus")
+    ).casefold()
+    assert "wash" in facts or "pilgrim" in facts
+
+    before = dict(hero.quest_flags)
+    result, _ = game.resolve_action(hero, "talk to Caldus", None)
+    text = " ".join(result.events).casefold()
+    assert "wash" in text or "pilgrim mark" in text or "pilgrim marks" in text
+    assert "nib" in text
+    assert "empty bowl" in text or "bowl" in text
+    assert hero.quest_flags == before
+
+
+def test_caldus_talk_unwashed_theft_keeps_lingering_gaze():
+    game, hero = _hero_at_shrine(took=True)
+    result, _ = game.resolve_action(hero, "talk to Caldus", None)
+    text = " ".join(result.events).casefold()
+    assert "gaze lingers" in text or "cracked altar" in text
+    assert "washed the pilgrim" not in text

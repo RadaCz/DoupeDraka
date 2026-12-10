@@ -44,6 +44,12 @@ FLAG_CALDUS_WARDEN_REPORT = "caldus_warden_victory_reported"
 
 def _caldus_altar_tone(flags: dict[str, bool]) -> str:
     if flags.get("mc_took_altar_gold"):
+        # Wash is recorded at the shrine via campaign_facts; talk must echo it.
+        if flags.get("mc_altar_coins_washed"):
+            return (
+                "He knows Nib washed the pilgrim marks from the gold you took — "
+                "the empty bowl still troubles him, even if the market heat is gone."
+            )
         return "His gaze lingers on the cracked altar before he speaks."
     if flags.get("mc_respected_altar"):
         return "He seems reassured by the untouched offering bowl."
@@ -83,9 +89,15 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
             "He thanks you again for leaving the altar offering untouched — that respect steadied the shrine through the fight."
         )
     elif flags.get("mc_took_altar_gold"):
-        lines.append(
-            "He does not scold you for the empty offering bowl, but the coldness there still troubles him."
-        )
+        if flags.get("mc_altar_coins_washed"):
+            lines.append(
+                "He does not scold you for the empty offering bowl — nor for washing the pilgrim marks at Nib's — "
+                "but the coldness there still troubles him."
+            )
+        else:
+            lines.append(
+                "He does not scold you for the empty offering bowl, but the coldness there still troubles him."
+            )
 
     if flags.get("mc_helped_bandit"):
         if flags.get("mc_bandit_slip_pressed"):
