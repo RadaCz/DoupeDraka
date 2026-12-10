@@ -49,8 +49,10 @@ const shards = [
   ...SUITE_PHASES['regression-class-slices'],
   ...SUITE_PHASES['regression-coupling-smoke'],
 ];
-if (shards.length !== REGRESSION_PHASES.length) {
-  console.error('shard phases', shards.length, 'full', REGRESSION_PHASES.length);
+// GHA shards each open with CONTINUE_MAP_QUESTS_NAV_PHASE; local REGRESSION_PHASES dedupes to one.
+const expectedLocal = shards.length - 3;
+if (REGRESSION_PHASES.length !== expectedLocal) {
+  console.error('local regression phases', REGRESSION_PHASES.length, 'expected', expectedLocal, 'shards', shards.length);
   process.exit(1);
 }
 """,

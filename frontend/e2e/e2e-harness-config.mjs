@@ -349,16 +349,11 @@ export const CONTINUE_MAP_QUESTS_NAV_PHASE = dedicatedSpecPhase(
 );
 
 /** Combat saves shard — expanded from whole combat-saves project. */
-export const REGRESSION_COMBAT_PHASES = [
-  CONTINUE_MAP_QUESTS_NAV_PHASE,
-  ...expandCombatSavesPhases([
-    ['--project=combat-saves'],
-  ]),
-];
+const REGRESSION_COMBAT_BODY = expandCombatSavesPhases([['--project=combat-saves']]);
+export const REGRESSION_COMBAT_PHASES = [CONTINUE_MAP_QUESTS_NAV_PHASE, ...REGRESSION_COMBAT_BODY];
 
 /** Open Intent + moral aftermath + travel corridors. */
-export const REGRESSION_OPEN_INTENT_PHASES = [
-  CONTINUE_MAP_QUESTS_NAV_PHASE,
+const REGRESSION_OPEN_INTENT_BODY = [
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
   dedicatedSpecPhase(DEDICATED_SPECS.openIntentMaraUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.banditMercyNibContinuity),
@@ -372,10 +367,13 @@ export const REGRESSION_OPEN_INTENT_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.vaultOpenIntent, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.riverOpenIntent),
 ];
+export const REGRESSION_OPEN_INTENT_PHASES = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
+  ...REGRESSION_OPEN_INTENT_BODY,
+];
 
 /** Class spell/shadow slices + shard craft regression. */
-export const REGRESSION_CLASS_SLICES_PHASES = [
-  CONTINUE_MAP_QUESTS_NAV_PHASE,
+const REGRESSION_CLASS_SLICES_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericSacredFlameShadow, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueHideShadow, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueSneakAttackShadow, '--retries=0'),
@@ -399,10 +397,13 @@ export const REGRESSION_CLASS_SLICES_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.wizardLight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericSpareDying, '--retries=0'),
 ];
+export const REGRESSION_CLASS_SLICES_PHASES = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
+  ...REGRESSION_CLASS_SLICES_BODY,
+];
 
 /** Coupling smoke: resume, inventory, playtest retries, functional screenshot specs. */
-export const REGRESSION_COUPLING_SMOKE_PHASES = [
-  CONTINUE_MAP_QUESTS_NAV_PHASE,
+const REGRESSION_COUPLING_SMOKE_BODY = [
   dedicatedSpecPhase(DEDICATED_SPECS.combatExplorationContinuity, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.telegramWebviewResume, '--retries=0'),
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts', '--retries=0'],
@@ -413,12 +414,18 @@ export const REGRESSION_COUPLING_SMOKE_PHASES = [
   dedicatedSpecPhase('e2e/adventure-chronicle-screenshots.spec.ts'),
   dedicatedSpecPhase('e2e/fantasy-combat-character-visual-slice.spec.ts'),
 ];
+export const REGRESSION_COUPLING_SMOKE_PHASES = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
+  ...REGRESSION_COUPLING_SMOKE_BODY,
+];
 
+/** Local convenience — one nav anchor, then all shard bodies (GHA runs nav per shard). */
 export const REGRESSION_PHASES = [
-  ...REGRESSION_COMBAT_PHASES,
-  ...REGRESSION_OPEN_INTENT_PHASES,
-  ...REGRESSION_CLASS_SLICES_PHASES,
-  ...REGRESSION_COUPLING_SMOKE_PHASES,
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
+  ...REGRESSION_COMBAT_BODY,
+  ...REGRESSION_OPEN_INTENT_BODY,
+  ...REGRESSION_CLASS_SLICES_BODY,
+  ...REGRESSION_COUPLING_SMOKE_BODY,
 ];
 
 /** Job C — Responsive layout usability 320–430 (+ Continue resume visual proof). */
