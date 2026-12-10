@@ -104,6 +104,62 @@ describe('buildSceneContextView', () => {
     expect(view?.objective?.hint).toMatch(/cellar|underground/i);
   });
 
+  it('wires shrine bowl and market stall inspect actions from package objects', () => {
+    const shrine = characterStub({
+      id: '2',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Shrine of the Forgotten',
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        objects: [
+          {
+            object_id: 'shrine_offering_bowl',
+            label: 'Offering bowl',
+            inspectable: true,
+            state: 'full',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'shrine.inspect_bowl',
+            label: 'Inspect the offering bowl',
+            category: 'inspect',
+            suggested_action_text: 'inspect the offering bowl',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(shrine)?.objects[0]?.inspectAction).toBe(
+      'inspect the offering bowl',
+    );
+
+    const market = characterStub({
+      id: '3',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      scene_package: fullPkg('The Goblin Market', {
+        objects: [
+          {
+            object_id: 'market_nib_stall',
+            label: "Nib's stall",
+            inspectable: true,
+            state: 'open',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'market.inspect_stall',
+            label: "Inspect Nib's stall",
+            category: 'inspect',
+            suggested_action_text: "inspect Nib's stall",
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(market)?.objects[0]?.inspectAction).toBe("inspect Nib's stall");
+  });
+
   it('shows a shrine objective once the hero has left the cellar', () => {
     const character = characterStub({
       id: '1',

@@ -37,10 +37,22 @@ export interface SceneContextView {
 
 const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
   cellar_stone_panel: ['panel', 'stone panel'],
+  shrine_offering_bowl: ['offering bowl', 'bowl', 'altar'],
+  market_nib_stall: ["nib's stall", 'stall', 'nib'],
+  market_fence_board: ['fence board', 'loose fence', 'packing'],
+  bandit_bounty_notice: ['bounty', 'notice'],
+  bandit_wounded_runner: ['wounded', 'bandit', 'help the bandit'],
+  bandit_captain_stash: ['stash', 'captain'],
+  corridor_wet_tracks: ['wet footprints', 'tracks', 'footprints'],
+  corridor_scribe_chalk_marks: ['chalk'],
+  corridor_answering_chain_echo: ['chain'],
   river_ferry_chain: ['ferry', 'chain'],
   vault_captive: ['prisoner', 'captive'],
+  vault_scribe_chalk_trail: ['chalk'],
   crypt_sarcophagus: ['sarcophagus'],
   pit_bell_warden: ['bell warden', 'warden'],
+  pit_scribe_chalk_rim: ['chalk'],
+  pit_answering_chains: ['chain'],
 };
 
 function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {

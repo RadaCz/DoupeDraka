@@ -26,6 +26,21 @@ const STATE_LABELS: Record<string, string> = {
   fresh: 'fresh',
   lit: 'lit',
   still: 'still',
+  marked: 'scratched',
+  full: 'full',
+  empty: 'empty',
+  respected: 'respected',
+  studied: 'studied',
+  closed: 'closed',
+  loose: 'loose',
+  pinned: 'pinned',
+  bleeding: 'wounded',
+  hidden: 'hidden',
+  looted: 'looted',
+  logged: 'logged',
+  ominous: 'ominous',
+  smeared: 'smeared',
+  ruined: 'ruined',
 };
 
 function localizeFact(text: string, locale: string, t: (value: string) => string): string {

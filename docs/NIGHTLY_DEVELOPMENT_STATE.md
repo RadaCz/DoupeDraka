@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Begin→end: coda Tell-Caldus + under-L3 XP paths + class first glance. Sanctuary unstaged. |
+| **Branch tip** | Always-present Ch1 scene objects (panel/bowl/stall/tracks…). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Coda objective; under-L3 objective rewrite + crypt/camp XP travel; class first-glance; pytest+vitest. Sanctuary unstaged. |
-| **Next product work** | Next begin→end break: location environment depth or mobile continue/readability. Tip CI repair if red. |
+| **Local CPE evidence** | Cellar panel/shrine bowl/market stall/corridor tracks/etc. visible before inspect; states reload; Scene Context Inspect wiring. Sanctuary unstaged. |
+| **Next product work** | Mobile continue/readability after interrupt, or deeper place problems. Tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

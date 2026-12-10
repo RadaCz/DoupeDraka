@@ -1966,6 +1966,10 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append("A stone panel stands open along the cellar wall.")
         elif flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
             facts.append("Scratches ring a heavy stone panel set into the wall.")
+        else:
+            facts.append(
+                "A heavy stone panel sits sealed in the wall — cold draft and faint scratches mark the crack."
+            )
     elif character.location == CORRIDOR:
         if flags.get("chapter_one_complete"):
             # Lead with the post-chapter consequence — collapsed Play only surfaces the first extra fact.
@@ -2559,31 +2563,107 @@ def build_description_facts(character: CharacterState) -> list[str]:
 
 
 def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
+    """Always-present place furniture for Chapter One — not plate+verbs alone.
+
+    Objects appear before the player guesses the inspect verb. States track discovery
+    so reload and Scene Context agree with engine flags.
+    """
     flags = character.quest_flags
     loc = character.location
     objects: list[dict[str, Any]] = []
     if loc == CELLAR:
-        slug = location_slug(CELLAR)
-        if flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)) or flags.get("cellar_panel_opened"):
-            objects.append(
-                {
-                    "object_id": "cellar_stone_panel",
-                    "label": "Stone panel",
-                    "inspectable": not flags.get("cellar_panel_opened"),
-                    "state": "open" if flags.get("cellar_panel_opened") else "sealed",
-                }
-            )
-    elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))):
+        if flags.get("cellar_panel_opened"):
+            panel_state = "open"
+        elif flags.get("cellar_panel_marked") or flags.get(clue_flag(location_slug(CELLAR))):
+            panel_state = "marked"
+        else:
+            panel_state = "sealed"
         objects.append(
             {
-                "object_id": "river_ferry_chain",
-                "label": "Broken ferry chain",
-                "inspectable": not river_crossing_complete(flags),
-                "state": "secured" if river_crossing_complete(flags) else "broken",
+                "object_id": "cellar_stone_panel",
+                "label": "Stone panel",
+                "inspectable": not flags.get("cellar_panel_opened"),
+                "state": panel_state,
             }
         )
-    elif loc == CORRIDOR and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
-        if flags.get("mc_freed_prisoner"):
+    elif loc == SHRINE:
+        slug = location_slug(SHRINE)
+        if flags.get("mc_took_altar_gold"):
+            bowl_state = "empty"
+        elif flags.get("mc_respected_altar"):
+            bowl_state = "respected"
+        elif flags.get(clue_flag(slug)):
+            bowl_state = "studied"
+        else:
+            bowl_state = "full"
+        objects.append(
+            {
+                "object_id": "shrine_offering_bowl",
+                "label": "Offering bowl",
+                "inspectable": not flags.get(clue_flag(slug)),
+                "state": bowl_state,
+            }
+        )
+    elif loc == MARKET:
+        stall_state = "closed" if flags.get("chapter_one_complete") else "open"
+        objects.append(
+            {
+                "object_id": "market_nib_stall",
+                "label": "Nib's stall",
+                "inspectable": True,
+                "state": stall_state,
+            }
+        )
+        if (
+            flags.get("mc_helped_bandit")
+            and not flags.get("mc_bandit_runner_cache_found")
+            and not flags.get("chapter_one_complete")
+        ):
+            objects.append(
+                {
+                    "object_id": "market_fence_board",
+                    "label": "Loose fence board behind the stall",
+                    "inspectable": True,
+                    "state": "loose",
+                }
+            )
+    elif loc == BANDIT_CAMP:
+        if not flags.get("bandit_bounty_read"):
+            objects.append(
+                {
+                    "object_id": "bandit_bounty_notice",
+                    "label": "Bounty notice",
+                    "inspectable": True,
+                    "state": "pinned",
+                }
+            )
+        if (
+            not flags.get("mc_helped_bandit")
+            and not flags.get("mc_refused_bandit")
+            and not flags.get("chapter_one_complete")
+        ):
+            objects.append(
+                {
+                    "object_id": "bandit_wounded_runner",
+                    "label": "Wounded bandit runner",
+                    # Moral chips own the verbs — object is place furniture, not a fake Inspect→help.
+                    "inspectable": False,
+                    "state": "bleeding",
+                }
+            )
+        if flags.get("bandit_shrine_evidence"):
+            objects.append(
+                {
+                    "object_id": "bandit_captain_stash",
+                    "label": "Captain's abandoned stash",
+                    "inspectable": not flags.get("bandit_captain_stash_looted"),
+                    "state": "looted" if flags.get("bandit_captain_stash_looted") else "hidden",
+                }
+            )
+    elif loc == CORRIDOR:
+        if flags.get("mc_freed_prisoner") and flags.get("vault_unlocked") and not flags.get(
+            "chapter_one_complete"
+        ):
             objects.append(
                 {
                     "object_id": "corridor_scribe_chalk_marks",
@@ -2592,7 +2672,9 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                     "state": "open",
                 }
             )
-        elif flags.get("mc_abandoned_prisoner"):
+        elif flags.get("mc_abandoned_prisoner") and flags.get("vault_unlocked") and not flags.get(
+            "chapter_one_complete"
+        ):
             objects.append(
                 {
                     "object_id": "corridor_answering_chain_echo",
@@ -2601,6 +2683,32 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                     "state": "ominous",
                 }
             )
+        else:
+            track_state = "logged" if flags.get(track_flag(location_slug(CORRIDOR))) else "fresh"
+            objects.append(
+                {
+                    "object_id": "corridor_wet_tracks",
+                    "label": "Wet tracks through the flooded corridor",
+                    "inspectable": track_state == "fresh",
+                    "state": track_state,
+                }
+            )
+    elif loc == RIVER:
+        # Always visible once the player reaches the river — inspect logs the chain clue.
+        if river_crossing_complete(flags) or flags.get("river_chain_secured"):
+            chain_state = "secured"
+        elif flags.get(clue_flag(location_slug(RIVER))) or flags.get("river_chain_slipped"):
+            chain_state = "broken"
+        else:
+            chain_state = "broken"
+        objects.append(
+            {
+                "object_id": "river_ferry_chain",
+                "label": "Broken ferry chain",
+                "inspectable": not river_crossing_complete(flags),
+                "state": chain_state,
+            }
+        )
     elif loc == VAULT:
         choice = get_moral_choice_for_location(VAULT)
         if (
@@ -2707,15 +2815,25 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
         risks.append(breath)
     if loc == CELLAR:
         slug = location_slug(CELLAR)
-        if not flags.get("cellar_panel_opened") and (
-            flags.get("cellar_panel_marked") or flags.get(clue_flag(slug))
-        ):
-            risks.append(
-                {
-                    "risk_id": "cellar_panel_force_noise",
-                    "summary": "Forcing the panel may alert nearby threats on your next explore.",
-                }
-            )
+        if not flags.get("cellar_panel_opened"):
+            if flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
+                risks.append(
+                    {
+                        "risk_id": "cellar_panel_force_noise",
+                        "summary": "Forcing the panel may alert nearby threats on your next explore.",
+                    }
+                )
+            else:
+                # First glance: sealed furniture is a problem, not empty atmosphere.
+                risks.append(
+                    {
+                        "risk_id": "cellar_panel_sealed_draft",
+                        "summary": (
+                            "Cold draft and fresh scratches mark a sealed stone panel — "
+                            "forcing it later may alert nearby threats."
+                        ),
+                    }
+                )
     elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_crossing_complete(
         flags
     ):
