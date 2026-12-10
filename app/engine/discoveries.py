@@ -233,16 +233,35 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
                 " Surveying will not replace the adventure's story awards — "
                 "rest or finish unfinished quests, then return when you are level 3."
             )
-        elif any("Optional:" in line for line in prep_bits) or (
-            any(item.casefold() == "echo shard" for item in character.inventory)
-            and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
-        ):
-            hint = (
-                " Optional prep still waits here — Echo shard on the bells, or the chained captive — "
-                "before you descend to the Bell Warden's Pit."
-            )
         else:
-            hint = " You are ready — travel to the Bell Warden's Pit when you choose."
+            open_bits: list[str] = []
+            for line in prep_bits:
+                if "Optional:" not in line:
+                    continue
+                folded_line = line.casefold()
+                if "echo shard" in folded_line:
+                    open_bits.append("Echo shard on the bells")
+                elif "captive" in folded_line or "prisoner" in folded_line:
+                    open_bits.append("the chained captive")
+                elif "ledger" in folded_line:
+                    open_bits.append("Caldus ledger briefing at the shrine")
+            if (
+                any(item.casefold() == "echo shard" for item in character.inventory)
+                and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+                and "Echo shard on the bells" not in open_bits
+            ):
+                open_bits.insert(0, "Echo shard on the bells")
+            if open_bits:
+                if len(open_bits) == 1:
+                    named = open_bits[0]
+                else:
+                    named = ", ".join(open_bits[:-1]) + ", or " + open_bits[-1]
+                hint = (
+                    f" Optional prep still waits here — {named} — "
+                    "before you descend to the Bell Warden's Pit."
+                )
+            else:
+                hint = " You are ready — travel to the Bell Warden's Pit when you choose."
     elif loc == "The Bell Warden's Pit":
         if not flags.get("chapter_one_complete"):
             from .chapter_one_prep import vault_pit_risk_summary
@@ -251,10 +270,21 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         else:
             hint = " The chapter's toll is paid; the vault corridor remains open behind you."
     elif loc == "The Forgotten Crypt":
-        if not flags.get("crypt_relic_claimed"):
-            hint = " The sarcophagus still waits for a careful investigation."
-        else:
+        if flags.get("crypt_relic_claimed"):
             hint = " The relic is claimed — the vault or river routes can take you onward."
+        elif flags.get("crypt_sarcophagus_inspected"):
+            if flags.get("crypt_echo_shadow_spawned"):
+                hint = (
+                    " The open niche is still warded — study the relic again after the shadow's lash, "
+                    "or press on toward the vault."
+                )
+            else:
+                hint = (
+                    " The open sarcophagus still hums with wards — study the echo shard carefully "
+                    "before claiming it."
+                )
+        else:
+            hint = " The sarcophagus still waits for a careful investigation."
     elif loc == "The Underground River":
         from .waterway_arc import river_crossing_complete
 

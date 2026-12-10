@@ -692,6 +692,10 @@ const cs: Record<string, string> = {
     'Úlomek ozvěny září za křehkými ochranami v otevřeném sarkofágu — nejdřív je prostuduj, než ho vezmeš.',
   'Wards on the open niche already lashed once and raised a shadow — the echo shard still waits.':
     'Ochrany na otevřeném výklenku už jednou šlehly a vyvolaly stín — úlomek ozvěny stále čeká.',
+  ' The open sarcophagus still hums with wards — study the echo shard carefully before claiming it.':
+    ' Otevřený sarkofág stále hučí ochranami — pečlivě prostuduj úlomek ozvěny, než si ho vezmeš.',
+  " The open niche is still warded — study the relic again after the shadow's lash, or press on toward the vault.":
+    ' Otevřený výklenek je stále chráněný — po šlehu stínu znovu prostuduj relikvii, nebo pokračuj k trezoru.',
   'Black water still tugs at your boots, but the current no longer pulls toward an unanswered shrine theft.':
     'Černá voda ti stále tahá za boty, ale proud už netáhne k nezodpovězené krádeži zvonu.',
   'The underground current slides past mossy stone — the shrine bell\'s trail has already left this waterway behind.':

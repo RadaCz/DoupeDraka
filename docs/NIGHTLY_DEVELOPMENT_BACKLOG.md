@@ -4,12 +4,12 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Owner rescue mandate: **P1 natural L3 proven**. **P2 Mage Hand panel** `a31b542`. **P3 Crypt return continuity** (this tip).
+Owner rescue mandate: **P1** proven. **P2** Mage Hand `a31b542`. **P3** crypt return + survey/vault prep hint accuracy (this tip).
 
-1. **Exact-SHA CI** for this tip — repair if red (max 2).
-2. Reassess remaining connected-experience holes only if player-visible.
-3. **External gates** — Railway SHA + Android/iOS WebView + human playtest; art plates 2–9 owner.
-4. **STOP** OI synonym / Bandit talk polish / cosmetic chips unless they block a real path.
+1. **Exact-SHA CI** for tip — repair if red (max 2).
+2. **External gates** — Railway SHA + Android/iOS WebView + human playtest; art plates 2–9 owner.
+3. **STOP** OI synonym / Bandit talk polish / cosmetic chips unless they block a real path.
+4. No new rooms / Sanctuary / spell catalog as lead.
 
 Optional when owner commissions art: painted plates 2–9 per `LOCATION_ART_BRIEFS.md`.
 

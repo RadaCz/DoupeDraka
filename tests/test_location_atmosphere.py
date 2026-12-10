@@ -158,6 +158,21 @@ def test_return_travel_narrates_inspected_crypt():
     assert not any("burial rite gone wrong" in line.casefold() for line in result.events)
 
 
+def test_crypt_survey_after_inspect_does_not_claim_untouched():
+    from app.engine.discoveries import clue_flag, exhausted_revisit_guidance, location_slug, track_flag
+
+    _, hero = _hero(
+        "The Forgotten Crypt",
+        crypt_sarcophagus_inspected=True,
+    )
+    slug = location_slug("The Forgotten Crypt")
+    hero.quest_flags[track_flag(slug)] = True
+    hero.quest_flags[clue_flag(slug)] = True
+    text = exhausted_revisit_guidance(hero).casefold()
+    assert "wards" in text or "study" in text
+    assert "still waits for a careful investigation" not in text
+
+
 def test_return_travel_narrates_post_chapter_corridor():
     game, hero = _hero(
         "The Whispering Cellar",
