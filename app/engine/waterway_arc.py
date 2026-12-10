@@ -78,6 +78,13 @@ RIVER_ACROBATICS_DC = 14
 RIVER_ACROBATICS_FAIL_DAMAGE = "1d6"
 
 
+def river_approach_dc(flags: dict, base: int) -> int:
+    """Hermit river revelation softens Athletics / Acrobatics ferry approaches."""
+    if flags.get("hermit_river_revelation"):
+        return max(8, base - 2)
+    return base
+
+
 def _fold(action: str) -> str:
     return re.sub(r"\s+", " ", action.casefold()).strip()
 
@@ -360,7 +367,13 @@ def try_river_acrobatics_cross(
             bless_roll=guidance_roll,
         )
 
-    roll, success, detail = engine.skill_check(character, "Acrobatics", RIVER_ACROBATICS_DC)
+    river_dc = river_approach_dc(flags, RIVER_ACROBATICS_DC)
+    hermit_note = (
+        " (hermit insight — the broken chain's telltale grip)"
+        if flags.get("hermit_river_revelation")
+        else ""
+    )
+    roll, success, detail = engine.skill_check(character, "Acrobatics", river_dc)
     if success:
         flags[FLAG_RIVER_ACROBATICS_CROSSED] = True
         record_fact_for_quest_flag(character, FLAG_RIVER_ACROBATICS_CROSSED)
@@ -368,7 +381,7 @@ def try_river_acrobatics_cross(
             action,
             [
                 *guidance_prelude,
-                f"Acrobatics check {roll.total} vs DC {RIVER_ACROBATICS_DC} — success.{detail}",
+                f"Acrobatics check {roll.total} vs DC {river_dc} — success.{detail}{hermit_note}",
                 "You edge along the slick links and reach the far stones without lashing the ferry down.",
                 "The crypt side is reachable — Mara will recognize a careful crossing when she sees you dry.",
             ],
@@ -379,7 +392,7 @@ def try_river_acrobatics_cross(
     first_slip = not flags.get(FLAG_RIVER_ACROBATICS_SLIPPED)
     events = [
         *guidance_prelude,
-        f"Acrobatics check {roll.total} vs DC {RIVER_ACROBATICS_DC} — failure.{detail}",
+        f"Acrobatics check {roll.total} vs DC {river_dc} — failure.{detail}{hermit_note}",
     ]
     damage = engine.roll(RIVER_ACROBATICS_FAIL_DAMAGE).total
     character.hp = max(0, character.hp - damage)

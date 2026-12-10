@@ -247,8 +247,10 @@ def _resolve_feature(spec: BackgroundFeatureSpec, character, action: str) -> Tur
         return TurnResult(
             action,
             [
-                "Your solitary discovery resurfaces: the broken ferry chain marks a path toward the Forgotten Crypt.",
-                "New discovery: Hermit insight — the river's broken chain links to deeper graves.",
+                "Your solitary discovery resurfaces: the broken ferry chain marks a path toward the Forgotten Crypt, "
+                "and you remember which links hold when the current pulls.",
+                "New discovery: Hermit insight — the river's broken chain softens Athletics / Acrobatics "
+                "crossings (DC −2 while that memory holds).",
             ],
             True,
             save_facts=facts,

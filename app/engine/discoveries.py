@@ -1000,7 +1000,15 @@ def try_river_chain_secure(
             bless_roll=guidance_roll,
         )
 
-    roll, success, detail = engine.skill_check(character, "Athletics", RIVER_CHAIN_ATHLETICS_DC)
+    from .waterway_arc import river_approach_dc
+
+    river_dc = river_approach_dc(flags, RIVER_CHAIN_ATHLETICS_DC)
+    hermit_note = (
+        " (hermit insight — the broken chain's telltale grip)"
+        if flags.get("hermit_river_revelation")
+        else ""
+    )
+    roll, success, detail = engine.skill_check(character, "Athletics", river_dc)
     if success:
         flags[FLAG_RIVER_CHAIN_SECURED] = True
         record_fact_for_quest_flag(character, FLAG_RIVER_CHAIN_SECURED)
@@ -1008,7 +1016,7 @@ def try_river_chain_secure(
             action,
             [
                 *guidance_prelude,
-                f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — success.{detail}",
+                f"Athletics check {roll.total} vs DC {river_dc} — success.{detail}{hermit_note}",
                 "You lash the chain to a cracked pillar. The current still whispers, but the ferry line holds.",
                 "The secured crossing opens a safer path toward the Forgotten Crypt — Mara will want to hear this.",
             ],
@@ -1023,7 +1031,7 @@ def try_river_chain_secure(
         action,
         [
             *guidance_prelude,
-            f"Athletics check {roll.total} vs DC {RIVER_CHAIN_ATHLETICS_DC} — failure.{detail}",
+            f"Athletics check {roll.total} vs DC {river_dc} — failure.{detail}{hermit_note}",
             "Your knot slips in the wet dark. You pull back soaked and shaken — the chain is still loose in the current.",
             "You can try again, or return to Mara with the unfinished work.",
         ],

@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; **do not STOP on polish/WebView excuses**. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Background deed edges: folk_hero stalker DC−2 + soldier Stealth DC−2. Sanctuary unstaged. |
+| **Branch tip** | Background deed→DC edges: folk_hero / soldier / hermit. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `6721b43` — CI #648 success. Tip `92c882f` CI #658 in progress — do not idle; repair only if tip RED with evidence. |
-| **Local CPE evidence** | `folk_hero_mara_bond` lowers corridor stalker DEX/Perception DC by 2; `soldier_bandit_layout` lowers bandit Stealth DC by 2; both survive reload (pytest). Sanctuary unstaged. |
-| **Next product work** | Next unused deed edge (e.g. hermit_river_revelation / acolyte sanctuary) or leave/return truth; tip CI repair if red. External gates parallel. |
+| **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
+| **Local CPE evidence** | folk_hero stalker DC−2; soldier Stealth DC−2; hermit river Athletics/Acrobatics DC−2; reload pytest. Sanctuary unstaged. |
+| **Next product work** | `acolyte_shrine_sanctuary_lore` deed edge or leave/return truth; tip CI repair if red. External gates parallel. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
