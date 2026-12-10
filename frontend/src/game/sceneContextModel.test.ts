@@ -378,4 +378,62 @@ describe('buildSceneContextView', () => {
     });
     expect(buildSceneContextView(character)).toBeNull();
   });
+
+  it('wires pit toll carving and corridor brass token Inspect actions for mobile scene context', () => {
+    const pit = characterStub({
+      id: '4',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: "The Bell Warden's Pit",
+      scene_package: fullPkg("The Bell Warden's Pit", {
+        objects: [
+          {
+            object_id: 'pit_warden_toll_carving',
+            label: 'Wall carving: Warden keeps tolls',
+            inspectable: true,
+            state: 'carved',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'pit.inspect_toll_carving',
+            label: 'Study the toll carving on the wall',
+            category: 'inspect',
+            suggested_action_text: 'inspect the toll carving on the wall',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(pit)?.objects[0]?.inspectAction).toBe(
+      'inspect the toll carving on the wall',
+    );
+
+    const corridor = characterStub({
+      id: '5',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Sunken Corridor',
+      scene_package: fullPkg('The Sunken Corridor', {
+        objects: [
+          {
+            object_id: 'corridor_broken_moon_brass_token',
+            label: 'Brass token stamped with a broken moon',
+            inspectable: true,
+            state: 'silt',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'corridor.inspect_brass_token',
+            label: 'Study the brass token in the silt',
+            category: 'inspect',
+            suggested_action_text: 'inspect the brass token in the silt',
+          },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(corridor)?.objects[0]?.inspectAction).toBe(
+      'inspect the brass token in the silt',
+    );
+  });
 });

@@ -44,18 +44,18 @@ const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
   bandit_wounded_runner: ['wounded', 'bandit', 'help the bandit'],
   bandit_captain_stash: ['stash', 'captain'],
   corridor_wet_tracks: ['wet footprints', 'tracks', 'footprints'],
+  corridor_broken_moon_brass_token: ['brass token', 'brass', 'broken moon', 'token', 'silt', 'mosaz'],
   corridor_scribe_chalk_marks: ['chalk'],
   corridor_answering_chain_echo: ['chain', 'answering', 'scrapes', 'řetěz'],
   vault_shrine_tag_keyring: ['key ring', 'keyring', 'shrine tag', 'tag', 'klíč'],
+  pit_warden_toll_carving: ['toll', 'carving', 'wall', 'mýt', 'myt', 'rytin'],
   pit_scribe_chalk_rim: ['chalk', 'rim', 'scribe'],
   pit_answering_chains: ['chain', 'answering', 'scrapes'],
   river_ferry_chain: ['ferry', 'chain'],
   vault_captive: ['prisoner', 'captive'],
   vault_scribe_chalk_trail: ['chalk'],
-  crypt_sarcophagus: ['sarcophagus'],
+  crypt_sarcophagus: ['sarcophagus', 'claw', 'lid'],
   pit_bell_warden: ['bell warden', 'warden'],
-  pit_scribe_chalk_rim: ['chalk'],
-  pit_answering_chains: ['chain'],
 };
 
 function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {
