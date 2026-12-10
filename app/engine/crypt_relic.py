@@ -124,10 +124,14 @@ def _grant_crypt_relic(
     )
     if "Echo shard" not in character.inventory:
         character.inventory.append("Echo shard")
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_CLAIMED)
     return TurnResult(
         action,
         [
             f"You safely claim the echo shard and {CRYPT_RELIC_GOLD_GP} gold from the forgotten burial.",
+            "Take the Echo shard to the Vault bells before the Pit — or spend it on the river if the crossing still blocks you.",
             *xp_events,
         ],
         True,

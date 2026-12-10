@@ -129,6 +129,22 @@ def _caldus_vault_shrine_tag_line(flags: dict[str, bool]) -> str:
     )
 
 
+def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) -> str:
+    """Crypt diversion paid off — unused Echo shard should reach Vault bells before the Pit."""
+    if flags.get("chapter_one_complete"):
+        return ""
+    if not flags.get("crypt_relic_claimed"):
+        return ""
+    if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+        return ""
+    if not any(str(i).casefold() == "echo shard" for i in character.inventory):
+        return ""
+    return (
+        "Caldus senses the crypt's Echo shard in your pack — take it to the Vault bells "
+        "before the Pit if you mean that diversion to matter."
+    )
+
+
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
     """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
     # Chapter-end report weaves these beats via `_caldus_chapter_path_echoes` instead.
@@ -741,6 +757,7 @@ def resolve_npc_talk(
         trail_line = _caldus_corridor_trail_line(flags)
         echo_line = _caldus_answering_echo_line(flags)
         tag_line = _caldus_vault_shrine_tag_line(flags)
+        crypt_line = _caldus_crypt_shard_line(character, flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
             + ([mercy_line] if mercy_line else [])
@@ -748,6 +765,7 @@ def resolve_npc_talk(
             + ([trail_line] if trail_line else [])
             + ([echo_line] if echo_line else [])
             + ([tag_line] if tag_line else [])
+            + ([crypt_line] if crypt_line else [])
         )
 
         from .discoveries import (

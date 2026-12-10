@@ -1059,6 +1059,9 @@ const cs: Record<string, string> = {
     'Zaznamenej odpovídající zvonění opuštěného vězně — cena viny před bojem.',
   'Rim chalk reminds you — scribe notes in the Vault may still soften the Pit.':
     'Křída na okraji připomíná — poznámky písaře v trezoru ještě mohou změkčit Jámu.',
+  'Take the Echo shard to the Vault bells': 'Odnést střep ozvěny ke zvonům trezoru',
+  'Spend the crypt shard on Vault bells for first-strike advantage vs the Warden.':
+    'Utrať střep z krypty na zvonech trezoru pro výhodu prvního úderu proti Strážci.',
   'The singed bounty names Nib\'s market as the shrine-goods fence — confront him there.':
     'Opálená odměna jmenuje Nibův trh jako překupnu chrámového zboží — konfrontuj ho tam.',
   'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':

@@ -710,6 +710,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "crypt.take_shard_to_vault_bells",
+        (
+            re.compile(r"Take the Echo shard to the Vault bells", re.I),
+            re.compile(
+                r"(?:take|bring|carry|vezmi|odnes).{0,40}"
+                r"(?:echo\s+shard|střep|strep).{0,40}(?:vault|bell|komnat|zvon)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "vault.take_tag_to_caldus",
         (
             re.compile(r"Take the shrine tag charge to Caldus", re.I),

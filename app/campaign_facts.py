@@ -275,6 +275,22 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "crypt_relic_claimed",
+        CampaignFact(
+            fact_id="loot:crypt:echo_shard_claimed",
+            kind="discovery",
+            subject_id="hero",
+            predicate="claimed_crypt_echo_shard",
+            object_value="echo_shard",
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
         "bandit_bounty_read",
         CampaignFact(
             fact_id="clue:bandit:bounty_market_fence",
@@ -627,6 +643,10 @@ _RECALL_LINES: dict[str, str] = {
     "clue:pit:captive_rim_echo": (
         "You studied the pit rim's captive echo — chalk from a freed scribe or answering chains "
         "from the prisoner you left — before facing the Bell Warden."
+    ),
+    "loot:crypt:echo_shard_claimed": (
+        "You claimed the Forgotten Crypt's echo shard — take it to the Vault bells before the Pit, "
+        "or spend it on the river crossing if that still blocks you."
     ),
     "clue:bandit:bounty_market_fence": (
         "A singed Bandit Camp bounty notice offered gold for proof that shrine goods were fenced "

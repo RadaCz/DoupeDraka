@@ -822,6 +822,31 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                             ),
                         )
                     )
+        elif (
+            flags.get("crypt_relic_claimed")
+            and any(i.casefold() == "echo shard" for i in character.inventory)
+            and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="crypt.take_shard_to_vault_bells",
+                    label="Take the Echo shard to the Vault bells",
+                    category="travel",
+                    suggested_action_text="travel to The Vault of Echoes",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["crypt_relic_claimed"],
+                        "quest_flags_absent": [FLAG_WARDEN_BELL_WEAKNESS, "chapter_one_complete"],
+                        "inventory_any": ["Echo shard"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Spend the crypt shard on Vault bells for first-strike advantage vs the Warden."
+                    ),
+                )
+            )
         out.append(_survey_ix(CRYPT))
 
     elif loc == MARKET:
@@ -2566,6 +2591,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Caldus heard you studied the vault shrine tag — return what was stolen still binds him."
                 )
+        if (
+            flags.get("crypt_relic_claimed")
+            and any(i.casefold() == "echo shard" for i in character.inventory)
+            and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus senses the crypt Echo shard you claimed — take it to the Vault bells before the Pit."
+            )
         if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and flags.get("caldus_warden_victory_reported"):
             facts.append(
                 "Caldus heard the Vault bells answer your Echo shard — that spent insight edged the first Warden strike."
@@ -2968,9 +3002,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
             )
     elif character.location == CRYPT:
         if flags.get("crypt_relic_claimed"):
-            facts.append(
-                "The cracked sarcophagus niche is empty — the echo shard is already in your pack."
-            )
+            if (
+                any(i.casefold() == "echo shard" for i in character.inventory)
+                and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+                and not flags.get("chapter_one_complete")
+            ):
+                facts.append(
+                    "The niche is empty — take the Echo shard to the Vault bells before the Pit, "
+                    "or spend it on the river if the crossing still blocks you."
+                )
+            else:
+                facts.append(
+                    "The cracked sarcophagus niche is empty — the echo shard is already spent or carried onward."
+                )
         elif flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
                 facts.append(
