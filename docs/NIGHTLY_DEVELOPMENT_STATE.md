@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `d4b6c6e` — **AGENTS § Safety metric (pause vs proceed)** first block (`144a81e` → `d4b6c6e` reconcile); prior `2467ed6` competitive principles. CPE **17**/**18** **DONE**; master **19** **ACTIVE** (quest/routing slice in progress — uncommitted WIP possible on worker). CI on `d4b6c6e` **not verified yet**. **Last verified green:** `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `81482e8` — CPE **A** master **19** **DONE** (`b2b32e5` engine quest routing + `81482e8` UI quest_context / Continue resume); safety metric landed (`8bf28d7` / `144a81e` lineage). CI on tip **not verified yet** (ci-as-truth). **Last verified green:** `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead (queued):** master **19** — engine authority Continue/Map/Quests (CPE **A** / § **Produktová fronta** **#6**). Ekonomika **1–5** **DONE**; master **16** **DONE**; CPE **17–18** **DONE**. § **#1** SRD krok 1 **ACTIVE** (parallel inventory — **not** next CPE slice). **#3**/**#5** **DONE**; **#4** billing PG **QUEUED**. **Do not start 19** until owner/agent run picks it — this docs slice only. |
+| **Next product work** | **Lead (queued):** master **20** — scene-first UX build contract (CPE **A** / § **Produktová fronta** **#6**). Master **19** **DONE** on `81482e8`. Ekonomika **1–5** **DONE**; master **16** **DONE**; CPE **17–18** **DONE**. § **#1** SRD krok 1 **ACTIVE** (parallel inventory). **#3**/**#5** **DONE**; **#4** billing PG **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -217,7 +217,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **16** | **DONE** | Quality layers gate (docs + spine CI) | Registry **DONE** [`quality-gate-16-spine.json`](quality-gate-16-spine.json); primary spine `e2e/chapter-one-spine-ui.spec.ts` on **`e2e (journey spine)`**; § Test & quality layers signed off; **17+** unblocked for execution (DoD stamp still required per item). |
 | **17** | **DONE** | Chapter One — friend player definition | [`friend-player-journey-beats.json`](friend-player-journey-beats.json) + § **Friend player definition**; pytest registry `tests/test_friend_player_journey_beats_registry.py`. |
 | **18** | **DONE** | Assertion–intent audit | [`friend-player-assertion-intent-audit.json`](friend-player-assertion-intent-audit.json) + § **Assertion–intent audit**; gate `friend-player-assertion-intent-audit`; tightened lite recall pytest + spine reload journal. |
-| **19** | QUEUED | Engine authority (Continue / Map / Quests) | Single engine-backed Continue/Map/Quests/Overview; duplicate frontend quest routing removed; pytest + one UI spec. |
+| **19** | **DONE** | Engine authority (Continue / Map / Quests) | `b2b32e5` + `81482e8`: `main_quest_step_id` / `completed_step_ids` in quest_context; FE steps from engine catalog JSON; `continue-map-quests-nav` + `tests/test_chapter_one_quest_routing_authority.py` (local exit **0**). |
 | **20** | QUEUED | Scene-first UX build contract | Written ORIENT→STAKES→chips, quiet nav, Scene Context, resume criteria in STATE — feeds **21–24**. |
 | **21** | QUEUED | Reactive defeat + Caldus coda | Journal/report reflects prep choices; pytest + ≥1 UI journal spec — not generic-only defeat. |
 | **22** | QUEUED | Boss-as-scene (Pit / Bell Warden) | Engage, phases, victory on Play; ≥1 vertical proof spec per item **20**. |
@@ -368,10 +368,17 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 **Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Competitive research principles** — engine/content separation + Chapter One player-feel test; data/UI commit split cross-ref **clean-commits**. STATE snapshot: ekonomika **1–5**, gate **16**, CPE **17–18** **DONE**; **lead** master **19**; ci-as-truth **#777** on `1373e21`; `d4e9465` **#778 cancelled** (no green claim).  
 **Open threads:** CI na nový docs tip po push; **#4** billing PG; § **#1** SRD parallel.
 
+### Session handoff (2025-12-10, CPE master **19** DONE)
+
+**Rozhodnutí:** Engine owns chapter-one quest open/complete routing (`app.engine.quests`); `quest_context` carries `main_quest_step_id` + `completed_step_ids`; UI reads `/reference` + scene package (removed parallel `CHAPTER_ONE_STEPS` array). Continue → Play unified via `navigation/adventureResume.ts`.  
+**Důkaz (local):** `python -m pytest tests/test_chapter_one_quest_routing_authority.py tests/test_chapter_coda_objective.py -q` exit **0**; `vitest` `questProgress.test.ts` + `crossScreenConsistency.test.ts` + `sceneContextModel.test.ts` exit **0**. E2E anchor: `continue-map-quests-nav.spec.ts` (CI **not verified** on `81482e8`).  
+**Safety metric SHA:** `8bf28d7` / `144a81e` on branch; coding tip **`81482e8`**.  
+**Next actions:** master **20** scene-first UX contract in STATE; await CI on `81482e8`.
+
 ### Session handoff (2025-12-10, AGENTS safety metric)
 
-**Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Safety metric (pause vs proceed)** first section; **HALT gates** vs owner pause reconciled. Authoritative docs tip: **`d4b6c6e`** (supersedes `144a81e`). **CPE 19** started after safety metric lands — engine Continue/Map/Quests authority slice in progress.  
-**Next actions:** Pick master **19** when run starts — engine Continue/Map/Quests authority (`dod-stamp`).
+**Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Safety metric (pause vs proceed)** first section; **HALT gates** vs owner pause reconciled. Authoritative docs tip: **`d4b6c6e`** (supersedes `144a81e`).  
+**Next actions:** (historical — **19** landed on `81482e8`.)
 
 ### Session handoff (2025-12-10, fronta **#1** SRD P1 kotvy)
 
