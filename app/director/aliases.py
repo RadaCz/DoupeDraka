@@ -353,6 +353,22 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "cellar.panel_mage_hand",
+        (
+            re.compile(r"open the panel with mage hand", re.I),
+            re.compile(
+                r"(?:mage\s*hand|spectral\s*hand|kouzeln[áa]?\s*ruk[oua]).{0,40}"
+                r"(?:panel|desku|stone|kamenn)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:panel|desku|stone|kamenn).{0,40}"
+                r"(?:mage\s*hand|spectral\s*hand|kouzeln[áa]?\s*ruk[oua])",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "cellar.panel_recall",
         (
             re.compile(r"(?:stopy|track|recall|vzpom).{0,40}(?:panel|otevř|otevr|open)", re.I),

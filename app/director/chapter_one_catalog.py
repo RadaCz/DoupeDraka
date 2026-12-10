@@ -1417,13 +1417,49 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             open_any = ("cellar_panel_marked", clue_key)
             if flags.get("cellar_panel_marked") or flags.get(clue_key):
-                out.extend(
-                    [
+                from app.engine.cellar_passage import knows_mage_hand
+
+                panel_chips = [
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_force",
+                        label="Force the stone panel",
+                        category="manipulate",
+                        suggested_action_text="force open the stone panel",
+                        preconditions={
+                            "quest_flags_any": list(open_any),
+                            "not_in_combat": True,
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        requires_roll=True,
+                        outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
+                    ),
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_dex",
+                        label="Work the panel mechanism",
+                        category="manipulate",
+                        suggested_action_text="work the panel mechanism",
+                        preconditions={
+                            "quest_flags_any": list(open_any),
+                            "not_in_combat": True,
+                        },
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        requires_roll=True,
+                        outcomes_summary="Dexterity DC 12; opens the panel quietly.",
+                    ),
+                ]
+                if knows_mage_hand(character):
+                    panel_chips.append(
                         interaction_to_dict(
-                            interaction_id="cellar.panel_force",
-                            label="Force the stone panel",
+                            interaction_id="cellar.panel_mage_hand",
+                            label="Open the panel with Mage Hand",
                             category="manipulate",
-                            suggested_action_text="force open the stone panel",
+                            suggested_action_text="open the panel with Mage Hand",
                             preconditions={
                                 "quest_flags_any": list(open_any),
                                 "not_in_combat": True,
@@ -1433,26 +1469,12 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                                 "handler": "cellar_passage.try_cellar_panel_action",
                             },
                             requires_roll=True,
-                            outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
-                        ),
-                        interaction_to_dict(
-                            interaction_id="cellar.panel_dex",
-                            label="Work the panel mechanism",
-                            category="manipulate",
-                            suggested_action_text="work the panel mechanism",
-                            preconditions={
-                                "quest_flags_any": list(open_any),
-                                "not_in_combat": True,
-                            },
-                            resolution={
-                                "type": "handler",
-                                "handler": "cellar_passage.try_cellar_panel_action",
-                            },
-                            requires_roll=True,
-                            outcomes_summary="Dexterity DC 12; opens the panel quietly.",
-                        ),
-                    ]
-                )
+                            outcomes_summary=(
+                                "Mage Hand grants advantage on Dexterity DC 12 — quiet open, no noise alert."
+                            ),
+                        )
+                    )
+                out.extend(panel_chips)
             if flags.get(track_key):
                 out.append(
                     interaction_to_dict(

@@ -4,11 +4,12 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn. Camp steel (`d75a622`). Crypt History (`f6bd918`). Shrine History map (`33e8f69`). **Bandit talk proficient skill** (this tip): Intimidation/Persuasion when trained.
+Owner rescue mandate: **P1 natural L3 proven** (no survey grind; Warden gate intact). **P2 class identity:** Mage Hand cellar panel (this tip) + prior camp steel / History study / combat finishes.
 
-1. **Exact-SHA CI** for tip — repair if red (max 2).
-2. **External gates** — owner Railway runtime SHA + Android/iOS WebView + human playtest.
-3. **Open Intent honesty** — only when a wording hole blocks real play.
+1. **Exact-SHA CI** for this tip — repair if red (max 2).
+2. **Priority 3** — connected 9-location experience holes only if player-visible.
+3. **External gates** — Railway SHA + Android/iOS WebView + human playtest; art plates 2–9 owner.
+4. **STOP** OI synonym / Bandit talk polish / cosmetic chips unless they block a real path.
 
 Optional when owner commissions art: painted plates 2–9 per `LOCATION_ART_BRIEFS.md`.
 

@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; **do not STOP on polish/WebView excuses**. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Bandit talk chip prefers Intimidation/Persuasion when proficient. Prior: shrine History map `33e8f69`, crypt History `f6bd918`, camp steel `d75a622`. Sanctuary unstaged. |
+| **Branch tip** | Wizard Mage Hand quiet-opens cellar panel (class identity). Prior tip `6721b43` green CI #648. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `5c4b0bc` — CI #642 success. Tips `d75a622`→this SHA CI in flight (#643–#647+). |
-| **Local CPE evidence** | Pytest/Vitest: Intimidation-proficient fighter talk chip rolls Intimidation; rogue stays Deception. Shrine/crypt History for default cleric; camp steel for fighter. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI green on tip. Then honest reassessment — likely external Railway/WebView/human unless a broken playpass appears. Art still 1/9 painted. |
+| **Last verified green** | Tip `6721b43` — CI #648 success (camp steel → crypt/shrine History → bandit talk proficiency). This tip CI pending. |
+| **Local CPE evidence** | **P1 natural L3 proven:** bell 30 + vault route 50 + kobold 35 + descent 85 = 200 without survey/evidence. **P2:** wizard Mage Hand panel chip → Dexterity advantage → quiet open (no noise); fighter force still noisy; reload keeps flags. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Priority 3 connected experience gaps if any; else external Railway/WebView/human + art 1/9. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 

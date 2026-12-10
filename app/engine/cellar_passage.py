@@ -172,10 +172,38 @@ def _recall_tokens(folded: str) -> bool:
     ) and any(token in folded for token in ("panel", "open", "passage", "desku", "otevř", "otevr"))
 
 
-def _detect_approach(folded: str, flags: dict) -> str | None:
+def knows_mage_hand(character: CharacterState) -> bool:
+    spells = {str(s).casefold() for s in (character.known_spells or [])}
+    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
+    return "mage hand" in spells
+
+
+def _mage_hand_tokens(folded: str) -> bool:
+    if "open the panel with mage hand" in folded:
+        return True
+    if "mage hand" in folded and _panel_tokens(folded):
+        return True
+    return any(
+        token in folded
+        for token in (
+            "spectral hand",
+            "kouzelnou ruku",
+            "kouzelna ruka",
+            "kouzelná ruka",
+        )
+    ) and _panel_tokens(folded)
+
+
+def _detect_approach(
+    folded: str,
+    flags: dict,
+    character: CharacterState | None = None,
+) -> str | None:
     slug = _slug()
     has_track = bool(flags.get(track_flag(slug)))
     ready = panel_known(flags)
+    if character is not None and knows_mage_hand(character) and _mage_hand_tokens(folded):
+        return "mage_hand"
     pry = _pry_tokens(folded)
     dex = _dex_tokens(folded, panel_ready=ready) or (pry and ready)
     force = _force_tokens(folded)
@@ -311,7 +339,7 @@ def try_cellar_panel_action(
     ):
         return try_cellar_find_support(character, action)
 
-    approach = _detect_approach(folded, flags)
+    approach = _detect_approach(folded, flags, character)
     if approach is None:
         if _recall_tokens(folded) and not flags.get(track_flag(_slug())):
             return TurnResult(
@@ -324,6 +352,7 @@ def try_cellar_panel_action(
             _force_tokens(folded)
             or _pry_tokens(folded)
             or _dex_tokens(folded, panel_ready=panel_known(flags))
+            or _mage_hand_tokens(folded)
         ) and not panel_known(flags):
             return TurnResult(
                 action,
@@ -351,6 +380,21 @@ def try_cellar_panel_action(
             False,
             costs_adventure_mana=False,
         )
+
+    if approach == "mage_hand":
+        if not knows_mage_hand(character):
+            return TurnResult(
+                action,
+                ["You do not know Mage Hand — try force, the mechanism pins, or another approach."],
+                False,
+                costs_adventure_mana=False,
+            )
+        # Arm the existing Mage Hand advantage contract, then use the quiet Dexterity path.
+        character.quest_flags["mage_hand_ready"] = True
+        approach = "dex"
+        challenge_id = "cellar_panel_mage_hand"
+    else:
+        challenge_id = "cellar_panel_dex"
 
     if approach == "pry":
         tool = _has_pry_tool(character)
@@ -402,7 +446,7 @@ def try_cellar_panel_action(
         "dc": DEX_DC,
         "total": check.total,
         "success": success,
-        "challenge_id": "cellar_panel_dex",
+        "challenge_id": challenge_id,
     }
     if success:
         result = _open_panel(character, action, level_up, quiet=True, noisy=False)

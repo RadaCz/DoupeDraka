@@ -909,6 +909,7 @@ const cs: Record<string, string> = {
   'Inspect the stone panel': 'Prohlednout kamennou desku',
   'Force the stone panel': 'Vynutit otevření kamenné desky',
   'Work the panel mechanism': 'Uvolnit mechanismus desky',
+  'Open the panel with Mage Hand': 'Otevřít desku Kouzelnou rukou',
   'Use the tracks to open the panel': 'Použít stopy k otevření desky',
   'Take the hidden passage to the corridor': 'Vejít skrytým průchodem do chodby',
   'Search for more clues': 'Hledat další stopy',
