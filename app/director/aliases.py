@@ -182,6 +182,14 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "vault.second_wind",
+        (
+            re.compile(r"second wind", re.I),
+            re.compile(r"Catch your breath with Second Wind", re.I),
+            re.compile(r"druh[yý]\s+dech", re.I),
+        ),
+    ),
+    (
         "vault.free_prisoner",
         (
             re.compile(

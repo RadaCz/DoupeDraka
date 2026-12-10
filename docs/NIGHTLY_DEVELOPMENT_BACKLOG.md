@@ -6,11 +6,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · brass moon OPTIONS · **pit toll carving → Chorus lore + prep OPTIONS** (this tip).
+**Shipped tip line:** … · pit toll carving · **Fighter vault Second Wind after stones** (this tip).
 
 Owner binding: begin→end friend journey. Four blockers = one chapter: living world / real D&D options / nine environments / mobile+Telegram prep. **Stop** isolated feature churn.
 
-1. Next: remaining class-across-modes beats, or leftover thin inspect→OPTIONS (crypt survey claw marks) — not synonym/chip polish.
+1. Next: leftover thin inspect→OPTIONS (crypt survey claw marks), or remaining class beats — not synonym/chip polish.
 2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
 3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants / background-feature DC micro-edges unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.

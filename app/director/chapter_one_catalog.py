@@ -818,6 +818,32 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         ),
                     )
                 )
+        if (
+            (character.character_class or "").casefold() == "fighter"
+            and flags.get(VAULT_HAZARD_FLAG)
+            and bool(getattr(character, "second_wind_available", False))
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.second_wind",
+                    label="Catch your breath with Second Wind",
+                    category="class",
+                    suggested_action_text="second wind",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": [VAULT_HAZARD_FLAG],
+                        "quest_flags_absent": ["chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "class_feature"},
+                    outcomes_summary=(
+                        "Fighter Second Wind: spend your once-per-rest recovery to heal after falling stones "
+                        "before the captive choice or the Pit."
+                    ),
+                )
+            )
         out.append(_survey_ix(VAULT))
 
     elif loc == CRYPT:
@@ -2487,9 +2513,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
         return []
     # Lead with state-aware atmosphere so the scene never claims a dead captain still drills.
     facts = [location_arrival_atmosphere(character)]
-    if character.location == VAULT and character.quest_flags.get(VAULT_HAZARD_FLAG):
-        facts.append("Falling stones have already shaken this stretch of the vault.")
     flags = character.quest_flags
+    if character.location == VAULT and flags.get(VAULT_HAZARD_FLAG):
+        facts.append("Falling stones have already shaken this stretch of the vault.")
+        if (
+            (character.character_class or "").casefold() == "fighter"
+            and bool(getattr(character, "second_wind_available", False))
+            and int(character.hp or 0) < int(character.max_hp or 0)
+            and not character.in_combat
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "You still have Second Wind — catch your breath here before the chains or the Pit."
+            )
     if character.location == CELLAR:
         slug = location_slug(CELLAR)
         if flags.get("cellar_panel_opened"):

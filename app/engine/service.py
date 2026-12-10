@@ -327,6 +327,8 @@ class GameEngine:
             rebuild_wizard_spellbook(character, choices.level_one_spells)
         if character.character_class == "cleric":
             apply_life_domain_prepared_spells(character)
+        # Stamp Sprint-21 identity so reload does not re-grant spent Second Wind / Arcane Recovery.
+        character.quest_flags["s21_class_identity_v1"] = True
         refresh_armor_class(character)
         from .race_features import hydrate_race_on_load
 
