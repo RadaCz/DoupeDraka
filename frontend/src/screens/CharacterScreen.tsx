@@ -329,9 +329,16 @@ export function CharacterScreen({
                 className="play-npc-topic"
                 disabled={busy}
                 data-action={chip.action}
+                data-price-gp={chip.priceGp ?? undefined}
+                data-testid={chip.priceGp != null ? 'char-market-trade-chip' : undefined}
                 onClick={() => onInventoryAction(chip.action)}
               >
                 <strong>{chip.label}</strong>
+                {chip.priceGp != null ? (
+                  <span className="tabular-nums" data-testid="char-market-trade-price">
+                    {chip.priceGp} {t('gp')}
+                  </span>
+                ) : null}
               </button>
             ))}
           </div>

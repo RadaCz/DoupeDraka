@@ -1,7 +1,7 @@
 import type { Locale } from '../i18n';
 import { backgroundFeatureAvailable, backgroundFeatureFor } from '../character/backgroundFeatures';
 import { latestStoryBeatForOverview } from '../journal/journalPresentation';
-import type { Character, JournalEvent, LocationReference } from '../types';
+import type { Character, JournalEvent, LocationReference, NibShopOffer } from '../types';
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, visibleQuestTimelineForCharacter } from '../questProgress';
@@ -30,6 +30,9 @@ export function shortRestChipAllowed(character: Character): boolean {
 export interface SuggestedAction {
   label: string;
   action: string;
+  /** Player-facing gp line from engine ``nib_shop_offers`` (not client literals). */
+  priceGp?: number;
+  afford?: boolean;
 }
 
 export interface QuickAction {
@@ -65,13 +68,40 @@ const NIB_SELL_INVENTORY_LABELS = [
   'shield',
 ] as const;
 
-/** Nib stall buy/sell chips — engine verbs only (exploration, not combat). */
+function marketChipLabelForOffer(
+  offer: NibShopOffer,
+  t: (value: string) => string,
+  locale: Locale,
+): string {
+  const name = displayInventoryLabel(offer.display_name, locale);
+  if (offer.kind === 'buy') {
+    if (offer.listing_key === 'healing_potion') {
+      return t('Buy healing potion');
+    }
+    return `${t('Buy')} ${name}`;
+  }
+  if (offer.listing_key === 'healing_potion') {
+    return t('Sell healing potion');
+  }
+  return `${t('Sell')} ${name}`;
+}
+
+/** Nib stall buy/sell chips — engine verbs and gp from ``character.nib_shop_offers``. */
 export function resolveMarketShopChips(
   character: Character,
   t: (value: string) => string,
   locale: Locale = 'en',
 ): SuggestedAction[] {
   if (character.in_combat || character.location !== 'The Goblin Market') return [];
+  const offers = character.nib_shop_offers;
+  if (offers?.length) {
+    return offers.map(offer => ({
+      label: marketChipLabelForOffer(offer, t, locale),
+      action: offer.action,
+      priceGp: offer.price_gp,
+      afford: offer.afford,
+    }));
+  }
   const chips: SuggestedAction[] = [
     { label: t('Buy healing potion'), action: 'buy healing potion' },
   ];

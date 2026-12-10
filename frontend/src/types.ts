@@ -71,6 +71,8 @@ export interface Character {
     darkvision_ft: number | null;
     traits: Array<{ id: string; name: string; modeled: boolean; deferred: boolean }>;
   };
+  /** Engine-computed Nib stall buys/sells at The Goblin Market (Ekonomika krok 5). */
+  nib_shop_offers?: NibShopOffer[];
   combat_tactics?: {
     distance_ft?: number;
     movement_remaining_ft?: number;
@@ -106,6 +108,15 @@ export interface ItemInstance {
   equipped_slot?: EquippedSlot | null;
   crafted_from_green?: boolean;
   enchantment?: { spell?: string; attack_bonus?: number };
+}
+
+export interface NibShopOffer {
+  kind: 'buy' | 'sell';
+  listing_key: string;
+  action: string;
+  display_name: string;
+  price_gp: number;
+  afford: boolean;
 }
 
 export interface ScenePackageUiSuggestion {
