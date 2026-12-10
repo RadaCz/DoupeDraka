@@ -101,6 +101,61 @@ def test_mara_chapter_coda_prompts_caldus_report_before_told():
     assert not hero.quest_flags.get("mara_warned")
 
 
+def test_mara_coda_recalls_echo_vault_bell_prep():
+    """Optional Echo vault prep must reach Mara after the Warden report — not only Caldus."""
+    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS
+
+    game = GameEngine()
+    hero = game.create_character(1, "EchoCoda", "human", "wizard")
+    hero.location = CORRIDOR
+    hero.quest_flags.update(
+        {
+            "chapter_one_complete": True,
+            "caldus_warden_victory_reported": True,
+            "mara_warned": True,
+            FLAG_WARDEN_BELL_WEAKNESS: True,
+        }
+    )
+    assert record_fact_for_quest_flag(hero, FLAG_WARDEN_BELL_WEAKNESS)
+
+    talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    joined = " ".join(talk.events).casefold()
+    assert "echo" in joined
+    assert "bell" in joined
+    assert "first strike" in joined or "warden" in joined
+
+    pkg = build_scene_package(hero)
+    facts = " ".join(pkg["description_facts"]).casefold()
+    assert "echo" in facts
+    assert "bell" in facts
+    recall_ids = {row.get("fact_id") for row in (pkg.get("campaign_recall") or [])}
+    assert "prep:vault:echo_shard_bell_weakness" in recall_ids
+
+
+def test_mara_midchapter_senses_echo_vault_prep():
+    from app.engine.chapter_one_prep import FLAG_WARDEN_BELL_WEAKNESS
+
+    game = GameEngine()
+    hero = game.create_character(1, "EchoPrep", "human", "wizard")
+    hero.location = CORRIDOR
+    hero.quest_flags.update(
+        {
+            "mara_warned": True,
+            "heard_waterway_danger": True,
+            FLAG_WARDEN_BELL_WEAKNESS: True,
+        }
+    )
+    talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    joined = " ".join(talk.events).casefold()
+    assert "echo" in joined
+    assert "bell" in joined or "vault" in joined
+    assert "first strike" in joined or "warden" in joined
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "echo" in facts
+
+
 def test_mara_chapter_coda_after_report_without_captive_fork():
     """Refuse-path finish skips Vault captive; Mara still names the Warden report."""
     game = GameEngine()

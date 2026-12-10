@@ -1098,8 +1098,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     facts.append(
                         "Mara heard you refused a wounded bandit — hard justice still trails toward Nib."
                     )
+            if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+                facts.append(
+                    "Mara still hears how Vault bells answered your Echo shard — that spent insight edged the first Warden strike."
+                )
         else:
             facts.append("Mara keeps a lantern moving along the flooded stones.")
+            if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+                facts.append(
+                    "Mara can feel a spent Echo tone on you — Vault bells already answered that shard before the Pit."
+                )
         if flags.get(track_flag(location_slug(CORRIDOR))):
             facts.append("Wet footprints lead toward the shrine doors.")
         if flags.get(FLAG_STALKER_TRAIL_FOUND):

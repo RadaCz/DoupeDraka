@@ -364,6 +364,7 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             scene_locations=(
                 "The Vault of Echoes",
                 "The Shrine of the Forgotten",
+                "The Sunken Corridor",
                 "The Pit",
             ),
         ),
@@ -440,7 +441,7 @@ _RECALL_LINES: dict[str, str] = {
         "You spent an Echo shard parting the Underground River — Mara knows that cost."
     ),
     "prep:vault:echo_shard_bell_weakness": (
-        "You spent an Echo shard mapping a flaw in the Vault bells — Caldus can sense that spent insight."
+        "You spent an Echo shard mapping a flaw in the Vault bells — Caldus and Mara can sense that spent insight."
     ),
 }
 
@@ -603,6 +604,11 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         "bargain:nib:refuse_iou_hush",
     ) and npc_id in (
         "nib",
+        "caldus",
+        "mara",
+    ):
+        return True
+    if fact_row.get("fact_id") == "prep:vault:echo_shard_bell_weakness" and npc_id in (
         "caldus",
         "mara",
     ):

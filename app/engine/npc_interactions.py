@@ -171,6 +171,11 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
         lines.append("She adds that bandits have been hauling fenced shrine goods through these tunnels.")
     if flags.get("cellar_panel_opened"):
         lines.append("She notes the old cellar passage is open again — the scratches by the panel were not rumor.")
+    if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get("chapter_one_complete"):
+        lines.append(
+            "She can feel a spent Echo tone on you — Vault bells already answered that shard; "
+            "spend the flaw on your first strike against the Warden."
+        )
     return lines
 
 
@@ -329,6 +334,12 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
             lines.append(
                 "She heard you refused a wounded bandit — hard justice that still left a debt trail toward the market."
             )
+
+    if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+        lines.append(
+            "She still hears how Vault bells answered your Echo shard — that spent insight edged "
+            "the first strike that quieted the Warden."
+        )
 
     lines.append(
         "A deeper pulse still moves under the waterway — not yet named. Stay sharp if you linger here."
