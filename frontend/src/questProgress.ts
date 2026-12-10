@@ -1,3 +1,4 @@
+import { levelGateXpQuestTarget } from './chapterOneMap';
 import type { QuestCatalog, ScenePackageQuestContext } from './types';
 
 export type QuestStepId =
@@ -212,12 +213,15 @@ export function visibleQuestTimeline(
     && !quests.chapter_one_complete
     && (next.id === 'chapter_one_complete' || next.id === 'vault_first_descent')
   ) {
-    // Soft-lock break: do not point at the Pit boss while under the level gate.
+    // Soft-lock break: match Play XP first-hop chips — Map/Quests must not aim past adjacency.
+    const target = levelGateXpQuestTarget(objectiveSource?.location, quests, {
+      preferVaultDescent: next.id === 'vault_first_descent',
+    });
     active = {
       ...next,
       label: 'Reach level 3 before the Bell Warden',
-      hint: 'Claim the crypt relic, clear the Bandit Camp, or press vault fights for experience — then enter the Pit at level 3.',
-      location: next.id === 'vault_first_descent' ? 'The Vault of Echoes' : 'The Forgotten Crypt',
+      hint: target.hint,
+      location: target.location,
     };
   }
   return { done, active, teaser };

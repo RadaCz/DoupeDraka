@@ -96,10 +96,39 @@ describe('visibleQuestTimeline', () => {
       vault_hint_given: true,
       vault_unlocked: true,
       vault_first_descent_story_awarded: true,
-    }, undefined, null, 2);
+    }, undefined, { location: 'The Vault of Echoes' }, 2);
     expect(active?.id).toBe('chapter_one_complete');
     expect(active?.label).toMatch(/Reach level 3/i);
-    expect(active?.hint).toMatch(/crypt relic|Bandit Camp|vault fights/i);
+    expect(active?.location).toBe('The Forgotten Crypt');
+    expect(active?.hint).toMatch(/crypt relic|Forgotten Crypt/i);
+  });
+
+  it('under level 3 from the shrine aims Map/Quests at the Vault first hop toward the crypt', () => {
+    const { active } = visibleQuestTimeline({
+      bell_quest_accepted: true,
+      bell_acquired: true,
+      bell_quest_complete: true,
+      vault_hint_given: true,
+      vault_unlocked: true,
+      vault_first_descent_story_awarded: true,
+    }, undefined, { location: 'The Shrine of the Forgotten' }, 2);
+    expect(active?.location).toBe('The Vault of Echoes');
+    expect(active?.hint).toMatch(/Vault of Echoes|crypt relic/i);
+    expect(active?.location).not.toBe('The Forgotten Crypt');
+  });
+
+  it('under level 3 from the shrine aims bandit prep at the Market first hop', () => {
+    const { active } = visibleQuestTimeline({
+      bell_quest_accepted: true,
+      bell_acquired: true,
+      bell_quest_complete: true,
+      vault_hint_given: true,
+      vault_unlocked: true,
+      vault_first_descent_story_awarded: true,
+      crypt_relic_claimed: true,
+    }, undefined, { location: 'The Shrine of the Forgotten' }, 2);
+    expect(active?.location).toBe('The Goblin Market');
+    expect(active?.hint).toMatch(/Goblin Market|Bandit Camp/i);
   });
 
   it('points to Caldus for the vault step after the bell is returned', () => {

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { mapNodeState, routeOpen } from './chapterOneMap';
+import {
+  firstHopToward,
+  levelGateXpQuestTarget,
+  mapNodeState,
+  routeOpen,
+} from './chapterOneMap';
 import type { Character, LocationReference } from './types';
 
 const locations: LocationReference[] = [
@@ -43,5 +48,34 @@ describe('chapterOneMap', () => {
       { name: "The Bell Warden's Pit", connections: ['The Vault of Echoes'] },
     ];
     expect(mapNodeState("The Bell Warden's Pit", atVault, vaultLocations)).toBe('adjacent');
+  });
+
+  it('firstHopToward matches Play XP staging from the shrine', () => {
+    const flags = { vault_unlocked: true };
+    expect(firstHopToward('The Shrine of the Forgotten', 'The Forgotten Crypt', flags)).toBe(
+      'The Vault of Echoes',
+    );
+    expect(firstHopToward('The Shrine of the Forgotten', 'The Bandit Camp', flags)).toBe(
+      'The Goblin Market',
+    );
+    expect(firstHopToward('The Vault of Echoes', 'The Forgotten Crypt', flags)).toBe(
+      'The Forgotten Crypt',
+    );
+  });
+
+  it('levelGateXpQuestTarget keeps Quests/Map on an adjacent hop', () => {
+    const flags = { vault_unlocked: true, vault_first_descent_story_awarded: true };
+    expect(levelGateXpQuestTarget('The Shrine of the Forgotten', flags).location).toBe(
+      'The Vault of Echoes',
+    );
+    expect(levelGateXpQuestTarget('The Vault of Echoes', flags).location).toBe(
+      'The Forgotten Crypt',
+    );
+    expect(
+      levelGateXpQuestTarget('The Shrine of the Forgotten', {
+        ...flags,
+        crypt_relic_claimed: true,
+      }).location,
+    ).toBe('The Goblin Market');
   });
 });

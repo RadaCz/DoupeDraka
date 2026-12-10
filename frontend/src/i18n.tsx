@@ -134,6 +134,30 @@ const cs: Record<string, string> = {
     'Dosáhni 3. úrovně před Zvonovým strážcem',
   'Claim the crypt relic, clear the Bandit Camp, or press vault fights for experience — then enter the Pit at level 3.':
     'Získej kryptovou relikvii, vyčisti Tábor banditů nebo tlač boje ve Vaultu — pak vstup do Jámy na 3. úrovni.',
+  'Survive the vault first descent and gather experience here — reach level 3 before the Bell Warden.':
+    'Přežij první sestup do Vaultu a sbírej zkušenosti tady — dosáhni 3. úrovně před Zvonovým strážcem.',
+  'Descend into the Vault of Echoes for the first descent and experience — reach level 3 before the Bell Warden.':
+    'Sestup do Komnaty ozvěn pro první sestup a zkušenosti — dosáhni 3. úrovně před Zvonovým strážcem.',
+  'Travel to the Vault of Echoes toward the crypt relic — grow to level 3 before the Bell Warden.':
+    'Cestuj do Komnaty ozvěn za kryptovou relikvií — zesíl na 3. úroveň před Zvonovým strážcem.',
+  'Travel to the Goblin Market toward the Bandit Camp — grow to level 3 before the Bell Warden.':
+    'Cestuj na Gobliní trh směrem k Táboru banditů — zesíl na 3. úroveň před Zvonovým strážcem.',
+  'Claim the crypt relic in the Forgotten Crypt — or press the Bandit Camp / vault fights — then the Pit at level 3.':
+    'Získej kryptovou relikvii v Zapomenuté kryptě — nebo tlač Tábor banditů / boje ve Vaultu — pak Jáma na 3. úrovni.',
+  'Claim the crypt relic here for experience — or press the Bandit Camp / vault fights — then the Pit at level 3.':
+    'Získej kryptovou relikvii tady pro zkušenosti — nebo tlač Tábor banditů / boje ve Vaultu — pak Jáma na 3. úrovni.',
+  'Press the Bandit Camp for experience and evidence — or vault fights — then the Pit at level 3.':
+    'Prozkoumej Tábor banditů pro zkušenosti a důkazy — nebo boje ve Vaultu — pak Jáma na 3. úrovni.',
+  'Clear the Bandit Camp for experience and evidence — or press vault fights — then the Pit at level 3.':
+    'Vyčisti Tábor banditů pro zkušenosti a důkazy — nebo tlač boje ve Vaultu — pak Jáma na 3. úrovni.',
+  'Press vault fights for experience — you already hold the crypt relic and bandit evidence — then the Pit at level 3.':
+    'Tlač boje ve Vaultu pro zkušenosti — relikvii i banditské důkazy už máš — pak Jáma na 3. úrovni.',
+  'Travel to the Sunken Corridor toward the Vault of Echoes — gather experience, then the Pit at level 3.':
+    'Cestuj do Potopené chodby směrem ke Komnatě ozvěn — sbírej zkušenosti, pak Jáma na 3. úrovni.',
+  'Travel to the Shrine of the Forgotten toward the Bandit Camp — grow to level 3 before the Bell Warden.':
+    'Cestuj do Svatyně Zapomenutých směrem k Táboru banditů — zesíl na 3. úroveň před Zvonovým strážcem.',
+  'Travel to the Shrine of the Forgotten toward the crypt relic — grow to level 3 before the Bell Warden.':
+    'Cestuj do Svatyně Zapomenutých za kryptovou relikvií — zesíl na 3. úroveň před Zvonovým strážcem.',
   'Seek the crypt relic to grow stronger':
     'Hledej kryptovou relikvii, abys zesílil',
   'Seek the crypt relic via Vault of Echoes':

@@ -30,8 +30,29 @@ const pitReadyFlags = {
 
 const allLocations: LocationReference[] = [
   { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'], arrival_beat: 'A cold draft.' },
-  { name: 'The Sunken Corridor', connections: ['The Whispering Cellar', 'The Vault of Echoes', "The Bell Warden's Pit"], arrival_beat: 'Mara warns you.' },
-  { name: 'The Vault of Echoes', connections: ['The Sunken Corridor', "The Bell Warden's Pit"], arrival_beat: 'Damp stone.' },
+  {
+    name: 'The Sunken Corridor',
+    connections: ['The Whispering Cellar', 'The Shrine of the Forgotten', 'The Vault of Echoes', 'The Underground River'],
+    arrival_beat: 'Mara warns you.',
+  },
+  {
+    name: 'The Shrine of the Forgotten',
+    connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
+    arrival_beat: 'Caldus waits.',
+  },
+  {
+    name: 'The Goblin Market',
+    connections: ['The Shrine of the Forgotten', 'The Bandit Camp'],
+    arrival_beat: 'Nib watches.',
+  },
+  { name: 'The Bandit Camp', connections: ['The Goblin Market'], arrival_beat: 'Campfires.' },
+  {
+    name: 'The Vault of Echoes',
+    connections: ['The Sunken Corridor', "The Bell Warden's Pit", 'The Forgotten Crypt', 'The Shrine of the Forgotten'],
+    arrival_beat: 'Damp stone.',
+  },
+  { name: 'The Forgotten Crypt', connections: ['The Vault of Echoes', 'The Underground River'], arrival_beat: 'Bone dust.' },
+  { name: 'The Underground River', connections: ['The Sunken Corridor', 'The Forgotten Crypt'], arrival_beat: 'Black water.' },
   { name: "The Bell Warden's Pit", connections: ['The Vault of Echoes'], arrival_beat: 'Chains rattle.' },
 ];
 
@@ -141,8 +162,32 @@ describe('MapScreen', () => {
     expect(screen.getByTestId('map-still-open-objective')).toHaveTextContent(
       /Reach level 3 before the Bell Warden/i,
     );
+    expect(screen.getByTestId('map-still-open-objective')).toHaveTextContent(
+      /Forgotten Crypt|crypt relic/i,
+    );
     expect(screen.getByText(/Bell Warden requires at least level/i)).toBeInTheDocument();
     expect(screen.getByText(/Od 3\. úrovně|From level 3/i)).toBeInTheDocument();
+  });
+
+  it('from the shrine under level 3 highlights Vault hop not non-adjacent Crypt', () => {
+    const atShrine = {
+      ...hero,
+      level: 2,
+      location: 'The Shrine of the Forgotten',
+      visited_locations: [
+        'The Whispering Cellar',
+        'The Sunken Corridor',
+        'The Shrine of the Forgotten',
+      ],
+      quest_flags: pitReadyFlags,
+    } as Character;
+    renderMap(
+      <MapScreen character={atShrine} locations={allLocations} onTravel={() => undefined} />,
+    );
+    const objective = screen.getByTestId('map-still-open-objective');
+    expect(objective).toHaveTextContent(/Reach level 3 before the Bell Warden/i);
+    expect(objective).toHaveTextContent(/Vault of Echoes|Komnat/i);
+    expect(objective).not.toHaveTextContent(/Head to.*Forgotten Crypt|Head to.*Zapomenut/i);
   });
 
   it('hides the level tag on the pit node when the hero is level 3', () => {

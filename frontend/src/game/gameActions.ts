@@ -4,7 +4,7 @@ import { latestStoryBeatForOverview } from '../journal/journalPresentation';
 import type { Character, JournalEvent, LocationReference } from '../types';
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
-import { chapterOneQuestProgress, visibleQuestTimeline, visibleQuestTimelineForCharacter } from '../questProgress';
+import { chapterOneQuestProgress, visibleQuestTimelineForCharacter } from '../questProgress';
 import { displayInventoryLabel } from '../i18n/gameDisplay';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
@@ -759,7 +759,7 @@ export function primaryPlayChipKey(
       if (match) return match.key;
     }
   }
-  const { active } = visibleQuestTimeline(character.quest_flags ?? {});
+  const { active } = visibleQuestTimelineForCharacter(character);
   const questTravel = resolveQuestTravelAction(character, locations, t);
   if (active && questTravel) {
     return chips.find(c => c.action === questTravel.action)?.key ?? chips[0].key;
@@ -842,7 +842,7 @@ export function bellWardenLevelGateNotice(
 ): string | null {
   if (character.in_combat) return null;
   if (character.quest_flags?.chapter_one_complete) return null;
-  const { active } = visibleQuestTimeline(character.quest_flags ?? {});
+  const { active } = visibleQuestTimelineForCharacter(character);
   if (!active || active.id !== 'chapter_one_complete') return null;
   if (character.level >= BELL_WARDEN_MIN_LEVEL) return null;
   return formatBellWardenLevelGateNotice(character.level, t);
@@ -851,7 +851,7 @@ export function bellWardenLevelGateNotice(
 export function scenePrompt(character: Character, events: JournalEvent[], t: (value: string) => string) {
   if (character.hp <= 0) return t('You have fallen. The cellar falls quiet around you.');
   if (character.in_combat) return t('A hostile creature is in front of you. Fight or make a run for it.');
-  const { active } = visibleQuestTimeline(character.quest_flags ?? {});
+  const { active } = visibleQuestTimelineForCharacter(character);
   if (active && !character.quest_flags?.bell_quest_accepted && character.location === 'The Whispering Cellar') {
     return t('A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.');
   }
