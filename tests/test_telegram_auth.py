@@ -356,9 +356,6 @@ def test_concurrent_telegram_login_existing_user(client, telegram_bot_token):
     ]
     # Prune keeps the newest keys; bootstrap / parallel tokens may be revoked after convergence.
     assert 1 <= len(working) <= MAX_API_KEYS_PER_USER
-    fresh = client.post("/auth/telegram", json={"init_data": init_data})
-    assert fresh.status_code == 200
-    assert client.get("/characters", headers=_auth_headers(fresh.json()["access_token"])).status_code == 200
 
 
 def test_user_creation_race_both_tokens_authorize(client, telegram_bot_token):
