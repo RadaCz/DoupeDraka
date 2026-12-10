@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .chapter_one_economy_prices import list_price_gp as _catalog_list_price_gp
 from .discoveries import location_slug
 from .models import CharacterState
 
@@ -14,7 +15,7 @@ BANDIT_CAMP_EVIDENCE_GOLD_GP = 20
 # --- AE-1: altar trust & bandit mercy consequences ---
 ALTAR_BELL_RETURN_GOLD_PENALTY_GP = 5
 ALTAR_PILGRIM_FAVOR_GP = 8
-ALTAR_COIN_WASH_COST_GP = 5
+ALTAR_COIN_WASH_COST_GP = _catalog_list_price_gp("market.wash_pilgrim_coins")
 ALTAR_COIN_HEAT_SURCHARGE_GP = 5
 BANDIT_OWED_POTION_SURCHARGE_GP = 10
 # Refuse path: Nib heats potions until the IOU hush closes (mirrors mercy owed, smaller heat).
@@ -72,7 +73,7 @@ def market_unsanctioned_rumor_heat_active(quest_flags: dict) -> bool:
     )
 
 # --- Shop (Nib's stall) ---
-HEALING_POTION_PRICE_GP = 45
+HEALING_POTION_PRICE_GP = _catalog_list_price_gp("healing_potion")
 SHORTSWORD_PLUS_ONE_PRICE_GP = 95
 # Sell-back at Nib's stall (fixed; not affected by buy surcharges).
 HEALING_POTION_SELLBACK_GP = 20

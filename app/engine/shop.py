@@ -3,7 +3,8 @@
 from dataclasses import dataclass
 import re
 
-from .chapter_one_srd_data import CHAPTER_ONE_HEALING_POTION_ECONOMY, HEALING_POTION_ITEM_KEY
+from .chapter_one_economy_prices import list_price_gp as catalog_list_price_gp
+from .chapter_one_srd_data import HEALING_POTION_ITEM_KEY
 from .economy_balance import (
     SHORTSWORD_PLUS_ONE_PRICE_GP,
     gear_sellback_gp,
@@ -32,7 +33,7 @@ SHOP_LISTINGS: tuple[ShopListing, ...] = (
     ShopListing(
         key=HEALING_POTION_ITEM_KEY,
         aliases=("healing potion", "potion", "lektvar"),
-        price_gp=int(CHAPTER_ONE_HEALING_POTION_ECONOMY["base_price_gp"]),
+        price_gp=catalog_list_price_gp(HEALING_POTION_ITEM_KEY),
         inventory_label="healing potion",
         shelf_name="Healing Potion (2d4+2 HP)",
         sellable=True,
