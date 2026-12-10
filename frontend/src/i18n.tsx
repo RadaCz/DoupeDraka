@@ -931,6 +931,7 @@ const cs: Record<string, string> = {
   "Pick the panel with thieves' tools": 'Vypáčit desku zlodějským nářadím',
   'Secure the ferry chain with Guidance': 'Zajistit přívozní řetěz Vedením',
   'Balance the ferry chain with Guidance': 'Přejít přívozní řetěz Vedením',
+  'Reveal the stalker with Light': 'Odhalit pronásledovatele Světlem',
   'Use the tracks to open the panel': 'Použít stopy k otevření desky',
   'Take the hidden passage to the corridor': 'Vejít skrytým průchodem do chodby',
   'Search for more clues': 'Hledat další stopy',

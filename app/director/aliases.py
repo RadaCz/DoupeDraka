@@ -414,6 +414,21 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.face_stalker_light",
+        (
+            re.compile(r"reveal the waterway stalker with light", re.I),
+            re.compile(
+                r"(?:reveal|light|světlo|svetlo).{0,40}"
+                r"(?:stalker|pronásledovatel|pronasledovatel|waterway|flooded)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:stalker|pronásledovatel|pronasledovatel).{0,40}(?:light|světlo|svetlo)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "corridor.face_stalker",
         (
             re.compile(r"listen for the waterway stalker", re.I),

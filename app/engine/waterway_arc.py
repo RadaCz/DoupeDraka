@@ -79,12 +79,22 @@ def _consume_echo_shard(character: CharacterState) -> bool:
     return False
 
 
+def knows_light(character: CharacterState) -> bool:
+    spells = {str(s).casefold() for s in (character.known_spells or [])}
+    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
+    return "light" in spells
+
+
 def try_corridor_stalker(
     engine: GameEngine,
     character: CharacterState,
     action: str,
 ) -> TurnResult | None:
-    """One-time DEX save after Mara's waterway warning — no unrelated combat."""
+    """One-time DEX save after Mara's waterway warning — no unrelated combat.
+
+    Wizards (and anyone who knows Light) may instead cast Light and roll Perception
+    with advantage: success marks the shrine trail; failure rattles without the spray damage.
+    """
     if character.in_combat or character.location != "The Sunken Corridor":
         return None
     folded = _fold(action)
@@ -99,6 +109,7 @@ def try_corridor_stalker(
             "waterway stalker",
             "flooded stalker",
             "something follows",
+            "reveal the waterway",
             "stopovat",
             "sleduj stín",
             "sleduj stin",
@@ -137,6 +148,57 @@ def try_corridor_stalker(
         return TurnResult(action, [line], False, costs_adventure_mana=False)
 
     from app.campaign_facts import record_fact_for_quest_flag
+
+    wants_light = knows_light(character) and any(
+        token in folded for token in ("light", "světlo", "svetlo", "cast light")
+    )
+    if wants_light:
+        # Existing Light contract: next Perception check has advantage, then the flag clears.
+        character.quest_flags["light_perception_ready"] = True
+        prelude = [
+            "Light: you touch a wet stone and bright light floods the flooded corridor. "
+            "Your next Perception check has advantage."
+        ]
+        roll, success, detail = engine.skill_check(character, "Perception", STALKER_SAVE_DC)
+        skill_facts = {
+            "skill": "Perception",
+            "dc": STALKER_SAVE_DC,
+            "total": roll.total,
+            "success": success,
+            "challenge_id": "corridor_stalker_light",
+        }
+        if success:
+            flags[FLAG_STALKER_TRAIL_FOUND] = True
+            flags["shrine_trail_noted"] = True
+            record_fact_for_quest_flag(character, FLAG_STALKER_TRAIL_FOUND)
+            return TurnResult(
+                action,
+                [
+                    *prelude,
+                    f"Perception check {roll.total} vs DC {STALKER_SAVE_DC} — success.{detail}",
+                    "In the bright light, claw-wet prints race toward the Shrine of the Forgotten — "
+                    "you can follow that disturbance to the shrine doors.",
+                    "Mara will want to know you faced what follows the water.",
+                ],
+                True,
+                save_facts={"skill": skill_facts},
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_CORRIDOR_STALKER_SPOOKED] = True
+        record_fact_for_quest_flag(character, FLAG_CORRIDOR_STALKER_SPOOKED)
+        return TurnResult(
+            action,
+            [
+                *prelude,
+                f"Perception check {roll.total} vs DC {STALKER_SAVE_DC} — failure.{detail}",
+                "Even lit, the shape slips under black water before you pin its trail. "
+                "You are rattled — the next time a random threat springs in this corridor, "
+                "your first strike will be at disadvantage.",
+            ],
+            True,
+            save_facts={"skill": skill_facts},
+            costs_adventure_mana=False,
+        )
 
     result, damage, events = resolve_save_effect(engine, character, CORRIDOR_STALKER_HAZARD)
     save_facts = {

@@ -1039,6 +1039,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         else:
             if not stalker_challenge_resolved(flags):
+                from app.engine.waterway_arc import knows_light
+
                 out.append(
                     interaction_to_dict(
                         interaction_id="corridor.face_stalker",
@@ -1054,6 +1056,25 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         outcomes_summary="DEX save DC 13; failure deals 1d4 and rattles you once.",
                     )
                 )
+                if knows_light(character):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="corridor.face_stalker_light",
+                            label="Reveal the stalker with Light",
+                            category="investigate",
+                            suggested_action_text="reveal the waterway stalker with Light",
+                            preconditions={
+                                "quest_flags_any": ["mara_warned", "heard_waterway_danger"],
+                                "not_in_combat": True,
+                            },
+                            resolution={"type": "handler", "handler": "waterway_arc.try_corridor_stalker"},
+                            requires_roll=True,
+                            outcomes_summary=(
+                                "Light grants Perception advantage DC 13 — mark the shrine trail; "
+                                "failure rattles without spray damage."
+                            ),
+                        )
+                    )
             elif flags.get(FLAG_STALKER_TRAIL_FOUND):
                 out.append(
                     interaction_to_dict(
