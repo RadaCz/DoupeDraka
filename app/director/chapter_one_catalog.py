@@ -760,10 +760,17 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             and not flags.get("chapter_one_complete")
             and not character.in_combat
         ):
+            from app.engine.cellar_passage import carries_thieves_tools
+
+            tools_help = carries_thieves_tools(character)
             out.append(
                 interaction_to_dict(
                     interaction_id="market.search_runner_cache",
-                    label="Search the loose fence board behind Nib's stall",
+                    label=(
+                        "Pick the fence board with thieves' tools"
+                        if tools_help
+                        else "Search the loose fence board behind Nib's stall"
+                    ),
                     category="inspect",
                     suggested_action_text="search the loose fence board behind Nib's stall",
                     preconditions={
@@ -776,7 +783,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "handler": "bandit_moral_aftermath.try_bandit_moral_aftermath",
                     },
                     requires_roll=True,
-                    outcomes_summary="Investigation — the wounded runner's tip yields a green-hand packing slip.",
+                    outcomes_summary=(
+                        "Investigation DC 10 with thieves' tools — packing slip; miss avoids the nail snag."
+                        if tools_help
+                        else "Investigation DC 12 — packing slip; miss can snag a nail (−1 HP)."
+                    ),
                 )
             )
         if (

@@ -28,6 +28,8 @@ FLAG_REFUSE_IOU_COLLECTED = "mc_bandit_refuse_iou_collected"
 
 REFUSE_IOU_GP = 3
 RUNNER_CACHE_INVESTIGATION_DC = 12
+RUNNER_CACHE_TOOLS_DC = 10
+SLIP_INTIMIDATION_BONUS_GP = 2
 
 PACKING_SLIP_ITEM = "Runner's packing slip"
 BLOODSTAINED_IOU_ITEM = "Bloodstained IOU"
@@ -112,6 +114,12 @@ def refuse_iou_eligible(character: CharacterState) -> bool:
 def _is_runner_cache_search(folded: str) -> bool:
     if "search the loose fence board behind nib" in folded:
         return True
+    if "pick the fence board with thieves" in folded:
+        return True
+    if "force open the fence board" in folded or "force the fence board" in folded:
+        return True
+    if "search the loose fence board with guidance" in folded:
+        return True
     if "search the runner" in folded and ("fence" in folded or "board" in folded or "cache" in folded):
         return True
     fence = any(token in folded for token in ("fence", "board", "plank", "prkno", "deska", "cache", "skrýš", "skrys"))
@@ -121,18 +129,67 @@ def _is_runner_cache_search(folded: str) -> bool:
             "search",
             "inspect",
             "examine",
+            "force",
+            "pry",
+            "pick",
             "prohledej",
             "prohléd",
             "prohled",
             "hledej",
             "najdi",
+            "vypáč",
+            "vypac",
         )
     )
     runner = any(
         token in folded
         for token in ("runner", "wounded", "bandit", "mercy", "tip", "posel", "zraněn", "zranen")
     )
-    return fence and search and (runner or "nib" in folded or "behind" in folded or "za stán" in folded)
+    tools = "thieves" in folded or "zloděj" in folded or "zlodej" in folded
+    guidance = "guidance" in folded or "vedení" in folded or "vedeni" in folded
+    return fence and (search or tools or guidance) and (
+        runner or "nib" in folded or "behind" in folded or "za stán" in folded or tools or guidance
+    )
+
+
+def _runner_cache_approach(folded: str, character: CharacterState) -> str:
+    """Class/tool-shaped explore approaches for the mercy fence board."""
+    from .cellar_passage import carries_thieves_tools, knows_guidance
+
+    if carries_thieves_tools(character) and any(
+        token in folded
+        for token in (
+            "thieves tools",
+            "thieves' tools",
+            "pick the fence",
+            "lockpick",
+            "zloděj",
+            "zlodej",
+        )
+    ):
+        return "thieves_tools"
+    if (character.character_class or "").casefold() == "fighter" and any(
+        token in folded
+        for token in ("force", "pry", "wrench", "break open", "athletics", "vypáč", "vypac", "páč")
+    ):
+        return "athletics"
+    if knows_guidance(character) and any(
+        token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
+    ):
+        return "guidance"
+    return "investigation"
+
+
+def preferred_runner_cache_action(character: CharacterState) -> str:
+    from .cellar_passage import carries_thieves_tools, knows_guidance
+
+    if carries_thieves_tools(character):
+        return "pick the fence board with thieves' tools"
+    if (character.character_class or "").casefold() == "fighter":
+        return "force open the fence board behind Nib's stall"
+    if knows_guidance(character):
+        return "search the loose fence board with Guidance"
+    return "search the loose fence board behind Nib's stall"
 
 
 def _is_slip_press(folded: str) -> bool:
@@ -140,15 +197,68 @@ def _is_slip_press(folded: str) -> bool:
         return True
     if "press nib with the packing slip" in folded:
         return True
+    if "intimidate nib with the packing slip" in folded:
+        return True
+    if "bluff nib with the packing slip" in folded:
+        return True
+    if "persuade nib with the packing slip" in folded:
+        return True
     has_slip = any(
         token in folded for token in ("packing slip", "runner's slip", "runner slip", "balíček", "balicek", "lístek", "listek")
     )
     mentions_nib = "nib" in folded
     show = any(
         token in folded
-        for token in ("show", "press", "wave", "confront", "ukaz", "předlož", "predloz", "strč", "strc")
+        for token in (
+            "show",
+            "press",
+            "wave",
+            "confront",
+            "intimidate",
+            "bluff",
+            "persuade",
+            "ukaz",
+            "předlož",
+            "predloz",
+            "strč",
+            "strc",
+            "zastraš",
+            "zastras",
+            "přesvědč",
+            "presvedc",
+        )
     )
     return (has_slip and (mentions_nib or show)) or (mentions_nib and has_slip)
+
+
+def _slip_press_approach(folded: str, character: CharacterState) -> str:
+    """Social approach when pressing the runner slip — class identity clears market heat."""
+    klass = (character.character_class or "").casefold()
+    if klass == "fighter" and any(
+        token in folded for token in ("intimidate", "threaten", "bully", "zastraš", "zastras", "vyhrož", "vyhroz")
+    ):
+        return "intimidation"
+    if klass == "rogue" and any(
+        token in folded for token in ("bluff", "lie", "deceive", "klam", "lži", "lzi", "podveď", "podved")
+    ):
+        return "deception"
+    if klass == "cleric" and any(
+        token in folded
+        for token in ("persuade", "appeal", "sermon", "faith", "přesvědč", "presvedc", "pros", "vír", "vir")
+    ):
+        return "persuasion"
+    return "show"
+
+
+def preferred_slip_press_action(character: CharacterState) -> str:
+    klass = (character.character_class or "").casefold()
+    if klass == "fighter":
+        return "intimidate Nib with the packing slip"
+    if klass == "rogue":
+        return "bluff Nib with the packing slip"
+    if klass == "cleric":
+        return "persuade Nib with the packing slip"
+    return "show Nib the packing slip"
 
 
 def _is_refuse_scrap_search(folded: str) -> bool:
@@ -219,28 +329,38 @@ def try_bandit_moral_aftermath(
                 False,
                 costs_adventure_mana=False,
             )
-        check, success, lucky = engine.skill_check(
-            character, "Investigation", RUNNER_CACHE_INVESTIGATION_DC
-        )
-        # Fail-forward: the tip always yields the slip; a miss just snags you.
+        from .cellar_passage import _has_thieves_tools
+
+        # Same kit as the cellar panel: carrying thieves' tools softens this Investigation.
+        tool = _has_thieves_tools(character)
+        use_tools = bool(tool)
+        cache_dc = RUNNER_CACHE_INVESTIGATION_DC
+        tool_note = ""
+        if use_tools:
+            cache_dc = max(8, RUNNER_CACHE_INVESTIGATION_DC - 2)
+            tool_note = f" (thieves' tools — {tool})"
+        check, success, lucky = engine.skill_check(character, "Investigation", cache_dc)
+        # Fail-forward: the tip always yields the slip; a miss just snags you — unless tools guide the pry.
         flags[FLAG_RUNNER_CACHE_FOUND] = True
         _add_item(character, PACKING_SLIP_ITEM)
         from app.campaign_facts import record_fact_for_quest_flag
 
         record_fact_for_quest_flag(character, FLAG_RUNNER_CACHE_FOUND)
         snag = ""
-        if not success:
+        if not success and not use_tools:
             lost = min(1, max(0, character.hp - 1)) if character.hp > 1 else 0
             if lost:
                 character.hp -= lost
                 snag = f" A nail catches your wrist (−{lost} HP), but the board still gives."
             else:
                 snag = " The board sticks; you wrench it free without finding a softer grip."
+        elif not success and use_tools:
+            snag = " The board sticks, but your picks keep the nails from biting."
         return TurnResult(
             action,
             [
-                f"Investigation check: {check.total} vs DC {RUNNER_CACHE_INVESTIGATION_DC} — "
-                f"{'success' if success else 'failure'}.{lucky}{snag}",
+                f"Investigation check: {check.total} vs DC {cache_dc} — "
+                f"{'success' if success else 'failure'}.{lucky}{tool_note}{snag}",
                 "Behind the loose fence board you find a runner's packing slip marked with a green hand — "
                 "proof the stall fences shrine brass.",
                 "Show Nib the packing slip while the rumor of your mercy still burns.",
@@ -250,9 +370,10 @@ def try_bandit_moral_aftermath(
                 "skill": {
                     "challenge_id": "bandit_runner_cache",
                     "skill": "Investigation",
-                    "dc": RUNNER_CACHE_INVESTIGATION_DC,
+                    "dc": cache_dc,
                     "total": check.total,
                     "success": success,
+                    "thieves_tools": use_tools,
                 }
             },
             costs_adventure_mana=False,
