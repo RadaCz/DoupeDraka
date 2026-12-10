@@ -6,7 +6,7 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · Search/Study object verbs · **green hand → Nib Market confront** (this tip).
+**Shipped tip line:** … · green hand → Nib confront · **press-path rumor → Caldus sanction travel** (this tip).
 
 Owner binding: begin→end friend journey. Four blockers = one chapter: living world / real D&D options / nine environments / mobile+Telegram prep. **Stop** isolated feature churn.
 

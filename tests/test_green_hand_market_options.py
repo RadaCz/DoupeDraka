@@ -90,3 +90,22 @@ def test_green_hand_press_persists_across_reload_shape():
         f.get("fact_id") == "bargain:nib:green_hand_brand_pressed"
         for f in (reloaded.campaign_facts or [])
     )
+
+
+def test_press_without_stall_clue_still_opens_rumor_to_caldus():
+    """Green-hand press sets rumor without disc_clue_goblin_market — living sanction travel must still appear."""
+    game, hero = _hero(
+        "The Goblin Market",
+        green_hand_lore=True,
+    )
+    record_fact_for_quest_flag(hero, "green_hand_lore")
+    game.resolve_action(hero, "confront Nib with the green hand brand", None)
+    assert hero.quest_flags.get("bell_market_rumor")
+    assert not hero.quest_flags.get("disc_clue_goblin_market")
+
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    ix_ids = {row["interaction_id"] for row in pkg["interactions"]}
+    assert "market.take_rumor_to_caldus" in ix_ids
+    assert "market.inspect_stall" in ix_ids
+    assert any("caldus" in fact.casefold() and "sanction" in fact.casefold() for fact in pkg["description_facts"])

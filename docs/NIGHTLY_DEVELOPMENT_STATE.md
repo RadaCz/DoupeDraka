@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Green hand lore → Nib Market confront OPTIONS (shrine follow + press + Talk hint). Sanctuary unstaged. |
+| **Branch tip** | Press-path rumor → Caldus sanction travel without stall clue (after green-hand confront). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Shrine green-hand study/ask → labeled Market travel → `market.press_green_hand_brand` → rumor + campaign fact; reload keeps pressed state. WebView not claimed. |
-| **Next product work** | Remaining thin inspect/NPC gaps or mobile continue path polish; tip CI repair if red. |
+| **Local CPE evidence** | Green-hand press sets `bell_market_rumor` without stall clue → `market.take_rumor_to_caldus` still listed + heat fact. Prior tip: press chip + shrine follow. WebView not claimed. |
+| **Next product work** | Remaining thin inspect/NPC gaps or mobile continue-path polish; tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

@@ -1470,7 +1470,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
                 )
             )
-        elif (
+        # Independent of stall inspect — brass/bounty/green-hand presses set rumor without the clue.
+        if (
             flags.get("bell_market_rumor")
             and not flags.get("bell_quest_accepted")
             and not flags.get("chapter_one_complete")
