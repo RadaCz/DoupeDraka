@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `e110951` — CI **#750** green all **20** jobs on `e110951868573b6a10a5c0138eae1e1f1be42a2b` ([workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). Prior: `f55ab09` / **#748**. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § Produktová fronta **#4**). |
+| **Branch tip** | `453f776` — Chapter One **P0 SRD data catalog** (`chapter_one_srd_data.py` + `test_chapter_one_srd_data.py`); bandit camp DCs wired (`fb17c26`). Prior docs: `6207f6c` acceptance vrstvy. **Last verified green (CI):** `e110951` / **#750** ([run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)) — owner **AUTONOMIE** session bez re-check CI. Structural **11**, **13–15** **DONE**; **12** **PARTIAL** (PG billing — § **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Prior green: `f55ab09` / **#748**. |
+| **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`453f776`** = P0 catalog slice; CI na tom SHA **not re-checked** this session (owner override). Prior green: `f55ab09` / **#748**. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
 | **Next product work** | § **Produktová fronta (SRD-first)** — **#1 SRD krok 1** (map pin/katalog → [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) + test kotvy) is **ACTIVE lead**. Then **#2** SRD vertikální řezy po kategoriích → **#3** bandit slice (**`PAUSED`** until **#1** DONE; owner unpause) → **#4** Postgres billing **37.4** každý push → **#5** quality gate **16** → **#6** pokračování CPE (**A/B/C**, dříve **17–30**). Structural master **1–15** archiv **DONE** (**#745** / `4dc6471`; **12** **PARTIAL** PG billing — viz fronta **#4**). Docs ordering lineage: `4b54f55` → tato fronta (**2025-12-10** Rada). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
@@ -110,6 +110,12 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 **Rozhodnutí:** SRD inventář + mantinely v této sekci; **řazení práce** = § **Produktová fronta (SRD-first)**.  
 **Open threads:** **#1** ACTIVE; **#3** bandit **PAUSED**; master **12** **PARTIAL**; **11**, **13–15** **DONE** #745; Detect Magic / Sanctuary per GDD.  
 **Next actions:** Viz produktová fronta; při řezu aktualizovat tabulku Mezery.
+
+### Session handoff (2025-12-10, fronta + acceptance sync)
+
+**Rozhodnutí:** § **Acceptance vrstvy (Chapter One)** + poznámka validace bez přátel zůstávají autoritativní (`6207f6c`); produktová fronta **#1–#6** beze změny pořadí; **#3** bandit **PAUSED**. P0 data vrstva: bandit DC/evidence/economy/moral **keys** v `chapter_one_srd_data.py` (`453f776`).  
+**Open threads:** **#1** — další P0 kotvy: class powers + spell-slot cast path catalog; ENGINE_EXTENSION_MAP authority sloupec; CI na `453f776+` pending.  
+**Next actions:** SRD P0 class feature + spell cast keys (engine-backend only); ne bandit WIP ani e2e.
 
 ## Produktová fronta (SRD-first)
 
