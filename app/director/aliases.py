@@ -89,6 +89,19 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.ask_caldus_warden_tolls",
+        (
+            re.compile(r"ask Caldus about the Warden's tolls", re.I),
+            re.compile(r"Ask Caldus about the Warden's tolls", re.I),
+            re.compile(
+                r"(?:ask|talk|speak|zept|promluv).{0,32}caldus.{0,40}"
+                r"(?:toll|mýt|myt|chorus|chorál|choral|warden|stráž|straz)",
+                re.I,
+            ),
+            re.compile(r"bell chorus", re.I),
+        ),
+    ),
+    (
         "shrine.present_bandit_ledger",
         (
             re.compile(r"talk to caldus about the bandit ledger", re.I),
@@ -798,6 +811,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(
                 r"(?:prohl[eé]d|inspect|examine|study|read|čti|cti).{0,40}"
                 r"(?:toll|carving|carved|wall|inscription|mýt|myt|rytin|nápis|napis)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "pit.ask_caldus_after_toll",
+        (
+            re.compile(r"Ask Caldus about the Warden's tolls", re.I),
+            re.compile(
+                r"(?:ask|travel|take|bring|zept|jdi|odnes).{0,40}"
+                r"(?:caldus|shrine|svatyn).{0,40}(?:toll|chorus|carving|mýt|myt)",
                 re.I,
             ),
         ),

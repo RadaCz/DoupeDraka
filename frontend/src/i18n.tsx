@@ -941,6 +941,7 @@ const cs: Record<string, string> = {
   'Follow the broken-moon mark toward the Market': 'Sledovat pečeť zlomeného měsíce k Tržišti',
   'Confront Nib with the broken-moon token': 'Konfrontovat Niba žetonem zlomeného měsíce',
   'Study the toll carving on the wall': 'Prozkoumat rytinu mýta na stěně',
+  "Ask Caldus about the Warden's tolls": 'Zeptat se Calda na mýto Strážce',
   'Return to the Vault for unfinished prep': 'Vrátit se do Komnaty kvůli nedokončené přípravě',
   'Catch your breath with Second Wind': 'Chyť druhý dech (Second Wind)',
   'Heal yourself with Cure Wounds': 'Vyléč se kouzlem Léčení ran',

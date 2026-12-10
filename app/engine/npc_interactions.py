@@ -152,15 +152,45 @@ def _caldus_pit_toll_lore_line(flags: dict[str, bool]) -> str:
         return ""
     if not (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore")):
         return ""
+    if flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT):
+        return (
+            "Caldus already taught you the Bell Chorus rhythm from the Warden's toll lore — "
+            "your first Wisdom save at half strength will be DC 11."
+        )
     if flags.get("pit_toll_carving_studied"):
         return (
             "Caldus nods at the pit carving you studied — 'The Warden keeps tolls even in death' — "
-            "brace a Wisdom save when the Bell Chorus rings at half strength."
+            "ask him about the Warden's tolls to learn the Bell Chorus rhythm before you strike."
         )
     return (
-        "Caldus recognizes the vault toll lore you carry — when the Warden's bells ring in unison, "
-        "a Wisdom save decides whether the chorus dazes you."
+        "Caldus recognizes the vault toll lore you carry — ask him about the Warden's tolls "
+        "to learn the Bell Chorus rhythm before the Pit."
     )
+
+
+def _caldus_warden_toll_talk(action: str) -> bool:
+    folded = re.sub(r"\s+", " ", action.casefold()).strip()
+    if any(
+        phrase in folded
+        for phrase in (
+            "warden's tolls",
+            "warden tolls",
+            "pit carving",
+            "toll carving",
+            "bell chorus",
+            "warden keeps tolls",
+        )
+    ):
+        return True
+    if "toll" in folded and any(
+        token in folded for token in ("ask", "talk", "speak", "caldus", "warden", "chorus", "pit")
+    ):
+        return True
+    if "chorus" in folded and any(
+        token in folded for token in ("ask", "talk", "speak", "caldus", "bell", "rhythm", "wisdom")
+    ):
+        return True
+    return False
 
 
 def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) -> str:
@@ -884,6 +914,28 @@ def resolve_npc_talk(
                 follow_up.extend(path_echoes)
             lines = prefix + follow_up + heal_lines
             return TurnResult(action, lines, healed, costs_adventure_mana=False)
+
+        if _caldus_warden_toll_talk(action) and (
+            flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore")
+        ):
+            if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+                lines = prefix + [
+                    "Caldus taps the rhythm he already taught from the Warden's toll lore — "
+                    "hold to it when the Bell Chorus rings; your first Wisdom save stays DC 11.",
+                ] + heal_lines
+                return TurnResult(action, lines, healed, costs_adventure_mana=False)
+            flags[FLAG_VAULT_BRIEFED_BANDITS] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, FLAG_VAULT_BRIEFED_BANDITS)
+            lines = prefix + [
+                "Caldus listens as you recount the pit carving — 'The Warden keeps tolls even in death.'",
+                "He hums the Bell Chorus rhythm the Warden will force at half strength, tapping the beat until you can hold it.",
+                "This should ease your first Wisdom save against the Bell Chorus; it will not guarantee success, only a fairer chance.",
+                "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, "
+                "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
+            ] + heal_lines
+            return TurnResult(action, lines, True or healed, costs_adventure_mana=False)
 
         if _caldus_bandit_ledger_talk(action):
             if flags.get(FLAG_VAULT_BRIEFED_BANDITS):

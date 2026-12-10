@@ -332,6 +332,30 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         if (
+            (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"))
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.ask_caldus_warden_tolls",
+                    label="Ask Caldus about the Warden's tolls",
+                    category="talk",
+                    suggested_action_text="ask Caldus about the Warden's tolls",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_any": ["pit_toll_carving_studied", "sage_vault_toll_lore"],
+                        "quest_flags_absent": [FLAG_VAULT_BRIEFED_BANDITS, "chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Caldus teaches the Bell Chorus rhythm from the pit carving — "
+                        "first Wisdom save DC 11."
+                    ),
+                )
+            )
+        if (
             flags.get("bell_quest_complete")
             and not flags.get("vault_hint_given")
             and not flags.get("vault_unlocked")
@@ -2480,28 +2504,58 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         ),
                     )
                 )
-            elif (
-                flags.get("pit_toll_carving_studied")
-                and flags.get("sage_vault_toll_lore")
-                and "Still optional" in vault_pit_risk_summary(character)
-            ):
-                out.append(
-                    interaction_to_dict(
-                        interaction_id="pit.return_vault_after_toll_lore",
-                        label="Return to the Vault for unfinished prep",
-                        category="travel",
-                        suggested_action_text="travel to The Vault of Echoes",
-                        preconditions={
-                            "not_in_combat": True,
-                            "quest_flags_required": ["pit_toll_carving_studied", "sage_vault_toll_lore"],
-                            "quest_flags_absent": ["chapter_one_complete"],
-                        },
-                        resolution={"type": "engine_intent", "intent_kind": "travel"},
-                        outcomes_summary=(
-                            "Toll lore warns of the Chorus — finish Echo, Detect Magic, chalk, or Caldus prep first."
-                        ),
+            elif flags.get("pit_toll_carving_studied") and flags.get("sage_vault_toll_lore"):
+                # Zero-prep first-timers still need OPTIONS — not only when risk summary names leftovers.
+                if not flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="pit.ask_caldus_after_toll",
+                            label="Ask Caldus about the Warden's tolls",
+                            category="travel",
+                            suggested_action_text="travel to The Shrine of the Forgotten",
+                            preconditions={
+                                "not_in_combat": True,
+                                "quest_flags_required": [
+                                    "pit_toll_carving_studied",
+                                    "sage_vault_toll_lore",
+                                ],
+                                "quest_flags_absent": [
+                                    FLAG_VAULT_BRIEFED_BANDITS,
+                                    "chapter_one_complete",
+                                ],
+                            },
+                            resolution={"type": "engine_intent", "intent_kind": "travel"},
+                            outcomes_summary=(
+                                "Take the pit carving lore to Caldus — he teaches the Bell Chorus rhythm "
+                                "(first Wisdom save DC 11)."
+                            ),
+                        )
                     )
-                )
+                if (
+                    "Still optional" in vault_pit_risk_summary(character)
+                    or not chorus_prep_active(flags)
+                ):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="pit.return_vault_after_toll_lore",
+                            label="Return to the Vault for unfinished prep",
+                            category="travel",
+                            suggested_action_text="travel to The Vault of Echoes",
+                            preconditions={
+                                "not_in_combat": True,
+                                "quest_flags_required": [
+                                    "pit_toll_carving_studied",
+                                    "sage_vault_toll_lore",
+                                ],
+                                "quest_flags_absent": ["chapter_one_complete"],
+                            },
+                            resolution={"type": "engine_intent", "intent_kind": "travel"},
+                            outcomes_summary=(
+                                "Toll lore warns of the Chorus — finish Echo, Detect Magic, chalk, "
+                                "or Caldus coaching first."
+                            ),
+                        )
+                    )
             if not flags.get("pit_rim_captive_echo_studied"):
                 if flags.get("mc_freed_prisoner"):
                     out.append(
@@ -3034,9 +3088,22 @@ def build_description_facts(character: CharacterState) -> list[str]:
             (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"))
             and not flags.get("chapter_one_complete")
         ):
-            facts.append(
-                "Caldus knows you learned the Warden's toll lore — brace a Wisdom save for the Bell Chorus."
-            )
+            if flags.get(FLAG_VAULT_BRIEFED_BANDITS) and not flags.get(
+                FLAG_VAULT_BRIEFED_BANDITS_SPENT
+            ):
+                facts.append(
+                    "Caldus already taught you the Bell Chorus rhythm from the Warden's toll lore — "
+                    "first Wisdom save DC 11."
+                )
+            elif not flags.get(FLAG_VAULT_BRIEFED_BANDITS):
+                facts.append(
+                    "Caldus knows you learned the Warden's toll lore — ask him about the Warden's tolls "
+                    "to learn the Bell Chorus rhythm before you strike."
+                )
+            else:
+                facts.append(
+                    "Caldus knows you learned the Warden's toll lore — the Bell Chorus already tested that tip."
+                )
         if (
             (flags.get("crypt_sarcophagus_inspected") or flags.get("disc_clue_forgotten_crypt"))
             and not flags.get("crypt_relic_claimed")
