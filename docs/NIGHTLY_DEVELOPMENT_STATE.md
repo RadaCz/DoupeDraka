@@ -177,14 +177,14 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 
 **Pravidla:** jedna položka = jeden commit; další vrstva až po zelené lokální/CI důkazu předchozí (stejný princip vrstvení jako § **Produktová fronta** **#3** bandit slice — **DONE**).
 
-**Stav:** krok **1** **DONE** (`docs/ECONOMY_CHAPTER_ONE.md`); kroky **2–5** **NEZAČATO**.
+**Stav:** krok **1** **DONE** (`docs/ECONOMY_CHAPTER_ONE.md`); krok **2** **DONE** (`chapter_one_economy_prices.py`); kroky **3–5** **NEZAČATO**.
 
 **Vazba:** doplňuje SRD inventář (mezera „Ekonomika / ceny questů“ v § **SRD 5.1 začlenění**) a Nib shop; morální vrstva **#4** navazuje na `campaign_facts` / refuse heat z bandit **#3** — bez paralelní paměti.
 
 | # | Status | Co | Done when |
 |---|--------|-----|-----------|
 | **1** | **DONE** | **Ceník Chapter One na papír** — 10× zbroj, 5× lektvar, 3× služba; u každé cena v gp, SRD pin odkaz, poznámka zda engine umí prodat/aplikovat | [`ECONOMY_CHAPTER_ONE.md`](ECONOMY_CHAPTER_ONE.md) — **18** řádků + gap sloupec; oddálený `shortsword +1` poznámka. |
-| **2** | **NEZAČATO** | **Datový modul cen** — konstanty v `app/engine` (ne hardcoded UI), stejný styl jako bandit slice / `chapter_one_srd_data` + `economy_balance` | Modul + importy; žádné ceny jen ve frontendu |
+| **2** | **DONE** | **Datový modul cen** — konstanty v `app/engine` (ne hardcoded UI), stejný styl jako bandit slice / `chapter_one_srd_data` + `economy_balance` | `chapter_one_economy_prices.py` — **18** řádků; `shop.py` / `economy_balance` / Nib služby importují list gp; `tests/test_chapter_one_economy_prices.py` exit **0** (`ade43e1`). |
 | **3** | **NEZAČATO** | **Testy Nib shop** — prodává za ty ceny; hráč se zůstatkem afford / not afford | pytest (a případně jeden targeted engine test) exit **0** |
 | **4** | **NEZAČATO** | **Propojení s morálními volbami** — Nib si pamatuje nákupy, jiné chování příště (`campaign_facts` / flags, ne paralelní paměť) | refuse/help/owed/refuse heat + purchase history ovlivní nabídku/recall; testy |
 | **5** | **NEZAČATO** | **Frontend** — obchod zobrazí ceny z engine/API | Mini App shop UI ukazuje gp ceny z autority; jeden e2e nebo UI test pokud fronta vyžaduje |
