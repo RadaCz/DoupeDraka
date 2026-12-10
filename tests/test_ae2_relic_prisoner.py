@@ -96,6 +96,8 @@ def test_echo_shard_use_without_item_rejected():
 
 
 def test_echo_shard_consumed_and_weakness_flag():
+    from app.campaign_facts import fact_recall_line
+
     game = GameEngine()
     hero = game.create_character(1, "H", "human", "fighter")
     hero.location = "The Vault of Echoes"
@@ -104,6 +106,9 @@ def test_echo_shard_consumed_and_weakness_flag():
     assert result.state_changed
     assert hero.quest_flags.get(FLAG_WARDEN_BELL_WEAKNESS)
     assert "Echo shard" not in hero.inventory
+    fact_ids = {row.get("fact_id") for row in (hero.campaign_facts or [])}
+    assert "prep:vault:echo_shard_bell_weakness" in fact_ids
+    assert any("echo shard" in (fact_recall_line(row) or "").casefold() for row in hero.campaign_facts)
 
 
 def test_bell_warden_first_attack_advantage(monkeypatch):

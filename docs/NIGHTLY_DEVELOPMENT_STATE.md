@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). **Caldus recalls Echo vault prep** (this tip). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | CI repair: dismiss Level Up after Bell Warden so wizard-cantrip-finish can travel to Caldus (`9ce5e29` #616 red). Product prior: green-hand Caldus honesty. Sanctuary / Echo-Caldus continuity WIP unstaged. |
+| **Branch tip** | Caldus Echo-shard / vault-prep NPC continuity via `campaign_facts` (`prep:vault:echo_shard_bell_weakness`) + shrine talk / description facts. Prior tip `7241a24` repair green on #617. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; owner Complete Spec incorporated; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93` — **CI #603 failed** e2e(extended) (`combat-tiles-320`). Tree identical to green `03c0f93`. Repair landed on nightly (`3f4a09c`); owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `3c38add` — [CI #615](https://github.com/RadaCz/DoupeDraka/actions/runs/48429871431) success (mercy runner-tip honesty). Prior `4b0138a` — [CI #614](https://github.com/RadaCz/DoupeDraka/actions/runs/48427267245). Tip `9ce5e29` [CI #616](https://github.com/RadaCz/DoupeDraka/actions/runs/48433075696) **failed** e2e(regression) wizard-cantrip-finish (level-up modal blocked Caldus travel) — repair this push. |
-| **Local CPE evidence** | CS/EN green-hand / zelená ruka → shrine.ask_green_hand + lore flag; map study without Caldus intact. Runner tip + present-ledger prior. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: further Open Intent honesty, NPC continuity, combat/resource clarity. WebView/Railway remain invite/release gates. |
+| **Last verified green** | Tip `7241a24` — [CI #617](https://github.com/RadaCz/DoupeDraka/actions/runs/48435504488) success (Level Up dismiss after Warden). Prior `3c38add` — [CI #615](https://github.com/RadaCz/DoupeDraka/actions/runs/48429871431). `9ce5e29` #616 failed; repair 1/2 landed as `7241a24`. |
+| **Local CPE evidence** | Echo vault spend records `prep:vault:echo_shard_bell_weakness`; mid-chapter Caldus senses mapped bell flaw; post-Warden report echoes spent insight; scene description facts. pytest aftermath + ae2. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: further Open Intent honesty, remaining NPC continuity, combat/resource clarity. WebView/Railway remain invite/release gates. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 
@@ -55,7 +55,7 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 **Alternate Chapter One playthrough (accepted):** Second finishable spine vs primary refuse/free.
 
-**Optional Echo vault prep (shipped `d934466`):** spend Echo on vault bells → first Warden attack advantage in structured beats/chips (`echo-shard-warden-advantage.spec.ts`). Primary paths leave shard unspent.
+**Optional Echo vault prep (shipped `d934466`):** spend Echo on vault bells → first Warden attack advantage in structured beats/chips (`echo-shard-warden-advantage.spec.ts`). Primary paths leave shard unspent. **Caldus continuity (this tip):** spend writes `prep:vault:echo_shard_bell_weakness`; Caldus mid-chapter and post-report lines + shrine description facts recall it.
 
 World expansion stays gated: no new rooms; no Market/Nib Phase 3B as the lead.
 

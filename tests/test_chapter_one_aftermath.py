@@ -61,6 +61,38 @@ def test_caldus_ending_echoes_refuse_bandit_and_freed_prisoner():
     assert "choices that shaped" in again_joined or "measures your path" in again_joined
 
 
+def test_caldus_ending_echoes_echo_shard_bell_weakness():
+    """Optional Echo vault prep must be recalled when Caldus hears the Warden fell."""
+    game, hero = _shrine_after_victory(warden_bell_weakness=True, mc_freed_prisoner=True)
+    result, _ = game.resolve_action(hero, "talk to Caldus about the Bell Warden", None)
+    joined = " ".join(result.events).casefold()
+    assert "echo shard" in joined or "echo" in joined
+    assert "bell" in joined
+    assert "first strike" in joined
+    assert hero.quest_flags[FLAG_CALDUS_WARDEN_REPORT]
+
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "echo" in facts
+    assert "bell" in facts
+
+
+def test_caldus_midchapter_senses_mapped_bell_flaw():
+    game = GameEngine()
+    hero = game.create_character(1, "Prep", "human", "wizard")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags.update(
+        {
+            "bell_quest_complete": True,
+            "vault_hint_given": True,
+            "warden_bell_weakness": True,
+        }
+    )
+    result, _ = game.resolve_action(hero, "talk to Caldus", None)
+    joined = " ".join(result.events).casefold()
+    assert "flaw" in joined or "echo" in joined
+    assert "first strike" in joined
+
+
 def test_caldus_ending_echoes_refuse_iou_hush_gold():
     """Primary refuse path: IOU hush gold must own the bandit echo (not bare debt-trail)."""
     game, hero = _shrine_after_victory(

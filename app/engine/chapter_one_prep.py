@@ -71,6 +71,9 @@ def try_echo_shard_vault(character: CharacterState, action: str) -> TurnResult |
             break
     sync_item_instances(character)
     flags[FLAG_WARDEN_BELL_WEAKNESS] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_WARDEN_BELL_WEAKNESS)
     return TurnResult(
         action,
         [

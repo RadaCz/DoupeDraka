@@ -353,6 +353,21 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             scene_locations=("The Sunken Corridor", "The Underground River", "The Forgotten Crypt"),
         ),
     ),
+    (
+        "warden_bell_weakness",
+        CampaignFact(
+            fact_id="prep:vault:echo_shard_bell_weakness",
+            kind="preparation",
+            subject_id="caldus",
+            predicate="hero_mapped_warden_bells_with_echo_shard",
+            object_value="bell_warden_first_strike_advantage",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+                "The Pit",
+            ),
+        ),
+    ),
 )
 
 _NPC_HOME: dict[str, str] = {
@@ -423,6 +438,9 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "challenge:river:echo_shard_parted": (
         "You spent an Echo shard parting the Underground River — Mara knows that cost."
+    ),
+    "prep:vault:echo_shard_bell_weakness": (
+        "You spent an Echo shard mapping a flaw in the Vault bells — Caldus can sense that spent insight."
     ),
 }
 

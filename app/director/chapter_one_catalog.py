@@ -1219,6 +1219,14 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Caldus noted you left the Vault prisoner chained — guilt that still stains that stone."
             )
+        if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and flags.get("caldus_warden_victory_reported"):
+            facts.append(
+                "Caldus heard the Vault bells answer your Echo shard — that spent insight edged the first Warden strike."
+            )
+        elif flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Caldus can sense you already mapped a Vault-bell flaw with an Echo shard — use it on the first strike."
+            )
         if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
             facts.append(
                 "Caldus keeps the bandit ledger nearby — he has already coached you on resisting the Bell Chorus."

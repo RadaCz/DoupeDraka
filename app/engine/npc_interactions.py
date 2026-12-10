@@ -5,7 +5,11 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from .chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS
+from .chapter_one_prep import (
+    FLAG_VAULT_BRIEFED_BANDITS,
+    FLAG_WARDEN_BELL_WEAKNESS,
+    FLAG_WARDEN_WEAKNESS_SPENT,
+)
 from .economy_balance import (
     ALTAR_COIN_HEAT_SURCHARGE_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
@@ -111,6 +115,12 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
         lines.append(
             "When you admit leaving the chained prisoner, his face hardens — "
             "guilt, he warns, still stains the vault stone."
+        )
+
+    if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
+        lines.append(
+            "He heard the Vault bells answer an Echo shard — that spent insight still edged "
+            "your first strike against the Warden."
         )
 
     if flags.get("nib_ledger_bargain_gold"):
@@ -576,6 +586,15 @@ def resolve_npc_talk(
                     lines.append("He still watches the offering bowl when you turn to leave.")
                 elif flags.get("mc_respected_altar"):
                     lines.append("The shrine feels steadier for your earlier respect.")
+                if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and not flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+                    lines.append(
+                        "He somehow already senses you mapped a flaw in the Vault bells — "
+                        "spend that Echo insight on your first strike."
+                    )
+                elif flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+                    lines.append(
+                        "He nods at the spent Echo tone still clinging to you — the first strike already used that flaw."
+                    )
                 lines = prefix + lines + heal_lines
                 return TurnResult(action, lines, healed, costs_adventure_mana=False)
             lines = prefix + [
