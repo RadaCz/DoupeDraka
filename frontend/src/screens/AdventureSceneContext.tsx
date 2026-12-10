@@ -205,8 +205,17 @@ export function AdventureSceneContext({
   const view = useMemo(() => buildSceneContextView(character), [character]);
   const [open, setOpen] = useState(expandedByDefault);
 
+  // On arrive / reload: open place furniture so Inspect isn't buried behind Details.
+  // Re-run only on location/scene change so a manual collapse survives later turns.
   useEffect(() => {
-    setOpen(expandedByDefault);
+    const glance = buildSceneContextView(character);
+    if (!glance) {
+      setOpen(expandedByDefault);
+      return;
+    }
+    const placeNeedsGlance = glance.objects.length > 0 || glance.risks.length > 0;
+    setOpen(expandedByDefault || placeNeedsGlance);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- character identity via location/scene_id
   }, [character.location, character.scene_package?.scene_id, expandedByDefault]);
 
   if (!view || !sceneContextHasDetails(view)) return null;

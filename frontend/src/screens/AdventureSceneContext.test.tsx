@@ -47,7 +47,65 @@ function shrinePkg(): ScenePackage {
   };
 }
 
+function cellarPkg(): ScenePackage {
+  return {
+    schema_version: 1,
+    content_version: 'chapter_one_v1',
+    scene_id: 'the_whispering_cellar.default',
+    location_id: 'The Whispering Cellar',
+    description_facts: ['Damp stone and a sealed panel wait in the dark.'],
+    npcs_present: [],
+    objects: [
+      {
+        object_id: 'cellar_stone_panel',
+        label: 'Stone panel',
+        state: 'sealed',
+        inspectable: true,
+      },
+    ],
+    interactions: [
+      {
+        interaction_id: 'cellar.inspect_panel',
+        label: 'Inspect the stone panel',
+        category: 'explore',
+        suggested_action_text: 'inspect the stone panel',
+      },
+    ],
+    clues: [],
+    quest_context: { main_quest_step_id: 'bell_quest_accepted' },
+    risks: [
+      {
+        risk_id: 'cellar_panel_noise',
+        summary: 'Forcing the panel may draw attention from deeper tunnels.',
+      },
+    ],
+    ui_suggestions: [],
+  };
+}
+
 describe('AdventureSceneContext', () => {
+  it('auto-opens place furniture after arrive so Inspect is not buried', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      scene_package: cellarPkg(),
+    });
+
+    renderCs(
+      <AdventureSceneContext
+        character={character}
+        onAction={vi.fn()}
+      />,
+    );
+
+    const root = screen.getByTestId('adventure-scene-context');
+    expect(root).toHaveClass('is-open');
+    expect(screen.getByTestId('play-situation-title')).toHaveTextContent(/Stone panel|Kamenná deska/i);
+    expect(screen.getByRole('button', { name: /Inspect|Prozkoumat/i })).toBeInTheDocument();
+  });
+
   it('stays available after journal events and routes Talk through onAction', () => {
     const onAction = vi.fn();
     const character = characterStub({

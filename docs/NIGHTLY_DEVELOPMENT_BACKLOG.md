@@ -6,11 +6,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · under-L3 XP paths · **always-present Ch1 scene objects** (this tip).
+**Shipped tip line:** … · always-present scene objects · **Character still-open + Scene Context auto-open** (this tip).
 
 Owner binding: begin→end friend journey. Four blockers = one chapter: living world / real D&D options / nine environments / mobile+Telegram prep. **Stop** isolated feature churn.
 
-1. Next: mobile continue/readability after interrupt, or deeper place problems — not leave/return micro-edges.
+1. Next: deeper place problems/solutions, or living NPC→OPTIONS — not leave/return micro-edges.
 2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
 3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants / background-feature DC micro-edges unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.

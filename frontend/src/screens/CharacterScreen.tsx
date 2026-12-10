@@ -34,6 +34,7 @@ import {
 } from '../spells/spellbook';
 import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { MVP_RULESET_DISPLAY_FALLBACK } from '../game/mvpRulesetDisplay';
+import { visibleQuestTimelineForCharacter } from '../questProgress';
 
 export function CharacterScreen({
   character,
@@ -63,6 +64,11 @@ export function CharacterScreen({
   xpPerLevel?: number;
 }) {
   const { t, locale } = useI18n();
+
+  const stillOpenObjective = useMemo(
+    () => (character ? visibleQuestTimelineForCharacter(character).active : null),
+    [character],
+  );
 
   const spellRows = useMemo(
     () => (character ? heroSpellRows(character, spells) : []),
@@ -154,6 +160,21 @@ export function CharacterScreen({
             </p>
           </div>
         </div>
+        {stillOpenObjective ? (
+          <div
+            className="char-v2-still-open"
+            data-testid="character-still-open-objective"
+            data-still-open="true"
+            data-what-next="true"
+            aria-label={t('CURRENT OBJECTIVE')}
+          >
+            <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
+            <p className="char-v2-still-open-label">
+              <strong>{t(stillOpenObjective.label)}</strong>
+              <span> — {t(stillOpenObjective.hint)}</span>
+            </p>
+          </div>
+        ) : null}
         <div className="char-v2-vitals-primary" aria-label={t('Hero vitals')}>
           <span className="char-v2-vital">
             <small>{t('Hit points short')}</small>

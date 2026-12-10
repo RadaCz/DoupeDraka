@@ -54,6 +54,10 @@ describe('CharacterScreen V2', () => {
     );
     expect(screen.getByRole('heading', { name: 'Grath' })).toBeInTheDocument();
     expect(screen.getByText(/The Underground River/)).toBeInTheDocument();
+    expect(screen.getByTestId('character-still-open-objective')).toHaveAttribute('data-still-open', 'true');
+    expect(screen.getByTestId('character-still-open-objective')).toHaveTextContent(
+      /Find out what happened to the shrine bell/i,
+    );
     expect(screen.getByText(/ability scores/i)).toBeInTheDocument();
     expect(screen.getAllByText('Mace').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/^40 \/ 100$/).length).toBeGreaterThanOrEqual(1);
@@ -62,6 +66,31 @@ describe('CharacterScreen V2', () => {
     expect(screen.getByText(/Proficiency bonus/i)).toBeInTheDocument();
     expect(screen.getByText(/Strength · Constitution/)).toBeInTheDocument();
     expect(screen.getByText(/30 ft\./)).toBeInTheDocument();
+  });
+
+  it('keeps still-open objective after combat interrupt on Character', () => {
+    const midFight: Character = {
+      ...hero,
+      in_combat: true,
+      quest_flags: { bell_quest_accepted: true, bell_acquired: true },
+    };
+    render(
+      <LocaleProvider>
+        <CharacterScreen
+          character={midFight}
+          characters={[midFight]}
+          spells={spells}
+          maxLevel={3}
+          xpPerLevel={100}
+          onSelect={() => {}}
+          onCreate={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByText(/Combat in progress/i)).toBeInTheDocument();
+    expect(screen.getByTestId('character-still-open-objective')).toHaveTextContent(
+      /Return the bell to Caldus/i,
+    );
   });
 
   it('keeps hook order when character changes between null and a loaded hero', () => {

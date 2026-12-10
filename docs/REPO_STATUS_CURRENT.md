@@ -5,7 +5,7 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | Always-present Ch1 scene objects (environment depth). Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | Mobile continue: Character still-open objective + Scene Context auto-open. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` Ch1 coding tip merge. No further agent merge. |
 | **Last verified green** | `6721b43` — CI #648. Later tips pending exact-SHA CI (do not idle). |
