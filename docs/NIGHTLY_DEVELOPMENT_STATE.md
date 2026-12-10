@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `683e334` — ci-fix-only JournalScreen Still open (`683e334`); master **20** docs land pending push this session. CI **#786** on `683e334` — poll this session (ci-as-truth when `conclusion=success`). **Last verified green:** `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)) until **#786** closes green. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `bc10325` — master **20 DONE** (scene-first UX contract); prior `683e334` ci-fix JournalScreen. CI **#787** on `bc10325` **in_progress** ([48657078554](https://github.com/RadaCz/DoupeDraka/actions/runs/48657078554); not verified yet). **#786** on `683e334` **cancelled** (frontend had **success** before supersede). **Last verified green:** `1373e21` / **#777** until **#787** success. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead (ACTIVE→DONE this slice):** master **20** scene-first UX contract. **Next queued:** master **21** reactive defeat + Caldus coda. Master **19** **DONE** on `81482e8`. Ekonomika **1–5** **DONE**; master **16** **DONE**; CPE **17–19** **DONE**. § **#1** SRD krok 1 **ACTIVE** (parallel). **#3**/**#5** **DONE**; **#4** billing PG **QUEUED**. |
+| **Next product work** | **Lead (queued):** master **21** — reactive defeat + Caldus coda. Master **20** **DONE** on `bc10325`. CPE **17–19** **DONE**. Ekonomika **1–5** **DONE**; gate **16** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -410,8 +410,8 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 
 **Rozhodnutí:** Scene-first build contract locked in [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json) + § **Scene-first UX build contract** — ORIENT→STAKES→affordance shell, Scene Context field map, resume criteria, downstream checkboxes for **21–24**. GDD § Mobile presentation cross-ref.  
 **Důkaz (local):** `python tools/agent_gates.py friend-player-scene-first-ux-contract` exit **0**; `pytest tests/test_friend_player_scene_first_ux_contract.py -q` — **2 passed**, exit **0**.  
-**CI:** run **#786** on `683e334` (ci-fix-only JournalScreen) — conclusion tracked at commit time (ci-as-truth).  
-**Next actions:** master **21** reactive defeat + Caldus coda (engine + UI vertical).
+**CI:** **#786** on `683e334` **cancelled** (superseded); **frontend** passed. **#787** on `bc10325` — in_progress (ci-as-truth pending).  
+**Next actions:** await **#787** green, then master **21** (`dod-stamp --items 21`).
 
 ### Session handoff (2025-12-10, AGENTS safety metric)
 
