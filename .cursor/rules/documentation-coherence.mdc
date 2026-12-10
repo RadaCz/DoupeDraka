@@ -13,3 +13,5 @@ When editing `docs/**/*.md`, `AGENTS.md`, READMEs, or agent-skills:
 4. Dated STATE logs for material tip/CI/queue changes.
 
 Canonical: `AGENTS.md` § Operating contract #11.
+
+**Hard gate:** Doc edits touching STATE/tip/CI must match reality or update STATE same commit; agent **HALT** on contradiction (no script).

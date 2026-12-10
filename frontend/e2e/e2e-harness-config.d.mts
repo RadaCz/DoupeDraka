@@ -31,6 +31,13 @@ export const E2E_PORTS: readonly number[];
 
 export function expandCombatSavesPhases(phases: string[][]): string[][];
 export const CRITICAL_PHASES: readonly string[][];
+export const JOURNEY_SPINE_PHASES: readonly string[][];
+export const JOURNEY_ROGUE_PHASES: readonly string[][];
+export const JOURNEY_FIGHTER_PHASES: readonly string[][];
+export const JOURNEY_CLERIC_PHASES: readonly string[][];
+export const JOURNEY_WIZARD_PHASES: readonly string[][];
+export const JOURNEY_ALT_PHASES: readonly string[][];
+export const JOURNEY_PHASES: readonly string[][];
 export const REGRESSION_PHASES: readonly string[][];
 export const RESPONSIVE_PHASES: readonly string[][];
 export const VISUAL_PHASES: readonly string[][];

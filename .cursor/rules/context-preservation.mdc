@@ -8,3 +8,5 @@ alwaysApply: true
 End sessions by updating `docs/NIGHTLY_DEVELOPMENT_STATE.md` (tip, CI run #, blockers) and optional session handoff block: decisions, open threads, next actions.
 
 Canonical: `AGENTS.md` § Operating contract #7.
+
+**Hard gate:** **HALT** session end without STATE update when tip/CI/queue changed (agent-enforced).

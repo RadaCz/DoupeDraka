@@ -8,3 +8,5 @@ alwaysApply: true
 Every pass/fail/fixed statement must cite a command you ran (exit 0/1) or CI run # per ci-as-truth. Otherwise say "not verified yet" and run the gate.
 
 Canonical: `AGENTS.md` § Operating contract #4.
+
+**Hard gate:** **HALT** on pass/fail/fixed in chat without cited command exit code or CI run # (see `agent-hard-gates.mdc`).

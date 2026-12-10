@@ -3,8 +3,12 @@ description: No new feature work while CI red without approval
 alwaysApply: true
 ---
 
-# Stability gate (mandatory)
+# Stability gate (mandatory — HARD GATE)
 
-Do not start new feature/structural work while CI is red on tip or prior slice is unresolved. Green exact-SHA CI first, or explicit caller approval to proceed on red (documented).
+Before **any product/engine file edit** or non-repair commit while CI is red on `origin/agent/nightly-development` tip:
+
+`python tools/agent_gates.py stability-gate --working-tree`
+
+**Exit non-zero → STOP.** Only `ci-fix-only` / harness / STATE classification paths allowed until exact-SHA green, unless owner documents override in chat.
 
 Canonical: `AGENTS.md` § Operating contract #15.

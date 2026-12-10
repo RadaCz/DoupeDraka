@@ -31,6 +31,8 @@ export default defineConfig({
   testDir: '.',
   testMatch: visualOnly ? ['**/visual-baseline.spec.ts'] : undefined,
   testIgnore: visualOnly ? [] : ['**/visual-baseline.spec.ts'],
+  // Single worker per process: fixed ports 8001/5174 + one SQLite DB per Playwright process.
+  // CI speedup uses GHA matrix journey shards (e2e-harness-config.mjs), not workers > 1 here.
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),

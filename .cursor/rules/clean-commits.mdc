@@ -3,10 +3,12 @@ description: Mandatory single-logical-change commits; never mix UI with harness/
 alwaysApply: true
 ---
 
-# Clean commits (mandatory)
+# Clean commits (mandatory — HARD GATE)
+
+**HALT** until `python tools/agent_gates.py clean-commit` exits **0** (also runs via `pre-commit` / `.githooks/pre-commit`).
 
 - One commit = one logical change + one commit class (`harness-ci`, `product-ui`, `engine-backend`, `docs-rules`, `ci-fix-only`).
 - **Never** stage `frontend/src/**` with `frontend/e2e/**` harness/CI fixes in the same commit.
-- Before commit: `git status` and `git diff --cached --name-only`. **Refuse to commit** if unrelated files are staged.
+- Before commit: `git status` and `git diff --cached --name-only`. **Do not commit** if the gate fails.
 
 Canonical: `AGENTS.md` § Operating contract #3 and `docs/agent-skills/clean-commits.md`.

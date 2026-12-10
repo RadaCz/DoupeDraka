@@ -8,3 +8,5 @@ alwaysApply: true
 After implement, before push: run gates from `docs/agent-skills/post-action-verification.md` for touched paths (harness validate, typecheck:e2e, targeted tests). Post exit codes in chat.
 
 Canonical: `AGENTS.md` § Operating contract #5.
+
+**Hard gate:** Before push, run `python tools/agent_gates.py cost-push` + path gates from `docs/agent-skills/post-action-verification.md`; non-zero → **HALT**.

@@ -161,9 +161,14 @@ function parseTestConfigApiBase() {
 function parseCiMatrixSuites() {
   if (!existsSync(ciWorkflowPath)) return null;
   const src = readFileSync(ciWorkflowPath, 'utf8');
+  const includeBlock = src.match(/matrix:\s*\n\s*include:\s*([\s\S]*?)\n\s*steps:/);
+  if (includeBlock) {
+    const suites = [...includeBlock[1].matchAll(/suite:\s*([\w-]+)/g)].map(m => m[1]);
+    if (suites.length > 0) return suites;
+  }
   const m = src.match(/suite:\s*\[([^\]]+)\]/);
   if (!m) return null;
-  return m[1].split(',').map(s => s.trim()).filter(Boolean);
+  return m[1].split(',').map(s => s.trim().replace(/['"]/g, '')).filter(Boolean);
 }
 
 function explicitPhaseTimeoutForSpec(specPath) {

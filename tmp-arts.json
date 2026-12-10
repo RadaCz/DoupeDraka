@@ -1,0 +1,45 @@
+{
+  "total_count": 2,
+  "artifacts": [
+    {
+      "id": 16397232779,
+      "node_id": "MDg6QXJ0aWZhY3QxNjM5NzIzMjc3OQ==",
+      "name": "playwright-e2e-extended",
+      "size_in_bytes": 1155,
+      "url": "https://api.github.com/repos/RadaCz/DoupeDraka/actions/artifacts/16397232779",
+      "archive_download_url": "https://api.github.com/repos/RadaCz/DoupeDraka/actions/artifacts/16397232779/zip",
+      "expired": false,
+      "digest": "sha256:8db96762ba7229aafd16dd48e9d2c3ef8de3bd205ca0ae595a9c09e8cb7a8123",
+      "created_at": "2026-12-10T10:46:43Z",
+      "updated_at": "2026-12-10T10:46:43Z",
+      "expires_at": "2027-03-10T10:42:46Z",
+      "workflow_run": {
+        "id": 48527847751,
+        "repository_id": 1450256669,
+        "head_repository_id": 1450256669,
+        "head_branch": "agent/nightly-development",
+        "head_sha": "15e9787cc54cba56fa54d59162215302b3d1ba69"
+      }
+    },
+    {
+      "id": 16395019799,
+      "node_id": "MDg6QXJ0aWZhY3QxNjM5NTAxOTc5OQ==",
+      "name": "playwright-e2e-regression",
+      "size_in_bytes": 4112521,
+      "url": "https://api.github.com/repos/RadaCz/DoupeDraka/actions/artifacts/16395019799",
+      "archive_download_url": "https://api.github.com/repos/RadaCz/DoupeDraka/actions/artifacts/16395019799/zip",
+      "expired": false,
+      "digest": "sha256:02b2025f1e36f9b5cee801405bd263826cadb7db8b03f45175d544f0586b25dd",
+      "created_at": "2026-12-10T10:54:32Z",
+      "updated_at": "2026-12-10T10:54:32Z",
+      "expires_at": "2027-03-10T10:42:46Z",
+      "workflow_run": {
+        "id": 48527847751,
+        "repository_id": 1450256669,
+        "head_repository_id": 1450256669,
+        "head_branch": "agent/nightly-development",
+        "head_sha": "15e9787cc54cba56fa54d59162215302b3d1ba69"
+      }
+    }
+  ]
+}

@@ -8,3 +8,5 @@ alwaysApply: true
 Do not claim green or fixed without **CI run # + head_sha + success**. Label local passes explicitly; they are not CI evidence.
 
 Canonical: `AGENTS.md` § Operating contract #8 and `docs/agent-skills/ci-as-truth.md`.
+
+**Hard gate:** **HALT** on “green/fixed” without run # + `head_sha` + success; stability-gate uses `gh` for tip status.

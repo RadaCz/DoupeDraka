@@ -33,6 +33,7 @@ node_modules/
 dist/
 .pytest-out.txt
 reports/
+.agent/
 SRD_CC_v5.1.pdf
 tools/_*
 # --- end cleanup rules ---

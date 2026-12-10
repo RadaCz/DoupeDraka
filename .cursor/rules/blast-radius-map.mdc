@@ -8,3 +8,5 @@ alwaysApply: true
 Use `docs/agent-skills/blast-radius-map.md` when predicting which CI jobs, E2E suites, and gates a change touches. Include silent-config patterns (e.g. dedicated spec on e2e-smoke).
 
 Canonical: `AGENTS.md` § Operating contract #2.
+
+**Hard gate:** Shared paths require `reflection-require`; predict jobs from this map in every reflection block.

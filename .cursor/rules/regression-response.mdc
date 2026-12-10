@@ -8,3 +8,5 @@ alwaysApply: true
 When a commit adds red: diagnose, choose revert or fix forward with reasoning, address before unrelated work. Max two fix-forward commits per failure class.
 
 Canonical: `AGENTS.md` § Operating contract #14.
+
+**Hard gate:** New CI red on tip → repair class commit only until green (pairs with `stability-gate` script).

@@ -13,14 +13,15 @@
 | `frontend` | `frontend/src/**`, `frontend/package.json`, `frontend/tsconfig*.json`, vitest tests |
 | `frontend` → `typecheck:e2e` | `frontend/e2e/*.ts`, `frontend/e2e/e2e-harness-config.mjs`, `frontend/e2e/*.d.mts` |
 | `e2e-deps` | `requirements-dev.txt`, `frontend/package-lock.json`, harness validate step |
-| `e2e (critical\|regression\|responsive\|visual\|extended)` | `frontend/e2e/**`, `app/**` (webServer), `reports/e2e-matrix-*.json` |
+| `e2e (*)` matrix | `frontend/e2e/**`, `app/**` (webServer), `reports/e2e-matrix-*.json` |
 
 ## E2E suites (matrix)
 
 | Suite | Runner |
 |-------|--------|
 | `critical` | `npm run test:e2e -- --suite=critical` — chapter-journey phases |
-| `regression` | `--suite=regression` — combat-saves + dedicated + smoke chunks |
+| `journey-spine` … `journey-alt` | Six parallel shards — long Chapter One UI journeys (see `e2e-harness-config.mjs`) |
+| `regression` | `--suite=regression` — combat-saves + coupling dedicated specs (no full Ch1 journeys) |
 | `responsive` | layout / ac15 smoke |
 | `visual` | adventure-visuals |
 | `extended` | leftover e2e-smoke chunks |

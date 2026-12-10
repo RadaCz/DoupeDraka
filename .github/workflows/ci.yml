@@ -9,6 +9,10 @@ on:
     branches: [main, agent/nightly-development]
   pull_request:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -229,13 +233,36 @@ jobs:
   # Parallel Mini App UI jobs — each owns an isolated DB via run-tests.mjs.
   # Visual must not block Critical; other suites still report independently.
   e2e:
-    needs: e2e-deps
+    name: e2e (${{ matrix.label }})
+    needs: [frontend, e2e-deps]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        suite: [critical, regression, responsive, visual, extended]
+        include:
+          - suite: critical
+            label: critical journeys
+          - suite: journey-spine
+            label: journey spine
+          - suite: journey-rogue
+            label: journey rogue
+          - suite: journey-fighter
+            label: journey fighter
+          - suite: journey-cleric
+            label: journey cleric
+          - suite: journey-wizard
+            label: journey wizard
+          - suite: journey-alt
+            label: journey alternate
+          - suite: regression
+            label: regression coupling
+          - suite: responsive
+            label: responsive layout
+          - suite: visual
+            label: visual play screen
+          - suite: extended
+            label: extended flows
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

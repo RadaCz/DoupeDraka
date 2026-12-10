@@ -8,3 +8,5 @@ alwaysApply: true
 State explicit, verifiable completion criteria before starting. Do not mark done or take the next queue item until verified. If none given, ask or propose criteria first.
 
 Canonical: `AGENTS.md` § Operating contract #13.
+
+**Hard gate:** **HALT** marking done or advancing queue until Done when criteria verified (`verification-before-claim`).

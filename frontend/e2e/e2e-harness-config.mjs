@@ -12,7 +12,19 @@ export const E2E_EXPECTED_BOT_TOKEN = '123456:e2e-test-token';
 export const E2E_EXPECTED_LLM_PROVIDER = 'fallback';
 export const E2E_EXPECTED_RNG_SEED = '27';
 export const E2E_EXPECTED_APP_ENV = 'test';
-export const CI_E2E_MATRIX_SUITES = ['critical', 'regression', 'responsive', 'visual', 'extended'];
+export const CI_E2E_MATRIX_SUITES = [
+  'critical',
+  'journey-spine',
+  'journey-rogue',
+  'journey-fighter',
+  'journey-cleric',
+  'journey-wizard',
+  'journey-alt',
+  'regression',
+  'responsive',
+  'visual',
+  'extended',
+];
 export const LONG_JOURNEY_SPEC_MS = 240_000;
 
 /** Dedicated specs — each runs in its own runner phase; must never also run in e2e-smoke. */
@@ -289,7 +301,42 @@ export const CRITICAL_PHASES = [
   ['--project=chapter-journey', DEDICATED_SPECS.chapterOneComplete, '--retries=0'],
 ];
 
-/** Job B — Gameplay regression (UI↔engine coupling without repeating Chapter One). */
+/**
+ * Chapter One journey shards — each is its own GHA matrix job (workers:1 per runner VM).
+ * Do not fold back into regression (wall-clock).
+ */
+export const JOURNEY_SPINE_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.chapterOneSpine, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageCellar, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageMarket, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageFinale, '--retries=0'),
+];
+export const JOURNEY_ROGUE_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueSparkImbue, '--retries=0'),
+];
+export const JOURNEY_FIGHTER_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.fighterDuelingFinish, '--retries=0'),
+];
+export const JOURNEY_CLERIC_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
+];
+export const JOURNEY_WIZARD_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardCantripFinish, '--retries=0'),
+];
+export const JOURNEY_ALT_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.chapterOneAlternatePath, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.echoShardWardenAdvantage, '--retries=0'),
+];
+export const JOURNEY_PHASES = [
+  ...JOURNEY_SPINE_PHASES,
+  ...JOURNEY_ROGUE_PHASES,
+  ...JOURNEY_FIGHTER_PHASES,
+  ...JOURNEY_CLERIC_PHASES,
+  ...JOURNEY_WIZARD_PHASES,
+  ...JOURNEY_ALT_PHASES,
+];
+
+/** UI↔engine coupling — excludes critical chapter-journey + journey shards above. */
 export const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=combat-saves'],
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
@@ -299,7 +346,6 @@ export const REGRESSION_PHASES = expandCombatSavesPhases([
   dedicatedSpecPhase(DEDICATED_SPECS.banditMoralAftermathUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.altarMoralAftermathUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.vaultCaptivePitUi, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.chapterOneSpine, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.corridorOpenIntent),
   dedicatedSpecPhase(DEDICATED_SPECS.marketOpenIntent),
   dedicatedSpecPhase(DEDICATED_SPECS.cryptOpenIntent),
@@ -314,13 +360,7 @@ export const REGRESSION_PHASES = expandCombatSavesPhases([
   dedicatedSpecPhase(DEDICATED_SPECS.whiteShardFusePack, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFiveWhiteFuse, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.greenCraftedImbue, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.rogueSparkImbue, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.fighterDuelingFinish, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.wizardCantripFinish, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.phase3aBanditOpenIntent, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.chapterOneAlternatePath, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.echoShardWardenAdvantage, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericInflictWounds, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardSleep, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericBless, '--retries=0'),
@@ -334,9 +374,6 @@ export const REGRESSION_PHASES = expandCombatSavesPhases([
   dedicatedSpecPhase(DEDICATED_SPECS.clericSpareDying, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.vaultOpenIntent, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.riverOpenIntent),
-  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageCellar, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageMarket, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageFinale, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.telegramWebviewResume, '--retries=0'),
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts', '--retries=0'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
@@ -431,6 +468,14 @@ export const EXTENDED_PHASES = extendedSmokePhases();
 
 export const SUITE_PHASES = {
   critical: CRITICAL_PHASES,
+  'journey-spine': JOURNEY_SPINE_PHASES,
+  'journey-rogue': JOURNEY_ROGUE_PHASES,
+  'journey-fighter': JOURNEY_FIGHTER_PHASES,
+  'journey-cleric': JOURNEY_CLERIC_PHASES,
+  'journey-wizard': JOURNEY_WIZARD_PHASES,
+  'journey-alt': JOURNEY_ALT_PHASES,
+  // Local convenience — all journey shards in one sequential run.
+  journeys: JOURNEY_PHASES,
   regression: REGRESSION_PHASES,
   responsive: RESPONSIVE_PHASES,
   // `--visual` / `--suite=visual` = minimal Play + chips proofs (not whole-UI dump archive).
@@ -438,6 +483,7 @@ export const SUITE_PHASES = {
   extended: EXTENDED_PHASES,
   full: [
     ...CRITICAL_PHASES,
+    ...JOURNEY_PHASES,
     ...REGRESSION_PHASES,
     ...RESPONSIVE_PHASES,
     ...VISUAL_PHASES.filter(phase => !phase.includes('--project=visual')),

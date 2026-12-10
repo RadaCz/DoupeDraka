@@ -1,0 +1,23 @@
+---
+description: Mechanical halt gates for all 15 agent skills — run tools/agent_gates.py before land actions
+alwaysApply: true
+---
+
+# Agent hard gates (mandatory — halt, do not warn)
+
+Skills in `docs/agent-skills/` are **contracts**, not suggestions. Before the actions below, run the gate command; **exit code ≠ 0 means STOP** — do not commit, push, edit shared modules, or push for CI without fixing or explicit owner override in chat.
+
+| When | Command | Skill |
+|------|---------|--------|
+| Before **every commit** | `python tools/agent_gates.py pre-commit` | clean-commits (#3), cost-awareness (#10) |
+| Before **commit** (staged only) | `python tools/agent_gates.py clean-commit` | clean-commits |
+| Before **push** | `python tools/agent_gates.py cost-push` then pre-action reflection | cost-awareness |
+| Before **product/engine edits** while CI red on `origin/agent/nightly-development` tip | `python tools/agent_gates.py stability-gate --working-tree` | stability-gate (#15) |
+| Before **editing shared modules** (see `tools/agent_gates.py` SHARED list) | Post reflection in chat → `python tools/agent_gates.py reflection-stamp --paths …` → `python tools/agent_gates.py reflection-require` | pre-action reflection (#1), blast-radius (#2) |
+| After **local CI failure repro** (same tip) | `python tools/agent_gates.py local-repro-mark --failure-class … --command …` | cost-awareness — blocks push until fix or clear `reports/agent-local-repro.json` |
+
+**Git hook (optional, same as pre-commit gate):** `git config core.hooksPath .githooks` — agent does not set this automatically.
+
+**Not mechanically enforceable (agent must still refuse):** verification-before-claim, ci-as-truth wording, autonomous backlog choice, documentation coherence prose, human WebView gates. See `docs/agent-skills/hard-gates.md`.
+
+**Never bypass:** `--no-verify`, hidden mixed staging, push “to see if CI is still red” when local repro exists.

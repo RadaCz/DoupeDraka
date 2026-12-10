@@ -11,3 +11,5 @@ alwaysApply: true
 - New inventory gaps → amend STATE queue; do not invent parallel leads.
 
 Canonical: `AGENTS.md` § Operating contract #2 and `docs/agent-skills/autonomous-backlog.md`.
+
+**Hard gate:** **HALT** if taking a queue item blocked by stability gate or STATE unlock; see `agent-hard-gates.mdc`.
