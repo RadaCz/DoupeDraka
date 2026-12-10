@@ -30,25 +30,53 @@ def _is_crypt_location(character: CharacterState) -> bool:
 
 
 def _is_inspect_step(folded: str) -> bool:
-    if any(
+    """True when the player targets the sarcophagus / claw-scarred lid — not bare survey explore."""
+    furniture = any(
+        token in folded
+        for token in (
+            "sarcophagus",
+            "coffin",
+            "relic",
+            "niche",
+            "claw",
+            "marks",
+            "lid",
+            "cracked",
+            "drápy",
+            "drapy",
+            "víko",
+            "viko",
+            "rakev",
+            "rakvi",
+            "sarkof",
+        )
+    )
+    if not furniture:
+        return False
+    return any(
         token in folded
         for token in (
             "inspect",
             "examine",
             "search",
             "explore",
+            "study",
+            "look",
+            "open",
             "prozkoumej",
             "prohléd",
             "prohled",
+            "studuj",
+            "otevř",
+            "otevr",
+            "claw",
+            "marks",
+            "lid",
             "sarcophagus",
-            "cracked",
+            "coffin",
             "relic",
-            "niche",
-            "crypt",
         )
-    ):
-        return True
-    return False
+    )
 
 
 def _is_skill_step(folded: str) -> bool:
@@ -165,7 +193,14 @@ def try_crypt_relic_action(
             )
         return None
 
-    if _is_inspect_step(folded) and not _is_skill_step(folded):
+    clawish = any(
+        token in folded for token in ("claw", "marks", "lid", "drápy", "drapy", "víko", "viko")
+    )
+    # "Study the claw marks" must open the lid before skill-study of the relic wards.
+    lid_inspect = _is_inspect_step(folded) and (
+        not _is_skill_step(folded) or (clawish and not flags.get(FLAG_SARCOPHAGUS_INSPECTED))
+    )
+    if lid_inspect:
         if flags.get(FLAG_SARCOPHAGUS_INSPECTED):
             return (
                 TurnResult(
@@ -180,14 +215,29 @@ def try_crypt_relic_action(
                 None,
             )
         flags[FLAG_SARCOPHAGUS_INSPECTED] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+        from app.engine.discoveries import clue_flag, location_slug
+
+        # Claw marks on the lid are the same furniture as the survey clue.
+        clue_key = clue_flag(location_slug(CRYPT_LOCATION))
+        if not flags.get(clue_key):
+            flags[clue_key] = True
+            record_fact_for_quest_flag(character, clue_key)
+        record_fact_for_quest_flag(character, FLAG_SARCOPHAGUS_INSPECTED)
+        lines = [
+            (
+                "New discovery: A nameless sarcophagus lid bears claw marks from the inside. "
+                "An echo shard glows behind brittle warding magic — you cannot simply grab it."
+                if clawish
+                else "New discovery: An echo shard glows behind a cracked sarcophagus, "
+                "sealed by brittle warding magic — you cannot simply grab it."
+            ),
+            "Study the relic (History, Investigation, Arcana, Religion, or Detect Magic) to claim it safely.",
+        ]
         return (
             TurnResult(
                 action,
-                [
-                    "New discovery: An echo shard glows behind a cracked sarcophagus, "
-                    "sealed by brittle warding magic — you cannot simply grab it.",
-                    "Study the relic (History or Investigation) to claim it safely.",
-                ],
+                lines,
                 True,
                 costs_adventure_mana=False,
             ),

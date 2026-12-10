@@ -134,6 +134,18 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "crypt.inspect_claw_marks",
+        (
+            re.compile(r"inspect the claw marks on the sarcophagus lid", re.I),
+            re.compile(r"Study the claw marks on the lid", re.I),
+            re.compile(
+                r"(?:prohl[eé]d|inspect|examine|study|prozkoum).{0,40}"
+                r"(?:claw|marks|lid|drápy|drapy|víko|viko)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "crypt.inspect_sarcophagus",
         (
             re.compile(

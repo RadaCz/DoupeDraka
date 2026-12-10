@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Fighter vault Second Wind after falling stones (class-across-modes) + pit toll carving prior. Sanctuary unstaged. |
+| **Branch tip** | Crypt survey claw marks → sarcophagus study/claim OPTIONS (place environment) + Fighter Second Wind / pit toll prior. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Fighter Second Wind chip after vault hazard heals explore-mode; spent state survives reload (s21 stamp). Pit toll carving prior. Sanctuary unstaged. WebView not claimed. |
-| **Next product work** | Leftover thin inspect→OPTIONS (crypt survey claw marks), or remaining class beats. Tip CI repair if red. |
+| **Local CPE evidence** | Crypt survey / claw inspect sets `crypt_sarcophagus_inspected`, opens study/claim chips + Caldus notice; reload keeps ward state. Fighter Second Wind + pit toll prior. Sanctuary unstaged. WebView not claimed. |
+| **Next product work** | Remaining class-across-modes beats, or next thin inspect→OPTIONS on the first-time path. Tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

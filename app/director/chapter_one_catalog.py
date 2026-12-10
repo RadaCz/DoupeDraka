@@ -851,12 +851,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             if not flags.get("crypt_sarcophagus_inspected"):
                 out.append(
                     interaction_to_dict(
+                        interaction_id="crypt.inspect_claw_marks",
+                        label="Study the claw marks on the lid",
+                        category="inspect",
+                        suggested_action_text="inspect the claw marks on the sarcophagus lid",
+                        preconditions={"not_in_combat": True},
+                        resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                        outcomes_summary=(
+                            "Log the inside claw marks — open the sarcophagus wards and unlock study/claim OPTIONS."
+                        ),
+                    )
+                )
+                out.append(
+                    interaction_to_dict(
                         interaction_id="crypt.inspect_sarcophagus",
                         label="Inspect the sarcophagus",
                         category="inspect",
                         suggested_action_text="inspect the cracked sarcophagus",
                         preconditions={"not_in_combat": True},
                         resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
+                        outcomes_summary=(
+                            "Open the cracked lid — claw marks from inside lead to the echo shard wards."
+                        ),
                     )
                 )
             else:
@@ -2891,6 +2907,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Caldus knows you learned the Warden's toll lore — brace a Wisdom save for the Bell Chorus."
             )
+        if (
+            (flags.get("crypt_sarcophagus_inspected") or flags.get("disc_clue_forgotten_crypt"))
+            and not flags.get("crypt_relic_claimed")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus heard you found claw marks under the crypt sarcophagus lid — "
+                "finish the wards and bring any Echo shard to the Vault bells."
+            )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
             facts.append(
@@ -3317,7 +3342,8 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 )
             else:
                 facts.append(
-                    "The cracked sarcophagus niche is empty — the echo shard is already spent or carried onward."
+                    "The cracked sarcophagus niche is empty — the echo shard is already in your pack "
+                    "or spent onward from here."
                 )
         elif flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
@@ -3326,8 +3352,17 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 )
             else:
                 facts.append(
-                    "An echo shard glows behind brittle wards in the open sarcophagus — study them before taking it."
+                    "Claw marks scar the open lid from the inside — an echo shard glows behind brittle wards; "
+                    "study them before taking it."
                 )
+        elif flags.get(clue_flag(location_slug(CRYPT))):
+            facts.append(
+                "Claw marks scar the sarcophagus lid from the inside — inspect it to open the echo shard wards."
+            )
+        else:
+            facts.append(
+                "A nameless sarcophagus waits in the niche — claw marks may scar its lid from the inside."
+            )
     from app.engine.combat_continuity import post_combat_description_fact
 
     post_combat = post_combat_description_fact(character)
@@ -3548,23 +3583,18 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 }
             )
     elif loc == CRYPT:
-        slug = location_slug(CRYPT)
-        if not (
-            flags.get(track_flag(slug))
-            or flags.get(clue_flag(slug))
-            or flags.get("crypt_sarcophagus_inspected")
-        ):
-            return objects
         if flags.get("crypt_relic_claimed"):
             sarcophagus_state = "claimed"
         elif flags.get("crypt_sarcophagus_inspected"):
             sarcophagus_state = "warded"
+        elif flags.get(clue_flag(location_slug(CRYPT))):
+            sarcophagus_state = "claw-scarred"
         else:
             sarcophagus_state = "sealed"
         objects.append(
             {
                 "object_id": "crypt_sarcophagus",
-                "label": "Cracked sarcophagus",
+                "label": "Cracked sarcophagus with claw-scarred lid",
                 "inspectable": not flags.get("crypt_relic_claimed"),
                 "state": sarcophagus_state,
             }

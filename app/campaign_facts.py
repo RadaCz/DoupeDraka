@@ -297,6 +297,36 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "disc_clue_forgotten_crypt",
+        CampaignFact(
+            fact_id="clue:crypt:claw_marks_lid",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_sarcophagus_claw_marks",
+            object_value="echo_shard_wards",
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "crypt_sarcophagus_inspected",
+        CampaignFact(
+            fact_id="clue:crypt:sarcophagus_opened",
+            kind="discovery",
+            subject_id="hero",
+            predicate="opened_crypt_sarcophagus_wards",
+            object_value="echo_shard_visible",
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
         "crypt_relic_claimed",
         CampaignFact(
             fact_id="loot:crypt:echo_shard_claimed",
@@ -699,6 +729,14 @@ _RECALL_LINES: dict[str, str] = {
     "lore:vault:warden_toll_chorus": (
         "You learned the Bell Warden's toll lore — when the bells ring in unison at half strength, "
         "a Wisdom save decides whether the chorus dazes you."
+    ),
+    "clue:crypt:claw_marks_lid": (
+        "You logged claw marks under the Forgotten Crypt sarcophagus lid — something tried to get out, "
+        "and the echo shard wards still wait to be studied."
+    ),
+    "clue:crypt:sarcophagus_opened": (
+        "You opened the Forgotten Crypt sarcophagus — an echo shard glows behind brittle wards; "
+        "study them before claiming it, then take it to the Vault bells."
     ),
     "loot:crypt:echo_shard_claimed": (
         "You claimed the Forgotten Crypt's echo shard — take it to the Vault bells before the Pit, "

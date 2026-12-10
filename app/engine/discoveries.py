@@ -56,6 +56,19 @@ _LOCATION_OBJECT_CUES: dict[str, tuple[str, ...]] = {
     "The Goblin Market": ("stall", "stánek", "stanek", "nib"),
     "The Bandit Camp": ("bounty", "notice", "poster", "plakát", "plakat"),
     "The Underground River": ("chain", "ferry", "řetěz", "retez", "převoz", "prevoz"),
+    "The Forgotten Crypt": (
+        "sarcophagus",
+        "claw",
+        "marks",
+        "lid",
+        "coffin",
+        "relic",
+        "rakev",
+        "drápy",
+        "drapy",
+        "víko",
+        "viko",
+    ),
     "The Vault of Echoes": (
         "key",
         "keyring",
@@ -375,6 +388,21 @@ def exploration_discovery_message(
 
         record_fact_for_quest_flag(character, "pit_toll_carving_studied")
         record_fact_for_quest_flag(character, "sage_vault_toll_lore")
+    if kind == "clue" and character.location == "The Forgotten Crypt":
+        # Claw marks on the sarcophagus lid are the inspect — open study/claim OPTIONS.
+        from app.campaign_facts import record_fact_for_quest_flag
+        from app.engine.crypt_relic import FLAG_CLAIMED, FLAG_SARCOPHAGUS_INSPECTED
+
+        record_fact_for_quest_flag(character, key)
+        if not flags.get(FLAG_CLAIMED) and not flags.get(FLAG_SARCOPHAGUS_INSPECTED):
+            flags[FLAG_SARCOPHAGUS_INSPECTED] = True
+            record_fact_for_quest_flag(character, FLAG_SARCOPHAGUS_INSPECTED)
+            return (
+                f"New discovery: {text} "
+                "An echo shard glows behind brittle wards — study them (History, Investigation, "
+                "Arcana, Religion, or Detect Magic) before you claim it.",
+                True,
+            )
     if kind == "track" and character.location == "The Sunken Corridor":
         flags["shrine_trail_noted"] = True
         from app.campaign_facts import record_fact_for_quest_flag

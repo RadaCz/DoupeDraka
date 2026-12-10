@@ -164,19 +164,24 @@ def _caldus_pit_toll_lore_line(flags: dict[str, bool]) -> str:
 
 
 def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) -> str:
-    """Crypt diversion paid off — unused Echo shard should reach Vault bells before the Pit."""
+    """Crypt diversion — claw-marked lid / unused Echo shard should reach Vault bells before the Pit."""
     if flags.get("chapter_one_complete"):
-        return ""
-    if not flags.get("crypt_relic_claimed"):
         return ""
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         return ""
-    if not any(str(i).casefold() == "echo shard" for i in character.inventory):
-        return ""
-    return (
-        "Caldus senses the crypt's Echo shard in your pack — take it to the Vault bells "
-        "before the Pit if you mean that diversion to matter."
-    )
+    if flags.get("crypt_relic_claimed"):
+        if not any(str(i).casefold() == "echo shard" for i in character.inventory):
+            return ""
+        return (
+            "Caldus senses the crypt's Echo shard in your pack — take it to the Vault bells "
+            "before the Pit if you mean that diversion to matter."
+        )
+    if flags.get("crypt_sarcophagus_inspected") or flags.get("disc_clue_forgotten_crypt"):
+        return (
+            "Caldus heard you studied claw marks under the crypt sarcophagus lid — "
+            "finish studying those wards and bring any Echo shard to the Vault bells before the Pit."
+        )
+    return ""
 
 
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
