@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+from app.engine.class_features import (
+    CLASS_POWER_ACTION_SECOND_WIND,
+    P0_CLASS_POWER_ACTION_KEYS,
+    SECOND_WIND_RESOURCE_ID,
+)
 from app.engine.chapter_one_srd_data import (
     BANDIT_CAMP_SOCIAL_DC,
     BANDIT_CAMP_SOCIAL_SKILL_KEYS,
@@ -24,6 +29,12 @@ from app.engine.chapter_one_srd_data import (
     MORAL_WOUNDED_BANDIT_SEEN_FLAG,
     chapter_one_mvp_class_playable,
     chapter_one_p0_monsters_registered,
+    CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS,
+    CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS,
+    CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS,
+    SECOND_WIND_AVAILABILITY_FIELD,
+    SECOND_WIND_FEATURE_RESOURCE_ID,
+    USE_SECOND_WIND_ACTION_KEY,
     chapter_one_p0_summary,
     is_bandit_camp_social_skill,
     is_moral_wounded_bandit_quest_flag,
@@ -41,6 +52,29 @@ from app.engine.economy_balance import (
 from app.engine.encounters import BANDIT_CAPTAIN_TEMPLATE_KEYS
 from app.engine.ruleset_v1 import MVP_CLASSES
 from app.engine.skill_challenges import FLAG_EVIDENCE, SOCIAL_DC, STEALTH_DC
+from app.engine.spells import (
+    P0_CHAPTER_ONE_FULL_CASTER_L1_SLOTS,
+    P0_CHAPTER_ONE_SPELLCASTING_CLASSES,
+    spell_slot_progression,
+)
+from app.engine.feature_resources import SHORT_REST_EXHAUSTIBLE_FEATURES
+
+
+def test_p0_class_power_and_spell_slot_catalog():
+    assert USE_SECOND_WIND_ACTION_KEY == "use_second_wind"
+    assert CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS == frozenset({USE_SECOND_WIND_ACTION_KEY})
+    assert CLASS_POWER_ACTION_SECOND_WIND == USE_SECOND_WIND_ACTION_KEY
+    assert P0_CLASS_POWER_ACTION_KEYS == CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS
+    assert SECOND_WIND_RESOURCE_ID == SECOND_WIND_FEATURE_RESOURCE_ID == "second_wind"
+    assert SECOND_WIND_AVAILABILITY_FIELD == "second_wind_available"
+    sw_spec = next(s for s in SHORT_REST_EXHAUSTIBLE_FEATURES if s.feature_id == "second_wind")
+    assert sw_spec.state_field == SECOND_WIND_AVAILABILITY_FIELD
+    assert CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS == frozenset({"cleric", "wizard"})
+    assert P0_CHAPTER_ONE_SPELLCASTING_CLASSES == CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS
+    assert CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS == {1: 2}
+    assert P0_CHAPTER_ONE_FULL_CASTER_L1_SLOTS == CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS
+    for cls in CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS:
+        assert spell_slot_progression(cls, 1) == CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS
 
 
 def test_skill_challenges_imports_p0_dcs_and_evidence_flag():
@@ -110,3 +144,6 @@ def test_healing_potion_and_moral_flag_catalog():
         "market_brass_rumor_heat",
     ]
     assert summary["moral_wounded_bandit_all_flags"] == sorted(MORAL_WOUNDED_BANDIT_QUEST_FLAG_KEYS)
+    assert summary["p0_class_power_action_keys"] == ["use_second_wind"]
+    assert summary["p0_spellcasting_classes"] == ["cleric", "wizard"]
+    assert summary["p0_full_caster_l1_slots"] == {1: 2}

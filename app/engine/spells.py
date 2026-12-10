@@ -5,6 +5,10 @@ import random
 import re
 from typing import TYPE_CHECKING
 
+from .chapter_one_srd_data import (
+    CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS,
+    CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS,
+)
 from .reference import SPELLS
 
 if TYPE_CHECKING:
@@ -31,6 +35,9 @@ CASTER_CLASSES = frozenset(SPELLCASTING_ABILITIES)
 # SRD 5.1: Fighter (Champion) and Rogue (Thief) have no spell list.
 # Eldritch Knight and Arcane Trickster are not in this SRD and would start at level 3.
 LEVEL_ONE_NONCASTERS = frozenset({"fighter", "rogue"})
+# Read-only P0 spine casters + L1 slot pin (authority: chapter_one_srd_data).
+P0_CHAPTER_ONE_SPELLCASTING_CLASSES = CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS
+P0_CHAPTER_ONE_FULL_CASTER_L1_SLOTS = CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS
 
 CLASS_SPELL_LISTS: dict[str, dict[int, tuple[str, ...]]] = {
     "bard": {

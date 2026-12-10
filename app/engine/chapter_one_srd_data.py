@@ -131,6 +131,17 @@ MORAL_WOUNDED_BANDIT_QUEST_FLAG_KEYS: frozenset[str] = frozenset(
 # --- Bandit camp evidence spine (social → vault brief) ---
 BANDIT_SHRINE_EVIDENCE_FLAG = "bandit_shrine_evidence"
 
+# --- P0 class powers (GameEngine action keys; mechanics in class_features.py) ---
+USE_SECOND_WIND_ACTION_KEY = "use_second_wind"
+CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS: frozenset[str] = frozenset({USE_SECOND_WIND_ACTION_KEY})
+SECOND_WIND_FEATURE_RESOURCE_ID = "second_wind"
+SECOND_WIND_AVAILABILITY_FIELD = "second_wind_available"
+
+# --- P0 spell-slot cast path (Cleric / Wizard primary finish on spine) ---
+CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS: frozenset[str] = frozenset({"cleric", "wizard"})
+# Full-caster L1 table row (matches spells._full_caster_slots index 0 — data pin only).
+CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS: dict[int, int] = {1: 2}
+
 
 def chapter_one_mvp_class_playable(key: str) -> bool:
     """True when the class key is one of the four Chapter One MVP playables."""
@@ -176,4 +187,7 @@ def chapter_one_p0_summary() -> dict:
         "moral_wounded_bandit_aftermath": sorted(MORAL_WOUNDED_BANDIT_AFTERMATH_FLAGS),
         "moral_wounded_bandit_all_flags": sorted(MORAL_WOUNDED_BANDIT_QUEST_FLAG_KEYS),
         "bandit_shrine_evidence_flag": BANDIT_SHRINE_EVIDENCE_FLAG,
+        "p0_class_power_action_keys": sorted(CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS),
+        "p0_spellcasting_classes": sorted(CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS),
+        "p0_full_caster_l1_slots": dict(CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS),
     }

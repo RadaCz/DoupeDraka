@@ -4,6 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from .chapter_one_srd_data import (
+    CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS,
+    SECOND_WIND_FEATURE_RESOURCE_ID,
+    USE_SECOND_WIND_ACTION_KEY,
+)
 from .equipment import (
     WEAPONS,
     armor_for_label,
@@ -25,6 +30,10 @@ LIFE_DOMAIN_SPELLS = ("Bless", "Cure Wounds")
 DOMAIN_LABEL = "life"
 
 SECOND_WIND_DICE = "1d10"
+# Read-only catalog mirrors (authority: chapter_one_srd_data).
+CLASS_POWER_ACTION_SECOND_WIND = USE_SECOND_WIND_ACTION_KEY
+P0_CLASS_POWER_ACTION_KEYS = CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS
+SECOND_WIND_RESOURCE_ID = SECOND_WIND_FEATURE_RESOURCE_ID
 SNEAK_ATTACK_BASE_DICE = "1d6"
 # Crypt echo Shadow is the Chapter One undead proof beat (with skeleton/ghoul/zombie).
 UNDEAD_MONSTER_KEYS = frozenset({"skeleton", "ghoul", "zombie", "shadow"})
