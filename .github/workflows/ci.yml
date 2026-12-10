@@ -92,7 +92,7 @@ jobs:
 
   backend-postgres:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     services:
       postgres:
         image: postgres:16
@@ -135,7 +135,7 @@ jobs:
         run: |
           mkdir -p reports
           python -m pip install pytest-timeout
-          python -m pytest -q tests/test_concurrency.py tests/test_alembic_v005.py tests/test_alembic_cd64_token_hash.py tests/test_live_http_mini_app.py --junitxml=reports/junit-postgres.xml
+          python -m pytest -q -m "not slow" --junitxml=reports/junit-postgres.xml
       - name: Upload pytest JUnit (postgres)
         if: failure()
         uses: actions/upload-artifact@v4
