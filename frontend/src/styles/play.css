@@ -461,6 +461,8 @@
 /* Scene illustration — embedded environment band (not a photo card). */
 .play-scene-illustration {
   position: relative;
+  /* Decorative band only — must not steal clicks from composer / pending-turn recovery. */
+  pointer-events: none;
   flex: 1 1 auto;
   /* Common phones: ~140–180px so the place reads as a dungeon, not a strip. */
   min-height: clamp(140px, 28vh, 200px);

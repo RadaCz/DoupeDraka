@@ -4,16 +4,12 @@
  * localStorage/sessionStorage across reload / about:blank → return.
  * **Not** a substitute for physical Telegram WebView (see docs/TELEGRAM_PHONE_QA.md N3–N6).
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
-import {
-  resumeAdventureAfterReload,
-  tryClickOverviewResume
-} from './chapter-one-complete-ui-helpers.ts';
+import { resumeAdventureAfterReload } from './chapter-one-complete-ui-helpers.ts';
 import {
   ACTION_TEXTBOX,
   CELLAR_HEADING,
-  MAIN_NAV,
   SEND_ACTION_BTN,
   apiTelegramToken,
   completeWizardFighter,
@@ -23,13 +19,16 @@ import {
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
 } from './telegram.ts';
-
-async function openAdventureAfterBootstrap(page: Page) {
-  if (await tryClickOverviewResume(page, 25_000)) return;
-  const nav = page.getByRole('navigation', { name: MAIN_NAV });
-  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
-}
+import { assertRetryControlReceivesPointerOnMobileWidths } from './mobile-helpers.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+
+/** Playwright may normalize header names to lowercase; app sends Idempotency-Key. */
+function idempotencyKeyFromRouteHeaders(headers: { [key: string]: string }): string | undefined {
+  for (const [name, value] of Object.entries(headers)) {
+    if (name.toLowerCase() === 'idempotency-key' && value) return value;
+  }
+  return undefined;
+}
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(240_000);
@@ -97,7 +96,7 @@ test('kill simulation: pending turn survives reload and retry reuses idempotency
       return;
     }
     streamPosts += 1;
-    const key = route.request().headers()['idempotency-key'];
+    const key = idempotencyKeyFromRouteHeaders(route.request().headers());
     if (key) seenKeys.push(key);
     if (streamPosts === 1) {
       await route.fulfill({
@@ -131,16 +130,30 @@ test('kill simulation: pending turn survives reload and retry reuses idempotency
   expect(pendingBeforeReload).toContain(actionText);
 
   await page.reload({ waitUntil: 'domcontentloaded' });
-  await openAdventureAfterBootstrap(page);
+  await resumeAdventureAfterReload(page);
   await expect(page.locator('.pending-turn-recovery')).toBeVisible({ timeout: 45_000 });
 
   const pendingAfterReload = await page.evaluate(() => sessionStorage.getItem('pending_action_v1'));
   expect(pendingAfterReload).toBe(pendingBeforeReload);
 
-  await page.getByRole('button', { name: /Zkusit znovu|Try again/i }).first().click();
+  const retryBtn = page
+    .locator('.pending-turn-recovery')
+    .getByRole('button', { name: /Zkusit znovu|Try again/i });
+  await expect(retryBtn).toBeEnabled();
+  await assertRetryControlReceivesPointerOnMobileWidths(page, retryBtn);
+  await page.setViewportSize({ width: 390, height: 664 });
+  // Real click only — no force: true; product CSS keeps illustration from intercepting hits.
+  const retryStream = page.waitForResponse(
+    response => response.url().includes('/actions/stream')
+      && response.request().method() === 'POST',
+    { timeout: 90_000 },
+  );
+  await retryBtn.click();
+  await retryStream;
   await waitForAdventureComposerIdle(page);
 
   expect(seenKeys.length).toBeGreaterThanOrEqual(2);
+  expect(seenKeys[0]).toBeTruthy();
   expect(seenKeys[0]).toBe(seenKeys[1]);
 });
 
@@ -169,7 +182,7 @@ test('fresh context: same Telegram user reloads first hero without prior localSt
     localStorage.removeItem('active_character_id');
   });
   await coldPage.reload({ waitUntil: 'domcontentloaded' });
-  await openAdventureAfterBootstrap(coldPage);
+  await resumeAdventureAfterReload(coldPage);
   await waitForAdventureComposerReady(coldPage);
   await expect(coldPage.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({
     timeout: 45_000,
