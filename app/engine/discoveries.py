@@ -403,6 +403,19 @@ def exploration_discovery_message(
                 "Arcana, Religion, or Detect Magic) before you claim it.",
                 True,
             )
+    if kind == "clue" and character.location == "The Bandit Camp":
+        # Survey finding the bounty is the read — open Market confront / follow OPTIONS.
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
+        if not flags.get("bandit_bounty_read"):
+            flags["bandit_bounty_read"] = True
+            record_fact_for_quest_flag(character, "bandit_bounty_read")
+            return (
+                f"New discovery: {text} "
+                "The notice names the Goblin Market as the fence — confront Nib there before it cools.",
+                True,
+            )
     if kind == "track" and character.location == "The Sunken Corridor":
         flags["shrine_trail_noted"] = True
         from app.campaign_facts import record_fact_for_quest_flag
