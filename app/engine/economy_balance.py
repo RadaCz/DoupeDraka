@@ -22,6 +22,8 @@ VAULT_SCRIBE_MERCY_DISCOUNT_GP = 5
 VAULT_ABANDON_HEAT_SURCHARGE_GP = 5
 # Mara's secured ferry route — goods move safer, Nib softens potions until chapter end.
 WATERWAY_SAFE_ROUTE_DISCOUNT_GP = 5
+# Unsanctioned market brass rumor (stall inspect / bounty) — Nib heats potions until Caldus trusts you.
+MARKET_BRASS_RUMOR_SURCHARGE_GP = 5
 FLAG_MC_BANDIT_OWED = "mc_bandit_owed"
 FLAG_CALDUS_RESPECT_HEAL_USED = "caldus_respect_heal_used"
 
@@ -46,6 +48,15 @@ def waterway_safe_route_active(quest_flags: dict) -> bool:
     """Secured ferry (Mara's waterway) softens Nib until chapter end."""
     return bool(
         quest_flags.get("river_chain_secured") and not quest_flags.get("chapter_one_complete")
+    )
+
+
+def market_unsanctioned_rumor_heat_active(quest_flags: dict) -> bool:
+    """Stall gossip / bounty rumor without Caldus's bell quest — Nib heats prices until sanctioned."""
+    return bool(
+        quest_flags.get("bell_market_rumor")
+        and not quest_flags.get("bell_quest_accepted")
+        and not quest_flags.get("chapter_one_complete")
     )
 
 # --- Shop (Nib's stall) ---
@@ -79,6 +90,8 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
         price += ALTAR_COIN_HEAT_SURCHARGE_GP
     if vault_abandon_heat_active(quest_flags):
         price += VAULT_ABANDON_HEAT_SURCHARGE_GP
+    if market_unsanctioned_rumor_heat_active(quest_flags):
+        price += MARKET_BRASS_RUMOR_SURCHARGE_GP
     if quest_flags.get(FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE):
         price = max(0, price - NIB_LEDGER_POTION_DISCOUNT_GP)
     if vault_scribe_mercy_active(quest_flags):

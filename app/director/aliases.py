@@ -15,6 +15,24 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 re.I,
             ),
             re.compile(r"talk to caldus about the (?:shrine )?bell", re.I),
+            re.compile(r"ask Caldus about the market brass rumor", re.I),
+            re.compile(
+                r"(?:ask|sanction|zept).{0,24}caldus.{0,40}"
+                r"(?:brass|rumor|market|trh|klep|mosaz)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "market.take_rumor_to_caldus",
+        (
+            re.compile(r"Take the brass rumor to Caldus for sanction", re.I),
+            re.compile(
+                r"(?:take|bring|carry|dones|odnes).{0,32}"
+                r"(?:rumor|gossip|klep|brass|mosaz).{0,40}"
+                r"(?:caldus|shrine|svatyn)",
+                re.I,
+            ),
         ),
     ),
     (

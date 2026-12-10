@@ -238,6 +238,17 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "disc_clue_goblin_market",
+        CampaignFact(
+            fact_id="clue:market:nib_stall_brass_rumor",
+            kind="discovery",
+            subject_id="nib",
+            predicate="inspected_nib_stall_for_stolen_brass",
+            object_value="shrine_bell_market_rumor",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
         "bandit_bounty_read",
         CampaignFact(
             fact_id="clue:bandit:bounty_market_fence",
@@ -563,6 +574,10 @@ _RECALL_LINES: dict[str, str] = {
         "that easier first Wisdom save still waits in the Vault."
     ),
     "evidence:hero:bandit_ledger_secured": "You secured proof that bandits fenced stolen shrine goods.",
+    "clue:market:nib_stall_brass_rumor": (
+        "You inspected Nib's stall — stolen shrine brass gossip still heats his prices until "
+        "Caldus sanctions the bell recovery."
+    ),
     "clue:bandit:bounty_market_fence": (
         "A singed Bandit Camp bounty notice offered gold for proof that shrine goods were fenced "
         "to the Goblin Market — Nib still owes an answer."

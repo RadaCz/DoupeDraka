@@ -241,16 +241,19 @@ def resolve_main_quest_step(
                 False,
                 costs_adventure_mana=False,
             )
+        had_unsanctioned_rumor = bool(flags.get("bell_market_rumor"))
         flags["bell_quest_accepted"] = True
+        accept_lines = [
+            "You agree to recover the stolen shrine bell. "
+            "Caldus says Nib at the Goblin Market may know where it went.",
+        ]
+        if had_unsanctioned_rumor:
+            accept_lines.append(
+                "His sanction cools the market heat — Nib's potion surcharge for unsanctioned brass gossip ends."
+            )
         return TurnResult(
             action,
-            _bell_talk_with_worn_craft(
-                character,
-                [
-                    "You agree to recover the stolen shrine bell. "
-                    "Caldus says Nib at the Goblin Market may know where it went."
-                ],
-            ),
+            _bell_talk_with_worn_craft(character, accept_lines),
             True,
         )
 

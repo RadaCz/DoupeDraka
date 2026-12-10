@@ -324,6 +324,9 @@ def exploration_discovery_message(
     flags[key] = True
     if kind == "clue" and character.location == "The Goblin Market":
         flags["bell_market_rumor"] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
     if kind == "clue" and character.location == "The Whispering Cellar":
         flags["cellar_panel_marked"] = True
     if kind == "track" and character.location == "The Sunken Corridor":
@@ -719,8 +722,23 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
     if loc == "The Goblin Market" and ("stall" in folded or "nib" in folded):
         discovery, is_new = exploration_discovery_message(character, kind="clue")
         lines = [discovery]
+        from app.engine.economy_balance import (
+            MARKET_BRASS_RUMOR_SURCHARGE_GP,
+            healing_potion_price_gp,
+            market_unsanctioned_rumor_heat_active,
+        )
+
         if is_new:
-            lines.append("Speak with Caldus at the shrine before pressing Nib about theft.")
+            lines.append(
+                "Speak with Caldus at the shrine before pressing Nib about theft — "
+                "take the brass rumor to him for sanction."
+            )
+        if market_unsanctioned_rumor_heat_active(flags):
+            price = healing_potion_price_gp(flags)
+            lines.append(
+                f"Nib smells unsanctioned brass gossip — healing potions are {price} gp "
+                f"(+{MARKET_BRASS_RUMOR_SURCHARGE_GP} gp heat) until Caldus trusts the recovery."
+            )
         return TurnResult(
             action,
             lines,

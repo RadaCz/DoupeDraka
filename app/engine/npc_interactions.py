@@ -16,10 +16,12 @@ from .economy_balance import (
     BANDIT_OWED_POTION_SURCHARGE_GP,
     FLAG_CALDUS_RESPECT_HEAL_USED,
     FLAG_MC_BANDIT_OWED,
+    MARKET_BRASS_RUMOR_SURCHARGE_GP,
     VAULT_ABANDON_HEAT_SURCHARGE_GP,
     VAULT_SCRIBE_MERCY_DISCOUNT_GP,
     WATERWAY_SAFE_ROUTE_DISCOUNT_GP,
     healing_potion_price_gp,
+    market_unsanctioned_rumor_heat_active,
     vault_abandon_heat_active,
     vault_scribe_mercy_active,
     waterway_safe_route_active,
@@ -842,7 +844,10 @@ def resolve_npc_talk(
             "Caldus pleads softly: the shrine bell was stolen. Ask him about the bell to accept the recovery quest."
         )
         if flags.get("bell_market_rumor"):
-            line += " He warns that market rumors alone cannot replace the shrine's trust."
+            line += (
+                " He warns that market rumors alone cannot replace the shrine's trust — "
+                "ask him about the market brass rumor to sanction the recovery and cool Nib's heat."
+            )
         if flags.get("mc_respected_altar"):
             line += " He seems to trust you a little more for leaving the pilgrims' gold."
         lines = prefix + [line] + heal_lines
@@ -973,6 +978,12 @@ def resolve_npc_talk(
                     "Nib hisses that you already know the rumors. Caldus at the shrine must sanction "
                     "questions about the bell before Nib will name names."
                 )
+                if market_unsanctioned_rumor_heat_active(flags):
+                    price = healing_potion_price_gp(flags)
+                    line += (
+                        f" Healing potions are {price} gp (+{MARKET_BRASS_RUMOR_SURCHARGE_GP} gp heat) "
+                        "while that unsanctioned gossip hangs over the stall."
+                    )
             else:
                 line = (
                     "Nib sells charms and avoids your gaze. Without Caldus's sanction he won't discuss sacred theft."

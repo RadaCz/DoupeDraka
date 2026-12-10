@@ -240,17 +240,28 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
     if loc == SHRINE:
         if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
+            if flags.get("bell_market_rumor"):
+                bell_label = "Ask Caldus to sanction the market brass rumor"
+                bell_action = "ask Caldus about the market brass rumor"
+                bell_summary = (
+                    "Accept the bell recovery — Nib's unsanctioned gossip heat cools with Caldus's trust."
+                )
+            else:
+                bell_label = "Talk to Caldus about the shrine bell"
+                bell_action = "talk to Caldus about the shrine bell"
+                bell_summary = "Accept the stolen shrine bell recovery quest."
             out.append(
                 interaction_to_dict(
                     interaction_id="shrine.talk_caldus_bell",
-                    label="Talk to Caldus about the shrine bell",
+                    label=bell_label,
                     category="talk",
-                    suggested_action_text="talk to Caldus about the shrine bell",
+                    suggested_action_text=bell_action,
                     preconditions={
                         "quest_flags_absent": ["bell_quest_accepted", "bell_quest_complete"],
                         "not_in_combat": True,
                     },
                     resolution={"type": "quest_step", "quest_step": "accept_caldus"},
+                    outcomes_summary=bell_summary,
                 )
             )
         if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
@@ -1031,6 +1042,29 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="inspect Nib's stall",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                )
+            )
+        elif (
+            flags.get("bell_market_rumor")
+            and not flags.get("bell_quest_accepted")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.take_rumor_to_caldus",
+                    label="Take the brass rumor to Caldus for sanction",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["bell_market_rumor"],
+                        "quest_flags_absent": ["bell_quest_accepted", "chapter_one_complete"],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Unsanctioned stall gossip heats Nib's potions — Caldus's trust cools the heat."
+                    ),
                 )
             )
         out.append(_survey_ix(loc))
@@ -2328,6 +2362,15 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
             )
+        if (
+            flags.get("bell_market_rumor")
+            and not flags.get("bell_quest_accepted")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Market brass gossip reached you without shrine trust — ask Caldus to sanction the recovery "
+                "before Nib's potion heat cools."
+            )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
             facts.append(
@@ -2346,7 +2389,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
         if flags.get("bell_market_rumor") and not (
             flags.get("bell_acquired") or flags.get("bell_quest_complete")
         ):
-            facts.append("Gossip still circles the stolen shrine brass.")
+            if not flags.get("bell_quest_accepted"):
+                from app.engine.economy_balance import (
+                    MARKET_BRASS_RUMOR_SURCHARGE_GP,
+                    healing_potion_price_gp,
+                )
+
+                price = healing_potion_price_gp(flags)
+                facts.append(
+                    f"Unsanctioned stall gossip heats Nib's potions to {price} gp "
+                    f"(+{MARKET_BRASS_RUMOR_SURCHARGE_GP} gp) — take the brass rumor to Caldus for sanction."
+                )
+            else:
+                facts.append("Gossip still circles the stolen shrine brass.")
         if (
             flags.get("bell_quest_accepted")
             and not flags.get("bell_acquired")

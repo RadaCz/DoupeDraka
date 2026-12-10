@@ -1014,6 +1014,14 @@ const cs: Record<string, string> = {
   'Read the bounty notice': 'Přečíst odměnu',
   'Follow the bounty lead to the Goblin Market': 'Sledovat stopu odměny na Gobliní trh',
   'Confront Nib with the camp bounty': 'Konfrontovat Niba táborovou odměnou',
+  'Take the brass rumor to Caldus for sanction':
+    'Vznést mosazné klepy k Caldusovi o požehnání',
+  'Ask Caldus to sanction the market brass rumor':
+    'Požádat Calduse o požehnání tržních mosazných klepů',
+  'Unsanctioned stall gossip heats Nib\'s potions — Caldus\'s trust cools the heat.':
+    'Neschválené klepy u stánku zdražují Nibovy lektvary — Caldusova důvěra ten příplatek zchladí.',
+  'Accept the bell recovery — Nib\'s unsanctioned gossip heat cools with Caldus\'s trust.':
+    'Přijmi záchranu zvonu — Nibův příplatek za neschválené klepy s Caldusovou důvěrou zmizí.',
   'Ask Mara about the wet footprints': 'Zeptat se Mary na mokré stopy',
   'Follow the wet tracks to the shrine': 'Sledovat mokré stopy ke svatyni',
   'Mara answers the trail you logged — shrine doors ahead, waterway danger behind.':

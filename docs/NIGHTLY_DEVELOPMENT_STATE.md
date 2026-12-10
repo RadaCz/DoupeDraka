@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Wet tracks → Mara/Caldus living OPTIONS + Journal resume. Sanctuary unstaged. |
+| **Branch tip** | Market stall brass rumor heat + Caldus sanction OPTIONS. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Tracks fact + Mara ask/travel chips; Caldus damp-trail notice; Journal resume. Sanctuary unstaged. |
-| **Next product work** | Deeper place problems/costs, or other thin inspect→NPC leads. Tip CI repair if red. |
+| **Local CPE evidence** | Stall inspect → +5gp heat + travel to Caldus; sanction cools heat; reload. Sanctuary unstaged. |
+| **Next product work** | Remaining thin inspect→NPC leads, or combat/inventory readability. Tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
