@@ -1390,6 +1390,24 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Acrobatics DC 14; failure deals 1d6, no combat, retry allowed.",
                 )
             )
+            if knows_guidance(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.balance_chain_guidance",
+                        label="Balance the ferry chain with Guidance",
+                        category="investigate",
+                        suggested_action_text="carefully balance along the ferry chain with Guidance",
+                        preconditions={
+                            "quest_flags_required": [clue_key],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "waterway_arc.try_river_acrobatics_cross"},
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Guidance adds 1d4 to Acrobatics DC 14 — careful crossing; slip still hurts."
+                        ),
+                    )
+                )
             if any(item.casefold() == ECHO_SHARD_LABEL.casefold() for item in character.inventory):
                 out.append(
                     interaction_to_dict(

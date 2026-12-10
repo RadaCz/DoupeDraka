@@ -536,6 +536,21 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "river.balance_chain_guidance",
+        (
+            re.compile(r"carefully balance along the ferry chain with guidance", re.I),
+            re.compile(
+                r"(?:balance|balanc|opatrn).{0,40}(?:chain|řetěz|retez|ferry).{0,24}"
+                r"(?:guidance|veden[ií])",
+                re.I,
+            ),
+            re.compile(
+                r"(?:guidance|veden[ií]).{0,40}(?:balance|balanc|acrobatic|chain|řetěz|retez|ferry)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "river.balance_chain",
         (
             re.compile(r"carefully balance along the ferry chain", re.I),

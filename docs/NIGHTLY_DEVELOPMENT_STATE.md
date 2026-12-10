@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; **do not STOP on polish/WebView excuses**. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Cleric Guidance secures Underground River ferry (beyond cellar). Sanctuary unstaged. |
+| **Branch tip** | Cleric Guidance river balance + secure (beyond cellar). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — do not idle on CI between slices. |
-| **Local CPE evidence** | **P1** L3. **P2 cellar quartet** + **river Guidance secure** (Athletics+1d4 → `river_chain_secured` → Mara remembers; reload). Sanctuary unstaged. |
-| **Next product work** | More beyond-cellar class/social (river balance Guidance, vault/NPC). External gates parallel — not a coding stop. |
+| **Local CPE evidence** | **P1** L3. **P2 cellar quartet** + **river Guidance** secure (Athletics) and balance (Acrobatics) → crossing flags → Mara; reload. Sanctuary unstaged. |
+| **Next product work** | Vault/NPC class identity or social consequences beyond Guidance reuse. External gates parallel — not a coding stop. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

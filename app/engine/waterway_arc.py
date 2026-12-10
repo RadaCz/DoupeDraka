@@ -242,15 +242,31 @@ def try_river_acrobatics_cross(
         return TurnResult(action, [msg], False, costs_adventure_mana=False)
 
     from app.campaign_facts import record_fact_for_quest_flag
+    from .cellar_passage import knows_guidance
+    from .concentration import EFFECT_GUIDANCE, start_concentration
 
-    roll, success, _detail = engine.skill_check(character, "Acrobatics", RIVER_ACROBATICS_DC)
+    guidance_prelude: list[str] = []
+    wants_guidance = knows_guidance(character) and any(
+        token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
+    )
+    if wants_guidance:
+        guidance_roll = engine.roll("1d4", 0).total
+        guidance_prelude = start_concentration(
+            character,
+            spell_name="Guidance",
+            effect=EFFECT_GUIDANCE,
+            bless_roll=guidance_roll,
+        )
+
+    roll, success, detail = engine.skill_check(character, "Acrobatics", RIVER_ACROBATICS_DC)
     if success:
         flags[FLAG_RIVER_ACROBATICS_CROSSED] = True
         record_fact_for_quest_flag(character, FLAG_RIVER_ACROBATICS_CROSSED)
         return TurnResult(
             action,
             [
-                f"Acrobatics check {roll.total} vs DC {RIVER_ACROBATICS_DC} — success.",
+                *guidance_prelude,
+                f"Acrobatics check {roll.total} vs DC {RIVER_ACROBATICS_DC} — success.{detail}",
                 "You edge along the slick links and reach the far stones without lashing the ferry down.",
                 "The crypt side is reachable — Mara will recognize a careful crossing when she sees you dry.",
             ],
@@ -260,7 +276,8 @@ def try_river_acrobatics_cross(
 
     first_slip = not flags.get(FLAG_RIVER_ACROBATICS_SLIPPED)
     events = [
-        f"Acrobatics check {roll.total} vs DC {RIVER_ACROBATICS_DC} — failure.",
+        *guidance_prelude,
+        f"Acrobatics check {roll.total} vs DC {RIVER_ACROBATICS_DC} — failure.{detail}",
     ]
     damage = engine.roll(RIVER_ACROBATICS_FAIL_DAMAGE).total
     character.hp = max(0, character.hp - damage)
