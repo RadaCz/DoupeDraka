@@ -210,4 +210,22 @@ describe('CharacterInventoryPanel', () => {
     fireEvent.click(equip);
     expect(onAction).toHaveBeenCalledTimes(1);
   });
+
+  it('orients inventory mid-fight with enemy and potion guidance', () => {
+    wrap(
+      <CharacterInventoryPanel
+        character={{
+          ...base,
+          inventory: ['Healing Potion', 'Longsword'],
+          in_combat: true,
+          combat_turn: 'player',
+          combatant: { name: 'Goblin scout', hp: 7, max_hp: 7, armor_class: 13 },
+        }}
+      />,
+    );
+    const callout = screen.getByTestId('inventory-combat-interrupt');
+    expect(callout).toHaveAttribute('data-in-combat', 'true');
+    expect(callout).toHaveTextContent(/Goblin scout/i);
+    expect(callout).toHaveTextContent(/potion|lektvar|Play|Hře/i);
+  });
 });

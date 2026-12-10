@@ -3771,6 +3771,29 @@
   color: var(--fantasy-parchment-ink, #2a1f14);
 }
 
+.home-resume-combat {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #c45c5c 40%, transparent);
+  background: color-mix(in srgb, #c45c5c 10%, transparent);
+}
+
+.home-resume-combat .eyebrow {
+  margin: 0 0 4px;
+  color: color-mix(in srgb, #f0a0a0 90%, var(--muted));
+}
+
+.home-resume-combat p {
+  margin: 0 0 4px;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
+.home-resume-combat-turn {
+  color: var(--muted);
+}
+
 .home-fantasy-screen .home-resume-goal strong {
   color: var(--fantasy-parchment-ink, #2a1f14);
 }

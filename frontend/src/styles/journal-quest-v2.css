@@ -55,6 +55,24 @@
   color: var(--muted);
 }
 
+.journal-resume-combat {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, #c45c5c 40%, transparent);
+  background: color-mix(in srgb, #c45c5c 10%, transparent);
+}
+
+.journal-resume-combat .eyebrow {
+  margin: 0 0 4px;
+}
+
+.journal-resume-combat p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+
 .journal-resume-echo,
 .journal-resume-beat {
   margin: 0 0 10px;

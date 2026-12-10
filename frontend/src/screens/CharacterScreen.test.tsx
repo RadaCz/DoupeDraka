@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
 import { CharacterScreen } from './CharacterScreen';
 import type { Character, Spell } from '../types';
@@ -69,9 +69,17 @@ describe('CharacterScreen V2', () => {
   });
 
   it('keeps still-open objective after combat interrupt on Character', () => {
+    const onContinue = vi.fn();
     const midFight: Character = {
       ...hero,
       in_combat: true,
+      combat_turn: 'player',
+      combatant: {
+        name: 'Goblin scout',
+        hp: 7,
+        max_hp: 7,
+        armor_class: 13,
+      },
       quest_flags: { bell_quest_accepted: true, bell_acquired: true },
     };
     render(
@@ -84,13 +92,18 @@ describe('CharacterScreen V2', () => {
           xpPerLevel={100}
           onSelect={() => {}}
           onCreate={() => {}}
+          onContinueAdventure={onContinue}
         />
       </LocaleProvider>,
     );
-    expect(screen.getByText(/Combat in progress/i)).toBeInTheDocument();
+    expect(screen.getByTestId('character-combat-interrupt')).toHaveAttribute('data-in-combat', 'true');
+    expect(screen.getByTestId('character-combat-interrupt')).toHaveTextContent(/Goblin scout/i);
+    expect(screen.getByTestId('character-combat-interrupt')).toHaveTextContent(/7\/7/);
     expect(screen.getByTestId('character-still-open-objective')).toHaveTextContent(
       /Return the bell to Caldus/i,
     );
+    fireEvent.click(screen.getByTestId('character-return-to-fight'));
+    expect(onContinue).toHaveBeenCalledTimes(1);
   });
 
   it('keeps hook order when character changes between null and a loaded hero', () => {

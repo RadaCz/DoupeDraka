@@ -1475,6 +1475,18 @@ const cs: Record<string, string> = {
   'You can rest, heal, and try the fight again when ready.':
     'Můžeš odpočívat, léčit se a do boje se vrátit, až budeš připraven.',
   'Combat in progress': 'Probíhá boj',
+  'Return to the fight': 'Vrátit se do boje',
+  'A fight is still open — return to Play to finish it.':
+    'Boj stále běží — vrať se do Hry a dokonči ho.',
+  'Your turn — choose an action in Play.': 'Tvůj tah — zvol akci v Hře.',
+  'Enemy turn — return to Play to see the next beat.':
+    'Tah nepřítele — vrať se do Hry kvůli dalšímu úderu.',
+  'Your turn — drink a potion here or return to Play for attacks.':
+    'Tvůj tah — vypij lektvar tady, nebo se vrať do Hry k útokům.',
+  'Combat in progress — potions work on your turn; attacks stay on the Play tab.':
+    'Probíhá boj — lektvary fungují v tvém tahu; útoky zůstávají v Hře.',
+  'Enemy turn in combat — wait before drinking a potion or swapping gear.':
+    'Tah nepřítele v boji — počkej, než vypiješ lektvar nebo vyměníš výstroj.',
   'Set out': 'Vydat se',
   'No description yet for this place.': 'K tomuto místu zatím není popis.',
   'You are already here.': 'Už jsi tady.',

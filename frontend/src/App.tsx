@@ -1295,6 +1295,7 @@ function AppContent() {
             onSelect={selectCharacter}
             onCreate={() => navigate('create')}
             onOpenTools={() => navigate('tools')}
+            onContinueAdventure={() => navigate('game')}
             busy={busy}
             error={screen === 'character' && error && !busy ? error : undefined}
             onInventoryAction={action => {

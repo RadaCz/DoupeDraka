@@ -16,6 +16,7 @@ import {
   potionUseBlocked,
 } from './characterSheet';
 import { inventoryAdventureCallout } from '../quests/adventureChronicle';
+import { combatInterruptView } from '../combat/combatInterruptCopy';
 
 type Props = {
   character: Character;
@@ -152,6 +153,8 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
     );
   };
 
+  const fight = combatInterruptView(character);
+
   return (
     <div className="inventory-fantasy-pack" data-testid="inventory-fantasy-pack">
       <header className="inventory-fantasy-head">
@@ -159,6 +162,19 @@ export function CharacterInventoryPanel({ character, busy = false, onInventoryAc
         <p className="inventory-fantasy-blurb">
           {t('Tap an item to read it. Equip weapons and armor, or drink a potion when wounded.')}
         </p>
+        {fight ? (
+          <p
+            className="inventory-combat-callout"
+            data-testid="inventory-combat-interrupt"
+            data-in-combat="true"
+            role="status"
+          >
+            {fight.playerTurn
+              ? t('Combat in progress — potions work on your turn; attacks stay on the Play tab.')
+              : t('Enemy turn in combat — wait before drinking a potion or swapping gear.')}
+            {fight.enemyName ? ` (${t(fight.enemyName)}${fight.enemyHpLine ? ` ${fight.enemyHpLine}` : ''})` : ''}
+          </p>
+        ) : null}
       </header>
       {renderGrid(t('Weapons'), grouped.weapons)}
       {renderGrid(t('Armor & shields'), grouped.armorShields)}
