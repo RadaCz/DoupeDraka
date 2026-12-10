@@ -106,6 +106,51 @@ describe('AdventureSceneContext', () => {
     expect(screen.getByRole('button', { name: /Inspect|Prozkoumat/i })).toBeInTheDocument();
   });
 
+  it('labels vault captive Free and routes free-the-prisoner through onAction', () => {
+    const onAction = vi.fn();
+    const character = characterStub({
+      id: '2',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Vault of Echoes',
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_vault_of_echoes.default',
+        location_id: 'The Vault of Echoes',
+        description_facts: ['Falling stones have already shaken this stretch of the vault.'],
+        npcs_present: [],
+        objects: [
+          {
+            object_id: 'vault_captive',
+            label: 'Chained prisoner',
+            state: 'chained',
+            inspectable: true,
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'vault.free_prisoner',
+            label: 'Free the prisoner',
+            category: 'manipulate',
+            suggested_action_text: 'free the prisoner',
+          },
+        ],
+        clues: [],
+        quest_context: { main_quest_step_id: 'vault_unlocked' },
+        risks: [],
+        ui_suggestions: [],
+      },
+    });
+
+    renderCs(
+      <AdventureSceneContext character={character} expandedByDefault onAction={onAction} />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Free|Osvobodit/i }));
+    expect(onAction).toHaveBeenCalledWith('free the prisoner');
+  });
+
   it('stays available after journal events and routes Talk through onAction', () => {
     const onAction = vi.fn();
     const character = characterStub({

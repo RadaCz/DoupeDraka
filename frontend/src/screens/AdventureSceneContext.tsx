@@ -146,7 +146,13 @@ function SceneContextBody({
                       data-action={object.inspectAction}
                       onClick={() => onAction(object.inspectAction!)}
                     >
-                      {t('Inspect')}
+                      {t(
+                        object.actionVerb === 'free'
+                          ? 'Free'
+                          : object.actionVerb === 'help'
+                            ? 'Help'
+                            : 'Inspect',
+                      )}
                     </button>
                   ) : null}
                 </li>

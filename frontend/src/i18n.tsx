@@ -667,6 +667,8 @@ const cs: Record<string, string> = {
   'Show scene': 'Zobrazit scénu',
   'Hide scene': 'Skrýt scénu',
   Inspect: 'Prozkoumat',
+  Free: 'Osvobodit',
+  Help: 'Pomoci',
   Caretaker: 'Správce',
   Trader: 'Obchodník',
   Scavenger: 'Sběrač',

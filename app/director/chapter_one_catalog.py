@@ -4009,6 +4009,96 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
     return risks
 
 
+def _caldus_talk_action_hint(character: CharacterState) -> str:
+    """Scene Context Talk must match the living Caldus chip, not a stale bell default."""
+    flags = character.quest_flags
+    if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+        return "talk to Caldus about the Bell Warden"
+    if (flags.get("bell_found") or flags.get("bell_acquired")) and not flags.get(
+        "bell_quest_complete"
+    ):
+        return "return the shrine bell to Caldus"
+    if (
+        (flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore"))
+        and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+        and not flags.get("chapter_one_complete")
+    ):
+        return "ask Caldus about the Warden's tolls"
+    if (
+        flags.get("bandit_shrine_evidence")
+        and flags.get("bell_quest_complete")
+        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+        and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+    ):
+        return "talk to Caldus about the bandit ledger"
+    if not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"):
+        if flags.get("bell_market_rumor"):
+            return "ask Caldus about the market brass rumor"
+        if flags.get("disc_clue_vault_of_echoes"):
+            return "ask Caldus about the vault tag"
+        return "talk to Caldus about the shrine bell"
+    if (
+        flags.get("bell_quest_complete")
+        and not flags.get("vault_hint_given")
+        and not flags.get("vault_unlocked")
+    ):
+        return "talk to Caldus about the vault of echoes"
+    shrine_clue = clue_flag(location_slug(SHRINE))
+    if flags.get(shrine_clue) and not flags.get("green_hand_lore"):
+        return "ask Caldus about the green hand"
+    return "talk to Caldus"
+
+
+def _nib_talk_action_hint(character: CharacterState) -> str:
+    """Scene Context Talk follows the hottest Market confront / bell chip."""
+    flags = character.quest_flags
+    if (
+        flags.get("bell_quest_accepted")
+        and not flags.get("bell_acquired")
+        and not flags.get("bell_found")
+    ):
+        return "ask Nib about the shrine bell"
+    if (
+        flags.get("bandit_bounty_read")
+        and not flags.get("bandit_bounty_pressed_on_nib")
+        and not flags.get("chapter_one_complete")
+    ):
+        return "confront Nib with the camp bounty"
+    if (
+        flags.get("disc_clue_sunken_corridor")
+        and not flags.get("corridor_brass_moon_pressed_on_nib")
+        and not flags.get("chapter_one_complete")
+    ):
+        return "confront Nib with the broken-moon brass token"
+    if flags.get("bell_market_rumor") and not flags.get("bell_quest_accepted"):
+        return "talk to Nib"
+    return "talk to Nib"
+
+
+def _mara_talk_action_hint(character: CharacterState) -> str:
+    """Scene Context Talk prefers brass / tracks / river living OPTIONS over bare hello."""
+    flags = character.quest_flags
+    if (
+        flags.get("disc_clue_sunken_corridor")
+        and not flags.get("corridor_brass_moon_pressed_on_nib")
+        and not flags.get("chapter_one_complete")
+    ):
+        return "ask Mara about the brass token"
+    if (
+        (flags.get("shrine_trail_noted") or flags.get(track_flag(location_slug(CORRIDOR))))
+        and not flags.get("chapter_one_complete")
+    ):
+        return "ask Mara about the wet footprints"
+    if (
+        river_crossing_complete(flags)
+        or flags.get(FLAG_RIVER_CHAIN_SLIPPED)
+        or flags.get("river_acrobatics_slipped")
+        or stalker_challenge_resolved(flags)
+    ):
+        return "talk to Mara about the river crossing"
+    return "talk to Mara"
+
+
 def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
     loc = character.location
     npcs: list[dict[str, Any]] = []
@@ -4019,7 +4109,7 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "display_name": "Caldus",
                 "role": "caretaker",
                 "talk_available": True,
-                "talk_action_hint": "talk to Caldus about the shrine bell",
+                "talk_action_hint": _caldus_talk_action_hint(character),
             }
         )
     elif loc == "The Goblin Market":
@@ -4029,7 +4119,7 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "display_name": "Nib",
                 "role": "trader",
                 "talk_available": True,
-                "talk_action_hint": "ask Nib about the shrine bell",
+                "talk_action_hint": _nib_talk_action_hint(character),
             }
         )
     elif loc == CORRIDOR:
@@ -4039,14 +4129,7 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
                 "display_name": "Mara",
                 "role": "scavenger",
                 "talk_available": True,
-                "talk_action_hint": (
-                    "talk to Mara about the river crossing"
-                    if river_crossing_complete(character.quest_flags)
-                    or character.quest_flags.get(FLAG_RIVER_CHAIN_SLIPPED)
-                    or character.quest_flags.get("river_acrobatics_slipped")
-                    or stalker_challenge_resolved(character.quest_flags)
-                    else "talk to Mara"
-                ),
+                "talk_action_hint": _mara_talk_action_hint(character),
             }
         )
     return npcs

@@ -98,6 +98,7 @@ describe('buildSceneContextView', () => {
       label: 'Stone panel',
       state: 'sealed',
       inspectAction: 'inspect the stone panel',
+      actionVerb: 'inspect',
     });
     expect(view?.risks[0]?.riskId).toBe('cellar_panel_force_noise');
     expect(view?.objective?.label).toMatch(/shrine bell/i);

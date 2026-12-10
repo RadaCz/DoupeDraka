@@ -21,6 +21,8 @@ export interface SceneContextObjectView {
   label: string;
   state: string;
   inspectAction: string | null;
+  /** Scene Context button verb — Free/Help for moral furniture, Inspect otherwise. */
+  actionVerb: 'inspect' | 'free' | 'help';
 }
 
 export interface SceneContextView {
@@ -167,12 +169,21 @@ export function buildSceneContextView(character: Character): SceneContextView | 
       talkAction: talkActionForNpc(npc, interactions),
     }));
 
-  const objects = (pkg.objects ?? []).map(object => ({
-    objectId: object.object_id,
-    label: object.label,
-    state: object.state,
-    inspectAction: inspectActionForObject(object, interactions),
-  }));
+  const objects = (pkg.objects ?? []).map(object => {
+    const actionVerb: SceneContextObjectView['actionVerb'] =
+      object.object_id === 'vault_captive'
+        ? 'free'
+        : object.object_id === 'bandit_wounded_runner'
+          ? 'help'
+          : 'inspect';
+    return {
+      objectId: object.object_id,
+      label: object.label,
+      state: object.state,
+      inspectAction: inspectActionForObject(object, interactions),
+      actionVerb,
+    };
+  });
 
   const risks = (pkg.risks ?? []).map((risk: ScenePackageRisk) => ({
     riskId: risk.risk_id,
