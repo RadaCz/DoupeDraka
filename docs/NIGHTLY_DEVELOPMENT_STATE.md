@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `b5368e4` — **gate 16 DONE** ([`quality-gate-16-spine.json`](quality-gate-16-spine.json); spine `chapter-one-spine-ui.spec.ts`); prior `582eb3c` AUTONOMIE, `56180fc` ekonomika krok **5**. **Last verified green (CI):** `e110951` / **#750** ([run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)) — CI na tip **`b5368e4` in progress** ([#48646816013](https://github.com/RadaCz/DoupeDraka/actions/runs/48646816013); not verified yet; ci-as-truth). Structural **11**, **13–15** **DONE**; **16** **DONE**; **12** **PARTIAL** (PG billing — § **#4**). |
+| **Branch tip** | *(pending commit)* — **fronta #1** P1 spine kotvy (`chapter_one_srd_data`); prior `fa260bd` STATE sync, `b5368e4` **gate 16 DONE**. **Last verified green (CI):** owner session override (ci-as-truth waive **claims**); prior machine green `e110951` / **#750**. Structural **11**, **13–15** **DONE**; **16** **DONE**; **12** **PARTIAL** (PG billing — § **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`86cef19`**; CI na tip **not verified** (owner override; `gh` auth nedostupné lokálně). Prior green: `f55ab09` / **#748**. |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **#5 / master 16 DONE** (2025-12-10) — spine gate [`quality-gate-16-spine.json`](quality-gate-16-spine.json). **Lead:** § **Produktová fronta** **#1** SRD krok 1 and/or **#6** CPE **A** (item **17+**) per owner — **not** started in gate-16 run. **#3** bandit **DONE**; **#4** billing PG **QUEUED**; structural **12** **PARTIAL**. |
+| **Next product work** | **Lead:** § **Produktová fronta** **#1** SRD krok 1 — P1 spine monster + modeled-spell pytest kotvy (tento commit); zbývá uzavření celé tabulky **#1** / případně **#6** item **17**. **#3** bandit **DONE**; **#4** billing PG **QUEUED**; **#5** **DONE**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -320,6 +320,14 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 **Local spine:** `npm run test:e2e -- --project=e2e-dedicated e2e/chapter-one-spine-ui.spec.ts --retries=0` — **1 passed**, exit **0** (`582eb3c` base, 2025-12-10).  
 **CI:** pending on push (ci-as-truth).  
 **Next (owner):** **#6** CPE A / item **17** or continue **#1** SRD — not auto-started here.
+
+### Session handoff (2025-12-10, fronta **#1** SRD P1 kotvy)
+
+**Rozhodnutí:** Produktová fronta **#1** — P1 spine monstra + modeled kouzla jako deklarativní registry v `chapter_one_srd_data.py` + pytest kotva (`test_p1_spine_monsters_and_spells_extension_map_anchors`); `ENGINE_EXTENSION_MAP` řádky shadow/Fire Bolt aktualizovány.  
+**Důkaz (local):** `python -m pytest tests/test_chapter_one_srd_data.py -q` — **7 passed**, exit **0**.  
+**CI:** owner session override na green; CI na nový tip **not verified** (ci-as-truth).  
+**Open threads:** **#1** ACTIVE — zbývá zbytek P1/P2 tabulky + inventář § SRD; **#6** item **17** čeká na uzavření **#1** nebo owner lead.  
+**Next actions:** Pokračovat **#1** (conditions/equipment P1 řádky) nebo **#6** **17** s `dod-stamp`.
 
 ### Session handoff (2025-12-10, Priority Directive — bandit facts inventory) — *historical*
 

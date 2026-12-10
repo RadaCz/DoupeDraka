@@ -7,7 +7,7 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip | `86cef19` — P0 extension-map entity ids + shop/moral wiring; prior `31b7a85` ci-fix, `d5099e8` class/spell keys |
+| Tip | `fa260bd`+ — P1 spine monster + modeled-spell pytest kotvy v `chapter_one_srd_data.py`; prior P0 registry `86cef19` |
 | Prior Fighter product | `61dea4d` |
 | Last verified green | `e110951` / CI **#750** (see STATE § Snapshot) |
 
@@ -125,7 +125,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 | Class feature | `use_arcane_recovery` | P1 | Wizard rest loop | `class_features.py` | `test_srd51_chapter_one.py` (rest notes), level journeys |
 | Rasa | `human`, `elf`, `dwarf`, `halfling` | P1 | Jediné hratelné rasy Ch1 | `ruleset_v1.MVP_RACES`, `race_features.py` | `test_srd51_chapter_one.py` |
 | Rasový trait | Lucky, Darkvision, Dwarven Resilience (modeled) | P2 | Pasivní; deferred (Trance, …) neblokuje Ch1 | `race_features.py` | `test_srd51_chapter_one.py` |
-| Kouzlo (MODELED) | **Fire Bolt** | P1 | Wizard primary cantrip | `MODELED_SPELL_EFFECTS`, `spells.py` | `wizard-cantrip-finish.spec.ts`, `test_chapter_one_combat_spells.py` |
+| Kouzlo (MODELED) | **Fire Bolt** | P1 | Wizard primary cantrip | `chapter_one_srd_data.CHAPTER_ONE_P1_MODELED_SPELL_KEYS`, `MODELED_SPELL_EFFECTS`, `spells.py` | `test_chapter_one_srd_data.py`, `wizard-cantrip-finish.spec.ts`, `test_chapter_one_combat_spells.py` |
 | Kouzlo (MODELED) | **Magic Missile**, **Shield** | P1 | Wizard slot / reaction na spine | stejné | `chapter-one-complete-ui.spec.ts` helpers, `reactive-spellcasting.spec.ts` |
 | Kouzlo (MODELED) | **Mage Armor** | P1 | Wizard AC prep | stejné | `wizard-mage-armor.spec.ts` |
 | Kouzlo (MODELED) | **Sacred Flame** | P1 | Cleric radiant cantrip | stejné | `cleric-sacred-flame-shadow.spec.ts`, `cleric-channel-finish.spec.ts` |
@@ -136,7 +136,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 | Kouzlo (MODELED) | **Guiding Bolt**, **Thunderwave** (registry) | P2 | Modeled, mimo každý primary UI proof | `test_chapter_one_combat_spells.py` | same file |
 | Monstrum | `bandit` | P0 | Camp boje; crossbow spare | `chapter_one_srd_data.CHAPTER_ONE_BANDIT_MONSTER_KEYS`, `encounters.MONSTERS` | `test_chapter_one_srd_data.py`, `test_srd_bandit_crossbow.py`, `bandit-camp-skill.spec.ts` |
 | Monstrum | `bandit_captain`, `bandit_captain_alerted` | P0 | Evidence fight / underlevel varianta | `chapter_one_srd_data`, `encounters.resolve_bandit_captain_encounter_key` | `test_chapter_one_srd_data.py`, `chapter-one-complete-ui.spec.ts`, `phase3a-bandit-open-intent.spec.ts` |
-| Monstrum | `shadow` | P1 | Crypt echo; Strength drain | `encounters.py`, `srd_shadow_drain.py` | `test_srd_shadow_strength_drain.py`, `rogue-hide-shadow.spec.ts` |
+| Monstrum | `shadow` | P1 | Crypt echo; Strength drain | `chapter_one_srd_data.CHAPTER_ONE_P1_SPINE_MONSTER_KEYS`, `encounters.py`, `srd_shadow_drain.py` | `test_chapter_one_srd_data.py`, `test_srd_shadow_strength_drain.py`, `rogue-hide-shadow.spec.ts` |
 | Monstrum | `ghoul` | P1 | Paralyzing claws (vault/crypt pools) | `encounters.py`, `combat_effects.py` | `ghoul-paralysis-combat.spec.ts` |
 | Monstrum | `skeleton` | P1 | Undead + Turn Undead | `encounters.py` | `cleric-channel-finish.spec.ts` |
 | Monstrum | `bell_warden` (house boss) | P1 | Finále Pit, level gate | `encounters.py`, `bell_warden_boss.py` | `bell-warden-ui.spec.ts`, `test_chapter_one_boss.py` |

@@ -8,6 +8,9 @@ from app.engine.class_features import (
     SECOND_WIND_RESOURCE_ID,
 )
 from app.engine.chapter_one_srd_data import (
+    CHAPTER_ONE_P1_EXTENSION_MAP_ENTITY_IDS,
+    CHAPTER_ONE_P1_MODELED_SPELL_KEYS,
+    CHAPTER_ONE_P1_SPINE_MONSTER_KEYS,
     BANDIT_CAMP_SOCIAL_DC,
     BANDIT_CAMP_SOCIAL_SKILL_KEYS,
     BANDIT_CAMP_STEALTH_DC,
@@ -32,6 +35,9 @@ from app.engine.chapter_one_srd_data import (
     MORAL_WOUNDED_BANDIT_SEEN_FLAG,
     chapter_one_mvp_class_playable,
     chapter_one_p0_monsters_registered,
+    chapter_one_p1_modeled_spells_registered,
+    chapter_one_p1_spine_monsters_in_location_pools,
+    chapter_one_p1_spine_monsters_registered,
     CHAPTER_ONE_P0_CLASS_POWER_ACTION_KEYS,
     CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS,
     CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS,
@@ -61,11 +67,13 @@ from app.engine.ruleset_v1 import MVP_CLASSES
 from app.engine.shop import SHOP_LISTINGS
 from app.engine.skill_challenges import FLAG_EVIDENCE, SOCIAL_DC, STEALTH_DC
 from app.engine.spells import (
+    MODELED_SPELL_EFFECTS,
     P0_CHAPTER_ONE_FULL_CASTER_L1_SLOTS,
     P0_CHAPTER_ONE_SPELLCASTING_CLASSES,
     spell_slot_progression,
 )
 from app.engine.feature_resources import SHORT_REST_EXHAUSTIBLE_FEATURES
+from app.engine.locations import LOCATIONS
 
 
 def test_p0_extension_map_authority_rows():
@@ -119,6 +127,25 @@ def test_mvp_class_keys_match_ruleset_v1():
             normalize_chapter_one_mvp_class_key(key) in MVP_CLASSES
         )
     assert not chapter_one_mvp_class_playable("barbarian")
+
+
+def test_p1_spine_monsters_and_spells_extension_map_anchors():
+    assert chapter_one_p1_spine_monsters_registered()
+    assert chapter_one_p1_spine_monsters_in_location_pools()
+    assert chapter_one_p1_modeled_spells_registered()
+    for key in CHAPTER_ONE_P1_SPINE_MONSTER_KEYS:
+        assert key in MONSTERS
+    for spell in CHAPTER_ONE_P1_MODELED_SPELL_KEYS:
+        assert spell in MODELED_SPELL_EFFECTS
+    pooled: set[str] = set()
+    for location in LOCATIONS.values():
+        pooled.update(location.encounter_pool)
+    assert CHAPTER_ONE_P1_SPINE_MONSTER_KEYS <= pooled
+    assert "bell_warden" in CHAPTER_ONE_P1_EXTENSION_MAP_ENTITY_IDS
+    assert "fire_bolt" in CHAPTER_ONE_P1_EXTENSION_MAP_ENTITY_IDS
+    summary = chapter_one_p0_summary()
+    assert set(summary["p1_spine_monsters"]) == set(CHAPTER_ONE_P1_SPINE_MONSTER_KEYS)
+    assert set(summary["p1_modeled_spells"]) == set(CHAPTER_ONE_P1_MODELED_SPELL_KEYS)
 
 
 def test_bandit_monsters_registered_and_dc_centralized():

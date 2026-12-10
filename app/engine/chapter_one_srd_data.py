@@ -169,6 +169,43 @@ CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS: frozenset[str] = frozenset(
     }
 )
 
+# ENGINE_EXTENSION_MAP.md P1 spine monsters (journey pools + Bell Warden finale).
+CHAPTER_ONE_P1_SPINE_MONSTER_KEYS: frozenset[str] = frozenset(
+    {
+        "shadow",
+        "ghoul",
+        "skeleton",
+        "bell_warden",
+        "goblin",
+        "kobold",
+        "wolf",
+        "hobgoblin",
+        "orc",
+        "dire_wolf",
+    }
+)
+
+# P1 MODELED spells on primary class finish / spine paths (spell names as in spells.py).
+CHAPTER_ONE_P1_MODELED_SPELL_KEYS: frozenset[str] = frozenset(
+    {
+        "Fire Bolt",
+        "Magic Missile",
+        "Shield",
+        "Mage Armor",
+        "Sacred Flame",
+        "Bless",
+        "Healing Word",
+        "Cure Wounds",
+    }
+)
+
+CHAPTER_ONE_P1_EXTENSION_MAP_ENTITY_IDS: frozenset[str] = frozenset(
+    {
+        *CHAPTER_ONE_P1_SPINE_MONSTER_KEYS,
+        *{spell.casefold().replace(" ", "_") for spell in CHAPTER_ONE_P1_MODELED_SPELL_KEYS},
+    }
+)
+
 
 def chapter_one_mvp_class_playable(key: str) -> bool:
     """True when the class key is one of the four Chapter One MVP playables."""
@@ -195,6 +232,30 @@ def chapter_one_p0_monsters_registered() -> bool:
     return all(key in MONSTERS for key in CHAPTER_ONE_BANDIT_MONSTER_KEYS)
 
 
+def chapter_one_p1_spine_monsters_registered() -> bool:
+    """P1 spine templates exist in encounters.MONSTERS."""
+    from .encounters import MONSTERS
+
+    return all(key in MONSTERS for key in CHAPTER_ONE_P1_SPINE_MONSTER_KEYS)
+
+
+def chapter_one_p1_spine_monsters_in_location_pools() -> bool:
+    """Each P1 spine monster appears in at least one Chapter One location pool."""
+    from .locations import LOCATIONS
+
+    pooled: set[str] = set()
+    for location in LOCATIONS.values():
+        pooled.update(location.encounter_pool)
+    return CHAPTER_ONE_P1_SPINE_MONSTER_KEYS <= pooled
+
+
+def chapter_one_p1_modeled_spells_registered() -> bool:
+    """P1 spine spells are present in MODELED_SPELL_EFFECTS."""
+    from .spells import MODELED_SPELL_EFFECTS
+
+    return all(name in MODELED_SPELL_EFFECTS for name in CHAPTER_ONE_P1_MODELED_SPELL_KEYS)
+
+
 def chapter_one_p0_summary() -> dict:
     """Read-only inventory for tests, director hints, and extension map audits."""
     return {
@@ -219,4 +280,7 @@ def chapter_one_p0_summary() -> dict:
         "p0_full_caster_l1_slots": dict(CHAPTER_ONE_P0_FULL_CASTER_L1_SLOTS),
         "p0_extension_map_entity_ids": sorted(CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS),
         "p0_mvp_class_entity_ids": sorted(CHAPTER_ONE_P0_MVP_CLASS_ENTITY_IDS),
+        "p1_spine_monsters": sorted(CHAPTER_ONE_P1_SPINE_MONSTER_KEYS),
+        "p1_modeled_spells": sorted(CHAPTER_ONE_P1_MODELED_SPELL_KEYS),
+        "p1_extension_map_entity_ids": sorted(CHAPTER_ONE_P1_EXTENSION_MAP_ENTITY_IDS),
     }
