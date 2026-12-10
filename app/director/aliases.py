@@ -111,8 +111,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "crypt.inspect_sarcophagus",
         (
-            re.compile(r"(?:prohl[eé]d|inspect|examine).{0,24}sarkof", re.I),
+            re.compile(
+                r"(?:prohl[eé]d|inspect|examine|prozkoum|otevř|otevr|look).{0,32}"
+                r"(?:sarkof|sarcophag|coffin|rakev|rakvi)",
+                re.I,
+            ),
             re.compile(r"inspect the cracked sarcophagus", re.I),
+            re.compile(r"examine the echo-touched coffin", re.I),
+            re.compile(r"look inside the coffin", re.I),
+            re.compile(r"prohlédnu rakev(?: ozvěny)?", re.I),
+            re.compile(r"prozkoumám rakev", re.I),
+            re.compile(r"otevřu rakev", re.I),
         ),
     ),
     (

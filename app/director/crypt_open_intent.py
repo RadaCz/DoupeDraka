@@ -16,14 +16,15 @@ CRYPT = "The Forgotten Crypt"
 _INSPECT = "crypt.inspect_sarcophagus"
 _INVESTIGATE = "crypt.investigate_relic"
 
+# Players often say coffin/rakev; chip copy says sarcophagus/sarkofág.
 _INSPECT_RE = re.compile(
     r"(?:inspect|examine|search|prohléd|prohled|prozkoum|zkoum).{0,40}"
-    r"(?:sarcophag|sarkof|niche|hrob|hrobk|tomb|cracked)|"
-    r"(?:sarcophag|sarkof|niche|hrobk).{0,24}"
+    r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrob|hrobk|tomb|cracked)|"
+    r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrobk).{0,24}"
     r"(?:inspect|examine|prohléd|prohled|prozkoum)|"
-    r"(?:look|kouk).{0,24}(?:at|na|over).{0,24}"
-    r"(?:sarcophag|sarkof|niche|hrob|cracked)|"
-    r"(?:open|otevř|otevr).{0,24}(?:sarcophag|sarkof|hrob)",
+    r"(?:look|kouk).{0,24}(?:at|na|over|inside|do|dovnitř|dovnitr).{0,24}"
+    r"(?:sarcophag|sarkof|coffin|rakev|rakvi|niche|hrob|cracked)|"
+    r"(?:open|otevř|otevr).{0,24}(?:sarcophag|sarkof|coffin|rakev|rakvi|hrob)",
     re.I,
 )
 

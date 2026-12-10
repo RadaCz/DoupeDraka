@@ -27,8 +27,13 @@ def _hero_at_crypt(**flags: bool) -> tuple[GameEngine, CharacterState]:
     [
         ("Prohlédnu si prasklý sarkofág.", "inspect"),
         ("Prozkoumám tu hrobku.", "inspect"),
+        ("Prohlédnu rakev ozvěny", "inspect"),
+        ("Prozkoumám rakev", "inspect"),
+        ("Otevřu rakev", "inspect"),
         ("I'll inspect the cracked sarcophagus.", "inspect"),
         ("Examine the niche in the crypt.", "inspect"),
+        ("Examine the echo-touched coffin.", "inspect"),
+        ("Look inside the coffin.", "inspect"),
         ("Studuju echo relikvii za ochranami.", "investigate"),
         ("Zkusím získat útržek echa.", "investigate"),
         ("Získám střep ozvěny ze sarkofágu", "investigate"),
@@ -58,6 +63,30 @@ def test_lite_maps_inspect_when_sarcophagus_available():
     assert inspect is not None
     assert inspect.interaction_id == "crypt.inspect_sarcophagus"
     assert inspect.needs_clarification is False
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Examine the echo-touched coffin.", "en"),
+        ("Look inside the coffin.", "en"),
+        ("Prohlédnu rakev ozvěny", "cs"),
+        ("Prozkoumám rakev", "cs"),
+        ("Otevřu rakev", "cs"),
+    ],
+)
+def test_natural_coffin_rakev_binds_inspect(phrase, language):
+    """Coffin/rakev wording must bind the sarcophagus chip, not narrate away."""
+    _, hero = _hero_at_crypt()
+    pkg = build_scene_package(hero)
+    assert "crypt.inspect_sarcophagus" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "crypt.inspect_sarcophagus"
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
 
 
 def test_lite_maps_investigate_after_inspect_flag():
