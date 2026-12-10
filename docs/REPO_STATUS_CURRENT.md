@@ -5,10 +5,10 @@ HEAD and milestone snapshot. Vision and development order: [`design/GDD.md`](../
 | Field | Value |
 |-------|--------|
 | **Agent branch** | `agent/nightly-development` |
-| **Agent tip** | Present-ledger účetní/dám Open Intent bind. Prior green `828e15a` #629. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
+| **Agent tip** | Wash scrub/smyju Open Intent bind. Prior green `de08beb` #630. Sanctuary unstaged. Detail: `NIGHTLY_DEVELOPMENT_STATE.md`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC) |
 | **`main`** | `7a57620` (merged `03c0f93`). CI #603 e2e(extended) failed; repair `3f4a09c` on nightly. No further agent merge. |
-| **Last verified green** | `828e15a` — [CI #629](https://github.com/RadaCz/DoupeDraka/actions/runs/48464559169). This tip CI pending. |
+| **Last verified green** | `de08beb` — [CI #630](https://github.com/RadaCz/DoupeDraka/actions/runs/48466249825). This tip CI pending. |
 | **Alembic** | `v006` |
 | **Billing 37.4** | Deferred. Lite free. Normal paid narration unchanged. |
 | **Railway SHA** | **Not verified.** Invite/release gate — not the coding lead. |

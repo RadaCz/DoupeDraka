@@ -106,9 +106,17 @@ def test_natural_press_refuse_iou_maps_and_resolves(phrase, language):
     [
         ("Ask Nib to clean the altar coins", "en"),
         ("wash the pilgrim marks", "en"),
+        ("scrub the altar gold marks off", "en"),
+        ("scrub the pilgrim marks from the coins", "en"),
+        ("wash the pilgrim coins at Nib's stall", "en"),
         ("Zaplatím Nibovi za vyprání mincí", "cs"),
         ("Umyj poutnické mince", "cs"),
         ("Umyju poutnické mince", "cs"),
+        ("Umyju poutnické mince u Niba", "cs"),
+        ("Smyju značky z mincí", "cs"),
+        ("Smyju poutnické značky z mincí", "cs"),
+        ("Očistím oltářní zlato", "cs"),
+        ("Očistím mince od poutnických značek", "cs"),
     ],
 )
 def test_natural_wash_coins_binds(phrase, language):

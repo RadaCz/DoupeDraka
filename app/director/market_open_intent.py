@@ -80,10 +80,13 @@ _CLAIM_FAVOR_RE = re.compile(
 )
 
 _WASH_COINS_RE = re.compile(
-    r"(?:wash|launder|clean|vyper|vyčist|vycist|smaž|smaz|"
+    # scrub/smyju/očistím are natural EN/CS for removing pilgrim marks.
+    r"(?:wash|launder|clean|scrub|vyper|vyčist|vycist|očist|ocist|"
+    r"smaž|smaz|smyj|smýt|smyt|smyju|"
     r"umyj|umýt|umyt|umyju|umýv|umyv|omyj|omyju).{0,40}"
-    r"(?:pilgrim|altar|coin|minc|zlato|poutnick|marks|stopy)|"
-    r"(?:pay|zapla).{0,32}(?:nib)?.{0,24}(?:wash|vypr|clean|vyčist|umyj|umýt|umyt)",
+    r"(?:pilgrim|altar|coin|minc|zlato|poutnick|marks|mark|stopy|značk\w*|znack\w*)|"
+    r"(?:pay|zapla).{0,32}(?:nib)?.{0,24}"
+    r"(?:wash|scrub|vypr|clean|vyčist|očist|umyj|umýt|umyt|smyj)",
     re.I,
 )
 
@@ -204,10 +207,15 @@ def classify_market_approach(text: str) -> str | None:
     aftermath = {"claim_favor", "wash_coins", "press_refuse_iou", "search_runner", "press_runner_slip"}
     if aftermath & set(hits):
         hits = [h for h in hits if h not in {"talk_nib", "demand_gold"}]
-    # Fence-board / packing-slip tip beats bare stall inspect.
+    # Wash verbs + pilgrim/nib must not also claim pilgrim favor (mutual exclusive chips).
+    if "wash_coins" in hits and "claim_favor" in hits:
+        hits = [h for h in hits if h != "claim_favor"]
+    # Fence-board / packing-slip / wash tip beats bare stall inspect.
     if "search_runner" in hits and "inspect_stall" in hits:
         hits = [h for h in hits if h != "inspect_stall"]
     if "press_runner_slip" in hits and "inspect_stall" in hits:
+        hits = [h for h in hits if h != "inspect_stall"]
+    if "wash_coins" in hits and "inspect_stall" in hits:
         hits = [h for h in hits if h != "inspect_stall"]
     # Prefer bell ask over bare talk.
     if "ask_bell" in hits and "talk_nib" in hits:

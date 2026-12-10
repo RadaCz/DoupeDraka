@@ -633,11 +633,17 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(r"pay nib to wash the pilgrim coins", re.I),
             re.compile(r"wash the pilgrim-marked coins", re.I),
             re.compile(
-                r"(?:wash|launder|clean|vyper|vyčist|vycist|smaž|smaz|"
+                r"(?:wash|launder|clean|scrub|vyper|vyčist|vycist|očist|ocist|"
+                r"smaž|smaz|smyj|smýt|smyt|smyju|"
                 r"umyj|umýt|umyt|umyju|umýv|umyv|omyj|omyju).{0,40}"
-                r"(?:pilgrim|altar|coin|minc|zlato|poutnick|marks|stopy)",
+                r"(?:pilgrim|altar|coin|minc|zlato|poutnick|marks|mark|stopy|značk\w*|znack\w*)",
                 re.I,
             ),
+            re.compile(r"scrub the (?:altar gold )?marks(?: off)?", re.I),
+            re.compile(r"smyju (?:poutnické )?značky z mincí", re.I),
+            re.compile(r"očistím (?:oltářní zlato|mince)", re.I),
+            re.compile(r"umyju poutnické mince u niba", re.I),
+            re.compile(r"wash the pilgrim coins at nib'?s stall", re.I),
         ),
     ),
     (
