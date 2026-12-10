@@ -383,6 +383,22 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "cellar.panel_thieves_tools",
+        (
+            re.compile(r"pick the panel with thieves['’]? tools", re.I),
+            re.compile(
+                r"(?:thieves['’]?\s*tools|lockpick|pakl[ií][cč]|zlod[eě]jsk).{0,40}"
+                r"(?:panel|desku|stone|kamenn)",
+                re.I,
+            ),
+            re.compile(
+                r"(?:panel|desku|stone|kamenn).{0,40}"
+                r"(?:thieves['’]?\s*tools|lockpick|pakl[ií][cč]|zlod[eě]jsk)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "cellar.panel_recall",
         (
             re.compile(r"(?:stopy|track|recall|vzpom).{0,40}(?:panel|otevř|otevr|open)", re.I),

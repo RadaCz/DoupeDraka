@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; **do not STOP on polish/WebView excuses**. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Cleric Guidance quiet-opens cellar panel (P2). Prior P3 crypt/survey `78986c9`. Sanctuary unstaged. |
+| **Branch tip** | Rogue thieves' tools Sleight-of-Hand cellar open (P2). Prior Cleric Guidance. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — do not idle on CI between slices. |
-| **Local CPE evidence** | **P1** L3 budget proven. **P2** Mage Hand + Cleric Guidance + Fighter force at cellar (distinct mechanics). **P3** crypt return/survey truth. Sanctuary unstaged. |
-| **Next product work** | Continue code-fixable class/social/explore/combat continuity gaps (Rogue explore identity next). External Railway/WebView/human/art = release validation in parallel — **not** an implementation stop gate. |
+| **Local CPE evidence** | **P1** L3 budget proven. **P2 cellar class quartet:** Fighter force (noise) · Rogue thieves' tools (Sleight) · Cleric Guidance (+1d4) · Wizard Mage Hand (advantage). **P3** crypt return/survey truth. Sanctuary unstaged. |
+| **Next product work** | Class/social/explore continuity beyond cellar (camp/river/vault/NPC knowledge). External Railway/WebView/human/art = parallel release validation — **not** an implementation stop. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

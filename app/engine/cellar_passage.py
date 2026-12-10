@@ -80,6 +80,21 @@ def _has_pry_tool(character: CharacterState) -> str | None:
     return None
 
 
+def _has_thieves_tools(character: CharacterState) -> str | None:
+    for item in character.inventory:
+        folded = item.casefold()
+        if "thieves" in folded and "tool" in folded:
+            return item
+        if "zloděj" in folded or "zlodej" in folded:
+            if "nářad" in folded or "narad" in folded or "tool" in folded:
+                return item
+    return None
+
+
+def carries_thieves_tools(character: CharacterState) -> bool:
+    return _has_thieves_tools(character) is not None
+
+
 def _pry_tokens(folded: str) -> bool:
     return any(
         token in folded
@@ -216,6 +231,28 @@ def _guidance_tokens(folded: str) -> bool:
     ) and _panel_tokens(folded)
 
 
+def _thieves_tools_tokens(folded: str) -> bool:
+    if "pick the panel with thieves' tools" in folded:
+        return True
+    if "pick the panel with thieves tools" in folded:
+        return True
+    if ("thieves" in folded and "tool" in folded) and _panel_tokens(folded):
+        return True
+    if any(token in folded for token in ("lockpick", "lock pick", "pick the lock", "picklocks")) and (
+        _panel_tokens(folded) or "panel" in folded or "desku" in folded
+    ):
+        return True
+    return any(
+        token in folded
+        for token in (
+            "zlodějské nářadí",
+            "zlodejske naradi",
+            "paklíč",
+            "paklic",
+        )
+    ) and _panel_tokens(folded)
+
+
 def _detect_approach(
     folded: str,
     flags: dict,
@@ -228,6 +265,8 @@ def _detect_approach(
         return "mage_hand"
     if character is not None and knows_guidance(character) and _guidance_tokens(folded):
         return "guidance"
+    if character is not None and _has_thieves_tools(character) and _thieves_tools_tokens(folded):
+        return "thieves_tools"
     pry = _pry_tokens(folded)
     dex = _dex_tokens(folded, panel_ready=ready) or (pry and ready)
     force = _force_tokens(folded)
@@ -378,6 +417,7 @@ def try_cellar_panel_action(
             or _dex_tokens(folded, panel_ready=panel_known(flags))
             or _mage_hand_tokens(folded)
             or _guidance_tokens(folded)
+            or _thieves_tools_tokens(folded)
         ) and not panel_known(flags):
             return TurnResult(
                 action,
@@ -407,6 +447,7 @@ def try_cellar_panel_action(
         )
 
     guidance_prelude: list[str] = []
+    panel_skill = "Dexterity"
     if approach == "mage_hand":
         if not knows_mage_hand(character):
             return TurnResult(
@@ -439,6 +480,23 @@ def try_cellar_panel_action(
         )
         approach = "dex"
         challenge_id = "cellar_panel_guidance"
+    elif approach == "thieves_tools":
+        tool = _has_thieves_tools(character)
+        if not tool:
+            return TurnResult(
+                action,
+                [
+                    "You need thieves' tools in your pack to pick this panel — "
+                    "try force, the mechanism pins, or another approach."
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        approach = "dex"
+        panel_skill = "Sleight of Hand"
+        challenge_id = "cellar_panel_thieves_tools"
+        action = f"{action} (using {tool})"
+        guidance_prelude.append(f"You work the stone pins with {tool}.")
     else:
         challenge_id = "cellar_panel_dex"
 
@@ -486,19 +544,20 @@ def try_cellar_panel_action(
             costs_adventure_mana=False,
         )
 
-    check, success, lucky = engine.skill_check(character, "Dexterity", DEX_DC)
+    check, success, lucky = engine.skill_check(character, panel_skill, DEX_DC)
     skill_facts = {
-        "skill": "Dexterity",
+        "skill": panel_skill,
         "dc": DEX_DC,
         "total": check.total,
         "success": success,
         "challenge_id": challenge_id,
     }
+    check_line = f"{panel_skill} check: {check.total} vs DC {DEX_DC}"
     if success:
         result = _open_panel(character, action, level_up, quiet=True, noisy=False)
         result.events[:0] = [
             *guidance_prelude,
-            f"Dexterity check: {check.total} vs DC {DEX_DC} — success.{lucky}",
+            f"{check_line} — success.{lucky}",
         ]
         result.save_facts = {"skill": skill_facts}
         return result
@@ -506,7 +565,7 @@ def try_cellar_panel_action(
         action,
         [
             *guidance_prelude,
-            f"Dexterity check: {check.total} vs DC {DEX_DC} — failure.{lucky}",
+            f"{check_line} — failure.{lucky}",
             "The pins slip back into place — the panel remains closed.",
         ],
         True,
