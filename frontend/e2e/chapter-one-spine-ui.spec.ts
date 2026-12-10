@@ -194,6 +194,12 @@ test('Chapter One spine: crypt, captive, Bell Warden, Caldus echo', async ({
   expect(state.quest_flags?.mc_freed_prisoner).toBeTruthy();
   await shot(page, 'warden-down');
 
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(
+    /quiet mercy|denied the Warden's first reaction|first reaction|tichou milost/i,
+    { timeout: 20_000 },
+  );
+
   // --- Player: tell Caldus; ending text must reflect the same-session captive choice. ---
   await mapTravelHandlingCombat(page, request, token, characterId!, /Shrine of the Forgotten|Svatyn/i);
   await syncPlayScreen(page);
@@ -223,7 +229,6 @@ test('Chapter One spine: crypt, captive, Bell Warden, Caldus echo', async ({
     return Boolean(snap.quest_flags?.caldus_warden_victory_reported);
   }, { timeout: 30_000 }).toBe(true);
 
-  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   await expect(journal).toContainText(
     /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
     { timeout: 20_000 },
