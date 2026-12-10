@@ -2979,6 +2979,29 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "A heavy stone panel sits sealed in the wall — cold draft and faint scratches mark the crack."
             )
+        # Opening identity: class shapes how the sealed panel reads before the shrine quest opens.
+        if not flags.get("bell_quest_accepted") and not flags.get("chapter_one_complete"):
+            klass = (character.character_class or "").casefold()
+            if klass == "fighter":
+                facts.append(
+                    "As a Fighter, force stuck panels and meet threats with steel — "
+                    "Strength and your blade matter here."
+                )
+            elif klass == "rogue":
+                facts.append(
+                    "As a Rogue, try stealth, careful searches, and thieves' tools — "
+                    "Dexterity opens what force would break."
+                )
+            elif klass == "cleric":
+                facts.append(
+                    "As a Cleric, Guidance and sacred insight steady hard checks — "
+                    "Wisdom and your faith shape this cellar."
+                )
+            elif klass == "wizard":
+                facts.append(
+                    "As a Wizard, Mage Hand and cantrips reach what hands cannot — "
+                    "Intelligence and prepared spells matter here."
+                )
     elif character.location == CORRIDOR:
         if flags.get("chapter_one_complete"):
             # Lead with the post-chapter consequence — collapsed Play only surfaces the first extra fact.

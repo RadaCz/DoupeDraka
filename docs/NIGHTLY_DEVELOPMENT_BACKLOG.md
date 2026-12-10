@@ -6,7 +6,7 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · under-L3 XP first hops · **Quests/Map match Play XP hops** (this tip).
+**Shipped tip line:** … · Quests/Map XP hops · **cellar class opening facts** (this tip).
 
 Owner binding: one integrated adventure begin→end (pillars 1–6 together). Four blockers = one chapter. **Stop** Talk-hint micro-cuts / isolated chips.
 
