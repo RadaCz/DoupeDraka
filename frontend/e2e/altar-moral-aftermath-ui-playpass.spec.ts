@@ -16,8 +16,9 @@ import {
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  clickOverviewResumeOrEnter,
   resumeAdventureAfterReload,
-  submitAdventureAction,
+  submitAdventureAction
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -86,11 +87,7 @@ async function openPlayWithCharacter(page: Page, initData: string, characterId: 
     localStorage.setItem('app_locale', 'en');
   }, characterId);
   await page.reload();
-  const continueBtn = page.getByRole('button', {
-    name: /Continue adventure|Pokračovat v dobrodružství|Enter the adventure|Vstoupit/i,
-  });
-  await expect(continueBtn.first()).toBeVisible({ timeout: 25_000 });
-  await continueBtn.first().click();
+  await clickOverviewResumeOrEnter(page);
   await waitForAdventureComposerReady(page);
   await syncPlayScreen(page);
 }

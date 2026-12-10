@@ -57,6 +57,22 @@ phase only.
 
 Visual baseline: `npm run test:e2e:visual` (`E2E_SUITE=visual`).
 
+## Brittle UI selectors (do not regress)
+
+Overview resume labels **change with world state** (Continue adventure ↔ Return to the fight ↔
+Continue to revive). Specs must **not** hardcode one EN/CS label or a sole
+`data-action="continue-adventure"`.
+
+Use the shared map/helpers in `chapter-one-complete-ui-helpers.ts`:
+
+- `OVERVIEW_RESUME_ACTION` / `OVERVIEW_RESUME_NAME` / `OVERVIEW_RESUME_OR_ENTER_NAME`
+- `clickOverviewResume` / `tryClickOverviewResume` / `clickOverviewResumeOrEnter` /
+  `resumeAdventureAfterReload`
+
+Prefer `data-testid` / `data-action` / role+shared constants over raw Czech/English copy.
+CI gate: `tests/test_e2e_brittle_selector_gate.py` (fails the suite if specs reintroduce the
+incomplete Continue regex or sole continue-adventure action).
+
 ## Screenshot / visual specs
 
 Specs such as `playtest-*-screenshots.spec.ts` and `combat-*-screenshots.spec.ts` (including

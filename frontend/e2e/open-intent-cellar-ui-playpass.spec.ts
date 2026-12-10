@@ -8,6 +8,9 @@ import { join } from 'node:path';
 import { expect, test, type Page, type Response } from '@playwright/test';
 import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
 import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
+import {
   ACTION_TEXTBOX,
   CELLAR_HEADING,
   SEND_ACTION_BTN,
@@ -139,7 +142,7 @@ test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async 
   });
   await page.reload();
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
+  await clickOverviewResume(page);
 
   await expect(page.getByTestId('play-world-location').or(
     page.getByRole('heading', { name: CELLAR_HEADING }),
@@ -252,7 +255,7 @@ test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async 
   });
   await page.reload();
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
+  await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -285,7 +288,7 @@ test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async 
 
   await page.reload();
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
+  await clickOverviewResume(page);
   await expect(page.getByTestId('play-world-location').or(
     page.getByRole('heading', { name: CELLAR_HEADING }),
   ).first()).toBeVisible({ timeout: 20_000 });

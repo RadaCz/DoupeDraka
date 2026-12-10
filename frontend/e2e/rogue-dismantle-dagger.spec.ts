@@ -8,7 +8,10 @@
  */
 import { expect, test } from '@playwright/test';
 import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
-import { submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
+import {
+  clickOverviewResume,
+  submitAdventureAction
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   completeCharacterWizard,
@@ -88,9 +91,7 @@ test('Rogue: dismantle the spare dagger, one white shard cannot fuse, reload', a
   expect(countItem(state.inventory, 'White shard')).toBe(1);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   const kept = await fetchCharacterState(
     request,

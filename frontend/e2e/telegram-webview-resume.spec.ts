@@ -6,7 +6,10 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
-import { resumeAdventureAfterReload } from './chapter-one-complete-ui-helpers.ts';
+import {
+  resumeAdventureAfterReload,
+  tryClickOverviewResume
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   ACTION_TEXTBOX,
   CELLAR_HEADING,
@@ -22,11 +25,7 @@ import {
 } from './telegram.ts';
 
 async function openAdventureAfterBootstrap(page: Page) {
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  if (await continueBtn.isVisible({ timeout: 25_000 }).catch(() => false)) {
-    await continueBtn.click();
-    return;
-  }
+  if (await tryClickOverviewResume(page, 25_000)) return;
   const nav = page.getByRole('navigation', { name: MAIN_NAV });
   await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
 }

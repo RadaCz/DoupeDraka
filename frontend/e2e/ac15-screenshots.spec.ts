@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
+import {
   HOME_HEADING,
   mockTelegramWebApp,
   signedTelegramInitData,
@@ -48,7 +51,7 @@ for (const width of WIDTHS) {
     }, fighter.id);
     await page.reload();
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-    await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i }).click();
+    await clickOverviewResume(page);
 
     // Product contract: one world-stage location title + situation (not parchment place repeat).
     const worldLocation = page.getByTestId('play-world-location');

@@ -2026,14 +2026,27 @@ export async function defeatBellWardenViaUiOnly(
 }
 
 /**
- * Overview primary resume CTA.
- * Mid-fight reload swaps Continue adventure → Return to the fight (same onClick).
+ * Overview primary resume CTA — single source of truth.
+ *
+ * E2E RULE (brittle UI): never assert or click Overview resume by one raw EN/CS
+ * label string. App synonyms swap with world state:
+ *   exploring → Continue adventure / Pokračovat v dobrodružství
+ *   mid-fight → Return to the fight / Vrátit se do boje
+ *   downed    → Continue to revive / Přejít k obnovení
+ * Prefer data-action (OVERVIEW_RESUME_ACTION) or OVERVIEW_RESUME_NAME / helpers
+ * below. Specs must call clickOverviewResume / tryClickOverviewResume /
+ * resumeAdventureAfterReload — not inline Continue adventure locators.
+ * Gate: tests/test_e2e_brittle_selector_gate.py
  */
 export const OVERVIEW_RESUME_ACTION =
   '[data-action="continue-adventure"], [data-action="return-to-fight"], [data-action="continue-to-revive"]';
 
 export const OVERVIEW_RESUME_NAME =
   /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Return to the fight|Vrátit se do boje|Continue to revive|Přejít k obnovení/i;
+
+/** Meet-adventurer Enter + Overview resume synonyms (creation → first Play hop). */
+export const OVERVIEW_RESUME_OR_ENTER_NAME =
+  /Continue adventure|Pokračovat v dobrodružství|Pokračovat|Return to the fight|Vrátit se do boje|Continue to revive|Přejít k obnovení|Enter the adventure|Vstoupit do dobrodružství|Vstoupit/i;
 
 /** Click Overview resume whether the hero is exploring, mid-fight, or awaiting revive. */
 export async function clickOverviewResume(page: Page, timeout = 20_000) {
@@ -2042,12 +2055,27 @@ export async function clickOverviewResume(page: Page, timeout = 20_000) {
   await resume.click();
 }
 
+/** Overview resume or first-enter CTA — never a single raw Continue adventure label. */
+export async function clickOverviewResumeOrEnter(page: Page, timeout = 25_000) {
+  const btn = page.getByRole('button', { name: OVERVIEW_RESUME_OR_ENTER_NAME }).first();
+  await expect(btn).toBeVisible({ timeout });
+  await btn.click();
+}
+
+/**
+ * Soft Overview resume — click when Overview is showing; no-op if already on Play
+ * (some reloads restore the adventure screen without Overview).
+ */
+export async function tryClickOverviewResume(page: Page, timeout = 20_000): Promise<boolean> {
+  const resume = page.locator(OVERVIEW_RESUME_ACTION).first();
+  if (!(await resume.isVisible({ timeout }).catch(() => false))) return false;
+  await resume.click();
+  return true;
+}
+
 /** After Mini App reload: Overview → Continue / Return to the fight (or Adventure nav). */
 export async function resumeAdventureAfterReload(page: Page) {
-  const continueBtn = page.getByRole('button', { name: OVERVIEW_RESUME_NAME });
-  if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
-    await continueBtn.click();
-  } else {
+  if (!(await tryClickOverviewResume(page, 45_000))) {
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
   }

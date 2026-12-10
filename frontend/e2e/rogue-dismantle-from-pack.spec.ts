@@ -14,6 +14,9 @@ import {
   waitForCharacterInventoryIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
 
 const ROGUE_NAME = 'Nell';
 
@@ -66,9 +69,7 @@ test('Rogue dismantles the spare dagger from the pack, and reload keeps the whit
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
   await waitForCharacterInventoryIdle(page);

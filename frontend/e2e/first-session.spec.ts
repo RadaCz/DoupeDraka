@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { apiTelegramToken, fetchCharacterState } from './chapter-one-e2e-helpers.ts';
 import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
+import {
   CELLAR_HEADING,
   completeWizardFighter,
   mockTelegramWebApp,
@@ -56,9 +59,7 @@ test('first session: create → overview → travel chip → Caldus → explore'
   if (await lastBeat.count()) {
     await expect(lastBeat).toHaveCount(1);
   }
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible();
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await expect(page.getByTestId('play-world-location')).toHaveText(CELLAR_HEADING, { timeout: 15_000 });
   await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
   await expect(page.getByTestId('adventure-scene-context')).toHaveClass(/play-situation/);

@@ -11,6 +11,9 @@ import {
   waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
 const WIDTHS = [320, 360, 375, 390, 430] as const;
@@ -119,7 +122,7 @@ for (const width of WIDTHS) {
 
     await page.goto('/');
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-    await page.locator('[data-action="continue-adventure"], [data-action="return-to-fight"]').first().click();
+    await clickOverviewResume(page);
     await waitForGameScreenIdle(page);
     await syncPlayScreen(page);
 

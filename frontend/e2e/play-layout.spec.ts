@@ -3,6 +3,9 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  tryClickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
+import {
   assertBottomNavVisible,
   assertComposerAboveBottomNav,
   assertNoHorizontalOverflow,
@@ -57,12 +60,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     });
     await page.reload();
     await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 25_000 });
-    const continueAdventure = page.getByRole('button', {
-      name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i,
-    });
-    if (await continueAdventure.isVisible().catch(() => false)) {
-      await continueAdventure.click();
-    } else {
+    if (!(await tryClickOverviewResume(page, 5_000))) {
       await page.getByRole('navigation', { name: MAIN_NAV }).getByRole('button', { name: /^Hra$|^Adventure$/i }).click();
     }
     await waitForAdventureComposerReady(page);

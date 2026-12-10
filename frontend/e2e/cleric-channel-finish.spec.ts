@@ -32,6 +32,7 @@ import {
   resolveOpenCombatViaUi,
   resumeAdventureAfterReload,
   submitAdventureAction,
+  tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -252,10 +253,7 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     // Mid-combat reload refreshes Mini App Bearer (401 on class-power POSTs otherwise).
     // Do this only once Turn Undead is already enabled so we can click immediately after resume.
     await page.reload();
-    const continueBtn = page.locator('[data-action="continue-adventure"]');
-    if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
-      await continueBtn.click();
-    }
+  await tryClickOverviewResume(page);
     await syncPlayScreen(page);
     token = await apiTelegramToken(request, initData);
     state = await fetchCharacterState(request, token, characterId!);
@@ -282,10 +280,7 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     await awaitActionReady('turn_undead');
     // Refresh Bearer again before Channel — Sacred Flame POST can age the session.
     await page.reload();
-    const continueAfterFlame = page.locator('[data-action="continue-adventure"]');
-    if (await continueAfterFlame.isVisible({ timeout: 20_000 }).catch(() => false)) {
-      await continueAfterFlame.click();
-    }
+  await tryClickOverviewResume(page);
     await syncPlayScreen(page);
     token = await apiTelegramToken(request, initData);
     state = await fetchCharacterState(request, token, characterId!);
@@ -295,9 +290,7 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
       token = await apiTelegramToken(request, initData);
       await awaitActionReady('turn_undead');
       await page.reload();
-      if (await continueAfterFlame.isVisible({ timeout: 20_000 }).catch(() => false)) {
-        await continueAfterFlame.click();
-      }
+  await tryClickOverviewResume(page);
       await syncPlayScreen(page);
       token = await apiTelegramToken(request, initData);
     }

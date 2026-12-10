@@ -19,6 +19,9 @@ import {
   waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
 const SHRINE = /The Shrine of the Forgotten|Sanctum zapomenutých|Svatyně/i;
@@ -52,7 +55,7 @@ test('ledger chip at shrine sets vault briefing flag', async ({ page, request },
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await page.getByRole('button', { name: /continue adventure|pokračovat/i }).click();
+  await clickOverviewResume(page);
   await waitForGameScreenIdle(page);
   await expect(page.getByRole('heading', { name: SHRINE })).toBeVisible({ timeout: 25_000 });
   await waitForAdventureComposerReady(page);

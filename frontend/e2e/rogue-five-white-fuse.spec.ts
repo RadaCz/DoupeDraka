@@ -11,8 +11,9 @@
 import { expect, test } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
+  clickOverviewResume,
   mapTravelHandlingCombat,
-  submitAdventureAction,
+  submitAdventureAction
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -115,9 +116,7 @@ test('Rogue: spare kit, market handaxe, and crypt spear fuse into one green, rel
   expect(countItem(state.inventory, 'Echo shard')).toBe(0);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  await expect(continueBtn).toBeVisible({ timeout: 20_000 });
-  await continueBtn.click();
+  await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   const kept = await fetchCharacterState(
     request,

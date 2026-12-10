@@ -12,6 +12,7 @@ import {
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
   submitAdventureAction,
+  tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -138,10 +139,7 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   await expect(sneak).toHaveText('Sneak Attack');
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
-    await continueBtn.click();
-  }
+  await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   const told = await fetchCharacterState(
     request,

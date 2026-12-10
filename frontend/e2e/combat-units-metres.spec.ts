@@ -17,6 +17,9 @@ import {
 } from './telegram.ts';
 import { CS_METRE, csMetres } from './combat-metres-locale.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = path.resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -66,7 +69,7 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
 
   await page.goto('/');
   await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-  await page.locator('[data-action="continue-adventure"], [data-action="return-to-fight"]').first().click();
+  await clickOverviewResume(page);
   await waitForGameScreenIdle(page);
   await syncPlayScreen(page);
 

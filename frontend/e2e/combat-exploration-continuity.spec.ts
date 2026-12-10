@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 import {
   resolveOpenCombatViaUi,
   submitAdventureAction,
+  tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
@@ -134,10 +135,7 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   expect(foeHp).toBeGreaterThan(0);
 
   await page.reload();
-  const continueBtn = page.locator('[data-action="continue-adventure"]');
-  if (await continueBtn.isVisible({ timeout: 20_000 }).catch(() => false)) {
-    await continueBtn.click();
-  }
+  await tryClickOverviewResume(page);
   await syncPlayScreen(page);
   await expect(deck).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('combat-enemy-hp')).toContainText(`${foeHp}/${foeMax}`);

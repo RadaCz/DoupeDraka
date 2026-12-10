@@ -5,6 +5,9 @@
  */
 import { expect, test, type Page, type Response } from '@playwright/test';
 import {
+  clickOverviewResume,
+} from './chapter-one-complete-ui-helpers.ts';
+import {
   fetchCharacterEvents,
   fetchCharacterState,
   leaveCombatIfNeeded,
@@ -257,7 +260,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
 
   await page.reload();
   await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství|Pokračovat/i }).click();
+  await clickOverviewResume(page);
   await expect(page.getByTestId('play-world-location').filter({
     hasText: /Sunken Corridor|Potopená chodba|Potopen/i,
   }).first()).toBeVisible({ timeout: 20_000 });
