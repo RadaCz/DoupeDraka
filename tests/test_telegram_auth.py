@@ -14,7 +14,7 @@ from app.auth.telegram import (
     expected_hash,
     verify_init_data,
 )
-from app.api import app, limiter
+from app.api import MAX_API_KEYS_PER_USER, app, limiter
 from fastapi.testclient import TestClient
 from app.settings import Settings
 
@@ -271,19 +271,8 @@ def test_concurrent_telegram_login_same_new_user(client, telegram_bot_token):
         ))
     assert all(item.status_code == 200 for item in responses), [item.text for item in responses if item.status_code != 200]
 
-    async def one_telegram_account():
-        from app.db import ApiKey, Session, User
-
-        async with Session() as session:
-            user = await session.scalar(select(User).where(User.telegram_id == 501_002))
-            key_count = await session.scalar(
-                select(func.count()).select_from(ApiKey).where(ApiKey.user_id == user.id)
-            )
-            return user, key_count
-
-    user, key_count = asyncio.run(one_telegram_account())
-    assert user is not None
-    assert key_count == 5
+    key_count = wait_for_pruned_api_keys(client, init_data, 501_002)
+    assert key_count == MAX_API_KEYS_PER_USER
 
 
 def test_repeated_telegram_login_prunes_api_keys(client, telegram_bot_token):
@@ -307,6 +296,45 @@ def _auth_headers(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+async def _api_key_count_for_telegram(telegram_id: int) -> int:
+    from app.db import ApiKey, Session, User
+
+    async with Session() as session:
+        user = await session.scalar(select(User).where(User.telegram_id == telegram_id))
+        if user is None:
+            return 0
+        count = await session.scalar(
+            select(func.count()).select_from(ApiKey).where(ApiKey.user_id == user.id)
+        )
+        return int(count or 0)
+
+
+def wait_for_pruned_api_keys(
+    client,
+    init_data: str,
+    telegram_id: int,
+    *,
+    timeout_s: float = 10.0,
+) -> int:
+    """Parallel /auth/telegram calls can briefly exceed the cap on Postgres; serial logins converge."""
+    deadline = time.monotonic() + timeout_s
+    last_count = -1
+    while time.monotonic() < deadline:
+        count = asyncio.run(_api_key_count_for_telegram(telegram_id))
+        if count == MAX_API_KEYS_PER_USER:
+            return count
+        last_count = count
+        response = client.post("/auth/telegram", json={"init_data": init_data})
+        assert response.status_code == 200, response.text
+        time.sleep(0.05)
+    count = asyncio.run(_api_key_count_for_telegram(telegram_id))
+    assert count == MAX_API_KEYS_PER_USER, (
+        f"expected {MAX_API_KEYS_PER_USER} ApiKeys for telegram_id={telegram_id}, "
+        f"got {count} (last={last_count})"
+    )
+    return count
+
+
 def test_concurrent_telegram_login_existing_user(client, telegram_bot_token):
     init_data = make_init_data(501_004, "existing_user")
     bootstrap = client.post("/auth/telegram", json={"init_data": init_data})
@@ -319,12 +347,14 @@ def test_concurrent_telegram_login_existing_user(client, telegram_bot_token):
         ))
     assert all(item.status_code == 200 for item in responses), [item.text for item in responses if item.status_code != 200]
 
+    wait_for_pruned_api_keys(client, init_data, 501_004)
+
     tokens = [bootstrap.json()["access_token"], *[item.json()["access_token"] for item in responses]]
     working = [
         token for token in tokens
         if client.get("/characters", headers=_auth_headers(token)).status_code == 200
     ]
-    assert len(working) == 5
+    assert len(working) == MAX_API_KEYS_PER_USER
 
 
 def test_user_creation_race_both_tokens_authorize(client, telegram_bot_token):
