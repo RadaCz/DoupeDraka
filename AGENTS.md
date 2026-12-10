@@ -49,6 +49,45 @@ Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handle
 - Neprováděj dokumentační sprint bez návaznosti na skutečnou změnu produktu.
 - Po souvislém řezu pokračuj hned dalším. Na CI mezi řezy nečekej. Červené CI zastaví jen ten řez, ne celou linii.
 
+### Proactive implications (standing rule)
+
+The owner brings ideas and direction; the agent owns **thinking through all implications** of any change — not only the immediate surface fix.
+
+**Before starting work:**
+
+- Surface what else could break (CI shards, harness budgets, persistence, narration/billing, WebView vs Playwright, rate limits, migrations).
+- Name missing or disconnected layers (config vs spec vs runner vs product contract).
+- State what should be built **alongside** the asked slice (validation gates, tests, docs truth) when omission would recreate silent failure.
+
+**Do not wait for the owner to discover a gap.** Flag it first — in chat or STATE when material — then implement or sequence it in the vertical slice unless explicitly out of scope.
+
+Pre-action reflection (below) is the **landing** counterpart: proactive implications before coding; reflection before commit/push.
+
+## Operating contract (mandatory — every run)
+
+Three skills apply on **every** agent run. Full detail: [`docs/agent-skills/`](docs/agent-skills/). Skipping any skill is a process failure.
+
+### 1. Pre-action reflection (before commit / push / structural change)
+
+1. List **every file** that will change (staged and intended unstaged).
+2. Predict which **CI jobs, E2E suites, `frontend` checks, migrations, rate-limit gates, or harness validators** those paths touch (map in [`docs/agent-skills/pre-action-reflection.md`](docs/agent-skills/pre-action-reflection.md)).
+3. **Flag predicted breakage before executing** — job name, suite, phase, or gate and why.
+4. Post the reflection block in chat (template in that file). **Only then** commit, push, or land the structural change — or split/repair first per clean commits.
+
+### 2. Autonomous backlog (between tasks)
+
+- **Living queue:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) (post-green ordered queue + active CPE stage). Inventory-audit gaps go **into that queue**, not a parallel list.
+- When idle or after finishing an instructed slice, **take the next actionable queue item** without waiting for the owner to assign it.
+- **Pause only** for product decisions, standing-lock changes, or explicit owner override. Triage owner ideas into the queue.
+
+### 3. Clean commits (every `git commit`)
+
+- One commit = **one logical change** and **one commit class** (`harness-ci`, `product-ui`, `engine-backend`, `docs-rules`, `ci-fix-only` — see [`docs/agent-skills/clean-commits.md`](docs/agent-skills/clean-commits.md)).
+- **Never mix** product UI (`frontend/src/**`) with harness/CI fixes in the same commit.
+- Before committing: `git status` + `git diff --cached --name-only`. **Refuse to commit** if unrelated paths are staged; unstage and commit separately.
+
+Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror this section with `alwaysApply: true`.
+
 ## Git a CI (nightly / cloud)
 
 - Stabilní základ: `main` (žádný agentní commit ani force-push na `main`).
@@ -107,3 +146,4 @@ PR reviewers: use `.github/PULL_REQUEST_TEMPLATE.md` blast-radius + rate-limit c
 - Oslabovat test assertions jen kvůli zelenému CI
 - Spouštět GEN-1 / nový action engine / billing settlement 37.4 bez výslovného schválení
 - Shipovat nové HTTP route bez rate-limit inventory + contract test ve stejném commitu (viz výše)
+- Commit nebo push bez pre-action reflection bloku; míchat commit classy (zejm. UI + harness/CI); čekat na ownera pro další položku fronty, když STATE queue má akční krok

@@ -1,0 +1,15 @@
+---
+description: Mandatory pre-action reflection before commit, push, or structural changes
+alwaysApply: true
+---
+
+# Pre-action reflection (mandatory)
+
+Before any **commit**, **push**, or **structural change**:
+
+1. List every file that will change.
+2. Predict CI jobs / E2E suites / frontend checks / other gates touched.
+3. Flag predicted breakage **before** executing.
+4. Post the reflection template from `docs/agent-skills/pre-action-reflection.md` in chat; only then proceed (or split/repair).
+
+Canonical: `AGENTS.md` § Operating contract #1.
