@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Overview continue path shows living campaign recall (“They remember”) + green-hand Market confront line. Sanctuary unstaged. |
+| **Branch tip** | Mara tracks Talk hint matches ask-chip (only after disc_track); overview They-remember + green-hand Market line prior. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Home resume echoes `campaign_recall` like Journal; Vitest overview-resume-echo. Prior tips: green-hand press/OPTIONS/sanction travel/recall prose. WebView not claimed. |
-| **Next product work** | Remaining thin inspect/NPC (e.g. Mara tracks Talk vs chip) or further mobile continue polish; tip CI repair if red. |
+| **Local CPE evidence** | `shrine_trail_noted` alone → Talk stays “talk to Mara” while inspect_tracks lives; disc_track opens ask chip + hint. WebView not claimed. |
+| **Next product work** | Remaining thin inspect/NPC gaps or further mobile continue polish; tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

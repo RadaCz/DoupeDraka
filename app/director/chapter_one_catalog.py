@@ -4171,8 +4171,9 @@ def _mara_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("chapter_one_complete")
     ):
         return "ask Mara about the brass token"
+    # Ask-chip only appears after disc_track; shrine_trail alone still needs the inspect first.
     if (
-        (flags.get("shrine_trail_noted") or flags.get(track_flag(location_slug(CORRIDOR))))
+        flags.get(track_flag(location_slug(CORRIDOR)))
         and not flags.get("chapter_one_complete")
     ):
         return "ask Mara about the wet footprints"

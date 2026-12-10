@@ -71,3 +71,22 @@ def test_mara_hint_follows_brass_token():
     pkg = build_scene_package(hero)
     assert pkg is not None
     assert _npc_hint(pkg, "mara") == "ask Mara about the brass token"
+
+
+def test_mara_hint_asks_tracks_only_after_disc_track():
+    game = GameEngine()
+    hero = game.create_character(1, "Hint", "human", "fighter")
+    hero.location = "The Sunken Corridor"
+    hero.quest_flags["shrine_trail_noted"] = True
+
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    assert _npc_hint(pkg, "mara") == "talk to Mara"
+    assert "corridor.inspect_tracks" in {row["interaction_id"] for row in pkg["interactions"]}
+    assert "corridor.ask_mara_tracks" not in {row["interaction_id"] for row in pkg["interactions"]}
+
+    hero.quest_flags["disc_track_sunken_corridor"] = True
+    pkg2 = build_scene_package(hero)
+    assert pkg2 is not None
+    assert _npc_hint(pkg2, "mara") == "ask Mara about the wet footprints"
+    assert "corridor.ask_mara_tracks" in {row["interaction_id"] for row in pkg2["interactions"]}
