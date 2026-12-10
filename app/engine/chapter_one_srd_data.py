@@ -8,15 +8,22 @@ from __future__ import annotations
 
 from typing import Mapping
 
+from . import economy_balance as _economy_balance
 from .economy_balance import (
     ALTAR_COIN_HEAT_SURCHARGE_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
-    BANDIT_REFUSE_POTION_SURCHARGE_GP,
     FLAG_MC_BANDIT_OWED,
     HEALING_POTION_PRICE_GP,
     HEALING_POTION_SELLBACK_GP,
     MARKET_BRASS_RUMOR_SURCHARGE_GP,
     VAULT_ABANDON_HEAT_SURCHARGE_GP,
+)
+
+# Catalog metadata for bandit refuse-path potion heat; economy_balance may export the same name later.
+CHAPTER_ONE_BANDIT_REFUSE_POTION_SURCHARGE_GP = getattr(
+    _economy_balance,
+    "BANDIT_REFUSE_POTION_SURCHARGE_GP",
+    5,
 )
 from .ruleset_v1 import MVP_CLASSES, class_mvp_playable
 
@@ -64,7 +71,7 @@ CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG: tuple[Mapping[str, object], ...] =
     },
     {
         "id": "bandit_refuse_heat",
-        "gp": BANDIT_REFUSE_POTION_SURCHARGE_GP,
+        "gp": CHAPTER_ONE_BANDIT_REFUSE_POTION_SURCHARGE_GP,
         "when_flag": FLAG_MC_REFUSED_BANDIT,
         "unless_flags": (
             FLAG_MC_BANDIT_REFUSE_IOU_COLLECTED,
@@ -97,7 +104,7 @@ CHAPTER_ONE_HEALING_POTION_ECONOMY: dict[str, object] = {
     "sellback_gp": HEALING_POTION_SELLBACK_GP,
     "owed_flag": FLAG_MC_BANDIT_OWED,
     "owed_surcharge_gp": BANDIT_OWED_POTION_SURCHARGE_GP,
-    "refuse_surcharge_gp": BANDIT_REFUSE_POTION_SURCHARGE_GP,
+    "refuse_surcharge_gp": CHAPTER_ONE_BANDIT_REFUSE_POTION_SURCHARGE_GP,
     "surcharge_catalog": CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG,
 }
 

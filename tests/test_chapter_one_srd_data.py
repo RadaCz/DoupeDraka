@@ -15,6 +15,7 @@ from app.engine.chapter_one_srd_data import (
     BANDIT_SHRINE_EVIDENCE_FLAG,
     CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS,
     CHAPTER_ONE_BANDIT_MONSTER_KEYS,
+    CHAPTER_ONE_BANDIT_REFUSE_POTION_SURCHARGE_GP,
     CHAPTER_ONE_HEALING_POTION_ECONOMY,
     CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG,
     CHAPTER_ONE_MVP_CLASS_KEYS,
@@ -43,7 +44,6 @@ from app.engine.chapter_one_srd_data import (
 from app.engine.economy_balance import (
     ALTAR_COIN_HEAT_SURCHARGE_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
-    BANDIT_REFUSE_POTION_SURCHARGE_GP,
     FLAG_MC_BANDIT_OWED as ECON_FLAG_MC_BANDIT_OWED,
     HEALING_POTION_PRICE_GP,
     MARKET_BRASS_RUMOR_SURCHARGE_GP,
@@ -114,7 +114,7 @@ def test_healing_potion_and_moral_flag_catalog():
     assert eco["base_price_gp"] == HEALING_POTION_PRICE_GP
     assert eco["owed_flag"] == FLAG_MC_BANDIT_OWED == ECON_FLAG_MC_BANDIT_OWED == "mc_bandit_owed"
     assert eco["owed_surcharge_gp"] == BANDIT_OWED_POTION_SURCHARGE_GP
-    assert eco["refuse_surcharge_gp"] == BANDIT_REFUSE_POTION_SURCHARGE_GP
+    assert eco["refuse_surcharge_gp"] == CHAPTER_ONE_BANDIT_REFUSE_POTION_SURCHARGE_GP
     assert len(CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG) == 5
     surcharge_by_id = {row["id"]: row for row in CHAPTER_ONE_HEALING_POTION_SURCHARGE_CATALOG}
     assert surcharge_by_id["bandit_owed"]["gp"] == BANDIT_OWED_POTION_SURCHARGE_GP
