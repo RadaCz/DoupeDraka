@@ -209,6 +209,15 @@ export function resolveVaultPrepChips(
   }];
 }
 
+/** Prefer a proficient camp social skill when Deception is untrained. */
+export function preferredBanditSocialAction(character: Character): string {
+  const skills = new Set(character.skill_proficiencies ?? []);
+  if (skills.has('Deception')) return 'bluff the bandit captain';
+  if (skills.has('Intimidation')) return 'intimidate the bandit captain';
+  if (skills.has('Persuasion')) return 'persuade the bandit captain';
+  return 'bluff the bandit captain';
+}
+
 /** Optional Bandit Camp skill challenges (engine `skill_challenges.py`). */
 export function resolveBanditCampChips(
   character: Character,
@@ -226,7 +235,7 @@ export function resolveBanditCampChips(
     chips.push({ label: t('Sneak past sentries'), action: 'sneak past the bandit sentries' });
   }
   if (!quests.bandit_social_challenge_done) {
-    chips.push({ label: t('Bluff the captain'), action: 'bluff the bandit captain' });
+    chips.push({ label: t('Talk past the captain'), action: preferredBanditSocialAction(character) });
   }
   return chips;
 }

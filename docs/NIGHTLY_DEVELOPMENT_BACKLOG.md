@@ -4,12 +4,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn. Camp steel (`d75a622`). Crypt History (`f6bd918`). RC docs (`90ebebc`). **Shrine map proficient study** (this tip): default cleric rolls History on the green-hand fragment.
+Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn. Camp steel (`d75a622`). Crypt History (`f6bd918`). Shrine History map (`33e8f69`). **Bandit talk proficient skill** (this tip): Intimidation/Persuasion when trained.
 
-1. **Exact-SHA CI** for tips after `5c4b0bc` — repair if red (max 2).
-2. **Bandit talk chip** — prefer Intimidation/Persuasion when proficient (engine already rolls them; chip still always bluffs).
-3. **External gates** — owner Railway runtime SHA + Android/iOS WebView.
-4. **Open Intent honesty** — only when a wording hole blocks real play.
+1. **Exact-SHA CI** for tip — repair if red (max 2).
+2. **External gates** — owner Railway runtime SHA + Android/iOS WebView + human playtest.
+3. **Open Intent honesty** — only when a wording hole blocks real play.
 
 Optional when owner commissions art: painted plates 2–9 per `LOCATION_ART_BRIEFS.md`.
 

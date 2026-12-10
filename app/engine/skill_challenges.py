@@ -89,6 +89,23 @@ def _social_challenge_action(folded: str) -> tuple[str, bool]:
     return "Persuasion", True
 
 
+def preferred_bandit_social_action(character) -> str:
+    """Chip text that rolls a social skill the hero is trained for when possible."""
+    skills = {str(s) for s in (getattr(character, "skill_proficiencies", None) or [])}
+    if "Deception" in skills:
+        return "bluff the bandit captain"
+    if "Intimidation" in skills:
+        return "intimidate the bandit captain"
+    if "Persuasion" in skills:
+        return "persuade the bandit captain"
+    return "bluff the bandit captain"
+
+
+def preferred_bandit_social_skill(character) -> str:
+    skill, _ = _social_challenge_action(_fold(preferred_bandit_social_action(character)))
+    return skill or "Deception"
+
+
 def _award_bandit_evidence(character, level_up=None) -> tuple[list[str], dict]:
     character.quest_flags[FLAG_EVIDENCE] = True
     character.gold += BANDIT_CAMP_EVIDENCE_GOLD_GP

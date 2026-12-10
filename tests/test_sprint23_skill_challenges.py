@@ -114,6 +114,55 @@ def test_stealth_evidence_story_path_reaches_level_three_without_survey(monkeypa
     assert hero.level >= 3
 
 
+def test_intimidation_fighter_talk_chip_rolls_intimidation(monkeypatch):
+    """When Deception is untrained but Intimidation is proficient, the talk chip must match."""
+    from app.director.scene_package import build_scene_package
+    from app.engine.skill_challenges import (
+        preferred_bandit_social_action,
+        preferred_bandit_social_skill,
+    )
+
+    game, hero = _camp_hero("fighter")
+    hero.skill_proficiencies = ["Athletics", "Acrobatics", "Intimidation", "Survival"]
+    assert preferred_bandit_social_action(hero) == "intimidate the bandit captain"
+    assert preferred_bandit_social_skill(hero) == "Intimidation"
+
+    chip = next(
+        row
+        for row in build_scene_package(hero)["ui_suggestions"]
+        if row["interaction_id"] == "bandit.bluff_captain"
+    )
+    assert chip["action"] == "intimidate the bandit captain"
+
+    seen: list[str] = []
+
+    def capture(self, character, skill, dc):
+        seen.append(skill)
+        return RollResult("1d20", (18,), 2, 20), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", capture)
+    result, _ = game.resolve_action(hero, chip["action"], None)
+    assert result.state_changed
+    assert seen == ["Intimidation"]
+    assert hero.quest_flags[FLAG_EVIDENCE]
+    assert hero.quest_flags[FLAG_SOCIAL_DONE]
+
+
+def test_default_rogue_talk_chip_stays_deception():
+    from app.director.scene_package import build_scene_package
+    from app.engine.skill_challenges import preferred_bandit_social_action
+
+    _, hero = _camp_hero("rogue")
+    assert "Deception" in hero.skill_proficiencies
+    assert preferred_bandit_social_action(hero) == "bluff the bandit captain"
+    chip = next(
+        row
+        for row in build_scene_package(hero)["ui_suggestions"]
+        if row["interaction_id"] == "bandit.bluff_captain"
+    )
+    assert chip["action"] == "bluff the bandit captain"
+
+
 def test_bandit_stealth_fail_allows_social_path(monkeypatch):
     game, hero = _camp_hero()
 

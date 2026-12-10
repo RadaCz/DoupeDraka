@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { playActionChips, preferredCryptRelicStudyAction, resolveCryptRelicChips } from './gameActions';
+import {
+  playActionChips,
+  preferredBanditSocialAction,
+  preferredCryptRelicStudyAction,
+  resolveBanditCampChips,
+  resolveCryptRelicChips,
+} from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
 // LocationReference used by quest-priority graph fixtures below.
 import { characterStub } from '../test/characterStub';
@@ -966,5 +972,22 @@ describe('playActionChips quest priority contract', () => {
       quest_flags: { crypt_sarcophagus_inspected: true },
     });
     expect(preferredCryptRelicStudyAction(wizard)).toBe('investigate the relic');
+  });
+
+  it('bandit talk chip prefers Intimidation when Deception is untrained', () => {
+    const fighter = stub({
+      character_class: 'fighter',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Athletics', 'Acrobatics', 'Intimidation', 'Survival'],
+    });
+    expect(preferredBanditSocialAction(fighter)).toBe('intimidate the bandit captain');
+    expect(resolveBanditCampChips(fighter, t).some(c => c.action === 'intimidate the bandit captain')).toBe(true);
+
+    const rogue = stub({
+      character_class: 'rogue',
+      location: 'The Bandit Camp',
+      skill_proficiencies: ['Deception', 'Stealth', 'Acrobatics', 'Perception'],
+    });
+    expect(preferredBanditSocialAction(rogue)).toBe('bluff the bandit captain');
   });
 });

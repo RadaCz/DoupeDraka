@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; **do not STOP on polish/WebView excuses**. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Shrine map study uses class-proficient skill (History for default cleric). Prior: crypt History `f6bd918`, camp steel `d75a622`, RC docs `90ebebc`/`ce8a4bf`. Sanctuary unstaged. |
+| **Branch tip** | Bandit talk chip prefers Intimidation/Persuasion when proficient. Prior: shrine History map `33e8f69`, crypt History `f6bd918`, camp steel `d75a622`. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `5c4b0bc` — CI #642 success. Tips `d75a622`→`ce8a4bf` + this SHA CI in flight (#643–#646). |
-| **Local CPE evidence** | Pytest: default cleric shrine map chip is `recall the map fragment's history` and rolls History (lowers bandit social DC via existing lore). Crypt History + fighter camp steel locally proven earlier. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Confirm exact-SHA CI for tip. Then bandit talk chip proficient Intimidation/Persuasion (non-default kits) or external Railway/WebView. Art still 1/9 painted. |
+| **Last verified green** | Tip `5c4b0bc` — CI #642 success. Tips `d75a622`→this SHA CI in flight (#643–#647+). |
+| **Local CPE evidence** | Pytest/Vitest: Intimidation-proficient fighter talk chip rolls Intimidation; rogue stays Deception. Shrine/crypt History for default cleric; camp steel for fighter. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI green on tip. Then honest reassessment — likely external Railway/WebView/human unless a broken playpass appears. Art still 1/9 painted. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 

@@ -826,17 +826,25 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         if not flags.get("bandit_social_challenge_done") and not flags.get("bandit_shrine_evidence"):
+            from app.engine.skill_challenges import (
+                preferred_bandit_social_action,
+                preferred_bandit_social_skill,
+            )
+
+            social_action = preferred_bandit_social_action(character)
+            social_skill = preferred_bandit_social_skill(character)
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.bluff_captain",
                     label="Talk past the captain",
                     category="talk",
-                    # Default chip stays bluff; Open Intent may normalize to persuade/intimidate.
-                    suggested_action_text="bluff the bandit captain",
+                    suggested_action_text=social_action,
                     preconditions={"not_in_combat": True},
                     resolution={"type": "handler", "handler": "skill_challenges.try_skill_challenge"},
                     requires_roll=True,
-                    outcomes_summary="Persuade, bluff, or intimidate — engine rolls the skill you attempt.",
+                    outcomes_summary=(
+                        f"{social_skill} vs the captain (Deception/Intimidation/Persuasion by approach)."
+                    ),
                 )
             )
         # Captain fight is always a legal ledger approach (fighter steel, or fail-forward after soft paths).
