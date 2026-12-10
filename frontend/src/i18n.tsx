@@ -136,8 +136,16 @@ const cs: Record<string, string> = {
     'Získej kryptovou relikvii, vyčisti Tábor banditů nebo tlač boje ve Vaultu — pak vstup do Jámy na 3. úrovni.',
   'Seek the crypt relic to grow stronger':
     'Hledej kryptovou relikvii, abys zesílil',
+  'Seek the crypt relic via Vault of Echoes':
+    'Hledej kryptovou relikvii přes Komnatu ozvěn',
+  'Seek the crypt relic via Shrine of the Forgotten':
+    'Hledej kryptovou relikvii přes Svatyni Zapomenutých',
   'Press the Bandit Camp for experience and evidence':
     'Prozkoumej Tábor banditů pro zkušenosti a důkazy',
+  'Press the Bandit Camp via Goblin Market':
+    'Prozkoumej Tábor banditů přes Gobliní trh',
+  'Press the Bandit Camp via Shrine of the Forgotten':
+    'Prozkoumej Tábor banditů přes Svatyni Zapomenutých',
   'Scout the Pit rim (fight at level 3)':
     'Prozkoumej okraj Jámy (souboj od 3. úrovně)',
   'The Bell Warden\'s Pit lies below, but you need more experience (level 3) before that fight — crypt relic, bandit camp, or vault fights still harden you.':

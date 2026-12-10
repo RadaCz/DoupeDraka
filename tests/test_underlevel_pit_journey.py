@@ -59,7 +59,7 @@ def test_pit_underlevel_fact_and_no_face_chip_survives_reload():
     assert "pit.attack_warden" not in ids
     blob = " ".join(pkg["description_facts"]).casefold()
     assert "level 3" in blob
-    assert "prep.seek_crypt_relic_power" in ids
+    assert "prep.seek_crypt_relic_via_route" in ids or "prep.seek_crypt_relic_power" in ids
 
     restored = CharacterState(**decode_character_state(encode_character_state(asdict(hero))))
     restored.location = "The Bell Warden's Pit"

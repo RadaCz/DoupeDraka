@@ -62,7 +62,8 @@ def test_under_level_offers_crypt_and_camp_xp_travel():
     hero.location = "The Vault of Echoes"
     ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
     assert "prep.seek_crypt_relic_power" in ids
-    assert "prep.seek_bandit_camp_power" in ids
+    # Bandit Camp is not adjacent to the Vault — first hop is the shrine road.
+    assert "prep.seek_bandit_camp_via_route" in ids
 
 
 def test_level_3_hides_xp_prep_travel():
@@ -74,6 +75,8 @@ def test_level_3_hides_xp_prep_travel():
     ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
     assert "prep.seek_crypt_relic_power" not in ids
     assert "prep.seek_bandit_camp_power" not in ids
+    assert "prep.seek_bandit_camp_via_route" not in ids
+    assert "prep.seek_crypt_relic_via_route" not in ids
 
 
 def test_coda_flags_survive_reload():

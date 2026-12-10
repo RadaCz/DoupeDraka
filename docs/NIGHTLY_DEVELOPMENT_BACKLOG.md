@@ -6,11 +6,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · under-level Pit honesty · **shrine→vault labeled descent** (this tip).
+**Shipped tip line:** … · shrine→vault descent · **under-L3 XP legal first hops** (this tip).
 
 Owner binding: one integrated adventure begin→end (pillars 1–6 together). Four blockers = one chapter. **Stop** Talk-hint micro-cuts / isolated chips.
 
-1. Next: largest remaining break that still splits identity/explore/NPC/combat/consequences/finish — prefer under-L3 XP prep chips that advertise non-adjacent crypt/bandit travel.
+1. Next: largest remaining break that still splits identity/explore/NPC/combat/consequences/finish — not Talk-hint polish.
 2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
 3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants / background-feature DC micro-edges unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.

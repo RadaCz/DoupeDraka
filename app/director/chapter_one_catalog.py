@@ -228,6 +228,34 @@ def _report_warden_coda_travel(character: CharacterState) -> list[dict[str, Any]
     ]
 
 
+def _first_hop_toward(
+    start: str, goal: str, quest_flags: dict[str, Any]
+) -> str | None:
+    """Next legal travel stop on the shortest open route toward goal (existing graph only)."""
+    if start == goal or goal not in LOCATIONS or start not in LOCATIONS:
+        return None
+    from collections import deque
+
+    queue: deque[str] = deque([start])
+    parent: dict[str, str | None] = {start: None}
+    while queue:
+        current = queue.popleft()
+        for nxt in visible_connections(current, quest_flags):
+            if nxt in parent:
+                continue
+            parent[nxt] = current
+            if nxt == goal:
+                cursor = nxt
+                while parent[cursor] != start:
+                    prev = parent[cursor]
+                    if prev is None:
+                        return cursor
+                    cursor = prev
+                return cursor
+            queue.append(nxt)
+    return None
+
+
 def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
     """Under level 3 with vault open — point at concrete XP paths, not a dead Pit chip."""
     flags = character.quest_flags
@@ -237,40 +265,80 @@ def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
         return []
     rows: list[dict[str, Any]] = []
     loc = character.location
+
+    def _short(place: str) -> str:
+        return place[4:] if place.startswith("The ") else place
+
     if loc != CRYPT and not flags.get("crypt_relic_claimed"):
-        rows.append(
-            interaction_to_dict(
-                interaction_id="prep.seek_crypt_relic_power",
-                label="Seek the crypt relic to grow stronger",
-                category="travel",
-                suggested_action_text="travel to The Forgotten Crypt",
-                preconditions={
-                    "not_in_combat": True,
-                    "quest_flags_required": ["vault_unlocked"],
-                    "quest_flags_absent": ["crypt_relic_claimed", "chapter_one_complete"],
-                    "max_level": 2,
-                },
-                resolution={"type": "engine_intent", "intent_kind": "travel"},
-                outcomes_summary="Crypt relic XP helps reach level 3 before the Bell Warden.",
+        hop = _first_hop_toward(loc, CRYPT, flags)
+        if hop:
+            direct = hop == CRYPT
+            rows.append(
+                interaction_to_dict(
+                    interaction_id=(
+                        "prep.seek_crypt_relic_power"
+                        if direct
+                        else "prep.seek_crypt_relic_via_route"
+                    ),
+                    label=(
+                        "Seek the crypt relic to grow stronger"
+                        if direct
+                        else f"Seek the crypt relic via {_short(hop)}"
+                    ),
+                    category="travel",
+                    suggested_action_text=f"travel to {hop}",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["crypt_relic_claimed", "chapter_one_complete"],
+                        "max_level": 2,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Crypt relic XP helps reach level 3 before the Bell Warden."
+                        if direct
+                        else (
+                            f"Travel to {_short(hop)} on the way to the Forgotten Crypt — "
+                            "relic XP helps reach level 3 before the Bell Warden."
+                        )
+                    ),
+                )
             )
-        )
     if loc != "The Bandit Camp" and not flags.get("bandit_shrine_evidence"):
-        rows.append(
-            interaction_to_dict(
-                interaction_id="prep.seek_bandit_camp_power",
-                label="Press the Bandit Camp for experience and evidence",
-                category="travel",
-                suggested_action_text="travel to The Bandit Camp",
-                preconditions={
-                    "not_in_combat": True,
-                    "quest_flags_required": ["vault_unlocked"],
-                    "quest_flags_absent": ["bandit_shrine_evidence", "chapter_one_complete"],
-                    "max_level": 2,
-                },
-                resolution={"type": "engine_intent", "intent_kind": "travel"},
-                outcomes_summary="Camp fights and the ledger award XP toward the Warden level gate.",
+        hop = _first_hop_toward(loc, "The Bandit Camp", flags)
+        if hop:
+            direct = hop == "The Bandit Camp"
+            rows.append(
+                interaction_to_dict(
+                    interaction_id=(
+                        "prep.seek_bandit_camp_power"
+                        if direct
+                        else "prep.seek_bandit_camp_via_route"
+                    ),
+                    label=(
+                        "Press the Bandit Camp for experience and evidence"
+                        if direct
+                        else f"Press the Bandit Camp via {_short(hop)}"
+                    ),
+                    category="travel",
+                    suggested_action_text=f"travel to {hop}",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["vault_unlocked"],
+                        "quest_flags_absent": ["bandit_shrine_evidence", "chapter_one_complete"],
+                        "max_level": 2,
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Camp fights and the ledger award XP toward the Warden level gate."
+                        if direct
+                        else (
+                            f"Travel to {_short(hop)} on the way to the Bandit Camp — "
+                            "fights and the ledger award XP toward the Warden level gate."
+                        )
+                    ),
+                )
             )
-        )
     return rows
 
 
