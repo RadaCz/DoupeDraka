@@ -63,7 +63,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_stole_shrine_offering",
             object_value="shrine_altar_gold",
-            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+                "The Sunken Corridor",
+            ),
         ),
     ),
     (
@@ -74,7 +78,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="caldus",
             predicate="hero_respected_shrine_offering",
             object_value="shrine_altar_gold",
-            scene_locations=("The Shrine of the Forgotten", "The Goblin Market"),
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+                "The Sunken Corridor",
+            ),
         ),
     ),
     (
@@ -652,6 +660,8 @@ def _fact_relevant_to_npc(fact_row: dict[str, Any], npc_id: str) -> bool:
         "moral:vault:freed_chained_scribe",
         "moral:vault:abandoned_chained_prisoner",
         "evidence:caldus:bandit_ledger_shared",
+        "moral:caldus:respected_altar",
+        "moral:caldus:stole_altar_offering",
     ) and npc_id in (
         "nib",
         "caldus",
@@ -693,6 +703,8 @@ def _fact_relevant_to_location(fact_row: dict[str, Any], location: str) -> bool:
         "evidence:caldus:bandit_ledger_shared",
         "moral:vault:freed_chained_scribe",
         "moral:vault:abandoned_chained_prisoner",
+        "moral:caldus:respected_altar",
+        "moral:caldus:stole_altar_offering",
     ):
         return True
     return False

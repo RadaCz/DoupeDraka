@@ -240,6 +240,24 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
             "She can feel a spent Echo tone on you — Vault bells already answered that shard; "
             "spend the flaw on your first strike against the Warden."
         )
+    if (
+        flags.get("mc_respected_altar")
+        and not flags.get("mc_altar_favor_claimed")
+        and not flags.get("chapter_one_complete")
+    ):
+        lines.append(
+            "She heard Caldus trusts the offering you left untouched — take the shrine road to Nib "
+            "if you mean to collect pilgrim charity before that favor cools."
+        )
+    elif (
+        flags.get("mc_took_altar_gold")
+        and not flags.get("mc_altar_coins_washed")
+        and not flags.get("chapter_one_complete")
+    ):
+        lines.append(
+            "She smells pilgrim-marked coin on you — the shrine road still leads to Nib if you mean "
+            "to wash the heat before potions cost more."
+        )
     return lines
 
 

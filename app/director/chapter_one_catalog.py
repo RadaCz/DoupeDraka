@@ -317,6 +317,59 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                     )
                 )
+        # Altar aftermath still unspent — labeled Market travel replaces generic exit.
+        if (
+            flags.get("mc_respected_altar")
+            and not flags.get("mc_altar_favor_claimed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.collect_pilgrim_favor",
+                    label="Collect pilgrim charity at Nib's stall",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_respected_altar"],
+                        "quest_flags_absent": [
+                            "mc_altar_favor_claimed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Caldus's trust for the untouched offering buys pilgrim charity at Nib's market."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.wash_pilgrim_heat",
+                    label="Wash pilgrim-marked coins at Nib's stall",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_took_altar_gold"],
+                        "quest_flags_absent": [
+                            "mc_altar_coins_washed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "Pay Nib to wash the pilgrim marks before market heat raises potion prices."
+                    ),
+                )
+            )
         # Generic speak must not compete with the active shrine quest talk chip.
         quest_talk_pending = (
             (not flags.get("bell_quest_accepted") and not flags.get("bell_quest_complete"))
@@ -848,6 +901,59 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         outcomes_summary="Follow Mara's warning downstream to the broken ferry.",
                     )
                 )
+        # Unspent altar aftermath — Mara points back to the shrine road toward Nib.
+        if (
+            flags.get("mc_respected_altar")
+            and not flags.get("mc_altar_favor_claimed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_for_pilgrim_favor",
+                    label="Return toward the shrine for pilgrim charity at Nib's",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_respected_altar"],
+                        "quest_flags_absent": [
+                            "mc_altar_favor_claimed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The shrine road still leads to Nib's pilgrim charity for the untouched offering."
+                    ),
+                )
+            )
+        elif (
+            flags.get("mc_took_altar_gold")
+            and not flags.get("mc_altar_coins_washed")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.return_to_wash_coins",
+                    label="Return toward the shrine to wash pilgrim-marked coins",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["mc_took_altar_gold"],
+                        "quest_flags_absent": [
+                            "mc_altar_coins_washed",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The shrine road still leads to Nib — wash the pilgrim marks before market heat bites."
+                    ),
+                )
+            )
         # Captive fate changes corridor options: chalk trail vs answering chains back to the Vault.
         if (
             flags.get("mc_freed_prisoner")
@@ -1259,6 +1365,22 @@ def build_description_facts(character: CharacterState) -> list[str]:
             elif flags.get(FLAG_WARDEN_BELL_WEAKNESS):
                 facts.append(
                     "Mara can feel a spent Echo tone on you — Vault bells already answered that shard before the Pit."
+                )
+            if (
+                flags.get("mc_respected_altar")
+                and not flags.get("mc_altar_favor_claimed")
+            ):
+                facts.append(
+                    "Mara heard Caldus trusts the untouched offering — pilgrim charity still waits at Nib's "
+                    "if you take the shrine road."
+                )
+            elif (
+                flags.get("mc_took_altar_gold")
+                and not flags.get("mc_altar_coins_washed")
+            ):
+                facts.append(
+                    "Mara smells pilgrim-marked coin on you — wash it at Nib's via the shrine road before "
+                    "market heat rises."
                 )
         if flags.get(track_flag(location_slug(CORRIDOR))):
             facts.append("Wet footprints lead toward the shrine doors.")

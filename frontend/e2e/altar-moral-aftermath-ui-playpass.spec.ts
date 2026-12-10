@@ -175,6 +175,12 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
     return Boolean(state.quest_flags?.mc_respected_altar);
   }, { timeout: 30_000 }).toBe(true);
 
+  // Altar respect must change shrine options: labeled Market travel replaces generic exit.
+  await expect(page.locator('[data-interaction-id="shrine.collect_pilgrim_favor"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.locator('[data-interaction-id="travel.to_goblin_market"]')).toHaveCount(0);
+
   await postGameAction(request, token, characterId, 'travel to The Goblin Market');
   await expect.poll(async () => {
     const state = await fetchCharacterState(request, token, characterId);
@@ -260,6 +266,12 @@ test('Take branch: shrine → Market wash clears coin heat via UI', async ({ pag
     const state = await fetchCharacterState(request, token, characterId);
     return Boolean(state.quest_flags?.mc_took_altar_gold);
   }, { timeout: 30_000 }).toBe(true);
+
+  // Altar theft must change shrine options: labeled wash-route travel replaces generic exit.
+  await expect(page.locator('[data-interaction-id="shrine.wash_pilgrim_heat"]')).toBeVisible({
+    timeout: 20_000,
+  });
+  await expect(page.locator('[data-interaction-id="travel.to_goblin_market"]')).toHaveCount(0);
 
   await postGameAction(request, token, characterId, 'travel to The Goblin Market');
   await expect.poll(async () => {
