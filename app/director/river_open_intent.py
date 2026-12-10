@@ -41,11 +41,12 @@ _SECURE_RE = re.compile(
 
 _BALANCE_RE = re.compile(
     r"(?:balance|carefully|acrobatic|přeléz|prelez|přeběž|prebez|"
-    r"opatrn|vyvaž|vyvaz).{0,40}"
-    r"(?:chain|řetěz|retez|ferry|přívoz|privoz|crossing|přechod|prechod)|"
-    r"(?:walk|creep|slip).{0,24}(?:along|across).{0,24}"
-    r"(?:chain|ferry)|"
-    r"(?:carefully balance|balance along)",
+    r"přejd|prejd|cross|opatrn|vyvaž|vyvaz).{0,40}"
+    r"(?:chain|řetěz|retez|ferry|přívoz|privoz|crossing|přechod|prechod|"
+    r"stone|stones|kamen|kluzk|slick|wet)|"
+    r"(?:walk|creep|slip|přejd|prejd).{0,24}(?:along|across|po).{0,24}"
+    r"(?:chain|ferry|stone|stones|kamen|kluzk|slick|wet)|"
+    r"(?:carefully balance|balance along|balance across)",
     re.I,
 )
 

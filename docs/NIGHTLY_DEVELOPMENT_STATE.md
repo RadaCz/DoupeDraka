@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Caldus Echo vault prep (`15c7225`). Refuse-scrap bind (`43cecbb`). **Crypt natural take/claim Echo** (this tip). Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Caldus Echo vault prep (`15c7225`). Refuse-scrap (`43cecbb`). Crypt Echo claim (`e1761c9`). **River wet-stones balance bind** (this tip). Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Open Intent honesty: take / Grab / Získám střep ozvěny → `crypt.investigate_relic` after sarcophagus inspect. Prior tip `43cecbb` green on #619. Sanctuary unstaged. |
+| **Branch tip** | Open Intent honesty: balance across wet/slick stones + Přejdu po kluzkých kamenech → `river.balance_chain`. Prior tip `e1761c9` green on #620. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; owner Complete Spec incorporated; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93` — **CI #603 failed** e2e(extended) (`combat-tiles-320`). Tree identical to green `03c0f93`. Repair landed on nightly (`3f4a09c`); owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `43cecbb` — [CI #619](https://github.com/RadaCz/DoupeDraka/actions/runs/48440472967) success (refuse-scrap honesty). Prior `15c7225` — [CI #618](https://github.com/RadaCz/DoupeDraka/actions/runs/48438452151). |
-| **Local CPE evidence** | take/Grab Echo shard + Získám/Seberu střep ozvěny bind investigate after inspect. pytest `test_open_intent_crypt`. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: further Open Intent honesty, remaining NPC continuity, combat/resource clarity. WebView/Railway remain invite/release gates. |
+| **Last verified green** | Tip `e1761c9` — [CI #620](https://github.com/RadaCz/DoupeDraka/actions/runs/48443218330) success (crypt Echo-shard claim). Prior `43cecbb` — [CI #619](https://github.com/RadaCz/DoupeDraka/actions/runs/48440472967). |
+| **Local CPE evidence** | balance across wet stones / Přejdu po kluzkých kamenech bind `river.balance_chain` after ferry inspect. pytest `test_open_intent_river`. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Exact-SHA CI for this tip. Next Ch1 gaps: further Open Intent honesty (altar CS), remaining NPC continuity, combat/resource clarity. WebView/Railway remain invite/release gates. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 

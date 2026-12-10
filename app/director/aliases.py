@@ -407,10 +407,16 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"carefully balance along the ferry chain", re.I),
             re.compile(
-                r"(?:balance|balanc|walk the chain|opatrn).{0,40}(?:chain|řetěz|retez|ferry)",
+                r"(?:balance|balanc|walk the chain|opatrn|přejd|prejd|cross)."
+                r"{0,40}(?:chain|řetěz|retez|ferry|stone|stones|kamen|kluzk|slick|wet)",
                 re.I,
             ),
             re.compile(r"(?:acrobatic|přehoup|prehoup).{0,32}(?:chain|ferry|řek|rek)", re.I),
+            re.compile(
+                r"(?:walk|creep|slip|přejd|prejd).{0,24}(?:along|across|po).{0,24}"
+                r"(?:chain|ferry|stone|stones|kamen|kluzk|slick|wet)",
+                re.I,
+            ),
         ),
     ),
     (
