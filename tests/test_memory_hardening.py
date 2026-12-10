@@ -146,7 +146,7 @@ async def test_normal_billing_refunds_on_fallback(monkeypatch):
 
     refunded = []
 
-    async def fake_refund(session, user_id, tenths, detail):
+    async def fake_refund(session, user_id, tenths, detail, ledger_ref=None):
         refunded.append(tenths)
         return 1000
 

@@ -16,5 +16,8 @@ def test_v004_follows_v003_in_revision_chain():
     v006 = script.get_revision("v006")
     assert v006 is not None
     assert v006.down_revision == "v005"
+    v007 = script.get_revision("v007")
+    assert v007 is not None
+    assert v007.down_revision == "v006"
     heads = script.get_heads()
-    assert "v006" in heads
+    assert heads == ["v007"]
