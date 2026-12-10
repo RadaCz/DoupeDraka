@@ -301,7 +301,8 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
         elif flags.get("mc_freed_prisoner_noisy"):
             lines.append(
                 "When you mention wrenching the chained scribe free, he nods — mercy still, "
-                "but he warns the vault heard that yank. Study any chalk they left before the pit."
+                "but he warns the vault heard that yank; the Warden keeps its first-strike reaction. "
+                "Study any chalk they left before the pit."
             )
         elif flags.get("mc_freed_prisoner_tools"):
             lines.append(
@@ -316,7 +317,8 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
         else:
             lines.append(
                 "When you mention freeing the chained scribe in the Vault, he smiles — "
-                "that mercy bought a quieter opening, and their chalk may still teach the Bell Chorus rhythm."
+                "that quiet mercy bought you a breath before the Warden's first reaction, "
+                "and their chalk may still teach the Bell Chorus rhythm."
             )
     elif flags.get("mc_abandoned_prisoner"):
         if flags.get("corridor_answering_echo_studied"):

@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Cellar first beat offers class panel approaches (no blind Inspect gate). Sanctuary unstaged. |
+| **Branch tip** | Bounded CI recovery — resume/combat labels, Scene Context auto-expand, crypt/bandit survey determinism, Market chip preference, CS coda hint, Caldus quiet reaction line, Adventure-first map hop. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Fresh classes see preferred panel chip before Inspect; force/open without prior inspect marks+opens; reload keeps chips. WebView not claimed. |
-| **Next product work** | Next begin→end break that still splits pillars 1–6; tip CI repair if red. |
+| **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — this recovery awaits exact-SHA green. |
+| **Local CPE evidence** | Focused App.test + crypt/bandit/l10n/NPC/playtest pytest green locally. Full tip CI pending after push. WebView not claimed. |
+| **Next product work** | No new gameplay until this recovery tip is exact-SHA green; then reassess largest begin→end blocker. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

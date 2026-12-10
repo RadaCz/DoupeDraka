@@ -67,14 +67,17 @@ for (const width of WIDTHS) {
     const scene = page.getByTestId('adventure-scene-context');
     await expect(scene).toBeVisible({ timeout: 20_000 });
     await expect(scene).toHaveClass(/play-situation/);
-    // Collapsed situation: atmosphere/objective; Details expands hint (objects may be empty early).
+    // Atmosphere/objective always; objects/risks auto-expand so Details may already be open.
     await expect(
       scene.getByText(/Studený|cold draft|schody|stairs|zvon|bell|Zjisti|Find out/i).first(),
     ).toBeVisible();
     await expect(scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
-    const details = scene.getByRole('button', { name: /Details|Podrobnosti/i });
+    const details = scene.getByRole('button', { name: /Details|Podrobnosti|Hide details|Skrýt/i });
     if (await details.isVisible().catch(() => false)) {
-      await details.click();
+      const alreadyOpen = (await details.getAttribute('aria-expanded')) === 'true';
+      if (!alreadyOpen) {
+        await details.click();
+      }
       await expect(details).toHaveAttribute('aria-expanded', 'true');
       await expect(
         scene.getByText(

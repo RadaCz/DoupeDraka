@@ -47,6 +47,7 @@ def test_caldus_does_not_promise_breath_after_noisy_free():
     joined = " ".join(result.events).casefold()
     assert "keeps its first-strike reaction" in joined or "vault heard" in joined
     assert "bought you a breath" not in joined
+    assert "blocks the warden's first reaction" not in joined
 
 
 def test_quiet_free_still_promises_breath_to_caldus():
@@ -61,4 +62,10 @@ def test_quiet_free_still_promises_breath_to_caldus():
     result, _ = game.resolve_action(hero, "talk to Caldus", None)
     assert result is not None
     joined = " ".join(result.events).casefold()
-    assert "bought you a breath" in joined
+    quiet_marks_reaction_block = (
+        "bought you a breath" in joined
+        or "blocks the warden's first reaction" in joined
+        or "before the warden's first reaction" in joined
+    )
+    assert quiet_marks_reaction_block, joined
+    assert "keeps its first-strike reaction" not in joined

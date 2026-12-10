@@ -29,8 +29,9 @@ def test_crypt_relic_pays_once_after_challenge(game=None):
     hero.location = "The Forgotten Crypt"
     hero.quest_flags = {}
 
-    inspect, _ = try_crypt_relic_action(game, hero, "search the crypt", game._level_up)
+    inspect, _ = try_crypt_relic_action(game, hero, "inspect the sarcophagus", game._level_up)
     assert inspect is not None and inspect.state_changed
+    assert hero.quest_flags.get("crypt_sarcophagus_inspected")
 
     def pass_check(char, skill, dc, **kw):
         from app.engine.models import RollResult
@@ -46,11 +47,13 @@ def test_crypt_relic_pays_once_after_challenge(game=None):
     assert hero.quest_flags["crypt_relic_claimed"]
     assert hero.gold == starting_gold + 15
     assert hero.xp == 10
+    assert "Echo shard" in hero.inventory
 
     second, _ = try_crypt_relic_action(game, hero, "investigate the relic", game._level_up)
     assert second is not None
     assert not second.state_changed
     assert hero.gold == starting_gold + 15
+    assert hero.inventory.count("Echo shard") == 1
 
 
 def test_bell_quest_idempotent_completion():

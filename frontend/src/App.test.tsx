@@ -370,7 +370,9 @@ describe('Telegram Mini App', () => {
     const requests = setupApp([paralyzed]);
     render(<App />);
     await screen.findByRole('heading', { name: /welcome back, rada/i });
-    fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
+    const resumeFight = screen.getByRole('button', { name: /continue adventure|return to the fight/i });
+    expect(resumeFight).toHaveAttribute('data-action', 'return-to-fight');
+    fireEvent.click(resumeFight);
     await waitFor(() => {
       expect(requests.some(
         item => item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET',
@@ -384,7 +386,9 @@ describe('Telegram Mini App', () => {
     setupApp([{ ...mockCharacter, in_combat: true, combatant }]);
     render(<App />);
     await screen.findByRole('heading', { name: /welcome back, rada/i });
-    fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
+    const resumeFight = screen.getByRole('button', { name: /continue adventure|return to the fight/i });
+    expect(resumeFight).toHaveAttribute('data-action', 'return-to-fight');
+    fireEvent.click(resumeFight);
 
     expect(await screen.findByRole('heading', { name: 'Goblin scout' })).toBeInTheDocument();
     expect(screen.getByText(/HP.*4\/7/)).toBeInTheDocument();
@@ -408,7 +412,9 @@ describe('Telegram Mini App', () => {
     const requests = setupApp([wizard]);
     render(<App />);
     await screen.findByRole('heading', { name: /welcome back, rada/i });
-    fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
+    const resumeFight = screen.getByRole('button', { name: /continue adventure|return to the fight/i });
+    expect(resumeFight).toHaveAttribute('data-action', 'return-to-fight');
+    fireEvent.click(resumeFight);
 
     expect(await screen.getByText('L1: 2/2')).toBeInTheDocument();
     const combatActions = screen.getByRole('group', { name: 'Combat actions' });

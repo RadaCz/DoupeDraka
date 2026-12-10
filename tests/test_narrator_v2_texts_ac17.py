@@ -51,6 +51,9 @@ _QUEST_HINT_CS_EXPECTED: dict[str, str] = {
     "chapter_one_complete": (
         "Až budeš mít alespoň 3. úroveň, vstup do Jámy strážce zvonu a postav se Strážci."
     ),
+    "caldus_warden_victory_reported": (
+        "Vrať se do Svatyně zapomenutých a oznam Caldovi pád Strážce zvonu — tam čeká závěr kapitoly."
+    ),
     "crypt_echo_relic": "Prohledej Zapomenutou kryptu. Za puklým sarkofágem je ukrytá relikvie.",
 }
 

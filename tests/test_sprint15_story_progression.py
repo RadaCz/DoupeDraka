@@ -160,7 +160,7 @@ def test_crypt_triggers_level_up_when_enough_xp():
     hero.location = "The Forgotten Crypt"
     from app.engine.crypt_relic import try_crypt_relic_action
 
-    try_crypt_relic_action(game, hero, "search crypt", game._level_up)
+    try_crypt_relic_action(game, hero, "inspect the sarcophagus", game._level_up)
 
     def pass_check(char, skill, dc, **kw):
         from app.engine.models import RollResult
@@ -171,6 +171,7 @@ def test_crypt_triggers_level_up_when_enough_xp():
     try_crypt_relic_action(game, hero, "investigate the relic", game._level_up)
     assert hero.quest_flags["crypt_relic_claimed"]
     assert hero.xp == 10
+    assert "Echo shard" in hero.inventory
 
 
 def test_bell_warden_gate_unchanged():

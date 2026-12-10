@@ -867,6 +867,88 @@ function shortestPath(from: string, to: string): string[] | null {
   return null;
 }
 
+/**
+ * GDD: Map may report unreachable while Adventure still offers labeled contextual travel.
+ * Prefer that chip; only open Map when Adventure has no destination-bound travel action.
+ */
+async function tryAdventureContextualTravelToNamed(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  destName: string,
+  fromName: string | null,
+): Promise<boolean> {
+  await backToAdventure(page).catch(() => undefined);
+  await waitForUiActionSettled(page);
+  const place = LOCATION_BUTTON[destName]!;
+  const destTravel = new RegExp(`travel to ${destName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'i');
+  const row = page.locator('.suggested-actions-row button');
+  if (!(await row.first().isVisible({ timeout: 3_000 }).catch(() => false))) {
+    return false;
+  }
+  const count = await row.count();
+  let bestIndex = -1;
+  let bestScore = -1;
+  let bestInteractionId = '';
+  for (let index = 0; index < count; index += 1) {
+    const button = row.nth(index);
+    const text = ((await button.textContent()) ?? '').trim();
+    const action = ((await button.getAttribute('data-action')) ?? '').trim();
+    const interactionId = ((await button.getAttribute('data-interaction-id')) ?? '').trim();
+    const actionHits = destTravel.test(action) || (/^travel to /i.test(action) && place.test(action));
+    const labeledHits =
+      place.test(text)
+      && /travel|follow|return|take|press|descend|vydej|vra[tť]|cest|follow the|return to/i.test(
+        `${text} ${action} ${interactionId}`,
+      );
+    if (!actionHits && !labeledHits) continue;
+    let score = text.length;
+    if (destTravel.test(action)) score += 1000;
+    if (/bandit\.|market\.|shrine\.|quest-travel|vault\.|corridor\./i.test(interactionId)) score += 500;
+    if (/^Travel to |^Cestuj /i.test(text)) score += 50;
+    if (score > bestScore) {
+      bestScore = score;
+      bestIndex = index;
+      bestInteractionId = interactionId;
+    }
+  }
+  if (bestIndex < 0) return false;
+
+  const target = bestInteractionId
+    ? page.locator(`.suggested-actions-row button[data-interaction-id="${bestInteractionId}"]`).first()
+    : row.nth(bestIndex);
+  await expect(target).toBeVisible({ timeout: 10_000 });
+  await expect(target).toBeEnabled({ timeout: 15_000 });
+  const dataAction = ((await target.getAttribute('data-action')) ?? '').trim();
+  expect(dataAction, `Contextual travel chip for ${destName} has empty data-action`).not.toEqual('');
+  const streamDone = playStreamResponse(page);
+  await target.click();
+  await streamDone;
+  await waitForUiActionSettled(page);
+
+  let state = await fetchCharacterState(request, token, characterId);
+  if (state.in_combat) {
+    await syncPlayScreen(page);
+    await resolveOpenCombatViaUi(page, request, token, characterId);
+    state = await fetchCharacterState(request, token, characterId);
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      return true;
+    }
+    expect(
+      state.in_combat,
+      `Combat still open after contextual travel. ${bossLoopSnapshot(state, 0, 'adventure_travel_combat')}`,
+    ).toBeFalsy();
+    await syncPlayScreen(page);
+    return true;
+  }
+
+  const here = matchLocationName(state.location ?? '');
+  if (here === destName) return true;
+  // Chip posted but did not move — let Map try the same hop.
+  if (!here || here === fromName) return false;
+  return true;
+}
 async function mapHopToNamed(
   page: Page,
   request: APIRequestContext,
@@ -874,6 +956,31 @@ async function mapHopToNamed(
   characterId: string,
   destName: string,
 ) {
+  const before = await fetchCharacterState(request, token, characterId);
+  const beforeHere = matchLocationName(before.location ?? '');
+  if (beforeHere === destName && !before.in_combat) {
+    await backToAdventure(page).catch(() => undefined);
+    return;
+  }
+
+  const usedContextual = await tryAdventureContextualTravelToNamed(
+    page,
+    request,
+    token,
+    characterId,
+    destName,
+    beforeHere,
+  );
+  if (usedContextual) {
+    const after = await fetchCharacterState(request, token, characterId);
+    const afterHere = matchLocationName(after.location ?? '');
+    if (afterHere === destName || after.in_combat || isMvpCombatDefeatRecovery(after)) {
+      await backToAdventure(page).catch(() => undefined);
+      return;
+    }
+    // Contextual chip fired but did not reach dest (e.g. clarification) — fall through to Map.
+  }
+
   const place = LOCATION_BUTTON[destName]!;
   await openMap(page);
   // Prefer exact full name (Reachable / Known lists) over abbreviated map-graph tiles.
