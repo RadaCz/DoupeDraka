@@ -4,8 +4,13 @@
  * reload keeps the prepared list. Auth/state reads only. No API story fixtures.
  * Playwright ≠ Telegram WebView.
  */
-import { expect, test, type Page } from '@playwright/test';
-import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import {
+  advanceIntoMeleeIfNeeded,
+  fetchCharacterState,
+  postGameAction,
+  syncPlayScreen,
+} from './chapter-one-e2e-helpers.ts';
 import {
   clickOverviewResume,
   dismissTurnMomentIfPresent,
@@ -46,6 +51,45 @@ async function inflictWoundsButton(page: Page) {
     await hub.click();
   }
   return page.getByRole('button', { name: /^Inflict Wounds\b/i });
+}
+
+function inflictWoundsCastable(
+  state: Awaited<ReturnType<typeof fetchCharacterState>>,
+): boolean {
+  return (
+    state.combat_tactics?.spells?.some(
+      (row) => row.name === 'Inflict Wounds' && row.can_cast === true,
+    ) ?? false
+  );
+}
+
+/** Touch range — mirror ``advanceIntoMeleeIfNeeded`` plus Sprint when movement is not enough. */
+async function closeForInflictWounds(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  for (let attempt = 0; attempt < 16; attempt += 1) {
+    let state = await fetchCharacterState(request, token, characterId);
+    if (inflictWoundsCastable(state)) return;
+    if (!state.in_combat || state.combat_turn !== 'player') {
+      await postGameAction(request, token, characterId, 'end turn');
+      continue;
+    }
+    await advanceIntoMeleeIfNeeded(request, token, characterId);
+    state = await fetchCharacterState(request, token, characterId);
+    if (inflictWoundsCastable(state)) return;
+    const flags = state.combat_flags ?? {};
+    if (!flags.action_used) {
+      await postGameAction(request, token, characterId, 'sprint');
+    } else {
+      await postGameAction(request, token, characterId, 'end turn');
+    }
+  }
+  await expect.poll(
+    async () => inflictWoundsCastable(await fetchCharacterState(request, token, characterId)),
+    { timeout: 30_000 },
+  ).toBe(true);
 }
 
 test('Cleric creation keeps Inflict Wounds and combat casts it', async ({ page, request }) => {
@@ -102,24 +146,9 @@ test('Cleric creation keeps Inflict Wounds and combat casts it', async ({ page, 
   await syncPlayScreen(page);
   await dismissTurnMomentIfPresent(page);
 
-  const advance = page.getByRole('button', { name: /^Advance\b/i });
-  const sprint = page.getByRole('button', { name: /^Sprint\b/i });
-  const endTurn = page.getByRole('button', { name: /^End turn\b|^Konec tahu\b/i });
-  let spellButton = await inflictWoundsButton(page);
-  for (let step = 0; step < 10 && !(await spellButton.isEnabled({ timeout: 1_000 }).catch(() => false)); step += 1) {
-    if (await advance.isEnabled({ timeout: 1_000 }).catch(() => false)) {
-      await clickStream(page, advance);
-      await syncPlayScreen(page);
-    } else if (await sprint.isEnabled({ timeout: 1_000 }).catch(() => false)) {
-      await clickStream(page, sprint);
-      await syncPlayScreen(page);
-    } else if (await endTurn.isEnabled({ timeout: 1_000 }).catch(() => false)) {
-      await clickStream(page, endTurn);
-      await dismissTurnMomentIfPresent(page);
-      await syncPlayScreen(page);
-    }
-    spellButton = await inflictWoundsButton(page);
-  }
+  await closeForInflictWounds(request, token, characterId!);
+  await syncPlayScreen(page);
+  const spellButton = await inflictWoundsButton(page);
   await expect(spellButton).toBeEnabled({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: /^Healing Word\b|^Léčivé slovo\b/i })).toHaveCount(0);
   await clickStream(page, spellButton);
