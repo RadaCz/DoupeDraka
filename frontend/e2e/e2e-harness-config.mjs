@@ -134,6 +134,26 @@ export const PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS = [
   ]),
 ].sort();
 
+/**
+ * Runner phases that target a single DEDICATED_SPECS file must use this project — not e2e-smoke
+ * (smoke testIgnore would yield "No tests found").
+ */
+export const PLAYWRIGHT_E2E_DEDICATED_PROJECT = 'e2e-dedicated';
+
+export const PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH = [
+  ...new Set(Object.values(DEDICATED_SPECS).map(specPath => `**/${basename(specPath)}`)),
+].sort();
+
+const DEDICATED_SPEC_PATHS = new Set(Object.values(DEDICATED_SPECS));
+
+/** Phase args for one dedicated spec file (correct Playwright project). */
+export function dedicatedSpecPhase(specPath, ...extra) {
+  if (!DEDICATED_SPEC_PATHS.has(specPath)) {
+    throw new Error(`dedicatedSpecPhase: ${specPath} is not in DEDICATED_SPECS`);
+  }
+  return [`--project=${PLAYWRIGHT_E2E_DEDICATED_PROJECT}`, specPath, ...extra];
+}
+
 /** Playwright budget in ghoul-paralysis-combat.spec.ts — runner must outlive it (see tests/test_e2e_runner_phase_timeouts.py). */
 export const GHOUL_PLAYWRIGHT_TEST_TIMEOUT_MS = 180_000;
 /** Measured ~50–90s locally; CI narration/combat needs headroom for Alpha chapter UI gate. */
@@ -231,6 +251,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.fantasyHubFeel]: 240_000,
   [DEDICATED_SPECS.fantasyCombatCharacterVisualSlice]: 120_000,
   'e2e-smoke': 600_000,
+  'e2e-dedicated': 720_000,
   visual: 180_000,
 };
 
@@ -272,59 +293,59 @@ export const CRITICAL_PHASES = [
 export const REGRESSION_PHASES = expandCombatSavesPhases([
   ['--project=combat-saves'],
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.openIntentMaraUi, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.combatExplorationContinuity, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.banditMercyNibContinuity],
-  ['--project=e2e-smoke', DEDICATED_SPECS.banditMoralAftermathUi, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.altarMoralAftermathUi, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.vaultCaptivePitUi, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.chapterOneSpine, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.corridorOpenIntent],
-  ['--project=e2e-smoke', DEDICATED_SPECS.marketOpenIntent],
-  ['--project=e2e-smoke', DEDICATED_SPECS.cryptOpenIntent],
-  ['--project=e2e-smoke', DEDICATED_SPECS.clericSacredFlameShadow, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueHideShadow, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueSneakAttackShadow, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.fighterSecondWind, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.wizardRayOfFrost, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueDismantleDagger, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueDismantlePack, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.whiteShardFuse, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.whiteShardFusePack, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueFiveWhiteFuse, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.greenCraftedImbue, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueSparkImbue, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.fighterDuelingFinish, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.clericChannelFinish, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.wizardCantripFinish, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.phase3aBanditOpenIntent, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.chapterOneAlternatePath, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.echoShardWardenAdvantage, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.clericInflictWounds, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.wizardSleep, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.clericBless, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.wizardMageArmor, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueSheathe, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.roguePutAway, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueSheathePack, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.rogueUnarmed, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.clericCureWounds, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.wizardLight, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.clericSpareDying, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.vaultOpenIntent, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.riverOpenIntent],
-  ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageCellar, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageMarket, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.alphaChapterUiStageFinale, '--retries=0'],
-  ['--project=e2e-smoke', DEDICATED_SPECS.telegramWebviewResume, '--retries=0'],
+  dedicatedSpecPhase(DEDICATED_SPECS.openIntentMaraUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.combatExplorationContinuity, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.banditMercyNibContinuity),
+  dedicatedSpecPhase(DEDICATED_SPECS.banditMoralAftermathUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.altarMoralAftermathUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.vaultCaptivePitUi, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.chapterOneSpine, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.corridorOpenIntent),
+  dedicatedSpecPhase(DEDICATED_SPECS.marketOpenIntent),
+  dedicatedSpecPhase(DEDICATED_SPECS.cryptOpenIntent),
+  dedicatedSpecPhase(DEDICATED_SPECS.clericSacredFlameShadow, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueHideShadow, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueSneakAttackShadow, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.fighterSecondWind, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardRayOfFrost, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantleDagger, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueDismantlePack, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.whiteShardFuse, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.whiteShardFusePack, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueFiveWhiteFuse, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.greenCraftedImbue, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueSparkImbue, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.fighterDuelingFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.clericChannelFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardCantripFinish, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.phase3aBanditOpenIntent, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.chapterOneAlternatePath, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.echoShardWardenAdvantage, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.clericInflictWounds, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardSleep, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.clericBless, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardMageArmor, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueSheathe, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.roguePutAway, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueSheathePack, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.rogueUnarmed, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.clericCureWounds, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.wizardLight, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.clericSpareDying, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.vaultOpenIntent, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.riverOpenIntent),
+  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageCellar, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageMarket, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.alphaChapterUiStageFinale, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.telegramWebviewResume, '--retries=0'),
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts', '--retries=0'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],
   ['--project=e2e-smoke', 'e2e/bandit-camp-skill.spec.ts'],
   // Functional UI (screenshots removed; not CI visual keep set).
   ['--project=e2e-smoke', 'e2e/combat-paralyzed-screenshots.spec.ts'],
-  ['--project=e2e-smoke', 'e2e/adventure-chronicle-screenshots.spec.ts'],
-  ['--project=e2e-smoke', 'e2e/fantasy-combat-character-visual-slice.spec.ts'],
+  dedicatedSpecPhase('e2e/adventure-chronicle-screenshots.spec.ts'),
+  dedicatedSpecPhase('e2e/fantasy-combat-character-visual-slice.spec.ts'),
 ]);
 
 /** Job C — Responsive layout usability 320–430 (+ Continue resume visual proof). */
@@ -443,6 +464,9 @@ export function phaseTimeoutMs(phaseArgs) {
     return timeoutMs + RUNNER_PHASE_TEARDOWN_BUFFER_MS;
   }
   if (phaseArgs.includes('--project=e2e-smoke')) return PHASE_TIMEOUT_MS['e2e-smoke'];
+  if (phaseArgs.includes(`--project=${PLAYWRIGHT_E2E_DEDICATED_PROJECT}`)) {
+    return PHASE_TIMEOUT_MS['e2e-dedicated'];
+  }
   if (phaseArgs.includes('--project=visual')) return PHASE_TIMEOUT_MS.visual;
   return DEFAULT_PHASE_TIMEOUT_MS + RUNNER_PHASE_TEARDOWN_BUFFER_MS;
 }

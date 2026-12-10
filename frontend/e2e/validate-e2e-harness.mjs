@@ -19,6 +19,7 @@ import {
   LONG_JOURNEY_SPEC_MS,
   PHASE_TIMEOUT_MS,
   PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS,
+  PLAYWRIGHT_E2E_DEDICATED_PROJECT,
   PLAYWRIGHT_ARTIFACTS_PATH,
   PLAYWRIGHT_OUTPUT_DIR,
   RUNNER_PHASE_TEARDOWN_BUFFER_MS,
@@ -59,6 +60,11 @@ function parsePlaywrightConfig() {
   const projectNames = [...src.matchAll(/name:\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
   if (!src.includes('PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS')) {
     throw new Error('playwright.config.ts must import PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS from e2e-harness-config.mjs');
+  }
+  if (!src.includes('PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH') || !src.includes(`name: '${PLAYWRIGHT_E2E_DEDICATED_PROJECT}'`)) {
+    throw new Error(
+      `playwright.config.ts must declare project "${PLAYWRIGHT_E2E_DEDICATED_PROJECT}" with PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH`,
+    );
   }
   const ignoreGlobs = PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS;
   const outputDirMatch = src.match(/outputDir:\s*join\([^,]+,\s*['"]([^'"]+)['"]\)/);
@@ -257,6 +263,20 @@ export function runE2eHarnessValidation() {
 
     for (const specPath of specs) {
       seenSpecsInCi.add(specPath);
+      const specBase = basename(specPath);
+      if (project === 'e2e-smoke' && ignoredBasenames.has(specBase)) {
+        pushError(
+          'phase.smoke-project-ignore',
+          `suite=${suite} runs ${specPath} on e2e-smoke but that project testIgnores it `
+            + `(use ${PLAYWRIGHT_E2E_DEDICATED_PROJECT}, chapter-journey, combat-saves, or adventure-visuals)`,
+        );
+      }
+      if (project === PLAYWRIGHT_E2E_DEDICATED_PROJECT && !Object.values(DEDICATED_SPECS).includes(specPath)) {
+        pushError(
+          'phase.dedicated-unknown',
+          `suite=${suite} runs ${specPath} on ${PLAYWRIGHT_E2E_DEDICATED_PROJECT} but it is not in DEDICATED_SPECS`,
+        );
+      }
       const budget = parseSpecPlaywrightBudgetMs(specPath);
       if (budget.missing) {
         pushError('spec.missing', `suite=${suite} lists missing file ${specPath}`);

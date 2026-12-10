@@ -1,7 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS } from './e2e-harness-config.mjs';
+import {
+  PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS,
+  PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH,
+} from './e2e-harness-config.mjs';
 
 const frontendRoot = fileURLToPath(new URL('..', import.meta.url));
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
@@ -22,7 +25,7 @@ const apiCommand = process.platform === 'win32'
   : `${e2ePython} -m uvicorn app.api:app --host 127.0.0.1 --port 8001`;
 
 /** Specs with their own runner phase — must not also execute under e2e-smoke (see e2e-harness-config.mjs). */
-const DEDICATED_SMOKE_IGNORE = PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS;
+const DEDICATED_SMOKE_IGNORE: string[] = [...PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS];
 
 export default defineConfig({
   testDir: '.',
@@ -84,6 +87,12 @@ export default defineConfig({
             '**/fantasy-hub-feel.spec.ts',
           ],
           timeout: 240_000,
+        },
+        {
+          // Single-spec runner phases for DEDICATED_SPECS (must not use e2e-smoke — testIgnore would skip them).
+          name: 'e2e-dedicated',
+          testMatch: [...PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH],
+          timeout: 720_000,
         },
         {
           name: 'e2e-smoke',
