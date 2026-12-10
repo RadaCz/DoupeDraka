@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner audit: deepen living NPCs / class identity / 9-location adventure — **stop thin deed→option churn**. Human playtest + WebView parallel (do not halt coding). No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Rogue tools on runner cache + Detect Magic + scribe chalk. Sanctuary unstaged. |
+| **Branch tip** | Fighter/Rogue/Cleric Market mercy identity (explore + social). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Scribe chalk Chorus; Detect Magic crypt/vault; Rogue thieves' tools soften market fence-board search (DC−2, no nail snag). Sanctuary unstaged. |
-| **Next product work** | Fighter/Cleric multi-situation identity, or leave/return explore that changes options. Tip CI repair if red. |
+| **Local CPE evidence** | Class Market mercy: force/tools/Guidance fence + Intimidate/Bluff/Persuade slip cools potion surcharge; reload pytest. Sanctuary unstaged. |
+| **Next product work** | Leave/return explore that changes options, or remaining living-NPC knowledge gaps. Tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
