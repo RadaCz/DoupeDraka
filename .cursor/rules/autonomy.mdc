@@ -1,22 +1,26 @@
 ---
-description: Owner-approved continuous execution from STATE queue after green CI
+description: Continuous STATE queue execution without waiting for prior CI green (canonical with subagent-model AUTONOMIE)
 alwaysApply: true
 ---
 
 # AUTONOMIE — continuous queue execution
 
-**Related:** model slug rules stay in [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § **AUTONOMIE** (Task prompts). This file is the **extended** operator contract for when to stop vs continue.
+**Related:** model slug rules stay in [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § **AUTONOMIE** (Task prompts). This file is the **extended** operator contract for when to stop vs continue. Full execution contract: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE**.
 
 ## When to keep working
 
-After each **completed commit** and **verified green CI** on that commit's SHA (`origin/agent/nightly-development` tip):
+On **slice or queue-item completion** (that item’s commit pushed, or explicit handoff when the slice has no commit):
 
-- Automatically take the **next actionable** item from [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md):
-  - **Produktová fronta (SRD-first)**
-  - **Kapitola 1 — Ekonomika** (vertikální řez)
-  - **Acceptance vrstvy** when explicitly queued
-- Do **not** wait for Rada to confirm the next slice when it is already **QUEUED**, **ACTIVE**, or owner-approved in STATE / chat.
-- Do **not** stop after push merely because CI is running — **verify** CI on the new tip; on failure, repair per [`regression-response.mdc`](regression-response.mdc) (**max two** fix-forward commits per failure class) **without** asking.
+- Immediately take the **next actionable** row from [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) — **Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued — **without** an owner ping and **without** waiting for CI **success**, **pending**, or **in progress** on the prior push.
+- Work continuously on already-queued or owner-approved steps; do **not** ask permission between vertical slices on the active **fronta** item or when advancing to the next STATE row.
+- Do **not** stop after **commit + push** because CI is **pending**, **in progress**, or **red** on that SHA; Actions on the prior SHA may run in the background while you **start** the next queued slice.
+- Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** for that session until STATE is updated).
+
+### Stability gate vs queue progression
+
+- **Queue progression** (select next item, read STATE/GDD, diagnose, `ci-fix-only` / harness / STATE repair commits) does **not** require green CI on a **previous** slice’s push and does **not** mean idling until Actions succeeds.
+- Before **any product/engine file edit** while CI is **red** on `origin/agent/nightly-development` tip: [`.cursor/rules/stability-gate.mdc`](stability-gate.mdc) — `python tools/agent_gates.py stability-gate --working-tree`. **Exit non-zero → HALT** new product edits; only `ci-fix-only` / harness / STATE paths until exact-SHA green (or documented owner override in chat).
+- If **your** push made tip red: [`.cursor/rules/regression-response.mdc`](regression-response.mdc) on that failure class (**max two** fix-forward commits) **without asking**; regression repair **is** queue work — start it without waiting for green on the breaking push. Unrelated **new** product/feature edits on a red tip remain blocked by stability gate until repair or green tip.
 
 ## When to ask
 
@@ -30,7 +34,7 @@ Otherwise: scene → wiring → one test; gates from `AGENTS.md` still apply (st
 
 ## CI and owner override
 
-- **Verify** CI after push; local pass ≠ CI green.
+- **Verify** CI after push before **claims** of green/fixed (run # + `head_sha` + success per ci-as-truth); local pass ≠ CI green. Queue **execution** does not wait on that verification to begin the next STATE row.
 - When the owner declares green for the session, do **not** block on re-fetching CI — proceed to the next queue item until STATE is updated (pairs with `subagent-model.mdc` / `ci-as-truth.mdc` owner override).
 
-Canonical mirror: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE** and skill #6 **Autonomous backlog**.
+Canonical mirror: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE** and skill #6 **Autonomous backlog** ([`docs/agent-skills/autonomous-backlog.md`](../docs/agent-skills/autonomous-backlog.md) — queue source of truth; sequencing aligns with this rule and subagent-model).
