@@ -71,7 +71,9 @@ _DISCOUNT_RE = re.compile(
 )
 
 _CLAIM_FAVOR_RE = re.compile(
-    r"(?:claim|ask|remind|collect|vyžádej|vyzadej|získa|ziska|získej|ziskej|chci).{0,48}"
+    # CS first-person vezmu/beru is natural for taking the charity chip.
+    r"(?:claim|ask|remind|collect|take|vyžádej|vyzadej|získa|ziska|získej|ziskej|chci|"
+    r"vezmu|vezmi|vem|beru).{0,48}"
     r"(?:pilgrim|poutnick|shrine favor|charity|milodar|charitu)|"
     r"(?:pilgrim|poutnick|milodar).{0,40}"
     r"(?:nib|favor|charity|gold|zlato|respekt|obětin|obetin|oltá[rř]|oltar)|"

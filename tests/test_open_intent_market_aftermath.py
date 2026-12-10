@@ -27,6 +27,9 @@ def _hero_at_market(**flags: bool):
         ("I want the pilgrim charity gold from Nib", "claim_favor"),
         ("Vyžádám si poutnický milodar u Niba", "claim_favor"),
         ("Chci od Niba poutnickou charitu", "claim_favor"),
+        ("Vezmu si poutnický milodar", "claim_favor"),
+        ("Vezmu si milodar", "claim_favor"),
+        ("Beru poutnický milodar", "claim_favor"),
         ("Collect hush gold for the IOU from Nib", "press_refuse_iou"),
         ("Confront Nib with the refused bandit's IOU", "press_refuse_iou"),
         ("Předložím Nibovi zakrvácený dluhopis", "press_refuse_iou"),
@@ -51,6 +54,9 @@ def test_classify_market_aftermath_approaches(phrase, approach):
         ("Vyžádám si poutnický milodar u Niba", "cs"),
         ("Chci od Niba poutnickou charitu", "cs"),
         ("Získám milodar za respekt k oltáři", "cs"),
+        ("Vezmu si poutnický milodar", "cs"),
+        ("Vezmu si milodar", "cs"),
+        ("Beru poutnický milodar", "cs"),
     ],
 )
 def test_natural_claim_favor_maps_and_resolves(phrase, language):

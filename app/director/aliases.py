@@ -617,7 +617,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
             re.compile(r"claim the shrine pilgrim favor", re.I),
             re.compile(r"ask nib for pilgrim charity", re.I),
             re.compile(
-                r"(?:claim|ask|remind|collect|vyžádej|vyzadej|získej|ziskej|chci).{0,48}"
+                r"(?:claim|ask|remind|collect|take|vyžádej|vyzadej|získej|ziskej|chci|"
+                r"vezmu|vezmi|vem|beru).{0,48}"
                 r"(?:pilgrim|poutnick|shrine favor|charity|milodar|charitu)",
                 re.I,
             ),
@@ -625,6 +626,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 r"(?:pilgrim|poutnick|milodar).{0,40}(?:nib|favor|charity|gold|zlato|obětin|obetin)",
                 re.I,
             ),
+            re.compile(r"vezmu si (?:poutnický )?milodar", re.I),
+            re.compile(r"beru poutnický milodar", re.I),
         ),
     ),
     (
