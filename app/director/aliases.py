@@ -676,6 +676,40 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "pit.inspect_scribe_chalk_rim",
+        (
+            re.compile(r"inspect the chalk scrapes on the pit rim", re.I),
+            re.compile(r"Study the chalk scrapes on the rim", re.I),
+            re.compile(
+                r"(?:inspect|study|prohl|zkoum).{0,32}"
+                r"(?:chalk|kříd|krid|rim|okraj)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "pit.inspect_answering_chains",
+        (
+            re.compile(r"inspect the answering chains from the vault", re.I),
+            re.compile(r"Study the answering chains", re.I),
+            re.compile(
+                r"(?:inspect|study|listen|prohl|poslou|zkoum).{0,32}"
+                r"(?:answering|chain|řetěz|retez|skříp|skrip)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "pit.return_vault_chalk_prep",
+        (
+            re.compile(r"Return to the Vault for unread chalk", re.I),
+            re.compile(
+                r"(?:return|vra[tť]).{0,32}(?:vault|komnat|chalk|kříd|krid)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "vault.take_tag_to_caldus",
         (
             re.compile(r"Take the shrine tag charge to Caldus", re.I),

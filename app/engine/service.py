@@ -3853,6 +3853,12 @@ class GameEngine:
         if vault_tag is not None:
             return vault_tag, monster
 
+        from .discoveries import try_pit_rim_captive_echo
+
+        pit_rim = try_pit_rim_captive_echo(character, action)
+        if pit_rim is not None:
+            return pit_rim, monster
+
         from .cellar_passage import try_cellar_panel_action
 
         cellar_panel = try_cellar_panel_action(self, character, action, self._level_up)

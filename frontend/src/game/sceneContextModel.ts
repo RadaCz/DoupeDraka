@@ -47,6 +47,8 @@ const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
   corridor_scribe_chalk_marks: ['chalk'],
   corridor_answering_chain_echo: ['chain', 'answering', 'scrapes', 'řetěz'],
   vault_shrine_tag_keyring: ['key ring', 'keyring', 'shrine tag', 'tag', 'klíč'],
+  pit_scribe_chalk_rim: ['chalk', 'rim', 'scribe'],
+  pit_answering_chains: ['chain', 'answering', 'scrapes'],
   river_ferry_chain: ['ferry', 'chain'],
   vault_captive: ['prisoner', 'captive'],
   vault_scribe_chalk_trail: ['chalk'],

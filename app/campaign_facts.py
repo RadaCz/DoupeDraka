@@ -264,6 +264,17 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "pit_rim_captive_echo_studied",
+        CampaignFact(
+            fact_id="clue:pit:captive_rim_echo",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_pit_rim_captive_echo",
+            object_value="pre_warden_captive_consequence",
+            scene_locations=("The Bell Warden's Pit", "The Vault of Echoes"),
+        ),
+    ),
+    (
         "bandit_bounty_read",
         CampaignFact(
             fact_id="clue:bandit:bounty_market_fence",
@@ -612,6 +623,10 @@ _RECALL_LINES: dict[str, str] = {
     "clue:vault:shrine_tag_keyring": (
         "You studied a rusted vault key ring whose shrine tag reads 'return what was stolen' — "
         "Caldus at the shrine still waits on that charge."
+    ),
+    "clue:pit:captive_rim_echo": (
+        "You studied the pit rim's captive echo — chalk from a freed scribe or answering chains "
+        "from the prisoner you left — before facing the Bell Warden."
     ),
     "clue:bandit:bounty_market_fence": (
         "A singed Bandit Camp bounty notice offered gold for proof that shrine goods were fenced "

@@ -1048,6 +1048,17 @@ const cs: Record<string, string> = {
     'Zeptej se Calduse na štítek z trezoru — vrať, co bylo ukradeno.',
   'The vault tag demands return — take the stolen brass to Caldus now.':
     'Štítek z trezoru žádá návrat — odnes ukradenou mosaz Caldusovi teď.',
+  'Study the chalk scrapes on the rim': 'Prostudovat škrábance křídou na okraji',
+  'Study the answering chains': 'Prostudovat odpovídající řetězy',
+  'Return to the Vault for unread chalk': 'Vrátit se do trezoru pro nepřečtenou křídu',
+  'Chalk scrapes on the pit rim': 'Škrábance křídou na okraji jámy',
+  'Answering chains from the vault': 'Odpovídající řetězy z trezoru',
+  'Log the freed scribe\'s rim trail — last prep reminder before the Warden.':
+    'Zaznamenej stopu osvobozeného písaře na okraji — poslední příprava před Strážcem.',
+  'Log the abandoned prisoner\'s answering toll — guilt cost before the fight.':
+    'Zaznamenej odpovídající zvonění opuštěného vězně — cena viny před bojem.',
+  'Rim chalk reminds you — scribe notes in the Vault may still soften the Pit.':
+    'Křída na okraji připomíná — poznámky písaře v trezoru ještě mohou změkčit Jámu.',
   'The singed bounty names Nib\'s market as the shrine-goods fence — confront him there.':
     'Opálená odměna jmenuje Nibův trh jako překupnu chrámového zboží — konfrontuj ho tam.',
   'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':

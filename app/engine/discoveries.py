@@ -1387,3 +1387,119 @@ def try_corridor_answering_echo(character: CharacterState, action: str) -> TurnR
             f"(+{VAULT_ABANDON_HEAT_SURCHARGE_GP} gp heat) until the chapter ends."
         )
     return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+
+FLAG_PIT_RIM_STUDIED = "pit_rim_captive_echo_studied"
+
+
+def try_pit_rim_captive_echo(character: CharacterState, action: str) -> TurnResult | None:
+    """Pit rim chalk/chains were inspectable furniture with no lead — log last prep before the Warden."""
+    if character.location != "The Bell Warden's Pit":
+        return None
+    if character.in_combat:
+        return None
+    folded = _fold_action(action)
+    if any(token in folded for token in ("ask", "talk", "speak", "zeptej", "promluv", "mara", "nib", "caldus")):
+        return None
+    chalkish = any(
+        token in folded
+        for token in ("chalk", "rim", "scribe", "manacle", "kříd", "krid", "okraj", "písař", "pisar")
+    )
+    chainish = any(
+        token in folded
+        for token in (
+            "answering",
+            "chain",
+            "scrap",
+            "řetěz",
+            "retez",
+            "skříp",
+            "skrip",
+        )
+    )
+    if not chalkish and not chainish:
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "inspect",
+            "study",
+            "listen",
+            "hear",
+            "read",
+            "prohl",
+            "poslou",
+            "zkoum",
+            "slyš",
+            "slys",
+        )
+    ):
+        return None
+
+    flags = character.quest_flags
+    if not flags.get("vault_unlocked") or flags.get("chapter_one_complete"):
+        return None
+
+    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.chapter_one_prep import chorus_prep_active, vault_pit_risk_summary
+    from app.engine.combat_effects import VAULT_GUILT_HAZARD_FLAG
+
+    if flags.get("mc_freed_prisoner") and chalkish:
+        if flags.get(FLAG_PIT_RIM_STUDIED):
+            return TurnResult(
+                action,
+                [
+                    "Chalk scrapes still mark the pit rim where the freed scribe fled. "
+                    + vault_pit_risk_summary(character),
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_PIT_RIM_STUDIED] = True
+        record_fact_for_quest_flag(character, FLAG_PIT_RIM_STUDIED)
+        lines = [
+            "New discovery: Chalk scrapes and a snapped manacle link mark where the freed vault scribe "
+            "fled the rim — the Warden's bells still hunt a voice that is already gone.",
+        ]
+        if chorus_prep_active(flags):
+            lines.append(
+                "Your Bell Chorus tip still holds — Face the Bell Warden while that softer first save lasts."
+            )
+        elif flags.get("mc_freed_prisoner_noisy"):
+            lines.append(
+                "The noisy free left the Warden's round-one reaction intact — Face the Bell Warden carefully, "
+                "or return to the Vault only if chalk study still waits."
+            )
+        else:
+            lines.append(
+                "Face the Bell Warden when ready — or return to the Vault if scribe chalk still waits unread."
+            )
+        return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+    if flags.get("mc_abandoned_prisoner") and chainish:
+        if flags.get(FLAG_PIT_RIM_STUDIED):
+            return TurnResult(
+                action,
+                [
+                    "Answering chains still answer each toll from the vault behind you. "
+                    + vault_pit_risk_summary(character),
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags[FLAG_PIT_RIM_STUDIED] = True
+        record_fact_for_quest_flag(character, FLAG_PIT_RIM_STUDIED)
+        lines = [
+            "New discovery: An answering chain scrape answers each toll from the vault behind you — "
+            "the prisoner you left still hears every bell.",
+        ]
+        if flags.get(VAULT_GUILT_HAZARD_FLAG) or flags.get("mc_abandoned_prisoner"):
+            lines.append(
+                "Guilt still hardens the stone — Face the Bell Warden knowing the next falling-stone "
+                "save is harder, or return to the Vault only if unfinished prep remains."
+            )
+        else:
+            lines.append("Face the Bell Warden when you choose — the answering scrapes will not quiet.")
+        return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+    return None

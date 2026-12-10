@@ -2155,6 +2155,85 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
     elif loc == PIT:
         if flags.get("vault_unlocked") and not flags.get("chapter_one_complete") and not character.in_combat:
+            if not flags.get("pit_rim_captive_echo_studied"):
+                if flags.get("mc_freed_prisoner"):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="pit.inspect_scribe_chalk_rim",
+                            label="Study the chalk scrapes on the rim",
+                            category="inspect",
+                            suggested_action_text="inspect the chalk scrapes on the pit rim",
+                            preconditions={
+                                "not_in_combat": True,
+                                "quest_flags_required": ["mc_freed_prisoner", "vault_unlocked"],
+                                "quest_flags_absent": [
+                                    "pit_rim_captive_echo_studied",
+                                    "chapter_one_complete",
+                                ],
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "discoveries.try_pit_rim_captive_echo",
+                            },
+                            outcomes_summary=(
+                                "Log the freed scribe's rim trail — last prep reminder before the Warden."
+                            ),
+                        )
+                    )
+                elif flags.get("mc_abandoned_prisoner"):
+                    out.append(
+                        interaction_to_dict(
+                            interaction_id="pit.inspect_answering_chains",
+                            label="Study the answering chains",
+                            category="inspect",
+                            suggested_action_text="inspect the answering chains from the vault",
+                            preconditions={
+                                "not_in_combat": True,
+                                "quest_flags_required": ["mc_abandoned_prisoner", "vault_unlocked"],
+                                "quest_flags_absent": [
+                                    "pit_rim_captive_echo_studied",
+                                    "chapter_one_complete",
+                                ],
+                            },
+                            resolution={
+                                "type": "handler",
+                                "handler": "discoveries.try_pit_rim_captive_echo",
+                            },
+                            outcomes_summary=(
+                                "Log the abandoned prisoner's answering toll — guilt cost before the fight."
+                            ),
+                        )
+                    )
+            elif (
+                flags.get("pit_rim_captive_echo_studied")
+                and flags.get("mc_freed_prisoner")
+                and not flags.get("vault_scribe_chorus_tip")
+                and not flags.get("vault_scribe_chalk_unreadable")
+            ):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="pit.return_vault_chalk_prep",
+                        label="Return to the Vault for unread chalk",
+                        category="travel",
+                        suggested_action_text="travel to The Vault of Echoes",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": [
+                                "pit_rim_captive_echo_studied",
+                                "mc_freed_prisoner",
+                            ],
+                            "quest_flags_absent": [
+                                "vault_scribe_chorus_tip",
+                                "vault_scribe_chalk_unreadable",
+                                "chapter_one_complete",
+                            ],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary=(
+                            "Rim chalk reminds you — scribe notes in the Vault may still soften the Pit."
+                        ),
+                    )
+                )
             out.append(
                 interaction_to_dict(
                     interaction_id="pit.attack_warden",
@@ -3134,13 +3213,14 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
             }
         )
     elif loc == PIT and flags.get("vault_unlocked") and not flags.get("chapter_one_complete"):
+        rim_studied = bool(flags.get("pit_rim_captive_echo_studied"))
         if flags.get("mc_freed_prisoner"):
             objects.append(
                 {
                     "object_id": "pit_scribe_chalk_rim",
                     "label": "Chalk scrapes on the pit rim",
-                    "inspectable": True,
-                    "state": "open",
+                    "inspectable": not rim_studied,
+                    "state": "studied" if rim_studied else "open",
                 }
             )
         elif flags.get("mc_abandoned_prisoner"):
@@ -3148,8 +3228,8 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 {
                     "object_id": "pit_answering_chains",
                     "label": "Answering chains from the vault",
-                    "inspectable": True,
-                    "state": "chained",
+                    "inspectable": not rim_studied,
+                    "state": "studied" if rim_studied else "chained",
                 }
             )
         objects.append(
