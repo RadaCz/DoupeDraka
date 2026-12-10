@@ -305,7 +305,7 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.study_map_fragment",
         (
             re.compile(
-                r"(?:study|decipher|decode|prostud|rozlušt|rozlust).{0,32}"
+                r"(?:study|decipher|decode|prostud|rozlušt|rozlust|recall).{0,32}"
                 r"(?:map|fragment|útržek|utrzek|green hand|zelen)",
                 re.I,
             ),
@@ -316,6 +316,8 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
                 re.I,
             ),
             re.compile(r"study the map fragment", re.I),
+            re.compile(r"recall the map fragment'?s history", re.I),
+            re.compile(r"study the map fragment'?s sacred mark", re.I),
         ),
     ),
     (

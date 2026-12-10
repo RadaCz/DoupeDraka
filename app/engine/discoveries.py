@@ -734,17 +734,46 @@ def green_hand_action_intent(folded: str) -> str | None:
             "examine",
             "inspect",
             "read",
+            "recall",
+            "history",
             "prostud",
             "rozlušt",
             "rozlust",
             "prozkoum",
             "přečt",
             "prect",
+            "histor",
+            "připomeň",
+            "pripomen",
         )
     ):
         return "study"
     # Bare "green hand" / fragment at the shrine defaults to study.
     return "study"
+
+
+def preferred_green_hand_study_action(character: CharacterState) -> str:
+    """Chip text that rolls a skill the hero is trained for when Investigation is not."""
+    skills = {str(s) for s in (character.skill_proficiencies or [])}
+    if "Investigation" in skills:
+        return "study the map fragment"
+    if "History" in skills:
+        return "recall the map fragment's history"
+    if "Religion" in skills:
+        return "study the map fragment's sacred mark"
+    return "study the map fragment"
+
+
+def _green_hand_study_skill(folded: str) -> str:
+    if any(token in folded for token in ("history", "recall", "histor", "připomeň", "pripomen")):
+        return "History"
+    if any(token in folded for token in ("religion", "sacred", "ritual", "posvát", "posvat")):
+        return "Religion"
+    return "Investigation"
+
+
+def preferred_green_hand_study_skill(character: CharacterState) -> str:
+    return _green_hand_study_skill(_fold_action(preferred_green_hand_study_action(character)))
 
 
 def grant_green_hand_lore(character: CharacterState) -> None:
@@ -838,16 +867,17 @@ def try_green_hand_map_action(
             costs_adventure_mana=False,
         )
 
-    # Investigation study — single skill path with fail-forward to Caldus.
+    # Single study attempt — Investigation by default; History/Religion when the action asks.
+    skill = _green_hand_study_skill(folded)
     check, success, lucky = engine.skill_check(
-        character, "Investigation", GREEN_HAND_INVESTIGATION_DC
+        character, skill, GREEN_HAND_INVESTIGATION_DC
     )
     if success:
         grant_green_hand_lore(character)
         return TurnResult(
             action,
             [
-                f"Investigation check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — success.{lucky}",
+                f"{skill} check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — success.{lucky}",
                 "Under the charcoal you find the same green hand used to brand crates bound for the Goblin Market.",
                 "The mark also smells faintly of camp smoke — bandits fence shrine goods under this brand. "
                 "Use that knowledge before you confront their captain; talk will come easier once.",
@@ -863,7 +893,7 @@ def try_green_hand_map_action(
     return TurnResult(
         action,
         [
-            f"Investigation check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — failure.{lucky}",
+            f"{skill} check: {check.total} vs DC {GREEN_HAND_INVESTIGATION_DC} — failure.{lucky}",
             "Your thumb smears the charcoal. You only make out that the mark belongs somewhere in the market — "
             "not which stall forged it.",
             "Ask Caldus about the green hand to finish the reading — further study would only destroy the evidence.",

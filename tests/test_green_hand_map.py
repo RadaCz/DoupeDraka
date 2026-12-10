@@ -106,6 +106,43 @@ def test_study_map_fragment_success_grants_lore(monkeypatch):
     assert not any("map fragment" in item.casefold() for item in hero.inventory)
 
 
+def test_cleric_map_study_chip_rolls_history(monkeypatch):
+    """Default cleric is History-trained — the map chip must not force untrained Investigation."""
+    from app.engine.discoveries import (
+        preferred_green_hand_study_action,
+        preferred_green_hand_study_skill,
+    )
+
+    game = GameEngine(random.Random(19))
+    hero = game.create_character(1, "Sera", "human", "cleric")
+    hero.location = "The Shrine of the Forgotten"
+    hero.quest_flags[SHRINE_CLUE_FLAG] = True
+    assert "History" in hero.skill_proficiencies
+    assert "Investigation" not in hero.skill_proficiencies
+    assert preferred_green_hand_study_action(hero) == "recall the map fragment's history"
+    assert preferred_green_hand_study_skill(hero) == "History"
+
+    chip = next(
+        row
+        for row in build_scene_package(hero)["ui_suggestions"]
+        if row["interaction_id"] == "shrine.study_map_fragment"
+    )
+    assert chip["action"] == "recall the map fragment's history"
+
+    seen: list[str] = []
+
+    def capture(self, character, skill, dc):
+        seen.append(skill)
+        return RollResult("1d20", (18,), 4, 22), True, ""
+
+    monkeypatch.setattr(GameEngine, "skill_check", capture)
+    ok, _ = game.resolve_action(hero, chip["action"], None)
+    assert ok.state_changed
+    assert seen == ["History"]
+    assert hero.quest_flags[FLAG_GREEN_HAND_LORE]
+    assert any("history check" in line.casefold() for line in ok.events)
+
+
 def test_green_hand_lowers_bandit_social_dc(monkeypatch):
     game, hero = _shrine_with_bowl_clue()
     hero.quest_flags[FLAG_GREEN_HAND_LORE] = True

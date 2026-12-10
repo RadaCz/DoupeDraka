@@ -298,14 +298,21 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     resolution={"type": "engine_intent", "intent_kind": "talk"},
                 )
             )
-            # One Investigation attempt only — after a smudge, Caldus finishes the clue.
+            # One study attempt only — after a smudge, Caldus finishes the clue.
             if not flags.get("green_hand_smudged"):
+                from app.engine.discoveries import (
+                    preferred_green_hand_study_action,
+                    preferred_green_hand_study_skill,
+                )
+
+                study_action = preferred_green_hand_study_action(character)
+                study_skill = preferred_green_hand_study_skill(character)
                 out.append(
                     interaction_to_dict(
                         interaction_id="shrine.study_map_fragment",
                         label="Study the map fragment",
                         category="inspect",
-                        suggested_action_text="study the map fragment",
+                        suggested_action_text=study_action,
                         preconditions={
                             "quest_flags_required": [clue_key],
                             "quest_flags_absent": ["green_hand_lore", "green_hand_smudged"],
@@ -315,6 +322,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                             "type": "handler",
                             "handler": "discoveries.try_green_hand_map_action",
                         },
+                        requires_roll=True,
+                        outcomes_summary=(
+                            f"{study_skill} DC 13 (Investigation/History/Religion by approach); "
+                            "smudge fails forward to Caldus."
+                        ),
                     )
                 )
         # Altar aftermath still unspent — labeled Market travel replaces generic exit.
