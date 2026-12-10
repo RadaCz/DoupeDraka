@@ -54,6 +54,11 @@ def character_api_payload(character: CharacterState) -> dict:
             "weapon_range": combat_range_facts(character, equipped_weapon(character)),
             "spells": combat_spell_tactics(character),
         }
+    from .engine.shop import nib_shop_offers_for_character
+
+    nib_offers = nib_shop_offers_for_character(character)
+    if nib_offers:
+        payload["nib_shop_offers"] = nib_offers
     return payload
 from .heroes import HEROES, get_hero
 from .campaign_memory import effective_long_term_memory

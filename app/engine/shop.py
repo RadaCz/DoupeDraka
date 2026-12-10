@@ -127,6 +127,51 @@ def listing_sellback_gp(listing: ShopListing) -> int | None:
     return gear_sellback_gp(listing.inventory_label)
 
 
+def _buy_action_for_listing(listing: ShopListing) -> str:
+    if listing.key == "shortsword_plus_1":
+        return "buy shortsword +1"
+    return f"buy {listing.inventory_label}"
+
+
+def nib_shop_offers_for_character(character: CharacterState) -> list[dict[str, object]]:
+    """Read-only trade rows for Mini App UI — prices match ``listing_price_for_character``."""
+    if character.in_combat or character.location != SHOP_LOCATION:
+        return []
+    inv_keys = {item.casefold().strip() for item in character.inventory}
+    offers: list[dict[str, object]] = []
+    for listing in SHOP_LISTINGS:
+        if listing.inventory_label.casefold() in inv_keys:
+            continue
+        price_gp = listing_price_for_character(character, listing)
+        offers.append(
+            {
+                "kind": "buy",
+                "listing_key": listing.key,
+                "action": _buy_action_for_listing(listing),
+                "display_name": listing.shelf_name,
+                "price_gp": price_gp,
+                "afford": character.gold >= price_gp,
+            }
+        )
+    for listing in _ALL_SELL_MATCH_LISTINGS:
+        if listing.inventory_label.casefold() not in inv_keys:
+            continue
+        sell_gp = listing_sellback_gp(listing)
+        if sell_gp is None:
+            continue
+        offers.append(
+            {
+                "kind": "sell",
+                "listing_key": listing.key,
+                "action": f"sell {listing.inventory_label}",
+                "display_name": listing.shelf_name,
+                "price_gp": sell_gp,
+                "afford": True,
+            }
+        )
+    return offers
+
+
 def shop_catalog_message(character: CharacterState | None = None) -> str:
     lines = []
     for item in SHOP_LISTINGS:
