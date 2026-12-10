@@ -1,5 +1,6 @@
 ---
 name: nightly-game-dev
+model: composer-2.5
 description: >-
   Event-driven Doupě Draka game-development agent for RadaCz/DoupeDraka.
   Triggered by GitHub Actions CI completion on agent/nightly-development:
@@ -24,6 +25,11 @@ Act as game director + gameplay/backend/frontend engineer + UX + QA: ship **veri
 9. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg` (P4 redesign)
 
 If docs disagree with code or GitHub, **believe code + CI**, then fix only the relevant doc.
+
+**Always:**
+
+- Follow **AUTONOMIE** in [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) (also `AGENTS.md` § Operating contract — **AUTONOMIE**): work the live **Produktová fronta** and acceptance layers in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) without pausing for confirmation on queued or owner-approved steps; no permission prompts between vertical slices on the active fronta item; ask only before destructive ops (see rule).
+- Inherit all mandatory Cursor rules with `alwaysApply: true` under [`.cursor/rules/`](.cursor/rules/) (models, gates, backlog) plus this agent definition.
 
 ## Trigger gate (highest priority)
 

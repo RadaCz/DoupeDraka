@@ -9,6 +9,10 @@ Before any work on this repo — code, docs, tasks, or anything else — read [`
 **Then:** `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
 **Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
 
+## Subagent models
+
+Implementation workers (`nightly-game-dev`, `generalPurpose`, `explore`, and custom `.cursor/agents/*`): canonical slug **`composer-2.5`**. Parent coordinators must set `model` on every **Task** invocation — see [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc).
+
 ## Produktový cíl
 
 The player-facing goal is the GDD. Operating contract while you code: the engine owns the outcome, the player can act in Czech or English, reload keeps the world, and a rejected or unclear action does not mutate it.
@@ -93,6 +97,16 @@ Run path-specific gates from [`post-action-verification.md`](docs/agent-skills/p
 ### 6. Autonomous backlog (between tasks)
 
 Living queue: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). When idle or after a slice, take the **next actionable queue item** without waiting for assignment. Pause only for product decisions, standing locks, or explicit owner override ([`autonomous-backlog.md`](docs/agent-skills/autonomous-backlog.md)).
+
+### AUTONOMIE (mandatory — parent + workers)
+
+Cursor rule: [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) § **AUTONOMIE**. Complements skill #6; does not replace hard gates (stability, verification-before-claim, ci-as-truth) except the documented owner green override.
+
+- Work continuously from STATE queue (**Produktová fronta**, acceptance layers) without stopping for confirmation on already-queued or owner-approved steps.
+- Do **not** re-verify CI when the owner declares green; proceed to the next queue item (owner override on ci-as-truth for that session until STATE is updated).
+- Do **not** ask permission between vertical slices on the active **fronta** item.
+- **Ask** only before destructive ops: delete data, force push, hard reset, mass file delete, weakening tests, production secrets.
+- Parent coordinators invoking **Task** must pass this autonomy expectation to `nightly-game-dev` prompts.
 
 ### 7. Context preservation (session handoff)
 

@@ -1,0 +1,41 @@
+---
+description: Canonical Cursor model slug for implementation Task workers
+alwaysApply: true
+---
+
+# Subagent models (mandatory — parent coordinator)
+
+Repo default for **implementation** workers: **`composer-2.5`** (Composer ecosystem; long Python + TypeScript + pytest + Playwright slices such as queue 11–15 and product vertical cuts).
+
+## Parent coordinator — every `Task` call
+
+When the parent agent invokes the **Task** tool (subagents), **always** set `model` explicitly. Do not rely on platform defaults.
+
+| `subagent_type` | Required `model` |
+|---|---|
+| `nightly-game-dev` | `composer-2.5` |
+| `generalPurpose` | `composer-2.5` |
+| `explore` | `composer-2.5` |
+| Any future custom agent under `.cursor/agents/*.md` | Same slug as that file's `model:` frontmatter (today: `composer-2.5`) |
+
+**Exceptions (do not override):** `bugbot`, `security-review`, `ci-investigator`, `cursor-guide`, and other review/diagnosis-only types — use only when the owner explicitly requests them; follow each invocation's model rules from the parent system prompt.
+
+When invoking `nightly-game-dev` (or other implementation workers on the live fronta), pass the **AUTONOMIE** expectation below in the Task prompt — do not re-ask for slices already queued or owner-approved.
+
+## AUTONOMIE (mandatory — parent + workers)
+
+- Work continuously from [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) queue (**Produktová fronta**, acceptance layers) without stopping for confirmation on already-queued or owner-approved steps.
+- Do **not** re-verify CI when the owner declares green; proceed to the next queue item (owner override on ci-as-truth for that session until STATE is updated).
+- Do **not** ask permission between vertical slices on the active **fronta** item.
+- **Ask** only before destructive ops: delete data, force push, hard reset, mass file delete, weakening tests, production secrets.
+- Parent coordinators invoking **Task** must pass this autonomy expectation to `nightly-game-dev` prompts (and equivalent implementation workers on the same fronta).
+
+Canonical mirror: `AGENTS.md` § Operating contract — **AUTONOMIE**.
+
+## Rationale (operator reference)
+
+- Prefer **`composer-2.5`** over **`composer-2.5-fast`** for multi-file harness/CI/product work (quality and gate adherence on long runs).
+- Prefer **`composer-2.5`** over **`grok-4.7-high`** here: Composer billing/plan fit; owner reported billing failure on `gpt-6.2-sol`.
+- Use **`composer-2.5-fast`** only for deliberately shallow, time-boxed exploration when the parent accepts lower depth — not as the default implementation worker.
+
+Custom agent definitions: `.cursor/agents/nightly-game-dev.md` (`model:` frontmatter).
