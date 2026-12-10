@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `07f34c6` — master **21** reactive defeat (`586eb71` engine + `07f34c6` spine e2e); prior `421d37e` STATE. CI on `07f34c6` **pending** (not verified yet). **Last verified green:** `1373e21` / **#777** until tip CI success. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `e78bbc9` — harness-ci: spine defeat journal assert narrowed (`BELL_WARDEN_DEFEAT_JOURNAL_ECHO`); atop `e89ec8e` STATE + master **21** stack (`586eb71` / `07f34c6`). CI on `e78bbc9` **pending**. **Last verified green:** `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
+| **Last verified green** | `e89ec8e` — CI **#790** success (`head_sha=e89ec8ec…`, `e2e (journey spine)` success). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369). Prior: `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead:** await CI green on **21** (`07f34c6`), then master **22** boss-as-scene. CPE **17–20** **DONE**; **21** shipped locally (ci-as-truth pending). Ekonomika **1–5** **DONE**; gate **16** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
+| **Next product work** | **Lead:** master **22** boss-as-scene. CPE **17–21** **DONE** ( **21** accepted on **#790** / `e89ec8e`; assert hardening `e78bbc9`). Ekonomika **1–5** **DONE**; gate **16** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -219,7 +219,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **18** | **DONE** | Assertion–intent audit | [`friend-player-assertion-intent-audit.json`](friend-player-assertion-intent-audit.json) + § **Assertion–intent audit**; gate `friend-player-assertion-intent-audit`; tightened lite recall pytest + spine reload journal. |
 | **19** | **DONE** | Engine authority (Continue / Map / Quests) | `b2b32e5` + `81482e8`: `main_quest_step_id` / `completed_step_ids` in quest_context; FE steps from engine catalog JSON; `continue-map-quests-nav` + `tests/test_chapter_one_quest_routing_authority.py` (local exit **0**). |
 | **20** | **DONE** | Scene-first UX build contract | § **Scene-first UX build contract** + [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json); gate `friend-player-scene-first-ux-contract`. |
-| **21** | **ACTIVE** | Reactive defeat + Caldus coda | `586eb71`/`07f34c6`: `bell_warden_defeat_echo_lines` (spent prep flags only) wired in `_chapter_one_boss_rewards`; `tests/test_chapter_one_reactive_defeat.py` (local **6 passed**); spine journal assert post-Warden. CI green pending. |
+| **21** | **DONE** | Reactive defeat + Caldus coda | `586eb71` engine + `07f34c6`/`e78bbc9` spine: `bell_warden_defeat_echo_lines` in `_chapter_one_boss_rewards`; pytest `test_chapter_one_reactive_defeat.py`; spine post-Warden + Caldus + reload on **`e2e (journey spine)`** — CI **#790** / `e89ec8e` success. |
 | **22** | QUEUED | Boss-as-scene (Pit / Bell Warden) | Engage, phases, victory on Play; ≥1 vertical proof spec per item **20**. |
 | **23** | QUEUED | Scene-first Play UI | Illustration + situation + chips + composer; mobile 320–430 browser-verified. |
 | **24** | QUEUED | Location plates (minimum) | Plates for item **17** friend path documented; 8/9 gap named if exempt. |
@@ -288,7 +288,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 |---------------|--------------|-------------------|-----------------|----------|
 | Playable CI gate (spine) | Finishable Ch1 friend path unattended | **`chapter-one-spine-ui.spec.ts`** on every push (`journey-spine` job) | WebView full journey (#27–#30) | **DONE** — spine is the registered gate |
 | Assertion–intent | Outcomes not only flags/DOM | Spine reload journal + tightened lite recall pytest; full beat map in item **18** audit | Playtest triage **28** | **PARTIAL** — deferred gaps **21** / **24** / lite e2e |
-| Reactive narration | Coda reflects choices | Spine Caldus captive echo; class finish specs | Unguided read of defeat/coda | **PARTIAL** — generic defeat moments still open (**21**) |
+| Reactive narration | Coda reflects choices | Spine Caldus captive echo; class finish specs | Unguided read of defeat/coda | **DONE** on **#790** — defeat echo + Caldus coda on spine (**21**) |
 | Scene-first UI fidelity | 320–430 vs GDD | `responsive` job + alpha stage specs | Screenshot + WebView (#23) | **PARTIAL** — item **23** |
 | Content vs GDD delivery | Ch1 complete stage breadth | Critical + journey shards (not one spec for all 9 locations) | Owner **30** | **PARTIAL** — by design; spine ≠ full breadth |
 | Mechanics↔XP↔narration | One engine truth | Journal/log assertions in spine + engine pytest | — | **PARTIAL** — ongoing CPE slices |
@@ -406,12 +406,13 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 **Safety metric SHA:** `8bf28d7` / `144a81e` on branch; coding tip **`81482e8`**.  
 **Next actions:** master **20** scene-first UX contract; await CI **#784** on `afc2009`.
 
-### Session handoff (2025-12-11, CPE master **21** reactive defeat)
+### Session handoff (2025-12-11, CPE master **21** ACCEPTED)
 
-**Rozhodnutí:** Bell Warden boss reward copy extends engine `bell_warden_defeat_echo_lines` (prisoner path, echo shard spent, Bell Chorus **spent** flags only — no false prep memory); spine e2e journal asserts reactive line before Caldus report.  
-**Důkaz (local):** `python -m pytest tests/test_chapter_one_reactive_defeat.py -q` — **6 passed**, exit **0**; `tests/test_chapter_one_aftermath.py` + `test_sprint22_chapter_one_completion.py` — **16 passed**, exit **0**; `npm run typecheck:e2e` exit **0**.  
-**Commits:** `586eb71` engine-backend; `07f34c6` harness-ci spine. Tip **`07f34c6`**. CI on tip **not verified** (gh unavailable this session).  
-**Next actions:** ci-as-truth green on `07f34c6`, mark **21** DONE, lead **22**.
+**Rozhodnutí:** Master **21** closed — Bell Warden defeat journal echoes `bell_warden_defeat_echo_lines` (spent prep only); spine asserts defeat-specific copy (not prep hints), Caldus captive coda, reload persistence.  
+**CI truth:** **#790** / run `48674246369` / `head_sha=e89ec8e` / `conclusion=success`; job **`e2e (journey spine)`** success.  
+**Local:** `pytest tests/test_chapter_one_reactive_defeat.py -q` **6 passed** exit **0**; `chapter-one-spine-ui.spec.ts` (`e2e-dedicated`) **1 passed** exit **0** (defeat + reload).  
+**Commits:** `586eb71` engine; `07f34c6` spine assert; `e89ec8e` STATE; `e78bbc9` narrowed `BELL_WARDEN_DEFEAT_JOURNAL_ECHO`.  
+**Next actions:** CI on `e78bbc9`; lead master **22** boss-as-scene.
 
 ### Session handoff (2025-12-10, CPE master **20** DONE)
 
