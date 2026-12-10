@@ -211,6 +211,15 @@ export function AdventureScreen(props: PlayScreenProps) {
       {showDmPeek ? (
         <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
           <PlayJournal {...props} preferPersistentScene={hasPersistentScene} />
+          {hasPersistentScene && events.length === 0 ? (
+            <div
+              className="journal-scene journal-presentation-text-first"
+              role="log"
+              aria-label={t('Adventure journal')}
+            >
+              <p className="journal-chronicle-empty">{t('Your story has not begun yet.')}</p>
+            </div>
+          ) : null}
         </div>
       ) : null}
       <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />

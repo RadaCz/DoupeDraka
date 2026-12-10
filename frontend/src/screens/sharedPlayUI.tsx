@@ -481,16 +481,7 @@ export function PlayJournal({
         </p>
       )}
       {events.length === 0 ? (
-        preferPersistentScene ? (
-          /* Scene-first: intro cards live on the world stage; journal log must stay in the a11y tree for resume/E2E. */
-          <JournalChronicle
-            events={[]}
-            character={character}
-            mode="play"
-            scrollOnChange
-            scrollKey="persistent-scene-empty"
-          />
-        ) : (
+        preferPersistentScene ? null : (
           <div className="journal-scene journal-presentation-text-first journal-scene-first-visit" role="log" aria-label={t('Adventure journal')}>
             <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
             {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
