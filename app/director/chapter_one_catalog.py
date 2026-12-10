@@ -820,13 +820,12 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Persuade, bluff, or intimidate — engine rolls the skill you attempt.",
                 )
             )
-        # Fail-forward combat must lead the chip row — moral beats stay available but secondary.
-        if (
-            not flags.get("bandit_shrine_evidence")
-            and flags.get("bandit_stealth_challenge_done")
-            and flags.get("bandit_social_challenge_done")
-            and not character.in_combat
-        ):
+        # Captain fight is always a legal ledger approach (fighter steel, or fail-forward after soft paths).
+        # Soft chips stay first until both are spent; then combat leads the row.
+        if not flags.get("bandit_shrine_evidence") and not character.in_combat:
+            soft_spent = bool(
+                flags.get("bandit_stealth_challenge_done") and flags.get("bandit_social_challenge_done")
+            )
             out.append(
                 interaction_to_dict(
                     interaction_id="bandit.attack_captain",
@@ -835,7 +834,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     suggested_action_text="attack the bandit captain",
                     preconditions={"not_in_combat": True},
                     resolution={"type": "engine_intent", "intent_kind": "attack"},
-                    outcomes_summary="Fight for the shrine goods ledger after stealth and talk failed.",
+                    outcomes_summary=(
+                        "Fight for the shrine goods ledger after stealth and talk failed."
+                        if soft_spent
+                        else "Force the shrine goods ledger by steel — optional instead of stealth or talk."
+                    ),
                 )
             )
         choice = get_moral_choice_for_location(loc)
@@ -2336,8 +2339,13 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
             continue
         if iid in seen_ids or action.casefold() in seen_actions:
             continue
-        # Fail-forward captain fight outranks moral chips at camp.
-        row_priority = 95 if iid == "bandit.attack_captain" else priority
+        # After soft paths are spent, captain fight outranks moral chips. Before that, keep
+        # sneak/talk ahead so steel is a real choice without burying class-friendly approaches.
+        soft_spent = bool(
+            character.quest_flags.get("bandit_stealth_challenge_done")
+            and character.quest_flags.get("bandit_social_challenge_done")
+        )
+        row_priority = 95 if iid == "bandit.attack_captain" and soft_spent else priority
         suggestions.append(
             UiSuggestion(
                 interaction_id=iid,
@@ -2348,7 +2356,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
         )
         seen_ids.add(iid)
         seen_actions.add(action.casefold())
-        if iid != "bandit.attack_captain":
+        if not (iid == "bandit.attack_captain" and soft_spent):
             priority -= 5
 
     survey = next((r for r in interactions if r.get("interaction_id") == "explore.survey"), None)

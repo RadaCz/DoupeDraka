@@ -161,18 +161,61 @@ def test_bandit_captain_fail_forward_allows_level_one_attack():
     assert any("rattled" in line.casefold() for line in result.events)
 
 
-def test_bandit_fail_forward_requires_both_paths_and_camp():
-    from app.engine.encounters import monster_allowed_for_character
+def test_voluntary_captain_fight_available_before_skill_paths():
+    """Fighter steel is a real camp approach — no Stealth/Deception tax before the chip."""
+    from app.director.scene_package import build_scene_package
+    from app.engine.encounters import (
+        bandit_camp_captain_fail_forward,
+        bandit_camp_captain_fight_allowed,
+        monster_allowed_for_character,
+    )
 
     game, hero = _camp_hero("fighter")
     assert hero.level == 1
-    assert not monster_allowed_for_character(hero, "bandit_captain")
-    blocked, monster = game.resolve_action(hero, "attack the bandit captain", None)
-    assert not blocked.state_changed
-    assert monster is None
+    assert not hero.quest_flags.get(FLAG_STEALTH_DONE)
+    assert not hero.quest_flags.get(FLAG_SOCIAL_DONE)
+    assert bandit_camp_captain_fight_allowed(hero)
+    assert not bandit_camp_captain_fail_forward(hero)
+    assert monster_allowed_for_character(hero, "bandit_captain")
 
-    hero.quest_flags[FLAG_STEALTH_DONE] = True
+    ordered = build_scene_package(hero)["ui_suggestions"]
+    ids = [row["interaction_id"] for row in ordered]
+    assert "bandit.attack_captain" in ids
+    assert "bandit.sneak_sentries" in ids
+    # Soft approaches stay ahead until spent; steel is available but not forced first.
+    assert ids.index("bandit.sneak_sentries") < ids.index("bandit.attack_captain")
+
+    result, monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert result.state_changed
+    assert hero.in_combat
+    assert monster is not None
+    assert monster.template_key == "bandit_captain_alerted"
+    joined = " ".join(result.events).casefold()
+    assert "force the fight" in joined
+    assert "failed infiltration" not in joined
+
+    from app.engine.skill_challenges import bandit_captain_defeat_rewards
+
+    reward_lines = bandit_captain_defeat_rewards(hero, defeated_key="bandit_captain_alerted")
+    assert reward_lines
+    assert hero.quest_flags.get(FLAG_EVIDENCE)
+    # Evidence already seized — camp waiver closes.
+    hero.in_combat = False
+    hero.combatant = None
     assert not monster_allowed_for_character(hero, "bandit_captain")
+
+    hero.location = "The Whispering Cellar"
+    assert not monster_allowed_for_character(hero, "bandit_captain")
+    away, away_monster = game.resolve_action(hero, "attack the bandit captain", None)
+    assert not away.state_changed
+    assert away_monster is None
+
+
+def test_bandit_fail_forward_still_requires_camp_for_waiver():
+    from app.engine.encounters import monster_allowed_for_character
+
+    game, hero = _camp_hero("fighter")
+    hero.quest_flags[FLAG_STEALTH_DONE] = True
     hero.quest_flags[FLAG_SOCIAL_DONE] = True
     assert monster_allowed_for_character(hero, "bandit_captain")
 

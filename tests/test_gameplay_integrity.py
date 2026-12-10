@@ -77,14 +77,17 @@ def test_bell_warden_attack_allowed_at_required_level():
 def test_other_tier_three_monsters_remain_level_gated():
     game, hero = _fighter()
     hero.level = 1
+    # Camp captain is the one underleveled waiver (remaps to alerted). Other tier-3 stays gated.
     hero.location = "The Bandit Camp"
-    assert not monster_allowed_for_character(hero, "bandit_captain")
+    assert monster_allowed_for_character(hero, "bandit_captain")
     result, monster = game.resolve_action(hero, "attack the bandit captain", None)
-    assert not result.state_changed
-    assert monster is None
-    assert any("beyond your current experience" in event for event in result.events)
+    assert result.state_changed
+    assert monster is not None
+    assert monster.template_key == "bandit_captain_alerted"
 
     hero.location = "The Vault of Echoes"
+    hero.in_combat = False
+    hero.combatant = None
     assert not monster_allowed_for_character(hero, "animated_armor")
     armor_result, armor = game.resolve_action(hero, "attack the animated armor", None)
     assert not armor_result.state_changed

@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Favor→Caldus (`2441d87`). Captive→Corridor (`a427f15`). Vault-brief→Corridor (`48f26d9`). Echo-flaw→Corridor (`0b413b0`). Altar aftermath→Market route (`e22bdef`). Bandit mercy/refuse aftermath→Shrine/Corridor/Camp Market routes (`e6a528c`/`a6e2d4c`). **CI repair:** quest-travel no longer stomps labeled aftermath Market chips (this tip). Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn. Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; **do not STOP on polish/WebView excuses**. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | CI repair for altar respect playpass: preserve labeled `shrine.collect_pilgrim_favor` (and sibling aftermath travel labels) when quest-travel shares the Market action. Prior tip `a6e2d4c`. Sanctuary unstaged. |
-| **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; owner Complete Spec incorporated; visual Fantasy-vs-direction.md remains owner decision. |
-| **`main`** | `7a57620` merge of tip `03c0f93` — **CI #603 failed** e2e(extended) (`combat-tiles-320`). Tree identical to green `03c0f93`. Repair landed on nightly (`3f4a09c`); owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `d900e13` — [CI #639](https://github.com/RadaCz/DoupeDraka/actions/runs/48474953281) success (altar remint). Continuity tips `e22bdef`/`e6a528c`/`a6e2d4c` failed e2e(regression) — repair on this tip, CI pending. |
-| **Local CPE evidence** | Vitest: labeled altar Market chip keeps `shrine.collect_pilgrim_favor` under bell-quest Market travel. CI failure evidence: tip `a6e2d4c` run [48477461558](https://github.com/RadaCz/DoupeDraka/actions/runs/48477461558) a11y tree showed generic "Travel to The Goblin Market" after respect while facts already recalled pilgrim charity. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Wait for this tip CI. Mid-chapter Market-errand option chain is the integrated close; remaining gaps are mostly class-chip polish / OI synonym / talk-only / art / WebView / human — **STOP** after green CI unless a broken integrated playpass appears. |
+| **Branch tip** | Bandit Camp voluntary captain fight: fighter steel is a legal ledger path before Stealth/Deception (alerted remap under L3; soft chips stay first until spent). Prior tip `5c4b0bc` altar Market-chip repair. Sanctuary unstaged. |
+| **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
+| **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
+| **Last verified green** | Tip `5c4b0bc` — CI #642 success (altar labeled-chip repair). This tip CI pending. |
+| **Local CPE evidence** | Pytest: L1 fighter at camp sees `bandit.attack_captain` without soft flags, starts `bandit_captain_alerted`, defeat still awards ledger evidence; soft chips still outrank steel until spent; fail-forward lead + rattled copy preserved. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Crypt relic chip should roll a class-proficient skill (History for default cleric). Then RC playtest script / WebView checklist. Art still 1/9 painted. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 

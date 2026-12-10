@@ -3189,10 +3189,18 @@ class GameEngine:
 
             events.extend(ensure_encounter_distance(character, monster_template_key(monster)))
             if target_key == "bandit_captain_alerted":
-                events.append(
-                    "The captain is already rattled from the failed infiltration — "
-                    "he fights without his full guard."
-                )
+                from .encounters import bandit_camp_captain_fail_forward
+
+                if bandit_camp_captain_fail_forward(character):
+                    events.append(
+                        "The captain is already rattled from the failed infiltration — "
+                        "he fights without his full guard."
+                    )
+                else:
+                    events.append(
+                        "You force the fight before soft approaches — "
+                        "the captain meets steel without his full guard."
+                    )
         elif monster is None:
             return (
                 TurnResult(action, ["No enemy is in front of you."], False),
