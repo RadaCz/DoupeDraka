@@ -29,6 +29,40 @@ def test_mara_regression_phase_not_on_e2e_smoke():
     assert "--project=e2e-smoke', DEDICATED_SPECS.openIntentMaraUi" not in harness
 
 
+def test_regression_shards_cover_full_coupling_suite():
+    harness = (FRONTEND / "e2e/e2e-harness-config.mjs").read_text(encoding="utf-8")
+    assert "REGRESSION_COMBAT_PHASES" in harness
+    assert "regression-coupling-smoke" in harness
+    proc = __import__("subprocess").run(
+        [
+            "node",
+            "--input-type=module",
+            "-e",
+            """
+import {
+  REGRESSION_PHASES,
+  SUITE_PHASES,
+} from './e2e/e2e-harness-config.mjs';
+const shards = [
+  ...SUITE_PHASES['regression-combat'],
+  ...SUITE_PHASES['regression-open-intent'],
+  ...SUITE_PHASES['regression-class-slices'],
+  ...SUITE_PHASES['regression-coupling-smoke'],
+];
+if (shards.length !== REGRESSION_PHASES.length) {
+  console.error('shard phases', shards.length, 'full', REGRESSION_PHASES.length);
+  process.exit(1);
+}
+""",
+        ],
+        cwd=FRONTEND,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
 def test_playwright_e2e_dedicated_project_wired():
     pw = (FRONTEND / "e2e/playwright.config.ts").read_text(encoding="utf-8")
     assert "name: 'e2e-dedicated'" in pw

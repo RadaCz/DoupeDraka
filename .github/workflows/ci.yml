@@ -75,19 +75,17 @@ jobs:
           docker run --rm doupe-api:ci python -c "from app.display_localization import catalog_for_tests; assert catalog_for_tests().get('locations')"
       - name: Alembic upgrade head (runtime image)
         env:
-          DATABASE_URL: postgresql+asyncpg://doupe:doupe@host.docker.internal:5432/doupedraka
+          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
         run: |
-          docker run --rm \
-            --add-host=host.docker.internal:host-gateway \
+          docker run --rm --network host \
             -e DATABASE_URL="$DATABASE_URL" \
             -e DB_BOOTSTRAP=none \
             doupe-api:ci alembic upgrade head
       - name: Alembic check (runtime image)
         env:
-          DATABASE_URL: postgresql+asyncpg://doupe:doupe@host.docker.internal:5432/doupedraka
+          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
         run: |
-          docker run --rm \
-            --add-host=host.docker.internal:host-gateway \
+          docker run --rm --network host \
             -e DATABASE_URL="$DATABASE_URL" \
             -e DB_BOOTSTRAP=none \
             doupe-api:ci alembic check
@@ -255,8 +253,14 @@ jobs:
             label: journey wizard
           - suite: journey-alt
             label: journey alternate
-          - suite: regression
-            label: regression coupling
+          - suite: regression-combat
+            label: regression combat
+          - suite: regression-open-intent
+            label: regression open intent
+          - suite: regression-class-slices
+            label: regression class slices
+          - suite: regression-coupling-smoke
+            label: regression coupling smoke
           - suite: responsive
             label: responsive layout
           - suite: visual

@@ -20,7 +20,10 @@ export const CI_E2E_MATRIX_SUITES = [
   'journey-cleric',
   'journey-wizard',
   'journey-alt',
-  'regression',
+  'regression-combat',
+  'regression-open-intent',
+  'regression-class-slices',
+  'regression-coupling-smoke',
   'responsive',
   'visual',
   'extended',
@@ -336,12 +339,15 @@ export const JOURNEY_PHASES = [
   ...JOURNEY_ALT_PHASES,
 ];
 
-/** UI↔engine coupling — excludes critical chapter-journey + journey shards above. */
-export const REGRESSION_PHASES = expandCombatSavesPhases([
+/** Combat saves shard — expanded from whole combat-saves project. */
+export const REGRESSION_COMBAT_PHASES = expandCombatSavesPhases([
   ['--project=combat-saves'],
+]);
+
+/** Open Intent + moral aftermath + travel corridors. */
+export const REGRESSION_OPEN_INTENT_PHASES = [
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
   dedicatedSpecPhase(DEDICATED_SPECS.openIntentMaraUi, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.combatExplorationContinuity, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.banditMercyNibContinuity),
   dedicatedSpecPhase(DEDICATED_SPECS.banditMoralAftermathUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.altarMoralAftermathUi, '--retries=0'),
@@ -349,6 +355,13 @@ export const REGRESSION_PHASES = expandCombatSavesPhases([
   dedicatedSpecPhase(DEDICATED_SPECS.corridorOpenIntent),
   dedicatedSpecPhase(DEDICATED_SPECS.marketOpenIntent),
   dedicatedSpecPhase(DEDICATED_SPECS.cryptOpenIntent),
+  dedicatedSpecPhase(DEDICATED_SPECS.phase3aBanditOpenIntent, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.vaultOpenIntent, '--retries=0'),
+  dedicatedSpecPhase(DEDICATED_SPECS.riverOpenIntent),
+];
+
+/** Class spell/shadow slices + shard craft regression. */
+export const REGRESSION_CLASS_SLICES_PHASES = [
   dedicatedSpecPhase(DEDICATED_SPECS.clericSacredFlameShadow, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueHideShadow, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueSneakAttackShadow, '--retries=0'),
@@ -360,7 +373,6 @@ export const REGRESSION_PHASES = expandCombatSavesPhases([
   dedicatedSpecPhase(DEDICATED_SPECS.whiteShardFusePack, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueFiveWhiteFuse, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.greenCraftedImbue, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.phase3aBanditOpenIntent, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericInflictWounds, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardSleep, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericBless, '--retries=0'),
@@ -372,18 +384,27 @@ export const REGRESSION_PHASES = expandCombatSavesPhases([
   dedicatedSpecPhase(DEDICATED_SPECS.clericCureWounds, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.wizardLight, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.clericSpareDying, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.vaultOpenIntent, '--retries=0'),
-  dedicatedSpecPhase(DEDICATED_SPECS.riverOpenIntent),
+];
+
+/** Coupling smoke: resume, inventory, playtest retries, functional screenshot specs. */
+export const REGRESSION_COUPLING_SMOKE_PHASES = [
+  dedicatedSpecPhase(DEDICATED_SPECS.combatExplorationContinuity, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.telegramWebviewResume, '--retries=0'),
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts', '--retries=0'],
   ['--project=e2e-smoke', 'e2e/playtest-4-action-retry.spec.ts'],
   ['--project=e2e-smoke', 'e2e/combat-flee-failed-turn.spec.ts'],
   ['--project=e2e-smoke', 'e2e/bandit-camp-skill.spec.ts'],
-  // Functional UI (screenshots removed; not CI visual keep set).
   ['--project=e2e-smoke', 'e2e/combat-paralyzed-screenshots.spec.ts'],
   dedicatedSpecPhase('e2e/adventure-chronicle-screenshots.spec.ts'),
   dedicatedSpecPhase('e2e/fantasy-combat-character-visual-slice.spec.ts'),
-]);
+];
+
+export const REGRESSION_PHASES = [
+  ...REGRESSION_COMBAT_PHASES,
+  ...REGRESSION_OPEN_INTENT_PHASES,
+  ...REGRESSION_CLASS_SLICES_PHASES,
+  ...REGRESSION_COUPLING_SMOKE_PHASES,
+];
 
 /** Job C — Responsive layout usability 320–430 (+ Continue resume visual proof). */
 export const RESPONSIVE_PHASES = [
@@ -476,6 +497,11 @@ export const SUITE_PHASES = {
   'journey-alt': JOURNEY_ALT_PHASES,
   // Local convenience — all journey shards in one sequential run.
   journeys: JOURNEY_PHASES,
+  'regression-combat': REGRESSION_COMBAT_PHASES,
+  'regression-open-intent': REGRESSION_OPEN_INTENT_PHASES,
+  'regression-class-slices': REGRESSION_CLASS_SLICES_PHASES,
+  'regression-coupling-smoke': REGRESSION_COUPLING_SMOKE_PHASES,
+  // Local convenience — full regression in one sequential run.
   regression: REGRESSION_PHASES,
   responsive: RESPONSIVE_PHASES,
   // `--visual` / `--suite=visual` = minimal Play + chips proofs (not whole-UI dump archive).
