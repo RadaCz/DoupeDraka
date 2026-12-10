@@ -937,6 +937,10 @@ const cs: Record<string, string> = {
     'Zlomené řetězy visí tam, kde jsi vězně vytrhl silou — trezor z toho hluku ještě zní.',
   "That noisy free left the Bell Warden's round-one reaction intact — press the pit carefully.":
     'To hlučné osvobození nechalo Strážci zvonů reakci v prvním kole — do jámy jdi opatrně.',
+  "When you mention wrenching the chained scribe free, he nods — mercy still, but he warns the vault heard that yank, so the Warden keeps its first-strike reaction.":
+    'Když zmíníš, že jsi písaře z řetězů vyrval silou, kývne — milosrdenství ano, ale varuje, že trezor ten tah slyšel, takže Strážce si nechá reakci na první úder.',
+  "You wrenched the scribe free — they fled, but the vault noise means the Bell Warden still has its reaction in round one.":
+    'Písaře jsi vyrval silou — uprchl, ale hluk trezoru znamená, že Strážce zvonů si v prvním kole reakci nechá.',
   'Use the tracks to open the panel': 'Použít stopy k otevření desky',
   'Take the hidden passage to the corridor': 'Vejít skrytým průchodem do chodby',
   'Search for more clues': 'Hledat další stopy',

@@ -165,9 +165,15 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
         )
 
     if flags.get(PRISONER_FREED_FLAG):
-        lines.append(
-            "The freed scribe's escape still unsettles the bells — the Bell Warden cannot use a reaction in round one."
-        )
+        if flags.get(PRISONER_FREED_NOISY_FLAG):
+            lines.append(
+                "You wrenched the scribe free — they fled, but the vault noise means the Bell Warden "
+                "still has its reaction in round one."
+            )
+        else:
+            lines.append(
+                "The freed scribe's escape still unsettles the bells — the Bell Warden cannot use a reaction in round one."
+            )
     elif flags.get(PRISONER_ABANDONED_FLAG):
         from .combat_effects import VAULT_GUILT_HAZARD_FLAG
 
@@ -214,7 +220,10 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
     elif _has_echo_shard(character) and not flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         open_opts.append("Echo shard on vault bells")
     if flags.get(PRISONER_FREED_FLAG):
-        ready.append("no Warden reaction in round 1")
+        if flags.get(PRISONER_FREED_NOISY_FLAG):
+            ready.append("scribe freed (noisy — Warden keeps round-1 reaction)")
+        else:
+            ready.append("no Warden reaction in round 1")
     elif flags.get(PRISONER_ABANDONED_FLAG):
         ready.append("vault hazards DC +2")
     parts: list[str] = ["Level 3+ boss fight."]

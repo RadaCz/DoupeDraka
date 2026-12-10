@@ -132,10 +132,16 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
             )
 
     if flags.get("mc_freed_prisoner"):
-        lines.append(
-            "When you mention freeing the chained scribe in the Vault, he smiles — "
-            "that mercy, he says, bought you a breath against the Warden's first strike."
-        )
+        if flags.get("mc_freed_prisoner_noisy"):
+            lines.append(
+                "When you mention wrenching the chained scribe free, he nods — mercy still, "
+                "but he warns the vault heard that yank, so the Warden keeps its first-strike reaction."
+            )
+        else:
+            lines.append(
+                "When you mention freeing the chained scribe in the Vault, he smiles — "
+                "that mercy, he says, bought you a breath against the Warden's first strike."
+            )
     elif flags.get("mc_abandoned_prisoner"):
         lines.append(
             "When you admit leaving the chained prisoner, his face hardens — "
@@ -208,10 +214,16 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
         )
     # Captive fate is independent of bandit goods rumor — do not elif across axes.
     if flags.get("mc_freed_prisoner") and not flags.get("chapter_one_complete"):
-        lines.append(
-            "She saw a freed vault scribe dash past her lantern with chalk still on their sleeves — "
-            "follow those marks back toward the Vault if you mean to press the Warden."
-        )
+        if flags.get("mc_freed_prisoner_noisy"):
+            lines.append(
+                "She saw a freed vault scribe dash past with chalk on their sleeves — and she heard the "
+                "yank that freed them ring the vault. Follow the marks, but expect the Warden still reacts."
+            )
+        else:
+            lines.append(
+                "She saw a freed vault scribe dash past her lantern with chalk still on their sleeves — "
+                "follow those marks back toward the Vault if you mean to press the Warden."
+            )
     elif flags.get("mc_abandoned_prisoner") and not flags.get("chapter_one_complete"):
         lines.append(
             "She hears answering chain scrapes from the Vault when the bells stir — "
@@ -321,10 +333,16 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
     # Prisoner fate and bandit mercy/refuse are independent Chapter One decisions.
     # Do not elif across those axes — stacking matches Caldus's chapter-path echoes.
     if flags.get("mc_freed_prisoner"):
-        lines.append(
-            "Market gossip says a freed vault scribe fled past the stalls — "
-            "Nib hates witnesses more than bells."
-        )
+        if flags.get("mc_freed_prisoner_noisy"):
+            lines.append(
+                "Market gossip says a vault scribe fled in a ringing crash of chains — "
+                "Nib hates noisy witnesses even more than quiet ones."
+            )
+        else:
+            lines.append(
+                "Market gossip says a freed vault scribe fled past the stalls — "
+                "Nib hates witnesses more than bells."
+            )
     elif flags.get("mc_abandoned_prisoner"):
         lines.append(
             "He shrugs at vault-chain rumors: abandoned prisoners are not his brass, "
@@ -398,9 +416,15 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
         )
 
     if flags.get("mc_freed_prisoner"):
-        lines.append(
-            "Word reached her that a chained scribe fled the Vault — if that mercy was yours, these tunnels thank you."
-        )
+        if flags.get("mc_freed_prisoner_noisy"):
+            lines.append(
+                "Word reached her that a scribe fled after a loud yank of vault chains — mercy, she says, "
+                "but the stone still remembers the noise."
+            )
+        else:
+            lines.append(
+                "Word reached her that a chained scribe fled the Vault — if that mercy was yours, these tunnels thank you."
+            )
     elif flags.get("mc_abandoned_prisoner"):
         lines.append(
             "She heard chains still hang in the Vault. The corridor remembers when prisoners are left behind."
@@ -636,6 +660,8 @@ def resolve_npc_talk(
                 follow_up.append(
                     "He still measures your path — the choices that shaped how you reached the Pit."
                 )
+                # Keep deed echoes (quiet vs noisy free, etc.) so later talks do not erase them.
+                follow_up.extend(path_echoes)
             lines = prefix + follow_up + heal_lines
             return TurnResult(action, lines, healed, costs_adventure_mana=False)
 
