@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `a9085f5` — CPE **17**/**18** **DONE** (registry `b5368e4`/`34aaac7`/`1373e21`; item **18** `b783113`/`78d294f`/`d4e9465` + docs `a9085f5`). Ekonomika kroky **1–5** **DONE**; master **16** / fronta **#5** **DONE**. CI na tip **`a9085f5` in progress** — run **#779** ([48653123627](https://github.com/RadaCz/DoupeDraka/actions/runs/48653123627); not verified yet). **Last verified green:** `1373e21` — CI **#777** success ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Harness tip `d4e9465`: CI **#778** **`cancelled`** ([48653022396](https://github.com/RadaCz/DoupeDraka/actions/runs/48653022396)) — **not** ci-as-truth green. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `057e31c` — docs-rules **AGENTS § Safety metric (pause vs proceed)** **2025-12-10**; prior coding/docs lineage `2467ed6`. CPE **17**/**18** **DONE**; master **19** **queued** (not started). CI on tip **not verified yet** after push. **Last verified green:** `1373e21` — CI **#777** success ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
@@ -370,7 +370,7 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 
 ### Session handoff (2025-12-10, AGENTS safety metric)
 
-**Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Safety metric (pause vs proceed)** added as **first rule block** (before Startup): **PAUSE** only (a) delete/rewrite player-facing content, (b) autonomy-rule edits, (c) local test failure; **PROCEED** otherwise including pending CI and next queue item. Tip of landing commit: see **Branch tip** snapshot row. **CPE 19** not started.  
+**Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Safety metric (pause vs proceed)** (owner exact wording **2025-12-10**) first section; **HALT gates** vs owner pause reconciled in Startup + Operating contract. Tip SHA: `057e31c`. **CPE 19** not started.  
 **Next actions:** Pick master **19** when run starts — engine Continue/Map/Quests authority (`dod-stamp`).
 
 ### Session handoff (2025-12-10, fronta **#1** SRD P1 kotvy)

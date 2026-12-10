@@ -4,25 +4,29 @@ Canonical rules for any coding agent (local or Cursor Cloud).
 
 ## Safety metric (pause vs proceed)
 
-**Single list of when a worker may idle for owner verification.** No other pause conditions are allowed beyond (a)–(c) below.
+Permanent **owner pause list** — reconciled with **AUTONOMIE** and agent **HALT** gates below. When a gate script exits non-zero, fix or take the allowed repair path; that is a **tool block**, not permission to idle for owner approval unless **(a)–(c)** also applies.
 
-### PAUSE only when
+**PAUSE only when:**
 
-1. **(a)** A commit would **delete or rewrite existing player-facing content** (scenes, copy, quests, UI plates tied to shipped player experience) — stop and get owner confirmation before landing the destructive rewrite.
-2. **(b)** A change **touches the autonomy rule itself** (e.g. `.cursor/rules/autonomy.mdc`, `.cursor/rules/subagent-model.mdc` § **AUTONOMIE**, AGENTS § **AUTONOMIE**, or equivalent queue-auto-advance contract).
-3. **(c)** **Local tests fail** on the change you are about to commit or push — fix or revert before proceeding; do not push known-red local proof.
+(a) a commit would **delete or rewrite existing player-facing content**  
+(b) a change **touches the autonomy rule itself** (`.cursor/rules/autonomy.mdc`, `subagent-model.mdc` AUTONOMIE, AGENTS § AUTONOMIE, etc.)  
+(c) **local tests fail**
 
-### PROCEED in all other cases
+**PROCEED in all other cases** — including **pending CI**, **unverified builds**, and **new queue items**.
 
-Including **pending CI**, **unverified builds**, and **starting the next STATE queue item** — without waiting for the owner and without waiting for prior Actions to turn green.
+**No other pause conditions allowed.**
 
-### Agent gates (not owner pauses)
+### HALT gates (not owner pauses)
 
-`python tools/agent_gates.py` **HALT** (stability-gate, clean-commit, cost-push, reflection-require, etc.) is a **mechanical stop**: fix the gate failure or take the allowed repair path. That is **not** an invitation to idle for owner approval unless the failing work also matches **(a)–(c)** above.
+`python tools/agent_gates.py` **HALT** (`stability-gate`, `clean-commit`, `cost-push`, `reflection-require`, hooks, …) blocks the gated action until exit **0** — **PROCEED** by fixing locally or via allowed `ci-fix-only` / harness / STATE repair, not by waiting on the owner. **Stability gate** on a red origin tip **HALT**s unrelated new product/engine edits; it does **not** add pause conditions beyond this section. Queue progression and repair slices still **PROCEED** without owner ping per **AUTONOMIE**.
 
-## Startup — step 0
+## Startup — reading order
 
-Before any work on this repo — code, docs, tasks, or anything else — read [`design/GDD.md`](design/GDD.md) **in full**. Not optional. Not a suggestion. This is step zero, before every other instruction in this file. Skipping it is a process failure and should be caught in review.
+### Step 1 — GDD (mandatory)
+
+Before any work on this repo — code, docs, tasks, or anything else — read [`design/GDD.md`](design/GDD.md) **in full**. Not optional. Not a suggestion. First reading obligation after § **Safety metric** above. Skipping it is a process failure and should be caught in review.
+
+### Step 2 — operational docs
 
 **Then:** `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
 **Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
@@ -41,9 +45,9 @@ Every coding worker (local, Cursor Cloud, `nightly-game-dev`, other subagents) m
 - After **commit + push** of the current item, **begin** the next queued slice; queue progression does **not** wait for Actions to finish or turn green on the previous SHA (prior runs may continue in the background).
 - On CI **failure** on your tip: diagnose and **fix forward** per regression response (**max two** fix-forward commits per failure class) **without asking**; that repair slice is queue work and does not require waiting for green before you **start** it.
 - Before **product/engine file edits** while origin tip CI is **red**: stability gate (Operating contract #15) still **HALT**s unrelated new product work — only `ci-fix-only` / harness / STATE repair paths until exact-SHA green (or documented owner override). Auto-advance applies to **execution** (next item, diagnosis, allowed repair commits), not bypassing stability gate for new feature edits on a red tip.
-- **Ask only** before destructive ops (delete data, force push, hard reset, mass file delete, weakening tests, production secrets) or when the **queue is empty** with no standing owner directive and no clear next slice in STATE.
+- **Owner pause** is only § **Safety metric (pause vs proceed)** — no extra “ask first” for queue items, CI state, or empty queue. Destructive ops (force push, hard reset, production secrets, …) **PROCEED** under tool/policy constraints unless they match pause **(a)**–**(c)** (e.g. mass delete of player-facing content → **(a)**; editing autonomy sources → **(b)**).
 
-This complements Operating contract § **AUTONOMIE** and skill #6; it does **not** waive stability gate, clean-commit, cost-push, verification-before-claim, or ci-as-truth (owner green override still applies to **claims** when documented).
+This complements Operating contract § **AUTONOMIE** and skill #6; it does **not** waive HALT gates (stability, clean-commit, cost-push, reflection-require), verification-before-claim, or ci-as-truth (owner green override still applies to **claims** when documented).
 
 ## Subagent models
 
@@ -147,7 +151,7 @@ Run path-specific gates from [`post-action-verification.md`](docs/agent-skills/p
 
 ### 6. Autonomous backlog (between tasks)
 
-Living queue: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). When idle or after a slice, take the **next actionable queue item** without waiting for assignment. Pause only for product decisions, standing locks, or explicit owner override ([`autonomous-backlog.md`](docs/agent-skills/autonomous-backlog.md)).
+Living queue: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). When idle or after a slice, take the **next actionable queue item** without waiting for assignment. **PROCEED** per § **Safety metric**; standing locks and owner override on **claims** do not add pause conditions ([`autonomous-backlog.md`](docs/agent-skills/autonomous-backlog.md)).
 
 ### AUTONOMIE (mandatory — parent + workers)
 
@@ -160,7 +164,7 @@ Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extend
 - If **your** push made tip red: regression response (**max two** fix-forward per failure class) without asking; then continue the queue. Do **not** idle waiting for green before **starting** the repair slice or the next queued item when gate allows the edit class.
 - Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** until STATE is updated).
 - Parent coordinators invoking **Task** must pass the § **Task worker prompts** block in `subagent-model.mdc` to `nightly-game-dev` prompts.
-- **Ask** only before destructive ops: delete data, force push, hard reset, mass file delete, weakening tests, production secrets; or when the **queue is empty** with no standing owner directive.
+- **Owner pause** only § **Safety metric (pause vs proceed)** — see Startup reconciliation above.
 
 ### 7. Context preservation (session handoff)
 
@@ -196,7 +200,7 @@ When a change adds CI failures: diagnose, choose **revert vs fix forward** with 
 
 ### 15. Stability gate (before new work)
 
-Do not start new feature or structural work while CI is red on tip or a prior slice is unresolved ([`stability-gate.md`](docs/agent-skills/stability-gate.md)). Restore exact-SHA green first, or get explicit caller approval to proceed on red (documented).
+Do not start new feature or structural work while CI is red on tip or a prior slice is unresolved ([`stability-gate.md`](docs/agent-skills/stability-gate.md)). Restore exact-SHA green first, or get explicit caller approval to proceed on red (documented). This is a **HALT** on disallowed **edit class**, not an § **Safety metric** owner pause — **PROCEED** with allowed repair / queue rows without idle.
 
 ## Git a CI (nightly / cloud)
 
