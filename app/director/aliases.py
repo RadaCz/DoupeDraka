@@ -364,8 +364,11 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "market.confront_ledger",
         (
             re.compile(r"confront nib with the bandit ledger", re.I),
+            re.compile(r"press nib with the (?:bandit |shrine goods )?ledger", re.I),
             re.compile(
-                r"(?:show|předlož|predloz|ukaz|konfrontuj).{0,32}nib.{0,48}(?:ledger|bandit|shrine goods)",
+                r"(?:show|press|force|předlož|predloz|ukaz|konfrontuj|"
+                r"donut|donutím|donutim|přinut|prinut|přinutím|prinutim)."
+                r"{0,40}nib.{0,48}(?:ledger|doklad|bandit|shrine goods)",
                 re.I,
             ),
             re.compile(

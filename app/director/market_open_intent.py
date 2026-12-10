@@ -46,9 +46,11 @@ _INSPECT_STALL_RE = re.compile(
 )
 
 _CONFRONT_LEDGER_RE = re.compile(
-    r"(?:confront|show|present|wave|předlož|predloz|ukaz|konfront).{0,40}"
-    r"(?:ledger|doklad|evidence|důkaz|dukaz)|"
+    r"(?:confront|show|present|wave|press|force|"
+    r"předlož|predloz|ukaz|konfront|donut|donutím|donutim|přinut|prinut|prinutím|přinutím)."
+    r"{0,40}(?:ledger|doklad|evidence|důkaz|dukaz)|"
     r"(?:ledger|doklad).{0,32}(?:nib|him|ho)|"
+    r"(?:nib|him|ho).{0,32}(?:ledger|doklad|evidence)|"
     r"(?:bandit).{0,24}(?:ledger|doklad)",
     re.I,
 )
