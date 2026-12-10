@@ -58,6 +58,21 @@ player text → StructuredActionProposal → ScenePackage validation
 
 Canonical modules: `app/director/*`, `app/engine/service.py`, specialized handlers (`cellar_passage`, `npc_interactions`, `quests`, `skill_challenges`, …). Do **not** invent a parallel `OpenActionEngine`.
 
+## Competitive research principles (standing rules)
+
+Mandatory for every worker — not a footnote, not optional competitive note-taking. Complements **Neměnné architektonické zásady** (engine authority) and **Pravidla práce** (vertical slices).
+
+### (1) Engine vs content separation
+
+- **Engine = kosti; content = maso** — mechanics, resolvers, persistence, and authoritative state live in `app/engine/*`, director/validators, and data modules; narration, plates, copy, and presentation live in content/UI layers.
+- **Strict layering:** no worker may **mix the data/engine layer with the UI layer in one commit**. Engine-backend + product-ui stay split per [`docs/agent-skills/clean-commits.md`](docs/agent-skills/clean-commits.md) (Operating contract § **3**); this rule makes that separation an explicit **standing product/architecture** constraint, not only a harness hygiene habit.
+- Content slices consume engine APIs and existing resolvers; they do not reimplement mechanics inline in React or duplicate quest/map state beside the engine.
+
+### (2) Player-feel test — Chapter One
+
+- Every meaningful choice in Chapter One must be reviewed against: **„Co hráč cítí, když to vybere?“** — not only whether pytest or Playwright pass.
+- Green CI proves wiring; it does **not** replace the player-feel bar (interesting decision vs checkbox). When tests pass but the fork feels flat, the slice is not done — tighten consequences, copy, or mechanical feedback through existing resolvers before the next queue item.
+
 ## Pravidla práce
 
 - Před úpravou nejprve zjisti skutečný stav implementace (kód + testy + `docs/REPO_STATUS_CURRENT.md` + `docs/NIGHTLY_DEVELOPMENT_STATE.md`).
@@ -223,6 +238,6 @@ PR reviewers: use `.github/PULL_REQUEST_TEMPLATE.md` blast-radius + rate-limit c
 - Oslabovat test assertions jen kvůli zelenému CI
 - Spouštět GEN-1 / nový action engine / billing settlement 37.4 bez výslovného schválení
 - Shipovat nové HTTP route bez rate-limit inventory + contract test ve stejném commitu (viz výše)
-- Commit nebo push bez pre-action reflection bloku; míchat commit classy (zejm. UI + harness/CI); čekat na ownera pro další položku fronty, když STATE queue má akční krok
+- Commit nebo push bez pre-action reflection bloku; míchat commit classy (zejm. UI + harness/CI); **mixovat datovou/engine vrstvu s UI vrstvou v jednom commitu** (viz § **Competitive research principles**); čekat na ownera pro další položku fronty, když STATE queue má akční krok
 - Tvrdit „green“ / „fixed“ bez CI run # na přesném SHA; tvrdit výsledek bez verification-before-claim; žádat ownera o CI log místo auto-diagnose; pushovat bez post-action verification gateů pro dotčené cesty
 - Novou feature / strukturální práci při červeném CI na tipu bez stability gate schválení; měnit derived config bez dual-end validation; „hotovo“ bez definition-of-done; nechat regresi bez revert/fix-forward rozhodnutí

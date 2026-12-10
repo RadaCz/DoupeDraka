@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `d4e9465` — master **18 DONE** (`b783113`/`78d294f`/`d4e9465`); verified green **`1373e21`** CI **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). CI na tip **`d4e9465` in progress** ([#48653022396](https://github.com/RadaCz/DoupeDraka/actions/runs/48653022396); not verified yet). Prior machine green `e110951` / **#750**. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `a9085f5` — CPE **17**/**18** **DONE** (registry `b5368e4`/`34aaac7`/`1373e21`; item **18** `b783113`/`78d294f`/`d4e9465` + docs `a9085f5`). Ekonomika kroky **1–5** **DONE**; master **16** / fronta **#5** **DONE**. CI na tip **`a9085f5` in progress** — run **#779** ([48653123627](https://github.com/RadaCz/DoupeDraka/actions/runs/48653123627); not verified yet). **Last verified green:** `1373e21` — CI **#777** success ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). Harness tip `d4e9465`: CI **#778** **`cancelled`** ([48653022396](https://github.com/RadaCz/DoupeDraka/actions/runs/48653022396)) — **not** ci-as-truth green. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `e110951` — CI **#750** success (all **20** jobs). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735). Coding tip **`86cef19`**; CI na tip **not verified** (owner override; `gh` auth nedostupné lokálně). Prior green: `f55ab09` / **#748**. |
+| **Last verified green** | `1373e21` — CI **#777** success (GitHub API `conclusion=success`, `head_sha=1373e216…`). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272). Prior machine green: `e110951` / **#750** ([48625903735](https://github.com/RadaCz/DoupeDraka/actions/runs/48625903735)). |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead:** **#6** master **19** (engine authority Continue/Map/Quests) or § **#1** SRD krok 1. **#3**/**#5** **DONE**; master **17–18** **DONE**; **#4** **QUEUED**. |
+| **Next product work** | **Lead (queued):** master **19** — engine authority Continue/Map/Quests (CPE **A** / § **Produktová fronta** **#6**). Ekonomika **1–5** **DONE**; master **16** **DONE**; CPE **17–18** **DONE**. § **#1** SRD krok 1 **ACTIVE** (parallel inventory — **not** next CPE slice). **#3**/**#5** **DONE**; **#4** billing PG **QUEUED**. **Do not start 19** until owner/agent run picks it — this docs slice only. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -142,7 +142,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | **3** | **DONE** | **Bandit slice** — moral hook (zraněný bandita ≠ NPC) → **viditelné důsledky** u Mara/Caldus/Nib přes `campaign_facts` ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)); § **Nápady** item **1**. | **Met:** refuse/help/owed mění nabídky a recall u pojmenovaných NPC; `test_world_continuity_bandit_mercy_nib` + ae1/campaign_facts; e2e playpass **3/3** local (`03af342`). CI tip pending. |
 | **4** | QUEUED | **12 billing Postgres** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (dokončit mezeru za master **12 PARTIAL** na #745). | `backend-postgres` workflow trvale obsahuje green billing 37.4 důkaz; owner uzavře **12** z PARTIAL → DONE nebo nechá PARTIAL jen historicky. |
 | **5** | **DONE** | **16 quality gate** — § **Test & quality layers reference** podepsán; primární strojový spine + registry [`quality-gate-16-spine.json`](quality-gate-16-spine.json); **odblokováno #6** / master **17+** (stále vyžaduje `dod-stamp` per item). | Explicitní sign-off níže; `chapter-one-spine-ui.spec.ts` na CI `e2e (journey spine)`; mechanical `queue-dod-require` aktivní. |
-| **6** | QUEUED | **Pokračování CPE** — složit dřívější master **17–30** do podfronty **A / B / C** (north star **30** zachován). | Všechny řádky **A–C** DONE dle tabulek níže; item **30** = friends vertical slice accepted. |
+| **6** | **ACTIVE** | **Pokračování CPE** — master **17–18** **DONE**; **next slice master 19** (Continue/Map/Quests authority). Skupiny **A / B / C**; north star **30** zachován. | Všechny řádky **A–C** DONE dle tabulek níže; item **30** = friends vertical slice accepted. |
 
 ### Acceptance vrstvy (Chapter One)
 
@@ -171,7 +171,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **B — Scene & depth** | **23–26** | Scene-first Play UI (320–430); location plates minimum; EN critical paths; `service.py` modular split (owner scope). |
 | **C — Release path** | **27–30** | Unguided human playtest (parallel po **21**); playtest → triage **21–23**; invite gate evidence; **friends vertical slice accepted** (owner). |
 
-`queue-dod-contracts.json` a tabulka **Definition of Done — items 17–30** níže zůstávají **mapováním # → A/B/C**; agent bere pořadí z této fronty (**#1** lead), ne z čísel **17** jako dalšího kroku před **#5**.
+`queue-dod-contracts.json` a tabulka **Definition of Done — items 17–30** níže zůstávají **mapováním # → A/B/C**. Po master **16** / CPE **17–18** **DONE** je **produktový lead** master **19** (§ fronta **#6** **ACTIVE**). § **#1** SRD zůstává **ACTIVE** pro inventář/mapování — ne předbíhá **19** jako další CPE řez.
 
 ## Kapitola 1 — Ekonomika (vertikální řez)
 
@@ -359,8 +359,15 @@ Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 er
 
 **CI (`1373e21`):** run **#777** / `1373e216d5b817cc306e4bcb67c116ada6b88bac` — `status=completed`, `conclusion=success` ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)).  
 **Item 18:** `friend-player-assertion-intent-audit.json` + gate; tightened `test_lite_and_normal_same_structured_recall` + spine reload journal assertion.  
-**Local:** `pytest tests/test_friend_player_assertion_intent_audit.py tests/test_campaign_facts.py::test_lite_and_normal_same_structured_recall -q` — exit **0** (full matrix pending push CI).  
-**Next:** item **19**.
+**Harness (`d4e9465`):** run **#778** — `conclusion=cancelled` ([48653022396](https://github.com/RadaCz/DoupeDraka/actions/runs/48653022396)) — **not** ci-as-truth green on that SHA.  
+**Docs tip (`a9085f5`):** CI **#779** in progress ([48653123627](https://github.com/RadaCz/DoupeDraka/actions/runs/48653123627)).  
+**Next (queued):** item **19** only — not started in this slice.
+
+### Session handoff (2025-12-10, AGENTS competitive principles + STATE queue sync)
+
+**Rozhodnutí:** [`AGENTS.md`](../AGENTS.md) § **Competitive research principles** — engine/content separation + Chapter One player-feel test; data/UI commit split cross-ref **clean-commits**. STATE snapshot: ekonomika **1–5**, gate **16**, CPE **17–18** **DONE**; **lead** master **19**; ci-as-truth **#777** on `1373e21`; `d4e9465` **#778 cancelled** (no green claim).  
+**Open threads:** CI na nový docs tip po push; **#4** billing PG; § **#1** SRD parallel.  
+**Next actions:** Pick master **19** when run starts — engine Continue/Map/Quests authority (`dod-stamp`).
 
 ### Session handoff (2025-12-10, fronta **#1** SRD P1 kotvy)
 
