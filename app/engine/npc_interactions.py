@@ -1122,7 +1122,11 @@ def resolve_npc_talk(
                 f"are {price} gp ({WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp softer while that route holds)."
             )
         green_hand_note = ""
-        if flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
+        if flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
+            green_hand_note = (
+                " He still flinches at the green hand brand you set against his counter."
+            )
+        elif flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
             green_hand_note = (
                 " His eyes flick to the green hand brand you carry — the fence mark for shrine brass — "
                 "and he swallows hard."

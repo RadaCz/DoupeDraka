@@ -1094,8 +1094,8 @@ def grant_green_hand_lore(character: CharacterState) -> None:
 def green_hand_lore_known_lines() -> list[str]:
     return [
         "You already know the green hand: a Goblin Market fence brand for stolen shrine brass. "
-        "It points toward Nib's stalls — and the Bandit Camp that supplies them. "
-        "Use it before you confront their captain if you still can.",
+        "Take the brand to Nib's stalls — confront him before the mark cools — "
+        "and use it before you confront the bandit captain if you still can.",
     ]
 
 
@@ -1315,6 +1315,7 @@ def try_river_chain_secure(
 FLAG_BOUNTY_PRESSED = "bandit_bounty_pressed_on_nib"
 FLAG_BRASS_MOON_PRESSED = "corridor_brass_moon_pressed_on_nib"
 FLAG_CORRIDOR_BRASS_CLUE = "disc_clue_sunken_corridor"
+FLAG_GREEN_HAND_PRESSED = "green_hand_pressed_on_nib"
 
 
 def try_press_brass_moon_token(character: CharacterState, action: str) -> TurnResult | None:
@@ -1405,6 +1406,100 @@ def try_press_brass_moon_token(character: CharacterState, action: str) -> TurnRe
         lines.append(
             "Without Caldus's sanction he still won't name the bell thief — but the fence admission sticks."
         )
+    return TurnResult(action, lines, True, costs_adventure_mana=False)
+
+
+def try_press_green_hand_brand(character: CharacterState, action: str) -> TurnResult | None:
+    """Confront Nib with the shrine green-hand fence brand — living OPTIONS after Caldus/study."""
+    folded = _fold_action(action)
+    if not any(
+        token in folded
+        for token in (
+            "green hand",
+            "green-hand",
+            "zelenou ruk",
+            "zelena ruk",
+            "zelená ruk",
+            "brand",
+            "fence brand",
+            "znack",
+            "značk",
+        )
+    ):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "confront",
+            "press",
+            "show",
+            "ask nib",
+            "ask him",
+            "confront nib",
+            "press nib",
+            "ukáž",
+            "ukaz",
+            "konfront",
+            "zeptej",
+            "zmíň",
+            "zmin",
+        )
+    ) and "green hand brand" not in folded and "fence brand" not in folded:
+        if "nib" not in folded:
+            return None
+
+    if character.location != "The Goblin Market":
+        if "nib" in folded or "green hand" in folded or "brand" in folded:
+            return TurnResult(
+                action,
+                ["Nib and his stall are at the Goblin Market — take the green hand brand there."],
+                False,
+                costs_adventure_mana=False,
+            )
+        return None
+
+    flags = character.quest_flags
+    if not flags.get(FLAG_GREEN_HAND_LORE):
+        return TurnResult(
+            action,
+            [
+                "Nib shrugs at empty accusations — you have not learned the green hand fence brand yet."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_GREEN_HAND_PRESSED):
+        return TurnResult(
+            action,
+            [
+                "Nib already admitted the green hand brands crates bound for his stalls. "
+                "The rumor still cools his greeting."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_GREEN_HAND_PRESSED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_GREEN_HAND_PRESSED)
+    if not flags.get("bell_market_rumor"):
+        flags["bell_market_rumor"] = True
+
+    lines = [
+        "You set the green hand brand against Nib's counter. He goes pale.",
+        "Nib admits the mark brands crates of stolen shrine brass bound for Goblin Market hands.",
+    ]
+    if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get("bell_found"):
+        lines.append(
+            "He still won't hand over the shrine bell, but the rumor is hot — ask him about the shrine bell next."
+        )
+    elif not flags.get("bell_quest_accepted"):
+        lines.append(
+            "Without Caldus's sanction he still won't name the bell thief — but the fence admission sticks."
+        )
+    else:
+        lines.append("The fence admission sticks even with the bell affair closed.")
     return TurnResult(action, lines, True, costs_adventure_mana=False)
 
 

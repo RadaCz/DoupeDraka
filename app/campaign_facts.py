@@ -227,6 +227,21 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_pressed_on_nib",
+        CampaignFact(
+            fact_id="bargain:nib:green_hand_brand_pressed",
+            kind="bargain",
+            subject_id="nib",
+            predicate="confronted_with_green_hand_fence_brand",
+            object_value="shrine_brass_fence_admission",
+            scene_locations=(
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+                "The Bandit Camp",
+            ),
+        ),
+    ),
+    (
         "green_hand_smudged",
         CampaignFact(
             fact_id="evidence:hero:green_hand_smudged",

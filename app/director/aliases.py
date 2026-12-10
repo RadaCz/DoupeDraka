@@ -43,6 +43,29 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "shrine.follow_green_hand_to_market",
+        (
+            re.compile(r"Follow the green hand brand to Nib", re.I),
+            re.compile(
+                r"(?:follow|take|bring|jdi|odnes|sleduj).{0,40}"
+                r"(?:green hand|zelenou ruk|zelena ruk|fence brand).{0,40}"
+                r"(?:nib|market|trh)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "market.press_green_hand_brand",
+        (
+            re.compile(r"confront Nib with the green hand brand", re.I),
+            re.compile(
+                r"(?:confront|press|ukáž|ukaz|konfront).{0,40}(?:Nib|him).{0,40}"
+                r"(?:green hand|zelenou ruk|zelena ruk|fence brand|brand)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "market.take_rumor_to_caldus",
         (
             re.compile(r"Take the brass rumor to Caldus for sanction", re.I),

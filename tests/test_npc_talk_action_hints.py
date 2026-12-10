@@ -47,6 +47,21 @@ def test_nib_hint_follows_bounty_confront():
     assert _npc_hint(pkg, "nib") == "confront Nib with the camp bounty"
 
 
+def test_nib_hint_follows_green_hand_confront():
+    game = GameEngine()
+    hero = game.create_character(1, "Hint", "human", "fighter")
+    hero.location = "The Goblin Market"
+    hero.quest_flags["vault_unlocked"] = True
+    hero.quest_flags["green_hand_lore"] = True
+
+    pkg = build_scene_package(hero)
+    assert pkg is not None
+    assert _npc_hint(pkg, "nib") == "confront Nib with the green hand brand"
+    assert "market.press_green_hand_brand" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+
+
 def test_mara_hint_follows_brass_token():
     game = GameEngine()
     hero = game.create_character(1, "Hint", "human", "fighter")

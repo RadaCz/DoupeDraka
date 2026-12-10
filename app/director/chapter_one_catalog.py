@@ -508,6 +508,32 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         ),
                     )
                 )
+        if (
+            flags.get("green_hand_lore")
+            and not flags.get("green_hand_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="shrine.follow_green_hand_to_market",
+                    label="Follow the green hand brand to Nib",
+                    category="travel",
+                    suggested_action_text="travel to The Goblin Market",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["green_hand_lore"],
+                        "quest_flags_absent": [
+                            "green_hand_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The green hand fence brand points at Nib's stalls — confront him there."
+                    ),
+                )
+            )
         # Altar aftermath still unspent — labeled Market travel replaces generic exit.
         if (
             flags.get("mc_respected_altar")
@@ -1234,6 +1260,35 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     outcomes_summary=(
                         "Use the corridor broken-moon brass token — Nib admits the shrine-goods fence route."
+                    ),
+                )
+            )
+        if (
+            flags.get("green_hand_lore")
+            and not flags.get("green_hand_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.press_green_hand_brand",
+                    label="Confront Nib with the green hand brand",
+                    category="talk",
+                    suggested_action_text="confront Nib with the green hand brand",
+                    preconditions={
+                        "quest_flags_required": ["green_hand_lore"],
+                        "quest_flags_absent": [
+                            "green_hand_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "discoveries.try_press_green_hand_brand",
+                    },
+                    outcomes_summary=(
+                        "Use the shrine green hand fence brand — Nib admits the stolen-brass crate route."
                     ),
                 )
             )
@@ -3159,9 +3214,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
             )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
-            facts.append(
-                "You know the green hand brand: Goblin Market fence mark for stolen shrine brass."
-            )
+            if flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
+                facts.append(
+                    "You know the green hand brand — and Nib already admitted it brands crates bound for his stalls."
+                )
+            elif not flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
+                facts.append(
+                    "You know the green hand brand: Goblin Market fence mark for stolen shrine brass — "
+                    "take it to Nib before the mark cools."
+                )
+            else:
+                facts.append(
+                    "You know the green hand brand: Goblin Market fence mark for stolen shrine brass."
+                )
         elif flags.get(clue_flag(slug)):
             if flags.get("green_hand_smudged"):
                 facts.append(
@@ -3248,6 +3313,21 @@ def build_description_facts(character: CharacterState) -> list[str]:
             facts.append(
                 "A broken-moon brass token from the corridor silt still points at Nib — "
                 "confront him with it before the stamp cools."
+            )
+        if (
+            flags.get("green_hand_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Nib already admitted the green hand brands crates of stolen shrine brass bound for his stalls."
+            )
+        elif (
+            flags.get("green_hand_lore")
+            and not flags.get("green_hand_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "The green hand fence brand still points at Nib — confront him with it before the mark cools."
             )
         if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
             facts.append(
@@ -4070,6 +4150,12 @@ def _nib_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("chapter_one_complete")
     ):
         return "confront Nib with the broken-moon brass token"
+    if (
+        flags.get("green_hand_lore")
+        and not flags.get("green_hand_pressed_on_nib")
+        and not flags.get("chapter_one_complete")
+    ):
+        return "confront Nib with the green hand brand"
     if flags.get("bell_market_rumor") and not flags.get("bell_quest_accepted"):
         return "talk to Nib"
     return "talk to Nib"

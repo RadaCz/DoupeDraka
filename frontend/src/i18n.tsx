@@ -1033,6 +1033,8 @@ const cs: Record<string, string> = {
   'Read the bounty notice': 'Přečíst odměnu',
   'Follow the bounty lead to the Goblin Market': 'Sledovat stopu odměny na Gobliní trh',
   'Confront Nib with the camp bounty': 'Konfrontovat Niba táborovou odměnou',
+  'Confront Nib with the green hand brand': 'Konfrontovat Niba značkou zelené ruky',
+  'Follow the green hand brand to Nib': 'Sledovat značku zelené ruky k Nibovi',
   'Take the brass rumor to Caldus for sanction':
     'Vznést mosazné klepy k Caldusovi o požehnání',
   'Ask Caldus to sanction the market brass rumor':
