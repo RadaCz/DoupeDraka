@@ -34,7 +34,11 @@ from app.engine.waterway_arc import (
 from app.engine.locations import LOCATIONS, travel_allowed, visible_connections
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
-from app.engine.quests import CHAPTER_ONE_STEPS, opening_bell_objective
+from app.engine.quests import (
+    completed_chapter_one_step_ids,
+    main_quest_step_id,
+    opening_bell_objective,
+)
 
 from .chapter_one_scenes import (
     CRYPT,
@@ -4437,33 +4441,11 @@ def build_npcs_present(character: CharacterState) -> list[dict[str, Any]]:
     return npcs
 
 
-def _step_open(step_id: str, flags: dict[str, bool]) -> bool:
-    # Chapter coda: Warden defeat is not the last visible objective — report to Caldus.
-    if step_id == "caldus_warden_victory_reported":
-        return bool(
-            flags.get("chapter_one_complete")
-            and not flags.get("caldus_warden_victory_reported")
-        )
-    if flags.get("chapter_one_complete"):
-        return False
-    if step_id == "bell_acquired":
-        return not (flags.get("bell_acquired") or flags.get("bell_found"))
-    if step_id == "vault_hint_given":
-        return not (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
-    if step_id == "vault_first_descent":
-        return not flags.get("vault_first_descent_story_awarded")
-    return not flags.get(step_id)
-
-
 def build_quest_context(character: CharacterState) -> dict[str, Any]:
     flags = character.quest_flags
-    next_id = None
-    for step in CHAPTER_ONE_STEPS:
-        if _step_open(step.id, flags):
-            next_id = step.id
-            break
     context: dict[str, Any] = {
-        "main_quest_step_id": next_id,
+        "main_quest_step_id": main_quest_step_id(flags),
+        "completed_step_ids": completed_chapter_one_step_ids(flags),
         "active_side_quests": ["crypt_relic"] if not flags.get("crypt_relic_claimed") else [],
         "completed_flags": [
             k

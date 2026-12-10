@@ -174,6 +174,55 @@ def quest_catalog() -> dict:
     }
 
 
+def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
+    """Whether a chapter-one step is done — canonical for API, director, and UI contract tests."""
+    if step_id == "caldus_warden_victory_reported":
+        return bool(flags.get("caldus_warden_victory_reported"))
+    if flags.get("chapter_one_complete"):
+        return True
+    if step_id == "bell_acquired":
+        return bool(flags.get("bell_acquired") or flags.get("bell_found"))
+    if step_id == "vault_hint_given":
+        return bool(
+            flags.get("vault_hint_given")
+            or flags.get("vault_unlocked")
+            or flags.get("chapter_one_complete")
+        )
+    if step_id == "vault_first_descent":
+        return bool(
+            flags.get("vault_first_descent_story_awarded") or flags.get("chapter_one_complete")
+        )
+    return bool(flags.get(step_id))
+
+
+def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
+    """Whether this step is the engine's next unresolved chapter-one objective."""
+    if step_id == "caldus_warden_victory_reported":
+        return bool(
+            flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported")
+        )
+    if flags.get("chapter_one_complete"):
+        return False
+    if step_id == "bell_acquired":
+        return not (flags.get("bell_acquired") or flags.get("bell_found"))
+    if step_id == "vault_hint_given":
+        return not (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+    if step_id == "vault_first_descent":
+        return not flags.get("vault_first_descent_story_awarded")
+    return not flags.get(step_id)
+
+
+def main_quest_step_id(flags: dict[str, bool]) -> str | None:
+    for step in CHAPTER_ONE_STEPS:
+        if quest_step_is_open(step.id, flags):
+            return step.id
+    return None
+
+
+def completed_chapter_one_step_ids(flags: dict[str, bool]) -> list[str]:
+    return [step.id for step in CHAPTER_ONE_STEPS if quest_step_is_complete(step.id, flags)]
+
+
 def resolve_main_quest_step(
     character: CharacterState,
     action: str,
