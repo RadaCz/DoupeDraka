@@ -136,6 +136,9 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         (
             re.compile(r"(?:stud|investig|zanalyz|zkouma).{0,32}relik", re.I),
             re.compile(r"investigate the relic", re.I),
+            re.compile(r"recall the relic'?s history", re.I),
+            re.compile(r"study the relic'?s arcane wards", re.I),
+            re.compile(r"study the relic'?s burial ritual", re.I),
             # Natural take/claim of the Echo shard after sarcophagus inspect.
             re.compile(
                 r"(?:take|grab|pick\s*up|claim|seber|zvedn|zved|vezmu|vem|"

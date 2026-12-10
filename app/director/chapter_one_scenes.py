@@ -178,11 +178,13 @@ def suggestions_for_crypt(character: CharacterState) -> list[UiSuggestion]:
             )
         )
     else:
+        from app.engine.crypt_relic import preferred_relic_study_action
+
         out.append(
             UiSuggestion(
                 interaction_id="crypt.investigate_relic",
                 label_key="Study the echo relic",
-                action="investigate the relic",
+                action=preferred_relic_study_action(character),
                 priority=80,
             )
         )

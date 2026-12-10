@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { playActionChips } from './gameActions';
+import { playActionChips, preferredCryptRelicStudyAction, resolveCryptRelicChips } from './gameActions';
 import type { Character, LocationReference, ScenePackage } from '../types';
 // LocationReference used by quest-priority graph fixtures below.
 import { characterStub } from '../test/characterStub';
@@ -947,5 +947,24 @@ describe('playActionChips quest priority contract', () => {
     });
     const chips = playActionChips(character, [], [], t, false, false);
     expect(chips.some(c => c.key === 'rest.short' || c.key === 'rest.long' || c.key.startsWith('rest.'))).toBe(false);
+  });
+
+  it('crypt relic study prefers History when Investigation is untrained', () => {
+    const cleric = stub({
+      character_class: 'cleric',
+      location: 'The Forgotten Crypt',
+      skill_proficiencies: ['History', 'Insight', 'Medicine', 'Religion'],
+      quest_flags: { crypt_sarcophagus_inspected: true },
+    });
+    expect(preferredCryptRelicStudyAction(cleric)).toBe("recall the relic's history");
+    expect(resolveCryptRelicChips(cleric, t)[0]?.action).toBe("recall the relic's history");
+
+    const wizard = stub({
+      character_class: 'wizard',
+      location: 'The Forgotten Crypt',
+      skill_proficiencies: ['Arcana', 'History', 'Insight', 'Investigation'],
+      quest_flags: { crypt_sarcophagus_inspected: true },
+    });
+    expect(preferredCryptRelicStudyAction(wizard)).toBe('investigate the relic');
   });
 });

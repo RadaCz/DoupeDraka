@@ -4,12 +4,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 ## Now
 
-Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn. **Bandit Camp voluntary captain fight** (this tip): steel is a legal ledger path before Stealth/Deception; under L3 remaps to alerted captain; soft chips stay first until spent; fail-forward lead preserved.
+Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn. **Bandit Camp voluntary captain fight** (`d75a622`). **Crypt relic proficient study** (this tip): default cleric chip rolls History via existing `_skill_for_action`.
 
-1. **Class-shaped problem solving** — Crypt relic chip should prefer a proficient skill (History for default cleric) via existing `_skill_for_action` / `try_crypt_relic_action`.
+1. **RC prep** — human playtest script + WebView verification checklist in NIGHTLY docs (Android/iOS + Railway SHA questions).
 2. **Cross-location continuity** — only where facts/flags still lack later OPTIONS payoff (not talk-only).
-3. **RC prep** — human playtest script + WebView verification checklist in NIGHTLY docs when coding gaps above are closed.
-4. **Open Intent honesty** — only when a wording hole blocks real play.
+3. **Open Intent honesty** — only when a wording hole blocks real play.
 
 Optional when owner commissions art: painted plates 2–9 per `LOCATION_ART_BRIEFS.md`.
 

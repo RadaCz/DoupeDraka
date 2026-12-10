@@ -68,6 +68,11 @@ def _is_skill_step(folded: str) -> bool:
             "ritual",
             "magic",
             "ward",
+            "arcana",
+            "arcane",
+            "religion",
+            "burial",
+            "sacred",
             "zanalyz",
             "prozkoumej relik",
             "ziskat relik",
@@ -76,9 +81,31 @@ def _is_skill_step(folded: str) -> bool:
 
 
 def _skill_for_action(folded: str) -> str:
-    if any(token in folded for token in ("history", "recall", "decipher", "ritual")):
+    if any(token in folded for token in ("history", "recall", "decipher")):
         return "History"
+    if any(token in folded for token in ("arcana", "arcane")):
+        return "Arcana"
+    if any(token in folded for token in ("religion", "ritual", "burial", "sacred")):
+        return "Religion"
     return "Investigation"
+
+
+def preferred_relic_study_action(character: CharacterState) -> str:
+    """Chip/action text that rolls a skill the hero is actually trained for when possible."""
+    skills = {str(s) for s in (character.skill_proficiencies or [])}
+    if "Investigation" in skills:
+        return "investigate the relic"
+    if "History" in skills:
+        return "recall the relic's history"
+    if "Arcana" in skills:
+        return "study the relic's arcane wards"
+    if "Religion" in skills:
+        return "study the relic's burial ritual"
+    return "investigate the relic"
+
+
+def preferred_relic_study_skill(character: CharacterState) -> str:
+    return _skill_for_action(_fold(preferred_relic_study_action(character)))
 
 
 def _grant_crypt_relic(

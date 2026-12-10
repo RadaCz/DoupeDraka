@@ -539,19 +539,26 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     )
                 )
             else:
+                from app.engine.crypt_relic import preferred_relic_study_action, preferred_relic_study_skill
+
+                study_action = preferred_relic_study_action(character)
+                study_skill = preferred_relic_study_skill(character)
                 out.append(
                     interaction_to_dict(
                         interaction_id="crypt.investigate_relic",
                         label="Study the echo relic",
                         category="investigate",
-                        suggested_action_text="investigate the relic",
+                        suggested_action_text=study_action,
                         preconditions={
                             "quest_flags_required": ["crypt_sarcophagus_inspected"],
                             "not_in_combat": True,
                         },
                         resolution={"type": "handler", "handler": "crypt_relic.try_crypt_relic_action"},
                         requires_roll=True,
-                        outcomes_summary="History or Investigation DC 12; shadow on first failure.",
+                        outcomes_summary=(
+                            f"{study_skill} DC 12 (History/Arcana/Religion/Investigation by approach); "
+                            "shadow on first failure."
+                        ),
                     )
                 )
         out.append(_survey_ix(CRYPT))

@@ -156,7 +156,17 @@ export function resolveBackgroundFeatureChip(
   return { label: t(spec.chipLabelKey), action: spec.chipAction };
 }
 
-/** Forgotten Crypt relic chain (inspect → History/Investigation). */
+/** Prefer a proficient crypt-study skill when Investigation is not trained. */
+export function preferredCryptRelicStudyAction(character: Character): string {
+  const skills = new Set(character.skill_proficiencies ?? []);
+  if (skills.has('Investigation')) return 'investigate the relic';
+  if (skills.has('History')) return "recall the relic's history";
+  if (skills.has('Arcana')) return "study the relic's arcane wards";
+  if (skills.has('Religion')) return "study the relic's burial ritual";
+  return 'investigate the relic';
+}
+
+/** Forgotten Crypt relic chain (inspect → History/Investigation/Arcana/Religion). */
 export function resolveCryptRelicChips(
   character: Character,
   t: (value: string) => string,
@@ -174,7 +184,7 @@ export function resolveCryptRelicChips(
   } else {
     chips.push({
       label: t('Study the echo relic'),
-      action: 'investigate the relic',
+      action: preferredCryptRelicStudyAction(character),
     });
   }
   return chips;
