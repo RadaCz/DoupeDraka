@@ -7,7 +7,7 @@
 import { expect, test } from '@playwright/test';
 import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
 import { ACTION_TEXTBOX, CELLAR_HEADING, SEND_ACTION_BTN } from './lib/labels.ts';
-import { resumeAdventureAfterReload } from './lib/navigation.ts';
+import { assertContinueMapQuestsNav, resumeAdventureAfterReload } from './lib/navigation.ts';
 import { PENDING_TURN_RETRY_NAME, playStreamResponse } from './lib/pending-turn.ts';
 import { assertRetryControlReceivesPointerOnMobileWidths } from './lib/mobile-layout.ts';
 import {
@@ -67,6 +67,8 @@ test('kill simulation: about:blank return keeps hero, location, and journal stat
   await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
   await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 45_000 });
+  await assertContinueMapQuestsNav(page);
+  await waitForAdventureComposerReady(page);
 
   const storedId = await page.evaluate(() => localStorage.getItem('active_character_id'));
   expect(storedId).toBe(characterId);

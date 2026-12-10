@@ -24,6 +24,7 @@ import {
   waitForAdventureComposerReady,
   CELLAR_HEADING,
 } from './telegram.ts';
+import { assertContinueMapQuestsNav } from './lib/navigation.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -195,4 +196,5 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   expect((reloaded.scene_package?.description_facts ?? []).join(' ')).toMatch(POST_COMBAT_SCENE);
   await expect(page.getByTestId('adventure-scene-context')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('group', { name: /combat actions|bojové akce/i })).toBeHidden();
+  await assertContinueMapQuestsNav(page);
 });

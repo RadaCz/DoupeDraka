@@ -139,6 +139,8 @@ export const DEDICATED_SPECS = {
   alphaChapterUiStageFinale: 'e2e/alpha-chapter-ui-stage-finale.spec.ts',
   /** Mocked Telegram + storage resume (reload / kill); not physical WebView. */
   telegramWebviewResume: 'e2e/telegram-webview-resume.spec.ts',
+  /** Continue / Map / Quests nav anchor — one phase per regression shard + extended. */
+  continueMapQuestsNav: 'e2e/continue-map-quests-nav.spec.ts',
 };
 
 /** Keep in sync with playwright.config.ts e2e-smoke testIgnore (all dedicated + visual-baseline). */
@@ -246,6 +248,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.alphaChapterUiStageFinale]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
   [DEDICATED_SPECS.riverOpenIntent]: 240_000,
   [DEDICATED_SPECS.telegramWebviewResume]: 240_000,
+  [DEDICATED_SPECS.continueMapQuestsNav]: 120_000,
   [DEDICATED_SPECS.rogueSparkImbue]: 600_000,
   'e2e/ac15-screenshots.spec.ts': 180_000,
   'e2e/class-identity.spec.ts': 240_000,
@@ -339,13 +342,23 @@ export const JOURNEY_PHASES = [
   ...JOURNEY_ALT_PHASES,
 ];
 
+/** Continue / Map / Quests — scheduled at the start of each regression GHA shard. */
+export const CONTINUE_MAP_QUESTS_NAV_PHASE = dedicatedSpecPhase(
+  DEDICATED_SPECS.continueMapQuestsNav,
+  '--retries=0',
+);
+
 /** Combat saves shard — expanded from whole combat-saves project. */
-export const REGRESSION_COMBAT_PHASES = expandCombatSavesPhases([
-  ['--project=combat-saves'],
-]);
+export const REGRESSION_COMBAT_PHASES = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
+  ...expandCombatSavesPhases([
+    ['--project=combat-saves'],
+  ]),
+];
 
 /** Open Intent + moral aftermath + travel corridors. */
 export const REGRESSION_OPEN_INTENT_PHASES = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
   ['--project=e2e-smoke', 'e2e/cellar-panel-puzzle.spec.ts'],
   dedicatedSpecPhase(DEDICATED_SPECS.openIntentMaraUi, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.banditMercyNibContinuity),
@@ -362,6 +375,7 @@ export const REGRESSION_OPEN_INTENT_PHASES = [
 
 /** Class spell/shadow slices + shard craft regression. */
 export const REGRESSION_CLASS_SLICES_PHASES = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
   dedicatedSpecPhase(DEDICATED_SPECS.clericSacredFlameShadow, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueHideShadow, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.rogueSneakAttackShadow, '--retries=0'),
@@ -388,6 +402,7 @@ export const REGRESSION_CLASS_SLICES_PHASES = [
 
 /** Coupling smoke: resume, inventory, playtest retries, functional screenshot specs. */
 export const REGRESSION_COUPLING_SMOKE_PHASES = [
+  CONTINUE_MAP_QUESTS_NAV_PHASE,
   dedicatedSpecPhase(DEDICATED_SPECS.combatExplorationContinuity, '--retries=0'),
   dedicatedSpecPhase(DEDICATED_SPECS.telegramWebviewResume, '--retries=0'),
   ['--project=e2e-smoke', 'e2e/inventory-gameplay.spec.ts', '--retries=0'],
@@ -485,7 +500,7 @@ export function extendedSmokePhases() {
   return phases;
 }
 
-export const EXTENDED_PHASES = extendedSmokePhases();
+export const EXTENDED_PHASES = [CONTINUE_MAP_QUESTS_NAV_PHASE, ...extendedSmokePhases()];
 
 export const SUITE_PHASES = {
   critical: CRITICAL_PHASES,

@@ -1,13 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { assertContinueMapQuestsNav } from './lib/navigation.ts';
+import { waitForAdventureComposerReady } from './lib/waits.ts';
+import { ACTION_TEXTBOX, CELLAR_HEADING, MAIN_NAV, SEND_ACTION_BTN } from './lib/labels.ts';
 import {
-  ACTION_TEXTBOX,
-  CELLAR_HEADING,
-  SEND_ACTION_BTN,
   completeWizardFighter,
   mockTelegramWebApp,
   signedTelegramInitData,
   waitForAdventureComposerIdle,
-  waitForAdventureComposerReady,
 } from './telegram.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -24,18 +23,12 @@ test('primary hub screens stay reachable without duplicate stream posts', async 
   await mockTelegramWebApp(page, signedTelegramInitData(telegramId));
   await page.goto('/');
   await completeWizardFighter(page, 'Journey Hub E2E');
+  await assertContinueMapQuestsNav(page);
 
-  const nav = page.getByRole('navigation', { name: 'Main navigation' });
-  await nav.getByRole('button', { name: /^More$/i }).click();
-  await page.getByRole('button', { name: /Map/i }).click();
-  await expect(page.getByRole('heading', { name: /^Map$/i })).toBeVisible({ timeout: 15_000 });
-
-  await nav.getByRole('button', { name: /^More$/i }).click();
-  await page.getByRole('button', { name: /Quests/i }).click();
-  await expect(page.getByRole('heading', { name: /^Quests$/i })).toBeVisible({ timeout: 15_000 });
-
-  await nav.getByRole('button', { name: /^Adventure$/i }).click();
-  await expect(page.getByRole('heading', { name: CELLAR_HEADING })).toBeVisible({ timeout: 20_000 });
+  const nav = page.getByRole('navigation', { name: MAIN_NAV });
+  await expect(page.getByRole('heading', { name: CELLAR_HEADING }).or(
+    page.getByTestId('play-world-location').filter({ hasText: CELLAR_HEADING }),
+  ).first()).toBeVisible({ timeout: 20_000 });
   const input = page.getByRole('textbox', { name: ACTION_TEXTBOX });
   await waitForAdventureComposerReady(page);
   const send = page.getByRole('button', { name: SEND_ACTION_BTN });

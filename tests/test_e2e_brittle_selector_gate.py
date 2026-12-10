@@ -109,3 +109,58 @@ def test_resume_and_retry_specs_use_only_shared_lib_layers():
         assert "mobile-helpers" not in text, name
         for layer in ("lib/labels.ts", "lib/navigation.ts", "lib/waits.ts", "lib/pending-turn.ts", "lib/mobile-layout.ts"):
             assert layer in text, f"{name} must import {layer}"
+
+
+def test_regression_and_extended_matrix_include_continue_map_quests_nav():
+    """Item 15 — each regression GHA shard + extended suite must schedule nav-proof specs."""
+    import subprocess
+
+    script = """
+import { readFileSync } from 'node:fs';
+import { SUITE_PHASES } from './e2e/e2e-harness-config.mjs';
+
+const NAV_ASSERT = 'assertContinueMapQuestsNav';
+const NAV_ANCHORS = new Set([
+  'continue-map-quests-nav.spec.ts',
+  'telegram-webview-resume.spec.ts',
+  'combat-exploration-continuity.spec.ts',
+  'player-journey-hub.spec.ts',
+  'first-session.spec.ts',
+]);
+
+function specUsesNav(specBasename) {
+  if (!NAV_ANCHORS.has(specBasename)) return false;
+  return readFileSync('./e2e/' + specBasename, 'utf8').includes(NAV_ASSERT);
+}
+
+function specsInSuite(suite) {
+  const out = new Set();
+  for (const phase of SUITE_PHASES[suite]) {
+    for (const arg of phase) {
+      if (arg.includes('.spec.')) out.add(arg.replace(/^e2e\\//, ''));
+    }
+  }
+  return out;
+}
+
+const failures = [];
+for (const suite of ['regression-combat', 'regression-open-intent', 'regression-class-slices', 'regression-coupling-smoke', 'extended']) {
+  const specs = specsInSuite(suite);
+  const withNav = [...specs].filter(specUsesNav);
+  if (withNav.length === 0) {
+    failures.push(`${suite}: no spec with ${NAV_ASSERT} in phase list`);
+  }
+}
+if (failures.length) {
+  console.error(failures.join('\\n'));
+  process.exit(1);
+}
+"""
+    proc = subprocess.run(
+        ["node", "--input-type=module", "-e", script],
+        cwd=REPO / "frontend",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
