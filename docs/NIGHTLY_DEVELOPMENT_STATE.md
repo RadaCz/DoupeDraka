@@ -6,14 +6,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 | Field | Value |
 |-------|--------|
-| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Favor→Caldus (`2441d87`). Captive→Corridor (`a427f15`). Vault-brief→Corridor (`48f26d9`). Echo-flaw→Corridor (`0b413b0`). Altar aftermath→Market route (`e22bdef`). **Bandit mercy/refuse aftermath→Shrine/Corridor Market route** (this tip). Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn; do not block on CI between slices. Human playtest parallel. No new rooms. |
+| **Mode** | **Complete Player Experience**. Phase 1 A–C closed. Phase 2 Class Identity shipped. Phase 3A Open Intent accepted. Alternate Ch1 accepted. Mercy→social + refuse IOU accepted. Save→journal shipped. Scene-first scenic plates. Magic Weapon arithmetic proven. Refuse/IOU → Caldus + Mara. Alternate abandon → Pit chains. All four class finishes report to Caldus. Cleric Bless→Chorus. Wizard Mage Armor live on Warden. **Optional Echo-shard Warden advantage** shipped (`d934466`). Favor→Caldus (`2441d87`). Captive→Corridor (`a427f15`). Vault-brief→Corridor (`48f26d9`). Echo-flaw→Corridor (`0b413b0`). Altar aftermath→Market route (`e22bdef`). Bandit mercy/refuse aftermath→Shrine/Corridor/Camp Market routes (`e6a528c`/`a6e2d4c`). **CI repair:** quest-travel no longer stomps labeled aftermath Market chips (this tip). Owner reset: PLAYER EXPERIENCE FIRST; pause OI synonym churn. Human playtest parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Cross-location whole: unspent runner-cache / packing-slip / refuse-IOU → labeled Bandit Camp→Market + Shrine/Corridor routes (altar errands + Camp mercy outrank ledger return). Prior `e6a528c`. Sanctuary unstaged. |
+| **Branch tip** | CI repair for altar respect playpass: preserve labeled `shrine.collect_pilgrim_favor` (and sibling aftermath travel labels) when quest-travel shares the Market action. Prior tip `a6e2d4c`. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; owner Complete Spec incorporated; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93` — **CI #603 failed** e2e(extended) (`combat-tiles-320`). Tree identical to green `03c0f93`. Repair landed on nightly (`3f4a09c`); owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `b2eed0e` — [CI #632](https://github.com/RadaCz/DoupeDraka/actions/runs/48470128379) success (CS Vezmu/Beru pilgrim favor). Prior `0b7eb4c` — [CI #631](https://github.com/RadaCz/DoupeDraka/actions/runs/48468379561). Tip `c91cb3c` CI #633 not yet confirmed green in this cut. |
-| **Local CPE evidence** | Unspent bandit mercy/refuse aftermath → labeled Camp→Market + Shrine/Corridor chips; altar errands outrank on shrine road; ledger return restored after aftermath spent; pytest `test_bandit_aftermath_corridor_continuity`. CI deferred. No Telegram WebView. Sanctuary unstaged. |
-| **Next product gate** | Mid-chapter Market-errand option chain closed (altar + bandit Camp/Shrine/Corridor). Remaining code gaps are mostly class-chip surfacing polish / OI synonym / talk-only — **STOP** for owner art/WebView/human gates. CI deferred. |
+| **Last verified green** | Tip `d900e13` — [CI #639](https://github.com/RadaCz/DoupeDraka/actions/runs/48474953281) success (altar remint). Continuity tips `e22bdef`/`e6a528c`/`a6e2d4c` failed e2e(regression) — repair on this tip, CI pending. |
+| **Local CPE evidence** | Vitest: labeled altar Market chip keeps `shrine.collect_pilgrim_favor` under bell-quest Market travel. CI failure evidence: tip `a6e2d4c` run [48477461558](https://github.com/RadaCz/DoupeDraka/actions/runs/48477461558) a11y tree showed generic "Travel to The Goblin Market" after respect while facts already recalled pilgrim charity. No Telegram WebView. Sanctuary unstaged. |
+| **Next product gate** | Wait for this tip CI. Mid-chapter Market-errand option chain is the integrated close; remaining gaps are mostly class-chip polish / OI synonym / talk-only / art / WebView / human — **STOP** after green CI unless a broken integrated playpass appears. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Human invite / release gate — **not** the coding lead. |
 
@@ -26,6 +26,15 @@ Only one worker may edit or commit on `agent/nightly-development` at a time. Any
 Standing rules live in [`AGENTS.md`](../AGENTS.md) and in the GDD CPE section: five gates per stage; recurrence check on the second same defect; owner gives ideas, the agent triages; scene → wiring → one test; do not idle for CI between slices; a red CI pauses only that slice (max two repairs).
 
 Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 3). Do not stage Sanctuary. Do not merge to `main`. Do not invent a new chapter / consequence / E2E framework — connect what exists.
+
+## CI #640–642 classification (evidence) — altar/bandit Market-route tips
+
+- **Tips:** `e22bdef` / `e6a528c` / `a6e2d4c` (altar + bandit labeled Market travel).
+- **Failing job:** e2e(regression) only — `altar-moral-aftermath-ui-playpass.spec.ts` Respect branch.
+- **Symptom:** after `shrine.altar_respect`, `[data-interaction-id="shrine.collect_pilgrim_favor"]` missing; a11y showed generic **Travel to The Goblin Market** while scene facts already recalled pilgrim charity / `mc_respected_altar`.
+- **Cause:** `playActionChips` quest-travel promotion rewrote any chip sharing `travel to The Goblin Market` to `quest-travel-…` + generic label — including labeled aftermath routes. Backend scene package was correct (pytest green).
+- **Not:** missing catalog chip, remint/token race, or assertion greenwash.
+- **Repair:** keep labeled non-generic travel chips’ interaction_id + label; score them like quest-travel (this tip).
 
 ## CI #610 classification (evidence)
 

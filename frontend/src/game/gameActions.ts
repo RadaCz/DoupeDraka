@@ -455,14 +455,20 @@ export function playActionChips(
     if (questTravel) {
       // ScenePackage travel exits often share the same action string — promote that chip
       // to the quest-travel key so scoring keeps the active objective in the capped row.
+      // Labeled continuity/aftermath travel (altar charity, coin wash, runner cache, IOU)
+      // must keep its interaction_id + player-facing label; only generic "Travel to …"
+      // exits are rewritten to quest-travel.
       const travelAction = questTravel.action.toLowerCase();
       const existingTravel = out.findIndex(chip => (chip.action ?? '').toLowerCase() === travelAction);
       if (existingTravel >= 0) {
-        out[existingTravel] = {
-          ...out[existingTravel],
-          key: `quest-travel-${questTravel.action}`,
-          label: questTravel.label,
-        };
+        const existing = out[existingTravel];
+        if (isGenericTravelChipLabel(existing.label)) {
+          out[existingTravel] = {
+            ...existing,
+            key: `quest-travel-${questTravel.action}`,
+            label: questTravel.label,
+          };
+        }
       } else {
         push(`quest-travel-${questTravel.action}`, questTravel.label, questTravel.action);
       }
@@ -599,6 +605,11 @@ function isMoralAftermathPlayChip(chip: { key: string }): boolean {
   }
 }
 
+/** Generic graph exits use "Travel to …"; labeled aftermath routes use consequence copy. */
+function isGenericTravelChipLabel(label: string): boolean {
+  return /^travel to\b/i.test(label.trim());
+}
+
 /** Higher = more important for the capped Adventure suggestion row. */
 export function scorePlayChip(
   chip: PlayActionChip,
@@ -611,6 +622,15 @@ export function scorePlayChip(
 
   // Only the active quest-travel chip is top priority — not every ScenePackage exit.
   if (key.startsWith('quest-travel-')) return 1000;
+  // Labeled continuity travel that replaced a generic exit (same destination as quest travel).
+  if (
+    action.startsWith('travel to ')
+    && !isGenericTravelChipLabel(chip.label)
+    && key.includes('.')
+    && !key.startsWith('travel.')
+  ) {
+    return 1000;
+  }
   if (key.includes('quest') && key.includes('boss')) return 980;
   if (/attack the bell warden|face the bell warden/.test(action)) return 980;
 
