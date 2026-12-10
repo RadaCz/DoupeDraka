@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Cellar opening carries class identity in scene facts; under-L3 Quests/Map hops prior. Sanctuary unstaged. |
+| **Branch tip** | Cellar first beat offers class panel approaches (no blind Inspect gate). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Fresh Fighter/Rogue/Cleric/Wizard cellar facts name class approach; reload keeps them. Prior: under-L3 Quests/Map hops. WebView not claimed. |
+| **Local CPE evidence** | Fresh classes see preferred panel chip before Inspect; force/open without prior inspect marks+opens; reload keeps chips. WebView not claimed. |
 | **Next product work** | Next begin→end break that still splits pillars 1–6; tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |

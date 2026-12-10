@@ -50,19 +50,22 @@ def test_clue_discovery_sets_panel_marked():
     assert hero.quest_flags[clue_flag(slug)]
 
 
-def test_inspect_panel_makes_interactions_available():
+def test_class_panel_approaches_available_before_inspect():
     _, hero = _hero()
     pkg = build_scene_package(hero)
     assert pkg
     ids = {i["interaction_id"] for i in pkg["interactions"]}
+    # First actionable beat: force/dex are live; inspect is optional deepen.
+    assert "cellar.panel_force" in ids
+    assert "cellar.panel_dex" in ids
     assert "cellar.inspect_panel" in ids
-    assert "cellar.panel_force" not in ids
     result = try_focused_inspect(hero, "inspect the stone panel")
     assert result and result.state_changed
     pkg2 = build_scene_package(hero)
     ids2 = {i["interaction_id"] for i in pkg2["interactions"]}
     assert "cellar.panel_force" in ids2
     assert "cellar.panel_dex" in ids2
+    assert "cellar.inspect_panel" not in ids2
 
 
 def test_strength_path_uses_dc_14(monkeypatch):

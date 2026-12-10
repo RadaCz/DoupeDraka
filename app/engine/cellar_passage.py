@@ -411,20 +411,6 @@ def try_cellar_panel_action(
                 False,
                 costs_adventure_mana=False,
             )
-        if (
-            _force_tokens(folded)
-            or _pry_tokens(folded)
-            or _dex_tokens(folded, panel_ready=panel_known(flags))
-            or _mage_hand_tokens(folded)
-            or _guidance_tokens(folded)
-            or _thieves_tools_tokens(folded)
-        ) and not panel_known(flags):
-            return TurnResult(
-                action,
-                ["You notice scratches on the wall, but have not found the stone panel yet — inspect it first."],
-                False,
-                costs_adventure_mana=False,
-            )
         return None
 
     if approach == "recall":
@@ -438,13 +424,9 @@ def try_cellar_panel_action(
             )
         return _open_panel(character, action, level_up, quiet=True, noisy=False)
 
+    # Scene already names the sealed panel — acting on it marks the discovery (no blind inspect gate).
     if not panel_known(flags):
-        return TurnResult(
-            action,
-            ["Inspect the scratched stone panel before trying to open it."],
-            False,
-            costs_adventure_mana=False,
-        )
+        flags["cellar_panel_marked"] = True
 
     guidance_prelude: list[str] = []
     panel_skill = "Dexterity"

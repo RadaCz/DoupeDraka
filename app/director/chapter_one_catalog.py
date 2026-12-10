@@ -2569,6 +2569,108 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         clue_key = clue_flag(cellar_slug)
         track_key = track_flag(cellar_slug)
         if not flags.get("cellar_panel_opened"):
+            from app.engine.cellar_passage import (
+                carries_thieves_tools,
+                knows_guidance,
+                knows_mage_hand,
+            )
+
+            # First actionable beat: class-shaped opens are live (scene already names the sealed panel).
+            panel_pre = {"not_in_combat": True}
+            panel_chips = [
+                interaction_to_dict(
+                    interaction_id="cellar.panel_force",
+                    label="Force the stone panel",
+                    category="manipulate",
+                    suggested_action_text="force open the stone panel",
+                    preconditions=dict(panel_pre),
+                    resolution={
+                        "type": "handler",
+                        "handler": "cellar_passage.try_cellar_panel_action",
+                    },
+                    requires_roll=True,
+                    outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
+                ),
+                interaction_to_dict(
+                    interaction_id="cellar.panel_dex",
+                    label="Work the panel mechanism",
+                    category="manipulate",
+                    suggested_action_text="work the panel mechanism",
+                    preconditions=dict(panel_pre),
+                    resolution={
+                        "type": "handler",
+                        "handler": "cellar_passage.try_cellar_panel_action",
+                    },
+                    requires_roll=True,
+                    outcomes_summary="Dexterity DC 12; opens the panel quietly.",
+                ),
+            ]
+            if knows_mage_hand(character):
+                panel_chips.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_mage_hand",
+                        label="Open the panel with Mage Hand",
+                        category="manipulate",
+                        suggested_action_text="open the panel with Mage Hand",
+                        preconditions=dict(panel_pre),
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Mage Hand grants advantage on Dexterity DC 12 — quiet open, no noise alert."
+                        ),
+                    )
+                )
+            if knows_guidance(character):
+                panel_chips.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_guidance",
+                        label="Open the panel with Guidance",
+                        category="manipulate",
+                        suggested_action_text="open the panel with Guidance",
+                        preconditions=dict(panel_pre),
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Guidance adds 1d4 to Dexterity DC 12 — quiet open, no noise alert."
+                        ),
+                    )
+                )
+            if carries_thieves_tools(character):
+                panel_chips.append(
+                    interaction_to_dict(
+                        interaction_id="cellar.panel_thieves_tools",
+                        label="Pick the panel with thieves' tools",
+                        category="manipulate",
+                        suggested_action_text="pick the panel with thieves' tools",
+                        preconditions=dict(panel_pre),
+                        resolution={
+                            "type": "handler",
+                            "handler": "cellar_passage.try_cellar_panel_action",
+                        },
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Sleight of Hand DC 12 with thieves' tools — quiet open, no noise alert."
+                        ),
+                    )
+                )
+            klass = (character.character_class or "").casefold()
+            preferred = {
+                "fighter": ("cellar.panel_force", "cellar.panel_dex"),
+                "rogue": ("cellar.panel_thieves_tools", "cellar.panel_dex", "cellar.panel_force"),
+                "wizard": ("cellar.panel_mage_hand", "cellar.panel_dex", "cellar.panel_force"),
+                "cleric": ("cellar.panel_guidance", "cellar.panel_dex", "cellar.panel_force"),
+            }.get(klass, ("cellar.panel_dex", "cellar.panel_force"))
+            order = {iid: idx for idx, iid in enumerate(preferred)}
+            panel_chips.sort(
+                key=lambda row: order.get(str(row.get("interaction_id")), 50)
+            )
+            out.extend(panel_chips)
             if not flags.get("cellar_panel_marked") and not flags.get(clue_key):
                 out.append(
                     interaction_to_dict(
@@ -2578,114 +2680,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         suggested_action_text="inspect the stone panel",
                         preconditions={"not_in_combat": True},
                         resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                        outcomes_summary="Optional study — class approaches already work on the sealed panel.",
                     )
                 )
-            open_any = ("cellar_panel_marked", clue_key)
-            if flags.get("cellar_panel_marked") or flags.get(clue_key):
-                from app.engine.cellar_passage import (
-                    carries_thieves_tools,
-                    knows_guidance,
-                    knows_mage_hand,
-                )
-
-                panel_chips = [
-                    interaction_to_dict(
-                        interaction_id="cellar.panel_force",
-                        label="Force the stone panel",
-                        category="manipulate",
-                        suggested_action_text="force open the stone panel",
-                        preconditions={
-                            "quest_flags_any": list(open_any),
-                            "not_in_combat": True,
-                        },
-                        resolution={
-                            "type": "handler",
-                            "handler": "cellar_passage.try_cellar_panel_action",
-                        },
-                        requires_roll=True,
-                        outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
-                    ),
-                    interaction_to_dict(
-                        interaction_id="cellar.panel_dex",
-                        label="Work the panel mechanism",
-                        category="manipulate",
-                        suggested_action_text="work the panel mechanism",
-                        preconditions={
-                            "quest_flags_any": list(open_any),
-                            "not_in_combat": True,
-                        },
-                        resolution={
-                            "type": "handler",
-                            "handler": "cellar_passage.try_cellar_panel_action",
-                        },
-                        requires_roll=True,
-                        outcomes_summary="Dexterity DC 12; opens the panel quietly.",
-                    ),
-                ]
-                if knows_mage_hand(character):
-                    panel_chips.append(
-                        interaction_to_dict(
-                            interaction_id="cellar.panel_mage_hand",
-                            label="Open the panel with Mage Hand",
-                            category="manipulate",
-                            suggested_action_text="open the panel with Mage Hand",
-                            preconditions={
-                                "quest_flags_any": list(open_any),
-                                "not_in_combat": True,
-                            },
-                            resolution={
-                                "type": "handler",
-                                "handler": "cellar_passage.try_cellar_panel_action",
-                            },
-                            requires_roll=True,
-                            outcomes_summary=(
-                                "Mage Hand grants advantage on Dexterity DC 12 — quiet open, no noise alert."
-                            ),
-                        )
-                    )
-                if knows_guidance(character):
-                    panel_chips.append(
-                        interaction_to_dict(
-                            interaction_id="cellar.panel_guidance",
-                            label="Open the panel with Guidance",
-                            category="manipulate",
-                            suggested_action_text="open the panel with Guidance",
-                            preconditions={
-                                "quest_flags_any": list(open_any),
-                                "not_in_combat": True,
-                            },
-                            resolution={
-                                "type": "handler",
-                                "handler": "cellar_passage.try_cellar_panel_action",
-                            },
-                            requires_roll=True,
-                            outcomes_summary=(
-                                "Guidance adds 1d4 to Dexterity DC 12 — quiet open, no noise alert."
-                            ),
-                        )
-                    )
-                if carries_thieves_tools(character):
-                    panel_chips.append(
-                        interaction_to_dict(
-                            interaction_id="cellar.panel_thieves_tools",
-                            label="Pick the panel with thieves' tools",
-                            category="manipulate",
-                            suggested_action_text="pick the panel with thieves' tools",
-                            preconditions={
-                                "quest_flags_any": list(open_any),
-                                "not_in_combat": True,
-                            },
-                            resolution={
-                                "type": "handler",
-                                "handler": "cellar_passage.try_cellar_panel_action",
-                            },
-                            requires_roll=True,
-                            outcomes_summary=(
-                                "Sleight of Hand DC 12 with thieves' tools — quiet open, no noise alert."
-                            ),
-                        )
-                    )
-                out.extend(panel_chips)
             if flags.get(track_key):
                 out.append(
                     interaction_to_dict(
