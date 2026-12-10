@@ -41,9 +41,15 @@ def _hero_ledger_ready():
         ("Ukazu Caldusovi doklad z tábora", "cs"),
         ("Řeknu Caldusovi o ukradeném zboží ze svatyně", "cs"),
         ("Předám Caldusovi doklad banditů", "cs"),
+        ("Předám Caldusovi účetní knihu", "cs"),
+        ("Předložím Caldusovi účetní knihu", "cs"),
+        ("Ukážu Caldusovi účetní knihu", "cs"),
+        ("Dám Caldusovi banditský doklad", "cs"),
+        ("Dám Caldusovi doklad", "cs"),
         ("Dej Caldusovi důkaz o ukradeném zboží", "cs"),
         ("Promluvím s Caldusem o banditském dokladu", "cs"),
         ("Ukážu Caldusovi lupičský doklad", "cs"),
+        ("brief Caldus with the ledger", "en"),
     ],
 )
 def test_natural_present_ledger_binds(phrase, language):

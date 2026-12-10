@@ -74,31 +74,38 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "shrine.present_bandit_ledger",
         (
             re.compile(r"talk to caldus about the bandit ledger", re.I),
-            # Chip CS label + natural doklad / důkaz wording.
+            # Chip CS label + natural doklad / důkaz / účetní kniha wording.
             re.compile(r"předložit caldusovi banditský (?:doklad|ledger)", re.I),
             re.compile(
-                r"(?:show|present|hand|give|dej|předlož|predloz|předám|predam|ukaz|ukaž|ukáž|"
-                r"tell|explain|řekn|rekn|promluv|mluv).{0,40}"
+                r"(?:show|present|hand|give|brief|dej|dám|dam|předlož|predloz|předám|predam|"
+                r"ukaz|ukaž|ukáž|tell|explain|řekn|rekn|promluv|mluv).{0,40}"
                 r"caldus.{0,56}"
-                r"(?:ledger|doklad|důkaz|dukaz|bandit|lupič|lupi[cč]|camp|tábor|tabor|"
-                r"shrine goods|ukraden|zbož[ií]|zbozi)",
+                r"(?:ledger|doklad|důkaz|dukaz|účetní|ucetni|accounting|bandit|lupič|lupi[cč]|"
+                r"camp|tábor|tabor|shrine goods|ukraden|zbož[ií]|zbozi)",
                 re.I,
             ),
             re.compile(
-                r"(?:show|present|hand|give|dej|předlož|predloz|předám|predam|ukaz|ukaž|ukáž)."
-                r"{0,56}(?:ledger|doklad|důkaz|dukaz|shrine goods).{0,40}caldus",
+                r"(?:show|present|hand|give|brief|dej|dám|dam|předlož|predloz|předám|predam|"
+                r"ukaz|ukaž|ukáž).{0,56}"
+                r"(?:ledger|doklad|důkaz|dukaz|účetní(?:\s+knih\w*)?|ucetni(?:\s+knih\w*)?|"
+                r"accounting(?:\s+book)?|shrine goods).{0,40}caldus",
                 re.I,
             ),
             re.compile(
-                r"(?:tell|explain|řekn|rekn).{0,40}caldus.{0,56}"
-                r"(?:discovered|stolen shrine|shrine goods|ukraden|zbož[ií]|zbozi|svatyn)",
+                r"(?:tell|explain|brief|řekn|rekn).{0,40}caldus.{0,56}"
+                r"(?:discovered|stolen shrine|shrine goods|ledger|doklad|účetní|ucetni|"
+                r"ukraden|zbož[ií]|zbozi|svatyn)",
                 re.I,
             ),
             re.compile(
                 r"(?:promluv|mluv|zept).{0,40}caldus.{0,48}"
-                r"(?:ledger|doklad|důkaz|dukaz|bandit|lupič|lupi)",
+                r"(?:ledger|doklad|důkaz|dukaz|účetní|ucetni|bandit|lupič|lupi)",
                 re.I,
             ),
+            re.compile(r"předám caldusovi účetní knihu", re.I),
+            re.compile(r"ukážu caldusovi účetní knihu", re.I),
+            re.compile(r"dám caldusovi (?:banditský )?doklad", re.I),
+            re.compile(r"brief caldus with the ledger", re.I),
         ),
     ),
     (
