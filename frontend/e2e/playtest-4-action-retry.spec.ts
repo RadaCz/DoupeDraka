@@ -12,6 +12,7 @@ import {
   waitForGameScreenIdle,
   apiTelegramToken,
 } from './telegram.ts';
+import { assertRetryControlReceivesPointer } from './mobile-helpers.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 import {
   clickOverviewResume,
@@ -89,7 +90,11 @@ for (const width of WIDTHS) {
     await page.getByRole('button', { name: SEND_ACTION_BTN }).click();
 
     await expect(page.getByText(/Poslední akce se možná nedokončila|Last action may not have finished/i)).toBeVisible({ timeout: 20_000 });
-    await expect(page.getByRole('button', { name: /Zkusit znovu|Try again/i }).first()).toBeVisible();
+    const retryBtn = page
+      .locator('.pending-turn-recovery')
+      .getByRole('button', { name: /Zkusit znovu|Try again/i });
+    await expect(retryBtn).toBeVisible();
+    await assertRetryControlReceivesPointer(page, retryBtn);
     await expect(page.getByText(/stejným klíčem|idempotenc/i)).toHaveCount(0);
 
     const panel = page.locator('.game-play-journal .pending-turn-recovery');
