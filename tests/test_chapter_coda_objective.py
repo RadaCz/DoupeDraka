@@ -54,6 +54,28 @@ def test_scene_package_carries_coda_step_id():
     assert pkg["quest_context"]["main_quest_step_id"] == "caldus_warden_victory_reported"
 
 
+def test_under_level_offers_crypt_and_camp_xp_travel():
+    game = GameEngine()
+    hero = game.create_character(1, "Hero", "human", "fighter")
+    hero.level = 2
+    hero.quest_flags["vault_unlocked"] = True
+    hero.location = "The Vault of Echoes"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "prep.seek_crypt_relic_power" in ids
+    assert "prep.seek_bandit_camp_power" in ids
+
+
+def test_level_3_hides_xp_prep_travel():
+    game = GameEngine()
+    hero = game.create_character(1, "Hero", "human", "fighter")
+    hero.level = 3
+    hero.quest_flags["vault_unlocked"] = True
+    hero.location = "The Vault of Echoes"
+    ids = {ix["interaction_id"] for ix in build_available_interactions(hero)}
+    assert "prep.seek_crypt_relic_power" not in ids
+    assert "prep.seek_bandit_camp_power" not in ids
+
+
 def test_coda_flags_survive_reload():
     _game, hero = _hero_after_warden()
     hero.location = "The Goblin Market"

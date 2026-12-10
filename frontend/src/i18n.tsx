@@ -130,6 +130,14 @@ const cs: Record<string, string> = {
     'Vrať se do Svatyně Zapomenutých a ohlas pád Zvonového strážce — coda kapitoly tam čeká.',
   'Return to the shrine to tell Caldus the Warden fell':
     'Vrať se do svatyně a řekni Caldusovi, že Strážce padl',
+  'Reach level 3 before the Bell Warden':
+    'Dosáhni 3. úrovně před Zvonovým strážcem',
+  'Claim the crypt relic, clear the Bandit Camp, or press vault fights for experience — then enter the Pit at level 3.':
+    'Získej kryptovou relikvii, vyčisti Tábor banditů nebo tlač boje ve Vaultu — pak vstup do Jámy na 3. úrovni.',
+  'Seek the crypt relic to grow stronger':
+    'Hledej kryptovou relikvii, abys zesílil',
+  'Press the Bandit Camp for experience and evidence':
+    'Prozkoumej Tábor banditů pro zkušenosti a důkazy',
   'LAST STORY BEAT': 'POSLEDNÍ PŘÍBĚH',
   'Quest log': 'Deník úkolů',
   'All beats': 'Vše',

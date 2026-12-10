@@ -166,6 +166,52 @@ def _report_warden_coda_travel(character: CharacterState) -> list[dict[str, Any]
     ]
 
 
+def _level_gate_xp_travel(character: CharacterState) -> list[dict[str, Any]]:
+    """Under level 3 with vault open — point at concrete XP paths, not a dead Pit chip."""
+    flags = character.quest_flags
+    if character.in_combat or character.level >= 3:
+        return []
+    if not flags.get("vault_unlocked") or flags.get("chapter_one_complete"):
+        return []
+    rows: list[dict[str, Any]] = []
+    loc = character.location
+    if loc != CRYPT and not flags.get("crypt_relic_claimed"):
+        rows.append(
+            interaction_to_dict(
+                interaction_id="prep.seek_crypt_relic_power",
+                label="Seek the crypt relic to grow stronger",
+                category="travel",
+                suggested_action_text="travel to The Forgotten Crypt",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["vault_unlocked"],
+                    "quest_flags_absent": ["crypt_relic_claimed", "chapter_one_complete"],
+                    "max_level": 2,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Crypt relic XP helps reach level 3 before the Bell Warden.",
+            )
+        )
+    if loc != "The Bandit Camp" and not flags.get("bandit_shrine_evidence"):
+        rows.append(
+            interaction_to_dict(
+                interaction_id="prep.seek_bandit_camp_power",
+                label="Press the Bandit Camp for experience and evidence",
+                category="travel",
+                suggested_action_text="travel to The Bandit Camp",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["vault_unlocked"],
+                    "quest_flags_absent": ["bandit_shrine_evidence", "chapter_one_complete"],
+                    "max_level": 2,
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Camp fights and the ledger award XP toward the Warden level gate.",
+            )
+        )
+    return rows
+
+
 def _finalize_location_interactions(
     out: list[dict[str, Any]], character: CharacterState
 ) -> list[dict[str, Any]]:
@@ -174,6 +220,7 @@ def _finalize_location_interactions(
     exhausted = primary_discoveries_exhausted(character)
     recovery = _recovery_interactions(character)
     coda = _report_warden_coda_travel(character)
+    level_prep = _level_gate_xp_travel(character)
     non_survey = [row for row in out if row.get("interaction_id") != "explore.survey"]
     surveys = [row for row in out if row.get("interaction_id") == "explore.survey"]
     if not surveys:
@@ -182,8 +229,8 @@ def _finalize_location_interactions(
         surveys = [_survey_ix(character.location, priority=1, exhausted=True)]
     elif non_survey:
         surveys = [_survey_ix(character.location, priority=5, exhausted=False)]
-    # Recovery, chapter coda, and travel/talk first; survey last when other chips exist.
-    return recovery + coda + non_survey + surveys
+    # Recovery, coda, level-gate XP paths, then travel/talk; survey last when others exist.
+    return recovery + coda + level_prep + non_survey + surveys
 
 
 def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, Any]]:

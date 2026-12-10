@@ -30,9 +30,9 @@ function renderQuest(ui: ReactElement) {
 }
 
 describe('QuestChronicle Bell Warden objective', () => {
-  it('shows the boss goal and level gate for a level-2 hero', () => {
+  it('shows the level-prep goal and level gate for a level-2 hero', () => {
     renderQuest(<QuestChronicle character={hero(2)} />);
-    expect(screen.getByRole('heading', { level: 2, name: /Defeat the Bell Warden/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Reach level 3 before the Bell Warden/i })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/Bell Warden requires at least level/i);
     expect(screen.getByRole('status')).toHaveTextContent(/level 2/i);
   });

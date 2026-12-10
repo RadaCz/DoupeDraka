@@ -119,6 +119,7 @@ export interface QuestObjectiveSource {
 export interface QuestTimelineCharacter {
   location?: string;
   visited_locations?: string[];
+  level?: number;
   quest_flags?: Record<string, boolean>;
   scene_package?: { quest_context?: ScenePackageQuestContext | null } | null;
 }
@@ -170,6 +171,7 @@ export function visibleQuestTimeline(
   flags: Record<string, boolean> = {},
   stepSource: QuestStep[] = CHAPTER_ONE_STEPS,
   objectiveSource?: QuestObjectiveSource | null,
+  level = 1,
 ) {
   const { steps, next } = chapterOneQuestProgress(flags, stepSource);
   const done = steps.filter(step => step.status === 'done');
@@ -204,6 +206,19 @@ export function visibleQuestTimeline(
       hint: 'Return to the Shrine of the Forgotten and speak with Caldus again. After the bell is returned, he reveals the path to the Vault of Echoes.',
       location: 'The Shrine of the Forgotten',
     };
+  } else if (
+    level < 3
+    && quests.vault_unlocked
+    && !quests.chapter_one_complete
+    && (next.id === 'chapter_one_complete' || next.id === 'vault_first_descent')
+  ) {
+    // Soft-lock break: do not point at the Pit boss while under the level gate.
+    active = {
+      ...next,
+      label: 'Reach level 3 before the Bell Warden',
+      hint: 'Claim the crypt relic, clear the Bandit Camp, or press vault fights for experience — then enter the Pit at level 3.',
+      location: next.id === 'vault_first_descent' ? 'The Vault of Echoes' : 'The Forgotten Crypt',
+    };
   }
   return { done, active, teaser };
 }
@@ -216,5 +231,6 @@ export function visibleQuestTimelineForCharacter(
     character.quest_flags ?? {},
     stepSource,
     questObjectiveSource(character),
+    character.level ?? 1,
   );
 }

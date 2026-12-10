@@ -668,6 +668,20 @@ export function scorePlayChip(
     return 970;
   }
 
+  // Under-level prep: concrete XP paths beat Survey while the Pit stays gated.
+  if (
+    !flags.chapter_one_complete
+    && flags.vault_unlocked
+    && character.level < BELL_WARDEN_MIN_LEVEL
+    && (
+      key === 'prep.seek_crypt_relic_power'
+      || key === 'prep.seek_bandit_camp_power'
+      || /crypt relic to grow|bandit camp for experience/i.test(chip.label || '')
+    )
+  ) {
+    return 965;
+  }
+
   // Active quest verbs — must beat Survey/Inspect/travel-exit clutter after the cap.
   if (/return the (shrine )?bell|vratit zvon/.test(action)) return 960;
   if (/ask nib about the (shrine )?bell|zeptat se niba o zvon/.test(action) && !flags.bell_acquired) {

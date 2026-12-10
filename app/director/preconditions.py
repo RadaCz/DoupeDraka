@@ -29,6 +29,9 @@ def preconditions_met(character: CharacterState, preconditions: dict[str, Any]) 
     min_level = preconditions.get("min_level")
     if min_level is not None and character.level < int(min_level):
         return False
+    max_level = preconditions.get("max_level")
+    if max_level is not None and character.level > int(max_level):
+        return False
     locations = preconditions.get("location_in") or ()
     if locations and character.location not in locations:
         return False

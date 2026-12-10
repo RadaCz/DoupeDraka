@@ -81,9 +81,23 @@ describe('visibleQuestTimeline', () => {
       bell_quest_complete: true,
       vault_hint_given: true,
       vault_unlocked: true,
-    });
+    }, undefined, null, 3);
     expect(active?.id).toBe('vault_first_descent');
     expect(active?.hint).toMatch(/level 3/i);
+  });
+
+  it('rewrites the Warden objective under level 3 to name XP paths', () => {
+    const { active } = visibleQuestTimeline({
+      bell_quest_accepted: true,
+      bell_acquired: true,
+      bell_quest_complete: true,
+      vault_hint_given: true,
+      vault_unlocked: true,
+      vault_first_descent_story_awarded: true,
+    }, undefined, null, 2);
+    expect(active?.id).toBe('chapter_one_complete');
+    expect(active?.label).toMatch(/Reach level 3/i);
+    expect(active?.hint).toMatch(/crypt relic|Bandit Camp|vault fights/i);
   });
 
   it('points to Caldus for the vault step after the bell is returned', () => {
