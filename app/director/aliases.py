@@ -721,6 +721,41 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "vault.free_prisoner_tools",
+        (
+            re.compile(r"pick the prisoner's chains with thieves' tools", re.I),
+            re.compile(
+                r"(?:pick|unlock|odemk|vypáč|vypac).{0,40}"
+                r"(?:chain|řetěz|retez|prisoner|captive).{0,40}"
+                r"(?:thieves|tools|lockpick|zloděj|zlodej|paklíč|paklic)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "vault.free_prisoner_mage_hand",
+        (
+            re.compile(r"free the prisoner with Mage Hand", re.I),
+            re.compile(
+                r"(?:mage\s+hand|kouzeln).{0,40}"
+                r"(?:chain|řetěz|retez|prisoner|captive|free|osvob)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "vault.free_prisoner_force_guidance",
+        (
+            re.compile(r"force the prisoner's chains with Guidance", re.I),
+            re.compile(
+                r"(?:force|vynut|wrench).{0,40}"
+                r"(?:chain|řetěz|retez|prisoner).{0,40}"
+                r"(?:guidance|veden)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "vault.take_tag_to_caldus",
         (
             re.compile(r"Take the shrine tag charge to Caldus", re.I),

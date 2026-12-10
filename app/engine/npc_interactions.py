@@ -229,6 +229,16 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
                 "When you mention wrenching the chained scribe free, he nods — mercy still, "
                 "but he warns the vault heard that yank. Study any chalk they left before the pit."
             )
+        elif flags.get("mc_freed_prisoner_tools"):
+            lines.append(
+                "When you mention picking the vault locks with thieves' tools, he smiles — "
+                "quiet craft that still blocks the Warden's first reaction, and chalk may remain readable."
+            )
+        elif flags.get("mc_freed_prisoner_mage_hand"):
+            lines.append(
+                "When you mention Mage Hand turning the vault locks, he smiles — "
+                "arcane quiet that still blocks the Warden's first reaction."
+            )
         else:
             lines.append(
                 "When you mention freeing the chained scribe in the Vault, he smiles — "

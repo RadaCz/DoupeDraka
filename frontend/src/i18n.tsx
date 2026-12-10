@@ -1062,6 +1062,15 @@ const cs: Record<string, string> = {
   'Take the Echo shard to the Vault bells': 'Odnést střep ozvěny ke zvonům trezoru',
   'Spend the crypt shard on Vault bells for first-strike advantage vs the Warden.':
     'Utrať střep z krypty na zvonech trezoru pro výhodu prvního úderu proti Strážci.',
+  "Pick the chains with thieves' tools": 'Vypáčit řetězy zlodějským nářadím',
+  'Free the prisoner with Mage Hand': 'Osvobodit vězně Kouzelnou rukou',
+  'Force the chains with Guidance': 'Vynutit řetězy Vedením',
+  "Sleight of Hand DC 12 with thieves' tools (Rogue Expertise helps) — quiet mercy; Warden loses round-one reaction.":
+    'Obratnost rukou ON 12 se zlodějským nářadím (Expertise pomáhá) — tiché milosrdenství; Strážce ztratí reakci v 1. kole.',
+  'Mage Hand grants advantage on Sleight of Hand DC 12 — quiet mercy; Warden loses round-one reaction.':
+    'Kouzelná ruka dává výhodu na Obratnost rukou ON 12 — tiché milosrdenství; Strážce ztratí reakci v 1. kole.',
+  'Guidance adds 1d4 to Athletics DC 13 — still noisy; Warden keeps round-one reaction.':
+    'Vedení přidá 1k4 k Atletice ON 13 — stále hlučné; Strážce si nechá reakci v 1. kole.',
   'The singed bounty names Nib\'s market as the shrine-goods fence — confront him there.':
     'Opálená odměna jmenuje Nibův trh jako překupnu chrámového zboží — konfrontuj ho tam.',
   'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':

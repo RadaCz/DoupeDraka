@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Crypt Echo shard claim → Vault-bell OPTIONS. Sanctuary unstaged. |
+| **Branch tip** | Vault captive class frees (Rogue tools / Wizard Mage Hand / Cleric Guidance). Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Crypt claim writes campaign fact + take-shard-to-Vault chip; Caldus notices unused shard. Prior: pit rim, vault tag, answering scrapes. Sanctuary unstaged. |
-| **Next product work** | Class options across modes, or mobile continue/readability. Tip CI repair if red. |
+| **Local CPE evidence** | Rogue tools + Expertise quiet free blocks Warden reaction; Wizard Mage Hand quiet; Cleric Guidance force stays noisy. Sanctuary unstaged. |
+| **Next product work** | Mobile continue/readability, or remaining class-across-modes beats. Tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 

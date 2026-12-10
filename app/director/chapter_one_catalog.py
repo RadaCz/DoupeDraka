@@ -580,44 +580,99 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
     elif loc == VAULT:
         choice = get_moral_choice_for_location(VAULT)
         if choice and _moral_choice_surface_eligible(character, choice):
-            out.extend(
-                [
-                    interaction_to_dict(
-                        interaction_id="vault.free_prisoner",
-                        label="Free the prisoner",
-                        category="manipulate",
-                        suggested_action_text="free the prisoner",
-                        preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
-                        resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
-                        outcomes_summary=(
-                            "Quiet mercy: blocks the Bell Warden's reaction in round one of the pit fight."
-                        ),
+            from app.engine.cellar_passage import (
+                carries_thieves_tools,
+                knows_guidance,
+                knows_mage_hand,
+            )
+
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.free_prisoner",
+                    label="Free the prisoner",
+                    category="manipulate",
+                    suggested_action_text="free the prisoner",
+                    preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    outcomes_summary=(
+                        "Quiet mercy: blocks the Bell Warden's reaction in round one of the pit fight."
                     ),
+                )
+            )
+            if carries_thieves_tools(character):
+                out.append(
                     interaction_to_dict(
-                        interaction_id="vault.free_prisoner_force",
-                        label="Force the prisoner's chains",
+                        interaction_id="vault.free_prisoner_tools",
+                        label="Pick the chains with thieves' tools",
                         category="manipulate",
-                        suggested_action_text="force the prisoner's chains",
+                        suggested_action_text="pick the prisoner's chains with thieves' tools",
                         preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                         resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
                         requires_roll=True,
                         outcomes_summary=(
-                            "Athletics DC 13: frees the scribe, but the vault noise leaves the "
-                            "Bell Warden's round-one reaction intact."
+                            "Sleight of Hand DC 12 with thieves' tools (Rogue Expertise helps) — "
+                            "quiet mercy; Warden loses round-one reaction."
                         ),
-                    ),
+                    )
+                )
+            if knows_mage_hand(character):
+                out.append(
                     interaction_to_dict(
-                        interaction_id="vault.abandon_prisoner",
-                        label="Leave the prisoner",
-                        category="manipulate",
-                        suggested_action_text="leave them",
+                        interaction_id="vault.free_prisoner_mage_hand",
+                        label="Free the prisoner with Mage Hand",
+                        category="cast",
+                        suggested_action_text="free the prisoner with Mage Hand",
                         preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
                         resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                        requires_roll=True,
                         outcomes_summary=(
-                            "Optional refusal: the next vault falling-stone Dexterity save is 2 harder (DC +2)."
+                            "Mage Hand grants advantage on Sleight of Hand DC 12 — quiet mercy; "
+                            "Warden loses round-one reaction."
                         ),
+                    )
+                )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.free_prisoner_force",
+                    label="Force the prisoner's chains",
+                    category="manipulate",
+                    suggested_action_text="force the prisoner's chains",
+                    preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    requires_roll=True,
+                    outcomes_summary=(
+                        "Athletics DC 13: frees the scribe, but the vault noise leaves the "
+                        "Bell Warden's round-one reaction intact."
                     ),
-                ]
+                )
+            )
+            if knows_guidance(character):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="vault.free_prisoner_force_guidance",
+                        label="Force the chains with Guidance",
+                        category="cast",
+                        suggested_action_text="force the prisoner's chains with Guidance",
+                        preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                        resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                        requires_roll=True,
+                        outcomes_summary=(
+                            "Guidance adds 1d4 to Athletics DC 13 — still noisy; Warden keeps round-one reaction."
+                        ),
+                    )
+                )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.abandon_prisoner",
+                    label="Leave the prisoner",
+                    category="manipulate",
+                    suggested_action_text="leave them",
+                    preconditions={"moral_choice_pending": choice.flag_key, "not_in_combat": True},
+                    resolution={"type": "handler", "handler": "moral_choices.try_moral_choice"},
+                    outcomes_summary=(
+                        "Optional refusal: the next vault falling-stone Dexterity save is 2 harder (DC +2)."
+                    ),
+                )
             )
         if any(i.casefold() == "echo shard" for i in character.inventory) and not flags.get(
             FLAG_WARDEN_BELL_WEAKNESS
@@ -2948,6 +3003,14 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 facts.append(
                     "Broken chains hang where you wrenched the captive free — the vault still rings from that noise."
                 )
+            elif flags.get("mc_freed_prisoner_tools"):
+                facts.append(
+                    "Broken chains hang where your thieves' tools whispered the locks open — quiet craft."
+                )
+            elif flags.get("mc_freed_prisoner_mage_hand"):
+                facts.append(
+                    "Broken chains hang where Mage Hand turned the locks — no scrape left in the stone."
+                )
             else:
                 facts.append("Broken chains hang where the captive was freed.")
             if not flags.get("chapter_one_complete"):
@@ -2957,6 +3020,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
             if flags.get("mc_freed_prisoner_noisy") and not flags.get("chapter_one_complete"):
                 facts.append(
                     "That noisy free left the Bell Warden's round-one reaction intact — press the pit carefully."
+                )
+            elif (
+                (
+                    flags.get("mc_freed_prisoner_tools")
+                    or flags.get("mc_freed_prisoner_mage_hand")
+                )
+                and not flags.get("chapter_one_complete")
+            ):
+                facts.append(
+                    "Quiet class craft still blocks the Bell Warden's reaction in round one — Face the Pit when ready."
                 )
         elif flags.get("mc_abandoned_prisoner"):
             facts.append("A hooded prisoner remains chained to the vault wall.")
