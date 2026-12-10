@@ -33,6 +33,8 @@ jobs:
           python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
       - name: Secret scan
         run: python scripts/secret_scan.py
+      - name: Dependency audit
+        run: python scripts/dependency_audit.py
       - name: Pytest (fast layer, no slow sims)
         env:
           DOUPE_JUNIT: reports/junit-backend.xml

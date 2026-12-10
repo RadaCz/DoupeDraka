@@ -6,20 +6,20 @@
  */
 import { expect, test } from '@playwright/test';
 import { fetchCharacterState } from './chapter-one-e2e-helpers.ts';
-import { resumeAdventureAfterReload } from './chapter-one-complete-ui-helpers.ts';
+import { ACTION_TEXTBOX, CELLAR_HEADING, SEND_ACTION_BTN } from './lib/labels.ts';
+import { resumeAdventureAfterReload } from './lib/navigation.ts';
+import { PENDING_TURN_RETRY_NAME, playStreamResponse } from './lib/pending-turn.ts';
+import { assertRetryControlReceivesPointerOnMobileWidths } from './lib/mobile-layout.ts';
 import {
-  ACTION_TEXTBOX,
-  CELLAR_HEADING,
-  SEND_ACTION_BTN,
+  waitForAdventureComposerIdle,
+  waitForAdventureComposerReady,
+} from './lib/waits.ts';
+import {
   apiTelegramToken,
   completeWizardFighter,
   mockTelegramWebAppReturning,
-  playStreamResponse,
   signedTelegramInitData,
-  waitForAdventureComposerIdle,
-  waitForAdventureComposerReady,
 } from './telegram.ts';
-import { assertRetryControlReceivesPointerOnMobileWidths } from './mobile-helpers.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 /** Playwright may normalize header names to lowercase; app sends Idempotency-Key. */
@@ -138,7 +138,7 @@ test('kill simulation: pending turn survives reload and retry reuses idempotency
 
   const retryBtn = page
     .locator('.pending-turn-recovery')
-    .getByRole('button', { name: /Zkusit znovu|Try again/i });
+    .getByRole('button', { name: PENDING_TURN_RETRY_NAME });
   await expect(retryBtn).toBeEnabled();
   await assertRetryControlReceivesPointerOnMobileWidths(page, retryBtn);
   await page.setViewportSize({ width: 390, height: 664 });

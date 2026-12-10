@@ -1,8 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { apiTelegramToken, fetchCharacterState } from './chapter-one-e2e-helpers.ts';
-import {
-  clickOverviewResume,
-} from './chapter-one-complete-ui-helpers.ts';
+import { assertContinueMapQuestsNav, clickOverviewResume } from './lib/navigation.ts';
 import {
   CELLAR_HEADING,
   completeWizardFighter,
@@ -18,7 +16,7 @@ import {
  * No vault/boss API grind. Proves chips + overview + Caldus + Shrine ScenePackage survey/inspect.
  */
 test.describe.configure({ mode: 'serial' });
-test.setTimeout(90_000);
+test.setTimeout(110_000);
 
 test('first session: create → overview → travel chip → Caldus → explore', async ({ page, request }, testInfo) => {
   const telegramId = 764_000_000 + testInfo.workerIndex;
@@ -63,6 +61,8 @@ test('first session: create → overview → travel chip → Caldus → explore'
   await expect(page.getByTestId('play-world-location')).toHaveText(CELLAR_HEADING, { timeout: 15_000 });
   await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
   await expect(page.getByTestId('adventure-scene-context')).toHaveClass(/play-situation/);
+  await waitForAdventureComposerReady(page);
+  await assertContinueMapQuestsNav(page);
   await waitForAdventureComposerReady(page);
 
   const travelChip = page.locator('.suggested-actions-row button').filter({

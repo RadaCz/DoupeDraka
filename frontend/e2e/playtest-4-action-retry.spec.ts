@@ -2,21 +2,13 @@ import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  ACTION_TEXTBOX,
-  HOME_HEADING,
-  SEND_ACTION_BTN,
-  mockTelegramWebApp,
-  signedTelegramInitData,
-  waitForAdventureComposerReady,
-  waitForGameScreenIdle,
-  apiTelegramToken,
-} from './telegram.ts';
-import { assertRetryControlReceivesPointer } from './mobile-helpers.ts';
+import { ACTION_TEXTBOX, HOME_HEADING, SEND_ACTION_BTN } from './lib/labels.ts';
+import { clickOverviewResume } from './lib/navigation.ts';
+import { assertRetryControlReceivesPointer } from './lib/mobile-layout.ts';
+import { PENDING_TURN_RETRY_NAME } from './lib/pending-turn.ts';
+import { waitForAdventureComposerReady, waitForGameScreenIdle } from './lib/waits.ts';
+import { apiTelegramToken, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
-import {
-  clickOverviewResume,
-} from './chapter-one-complete-ui-helpers.ts';
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -92,7 +84,7 @@ for (const width of WIDTHS) {
     await expect(page.getByText(/Poslední akce se možná nedokončila|Last action may not have finished/i)).toBeVisible({ timeout: 20_000 });
     const retryBtn = page
       .locator('.pending-turn-recovery')
-      .getByRole('button', { name: /Zkusit znovu|Try again/i });
+      .getByRole('button', { name: PENDING_TURN_RETRY_NAME });
     await expect(retryBtn).toBeVisible();
     await assertRetryControlReceivesPointer(page, retryBtn);
     await expect(page.getByText(/stejným klíčem|idempotenc/i)).toHaveCount(0);
@@ -104,7 +96,7 @@ for (const width of WIDTHS) {
     await testInfo.attach(`action-retry-error-${width}px`, { path: outfile, contentType: 'image/png' });
 
     if (width === 375) {
-      await page.getByRole('button', { name: /Zkusit znovu|Try again/i }).first().click();
+      await page.getByRole('button', { name: PENDING_TURN_RETRY_NAME }).first().click();
       await expect.poll(() => seenKeys.length, { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
       expect(seenKeys[0]).toBe(seenKeys[1]);
     }
