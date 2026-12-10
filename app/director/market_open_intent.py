@@ -78,9 +78,10 @@ _CLAIM_FAVOR_RE = re.compile(
 )
 
 _WASH_COINS_RE = re.compile(
-    r"(?:wash|launder|clean|vyper|vyčist|vycist|smaž|smaz).{0,40}"
+    r"(?:wash|launder|clean|vyper|vyčist|vycist|smaž|smaz|"
+    r"umyj|umýt|umyt|umyju|umýv|umyv|omyj|omyju).{0,40}"
     r"(?:pilgrim|altar|coin|minc|zlato|poutnick|marks|stopy)|"
-    r"(?:pay|zapla).{0,32}(?:nib)?.{0,24}(?:wash|vypr|clean|vyčist)",
+    r"(?:pay|zapla).{0,32}(?:nib)?.{0,24}(?:wash|vypr|clean|vyčist|umyj|umýt|umyt)",
     re.I,
 )
 

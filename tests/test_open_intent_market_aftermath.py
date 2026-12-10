@@ -32,6 +32,8 @@ def _hero_at_market(**flags: bool):
         ("Předložím Nibovi zakrvácený dluhopis", "press_refuse_iou"),
         ("Chci od Niba výkupné za ten úpis", "press_refuse_iou"),
         ("Ask Nib to clean the altar coins", "wash_coins"),
+        ("Umyj poutnické mince", "wash_coins"),
+        ("Umyju poutnické mince", "wash_coins"),
         ("Zaplatím Nibovi za vyprání poutnických mincí", "wash_coins"),
         ("Talk to Nib.", "talk_nib"),
     ],
@@ -97,6 +99,29 @@ def test_natural_press_refuse_iou_maps_and_resolves(phrase, language):
     assert result.state_changed is True
     assert hero.quest_flags.get("mc_bandit_refuse_iou_collected") is True
     assert hero.gold > before_gold
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Ask Nib to clean the altar coins", "en"),
+        ("wash the pilgrim marks", "en"),
+        ("Zaplatím Nibovi za vyprání mincí", "cs"),
+        ("Umyj poutnické mince", "cs"),
+        ("Umyju poutnické mince", "cs"),
+    ],
+)
+def test_natural_wash_coins_binds(phrase, language):
+    _, hero = _hero_at_market(mc_took_altar_gold=True)
+    pkg = build_scene_package(hero)
+    assert "market.wash_pilgrim_coins" in {
+        row["interaction_id"] for row in pkg["interactions"]
+    }
+    proposal = lite_interpret(phrase, pkg, language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == "market.wash_pilgrim_coins"
+    assert proposal.needs_clarification is False
+    assert proposal.narrative_only is False
 
 
 def test_claim_favor_clarification_does_not_mutate():
