@@ -63,7 +63,7 @@ class EnergyTransaction(Base):
     reason: Mapped[str] = mapped_column(String(32))
     detail: Mapped[str] = mapped_column(String(128), default="")
     balance_after: Mapped[int] = mapped_column(Integer)
-    ledger_ref: Mapped[str | None] = mapped_column(String(96), nullable=True, index=True)
+    ledger_ref: Mapped[str | None] = mapped_column(String(96), nullable=True, unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, nullable=False, index=True)
 class ApiKey(Base):
     __tablename__ = "api_keys"

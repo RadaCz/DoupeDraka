@@ -6,7 +6,7 @@ Companion to the 15 skills. Cursor rules in [`.cursor/rules/agent-hard-gates.mdc
 
 | Gate | Command | Skills |
 |------|---------|--------|
-| Clean commit | `python tools/agent_gates.py clean-commit` | #3 Clean commits |
+| Clean commit | `python tools/agent_gates.py clean-commit` (includes **backend-surface** when `alembic/versions`, `app/db.py`, `app/api.py` staged) | #3, #2 |
 | Pre-commit hook | `python tools/agent_gates.py pre-commit` | #3, #10 |
 | Stability (red tip) | `python tools/agent_gates.py stability-gate --working-tree` | #15 Stability gate |
 | Shared-module reflection | `reflection-stamp` then `reflection-require` | #1, #2 |

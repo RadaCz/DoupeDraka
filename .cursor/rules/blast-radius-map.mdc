@@ -10,3 +10,5 @@ Use `docs/agent-skills/blast-radius-map.md` when predicting which CI jobs, E2E s
 Canonical: `AGENTS.md` § Operating contract #2.
 
 **Hard gate:** Shared paths require `reflection-require`; predict jobs from this map in every reflection block.
+
+**Hard gate (commit):** Staged `alembic/versions/**`, `app/db.py`, or `app/api.py` → `python tools/agent_gates.py clean-commit` runs **backend-surface** (Alembic revision uniqueness, `app.api`/`app.db` test inventory, monkeypatch mock signatures). Cannot skip via `pre-commit` / `.githooks/pre-commit`.

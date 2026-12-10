@@ -26,3 +26,15 @@ def test_clean_commit_logic_flags_mixed_classes():
     paths = ["frontend/src/a.tsx", "frontend/e2e/b.spec.ts"]
     classes = {g.primary_commit_class(p) for p in paths}
     assert len(classes) > 1
+
+
+def test_stages_backend_surface_detects_alembic_and_api():
+    g = _load_gates()
+    assert g.stages_backend_surface(["alembic/versions/v007_foo.py"])
+    assert g.stages_backend_surface(["app/api.py"])
+    assert not g.stages_backend_surface(["app/engine/service.py"])
+
+
+def test_verify_alembic_revision_uniqueness_passes_on_tip():
+    g = _load_gates()
+    assert g.verify_alembic_revision_uniqueness() == []

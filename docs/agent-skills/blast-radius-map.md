@@ -7,7 +7,7 @@
 | Job | Typical trigger paths |
 |-----|------------------------|
 | `backend` | `app/**`, `tests/test_*.py` (fast), `scripts/secret_scan.py`, `requirements*.txt` |
-| `backend-postgres` | `app/**`, `alembic/**`, `tests/test_concurrency.py`, `tests/test_alembic*.py` |
+| `backend-postgres` | `app/**`, `alembic/**`, `tests/test_concurrency.py`, `tests/test_alembic*.py` — **`alembic upgrade` + `alembic check`** (model vs migration; not only pytest head assertions) |
 | `backend-slow` | `tests/**` with `@pytest.mark.slow` |
 | `docker-alembic` | `Dockerfile`, `alembic/**`, `localization/**` |
 | `frontend` | `frontend/src/**`, `frontend/package.json`, `frontend/tsconfig*.json`, vitest tests |
@@ -35,6 +35,16 @@ Harness contract: `node e2e/validate-e2e-harness.mjs` (also inside `run-tests.mj
 | Harness validation | `tests/test_e2e_harness_validation.py`, `node e2e/validate-e2e-harness.mjs` |
 | Rate limits | `tests/test_api_rate_limits.py`, `tests/test_rate_limit_route_gate.py` |
 | E2E runner timeouts | `tests/test_e2e_runner_phase_timeouts.py` |
+| Backend surface (on commit) | `python tools/agent_gates.py clean-commit` → **`backend-surface`** when `alembic/versions/**`, `app/db.py`, or `app/api.py` is staged: unique Alembic `revision` ids, list tests importing `app.api` / `app.db`, monkeypatch mock signatures vs `app.api` |
+
+### Alembic / billing blast radius (do not skip)
+
+| Change | Also update / run |
+|--------|-------------------|
+| New `alembic/versions/vNNN_*.py` | `tests/test_alembic_v004.py` or successor **head** assertion; `backend-postgres` + `docker-alembic` **`alembic check`** |
+| Rename revision id (`v006` → `v007`) | Grep `v006` in `tests/`; re-run backend-surface gate |
+| `app/db.py` columns/indexes | Migration must match SQLAlchemy (`unique=` vs migration `unique=True`) |
+| `app/api.py` `atomic_*_energy` / `reconcile_narrator_billing` | Tests with `monkeypatch.setattr("app.api.…")` must accept new keyword-only args |
 
 ## Silent-config failure patterns (watch every harness change)
 

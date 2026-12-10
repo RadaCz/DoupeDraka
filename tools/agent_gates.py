@@ -8,7 +8,10 @@ Canonical skill text: docs/agent-skills/*.md
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
+import importlib
+import inspect
 import json
 import os
 import re
@@ -16,7 +19,6 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-
 REPO = Path(__file__).resolve().parents[1]
 STAMP_PATH = REPO / ".agent" / "reflection-stamp.json"
 LOCAL_REPRO_PATH = REPO / "reports" / "agent-local-repro.json"
@@ -24,6 +26,13 @@ BRANCH = "agent/nightly-development"
 
 PRODUCT_UI = "product-ui"
 CI_FIX_HINTS = ("ci-fix-only", "harness-ci", "docs-rules")
+
+BACKEND_SURFACE_PREFIX = "alembic/versions/"
+BACKEND_SURFACE_EXACT = frozenset({"app/db.py", "app/api.py"})
+
+MONKEYPATCH_API_RE = re.compile(
+    r"""monkeypatch\.setattr\(\s*["']app\.api\.(\w+)["']\s*,\s*(\w+)"""
+)
 
 SHARED_MODULE_GLOBS = (
     "app/engine/service.py",
@@ -92,7 +101,137 @@ def working_tree_paths() -> list[str]:
     return out
 
 
-def cmd_clean_commit(_: argparse.Namespace) -> int:
+def _normalized(path: str) -> str:
+    return path.replace("\\", "/")
+
+
+def stages_backend_surface(paths: list[str]) -> bool:
+    for path in paths:
+        n = _normalized(path)
+        if n.startswith(BACKEND_SURFACE_PREFIX) or n in BACKEND_SURFACE_EXACT:
+            return True
+    return False
+
+
+def list_tests_touching_api_or_db() -> list[str]:
+    tests_root = REPO / "tests"
+    hits: list[str] = []
+    for path in sorted(tests_root.glob("test_*.py")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"\b(from|import)\s+app\.(api|db)\b", text) or "from app import api" in text:
+            hits.append(path.relative_to(REPO).as_posix())
+    return hits
+
+
+def verify_alembic_revision_uniqueness() -> list[str]:
+    versions = REPO / "alembic" / "versions"
+    by_rev: dict[str, str] = {}
+    errors: list[str] = []
+    for path in sorted(versions.glob("*.py")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        match = re.search(r'^revision\s*=\s*["\']([^"\']+)["\']', text, re.MULTILINE)
+        if not match:
+            continue
+        rev = match.group(1)
+        if rev in by_rev:
+            errors.append(f"duplicate Alembic revision {rev!r}: {by_rev[rev]} and {path.name}")
+        else:
+            by_rev[rev] = path.name
+    return errors
+
+
+def _ast_function_params(node: ast.AST) -> tuple[list[str], list[str], bool, bool]:
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return [], [], False, False
+    args = [a.arg for a in node.args.args]
+    kwonly = [a.arg for a in node.args.kwonlyargs]
+    return args, kwonly, node.args.vararg is not None, node.args.kwarg is not None
+
+
+def _mock_accepts_target(target_sig: inspect.Signature, mock_node: ast.AST) -> bool:
+    pos, kwonly, has_vararg, has_kwarg = _ast_function_params(mock_node)
+    if has_vararg or has_kwarg:
+        return True
+    mock_names = set(pos) | set(kwonly)
+    for name, param in target_sig.parameters.items():
+        if param.kind is inspect.Parameter.VAR_POSITIONAL:
+            continue
+        if param.kind is inspect.Parameter.VAR_KEYWORD:
+            continue
+        if param.kind is inspect.Parameter.KEYWORD_ONLY:
+            if name not in mock_names:
+                return False
+    return True
+
+
+def verify_api_monkeypatch_mock_signatures() -> list[str]:
+    errors: list[str] = []
+    repo_str = str(REPO)
+    if repo_str not in sys.path:
+        sys.path.insert(0, repo_str)
+    try:
+        api = importlib.import_module("app.api")
+    except Exception as exc:  # pragma: no cover
+        return [f"could not import app.api for mock signature gate: {exc}"]
+    tests_root = REPO / "tests"
+    for path in sorted(tests_root.glob("test_*.py")):
+        source = path.read_text(encoding="utf-8", errors="replace")
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            continue
+        funcs: dict[str, ast.AST] = {}
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                funcs[node.name] = node
+            elif isinstance(node, ast.ClassDef):
+                for item in node.body:
+                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        funcs[item.name] = item
+        for match in MONKEYPATCH_API_RE.finditer(source):
+            api_name, mock_name = match.group(1), match.group(2)
+            if api_name == "Session":
+                continue
+            target = getattr(api, api_name, None)
+            if target is None or not callable(target):
+                continue
+            mock_node = funcs.get(mock_name)
+            if mock_node is None:
+                continue
+            try:
+                target_sig = inspect.signature(target)
+            except (TypeError, ValueError):
+                continue
+            if not _mock_accepts_target(target_sig, mock_node):
+                errors.append(
+                    f"{path.name}: mock {mock_name!r} for app.api.{api_name} "
+                    "does not accept current keyword-only parameters"
+                )
+    return errors
+
+
+def cmd_backend_surface(_: argparse.Namespace) -> int:
+    paths = staged_paths()
+    if not stages_backend_surface(paths):
+        return 0
+    errors = verify_alembic_revision_uniqueness()
+    errors.extend(verify_api_monkeypatch_mock_signatures())
+    if errors:
+        _die(
+            "backend-surface GATE (blast-radius #2):\n"
+            + "\n".join(f"  - {e}" for e in errors)
+        )
+    touched = list_tests_touching_api_or_db()
+    print(
+        "backend-surface OK: Alembic revisions unique; API monkeypatch mocks compatible.\n"
+        f"  Tests importing app.api / app.db ({len(touched)}): "
+        + ", ".join(touched[:8])
+        + ("…" if len(touched) > 8 else "")
+    )
+    return 0
+
+
+def cmd_clean_commit(ns: argparse.Namespace) -> int:
     paths = staged_paths()
     if not paths:
         return 0
@@ -100,15 +239,12 @@ def cmd_clean_commit(_: argparse.Namespace) -> int:
     for path in paths:
         cls = primary_commit_class(path)
         by_class.setdefault(cls, []).append(path)
-    if len(by_class) == 1:
-        return 0
-    if by_class.keys() <= {"docs-rules", "engine-backend"}:
-        return 0
-    _die(
-        "clean-commit GATE: one commit class per commit (docs/agent-skills/clean-commits.md).\n"
-        + "\n".join(f"  {k}: {v}" for k, v in sorted(by_class.items()))
-    )
-    return 1
+    if len(by_class) > 1 and not (by_class.keys() <= {"docs-rules", "engine-backend"}):
+        _die(
+            "clean-commit GATE: one commit class per commit (docs/agent-skills/clean-commits.md).\n"
+            + "\n".join(f"  {k}: {v}" for k, v in sorted(by_class.items()))
+        )
+    return cmd_backend_surface(ns)
 
 
 def _origin_tip_sha() -> str | None:
@@ -294,10 +430,15 @@ def main() -> int:
 
     sub.add_parser("cost-push", help="Block push when local repro file matches HEAD")
     sub.add_parser("pre-commit", help="Hook entry: clean-commit + cost-push")
+    sub.add_parser(
+        "backend-surface",
+        help="Alembic uniqueness + API mock signatures when alembic/db/api staged",
+    )
 
     ns = parser.parse_args()
     handlers = {
         "clean-commit": cmd_clean_commit,
+        "backend-surface": cmd_backend_surface,
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,
         "reflection-stamp": cmd_reflection_stamp,
