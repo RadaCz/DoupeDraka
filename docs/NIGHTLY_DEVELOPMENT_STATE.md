@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `510910c` (after `666d6c0` ledger_ref index fix) — regression/journey matrix shards + billing v007 + live HTTP smoke wired; CI **#735+** pending exact-SHA green. |
+| **Branch tip** | `ae6ca01` — ledger_ref index fix + live HTTP smoke; CI **#735** green all jobs on `ae6ca01f15ef5ff337c6e4e768569de7ce97dff1`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `6721b43` — CI #648 success. Recovery lineage CI pending exact-SHA green on tip with spine engage fix. |
+| **Last verified green** | `ae6ca01` — CI **#735** success (all jobs including four regression shards, `docker-alembic`, `backend-postgres` + live HTTP). |
 | **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | § **Master queue** — item **8** timing pending green CI; item **9** wired (`test_live_http_mini_app.py` + `DOUPE_LIVE_HTTP` on `backend-postgres`). Repair until **#735+** green. |
+| **Next product work** | § **Master queue** — item **8** DONE on #735 timing; item **9** DONE on #735 (`backend-postgres` live HTTP). Next: item **10** per queue. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -60,8 +60,8 @@ When ending a run, update the snapshot table above and append a dated block per 
 | **5** | **DONE** | Journal log visible on scene-first resume | `resumeAdventureAfterReload` sees `role=log` after reload/pending-turn; local `telegram-webview-resume.spec.ts` **3/3** on tip before push (`92199e4` — `AdventureScreen`, `play.css`, `sharedPlayUI`). |
 | **6** | **DONE** | Brittle Overview resume gate | `tests/test_e2e_brittle_selector_gate.py` passes; specs route via `OVERVIEW_RESUME_*` / `resumeAdventureAfterReload` (`149a12f` lineage). |
 | **7** | **DONE** | **CI truth — full workflow green on tip** | CI **#730** success on `84a502af5cd32e69d6201f7b0f06828c034e13dd` — all jobs green including `e2e (regression)` phase 50 `telegram-webview-resume`. |
-| **8** | **IN PROGRESS** | CI speedup (wall-clock) | Four regression shards + six journey jobs landed (`510910c` lineage). **Done when:** green CI # on shard tip + matrix critical path recorded vs #721/#730 (§ below). |
-| **9** | **IN PROGRESS** | Structural CI — Mini App API on live server | `backend-postgres`: `DOUPE_LIVE_HTTP=1` + `tests/test_live_http_mini_app.py` (auth, action, SSE). **Done when:** same green run # as item **8** on tip. |
+| **8** | **DONE** | CI speedup (wall-clock) | CI **#735** on `ae6ca01`: matrix critical path **~405 s** (bottleneck `e2e (critical journeys)`); vs #730 **1022 s** / #721 **305 s** (§ below). |
+| **9** | **DONE** | Structural CI — Mini App API on live server | CI **#735** `backend-postgres` with `DOUPE_LIVE_HTTP=1` + `tests/test_live_http_mini_app.py`. |
 | **10** | QUEUED | Structural CI — expanded Postgres pytest | `backend-postgres` runs **`pytest -q -m "not slow"`** (≥90% fast suite) after `alembic upgrade head`, not only three modules; green run # on tip. |
 | **11** | QUEUED | Structural CI — live HTTP integration | Required job: **uvicorn** + **httpx** critical paths (auth, create, action + SSE until `event: complete`); green run #; SSE only (no WebSocket). |
 | **12** | QUEUED | Structural CI — billing on Postgres (37.4) | Owner-approved settlement + `v006` on branch: `test_sprint37_4_billing_settlement` (or successor) in PG job every push; tier/billing contracts green on Postgres. |
@@ -114,14 +114,14 @@ Metric = **matrix critical path**: wall time from first `e2e (*)` job start to l
 |-----|------------|----------------------|----------------|--------------|
 | **#721** (baseline) | `318cbe86…` | **305 s** (~5 m 05 s) | `e2e (critical)` | **308 s** (failed `frontend` + `regression`) |
 | **#730** (pre-shard green) | `84a502af…` | **1022 s** (~17 m 02 s) | `e2e (regression)` | **1061 s** (~17 m 41 s) |
-| Post-shard | *CI #735+ pending* (`510910c`) | *not verified yet* | expect parallel regression shards | target ≤ **305 s** p50 baseline |
+| **#735** (post-shard) | `ae6ca01…` | **405 s** (~6 m 45 s) | `e2e (critical journeys)` | **999 s** workflow (green) |
 
 Harness validation after shard split: `node e2e/validate-e2e-harness.mjs` **0 errors** (local). Regression suite **47** phases (was **57** with journeys inline).
 
 ### Session handoff (2025-12-10, evening)
 
-**Decisions:** Ledger_ref model uses named unique `Index` matching **v007**; item **9** live HTTP on `backend-postgres`.  
-**Open threads:** Poll CI **#735+** for full green + item **8** matrix timing; confirm `alembic check` on Postgres.  
+**Decisions:** `EnergyTransaction` uses `Index("ix_energy_transactions_ledger_ref", unique=True)` matching **v007**; items **8–9** closed on CI **#735**.  
+**Open threads:** Item **10** expanded Postgres pytest on `backend-postgres`; matrix path still above #721 baseline (critical journeys bottleneck).  
 **CI session burn:** #721–#730 lineage.  
 **Next actions:** Push item **8**; record post-shard run #; do not start **9** or product **17+** until item **8** Done when verified.
 
