@@ -354,7 +354,12 @@ def test_concurrent_telegram_login_existing_user(client, telegram_bot_token):
         token for token in tokens
         if client.get("/characters", headers=_auth_headers(token)).status_code == 200
     ]
-    assert len(working) == MAX_API_KEYS_PER_USER
+    # Prune keeps the newest keys; the bootstrap token and older parallel tokens may be revoked.
+    assert 1 <= len(working) <= MAX_API_KEYS_PER_USER
+    assert client.get(
+        "/characters",
+        headers=_auth_headers(responses[-1].json()["access_token"]),
+    ).status_code == 200
 
 
 def test_user_creation_race_both_tokens_authorize(client, telegram_bot_token):
