@@ -65,6 +65,10 @@ def test_evidence_unlocks_caldus_interaction_in_shrine():
         s for s in pkg["ui_suggestions"] if s["interaction_id"] == "shrine.present_bandit_ledger"
     )
     assert suggestion["action"] == CANONICAL_LEDGER_TALK
+    assert any(
+        "ledger" in fact.casefold() and "caldus" in fact.casefold()
+        for fact in pkg["description_facts"]
+    )
     hero.in_combat = True
     pkg_combat = build_scene_package(hero)
     assert "shrine.present_bandit_ledger" not in _ui_ids(pkg_combat)

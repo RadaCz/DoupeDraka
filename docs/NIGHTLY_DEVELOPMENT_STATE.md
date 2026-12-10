@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Map + Quest resume show They-remember; prior Caldus green-hand / Nib ledger Talk. Sanctuary unstaged. |
+| **Branch tip** | Shrine ledger scene fact matches present chip; Map/Quest They-remember + Caldus/Nib Talk prior. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | Tip `6721b43` — CI #648 success. Later tips CI pending — repair only if tip RED with evidence. |
-| **Local CPE evidence** | Map/Quest interrupt resume echoes `campaign_recall` like Overview/Journal (Vitest). Prior tip: Caldus/Nib Talk. WebView not claimed. |
+| **Local CPE evidence** | Ledger in pack at shrine after bell → description_facts name Caldus show-ledger. Prior: Map/Quest echo; Caldus green-hand Talk. WebView not claimed. |
 | **Next product work** | Remaining thin inspect/NPC gaps or further mobile continue polish; tip CI repair if red. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |

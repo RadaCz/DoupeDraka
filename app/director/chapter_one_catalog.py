@@ -3213,6 +3213,17 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Caldus heard you found claw marks under the crypt sarcophagus lid — "
                 "finish the wards and bring any Echo shard to the Vault bells."
             )
+        if (
+            flags.get("bandit_shrine_evidence")
+            and flags.get("bell_quest_complete")
+            and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+            and not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+            and not flags.get("chapter_one_complete")
+            and any(item.casefold() == "shrine goods ledger" for item in (character.inventory or []))
+        ):
+            facts.append(
+                "The Shrine goods ledger still waits for Caldus — show it to him for Bell Chorus preparation."
+            )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
             if flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
