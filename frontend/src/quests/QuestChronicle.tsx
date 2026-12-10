@@ -44,6 +44,9 @@ export function QuestChronicle({
   const preparations = bellWardenPreparations(character);
   const fight = combatInterruptView(character);
   const resumePlace = displayLocation(character.location, locale);
+  const memoryEcho = (character.scene_package?.campaign_recall ?? [])
+    .map(row => String(row.summary || '').trim())
+    .find(Boolean) ?? null;
 
   const renderChronicleCards = (cards: ReturnType<typeof optionalLeads>, sectionId: string) => (
     <ul className="adventure-chronicle-list" aria-labelledby={sectionId}>
@@ -96,6 +99,12 @@ export function QuestChronicle({
                 : t('Enemy turn — return to Play to see the next beat.')}
             </p>
           </div>
+        ) : null}
+        {memoryEcho ? (
+          <p className="quest-resume-echo" data-testid="quest-resume-echo">
+            <span className="eyebrow">{t('They remember')}</span>
+            {memoryEcho}
+          </p>
         ) : null}
         {onContinueAdventure ? (
           <button

@@ -84,6 +84,9 @@ export function MapScreen({
   const levelGateNotice = bellWardenLevelGateNotice(character, t);
   const questTagLabel = active ? t(active.label) : t('Quest destination');
   const fight = combatInterruptView(character);
+  const memoryEcho = (character.scene_package?.campaign_recall ?? [])
+    .map(row => String(row.summary || '').trim())
+    .find(Boolean) ?? null;
   const edges = mapEdges(locations);
   const visiblePlaces = sortPlacesByRelevance(visibleChapterPlaces(character, locations));
   const routesHere = reachableFromCurrent(character, locations);
@@ -171,6 +174,12 @@ export function MapScreen({
             ) : null}
           </p>
         )}
+        {memoryEcho ? (
+          <p className="map-resume-echo" data-testid="map-resume-echo">
+            <span className="eyebrow">{t('They remember')}</span>
+            {memoryEcho}
+          </p>
+        ) : null}
         {onContinueAdventure ? (
           <button
             type="button"

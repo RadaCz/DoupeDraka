@@ -53,6 +53,48 @@ describe('MapScreen', () => {
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
   });
 
+  it('surfaces living campaign recall on map continue path', () => {
+    const withRecall = {
+      ...hero,
+      location: 'The Goblin Market',
+      visited_locations: ['The Whispering Cellar', 'The Goblin Market'],
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_goblin_market.default',
+        location_id: 'The Goblin Market',
+        description_facts: [],
+        npcs_present: [],
+        objects: [],
+        interactions: [],
+        clues: [],
+        quest_context: {},
+        risks: [],
+        ui_suggestions: [],
+        campaign_recall: [
+          {
+            fact_id: 'bargain:nib:green_hand_brand_pressed',
+            summary: 'You pressed Nib with the green hand fence brand — he admitted shrine brass crates.',
+          },
+        ],
+      },
+    } as Character;
+    const marketLocations: LocationReference[] = [
+      { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'], arrival_beat: 'Crowded stalls.' },
+      { name: 'The Shrine of the Forgotten', connections: ['The Goblin Market'], arrival_beat: 'Quiet stone.' },
+    ];
+    renderMap(
+      <MapScreen
+        character={withRecall}
+        locations={marketLocations}
+        onTravel={() => undefined}
+        onContinueAdventure={() => undefined}
+      />,
+    );
+    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/green hand|Nib/i);
+    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/They remember|Pamatují/i);
+  });
+
   it('orients mid-fight interrupt with enemy and Return to the fight', () => {
     const fighting = {
       ...hero,

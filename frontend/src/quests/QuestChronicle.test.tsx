@@ -56,6 +56,39 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.getByTestId('quest-still-open-objective')).toHaveAttribute('data-still-open', 'true');
   });
 
+  it('surfaces living campaign recall on quest continue path', () => {
+    const withRecall = {
+      ...hero(1),
+      location: 'The Goblin Market',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_goblin_market.default',
+        location_id: 'The Goblin Market',
+        description_facts: [],
+        npcs_present: [],
+        objects: [],
+        interactions: [],
+        clues: [],
+        quest_context: {},
+        risks: [],
+        ui_suggestions: [],
+        campaign_recall: [
+          {
+            fact_id: 'bargain:nib:green_hand_brand_pressed',
+            summary: 'You pressed Nib with the green hand fence brand — he admitted shrine brass crates.',
+          },
+        ],
+      },
+    } as Character;
+    renderQuest(
+      <QuestChronicle character={withRecall} onContinueAdventure={() => undefined} />,
+    );
+    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent(/green hand|Nib/i);
+    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent(/They remember|Pamatují/i);
+  });
+
   it('shows the boss goal without level gate at level 3', () => {
     renderQuest(<QuestChronicle character={hero(3)} />);
     expect(screen.getByRole('heading', { level: 2, name: /Defeat the Bell Warden/i })).toBeInTheDocument();
