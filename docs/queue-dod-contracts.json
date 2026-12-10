@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "item_range": "17-30",
+  "template_fields": [
+    "done_one_liner",
+    "touch_paths",
+    "ci_gate",
+    "out_of_scope"
+  ],
+  "items": {
+    "17": {
+      "title": "Chapter One — friend player definition",
+      "done_one_liner": "STATE subsection lists verifiable friend journey beats (primary + alternate spine, captive/bandit, Bell Warden→Caldus, reload, scene-first, lite) each mapped to an existing E2E spec name or explicit not-yet-covered gap.",
+      "touch_paths": [
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "design/chapter-1-requirements.md",
+        "design/GDD.md"
+      ],
+      "ci_gate": {
+        "job": "n/a",
+        "marker": "n/a",
+        "command": "Owner review + grep-linked spec paths in STATE"
+      },
+      "out_of_scope": [
+        "Implementing new rooms",
+        "Engine mechanic changes",
+        "Marketing copy"
+      ]
+    },
+    "18": {
+      "title": "Assertion–intent audit",
+      "done_one_liner": "Document in STATE maps each item-17 beat to ≥1 pytest or Playwright test; at least one test tightened so a removed player outcome would fail (no weakened assertions).",
+      "touch_paths": [
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "tests/**",
+        "frontend/e2e/**"
+      ],
+      "ci_gate": {
+        "job": "backend + e2e (critical journeys)",
+        "marker": "not slow / Playwright",
+        "command": "pytest or playwright for each tightened test — green on tip CI #"
+      },
+      "out_of_scope": [
+        "Deleting tests to go green",
+        "Broad refactors unrelated to mapped beats"
+      ]
+    },
+    "19": {
+      "title": "Engine authority (Continue / Map / Quests)",
+      "done_one_liner": "Continue, Map, Quests, and Overview routes use one engine-backed source; duplicate frontend-only quest routing removed; pytest proves flag consistency and one Playwright spec covers nav on a Chapter One path.",
+      "touch_paths": [
+        "app/engine/**",
+        "app/api.py",
+        "frontend/src/**",
+        "frontend/e2e/**"
+      ],
+      "ci_gate": {
+        "job": "backend + e2e (journey spine)",
+        "marker": "integration + Playwright",
+        "command": "targeted pytest + one e2e spec green on CI #"
+      },
+      "out_of_scope": [
+        "Chapter Two map",
+        "New quest lines",
+        "Parallel quest state in React only"
+      ]
+    },
+    "20": {
+      "title": "Scene-first UX build contract",
+      "done_one_liner": "STATE documents ORIENT→STAKES→chips, quiet nav, Scene Context, and resume criteria with acceptance checkboxes referenced by items 21–24.",
+      "touch_paths": [
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "design/GDD.md",
+        "docs/product-reality-check-screenshots/**"
+      ],
+      "ci_gate": {
+        "job": "n/a",
+        "marker": "n/a",
+        "command": "Contract section present; owner sign-off in STATE handoff"
+      },
+      "out_of_scope": [
+        "Full UI reskin in code (item 23)",
+        "New locations"
+      ]
+    },
+    "21": {
+      "title": "Reactive defeat + Caldus coda",
+      "done_one_liner": "After Bell Warden defeat, journal/report text reflects prep choices from persisted flags; pytest asserts journal substrings; ≥1 Playwright spec fails if coda reverts to generic-only defeat copy.",
+      "touch_paths": [
+        "app/engine/**",
+        "frontend/src/**",
+        "tests/test_*",
+        "frontend/e2e/**"
+      ],
+      "ci_gate": {
+        "job": "backend + e2e (journey cleric or wizard)",
+        "marker": "integration",
+        "command": "pytest journal contract + playwright green on CI #"
+      },
+      "out_of_scope": [
+        "Chapter Two aftermath",
+        "New NPC dialogue trees outside Caldus coda"
+      ]
+    },
+    "22": {
+      "title": "Boss-as-scene (Pit / Bell Warden)",
+      "done_one_liner": "Pit and Bell Warden engagements show phased boss scene on Play with engine-driven transitions; each boss has ≥1 vertical Playwright proof on tip CI.",
+      "touch_paths": [
+        "app/engine/**",
+        "frontend/src/**",
+        "frontend/e2e/**"
+      ],
+      "ci_gate": {
+        "job": "e2e (journey *)",
+        "marker": "Playwright",
+        "command": "dedicated boss specs green on CI #"
+      },
+      "out_of_scope": [
+        "Combat rewrite",
+        "New bosses",
+        "Lowering Bell Warden prep gate"
+      ]
+    },
+    "23": {
+      "title": "Scene-first Play UI",
+      "done_one_liner": "Play screen shows illustration, situation, chips, and composer per item-20 contract; documented check at 320–430 px width with screenshot path in docs/pr-screenshots or product-reality-check.",
+      "touch_paths": [
+        "frontend/src/**",
+        "frontend/e2e/*responsive*"
+      ],
+      "ci_gate": {
+        "job": "e2e (responsive layout) + frontend",
+        "marker": "vitest + Playwright",
+        "command": "npm run test + e2e responsive job green on CI #"
+      },
+      "out_of_scope": [
+        "Telegram WebView automation in CI",
+        "Chapter Two UI",
+        "Billing UI"
+      ]
+    },
+    "24": {
+      "title": "Location plates (minimum)",
+      "done_one_liner": "Item-17 friend path locations each have a plate asset path or documented exemption in STATE; gap list names any GDD 8/9 locations intentionally deferred.",
+      "touch_paths": [
+        "frontend/src/**",
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "localization/**"
+      ],
+      "ci_gate": {
+        "job": "frontend",
+        "marker": "n/a",
+        "command": "build succeeds; STATE plate inventory complete"
+      },
+      "out_of_scope": [
+        "Full art pass all chapters",
+        "New locations beyond Chapter One friend path"
+      ]
+    },
+    "25": {
+      "title": "English critical paths",
+      "done_one_liner": "Chapter One primary journey and Open Intent corridors playable in EN with CS parity documented; pytest or e2e proves EN character creation + one engine action resolves without Czech-only strings in API events.",
+      "touch_paths": [
+        "app/engine/**",
+        "localization/**",
+        "frontend/src/**",
+        "tests/**",
+        "frontend/e2e/**"
+      ],
+      "ci_gate": {
+        "job": "backend + e2e (journey spine)",
+        "marker": "not slow",
+        "command": "EN smoke test green on CI #"
+      },
+      "out_of_scope": [
+        "Full game translation",
+        "Non-Chapter-One content EN"
+      ]
+    },
+    "26": {
+      "title": "service.py modular split",
+      "done_one_liner": "Owner-approved extraction from app/engine/service.py into modules with unchanged public resolver behavior; import graph check passes; pytest -m not slow green on CI # on tip.",
+      "touch_paths": [
+        "app/engine/service.py",
+        "app/engine/**"
+      ],
+      "ci_gate": {
+        "job": "backend",
+        "marker": "not slow",
+        "command": "pytest -q -m not slow"
+      },
+      "out_of_scope": [
+        "Second engine",
+        "Mechanic changes",
+        "Open Intent new resolvers"
+      ]
+    },
+    "27": {
+      "title": "Unguided human playtest",
+      "done_one_liner": "docs/CLOSED_ALPHA_PLAYTEST_NOTES.md records 2–3 unguided Telegram WebView sessions on Railway tip with W1–W11 findings on Android and iOS.",
+      "touch_paths": [
+        "docs/CLOSED_ALPHA_PLAYTEST_NOTES.md",
+        "docs/FRIENDS_PLAYTEST_GUIDE.md"
+      ],
+      "ci_gate": {
+        "job": "n/a (human)",
+        "marker": "n/a",
+        "command": "Dated notes file committed; SHA referenced"
+      },
+      "out_of_scope": [
+        "Automating WebView in CI",
+        "Fixing every playtest finding in same item"
+      ]
+    },
+    "28": {
+      "title": "Playtest → queue triage",
+      "done_one_liner": "STATE queue items 21–23 amended only per playtest outcomes with owner sign-off recorded; item 23 status frozen until sign-off line present in STATE.",
+      "touch_paths": [
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md"
+      ],
+      "ci_gate": {
+        "job": "n/a",
+        "marker": "n/a",
+        "command": "STATE diff shows triage block + owner sign-off"
+      },
+      "out_of_scope": [
+        "Reopening shipped rooms without sign-off",
+        "New queue items beyond 21–23 amendments"
+      ]
+    },
+    "29": {
+      "title": "Invite gate evidence",
+      "done_one_liner": "Documented evidence that Railway runtime SHA equals CI-green tip SHA, WebView PASS checklist completed, and FRIENDS_PLAYTEST_GUIDE.md matches deployed behavior.",
+      "touch_paths": [
+        "docs/FRIENDS_PLAYTEST_GUIDE.md",
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md"
+      ],
+      "ci_gate": {
+        "job": "n/a",
+        "marker": "n/a",
+        "command": "STATE invite gate table filled with SHA + date"
+      },
+      "out_of_scope": [
+        "Agent deploy to Railway",
+        "Merge to main"
+      ]
+    },
+    "30": {
+      "title": "Friends vertical slice accepted (north star)",
+      "done_one_liner": "Owner completes primary Chapter One on production WebView; release checklist in STATE marked complete; owner merges main (agent does not).",
+      "touch_paths": [
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md"
+      ],
+      "ci_gate": {
+        "job": "n/a",
+        "marker": "n/a",
+        "command": "Owner acceptance recorded; CI was green on shipped SHA"
+      },
+      "out_of_scope": [
+        "Chapter Two",
+        "Agent force-push main",
+        "Declaring done without owner WebView finish"
+      ]
+    }
+  }
+}

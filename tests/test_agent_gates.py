@@ -1,6 +1,8 @@
 """Mechanical agent-skill gates — clean-commit classifier."""
 
 import importlib.util
+
+import pytest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -38,3 +40,42 @@ def test_stages_backend_surface_detects_alembic_and_api():
 def test_verify_alembic_revision_uniqueness_passes_on_tip():
     g = _load_gates()
     assert g.verify_alembic_revision_uniqueness() == []
+
+
+def test_queue_dod_contracts_cover_items_17_through_30():
+    g = _load_gates()
+    import argparse
+
+    assert g.cmd_queue_dod_contracts(argparse.Namespace()) == 0
+    assert len(g.QUEUE_DOD_ITEM_IDS) == 14
+
+
+def test_queue_dod_does_not_include_structural_items_11_16():
+    import json
+
+    data = json.loads((REPO / "docs" / "queue-dod-contracts.json").read_text(encoding="utf-8"))
+    assert data["item_range"] == "17-30"
+    for n in ("11", "12", "13", "14", "15", "16"):
+        assert n not in data["items"]
+
+
+def test_queue_dod_blocks_unstamped_product_path(monkeypatch):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "staged_paths", lambda: ["frontend/src/screens/Foo.tsx"])
+    if g.DOD_STAMP_PATH.is_file():
+        g.DOD_STAMP_PATH.unlink()
+    try:
+        with pytest.raises(SystemExit):
+            g.cmd_queue_dod_require(argparse.Namespace())
+    finally:
+        pass
+
+
+def test_queue_dod_allows_ci_yml_without_stamp(monkeypatch):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "staged_paths", lambda: [".github/workflows/ci.yml"])
+    assert g.cmd_queue_dod_require(argparse.Namespace()) == 0

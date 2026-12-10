@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import fnmatch
 import hashlib
 import importlib
 import inspect
@@ -21,8 +22,30 @@ from datetime import datetime, timezone
 from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 STAMP_PATH = REPO / ".agent" / "reflection-stamp.json"
+DOD_STAMP_PATH = REPO / ".agent" / "dod-commit-stamp.json"
+QUEUE_DOD_CONTRACTS_PATH = REPO / "docs" / "queue-dod-contracts.json"
+QUEUE_DOD_ITEM_IDS = tuple(str(i) for i in range(17, 31))
 LOCAL_REPRO_PATH = REPO / "reports" / "agent-local-repro.json"
 BRANCH = "agent/nightly-development"
+
+DOD_META_PATHS = frozenset(
+    {
+        "docs/queue-dod-contracts.json",
+        "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+        "docs/agent-skills/definition-of-done.md",
+        ".cursor/rules/definition-of-done.mdc",
+        "tools/agent_gates.py",
+        "tests/test_agent_gates.py",
+    }
+)
+
+PRODUCT_IMPLEMENTATION_PREFIXES = (
+    "frontend/src/",
+    "app/",
+    "localization/",
+    "tests/",
+    "frontend/e2e/",
+)
 
 PRODUCT_UI = "product-ui"
 CI_FIX_HINTS = ("ci-fix-only", "harness-ci", "docs-rules")
@@ -231,6 +254,129 @@ def cmd_backend_surface(_: argparse.Namespace) -> int:
     return 0
 
 
+def _load_queue_dod_contracts() -> dict:
+    if not QUEUE_DOD_CONTRACTS_PATH.is_file():
+        _die(f"queue-dod GATE: missing {QUEUE_DOD_CONTRACTS_PATH}")
+    try:
+        payload = json.loads(QUEUE_DOD_CONTRACTS_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"queue-dod GATE: unreadable contracts: {exc}")
+    items = payload.get("items") or {}
+    missing = [i for i in QUEUE_DOD_ITEM_IDS if i not in items]
+    if missing:
+        _die(f"queue-dod GATE: contracts missing items: {missing}")
+    for item_id in QUEUE_DOD_ITEM_IDS:
+        for field in ("done_one_liner", "touch_paths", "ci_gate", "out_of_scope"):
+            if field not in items[item_id]:
+                _die(f"queue-dod GATE: item {item_id} missing field {field!r}")
+    return payload
+
+
+def queue_dod_contracts_digest() -> str:
+    data = QUEUE_DOD_CONTRACTS_PATH.read_bytes()
+    return hashlib.sha256(data).hexdigest()[:16]
+
+
+def _path_matches_touch_pattern(path: str, pattern: str) -> bool:
+    n = _normalized(path)
+    pat = _normalized(pattern)
+    if pat.endswith("/**"):
+        return n.startswith(pat[:-3])
+    if "*" in pat:
+        return fnmatch.fnmatch(n, pat)
+    return n == pat or n.startswith(pat if pat.endswith("/") else pat + "/")
+
+
+def matched_queue_dod_items(staged: list[str]) -> set[str]:
+    payload = _load_queue_dod_contracts()
+    items = payload["items"]
+    hit: set[str] = set()
+    for path in staged:
+        for item_id in QUEUE_DOD_ITEM_IDS:
+            for pattern in items[item_id]["touch_paths"]:
+                if _path_matches_touch_pattern(path, pattern):
+                    hit.add(item_id)
+                    break
+    return hit
+
+
+def is_product_implementation_path(path: str) -> bool:
+    n = _normalized(path)
+    return any(n.startswith(prefix) for prefix in PRODUCT_IMPLEMENTATION_PREFIXES)
+
+
+def is_queue_dod_meta_commit(staged: list[str]) -> bool:
+    if not staged:
+        return False
+    for path in staged:
+        n = _normalized(path)
+        if n in DOD_META_PATHS:
+            continue
+        if n.startswith(".cursor/rules/") and "definition-of-done" in n:
+            continue
+        return False
+    return True
+
+
+def cmd_queue_dod_contracts(_: argparse.Namespace) -> int:
+    _load_queue_dod_contracts()
+    print(f"queue-dod contracts OK ({len(QUEUE_DOD_ITEM_IDS)} items, digest {queue_dod_contracts_digest()})")
+    return 0
+
+
+def cmd_dod_stamp(ns: argparse.Namespace) -> int:
+    items = [str(i) for i in ns.items]
+    for item_id in items:
+        if item_id not in QUEUE_DOD_ITEM_IDS:
+            _die(f"dod-stamp: item {item_id!r} not in Friends queue range 17–30")
+    DOD_STAMP_PATH.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "queue_items": sorted(items),
+        "contracts_digest": queue_dod_contracts_digest(),
+        "recorded_at": datetime.now(timezone.utc).isoformat(),
+    }
+    DOD_STAMP_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(f"dod stamp written: {DOD_STAMP_PATH} items={items}")
+    return 0
+
+
+def cmd_queue_dod_require(_: argparse.Namespace) -> int:
+    staged = staged_paths()
+    if not staged or is_queue_dod_meta_commit(staged):
+        return 0
+    product_paths = [p for p in staged if is_product_implementation_path(p)]
+    if not product_paths:
+        return 0
+    matched = matched_queue_dod_items(product_paths)
+    if not matched:
+        return 0
+    if not DOD_STAMP_PATH.is_file():
+        _die(
+            "queue-dod GATE (items 17–30): product-path commit without dod-commit stamp.\n"
+            f"  Product paths: {product_paths}\n"
+            f"  Matched queue items: {sorted(matched)}\n"
+            f"  Post DoD contract in chat, then:\n"
+            f"    python tools/agent_gates.py dod-stamp --items {' '.join(sorted(matched))}"
+        )
+    try:
+        stamp = json.loads(DOD_STAMP_PATH.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        _die(f"queue-dod GATE: dod stamp unreadable: {exc}")
+    if stamp.get("contracts_digest") != queue_dod_contracts_digest():
+        _die(
+            "queue-dod GATE: dod stamp digest stale — re-run dod-stamp after reading "
+            f"{QUEUE_DOD_CONTRACTS_PATH}"
+        )
+    stamped_items = set(stamp.get("queue_items") or [])
+    if not matched <= stamped_items:
+        _die(
+            "queue-dod GATE: stamp does not cover matched items.\n"
+            f"  Matched: {sorted(matched)}\n"
+            f"  Stamped: {sorted(stamped_items)}"
+        )
+    return 0
+
+
 def cmd_clean_commit(ns: argparse.Namespace) -> int:
     paths = staged_paths()
     if not paths:
@@ -244,6 +390,9 @@ def cmd_clean_commit(ns: argparse.Namespace) -> int:
             "clean-commit GATE: one commit class per commit (docs/agent-skills/clean-commits.md).\n"
             + "\n".join(f"  {k}: {v}" for k, v in sorted(by_class.items()))
         )
+    code = cmd_queue_dod_require(ns)
+    if code != 0:
+        return code
     return cmd_backend_surface(ns)
 
 
@@ -434,11 +583,16 @@ def main() -> int:
         "backend-surface",
         help="Alembic uniqueness + API mock signatures when alembic/db/api staged",
     )
+    sub.add_parser("queue-dod-contracts", help="Validate items 17-30 DoD contract registry")
+    p_dod = sub.add_parser("dod-stamp", help="Stamp active queue items after DoD contract posted")
+    p_dod.add_argument("--items", nargs="+", required=True)
 
     ns = parser.parse_args()
     handlers = {
         "clean-commit": cmd_clean_commit,
         "backend-surface": cmd_backend_surface,
+        "queue-dod-contracts": cmd_queue_dod_contracts,
+        "dod-stamp": cmd_dod_stamp,
         "stability-gate": cmd_stability_gate,
         "reflection-require": cmd_reflection_require,
         "reflection-stamp": cmd_reflection_stamp,
