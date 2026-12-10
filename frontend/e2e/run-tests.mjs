@@ -433,6 +433,12 @@ function phaseTimeoutMs(phaseArgs) {
       timeoutMs = Math.max(timeoutMs, PHASE_TIMEOUT_MS[spec]);
     }
   }
+  if (specs.length > 1) {
+    // One outer kill covers the whole chunk. A 180s cap SIGKILLs a slow CI run
+    // before Playwright can flush a trace (extended artifact ~1KB).
+    const chunkFloor = specs.length * 60_000 + RUNNER_PHASE_TEARDOWN_BUFFER_MS;
+    timeoutMs = Math.max(timeoutMs, chunkFloor);
+  }
   if (specs.length > 0) return timeoutMs;
   if (phaseArgs.includes('--project=e2e-smoke')) return PHASE_TIMEOUT_MS['e2e-smoke'];
   if (phaseArgs.includes('--project=visual')) return PHASE_TIMEOUT_MS.visual;
@@ -483,7 +489,11 @@ function listenersOnPort(port) {
 }
 
 function describePid(pid) {
-  if (process.platform !== 'win32') return `pid=${pid}`;
+  if (process.platform !== 'win32') {
+    const probe = spawnSync('ps', ['-p', String(pid), '-o', 'args='], { encoding: 'utf8' });
+    const cmd = (probe.stdout || '').trim();
+    return `pid=${pid} cmd=${cmd || 'unknown'}`;
+  }
   const probe = spawnSync(
     'powershell.exe',
     [
@@ -497,15 +507,29 @@ function describePid(pid) {
   return `pid=${pid} cmd=${(probe.stdout || '').trim() || 'unknown'}`;
 }
 
-function assertPortsFree(when) {
+function portBusyDetail() {
+  const busy = [];
   for (const port of E2E_PORTS) {
     const pids = listenersOnPort(port);
     if (pids.length > 0) {
-      const detail = pids.map(describePid).join(' | ');
-      throw new Error(
-        `[e2e] Port ${port} busy ${when}. Refusing to kill foreign processes. ${detail}`,
-      );
+      busy.push({ port, detail: pids.map(describePid).join(' | ') });
     }
+  }
+  return busy;
+}
+
+function assertPortsFree(when) {
+  let busy = portBusyDetail();
+  if (busy.length > 0) {
+    // Reserved 8001/5174 listeners are this runner's uvicorn/vite, including
+    // leftovers after a Linux process-group kill (describePid must see argv).
+    reapReservedE2eListeners(when);
+    busy = portBusyDetail();
+  }
+  for (const row of busy) {
+    throw new Error(
+      `[e2e] Port ${row.port} busy ${when}. Refusing to kill foreign processes. ${row.detail}`,
+    );
   }
   console.info(`[e2e] Ports ${E2E_PORTS.join('/')} free ${when}`);
 }

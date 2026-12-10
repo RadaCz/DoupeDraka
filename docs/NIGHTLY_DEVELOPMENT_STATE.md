@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Bounded CI recovery tip + visual trim + short-viewport Scene Context scroll cap (`526221f`). Sanctuary unstaged. |
+| **Branch tip** | CI recovery: wounded Fighter spends Second Wind; Bell Warden engage settles the spent turn; Linux e2e reaps leftover listeners. Sanctuary unstaged. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | Tip `6721b43` — CI #648 success. Recovery lineage CI pending exact-SHA green (2 repairs spent). |
-| **Local CPE evidence** | Focused pytest + App.test + full responsive E2E green locally on recovery fixes. WebView not claimed. |
-| **Next product work** | Await exact-SHA green on tip; no new gameplay feature until recovery accepted. Then reassess largest begin→end blocker. |
+| **Last verified green** | Tip `6721b43` — CI #648 success. Recovery lineage CI pending exact-SHA green on tip with spine engage fix. |
+| **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
+| **Next product work** | **Queue locked** until exact-SHA green. Then item **1** below — not scene-first UI until items 1–4 complete. |
 | **Alembic** | `v006` |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -38,6 +38,27 @@ Only one worker may edit or commit on `agent/nightly-development` at a time. Any
 Standing rules live in [`AGENTS.md`](../AGENTS.md) and in the GDD CPE section: five gates per stage; recurrence check on the second same defect; owner gives ideas, the agent triages; scene → wiring → one test; do not idle for CI between slices; a red CI pauses only that slice (max two repairs).
 
 Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 3). Do not stage Sanctuary. Do not merge to `main`. Do not invent a new chapter / consequence / E2E framework — connect what exists.
+
+## Post-green ordered queue (single writer)
+
+**Gate:** exact-SHA **green** on `agent/nightly-development` before **any** item starts. Each item begins only after the previous is done and green.
+
+1. Class-based Chapter One journey e2e matrix shards (`workers: 1` per shard) **and** re-apply solo-dev `ci.yml` rewrite (`e2e-deps`, `journeys` suite, slimmed regression labels) lost during recovery commits.
+2. Extended + regression harness closure — keep assertions; no weakened gates (includes #717 Overview resume lineage on `ef90998` / `149a12f`).
+3. Engine authority unification — one engine response for Continue / Map / Quests / Overview; drop duplicate frontend quest logic.
+4. **Scene-first UX research → build contract** — fold CRPG/mobile research into acceptance criteria before paint: ORIENT→STAKES→~3 chips + composer→visible last beat on Play→persistent hook; quiet Play nav; Map/Quests/Character one tap away; progressive Scene Context; avoid dashboard Play, chip spam, journal-only outcomes, resume label mismatch (reference: chat research slice Dec 2025).
+5. Scene-first UI implementation — illustration + situation + capped chips + composer; Overview Continue = resume; Play chips match engine (`design/GDD.md` mobile presentation).
+6. Split oversized `app/engine/service.py` into smaller modules (engine / quests / scenes / routes) — behavior unchanged.
+7. Paint remaining **8 of 9** locations (1 painted).
+8. English language support.
+
+## CI #719 classification (evidence) — brittle gate tip `149a12f`
+
+- **Failing job:** e2e(regression) only — phase 12/57 `chapter-one-spine-ui.spec.ts`.
+- **Symptom:** `UI combat: no legal enabled action` round 4 vs Bell Warden; combat deck all `off`, no `end_turn` in snapshot (fighter level 3, Warden 28/38 HP).
+- **Cause:** `defeatBellWardenViaUiOnly` engaged via quest chip but **did not** call `settleFreshPlayerTurnAfterEngage` (Sprint 25 engage economy — chip/entry can spend action; UI must **End turn** before attack loop). Same class as `docs/SPRINT_P0_2_BELL_WARDEN_COMPLETE.md` item 2; not a regression from brittle Overview gate.
+- **Not:** missing `shouldOfferEndTurn` product bug (extended/critical green on same SHA).
+- **Repair:** export + call `settleFreshPlayerTurnAfterEngage` after engage; `endCombatTurnViaUiIfSpent` + resync before `no_btn` throw in `resolveOpenCombatViaUi`. Fighter playthrough also spends Second Wind once wounded in melee (40% gate never opened at the new max HP). Linux runner reads process argv so leftover uvicorn/vite on 8001/5174 are reaped.
 
 ## CI #640–642 classification (evidence) — altar/bandit Market-route tips
 

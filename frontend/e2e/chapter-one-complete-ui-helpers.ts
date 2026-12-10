@@ -13,10 +13,12 @@ import {
   fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
+  endCombatTurnViaUiIfSpent,
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
   openMap,
   refreshAdventureUiAfterFixtureMutation,
+  settleFreshPlayerTurnAfterEngage,
   syncPlayScreen,
   waitForQuestFlag,
   type CharacterSnapshot,
@@ -612,6 +614,23 @@ export async function resolveOpenCombatViaUi(
       }
     }
 
+    // Fighter: Second Wind is the class heal. A 40% HP gate never opened once max HP
+    // rose — the Warden died while the fighter was still above it, so the playthrough
+    // never showed the restore. In melee, a wounded fighter spends the bonus before Attack.
+    if (
+      state.character_class === 'fighter'
+      && !flags.bonus_action_used
+      && (state.hp ?? maxHp) < maxHp
+      && dist <= MELEE_REACH_FT
+    ) {
+      await ensureCombatHub(page, 'abilities', true);
+      if (await actionIdEnabled(page, 'second_wind')) {
+        await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind_wounded' });
+        continue;
+      }
+      await ensureCombatHub(page, 'abilities', false);
+    }
+
     // Rogue: Hide (bonus) before Attack so Sneak Attack lands — needed for the Warden
     // on the craft→complete primary path (Fighter/Wizard already have class branches).
     if (
@@ -698,8 +717,22 @@ export async function resolveOpenCombatViaUi(
       continue;
     }
 
+    // Stale client or Sprint 25 engage economy: resync and close spent turns before failing.
+    await syncPlayScreen(page);
+    const screen = page.locator('section.game-screen, section.combat-screen').first();
+    await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 }).catch(() => undefined);
+    if (await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId)) {
+      continue;
+    }
+    const paralyzedContinue = deck.locator('[data-combat-action-id="paralyzed_continue"]');
+    if (await paralyzedContinue.isEnabled().catch(() => false)) {
+      await clickCombatActionId(page, 'paralyzed_continue', { ...meta, choice: 'paralyzed_continue' });
+      continue;
+    }
+
     throw new Error(
       `UI combat: no legal enabled action. ${bossLoopSnapshot(state, round, 'no_btn')} `
+      + `combat_flags=${JSON.stringify(flags)} `
       + `deck=[${deckRows.join(' | ')}] url=${page.url()}`,
     );
   }
@@ -1967,6 +2000,7 @@ export async function defeatBellWardenViaUiOnly(
       const probe = await fetchCharacterState(request, activeToken, characterId);
       return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
     }, { timeout: 30_000 }).toBe(true);
+    await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
   };
 
   await engage();
@@ -1974,6 +2008,9 @@ export async function defeatBellWardenViaUiOnly(
   for (let attempt = 0; attempt < 5; attempt += 1) {
     activeToken = await apiTelegramToken(request, initData);
     let state = await fetchCharacterState(request, activeToken, characterId);
+    if (attempt > 0) {
+      await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+    }
     if (state.quest_flags?.chapter_one_complete) break;
 
     // Level-up also uses "Continue adventure" — do not treat that as combat defeat recovery.

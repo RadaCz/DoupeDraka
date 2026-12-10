@@ -1231,7 +1231,7 @@ export async function endCombatTurnViaUiIfSpent(
   return true;
 }
 
-async function settleFreshPlayerTurnAfterEngage(
+export async function settleFreshPlayerTurnAfterEngage(
   page: Page,
   request: APIRequestContext,
   token: string,

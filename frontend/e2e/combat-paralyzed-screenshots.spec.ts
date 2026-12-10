@@ -193,7 +193,8 @@ test('paralyzed Continue sends end turn', async ({ page, request }) => {
   });
 
   await page.goto('/');
-  await page.getByRole('button', { name: /pokračovat v dobrodružství|continue adventure/i }).click();
+  // Mid-fight Overview offers Return to the fight, not Continue adventure.
+  await clickOverviewResume(page);
   await waitForGameScreenIdle(page);
   await syncPlayScreen(page);
 
