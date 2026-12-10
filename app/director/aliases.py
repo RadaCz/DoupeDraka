@@ -462,11 +462,16 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
     (
         "bandit.help_wounded",
         (
-            re.compile(r"(?:help|heal|give|pomoz|vylec|dej).{0,32}(?:bandit|wounded|zraněn|zranen)", re.I),
-            re.compile(r"help the bandit", re.I),
-            # The wounded-bandit prompt names this phrase. It does not say "bandit".
+            # EN + CS imperative/first-person help/heal (not bare "give").
             re.compile(
-                r"\b(?:give|hand|dej)\b.{0,24}\b(?:healing\s+)?(?:potion|lektvar)\b",
+                r"(?:help|heal|pomoz|pomohu|pomoci|vylec|vyléč|vylecim|vyléčím)."
+                r"{0,40}(?:bandit|wounded|zraněn|zranen|lupič|lupi)",
+                re.I,
+            ),
+            re.compile(r"help the bandit", re.I),
+            # Potion gift — EN give/hand + CS dej/dám + lektvar/potion.
+            re.compile(
+                r"\b(?:give|hand|dej|dám|dam)\b.{0,24}\b(?:healing\s+)?(?:potion|lektvar)\b",
                 re.I,
             ),
         ),
@@ -475,7 +480,9 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         "bandit.refuse_wounded",
         (
             re.compile(
-                r"(?:ignore|refuse|walk past|leave him|nech ho|odmit).{0,40}(?:wounded|bandit|him|pomoc)?",
+                r"(?:ignore|ignoruji|ignoruj|refuse|odmítnu|odmitnu|odmít|odmit|"
+                r"walk past|leave him|nechám\s+ho|necham\s+ho|nech\s+ho)."
+                r"{0,40}(?:wounded|bandit|him|ho|pomoc|zraněn|zranen)?",
                 re.I,
             ),
             re.compile(r"ignore the wounded bandit", re.I),
