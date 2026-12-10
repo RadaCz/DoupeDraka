@@ -7,7 +7,7 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip | `6207f6c` — docs acceptance vrstvy; prior engine `e110951` P0 SRD catalog |
+| Tip | `31b7a85` — P0 catalog + class/spell-slot keys + ci-fix; docs `c535561`/`ae4a9a8`; prior `6207f6c` acceptance vrstvy |
 | Prior Fighter product | `61dea4d` |
 | Last verified green | `e110951` / CI **#750** (see STATE § Snapshot) |
 
