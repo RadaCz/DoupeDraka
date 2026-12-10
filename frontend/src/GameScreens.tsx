@@ -410,11 +410,14 @@ export function QuestScreen({
 export function JournalScreen({
   events,
   character,
+  onContinueAdventure,
 }: {
   events: JournalEvent[];
   character: Character | null;
+  /** Return to Play after an interrupt — journal alone is not enough orientation. */
+  onContinueAdventure?: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [filter, setFilter] = useState<JournalFilter>('all');
   const filters: Array<{ id: JournalFilter; label: string }> = [
     { id: 'all', label: t('All beats') },
@@ -425,9 +428,63 @@ export function JournalScreen({
     { id: 'quest', label: t('Quest beats') },
     { id: 'rewards', label: t('Rewards & consequences') },
   ];
+  const questTimeline = character
+    ? visibleQuestTimelineForCharacter(character)
+    : null;
+  const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
+  const resumePlace = character ? displayLocation(character.location, locale) : '';
+  const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
+    .map(row => String(row.summary || '').trim())
+    .find(Boolean) ?? null;
   return (
-    <section className="screen journal-screen journal-screen-v2">
+    <section className="screen journal-screen journal-screen-v2" data-testid="journal-fantasy-screen">
       <div className="page-title"><p className="eyebrow">{t('HISTORY')}</p><h1>{t('Journal')}</h1><p>{t('Chronicle of your adventure — newest entries at the bottom.')}</p></div>
+      {character ? (
+        <article
+          className="journal-resume-card"
+          aria-labelledby="journal-resume-title"
+          data-testid="journal-resume-card"
+        >
+          <p className="eyebrow">{t('Resume where you left off')}</p>
+          <h2 id="journal-resume-title" data-testid="journal-resume-location">{resumePlace}</h2>
+          {questTimeline?.active ? (
+            <div
+              className="journal-resume-goal"
+              data-testid="journal-still-open-objective"
+              data-still-open="true"
+              data-what-next="true"
+            >
+              <p className="eyebrow">{t('Still open')} · {t('CURRENT OBJECTIVE')}</p>
+              <p>
+                <strong>{t(questTimeline.active.label)}</strong>
+                <span> — {t(questTimeline.active.hint)}</span>
+              </p>
+            </div>
+          ) : null}
+          {memoryEcho ? (
+            <p className="journal-resume-echo" data-testid="journal-resume-echo">
+              <span className="eyebrow">{t('They remember')}</span>
+              {memoryEcho}
+            </p>
+          ) : null}
+          {lastBeat ? (
+            <blockquote className="journal-resume-beat" data-testid="journal-resume-last-beat">
+              <p className="eyebrow">{t('LAST STORY BEAT')}</p>
+              <p>{lastBeat}</p>
+            </blockquote>
+          ) : null}
+          {onContinueAdventure ? (
+            <button
+              type="button"
+              className="primary journal-resume-continue"
+              data-testid="journal-continue-adventure"
+              onClick={onContinueAdventure}
+            >
+              {t('Continue adventure')} <span aria-hidden="true">→</span>
+            </button>
+          ) : null}
+        </article>
+      ) : null}
       <div className="journal-filter-row" role="tablist" aria-label={t('Filter journal')}>
         {filters.map(item => (
           <button

@@ -1278,7 +1278,13 @@ function AppContent() {
             onContinueAdventure={() => navigate('game')}
           />
         )}
-        {screen === 'journal' && <JournalScreen events={events} character={character} />}
+        {screen === 'journal' && (
+          <JournalScreen
+            events={events}
+            character={character}
+            onContinueAdventure={() => navigate('game')}
+          />
+        )}
         {screen === 'character' && (
           <CharacterScreen
             character={character}
