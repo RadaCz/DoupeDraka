@@ -1015,6 +1015,35 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 )
             )
         if (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="market.press_brass_moon_token",
+                    label="Confront Nib with the broken-moon token",
+                    category="talk",
+                    suggested_action_text="confront Nib with the broken-moon brass token",
+                    preconditions={
+                        "quest_flags_required": ["disc_clue_sunken_corridor"],
+                        "quest_flags_absent": [
+                            "corridor_brass_moon_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                        "not_in_combat": True,
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "discoveries.try_press_brass_moon_token",
+                    },
+                    outcomes_summary=(
+                        "Use the corridor broken-moon brass token — Nib admits the shrine-goods fence route."
+                    ),
+                )
+            )
+        if (
             flags.get("mc_helped_bandit")
             and not flags.get("mc_bandit_runner_cache_found")
             and not flags.get("chapter_one_complete")
@@ -1483,6 +1512,66 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         )
         slug = location_slug(CORRIDOR)
+        if not flags.get(clue_flag(slug)):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.inspect_brass_token",
+                    label="Study the brass token in the silt",
+                    category="inspect",
+                    suggested_action_text="inspect the brass token in the silt",
+                    preconditions={"not_in_combat": True},
+                    resolution={"type": "handler", "handler": "discoveries.try_focused_inspect"},
+                    outcomes_summary=(
+                        "Log the broken-moon brass token — Mara and Nib recognize the fence mark."
+                    ),
+                )
+            )
+        elif (
+            flags.get(clue_flag(slug))
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.ask_mara_brass_token",
+                    label="Ask Mara about the brass token",
+                    category="talk",
+                    suggested_action_text="ask Mara about the brass token",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["disc_clue_sunken_corridor"],
+                        "quest_flags_absent": [
+                            "corridor_brass_moon_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "talk"},
+                    outcomes_summary=(
+                        "Mara names the broken moon as a Goblin Market fence stamp — press Nib with it."
+                    ),
+                )
+            )
+            out.append(
+                interaction_to_dict(
+                    interaction_id="corridor.follow_brass_token_to_market",
+                    label="Follow the broken-moon mark toward the Market",
+                    category="travel",
+                    suggested_action_text="travel to The Shrine of the Forgotten",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_required": ["disc_clue_sunken_corridor"],
+                        "quest_flags_absent": [
+                            "corridor_brass_moon_pressed_on_nib",
+                            "chapter_one_complete",
+                        ],
+                    },
+                    resolution={"type": "engine_intent", "intent_kind": "travel"},
+                    outcomes_summary=(
+                        "The silt token's broken moon points through the shrine road toward Nib's stalls."
+                    ),
+                )
+            )
         if not flags.get(track_flag(slug)):
             out.append(
                 interaction_to_dict(
@@ -2500,6 +2589,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Wet footprints you already studied still climb toward the shrine doors — "
                 "ask Mara about them, or follow the trail under the light."
             )
+        if (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "The broken-moon brass token you logged still points at Nib's fence stalls — "
+                "ask Mara about the stamp, or follow the mark to the Goblin Market."
+            )
+        elif flags.get("corridor_brass_moon_pressed_on_nib") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Nib already flinched at the broken-moon brass token you pressed on his counter."
+            )
         if flags.get(FLAG_STALKER_TRAIL_FOUND):
             facts.append("You marked the flooded stalker's trail racing toward the shrine.")
         elif flags.get("corridor_stalker_spooked") or flags.get("_corridor_stalker_spook_consumed"):
@@ -2686,6 +2788,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Market brass gossip reached you without shrine trust — ask Caldus to sanction the recovery "
                 "before Nib's potion heat cools."
             )
+        if (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Caldus notices the broken-moon brass token from the corridor silt — "
+                "a Goblin Market fence stamp; press Nib with it or ask him to sanction the hunt."
+            )
+        elif flags.get("corridor_brass_moon_pressed_on_nib") and not flags.get("chapter_one_complete"):
+            facts.append(
+                "Caldus heard you pressed Nib with the broken-moon brass token — the fence admission stuck."
+            )
         slug = location_slug(SHRINE)
         if flags.get("green_hand_lore"):
             facts.append(
@@ -2761,6 +2876,22 @@ def build_description_facts(character: CharacterState) -> list[str]:
         ):
             facts.append(
                 "A singed Bandit Camp bounty still points at Nib — confront him with it before the notice cools."
+            )
+        if (
+            flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "Nib already admitted the broken-moon brass token marks his shrine-goods fence route."
+            )
+        elif (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            facts.append(
+                "A broken-moon brass token from the corridor silt still points at Nib — "
+                "confront him with it before the stamp cools."
             )
         if flags.get("mc_helped_bandit") and not flags.get("chapter_one_complete"):
             facts.append(
@@ -3204,6 +3335,15 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                 }
             )
     elif loc == CORRIDOR:
+        brass_logged = bool(flags.get("disc_clue_sunken_corridor"))
+        objects.append(
+            {
+                "object_id": "corridor_broken_moon_brass_token",
+                "label": "Brass token stamped with a broken moon",
+                "inspectable": not brass_logged,
+                "state": "logged" if brass_logged else "silt",
+            }
+        )
         if flags.get("mc_freed_prisoner") and flags.get("vault_unlocked") and not flags.get(
             "chapter_one_complete"
         ):

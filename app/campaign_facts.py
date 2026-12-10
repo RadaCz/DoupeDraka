@@ -497,6 +497,32 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "disc_clue_sunken_corridor",
+        CampaignFact(
+            fact_id="clue:corridor:broken_moon_brass_token",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_broken_moon_brass_token",
+            object_value="goblin_market_fence_mark",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Goblin Market",
+                "The Shrine of the Forgotten",
+            ),
+        ),
+    ),
+    (
+        "corridor_brass_moon_pressed_on_nib",
+        CampaignFact(
+            fact_id="bargain:nib:broken_moon_token_pressed",
+            kind="bargain",
+            subject_id="nib",
+            predicate="confronted_with_broken_moon_brass_token",
+            object_value="shrine_brass_fence_admission",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten", "The Sunken Corridor"),
+        ),
+    ),
+    (
         "mara_warned",
         CampaignFact(
             fact_id="warning:mara:waterway_danger",
@@ -712,6 +738,14 @@ _RECALL_LINES: dict[str, str] = {
     "clue:corridor:wet_tracks_to_shrine": (
         "You studied wet footprints in the Sunken Corridor — they lead under the shrine doors, "
         "and Mara's lantern already caught the same trail."
+    ),
+    "clue:corridor:broken_moon_brass_token": (
+        "You logged a brass token stamped with a broken moon in the corridor silt — "
+        "a Goblin Market fence mark Mara and Nib both recognize."
+    ),
+    "bargain:nib:broken_moon_token_pressed": (
+        "You pressed Nib with the broken-moon brass token — he admitted shrine brass moves "
+        "through his stalls and the rumor still cools his greeting."
     ),
     "warning:mara:waterway_danger": "Mara already warned you about something stalking the waterway.",
     "challenge:river:ferry_chain_secured": (

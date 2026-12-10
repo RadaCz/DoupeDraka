@@ -36,7 +36,23 @@ _LOCATION_OBJECT_CUES: dict[str, tuple[str, ...]] = {
         "brace",
         "support",
     ),
-    "The Sunken Corridor": ("track", "footprint", "stop", "stopy", "stoup", "water", "vodu"),
+    "The Sunken Corridor": (
+        "track",
+        "footprint",
+        "stop",
+        "stopy",
+        "stoup",
+        "water",
+        "vodu",
+        "brass",
+        "token",
+        "moon",
+        "silt",
+        "žeton",
+        "zeton",
+        "měsíc",
+        "mesic",
+    ),
     "The Goblin Market": ("stall", "stánek", "stanek", "nib"),
     "The Bandit Camp": ("bounty", "notice", "poster", "plakát", "plakat"),
     "The Underground River": ("chain", "ferry", "řetěz", "retez", "převoz", "prevoz"),
@@ -63,10 +79,13 @@ def _focused_inspect_allowed(character: CharacterState, folded: str) -> bool:
         "inspect",
         "listen",
         "examine",
+        "study",
         "prohléd",
         "prohlédn",
         "prohled",
         "prozkoumej",
+        "studuj",
+        "prostuduj",
         "poslouch",
         "naslouchej",
         "zaposlouch",
@@ -341,6 +360,10 @@ def exploration_discovery_message(
     if kind == "clue" and character.location == "The Whispering Cellar":
         flags["cellar_panel_marked"] = True
     if kind == "clue" and character.location == "The Vault of Echoes":
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
+    if kind == "clue" and character.location == "The Sunken Corridor":
         from app.campaign_facts import record_fact_for_quest_flag
 
         record_fact_for_quest_flag(character, key)
@@ -660,6 +683,48 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             [
                 "New discovery: Scratches around a stone panel mark the cellar's hidden passage.",
                 "Try forcing the panel, working its mechanism, or studying the tracks you logged here.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
+    if loc == "The Sunken Corridor" and any(
+        token in folded
+        for token in (
+            "brass",
+            "token",
+            "moon",
+            "silt",
+            "žeton",
+            "zeton",
+            "měsíc",
+            "mesic",
+        )
+    ):
+        slug = location_slug(loc)
+        key = clue_flag(slug)
+        if flags.get(key):
+            return TurnResult(
+                action,
+                [
+                    "The broken-moon brass token still lies logged in your notes — "
+                    "Ask Mara what the mark means, or take it to Nib at the Goblin Market.",
+                ],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags[key] = True
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
+        location = LOCATIONS[loc]
+        return TurnResult(
+            action,
+            [
+                f"New discovery: {location.clue_discovery}",
+                "The broken moon is a Goblin Market fence mark — Mara knows the stamp, "
+                "and Nib will flinch if you press him with it.",
+                "Ask Mara about the brass token, or follow the mark toward the Goblin Market.",
             ],
             True,
             costs_adventure_mana=False,
@@ -1199,6 +1264,99 @@ def try_river_chain_secure(
 
 
 FLAG_BOUNTY_PRESSED = "bandit_bounty_pressed_on_nib"
+FLAG_BRASS_MOON_PRESSED = "corridor_brass_moon_pressed_on_nib"
+FLAG_CORRIDOR_BRASS_CLUE = "disc_clue_sunken_corridor"
+
+
+def try_press_brass_moon_token(character: CharacterState, action: str) -> TurnResult | None:
+    """Confront Nib with the corridor broken-moon brass token — living OPTIONS after silt inspect."""
+    folded = _fold_action(action)
+    if not any(
+        token in folded
+        for token in (
+            "brass",
+            "token",
+            "moon",
+            "žeton",
+            "zeton",
+            "měsíc",
+            "mesic",
+            "broken moon",
+        )
+    ):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "confront",
+            "press",
+            "show",
+            "ask nib",
+            "ask him",
+            "confront nib",
+            "press nib",
+            "ukáž",
+            "ukaz",
+            "konfront",
+            "zeptej",
+            "zmíň",
+            "zmin",
+        )
+    ) and "broken moon" not in folded and "brass token" not in folded:
+        if "nib" not in folded:
+            return None
+
+    if character.location != "The Goblin Market":
+        if "nib" in folded or "brass" in folded or "token" in folded or "moon" in folded:
+            return TurnResult(
+                action,
+                ["Nib and his stall are at the Goblin Market — take the broken-moon token there."],
+                False,
+                costs_adventure_mana=False,
+            )
+        return None
+
+    flags = character.quest_flags
+    if not flags.get(FLAG_CORRIDOR_BRASS_CLUE):
+        return TurnResult(
+            action,
+            [
+                "Nib shrugs — you have not logged the broken-moon brass token from the corridor silt yet."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+    if flags.get(FLAG_BRASS_MOON_PRESSED):
+        return TurnResult(
+            action,
+            [
+                "Nib already admitted the broken-moon stamp marks his fence route. "
+                "The rumor still cools his greeting."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
+    flags[FLAG_BRASS_MOON_PRESSED] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, FLAG_BRASS_MOON_PRESSED)
+    if not flags.get("bell_market_rumor"):
+        flags["bell_market_rumor"] = True
+
+    lines = [
+        "You set the broken-moon brass token on Nib's counter. He goes pale.",
+        "Nib admits the stamp marks shrine brass that moves through Goblin Market hands.",
+    ]
+    if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get("bell_found"):
+        lines.append(
+            "He still won't hand over the shrine bell, but the rumor is hot — ask him about the shrine bell next."
+        )
+    elif not flags.get("bell_quest_accepted"):
+        lines.append(
+            "Without Caldus's sanction he still won't name the bell thief — but the fence admission sticks."
+        )
+    return TurnResult(action, lines, True, costs_adventure_mana=False)
 
 
 def try_press_camp_bounty(character: CharacterState, action: str) -> TurnResult | None:

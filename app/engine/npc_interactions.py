@@ -93,6 +93,23 @@ def _caldus_corridor_trail_line(flags: dict[str, bool]) -> str:
     )
 
 
+def _caldus_brass_moon_line(flags: dict[str, bool]) -> str:
+    """Corridor broken-moon brass token — caretaker names the Market fence stamp."""
+    if flags.get("chapter_one_complete"):
+        return ""
+    if not flags.get("disc_clue_sunken_corridor"):
+        return ""
+    if flags.get("corridor_brass_moon_pressed_on_nib"):
+        return (
+            "Caldus heard you pressed Nib with the broken-moon brass token — "
+            "the fence admission from that silt stamp still holds."
+        )
+    return (
+        "Caldus nods at the broken-moon brass token from the corridor silt — "
+        "a Goblin Market fence stamp; press Nib with it or ask him to sanction the hunt."
+    )
+
+
 def _caldus_answering_echo_line(flags: dict[str, bool]) -> str:
     """Corridor study of abandoned-chain scrapes reaches the shrine before the Pit."""
     if flags.get("chapter_one_complete"):
@@ -765,6 +782,7 @@ def resolve_npc_talk(
         mercy_line = _caldus_bandit_mercy_line(flags)
         waterway_line = _caldus_waterway_line(flags)
         trail_line = _caldus_corridor_trail_line(flags)
+        brass_moon_line = _caldus_brass_moon_line(flags)
         echo_line = _caldus_answering_echo_line(flags)
         tag_line = _caldus_vault_shrine_tag_line(flags)
         crypt_line = _caldus_crypt_shard_line(character, flags)
@@ -773,6 +791,7 @@ def resolve_npc_talk(
             + ([mercy_line] if mercy_line else [])
             + ([waterway_line] if waterway_line else [])
             + ([trail_line] if trail_line else [])
+            + ([brass_moon_line] if brass_moon_line else [])
             + ([echo_line] if echo_line else [])
             + ([tag_line] if tag_line else [])
             + ([crypt_line] if crypt_line else [])
@@ -1040,10 +1059,24 @@ def resolve_npc_talk(
             bounty_note = (
                 " His eyes flick to your pack — he smells singed bounty parchment from the camp."
             )
+        brass_moon_note = ""
+        if flags.get("corridor_brass_moon_pressed_on_nib") and not flags.get("chapter_one_complete"):
+            brass_moon_note = (
+                " He still flinches at the broken-moon brass token you set on his counter."
+            )
+        elif (
+            flags.get("disc_clue_sunken_corridor")
+            and not flags.get("corridor_brass_moon_pressed_on_nib")
+            and not flags.get("chapter_one_complete")
+        ):
+            brass_moon_note = (
+                " His eyes flick to your pack — he smells the broken-moon stamp from the corridor silt."
+            )
         if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
             line = "Nib keeps his distance. The shrine bell affair is closed."
             line += green_hand_note
             line += bounty_note
+            line += brass_moon_note
             line += altar_note
             line += captive_note
             line += waterway_note
@@ -1070,6 +1103,7 @@ def resolve_npc_talk(
                 )
             line += green_hand_note
             line += bounty_note
+            line += brass_moon_note
             line += altar_note
             line += captive_note
             line += waterway_note
@@ -1087,6 +1121,7 @@ def resolve_npc_talk(
             line = "Nib sweats under your stare. Press him about the shrine bell to demand the truth."
         line += green_hand_note
         line += bounty_note
+        line += brass_moon_note
         line += altar_note
         line += captive_note
         line += waterway_note
@@ -1119,6 +1154,21 @@ def resolve_npc_talk(
             token in folded
             for token in ("ask", "mara", "about", "zeptej", "stopy", "footprint", "track")
         )
+        asking_brass = any(
+            token in folded
+            for token in (
+                "brass",
+                "token",
+                "moon",
+                "žeton",
+                "zeton",
+                "měsíc",
+                "mesic",
+            )
+        ) and any(
+            token in folded
+            for token in ("ask", "mara", "about", "zeptej", "brass", "token", "moon")
+        )
         asking_answering = any(
             token in folded
             for token in (
@@ -1144,6 +1194,12 @@ def resolve_npc_talk(
                     0,
                     "Mara answers the scrapes you logged — return to the Vault before the Pit, "
                     "or face Nib's abandon heat while those chains still answer.",
+                )
+            elif asking_brass and flags.get("disc_clue_sunken_corridor"):
+                lines.insert(
+                    0,
+                    "Mara turns the broken-moon brass token in her palm — Goblin Market fence stamp. "
+                    "Press Nib with it before the mark cools.",
                 )
             elif asking_tracks and (
                 flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted")
@@ -1173,6 +1229,11 @@ def resolve_npc_talk(
             first_lines.insert(
                 1,
                 "She already heard those answering scrapes — Vault guilt and Nib abandon heat before the Pit.",
+            )
+        elif asking_brass and flags.get("disc_clue_sunken_corridor"):
+            first_lines.insert(
+                1,
+                "She already named your broken-moon brass token — a Goblin Market fence stamp; press Nib with it.",
             )
         elif flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted"):
             first_lines.insert(

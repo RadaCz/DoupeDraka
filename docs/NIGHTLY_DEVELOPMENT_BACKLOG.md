@@ -6,11 +6,11 @@ What to build next. The order itself is [`design/GDD.md`](../design/GDD.md). Liv
 
 Owner rescue mandate (GDD authority; this file is tip ops only — never invents a stop that “only Railway/WebView remain”).
 
-**Shipped tip line:** … · vault class frees · Rogue Sleight Expertise · **mobile continue/readability after interrupt** (this tip).
+**Shipped tip line:** … · mobile resume · **corridor broken-moon brass → Mara/Nib OPTIONS** (this tip).
 
 Owner binding: begin→end friend journey. Four blockers = one chapter: living world / real D&D options / nine environments / mobile+Telegram prep. **Stop** isolated feature churn.
 
-1. Next: living NPC knowledge→OPTIONS, or remaining class-across-modes / place-as-environment beats — not synonym/chip polish.
+1. Next: remaining class-across-modes / place-as-environment beats, or leftover thin inspect→OPTIONS — not synonym/chip polish.
 2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
 3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants / background-feature DC micro-edges unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.

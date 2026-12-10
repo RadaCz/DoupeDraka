@@ -3828,6 +3828,7 @@ class GameEngine:
             try_corridor_answering_echo,
             try_focused_inspect,
             try_green_hand_map_action,
+            try_press_brass_moon_token,
             try_press_camp_bounty,
         )
 
@@ -3838,6 +3839,10 @@ class GameEngine:
         green_hand = try_green_hand_map_action(self, character, action)
         if green_hand is not None:
             return green_hand, monster
+
+        brass_moon = try_press_brass_moon_token(character, action)
+        if brass_moon is not None:
+            return brass_moon, monster
 
         bounty_press = try_press_camp_bounty(character, action)
         if bounty_press is not None:

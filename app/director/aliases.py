@@ -439,6 +439,51 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "corridor.inspect_brass_token",
+        (
+            re.compile(r"inspect the brass token in the silt", re.I),
+            re.compile(r"study the brass token in the silt", re.I),
+            re.compile(
+                r"(?:prohl[eé]d|inspect|examine|study).{0,24}"
+                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic|silt)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "corridor.ask_mara_brass_token",
+        (
+            re.compile(r"ask Mara about the brass token", re.I),
+            re.compile(
+                r"(?:ask|zeptej).{0,24}(?:Mara|Mař|Mar).{0,40}"
+                r"(?:brass|token|moon|žeton|zeton|měsíc|mesic)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "corridor.follow_brass_token_to_market",
+        (
+            re.compile(r"Follow the broken-moon mark toward the Market", re.I),
+            re.compile(
+                r"(?:follow|sleduj).{0,40}(?:broken.?moon|brass|token|moon).{0,40}"
+                r"(?:market|trh|nib|shrine|svatyn)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "market.press_brass_moon_token",
+        (
+            re.compile(r"confront Nib with the broken-moon brass token", re.I),
+            re.compile(
+                r"(?:confront|press|ukáž|ukaz|konfront).{0,40}(?:Nib|him).{0,40}"
+                r"(?:broken.?moon|brass|token|moon|žeton|zeton)",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "corridor.face_stalker_light",
         (
             re.compile(r"reveal the waterway stalker with light", re.I),
