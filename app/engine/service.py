@@ -3847,6 +3847,12 @@ class GameEngine:
         if answering_echo is not None:
             return answering_echo, monster
 
+        from .discoveries import try_vault_shrine_tag
+
+        vault_tag = try_vault_shrine_tag(character, action)
+        if vault_tag is not None:
+            return vault_tag, monster
+
         from .cellar_passage import try_cellar_panel_action
 
         cellar_panel = try_cellar_panel_action(self, character, action, self._level_up)

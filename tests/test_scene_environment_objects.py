@@ -72,6 +72,18 @@ def test_river_ferry_chain_visible_on_arrival():
     assert any(o["object_id"] == "river_ferry_chain" for o in objs)
 
 
+def test_vault_shows_shrine_tag_keyring_before_study():
+    _game, hero = _hero("The Vault of Echoes", vault_unlocked=True)
+    objs = build_scene_objects(hero)
+    keyring = next(o for o in objs if o["object_id"] == "vault_shrine_tag_keyring")
+    assert keyring["state"] == "ominous"
+    assert keyring["inspectable"] is True
+    hero.quest_flags["disc_clue_vault_of_echoes"] = True
+    studied = next(o for o in build_scene_objects(hero) if o["object_id"] == "vault_shrine_tag_keyring")
+    assert studied["state"] == "studied"
+    assert studied["inspectable"] is False
+
+
 def test_environment_objects_survive_reload():
     _game, hero = _hero("The Whispering Cellar")
     before = build_scene_objects(hero)

@@ -695,6 +695,74 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
+        vault_clue = clue_flag(location_slug(VAULT))
+        if (
+            not flags.get(vault_clue)
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            out.append(
+                interaction_to_dict(
+                    interaction_id="vault.inspect_shrine_tag",
+                    label="Inspect the rusted key ring",
+                    category="inspect",
+                    suggested_action_text="inspect the rusted key ring",
+                    preconditions={
+                        "not_in_combat": True,
+                        "quest_flags_absent": [vault_clue, "chapter_one_complete"],
+                    },
+                    resolution={
+                        "type": "handler",
+                        "handler": "discoveries.try_vault_shrine_tag",
+                    },
+                    outcomes_summary=(
+                        "Log the shrine tag — return what was stolen opens Caldus and bell-return OPTIONS."
+                    ),
+                )
+            )
+        elif (
+            flags.get(vault_clue)
+            and not flags.get("bell_quest_complete")
+            and not flags.get("chapter_one_complete")
+            and not character.in_combat
+        ):
+            if flags.get("bell_acquired") or flags.get("bell_found"):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="vault.return_tag_bell",
+                        label="Return the stolen bell with the shrine tag",
+                        category="travel",
+                        suggested_action_text="travel to The Shrine of the Forgotten",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": [vault_clue],
+                            "quest_flags_any": ["bell_acquired", "bell_found"],
+                            "quest_flags_absent": ["bell_quest_complete", "chapter_one_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary=(
+                            "The vault tag demands return — take the stolen brass to Caldus now."
+                        ),
+                    )
+                )
+            else:
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="vault.take_tag_to_caldus",
+                        label="Take the shrine tag charge to Caldus",
+                        category="travel",
+                        suggested_action_text="travel to The Shrine of the Forgotten",
+                        preconditions={
+                            "not_in_combat": True,
+                            "quest_flags_required": [vault_clue],
+                            "quest_flags_absent": ["bell_quest_complete", "chapter_one_complete"],
+                        },
+                        resolution={"type": "engine_intent", "intent_kind": "travel"},
+                        outcomes_summary=(
+                            "Ask Caldus about the vault tag — return what was stolen."
+                        ),
+                    )
+                )
         out.append(_survey_ix(VAULT))
 
     elif loc == CRYPT:
@@ -2406,6 +2474,19 @@ def build_description_facts(character: CharacterState) -> list[str]:
                 "Caldus already heard you studied the answering scrapes — "
                 "return to the Vault or face Nib's abandon heat before the Pit."
             )
+        if (
+            flags.get("disc_clue_vault_of_echoes")
+            and not flags.get("bell_quest_complete")
+            and not flags.get("chapter_one_complete")
+        ):
+            if flags.get("bell_acquired") or flags.get("bell_found"):
+                facts.append(
+                    "Caldus awaits the stolen brass you carry — the vault shrine tag already charged return."
+                )
+            else:
+                facts.append(
+                    "Caldus heard you studied the vault shrine tag — return what was stolen still binds him."
+                )
         if flags.get(FLAG_WARDEN_BELL_WEAKNESS) and flags.get("caldus_warden_victory_reported"):
             facts.append(
                 "Caldus heard the Vault bells answer your Echo shard — that spent insight edged the first Warden strike."
@@ -2776,6 +2857,26 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     facts.append(
                         "When the pit bells stir, the chained figure flinches — they still hear the Warden."
                     )
+        vault_clue = clue_flag(location_slug(VAULT))
+        if flags.get(vault_clue) and not flags.get("chapter_one_complete"):
+            if flags.get("bell_acquired") or flags.get("bell_found"):
+                if not flags.get("bell_quest_complete"):
+                    facts.append(
+                        "The vault shrine tag still reads 'return what was stolen' — "
+                        "you already carry the brass; take it to Caldus."
+                    )
+                else:
+                    facts.append(
+                        "The vault shrine tag still hangs on the rusted ring — you already returned what was stolen."
+                    )
+            else:
+                facts.append(
+                    "You logged the vault shrine tag — take that charge to Caldus: return what was stolen."
+                )
+        elif not flags.get("chapter_one_complete"):
+            facts.append(
+                "A rusted key ring near the bells holds a shrine tag — inspect it before the Pit costs more."
+            )
         facts.extend(vault_approach_prep_facts(character))
         if (
             flags.get("vault_unlocked")
@@ -2997,6 +3098,17 @@ def build_scene_objects(character: CharacterState) -> list[dict[str, Any]]:
                     "label": "Chained prisoner",
                     "inspectable": False,
                     "state": "chained",
+                }
+            )
+        # Always-present shrine-tag key ring — inspect opens Caldus / return-bell OPTIONS.
+        if not flags.get("chapter_one_complete"):
+            tag_studied = bool(flags.get(clue_flag(location_slug(VAULT))))
+            objects.append(
+                {
+                    "object_id": "vault_shrine_tag_keyring",
+                    "label": "Rusted key ring with a shrine tag",
+                    "inspectable": not tag_studied,
+                    "state": "studied" if tag_studied else "ominous",
                 }
             )
     elif loc == CRYPT:

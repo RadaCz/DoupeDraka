@@ -1038,6 +1038,16 @@ const cs: Record<string, string> = {
     'Skřípání řetězů tě táhne zpět k trezoru před jámou.',
   'Log the abandoned prisoner\'s answering scrapes — Mara, Nib heat, and Vault return open.':
     'Zaznamenej odpovídající skřípání opuštěného vězně — otevře Mary, Nibův příplatek a návrat do trezoru.',
+  'Inspect the rusted key ring': 'Prohlédnout zrezivělý svazek klíčů',
+  'Rusted key ring with a shrine tag': 'Zrezivělý svazek klíčů se svatynním štítkem',
+  'Take the shrine tag charge to Caldus': 'Vznést příkaz ze štítku k Caldusovi',
+  'Return the stolen bell with the shrine tag': 'Vrátit ukradený zvon se svatynním štítkem',
+  'Log the shrine tag — return what was stolen opens Caldus and bell-return OPTIONS.':
+    'Zaznamenej svatynní štítek — „vrať, co bylo ukradeno“ otevře Calduse a vrácení zvonu.',
+  'Ask Caldus about the vault tag — return what was stolen.':
+    'Zeptej se Calduse na štítek z trezoru — vrať, co bylo ukradeno.',
+  'The vault tag demands return — take the stolen brass to Caldus now.':
+    'Štítek z trezoru žádá návrat — odnes ukradenou mosaz Caldusovi teď.',
   'The singed bounty names Nib\'s market as the shrine-goods fence — confront him there.':
     'Opálená odměna jmenuje Nibův trh jako překupnu chrámového zboží — konfrontuj ho tam.',
   'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':

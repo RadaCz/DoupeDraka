@@ -664,6 +664,39 @@ _ALIAS_ROWS: tuple[tuple[str, tuple[re.Pattern[str], ...]], ...] = (
         ),
     ),
     (
+        "vault.inspect_shrine_tag",
+        (
+            re.compile(r"inspect the rusted key ring", re.I),
+            re.compile(r"study the shrine tag", re.I),
+            re.compile(
+                r"(?:inspect|study|read|prohl|zkoum|přeč|prec).{0,32}"
+                r"(?:key\s*ring|keyring|shrine\s*tag|tag|klíč|klic|štítek|stitok)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "vault.take_tag_to_caldus",
+        (
+            re.compile(r"Take the shrine tag charge to Caldus", re.I),
+            re.compile(
+                r"(?:take|bring|ask|vezmi|zeptej).{0,40}"
+                r"(?:tag|charge|štítek|stitok).{0,40}(?:caldus|shrine|svatyn)",
+                re.I,
+            ),
+        ),
+    ),
+    (
+        "vault.return_tag_bell",
+        (
+            re.compile(r"Return the stolen bell with the shrine tag", re.I),
+            re.compile(
+                r"(?:return|vra[tť]).{0,32}(?:stolen|bell|zvon).{0,40}(?:tag|štítek|stitok)?",
+                re.I,
+            ),
+        ),
+    ),
+    (
         "corridor.ask_mara_answering_chains",
         (
             re.compile(r"ask Mara about the answering chains", re.I),

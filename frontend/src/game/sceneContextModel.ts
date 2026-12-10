@@ -46,6 +46,7 @@ const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
   corridor_wet_tracks: ['wet footprints', 'tracks', 'footprints'],
   corridor_scribe_chalk_marks: ['chalk'],
   corridor_answering_chain_echo: ['chain', 'answering', 'scrapes', 'řetěz'],
+  vault_shrine_tag_keyring: ['key ring', 'keyring', 'shrine tag', 'tag', 'klíč'],
   river_ferry_chain: ['ferry', 'chain'],
   vault_captive: ['prisoner', 'captive'],
   vault_scribe_chalk_trail: ['chalk'],

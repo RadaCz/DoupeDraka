@@ -40,6 +40,17 @@ _LOCATION_OBJECT_CUES: dict[str, tuple[str, ...]] = {
     "The Goblin Market": ("stall", "stánek", "stanek", "nib"),
     "The Bandit Camp": ("bounty", "notice", "poster", "plakát", "plakat"),
     "The Underground River": ("chain", "ferry", "řetěz", "retez", "převoz", "prevoz"),
+    "The Vault of Echoes": (
+        "key",
+        "keyring",
+        "tag",
+        "bell",
+        "klíč",
+        "klic",
+        "štítek",
+        "stitok",
+        "zvon",
+    ),
 }
 
 
@@ -329,6 +340,10 @@ def exploration_discovery_message(
         record_fact_for_quest_flag(character, key)
     if kind == "clue" and character.location == "The Whispering Cellar":
         flags["cellar_panel_marked"] = True
+    if kind == "clue" and character.location == "The Vault of Echoes":
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, key)
     if kind == "track" and character.location == "The Sunken Corridor":
         flags["shrine_trail_noted"] = True
         from app.campaign_facts import record_fact_for_quest_flag
@@ -746,7 +761,114 @@ def try_focused_inspect(character: CharacterState, action: str) -> TurnResult | 
             costs_adventure_mana=False,
         )
 
+    if loc == "The Vault of Echoes" and any(
+        token in folded
+        for token in (
+            "key",
+            "keyring",
+            "key ring",
+            "tag",
+            "shrine tag",
+            "stolen",
+            "klíč",
+            "klic",
+            "štítek",
+            "stitok",
+            "visačk",
+            "visack",
+        )
+    ):
+        vault_tag = try_vault_shrine_tag(character, action)
+        if vault_tag is not None:
+            return vault_tag
+
     return None
+
+
+FLAG_VAULT_SHRINE_TAG_STUDIED = "disc_clue_vault_of_echoes"
+
+
+def try_vault_shrine_tag(character: CharacterState, action: str) -> TurnResult | None:
+    """Study the vault key ring's shrine tag — 'return what was stolen' becomes living OPTIONS."""
+    if character.location != "The Vault of Echoes":
+        return None
+    if character.in_combat:
+        return None
+    folded = _fold_action(action)
+    if not any(
+        token in folded
+        for token in (
+            "key",
+            "keyring",
+            "tag",
+            "stolen",
+            "klíč",
+            "klic",
+            "štítek",
+            "stitok",
+            "visačk",
+            "visack",
+            "return what",
+        )
+    ):
+        return None
+    if any(token in folded for token in ("ask", "talk", "speak", "zeptej", "promluv", "caldus", "mara", "nib")):
+        return None
+    if not any(
+        token in folded
+        for token in (
+            "inspect",
+            "study",
+            "read",
+            "examine",
+            "prohl",
+            "zkoum",
+            "čti",
+            "cti",
+            "přeč",
+            "prec",
+        )
+    ):
+        # Allow chip text "inspect the rusted key ring" already covered; bare "key ring" via survey OK.
+        if "key" not in folded and "tag" not in folded and "klíč" not in folded and "klic" not in folded:
+            return None
+
+    flags = character.quest_flags
+    key = FLAG_VAULT_SHRINE_TAG_STUDIED
+    if flags.get(key):
+        lines = [
+            "The rusted key ring still holds the shrine tag — return what was stolen. "
+            "Take that charge to Caldus, or return the bell if you already carry it.",
+        ]
+        if flags.get("bell_acquired") or flags.get("bell_found"):
+            if not flags.get("bell_quest_complete"):
+                lines.append("You already hold shrine brass — return the bell at the shrine.")
+        return TurnResult(action, lines, False, costs_adventure_mana=False)
+
+    flags[key] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, key)
+    lines = [
+        "New discovery: A rusted key ring holds a shrine tag that reads 'return what was stolen'.",
+    ]
+    if flags.get("bell_quest_complete"):
+        lines.append(
+            "You already returned the shrine brass — Caldus will still recognize this vault tag as proof."
+        )
+    elif flags.get("bell_acquired") or flags.get("bell_found"):
+        lines.append(
+            "You already carry the stolen shrine brass — take the tag's charge to Caldus and return the bell."
+        )
+    elif flags.get("bell_quest_accepted"):
+        lines.append(
+            "Ask Caldus at the shrine about this tag, or keep hunting the stolen brass the tag demands."
+        )
+    else:
+        lines.append(
+            "Take the shrine tag's charge to Caldus — he can sanction the recovery of what was stolen."
+        )
+    return TurnResult(action, lines, True, costs_adventure_mana=False)
 
 
 def shrine_clue_logged(flags: dict) -> bool:

@@ -107,6 +107,28 @@ def _caldus_answering_echo_line(flags: dict[str, bool]) -> str:
     )
 
 
+def _caldus_vault_shrine_tag_line(flags: dict[str, bool]) -> str:
+    """Vault key-ring shrine tag studied — caretaker presses return-what-was-stolen."""
+    if flags.get("chapter_one_complete"):
+        return ""
+    if not flags.get("disc_clue_vault_of_echoes"):
+        return ""
+    if flags.get("bell_quest_complete"):
+        return (
+            "Caldus recognizes the vault shrine tag you studied — proof you understood "
+            "'return what was stolen' before the brass came home."
+        )
+    if flags.get("bell_acquired") or flags.get("bell_found"):
+        return (
+            "Caldus saw the vault shrine tag in your report — return the stolen brass now; "
+            "the tag's charge will not wait."
+        )
+    return (
+        "Caldus nods at the vault shrine tag you studied — 'return what was stolen' still "
+        "binds this shrine; recover the brass or sanction the hunt here."
+    )
+
+
 def _caldus_bandit_mercy_line(flags: dict[str, bool]) -> str:
     """Cross-location echo: camp mercy/refusal is already known at the shrine (no new flags)."""
     # Chapter-end report weaves these beats via `_caldus_chapter_path_echoes` instead.
@@ -718,12 +740,14 @@ def resolve_npc_talk(
         waterway_line = _caldus_waterway_line(flags)
         trail_line = _caldus_corridor_trail_line(flags)
         echo_line = _caldus_answering_echo_line(flags)
+        tag_line = _caldus_vault_shrine_tag_line(flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
             + ([mercy_line] if mercy_line else [])
             + ([waterway_line] if waterway_line else [])
             + ([trail_line] if trail_line else [])
             + ([echo_line] if echo_line else [])
+            + ([tag_line] if tag_line else [])
         )
 
         from .discoveries import (

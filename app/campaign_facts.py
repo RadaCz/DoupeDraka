@@ -249,6 +249,21 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "disc_clue_vault_of_echoes",
+        CampaignFact(
+            fact_id="clue:vault:shrine_tag_keyring",
+            kind="discovery",
+            subject_id="hero",
+            predicate="studied_vault_shrine_tag_keyring",
+            object_value="return_what_was_stolen",
+            scene_locations=(
+                "The Vault of Echoes",
+                "The Shrine of the Forgotten",
+                "The Goblin Market",
+            ),
+        ),
+    ),
+    (
         "bandit_bounty_read",
         CampaignFact(
             fact_id="clue:bandit:bounty_market_fence",
@@ -593,6 +608,10 @@ _RECALL_LINES: dict[str, str] = {
     "clue:market:nib_stall_brass_rumor": (
         "You inspected Nib's stall — stolen shrine brass gossip still heats his prices until "
         "Caldus sanctions the bell recovery."
+    ),
+    "clue:vault:shrine_tag_keyring": (
+        "You studied a rusted vault key ring whose shrine tag reads 'return what was stolen' — "
+        "Caldus at the shrine still waits on that charge."
     ),
     "clue:bandit:bounty_market_fence": (
         "A singed Bandit Camp bounty notice offered gold for proof that shrine goods were fenced "
