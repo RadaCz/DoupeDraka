@@ -18,6 +18,7 @@ from .errors import (
 logger = logging.getLogger(__name__)
 
 _LOG_MESSAGE = "narration_offline_fallback"
+_BUILTIN_TIER_LOGGED: str | None = None
 
 
 def llm_narration_intentionally_disabled(provider_setting: str) -> bool:
@@ -106,8 +107,18 @@ def log_offline_not_configured(*, provider: str, detail: str = "no_online_provid
 
 def log_offline_builtin(*, billing_tier: str) -> None:
     """Lite or deliberately offline narration — informational only."""
+    global _BUILTIN_TIER_LOGGED
+    if _BUILTIN_TIER_LOGGED == billing_tier:
+        return
+    _BUILTIN_TIER_LOGGED = billing_tier
     logger.info(
         "narration_offline_builtin billing_tier=%s",
         billing_tier,
         extra={"billing_tier": billing_tier, "fallback_category": "offline_builtin"},
     )
+
+
+def reset_offline_builtin_log_dedupe_for_tests() -> None:
+    """Test isolation — allow repeated tier logs in the same process."""
+    global _BUILTIN_TIER_LOGGED
+    _BUILTIN_TIER_LOGGED = None
