@@ -10,9 +10,11 @@ import {
   backToAdventure,
   bossLoopSnapshot,
   combatProgressSignature,
+  completeBellWardenBossViaUI,
   fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
+  clickCombatDeckButtonAwaitState,
   endCombatTurnViaUiIfSpent,
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
@@ -130,6 +132,14 @@ async function pollBellWardenPhaseTwoAfterCombatAction(page: Page): Promise<void
       }
       return true;
     }
+    // Bell Chorus / phase II only fires at ≤50% HP — do not burn 20s per attack in phase I.
+    if (bellWardenFromState(probe)) {
+      const bossPhase = (probe.combatant as { boss_phase?: number } | undefined)?.boss_phase ?? 1;
+      const chorusTriggered = Boolean(probe.combat_flags?.bell_warden_chorus_triggered);
+      if (bossPhase < 2 && !chorusTriggered) {
+        return true;
+      }
+    }
     return false;
   }, { timeout: 20_000, intervals: [150, 300, 600] });
 }
@@ -171,6 +181,7 @@ export {
 };
 const COMBAT_DECK = /combat actions|bojové akce/i;
 const END_TURN_BTN = /^End turn\b|^Konec tahu\b/i;
+const ATTACK_BTN = /^Attack\b|^Útok\b/i;
 const MELEE_REACH_FT = 5;
 
 function spellSlotsRemaining(state: CharacterSnapshot): number {
@@ -802,65 +813,60 @@ export async function resolveOpenCombatViaUi(
     }
 
     if (!flags.action_used && await actionIdEnabled(page, 'attack')) {
-      await clickCombatActionId(page, 'attack', { ...meta, choice: 'attack' });
+      // Mirror `completeBellWardenBossViaUI` — role+stream+end_turn (proven on Bell Warden CI).
+      await clickCombatDeckButtonAwaitState(
+        page,
+        request,
+        activeToken,
+        characterId,
+        ATTACK_BTN,
+        'attack',
+      );
       let after = await fetchCharacterState(request, activeToken, characterId);
       if (!after.in_combat || after.quest_flags?.chapter_one_complete) {
         continue;
       }
-      // After Attack: heal / Action Surge before End turn (CI died at 3 HP with SW unused).
       if (after.combat_turn === 'player') {
         const afterMax = after.max_hp ?? maxHp;
         const afterLow = (after.hp ?? afterMax) < Math.max(8, Math.floor(afterMax * 0.4));
-        if (afterLow) {
+        if (afterLow && await actionIdEnabled(page, 'potion')) {
           await ensureCombatHub(page, 'items', true);
-          if (await actionIdEnabled(page, 'potion')) {
-            await clickCombatActionId(page, 'potion', { round, state: after, choice: 'potion_after_attack' });
-            after = await fetchCharacterState(request, activeToken, characterId);
-            if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
-          }
+          await clickCombatActionId(page, 'potion', { round, state: after, choice: 'potion_after_attack' });
+          after = await fetchCharacterState(request, activeToken, characterId);
+          if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
         }
-        if (
-          afterLow
-          && !after.combat_flags?.bonus_action_used
-        ) {
+        if (afterLow && !after.combat_flags?.bonus_action_used && await actionIdEnabled(page, 'second_wind')) {
           await ensureCombatHub(page, 'abilities', true);
-          if (await actionIdEnabled(page, 'second_wind')) {
-            await clickCombatActionId(page, 'second_wind', {
-              round,
-              state: after,
-              choice: 'second_wind_after_attack',
-            });
-            after = await fetchCharacterState(request, activeToken, characterId);
-            if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
-          }
+          await clickCombatActionId(page, 'second_wind', {
+            round,
+            state: after,
+            choice: 'second_wind_after_attack',
+          });
+          after = await fetchCharacterState(request, activeToken, characterId);
+          if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
         }
-        await ensureCombatHub(page, 'abilities', false);
-        await ensureCombatHub(page, 'items', false);
         if (await actionIdEnabled(page, 'action_surge')) {
+          await ensureCombatHub(page, 'abilities', true);
           await clickCombatActionId(page, 'action_surge', {
             round,
             state: after,
             choice: 'action_surge_after_attack',
           });
           after = await fetchCharacterState(request, activeToken, characterId);
-          if (
-            after.in_combat
-            && after.combat_turn === 'player'
-            && !(after.combat_flags?.action_used)
-            && await actionIdEnabled(page, 'attack')
-          ) {
-            await clickCombatActionId(page, 'attack', {
-              round,
-              state: after,
-              choice: 'attack_after_surge',
-            });
+          if (after.in_combat && after.combat_turn === 'player' && await actionIdEnabled(page, 'attack')) {
+            await clickCombatDeckButtonAwaitState(
+              page,
+              request,
+              activeToken,
+              characterId,
+              ATTACK_BTN,
+              'attack_after_surge',
+            );
             after = await fetchCharacterState(request, activeToken, characterId);
             if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
           }
         }
-        if (after.in_combat && after.combat_turn === 'player' && after.combat_flags?.action_used) {
-          await clickEndTurnIfOffered(page, { round, state: after, choice: 'end_turn_after_attack' });
-        }
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
       }
       continue;
     }
@@ -2239,7 +2245,6 @@ export async function defeatBellWardenViaUiOnly(
   maxRounds = 64,
 ): Promise<string> {
   let activeToken = token;
-  let defeatRecoveries = 0;
   const victoryPattern = /Chapter complete|bells fall silent|Warden.*defeated|kapitol/i;
 
   let phaseTwoLabeled = false;
@@ -2263,64 +2268,63 @@ export async function defeatBellWardenViaUiOnly(
 
   await engage();
 
-  for (let attempt = 0; attempt < 5; attempt += 1) {
-    activeToken = await apiTelegramToken(request, initData);
-    let state = await fetchCharacterState(request, activeToken, characterId);
-    if (attempt > 0) {
-      await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
-    }
-    if (state.quest_flags?.chapter_one_complete) break;
+  const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
+  const heroClass = (await fetchCharacterState(request, activeToken, characterId)).character_class;
 
-    if (!phaseTwoLabeled) {
-      const bossPhase = (state.combatant as { boss_phase?: number } | null | undefined)?.boss_phase ?? 1;
-      if (bossPhase >= 2) {
-        await syncPlayScreen(page);
-        await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_II, { timeout: 15_000 });
-        phaseTwoLabeled = true;
-      }
-    }
+  if (heroClass === 'wizard') {
+    let defeatRecoveries = 0;
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      activeToken = await apiTelegramToken(request, initData);
+      let state = await fetchCharacterState(request, activeToken, characterId);
+      if (state.quest_flags?.chapter_one_complete) break;
 
-    // Level-up also uses "Continue adventure" — do not treat that as combat defeat recovery.
-    const defeatContinue = page.locator('.turn-moment-overlay.turn-moment-overlay-dim, .defeat-moment-card')
-      .getByRole('button', { name: /Continue adventure|Pokračovat/i });
-    const levelUpOpen = await page.locator('.turn-moment-overlay .level-up-card').isVisible().catch(() => false);
-    if (levelUpOpen) {
-      await dismissTurnMomentIfPresent(page);
-    }
-    if (
-      !state.in_combat
-      || (state.hp ?? 1) <= 0
-      || isMvpCombatDefeatRecovery(state)
-      || await defeatContinue.isVisible().catch(() => false)
-    ) {
-      if (!state.quest_flags?.chapter_one_complete && state.in_combat === false && (state.hp ?? 0) > 1
-        && /Bell Warden|Pit|Jáma/i.test(state.location ?? '')) {
-        await clickChipFast(page, /Face the Bell Warden|Bell Warden|Strážce zvonu|Postav se/i);
-      } else {
+      const defeatContinue = page.locator('.turn-moment-overlay.turn-moment-overlay-dim, .defeat-moment-card')
+        .getByRole('button', { name: /Continue adventure|Pokračovat/i });
+      if (
+        !state.in_combat
+        || (state.hp ?? 1) <= 0
+        || isMvpCombatDefeatRecovery(state)
+        || await defeatContinue.isVisible().catch(() => false)
+      ) {
         defeatRecoveries += 1;
-        // Rogue craft primary has no Second Wind; allow one extra UI recover before failing.
         expect(defeatRecoveries, 'Too many Bell Warden defeats in UI journey').toBeLessThanOrEqual(4);
         await recoverAtSafeHubViaUi(page, request, activeToken, characterId);
         activeToken = await apiTelegramToken(request, initData);
         await engage();
+        continue;
       }
-    }
 
-    const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
-    const result = await resolveOpenCombatViaUi(
+      const result = await resolveOpenCombatViaUi(
+        page,
+        request,
+        activeToken,
+        characterId,
+        maxRounds,
+        phaseTracker,
+      );
+      activeToken = result.token;
+      if (result.completedChapter) break;
+      state = await fetchCharacterState(request, activeToken, characterId);
+      if (state.quest_flags?.chapter_one_complete) break;
+    }
+  } else {
+    activeToken = await completeBellWardenBossViaUI(
       page,
       request,
       activeToken,
       characterId,
+      initData,
       maxRounds,
-      phaseTracker,
+      {
+        skipPrep: true,
+        skipPostFightReload: true,
+        onRound: async (_round, _action, state) => {
+          await maybeMarkBellWardenPhaseTwoOnUi(page, state, phaseTracker);
+        },
+      },
     );
-    phaseTwoLabeled = phaseTwoLabeled || phaseTracker.labeled;
-    activeToken = result.token;
-    if (result.completedChapter) break;
-    state = await fetchCharacterState(request, activeToken, characterId);
-    if (state.quest_flags?.chapter_one_complete) break;
   }
+  phaseTwoLabeled = phaseTracker.labeled;
 
   const final = await fetchCharacterState(request, activeToken, characterId);
   expect(

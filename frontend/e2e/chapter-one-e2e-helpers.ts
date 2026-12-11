@@ -1153,7 +1153,7 @@ async function clickCombatDeckButton(page: Page, name: RegExp, hub?: RegExp) {
  * Bell Warden UI loop: require stream 200, then a short idle — not the full 120s aria-busy budget.
  * A completed stream already proves the combat action was accepted by the API.
  */
-async function clickCombatDeckButtonAwaitState(
+export async function clickCombatDeckButtonAwaitState(
   page: Page,
   _request: APIRequestContext,
   _token: string,
@@ -1301,39 +1301,52 @@ export async function completeBellWardenBossViaUI(
   characterId: string,
   initData: string,
   maxRounds = 48,
-  hooks?: { onRound?: (round: number, action: string, state: CharacterSnapshot) => void },
+  hooks?: {
+    onRound?: (round: number, action: string, state: CharacterSnapshot) => void;
+    /** Journey already traveled to pit and engaged — run deck loop only. */
+    skipPrep?: boolean;
+    skipPostFightReload?: boolean;
+  },
 ): Promise<string> {
   let activeToken = token;
   const victoryPattern = /Chapter complete|bells fall silent|Warden.*defeated|kapitol/i;
   const fightT0 = Date.now();
 
-  const prepared = await prepareBellWardenUiFight(request, activeToken, characterId);
-  expect(prepared.location, bossLoopSnapshot(prepared, 0, 'prep_location')).toBe("The Bell Warden's Pit");
-  expect(prepared.level, bossLoopSnapshot(prepared, 0, 'prep_level')).toBeGreaterThanOrEqual(3);
-  expect(prepared.quest_flags?.vault_unlocked, bossLoopSnapshot(prepared, 0, 'prep_vault')).toBe(true);
-  expect(prepared.in_combat, bossLoopSnapshot(prepared, 0, 'prep_combat')).toBeFalsy();
-  expect(prepared.quest_flags?.chapter_one_complete, bossLoopSnapshot(prepared, 0, 'prep_done')).toBeFalsy();
+  let goldBefore = 0;
+  let xpBefore = 0;
+  if (!hooks?.skipPrep) {
+    const prepared = await prepareBellWardenUiFight(request, activeToken, characterId);
+    expect(prepared.location, bossLoopSnapshot(prepared, 0, 'prep_location')).toBe("The Bell Warden's Pit");
+    expect(prepared.level, bossLoopSnapshot(prepared, 0, 'prep_level')).toBeGreaterThanOrEqual(3);
+    expect(prepared.quest_flags?.vault_unlocked, bossLoopSnapshot(prepared, 0, 'prep_vault')).toBe(true);
+    expect(prepared.in_combat, bossLoopSnapshot(prepared, 0, 'prep_combat')).toBeFalsy();
+    expect(prepared.quest_flags?.chapter_one_complete, bossLoopSnapshot(prepared, 0, 'prep_done')).toBeFalsy();
 
-  // API fixture moved the hero — stale journal mount is not enough; force client refresh.
-  const before = await refreshAdventureUiAfterFixtureMutation(
-    page,
-    request,
-    activeToken,
-    characterId,
-    {
-      expectLocation: /Bell Warden|Pit|Jáma/i,
-      expectChip: BELL_WARDEN_ENGAGE_CHIP,
-    },
-  );
-  const goldBefore = before.gold ?? 0;
-  const xpBefore = before.xp ?? 0;
+    // API fixture moved the hero — stale journal mount is not enough; force client refresh.
+    const before = await refreshAdventureUiAfterFixtureMutation(
+      page,
+      request,
+      activeToken,
+      characterId,
+      {
+        expectLocation: /Bell Warden|Pit|Jáma/i,
+        expectChip: BELL_WARDEN_ENGAGE_CHIP,
+      },
+    );
+    goldBefore = before.gold ?? 0;
+    xpBefore = before.xp ?? 0;
 
-  await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
-  await expect.poll(async () => {
-    const probe = await fetchCharacterState(request, activeToken, characterId);
-    return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
-  }, { timeout: 30_000 }).toBe(true);
-  await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+    await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
+    await expect.poll(async () => {
+      const probe = await fetchCharacterState(request, activeToken, characterId);
+      return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
+    }, { timeout: 30_000 }).toBe(true);
+    await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+  } else {
+    const before = await fetchCharacterState(request, activeToken, characterId);
+    goldBefore = before.gold ?? 0;
+    xpBefore = before.xp ?? 0;
+  }
 
   let sawDamage = false;
   let priorFoeHp: number | undefined;
@@ -1661,20 +1674,22 @@ export async function completeBellWardenBossViaUI(
   await syncPlayScreen(page);
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, { timeout: 60_000 });
 
-  await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
-    await continueBtn.click();
-  } else {
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  if (!hooks?.skipPostFightReload) {
+    await page.reload();
+    const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+    if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
+      await continueBtn.click();
+    } else {
+      const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+      await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    }
+    await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
+    await waitForGameScreenIdle(page);
+    activeToken = await apiTelegramToken(request, initData);
+    const reloaded = await fetchCharacterState(request, activeToken, characterId);
+    expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
+    expect(reloaded.gold).toBe(final.gold);
   }
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
-  await waitForGameScreenIdle(page);
-  activeToken = await apiTelegramToken(request, initData);
-  const reloaded = await fetchCharacterState(request, activeToken, characterId);
-  expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
-  expect(reloaded.gold).toBe(final.gold);
   return activeToken;
 }
 
