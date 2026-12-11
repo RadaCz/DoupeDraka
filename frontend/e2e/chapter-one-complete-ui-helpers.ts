@@ -4,7 +4,7 @@
  * Read-only API (auth / fetchCharacterState / waitForQuestFlag) is allowed.
  * No postGameAction travel, no __e2e seeds, no inventory/flag mutation, no forced rolls.
  */
-import { expect, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import {
   apiTelegramToken,
   backToAdventure,
@@ -49,9 +49,9 @@ export const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
 const BELL_WARDEN_PHASE_I = /Silent Guardian|Tichý strážce/i;
 const BELL_WARDEN_PHASE_II = /Bell Chorus|Sbor zvonů/i;
 
-/** Adventure journal + persisted events — Bell Warden phase II / Wis save beat. */
+/** Adventure journal + persisted events — Bell Warden phase II / Wis save beat (EN + CS chips). */
 export const BELL_CHORUS_JOURNAL_PATTERN =
-  /Bell Chorus|Sbor zvonů|Wisdom save|Wisdom saving throw|Saving throw — Wisdom|má přebor|moudrosti|WIS/i;
+  /Bell Chorus|Sbor zvonů|Combat shift —.*Bell Chorus|deafening chorus|Wisdom save|wisdom save|Wisdom saving throw|Saving throw — Wisdom|má přebor|moudrosti|WIS|Záchranný hod MDR|(?:^|\s)MDR\b.*vs OČ/i;
 
 export type BellWardenPhaseTwoTracker = { labeled: boolean };
 
@@ -98,15 +98,33 @@ function logBellWardenPhaseDebug(
   );
 }
 
-async function bellChorusJournalBlob(
-  request: APIRequestContext,
-  token: string,
-  characterId: string,
-): Promise<string> {
-  const events = await fetchCharacterEvents(request, token, characterId, 160);
-  const fromEvents = events.map((row) => row.result ?? '').join('\n');
-  const fromText = await fetchCharacterJournalText(request, token, characterId, 160);
-  return `${fromEvents}\n${fromText}`;
+function bellChorusEvidenceInText(text: string): boolean {
+  return BELL_CHORUS_JOURNAL_PATTERN.test(text);
+}
+
+function bellChorusEvidenceInEvents(events: JournalEventSnapshot[]): boolean {
+  if (bellChorusEvidenceInText(events.map((row) => row.result ?? '').join('\n'))) {
+    return true;
+  }
+  for (const event of events) {
+    const resolution = (event.resolution ?? {}) as { beats?: Array<Record<string, unknown>> };
+    const beats = resolution.beats;
+    if (!Array.isArray(beats)) continue;
+    for (const beat of beats) {
+      if (beat.kind === 'saving_throw' && beat.source_id === 'bell_warden_bell_chorus') {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Chronicle keeps newest beats at the bottom — textContent + bottom scroll, not innerText at scrollTop=0. */
+async function readAdventureJournalSurfaceText(journal: Locator): Promise<string> {
+  await journal.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  }).catch(() => undefined);
+  return journal.evaluate((el) => el.textContent ?? '').catch(() => '');
 }
 
 /**
@@ -127,29 +145,28 @@ async function assertBellChorusInAdventureJournal(
   await expect.poll(async () => {
     await syncPlayScreen(page);
     await dismissTurnMomentIfPresent(page);
-    const uiText = await journal.innerText().catch(() => '');
-    if (BELL_CHORUS_JOURNAL_PATTERN.test(uiText)) return true;
+    const uiText = await readAdventureJournalSurfaceText(journal);
+    if (bellChorusEvidenceInText(uiText)) return true;
 
-    const blob = await bellChorusJournalBlob(request, activeToken, characterId);
-    if (!BELL_CHORUS_JOURNAL_PATTERN.test(blob)) return false;
+    const events = await fetchCharacterEvents(request, activeToken, characterId, 200);
+    if (!bellChorusEvidenceInEvents(events)) return false;
 
     if (!reloadedForJournal) {
       reloadedForJournal = true;
-      await page.reload();
-      await resumeAdventureAfterReload(page);
+      activeToken = await apiTelegramToken(request, initData);
+      await refreshAdventureUiAfterFixtureMutation(page, request, activeToken, characterId);
       activeToken = await apiTelegramToken(request, initData);
       await waitForGameScreenIdle(page);
       return false;
     }
 
-    await journal.evaluate((el) => {
-      el.scrollTop = 0;
-    }).catch(() => undefined);
-    const scrolled = await journal.innerText().catch(() => '');
-    return BELL_CHORUS_JOURNAL_PATTERN.test(scrolled);
+    const afterSync = await readAdventureJournalSurfaceText(journal);
+    return bellChorusEvidenceInText(afterSync);
   }, { timeout: 90_000, intervals: [250, 500, 1000] }).toBe(true);
 
-  await expect(journal).toContainText(BELL_CHORUS_JOURNAL_PATTERN, { timeout: 15_000 });
+  await expect.poll(async () => {
+    return bellChorusEvidenceInText(await readAdventureJournalSurfaceText(journal));
+  }, { timeout: 15_000, intervals: [200, 400] }).toBe(true);
   return activeToken;
 }
 
