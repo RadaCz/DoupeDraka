@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `23429c1` — **P0** fighter Bell Warden harness **LANDED**: `completeBellWardenBossViaUI` spends **Second Wind** before potions so `fighter-dueling-finish` journey beat assert passes (local dedicated exit **0**, ~59.5s). Prior: cleric `cleric-channel-finish` `bfb89de`. Remaining P0: wizard/cellar Warden loop, narrator tier log dedupe. **CI:** **#838** **in_progress** on tip ([48884510444](https://github.com/RadaCz/DoupeDraka/actions/runs/48884510444)) — e2e journey shards not finished yet. **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). **Last verified green:** `aad4ce9` / **#796** (stale). |
+| **Branch tip** | `24d2886` (docs); harness **LANDED** `23429c1` — **P0** fighter Bell Warden: `completeBellWardenBossViaUI` spends **Second Wind** before potions (`fighter-dueling-finish` local dedicated exit **0**, ~59.5s). Prior: cleric `cleric-channel-finish` `bfb89de`. Remaining P0: wizard/cellar Warden loop, narrator tier log dedupe. **CI:** **#839** **in_progress** on tip ([48884685228](https://github.com/RadaCz/DoupeDraka/actions/runs/48884685228)); **#838** **cancelled** on `23429c1` ([48884510444](https://github.com/RadaCz/DoupeDraka/actions/runs/48884510444)) — superseded by docs push; e2e journey fighter shard **not completed** on #838. **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). **Last verified green:** `aad4ce9` / **#796** (stale). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
@@ -45,7 +45,13 @@ When ending a run, update the snapshot table above and append a dated block per 
 
 ### 2025-12-11 — Owner priority reorder (queue docs)
 
-**Rozhodnutí:** Kanonické pořadí = [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) **P0 → P1 → P2 → P3 → P4**. Assembly beat-rewrite batches **LANDED** `4cac1e7`…`eb8bcab`; **journey / full Assembly E2E resume BLOCKED** until P0 CI green + P1 backbone + P2 mobile layout + P3 Ch1 SRD scope. P0 themes: **fighter Second Wind** (`23429c1` harness landed — CI **#838** pending), wizard `defeatBellWardenViaUiOnly` loop, `log_offline_builtin` once per billing tier. **Cleric** Bell Warden UI loop — harness landed (`bfb89de`).
+**Rozhodnutí:** Kanonické pořadí = [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) **P0 → P1 → P2 → P3 → P4**. Assembly beat-rewrite batches **LANDED** `4cac1e7`…`eb8bcab`; **journey / full Assembly E2E resume BLOCKED** until P0 CI green + P1 backbone + P2 mobile layout + P3 Ch1 SRD scope. P0 themes: **fighter Second Wind** (`23429c1` harness landed — CI **#839** pending on tip; **#838** cancelled), wizard `defeatBellWardenViaUiOnly` loop, `log_offline_builtin` once per billing tier. **Cleric** Bell Warden UI loop — harness landed (`bfb89de`).
+
+### 2025-12-11 — CI verify #838 cancelled; #839 on tip (`24d2886`, docs-rules)
+
+**CI:** **#838** (`23429c1`, run [48884510444](https://github.com/RadaCz/DoupeDraka/actions/runs/48884510444)) — **cancelled** (concurrent push); failed jobs: none (run-wide cancel). `e2e (${{ matrix.label }})` matrix — **cancelled** before fighter journey shard finished; **no** CI pass/fail for `fighter-dueling-finish` on #838. **#839** on `24d2886` — **in_progress** ([48884685228](https://github.com/RadaCz/DoupeDraka/actions/runs/48884685228)); e2e shards pending.
+
+**Next actions:** Await **#839** conclusion; remaining P0 unchanged.
 
 ### 2025-12-11 — P0 fighter Second Wind harness (`23429c1`, harness-ci)
 
@@ -53,9 +59,9 @@ When ending a run, update the snapshot table above and append a dated block per 
 
 **Verify (local only):** `node e2e/run-tests.mjs --project=e2e-dedicated e2e/fighter-dueling-finish.spec.ts` exit **0** (~59.5s).
 
-**CI:** **#838** on `23429c1ab1d34548ff6ee5d8c2118b7dbd104d77` — **in_progress** at snapshot (backend/frontend/docker running; e2e journey fighter shard pending).
+**CI:** **#838** on `23429c1` — **cancelled** (see verify block above); fighter shard CI outcome pending **#839**.
 
-**Next actions:** Await **#838** conclusion; remaining P0 (wizard cellar Warden loop, narrator `log_offline_builtin` dedupe).
+**Next actions:** Await **#839**; remaining P0 (wizard cellar Warden loop, narrator `log_offline_builtin` dedupe).
 
 ### 2025-12-11 — P0 cleric Bell Warden harness (harness-ci)
 
