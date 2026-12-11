@@ -244,7 +244,7 @@ export function PlaySceneChrome({
               <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
               <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
             </span>
-            {(character.known_spells?.length ?? 0) > 0 && (
+            {!combat && (character.known_spells?.length ?? 0) > 0 && (
               <span className="play-immersive-stat play-immersive-slots tabular-nums" title={t('Spell slots')}>
                 <span className="play-immersive-stat-glyph" aria-hidden="true">✦</span>
                 <SpellSlots character={character} t={t} />
