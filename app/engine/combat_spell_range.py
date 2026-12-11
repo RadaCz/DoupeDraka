@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 
 from .reference import SPELLS
-from .spells import MODELED_SPELL_EFFECTS
+from .spells import MODELED_SPELL_EFFECTS, resolve_modeled_spell_effect
 
 SPELLS_SKIP_ENEMY_RANGE = frozenset(
     {
@@ -71,7 +71,7 @@ def spell_catalog_range_ft(spell_name: str) -> int | None:
 def spell_targets_enemy_in_combat(spell_name: str) -> bool:
     if spell_name in SPELLS_SKIP_ENEMY_RANGE:
         return False
-    modeled = MODELED_SPELL_EFFECTS.get(spell_name)
+    modeled = resolve_modeled_spell_effect(spell_name, 1)
     if modeled is None:
         return False
     kind = modeled[0]
@@ -116,7 +116,7 @@ def combat_spell_tactics(character) -> list[dict]:
         normalized = re.sub(r"\s+", " ", raw.strip())
         if not normalized or normalized in seen:
             continue
-        if normalized not in MODELED_SPELL_EFFECTS:
+        if resolve_modeled_spell_effect(normalized, character.level) is None:
             continue
         seen.add(normalized)
         names.append(normalized)

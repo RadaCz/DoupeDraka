@@ -97,7 +97,7 @@ from .models import (
 from .spells import (
     CASTER_CLASSES,
     CLASS_SPELL_LISTS,
-    MODELED_SPELL_EFFECTS,
+    resolve_modeled_spell_effect,
     SPELLCASTING_ABILITIES,
     advance_spellcasting,
     apply_creation_spell_choices,
@@ -1691,7 +1691,7 @@ class GameEngine:
         level = spell_level(selected)
         if level is None:
             return TurnResult(action, [f"{selected} is not in the SRD spell catalog. No spell slot was spent."], False), monster
-        modeled = MODELED_SPELL_EFFECTS.get(selected)
+        modeled = resolve_modeled_spell_effect(selected, character.level)
         if modeled is None:
             from .srd_catalog import srd_spell_facts
 
@@ -1772,6 +1772,13 @@ class GameEngine:
                 if character.in_combat:
                     return combat_action_denied(action, denial, spell_facts=facts), monster
                 return TurnResult(action, [denial], False, spell_facts=facts), monster
+        slot_level_for_effect = slot_level
+        if level > 0 and slot_level_for_effect is not None:
+            remodeled = resolve_modeled_spell_effect(
+                selected, character.level, slot_level_for_effect
+            )
+            if remodeled is not None:
+                kind, dice, save_ability, save_on_success = remodeled
 
         damage_kind = kind in {"spell_attack", "multi_attack", "auto_damage", "save_damage", "sleep"}
         if damage_kind:
@@ -1996,14 +2003,29 @@ class GameEngine:
                 f"Your HP: {character.hp}/{character.max_hp} (lasts until a long rest)."
             )
         elif kind == "auto_damage":
-            darts = 3 + upcast
-            rolls = [self.roll("1d4", 1) for _ in range(darts)]
-            damage = sum(roll.total for roll in rolls)
+            from .srd_spell_effects import parse_auto_damage_dice
+
+            darts, per_dart, flat_bonus = parse_auto_damage_dice(dice)
+            if upcast and level > 0:
+                # Pin tables add one dart die + 1 damage per slot above minimum (Magic Missile).
+                darts = darts + upcast
+                flat_bonus = flat_bonus + upcast
+            rolls = [self.roll(per_dart, 1) for _ in range(darts)]
+            damage = sum(roll.total for roll in rolls) + flat_bonus
             effect_facts.update({
                 "darts": [self._roll_facts(roll) for roll in rolls],
+                "flat_bonus": flat_bonus,
                 "damage": damage,
+                "srd_dice": dice,
             })
-            events.append(f"{selected} hits automatically with {darts} darts for {damage} damage.")
+            if flat_bonus:
+                events.append(
+                    f"{selected} hits automatically with {darts} darts for {damage} damage (+{flat_bonus} from the spell)."
+                )
+            else:
+                events.append(
+                    f"{selected} hits automatically with {darts} darts for {damage} damage."
+                )
         elif kind in {"spell_attack", "multi_attack"}:
             if selected == "Scorching Ray":
                 beams = 3 + upcast

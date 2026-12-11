@@ -147,6 +147,22 @@ MODELED_SPELL_EFFECTS = {
 }
 
 # SRD clauses with no resolver field. Presence here means the spell is not fully modeled.
+def resolve_modeled_spell_effect(
+    name: str,
+    caster_level: int = 1,
+    slot_level: int | None = None,
+) -> tuple[str, str, str | None, str | None] | None:
+    """Pin-derived combat spec first, then legacy ``MODELED_SPELL_EFFECTS`` row."""
+    from .srd_spell_effects import srd_spell_effect_tuple
+
+    srd = srd_spell_effect_tuple(
+        name, caster_level=caster_level, slot_level=slot_level
+    )
+    if srd is not None:
+        return srd
+    return MODELED_SPELL_EFFECTS.get(name)
+
+
 SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {
     "Acid Splash": ("a second creature within 5 feet of the first",),
     "Chill Touch": (
