@@ -97,6 +97,11 @@
   box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 12%, transparent);
 }
 
+/* Combat deck sits under sticky chrome in the stack (z-index 2 vs 6); hero row / place badge must not steal taps. */
+.combat-screen .play-immersive-bar {
+  pointer-events: none;
+}
+
 .play-immersive-bar-inner {
   display: flex;
   flex-direction: column;
@@ -3183,7 +3188,7 @@
 .combat-action-deck {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: 8;
   background: var(--tg-bg, #0d120e);
   margin-top: auto;
   padding-top: 8px;
