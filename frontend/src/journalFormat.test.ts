@@ -89,7 +89,7 @@ describe('formatJournalStreamResult', () => {
       action: 'attack',
       result: '',
       created_at: '2026-01-01T12:00:00Z',
-      resolution: { beats: [{ kind: 'attack', attack_roll: { total: 18 } }] },
+      resolution: { beats: [{ kind: 'attack', attack_roll: { total: 18, modifier: 4 } }] },
     };
     const patched = patchPendingJournalEvent(
       [pending],

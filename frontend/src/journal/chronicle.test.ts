@@ -48,7 +48,7 @@ describe('player-visible journal', () => {
             source_id: 'bell_warden_bell_chorus',
             ability: 'wisdom',
             dc: 13,
-            roll: { total: 14 },
+            roll: { total: 14, modifier: 0 },
             success: true,
           },
         ],
