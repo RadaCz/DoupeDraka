@@ -20,6 +20,7 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerReady,
 } from './telegram.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 const VIEWPORTS = [
   { width: 320, height: 568 },
@@ -34,10 +35,6 @@ const VIEWPORTS = [
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const RC_SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'rc-responsive');
 const COMPOSITION_SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'play-composition');
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 for (const [index, viewport] of VIEWPORTS.entries()) {
   test(`play layout at ${viewport.width}x${viewport.height}`, async ({ page }, testInfo) => {

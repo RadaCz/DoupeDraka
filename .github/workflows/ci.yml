@@ -309,6 +309,8 @@ jobs:
           E2E_PYTHON: python
           E2E_JOB_SUITE: ${{ matrix.suite }}
           E2E_SKIP_HARNESS_VALIDATE: '1'
+          # Opt-in PR screenshot writes (docs/pr-screenshots); other jobs use only-on-failure.
+          E2E_WRITE_PR_SCREENSHOTS: ${{ matrix.suite == 'visual' && '1' || '' }}
         run: cd frontend && npm run test:e2e -- --suite=${{ matrix.suite }}
         timeout-minutes: 23
       - name: List E2E diagnostic artifacts

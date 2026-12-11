@@ -1,7 +1,7 @@
 /**
  * Fantasy hub feel — Play scene-first + chips at phone widths (functional chrome asserts).
  * CI visual keep: one play-chips screenshot per width (not Overview/Inventory/Map dumps).
- * Screenshots: docs/pr-screenshots/feel-overhaul/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/feel-overhaul/ when E2E_WRITE_PR_SCREENSHOTS=1.
  * Playwright Chromium ≠ Telegram WebView.
  */
 import { mkdirSync } from 'node:fs';
@@ -15,14 +15,11 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerReady,
 } from './telegram.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'feel-overhaul');
 const WIDTHS = [320, 375, 430] as const;
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string, width: number) {
   if (!mayWritePrScreenshots()) return;

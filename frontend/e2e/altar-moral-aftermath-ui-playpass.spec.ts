@@ -2,7 +2,7 @@
  * Shrine altar moral branches — Mini App UI playpass.
  * Respect → Market pilgrim charity gold.
  * Take → Market coin-wash clears potion heat.
- * Screenshots: docs/pr-screenshots/altar-moral-aftermath/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/altar-moral-aftermath/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -30,6 +30,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
 
@@ -62,10 +63,6 @@ type SceneState = CharacterSnapshot & {
     risks?: Array<{ risk_id?: string }>;
   } | null;
 };
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;

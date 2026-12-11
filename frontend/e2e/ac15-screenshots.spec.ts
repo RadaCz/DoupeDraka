@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   clickOverviewResume,
 } from './chapter-one-complete-ui-helpers.ts';
@@ -10,9 +11,11 @@ import {
   waitForAdventureComposerReady,
   apiTelegramToken,
 } from './telegram.ts';
+import { prScreenshotPath } from './lib/pr-screenshots.ts';
 
 const API = 'http://127.0.0.1:8001';
-const ARTIFACTS = '/opt/cursor/artifacts';
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const PR_SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'ac15-continue-resume');
 const WIDTHS = [320, 430] as const;
 
 test.describe.configure({ mode: 'serial' });
@@ -20,7 +23,6 @@ test.describe.configure({ mode: 'serial' });
 for (const width of WIDTHS) {
   test(`AC15 first-session UI ${width}px`, async ({ page, request }) => {
     test.setTimeout(180_000);
-    mkdirSync(ARTIFACTS, { recursive: true });
     const telegramId = 765_000_000 + width;
     const initData = signedTelegramInitData(telegramId);
     await page.setViewportSize({ width, height: 800 });
@@ -90,19 +92,19 @@ for (const width of WIDTHS) {
     }
     await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
     await waitForAdventureComposerReady(page);
-    await page.screenshot({
-      path: `${ARTIFACTS}/ac15-play-scene-${width}px.png`,
-      fullPage: true,
-    });
+    const playSceneShot = prScreenshotPath(PR_SHOT_DIR, `ac15-play-scene-${width}px.png`);
+    if (playSceneShot) {
+      await page.screenshot({ path: playSceneShot, fullPage: true });
+    }
 
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
     const homeTab = nav.getByRole('button', { name: /^Home$|^Overview$|^Přehled$/i });
     await homeTab.scrollIntoViewIfNeeded();
     await homeTab.click();
     await expect(page.getByText(/Pokračuj tam, kde jsi skončil/i)).toBeVisible({ timeout: 15_000 });
-    await page.screenshot({
-      path: `${ARTIFACTS}/ac15-home-resume-${width}px.png`,
-      fullPage: true,
-    });
+    const homeResumeShot = prScreenshotPath(PR_SHOT_DIR, `ac15-home-resume-${width}px.png`);
+    if (homeResumeShot) {
+      await page.screenshot({ path: homeResumeShot, fullPage: true });
+    }
   });
 }

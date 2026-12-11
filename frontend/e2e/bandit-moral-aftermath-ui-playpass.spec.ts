@@ -3,7 +3,7 @@
  * Help → Market fence cache → press slip (green-hand lore).
  * Refuse → search scrap → Market IOU hush gold.
  * Setup may place the hero at camp with a potion; the decision + aftermath are UI-only.
- * Screenshots: docs/pr-screenshots/bandit-moral-aftermath/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/bandit-moral-aftermath/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -33,6 +33,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 import {
   clickOverviewResume,
   clickOverviewResumeOrEnter
@@ -52,10 +53,6 @@ type SceneState = CharacterSnapshot & {
     campaign_recall?: Array<{ fact_id?: string }>;
   } | null;
 };
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;

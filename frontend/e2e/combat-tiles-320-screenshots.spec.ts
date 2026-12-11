@@ -1,6 +1,6 @@
 import { expect, test, type TestInfo } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startCellarCombat, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
@@ -17,6 +17,7 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 import {
   clickOverviewResume,
 } from './chapter-one-complete-ui-helpers.ts';
+import { prScreenshotPath } from './lib/pr-screenshots.ts';
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -51,7 +52,6 @@ function patchE2ECombatDistance(characterId: string, distanceFt: number) {
 for (const width of WIDTHS) {
   test(`combat tiles screenshots kobold 18m ${width}px`, async ({ page, request }, testInfo) => {
     test.setTimeout(180_000);
-    mkdirSync(OUT, { recursive: true });
     const telegramId = E2E_TELEGRAM_ID.classIdentity + 63_000 + width;
     const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
     await page.setViewportSize({ width, height: 820 });
@@ -81,8 +81,10 @@ for (const width of WIDTHS) {
     await expect(combat).toBeVisible({ timeout: 30_000 });
     await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('18'));
     await expect(combat.locator('.combat-tactical-hint-deck')).toContainText(/Sprintem|dosah|Přibliž/i);
-    const outfile = `${OUT}/kobold-18m-${width}px.png`;
-    await combat.screenshot({ path: outfile });
+    const outfile = prScreenshotPath(OUT, `kobold-18m-${width}px.png`);
+    if (outfile) {
+      await combat.screenshot({ path: outfile });
+    }
 
     const advance = page.getByRole('button', { name: ADVANCE_BTN });
     const stream = playStreamResponse(page);
@@ -90,17 +92,22 @@ for (const width of WIDTHS) {
     await stream;
     await waitForGameScreenIdle(page);
     await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('13,5'), { timeout: 20_000 });
-    const advanced = `${OUT}/kobold-after-advance-${width}px.png`;
-    await combat.screenshot({ path: advanced });
-    attachPng(testInfo, `kobold-18m-${width}px`, outfile);
-    attachPng(testInfo, `kobold-advance-${width}px`, advanced);
+    const advanced = prScreenshotPath(OUT, `kobold-after-advance-${width}px.png`);
+    if (advanced) {
+      await combat.screenshot({ path: advanced });
+    }
+    if (outfile) {
+      attachPng(testInfo, `kobold-18m-${width}px`, outfile);
+    }
+    if (advanced) {
+      attachPng(testInfo, `kobold-advance-${width}px`, advanced);
+    }
   });
 }
 
 for (const width of WIDTHS) {
   test(`combat tiles screenshots attack denied ${width}px`, async ({ page, request }, testInfo) => {
     test.setTimeout(120_000);
-    mkdirSync(OUT, { recursive: true });
     const telegramId = E2E_TELEGRAM_ID.classIdentity + 64_000 + width;
     const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
     await page.setViewportSize({ width, height: 820 });
@@ -128,16 +135,17 @@ for (const width of WIDTHS) {
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
     await expect(combat.locator('.combat-tactical-hint-deck')).toBeVisible();
-    const outfile = `${OUT}/attack-denied-${width}px.png`;
-    await combat.screenshot({ path: outfile });
-    attachPng(testInfo, `attack-denied-${width}px`, outfile);
+    const outfile = prScreenshotPath(OUT, `attack-denied-${width}px.png`);
+    if (outfile) {
+      await combat.screenshot({ path: outfile });
+      attachPng(testInfo, `attack-denied-${width}px`, outfile);
+    }
   });
 }
 
 for (const width of WIDTHS) {
   test(`combat tiles screenshots paralyzed ${width}px`, async ({ page, request }, testInfo) => {
     test.setTimeout(120_000);
-    mkdirSync(OUT, { recursive: true });
     const telegramId = E2E_TELEGRAM_ID.classIdentity + 65_000 + width;
     const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
     await page.setViewportSize({ width, height: 740 });
@@ -182,8 +190,10 @@ for (const width of WIDTHS) {
     await expect(combat).toBeVisible({ timeout: 30_000 });
     const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
     await expect(deck.getByText(/Tento tah nemůžeš jednat|cannot act/i)).toBeVisible();
-    const outfile = `${OUT}/paralyzed-${width}px.png`;
-    await combat.screenshot({ path: outfile });
-    attachPng(testInfo, `paralyzed-${width}px`, outfile);
+    const outfile = prScreenshotPath(OUT, `paralyzed-${width}px.png`);
+    if (outfile) {
+      await combat.screenshot({ path: outfile });
+      attachPng(testInfo, `paralyzed-${width}px`, outfile);
+    }
   });
 }

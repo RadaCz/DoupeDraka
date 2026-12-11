@@ -2,21 +2,18 @@
  * Fantasy Play visual slice — AdventureScreen hierarchy vs design reference.
  * Uses the static scene-context preview (real React + ScenePackage data).
  * CI visual keep: one cellar scene-first screenshot (+ chip asserts on scenic fixtures).
- * Screenshots: docs/pr-screenshots/play-fantasy-visual/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/play-fantasy-visual/ when E2E_WRITE_PR_SCREENSHOTS=1.
  * Playwright Chromium ≠ Telegram WebView.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'play-fantasy-visual');
 const WIDTHS = [320, 375, 430] as const;
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;

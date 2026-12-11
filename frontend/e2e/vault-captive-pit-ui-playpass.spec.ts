@@ -4,7 +4,7 @@
  * Abandon → Pit shows answering chains / left-behind prisoner (not chalk).
  * Reload preserves flags + distinct Pit scene. Reuses mc_freed_prisoner /
  * mc_abandoned_prisoner only — no second memory store. No hybrid combat.
- * Screenshots: docs/pr-screenshots/vault-captive-pit/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/vault-captive-pit/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -46,6 +46,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
 
@@ -75,10 +76,6 @@ type SceneState = CharacterSnapshot & {
     ui_suggestions?: Array<{ interaction_id?: string; label?: string }>;
   } | null;
 };
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;

@@ -11,7 +11,7 @@
  * clarification, free-captive chip, Bell Warden combat deck, report to Caldus.
  *
  * Reuses Stage A/B/C helpers. Playwright ≠ Telegram WebView.
- * Screenshots: docs/pr-screenshots/chapter-one-spine/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/chapter-one-spine/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -50,6 +50,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(420_000);
@@ -57,10 +58,6 @@ test.setTimeout(420_000);
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'chapter-one-spine');
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
-
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;
   mkdirSync(SHOT_DIR, { recursive: true });
