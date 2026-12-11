@@ -47,6 +47,48 @@ export const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
 const BELL_WARDEN_PHASE_I = /Silent Guardian|Tichý strážce/i;
 const BELL_WARDEN_PHASE_II = /Bell Chorus|Sbor zvonů/i;
 
+export type BellWardenPhaseTwoTracker = { labeled: boolean };
+
+/** Set only during `resolveOpenCombatViaUi` when tracking Bell Warden phase II (serial journey specs). */
+let resolveCombatBellWardenHooks: {
+  tracker: BellWardenPhaseTwoTracker;
+  request: APIRequestContext;
+  characterId: string;
+  tokenRef: () => string;
+} | undefined;
+
+function bellWardenFromState(state: CharacterSnapshot): boolean {
+  const combatant = state.combatant as { template_key?: string; name?: string } | null | undefined;
+  if (!combatant) return false;
+  if (combatant.template_key === 'bell_warden') return true;
+  return /bell warden|strážce zvonu/i.test(String(combatant.name ?? ''));
+}
+
+async function maybeMarkBellWardenPhaseTwoOnUi(
+  page: Page,
+  state: CharacterSnapshot,
+  tracker: BellWardenPhaseTwoTracker,
+): Promise<void> {
+  if (tracker.labeled || !state.in_combat || !bellWardenFromState(state)) return;
+  const bossPhase = (state.combatant as { boss_phase?: number } | undefined)?.boss_phase ?? 1;
+  if (bossPhase < 2) return;
+  await syncPlayScreen(page);
+  await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_II, { timeout: 15_000 });
+  tracker.labeled = true;
+}
+
+async function pollBellWardenPhaseTwoAfterCombatAction(page: Page): Promise<void> {
+  const hooks = resolveCombatBellWardenHooks;
+  if (!hooks) return;
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(hooks.request, hooks.tokenRef(), hooks.characterId);
+    await maybeMarkBellWardenPhaseTwoOnUi(page, probe, hooks.tracker);
+    return hooks.tracker.labeled
+      || !probe.in_combat
+      || Boolean(probe.quest_flags?.chapter_one_complete);
+  }, { timeout: 20_000, intervals: [150, 300, 600] });
+}
+
 /** Pit location band + read-only Scene Context must survive combat screen routing (Master 22). */
 export async function assertBellWardenPitBossSceneOnCombatUi(page: Page) {
   const combat = page.getByTestId('combat-fantasy-screen');
@@ -318,6 +360,7 @@ async function clickCombatActionId(
   const screen = page.locator('section.game-screen, section.combat-screen').first();
   await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
   await dismissTurnMomentIfPresent(page);
+  await pollBellWardenPhaseTwoAfterCombatAction(page);
 }
 
 async function clickEndTurnIfOffered(
@@ -379,12 +422,23 @@ export async function resolveOpenCombatViaUi(
   token: string,
   characterId: string,
   maxRounds = 48,
+  bellWardenPhaseTwo?: BellWardenPhaseTwoTracker,
 ): Promise<{ token: string; completedChapter: boolean }> {
   let activeToken = token;
   let priorSig: string | undefined;
   let stall = 0;
   const wallStarted = Date.now();
+  const priorHooks = resolveCombatBellWardenHooks;
+  if (bellWardenPhaseTwo) {
+    resolveCombatBellWardenHooks = {
+      tracker: bellWardenPhaseTwo,
+      request,
+      characterId,
+      tokenRef: () => activeToken,
+    };
+  }
 
+  try {
   for (let round = 0; round < maxRounds; round += 1) {
     if (Date.now() - wallStarted > COMBAT_WALL_MS) {
       const state = await fetchCharacterState(request, activeToken, characterId).catch(() => null);
@@ -397,6 +451,9 @@ export async function resolveOpenCombatViaUi(
     }
 
     const state = await fetchCharacterState(request, activeToken, characterId);
+    if (bellWardenPhaseTwo) {
+      await maybeMarkBellWardenPhaseTwoOnUi(page, state, bellWardenPhaseTwo);
+    }
     if (state.quest_flags?.chapter_one_complete) {
       return { token: activeToken, completedChapter: true };
     }
@@ -779,6 +836,9 @@ export async function resolveOpenCombatViaUi(
 
   const final = await fetchCharacterState(request, activeToken, characterId);
   throw new Error(`UI combat exceeded ${maxRounds} rounds. ${bossLoopSnapshot(final, maxRounds, 'timeout')}`);
+  } finally {
+    resolveCombatBellWardenHooks = priorHooks;
+  }
 }
 
 export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestContext, token: string, characterId: string) {
@@ -2151,11 +2211,13 @@ export async function defeatBellWardenViaUiOnly(
     }
     if (state.quest_flags?.chapter_one_complete) break;
 
-    const bossPhase = (state.combatant as { boss_phase?: number } | null | undefined)?.boss_phase ?? 1;
-    if (!phaseTwoLabeled && bossPhase >= 2) {
-      await syncPlayScreen(page);
-      await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_II, { timeout: 15_000 });
-      phaseTwoLabeled = true;
+    if (!phaseTwoLabeled) {
+      const bossPhase = (state.combatant as { boss_phase?: number } | null | undefined)?.boss_phase ?? 1;
+      if (bossPhase >= 2) {
+        await syncPlayScreen(page);
+        await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_II, { timeout: 15_000 });
+        phaseTwoLabeled = true;
+      }
     }
 
     // Level-up also uses "Continue adventure" — do not treat that as combat defeat recovery.
@@ -2184,7 +2246,16 @@ export async function defeatBellWardenViaUiOnly(
       }
     }
 
-    const result = await resolveOpenCombatViaUi(page, request, activeToken, characterId, maxRounds);
+    const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
+    const result = await resolveOpenCombatViaUi(
+      page,
+      request,
+      activeToken,
+      characterId,
+      maxRounds,
+      phaseTracker,
+    );
+    phaseTwoLabeled = phaseTwoLabeled || phaseTracker.labeled;
     activeToken = result.token;
     if (result.completedChapter) break;
     state = await fetchCharacterState(request, activeToken, characterId);
