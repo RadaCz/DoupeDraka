@@ -1821,6 +1821,48 @@ export async function completeBellWardenBossViaUI(
       }
     }
 
+    // Fighter: stream-aware deck via data-combat-action-id (mirrors resolveOpenCombatViaUi).
+    if (state.character_class === 'fighter' && state.in_combat) {
+      if (lowHp && await combatActionIdEnabled(page, 'potion')) {
+        await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'potion'));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+      if (
+        lowHp
+        && !combatFlags.bonus_action_used
+        && state.second_wind_available
+        && await combatActionIdEnabled(page, 'second_wind')
+      ) {
+        await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'second_wind'));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+      if (distance > MELEE_REACH_FT && moveLeft > 0 && await combatActionIdEnabled(page, 'advance')) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'advance'));
+        continue;
+      }
+      if (combatFlags.action_used) {
+        if (await combatActionIdEnabled(page, 'action_surge')) {
+          await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+          await logAfterClick(await clickCombatActionIdAwaitState(page, 'action_surge'));
+          continue;
+        }
+        if (await combatActionIdEnabled(page, 'attack')) {
+          await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
+      }
+      if (!combatFlags.action_used && await combatActionIdEnabled(page, 'attack')) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+    }
+
     const advanceBtn = deck.getByRole('button', { name: ADVANCE_BTN });
     const attackBtn = deck.getByRole('button', { name: ATTACK_BTN });
     const endBtn = deck.getByRole('button', { name: END_TURN_BTN });

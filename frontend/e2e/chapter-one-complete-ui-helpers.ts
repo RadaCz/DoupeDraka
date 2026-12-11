@@ -1070,24 +1070,17 @@ export async function resolveOpenCombatViaUi(
       }
     }
 
-    // Fighter: Second Wind before Attack when meaningfully hurt — Bell Warden path needs
-    // one persisted heal beat (fighter-dueling-finish); slightly wider gate at the boss only.
-    const fighterWoundedAtWarden =
-      onBellWarden
-      && state.character_class === 'fighter'
-      && (state.hp ?? maxHp) < maxHp;
+    // Fighter: Second Wind before Attack when low/critical — not on every chip at the boss
+    // (that loop burned the chapter-journey budget before Attack landed).
     const fighterSecondWindHpGate = onBellWarden
-      ? maxHp - 1
+      ? Math.max(lowHpThreshold, Math.floor(maxHp * 0.55))
       : lowHpThreshold;
     if (
       state.character_class === 'fighter'
       && !flags.bonus_action_used
       && state.second_wind_available
       && dist <= MELEE_REACH_FT
-      && (
-        (state.hp ?? maxHp) <= fighterSecondWindHpGate
-        || fighterWoundedAtWarden
-      )
+      && (state.hp ?? maxHp) <= fighterSecondWindHpGate
     ) {
       await ensureCombatHub(page, 'abilities', true);
       if (await actionIdEnabled(page, 'second_wind')) {
@@ -1308,7 +1301,12 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
     state = await fetchCharacterState(request, token, characterId);
   }
 
-  if ((state.hp ?? 0) > 0 && (state.hp ?? 0) < (state.max_hp ?? 1) && safe.test(state.location ?? '')) {
+  const needsLongRest =
+    (state.hp ?? 0) > 0
+    && (state.hp ?? 0) < (state.max_hp ?? 1)
+    && safe.test(state.location ?? '');
+  if (needsLongRest) {
+    const hpBeforeLongRest = state.hp ?? 0;
     const clickedLong = await clickRecoveryChipByIds(
       page,
       ['rest.long', 'rest'],
@@ -1318,9 +1316,23 @@ export async function recoverAtSafeHubViaUi(page: Page, request: APIRequestConte
       await submitAdventureAction(page, 'rest');
     }
     state = await fetchCharacterState(request, token, characterId);
-    // MVP respawn often needs a guaranteed hub long rest before re-facing the Warden.
-    if ((state.hp ?? 0) < (state.max_hp ?? 1)) {
-      await submitAdventureAction(page, 'rest');
+    const hpAfterFirst = state.hp ?? 0;
+    const atFullHp = hpAfterFirst >= (state.max_hp ?? 1);
+    if (atFullHp) {
+      // recovered
+    } else if (hpAfterFirst === hpBeforeLongRest) {
+      // Rest no-opped or stream missed — never spin a second identical composer rest.
+      await syncPlayScreen(page);
+    } else if (hpAfterFirst < (state.max_hp ?? 1)) {
+      // MVP hub: one follow-up long rest when the first pass helped but did not top off.
+      const clickedSecond = await clickRecoveryChipByIds(
+        page,
+        ['rest.long', 'rest'],
+        'rest',
+      );
+      if (!clickedSecond) {
+        await submitAdventureAction(page, 'rest');
+      }
       state = await fetchCharacterState(request, token, characterId);
     }
   }
@@ -2621,11 +2633,11 @@ export async function defeatBellWardenViaUiOnly(
   const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
 
   function usesClassIdentityCombatLoop(klass: string | undefined): boolean {
-    return klass === 'fighter' || klass === 'rogue';
+    return klass === 'rogue';
   }
 
-  // Fighter/Rogue: Second Wind / Sneak Attack via resolveOpenCombatViaUi. Wizard/Cleric use the
-  // proven completeBellWardenBossViaUI spell deck (role buttons) — the class loop timed out on CI.
+  // Rogue: Sneak Attack hide loop via resolveOpenCombatViaUi. Fighter/Wizard/Cleric use the
+  // proven completeBellWardenBossViaUI deck (Action Surge / spells) — fighter class loop timed out CI.
   let defeatRecoveries = 0;
   const maxDefeatRecoveries = 4;
   while (true) {
