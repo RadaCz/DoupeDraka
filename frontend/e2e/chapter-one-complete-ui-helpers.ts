@@ -2321,6 +2321,7 @@ export async function reloadAndAssertChapterComplete(
   await expect(journal).toContainText(/Bell Warden|Strážce|chapter|kapitol|complete|dokončen|victory|vítěz/i, {
     timeout: 60_000,
   });
+  await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
 
   const token = await apiTelegramToken(request, initData);
   const reloaded = await fetchCharacterState(request, token, characterId);
