@@ -28,7 +28,12 @@ import {
   type CharacterSnapshot,
   type JournalEventSnapshot,
 } from './chapter-one-e2e-helpers.ts';
-import { playStreamResponse, waitForAdventureComposerReady, waitForGameScreenIdle } from './telegram.ts';
+import {
+  playStreamResponse,
+  waitForAdventureComposerIdle,
+  waitForAdventureComposerReady,
+  waitForGameScreenIdle,
+} from './telegram.ts';
 import { ADVENTURE_JOURNAL } from './lib/labels.ts';
 import {
   clickOverviewResume,
@@ -921,18 +926,38 @@ export async function resolveOpenCombatViaUi(
       }
     }
 
-    // Fighter: Second Wind is the class heal. A 40% HP gate never opened once max HP
-    // rose — the Warden died while the fighter was still above it, so the playthrough
-    // never showed the restore. In melee, a wounded fighter spends the bonus before Attack.
+    // Fighter: Second Wind before Attack when meaningfully hurt — not on every scratch
+    // (31/36 at the Warden spun second_wind_wounded every turn and tripped combat stall).
     if (
       state.character_class === 'fighter'
       && !flags.bonus_action_used
-      && (state.hp ?? maxHp) < maxHp
+      && (state.hp ?? maxHp) <= lowHpThreshold
       && dist <= MELEE_REACH_FT
     ) {
       await ensureCombatHub(page, 'abilities', true);
       if (await actionIdEnabled(page, 'second_wind')) {
+        const beforeHp = state.hp;
         await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind_wounded' });
+        const afterSw = await fetchCharacterState(request, activeToken, characterId);
+        if (
+          afterSw.in_combat
+          && afterSw.combat_turn === 'player'
+          && afterSw.hp === beforeHp
+          && !afterSw.combat_flags?.bonus_action_used
+        ) {
+          await ensureCombatHub(page, 'abilities', false);
+          if (await actionIdEnabled(page, 'attack')) {
+            await clickCombatDeckButtonAwaitState(
+              page,
+              request,
+              activeToken,
+              characterId,
+              ATTACK_BTN,
+              { ...meta, choice: 'attack_after_sw_noop' },
+            );
+            continue;
+          }
+        }
         continue;
       }
       await ensureCombatHub(page, 'abilities', false);
@@ -2106,12 +2131,18 @@ export async function freeVaultCaptiveViaUi(
   expect(state.quest_flags?.mc_freed_prisoner).toBeFalsy();
   expect(state.quest_flags?.mc_captive_seen).toBeFalsy();
 
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
   const freeChip = page.locator('[data-interaction-id="vault.free_prisoner"]');
+  await expect(freeChip).toBeVisible({ timeout: 20_000 });
   const stream = playStreamResponse(page);
   await freeChip.click();
   await stream;
-  await waitForUiActionSettled(page);
-  await waitForQuestFlag(request, token, characterId, 'mc_freed_prisoner');
+  await waitForAdventureComposerIdle(page);
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return Boolean(snap.quest_flags?.mc_freed_prisoner);
+  }, { timeout: 45_000, intervals: [250, 500, 1000] }).toBe(true);
   state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.mc_abandoned_prisoner).toBeFalsy();
 }
@@ -2365,6 +2396,20 @@ export async function completeVaultDescentViaUi(
     if (!/Vault of Echoes|Krypt echa/i.test(state.location ?? '')) {
       await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
       await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+      continue;
+    }
+    if (
+      state.quest_flags?.vault_descent_spawned
+      && !state.quest_flags?.vault_first_descent_story_awarded
+    ) {
+      const survey = page.locator('.suggested-actions-row button').filter({
+        hasText: /Survey|Search|Prozkoum|Prohled/i,
+      });
+      if (await survey.first().isVisible().catch(() => false)) {
+        await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
+      } else {
+        await submitAdventureAction(page, 'search the vault');
+      }
       continue;
     }
     // Not awarded yet (or fled): leave and re-enter so begin_vault_first_descent can fire.
