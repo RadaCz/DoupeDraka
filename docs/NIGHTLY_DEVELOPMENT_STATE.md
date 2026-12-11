@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `7b9db88` — **P0** cleric `cleric-channel-finish` harness **LANDED** `bfb89de` (local dedicated exit **0**, 112s); queue sync `bfcb1f5`. Remaining P0: fighter Second Wind journal, wizard/cellar Warden loop, narrator tier log dedupe. **CI:** not verified on tip. **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). **Last owner green:** `aad4ce9` / **#796** (stale). |
+| **Branch tip** | `12894e5` — **P0** cleric `cleric-channel-finish` harness **LANDED** `bfb89de` (local dedicated exit **0**, 112s); queue sync `bfcb1f5`. Remaining P0: fighter Second Wind journal, wizard/cellar Warden loop, narrator tier log dedupe. **CI:** not verified on tip. **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). **Last owner green:** `aad4ce9` / **#796** (stale). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
