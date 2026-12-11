@@ -1650,6 +1650,7 @@ async def commit_action_turn(
                     fields["ability"] = proposal.ability
                 return fields
 
+            engine_resolved_turn = False
             if interpreted.kind in ("clarification", "unsupported"):
                 from app.engine.action_outcome import (
                     STATUS_CLARIFICATION,
@@ -1693,6 +1694,7 @@ async def commit_action_turn(
                 else:
                     action_for_engine = text
                 result, monster = game.resolve_action(character, action_for_engine, active_monster)
+                engine_resolved_turn = True
                 if interpreted.kind == "narrative" and _engine_unhandled_unknown(result):
                     from app.engine.action_outcome import STATUS_NARRATIVE_ONLY, attach_action_outcome
 
@@ -1711,12 +1713,17 @@ async def commit_action_turn(
                         },
                     )
                     result = attach_action_outcome(result)
+                    engine_resolved_turn = False
                 elif interpreted.kind == "normalized":
                     # Preserve open-intent metadata beside engine beats / skill facts.
+                    from app.engine.action_outcome import attach_action_outcome
+
                     merged = dict(result.resolution or {})
                     merged.update(_proposal_resolution_fields())
                     result.resolution = merged
-            result = game._finalize_turn_result(result, character=character, monster=monster)
+                    result = attach_action_outcome(result)
+            if not engine_resolved_turn:
+                result = game._finalize_turn_result(result, character=character, monster=monster)
             bill_narration = narration_charge_applies(
                 billing_tier=billing_tier,
                 state_changed=result.state_changed,

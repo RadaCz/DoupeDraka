@@ -562,6 +562,10 @@ def finalize_turn_resolution(
     """Attach merged resolution + action-outcome envelope without changing journal strings."""
     from .action_outcome import attach_action_outcome
 
+    existing_beats = list((result.resolution or {}).get("beats") or [])
+    if not captured_beats and existing_beats:
+        return attach_action_outcome(result, beats=existing_beats)
+
     beats = deepcopy(captured_beats)
     # Keep one authoritative save beat: resolvers may both record immediately and
     # leave save_facts for legacy callers. Prefer the already-captured beat.
