@@ -67,15 +67,31 @@
 
 **Evidence:** Alpha chapter + spine PR screenshots — visual inspection on lineage **`7c47b66`** — overlap **composer / action deck** vs narrative, **Scene** cards, **quest pills**, **horizontal action overflow**; **immersive** + **journal** modes. Reference screenshots: `docs/pr-screenshots/alpha-chapter-ui/`, `docs/pr-screenshots/chapter-one-spine/` at 320/375/430px where captured.
 
-**Source of truth:** [`frontend-layout-stacking.md`](frontend-layout-stacking.md) (z-index, stacking, hit-testing) — defects fixed at SOT in the same pass, not one-off E2E patches.
+**Source of truth:** [`frontend-layout-stacking.md`](frontend-layout-stacking.md) (z-index, stacking, hit-testing, **scroll ownership** for the middle layer, **fixed bottom action chrome**) — defects fixed at SOT in the same pass, not one-off E2E patches.
+
+### Ideal layout vision (owner target state)
+
+**Metaphor:** a **book with controls** at the edges — not a **dashboard** of competing panels. The scene is the page; chrome stays thin and predictable.
+
+| Layer | Target | Anti-pattern (current defects) |
+|-------|--------|--------------------------------|
+| **Scene shell** | Play surface fills **almost the entire** viewport (320–430px); minimal dead margin; one primary scroll owner for story content | Fat framed “card” that shrinks the scene; multiple nested scroll regions fighting for height |
+| **Hero stats** | **Thin strip** along the top (HP, key combat/exploration readouts) — readable, not interactive bulk | Fat hero **panel** that steals vertical space from illustration + text |
+| **Illustration + narrative** | **Side by side** on wider narrow widths (e.g. upper 375–430px band when art + copy both fit); **stack** (art then text, or text-first per SOT) when width demands — **illustration and body text both visible without hiding each other** in the same viewport beat | Illustration buried under stats; narrative pushed below fold; composer/action deck overlapping the plate |
+| **Middle layer** | Single **scrollable** story column (journal beats, scene copy, cards) between top strip and bottom actions; Scene cards / quest pills **inside** that flow without horizontal overflow | Quest pills / Scene cards breaking layout; horizontal action overflow eating narrative width |
+| **Actions** | **Small fixed row** at the **bottom** — primary choices, composer send, combat action deck entry — **fixed height budget**; never grows to consume middle scroll space | Expanding action area, composer deck, or pill rows that **eat** the middle layer or cover narrative |
+
+**Acceptance feel (per screen family):** at 320, 375, and 430px widths, player can read the current beat and see available actions **without** overlapping hit targets; reload does not change stacking order (SOT).
 
 **Scope (Chapter One, not full redesign):**
 
-| Screen family | Notes |
-|---------------|--------|
-| Shop / market | Action row, pills, narrative plate coexistence |
-| Shrine | Scene cards + choice chrome |
-| Combat main | Action deck, combat cards, composer vs log |
+| Screen family | Layout fix focus (vision → concrete) |
+|---------------|--------------------------------------|
+| Shop / market | Bottom **fixed** action/pill row; narrative + vendor plate in **middle scroll**; no dashboard-style stat blocks |
+| Shrine | Scene cards + choices in middle layer; top **strip** only for hero readouts; bottom row for commits |
+| Combat main | Thin top strip; log/resolution in scroll middle; **action deck** fixed bottom — deck/composer must not overlap narrative ([`frontend-layout-stacking.md`](frontend-layout-stacking.md)) |
+
+**Out of scope:** full fantasy P4 chrome rewrite, new locations, z-index hacks without SOT update, assert weakening to hide overlap.
 
 **Commit class:** `product-ui` per screen family; no mixed `frontend/e2e/**` harness repair in same commit; mobile widths validated in browser (Playwright ≠ WebView).
 
@@ -202,3 +218,4 @@ Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEU
 | 2025-12-11 | Owner halt (superseded): Playwright stopped pending push batch. |
 | 2025-12-11 | **Owner priority reorder:** **P0** CI fixes **ACTIVE**; **P1** backbone; **P2** Ch1 SRD; **P4** Assembly/journey **BLOCKED** until 1–3; beat batches **LANDED** `eb8bcab`. |
 | 2025-12-11 | **P2 mobile layout** inserted (320–430px, evidence `7c47b66`, `frontend-layout-stacking.md` SOT); former **P2** SRD → **P3**; **P4** blocked until P0–P3. |
+| 2025-12-11 | **P2 ideal layout vision** — book-with-controls target (thin top strip, scroll middle, fixed bottom actions; Ch1 market/shrine/combat) — expanded in § P2 (`ea6eb95` lineage). |
