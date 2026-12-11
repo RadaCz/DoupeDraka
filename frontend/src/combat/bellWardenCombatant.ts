@@ -3,7 +3,7 @@ import type { Character, Combatant } from '../types';
 const BELL_WARDEN_NAME = /bell warden|strážce zvonu/i;
 const CHORUS_EVENT = /combat shift —|bell chorus|sbor zvonů/i;
 
-export function isBellWardenCombatant(combatant: Combatant | null | undefined): boolean {
+export function isBellWardenCombatant(combatant: Combatant | null | undefined): combatant is Combatant {
   if (!combatant) return false;
   if (combatant.template_key === 'bell_warden') return true;
   return BELL_WARDEN_NAME.test(String(combatant.name ?? ''));
