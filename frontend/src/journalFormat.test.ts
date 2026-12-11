@@ -54,4 +54,27 @@ describe('formatJournalStreamResult', () => {
     expect(merged).toHaveLength(1);
     expect(merged[0].id).toBe(9);
   });
+
+  it('keeps structured beats from optimistic pending when server row lacks resolution_json', () => {
+    const serverBeat: JournalEvent = {
+      id: 10,
+      action: 'attack',
+      result: 'Combat shift — The Bell Chorus: the shackled bells ring!',
+      created_at: '2026-01-01T12:02:00Z',
+    };
+    const pending: JournalEvent = {
+      id: -1,
+      action: 'attack',
+      result: '',
+      created_at: '2026-01-01T12:01:55Z',
+      resolution: {
+        beats: [
+          { kind: 'saving_throw', source_id: 'bell_warden_bell_chorus', ability: 'wisdom', dc: 13 },
+        ],
+      },
+    };
+    const merged = mergeJournalAfterRefresh([serverBeat], [pending]);
+    expect(merged).toHaveLength(1);
+    expect(merged[0].resolution?.beats?.[0]?.source_id).toBe('bell_warden_bell_chorus');
+  });
 });

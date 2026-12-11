@@ -33,4 +33,25 @@ describe('player-visible journal', () => {
     expect(isPlayerVisibleJournalEvent(beat({ id: 2, result: '{"handler":"x"}' }))).toBe(false);
     expect(isPlayerVisibleJournalEvent(beat({ id: 3, result: 'Cold stone.' }))).toBe(true);
   });
+
+  it('shows combat beats when stream resolution arrived before persisted result text', () => {
+    const event = beat({
+      id: 4,
+      action: 'cast Fire Bolt',
+      result: '',
+      resolution: {
+        beats: [
+          {
+            kind: 'saving_throw',
+            source_id: 'bell_warden_bell_chorus',
+            ability: 'wisdom',
+            dc: 13,
+            roll: { total: 14 },
+            success: true,
+          },
+        ],
+      },
+    });
+    expect(isPlayerVisibleJournalEvent(event)).toBe(true);
+  });
 });

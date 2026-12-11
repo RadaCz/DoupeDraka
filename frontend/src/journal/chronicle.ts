@@ -16,6 +16,11 @@ export function sortJournalChronologically(events: JournalEvent[]): JournalEvent
   });
 }
 
+function hasPlayerVisibleResolutionBeats(event: JournalEvent): boolean {
+  const beats = event.resolution?.beats;
+  return Array.isArray(beats) && beats.length > 0;
+}
+
 export function isPlayerVisibleJournalEvent(event: JournalEvent): boolean {
   const trimmed = event.result.trim();
   if (trimmed && JSON_LIKE.test(trimmed)) return false;
@@ -25,7 +30,7 @@ export function isPlayerVisibleJournalEvent(event: JournalEvent): boolean {
   }
   const action = event.action?.trim() ?? '';
   if (!action || INTERNAL_ACTION.test(action)) return false;
-  return Boolean(narration || trimmed);
+  return Boolean(narration || trimmed || hasPlayerVisibleResolutionBeats(event));
 }
 
 export function shouldShowJournalActionLine(event: JournalEvent, location?: string): boolean {
