@@ -28,7 +28,7 @@
 ### Pivot notes (2025-12-11 owner reorder)
 
 - **Canonical sequence:** **(1) tip CI green** on in-flight defects → **(2) split ~3500-line server monolith** (`app/engine/service.py` and/or `app/api.py` — identify in split **plan** first; **Continue** / navigation stays under engine authority) → **(3) fix broken UI layout on 320–430px** (Chapter One shop/market, shrine, combat — not full redesign; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md)) → **(4) SRD 5.1 integration scoped to Chapter One player-facing classes and spells only** (full pin catalog deferred) → **(5) resume Assembly / full journey E2E** only after gates **1–4**.
-- **P0 failure classes (in flight, working tree):** fighter **Second Wind** journal assert (`fighter-dueling-finish.spec.ts`); wizard/cellar **`defeatBellWardenViaUiOnly`** combat loop / engage economy (`alpha-chapter-ui-stage-cellar`, helpers); narrator **billing-tier log dedupe** — `log_offline_builtin` **once per tier** (`app/ai/fallback_logging.py` + `tests/test_narration_fallback_logging.py`).
+- **P0 failure classes (in flight, working tree):** fighter **Second Wind** journal assert (`fighter-dueling-finish.spec.ts`); wizard/cellar **`defeatBellWardenViaUiOnly`** combat loop / engage economy (`alpha-chapter-ui-stage-cellar`, helpers); narrator **billing-tier log dedupe** — `log_offline_builtin` **once per tier** (`app/ai/fallback_logging.py` + `tests/test_narration_fallback_logging.py`). **Cleric** `cleric-channel-finish` Bell Warden loop — harness landed (local dedicated spec exit 0); CI on tip pending.
 - **Assembly beat rewrites:** journal beat-first asserts on spine, vault/pit, API combat, market, aftermath specs — **DONE** on tip lineage through **`eb8bcab`**. **Journey runs / dedicated E2E resume** remain **BLOCKED** until P0 CI green + P1 backbone + P2 mobile layout + P3 Ch1 SRD scope — not because beat batches are missing, but because owner gates full Assembly behind backbone + layout + scoped SRD.
 - **P2 layout evidence:** alpha chapter + spine PR screenshot visual inspection on tip lineage **`7c47b66`** — composer/action deck vs narrative overlap, Scene cards, quest pills, horizontal action overflow; immersive + journal modes (320/375/430px captures under `docs/pr-screenshots/`).
 - **Rejected:** assert weakening; bulk SRD import before Ch1 scope; journey marathon while tip CI is red on P0 classes.
@@ -41,6 +41,7 @@
 
 | Theme | Typical paths | Notes |
 |-------|---------------|--------|
+| ~~Cleric channel Bell Warden UI loop~~ | `cleric-channel-finish.spec.ts`, `chapter-one-e2e-helpers.ts` | **LANDED** (harness-ci): `completeBellWardenBossViaUI` cleric deck — Bless / Sacred Flame / Inflict / heal slots; **not** Turn Undead on Warden; local `cleric-channel-finish` exit 0 |
 | Fighter Second Wind journal | `fighter-dueling-finish.spec.ts`, journal helpers | Assert against authoritative beats / reload, not helper timing alone |
 | Wizard cellar Bell Warden UI loop | `alpha-chapter-ui-stage-cellar.spec.ts`, `chapter-one-complete-ui-helpers.ts` | `defeatBellWardenViaUiOnly` — engage economy / **End turn** before attack loop ([`SPRINT_P0_2_BELL_WARDEN_COMPLETE.md`](SPRINT_P0_2_BELL_WARDEN_COMPLETE.md)) |
 | Narrator billing-tier log dedupe | `app/ai/fallback_logging.py`, `tests/test_narration_fallback_logging.py` | `log_offline_builtin` once per tier |

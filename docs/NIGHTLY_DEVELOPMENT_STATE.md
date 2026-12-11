@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `eb8bcab` — Assembly 1 beat-rewrite batches **1–6 LANDED**; **P0** CI fixes in flight (fighter Second Wind journal, wizard/cellar Warden loop, narrator tier log dedupe). **SRD-A** `b464827`; **ARCH-1.2** `46a477b`. **CI:** not verified on tip (P0 open). **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **P0 ACTIVE** → **P1** backbone → **P2** mobile layout 320–430px → **P3** Ch1 SRD → **P4** Assembly/journey **BLOCKED** until gates 1–4. **Last owner green:** `aad4ce9` / **#796** (stale vs tip). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `bfb89de` (+ docs commit pending push) — **P0** cleric `cleric-channel-finish` harness **LANDED** `bfb89de` (local dedicated exit **0**, 112s); remaining P0: fighter Second Wind journal, wizard/cellar Warden loop, narrator tier log dedupe. **CI:** not verified on tip. **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). **Last owner green:** `aad4ce9` / **#796** (stale). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
@@ -45,7 +45,15 @@ When ending a run, update the snapshot table above and append a dated block per 
 
 ### 2025-12-11 — Owner priority reorder (queue docs)
 
-**Rozhodnutí:** Kanonické pořadí = [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) **P0 → P1 → P2 → P3 → P4**. Assembly beat-rewrite batches **LANDED** `4cac1e7`…`eb8bcab`; **journey / full Assembly E2E resume BLOCKED** until P0 CI green + P1 backbone + P2 mobile layout + P3 Ch1 SRD scope. P0 themes: fighter Second Wind journal, wizard `defeatBellWardenViaUiOnly` loop, `log_offline_builtin` once per billing tier.
+**Rozhodnutí:** Kanonické pořadí = [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) **P0 → P1 → P2 → P3 → P4**. Assembly beat-rewrite batches **LANDED** `4cac1e7`…`eb8bcab`; **journey / full Assembly E2E resume BLOCKED** until P0 CI green + P1 backbone + P2 mobile layout + P3 Ch1 SRD scope. P0 themes: fighter Second Wind journal, wizard `defeatBellWardenViaUiOnly` loop, `log_offline_builtin` once per billing tier. **Cleric** Bell Warden UI loop — harness landed (local dedicated exit **0**); CI pending on push.
+
+### 2025-12-11 — P0 cleric Bell Warden harness (harness-ci)
+
+**Rozhodnutí:** `completeBellWardenBossViaUI` routes cleric through `data-combat-action-id` spells (Bless, Sacred Flame / Guiding Bolt / Inflict Wounds, heal slots when critical) — no Turn Undead on immune Warden; mirrors wizard pattern from `061eb3d`.
+
+**Verify (local only):** `node e2e/run-tests.mjs --project=e2e-dedicated e2e/cleric-channel-finish.spec.ts` exit **0** (112s).
+
+**Next actions:** Remaining P0 (fighter journal, wizard cellar, narrator dedupe); CI on tip after push.
 
 **Supersedes:** owner halt “E2E stopped” — P0 actively permits targeted `ci-fix-only` / harness repair; marathon journey runs remain gated at **P4**.
 
