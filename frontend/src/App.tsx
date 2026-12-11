@@ -45,7 +45,11 @@ import { isFallenError, questStepCompletionLine } from './game/gameActions';
 import { formatTurnDelta } from './game/turnDelta';
 import { formatResolutionStakes, mergeTurnDeltaWithStakes } from './game/resolutionStakes';
 import { clarifyOptionsFromMessage, mentionsCellarPanel } from './game/clarifyOptions';
-import { formatJournalStreamResult, mergeJournalAfterRefresh } from './journalFormat';
+import {
+  formatJournalStreamResult,
+  mergeJournalAfterRefresh,
+  patchPendingJournalEvent,
+} from './journalFormat';
 import {
   CombatVictoryOverlay,
   DefeatOverlay,
@@ -675,11 +679,16 @@ function AppContent() {
     setShowDefeatOverlay(false);
     setShowHardcoreDefeat(false);
     setCombatVictory(null);
-    const updatePendingNarration = (narration: string, facts: string[]) => {
+    const updatePendingNarration = (
+      narration: string,
+      facts: string[],
+      resolution?: JournalEvent['resolution'],
+    ) => {
       const result = formatJournalStreamResult(narration, facts, locale);
-      setEvents(previous => previous.map(event => event.id === pendingEventId
-        ? { ...event, result }
-        : event));
+      setEvents(previous => patchPendingJournalEvent(previous, pendingEventId, {
+        result,
+        ...(resolution ? { resolution } : {}),
+      }));
     };
     try {
       const pending = resolvePendingTurnKey(character.id, action, retryHeld);
@@ -794,7 +803,11 @@ function AppContent() {
               // before journal refresh completes after narration.
               ...(result.resolution ? { resolution: result.resolution } : {}),
             }]);
-            updatePendingNarration(streamedNarration, resolvedFacts);
+            updatePendingNarration(
+              streamedNarration,
+              resolvedFacts,
+              result.resolution ?? undefined,
+            );
           }
         } else if (event.type === 'delta' && typeof event.data.text === 'string') {
           setTurnPhase('narrating');

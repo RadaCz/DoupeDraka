@@ -68,3 +68,19 @@ export function mergeJournalAfterRefresh(
   if (serverCoveredPending) return mergedServer;
   return dedupeJournalEvents([...mergedServer, pending]);
 }
+
+/** Stream/SSE updates for the single optimistic row (id < 0) — never drop structured resolution. */
+export function patchPendingJournalEvent(
+  events: JournalEvent[],
+  pendingEventId: number,
+  patch: Partial<Pick<JournalEvent, 'result' | 'resolution'>>,
+): JournalEvent[] {
+  return events.map(event => {
+    if (event.id !== pendingEventId) return event;
+    return {
+      ...event,
+      ...(patch.result !== undefined ? { result: patch.result } : {}),
+      resolution: patch.resolution ?? event.resolution,
+    };
+  });
+}

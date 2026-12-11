@@ -3,7 +3,7 @@ import type { TurnPhase } from '../pendingTurn';
 import type { Character, JournalEvent, Spell } from '../types';
 import { useI18n } from '../i18n';
 import { SpellSlots } from '../components/characterVitals';
-import { splitJournalResult, splitNarrationAndFacts } from '../components/journalBlocks';
+import { splitNarrationAndFacts } from '../components/journalBlocks';
 import {
   buildCombatActionDeck,
   buildReactionCombatActions,
@@ -272,22 +272,6 @@ export function CombatHeroStrip({ character }: { character: Character }) {
   );
 }
 
-function ResolutionFallbackFold({ facts, locale }: { facts: string; locale: 'en' | 'cs' }) {
-  const { t } = useI18n();
-  const blocks = splitJournalResult(facts, locale);
-  if (!blocks.length) return null;
-  return (
-    <details className="combat-mechanics-fold">
-      <summary>{t('Mechanical details (legacy)')}</summary>
-      <div className="combat-mechanics-body">
-        {blocks.map((block, index) => (
-          <p key={index} className={`journal-mechanic journal-mechanic-${block.tone ?? 'neutral'}`}>{block.text}</p>
-        ))}
-      </div>
-    </details>
-  );
-}
-
 export function CombatMoment({
   character,
   events,
@@ -357,7 +341,6 @@ export function CombatMoment({
             ) : (
               <p className="combat-result-fallback">{t('Structured turn facts are unavailable for this entry.')}</p>
             )}
-            {!hasStructured && facts && <ResolutionFallbackFold facts={facts} locale={locale} />}
           </article>
           {nextHint && !busy && (
             <article className="combat-result-layer combat-result-next">

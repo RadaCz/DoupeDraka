@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { JournalEvent } from './types';
-import { dedupeJournalEvents, formatJournalStreamResult, mergeJournalAfterRefresh } from './journalFormat';
+import {
+  dedupeJournalEvents,
+  formatJournalStreamResult,
+  mergeJournalAfterRefresh,
+  patchPendingJournalEvent,
+} from './journalFormat';
 
 describe('formatJournalStreamResult', () => {
   it('shows mechanics immediately when narration prose is still empty', () => {
@@ -76,5 +81,22 @@ describe('formatJournalStreamResult', () => {
     const merged = mergeJournalAfterRefresh([serverBeat], [pending]);
     expect(merged).toHaveLength(1);
     expect(merged[0].resolution?.beats?.[0]?.source_id).toBe('bell_warden_bell_chorus');
+  });
+
+  it('patchPendingJournalEvent keeps resolution when only result text updates', () => {
+    const pending: JournalEvent = {
+      id: -99,
+      action: 'attack',
+      result: '',
+      created_at: '2026-01-01T12:00:00Z',
+      resolution: { beats: [{ kind: 'attack', attack_roll: { total: 18 } }] },
+    };
+    const patched = patchPendingJournalEvent(
+      [pending],
+      -99,
+      { result: 'Steel rings.\n\nAttack roll: 18 — hit.' },
+    );
+    expect(patched[0].resolution?.beats?.[0]?.kind).toBe('attack');
+    expect(patched[0].result).toContain('Steel rings');
   });
 });

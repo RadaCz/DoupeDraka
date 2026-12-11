@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { JournalEvent } from '../types';
 import {
+  hasCombatResolutionBeats,
   isPlayerVisibleJournalEvent,
   sortJournalChronologically,
+  storySnippetFromJournalEvent,
 } from './chronicle';
 
 function beat(partial: Partial<JournalEvent> & Pick<JournalEvent, 'id'>): JournalEvent {
@@ -53,5 +55,29 @@ describe('player-visible journal', () => {
       },
     });
     expect(isPlayerVisibleJournalEvent(event)).toBe(true);
+  });
+
+  it('detects combat rows from structured beats without result text', () => {
+    const event = beat({
+      id: 5,
+      action: 'attack',
+      result: '',
+      resolution: { beats: [{ kind: 'saving_throw', ability: 'wisdom', dc: 13 }] },
+    });
+    expect(hasCombatResolutionBeats(event)).toBe(true);
+  });
+
+  it('prefers resolution quest messages over mechanic result lines when beats exist', () => {
+    const event = beat({
+      id: 6,
+      action: 'search',
+      result: 'Exploration roll: 4 on a six-sided die.\n\nNew discovery: Hidden track.',
+      resolution: {
+        beats: [{ kind: 'quest', message: 'New discovery: Mosazná žetona v blátě.' }],
+      },
+    });
+    const snippet = storySnippetFromJournalEvent(event, 'cs');
+    expect(snippet).not.toMatch(/Exploration roll/i);
+    expect(snippet).toMatch(/žetona|nález/i);
   });
 });

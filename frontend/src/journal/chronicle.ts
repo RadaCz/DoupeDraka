@@ -1,11 +1,31 @@
 import type { JournalEvent } from '../types';
-import { splitNarrationAndFacts } from '../components/journalBlocks';
+import { blocksFromResolution, splitNarrationAndFacts } from '../components/journalBlocks';
 import { isExploreActionRedundant } from '../journalDisplay';
 import type { JournalCategory } from '../journalCategories';
 import { classifyJournalCategory } from '../journalCategories';
+import type { Locale } from '../i18n';
+import { presentEngineEventLine } from '../i18n/gameDisplay';
+import { presentNarrationProse } from '../i18n/narrationPresent';
 
 const INTERNAL_ACTION = /^(system|debug|__)/i;
 const JSON_LIKE = /^\s*[\[{]/;
+
+/** Fact-line detector shared by overview cards and chronicle (presentation only). */
+export const MECHANIC_EVENT_LINE =
+  /^(Attack roll:|Attack with\b|.*\bdamage\b|Saving throw:|Exploration roll:|Intelligence check:|Wisdom check:|Strength check:|Dexterity check:|Constitution check:|Charisma check:|.* vs (DC|AC) \d+|Initiative:)/i;
+
+const COMBAT_RESOLUTION_KINDS = new Set([
+  'attack',
+  'damage',
+  'healing',
+  'spell_damage',
+  'saving_throw',
+  'check',
+  'defend',
+  'movement',
+  'reaction',
+  'spell_effect',
+]);
 
 export function sortJournalChronologically(events: JournalEvent[]): JournalEvent[] {
   return [...events].sort((a, b) => {
@@ -16,9 +36,48 @@ export function sortJournalChronologically(events: JournalEvent[]): JournalEvent
   });
 }
 
-function hasPlayerVisibleResolutionBeats(event: JournalEvent): boolean {
+export function hasStructuredResolutionBeats(event: JournalEvent): boolean {
   const beats = event.resolution?.beats;
   return Array.isArray(beats) && beats.length > 0;
+}
+
+export function hasCombatResolutionBeats(event: JournalEvent): boolean {
+  const beats = event.resolution?.beats;
+  if (!Array.isArray(beats) || !beats.length) return false;
+  return beats.some(beat => COMBAT_RESOLUTION_KINDS.has(String(beat.kind)));
+}
+
+export function narrationProseFromJournalEvent(event: JournalEvent, locale: Locale): string {
+  const { narration } = splitNarrationAndFacts(event.result);
+  return presentNarrationProse(narration, locale).trim();
+}
+
+/**
+ * Player-facing story snippet — prefers narrator prose, then resolution messages,
+ * then legacy result lines (rows without structured beats).
+ */
+export function storySnippetFromJournalEvent(event: JournalEvent, locale: Locale): string {
+  const prose = narrationProseFromJournalEvent(event, locale);
+  if (prose && !MECHANIC_EVENT_LINE.test(prose)) return prose;
+
+  const structured = blocksFromResolution(event.resolution, locale);
+  for (const block of structured) {
+    if (block.kind === 'mechanic') continue;
+    const text = block.text.trim();
+    if (text && !MECHANIC_EVENT_LINE.test(text)) {
+      return locale === 'cs' ? presentEngineEventLine(text, locale) : text;
+    }
+  }
+
+  if (hasStructuredResolutionBeats(event)) return '';
+
+  const factLines = event.result.split('\n').map(entry => entry.trim()).filter(Boolean);
+  for (const line of factLines) {
+    if (MECHANIC_EVENT_LINE.test(line)) continue;
+    const localized = presentEngineEventLine(line, locale);
+    if (localized) return localized;
+  }
+  return '';
 }
 
 export function isPlayerVisibleJournalEvent(event: JournalEvent): boolean {
@@ -30,7 +89,7 @@ export function isPlayerVisibleJournalEvent(event: JournalEvent): boolean {
   }
   const action = event.action?.trim() ?? '';
   if (!action || INTERNAL_ACTION.test(action)) return false;
-  return Boolean(narration || trimmed || hasPlayerVisibleResolutionBeats(event));
+  return Boolean(narration || trimmed || hasStructuredResolutionBeats(event));
 }
 
 export function shouldShowJournalActionLine(event: JournalEvent, location?: string): boolean {

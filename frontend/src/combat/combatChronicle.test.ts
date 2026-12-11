@@ -30,4 +30,17 @@ describe('combat chronicle (Průběh boje)', () => {
     expect(priorCombatBeats(events)).toEqual([mk(1, 'attack one'), mk(2, 'attack two')]);
     expect(priorCombatBeats([mk(1, 'attack only')])).toEqual([]);
   });
+
+  it('treats structured saving_throw beats as combat without English result text', () => {
+    const event: JournalEvent = {
+      id: 4,
+      action: 'attack',
+      result: '',
+      created_at: '2026-01-01T12:00:00Z',
+      resolution: {
+        beats: [{ kind: 'saving_throw', source_id: 'bell_warden_bell_chorus', dc: 13 }],
+      },
+    };
+    expect(isCombatJournalEvent(event)).toBe(true);
+  });
 });
