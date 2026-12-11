@@ -1,0 +1,46 @@
+---
+description: Persistent MERGED_WORK_QUEUE auto-advance after any task lands (no owner ping)
+alwaysApply: true
+---
+
+# Queue auto-advance (mandatory — MERGED_WORK_QUEUE)
+
+**Ordered execution list:** [`docs/MERGED_WORK_QUEUE.md`](../docs/MERGED_WORK_QUEUE.md). **Operational snapshot:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). When they disagree on **order**, follow **MERGED_WORK_QUEUE** dependency table (top → bottom).
+
+## Canonical priority (execute in order)
+
+| Order | ID | Gate |
+|------:|-----|------|
+| 1 | **P0** — In-flight CI fixes | **ACTIVE** until tip CI green; blocks P1–P4 |
+| 2 | **P1** — Server backbone | After P0 green (plan + vertical slices) |
+| 3 | **P2** — Mobile layout 320–430px | After P0 green; may interleave with P1 plan |
+| 4 | **P3** — SRD 5.1 Chapter One player-facing | After P1 plan + first slice; after P2 layout slices |
+| 5 | **P4** — Assembly 1 / journey E2E | After P0 green + P1 + P2 + P3 |
+| 6+ | Billing #4, CPE 23–26, Release C, Acceptance B, Architecture 2–5 | Per MERGED_WORK_QUEUE table |
+
+Within **P0**, close open failure classes in that doc’s table before starting **P1** product splits, **P2** layout, or bulk SRD import.
+
+## When to advance (no user prompt)
+
+On **any task landing** — without waiting for an owner message:
+
+- Slice **commit pushed** (or explicit handoff when the slice has no commit)
+- **CI workflow completed** on `agent/nightly-development` (**success**, **failure**, **cancelled**, or **timed_out**) for the relevant SHA
+- **Worker / subagent session finished** (parent coordinator or implementation worker)
+- **Local repair stopped** (max two fix-forward per failure class) → take the **next** queue row, not random work
+
+Then **immediately** select the **next actionable** row in MERGED_WORK_QUEUE (same tier if still **ACTIVE**, else next **QUEUED** tier). Do **not** ask permission between vertical slices on the active tier. Do **not** idle because CI on a **prior** push is pending, in progress, or red.
+
+**Claims** about green/fixed still require ci-as-truth (run # + `head_sha` + success). **Execution** does not wait on that verification to **begin** the next queue row.
+
+## Hard gates (unchanged)
+
+- **Stability gate** before **new product/engine edits** while origin tip CI is red: [`stability-gate.mdc`](stability-gate.mdc). Queue **progression** and **P0** `ci-fix-only` / harness repair **proceed** without owner ping.
+- **P0 harness push:** before push touching journey specs, run affected Playwright specs at **full timeout** locally; record command + exit **0** + duration — see MERGED_WORK_QUEUE § **P0** (owner standing from `31748a3`).
+- **HALT** only per [`agent-hard-gates.mdc`](agent-hard-gates.mdc), standing locks in AGENTS.md, single-writer conflict, or empty queue with no owner directive.
+
+## Mirrors
+
+- Extended stop/ask list: [`autonomy.mdc`](autonomy.mdc)
+- Skill prose: [`docs/agent-skills/autonomous-backlog.md`](../docs/agent-skills/autonomous-backlog.md)
+- Parent Task prompts: [`subagent-model.mdc`](subagent-model.mdc) § AUTONOMIE

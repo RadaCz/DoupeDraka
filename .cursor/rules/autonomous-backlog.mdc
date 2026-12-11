@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Autonomous backlog (mandatory)
 
-- Queue source of truth: `docs/NIGHTLY_DEVELOPMENT_STATE.md` (post-green ordered queue + active CPE stage).
+- **Ordered execution:** `docs/MERGED_WORK_QUEUE.md` (P0→P4 + tail). **Snapshot:** `docs/NIGHTLY_DEVELOPMENT_STATE.md`. Auto-advance: `queue-auto-advance.mdc`.
 - When idle or after an instructed slice completes, pick the **next actionable queue item** without waiting for assignment.
 - Pause only for product decisions, standing locks, or explicit owner override.
 - New inventory gaps → amend STATE queue; do not invent parallel leads.

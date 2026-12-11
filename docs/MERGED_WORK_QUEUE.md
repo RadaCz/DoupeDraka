@@ -6,6 +6,10 @@
 
 **Architecture assessment:** SRD/module placement and spine gaps — [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md) (DM layers vs engine authority).
 
+### Worker auto-advance (owner standing)
+
+After **any** task lands — commit pushed, **CI finished** (green or red on tip), or worker session ends — take the **next actionable row** in the dependency table below **without** an owner ping. Do not idle waiting for prior-sha CI success; stability gate and P0 local-full-timeout before harness **push** still apply ([`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc), [`autonomous-backlog.md`](agent-skills/autonomous-backlog.md)).
+
 ## Dependency order (execute top → bottom)
 
 | Order | ID | Status | Blocks |
@@ -224,3 +228,4 @@ Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEU
 | 2025-12-11 | **Owner priority reorder:** **P0** CI fixes **ACTIVE**; **P1** backbone; **P2** Ch1 SRD; **P4** Assembly/journey **BLOCKED** until 1–3; beat batches **LANDED** `eb8bcab`. |
 | 2025-12-11 | **P2 mobile layout** inserted (320–430px, evidence `7c47b66`, `frontend-layout-stacking.md` SOT); former **P2** SRD → **P3**; **P4** blocked until P0–P3. |
 | 2025-12-11 | **P2 ideal layout vision** — book-with-controls target (thin top strip, scroll middle, fixed bottom actions; Ch1 market/shrine/combat) — expanded in § P2 (`ea6eb95` lineage). |
+| 2025-12-11 | **Worker auto-advance** — persistent MERGED_WORK_QUEUE progression without owner ping; `queue-auto-advance.mdc` + skill mirror. |
