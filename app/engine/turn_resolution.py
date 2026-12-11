@@ -20,6 +20,16 @@ def roll_beat(roll: RollResult | dict) -> dict[str, Any]:
     return dict(roll)
 
 
+def roll_facts(result: RollResult) -> dict[str, Any]:
+    """Spell/effect journal facts without resolution beat envelope."""
+    return {
+        "dice": result.dice,
+        "rolls": list(result.values),
+        "modifier": result.modifier,
+        "total": result.total,
+    }
+
+
 def attack_outcome(*, natural: int, hit: bool) -> str:
     if natural == 1:
         return "critical_miss"
