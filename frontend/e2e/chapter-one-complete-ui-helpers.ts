@@ -89,27 +89,6 @@ async function maybeMarkBellWardenPhaseTwoOnUi(
   }
 }
 
-async function absorbBellWardenPhaseTwoFromJournalAndEvents(
-  page: Page,
-  request: APIRequestContext,
-  token: string,
-  characterId: string,
-  tracker: BellWardenPhaseTwoTracker,
-): Promise<void> {
-  if (tracker.labeled) return;
-  await syncPlayScreen(page);
-  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  const journalText = await journal.textContent().catch(() => '');
-  if (journalText && /Bell Chorus|Sbor zvonů|bell_warden_bell_chorus/i.test(journalText)) {
-    tracker.labeled = true;
-    return;
-  }
-  const events = await fetchCharacterEvents(request, token, characterId, 150);
-  if (/Bell Chorus|Sbor zvonů|bell_warden_bell_chorus/i.test(JSON.stringify(events))) {
-    tracker.labeled = true;
-  }
-}
-
 async function pollBellWardenPhaseTwoAfterCombatAction(page: Page): Promise<void> {
   const hooks = resolveCombatBellWardenHooks;
   if (!hooks) return;
@@ -2247,17 +2226,6 @@ export async function defeatBellWardenViaUiOnly(
     }, { timeout: 30_000 }).toBe(true);
     await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
     await assertBellWardenPitBossSceneOnCombatUi(page, request, activeToken, characterId);
-    const afterEngage = await fetchCharacterState(request, activeToken, characterId);
-    const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
-    await maybeMarkBellWardenPhaseTwoOnUi(page, afterEngage, phaseTracker);
-    await absorbBellWardenPhaseTwoFromJournalAndEvents(
-      page,
-      request,
-      activeToken,
-      characterId,
-      phaseTracker,
-    );
-    phaseTwoLabeled = phaseTwoLabeled || phaseTracker.labeled;
   };
 
   await engage();
@@ -2327,15 +2295,6 @@ export async function defeatBellWardenViaUiOnly(
     `UI-only Bell Warden failed. ${bossLoopSnapshot(final, maxRounds, 'boss')}`,
   ).toBeTruthy();
   expect(final.in_combat).toBeFalsy();
-  const phaseGate: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
-  await absorbBellWardenPhaseTwoFromJournalAndEvents(
-    page,
-    request,
-    activeToken,
-    characterId,
-    phaseGate,
-  );
-  phaseTwoLabeled = phaseGate.labeled;
   expect(phaseTwoLabeled, 'Bell Warden UI must show engine phase II (Bell Chorus) before victory').toBeTruthy();
 
   await syncPlayScreen(page);
