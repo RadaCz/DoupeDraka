@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fetchCharacterState, postGameAction } from './chapter-one-e2e-helpers.ts';
+import { fetchCharacterEvents, fetchCharacterState, postGameAction } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 
 async function createHero(
@@ -41,6 +41,10 @@ test('Acolyte shelter and Criminal contact set engine flags', async ({ request }
   const acolyte = await fetchCharacterState(request, acolyteToken, acolyteId);
   expect(acolyte.quest_flags?.bg_acolyte_shelter_used).toBe(true);
   expect(acolyte.quest_flags?.acolyte_shrine_sanctuary_lore).toBe(true);
+  const shelterEvents = await fetchCharacterEvents(request, acolyteToken, acolyteId, 20);
+  expect(
+    shelterEvents.some((row) => /shelter|faithful|sanctuary/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+  ).toBeTruthy();
 
   const criminalToken = await apiTelegramToken(request, signedTelegramInitData(base + 1));
   const criminalId = await createHero(request, criminalToken, 'criminal', 'Criminal E2E', 'fighter', ['Athletics', 'Insight']);
@@ -59,4 +63,8 @@ test('Acolyte shelter and Criminal contact set engine flags', async ({ request }
   const criminal = await fetchCharacterState(request, criminalToken, criminalId);
   expect(criminal.quest_flags?.bg_criminal_contact_used).toBe(true);
   expect(criminal.quest_flags?.bell_market_rumor).toBe(true);
+  const contactEvents = await fetchCharacterEvents(request, criminalToken, criminalId, 20);
+  expect(
+    contactEvents.some((row) => /criminal|contact|nib/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+  ).toBeTruthy();
 });

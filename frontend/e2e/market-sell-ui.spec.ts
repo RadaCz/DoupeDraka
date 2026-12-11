@@ -3,6 +3,7 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
@@ -71,6 +72,11 @@ test('Market: sell healing potion chip survives page reload', async ({ page, req
     const fresh = await fetchCharacterState(request, token, characterId);
     return fresh.gold ?? 0;
   }, { timeout: 90_000 }).toBeGreaterThan(goldBefore);
+  const sellEvents = await fetchCharacterEvents(request, token, characterId, 30);
+  expect(
+    sellEvents.some((row) => /sell|prodat|potion|lektvar/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+    'Market sell should persist a journal event row',
+  ).toBeTruthy();
 
   await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
     expectLocation: /Goblin Market|Gobliní tržiště|Gobliní trziste/i,

@@ -463,6 +463,23 @@ export function skillChallengeBeatMatch(challengeId: string) {
   );
 }
 
+/** Bandit camp stealth sentries — `CHALLENGE_STEALTH` on success path. */
+export const BANDIT_CAMP_STEALTH_BEAT_MATCH = skillChallengeBeatMatch('bandit_camp_stealth');
+
+/** Bandit camp captain social bluff — `bandit_camp_social` Intimidation/Deception check. */
+export const BANDIT_CAMP_SOCIAL_BEAT_MATCH = skillChallengeBeatMatch('bandit_camp_social');
+
+/** Inflict Wounds melee spell attack roll beat. */
+export const INFlict_WOUNDS_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  spellNameMatches(beat, 'Inflict Wounds')
+  && (beat.kind === 'attack' || beat.kind === 'spell_damage' || beat.kind === 'damage')
+);
+
+/** River chain secure / similar Athletics skill checks on exploration beats. */
+export const HERO_ATHLETICS_CHECK_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'check' && String(beat.skill ?? '').toLowerCase() === 'athletics'
+);
+
 /** Sunken Corridor waterway stalker — Dex hazard save or Perception light path. */
 export const CORRIDOR_STALKER_OUTCOME_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
   skillChallengeBeatMatch('corridor_stalker_light')(beat)

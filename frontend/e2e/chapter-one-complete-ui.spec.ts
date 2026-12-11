@@ -2,7 +2,12 @@ import { expect, test } from '@playwright/test';
 import {
   apiTelegramToken,
   bossLoopSnapshot,
+  BANDIT_CAMP_SOCIAL_BEAT_MATCH,
+  BANDIT_CAMP_STEALTH_BEAT_MATCH,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  journalHasResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertCaldusWardenReportJournalEcho,
@@ -96,6 +101,13 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     await completeBanditEvidenceAndRefuseViaUi(page, request, token, characterId!);
     phase('bandit_moral');
     state = await fetchCharacterState(request, token, characterId!);
+    const banditEvents = await fetchCharacterEvents(request, token, characterId!, 120);
+    const banditBeats = flattenResolutionBeats(banditEvents);
+    if (banditBeats.some((beat) => beat.challenge_id === 'bandit_camp_social')) {
+      expect(journalHasResolutionBeat(banditEvents, BANDIT_CAMP_SOCIAL_BEAT_MATCH)).toBe(true);
+    } else if (banditBeats.some((beat) => beat.challenge_id === 'bandit_camp_stealth')) {
+      expect(journalHasResolutionBeat(banditEvents, BANDIT_CAMP_STEALTH_BEAT_MATCH)).toBe(true);
+    }
     expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
     expect(state.quest_flags?.mc_refused_bandit).toBe(true);
     expect(state.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);

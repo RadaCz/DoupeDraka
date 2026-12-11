@@ -1,8 +1,13 @@
 import { expect, test } from '@playwright/test';
 import {
+  BANDIT_CAMP_STEALTH_BEAT_MATCH,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  journalHasResolutionBeat,
   postGameAction,
   travelToLocation,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
@@ -39,6 +44,12 @@ test('Bandit Camp: legal travel and stealth earns ledger evidence', async ({ req
 
   await postGameAction(request, token, id, 'inspect the bounty notice');
   await postGameAction(request, token, id, 'sneak past the bandit sentries');
+
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.bandit_stealth_challenge_done);
+  }, { timeout: 30_000 }).toBe(true);
+  await waitForJournalResolutionBeat(request, token, id, BANDIT_CAMP_STEALTH_BEAT_MATCH, 30_000);
 
   state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.bandit_stealth_challenge_done).toBeTruthy();
@@ -83,6 +94,16 @@ test('Bandit Camp: natural Czech sneak maps to stealth skill challenge', async (
   await travelToLocation(request, token, id, 'The Bandit Camp');
 
   await postGameAction(request, token, id, 'Zkusím se kolem nich proplížit.');
+
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.bandit_stealth_challenge_done);
+  }, { timeout: 30_000 }).toBe(true);
+  const events = await fetchCharacterEvents(request, token, id, 40);
+  const beats = flattenResolutionBeats(events);
+  if (beats.some((beat) => beat.challenge_id === 'bandit_camp_stealth')) {
+    expect(journalHasResolutionBeat(events, BANDIT_CAMP_STEALTH_BEAT_MATCH)).toBe(true);
+  }
 
   const state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.bandit_stealth_challenge_done).toBeTruthy();
