@@ -419,6 +419,7 @@
 }
 
 .combat-screen .play-world-stage-combat {
+  flex: 0 0 auto;
   margin-bottom: 4px;
 }
 
