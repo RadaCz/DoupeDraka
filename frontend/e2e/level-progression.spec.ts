@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   ensureLevelAtLeast,
+  fetchCharacterEvents,
   fetchCharacterState,
   postCombatAttack,
   postGameAction,
@@ -52,8 +53,14 @@ test('fighter levels through real combat, uses Action Surge, persists after relo
   state = await fetchCharacterState(request, token, characterId!);
   if (state.in_combat && state.combat_flags?.action_used && state.action_surge_available) {
     await postGameAction(request, token, characterId!, 'action surge');
+    await expect.poll(async () => {
+      const snap = await fetchCharacterState(request, token, characterId!);
+      return snap.action_surge_available === false;
+    }, { timeout: 30_000 }).toBe(true);
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.action_surge_available).toBeFalsy();
+    const surgeEvents = await fetchCharacterEvents(request, token, characterId!, 30);
+    expect(surgeEvents.some((row) => /action surge|action_surge/i.test(`${row.action ?? ''} ${row.result ?? ''}`))).toBeTruthy();
     expect(state.combat_flags?.action_used).toBeFalsy();
     if (state.combatant?.name) {
       await postCombatAttack(request, token, characterId!, state.combatant.name);

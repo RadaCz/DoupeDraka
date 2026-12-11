@@ -1,6 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
-import { fetchCharacterState, postGameAction, startCellarCombat } from './chapter-one-e2e-helpers.ts';
+import {
+  fetchCharacterEvents,
+  fetchCharacterState,
+  flattenResolutionBeats,
+  HERO_MOVEMENT_BEAT_MATCH,
+  journalHasResolutionBeat,
+  postGameAction,
+  startCellarCombat,
+} from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
@@ -44,8 +52,17 @@ test('universal Sprint via API — fighter, cleric, wizard', async ({ request },
     const speed = before.combat_tactics?.speed_ft ?? 30;
 
     await postGameAction(request, token, id, 'sprint');
+    await expect.poll(async () => {
+      const snap = await fetchCharacterState(request, token, id);
+      return snap.combat_flags?.action_used === true;
+    }, { timeout: 30_000 }).toBe(true);
     const after = await fetchCharacterState(request, token, id);
     expect(after.combat_flags?.action_used).toBe(true);
+    const sprintEvents = await fetchCharacterEvents(request, token, id, 20);
+    const sprintBeats = flattenResolutionBeats(sprintEvents);
+    if (sprintBeats.some((beat) => beat.kind === 'movement')) {
+      expect(journalHasResolutionBeat(sprintEvents, HERO_MOVEMENT_BEAT_MATCH)).toBe(true);
+    }
     const moveAfter = after.combat_tactics?.movement_remaining_ft ?? after.combat_movement_remaining_ft ?? 0;
     expect(moveAfter).toBeGreaterThanOrEqual(moveBefore + speed - 1);
 

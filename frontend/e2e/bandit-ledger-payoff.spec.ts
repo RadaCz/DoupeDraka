@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   completeBellQuestViaEngine,
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   seedBanditLedgerEvidence,
@@ -75,6 +76,11 @@ test('ledger chip at shrine sets vault briefing flag', async ({ page, request },
 
   const afterBrief = await fetchCharacterState(request, token, characterId);
   expect(afterBrief.inventory?.some(i => /shrine goods ledger/i.test(i))).toBeTruthy();
+  const briefEvents = await fetchCharacterEvents(request, token, characterId, 40);
+  expect(
+    briefEvents.some((row) => /ledger|bandit|brief/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+    'Ledger briefing should persist a journal event row',
+  ).toBeTruthy();
 
   await postGameAction(request, token, characterId, LEDGER_TALK);
   const repeat = await fetchCharacterState(request, token, characterId);

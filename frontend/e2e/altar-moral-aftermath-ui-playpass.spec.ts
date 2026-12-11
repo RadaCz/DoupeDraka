@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   syncPlayScreen,
@@ -222,6 +223,10 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
   expect(shrineFacts).toMatch(/Nib|charity|pilgrim|favor|milodar/i);
 
   await submitAdventureAction(page, 'talk to Caldus');
+  await expect.poll(async () => {
+    const events = await fetchCharacterEvents(request, token, characterId, 40);
+    return events.some((row) => /talk to caldus|caldus/i.test(`${row.action ?? ''}`.toLowerCase()));
+  }, { timeout: 45_000 }).toBe(true);
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   await expect(journal).toContainText(/Nib/i, { timeout: 45_000 });
   await expect(journal).toContainText(/charity|pilgrim|paid|milodar/i, { timeout: 45_000 });

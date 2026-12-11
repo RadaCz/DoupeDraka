@@ -34,6 +34,10 @@ test('Acolyte shelter and Criminal contact set engine flags', async ({ request }
     await postGameAction(request, acolyteToken, acolyteId, leg);
   }
   await postGameAction(request, acolyteToken, acolyteId, 'seek shelter of the faithful');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, acolyteToken, acolyteId);
+    return Boolean(snap.quest_flags?.bg_acolyte_shelter_used);
+  }, { timeout: 30_000 }).toBe(true);
   const acolyte = await fetchCharacterState(request, acolyteToken, acolyteId);
   expect(acolyte.quest_flags?.bg_acolyte_shelter_used).toBe(true);
   expect(acolyte.quest_flags?.acolyte_shrine_sanctuary_lore).toBe(true);
@@ -48,6 +52,10 @@ test('Acolyte shelter and Criminal contact set engine flags', async ({ request }
     await postGameAction(request, criminalToken, criminalId, leg);
   }
   await postGameAction(request, criminalToken, criminalId, 'use criminal contact');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, criminalToken, criminalId);
+    return Boolean(snap.quest_flags?.bg_criminal_contact_used);
+  }, { timeout: 30_000 }).toBe(true);
   const criminal = await fetchCharacterState(request, criminalToken, criminalId);
   expect(criminal.quest_flags?.bg_criminal_contact_used).toBe(true);
   expect(criminal.quest_flags?.bell_market_rumor).toBe(true);

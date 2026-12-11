@@ -507,6 +507,11 @@ export const ROGUE_BONUS_DISENGAGE_BEAT_MATCH = (beat: ResolutionBeat): boolean 
   beat.kind === 'disengage' && beat.actor === 'hero' && beat.bonus_action === true
 );
 
+/** Combat reposition / step back — `beat_movement` from engine. */
+export const HERO_MOVEMENT_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'movement' && beat.actor === 'hero'
+);
+
 export function flattenResolutionBeats(events: JournalEventSnapshot[]): ResolutionBeat[] {
   return events.flatMap((event) => {
     const beats = (event.resolution as { beats?: ResolutionBeat[] } | undefined)?.beats;

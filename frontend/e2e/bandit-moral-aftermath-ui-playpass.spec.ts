@@ -10,7 +10,11 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  journalHasResolutionBeat,
+  POTION_HEALING_BEAT_MATCH,
   postGameAction,
   seedBanditLedgerEvidence,
   syncPlayScreen,
@@ -184,6 +188,11 @@ test('Help branch: camp decision → Market fence tip → green-hand lore via UI
     const state = await fetchCharacterState(request, token, characterId);
     return Boolean(state.quest_flags?.mc_helped_bandit);
   }, { timeout: 30_000 }).toBe(true);
+  const mercyEvents = await fetchCharacterEvents(request, token, characterId, 30);
+  const mercyBeats = flattenResolutionBeats(mercyEvents);
+  if (mercyBeats.some((beat) => beat.kind === 'healing')) {
+    expect(journalHasResolutionBeat(mercyEvents, POTION_HEALING_BEAT_MATCH)).toBe(true);
+  }
 
   await sendComposer(page, 'travel to The Goblin Market');
   await expect.poll(async () => {

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   syncCombatOrAdventurePlay,
@@ -83,9 +84,15 @@ test('living first session: cellar → Mara → Caldus → Nib → consequence o
   }, { timeout: 45_000 }).toBe(true);
 
   await postGameAction(request, token, characterId!, 'talk to Caldus');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId!);
+    return Boolean(snap.quest_flags?.bell_quest_complete);
+  }, { timeout: 30_000 }).toBe(true);
 
   const afterTalk = await fetchCharacterState(request, token, characterId!);
   expect(afterTalk.quest_flags?.bell_quest_complete).toBeTruthy();
+  const events = await fetchCharacterEvents(request, token, characterId!, 80);
+  expect(events.length).toBeGreaterThan(0);
   expect(afterTalk.quest_flags?.mara_warned).toBeTruthy();
   expect(afterTalk.quest_flags?.bell_quest_accepted).toBeTruthy();
 });
