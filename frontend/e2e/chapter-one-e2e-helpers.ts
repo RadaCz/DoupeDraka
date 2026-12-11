@@ -395,6 +395,34 @@ export async function fetchCharacterJournalText(
   return rows.map(row => row.result ?? '').join('\n');
 }
 
+type ResolutionBeat = Record<string, unknown>;
+
+/** Authoritative journal proof — persisted `resolution.beats`, not DOM regex alone. */
+export function journalHasResolutionBeat(
+  events: JournalEventSnapshot[],
+  match: (beat: ResolutionBeat) => boolean,
+): boolean {
+  for (const event of events) {
+    const beats = (event.resolution as { beats?: ResolutionBeat[] } | undefined)?.beats;
+    if (!Array.isArray(beats)) continue;
+    if (beats.some(match)) return true;
+  }
+  return false;
+}
+
+export async function waitForJournalResolutionBeat(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  match: (beat: ResolutionBeat) => boolean,
+  timeoutMs = 90_000,
+): Promise<void> {
+  await expect.poll(async () => {
+    const events = await fetchCharacterEvents(request, token, characterId, 200);
+    return journalHasResolutionBeat(events, match);
+  }, { timeout: timeoutMs, intervals: [250, 500, 1000] }).toBe(true);
+}
+
 /** After Sprint 25 economy, lone Action leaves player turn open when Bonus remains — close it like the UI. */
 export async function closeCombatTurnIfStalled(
   request: APIRequestContext,

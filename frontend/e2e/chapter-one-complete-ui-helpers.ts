@@ -12,6 +12,8 @@ import {
   combatProgressSignature,
   fetchCharacterEvents,
   fetchCharacterJournalText,
+  journalHasResolutionBeat,
+  waitForJournalResolutionBeat,
   completeBellWardenBossViaUI,
   fetchCharacterState,
   clickCombatDeckButtonAwaitState,
@@ -102,21 +104,19 @@ function bellChorusEvidenceInText(text: string): boolean {
   return BELL_CHORUS_JOURNAL_PATTERN.test(text);
 }
 
+const BELL_CHORUS_BEAT_MATCH = (beat: Record<string, unknown>) => (
+  beat.kind === 'saving_throw' && beat.source_id === 'bell_warden_bell_chorus'
+);
+
 function bellChorusEvidenceInEvents(events: JournalEventSnapshot[]): boolean {
   if (bellChorusEvidenceInText(events.map((row) => row.result ?? '').join('\n'))) {
     return true;
   }
-  for (const event of events) {
-    const resolution = (event.resolution ?? {}) as { beats?: Array<Record<string, unknown>> };
-    const beats = resolution.beats;
-    if (!Array.isArray(beats)) continue;
-    for (const beat of beats) {
-      if (beat.kind === 'saving_throw' && beat.source_id === 'bell_warden_bell_chorus') {
-        return true;
-      }
-    }
-  }
-  return false;
+  return journalHasResolutionBeat(events, BELL_CHORUS_BEAT_MATCH);
+}
+
+function bellChorusEvidenceSatisfied(uiText: string, events: JournalEventSnapshot[]): boolean {
+  return bellChorusEvidenceInText(uiText) || bellChorusEvidenceInEvents(events);
 }
 
 /** Chronicle keeps newest beats at the bottom — textContent + bottom scroll, not innerText at scrollTop=0. */
@@ -142,14 +142,20 @@ async function assertBellChorusInAdventureJournal(
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   let reloadedForJournal = false;
 
+  await waitForJournalResolutionBeat(
+    request,
+    activeToken,
+    characterId,
+    BELL_CHORUS_BEAT_MATCH,
+    90_000,
+  );
+
   await expect.poll(async () => {
     await syncPlayScreen(page);
     await dismissTurnMomentIfPresent(page);
-    const uiText = await readAdventureJournalSurfaceText(journal);
-    if (bellChorusEvidenceInText(uiText)) return true;
-
     const events = await fetchCharacterEvents(request, activeToken, characterId, 200);
-    if (!bellChorusEvidenceInEvents(events)) return false;
+    const uiText = await readAdventureJournalSurfaceText(journal);
+    if (bellChorusEvidenceSatisfied(uiText, events)) return true;
 
     if (!reloadedForJournal) {
       reloadedForJournal = true;
@@ -160,12 +166,15 @@ async function assertBellChorusInAdventureJournal(
       return false;
     }
 
+    const afterEvents = await fetchCharacterEvents(request, activeToken, characterId, 200);
     const afterSync = await readAdventureJournalSurfaceText(journal);
-    return bellChorusEvidenceInText(afterSync);
+    return bellChorusEvidenceSatisfied(afterSync, afterEvents);
   }, { timeout: 90_000, intervals: [250, 500, 1000] }).toBe(true);
 
   await expect.poll(async () => {
-    return bellChorusEvidenceInText(await readAdventureJournalSurfaceText(journal));
+    const events = await fetchCharacterEvents(request, activeToken, characterId, 200);
+    const uiText = await readAdventureJournalSurfaceText(journal);
+    return bellChorusEvidenceSatisfied(uiText, events);
   }, { timeout: 15_000, intervals: [200, 400] }).toBe(true);
   return activeToken;
 }
@@ -2026,6 +2035,7 @@ export async function freeVaultCaptiveViaUi(
     state.quest_flags?.vault_unlocked,
     'HALT: vault_unlocked missing — UI cannot reach Vault of Echoes',
   ).toBeTruthy();
+  if (state.quest_flags?.mc_freed_prisoner) return;
 
   for (let reach = 0; reach < 12; reach += 1) {
     state = await fetchCharacterState(request, token, characterId);
