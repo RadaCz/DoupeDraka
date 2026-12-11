@@ -13,6 +13,7 @@ from app.engine.srd_spell_effects import (
     srd_spell_effect_tuple,
 )
 from app.engine.spells import SPELL_UNMAPPED_RIDERS, resolve_modeled_spell_effect
+from app.engine.srd_spell_effects import MODELED_SPELL_EFFECTS
 from tests.test_spells import create_hero, force_high_rolls
 
 
@@ -83,8 +84,24 @@ def test_pin_coverage_counts():
     assert report.spell_count == 319
     assert report.generic_tuple >= 60
     assert report.generic_combat_only >= 55
-    assert report.legacy_only == 0
-    assert report.neither_mapped + report.generic_tuple + report.legacy_only == report.spell_count
+    assert report.engine_modeled_in_registry == 34
+    assert report.neither_mapped + report.generic_tuple == report.spell_count
+
+
+def test_modeled_spell_effects_registry_from_srd_authority():
+    from app.engine.spells import MODELED_SPELL_EFFECTS as spells_registry
+    from app.engine.srd_spell_effects import MODELED_SPELL_EFFECTS as srd_registry
+
+    assert spells_registry is srd_registry
+    assert MODELED_SPELL_EFFECTS["Magic Missile"][1].replace(" ", "") == "3d4+3"
+    assert resolve_modeled_spell_effect("Hunger of Hadar", slot_level=3)[0] == "save_damage"
+
+
+def test_service_has_no_parallel_modeled_spell_table():
+    import pathlib
+
+    text = pathlib.Path("app/engine/service.py").read_text(encoding="utf-8")
+    assert "MODELED_SPELL_EFFECTS" not in text
 
 
 def test_unmapped_riders_subset_of_generic_or_legacy():

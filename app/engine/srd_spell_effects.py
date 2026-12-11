@@ -1,8 +1,9 @@
 """Spell effect tuples derived from the pinned SRD spell JSON (5e-bits 2014).
 
-``resolve_modeled_spell_effect`` prefers these classifications over
-``MODELED_SPELL_EFFECTS``; legacy rows remain fallback for unclassifiable
-spells and riders documented in ``SPELL_UNMAPPED_RIDERS``.
+``resolve_modeled_spell_effect`` / ``srd_spell_effect_tuple`` are the only
+resolution path. ``MODELED_SPELL_EFFECTS`` is a baseline registry (membership
++ reference API) built from pin data plus ``MANUAL_SPELL_EFFECT_OVERRIDES`` for
+spells absent from the pin. Unmapped riders live in ``SPELL_UNMAPPED_RIDERS``.
 """
 
 from __future__ import annotations
@@ -65,6 +66,50 @@ _CONCENTRATION_BUFF_INDEX: dict[str, str] = {
     "shield-of-faith": "shield_of_faith",
     "invisibility": "invisible",
 }
+
+# Pin gap: warlock L3 — not in pinned ``srd51_spells.json`` (reference-only class).
+MANUAL_SPELL_EFFECT_OVERRIDES: dict[str, ModeledTuple] = {
+    "Hunger of Hadar": ("save_damage", "2d6", "dexterity", "none"),
+}
+
+# Engine spells with a modeled effect (Chapter One + MVP lists). Baseline tuples come from the pin.
+ENGINE_MODELED_SPELL_NAMES: tuple[str, ...] = (
+    "Bless",
+    "Shield of Faith",
+    "Mage Armor",
+    "Shield",
+    "Burning Hands",
+    "Cure Wounds",
+    "Eldritch Blast",
+    "Fire Bolt",
+    "Healing Word",
+    "Magic Missile",
+    "Misty Step",
+    "Invisibility",
+    "Scorching Ray",
+    "Sacred Flame",
+    "Vicious Mockery",
+    "Fireball",
+    "Lightning Bolt",
+    "Call Lightning",
+    "Mass Healing Word",
+    "Prayer of Healing",
+    "Aid",
+    "Hunger of Hadar",
+    "Guiding Bolt",
+    "Inflict Wounds",
+    "Thunderwave",
+    "Sleep",
+    "Guidance",
+    "Spare the Dying",
+    "Light",
+    "Mage Hand",
+    "Acid Splash",
+    "Chill Touch",
+    "Poison Spray",
+    "Ray of Frost",
+    "Shocking Grasp",
+)
 
 
 @dataclass(frozen=True)
@@ -426,9 +471,38 @@ def srd_spell_effect_tuple(
     slot_level: int | None = None,
 ) -> ModeledTuple | None:
     effect = srd_spell_effect(spell_name, caster_level=caster_level, slot_level=slot_level)
-    if effect is None:
-        return None
-    return (effect.kind, effect.dice, effect.save_ability, effect.save_on_success)
+    if effect is not None:
+        return (effect.kind, effect.dice, effect.save_ability, effect.save_on_success)
+    return MANUAL_SPELL_EFFECT_OVERRIDES.get(spell_name)
+
+
+def _baseline_spell_effect_tuple(spell_name: str) -> ModeledTuple | None:
+    """Native-slot / tier-1 cantrip tuple for membership and reference checks."""
+    spell = srd_spell(spell_name)
+    if spell is not None:
+        native_level = int(spell.get("level") or 0)
+        if native_level > 0:
+            return srd_spell_effect_tuple(
+                spell_name,
+                caster_level=max(1, native_level),
+                slot_level=native_level,
+            )
+        return srd_spell_effect_tuple(spell_name, caster_level=1, slot_level=None)
+    return MANUAL_SPELL_EFFECT_OVERRIDES.get(spell_name)
+
+
+def _build_modeled_spell_effects_registry() -> dict[str, ModeledTuple]:
+    registry: dict[str, ModeledTuple] = {}
+    for name in ENGINE_MODELED_SPELL_NAMES:
+        row = _baseline_spell_effect_tuple(name)
+        if row is not None:
+            registry[name] = row
+    for name, row in MANUAL_SPELL_EFFECT_OVERRIDES.items():
+        registry[name] = row
+    return registry
+
+
+MODELED_SPELL_EFFECTS: dict[str, ModeledTuple] = _build_modeled_spell_effects_registry()
 
 
 def srd_combat_effect(
@@ -487,29 +561,26 @@ class SrdEffectCoverageReport:
     spell_count: int
     generic_tuple: int
     generic_combat_only: int
-    generic_without_legacy_row: int
-    generic_and_legacy_same_kind: int
-    generic_overrides_legacy_kind: int
-    legacy_only: int
+    engine_modeled_in_registry: int
+    manual_override_only: int
     neither_mapped: int
     with_unmapped_riders: int
 
 
 def compute_srd_effect_coverage() -> SrdEffectCoverageReport:
-    """Count how pin spells map through the generic resolver vs legacy fallbacks."""
-    from .spells import MODELED_SPELL_EFFECTS, SPELL_UNMAPPED_RIDERS
+    """Count how pin spells map through the SRD resolver vs engine/manual gaps."""
+    from .spells import SPELL_UNMAPPED_RIDERS
 
     from .srd_catalog import pinned_rows
 
     spell_count = 0
     generic_tuple = 0
     generic_combat = 0
-    generic_without_legacy = 0
-    same_kind = 0
-    override_kind = 0
-    legacy_only = 0
+    engine_modeled = 0
+    manual_only = 0
     neither = 0
     riders = 0
+    registry = MODELED_SPELL_EFFECTS
 
     for row in pinned_rows("spells"):
         name = str(row.get("name") or "").strip()
@@ -519,32 +590,26 @@ def compute_srd_effect_coverage() -> SrdEffectCoverageReport:
         if name in SPELL_UNMAPPED_RIDERS:
             riders += 1
 
-        generic = srd_spell_effect_tuple(name, caster_level=5, slot_level=3)
-        legacy = MODELED_SPELL_EFFECTS.get(name)
-
-        if generic is not None:
+        pin_tuple = srd_spell_effect(
+            name, caster_level=5, slot_level=3
+        )
+        if pin_tuple is not None:
             generic_tuple += 1
-            if generic[0] in COMBAT_EFFECT_KINDS:
+            if pin_tuple.kind in COMBAT_EFFECT_KINDS:
                 generic_combat += 1
-            if legacy is None:
-                generic_without_legacy += 1
-            elif legacy[0] == generic[0]:
-                same_kind += 1
-            else:
-                override_kind += 1
-        elif legacy is not None:
-            legacy_only += 1
-        else:
+        if name in registry:
+            engine_modeled += 1
+        elif name in MANUAL_SPELL_EFFECT_OVERRIDES:
+            manual_only += 1
+        elif pin_tuple is None:
             neither += 1
 
     return SrdEffectCoverageReport(
         spell_count=spell_count,
         generic_tuple=generic_tuple,
         generic_combat_only=generic_combat,
-        generic_without_legacy_row=generic_without_legacy,
-        generic_and_legacy_same_kind=same_kind,
-        generic_overrides_legacy_kind=override_kind,
-        legacy_only=legacy_only,
+        engine_modeled_in_registry=engine_modeled,
+        manual_override_only=manual_only,
         neither_mapped=neither,
         with_unmapped_riders=riders,
     )

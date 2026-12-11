@@ -107,60 +107,20 @@ STARTING_SPELLS = {
     "wizard": ("Fire Bolt", "Mage Hand", "Light", "Magic Missile", "Burning Hands", "Shield", "Detect Magic", "Mage Armor", "Sleep"),
 }
 
-MODELED_SPELL_EFFECTS = {
-    "Bless": ("concentration_buff", "bless", None, None),
-    "Shield of Faith": ("concentration_buff", "shield_of_faith", None, None),
-    "Mage Armor": ("mage_armor", "", None, None),
-    "Shield": ("reaction_shield", "", None, None),
-    "Burning Hands": ("save_damage", "3d6", "dexterity", "half"),
-    "Cure Wounds": ("heal", "1d8", None, None),
-    "Eldritch Blast": ("spell_attack", "1d10", None, None),
-    "Fire Bolt": ("spell_attack", "1d10", None, None),
-    "Healing Word": ("heal", "1d4", None, None),
-    "Magic Missile": ("auto_damage", "1d4", None, None),
-    "Misty Step": ("teleport", "30", None, None),
-    "Invisibility": ("concentration_buff", "invisible", None, None),
-    "Scorching Ray": ("multi_attack", "2d6", None, None),
-    "Sacred Flame": ("save_damage", "1d8", "dexterity", "none"),
-    "Vicious Mockery": ("save_damage", "1d4", "wisdom", "none"),
-    "Fireball": ("save_damage", "8d6", "dexterity", "half"),
-    "Lightning Bolt": ("save_damage", "8d6", "dexterity", "half"),
-    "Call Lightning": ("save_damage", "3d10", "dexterity", "half"),
-    "Mass Healing Word": ("heal", "1d4", None, None),
-    "Prayer of Healing": ("heal", "2d8", None, None),
-    "Aid": ("aid_hp", "5", None, None),
-    "Hunger of Hadar": ("save_damage", "2d6", "dexterity", "none"),
-    "Guiding Bolt": ("spell_attack", "4d6", None, None),
-    "Inflict Wounds": ("spell_attack", "3d10", None, None),
-    "Thunderwave": ("save_damage", "2d8", "constitution", "half"),
-    "Sleep": ("sleep", "5d8", None, None),
-    "Guidance": ("guidance", "1d4", None, None),
-    "Spare the Dying": ("spare_dying", "", None, None),
-    "Light": ("light", "", None, None),
-    "Mage Hand": ("mage_hand", "", None, None),
-    # Wizard cantrips — damage/save only. Riders listed in SPELL_UNMAPPED_RIDERS.
-    "Acid Splash": ("save_damage", "1d6", "dexterity", "none"),
-    "Chill Touch": ("spell_attack", "1d8", None, None),
-    "Poison Spray": ("save_damage", "1d12", "constitution", "none"),
-    "Ray of Frost": ("spell_attack", "1d8", None, None),
-    "Shocking Grasp": ("spell_attack", "1d8", None, None),
-}
+from .srd_spell_effects import MODELED_SPELL_EFFECTS
 
-# SRD clauses with no resolver field. Presence here means the spell is not fully modeled.
+
 def resolve_modeled_spell_effect(
     name: str,
     caster_level: int = 1,
     slot_level: int | None = None,
 ) -> tuple[str, str, str | None, str | None] | None:
-    """Pin-derived combat spec first, then legacy ``MODELED_SPELL_EFFECTS`` row."""
+    """Resolve spell effect tuples from the SRD pin (plus manual pin gaps)."""
     from .srd_spell_effects import srd_spell_effect_tuple
 
-    srd = srd_spell_effect_tuple(
+    return srd_spell_effect_tuple(
         name, caster_level=caster_level, slot_level=slot_level
     )
-    if srd is not None:
-        return srd
-    return MODELED_SPELL_EFFECTS.get(name)
 
 
 SPELL_UNMAPPED_RIDERS: dict[str, tuple[str, ...]] = {

@@ -1,0 +1,118 @@
+"""Generic SRD pin resolvers — monster, equipment, class, race scaffolds."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from app.engine.encounters import MONSTERS
+from app.engine.equipment import ARMORS, WEAPONS
+from app.engine.srd_class_facts import compute_class_pin_coverage, resolve_class_facts_from_pin
+from app.engine.srd_equipment_facts import (
+    compute_equipment_pin_coverage,
+    resolve_armor_from_pin,
+    resolve_weapon_from_pin,
+    weapon_is_finesse_from_pin,
+)
+from app.engine.srd_monster_traits import (
+    compute_monster_pin_coverage,
+    resolve_monster_combat_facts_from_pin,
+    resolve_monster_ranged_shot_from_pin,
+)
+from app.engine.srd_race_facts import compute_race_pin_coverage, resolve_race_facts_from_pin
+from app.engine.srd_spell_effects import compute_srd_effect_coverage
+
+REPO = Path(__file__).resolve().parents[1]
+BANDIT_ATTACKS = REPO / "data" / "srd" / "srd51_bandit_attacks.json"
+
+
+def test_bandit_pin_ranged_matches_checked_in_extract():
+    pin = resolve_monster_ranged_shot_from_pin("bandit", action_name_substring="crossbow")
+    assert pin is not None
+    artifact = json.loads(BANDIT_ATTACKS.read_text(encoding="utf-8"))["light_crossbow"]
+    for key in ("damage_dice", "damage_bonus", "attack_bonus", "normal_range_ft", "long_range_ft"):
+        assert pin[key] == artifact[key]
+
+
+def test_goblin_pin_melee_aligns_with_engine_template_defaults():
+    facts = resolve_monster_combat_facts_from_pin("goblin")
+    assert facts is not None
+    assert facts.armor_class == 15
+    assert facts.primary_melee is not None
+    tmpl = MONSTERS["goblin"]
+    assert facts.primary_melee.attack_bonus == tmpl.attack_bonus
+    assert facts.primary_melee.damage_dice == tmpl.damage_dice
+    assert facts.primary_melee.damage_bonus == tmpl.damage_bonus
+
+
+def test_shadow_pin_lists_radiant_vulnerability_and_drain_action():
+    facts = resolve_monster_combat_facts_from_pin("shadow")
+    assert facts is not None
+    assert "radiant" in facts.damage_vulnerabilities
+    assert facts.primary_melee is not None
+    assert "drain" in facts.primary_melee.name.casefold()
+
+
+def test_monster_pin_coverage_counts():
+    report = compute_monster_pin_coverage()
+    assert report.engine_template_count == 17
+    assert report.pin_row_match_count == 15
+    assert report.house_without_pin == 2
+    assert report.pin_with_primary_ranged >= 2
+
+
+def test_longsword_weapon_facts_from_pin():
+    facts = resolve_weapon_from_pin("longsword")
+    assert facts is not None
+    assert facts.damage_dice == "1d8"
+    assert facts.damage_type == "slashing"
+    assert WEAPONS["longsword"].damage == facts.damage_dice
+
+
+def test_light_crossbow_pin_index_alias():
+    facts = resolve_weapon_from_pin("light_crossbow")
+    assert facts is not None
+    assert facts.pin_index == "crossbow-light"
+    assert facts.normal_range_ft == 80
+    assert facts.long_range_ft == 320
+
+
+def test_leather_armor_facts_from_pin():
+    facts = resolve_armor_from_pin("leather_armor")
+    assert facts is not None
+    assert facts.base_ac == ARMORS["leather_armor"].base_ac
+    assert facts.dex_bonus is True
+
+
+def test_scimitar_finesse_from_pin_properties():
+    assert weapon_is_finesse_from_pin("scimitar") is True
+
+
+def test_equipment_pin_coverage():
+    report = compute_equipment_pin_coverage()
+    assert report.pin_equipment_rows >= 200
+    assert report.weapons_with_pin_facts >= 12
+    assert report.armors_with_pin_facts >= 4
+
+
+def test_mvp_class_and_race_pin_facts():
+    fighter = resolve_class_facts_from_pin("fighter")
+    assert fighter is not None and fighter.hit_die == 10
+    class_cov = compute_class_pin_coverage()
+    assert class_cov.pin_class_count == 12
+    assert class_cov.mvp_with_pin_facts == 4
+
+    dwarf = resolve_race_facts_from_pin("dwarf")
+    assert dwarf is not None
+    assert any(t.name for t in dwarf.traits)
+    race_cov = compute_race_pin_coverage()
+    assert race_cov.pin_race_count == 9
+    assert race_cov.mvp_with_pin_facts == 4
+
+
+def test_spell_generic_resolver_still_covers_pin_subset():
+    report = compute_srd_effect_coverage()
+    assert report.spell_count == 319
+    assert report.generic_combat_only >= 55
+    assert report.engine_modeled_in_registry == 34
+    assert report.manual_override_only == 0

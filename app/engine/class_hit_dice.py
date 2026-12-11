@@ -19,8 +19,17 @@ def _artifact() -> dict:
 
 @lru_cache(maxsize=1)
 def class_hit_dice() -> dict[str, int]:
+    from .srd_class_facts import resolve_class_facts_from_pin
+
     rows = _artifact()["classes"]
-    return {key: int(row["sides"]) for key, row in rows.items()}
+    out: dict[str, int] = {}
+    for key, row in rows.items():
+        pin = resolve_class_facts_from_pin(key)
+        if pin is not None and pin.hit_die:
+            out[key] = pin.hit_die
+        else:
+            out[key] = int(row["sides"])
+    return out
 
 
 def class_hit_die(character_class: str) -> int:

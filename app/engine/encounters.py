@@ -288,6 +288,22 @@ def monster_key_from_phrase(phrase: str) -> str | None:
     return None
 
 
+def _template_damage_traits(key: str, template: MonsterTemplate) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    """Pin supplies resist/vuln/immune when the engine template omits them."""
+    if template.damage_vulnerabilities or template.damage_resistances or template.damage_immunities:
+        return (
+            template.damage_vulnerabilities,
+            template.damage_resistances,
+            template.damage_immunities,
+        )
+    from .srd_monster_traits import resolve_monster_combat_facts_from_pin
+
+    facts = resolve_monster_combat_facts_from_pin(key)
+    if facts is None:
+        return (), (), ()
+    return facts.damage_vulnerabilities, facts.damage_resistances, facts.damage_immunities
+
+
 def monster_template_key(monster: MonsterState) -> str:
     stored = (monster.template_key or "").strip()
     if stored in MONSTERS:
@@ -312,16 +328,18 @@ def apply_damage_type_modifiers(
     """
     if damage <= 0 or not (damage_type or "").strip():
         return damage, [], {}
-    template = MONSTERS.get(monster_template_key(monster))
+    key = monster_template_key(monster)
+    template = MONSTERS.get(key)
     if template is None:
         return damage, [], {}
+    vulnerabilities, resistances, immunities = _template_damage_traits(key, template)
     dtype = damage_type.casefold()
     extras: dict = {"damage_type": dtype, "damage_before_traits": damage}
-    if dtype in template.damage_immunities:
+    if dtype in immunities:
         extras["immunity"] = dtype
         return 0, [f"{monster.name} is immune to {dtype} damage."], extras
-    vulnerable = dtype in template.damage_vulnerabilities
-    resistant = dtype in template.damage_resistances
+    vulnerable = dtype in vulnerabilities
+    resistant = dtype in resistances
     if vulnerable and resistant:
         return damage, [], extras
     if resistant:

@@ -2006,9 +2006,6 @@ class GameEngine:
             from .srd_spell_effects import parse_auto_damage_dice
 
             darts, per_dart, flat_bonus = parse_auto_damage_dice(dice)
-            if flat_bonus == 0 and darts == 1 and selected == "Magic Missile":
-                # Legacy MODELED_SPELL_EFFECTS row (``1d4``): three 1d4+1 darts, no aggregate +N in dice.
-                darts, flat_bonus = 3, 3
             if upcast and level > 0:
                 # Pin tables add one dart die + 1 damage per slot above minimum (Magic Missile).
                 darts = darts + upcast

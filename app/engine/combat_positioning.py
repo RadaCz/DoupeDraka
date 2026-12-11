@@ -43,49 +43,50 @@ class MonsterCombatProfile:
     ranged_damage_bonus: int = 0
 
 
-def _bandit_profile() -> MonsterCombatProfile:
-    from .srd_bandit_attacks import bandit_light_crossbow
-
-    shot = bandit_light_crossbow()
-    return MonsterCombatProfile(
-        "bandit",
-        30,
-        True,
-        int(shot["normal_range_ft"]),
-        int(shot["long_range_ft"]),
-        str(shot["damage_dice"]),
-        int(shot["damage_bonus"]),
-    )
-
-
-MONSTER_COMBAT_PROFILES: dict[str, MonsterCombatProfile] = {
-    "kobold": MonsterCombatProfile("kobold", 30, False, 80, 320),
-    # SRD shortbow 80/320. Prefers melee; shoots when it cannot reach.
-    "goblin": MonsterCombatProfile("goblin", 30, True, 80, 320),
-    "wolf": MonsterCombatProfile("wolf", 40, True),
-    "skeleton": MonsterCombatProfile("skeleton", 30, True),
-    # Light crossbow from the SRD extract. Prefers the scimitar in reach.
-    "bandit": _bandit_profile(),
-    "hobgoblin": MonsterCombatProfile("hobgoblin", 30, True),
-    "ghoul": MonsterCombatProfile("ghoul", 30, True),
-    "orc": MonsterCombatProfile("orc", 30, True),
-    "bandit_captain": MonsterCombatProfile("bandit_captain", 30, True),
-    "bandit_captain_alerted": MonsterCombatProfile("bandit_captain_alerted", 30, True),
-    "ogre": MonsterCombatProfile("ogre", 40, True),
-    "bell_warden": MonsterCombatProfile("bell_warden", 30, True),
-    "giant_spider": MonsterCombatProfile("giant_spider", 30, True),
-    "shadow": MonsterCombatProfile("shadow", 40, True),
-    "cultist": MonsterCombatProfile("cultist", 30, True),
-    "animated_armor": MonsterCombatProfile("animated_armor", 25, True),
-    "dire_wolf": MonsterCombatProfile("dire_wolf", 50, True),
+# House creatures without pin rows or tuned speeds (not SRD tuples).
+_HOUSE_COMBAT_PROFILE_FALLBACK: dict[str, tuple[int, bool]] = {
+    "animated_armor": (25, True),
+    "bandit_captain_alerted": (30, True),
+    "bell_warden": (30, True),
 }
 
 
-def monster_profile(key: str) -> MonsterCombatProfile:
-    return MONSTER_COMBAT_PROFILES.get(
+def _profile_from_pin(key: str) -> MonsterCombatProfile | None:
+    from .srd_monster_traits import resolve_monster_combat_facts_from_pin
+
+    facts = resolve_monster_combat_facts_from_pin(key)
+    if facts is None:
+        return None
+    speed = facts.speed_ft if facts.speed_ft is not None else 30
+    preferred_melee = key not in {"kobold"}
+    ranged = facts.primary_ranged
+    if ranged is None or ranged.long_range_ft <= 0:
+        return MonsterCombatProfile(key, speed, preferred_melee)
+    melee = facts.primary_melee
+    ranged_dice = ""
+    ranged_bonus = 0
+    if melee is None or ranged.damage_dice != melee.damage_dice or ranged.damage_bonus != melee.damage_bonus:
+        ranged_dice = ranged.damage_dice
+        ranged_bonus = ranged.damage_bonus
+    return MonsterCombatProfile(
         key,
-        MonsterCombatProfile(key, 30, True),
+        speed,
+        preferred_melee,
+        ranged.normal_range_ft,
+        ranged.long_range_ft,
+        ranged_dice,
+        ranged_bonus,
     )
+
+
+def monster_profile(key: str) -> MonsterCombatProfile:
+    pin_profile = _profile_from_pin(key)
+    if pin_profile is not None:
+        return pin_profile
+    if key in _HOUSE_COMBAT_PROFILE_FALLBACK:
+        speed, preferred_melee = _HOUSE_COMBAT_PROFILE_FALLBACK[key]
+        return MonsterCombatProfile(key, speed, preferred_melee)
+    return MonsterCombatProfile(key, 30, True)
 
 
 def init_combat_distance(character: CharacterState, monster_key: str) -> list[str]:

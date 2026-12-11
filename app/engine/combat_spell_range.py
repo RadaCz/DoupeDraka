@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass
 
 from .reference import SPELLS
-from .spells import MODELED_SPELL_EFFECTS, resolve_modeled_spell_effect
+from .spells import resolve_modeled_spell_effect
 
 SPELLS_SKIP_ENEMY_RANGE = frozenset(
     {
