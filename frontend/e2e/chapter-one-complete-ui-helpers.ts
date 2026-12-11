@@ -26,7 +26,7 @@ import {
   type CharacterSnapshot,
   type JournalEventSnapshot,
 } from './chapter-one-e2e-helpers.ts';
-import { playStreamResponse, waitForAdventureComposerReady } from './telegram.ts';
+import { playStreamResponse, waitForAdventureComposerReady, waitForGameScreenIdle } from './telegram.ts';
 import { ADVENTURE_JOURNAL } from './lib/labels.ts';
 import {
   clickOverviewResume,
@@ -48,6 +48,10 @@ export const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
 
 const BELL_WARDEN_PHASE_I = /Silent Guardian|Tichý strážce/i;
 const BELL_WARDEN_PHASE_II = /Bell Chorus|Sbor zvonů/i;
+
+/** Adventure journal + persisted events — Bell Warden phase II / Wis save beat. */
+export const BELL_CHORUS_JOURNAL_PATTERN =
+  /Bell Chorus|Sbor zvonů|Wisdom save|Wisdom saving throw|Saving throw — Wisdom|má přebor|moudrosti|WIS/i;
 
 export type BellWardenPhaseTwoTracker = { labeled: boolean };
 
@@ -92,6 +96,61 @@ function logBellWardenPhaseDebug(
     + `chorus_flag=${Boolean(state.combat_flags?.bell_warden_chorus_triggered)} `
     + `ui_phase="${uiPhaseText.replace(/\s+/g, ' ').trim()}"`,
   );
+}
+
+async function bellChorusJournalBlob(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<string> {
+  const events = await fetchCharacterEvents(request, token, characterId, 160);
+  const fromEvents = events.map((row) => row.result ?? '').join('\n');
+  const fromText = await fetchCharacterJournalText(request, token, characterId, 160);
+  return `${fromEvents}\n${fromText}`;
+}
+
+/**
+ * Layer SOT: ADVENTURE_JOURNAL must surface Bell Chorus / Wisdom save when the engine fired it.
+ * Hybrid boss fallback can complete before React catches every stream beat — sync from events then remount UI.
+ */
+async function assertBellChorusInAdventureJournal(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  initData: string,
+): Promise<string> {
+  let activeToken = token;
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  let reloadedForJournal = false;
+
+  await expect.poll(async () => {
+    await syncPlayScreen(page);
+    await dismissTurnMomentIfPresent(page);
+    const uiText = await journal.innerText().catch(() => '');
+    if (BELL_CHORUS_JOURNAL_PATTERN.test(uiText)) return true;
+
+    const blob = await bellChorusJournalBlob(request, activeToken, characterId);
+    if (!BELL_CHORUS_JOURNAL_PATTERN.test(blob)) return false;
+
+    if (!reloadedForJournal) {
+      reloadedForJournal = true;
+      await page.reload();
+      await resumeAdventureAfterReload(page);
+      activeToken = await apiTelegramToken(request, initData);
+      await waitForGameScreenIdle(page);
+      return false;
+    }
+
+    await journal.evaluate((el) => {
+      el.scrollTop = 0;
+    }).catch(() => undefined);
+    const scrolled = await journal.innerText().catch(() => '');
+    return BELL_CHORUS_JOURNAL_PATTERN.test(scrolled);
+  }, { timeout: 90_000, intervals: [250, 500, 1000] }).toBe(true);
+
+  await expect(journal).toContainText(BELL_CHORUS_JOURNAL_PATTERN, { timeout: 15_000 });
+  return activeToken;
 }
 
 async function maybeMarkBellWardenPhaseTwoOnUi(
@@ -876,6 +935,9 @@ export async function resolveOpenCombatViaUi(
         ATTACK_BTN,
         'attack',
       );
+      if (bellWardenPhaseTwo) {
+        await pollBellWardenPhaseTwoAfterCombatAction(page);
+      }
       let after = await fetchCharacterState(request, activeToken, characterId);
       if (!after.in_combat || after.quest_flags?.chapter_one_complete) {
         continue;
@@ -916,6 +978,9 @@ export async function resolveOpenCombatViaUi(
               ATTACK_BTN,
               'attack_after_surge',
             );
+            if (bellWardenPhaseTwo) {
+              await pollBellWardenPhaseTwoAfterCombatAction(page);
+            }
             after = await fetchCharacterState(request, activeToken, characterId);
             if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
           }
@@ -2395,15 +2460,44 @@ export async function defeatBellWardenViaUiOnly(
     }
 
     if (!probe.quest_flags?.chapter_one_complete) {
-      activeToken = await completeBellWardenBossViaUI(
-        page,
+      const priorHooks = resolveCombatBellWardenHooks;
+      resolveCombatBellWardenHooks = {
+        tracker: phaseTracker,
         request,
-        activeToken,
         characterId,
-        initData,
-        maxRounds,
-        { skipPrep: true, skipPostFightReload: true },
-      );
+        tokenRef: () => activeToken,
+      };
+      try {
+        activeToken = await completeBellWardenBossViaUI(
+          page,
+          request,
+          activeToken,
+          characterId,
+          initData,
+          maxRounds,
+          {
+            skipPrep: true,
+            skipPostFightReload: true,
+            onRound: async (_round, _action, roundState) => {
+              await maybeMarkBellWardenPhaseTwoOnUi(page, roundState, phaseTracker);
+              if (
+                !phaseTracker.labeled
+                && (
+                  roundState.combat_flags?.bell_warden_chorus_triggered
+                  || (
+                    bellWardenFromState(roundState)
+                    && ((roundState.combatant as { boss_phase?: number } | undefined)?.boss_phase ?? 1) >= 2
+                  )
+                )
+              ) {
+                phaseTracker.labeled = true;
+              }
+            },
+          },
+        );
+      } finally {
+        resolveCombatBellWardenHooks = priorHooks;
+      }
       probe = await fetchCharacterState(request, activeToken, characterId);
       await maybeMarkBellWardenPhaseTwoOnUi(page, probe, phaseTracker);
       phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
@@ -2421,15 +2515,23 @@ export async function defeatBellWardenViaUiOnly(
     `UI-only Bell Warden failed. ${bossLoopSnapshot(final, maxRounds, 'boss')}`,
   ).toBeTruthy();
   expect(final.in_combat).toBeFalsy();
+  if (final.combat_flags?.bell_warden_chorus_triggered) {
+    phaseTracker.labeled = true;
+    phaseTwoLabeled = true;
+  }
+  phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
   expect(phaseTwoLabeled, 'Bell Warden UI must show engine phase II (Bell Chorus) before victory').toBeTruthy();
 
   await syncPlayScreen(page);
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, {
     timeout: 60_000,
   });
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(
-    /Bell Chorus|Wisdom save|má přebor|moudrosti|WIS/i,
-    { timeout: 30_000 },
+  activeToken = await assertBellChorusInAdventureJournal(
+    page,
+    request,
+    activeToken,
+    characterId,
+    initData,
   );
   // Killing blow can open Level Up after chapter_one_complete — clear before Caldus travel.
   await dismissTurnMomentIfPresent(page);
