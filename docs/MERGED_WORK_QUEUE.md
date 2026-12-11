@@ -11,7 +11,7 @@
 | Order | ID | Status | Blocks |
 |------:|-----|--------|--------|
 | 1 | **SRD-A** step-zero land | **LANDED** `@ eede4db` | journal SSOT, SRD-B, Assembly 1 |
-| 2 | **ARCH-1.1** journal authority contract + client rehydrate | **ACTIVE** | Assembly 1 (Bell/journal E2E), ARCH-1.2–1.3 |
+| 2 | **ARCH-1.1** journal authority contract + client rehydrate | **LANDED** `@ 0495041` | Assembly 1 (Bell/journal E2E), ARCH-1.2–1.3 |
 | 3 | **ARCH-1.2** engine event → journal payload parity | QUEUED | ARCH-1.3 |
 | 4 | **ARCH-1.3** Play UI read path uses contract only | QUEUED | CPE depth |
 | 5 | **SRD-B** ENGINE_EXTENSION_MAP sync + inventář | QUEUED | SRD-C |
@@ -56,7 +56,7 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 
 | Step | Title | Status | Deliverable |
 |------|--------|--------|-------------|
-| **1.1** | Journal authority contract | **ACTIVE** | [`journal-authority-contract.md`](journal-authority-contract.md) + client `chronicle` / `journalFormat` merge rules + Vitest |
+| **1.1** | Journal authority contract | **LANDED** `0495041` | [`journal-authority-contract.md`](journal-authority-contract.md) + client `chronicle` / `journalFormat` merge rules + Vitest **10/10** |
 | **1.2** | Engine → API journal parity | QUEUED | Ensure resolution beats persist with same schema the contract documents |
 | **1.3** | Play UI consumer audit | QUEUED | Journal panels use contract helpers only; no duplicate merge logic |
 
@@ -123,4 +123,4 @@ Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEU
 
 | Date | Change |
 |------|--------|
-| 2025-12-11 | Created merged queue; SRD-A **LANDED** `eede4db`; Assembly 1 deprioritized then re-queued; ARCH-1.1 **ACTIVE**. |
+| 2025-12-11 | Created merged queue; SRD-A **LANDED** `eede4db`; ARCH-1.1 **LANDED** `0495041`; Assembly 1 re-queued next. |
