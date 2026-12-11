@@ -188,7 +188,10 @@ def test_get_events_returns_authoritative_resolution_beats_after_attack(auth, mo
     async def passthrough_attack(*_args, **_kwargs):
         return InterpretResult(kind="passthrough", action_text="attack")
 
-    with patch("app.api.interpret_player_text", new=AsyncMock(side_effect=passthrough_attack)):
+    with patch(
+        "app.director.interpret.interpret_player_text",
+        new=AsyncMock(side_effect=passthrough_attack),
+    ):
         turn = client.post(
             f"/characters/{character_id}/actions",
             json={"action": "attack"},

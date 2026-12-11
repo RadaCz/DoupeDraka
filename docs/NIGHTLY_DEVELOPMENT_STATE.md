@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `0495041` — **SRD-A** `eede4db` + **ARCH-1.1** journal SSOT. **CI:** pending on tip. **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). **Last owner green:** `c316d3a` / **#797** (stale vs tip). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `46a477b` — **ARCH-1.2** journal resolution parity; **SRD-A** tip `b464827`. **CI:** not verified yet (local slice). **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **Assembly 1 ACTIVE**. **Last owner green:** `c316d3a` / **#797** (stale vs tip). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **SRD-A** **LANDED** `eede4db`. **Lead:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **ARCH-1.1** journal SSOT, then **SRD-B**, then **Assembly 1** (harness-ci). **#4** billing **QUEUED**. |
+| **Next product work** | **Lead:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **Assembly 1** A1.a→A1.c (harness-ci, event-authoritative journal). **SRD-B** doc sync **LANDED**. **#4** billing **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -102,12 +102,12 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 
 | Doména | Katalog / reference | Implementováno v engine (Chapter One relevantní) | Testovací kotvy |
 |--------|---------------------|-----------------------------------------------------|-----------------|
-| **Povolání** | Pin: 12 tříd (`5e-SRD-Classes.json`); `reference.py` `CLASS_SPECS` pro všechny třídy | **4/12 MVP hratelné:** Fighter, Rogue, Cleric, Wizard (`MVP_CLASSES`); features: Second Wind, Action Surge, Sneak Attack, Hide/Cunning, Channel, cantrips, … (`class_features.py`, `feature_resources.py`) | `test_srd_class_hit_dice.py`, `test_srd51_chapter_one.py` |
+| **Povolání** | Pin: 12 tříd (`5e-SRD-Classes.json`); `srd_class_facts.py` save prof + hit die vs pin | **4/12 MVP hratelné:** Fighter, Rogue, Cleric, Wizard (`MVP_CLASSES`); features: Second Wind, Action Surge, Sneak Attack, Hide/Cunning, Channel, cantrips, … (`class_features.py`, `feature_resources.py`) | `test_srd_generic_resolvers.py`, `test_srd_class_hit_dice.py`, `test_srd51_chapter_one.py` |
 | **Kouzla** | Pin: **319** jmen; `srd51_spells.json` ≥300; tenký `app/engine/srd_spells.json` pro `/reference` | **35** efektů v `MODELED_SPELL_EFFECTS` (`spells.py`); fakta z pinu přes `srd_spell_facts`; **9** částečně modelovaných s `SPELL_UNMAPPED_RIDERS` | `test_srd_spell_consumer.py`, `test_srd_utility_cantrips.py`, `test_srd51_chapter_one.py` |
 | **Schopnosti / rasy** | Pin rasy 9; subclass v Ruleset jen flavor | MVP rasy Human/Elf/Dwarf/Halfling — mix modeled + **deferred** traitů (`race_features.py`); ostatní rasy/povolání `mvp_playable: false` | `test_srd51_chapter_one.py` |
 | **Monstra / encounter** | Pin: **334**; boss Bell Warden mimo SRD | **17** `MONSTERS` šablon (`encounters.py`); house XP/HP u bandit/shadow/Warden; `SRD_UNMAPPED_MONSTER_TRAITS` dokumentuje mezery | `test_srd_bandit_crossbow.py`, `test_srd_shadow_strength_drain.py`, `test_srd51_chapter_one.py` |
 | **Dovednosti / DC** | `srd51_skills.json`; SRD ability scores | Chapter One skill challenges: stealth **DC 13**, social **14** (+alerted), house úpravy (`skill_challenges.py`); Open Intent mapuje na stejné resolvery | bandit / Phase 3A e2e + pytest skill path |
-| **Stavy (conditions)** | Pin: **15** + engine riders (`ENGINE_CONDITION_IDS`); `srd51_conditions_damage.json` CI lock | `conditions.py` + `SRD_CONDITION_RULES` — část SRD klauzulí záměrně **unmapped** dokud scéna nepotřebuje | `test_srd_condition_attack_rules.py`, `test_srd_extract_gate.py` |
+| **Stavy (conditions)** | Pin: **15** + `srd_condition_facts.py` gate vs `SRD_CONDITION_RULES`; `srd51_conditions_damage.json` CI lock | `conditions.py` + `SRD_CONDITION_RULES` — část SRD klauzulí záměrně **unmapped** dokud scéna nepotřebuje | `test_srd_generic_resolvers.py`, `test_srd_condition_attack_rules.py`, `test_srd_extract_gate.py` |
 | **Vybavení** | Pin: **237** gear + **362** magic items | **15** zbraní, **5** armor definic + štít (`equipment.py`); ekonomické shardy oddělené od Echo | `test_srd51_chapter_one.py` (longsword damage), equipment pytest lineage |
 
 **Počty (pin SHA `7a36b5c…`, lokální `python` na tipu):** modeled kouzla **35 / 319**; `Hunger of Hadar` v MODELED bez pin řádku (warlock — reference-only třída). Magic Weapon v kapitole = **craft imbue**, ne spell slot (GDD CONTRADICTIONS).

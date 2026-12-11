@@ -7,7 +7,7 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip | `10d4776` — P1 spine monster + modeled-spell pytest kotvy; prior `fa260bd`, P0 registry `86cef19` |
+| Tip | `46a477b` — ARCH-1.2 journal resolution parity; SRD skeleton `b464827` (class saves, race speed, monster mods, weapon dice); prior `eede4db` spell/combat pin |
 | Prior Fighter product | `61dea4d` |
 | Last verified green | `e110951` / CI **#750** (see STATE § Snapshot) |
 
@@ -32,6 +32,21 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | Level HP / ASI gates | `level_progression.py` + `class_features.apply_level_up_*` | Level-up |
 | ScenePackage | `director/scene_package.py` | Open Intent validation |
 | **Short-rest exhaustible restore** | `feature_resources.py` | Fighter SW/Surge, Cleric Channel (via `on_*_rest_class_features`) |
+| **SRD pin facts (metadata + Ch1 supplements)** | `srd_catalog.py`, `srd_class_facts.py`, `srd_race_facts.py`, `srd_condition_facts.py`, `srd_equipment_facts.py`, `srd_monster_traits.py`, `srd_spell_effects.py`, `srd_bandit_attacks.py`, `srd_shadow_drain.py` | Class save proficiencies + hit die pin; race speed; condition id gate vs `SRD_CONDITION_RULES`; weapon/armor dice + finesse; monster ranged/melee pin vs `MONSTERS`; spell effect coverage — **not** a second resolver |
+| **Journal resolution beats** | `turn_resolution.py` `finalize_turn_resolution`, `service._finalize_turn_result`, `api.commit_action_turn` | Structured `resolution.beats` on `EventRecord.resolution_json`; API skips re-finalize after `resolve_action` (ARCH-1.2) |
+
+## SRD step-zero skeleton (LANDED `b464827` + `eede4db` lineage)
+
+| Module | Consumed by | Test kotva |
+|--------|-------------|------------|
+| `srd_class_facts.py` | `character_creation.py` save proficiencies; pin coverage report | `test_srd_generic_resolvers.py` |
+| `srd_race_facts.py` | Race speed on create / travel hooks | same |
+| `srd_condition_facts.py` | Pin ↔ `conditions.SRD_CONDITION_RULES` key gate | same + `test_srd_extract_gate.py` |
+| `srd_equipment_facts.py` | `equipment.py` finesse + damage dice from pin | same + `test_srd51_chapter_one.py` |
+| `srd_monster_traits.py` | `encounters.build_monster` ranged profile supplements | same + `test_srd_bandit_crossbow.py` |
+| `srd_spell_effects.py` | Modeled spell effect coverage vs pin | `test_srd_spell_effects.py` |
+
+No bulk import of 319 spells / 334 monsters — vertical slices only per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) SRD-C.
 
 ## What is class-/race-conditional
 

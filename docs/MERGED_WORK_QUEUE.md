@@ -13,9 +13,9 @@
 | 1 | **SRD-A** step-zero skeleton (full pin) | **LANDED** `@ b464827` (spells lineage `eede4db`) | Assembly 1 prerequisites met |
 | 2 | **ARCH-1.1** journal authority contract + client rehydrate | **LANDED** `@ 0495041` | Assembly 1 (contract doc only until 1.2) |
 | 3 | **ARCH-1.3** Play UI read path uses contract only | **LANDED** `@ 2258e84` | — |
-| 4 | **ARCH-1.2** engine → API journal payload parity | **ACTIVE** | Assembly 1 |
-| 5 | **SRD-B** ENGINE_EXTENSION_MAP + STATE inventář | **ACTIVE** (doc-only; **parallel** with ARCH-1.2) | SRD-C |
-| 6 | **Assembly 1** journey CI (harness-ci) | **BLOCKED** | release C, acceptance B |
+| 4 | **ARCH-1.2** engine → API journal payload parity | **LANDED** `@ 46a477b` | Assembly 1 unblocked |
+| 5 | **SRD-B** ENGINE_EXTENSION_MAP + STATE inventář | **LANDED** (doc-only) | SRD-C |
+| 6 | **Assembly 1** journey CI (harness-ci) | **ACTIVE** (after 1.2 local) | release C, acceptance B |
 | 7 | **Billing #4** | QUEUED | release C |
 | 8 | **CPE 23–26** | QUEUED | release C |
 | 9 | **Release C 27–30** | QUEUED | acceptance B |
@@ -41,7 +41,7 @@
 
 ### SRD-B — ENGINE_EXTENSION_MAP + STATE inventář
 
-- **Status:** **ACTIVE** (doc-only; **parallel** with **ARCH-1.2**).
+- **Status:** **LANDED** (doc-only; sync with `b464827` / `eede4db` `srd_*` modules).
 - **Scope:** Align [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) rows with landed `srd_*` modules; refresh STATE § SRD inventář counts; **no** hromadný spell/monster import.
 - **Commit class:** `docs-rules` only.
 
@@ -59,7 +59,7 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 | Step | Title | Status | Deliverable |
 |------|--------|--------|-------------|
 | **1.1** | Journal authority contract | **LANDED** `0495041` | [`journal-authority-contract.md`](journal-authority-contract.md) + client `chronicle` / `journalFormat` merge rules + Vitest **10/10** |
-| **1.2** | Engine → API journal parity | **ACTIVE** | Resolution beats persist in events per contract schema (engine/API path; pair with Vitest/E2E expectations, no helper-first patches) |
+| **1.2** | Engine → API journal parity | **LANDED** `46a477b` | `events.resolution_json` + GET `/events` reload (`bell_warden_bell_chorus`); API skips re-finalize after `resolve_action`; idempotent finalize |
 | **1.3** | Play UI consumer audit | **LANDED** `2258e84` | `chronicle` story/mechanical helpers, `patchPendingJournalEvent`, combat moment authority; Vitest **29** journal suite |
 
 ### Architecture phases 0–5 (umbrella backlog)
@@ -67,7 +67,7 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 | Phase | Focus | Status |
 |-------|--------|--------|
 | 0 | Engine vs content separation (standing) | ONGOING |
-| 1 | Journal / event SSOT (1.1–1.3) | **ACTIVE** (1.2 landing closes phase) |
+| 1 | Journal / event SSOT (1.1–1.3) | **LANDED** (`46a477b` closes 1.2) |
 | 2 | ScenePackage + Open Intent wiring audit | QUEUED |
 | 3 | Persistence reload contracts | QUEUED |
 | 4 | Narrator/billing boundaries | QUEUED |
@@ -75,7 +75,7 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 
 ---
 
-## Assembly 1 — journey CI (harness-ci) **LAST / BLOCKED**
+## Assembly 1 — journey CI (harness-ci) **ACTIVE** (A1.a first)
 
 **Unblock when:** **SRD-A** **LANDED** + **ARCH-1.1** contract + **ARCH-1.3** client + **ARCH-1.2** engine/API parity. **Do not** weaken E2E asserts. Split commits: `harness-ci` vs `product-ui`.
 
@@ -130,3 +130,5 @@ Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEU
 | 2025-12-11 | Created merged queue; SRD-A **LANDED** `eede4db`; ARCH-1.1 **LANDED** `0495041`; Assembly 1 re-queued next. |
 | 2025-12-11 | ARCH-1.3 **LANDED** `2258e84` — Play UI journal authority read path; Assembly 1 blocked on **ARCH-1.2**. |
 | 2025-12-11 | **Call pivot:** SRD-A tip **LANDED** `b464827`; **ARCH-1.2 ACTIVE**; **SRD-B** doc-only **parallel**; **Assembly 1 LAST/BLOCKED** until full SRD skeleton + journal authority complete; explicit event-truth vs helper-flake stance; A1.a→A1.b→A1.c after ARCH-1.2. |
+| 2025-12-11 | **ARCH-1.2 LANDED** (local) — engine/API journal parity: skip API re-finalize after `resolve_action`, idempotent `finalize_turn_resolution`, GET `/events` Bell Chorus beat proof in `test_journal_resolution_parity.py`; Vitest journal **19/19**; Assembly 1 unblocked on harness-ci slice (no E2E in this commit). |
+| 2025-12-11 | **ARCH-1.2** local: API `engine_resolved_turn` skip + idempotent finalize; pytest journal parity **2/2**; Vitest journal **13/13**. |
