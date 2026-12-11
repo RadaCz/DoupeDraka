@@ -17,6 +17,7 @@ import {
 } from '../game/gameActions';
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
+import { canonicalPlayLocation } from '../combat/combatDisplay';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
@@ -188,8 +189,13 @@ export function PlaySceneChrome({
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
+  const playLocation = combat ? canonicalPlayLocation(character) : null;
   const combatPlaceLine = combat
-    ? (enemy?.name ? displayCreature(enemy.name, locale) : t('Combat in progress'))
+    ? (playLocation
+      ? displayLocation(playLocation, locale)
+      : enemy?.name
+        ? displayCreature(enemy.name, locale)
+        : t('Combat in progress'))
     : null;
   const playerTurn = !combat || (character as Character & { combat_turn?: string }).combat_turn !== 'enemy';
   const liteNarratorOnly = Boolean(

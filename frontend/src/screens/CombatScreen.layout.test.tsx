@@ -16,7 +16,7 @@ const character: Character = {
   race: 'human',
   character_class: 'fighter',
   abilities: {},
-  level: 1,
+  level: 3,
   hp: 10,
   max_hp: 12,
   armor_class: 14,
@@ -25,7 +25,7 @@ const character: Character = {
   xp: 0,
   gold: 0,
   inventory: [],
-  location: 'Cellar',
+  location: "The Bell Warden's Pit",
   in_combat: true,
   combat_turn: 'player',
   combatant: { name: 'Kobold', hp: 5, max_hp: 5, armor_class: 12 },
@@ -69,5 +69,62 @@ describe('CombatScreen layout P0', () => {
     );
     const storyIndex = Array.from(container.querySelectorAll('.combat-screen > *')).indexOf(story!);
     expect(deckIndex).toBeLessThan(storyIndex);
+  });
+
+  it('keeps Pit world stage visible during Bell Warden combat', () => {
+    const pitCharacter: Character = {
+      ...character,
+      combatant: {
+        name: 'Bell Warden',
+        template_key: 'bell_warden',
+        hp: 20,
+        max_hp: 38,
+        armor_class: 16,
+        boss_phase: 1,
+      },
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: "The Bell Warden's Pit.default",
+        location_id: "The Bell Warden's Pit",
+        description_facts: ['Shackled bells rattle on rusted chains across the pit.'],
+        campaign_recall: [],
+        npcs_present: [],
+        objects: [],
+        interactions: [],
+        clues: [],
+        quest_context: {
+          main_quest_step_id: 'bell_quest_accepted',
+          active_side_quests: [],
+          completed_flags: [],
+        },
+        risks: [
+          {
+            risk_id: 'pit_bell_warden_fight',
+            summary: 'The Bell Warden tolls when you step too close.',
+          },
+        ],
+        ui_suggestions: [],
+      },
+    };
+    render(
+      <CombatScreen
+        character={pitCharacter}
+        events={events}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={vi.fn()}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('play-world-stage')).toBeInTheDocument();
+    expect(screen.getByTestId('play-world-location')).toHaveTextContent(/Bell Warden|Pit/i);
+    expect(screen.getByTestId('adventure-scene-context')).toHaveAttribute('data-combat-readonly', 'true');
   });
 });

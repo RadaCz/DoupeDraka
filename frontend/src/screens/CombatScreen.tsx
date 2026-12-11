@@ -1,22 +1,73 @@
+import { useMemo } from 'react';
 import {
   ActionOutcomePanel,
   PlayErrorPanel,
+  PlaySceneChrome,
   TurnDeltaStrip,
   type PlayScreenProps,
 } from './sharedPlayUI';
 import { CombatChronicleFold } from '../combat/CombatChronicleFold';
 import { CombatActionDeck, CombatArena, CombatHeroStrip, CombatMoment } from '../combat/CombatUI';
+import { AdventureSceneContext } from './AdventureSceneContext';
+import { PlaySceneIllustration } from '../components/PlaySceneIllustration';
+import { buildSceneContextView } from '../game/sceneContextModel';
+import { useI18n } from '../i18n';
+import { displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 
 export function CombatScreen(props: PlayScreenProps) {
   const { character, events, busy, turnPhase, turnDelta } = props;
+  const { t, locale } = useI18n();
+  const sceneContext = useMemo(
+    () => buildSceneContextView(character, { includeDuringCombat: true }),
+    [character],
+  );
+  const hasPersistentScene = Boolean(sceneContext);
+  const placeName = displayLocation(character.location || 'The Whispering Cellar', locale);
+  const atmosphereBeat = useMemo(() => {
+    if (!sceneContext?.atmosphere) return null;
+    const translated = t(sceneContext.atmosphere);
+    if (translated !== sceneContext.atmosphere) return translated;
+    return presentEngineEventLine(sceneContext.atmosphere, locale);
+  }, [sceneContext?.atmosphere, t, locale]);
 
   return (
     <section
-      className="screen game-screen combat-screen combat-v2 text-first combat-fantasy-screen"
+      className="screen game-screen combat-screen combat-v2 text-first combat-fantasy-screen play-scene-dominant"
       aria-busy={busy}
       data-in-combat="true"
       data-testid="combat-fantasy-screen"
+      data-play-composition="scene-dominant"
     >
+      <PlaySceneChrome
+        character={character}
+        economy={props.economy}
+        events={events}
+        combat
+        suppressQuestStrip={hasPersistentScene}
+      />
+
+      <div className="play-world-stage play-world-stage-combat" data-testid="play-world-stage">
+        <div className="play-world-stage-head">
+          <h1 className="play-world-location" id="play-scene-title" data-testid="play-world-location">
+            {placeName}
+          </h1>
+        </div>
+        <PlaySceneIllustration
+          location={character.location || 'The Whispering Cellar'}
+          atmosphere={atmosphereBeat}
+        />
+        {hasPersistentScene ? (
+          <AdventureSceneContext
+            character={character}
+            busy={busy}
+            expandedByDefault={false}
+            atmosphereOnIllustration={Boolean(atmosphereBeat)}
+            readOnly
+            onOpenQuests={props.onOpenQuests}
+          />
+        ) : null}
+      </div>
+
       <CombatArena character={character} busy={busy} spells={props.spells} />
       <CombatHeroStrip character={character} />
       <TurnDeltaStrip message={turnDelta} />

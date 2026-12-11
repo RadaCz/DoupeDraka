@@ -200,6 +200,7 @@ export function AdventureSceneContext({
   busy = false,
   expandedByDefault = false,
   atmosphereOnIllustration = false,
+  readOnly = false,
   onAction,
   onOpenQuests,
 }: {
@@ -208,11 +209,17 @@ export function AdventureSceneContext({
   expandedByDefault?: boolean;
   /** When Play already paints atmosphere on the scene band, skip duplicating it here. */
   atmosphereOnIllustration?: boolean;
+  /** Combat scene mode: show stakes only — no inline scene actions. */
+  readOnly?: boolean;
   onAction?: (action: string) => void;
   onOpenQuests?: () => void;
 }) {
   const { t, locale } = useI18n();
-  const view = useMemo(() => buildSceneContextView(character), [character]);
+  const view = useMemo(
+    () => buildSceneContextView(character, { includeDuringCombat: readOnly && character.in_combat }),
+    [character, readOnly],
+  );
+  const sceneAction = readOnly ? undefined : onAction;
   const [open, setOpen] = useState(expandedByDefault);
 
   // On arrive / reload: open place furniture so Inspect isn't buried behind Details.
@@ -259,9 +266,10 @@ export function AdventureSceneContext({
 
   return (
     <aside
-      className={`adventure-scene-context play-situation${open ? ' is-open' : ' is-collapsed'}${riskSummary ? ' has-risk' : ''}${focalNpc ? ' has-npc' : ''}`}
+      className={`adventure-scene-context play-situation${open ? ' is-open' : ' is-collapsed'}${riskSummary ? ' has-risk' : ''}${focalNpc ? ' has-npc' : ''}${readOnly ? ' is-combat-readonly' : ''}`}
       data-testid="adventure-scene-context"
       data-location={view.locationId}
+      data-combat-readonly={readOnly || undefined}
       aria-label={t('What matters now')}
     >
       {(situationTitle || factSummary) ? (
@@ -344,7 +352,7 @@ export function AdventureSceneContext({
           <SceneContextBody
             view={view}
             busy={busy}
-            onAction={onAction}
+            onAction={sceneAction}
             t={t}
             locale={locale}
             skipAtmosphere={atmosphereOnIllustration}

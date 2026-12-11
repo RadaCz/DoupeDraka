@@ -418,6 +418,14 @@
   min-width: 0;
 }
 
+.combat-screen .play-world-stage-combat {
+  margin-bottom: 4px;
+}
+
+.combat-screen .play-world-stage-combat .play-situation.is-combat-readonly .adventure-scene-inline-action {
+  display: none;
+}
+
 .play-world-shortcuts {
   display: inline-flex;
   flex-wrap: wrap;
