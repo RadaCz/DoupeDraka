@@ -1357,6 +1357,54 @@ export async function clickCombatDeckButtonAwaitState(
   return actionLabel;
 }
 
+function spellSlotsRemaining(state: CharacterSnapshot): number {
+  const slots = state.spell_slots ?? {};
+  return Object.values(slots).reduce((sum, count) => sum + Number(count || 0), 0);
+}
+
+async function combatActionIdEnabled(page: Page, actionId: string): Promise<boolean> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+  if ((await button.count()) === 0) return false;
+  return button.isEnabled().catch(() => false);
+}
+
+async function firstEnabledCombatActionId(page: Page, actionIds: string[]): Promise<string | null> {
+  for (const actionId of actionIds) {
+    if (await combatActionIdEnabled(page, actionId)) return actionId;
+  }
+  return null;
+}
+
+async function clickCombatActionIdAwaitState(
+  page: Page,
+  actionId: string,
+): Promise<string> {
+  const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  if (await continueAdventure.isVisible().catch(() => false)) {
+    return actionId;
+  }
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  await expect(deck).toBeVisible({ timeout: 15_000 });
+  await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+  await expect(button).toBeEnabled({ timeout: 8_000 });
+  const streamDone = page.waitForResponse(
+    response => response.url().includes('/actions/stream')
+      && response.request().method() === 'POST'
+      && response.status() === 200,
+    { timeout: 25_000 },
+  );
+  await button.click();
+  await streamDone;
+  if (await continueAdventure.isVisible().catch(() => false)) {
+    return actionId;
+  }
+  const screen = page.locator('section.game-screen, section.combat-screen').first();
+  await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 8_000 });
+  return actionId;
+}
+
 export function combatProgressSignature(state: CharacterSnapshot): string {
   const flags = state.quest_flags?.chapter_one_complete ? '1' : '0';
   const reaction = isCombatReactionPending(state) ? '1' : '0';
@@ -1728,6 +1776,46 @@ export async function completeBellWardenBossViaUI(
       if (spellBtn) {
         const label = (await spellBtn.innerText()).trim();
         await logAfterClick(await clickBoss(new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), 'wizard_spell', ABILITIES_HUB));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+    }
+
+    // Cleric: Bless for Bell Chorus concentration, then damage cantrips/spells — never Turn Undead
+    // on the living Warden (immune); mirrors resolveOpenCombatViaUi in complete-ui-helpers.
+    if (state.character_class === 'cleric' && !combatFlags.action_used) {
+      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      if (criticalHp) {
+        if (await combatActionIdEnabled(page, 'preserve_life')) {
+          await logAfterClick(await clickCombatActionIdAwaitState(page, 'preserve_life'));
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
+        const healSpell = await firstEnabledCombatActionId(page, [
+          'spell-Healing Word',
+          'spell-Cure Wounds',
+        ]);
+        if (healSpell) {
+          await logAfterClick(await clickCombatActionIdAwaitState(page, healSpell));
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
+      }
+      const needsBless = !(state.concentration_spell || '').trim()
+        && spellSlotsRemaining(state) > 0
+        && await combatActionIdEnabled(page, 'spell-Bless');
+      if (needsBless && !criticalHp) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'spell-Bless'));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+      const clericSpell = await firstEnabledCombatActionId(page, [
+        'spell-Sacred Flame',
+        'spell-Guiding Bolt',
+        'spell-Inflict Wounds',
+      ]);
+      if (clericSpell) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, clericSpell));
         await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
