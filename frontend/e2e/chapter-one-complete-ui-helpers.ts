@@ -139,6 +139,9 @@ async function pollBellWardenPhaseTwoAfterCombatAction(page: Page): Promise<void
       if (bossPhase < 2 && !chorusTriggered) {
         return true;
       }
+    } else if (probe.in_combat) {
+      // Missing combatant on GET must not burn 20s waiting for Bell Chorus UI every click.
+      return true;
     }
     return false;
   }, { timeout: 20_000, intervals: [150, 300, 600] });
@@ -187,6 +190,17 @@ const MELEE_REACH_FT = 5;
 function spellSlotsRemaining(state: CharacterSnapshot): number {
   const slots = state.spell_slots ?? {};
   return Object.values(slots).reduce((sum, count) => sum + Number(count || 0), 0);
+}
+
+function wizardMageArmorActive(state: CharacterSnapshot): boolean {
+  if (state.mage_armor_active) return true;
+  return /mage armor/i.test(String(state.concentration_spell ?? ''));
+}
+
+/** Save the last slot for damage; still Shield when critically low. */
+function shouldWizardCastShieldReaction(state: CharacterSnapshot, criticalHp: boolean): boolean {
+  if (criticalHp) return true;
+  return spellSlotsRemaining(state) > 1;
 }
 
 function distanceFt(state: CharacterSnapshot): number {
@@ -562,8 +576,19 @@ export async function resolveOpenCombatViaUi(
     const meta = { round, state, choice: 'decide' };
 
     if (state.combat_turn !== 'player') {
+      const reactionCriticalHp = (state.hp ?? 0)
+        <= Math.max(10, Math.floor((state.max_hp ?? 12) * 0.4));
       if (isCombatReactionPending(state) && await actionIdEnabled(page, 'uncanny_dodge')) {
         await clickCombatActionId(page, 'uncanny_dodge', { ...meta, choice: 'uncanny_dodge' });
+        continue;
+      }
+      if (
+        isCombatReactionPending(state)
+        && state.character_class === 'wizard'
+        && !shouldWizardCastShieldReaction(state, reactionCriticalHp)
+        && await actionIdEnabled(page, 'decline_reaction')
+      ) {
+        await clickCombatActionId(page, 'decline_reaction', { ...meta, choice: 'decline_shield_save_slot' });
         continue;
       }
       if (isCombatReactionPending(state) && await actionIdEnabled(page, 'cast_shield')) {
@@ -596,6 +621,18 @@ export async function resolveOpenCombatViaUi(
 
     if (isCombatReactionPending(state) && await actionIdEnabled(page, 'uncanny_dodge')) {
       await clickCombatActionId(page, 'uncanny_dodge', { ...meta, choice: 'uncanny_dodge' });
+      continue;
+    }
+    if (
+      isCombatReactionPending(state)
+      && state.character_class === 'wizard'
+      && !shouldWizardCastShieldReaction(
+        state,
+        (state.hp ?? 0) <= Math.max(10, Math.floor((state.max_hp ?? 12) * 0.4)),
+      )
+      && await actionIdEnabled(page, 'decline_reaction')
+    ) {
+      await clickCombatActionId(page, 'decline_reaction', { ...meta, choice: 'decline_shield_save_slot' });
       continue;
     }
     if (isCombatReactionPending(state) && await actionIdEnabled(page, 'cast_shield')) {
@@ -720,18 +757,32 @@ export async function resolveOpenCombatViaUi(
     // Magic Missile is the reliable damage while one slot stays for Shield.
     if (state.character_class === 'wizard' && !flags.action_used) {
       await ensureCombatHub(page, 'abilities', true);
-      if (!state.mage_armor_active && await actionIdEnabled(page, 'spell-Mage Armor')) {
+      if (!wizardMageArmorActive(state) && await actionIdEnabled(page, 'spell-Mage Armor')) {
         await clickCombatActionId(page, 'spell-Mage Armor', { ...meta, choice: 'spell-Mage Armor' });
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+      if (dist <= MELEE_REACH_FT && await actionIdEnabled(page, 'attack')) {
+        await clickCombatDeckButtonAwaitState(
+          page,
+          request,
+          activeToken,
+          characterId,
+          ATTACK_BTN,
+          'attack',
+        );
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
       const rangedSpell = await firstEnabledCombatAction(
         page,
         spellSlotsRemaining(state) > 1
           ? ['spell-Magic Missile', 'spell-Fire Bolt']
-          : ['spell-Fire Bolt'],
+          : ['spell-Fire Bolt', 'spell-Magic Missile'],
       );
       if (rangedSpell) {
         await clickCombatActionId(page, rangedSpell, { ...meta, choice: rangedSpell });
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
     }
@@ -778,6 +829,7 @@ export async function resolveOpenCombatViaUi(
       ]);
       if (closeSpell) {
         await clickCombatActionId(page, closeSpell, { ...meta, choice: closeSpell });
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
     }
@@ -2269,61 +2321,24 @@ export async function defeatBellWardenViaUiOnly(
   await engage();
 
   const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
-  const heroClass = (await fetchCharacterState(request, activeToken, characterId)).character_class;
 
-  if (heroClass === 'wizard') {
-    let defeatRecoveries = 0;
-    for (let attempt = 0; attempt < 5; attempt += 1) {
-      activeToken = await apiTelegramToken(request, initData);
-      let state = await fetchCharacterState(request, activeToken, characterId);
-      if (state.quest_flags?.chapter_one_complete) break;
-
-      const defeatContinue = page.locator('.turn-moment-overlay.turn-moment-overlay-dim, .defeat-moment-card')
-        .getByRole('button', { name: /Continue adventure|Pokračovat/i });
-      if (
-        !state.in_combat
-        || (state.hp ?? 1) <= 0
-        || isMvpCombatDefeatRecovery(state)
-        || await defeatContinue.isVisible().catch(() => false)
-      ) {
-        defeatRecoveries += 1;
-        expect(defeatRecoveries, 'Too many Bell Warden defeats in UI journey').toBeLessThanOrEqual(4);
-        await recoverAtSafeHubViaUi(page, request, activeToken, characterId);
-        activeToken = await apiTelegramToken(request, initData);
-        await engage();
-        continue;
-      }
-
-      const result = await resolveOpenCombatViaUi(
-        page,
-        request,
-        activeToken,
-        characterId,
-        maxRounds,
-        phaseTracker,
-      );
-      activeToken = result.token;
-      if (result.completedChapter) break;
-      state = await fetchCharacterState(request, activeToken, characterId);
-      if (state.quest_flags?.chapter_one_complete) break;
-    }
-  } else {
-    activeToken = await completeBellWardenBossViaUI(
-      page,
-      request,
-      activeToken,
-      characterId,
-      initData,
-      maxRounds,
-      {
-        skipPrep: true,
-        skipPostFightReload: true,
-        onRound: async (_round, _action, state) => {
-          await maybeMarkBellWardenPhaseTwoOnUi(page, state, phaseTracker);
-        },
+  // All classes (including wizard) use the proven deck attack loop — spell-prep in
+  // resolveOpenCombatViaUi burned slots and idempotency turns without finishing the Warden.
+  activeToken = await completeBellWardenBossViaUI(
+    page,
+    request,
+    activeToken,
+    characterId,
+    initData,
+    maxRounds,
+    {
+      skipPrep: true,
+      skipPostFightReload: true,
+      onRound: async (_round, _action, state) => {
+        await maybeMarkBellWardenPhaseTwoOnUi(page, state, phaseTracker);
       },
-    );
-  }
+    },
+  );
   phaseTwoLabeled = phaseTracker.labeled;
 
   const final = await fetchCharacterState(request, activeToken, characterId);

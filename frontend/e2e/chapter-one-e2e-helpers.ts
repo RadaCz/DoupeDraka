@@ -1314,6 +1314,7 @@ export async function completeBellWardenBossViaUI(
 
   let goldBefore = 0;
   let xpBefore = 0;
+  let levelBefore = 1;
   if (!hooks?.skipPrep) {
     const prepared = await prepareBellWardenUiFight(request, activeToken, characterId);
     expect(prepared.location, bossLoopSnapshot(prepared, 0, 'prep_location')).toBe("The Bell Warden's Pit");
@@ -1335,6 +1336,7 @@ export async function completeBellWardenBossViaUI(
     );
     goldBefore = before.gold ?? 0;
     xpBefore = before.xp ?? 0;
+    levelBefore = before.level ?? 1;
 
     await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
     await expect.poll(async () => {
@@ -1346,6 +1348,7 @@ export async function completeBellWardenBossViaUI(
     const before = await fetchCharacterState(request, activeToken, characterId);
     goldBefore = before.gold ?? 0;
     xpBefore = before.xp ?? 0;
+    levelBefore = before.level ?? 1;
   }
 
   let sawDamage = false;
@@ -1522,6 +1525,23 @@ export async function completeBellWardenBossViaUI(
       continue;
     }
 
+    if (state.character_class === 'wizard' && !combatFlags.action_used) {
+      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      const magicMissile = deck.getByRole('button', { name: /^Magic Missile$/i });
+      const fireBolt = deck.getByRole('button', { name: /^Fire Bolt$/i });
+      const spellBtn = (await magicMissile.isEnabled().catch(() => false))
+        ? magicMissile
+        : (await fireBolt.isEnabled().catch(() => false))
+          ? fireBolt
+          : null;
+      if (spellBtn) {
+        const label = (await spellBtn.innerText()).trim();
+        await logAfterClick(await clickBoss(new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), 'wizard_spell', ABILITIES_HUB));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+    }
+
     const advanceBtn = deck.getByRole('button', { name: ADVANCE_BTN });
     const attackBtn = deck.getByRole('button', { name: ATTACK_BTN });
     const endBtn = deck.getByRole('button', { name: END_TURN_BTN });
@@ -1669,7 +1689,10 @@ export async function completeBellWardenBossViaUI(
   expect(final.in_combat, 'Chapter completion should leave combat').toBeFalsy();
   expect(sawDamage, 'Expected Bell Warden HP to decrease at least once during UI combat').toBeTruthy();
   expect(final.gold ?? 0).toBeGreaterThanOrEqual(goldBefore);
-  expect((final.xp ?? 0)).toBeGreaterThanOrEqual(xpBefore);
+  expect(final.level ?? 1).toBeGreaterThanOrEqual(levelBefore);
+  if ((final.level ?? 1) <= levelBefore) {
+    expect(final.xp ?? 0).toBeGreaterThanOrEqual(xpBefore);
+  }
 
   await syncPlayScreen(page);
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, { timeout: 60_000 });
