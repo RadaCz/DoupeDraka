@@ -11,8 +11,11 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  BELL_CHORUS_BEAT_MATCH,
   completeBellQuestViaEngine,
   fetchCharacterState,
+  journalHasResolutionBeat,
+  fetchCharacterEvents,
   leaveCombatIfNeeded,
   postGameAction,
   prepareBellWardenUiFight,
@@ -20,12 +23,14 @@ import {
   syncPlayScreen,
   travelToLocation,
   unlockVaultViaCaldusAfterBell,
+  waitForJournalResolutionBeat,
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertBellWardenPitBossSceneOnCombatUi,
-  BELL_WARDEN_DEFEAT_JOURNAL_ECHO,
+  assertWardenDefeatEchoAfterBellChorusBeat,
   clickOverviewResumeOrEnter,
+  expectAdventureJournalProse,
   resolveOpenCombatViaUi,
   resumeAdventureAfterReload,
   submitAdventureAction,
@@ -412,12 +417,14 @@ test('Freed captive: Bell Warden combat keeps Pit scene through engine phases', 
   expect(final.quest_flags?.chapter_one_complete).toBeTruthy();
   expect(final.quest_flags?.mc_freed_prisoner).toBeTruthy();
 
-  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  await expect(journal).toContainText(/Bell Chorus|Sbor zvonů|Wisdom save|moudrosti|WIS/i, {
-    timeout: 30_000,
-  });
+  await waitForJournalResolutionBeat(request, token, characterId, BELL_CHORUS_BEAT_MATCH, 120_000);
+  await expectAdventureJournalProse(
+    page,
+    /Bell Chorus|Sbor zvonů|Wisdom save|moudrosti|WIS/i,
+    30_000,
+  );
 
-  await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 30_000 });
+  await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId);
   await shot(page, 'pit-boss-victory');
 
   token = await reloadResumeRemint(page, request, initData);
@@ -425,5 +432,7 @@ test('Freed captive: Bell Warden combat keeps Pit scene through engine phases', 
   const reloaded = await fetchCharacterState(request, token, characterId);
   expect(reloaded.quest_flags?.chapter_one_complete).toBeTruthy();
   expect(reloaded.quest_flags?.mc_freed_prisoner).toBeTruthy();
-  await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
+  const events = await fetchCharacterEvents(request, token, characterId, 200);
+  expect(journalHasResolutionBeat(events, BELL_CHORUS_BEAT_MATCH)).toBe(true);
+  await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId);
 });

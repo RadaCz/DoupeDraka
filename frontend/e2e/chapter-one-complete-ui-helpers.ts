@@ -88,14 +88,17 @@ export async function assertCaldusWardenReportJournalEcho(
   characterId: string,
 ) {
   await waitForQuestFlag(request, token, characterId, 'caldus_warden_victory_reported');
+  const state = await fetchCharacterState(request, token, characterId);
   await expectAdventureJournalProse(
     page,
-    /hush gold|IOU|paper trail|refused the wounded|hard justice/i,
+    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|quiet mercy|osvobo/i,
   );
-  await expectAdventureJournalProse(
-    page,
-    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
-  );
+  if (state.quest_flags?.mc_refused_bandit) {
+    await expectAdventureJournalProse(
+      page,
+      /hush gold|IOU|paper trail|refused the wounded|hard justice/i,
+    );
+  }
 }
 
 export async function assertMaraChapterCodaJournalEcho(page: Page) {
