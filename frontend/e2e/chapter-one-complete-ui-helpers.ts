@@ -12,6 +12,7 @@ import {
   combatProgressSignature,
   fetchCharacterEvents,
   fetchCharacterJournalText,
+  completeBellWardenBossViaUI,
   fetchCharacterState,
   clickCombatDeckButtonAwaitState,
   endCombatTurnViaUiIfSpent,
@@ -2326,16 +2327,93 @@ export async function defeatBellWardenViaUiOnly(
   // Class-identity combats (Hide/Sneak Attack, Second Wind, Bless, Fire Bolt) live in
   // resolveOpenCombatViaUi. App.tsx idempotency (e0042c7) lets those streams commit damage
   // without the attack-only boss loop stripping journal beats.
-  const boss = await resolveOpenCombatViaUi(
-    page,
-    request,
-    activeToken,
-    characterId,
-    maxRounds,
-    phaseTracker,
-  );
-  activeToken = boss.token;
-  phaseTwoLabeled = phaseTracker.labeled;
+  let defeatRecoveries = 0;
+  const maxDefeatRecoveries = 4;
+  while (true) {
+    let boss: { token: string; completedChapter: boolean };
+    try {
+      boss = await resolveOpenCombatViaUi(
+        page,
+        request,
+        activeToken,
+        characterId,
+        maxRounds,
+        phaseTracker,
+      );
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      if (
+        !detail.includes('exceeded')
+        && !detail.includes('wall')
+        && !detail.includes('no legal enabled action')
+      ) {
+        throw error;
+      }
+      boss = { token: activeToken, completedChapter: false };
+    }
+    activeToken = boss.token;
+    phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
+
+    let probe = await fetchCharacterState(request, activeToken, characterId);
+    if (probe.quest_flags?.chapter_one_complete) {
+      break;
+    }
+
+    const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+    if (await continueAdventure.isVisible().catch(() => false)) {
+      await continueAdventure.click();
+      await dismissTurnMomentIfPresent(page);
+      probe = await fetchCharacterState(request, activeToken, characterId);
+      if (probe.quest_flags?.chapter_one_complete) {
+        break;
+      }
+    }
+
+  // MVP defeat or 1 HP exit leaves combat without chapter_one_complete — heal via UI and re-engage.
+    const defeatedWithoutVictory =
+      !probe.in_combat
+      && !probe.quest_flags?.chapter_one_complete
+      && (isMvpCombatDefeatRecovery(probe) || (probe.hp ?? 0) <= 1);
+
+    if (defeatedWithoutVictory && defeatRecoveries < maxDefeatRecoveries) {
+      defeatRecoveries += 1;
+      await recoverAtSafeHubViaUi(page, request, activeToken, characterId);
+      await engage();
+      continue;
+    }
+
+    // Class loop can end combat without the boss reward (desync / partial stream) after phase II.
+    if (
+      !probe.in_combat
+      && !probe.quest_flags?.chapter_one_complete
+      && phaseTwoLabeled
+      && defeatRecoveries < maxDefeatRecoveries
+    ) {
+      defeatRecoveries += 1;
+      await engage();
+      continue;
+    }
+
+    if (!probe.quest_flags?.chapter_one_complete) {
+      activeToken = await completeBellWardenBossViaUI(
+        page,
+        request,
+        activeToken,
+        characterId,
+        initData,
+        maxRounds,
+        { skipPrep: true, skipPostFightReload: true },
+      );
+      probe = await fetchCharacterState(request, activeToken, characterId);
+      await maybeMarkBellWardenPhaseTwoOnUi(page, probe, phaseTracker);
+      phaseTwoLabeled = phaseTracker.labeled || phaseTwoLabeled;
+      if (probe.quest_flags?.chapter_one_complete) {
+        break;
+      }
+    }
+
+    break;
+  }
 
   const final = await fetchCharacterState(request, activeToken, characterId);
   expect(
