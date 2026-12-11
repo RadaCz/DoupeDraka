@@ -189,13 +189,24 @@ class GameEngine:
     """Rules only — no database, Telegram, or LLM calls here."""
     def __init__(self, rng: random.Random | None = None):
         self.rng = rng or random.Random()
-        self._resolution_beats: list[dict] = []
+        from .turn_resolution import TurnResolutionSession
+
+        self._turn_resolution = TurnResolutionSession()
+
+    @property
+    def _resolution_beats(self) -> list[dict]:
+        """Tests and legacy callers inspect in-flight beats before finalize."""
+        return self._turn_resolution.beats
+
+    @_resolution_beats.setter
+    def _resolution_beats(self, value: list[dict]) -> None:
+        self._turn_resolution.beats = value
 
     def _begin_turn_resolution(self) -> None:
-        self._resolution_beats = []
+        self._turn_resolution.begin()
 
     def _record_resolution_beat(self, beat: dict) -> None:
-        self._resolution_beats.append(beat)
+        self._turn_resolution.record(beat)
 
     def _commit_spell_effect(
         self,
@@ -205,15 +216,8 @@ class GameEngine:
         fields: dict,
     ) -> None:
         """The only recorder for migrated spells. One shape, one moment."""
-        from .turn_resolution import beat_spell_effect
-
-        self._record_resolution_beat(
-            beat_spell_effect(
-                spell_name=spell_name,
-                character=character,
-                monster=monster,
-                **fields,
-            )
+        self._turn_resolution.commit_spell_effect(
+            character, monster, spell_name, fields
         )
 
     def _finalize_turn_result(
@@ -223,16 +227,9 @@ class GameEngine:
         character: CharacterState | None = None,
         monster: MonsterState | None = None,
     ) -> TurnResult:
-        from .turn_resolution import finalize_turn_resolution
-
-        finalized = finalize_turn_resolution(
-            result,
-            self._resolution_beats,
-            character=character,
-            monster=monster,
+        return self._turn_resolution.finalize(
+            result, character=character, monster=monster
         )
-        self._resolution_beats = []
-        return finalized
     @staticmethod
     def modifier(score: int) -> int: return (score - 10) // 2
 

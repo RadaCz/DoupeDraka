@@ -552,6 +552,53 @@ def beats_from_save_facts(
     return beats
 
 
+class TurnResolutionSession:
+    """Per-turn beat buffer owned by GameEngine — journal/API resolution authority."""
+
+    __slots__ = ("beats",)
+
+    def __init__(self) -> None:
+        self.beats: list[dict[str, Any]] = []
+
+    def begin(self) -> None:
+        self.beats = []
+
+    def record(self, beat: dict[str, Any]) -> None:
+        self.beats.append(beat)
+
+    def commit_spell_effect(
+        self,
+        character: CharacterState,
+        monster: MonsterState | None,
+        spell_name: str,
+        fields: dict[str, Any],
+    ) -> None:
+        self.record(
+            beat_spell_effect(
+                spell_name=spell_name,
+                character=character,
+                monster=monster,
+                **fields,
+            )
+        )
+
+    def finalize(
+        self,
+        result: TurnResult,
+        *,
+        character: CharacterState | None = None,
+        monster: MonsterState | None = None,
+    ) -> TurnResult:
+        finalized = finalize_turn_resolution(
+            result,
+            self.beats,
+            character=character,
+            monster=monster,
+        )
+        self.beats = []
+        return finalized
+
+
 def finalize_turn_resolution(
     result: TurnResult,
     captured_beats: list[dict[str, Any]],
