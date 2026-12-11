@@ -39,11 +39,15 @@
 
 **Goal:** CI green on `agent/nightly-development` tip (`eb8bcab` + P0 commits).
 
+**Process (owner standing — journey / harness CI):** Before **any** `harness-ci` or `ci-fix-only` **push** that touches journey specs (`chapter-one-complete-ui`, `cleric-channel-finish`, `wizard-cantrip-finish` / cellar stage, `fighter-dueling-finish`, critical-journey suite phases), run **every affected spec locally at full Playwright timeout** (no shortened agent wait) and record **command + exit 0 + duration**. Do not push partial or unverified harness work. `docs-rules` updates for this queue may land **after** local green **or** in a **separate commit** after the harness-ci commit (never docs-only claims of “fixed” before the green local run).
+
 | Theme | Typical paths | Notes |
 |-------|---------------|--------|
 | ~~Cleric channel Bell Warden UI loop~~ | `cleric-channel-finish.spec.ts`, `chapter-one-e2e-helpers.ts` | **LANDED** (harness-ci): `completeBellWardenBossViaUI` cleric deck — Bless / Sacred Flame / Inflict / heal slots; **not** Turn Undead on Warden; local `cleric-channel-finish` exit 0 |
+| Fighter complete-ui Bell Warden + hub rest | `chapter-one-complete-ui.spec.ts`, `chapter-one-complete-ui-helpers.ts`, `chapter-one-e2e-helpers.ts` | Fighter via `completeBellWardenBossViaUI` action-id deck (not pre-loop `resolveOpenCombatViaUi`); `recoverAtSafeHubViaUi` must not spin duplicate composer rests |
 | Fighter Second Wind journal | `fighter-dueling-finish.spec.ts`, journal helpers | Assert against authoritative beats / reload, not helper timing alone |
 | Wizard cellar Bell Warden UI loop | `alpha-chapter-ui-stage-cellar.spec.ts`, `chapter-one-complete-ui-helpers.ts` | `defeatBellWardenViaUiOnly` — engage economy / **End turn** before attack loop ([`SPRINT_P0_2_BELL_WARDEN_COMPLETE.md`](SPRINT_P0_2_BELL_WARDEN_COMPLETE.md)) |
+| Critical journey `chapter-one-complete-ui` | `chapter-one-complete-ui.spec.ts` | Primary fighter path post-`captive_free`: heal-at-hub + Warden defeat within journey budget |
 | Narrator billing-tier log dedupe | `app/ai/fallback_logging.py`, `tests/test_narration_fallback_logging.py` | `log_offline_builtin` once per tier |
 
 **Commit class:** `ci-fix-only` / `harness-ci` vs `engine-backend` per clean-commits; max two fix-forward per failure class.
