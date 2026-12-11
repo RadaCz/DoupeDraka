@@ -189,12 +189,14 @@ class GameEngine:
     def __init__(self, rng: random.Random | None = None):
         self.rng = rng or random.Random()
         from .service_combat_turn import CombatEnemyTurn
+        from .service_inventory import InventorySurface
         from .service_spellcasting import SpellcastingPipeline
         from .turn_resolution import TurnResolutionSession
 
         self._turn_resolution = TurnResolutionSession()
         self._combat_enemy_turn = CombatEnemyTurn(self)
         self._spellcasting = SpellcastingPipeline(self)
+        self._inventory = InventorySurface(self)
 
     @property
     def _resolution_beats(self) -> list[dict]:
@@ -1031,88 +1033,21 @@ class GameEngine:
             None if combat_over else monster
         )
 
-    def _use_item(self, character: CharacterState, action: str, monster: MonsterState | None) -> tuple[TurnResult, MonsterState | None]:
-        if monster is not None and character.in_combat:
-            blocked = self._require_player_combat_turn(character, action)
-            if blocked:
-                return blocked, monster
-            blocked_turn = self._begin_player_combat_action(character, action)[1]
-            if blocked_turn:
-                return self._finish_paralyzed_player_turn(character, action, monster)
-            from .combat_action_economy import reserve_combat_cost
+    def _use_item(
+        self, character: CharacterState, action: str, monster: MonsterState | None
+    ) -> tuple[TurnResult, MonsterState | None]:
+        return self._inventory.use_item(character, action, monster)
 
-            ok, reason = reserve_combat_cost(character, "action")
-            if not ok:
-                return combat_action_denied(action, reason), monster
-        potion = next((item for item in character.inventory if "potion" in item.casefold()), None)
-        if potion is None:
-            return TurnResult(action, ["You have no usable potion."], False), monster
-        if character.hp >= character.max_hp:
-            return TurnResult(action, ["You are already at full health."], False), monster
-        healing = self.roll("2d4", 2)
-        amount = min(character.max_hp - character.hp, max(1, healing.total))
-        character.hp += amount
-        character.inventory.remove(potion)
-        sync_item_instances(character)
-        from .turn_resolution import beat_healing
-
-        self._record_resolution_beat(
-            beat_healing(actor="hero", amount=amount, character=character, monster=monster)
-        )
-        events = [
-            f"You drink a healing potion and recover {amount} HP. Your HP: {character.hp}/{character.max_hp}.",
-        ]
-        save_payload: dict = {}
-        if monster and character.in_combat:
-            events, save_payload = self._maybe_advance_enemy_after_player_action(character, monster, events)
-        return TurnResult(action, events, True, save_facts=save_payload), None if not character.in_combat else monster
-
-    def _craft_shards(
-        self, character: CharacterState, action: str
-    ) -> TurnResult:
-        from .item_crafting import (
-            craft_green_shards,
-            craft_white_shards,
-            dismantle_spare_gear,
-            mentions_dismantle,
-            mentions_white_shards,
-        )
-
-        if mentions_dismantle(action):
-            ok, message = dismantle_spare_gear(
-                character, action, in_combat=bool(character.in_combat)
-            )
-        elif mentions_white_shards(action):
-            ok, message = craft_white_shards(character, in_combat=bool(character.in_combat))
-        else:
-            ok, message = craft_green_shards(character, self.rng, in_combat=bool(character.in_combat))
-        return TurnResult(action, [message], ok, costs_adventure_mana=False)
+    def _craft_shards(self, character: CharacterState, action: str) -> TurnResult:
+        return self._inventory.craft_shards(character, action)
 
     def _imbue_gear(self, character: CharacterState, action: str) -> TurnResult:
-        from .item_crafting import imbue_crafted_gear
-
-        ok, message = imbue_crafted_gear(character, action, in_combat=bool(character.in_combat))
-        return TurnResult(action, [message], ok, costs_adventure_mana=False)
+        return self._inventory.imbue_gear(character, action)
 
     def _equip_item(
         self, character: CharacterState, action: str, monster: MonsterState | None
     ) -> tuple[TurnResult, MonsterState | None]:
-        if monster is not None and character.in_combat:
-            blocked = self._require_player_combat_turn(character, action)
-            if blocked:
-                return blocked, monster
-        from .intent import EQUIP_PATTERN, UNEQUIP_PATTERN
-
-        unequip_match = UNEQUIP_PATTERN.search(action)
-        if unequip_match:
-            ok, message = unequip_item(character, unequip_match.group(1).strip())
-        else:
-            match = EQUIP_PATTERN.search(action)
-            query = match.group(1).strip() if match else action
-            ok, message = equip_item_from_query(character, query)
-        if not ok:
-            return TurnResult(action, [message], False, costs_adventure_mana=False), monster
-        return TurnResult(action, [message], True, costs_adventure_mana=False), monster
+        return self._inventory.equip_item(character, action, monster)
 
     def _shop(self, character: CharacterState, action: str) -> TurnResult:
         if character.location != SHOP_LOCATION:
