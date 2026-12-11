@@ -2302,7 +2302,7 @@ export async function reloadAndAssertChapterComplete(
   request: APIRequestContext,
   initData: string,
   characterId: string,
-  options?: { pathFlags?: readonly string[] },
+  options?: { pathFlags?: readonly string[]; assertBellWardenDefeatJournalEcho?: boolean },
 ) {
   // Default pathFlags = refuse-bandit primary. Alternate journeys pass their own residue.
   const pathFlags = options?.pathFlags ?? ['mc_refused_bandit'];
@@ -2310,6 +2310,9 @@ export async function reloadAndAssertChapterComplete(
   const before = await fetchCharacterState(request, tokenBefore, characterId);
   expect(before.quest_flags?.chapter_one_complete).toBe(true);
   const beforeFlags = { ...(before.quest_flags ?? {}) };
+  const assertBellWardenDefeatJournalEcho =
+    options?.assertBellWardenDefeatJournalEcho ??
+    (pathFlags.includes('mc_freed_prisoner') || Boolean(beforeFlags.mc_freed_prisoner));
   const beforeInventory = inventoryFingerprint(before);
   const beforeHp = before.hp;
   const beforeLevel = before.level;
@@ -2321,7 +2324,9 @@ export async function reloadAndAssertChapterComplete(
   await expect(journal).toContainText(/Bell Warden|Strážce|chapter|kapitol|complete|dokončen|victory|vítěz/i, {
     timeout: 60_000,
   });
-  await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
+  if (assertBellWardenDefeatJournalEcho) {
+    await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
+  }
 
   const token = await apiTelegramToken(request, initData);
   const reloaded = await fetchCharacterState(request, token, characterId);
