@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `e78bbc9` — harness-ci: spine defeat journal assert narrowed (`BELL_WARDEN_DEFEAT_JOURNAL_ECHO`); atop `e89ec8e` STATE + master **21** stack (`586eb71` / `07f34c6`). CI on `e78bbc9` **pending**. **Last verified green:** `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `62e6e61` — harness-ci: `chapter-one-complete-ui` cold path adds UI captive clarify/free + `BELL_WARDEN_DEFEAT_JOURNAL_ECHO` + Caldus captive coda (`freeVaultCaptiveViaUi`). CI on `62e6e61` **pending**. **Last verified green:** `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e89ec8e` — CI **#790** success (`head_sha=e89ec8ec…`, `e2e (journey spine)` success). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369). Prior: `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). |
-| **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
+| **Local CPE evidence** | `chapter-one-complete-ui.spec.ts` **1/1** local via `run-tests.mjs` (~187s, exit **0**). Prior: `fighter-dueling-finish` / spine. Full matrix not re-run. WebView not claimed. |
 | **Next product work** | **Lead:** master **22** boss-as-scene. CPE **17–21** **DONE** ( **21** accepted on **#790** / `e89ec8e`; assert hardening `e78bbc9`). Ekonomika **1–5** **DONE**; gate **16** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
@@ -42,6 +42,16 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-11 — complete-ui captive + defeat echo (`62e6e61`)
+
+**Shipped:** `freeVaultCaptiveViaUi` (falling stones → leave clarification → `vault.free_prisoner`; **HALT** if `vault_unlocked` false or vault unreachable UI-only). `chapter-one-complete-ui.spec.ts` asserts `BELL_WARDEN_DEFEAT_JOURNAL_ECHO` post-boss and Caldus captive echo alongside refuse/IOU journal. Shared regex exported from helpers; spine imports same constant.
+
+**Local gates (exit 0):** `validate-e2e-harness.mjs`, `test_e2e_harness_validation.py`, `npm run typecheck:e2e`, `node e2e/run-tests.mjs e2e/chapter-one-complete-ui.spec.ts`.
+
+**CI:** not verified yet on `62e6e61` (`gh` unauthenticated in agent shell).
+
+**Next:** await CI on tip; continue master **22** boss-as-scene if green.
 
 ## Nápady od uživatele
 
@@ -309,10 +319,10 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | Beat id (item 17) | ≥1 machine proof | Tightened this slice |
 |-------------------|------------------|----------------------|
 | `create_and_onboard` | `chapter-one-complete-ui`, `chapter-one-spine-ui` | — |
-| `primary_friend_spine` | spine + complete-ui | spine reload: journal keeps Caldus captive coda |
+| `primary_friend_spine` | spine + complete-ui | complete-ui cold path: captive clarify/free + defeat echo + Caldus captive coda (UI-only) |
 | `alternate_friend_spine` | alternate-path + phase3a-bandit-open-intent | — |
 | `bandit_moral_fork` | bandit-moral playpass + world continuity + nib economy moral pytest | — |
-| `captive_mercy_abandon` | vault-captive playpass + spine + open-intent vault pytest | — |
+| `captive_mercy_abandon` | vault-captive playpass + spine + complete-ui free path + open-intent vault pytest | complete-ui `freeVaultCaptiveViaUi` |
 | `bell_warden_to_caldus` | spine + three class `*-finish` specs | reactive defeat copy → **21** |
 | `reload_persistence` | spine + webview-resume + bandit playpass | spine reload journal assertion |
 | `scene_first_play` | webview-resume, fantasy-hub-feel, play-fantasy, play-layout + brittle gate | plates → **24** |
