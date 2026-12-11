@@ -39,6 +39,10 @@ export {
   OVERVIEW_RESUME_NAME,
   OVERVIEW_RESUME_OR_ENTER_NAME,
 } from './lib/labels.ts';
+
+/** Substrings unique to `bell_warden_defeat_echo_lines` (not captive prep / Caldus hints). */
+export const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
+  /pit falls silent|quiet mercy in the Vault denied|before you broke it at last|before you struck it down|final blow silences the bells|never walked free — guilt|only your steel ended the Warden|Vault bells answered your Echo shard|spent insight edged the strike/i;
 export {
   clickOverviewResume,
   clickOverviewResumeOrEnter,
@@ -1725,6 +1729,101 @@ export async function claimBanditMercyRunnerCacheViaUi(
   await waitForQuestFlag(request, token, characterId, 'mc_bandit_slip_pressed');
   const state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.green_hand_lore).toBeTruthy();
+}
+
+/**
+ * Free captive via UI: falling-stones hazard, bare leave clarification (no commit),
+ * then `vault.free_prisoner`. HALT if vault stays unreachable without API travel seeds.
+ */
+export async function freeVaultCaptiveViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(
+    state.quest_flags?.vault_unlocked,
+    'HALT: vault_unlocked missing — UI cannot reach Vault of Echoes',
+  ).toBeTruthy();
+
+  for (let reach = 0; reach < 12; reach += 1) {
+    state = await fetchCharacterState(request, token, characterId);
+    if (/Vault of Echoes|Krypt echa/i.test(state.location ?? '')) break;
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await recoverAtSafeHubViaUi(page, request, token, characterId);
+      continue;
+    }
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      continue;
+    }
+    await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+    await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+  }
+  state = await fetchCharacterState(request, token, characterId);
+  expect(
+    /Vault of Echoes|Krypt echa/i.test(state.location ?? ''),
+    `HALT: Vault of Echoes unreachable via UI-only travel. ${bossLoopSnapshot(state, 0, 'vault')}`,
+  ).toBeTruthy();
+
+  for (let attempt = 0; attempt < 8 && !state.quest_flags?.vault_falling_stones_triggered; attempt += 1) {
+    if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
+      await recoverAtSafeHubViaUi(page, request, token, characterId);
+    }
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    if (!/Vault of Echoes|Krypt echa/i.test(state.location ?? '')) {
+      await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+      await mapTravelHandlingCombat(page, request, token, characterId, /Vault of Echoes|Krypt echa/i);
+      state = await fetchCharacterState(request, token, characterId);
+      continue;
+    }
+    const survey = page.locator('.suggested-actions-row button').filter({
+      hasText: /Survey|Search|Prozkoum|Prohled/i,
+    });
+    if (await survey.first().isVisible().catch(() => false)) {
+      await clickChipFast(page, /Survey|Search|Prozkoum|Prohled/i);
+    } else {
+      await submitAdventureAction(page, 'search the vault');
+    }
+    state = await fetchCharacterState(request, token, characterId);
+    if (state.in_combat) {
+      await resolveOpenCombatViaUi(page, request, token, characterId);
+      state = await fetchCharacterState(request, token, characterId);
+    }
+  }
+  expect(
+    state.quest_flags?.vault_falling_stones_triggered,
+    `Vault hazard missing before captive free. ${bossLoopSnapshot(state, 0, 'vault')}`,
+  ).toBeTruthy();
+
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  await expect(page.locator('[data-interaction-id="vault.free_prisoner"]')).toBeVisible({
+    timeout: 20_000,
+  });
+
+  await submitAdventureAction(page, 'leave');
+  const clarify = page.getByTestId('action-outcome-panel');
+  await expect(clarify).toBeVisible({ timeout: 15_000 });
+  await expect(clarify).toContainText(/chained captive|leave them|nechat vězně/i);
+  state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.mc_abandoned_prisoner).toBeFalsy();
+  expect(state.quest_flags?.mc_freed_prisoner).toBeFalsy();
+  expect(state.quest_flags?.mc_captive_seen).toBeFalsy();
+
+  const freeChip = page.locator('[data-interaction-id="vault.free_prisoner"]');
+  const stream = playStreamResponse(page);
+  await freeChip.click();
+  await stream;
+  await waitForUiActionSettled(page);
+  await waitForQuestFlag(request, token, characterId, 'mc_freed_prisoner');
+  state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.mc_abandoned_prisoner).toBeFalsy();
 }
 
 /**

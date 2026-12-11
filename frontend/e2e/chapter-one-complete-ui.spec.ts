@@ -8,7 +8,9 @@ import {
   completeBanditEvidenceAndRefuseViaUi,
   completeBellQuestViaUi,
   completeVaultDescentViaUi,
+  BELL_WARDEN_DEFEAT_JOURNAL_ECHO,
   defeatBellWardenViaUiOnly,
+  freeVaultCaptiveViaUi,
   presentLedgerToCaldusViaUi,
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
@@ -38,7 +40,7 @@ const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k
  * F Mara corridor coda → shrine bells quiet / Caldus knows Warden fell
  * G final reload → flags/inventory/HP/journal continuity including report flag
  *
- * Optional Vault prep (Echo shard / prisoner) is intentionally skipped — still completable.
+ * Vault captive: falling stones → leave clarification → free prisoner (UI only, like spine).
  */
 test.describe.configure({ mode: 'serial' });
 /** Local usually ~50–90s; CI Windows/Linux narration+combat needs extra headroom. */
@@ -109,6 +111,12 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     expect(state.level).toBeGreaterThanOrEqual(3);
     expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
 
+    await freeVaultCaptiveViaUi(page, request, token, characterId!);
+    phase('captive_free');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
+    expect(state.quest_flags?.mc_abandoned_prisoner).toBeFalsy();
+
     await recoverAtSafeHubViaUi(page, request, token, characterId!);
     token = await defeatBellWardenViaUiOnly(page, request, token, characterId!, initData);
     phase('boss');
@@ -118,6 +126,10 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
       state.quest_flags?.chapter_one_complete,
       bossLoopSnapshot(state, 0, 'pre_report'),
     ).toBe(true);
+    expect(state.quest_flags?.mc_freed_prisoner).toBeTruthy();
+
+    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
 
     await reportWardenVictoryToCaldusViaUi(page, request, token, characterId!);
     phase('caldus_report');
@@ -126,9 +138,12 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     expect(state.quest_flags?.mc_refused_bandit).toBe(true);
     expect(state.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);
 
-    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
     await expect(journal).toContainText(
       /hush gold|IOU|paper trail|refused the wounded|hard justice/i,
+      { timeout: 20_000 },
+    );
+    await expect(journal).toContainText(
+      /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
       { timeout: 20_000 },
     );
 
@@ -152,6 +167,7 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
       pathFlags: [
         'mc_refused_bandit',
         'mc_bandit_refuse_iou_collected',
+        'mc_freed_prisoner',
         'caldus_warden_victory_reported',
       ],
     });

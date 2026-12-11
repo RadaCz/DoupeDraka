@@ -31,6 +31,7 @@ import {
   unlockVaultViaCaldusAfterBell,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  BELL_WARDEN_DEFEAT_JOURNAL_ECHO,
   defeatBellWardenViaUiOnly,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
@@ -54,10 +55,6 @@ test.setTimeout(420_000);
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'chapter-one-spine');
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
-/** Substrings unique to `bell_warden_defeat_echo_lines` (not captive prep / Caldus hints). */
-const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
-  /pit falls silent|quiet mercy in the Vault denied|before you broke it at last|before you struck it down|final blow silences the bells|never walked free — guilt|only your steel ended the Warden|Vault bells answered your Echo shard|spent insight edged the strike/i;
-
 function mayWritePrScreenshots(): boolean {
   return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
 }
