@@ -418,6 +418,19 @@ def build_monster(difficulty: str = "normal", target: str | None = None) -> Mons
     profile = DIFFICULTY_PROFILES.get(difficulty, DIFFICULTY_PROFILES["normal"])
     template = resolve_template(target)
     scaled = scale_template(template, profile)
+    from .srd_monster_traits import monster_ability_modifiers_from_pin
+
+    pin_mods = monster_ability_modifiers_from_pin(scaled.key)
+    if pin_mods is not None:
+        saving_throws = {
+            "dexterity": pin_mods.get("dexterity", 0),
+            "wisdom": pin_mods.get("wisdom", 0),
+        }
+    else:
+        saving_throws = {
+            "dexterity": DEX_SAVE_MODIFIERS.get(scaled.key, 0),
+            "wisdom": WIS_SAVE_MODIFIERS.get(scaled.key, 0),
+        }
     return MonsterState(
         name=scaled.name,
         hp=scaled.hp,
@@ -427,10 +440,7 @@ def build_monster(difficulty: str = "normal", target: str | None = None) -> Mons
         damage=format_damage(scaled.damage_dice, scaled.damage_bonus),
         reward_xp=scaled.reward_xp,
         template_key=scaled.key,
-        saving_throws={
-            "dexterity": DEX_SAVE_MODIFIERS.get(scaled.key, 0),
-            "wisdom": WIS_SAVE_MODIFIERS.get(scaled.key, 0),
-        },
+        saving_throws=saving_throws,
     )
 
 

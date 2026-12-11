@@ -19,7 +19,11 @@ from app.engine.srd_monster_traits import (
     resolve_monster_combat_facts_from_pin,
     resolve_monster_ranged_shot_from_pin,
 )
-from app.engine.srd_race_facts import compute_race_pin_coverage, resolve_race_facts_from_pin
+from app.engine.srd_class_facts import class_saving_throw_proficiencies_from_pin
+from app.engine.srd_condition_facts import srd_condition_rules_registry_keys
+from app.engine.srd_monster_traits import monster_ability_modifiers_from_pin
+from app.engine.srd_race_facts import compute_race_pin_coverage, race_speed_ft_from_pin, resolve_race_facts_from_pin
+from app.engine.encounters import build_monster
 from app.engine.srd_spell_effects import compute_srd_effect_coverage
 
 REPO = Path(__file__).resolve().parents[1]
@@ -108,6 +112,33 @@ def test_mvp_class_and_race_pin_facts():
     race_cov = compute_race_pin_coverage()
     assert race_cov.pin_race_count == 9
     assert race_cov.mvp_with_pin_facts == 4
+
+
+def test_mvp_class_saving_throws_come_from_pin():
+    fighter = class_saving_throw_proficiencies_from_pin("fighter")
+    assert fighter == ("strength", "constitution")
+    wizard = class_saving_throw_proficiencies_from_pin("wizard")
+    assert wizard == ("intelligence", "wisdom")
+    assert "strength" not in (wizard or ())
+
+
+def test_mvp_race_speed_matches_pin():
+    assert race_speed_ft_from_pin("dwarf") == 25
+    assert race_speed_ft_from_pin("halfling") == 25
+
+
+def test_monster_saving_throws_use_pin_ability_mods():
+    goblin = build_monster(target="goblin")
+    mods = monster_ability_modifiers_from_pin("goblin")
+    assert mods is not None
+    assert goblin.saving_throws["dexterity"] == mods["dexterity"]
+    assert goblin.saving_throws["wisdom"] == mods["wisdom"]
+
+
+def test_srd_condition_rules_keys_are_pin_backed():
+    keys = srd_condition_rules_registry_keys()
+    assert "poisoned" in keys
+    assert "frightened" in keys
 
 
 def test_spell_generic_resolver_still_covers_pin_subset():

@@ -415,6 +415,18 @@ def _weapon_uses_finesse(weapon: WeaponDefinition) -> bool:
     return weapon.finesse
 
 
+def weapon_damage_dice(weapon: WeaponDefinition) -> str:
+    """Damage die count from pin equipment when mapped; house unarmed stays local."""
+    from .srd_equipment_facts import resolve_weapon_from_pin
+
+    if weapon.key == "unarmed":
+        return weapon.damage
+    facts = resolve_weapon_from_pin(weapon.key)
+    if facts is not None:
+        return facts.damage_dice
+    return weapon.damage
+
+
 def attack_modifier(character: CharacterState, weapon: WeaponDefinition) -> int:
     strength = character.abilities.get("strength", 10)
     dexterity = character.abilities.get("dexterity", 10)

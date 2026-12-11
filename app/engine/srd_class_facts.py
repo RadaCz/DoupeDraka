@@ -8,8 +8,19 @@ from __future__ import annotations
 from dataclasses import dataclass
 from functools import lru_cache
 
+from .catalog import ABILITY_ORDER
 from .ruleset_v1 import MVP_CLASSES
 from .srd_catalog import pinned_rows
+
+_PIN_ABILITY_TO_ENGINE: dict[str, str] = {
+    "str": "strength",
+    "dex": "dexterity",
+    "con": "constitution",
+    "int": "intelligence",
+    "wis": "wisdom",
+    "cha": "charisma",
+}
+_ENGINE_ABILITY_SET = frozenset(ABILITY_ORDER)
 
 
 @dataclass(frozen=True)
@@ -34,6 +45,16 @@ def _classes_by_index() -> dict[str, dict]:
     return {str(row.get("index") or ""): row for row in pinned_rows("classes")}
 
 
+def _engine_ability_name(pin_index: str) -> str | None:
+    key = str(pin_index or "").strip().casefold()
+    if key in _ENGINE_ABILITY_SET:
+        return key
+    mapped = _PIN_ABILITY_TO_ENGINE.get(key)
+    if mapped in _ENGINE_ABILITY_SET:
+        return mapped
+    return None
+
+
 def _saving_throws(row: dict) -> tuple[str, ...]:
     profs = row.get("saving_throws")
     if not isinstance(profs, list):
@@ -41,7 +62,9 @@ def _saving_throws(row: dict) -> tuple[str, ...]:
     out: list[str] = []
     for item in profs:
         if isinstance(item, dict) and item.get("index"):
-            out.append(str(item["index"]).casefold())
+            name = _engine_ability_name(str(item["index"]))
+            if name:
+                out.append(name)
     return tuple(out)
 
 
@@ -68,6 +91,14 @@ def resolve_class_facts_from_pin(class_index: str) -> ClassFactSpec | None:
         saving_throw_proficiencies=_saving_throws(row),
         proficiency_choices_count=choice_count,
     )
+
+
+def class_saving_throw_proficiencies_from_pin(class_index: str) -> tuple[str, ...] | None:
+    """Authoritative SRD saving-throw profs for playable classes (pin row)."""
+    facts = resolve_class_facts_from_pin(class_index)
+    if facts is None or not facts.saving_throw_proficiencies:
+        return None
+    return facts.saving_throw_proficiencies
 
 
 @lru_cache(maxsize=1)

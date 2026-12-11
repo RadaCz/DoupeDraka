@@ -52,6 +52,11 @@ def _ability_bonuses(row: dict) -> tuple[tuple[str, int], ...]:
     return tuple(out)
 
 
+def race_speed_ft_from_pin(race_index: str) -> int | None:
+    facts = resolve_race_facts_from_pin(race_index)
+    return facts.speed_ft if facts is not None else None
+
+
 def resolve_race_facts_from_pin(race_index: str) -> RaceFactSpec | None:
     key = str(race_index or "").strip().casefold()
     row = _races_by_index().get(key)

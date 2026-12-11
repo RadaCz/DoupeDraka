@@ -220,12 +220,14 @@ class GameEngine:
     ) -> TurnResult:
         from .turn_resolution import finalize_turn_resolution
 
-        return finalize_turn_resolution(
+        finalized = finalize_turn_resolution(
             result,
             self._resolution_beats,
             character=character,
             monster=monster,
         )
+        self._resolution_beats = []
+        return finalized
     @staticmethod
     def modifier(score: int) -> int: return (score - 10) // 2
 
@@ -2940,7 +2942,10 @@ class GameEngine:
         dmg_mod = damage_modifier(character, weapon) + dueling_bonus + weapon_damage_bonus
         if dueling_bonus:
             class_facts["dueling_bonus"] = dueling_bonus
-        damage = self.roll(weapon.damage, dmg_mod, natural == 20)
+        from .equipment import weapon_damage_dice
+
+        dice = weapon_damage_dice(weapon)
+        damage = self.roll(dice, dmg_mod, natural == 20)
         monster.hp = max(0, monster.hp - max(1, damage.total))
         ench = equipped_weapon_enchantment(character)
         self._record_resolution_beat(
@@ -2956,7 +2961,7 @@ class GameEngine:
                 monster=monster,
                 weapon=weapon_label,
                 damage=damage,
-                damage_dice=weapon.damage,
+                damage_dice=dice,
                 damage_type=getattr(weapon, "damage_type", None),
                 opportunity=opportunity,
                 item_bonus=weapon_bonus,
@@ -2972,7 +2977,7 @@ class GameEngine:
             )
         events = [
             f"Attack with {weapon_label}: {attack_roll.total} (d20 +{bonus}) — hit.{lucky_note}{ammo_note}",
-            f"Damage {damage.total} ({weapon.damage} + modifier); {monster.name} has {monster.hp}/{monster.max_hp} HP.",
+            f"Damage {damage.total} ({dice} + modifier); {monster.name} has {monster.hp}/{monster.max_hp} HP.",
         ]
         if dueling_bonus:
             events.append(f"Dueling (+{dueling_bonus} damage).")

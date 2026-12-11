@@ -220,6 +220,41 @@ def _pin_speed_ft(row: dict) -> int | None:
     return None
 
 
+_ABILITY_SCORE_KEYS = (
+    "strength",
+    "dexterity",
+    "constitution",
+    "intelligence",
+    "wisdom",
+    "charisma",
+)
+
+
+def _ability_mod(score: object) -> int | None:
+    try:
+        value = int(score)
+    except (TypeError, ValueError):
+        return None
+    return (value - 10) // 2
+
+
+def monster_ability_modifiers_from_pin(engine_key: str) -> dict[str, int] | None:
+    """Pin-derived ability modifiers for monster saves (engine keys with pin rows)."""
+    key = str(engine_key or "").strip().casefold()
+    pin_index = _monster_pin_index(key)
+    if not key or pin_index is None:
+        return None
+    row = _monsters_by_index().get(pin_index)
+    if row is None:
+        return None
+    mods: dict[str, int] = {}
+    for ability in _ABILITY_SCORE_KEYS:
+        mod = _ability_mod(row.get(ability))
+        if mod is not None:
+            mods[ability] = mod
+    return mods or None
+
+
 def resolve_monster_combat_facts_from_pin(engine_key: str) -> MonsterCombatFacts | None:
     """Return pin combat facts for an engine ``MONSTERS`` key when a row exists."""
     key = str(engine_key or "").strip().casefold()

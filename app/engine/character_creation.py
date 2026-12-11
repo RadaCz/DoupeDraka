@@ -391,6 +391,11 @@ def assemble_skill_proficiencies(
 
 
 def saving_throw_proficiencies(character_class: str) -> list[str]:
+    from .srd_class_facts import class_saving_throw_proficiencies_from_pin
+
+    pin = class_saving_throw_proficiencies_from_pin(character_class)
+    if pin is not None:
+        return list(pin)
     spec = CLASS_SPECS.get(character_class)
     if spec is None:
         return []
@@ -398,6 +403,11 @@ def saving_throw_proficiencies(character_class: str) -> list[str]:
 
 
 def racial_speed(race: str) -> int:
+    from .srd_race_facts import race_speed_ft_from_pin
+
+    pin_speed = race_speed_ft_from_pin(race)
+    if pin_speed is not None:
+        return pin_speed
     spec = RACE_SPECS.get(race)
     return spec.speed if spec else 30
 
