@@ -353,7 +353,7 @@ Only The Whispering Cellar ships a painted WebP (`locationPlateSrc` → `/locati
 
 ### XP / vault search pacing
 
-Designed progression uses idempotent story XP in `chapter_one_progression.py`. Some E2E helpers still loop `search the vault` to reach level 3 when awards fall short (`chapter-one-complete-ui-helpers.ts` / `chapter-one-e2e-helpers.ts`). That helper behavior is not the intended player fantasy; fixing natural pacing without gate-lowering remains an open concern.
+Designed progression uses idempotent story XP in `chapter_one_progression.py`. The primary cold UI journey (`chapter-one-complete-ui.spec.ts`) reaches level 3 via vault-first-descent story awards without repeating vault surveys; legacy `ensureLevelAtLeast` survey loops in helpers are not the intended player fantasy and remain out of the primary friend spine.
 
 ### Echo shard — not consumed by craft, not a mandatory key
 

@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `aad4ce9` — ci-fix-only: Bell Warden defeat journal echo gated on `mc_freed_prisoner` reload paths. **Last verified green:** `aad4ce9` / **#796** (owner-verified 20/20 on `head_sha=aad4ce907bb3d8ad38e65c5b9b46890e4965ea21`). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | *(pending push — master **22** boss-as-scene)*. **Last verified green:** `c316d3a` / **#797** (owner-verified 20/20). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **Queued:** natural Chapter One progression / no search grinding — **VERIFIED** on `aad4ce9` (engine budget sufficient; cold UI path L3+ without repeated search for XP). **Lead after queue:** master **22** boss-as-scene. CPE **17–21** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
+| **Next product work** | Master **22** **DONE** (pending CI on push). **Lead next:** master **23** scene-first Play UI depth / § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. CPE **17–22** **DONE** (22 pending CI). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -168,7 +168,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | **3** | **DONE** | **Bandit slice** — moral hook (zraněný bandita ≠ NPC) → **viditelné důsledky** u Mara/Caldus/Nib přes `campaign_facts` ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)); § **Nápady** item **1**. | **Met:** refuse/help/owed mění nabídky a recall u pojmenovaných NPC; `test_world_continuity_bandit_mercy_nib` + ae1/campaign_facts; e2e playpass **3/3** local (`03af342`). CI tip pending. |
 | **4** | QUEUED | **12 billing Postgres** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (dokončit mezeru za master **12 PARTIAL** na #745). | `backend-postgres` workflow trvale obsahuje green billing 37.4 důkaz; owner uzavře **12** z PARTIAL → DONE nebo nechá PARTIAL jen historicky. |
 | **5** | **DONE** | **16 quality gate** — § **Test & quality layers reference** podepsán; primární strojový spine + registry [`quality-gate-16-spine.json`](quality-gate-16-spine.json); **odblokováno #6** / master **17+** (stále vyžaduje `dod-stamp` per item). | Explicitní sign-off níže; `chapter-one-spine-ui.spec.ts` na CI `e2e (journey spine)`; mechanical `queue-dod-require` aktivní. |
-| **6** | **ACTIVE** | **Pokračování CPE** — master **17–18** **DONE**; **next slice master 19** (Continue/Map/Quests authority). Skupiny **A / B / C**; north star **30** zachován. | Všechny řádky **A–C** DONE dle tabulek níže; item **30** = friends vertical slice accepted. |
+| **6** | **ACTIVE** | **Pokračování CPE** — master **17–22** **DONE** (22 boss-as-scene Pit/Bell Warden on push tip); **next slice master 23**. Skupiny **A / B / C**; north star **30** zachován. | Všechny řádky **A–C** DONE dle tabulek níže; item **30** = friends vertical slice accepted. |
 
 ### Acceptance vrstvy (Chapter One)
 
@@ -197,7 +197,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **B — Scene & depth** | **23–26** | Scene-first Play UI (320–430); location plates minimum; EN critical paths; `service.py` modular split (owner scope). |
 | **C — Release path** | **27–30** | Unguided human playtest (parallel po **21**); playtest → triage **21–23**; invite gate evidence; **friends vertical slice accepted** (owner). |
 
-`queue-dod-contracts.json` a tabulka **Definition of Done — items 17–30** níže zůstávají **mapováním # → A/B/C**. Po master **16** / CPE **17–18** **DONE** je **produktový lead** master **19** (§ fronta **#6** **ACTIVE**). § **#1** SRD zůstává **ACTIVE** pro inventář/mapování — ne předbíhá **19** jako další CPE řez.
+`queue-dod-contracts.json` a tabulka **Definition of Done — items 17–30** níže zůstávají **mapováním # → A/B/C**. Po master **22** **DONE** je **produktový lead** master **23** (§ fronta **#6**). § **#1** SRD zůstává **ACTIVE** pro inventář/mapování — ne předbíhá **23** jako další CPE řez.
 
 ## Kapitola 1 — Ekonomika (vertikální řez)
 
@@ -246,7 +246,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **19** | **DONE** | Engine authority (Continue / Map / Quests) | `b2b32e5` + `81482e8`: `main_quest_step_id` / `completed_step_ids` in quest_context; FE steps from engine catalog JSON; `continue-map-quests-nav` + `tests/test_chapter_one_quest_routing_authority.py` (local exit **0**). |
 | **20** | **DONE** | Scene-first UX build contract | § **Scene-first UX build contract** + [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json); gate `friend-player-scene-first-ux-contract`. |
 | **21** | **DONE** | Reactive defeat + Caldus coda | `586eb71` engine + `07f34c6`/`e78bbc9` spine: `bell_warden_defeat_echo_lines` in `_chapter_one_boss_rewards`; pytest `test_chapter_one_reactive_defeat.py`; spine post-Warden + Caldus + reload on **`e2e (journey spine)`** — CI **#790** / `e89ec8e` success. |
-| **22** | QUEUED | Boss-as-scene (Pit / Bell Warden) | Engage, phases, victory on Play; ≥1 vertical proof spec per item **20**. |
+| **22** | **DONE** | Boss-as-scene (Pit / Bell Warden) | `CombatScreen` keeps Pit illustration + read-only Scene Context in fight; `boss_phase` labels; `vault-captive-pit-ui-playpass` + `chapter-one-complete-ui` boss assertions; pytest `test_ae3_bell_warden_phases` — CI pending on push tip. |
 | **23** | QUEUED | Scene-first Play UI | Illustration + situation + chips + composer; mobile 320–430 browser-verified. |
 | **24** | QUEUED | Location plates (minimum) | Plates for item **17** friend path documented; 8/9 gap named if exempt. |
 | **25** | QUEUED | English critical paths | EN + CS for Chapter One primary journey + Open Intent corridors; contract or smoke on EN creation. |
@@ -388,7 +388,7 @@ Playwright **≠** Telegram WebView (layer **B** items **27–30**).
 **Downstream acceptance checkboxes (reference only — proof lands in items 21–24):**
 
 - [ ] **21** — Defeat / Caldus coda uses persisted flags in echo + journal; not generic-only when prep flags exist.
-- [ ] **22** — Pit / Bell Warden = phased **scene mode** on Play (orient + stakes preserved), not a separate app shell.
+- [x] **22** — Pit / Bell Warden = phased **scene mode** on Play (orient + stakes preserved), not a separate app shell.
 - [ ] **23** — 320–430 px screenshot matches region order vs fantasy target + FANTASY_PLAY_VISUAL_SYSTEM.
 - [ ] **24** — Friend-path plates inventory: WebP vs SVG per `location_id`; 8/9 gap named.
 

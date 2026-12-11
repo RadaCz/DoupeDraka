@@ -980,6 +980,7 @@ export function playLocationHeading(page: Page, name?: RegExp | string) {
 
 /** Empty-DM first visit hides the journal; world stage + composer still mean Play is mounted. */
 async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
+  if (await page.getByTestId('combat-fantasy-screen').isVisible().catch(() => false)) return true;
   if (await page.getByTestId('play-world-stage').isVisible().catch(() => false)) return true;
   if (await page.getByTestId('play-story-peek').isVisible().catch(() => false)) return true;
   if (await page.getByRole('log', { name: ADVENTURE_JOURNAL }).isVisible().catch(() => false)) return true;

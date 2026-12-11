@@ -43,6 +43,22 @@ export {
 /** Substrings unique to `bell_warden_defeat_echo_lines` (not captive prep / Caldus hints). */
 export const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
   /pit falls silent|quiet mercy in the Vault denied|before you broke it at last|before you struck it down|final blow silences the bells|never walked free — guilt|only your steel ended the Warden|Vault bells answered your Echo shard|spent insight edged the strike/i;
+
+const BELL_WARDEN_PHASE_I = /Silent Guardian|Tichý strážce/i;
+const BELL_WARDEN_PHASE_II = /Bell Chorus|Sbor zvonů/i;
+
+/** Pit location band + read-only Scene Context must survive combat screen routing (Master 22). */
+export async function assertBellWardenPitBossSceneOnCombatUi(page: Page) {
+  await expect(page.getByTestId('play-world-stage')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('play-world-location')).toContainText(/Bell Warden|Pit|Jáma/i);
+  await expect(page.getByTestId('combat-fantasy-screen')).toBeVisible();
+  const scene = page.getByTestId('adventure-scene-context');
+  await expect(scene).toBeVisible();
+  await expect(scene).toHaveAttribute('data-combat-readonly', 'true');
+  await expect(scene).toContainText(/chalk|scribe|chain|prisoner|Warden|pit/i);
+  await expect(page.getByTestId('combat-enemy-name')).toContainText(/Bell Warden|Strážce/i);
+  await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_I);
+}
 export {
   clickOverviewResume,
   clickOverviewResumeOrEnter,
@@ -2118,9 +2134,12 @@ export async function defeatBellWardenViaUiOnly(
       return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
     }, { timeout: 30_000 }).toBe(true);
     await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+    await assertBellWardenPitBossSceneOnCombatUi(page);
   };
 
   await engage();
+
+  let phaseTwoLabeled = false;
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     activeToken = await apiTelegramToken(request, initData);
@@ -2129,6 +2148,13 @@ export async function defeatBellWardenViaUiOnly(
       await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
     }
     if (state.quest_flags?.chapter_one_complete) break;
+
+    const bossPhase = (state.combatant as { boss_phase?: number } | null | undefined)?.boss_phase ?? 1;
+    if (!phaseTwoLabeled && bossPhase >= 2) {
+      await syncPlayScreen(page);
+      await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_II, { timeout: 15_000 });
+      phaseTwoLabeled = true;
+    }
 
     // Level-up also uses "Continue adventure" — do not treat that as combat defeat recovery.
     const defeatContinue = page.locator('.turn-moment-overlay.turn-moment-overlay-dim, .defeat-moment-card')
@@ -2169,11 +2195,16 @@ export async function defeatBellWardenViaUiOnly(
     `UI-only Bell Warden failed. ${bossLoopSnapshot(final, maxRounds, 'boss')}`,
   ).toBeTruthy();
   expect(final.in_combat).toBeFalsy();
+  expect(phaseTwoLabeled, 'Bell Warden UI must show engine phase II (Bell Chorus) before victory').toBeTruthy();
 
   await syncPlayScreen(page);
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, {
     timeout: 60_000,
   });
+  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(
+    /Bell Chorus|Wisdom save|má přebor|moudrosti|WIS/i,
+    { timeout: 30_000 },
+  );
   // Killing blow can open Level Up after chapter_one_complete — clear before Caldus travel.
   await dismissTurnMomentIfPresent(page);
   return activeToken;
