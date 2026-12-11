@@ -1,8 +1,8 @@
 # Merged work queue (owner + gap check)
 
-**Living queue** for `agent/nightly-development`. Canonical operational snapshot still [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md); this doc is the **ordered execution list** after the 2025-12-11 pivot (SRD step-zero land, journal SSOT, **Assembly 1 journey CI last**).
+**Living queue** for `agent/nightly-development`. Canonical operational snapshot still [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md); this doc is the **ordered execution list** after the **2025-12-11 owner priority reorder** (CI green → server backbone → Chapter One SRD scope → Assembly / journey E2E).
 
-**Worker halt:** No parallel CI-fix streams and no second agent on this branch ([`STATE` § Single-writer](NIGHTLY_DEVELOPMENT_STATE.md)). Harness/CI repair commits only when **Assembly 1** is **unblocked** and explicitly the active row (or an explicit `ci-fix-only` sub-step under A1.a–A1.c).
+**Worker halt:** No parallel CI-fix streams and no second agent on this branch ([`STATE` § Single-writer](NIGHTLY_DEVELOPMENT_STATE.md)). **P0** `ci-fix-only` / harness repair is **ACTIVE** until tip CI is green; do not start **P1** product splits or bulk SRD import while **P0** failure classes remain open.
 
 **Architecture assessment:** SRD/module placement and spine gaps — [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md) (DM layers vs engine authority).
 
@@ -10,35 +10,73 @@
 
 | Order | ID | Status | Blocks |
 |------:|-----|--------|--------|
-| 1 | **SRD-A** step-zero skeleton (full pin) | **LANDED** `@ b464827` (spells lineage `eede4db`) | Assembly 1 prerequisites met |
-| 2 | **ARCH-1.1** journal authority contract + client rehydrate | **LANDED** `@ 0495041` | Assembly 1 (contract doc only until 1.2) |
-| 3 | **ARCH-1.3** Play UI read path uses contract only | **LANDED** `@ 2258e84` | — |
-| 4 | **ARCH-1.2** engine → API journal payload parity | **LANDED** `@ 46a477b` | Assembly 1 unblocked |
-| 5 | **SRD-B** ENGINE_EXTENSION_MAP + STATE inventář | **LANDED** (doc-only; owner halt closed remaining sync) | SRD-C |
-| 6 | **Assembly 1** journey CI (harness-ci) | **BLOCKED** — owner halt; **no E2E** until push approved | release C, acceptance B |
-| 7 | **Billing #4** | QUEUED | release C |
-| 8 | **CPE 23–26** | QUEUED | release C |
-| 9 | **Release C 27–30** | QUEUED | acceptance B |
-| 10 | **Acceptance B** | QUEUED | human invite gate |
-| 11 | **Architecture phases 2–5** (umbrella) | QUEUED | see § Architecture phases |
+| — | **SRD-A** step-zero skeleton | **LANDED** `@ b464827` (`eede4db` lineage) | — |
+| — | **ARCH-1.1–1.3** journal SSOT | **LANDED** (`0495041`, `2258e84`, `46a477b`) | — |
+| — | **SRD-B** ENGINE_EXTENSION_MAP + STATE inventář | **LANDED** (doc-only) | — |
+| — | **Assembly 1 beat-rewrite batches** (A1 spine/API/combat journal asserts) | **LANDED** `@ eb8bcab` (`4cac1e7`…`eb8bcab` harness-ci batches 1–6) | — |
+| **1** | **P0 — In-flight CI fixes** | **ACTIVE** | P1, P2, Assembly journey runs |
+| **2** | **P1 — Server backbone** | **QUEUED** (after P0 green) | P2 breadth, Assembly resume |
+| **3** | **P2 — SRD 5.1 Chapter One player-facing** | **QUEUED** (after P1 plan + first slice) | full-catalog SRD; Assembly journey |
+| **4** | **P4 — Assembly 1 / journey E2E** | **BLOCKED** until **P0 green + P1 + P2** gates | release C, acceptance B |
+| 5 | **Billing #4** | QUEUED | release C |
+| 6 | **CPE 23–26** | QUEUED | release C |
+| 7 | **Release C 27–30** | QUEUED | acceptance B |
+| 8 | **Acceptance B** | QUEUED | human invite gate |
+| 9 | **Architecture phases 2–5** (umbrella) | QUEUED | see § Architecture phases |
 
-**Pivot notes (2025-12-11 call)**
+### Pivot notes (2025-12-11 owner reorder)
 
-- **Assembly 1 is last** among the current spine/journal unblockers. Run it only after **(a)** full SRD step-zero skeleton is **LANDED** (`b464827` tip of the `eede4db` spell/combat lineage) **and** **(b)** the **journal authority contract is complete end-to-end** — contract doc (**ARCH-1.1**), client read path (**ARCH-1.3**), and **engine → API resolution beats in persisted events** (**ARCH-1.2**).
-- **Rejected:** early harness/helper patching on Bell Chorus, cellar spine timeouts, or `captive_free` while events still lack authoritative structured truth. CI failures there are treated as **symptoms of missing `resolution.beats` (or equivalent schema fields) on server rows**, not as flaky Playwright helpers — fix the data path per [`journal-authority-contract.md`](journal-authority-contract.md), then sequence **A1.a → A1.b → A1.c**.
-- **SRD-B** is **documentation-only** and may proceed **in parallel** with **ARCH-1.2** (no engine import marathon).
-- **CI fix halted flag:** harness/CI repair **remains paused** until Assembly 1 unblocks; no assert weakening.
-- **Owner halt (2025-12-11):** Playwright **stopped** (do not run `alpha-chapter-ui-stage-cellar` or other E2E). Push spine commits only on **owner approval**; local harness commit `a162508` is **not** part of default push batch.
+- **Canonical sequence:** **(1) tip CI green** on in-flight defects → **(2) split ~3500-line server monolith** (`app/engine/service.py` and/or `app/api.py` — identify in split **plan** first; **Continue** / navigation stays under engine authority) → **(3) SRD 5.1 integration scoped to Chapter One player-facing classes and spells only** (full pin catalog deferred) → **(4) resume Assembly / full journey E2E** only after gates **1–3**.
+- **P0 failure classes (in flight, working tree):** fighter **Second Wind** journal assert (`fighter-dueling-finish.spec.ts`); wizard/cellar **`defeatBellWardenViaUiOnly`** combat loop / engage economy (`alpha-chapter-ui-stage-cellar`, helpers); narrator **billing-tier log dedupe** — `log_offline_builtin` **once per tier** (`app/ai/fallback_logging.py` + `tests/test_narration_fallback_logging.py`).
+- **Assembly beat rewrites:** journal beat-first asserts on spine, vault/pit, API combat, market, aftermath specs — **DONE** on tip lineage through **`eb8bcab`**. **Journey runs / dedicated E2E resume** remain **BLOCKED** until P0 CI green + P1 backbone + P2 Ch1 SRD scope — not because beat batches are missing, but because owner gates full Assembly behind backbone + scoped SRD.
+- **Rejected:** assert weakening; bulk SRD import before Ch1 scope; journey marathon while tip CI is red on P0 classes.
 
 ---
 
-## SRD track
+## P0 — In-flight CI fixes (**ACTIVE**)
+
+**Goal:** CI green on `agent/nightly-development` tip (`eb8bcab` + P0 commits).
+
+| Theme | Typical paths | Notes |
+|-------|---------------|--------|
+| Fighter Second Wind journal | `fighter-dueling-finish.spec.ts`, journal helpers | Assert against authoritative beats / reload, not helper timing alone |
+| Wizard cellar Bell Warden UI loop | `alpha-chapter-ui-stage-cellar.spec.ts`, `chapter-one-complete-ui-helpers.ts` | `defeatBellWardenViaUiOnly` — engage economy / **End turn** before attack loop ([`SPRINT_P0_2_BELL_WARDEN_COMPLETE.md`](SPRINT_P0_2_BELL_WARDEN_COMPLETE.md)) |
+| Narrator billing-tier log dedupe | `app/ai/fallback_logging.py`, `tests/test_narration_fallback_logging.py` | `log_offline_builtin` once per tier |
+
+**Commit class:** `ci-fix-only` / `harness-ci` vs `engine-backend` per clean-commits; max two fix-forward per failure class.
+
+---
+
+## P1 — Server backbone (**QUEUED**)
+
+**Goal:** Reduce ~3500-line monolith risk; **plan first**, then vertical slices.
+
+1. **Identify** primary monolith file (`service.py` vs `api.py`) with line-count evidence and import graph.
+2. **Split plan** doc (module boundaries, no second action engine).
+3. **Continue / Map / Quests navigation** — engine authority only; UI consumes contract payloads.
+
+**Commit class:** `engine-backend` or `docs-rules` for plan; no mixed UI+harness in same commit as split.
+
+---
+
+## P2 — SRD 5.1 Chapter One player-facing (**QUEUED**)
+
+**Scope:** Complete integration for **MVP Chapter One classes/spells** (Fighter, Rogue, Cleric, Wizard + modeled spells scenes need) — not full **319** spell / **334** monster catalog.
+
+- Builds on **SRD-A** landed skeleton (`b464827`, `eede4db`) and **SRD-B** inventář.
+- **SRD-C** vertical slices remain scene-driven; **P2** = closure of Ch1-facing gaps in [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) / § SRD v STATE.
+
+**Deferred:** bulk pin import, non–Chapter One classes, magic item catalog.
+
+---
+
+## SRD track (landed + P2)
 
 ### SRD-A — Step-zero skeleton (engine-backend)
 
 - **Status:** **LANDED** — tip `b464827` `engine-backend(srd): pin authority for class saves, race speed, monster mods, weapon dice` (builds on `eede4db` spell effects, monster traits/positioning, class hit die, equipment finesse).
 - **Scope landed:** monsters, class, equipment, **conditions**, **saves**, **race speed**, **weapon damage / finesse**, spells/combat SRD indexes (`app/engine/srd_*`, pinned `data/srd/srd51_*`, extract scripts, `tests/test_srd_*`).
-- **CI:** verify Actions on `b464827` per [`STATE`](NIGHTLY_DEVELOPMENT_STATE.md) / ci-as-truth; this doc does not claim green without run # + SHA.
+- **CI:** verify Actions on landed SHAs per [`STATE`](NIGHTLY_DEVELOPMENT_STATE.md) / ci-as-truth; this doc does not claim green without run # + SHA.
 
 ### SRD-B — ENGINE_EXTENSION_MAP + STATE inventář
 
@@ -48,7 +86,7 @@
 
 ### SRD-C — Vertical spell/monster slices (scene-driven)
 
-- **Status:** QUEUED (after SRD-B).
+- **Status:** **Absorbed into P2** for Chapter One player-facing closure; additional scenes queue after P2 gate.
 - **Scope:** Add mechanics only when Chapter One journey needs them (GDD CONTRADICTIONS respected).
 
 ---
@@ -69,32 +107,37 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 |-------|--------|--------|
 | 0 | Engine vs content separation (standing) | ONGOING |
 | 1 | Journal / event SSOT (1.1–1.3) | **LANDED** (`46a477b` closes 1.2) |
-| 2 | ScenePackage + Open Intent wiring audit | QUEUED |
+| 2 | ScenePackage + Open Intent wiring audit | QUEUED (after P1 plan) |
 | 3 | Persistence reload contracts | QUEUED |
-| 4 | Narrator/billing boundaries | QUEUED |
+| 4 | Narrator/billing boundaries | QUEUED (P0 touches log dedupe only) |
 | 5 | Campaign memory facts (no second store) | QUEUED |
 
 ---
 
-## Assembly 1 — journey CI (harness-ci) **ACTIVE** (A1.a first)
+## Assembly 1 — journey CI (harness-ci) **BLOCKED** (P4)
 
-**Unblock when:** **SRD-A** **LANDED** + **ARCH-1.1** contract + **ARCH-1.3** client + **ARCH-1.2** engine/API parity. **Do not** weaken E2E asserts. Split commits: `harness-ci` vs `product-ui`.
+**Prerequisites (owner gates):** **P0** tip CI green → **P1** backbone split underway → **P2** Chapter One SRD player-facing scope met.
 
-**Failure interpretation (owner call):** Red dedicated journey shards (wizard **Bell Chorus** / Warden Wisdom save beats, **chapter-one spine cellar** ~**720s** budget, **`captive_free`** critical phase) indicate **missing or incomplete authoritative event payload** (`resolution.beats`, saves, phase markers) on reload/stream — **not** primary harness timing bugs. **Early harness-only patches are rejected**; land ARCH-1.2 first, then fix journeys in order below.
+**Beat-rewrite batches:** **LANDED** on tip through **`eb8bcab`**:
 
-Three **separate sub-steps** (one repair theme per commit, max two fix-forward per failure class):
+| Batch | SHA (lineage) | Theme |
+|-------|----------------|--------|
+| 1 | `4cac1e7` | spine and vault pit beat-first journal asserts |
+| 2–6 | `4b036b6`…`eb8bcab` | API combat, market, aftermath, Appendix B journal authority |
+
+**When unblocked:** run residual journey shards (Bell Chorus reload, cellar spine budget, `captive_free`) in order **A1.a → A1.b → A1.c** — fix **data path** first per [`journal-authority-contract.md`](journal-authority-contract.md); no assert weakening.
 
 | Sub-step | Failure class | Typical paths | Notes |
 |----------|---------------|---------------|-------|
-| **A1.a** | Bell Chorus / hybrid Warden journal read | `chapter-one-complete-ui-helpers.ts`, journal assertions | Engine must emit `bell_warden_bell_chorus` beats before assert tweaks |
-| **A1.b** | Stream refresh / pending journal merge | `chapter-one-e2e-helpers.ts`, harness timing | Pair with landed ARCH-1.2 parity |
-| **A1.c** | Residual dedicated shard / flex (`captive_free`, cellar spine) | `chapter-one-complete-ui.spec.ts`, `run-tests.mjs`, project config | Only after A1.a–b |
+| **A1.a** | Bell Chorus / hybrid Warden journal read | `chapter-one-complete-ui-helpers.ts`, journal assertions | Engine beats before helper tweaks |
+| **A1.b** | Stream refresh / pending journal merge | `chapter-one-e2e-helpers.ts`, harness timing | Pair with ARCH-1.2 |
+| **A1.c** | Residual dedicated shard / flex (`captive_free`, cellar spine) | `chapter-one-complete-ui.spec.ts`, `run-tests.mjs` | After A1.a–b |
 
 ---
 
 ## Billing #4
 
-- **Status:** QUEUED.
+- **Status:** QUEUED (after P0–P2 gates for product focus; structural **12 PARTIAL** in STATE).
 - **Scope:** Normal narration billing contract intact; no GEN-1 settlement without owner approval.
 
 ---
@@ -120,7 +163,7 @@ Structural / quality gates **27–30** per [`queue-dod-contracts.json`](queue-do
 
 ## Acceptance layer B
 
-Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEUED**; does not block coding on prior rows.
+Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEUED**; does not block **P0–P2** coding.
 
 ---
 
@@ -129,8 +172,8 @@ Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEU
 | Date | Change |
 |------|--------|
 | 2025-12-11 | Created merged queue; SRD-A **LANDED** `eede4db`; ARCH-1.1 **LANDED** `0495041`; Assembly 1 re-queued next. |
-| 2025-12-11 | ARCH-1.3 **LANDED** `2258e84` — Play UI journal authority read path; Assembly 1 blocked on **ARCH-1.2**. |
-| 2025-12-11 | **Call pivot:** SRD-A tip **LANDED** `b464827`; **ARCH-1.2 ACTIVE**; **SRD-B** doc-only **parallel**; **Assembly 1 LAST/BLOCKED** until full SRD skeleton + journal authority complete; explicit event-truth vs helper-flake stance; A1.a→A1.b→A1.c after ARCH-1.2. |
-| 2025-12-11 | **ARCH-1.2 LANDED** (local) — engine/API journal parity: skip API re-finalize after `resolve_action`, idempotent `finalize_turn_resolution`, GET `/events` Bell Chorus beat proof in `test_journal_resolution_parity.py`; Vitest journal **19/19**; Assembly 1 unblocked on harness-ci slice (no E2E in this commit). |
-| 2025-12-11 | **ARCH-1.2** local: API `engine_resolved_turn` skip + idempotent finalize; pytest journal parity **2/2**; Vitest journal **13/13**. |
-| 2025-12-11 | **Owner halt:** SRD-B inventář sync closed; Playwright stopped; Assembly **BLOCKED** pending owner-approved push (exclude `a162508` harness by default). |
+| 2025-12-11 | ARCH-1.3 **LANDED** `2258e84`; Assembly blocked on **ARCH-1.2**. |
+| 2025-12-11 | **Call pivot:** SRD-A `b464827`; ARCH-1.2; Assembly **LAST** until journal + SRD skeleton. |
+| 2025-12-11 | **ARCH-1.2 LANDED** `46a477b`; Assembly harness-ci unblocked for beat batches. |
+| 2025-12-11 | Owner halt (superseded): Playwright stopped pending push batch. |
+| 2025-12-11 | **Owner priority reorder:** **P0** CI fixes **ACTIVE**; **P1** backbone; **P2** Ch1 SRD; **P4** Assembly/journey **BLOCKED** until 1–3; beat batches **LANDED** `eb8bcab`. |
