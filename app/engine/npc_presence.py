@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
+
 
 @dataclass(frozen=True)
 class NpcPresence:
@@ -84,7 +86,7 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
                     ("The hero already obtained the shrine bell from Nib.",),
                 ),
                 (
-                    ("bandit_shrine_evidence",),
+                    (BANDIT_SHRINE_EVIDENCE_FLAG,),
                     ("Knows the hero secured proof of stolen shrine goods from the bandit camp.",),
                 ),
                 (
@@ -142,7 +144,7 @@ LOCATION_NPCS: dict[str, tuple[NpcPresence, ...]] = {
                     ("Knows the hero spent an Echo shard parting the river.",),
                 ),
                 (
-                    ("bandit_shrine_evidence",),
+                    (BANDIT_SHRINE_EVIDENCE_FLAG,),
                     ("Knows bandits move stolen shrine goods through the corridor.",),
                 ),
             ),

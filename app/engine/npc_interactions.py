@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
+from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
 from .chapter_one_prep import (
     FLAG_CAMP_CHORUS_TIP_SPENT,
     FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT,
@@ -476,7 +477,7 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
             "She already watched you study the wet footprints toward the shrine doors — "
             "that trail still matters more than idle talk."
         )
-    if flags.get("bandit_shrine_evidence"):
+    if flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
         lines.append("She adds that bandits have been hauling fenced shrine goods through these tunnels.")
     if flags.get("cellar_panel_opened"):
         lines.append("She notes the old cellar passage is open again — the scratches by the panel were not rumor.")
@@ -647,7 +648,7 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
         lines.append(
             "He reminds you the ledger bargain is closed — he will not reopen fence talk."
         )
-    elif flags.get("bandit_shrine_evidence"):
+    elif flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
         lines.append(
             "He eyes your pack warily — shrine-goods proof from the bandit camp still hangs over "
             "this stall, even with the Warden gone."
@@ -889,7 +890,7 @@ def _caldus_bandit_ledger_talk(action: str) -> bool:
 
 def _caldus_ledger_prep_eligible(flags: dict[str, bool]) -> bool:
     return bool(
-        flags.get("bandit_shrine_evidence")
+        flags.get(BANDIT_SHRINE_EVIDENCE_FLAG)
         and flags.get("bell_quest_complete")
         and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
     )

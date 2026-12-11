@@ -94,7 +94,7 @@ _ALL_SELL_MATCH_LISTINGS: tuple[ShopListing, ...] = tuple(
 
 def listing_price_for_character(character: CharacterState, listing: ShopListing) -> int:
     flags = character.quest_flags
-    if listing.key == "healing_potion":
+    if listing.key == HEALING_POTION_ITEM_KEY:
         return healing_potion_price_gp(flags)
     if listing.key == "shortsword_plus_1":
         return shortsword_plus_one_price_gp(flags)
@@ -102,7 +102,7 @@ def listing_price_for_character(character: CharacterState, listing: ShopListing)
 
 
 _SHOP_PURCHASE_FLAG_BY_KEY: dict[str, str] = {
-    "healing_potion": FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
+    HEALING_POTION_ITEM_KEY: FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
     "shortsword_plus_1": FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT,
 }
 
@@ -122,7 +122,7 @@ def record_nib_shop_purchase(character: CharacterState, listing_key: str, price_
 def listing_sellback_gp(listing: ShopListing) -> int | None:
     if not listing.sellable:
         return None
-    if listing.key == "healing_potion":
+    if listing.key == HEALING_POTION_ITEM_KEY:
         return healing_potion_sellback_gp()
     return gear_sellback_gp(listing.inventory_label)
 
@@ -178,7 +178,7 @@ def shop_catalog_message(character: CharacterState | None = None) -> str:
         price = listing_price_for_character(character, item) if character else item.price_gp
         lines.append(f"{item.shelf_name} — {price} gp")
     sell_examples = []
-    potion = next((item for item in SHOP_LISTINGS if item.key == "healing_potion"), None)
+    potion = next((item for item in SHOP_LISTINGS if item.key == HEALING_POTION_ITEM_KEY), None)
     if potion and potion.sellable:
         sell_examples.append(f"{potion.shelf_name} ({healing_potion_sellback_gp()} gp)")
     gear_example = next((item for item in SELL_BACK_LISTINGS if item.key == "shortsword"), None)

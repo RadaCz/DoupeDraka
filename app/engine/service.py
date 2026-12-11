@@ -10,6 +10,11 @@ from .encounters import (
     monster_key_from_phrase,
     monster_template_key,
 )
+from .chapter_one_srd_data import HEALING_POTION_ITEM_KEY
+from .srd_chapter_one_facts import (
+    BANDIT_CAPTAIN_FULL_TEMPLATE_KEY,
+    BANDIT_CAPTAIN_UNDERLEVEL_TEMPLATE_KEY,
+)
 from .equipment import (
     STARTING_INVENTORY_BY_CLASS,
     apply_starting_equipment,
@@ -436,7 +441,7 @@ class GameEngine:
     def _named_spell_target(self, character: CharacterState, target: str) -> MonsterState | None:
         key = monster_key_from_phrase(target)
         if key and monster_allowed_for_character(character, key):
-            if key == "bandit_captain":
+            if key == BANDIT_CAPTAIN_FULL_TEMPLATE_KEY:
                 from .encounters import resolve_bandit_captain_encounter_key
 
                 key = resolve_bandit_captain_encounter_key(character)
@@ -1578,7 +1583,7 @@ class GameEngine:
         character.gold -= price_gp
         character.inventory.append(listing.inventory_label)
         sync_item_instances(character)
-        if listing.key == "healing_potion":
+        if listing.key == HEALING_POTION_ITEM_KEY:
             from .nib_ledger_bargain import (
                 FLAG_NIB_LEDGER_DISCOUNT_AVAILABLE,
                 FLAG_NIB_LEDGER_DISCOUNT_CONSUMED,
@@ -3219,7 +3224,7 @@ class GameEngine:
                     ),
                     None,
                 )
-            if target_key == "bandit_captain":
+            if target_key == BANDIT_CAPTAIN_FULL_TEMPLATE_KEY:
                 from .encounters import resolve_bandit_captain_encounter_key
 
                 target_key = resolve_bandit_captain_encounter_key(character)
@@ -3227,7 +3232,7 @@ class GameEngine:
             from .combat_positioning import ensure_encounter_distance
 
             events.extend(ensure_encounter_distance(character, monster_template_key(monster)))
-            if target_key == "bandit_captain_alerted":
+            if target_key == BANDIT_CAPTAIN_UNDERLEVEL_TEMPLATE_KEY:
                 from .encounters import bandit_camp_captain_fail_forward
 
                 if bandit_camp_captain_fail_forward(character):

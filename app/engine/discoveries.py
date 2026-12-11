@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING, Literal
 
+from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
 from .locations import LOCATIONS
 from .models import CharacterState, TurnResult
 
@@ -232,7 +233,7 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
             flags.get("bell_acquired") or flags.get("bell_found")
         ):
             hint = " Ask Nib about the shrine bell, or trade at his stall."
-        elif flags.get("bandit_shrine_evidence") and not flags.get("vault_briefed_bandits"):
+        elif flags.get(BANDIT_SHRINE_EVIDENCE_FLAG) and not flags.get("vault_briefed_bandits"):
             carries_ledger = any(
                 "shrine goods ledger" in item.casefold() for item in character.inventory
             )
@@ -255,12 +256,12 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
                 )
             else:
                 hint = " You already hold bandit evidence — Nib or Caldus may care, or press on."
-        elif flags.get("bandit_shrine_evidence"):
+        elif flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
             hint = " The market already knows you carried bandit proof; press on when ready."
         else:
             hint = " The Bandit Camp trails from this market if you want more proof."
     elif loc == "The Bandit Camp":
-        if not flags.get("bandit_shrine_evidence"):
+        if not flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
             hint = " The bounty, stealth, bluff, or a fight can still yield shrine-theft evidence."
         elif not flags.get("bandit_captain_stash_looted"):
             hint = (

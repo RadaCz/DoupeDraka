@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
 from .combat_positioning import ensure_encounter_distance
 from .encounters import build_monster
 from .models import CharacterState, MonsterState
@@ -108,7 +109,7 @@ def award_bandit_evidence_story_xp(
     level_up: LevelUpFn,
 ) -> tuple[list[str], dict, bool]:
     """One-time XP for securing the shrine ledger — stealth, talk, or captain fight."""
-    if not character.quest_flags.get("bandit_shrine_evidence"):
+    if not character.quest_flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
         return [], {}, False
     return grant_idempotent_story_xp(
         character,

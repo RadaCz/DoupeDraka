@@ -1,0 +1,67 @@
+{
+  "schema": "chapter_one_engine_hooks_v1",
+  "source_note": "Chapter One spine hooks and quest-flag vocabulary. House/GDD economy and boss tuning stay in economy_balance / encounters templates — not SRD PDF extract.",
+  "bandit_camp": {
+    "location": "The Bandit Camp",
+    "stealth_skill": "Stealth",
+    "stealth_dc": 13,
+    "social_skills": ["Persuasion", "Deception", "Intimidation"],
+    "social_dc": 14,
+    "social_dc_alerted_bonus": 2,
+    "evidence_flag": "bandit_shrine_evidence",
+    "stealth_done_flag": "bandit_stealth_challenge_done",
+    "social_done_flag": "bandit_social_challenge_done",
+    "alerted_flag": "bandit_camp_alerted",
+    "captain_stash_looted_flag": "bandit_captain_stash_looted"
+  },
+  "bandit_captain_combat": {
+    "camp_location": "The Bandit Camp",
+    "evidence_flag": "bandit_shrine_evidence",
+    "full_template_key": "bandit_captain",
+    "underlevel_template_key": "bandit_captain_alerted",
+    "fail_forward_done_flags": [
+      "bandit_stealth_challenge_done",
+      "bandit_social_challenge_done"
+    ],
+    "vault_unlock_flag_for_bell_warden": "vault_unlocked",
+    "bell_warden_pit_location": "The Bell Warden's Pit"
+  },
+  "healing_potion": {
+    "item_key": "healing_potion",
+    "pin_equipment_index": "potion-of-healing",
+    "economy_module": "economy_balance"
+  },
+  "quest_flags": {
+    "economy_surcharge": [
+      "mc_bandit_owed",
+      "mc_refused_bandit",
+      "mc_bandit_refuse_iou_collected",
+      "mc_helped_bandit",
+      "mc_took_altar_gold",
+      "mc_altar_coins_washed",
+      "mc_abandoned_prisoner",
+      "bell_market_rumor",
+      "bell_quest_accepted",
+      "chapter_one_complete"
+    ],
+    "house_narrative": [
+      "mc_wounded_bandit_seen",
+      "mc_bandit_runner_cache_found",
+      "mc_bandit_slip_pressed",
+      "mc_bandit_refuse_scrap_taken",
+      "bandit_stealth_challenge_done",
+      "bandit_social_challenge_done",
+      "bandit_camp_alerted",
+      "bandit_captain_stash_looted",
+      "bandit_shrine_evidence"
+    ],
+    "nib_shop_purchase": [
+      "nib_shop_healing_potion_bought",
+      "nib_shop_shortsword_plus_1_bought"
+    ],
+    "vault_mercy": ["mc_freed_prisoner", "mc_freed_prisoner_noisy"],
+    "waterway": ["river_chain_secured"]
+  },
+  "mvp_classes": ["fighter", "rogue", "cleric", "wizard"],
+  "p0_bandit_monsters": ["bandit", "bandit_captain", "bandit_captain_alerted"]
+}
