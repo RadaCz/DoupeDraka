@@ -157,7 +157,7 @@ Human reviews and merges. Agent never merges.
 | Railway token | **No** | |
 | Production `BOT_TOKEN` / DB URL | **No** | |
 | Paid LLM keys | **No** for Lite work | Optional only for Normal smoke under human approval |
-| `E2E_WRITE_PR_SCREENSHOTS` | Only in CI if intentional | Avoid local doc PNG clobber |
+| `E2E_WRITE_PR_SCREENSHOTS` | GHA `visual` job (`1`) or local refresh | Avoid implicit doc PNG writes on every E2E run |
 
 ## 7. What the agent reads each night
 

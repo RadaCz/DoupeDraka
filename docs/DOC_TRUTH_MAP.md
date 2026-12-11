@@ -92,7 +92,7 @@ Agents **must open and look at** the image files — not only paths in markdown 
 **Rules**
 
 - Playwright Chromium screenshots **≠** Telegram WebView acceptance.
-- Do **not** overwrite dirty user `docs/pr-screenshots/**` unless `CI=true` or `E2E_WRITE_PR_SCREENSHOTS=1`.
+- Do **not** overwrite dirty user `docs/pr-screenshots/**` unless `E2E_WRITE_PR_SCREENSHOTS=1` (GHA `visual` job sets this).
 - Listing a path without opening the PNG/JPG does **not** satisfy this gate.
 
 ---

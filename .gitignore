@@ -8,6 +8,11 @@ frontend/node_modules/
 frontend/dist/
 frontend/.playwright-results/
 frontend/test-results/
+frontend/playwright-report/
+# Ephemeral E2E dumps under docs/pr-screenshots (committed baselines stay tracked when added)
+docs/pr-screenshots/chapter-one-spine/
+docs/pr-screenshots/ac15-continue-resume/
+/opt/cursor/artifacts/
 .aider*
 .andromity/
 

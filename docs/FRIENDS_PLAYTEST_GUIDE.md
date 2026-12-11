@@ -137,7 +137,7 @@ Facilitator logs device results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md
 
 | Location | Who writes it | Freshness |
 |----------|---------------|-----------|
-| `docs/pr-screenshots/alpha-chapter-ui/` | Alpha Stage A/B/C E2E when `CI=true` or `E2E_WRITE_PR_SCREENSHOTS=1` | Current chapter UI evidence |
+| `docs/pr-screenshots/alpha-chapter-ui/` | Alpha Stage A/B/C E2E when `E2E_WRITE_PR_SCREENSHOTS=1` | Current chapter UI evidence |
 | `docs/pr-screenshots/rc-responsive/` | `play-layout.spec.ts` @ 320/375/430 | RC Play layout |
 | `docs/pr-screenshots/fantasy-combat-character/` | fantasy combat/character visual slice | Combat / Character chrome |
 | `docs/pr-screenshots/feel-overhaul/` | local/uncommitted sibling work | **Not** friends build |
