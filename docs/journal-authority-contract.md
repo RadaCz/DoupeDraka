@@ -16,7 +16,11 @@
 
 4. **Forbidden** — Dropping `resolution` because `result` text arrived first; duplicating the same beat after refresh; mutating HP/XP/flags in the client based on journal text (engine only).
 
-5. **Regression** — Vitest: `frontend/src/journal/chronicle.test.ts`, `frontend/src/journalFormat.test.ts`. E2E must not weaken assertions; Bell Chorus / Warden paths are covered under Assembly 1 after this contract lands.
+5. **Stream pending row** — `patchPendingJournalEvent` in `frontend/src/journalFormat.ts` updates optimistic `result` during SSE without clearing `resolution.beats`.
+
+6. **Play UI read path (ARCH-1.3)** — Overview and combat fold summaries use `storySnippetFromJournalEvent`, `narrationProseFromJournalEvent`, and `chipsFromResolution` / `JournalResultBody` + `blocksFromResolution`. Combat moment chips do **not** regex-parse journal `result` for mechanical proof when structured beats are absent.
+
+7. **Regression** — Vitest: `frontend/src/journal/chronicle.test.ts`, `frontend/src/journalFormat.test.ts`, `frontend/src/journal/journalPresentation.test.ts`, `frontend/src/combat/combatChronicle.test.ts`. E2E must not weaken assertions; Bell Chorus / Warden paths are covered under Assembly 1 after ARCH-1.3 + ARCH-1.2 parity land.
 
 ## Related
 

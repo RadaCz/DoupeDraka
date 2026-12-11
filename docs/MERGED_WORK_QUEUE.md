@@ -13,7 +13,7 @@
 | 1 | **SRD-A** step-zero land | **LANDED** `@ eede4db` | journal SSOT, SRD-B, Assembly 1 |
 | 2 | **ARCH-1.1** journal authority contract + client rehydrate | **LANDED** `@ 0495041` | Assembly 1 (Bell/journal E2E), ARCH-1.2–1.3 |
 | 3 | **ARCH-1.2** engine event → journal payload parity | QUEUED | ARCH-1.3 |
-| 4 | **ARCH-1.3** Play UI read path uses contract only | QUEUED | CPE depth |
+| 4 | **ARCH-1.3** Play UI read path uses contract only | **LANDED** `@ 2258e84` | CPE depth |
 | 5 | **SRD-B** ENGINE_EXTENSION_MAP sync + inventář | QUEUED | SRD-C |
 | 6 | **Assembly 1** (harness-ci) | **RE-QUEUED** (was DEPRIORITIZED during SRD) | release C, acceptance B |
 | 7 | **Billing #4** | QUEUED | release C |
@@ -58,7 +58,7 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 |------|--------|--------|-------------|
 | **1.1** | Journal authority contract | **LANDED** `0495041` | [`journal-authority-contract.md`](journal-authority-contract.md) + client `chronicle` / `journalFormat` merge rules + Vitest **10/10** |
 | **1.2** | Engine → API journal parity | QUEUED | Ensure resolution beats persist with same schema the contract documents |
-| **1.3** | Play UI consumer audit | QUEUED | Journal panels use contract helpers only; no duplicate merge logic |
+| **1.3** | Play UI consumer audit | **LANDED** `2258e84` | `chronicle` story/mechanical helpers, `patchPendingJournalEvent`, combat moment authority; Vitest **29** journal suite |
 
 ### Architecture phases 0–5 (umbrella backlog)
 
@@ -75,7 +75,7 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 
 ## Assembly 1 — harness-ci (DEPRIORITIZED → RE-QUEUED)
 
-**After ARCH-1.1.** Do **not** weaken E2E asserts. Split commits: `harness-ci` vs `product-ui`.
+**After ARCH-1.2** engine journal parity (ARCH-1.1 + **1.3** client landed). Do **not** weaken E2E asserts. Split commits: `harness-ci` vs `product-ui`.
 
 Three **separate sub-steps** (one repair theme per commit, max two fix-forward per failure class):
 
@@ -124,3 +124,4 @@ Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEU
 | Date | Change |
 |------|--------|
 | 2025-12-11 | Created merged queue; SRD-A **LANDED** `eede4db`; ARCH-1.1 **LANDED** `0495041`; Assembly 1 re-queued next. |
+| 2025-12-11 | ARCH-1.3 **LANDED** `2258e84` — Play UI journal authority read path; Assembly 1 blocked on **ARCH-1.2**. |
