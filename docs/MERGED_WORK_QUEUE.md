@@ -1,8 +1,8 @@
 # Merged work queue (owner + gap check)
 
-**Living queue** for `agent/nightly-development`. Canonical operational snapshot still [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md); this doc is the **ordered execution list** after the **2025-12-11 owner priority reorder** (CI green → server backbone → Chapter One SRD scope → Assembly / journey E2E).
+**Living queue** for `agent/nightly-development`. Canonical operational snapshot still [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md); this doc is the **ordered execution list** after the **2025-12-11 owner priority reorder** (CI green → server backbone → mobile layout 320–430px → Chapter One SRD scope → Assembly / journey E2E).
 
-**Worker halt:** No parallel CI-fix streams and no second agent on this branch ([`STATE` § Single-writer](NIGHTLY_DEVELOPMENT_STATE.md)). **P0** `ci-fix-only` / harness repair is **ACTIVE** until tip CI is green; do not start **P1** product splits or bulk SRD import while **P0** failure classes remain open.
+**Worker halt:** No parallel CI-fix streams and no second agent on this branch ([`STATE` § Single-writer](NIGHTLY_DEVELOPMENT_STATE.md)). **P0** `ci-fix-only` / harness repair is **ACTIVE** until tip CI is green; do not start **P1** product splits, **P2** layout slices, or bulk SRD import while **P0** failure classes remain open.
 
 **Architecture assessment:** SRD/module placement and spine gaps — [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md) (DM layers vs engine authority).
 
@@ -14,21 +14,23 @@
 | — | **ARCH-1.1–1.3** journal SSOT | **LANDED** (`0495041`, `2258e84`, `46a477b`) | — |
 | — | **SRD-B** ENGINE_EXTENSION_MAP + STATE inventář | **LANDED** (doc-only) | — |
 | — | **Assembly 1 beat-rewrite batches** (A1 spine/API/combat journal asserts) | **LANDED** `@ eb8bcab` (`4cac1e7`…`eb8bcab` harness-ci batches 1–6) | — |
-| **1** | **P0 — In-flight CI fixes** | **ACTIVE** | P1, P2, Assembly journey runs |
-| **2** | **P1 — Server backbone** | **QUEUED** (after P0 green) | P2 breadth, Assembly resume |
-| **3** | **P2 — SRD 5.1 Chapter One player-facing** | **QUEUED** (after P1 plan + first slice) | full-catalog SRD; Assembly journey |
-| **4** | **P4 — Assembly 1 / journey E2E** | **BLOCKED** until **P0 green + P1 + P2** gates | release C, acceptance B |
-| 5 | **Billing #4** | QUEUED | release C |
-| 6 | **CPE 23–26** | QUEUED | release C |
-| 7 | **Release C 27–30** | QUEUED | acceptance B |
-| 8 | **Acceptance B** | QUEUED | human invite gate |
-| 9 | **Architecture phases 2–5** (umbrella) | QUEUED | see § Architecture phases |
+| **1** | **P0 — In-flight CI fixes** | **ACTIVE** | P1, P2, P3, Assembly journey runs |
+| **2** | **P1 — Server backbone** | **QUEUED** (after P0 green) | P2 layout, P3 breadth, Assembly resume |
+| **3** | **P2 — Mobile layout (320–430px)** | **QUEUED** (after P0 green; **vrstveně** with P1 plan/slices) | P3 breadth; Assembly journey |
+| **4** | **P3 — SRD 5.1 Chapter One player-facing** | **QUEUED** (after P1 plan + first slice; after P2 layout slices) | full-catalog SRD; Assembly journey |
+| **5** | **P4 — Assembly 1 / journey E2E** | **BLOCKED** until **P0 green + P1 + P2 + P3** gates | release C, acceptance B |
+| 6 | **Billing #4** | QUEUED | release C |
+| 7 | **CPE 23–26** | QUEUED | release C |
+| 8 | **Release C 27–30** | QUEUED | acceptance B |
+| 9 | **Acceptance B** | QUEUED | human invite gate |
+| 10 | **Architecture phases 2–5** (umbrella) | QUEUED | see § Architecture phases |
 
 ### Pivot notes (2025-12-11 owner reorder)
 
-- **Canonical sequence:** **(1) tip CI green** on in-flight defects → **(2) split ~3500-line server monolith** (`app/engine/service.py` and/or `app/api.py` — identify in split **plan** first; **Continue** / navigation stays under engine authority) → **(3) SRD 5.1 integration scoped to Chapter One player-facing classes and spells only** (full pin catalog deferred) → **(4) resume Assembly / full journey E2E** only after gates **1–3**.
+- **Canonical sequence:** **(1) tip CI green** on in-flight defects → **(2) split ~3500-line server monolith** (`app/engine/service.py` and/or `app/api.py` — identify in split **plan** first; **Continue** / navigation stays under engine authority) → **(3) fix broken UI layout on 320–430px** (Chapter One shop/market, shrine, combat — not full redesign; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md)) → **(4) SRD 5.1 integration scoped to Chapter One player-facing classes and spells only** (full pin catalog deferred) → **(5) resume Assembly / full journey E2E** only after gates **1–4**.
 - **P0 failure classes (in flight, working tree):** fighter **Second Wind** journal assert (`fighter-dueling-finish.spec.ts`); wizard/cellar **`defeatBellWardenViaUiOnly`** combat loop / engage economy (`alpha-chapter-ui-stage-cellar`, helpers); narrator **billing-tier log dedupe** — `log_offline_builtin` **once per tier** (`app/ai/fallback_logging.py` + `tests/test_narration_fallback_logging.py`).
-- **Assembly beat rewrites:** journal beat-first asserts on spine, vault/pit, API combat, market, aftermath specs — **DONE** on tip lineage through **`eb8bcab`**. **Journey runs / dedicated E2E resume** remain **BLOCKED** until P0 CI green + P1 backbone + P2 Ch1 SRD scope — not because beat batches are missing, but because owner gates full Assembly behind backbone + scoped SRD.
+- **Assembly beat rewrites:** journal beat-first asserts on spine, vault/pit, API combat, market, aftermath specs — **DONE** on tip lineage through **`eb8bcab`**. **Journey runs / dedicated E2E resume** remain **BLOCKED** until P0 CI green + P1 backbone + P2 mobile layout + P3 Ch1 SRD scope — not because beat batches are missing, but because owner gates full Assembly behind backbone + layout + scoped SRD.
+- **P2 layout evidence:** alpha chapter + spine PR screenshot visual inspection on tip lineage **`7c47b66`** — composer/action deck vs narrative overlap, Scene cards, quest pills, horizontal action overflow; immersive + journal modes (320/375/430px captures under `docs/pr-screenshots/`).
 - **Rejected:** assert weakening; bulk SRD import before Ch1 scope; journey marathon while tip CI is red on P0 classes.
 
 ---
@@ -59,18 +61,40 @@
 
 ---
 
-## P2 — SRD 5.1 Chapter One player-facing (**QUEUED**)
+## P2 — Mobile layout 320–430px (**QUEUED**)
+
+**Title:** Fix broken UI layout on smaller displays (320–430px).
+
+**Evidence:** Alpha chapter + spine PR screenshots — visual inspection on lineage **`7c47b66`** — overlap **composer / action deck** vs narrative, **Scene** cards, **quest pills**, **horizontal action overflow**; **immersive** + **journal** modes. Reference screenshots: `docs/pr-screenshots/alpha-chapter-ui/`, `docs/pr-screenshots/chapter-one-spine/` at 320/375/430px where captured.
+
+**Source of truth:** [`frontend-layout-stacking.md`](frontend-layout-stacking.md) (z-index, stacking, hit-testing) — defects fixed at SOT in the same pass, not one-off E2E patches.
+
+**Scope (Chapter One, not full redesign):**
+
+| Screen family | Notes |
+|---------------|--------|
+| Shop / market | Action row, pills, narrative plate coexistence |
+| Shrine | Scene cards + choice chrome |
+| Combat main | Action deck, combat cards, composer vs log |
+
+**Commit class:** `product-ui` per screen family; no mixed `frontend/e2e/**` harness repair in same commit; mobile widths validated in browser (Playwright ≠ WebView).
+
+**Gate:** After **P0** green; may **interleave** with **P1** plan/doc slices; complete P2 before declaring **P3** SRD closure or unblocking **P4** journey marathon.
+
+---
+
+## P3 — SRD 5.1 Chapter One player-facing (**QUEUED**)
 
 **Scope:** Complete integration for **MVP Chapter One classes/spells** (Fighter, Rogue, Cleric, Wizard + modeled spells scenes need) — not full **319** spell / **334** monster catalog.
 
 - Builds on **SRD-A** landed skeleton (`b464827`, `eede4db`) and **SRD-B** inventář.
-- **SRD-C** vertical slices remain scene-driven; **P2** = closure of Ch1-facing gaps in [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) / § SRD v STATE.
+- **SRD-C** vertical slices remain scene-driven; **P3** = closure of Ch1-facing gaps in [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) / § SRD v STATE.
 
 **Deferred:** bulk pin import, non–Chapter One classes, magic item catalog.
 
 ---
 
-## SRD track (landed + P2)
+## SRD track (landed + P3)
 
 ### SRD-A — Step-zero skeleton (engine-backend)
 
@@ -86,7 +110,7 @@
 
 ### SRD-C — Vertical spell/monster slices (scene-driven)
 
-- **Status:** **Absorbed into P2** for Chapter One player-facing closure; additional scenes queue after P2 gate.
+- **Status:** **Absorbed into P3** for Chapter One player-facing closure; additional scenes queue after P3 gate.
 - **Scope:** Add mechanics only when Chapter One journey needs them (GDD CONTRADICTIONS respected).
 
 ---
@@ -116,7 +140,7 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 
 ## Assembly 1 — journey CI (harness-ci) **BLOCKED** (P4)
 
-**Prerequisites (owner gates):** **P0** tip CI green → **P1** backbone split underway → **P2** Chapter One SRD player-facing scope met.
+**Prerequisites (owner gates):** **P0** tip CI green → **P1** backbone split underway → **P2** mobile layout (320–430px) on Ch1 shop/shrine/combat → **P3** Chapter One SRD player-facing scope met.
 
 **Beat-rewrite batches:** **LANDED** on tip through **`eb8bcab`**:
 
@@ -137,7 +161,7 @@ Backend **persisted journal rows** and **resolution_json** are authoritative; cl
 
 ## Billing #4
 
-- **Status:** QUEUED (after P0–P2 gates for product focus; structural **12 PARTIAL** in STATE).
+- **Status:** QUEUED (after P0–P3 gates for product focus; structural **12 PARTIAL** in STATE).
 - **Scope:** Normal narration billing contract intact; no GEN-1 settlement without owner approval.
 
 ---
@@ -163,7 +187,7 @@ Structural / quality gates **27–30** per [`queue-dod-contracts.json`](queue-do
 
 ## Acceptance layer B
 
-Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEUED**; does not block **P0–P2** coding.
+Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEUED**; does not block **P0–P3** coding.
 
 ---
 
@@ -177,3 +201,4 @@ Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEU
 | 2025-12-11 | **ARCH-1.2 LANDED** `46a477b`; Assembly harness-ci unblocked for beat batches. |
 | 2025-12-11 | Owner halt (superseded): Playwright stopped pending push batch. |
 | 2025-12-11 | **Owner priority reorder:** **P0** CI fixes **ACTIVE**; **P1** backbone; **P2** Ch1 SRD; **P4** Assembly/journey **BLOCKED** until 1–3; beat batches **LANDED** `eb8bcab`. |
+| 2025-12-11 | **P2 mobile layout** inserted (320–430px, evidence `7c47b66`, `frontend-layout-stacking.md` SOT); former **P2** SRD → **P3**; **P4** blocked until P0–P3. |
