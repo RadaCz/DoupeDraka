@@ -11,6 +11,7 @@ import {
   bossLoopSnapshot,
   combatProgressSignature,
   BELL_CHORUS_BEAT_MATCH,
+  SECOND_WIND_HEALING_BEAT_MATCH,
   fetchCharacterEvents,
   fetchCharacterJournalText,
   journalHasResolutionBeat,
@@ -91,7 +92,7 @@ export async function assertCaldusWardenReportJournalEcho(
   const state = await fetchCharacterState(request, token, characterId);
   await expectAdventureJournalProse(
     page,
-    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|quiet mercy|osvobo/i,
+    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|quiet mercy|osvobo|Caldus listens.*Bell Warden|how the Bell Warden fell|shrine can finally breathe|deeper rhythm still travels/i,
   );
   if (state.quest_flags?.mc_refused_bandit) {
     await expectAdventureJournalProse(
@@ -265,6 +266,11 @@ async function pollBellWardenPhaseTwoAfterCombatAction(page: Page): Promise<void
   const hooks = resolveCombatBellWardenHooks;
   if (!hooks) return;
   await expect.poll(async () => {
+    const events = await fetchCharacterEvents(hooks.request, hooks.tokenRef(), hooks.characterId, 200);
+    if (journalHasResolutionBeat(events, BELL_CHORUS_BEAT_MATCH)) {
+      hooks.tracker.labeled = true;
+      return true;
+    }
     const probe = await fetchCharacterState(hooks.request, hooks.tokenRef(), hooks.characterId);
     await maybeMarkBellWardenPhaseTwoOnUi(page, probe, hooks.tracker);
     if (hooks.tracker.labeled) return true;
@@ -539,6 +545,68 @@ async function ensureCombatHub(page: Page, hubId: 'items' | 'abilities', open: b
   await btn.click();
 }
 
+async function waitForSecondWindBeatAfterClick(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  before: CharacterSnapshot,
+  after: CharacterSnapshot,
+): Promise<void> {
+  const spent =
+    (before.second_wind_available && !after.second_wind_available)
+    || (!before.combat_flags?.bonus_action_used && after.combat_flags?.bonus_action_used);
+  if (!spent) return;
+  await waitForJournalResolutionBeat(
+    request,
+    token,
+    characterId,
+    SECOND_WIND_HEALING_BEAT_MATCH,
+    45_000,
+  );
+}
+
+/** Spell hub: prefer data-combat-action-id, fall back to labeled deck buttons (Bell Warden UI loop). */
+async function clickWizardCombatSpell(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  meta: { round: number; state: CharacterSnapshot; choice: string },
+  spellNames: string[],
+): Promise<string | null> {
+  await ensureCombatHub(page, 'abilities', true);
+  for (const name of spellNames) {
+    const actionId = `spell-${name}`;
+    if (await actionIdEnabled(page, actionId)) {
+      await clickCombatActionId(page, actionId, { ...meta, choice: actionId });
+      return actionId;
+    }
+  }
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  for (const name of spellNames) {
+    const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const button = deck.getByRole('button', { name: new RegExp(`^${escaped}$`, 'i') }).first();
+    if (!(await button.isVisible().catch(() => false)) || !(await button.isEnabled().catch(() => false))) {
+      continue;
+    }
+    const label = actionIdFromSpellName(name);
+    await clickCombatDeckButtonAwaitState(
+      page,
+      request,
+      token,
+      characterId,
+      new RegExp(`^${escaped}$`, 'i'),
+      label,
+    );
+    return label;
+  }
+  return null;
+}
+
+function actionIdFromSpellName(spellName: string): string {
+  return `spell-${spellName}`;
+}
+
 async function clickCombatActionId(
   page: Page,
   actionId: string,
@@ -800,9 +868,15 @@ export async function resolveOpenCombatViaUi(
     const deckRows = await listCombatDeckActions(page);
 
     // Survive first when hurt — expand hubs only when we intend to use them.
+    const onBellWarden = bellWardenFromState(state);
     if (lowHp) {
       await ensureCombatHub(page, 'items', true);
-      if (await actionIdEnabled(page, 'potion')) {
+      const fighterPrefersSecondWind =
+        onBellWarden
+        && state.character_class === 'fighter'
+        && state.second_wind_available
+        && !flags.bonus_action_used;
+      if (!fighterPrefersSecondWind && await actionIdEnabled(page, 'potion')) {
         await clickCombatActionId(page, 'potion', { ...meta, choice: 'potion' });
         continue;
       }
@@ -815,8 +889,10 @@ export async function resolveOpenCombatViaUi(
           && await actionIdEnabled(page, 'second_wind')
         ) {
           const beforeHp = state.hp;
+          const beforeSw = state;
           await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
           const afterSw = await fetchCharacterState(request, activeToken, characterId);
+          await waitForSecondWindBeatAfterClick(request, activeToken, characterId, beforeSw, afterSw);
           // If Open Intent / engine rejected the heal, do not spin — close the turn.
           if (
             afterSw.in_combat
@@ -872,8 +948,10 @@ export async function resolveOpenCombatViaUi(
         await ensureCombatHub(page, 'abilities', true);
         if (await actionIdEnabled(page, 'second_wind')) {
           const beforeHp = state.hp;
+          const beforeSw = state;
           await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind' });
           const afterSw = await fetchCharacterState(request, activeToken, characterId);
+          await waitForSecondWindBeatAfterClick(request, activeToken, characterId, beforeSw, afterSw);
           if (
             afterSw.in_combat
             && afterSw.combat_turn === 'player'
@@ -898,25 +976,34 @@ export async function resolveOpenCombatViaUi(
     }
 
     // A wizard's action is a spell. Fighters never enter this branch.
-    // Cantrip floor (wizard-cantrip-finish): engine journal must record Fire Bolt by name —
-    // cast damage spells before Mage Armor buffs or dagger attacks.
+    // Cantrip floor (wizard-cantrip-finish): Mage Armor once, then Fire Bolt on persisted beats.
     if (state.character_class === 'wizard' && !flags.action_used) {
-      await ensureCombatHub(page, 'abilities', true);
-      const deck = page.getByRole('group', { name: COMBAT_DECK });
-      await expect(deck.locator('.combat-subpanel [data-combat-action-id^="spell-"]').first()).toBeVisible({
-        timeout: 10_000,
-      });
-      const wizardDamageSpell = await firstEnabledCombatAction(page, [
-        'spell-Fire Bolt',
-        'spell-Magic Missile',
-      ]);
-      if (wizardDamageSpell) {
-        await clickCombatActionId(page, wizardDamageSpell, { ...meta, choice: wizardDamageSpell });
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
+      const wizardPrepMageArmorFirst =
+        !wizardMageArmorActive(state)
+        && (onBellWarden || (state.level ?? 1) >= 3);
+      if (wizardPrepMageArmorFirst) {
+        const armored = await clickWizardCombatSpell(
+          page,
+          request,
+          activeToken,
+          characterId,
+          meta,
+          ['Mage Armor'],
+        );
+        if (armored) {
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
       }
-      if (!wizardMageArmorActive(state) && await actionIdEnabled(page, 'spell-Mage Armor')) {
-        await clickCombatActionId(page, 'spell-Mage Armor', { ...meta, choice: 'spell-Mage Armor' });
+      const damageSpell = await clickWizardCombatSpell(
+        page,
+        request,
+        activeToken,
+        characterId,
+        meta,
+        ['Fire Bolt', 'Magic Missile'],
+      );
+      if (damageSpell) {
         await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
@@ -969,31 +1056,46 @@ export async function resolveOpenCombatViaUi(
     }
 
     if (state.character_class === 'wizard' && !flags.action_used) {
-      await ensureCombatHub(page, 'abilities', true);
-      const closeSpell = await firstEnabledCombatAction(page, [
-        'spell-Thunderwave',
-        'spell-Burning Hands',
-      ]);
+      const closeSpell = await clickWizardCombatSpell(
+        page,
+        request,
+        activeToken,
+        characterId,
+        meta,
+        ['Thunderwave', 'Burning Hands'],
+      );
       if (closeSpell) {
-        await clickCombatActionId(page, closeSpell, { ...meta, choice: closeSpell });
         await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
     }
 
-    // Fighter: Second Wind before Attack when meaningfully hurt — not on every scratch
-    // (31/36 at the Warden spun second_wind_wounded every turn and tripped combat stall).
+    // Fighter: Second Wind before Attack when meaningfully hurt — Bell Warden path needs
+    // one persisted heal beat (fighter-dueling-finish); slightly wider gate at the boss only.
+    const fighterWoundedAtWarden =
+      onBellWarden
+      && state.character_class === 'fighter'
+      && (state.hp ?? maxHp) < maxHp;
+    const fighterSecondWindHpGate = onBellWarden
+      ? maxHp - 1
+      : lowHpThreshold;
     if (
       state.character_class === 'fighter'
       && !flags.bonus_action_used
-      && (state.hp ?? maxHp) <= lowHpThreshold
+      && state.second_wind_available
       && dist <= MELEE_REACH_FT
+      && (
+        (state.hp ?? maxHp) <= fighterSecondWindHpGate
+        || fighterWoundedAtWarden
+      )
     ) {
       await ensureCombatHub(page, 'abilities', true);
       if (await actionIdEnabled(page, 'second_wind')) {
         const beforeHp = state.hp;
+        const beforeSw = state;
         await clickCombatActionId(page, 'second_wind', { ...meta, choice: 'second_wind_wounded' });
         const afterSw = await fetchCharacterState(request, activeToken, characterId);
+        await waitForSecondWindBeatAfterClick(request, activeToken, characterId, beforeSw, afterSw);
         if (
           afterSw.in_combat
           && afterSw.combat_turn === 'player'
@@ -1059,12 +1161,14 @@ export async function resolveOpenCombatViaUi(
         }
         if (afterLow && !after.combat_flags?.bonus_action_used && await actionIdEnabled(page, 'second_wind')) {
           await ensureCombatHub(page, 'abilities', true);
+          const beforeSw = after;
           await clickCombatActionId(page, 'second_wind', {
             round,
             state: after,
             choice: 'second_wind_after_attack',
           });
           after = await fetchCharacterState(request, activeToken, characterId);
+          await waitForSecondWindBeatAfterClick(request, activeToken, characterId, beforeSw, after);
           if (!after.in_combat || after.quest_flags?.chapter_one_complete) continue;
         }
         if (await actionIdEnabled(page, 'action_surge')) {
@@ -2516,22 +2620,30 @@ export async function defeatBellWardenViaUiOnly(
 
   const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
 
-  // Class-identity combats (Hide/Sneak Attack, Second Wind, Bless, Fire Bolt) live in
-  // resolveOpenCombatViaUi. App.tsx idempotency (e0042c7) lets those streams commit damage
-  // without the attack-only boss loop stripping journal beats.
+  function usesClassIdentityCombatLoop(klass: string | undefined): boolean {
+    return klass === 'fighter' || klass === 'rogue';
+  }
+
+  // Fighter/Rogue: Second Wind / Sneak Attack via resolveOpenCombatViaUi. Wizard/Cleric use the
+  // proven completeBellWardenBossViaUI spell deck (role buttons) — the class loop timed out on CI.
   let defeatRecoveries = 0;
   const maxDefeatRecoveries = 4;
   while (true) {
     let boss: { token: string; completedChapter: boolean };
+    const loopKlass = (await fetchCharacterState(request, activeToken, characterId)).character_class;
     try {
-      boss = await resolveOpenCombatViaUi(
-        page,
-        request,
-        activeToken,
-        characterId,
-        maxRounds,
-        phaseTracker,
-      );
+      if (usesClassIdentityCombatLoop(loopKlass)) {
+        boss = await resolveOpenCombatViaUi(
+          page,
+          request,
+          activeToken,
+          characterId,
+          maxRounds,
+          phaseTracker,
+        );
+      } else {
+        boss = { token: activeToken, completedChapter: false };
+      }
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       if (

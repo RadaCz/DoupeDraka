@@ -1706,6 +1706,18 @@ export async function completeBellWardenBossViaUI(
 
     if (state.character_class === 'wizard' && !combatFlags.action_used) {
       await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      const mageArmorActive =
+        Boolean(state.mage_armor_active)
+        || /mage armor/i.test(String(state.concentration_spell ?? ''));
+      const mageArmorBtn = deck.getByRole('button', { name: /^Mage Armor$/i });
+      if (
+        !mageArmorActive
+        && await mageArmorBtn.isEnabled().catch(() => false)
+      ) {
+        await logAfterClick(await clickBoss(/^Mage Armor$/i, 'spell-Mage Armor', ABILITIES_HUB));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
       const magicMissile = deck.getByRole('button', { name: /^Magic Missile$/i });
       const fireBolt = deck.getByRole('button', { name: /^Fire Bolt$/i });
       const spellBtn = (await magicMissile.isEnabled().catch(() => false))

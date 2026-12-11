@@ -16,6 +16,8 @@ import {
   fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
+  SECOND_WIND_HEALING_BEAT_MATCH,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import {
   completeBanditEvidenceAndRefuseViaUi,
@@ -184,6 +186,14 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     expect(state.quest_flags?.chapter_one_complete).toBe(true);
     expect(state.fighting_style).toBe('dueling');
     expect(state.in_combat).toBeFalsy();
+
+    await waitForJournalResolutionBeat(
+      request,
+      token,
+      characterId!,
+      SECOND_WIND_HEALING_BEAT_MATCH,
+      60_000,
+    );
 
     const afterBossJournal = await journalBlob(request, token, characterId!);
     expect(

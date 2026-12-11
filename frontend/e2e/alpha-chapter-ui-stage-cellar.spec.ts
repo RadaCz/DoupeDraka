@@ -11,7 +11,6 @@ import {
   fetchCharacterEvents,
   fetchCharacterState,
   journalHasResolutionBeat,
-  waitForJournalResolutionBeat,
   BELL_CHORUS_BEAT_MATCH,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -230,7 +229,11 @@ test('Wizard: defeats the Bell Warden, tells Caldus, leaves, and comes back', as
   await shot(page, 'wizard-caldus-told');
 
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  await waitForJournalResolutionBeat(request, token, characterId!, BELL_CHORUS_BEAT_MATCH);
+  const caldusReturnEvents = await fetchCharacterEvents(request, token, characterId!, 200);
+  expect(
+    journalHasResolutionBeat(caldusReturnEvents, BELL_CHORUS_BEAT_MATCH),
+    'Bell Chorus must stay on persisted events after Caldus report and reload',
+  ).toBe(true);
   await expect(journal).toContainText(
     /chained scribe|freeing the Vault|mercy that blunted|deeper rhythm|osvobo|hlubš/i,
     { timeout: 20_000 },
