@@ -428,6 +428,52 @@ export const VAULT_FALLING_STONES_BEAT_MATCH = (beat: ResolutionBeat): boolean =
   beat.kind === 'saving_throw' && beat.source_id === 'vault_falling_stones'
 );
 
+/** Any Dexterity saving throw on persisted combat/exploration beats. */
+export const DEX_SAVING_THROW_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'saving_throw' && String(beat.ability ?? '').toLowerCase() === 'dexterity'
+);
+
+/** Fighter Second Wind — healing beat from class feature resolver. */
+export const SECOND_WIND_HEALING_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  (beat.kind === 'healing' && beat.source === 'second_wind')
+  || beat.kind === 'second_wind'
+);
+
+/** Hero disengage — no opportunity attack when movement is legal. */
+export const HERO_DISENGAGE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'disengage' && beat.actor === 'hero'
+);
+
+/** Burning Hands (and similar) — spell save damage beats on the monster turn. */
+export const BURNING_HANDS_SAVE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  spellNameMatches(beat, 'Burning Hands')
+  && (beat.kind === 'spell_damage' || beat.kind === 'saving_throw')
+);
+
+/** Bandit camp / Open Intent social skill challenges that gate shrine evidence. */
+export const BANDIT_SOCIAL_SKILL_SUCCESS_BEAT = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'check'
+  && beat.success === true
+  && /^(persuasion|stealth|intimidation|deception)$/i.test(String(beat.skill ?? ''))
+);
+
+export function skillChallengeBeatMatch(challengeId: string) {
+  return (beat: ResolutionBeat): boolean => (
+    beat.kind === 'check' && beat.challenge_id === challengeId
+  );
+}
+
+/** Sunken Corridor waterway stalker — Dex hazard save or Perception light path. */
+export const CORRIDOR_STALKER_OUTCOME_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  skillChallengeBeatMatch('corridor_stalker_light')(beat)
+  || (beat.kind === 'saving_throw' && beat.source_id === 'corridor_waterway_stalker')
+);
+
+/** Forgotten Crypt relic skill challenge failure (success may flag-only). */
+export const CRYPT_RELIC_SKILL_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  skillChallengeBeatMatch('crypt_echo_relic')(beat)
+);
+
 export function flattenResolutionBeats(events: JournalEventSnapshot[]): ResolutionBeat[] {
   return events.flatMap((event) => {
     const beats = (event.resolution as { beats?: ResolutionBeat[] } | undefined)?.beats;

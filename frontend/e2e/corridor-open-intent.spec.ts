@@ -4,7 +4,11 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  CORRIDOR_STALKER_OUTCOME_BEAT_MATCH,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  journalHasResolutionBeat,
   postGameAction,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
@@ -82,6 +86,10 @@ test('Corridor: English stalker listen after Mara warning hits stalker path', as
   expect(state.quest_flags?.mara_warned || state.quest_flags?.heard_waterway_danger).toBeTruthy();
 
   await postGameAction(request, token, id, 'I listen for the waterway stalker.');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.corridor_stalker_spooked || snap.quest_flags?.stalker_trail_found);
+  }, { timeout: 60_000 }).toBe(true);
   state = await fetchCharacterState(request, token, id);
   // Stalker challenge resolves once — success trails or failure spook.
   const stalkerTouched = Boolean(
@@ -89,4 +97,9 @@ test('Corridor: English stalker listen after Mara warning hits stalker path', as
       || state.quest_flags?.stalker_trail_found,
   );
   expect(stalkerTouched, 'EN stalker listen should resolve the corridor stalker challenge').toBeTruthy();
+  const events = await fetchCharacterEvents(request, token, id, 80);
+  const beats = flattenResolutionBeats(events);
+  if (beats.some((beat) => beat.kind === 'saving_throw' || beat.kind === 'check')) {
+    expect(journalHasResolutionBeat(events, CORRIDOR_STALKER_OUTCOME_BEAT_MATCH)).toBe(true);
+  }
 });

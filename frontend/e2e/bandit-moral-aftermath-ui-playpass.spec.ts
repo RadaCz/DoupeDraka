@@ -240,6 +240,10 @@ test('give potion reaches the wounded bandit, and reload keeps the mercy', async
   });
 
   await sendComposer(page, 'give potion');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId);
+    return Boolean(state.quest_flags?.mc_helped_bandit);
+  }, { timeout: 20_000 }).toBe(true);
   await expect(page.getByRole('log')).toContainText(/hand over a healing potion|won't forget this/i, {
     timeout: 15_000,
   });

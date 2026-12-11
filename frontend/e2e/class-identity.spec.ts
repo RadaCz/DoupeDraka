@@ -1,10 +1,15 @@
 import { expect, test } from '@playwright/test';
 import {
   ensureLevelAtLeast,
+  fetchCharacterEvents,
   fetchCharacterState,
+  journalHasResolutionBeat,
+  MAGE_ARMOR_BEAT_MATCH,
   postGameAction,
   reviveIfFallen,
+  SECOND_WIND_HEALING_BEAT_MATCH,
   startCellarCombat,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
@@ -87,6 +92,7 @@ test('Sprint 21 class identity — engine outcomes & reload', async ({ request }
   const hpBefore = fState.hp ?? 1;
   const maxHp = fState.max_hp ?? fighter.max_hp;
   await postGameAction(request, token, fighter.id, 'second wind');
+  await waitForJournalResolutionBeat(request, token, fighter.id, SECOND_WIND_HEALING_BEAT_MATCH, 30_000);
   fState = await fetchCharacterState(request, token, fighter.id);
   expect(fState.second_wind_available).toBe(false);
   if (hpBefore < maxHp) {
@@ -104,8 +110,11 @@ test('Sprint 21 class identity — engine outcomes & reload', async ({ request }
 
   // Spend a modeled L1 slot outside the attack/end-turn race (G-09 modeled pool).
   await postGameAction(request, token, wizard.id, 'cast Mage Armor');
+  await waitForJournalResolutionBeat(request, token, wizard.id, MAGE_ARMOR_BEAT_MATCH, 30_000);
   let wState = await fetchCharacterState(request, token, wizard.id);
   expect(wState.mage_armor_active).toBe(true);
+  const wizEvents = await fetchCharacterEvents(request, token, wizard.id, 40);
+  expect(journalHasResolutionBeat(wizEvents, MAGE_ARMOR_BEAT_MATCH)).toBe(true);
   const slots = wState.spell_slots ?? {};
   const spentSlot = slots['1'] ?? slots[1] ?? 2;
   expect(spentSlot).toBeLessThan(2);

@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
+  HERO_DISENGAGE_BEAT_MATCH,
   postGameAction,
   refreshCombatUiAfterFixtureMutation,
   startCellarCombat,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
 
@@ -28,6 +30,7 @@ test('disengage then step back avoids opportunity attack', async ({ page, reques
   }
 
   await postGameAction(request, token, characterId!, 'disengage');
+  await waitForJournalResolutionBeat(request, token, characterId!, HERO_DISENGAGE_BEAT_MATCH, 30_000);
   await postGameAction(request, token, characterId!, 'step back 10 ft');
   const disengaged = await fetchCharacterState(request, token, characterId!);
   expect(disengaged.combat_flags?.enemy_reaction_used).toBeFalsy();

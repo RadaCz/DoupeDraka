@@ -11,9 +11,10 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  BANDIT_SOCIAL_SKILL_SUCCESS_BEAT,
   fetchCharacterEvents,
-  fetchCharacterJournalText,
   fetchCharacterState,
+  journalHasResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import {
   completeBellQuestViaUi,
@@ -152,10 +153,7 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     phase('evidence');
 
     const events = await fetchCharacterEvents(request, token, characterId!, 100);
-    const skillBlob = events.map((row) => `${row.action ?? ''} ${row.result ?? ''}`).join('\n');
-    const skillSuccess = /(?:Persuasion|Stealth|Intimidation|Deception) check: \d+ vs DC \d+ — success/i.test(
-      skillBlob,
-    );
+    const skillSuccess = journalHasResolutionBeat(events, BANDIT_SOCIAL_SKILL_SUCCESS_BEAT);
     expect(
       skillSuccess,
       'Evidence must come from an authoritative free-text skill success, not only killing the captain',
@@ -175,9 +173,6 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     await expect(journal).toContainText(/Caldus|bandit|ledger|doklad|fence|shrine goods/i, {
       timeout: 45_000,
     });
-    const caldusBlob = await fetchCharacterJournalText(request, token, characterId!, 40);
-    expect(/caldus/i.test(caldusBlob) && /bandit|ledger|fence|shrine goods/i.test(caldusBlob)).toBeTruthy();
-
     // Cross-location: Caldus briefing changes Corridor options + Mara talk.
     await mapTravelHandlingCombat(page, request, token, characterId!, /Sunken Corridor|Potopen|Chodb/i);
     token = await apiTelegramToken(request, initData);
@@ -203,8 +198,8 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     await expect(journalAfter).toContainText(/Caldus|bandit|ledger|doklad|fence|shrine goods|chorus|wisdom/i, {
       timeout: 45_000,
     });
-    const reloadedBlob = await fetchCharacterJournalText(request, token, characterId!, 40);
-    expect(/caldus/i.test(reloadedBlob) && /bandit|ledger|fence|shrine goods/i.test(reloadedBlob)).toBeTruthy();
+    const reloadEvents = await fetchCharacterEvents(request, token, characterId!, 100);
+    expect(journalHasResolutionBeat(reloadEvents, BANDIT_SOCIAL_SKILL_SUCCESS_BEAT)).toBeTruthy();
     phase('reload');
   } catch (err) {
     dump(String(err));
