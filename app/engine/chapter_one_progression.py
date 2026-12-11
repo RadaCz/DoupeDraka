@@ -8,9 +8,8 @@ from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
 from .combat_positioning import ensure_encounter_distance
 from .encounters import build_monster
 from .models import CharacterState, MonsterState
+from .engine_constants import XP_PER_LEVEL
 from .ruleset_v1 import MAX_MVP_LEVEL
-
-XP_PER_LEVEL = 100  # Keep in sync with GameEngine.XP_THRESHOLD
 
 LevelUpFn = Callable[[CharacterState], tuple[list[str], dict]]
 
@@ -38,7 +37,7 @@ def apply_xp_with_level_ups(
     events: list[str] = []
     facts: dict = {}
     if character.level >= MAX_MVP_LEVEL:
-        character.xp = min(character.xp, 99)
+        character.xp = min(character.xp, XP_PER_LEVEL - 1)
         return events, facts
     if amount > 0:
         character.xp += amount

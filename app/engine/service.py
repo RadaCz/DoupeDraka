@@ -111,8 +111,7 @@ from .spells import (
     learn_level_up_spells,
     spell_level,
 )
-XP_THRESHOLD = 100  # XP needed per level
-MANA_REGEN = 1  # mana restored after any costly turn
+from .engine_constants import MANA_REGEN, XP_THRESHOLD
 
 # Verbs the engine understands. Free text is mapped onto this closed set so a
 # model can suggest an intent but can never invent a new mechanic.

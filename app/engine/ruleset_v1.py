@@ -39,7 +39,7 @@ def validate_mvp_creation(race: str, character_class: str) -> None:
 
 
 def public_summary() -> dict:
-    from .service import XP_THRESHOLD
+    from .engine_constants import XP_THRESHOLD
 
     return {
         "edition": RULESET_EDITION,
