@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | push pending — master **22** follow-up (Pit world-stage flex + E2E Pit→Vault heal routing + boss-scene spec). Prior tip `5a06c55` (`1e12af8`→`ce3aac1`). **CI:** pending post-push (`gh` unauthenticated). **Last owner green:** `c316d3a` / **#797**. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `64e59f5` — master **22** (`1e12af8` UI + `ce3aac1` harness + `97721ad` flex + `64e59f5` E2E follow-up). **CI:** pending on `64e59f5` (`gh` unauthenticated). **Last owner green:** `c316d3a` / **#797**. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
