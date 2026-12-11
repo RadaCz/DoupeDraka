@@ -395,7 +395,45 @@ export async function fetchCharacterJournalText(
   return rows.map(row => row.result ?? '').join('\n');
 }
 
-type ResolutionBeat = Record<string, unknown>;
+export type ResolutionBeat = Record<string, unknown>;
+
+function spellNameMatches(beat: ResolutionBeat, name: string): boolean {
+  return String(beat.spell_name ?? '').toLowerCase() === name.toLowerCase();
+}
+
+/** Bell Warden phase II — authoritative Wis save beat (`ARCH-1.2` parity). */
+export const BELL_CHORUS_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'saving_throw' && beat.source_id === 'bell_warden_bell_chorus'
+);
+
+/** Wizard cantrip floor — hero spell attack / damage with spell_name Fire Bolt. */
+export const FIRE_BOLT_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.actor === 'hero'
+  && (beat.kind === 'attack' || beat.kind === 'spell_damage')
+  && spellNameMatches(beat, 'Fire Bolt')
+);
+
+/** Mage Armor concentration buff — spell_effect beat from engine. */
+export const MAGE_ARMOR_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'spell_effect' && spellNameMatches(beat, 'Mage Armor')
+);
+
+/** Enemy swung at hero with a recorded target AC (Mage Armor / Shield proof). */
+export const ENEMY_ATTACK_VS_AC_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'attack' && beat.actor === 'enemy' && Number(beat.target_ac) > 0
+);
+
+/** Vault hazard before captive fork. */
+export const VAULT_FALLING_STONES_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'saving_throw' && beat.source_id === 'vault_falling_stones'
+);
+
+export function flattenResolutionBeats(events: JournalEventSnapshot[]): ResolutionBeat[] {
+  return events.flatMap((event) => {
+    const beats = (event.resolution as { beats?: ResolutionBeat[] } | undefined)?.beats;
+    return Array.isArray(beats) ? beats : [];
+  });
+}
 
 /** Authoritative journal proof — persisted `resolution.beats`, not DOM regex alone. */
 export function journalHasResolutionBeat(

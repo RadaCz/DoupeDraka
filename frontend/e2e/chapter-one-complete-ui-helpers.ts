@@ -10,6 +10,7 @@ import {
   backToAdventure,
   bossLoopSnapshot,
   combatProgressSignature,
+  BELL_CHORUS_BEAT_MATCH,
   fetchCharacterEvents,
   fetchCharacterJournalText,
   journalHasResolutionBeat,
@@ -48,6 +49,61 @@ export {
   OVERVIEW_RESUME_NAME,
   OVERVIEW_RESUME_OR_ENTER_NAME,
 } from './lib/labels.ts';
+
+/** Player-visible journal prose — only after persisted beats or quest flags prove the turn. */
+export async function expectAdventureJournalProse(page: Page, pattern: RegExp, timeoutMs = 20_000) {
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  await expect(journal).toContainText(pattern, { timeout: timeoutMs });
+}
+
+export async function assertJournalProseAfterResolutionBeat(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  beatMatch: (beat: Record<string, unknown>) => boolean,
+  prosePattern: RegExp,
+  timeoutMs = 90_000,
+) {
+  await waitForJournalResolutionBeat(request, token, characterId, beatMatch, timeoutMs);
+  await expectAdventureJournalProse(page, prosePattern);
+}
+
+/** Defeat echo lines — Bell Chorus beat first, then UI prose (`journal-authority-contract`). */
+export async function assertWardenDefeatEchoAfterBellChorusBeat(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await waitForJournalResolutionBeat(request, token, characterId, BELL_CHORUS_BEAT_MATCH);
+  await expectAdventureJournalProse(page, BELL_WARDEN_DEFEAT_JOURNAL_ECHO);
+}
+
+/** Caldus Warden report — flag is authoritative; journal prose is player-visible residue. */
+export async function assertCaldusWardenReportJournalEcho(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await waitForQuestFlag(request, token, characterId, 'caldus_warden_victory_reported');
+  await expectAdventureJournalProse(
+    page,
+    /hush gold|IOU|paper trail|refused the wounded|hard justice/i,
+  );
+  await expectAdventureJournalProse(
+    page,
+    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
+  );
+}
+
+export async function assertMaraChapterCodaJournalEcho(page: Page) {
+  await expectAdventureJournalProse(
+    page,
+    /shrine bells quiet|Caldus knows the Bell Warden|Bell Warden fell|deeper pulse/i,
+  );
+}
 
 /** Substrings unique to `bell_warden_defeat_echo_lines` (not captive prep / Caldus hints). */
 export const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
@@ -108,10 +164,6 @@ function logBellWardenPhaseDebug(
 function bellChorusEvidenceInText(text: string): boolean {
   return BELL_CHORUS_JOURNAL_PATTERN.test(text);
 }
-
-const BELL_CHORUS_BEAT_MATCH = (beat: Record<string, unknown>) => (
-  beat.kind === 'saving_throw' && beat.source_id === 'bell_warden_bell_chorus'
-);
 
 function bellChorusEvidenceInEvents(events: JournalEventSnapshot[]): boolean {
   if (bellChorusEvidenceInText(events.map((row) => row.result ?? '').join('\n'))) {
@@ -953,7 +1005,7 @@ export async function resolveOpenCombatViaUi(
               activeToken,
               characterId,
               ATTACK_BTN,
-              { ...meta, choice: 'attack_after_sw_noop' },
+              'attack_after_sw_noop',
             );
             continue;
           }
@@ -2785,8 +2837,12 @@ export async function reloadAndAssertChapterComplete(
     expect(Boolean(reloaded.quest_flags?.[key])).toBe(Boolean(beforeFlags[key]));
   }
 
-  const eventsBlob = await fetchCharacterJournalText(request, token, characterId, 24);
-  expect(eventsBlob.toLowerCase()).toMatch(/bell warden|strážce|warden|chapter|kapitol|victory|vítěz/);
+  const events = await fetchCharacterEvents(request, token, characterId, 200);
+  expect(
+    journalHasResolutionBeat(events, BELL_CHORUS_BEAT_MATCH)
+      || journalHasResolutionBeat(events, (beat) => beat.kind === 'attack' && beat.actor === 'hero'),
+    'Reload must keep authoritative combat beats on persisted events, not only journal prose',
+  ).toBe(true);
 
   return { token, state: reloaded };
 }

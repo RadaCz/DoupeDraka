@@ -5,10 +5,12 @@ import {
   fetchCharacterState,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertCaldusWardenReportJournalEcho,
+  assertMaraChapterCodaJournalEcho,
+  assertWardenDefeatEchoAfterBellChorusBeat,
   completeBanditEvidenceAndRefuseViaUi,
   completeBellQuestViaUi,
   completeVaultDescentViaUi,
-  BELL_WARDEN_DEFEAT_JOURNAL_ECHO,
   defeatBellWardenViaUiOnly,
   freeVaultCaptiveViaUi,
   presentLedgerToCaldusViaUi,
@@ -128,8 +130,7 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     ).toBe(true);
     expect(state.quest_flags?.mc_freed_prisoner).toBeTruthy();
 
-    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-    await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
+    await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId!);
 
     await reportWardenVictoryToCaldusViaUi(page, request, token, characterId!);
     phase('caldus_report');
@@ -138,21 +139,12 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     expect(state.quest_flags?.mc_refused_bandit).toBe(true);
     expect(state.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);
 
-    await expect(journal).toContainText(
-      /hush gold|IOU|paper trail|refused the wounded|hard justice/i,
-      { timeout: 20_000 },
-    );
-    await expect(journal).toContainText(
-      /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
-      { timeout: 20_000 },
-    );
+    await assertCaldusWardenReportJournalEcho(page, request, token, characterId!);
 
     await talkMaraChapterCodaViaUi(page, request, token, characterId!);
     phase('mara_coda');
-    await expect(journal).toContainText(
-      /shrine bells quiet|Caldus knows the Bell Warden|Bell Warden fell|deeper pulse/i,
-      { timeout: 20_000 },
-    );
+    await assertMaraChapterCodaJournalEcho(page);
+    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
     const scene = page.getByTestId('adventure-scene-context');
     await expect(scene).toContainText(
       /shrine bells quiet|Caldus was told the Warden|Warden fell/i,
