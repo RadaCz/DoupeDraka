@@ -56,6 +56,10 @@ test('Market: natural Czech ask-bell maps to Nib quest step', async ({ request }
 
   await reachMarketWithBellQuest(request, token, id);
   await postGameAction(request, token, id, 'Zeptám se Niba na ukradený zvon.');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.bell_acquired);
+  }, { timeout: 60_000 }).toBe(true);
 
   const state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.bell_acquired, 'Czech ask-bell should hand over the shrine bell').toBeTruthy();
@@ -77,6 +81,10 @@ test('Market: English stall inspect hits focused discovery', async ({ request },
 
   await reachMarketWithBellQuest(request, token, id);
   await postGameAction(request, token, id, "I'll inspect Nib's stall carefully.");
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.bell_market_rumor);
+  }, { timeout: 60_000 }).toBe(true);
 
   const state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.bell_market_rumor, 'Stall inspect should set market rumor clue').toBeTruthy();

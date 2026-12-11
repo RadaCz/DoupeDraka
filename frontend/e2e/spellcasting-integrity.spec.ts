@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { fetchCharacterState, postGameAction } from './chapter-one-e2e-helpers.ts';
+import {
+  fetchCharacterEvents,
+  fetchCharacterState,
+  flattenResolutionBeats,
+  journalHasResolutionBeat,
+  postGameAction,
+  SACRED_FLAME_BEAT_MATCH,
+} from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
@@ -70,4 +77,9 @@ test('cleric Sacred Flame consumes no slot on cantrip', async ({ request }, test
   const after = await fetchCharacterState(request, token, cleric.id);
   const slotsAfter = after.spell_slots?.['1'] ?? after.spell_slots?.[1] ?? 2;
   expect(slotsAfter).toBe(slotsBefore);
+  const events = await fetchCharacterEvents(request, token, cleric.id, 40);
+  const beats = flattenResolutionBeats(events);
+  if (beats.some((beat) => String(beat.spell_name ?? '').toLowerCase() === 'sacred flame')) {
+    expect(journalHasResolutionBeat(events, SACRED_FLAME_BEAT_MATCH)).toBe(true);
+  }
 });

@@ -474,6 +474,39 @@ export const CRYPT_RELIC_SKILL_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
   skillChallengeBeatMatch('crypt_echo_relic')(beat)
 );
 
+/** Failed combat flee — Dex check recorded on `kind: flee` beats. */
+export const HERO_FLEE_FAILED_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'flee' && beat.actor === 'hero' && beat.success === false
+);
+
+/** Healing potion consumption (generic hero healing, not Second Wind). */
+export const POTION_HEALING_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'healing'
+  && beat.actor === 'hero'
+  && beat.source !== 'second_wind'
+  && Number(beat.healing ?? 0) > 0
+);
+
+export function spellEffectBeatMatch(spellName: string) {
+  return (beat: ResolutionBeat): boolean => (
+    beat.kind === 'spell_effect' && spellNameMatches(beat, spellName)
+  );
+}
+
+/** Concentration buffs and similar — Bless, Shield of Faith, … */
+export const BLESS_SPELL_EFFECT_BEAT_MATCH = spellEffectBeatMatch('Bless');
+
+/** Cantrip / spell saves — Sacred Flame Dex save damage path. */
+export const SACRED_FLAME_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  spellNameMatches(beat, 'Sacred Flame')
+  && (beat.kind === 'spell_damage' || beat.kind === 'saving_throw' || beat.kind === 'attack')
+);
+
+/** Rogue Cunning Action disengage (bonus action). */
+export const ROGUE_BONUS_DISENGAGE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'disengage' && beat.actor === 'hero' && beat.bonus_action === true
+);
+
 export function flattenResolutionBeats(events: JournalEventSnapshot[]): ResolutionBeat[] {
   return events.flatMap((event) => {
     const beats = (event.resolution as { beats?: ResolutionBeat[] } | undefined)?.beats;

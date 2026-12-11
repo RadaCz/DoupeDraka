@@ -1,5 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { fetchCharacterState, postGameAction } from './chapter-one-e2e-helpers.ts';
+import {
+  BLESS_SPELL_EFFECT_BEAT_MATCH,
+  fetchCharacterState,
+  MAGE_ARMOR_BEAT_MATCH,
+  postGameAction,
+  waitForJournalResolutionBeat,
+} from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
@@ -28,6 +34,7 @@ test('cleric Bless sets concentration via API', async ({ request }, testInfo) =>
     });
 
   await postGameAction(request, token, cleric.id, 'cast Bless');
+  await waitForJournalResolutionBeat(request, token, cleric.id, BLESS_SPELL_EFFECT_BEAT_MATCH, 30_000);
   const state = await fetchCharacterState(request, token, cleric.id);
   expect(state.concentration_spell).toBe('Bless');
   expect((state.spell_slots?.['1'] ?? state.spell_slots?.[1] ?? 0) as number).toBeLessThan(2);
@@ -57,6 +64,7 @@ test('wizard Mage Armor changes AC', async ({ request }, testInfo) => {
   const before = await fetchCharacterState(request, token, wizard.id);
   const acBefore = before.armor_class as number;
   await postGameAction(request, token, wizard.id, 'cast Mage Armor');
+  await waitForJournalResolutionBeat(request, token, wizard.id, MAGE_ARMOR_BEAT_MATCH, 30_000);
   const after = await fetchCharacterState(request, token, wizard.id);
   expect(after.mage_armor_active).toBe(true);
   expect(after.armor_class as number).toBeGreaterThan(acBefore);
