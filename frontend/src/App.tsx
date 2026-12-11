@@ -298,7 +298,9 @@ function AppContent() {
     const pending = readPendingAction();
     if (pending?.characterId === character.id) {
       setPendingTurn(pending);
-      setTurnPhase('recovering');
+      // Session storage is written before stream turn clears — only treat as recovery
+      // on a cold resume (idle), not mid-flight character refreshes during combat.
+      setTurnPhase(phase => (phase === 'idle' ? 'recovering' : phase));
     } else {
       setPendingTurn(null);
     }
@@ -643,7 +645,7 @@ function AppContent() {
     }
   };
 
-  const takeAction = async (action: string) => {
+  const takeAction = async (action: string, retryHeld: StoredPendingAction | null = null) => {
     if (!character || busy) return;
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
     if (character.hp <= 0) {
@@ -680,11 +682,7 @@ function AppContent() {
         : event));
     };
     try {
-      const pending = resolvePendingTurnKey(
-        character.id,
-        action,
-        turnPhase === 'recovering' ? pendingTurn : null,
-      );
+      const pending = resolvePendingTurnKey(character.id, action, retryHeld);
       setPendingTurn(pending);
       const idempotencyKey = pending.idempotencyKey;
       await streamRequest(`/characters/${character.id}/actions/stream`, {
@@ -768,11 +766,11 @@ function AppContent() {
           ) {
             deferRefreshForBellChorusFrame = true;
           }
-          updateCharacter(mergedCharacter);
           if (!rejectedOutcome) {
             clearPendingAction();
             setPendingTurn(null);
           }
+          updateCharacter(mergedCharacter);
           const completedStep = questStepCompletionLine(
             snapshot.quest_flags ?? {},
             result.character.quest_flags ?? {},
@@ -880,7 +878,7 @@ function AppContent() {
   const resumePendingTurn = () => {
     const pending = readPendingAction();
     if (!pending || !character || pending.characterId !== character.id || busy) return;
-    void takeAction(pending.action);
+    void takeAction(pending.action, pending);
   };
 
   const updateCampaign = async (settings: Record<string, string | boolean>) => {
