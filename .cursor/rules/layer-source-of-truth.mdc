@@ -1,0 +1,19 @@
+---
+description: Validate UI, engine, and E2E changes against each layer SOT; fix at source same pass
+alwaysApply: true
+---
+
+# Layer source of truth (mandatory — full game)
+
+Every change that touches **UI**, **authoritative engine** behavior, or **Playwright player journeys** must be validated against that layer’s **single source of truth**. Defects (layout overlap, click interception, illegal transitions, journey drift) are **fixed at the SOT in the same pass** — not with one-off patches elsewhere.
+
+**Bring Rada decisions, not questions:** diagnose, repair, report outcome (cause, files, verification). Ask only for genuine product forks.
+
+| Layer | Source of truth |
+|-------|-----------------|
+| UI layout / z-index / hit-testing | [`docs/frontend-layout-stacking.md`](../../docs/frontend-layout-stacking.md) |
+| Engine state transitions / mechanics | [`docs/GAMEPLAY_CONTRACTS_V1.md`](../../docs/GAMEPLAY_CONTRACTS_V1.md) + [`design/GDD.md`](../../design/GDD.md) + `app/engine/*` / `app/director/chapter_one_catalog.py` |
+| E2E journey flow | [`docs/friend-player-journey-beats.json`](../../docs/friend-player-journey-beats.json) + [`frontend/e2e/e2e-harness-config.mjs`](../../frontend/e2e/e2e-harness-config.mjs) |
+
+Canonical skill: [`docs/agent-skills/layer-source-of-truth.md`](../../docs/agent-skills/layer-source-of-truth.md).  
+Mirrors: `AGENTS.md` § **Pravidla práce** — layer validation.

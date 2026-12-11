@@ -1,6 +1,8 @@
 # AGENTS.md — Doupě Draka
 
-Canonical rules for any coding agent (local or Cursor Cloud).
+**Unified canonical contract:** [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) — merged standing rules, sixteen skills, owner directives (try first / data-path tracing / explicit uncertainty), gates, and conventions. **Prefer that file** for a single read; sections below remain as legacy mirrors until owner confirms dedup ([`AGENT_CONTRACT.md` § Source inventory](AGENT_CONTRACT.md#19-source-inventory-pending-owner-dedup)).
+
+Legacy index for tooling that still links here (local or Cursor Cloud):
 
 ## Safety metric (pause vs proceed)
 
@@ -103,6 +105,7 @@ Mandatory for every worker — not a footnote, not optional competitive note-tak
 - Každá změna musí mít konkrétní hráčský přínos.
 - Preferuj několik hodnotných testů před nafukováním počtu testů.
 - U UI změn ověř reálný browser flow a mobilní šířky (320–430 px).
+- **Layer source of truth (celá hra):** Každá změna UI, engine nebo E2E musí být ověřená proti jedinému SOT pro danou vrstvu — layout/z-index [`docs/frontend-layout-stacking.md`](docs/frontend-layout-stacking.md), přechody stavu a mechanika [`docs/GAMEPLAY_CONTRACTS_V1.md`](docs/GAMEPLAY_CONTRACTS_V1.md) + GDD + `app/engine/*`, journey flow [`docs/friend-player-journey-beats.json`](docs/friend-player-journey-beats.json) + `frontend/e2e/e2e-harness-config.mjs`. Defekt oprav v **tom samém SOT a stejném průchodu**, ne jednorázovým patchem jinde. Rada dostává **rozhodnutí a výsledek**, ne ano/ne otázky — viz [`docs/agent-skills/layer-source-of-truth.md`](docs/agent-skills/layer-source-of-truth.md).
 - U každé UI změny **povinně otevři a prohlédni** obrázky v `docs/product-reality-check-screenshots/` a relevantní podsložku `docs/pr-screenshots/` (+ fantasy target JPG) — viz `docs/DOC_TRUTH_MAP.md`. Cesta v markdownu nestačí.
 - Nikdy nevydávej Playwright za skutečný Telegram WebView.
 - Neprováděj dokumentační sprint bez návaznosti na skutečnou změnu produktu.
@@ -124,7 +127,7 @@ Pre-action reflection (below) is the **landing** counterpart: proactive implicat
 
 ## Operating contract (mandatory — every run)
 
-**Fifteen skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
+**Sixteen skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
 
 ### 1. Pre-action reflection (before commit / push / structural change)
 

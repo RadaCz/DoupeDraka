@@ -1,6 +1,7 @@
 # Agent skills (mandatory)
 
-Canonical enforcement: [`AGENTS.md`](../../AGENTS.md) § **Operating contract (mandatory — every run)**.
+**Unified contract:** [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) (merged rules + skills).  
+Canonical enforcement index: [`AGENTS.md`](../../AGENTS.md) § Operating contract; detail procedures remain in this folder until dedup.
 
 Every skill has a matching [`.cursor/rules/`](../../.cursor/rules/) file with `alwaysApply: true`.
 
@@ -40,5 +41,6 @@ Every skill has a matching [`.cursor/rules/`](../../.cursor/rules/) file with `a
 |---|--------|------|------|
 | 11 | Documentation coherence | [documentation-coherence.md](documentation-coherence.md) | Edits to living markdown |
 | 12 | Config dual-end validation | [config-dual-end-validation.md](config-dual-end-validation.md) | Derived lists (harness, Playwright, phases) |
+| 16 | Layer source of truth | [layer-source-of-truth.md](layer-source-of-truth.md) | UI, engine, or E2E/journey changes before ship |
 
 Skipping any skill is a process failure.

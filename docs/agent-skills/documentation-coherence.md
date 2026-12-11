@@ -26,6 +26,10 @@ Use these terms consistently. Do not introduce synonyms without updating this li
 | Commit intent class | **harness-ci**, **product-ui**, **engine-backend**, **docs-rules**, **ci-fix-only** | mixed-class commits |
 | Dedicated E2E specs | **`e2e-dedicated`** project, **`dedicatedSpecPhase()`** | `--project=e2e-smoke` + ignored dedicated file |
 | Skills | **agent skill** (file under `docs/agent-skills/`) | one-off rules only in chat |
+| UI stacking SOT | **`frontend-layout-stacking.md`** (`docs/`) | undocumented `z-index` bumps in components |
+| Engine contract SOT | **`GAMEPLAY_CONTRACTS_V1.md`** | behavior changed only in tests/helpers |
+| Journey SOT | **`friend-player-journey-beats.json`** | spine claims without beat registry row |
+| Cross-layer rule | **layer source of truth** skill | one-off fixes outside layer SOT |
 
 **Czech/English:** Operating docs may use Czech in `AGENTS.md` / GDD-linked sections; skill names and CI identifiers stay English for searchability.
 
