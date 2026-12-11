@@ -2111,10 +2111,15 @@ async function travelToSafeRestHub(
 ) {
   let state = await fetchCharacterState(request, token, characterId);
   if (atSafeRestHub(state)) return;
-  if (atBellWardenPit(state) || LOCATION_WAIT['The Vault of Echoes']!.test(state.location ?? '')) {
-    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  // Pit connects to Vault only — cannot jump straight to the Sunken Corridor.
+  if (atBellWardenPit(state)) {
+    await travelToLocation(request, token, characterId, 'The Vault of Echoes');
+    state = await fetchCharacterState(request, token, characterId);
   }
-  state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Vault of Echoes']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+    state = await fetchCharacterState(request, token, characterId);
+  }
   if (!atSafeRestHub(state)) {
     await travelToLocation(request, token, characterId, 'The Whispering Cellar');
   }

@@ -110,12 +110,18 @@ async function expandSceneContext(page: Page) {
   }
 }
 
+const COMBAT_DECK = /combat actions|bojové akce/i;
+
 async function clickInteraction(page: Page, interactionId: string) {
   const chip = page.locator(`[data-interaction-id="${interactionId}"]`);
   await expect(chip).toBeVisible({ timeout: 20_000 });
   const stream = playStreamResponse(page);
   await chip.click();
   await stream;
+  // Pit engage switches to combat — adventure composer is intentionally hidden.
+  if (await page.getByRole('group', { name: COMBAT_DECK }).isVisible().catch(() => false)) {
+    return;
+  }
   await waitForAdventureComposerIdle(page);
 }
 
@@ -395,6 +401,7 @@ test('Freed captive: Bell Warden combat keeps Pit scene through engine phases', 
     const probe = await fetchCharacterState(request, token, characterId);
     return Boolean(probe.in_combat);
   }, { timeout: 30_000 }).toBe(true);
+  await syncPlayScreen(page);
   await settleFreshPlayerTurnAfterEngage(page, request, token, characterId);
   await assertBellWardenPitBossSceneOnCombatUi(page);
   await shot(page, 'pit-boss-phase-one-combat');

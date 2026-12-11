@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `ce3aac1` — master **22** boss-as-scene (`1e12af8` product-ui + `ce3aac1` harness/docs). **CI:** pending on `ce3aac1` (post-push). **Last verified green:** `c316d3a` / **#797**. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | push pending — master **22** follow-up (Pit world-stage flex + E2E Pit→Vault heal routing + boss-scene spec). Prior tip `5a06c55` (`1e12af8`→`ce3aac1`). **CI:** pending post-push (`gh` unauthenticated). **Last owner green:** `c316d3a` / **#797**. Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
@@ -246,7 +246,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **19** | **DONE** | Engine authority (Continue / Map / Quests) | `b2b32e5` + `81482e8`: `main_quest_step_id` / `completed_step_ids` in quest_context; FE steps from engine catalog JSON; `continue-map-quests-nav` + `tests/test_chapter_one_quest_routing_authority.py` (local exit **0**). |
 | **20** | **DONE** | Scene-first UX build contract | § **Scene-first UX build contract** + [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json); gate `friend-player-scene-first-ux-contract`. |
 | **21** | **DONE** | Reactive defeat + Caldus coda | `586eb71` engine + `07f34c6`/`e78bbc9` spine: `bell_warden_defeat_echo_lines` in `_chapter_one_boss_rewards`; pytest `test_chapter_one_reactive_defeat.py`; spine post-Warden + Caldus + reload on **`e2e (journey spine)`** — CI **#790** / `e89ec8e` success. |
-| **22** | **DONE** | Boss-as-scene (Pit / Bell Warden) | `CombatScreen` keeps Pit illustration + read-only Scene Context in fight; `boss_phase` labels; `vault-captive-pit-ui-playpass` + `chapter-one-complete-ui` boss assertions; pytest `test_ae3_bell_warden_phases` — CI pending on push tip. |
+| **22** | **DONE** | Boss-as-scene (Pit / Bell Warden) | `CombatScreen` Pit band + read-only Scene Context; `vault-captive-pit-ui-playpass` 3/3 local (exit **0** incl. engine Phase II path); flex fix on `.play-world-stage-combat`; CI pending on final tip. |
 | **23** | QUEUED | Scene-first Play UI | Illustration + situation + chips + composer; mobile 320–430 browser-verified. |
 | **24** | QUEUED | Location plates (minimum) | Plates for item **17** friend path documented; 8/9 gap named if exempt. |
 | **25** | QUEUED | English critical paths | EN + CS for Chapter One primary journey + Open Intent corridors; contract or smoke on EN creation. |

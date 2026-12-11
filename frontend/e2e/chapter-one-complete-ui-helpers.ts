@@ -49,10 +49,12 @@ const BELL_WARDEN_PHASE_II = /Bell Chorus|Sbor zvonů/i;
 
 /** Pit location band + read-only Scene Context must survive combat screen routing (Master 22). */
 export async function assertBellWardenPitBossSceneOnCombatUi(page: Page) {
-  await expect(page.getByTestId('play-world-stage')).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByTestId('play-world-location')).toContainText(/Bell Warden|Pit|Jáma/i);
-  await expect(page.getByTestId('combat-fantasy-screen')).toBeVisible();
-  const scene = page.getByTestId('adventure-scene-context');
+  const combat = page.getByTestId('combat-fantasy-screen');
+  await expect(combat).toBeVisible({ timeout: 20_000 });
+  const worldStage = combat.getByTestId('play-world-stage');
+  await expect(worldStage).toBeVisible({ timeout: 20_000 });
+  await expect(combat.getByTestId('play-world-location')).toContainText(/Bell Warden|Pit|Jáma/i);
+  const scene = combat.getByTestId('adventure-scene-context');
   await expect(scene).toBeVisible();
   await expect(scene).toHaveAttribute('data-combat-readonly', 'true');
   await expect(scene).toContainText(/chalk|scribe|chain|prisoner|Warden|pit/i);
