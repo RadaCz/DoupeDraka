@@ -1705,6 +1705,20 @@ export async function completeBellWardenBossViaUI(
     let combatFlags = state.combat_flags ?? {};
     const lowHp = heroHp < Math.max(10, Math.floor(maxHp * 0.45));
     const criticalHp = heroHp < Math.max(8, Math.floor(maxHp * 0.35));
+    const onBellWardenBoss =
+      atBellWardenPit(state)
+      || /bell warden|str[aá]žce zvonu/i.test(String(state.combatant?.name ?? ''));
+    const fighterPrefersSecondWind =
+      onBellWardenBoss
+      && state.character_class === 'fighter'
+      && state.second_wind_available
+      && !combatFlags.bonus_action_used;
+    const fighterSecondWindHpGate =
+      fighterPrefersSecondWind
+        ? Math.max(Math.max(10, Math.floor(maxHp * 0.45)), Math.floor(maxHp * 0.55))
+        : Math.max(10, Math.floor(maxHp * 0.45));
+    const fighterShouldSecondWind =
+      fighterPrefersSecondWind && heroHp <= fighterSecondWindHpGate;
     if (state.in_combat && state.combat_turn !== 'player') {
       throw new Error(
         `Bell Warden UI: expected player turn before deck actions. ${bossLoopSnapshot(state, round, 'not_player')}`,
@@ -1732,9 +1746,20 @@ export async function completeBellWardenBossViaUI(
       return post;
     };
 
+    // Fighter primary journey: Second Wind beat must persist — prefer class feature over potion on Bell Warden.
+    if (
+      fighterShouldSecondWind
+      && await combatActionIdEnabled(page, 'second_wind')
+    ) {
+      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      await logAfterClick(await clickCombatActionIdAwaitState(page, 'second_wind'));
+      await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+      continue;
+    }
+
     await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
     const potionBtn = deck.getByRole('button', { name: POTION_BTN });
-    if (lowHp && await potionBtn.isEnabled().catch(() => false)) {
+    if (lowHp && !fighterPrefersSecondWind && await potionBtn.isEnabled().catch(() => false)) {
       await logAfterClick(await clickBoss(POTION_BTN, 'potion', ITEMS_HUB));
       await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
       continue;
@@ -1743,6 +1768,7 @@ export async function completeBellWardenBossViaUI(
     const secondWind = deck.getByRole('button', { name: /Second Wind|Druhý dech/i });
     if (
       lowHp
+      && !fighterPrefersSecondWind
       && combatFlags.action_used
       && !combatFlags.bonus_action_used
       && await secondWind.isEnabled().catch(() => false)
@@ -1823,16 +1849,14 @@ export async function completeBellWardenBossViaUI(
 
     // Fighter: stream-aware deck via data-combat-action-id (mirrors resolveOpenCombatViaUi).
     if (state.character_class === 'fighter' && state.in_combat) {
-      if (lowHp && await combatActionIdEnabled(page, 'potion')) {
+      if (lowHp && !fighterPrefersSecondWind && await combatActionIdEnabled(page, 'potion')) {
         await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
         await logAfterClick(await clickCombatActionIdAwaitState(page, 'potion'));
         await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
       if (
-        lowHp
-        && !combatFlags.bonus_action_used
-        && state.second_wind_available
+        fighterShouldSecondWind
         && await combatActionIdEnabled(page, 'second_wind')
       ) {
         await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
