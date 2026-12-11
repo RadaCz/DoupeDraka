@@ -69,18 +69,43 @@ async function combatUiShowsBellWardenPhaseTwo(page: Page): Promise<boolean> {
   return Boolean(text && BELL_WARDEN_PHASE_II.test(text));
 }
 
+function logBellWardenPhaseDebug(
+  label: string,
+  state: CharacterSnapshot,
+  uiPhaseText: string,
+): void {
+  if (process.env.E2E_BELL_WARDEN_PHASE_DEBUG !== '1') return;
+  const c = state.combatant as {
+    name?: string;
+    template_key?: string;
+    hp?: number;
+    max_hp?: number;
+    boss_phase?: number;
+  } | null | undefined;
+  console.info(
+    `[bell-warden-phase] ${label} in_combat=${state.in_combat} `
+    + `combat_round=${state.combat_round ?? '-'} `
+    + `combatant=${c?.name ?? '—'}/${c?.template_key ?? '—'} `
+    + `hp=${c?.hp ?? '—'}/${c?.max_hp ?? '—'} boss_phase=${c?.boss_phase ?? '—'} `
+    + `chorus_flag=${Boolean(state.combat_flags?.bell_warden_chorus_triggered)} `
+    + `ui_phase="${uiPhaseText.replace(/\s+/g, ' ').trim()}"`,
+  );
+}
+
 async function maybeMarkBellWardenPhaseTwoOnUi(
   page: Page,
   state: CharacterSnapshot,
   tracker: BellWardenPhaseTwoTracker,
 ): Promise<void> {
   if (tracker.labeled) return;
+  await syncPlayScreen(page);
+  const uiPhaseText = await page.locator('.combat-boss-phase').textContent().catch(() => '');
+  logBellWardenPhaseDebug('mark', state, uiPhaseText ?? '');
+  if (await combatUiShowsBellWardenPhaseTwo(page)) {
+    tracker.labeled = true;
+    return;
+  }
   if (state.in_combat && bellWardenFromState(state)) {
-    await syncPlayScreen(page);
-    if (await combatUiShowsBellWardenPhaseTwo(page)) {
-      tracker.labeled = true;
-      return;
-    }
     const bossPhase = (state.combatant as { boss_phase?: number } | undefined)?.boss_phase ?? 1;
     if (bossPhase >= 2) {
       await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_II, { timeout: 15_000 });
@@ -95,9 +120,17 @@ async function pollBellWardenPhaseTwoAfterCombatAction(page: Page): Promise<void
   await expect.poll(async () => {
     const probe = await fetchCharacterState(hooks.request, hooks.tokenRef(), hooks.characterId);
     await maybeMarkBellWardenPhaseTwoOnUi(page, probe, hooks.tracker);
-    return hooks.tracker.labeled
-      || !probe.in_combat
-      || Boolean(probe.quest_flags?.chapter_one_complete);
+    if (hooks.tracker.labeled) return true;
+    if (probe.quest_flags?.chapter_one_complete) return true;
+    if (!probe.in_combat) {
+      await syncPlayScreen(page);
+      if (await combatUiShowsBellWardenPhaseTwo(page)) {
+        hooks.tracker.labeled = true;
+        return true;
+      }
+      return true;
+    }
+    return false;
   }, { timeout: 20_000, intervals: [150, 300, 600] });
 }
 
