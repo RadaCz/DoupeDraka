@@ -680,7 +680,11 @@ function AppContent() {
         : event));
     };
     try {
-      const pending = resolvePendingTurnKey(character.id, action, pendingTurn);
+      const pending = resolvePendingTurnKey(
+        character.id,
+        action,
+        turnPhase === 'recovering' ? pendingTurn : null,
+      );
       setPendingTurn(pending);
       const idempotencyKey = pending.idempotencyKey;
       await streamRequest(`/characters/${character.id}/actions/stream`, {
@@ -765,6 +769,10 @@ function AppContent() {
             deferRefreshForBellChorusFrame = true;
           }
           updateCharacter(mergedCharacter);
+          if (!rejectedOutcome) {
+            clearPendingAction();
+            setPendingTurn(null);
+          }
           const completedStep = questStepCompletionLine(
             snapshot.quest_flags ?? {},
             result.character.quest_flags ?? {},

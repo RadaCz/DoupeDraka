@@ -62,6 +62,7 @@ describe('bellWardenCombatant', () => {
     );
     expect(merged.combatant?.boss_phase).toBe(2);
     expect(merged.combatant?.template_key).toBe('bell_warden');
+    expect(merged.combatant?.hp).toBe(12);
     expect(merged.in_combat).toBe(true);
   });
 

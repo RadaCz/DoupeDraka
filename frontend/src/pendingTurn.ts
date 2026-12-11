@@ -33,8 +33,11 @@ function mintIdempotencyKey(): string {
 }
 
 /**
- * Resolve the pending turn receipt for this action. Reuses `held` from React state on
- * retry so re-renders cannot rotate the idempotency key mid-recovery.
+ * Resolve the pending turn receipt for this action. Reuses `held` from React state only
+ * while the same in-flight turn is retrying (recovery) so re-renders cannot rotate the key
+ * mid-recovery. Do not reuse sessionStorage for a new user click — repeated combat actions
+ * share the same action text ("attack") and would otherwise replay the first idempotency
+ * receipt forever.
  */
 export function resolvePendingTurnKey(
   characterId: string,
@@ -44,10 +47,6 @@ export function resolvePendingTurnKey(
   if (held?.characterId === characterId && held.action === action) {
     writePendingAction(held);
     return held;
-  }
-  const stored = readPendingAction();
-  if (stored?.characterId === characterId && stored.action === action) {
-    return stored;
   }
   const pending: StoredPendingAction = {
     characterId,

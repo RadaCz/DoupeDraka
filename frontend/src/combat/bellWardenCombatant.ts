@@ -24,18 +24,22 @@ export function mergeBellWardenChorusFromTurn(
   const chorusFromEngine = classFacts?.boss_phase === 2 || streamMentionsBellChorus(events);
   if (!chorusFromEngine) return incoming;
 
-  const combatant = incoming.combatant ?? previous.combatant;
+  const streamCombatant = incoming.combatant;
+  const fallbackCombatant = previous.combatant;
+  const combatant = streamCombatant ?? fallbackCombatant;
   if (!isBellWardenCombatant(combatant)) return incoming;
 
-  const mergedCombatant: Combatant = {
-    ...combatant,
-    template_key: combatant.template_key ?? 'bell_warden',
-    boss_phase: 2,
-    hp: incoming.combatant?.hp ?? combatant.hp,
-    max_hp: incoming.combatant?.max_hp ?? combatant.max_hp,
-    armor_class: incoming.combatant?.armor_class ?? combatant.armor_class,
-    name: incoming.combatant?.name ?? combatant.name,
-  };
+  const mergedCombatant: Combatant = streamCombatant
+    ? {
+        ...streamCombatant,
+        template_key: streamCombatant.template_key ?? 'bell_warden',
+        boss_phase: 2,
+      }
+    : {
+        ...combatant,
+        template_key: combatant.template_key ?? 'bell_warden',
+        boss_phase: 2,
+      };
 
   let merged: Character = { ...incoming, combatant: mergedCombatant };
 
