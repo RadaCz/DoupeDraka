@@ -300,7 +300,8 @@ def test_bandit_captain_combat_awards_without_duplication():
     hero.quest_flags[FLAG_SOCIAL_DONE] = True
     for _ in range(3):
         game._grant_xp(hero, 100)
-    game.rng.randint = lambda a, b: b
+    # High d20 for player hits; minimal damage dice so the captain fight survives the sim loop.
+    game.rng.randint = lambda a, b: 20 if a == 1 and b == 20 else a
     from tests.combat_turn_helpers import resolve_combat_action_for_simulation
 
     _, captain = resolve_combat_action_for_simulation(game, hero, "attack the bandit captain", None)

@@ -181,9 +181,17 @@ def test_get_events_returns_authoritative_resolution_beats_after_attack(auth, mo
             natural_20=False,
         )
 
-    api_module.game.resolve_saving_throw = mock_save  # type: ignore[method-assign]
-    api_module.game._d20_check = lambda _c, mod: (RollResult("1d20", (18,), mod, 18 + mod), "")  # type: ignore[method-assign]
-    api_module.game.roll = lambda expr, mod, critical=False: RollResult(expr, (12,), mod, 12 + mod)  # type: ignore[method-assign]
+    monkeypatch.setattr(api_module.game, "resolve_saving_throw", mock_save)
+    monkeypatch.setattr(
+        api_module.game,
+        "_d20_check",
+        lambda _c, mod: (RollResult("1d20", (18,), mod, 18 + mod), ""),
+    )
+    monkeypatch.setattr(
+        api_module.game,
+        "roll",
+        lambda expr, mod, critical=False: RollResult(expr, (12,), mod, 12 + mod),
+    )
 
     async def passthrough_attack(*_args, **_kwargs):
         return InterpretResult(kind="passthrough", action_text="attack")

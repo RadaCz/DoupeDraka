@@ -186,6 +186,8 @@ def engine_condition_and_damage_tokens(root: Path = ENGINE_ROOT) -> tuple[set[st
                         and value.value
                     ):
                         damage.add(value.value)
+    # JSON field names on pin rows are not damage types (e.g. row.get("damage_immunities")).
+    damage -= _DAMAGE_TUPLE_FIELDS
     return conditions, damage
 
 
