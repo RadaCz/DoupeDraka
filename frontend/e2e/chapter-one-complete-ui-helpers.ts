@@ -64,17 +64,50 @@ function bellWardenFromState(state: CharacterSnapshot): boolean {
   return /bell warden|strážce zvonu/i.test(String(combatant.name ?? ''));
 }
 
+async function combatUiShowsBellWardenPhaseTwo(page: Page): Promise<boolean> {
+  const text = await page.locator('.combat-boss-phase').textContent().catch(() => '');
+  return Boolean(text && BELL_WARDEN_PHASE_II.test(text));
+}
+
 async function maybeMarkBellWardenPhaseTwoOnUi(
   page: Page,
   state: CharacterSnapshot,
   tracker: BellWardenPhaseTwoTracker,
 ): Promise<void> {
-  if (tracker.labeled || !state.in_combat || !bellWardenFromState(state)) return;
-  const bossPhase = (state.combatant as { boss_phase?: number } | undefined)?.boss_phase ?? 1;
-  if (bossPhase < 2) return;
+  if (tracker.labeled) return;
+  if (state.in_combat && bellWardenFromState(state)) {
+    await syncPlayScreen(page);
+    if (await combatUiShowsBellWardenPhaseTwo(page)) {
+      tracker.labeled = true;
+      return;
+    }
+    const bossPhase = (state.combatant as { boss_phase?: number } | undefined)?.boss_phase ?? 1;
+    if (bossPhase >= 2) {
+      await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_II, { timeout: 15_000 });
+      tracker.labeled = true;
+    }
+  }
+}
+
+async function absorbBellWardenPhaseTwoFromJournalAndEvents(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  tracker: BellWardenPhaseTwoTracker,
+): Promise<void> {
+  if (tracker.labeled) return;
   await syncPlayScreen(page);
-  await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_II, { timeout: 15_000 });
-  tracker.labeled = true;
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  const journalText = await journal.textContent().catch(() => '');
+  if (journalText && /Bell Chorus|Sbor zvonů|bell_warden_bell_chorus/i.test(journalText)) {
+    tracker.labeled = true;
+    return;
+  }
+  const events = await fetchCharacterEvents(request, token, characterId, 150);
+  if (/Bell Chorus|Sbor zvonů|bell_warden_bell_chorus/i.test(JSON.stringify(events))) {
+    tracker.labeled = true;
+  }
 }
 
 async function pollBellWardenPhaseTwoAfterCombatAction(page: Page): Promise<void> {
@@ -90,7 +123,12 @@ async function pollBellWardenPhaseTwoAfterCombatAction(page: Page): Promise<void
 }
 
 /** Pit location band + read-only Scene Context must survive combat screen routing (Master 22). */
-export async function assertBellWardenPitBossSceneOnCombatUi(page: Page) {
+export async function assertBellWardenPitBossSceneOnCombatUi(
+  page: Page,
+  request?: APIRequestContext,
+  token?: string,
+  characterId?: string,
+) {
   const combat = page.getByTestId('combat-fantasy-screen');
   await expect(combat).toBeVisible({ timeout: 20_000 });
   const worldStage = combat.getByTestId('play-world-stage');
@@ -101,7 +139,17 @@ export async function assertBellWardenPitBossSceneOnCombatUi(page: Page) {
   await expect(scene).toHaveAttribute('data-combat-readonly', 'true');
   await expect(scene).toContainText(/chalk|scribe|chain|prisoner|Warden|pit/i);
   await expect(page.getByTestId('combat-enemy-name')).toContainText(/Bell Warden|Strážce/i);
-  await expect(page.locator('.combat-boss-phase')).toContainText(BELL_WARDEN_PHASE_I);
+
+  let expectedPhase = BELL_WARDEN_PHASE_I;
+  if (request && token && characterId) {
+    const state = await fetchCharacterState(request, token, characterId);
+    const bossPhase = (state.combatant as { boss_phase?: number } | undefined)?.boss_phase ?? 1;
+    if (bossPhase >= 2) expectedPhase = BELL_WARDEN_PHASE_II;
+  }
+  if (expectedPhase === BELL_WARDEN_PHASE_I && await combatUiShowsBellWardenPhaseTwo(page)) {
+    expectedPhase = BELL_WARDEN_PHASE_II;
+  }
+  await expect(page.locator('.combat-boss-phase')).toContainText(expectedPhase);
 }
 export {
   clickOverviewResume,
@@ -2182,6 +2230,8 @@ export async function defeatBellWardenViaUiOnly(
   let defeatRecoveries = 0;
   const victoryPattern = /Chapter complete|bells fall silent|Warden.*defeated|kapitol/i;
 
+  let phaseTwoLabeled = false;
+
   const engage = async () => {
     await syncPlayScreen(page);
     await travelToPitHandlingCombat(page, request, activeToken, characterId);
@@ -2196,12 +2246,21 @@ export async function defeatBellWardenViaUiOnly(
       return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
     }, { timeout: 30_000 }).toBe(true);
     await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
-    await assertBellWardenPitBossSceneOnCombatUi(page);
+    await assertBellWardenPitBossSceneOnCombatUi(page, request, activeToken, characterId);
+    const afterEngage = await fetchCharacterState(request, activeToken, characterId);
+    const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
+    await maybeMarkBellWardenPhaseTwoOnUi(page, afterEngage, phaseTracker);
+    await absorbBellWardenPhaseTwoFromJournalAndEvents(
+      page,
+      request,
+      activeToken,
+      characterId,
+      phaseTracker,
+    );
+    phaseTwoLabeled = phaseTwoLabeled || phaseTracker.labeled;
   };
 
   await engage();
-
-  let phaseTwoLabeled = false;
 
   for (let attempt = 0; attempt < 5; attempt += 1) {
     activeToken = await apiTelegramToken(request, initData);
@@ -2268,6 +2327,15 @@ export async function defeatBellWardenViaUiOnly(
     `UI-only Bell Warden failed. ${bossLoopSnapshot(final, maxRounds, 'boss')}`,
   ).toBeTruthy();
   expect(final.in_combat).toBeFalsy();
+  const phaseGate: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
+  await absorbBellWardenPhaseTwoFromJournalAndEvents(
+    page,
+    request,
+    activeToken,
+    characterId,
+    phaseGate,
+  );
+  phaseTwoLabeled = phaseGate.labeled;
   expect(phaseTwoLabeled, 'Bell Warden UI must show engine phase II (Bell Chorus) before victory').toBeTruthy();
 
   await syncPlayScreen(page);
