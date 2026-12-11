@@ -16,6 +16,7 @@ import { displayCreature, displayInventoryLabel, displayLocation, presentEngineE
 import { buildTacticalCombatHint } from './combatTacticalHint';
 import { combatAtmosphereLine, canonicalPlayLocation, combatIntroProse, isPreStrikeCombatBeat } from './combatDisplay';
 import { CombatIcon, EnemyPortraitPlate } from './combatIcons';
+import { isBellWardenCombatant } from './bellWardenCombatant';
 import {
   chipsFromResolution,
   suggestNextCombatAction,
@@ -133,6 +134,8 @@ export function CombatArena({
 }) {
   const { t, locale } = useI18n();
   const enemy = character.combatant;
+  const bellWarden = isBellWardenCombatant(enemy);
+  const wardenPhase = enemy?.boss_phase ?? 1;
   const playerTurn = isPlayerCombatTurn(character);
   const atmosphere = combatAtmosphereLine(character, locale);
   const enemyHpPct = enemy && enemy.max_hp > 0
@@ -183,10 +186,10 @@ export function CombatArena({
               <p className="combat-enemy-stats">
                 <span data-testid="combat-enemy-hp">{t('HP')} {enemy.hp}/{enemy.max_hp}</span>
                 <span>{t('AC')} {enemy.armor_class}</span>
-                {enemy.template_key === 'bell_warden' && (enemy.boss_phase ?? 1) >= 2 && (
+                {bellWarden && wardenPhase >= 2 && (
                   <span className="combat-boss-phase">{t('The Bell Chorus')}</span>
                 )}
-                {enemy.template_key === 'bell_warden' && (enemy.boss_phase ?? 1) < 2 && (
+                {bellWarden && wardenPhase < 2 && (
                   <span className="combat-boss-phase">{t('The Silent Guardian')}</span>
                 )}
               </p>

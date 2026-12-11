@@ -127,4 +127,34 @@ describe('CombatScreen layout P0', () => {
     expect(screen.getByTestId('play-world-location')).toHaveTextContent(/Bell Warden|Pit/i);
     expect(screen.getByTestId('adventure-scene-context')).toHaveAttribute('data-combat-readonly', 'true');
   });
+
+  it('shows Bell Chorus label when boss_phase is 2 without template_key', () => {
+    const pitCharacter: Character = {
+      ...character,
+      combatant: {
+        name: 'Bell Warden',
+        hp: 14,
+        max_hp: 38,
+        armor_class: 16,
+        boss_phase: 2,
+      },
+    };
+    render(
+      <CombatScreen
+        character={pitCharacter}
+        events={events}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={vi.fn()}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+    expect(screen.getByText('The Bell Chorus')).toBeInTheDocument();
+  });
 });

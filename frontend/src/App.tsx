@@ -25,6 +25,7 @@ import type {
   TurnResolution,
 } from './types';
 import { ApiError } from './apiErrors';
+import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
   type AuthFailureKind,
   type BootstrapOutcome,
@@ -114,6 +115,7 @@ interface ActionResponse {
   energy_tenths: number;
   tier: string;
   level_up_facts?: { new_level?: number; hp_gained?: number } | null;
+  class_facts?: { boss_phase?: number; bell_warden_phase?: string; [key: string]: unknown } | null;
   resolution?: TurnResolution | null;
   action_rejected?: boolean;
 }
@@ -665,6 +667,7 @@ function AppContent() {
     let pendingHardcoreDefeat = false;
     let pendingVictory: CombatVictoryRewards | null = null;
     let rejectedOutcome = false;
+    let deferRefreshForBellChorusFrame = false;
     setTurnPhase('sending');
     setLevelUpNotice(null);
     setShowDefeatOverlay(false);
@@ -748,7 +751,20 @@ function AppContent() {
           }
           const levelNotice = noticeFromLevelUp(snapshot, result.character, result.level_up_facts);
           if (levelNotice) pendingLevelUp = levelNotice;
-          updateCharacter(result.character);
+          const mergedCharacter = mergeBellWardenChorusFromTurn(
+            snapshot,
+            result.character,
+            result.events,
+            result.class_facts,
+          );
+          if (
+            mergedCharacter.in_combat
+            && !result.character.in_combat
+            && streamMentionsBellChorus(result.events)
+          ) {
+            deferRefreshForBellChorusFrame = true;
+          }
+          updateCharacter(mergedCharacter);
           const completedStep = questStepCompletionLine(
             snapshot.quest_flags ?? {},
             result.character.quest_flags ?? {},
@@ -807,6 +823,11 @@ function AppContent() {
       });
       await refreshEvents(character.id);
       if (streamCompleted) {
+        if (deferRefreshForBellChorusFrame) {
+          await new Promise<void>(resolve => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          });
+        }
         await refreshCharacter(character.id);
         clearPendingAction();
         setPendingTurn(null);
