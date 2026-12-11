@@ -14,8 +14,8 @@
 | 2 | **ARCH-1.1** journal authority contract + client rehydrate | **LANDED** `@ 0495041` | Assembly 1 (contract doc only until 1.2) |
 | 3 | **ARCH-1.3** Play UI read path uses contract only | **LANDED** `@ 2258e84` | — |
 | 4 | **ARCH-1.2** engine → API journal payload parity | **LANDED** `@ 46a477b` | Assembly 1 unblocked |
-| 5 | **SRD-B** ENGINE_EXTENSION_MAP + STATE inventář | **LANDED** (doc-only) | SRD-C |
-| 6 | **Assembly 1** journey CI (harness-ci) | **ACTIVE** (after 1.2 local) | release C, acceptance B |
+| 5 | **SRD-B** ENGINE_EXTENSION_MAP + STATE inventář | **LANDED** (doc-only; owner halt closed remaining sync) | SRD-C |
+| 6 | **Assembly 1** journey CI (harness-ci) | **BLOCKED** — owner halt; **no E2E** until push approved | release C, acceptance B |
 | 7 | **Billing #4** | QUEUED | release C |
 | 8 | **CPE 23–26** | QUEUED | release C |
 | 9 | **Release C 27–30** | QUEUED | acceptance B |
@@ -28,6 +28,7 @@
 - **Rejected:** early harness/helper patching on Bell Chorus, cellar spine timeouts, or `captive_free` while events still lack authoritative structured truth. CI failures there are treated as **symptoms of missing `resolution.beats` (or equivalent schema fields) on server rows**, not as flaky Playwright helpers — fix the data path per [`journal-authority-contract.md`](journal-authority-contract.md), then sequence **A1.a → A1.b → A1.c**.
 - **SRD-B** is **documentation-only** and may proceed **in parallel** with **ARCH-1.2** (no engine import marathon).
 - **CI fix halted flag:** harness/CI repair **remains paused** until Assembly 1 unblocks; no assert weakening.
+- **Owner halt (2025-12-11):** Playwright **stopped** (do not run `alpha-chapter-ui-stage-cellar` or other E2E). Push spine commits only on **owner approval**; local harness commit `a162508` is **not** part of default push batch.
 
 ---
 
@@ -132,3 +133,4 @@ Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEU
 | 2025-12-11 | **Call pivot:** SRD-A tip **LANDED** `b464827`; **ARCH-1.2 ACTIVE**; **SRD-B** doc-only **parallel**; **Assembly 1 LAST/BLOCKED** until full SRD skeleton + journal authority complete; explicit event-truth vs helper-flake stance; A1.a→A1.b→A1.c after ARCH-1.2. |
 | 2025-12-11 | **ARCH-1.2 LANDED** (local) — engine/API journal parity: skip API re-finalize after `resolve_action`, idempotent `finalize_turn_resolution`, GET `/events` Bell Chorus beat proof in `test_journal_resolution_parity.py`; Vitest journal **19/19**; Assembly 1 unblocked on harness-ci slice (no E2E in this commit). |
 | 2025-12-11 | **ARCH-1.2** local: API `engine_resolved_turn` skip + idempotent finalize; pytest journal parity **2/2**; Vitest journal **13/13**. |
+| 2025-12-11 | **Owner halt:** SRD-B inventář sync closed; Playwright stopped; Assembly **BLOCKED** pending owner-approved push (exclude `a162508` harness by default). |

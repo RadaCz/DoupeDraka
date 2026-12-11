@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `46a477b` — **ARCH-1.2** journal resolution parity; **SRD-A** tip `b464827`. **CI:** not verified yet (local slice). **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **Assembly 1 ACTIVE**. **Last owner green:** `c316d3a` / **#797** (stale vs tip). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `a162508` (local, **unpushed** — owner batch approval required). Includes `46a477b` **ARCH-1.2**, `f7b3dce`+ SRD-B docs, `a162508` harness (**Assembly paused — do not push harness until owner approves**). **SRD-A** engine `b464827`. **CI:** not verified on tip. **E2E:** **STOPPED** (owner halt). **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **SRD-B complete**; **Assembly 1 BLOCKED**. **Last owner green:** `c316d3a` / **#797** (stale). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **Lead:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **Assembly 1** A1.a→A1.c (harness-ci, event-authoritative journal). **SRD-B** doc sync **LANDED**. **#4** billing **QUEUED**. |
+| **Next product work** | **Owner-approved push** of spine commits (see tip handoff) **before** Assembly 1 / Playwright. **SRD-B** inventář + ENGINE_EXTENSION_MAP **DONE** (docs). **#4** billing **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,14 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-11 — Owner halt: E2E stopped; SRD-B closed; push gate
+
+**Rozhodnutí:** **STOP** all Playwright (vč. `alpha-chapter-ui-stage-cellar`); **no Assembly 1** until owner approves push of local commit batch. SRD-B docs-only inventář sync **complete** (ENGINE_EXTENSION_MAP + STATE § SRD + fronta **#1** DONE).
+
+**Local tip (unpushed):** `1bcbf74` queue pivot → `46a477b` ARCH-1.2 → `f7b3dce` SRD-B → `a162508` harness (**omit harness from push** unless owner explicitly wants Assembly).
+
+**E2E (local, pre-halt):** `chapter-one-spine-ui.spec.ts` **1/1** exit **0** (~62s); `alpha-chapter-ui-stage-cellar` **interrupted** (wizard/Bell Warden test in progress) — **not claimed pass/fail**.
 
 ### 2025-12-11 — SRD-A land + merged queue (`eede4db`)
 
@@ -103,12 +111,12 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | Doména | Katalog / reference | Implementováno v engine (Chapter One relevantní) | Testovací kotvy |
 |--------|---------------------|-----------------------------------------------------|-----------------|
 | **Povolání** | Pin: 12 tříd (`5e-SRD-Classes.json`); `srd_class_facts.py` save prof + hit die vs pin | **4/12 MVP hratelné:** Fighter, Rogue, Cleric, Wizard (`MVP_CLASSES`); features: Second Wind, Action Surge, Sneak Attack, Hide/Cunning, Channel, cantrips, … (`class_features.py`, `feature_resources.py`) | `test_srd_generic_resolvers.py`, `test_srd_class_hit_dice.py`, `test_srd51_chapter_one.py` |
-| **Kouzla** | Pin: **319** jmen; `srd51_spells.json` ≥300; tenký `app/engine/srd_spells.json` pro `/reference` | **35** efektů v `MODELED_SPELL_EFFECTS` (`spells.py`); fakta z pinu přes `srd_spell_facts`; **9** částečně modelovaných s `SPELL_UNMAPPED_RIDERS` | `test_srd_spell_consumer.py`, `test_srd_utility_cantrips.py`, `test_srd51_chapter_one.py` |
-| **Schopnosti / rasy** | Pin rasy 9; subclass v Ruleset jen flavor | MVP rasy Human/Elf/Dwarf/Halfling — mix modeled + **deferred** traitů (`race_features.py`); ostatní rasy/povolání `mvp_playable: false` | `test_srd51_chapter_one.py` |
-| **Monstra / encounter** | Pin: **334**; boss Bell Warden mimo SRD | **17** `MONSTERS` šablon (`encounters.py`); house XP/HP u bandit/shadow/Warden; `SRD_UNMAPPED_MONSTER_TRAITS` dokumentuje mezery | `test_srd_bandit_crossbow.py`, `test_srd_shadow_strength_drain.py`, `test_srd51_chapter_one.py` |
+| **Kouzla** | Pin: **319** jmen; `srd51_spells.json` ≥300; `srd_spell_effects.py` coverage gate (`eede4db`) | **35** efektů v `MODELED_SPELL_EFFECTS` (`spells.py`); meta přes `srd_catalog.srd_spell_facts`; **9** částečně modelovaných s `SPELL_UNMAPPED_RIDERS` | `test_srd_spell_effects.py`, `test_srd_spell_consumer.py`, `test_srd51_chapter_one.py` |
+| **Schopnosti / rasy** | Pin rasy 9; `srd_race_facts.py` (speed / pin coverage) | MVP rasy Human/Elf/Dwarf/Halfling — mix modeled + **deferred** traitů (`race_features.py`); ostatní rasy/povolání `mvp_playable: false` | `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` |
+| **Monstra / encounter** | Pin: **334**; `srd_monster_traits.py` + `srd_bandit_attacks.json`; boss Bell Warden mimo SRD | **17** `MONSTERS` šablon (`encounters.py`); pin ranged/melee supplements; house XP/HP; `SRD_UNMAPPED_MONSTER_TRAITS` | `test_srd_generic_resolvers.py`, `test_srd_bandit_crossbow.py`, `test_srd_shadow_strength_drain.py` |
 | **Dovednosti / DC** | `srd51_skills.json`; SRD ability scores | Chapter One skill challenges: stealth **DC 13**, social **14** (+alerted), house úpravy (`skill_challenges.py`); Open Intent mapuje na stejné resolvery | bandit / Phase 3A e2e + pytest skill path |
 | **Stavy (conditions)** | Pin: **15** + `srd_condition_facts.py` gate vs `SRD_CONDITION_RULES`; `srd51_conditions_damage.json` CI lock | `conditions.py` + `SRD_CONDITION_RULES` — část SRD klauzulí záměrně **unmapped** dokud scéna nepotřebuje | `test_srd_generic_resolvers.py`, `test_srd_condition_attack_rules.py`, `test_srd_extract_gate.py` |
-| **Vybavení** | Pin: **237** gear + **362** magic items | **15** zbraní, **5** armor definic + štít (`equipment.py`); ekonomické shardy oddělené od Echo | `test_srd51_chapter_one.py` (longsword damage), equipment pytest lineage |
+| **Vybavení** | Pin: **237** gear + **362** magic items; `srd_equipment_facts.py` finesse/damage dice | **15** zbraní, **5** armor definic + štít (`equipment.py`); ekonomické shardy oddělené od Echo | `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` (longsword damage) |
 
 **Počty (pin SHA `7a36b5c…`, lokální `python` na tipu):** modeled kouzla **35 / 319**; `Hunger of Hadar` v MODELED bez pin řádku (warlock — reference-only třída). Magic Weapon v kapitole = **craft imbue**, ne spell slot (GDD CONTRADICTIONS).
 
@@ -173,7 +181,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 
 | # | Status | Proč + co (jedna věta) | Done when |
 |---|--------|------------------------|-----------|
-| **1** | **ACTIVE** | **SRD krok 1** — skeleton před mechanikou: mapovat pin/katalog → `app/engine/*` modul + [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) řádky + **test kotvy** pro Chapter One journey; žádný hromadný import. | Chybějící autorita v ENGINE_EXTENSION_MAP doplněna; každý Ch1-relevantní pin má pojmenovaný engine modul a ≥1 pytest kotvu; inventář tabulka výše aktualizovaná. |
+| **1** | **DONE** | **SRD krok 1** — skeleton před mechanikou: pin → `app/engine/srd_*` + mapa + pytest kotvy (`b464827` / `eede4db`); žádný hromadný import. | **Met:** § **SRD 5.1 začlenění** + [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) § SRD step-zero; `test_srd_generic_resolvers.py` + lineage `test_srd_*`; **SRD-B** docs sync **2025-12-11**. |
 | **2** | QUEUED | **SRD vertikální řezy po kategoriích** — spells / monsters / conditions / equipment, které Ch1 skutečně potřebuje, **vrstveně** (jeden resolver + jeden test na řez), ne bulk import pinu. | Každý řez uzavřený testem; `MODELED_SPELL_EFFECTS` / `MONSTERS` / conditions jen kde scéna vyžaduje; mezery tabulka snížená u dotčených řádků. |
 | **3** | **DONE** | **Bandit slice** — moral hook (zraněný bandita ≠ NPC) → **viditelné důsledky** u Mara/Caldus/Nib přes `campaign_facts` ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)); § **Nápady** item **1**. | **Met:** refuse/help/owed mění nabídky a recall u pojmenovaných NPC; `test_world_continuity_bandit_mercy_nib` + ae1/campaign_facts; e2e playpass **3/3** local (`03af342`). CI tip pending. |
 | **4** | QUEUED | **12 billing Postgres** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (dokončit mezeru za master **12 PARTIAL** na #745). | `backend-postgres` workflow trvale obsahuje green billing 37.4 důkaz; owner uzavře **12** z PARTIAL → DONE nebo nechá PARTIAL jen historicky. |
