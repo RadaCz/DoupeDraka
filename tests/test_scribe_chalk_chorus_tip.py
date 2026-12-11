@@ -111,6 +111,31 @@ def test_noisy_free_study_fail_loses_tip(monkeypatch):
     assert not again.state_changed
 
 
+def test_bell_chorus_triggers_on_lethal_hit_below_half():
+    """Killing blows must still run phase II — rogue sneak paths can delete the Warden in one swing."""
+    from tests.combat_turn_helpers import resolve_combat_action_for_simulation
+
+    game, hero = _vault_hero(noisy=False)
+    for _ in range(3):
+        game._grant_xp(hero, 100)
+    hero.location = "The Bell Warden's Pit"
+    monster = build_monster("normal", "bell_warden")
+    monster.hp = 4
+    hero.in_combat = True
+    hero.combat_flags["hidden"] = True
+    hero.combat_flags["attack_advantage"] = True
+    result, active = resolve_combat_action_for_simulation(
+        game,
+        hero,
+        "attack the Bell Warden",
+        monster,
+    )
+    hero.combatant = asdict(active) if active else None
+    assert active is None or active.hp == 0
+    assert any("Bell Chorus" in line for line in result.events)
+    assert any("Wisdom save" in line or "saving throw" in line.casefold() for line in result.events)
+
+
 def test_scribe_tip_softens_bell_chorus_dc(monkeypatch):
     game, hero = _vault_hero(noisy=False)
     game.resolve_action(hero, "study the scribe's chalk notes", None)

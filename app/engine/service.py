@@ -2275,7 +2275,7 @@ class GameEngine:
 
                 events.extend(wake_monster_on_damage(monster, damage))
             monster.hp = max(0, monster.hp - max(0, damage))
-            if monster.hp > 0:
+            if monster:
                 from .bell_warden_boss import maybe_bell_warden_phase_transition
                 from .combat_reactions import sync_monster_to_combatant
 
@@ -2995,7 +2995,7 @@ class GameEngine:
             )
         elif reason == "no_advantage" and character.character_class == "rogue":
             events.append("Sneak Attack unavailable — you need advantage on the attack (try Hide first).")
-        if monster.hp > 0:
+        if monster:
             from .bell_warden_boss import maybe_bell_warden_phase_transition
             from .combat_reactions import sync_monster_to_combatant
 
