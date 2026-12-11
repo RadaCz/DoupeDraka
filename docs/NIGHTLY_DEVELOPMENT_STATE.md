@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `62e6e61` — harness-ci: `chapter-one-complete-ui` cold path adds UI captive clarify/free + `BELL_WARDEN_DEFEAT_JOURNAL_ECHO` + Caldus captive coda (`freeVaultCaptiveViaUi`). CI on `62e6e61` **pending**. **Last verified green:** `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `aad4ce9` — ci-fix-only: Bell Warden defeat journal echo gated on `mc_freed_prisoner` reload paths. **Last verified green:** `aad4ce9` / **#796** (owner-verified 20/20 on `head_sha=aad4ce907bb3d8ad38e65c5b9b46890e4965ea21`). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `e89ec8e` — CI **#790** success (`head_sha=e89ec8ec…`, `e2e (journey spine)` success). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369). Prior: `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). |
-| **Local CPE evidence** | `chapter-one-complete-ui.spec.ts` **1/1** local via `run-tests.mjs` (~187s, exit **0**). Prior: `fighter-dueling-finish` / spine. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead:** master **22** boss-as-scene. CPE **17–21** **DONE** ( **21** accepted on **#790** / `e89ec8e`; assert hardening `e78bbc9`). Ekonomika **1–5** **DONE**; gate **16** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
+| **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
+| **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
+| **Next product work** | **Queued:** natural Chapter One progression / no search grinding — **VERIFIED** on `aad4ce9` (engine budget sufficient; cold UI path L3+ without repeated search for XP). **Lead after queue:** master **22** boss-as-scene. CPE **17–21** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -43,15 +43,31 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
 
-### 2025-12-11 — complete-ui captive + defeat echo (`62e6e61`)
+### 2025-12-11 — natural L3 / no vault-search grind verify (`aad4ce9`, docs only)
 
-**Shipped:** `freeVaultCaptiveViaUi` (falling stones → leave clarification → `vault.free_prisoner`; **HALT** if `vault_unlocked` false or vault unreachable UI-only). `chapter-one-complete-ui.spec.ts` asserts `BELL_WARDEN_DEFEAT_JOURNAL_ECHO` post-boss and Caldus captive echo alongside refuse/IOU journal. Shared regex exported from helpers; spine imports same constant.
+**Verdict:** Přírodní cesta **stačí** — žádná úprava `chapter_one_progression.py` ani resolverů. Třída problému: historický **E2E mask** (`ensureLevelAtLeast`) už není v primárním `chapter-one-complete-ui` cold path; `completeVaultDescentViaUi` **zakazuje** survey-grind a failne, pokud descent story XP nedá L3. `search the vault` v helperech = **jednorázový hazard + captive** (ne XP smyčka).
 
-**Local gates (exit 0):** `validate-e2e-harness.mjs`, `test_e2e_harness_validation.py`, `npm run typecheck:e2e`, `node e2e/run-tests.mjs e2e/chapter-one-complete-ui.spec.ts`.
+**Story XP budget (idempotentní, `chapter_one_progression.py` + `quests.py`):**
 
-**CI:** not verified yet on `62e6e61` (`gh` unauthenticated in agent shell).
+| Událost | XP | Klíč / podmínka |
+|---------|-----|----------------|
+| Vrácení zvonu (Caldus) | 30 | `return_bell` |
+| Odhalení trasy do vaultu | 50 | `story_xp_vault_route_awarded` |
+| Důkaz banditů (stealth/talk/fight) | 50 | `bandit_shrine_evidence` + `story_xp_bandit_evidence_awarded` |
+| První sestup (kobold kill + story) | ~35 + **85** | combat + `vault_first_descent_story_awarded` |
+| Volitelně krypt | +10 | `crypt_relic_claimed` |
 
-**Next:** await CI on tip; continue master **22** boss-as-scene if green.
+Minimální bell → vault cesta bez evidence: **30+50+35+85 ≈ 200** → **L3** (`test_xp_budget_without_bandit_evidence_still_reaches_l3`). `chapter-one-complete-ui` bere i evidence (+50).
+
+**Local gates (exit 0):** `python -m pytest tests/test_sprint15_story_progression.py tests/test_sprint23_skill_challenges.py::test_stealth_evidence_story_path_reaches_level_three_without_survey -q`; `node frontend/e2e/run-tests.mjs e2e/chapter-one-complete-ui.spec.ts`.
+
+**CI:** owner **#796** green on `aad4ce9`; agent `gh` bez auth — neověřeno duplicitně.
+
+**Next:** master **22** až po owner queue — tento řez **ne** měnil produkt.
+
+### 2025-12-11 — complete-ui captive + defeat echo (merged in tip lineage)
+
+**Shipped (prior commits):** `freeVaultCaptiveViaUi`; `BELL_WARDEN_DEFEAT_JOURNAL_ECHO`; journal captive coda. Superseded snapshot: was `62e6e61` pending — tip is **`aad4ce9` / #796**.
 
 ## Nápady od uživatele
 
