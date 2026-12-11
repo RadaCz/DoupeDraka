@@ -1499,7 +1499,19 @@ export async function completeBellWardenBossViaUI(
     state = await fetchCharacterState(request, activeToken, characterId);
 
     const logAfterClick = async (act: string) => {
+      const foeHpBefore = state.in_combat ? state.combatant?.hp : undefined;
       const post = await fetchCharacterState(request, activeToken, characterId);
+      const foeHpAfter = post.in_combat ? post.combatant?.hp : undefined;
+      if (foeHpBefore != null && foeHpAfter != null && foeHpAfter < foeHpBefore) {
+        sawDamage = true;
+      } else if (
+        foeHpBefore != null
+        && foeHpBefore > 0
+        && post.quest_flags?.chapter_one_complete
+        && /attack|spell|second_wind|hide/i.test(act)
+      ) {
+        sawDamage = true;
+      }
       logBellWardenRound(round, act, post, fightT0);
       hooks?.onRound?.(round, act, post);
       return post;

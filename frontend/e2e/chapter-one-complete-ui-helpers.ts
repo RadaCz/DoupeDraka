@@ -10,7 +10,6 @@ import {
   backToAdventure,
   bossLoopSnapshot,
   combatProgressSignature,
-  completeBellWardenBossViaUI,
   fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
@@ -753,10 +752,23 @@ export async function resolveOpenCombatViaUi(
     }
 
     // A wizard's action is a spell. Fighters never enter this branch.
-    // The Bell Warden starts in melee. Mage Armor and Shield are how she lives;
-    // Magic Missile is the reliable damage while one slot stays for Shield.
+    // Cantrip floor (wizard-cantrip-finish): engine journal must record Fire Bolt by name —
+    // cast damage spells before Mage Armor buffs or dagger attacks.
     if (state.character_class === 'wizard' && !flags.action_used) {
       await ensureCombatHub(page, 'abilities', true);
+      const deck = page.getByRole('group', { name: COMBAT_DECK });
+      await expect(deck.locator('.combat-subpanel [data-combat-action-id^="spell-"]').first()).toBeVisible({
+        timeout: 10_000,
+      });
+      const wizardDamageSpell = await firstEnabledCombatAction(page, [
+        'spell-Fire Bolt',
+        'spell-Magic Missile',
+      ]);
+      if (wizardDamageSpell) {
+        await clickCombatActionId(page, wizardDamageSpell, { ...meta, choice: wizardDamageSpell });
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
       if (!wizardMageArmorActive(state) && await actionIdEnabled(page, 'spell-Mage Armor')) {
         await clickCombatActionId(page, 'spell-Mage Armor', { ...meta, choice: 'spell-Mage Armor' });
         await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
@@ -771,17 +783,6 @@ export async function resolveOpenCombatViaUi(
           ATTACK_BTN,
           'attack',
         );
-        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-        continue;
-      }
-      const rangedSpell = await firstEnabledCombatAction(
-        page,
-        spellSlotsRemaining(state) > 1
-          ? ['spell-Magic Missile', 'spell-Fire Bolt']
-          : ['spell-Fire Bolt', 'spell-Magic Missile'],
-      );
-      if (rangedSpell) {
-        await clickCombatActionId(page, rangedSpell, { ...meta, choice: rangedSpell });
         await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
@@ -2322,23 +2323,18 @@ export async function defeatBellWardenViaUiOnly(
 
   const phaseTracker: BellWardenPhaseTwoTracker = { labeled: phaseTwoLabeled };
 
-  // All classes (including wizard) use the proven deck attack loop — spell-prep in
-  // resolveOpenCombatViaUi burned slots and idempotency turns without finishing the Warden.
-  activeToken = await completeBellWardenBossViaUI(
+  // Class-identity combats (Hide/Sneak Attack, Second Wind, Bless, Fire Bolt) live in
+  // resolveOpenCombatViaUi. App.tsx idempotency (e0042c7) lets those streams commit damage
+  // without the attack-only boss loop stripping journal beats.
+  const boss = await resolveOpenCombatViaUi(
     page,
     request,
     activeToken,
     characterId,
-    initData,
     maxRounds,
-    {
-      skipPrep: true,
-      skipPostFightReload: true,
-      onRound: async (_round, _action, state) => {
-        await maybeMarkBellWardenPhaseTwoOnUi(page, state, phaseTracker);
-      },
-    },
+    phaseTracker,
   );
+  activeToken = boss.token;
   phaseTwoLabeled = phaseTracker.labeled;
 
   const final = await fetchCharacterState(request, activeToken, characterId);
