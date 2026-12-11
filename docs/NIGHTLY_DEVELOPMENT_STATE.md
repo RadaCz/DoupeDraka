@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `64e59f5` — master **22** (`1e12af8` UI + `ce3aac1` harness + `97721ad` flex + `64e59f5` E2E follow-up). **CI:** pending on `64e59f5` (`gh` unauthenticated). **Last owner green:** `c316d3a` / **#797**. Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `eede4db` — **SRD-A LANDED** (`engine-backend(srd)` step-zero). **CI:** pending on `eede4db`. **Merged queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) (**ARCH-1.1** active). **Last owner green:** `c316d3a` / **#797** (stale vs tip — re-verify after push). Structural **12** **PARTIAL** (§ **#4**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | Master **22** **DONE** (pending CI on push). **Lead next:** master **23** scene-first Play UI depth / § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. CPE **17–22** **DONE** (22 pending CI). |
+| **Next product work** | **SRD-A** **LANDED** `eede4db`. **Lead:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **ARCH-1.1** journal SSOT, then **SRD-B**, then **Assembly 1** (harness-ci). **#4** billing **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,16 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-11 — SRD-A land + merged queue (`eede4db`)
+
+**Shipped:** `engine-backend(srd)` — authoritative pinned facts for spell effects, monster traits/positioning, class hit die, equipment finesse; `tests/test_srd_*` + chapter-one SRD pytest **44/44** local exit **0**.
+
+**Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — pivot SRD-first; Assembly 1 re-queued after ARCH-1.1.
+
+**CI:** pending on `eede4db` (not claimed green).
+
+**Next:** ARCH-1.1 journal authority (`journal-authority-contract.md` + client merge).
 
 ### 2025-12-11 — natural L3 / no vault-search grind verify (`aad4ce9`, docs only)
 
