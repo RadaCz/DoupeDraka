@@ -82,8 +82,8 @@ def test_cli_accepts_good_stdin():
     "fixture_name,expect_ok",
     [
         ("good.json", True),
-        ("missing-prompt.json", False),
-        ("empty-arguments.json", False),
+        ("negative/missing-prompt.json", False),
+        ("negative/empty-arguments.json", False),
     ],
 )
 def test_coordinator_fixture_golden_json(fixture_name, expect_ok):

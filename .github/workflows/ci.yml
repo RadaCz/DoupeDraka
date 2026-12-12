@@ -73,6 +73,7 @@ jobs:
       - name: Coordinator spawn fixtures
         run: |
           shopt -s nullglob
+          # Top-level only: negative golden JSON lives under negative/ for pytest, not shell CI.
           for f in tests/fixtures/coordinator-task/*.json; do
             echo "validate $f"
             python tools/validate_coordinator_task.py "$f"
