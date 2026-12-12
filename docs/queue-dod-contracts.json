@@ -1,6 +1,34 @@
 {
   "schema_version": 1,
   "item_range": "17-30",
+  "naming": {
+    "cpe_release_groups": "Master items 17-30 only. Not machine/human acceptance layers (see STATE § Acceptance vrstvy).",
+    "merged_queue_items": "MERGED_WORK_QUEUE.md rows 1-10 are a separate execution list."
+  },
+  "cpe_release_groups": {
+    "A": {
+      "title": "Definition & engine",
+      "items": ["17", "18", "19", "20", "21", "22"],
+      "status": "DONE",
+      "blocks": null,
+      "next": "23"
+    },
+    "B": {
+      "title": "Scene & depth",
+      "items": ["23", "24", "25", "26"],
+      "status": "QUEUED",
+      "lead_item": "23",
+      "blocks": "MERGED item 6 Billing #4 (contract) + MERGED item 7 sequencing",
+      "next": "27"
+    },
+    "C": {
+      "title": "Release path (human)",
+      "items": ["27", "28", "29", "30"],
+      "status": "QUEUED",
+      "blocks": "CPE group B (items 23-26)",
+      "next": "owner merge main after item 30"
+    }
+  },
   "template_fields": [
     "done_one_liner",
     "touch_paths",
@@ -9,6 +37,7 @@
   ],
   "items": {
     "17": {
+      "cpe_release_group": "A",
       "title": "Chapter One — friend player definition",
       "done_one_liner": "STATE subsection lists verifiable friend journey beats (primary + alternate spine, captive/bandit, Bell Warden→Caldus, reload, scene-first, lite) each mapped to an existing E2E spec name or explicit not-yet-covered gap.",
       "touch_paths": [
@@ -30,6 +59,7 @@
       ]
     },
     "18": {
+      "cpe_release_group": "A",
       "title": "Assertion–intent audit",
       "done_one_liner": "Document in STATE maps each item-17 beat to ≥1 pytest or Playwright test; at least one test tightened so a removed player outcome would fail (no weakened assertions).",
       "touch_paths": [
@@ -48,6 +78,7 @@
       ]
     },
     "19": {
+      "cpe_release_group": "A",
       "title": "Engine authority (Continue / Map / Quests)",
       "done_one_liner": "Continue, Map, Quests, and Overview routes use one engine-backed source; duplicate frontend-only quest routing removed; pytest proves flag consistency and one Playwright spec covers nav on a Chapter One path.",
       "touch_paths": [
@@ -68,6 +99,7 @@
       ]
     },
     "20": {
+      "cpe_release_group": "A",
       "title": "Scene-first UX build contract",
       "done_one_liner": "STATE documents ORIENT→STAKES→chips, quiet nav, Scene Context, and resume criteria with acceptance checkboxes referenced by items 21–24.",
       "touch_paths": [
@@ -86,6 +118,7 @@
       ]
     },
     "21": {
+      "cpe_release_group": "A",
       "title": "Reactive defeat + Caldus coda",
       "done_one_liner": "After Bell Warden defeat, journal/report text reflects prep choices from persisted flags; pytest asserts journal substrings; ≥1 Playwright spec fails if coda reverts to generic-only defeat copy.",
       "touch_paths": [
@@ -105,6 +138,7 @@
       ]
     },
     "22": {
+      "cpe_release_group": "A",
       "title": "Boss-as-scene (Pit / Bell Warden)",
       "done_one_liner": "Pit and Bell Warden engagements show phased boss scene on Play with engine-driven transitions; each boss has ≥1 vertical Playwright proof on tip CI.",
       "touch_paths": [
@@ -124,6 +158,7 @@
       ]
     },
     "23": {
+      "cpe_release_group": "B",
       "title": "Scene-first Play UI",
       "done_one_liner": "Play screen shows illustration, situation, chips, and composer per item-20 contract; documented check at 320–430 px width with screenshot path in docs/pr-screenshots or product-reality-check.",
       "touch_paths": [
@@ -142,6 +177,7 @@
       ]
     },
     "24": {
+      "cpe_release_group": "B",
       "title": "Location plates (minimum)",
       "done_one_liner": "Item-17 friend path locations each have a plate asset path or documented exemption in STATE; gap list names any GDD 8/9 locations intentionally deferred.",
       "touch_paths": [
@@ -160,6 +196,7 @@
       ]
     },
     "25": {
+      "cpe_release_group": "B",
       "title": "English critical paths",
       "done_one_liner": "Chapter One primary journey and Open Intent corridors playable in EN with CS parity documented; pytest or e2e proves EN character creation + one engine action resolves without Czech-only strings in API events.",
       "touch_paths": [
@@ -180,6 +217,7 @@
       ]
     },
     "26": {
+      "cpe_release_group": "B",
       "title": "service.py modular split",
       "done_one_liner": "Owner-approved extraction from app/engine/service.py into modules with unchanged public resolver behavior; import graph check passes; pytest -m not slow green on CI # on tip.",
       "touch_paths": [
@@ -198,6 +236,7 @@
       ]
     },
     "27": {
+      "cpe_release_group": "C",
       "title": "Unguided human playtest",
       "done_one_liner": "docs/CLOSED_ALPHA_PLAYTEST_NOTES.md records 2–3 unguided Telegram WebView sessions on Railway tip with W1–W11 findings on Android and iOS.",
       "touch_paths": [
@@ -215,6 +254,7 @@
       ]
     },
     "28": {
+      "cpe_release_group": "C",
       "title": "Playtest → queue triage",
       "done_one_liner": "STATE queue items 21–23 amended only per playtest outcomes with owner sign-off recorded; item 23 status frozen until sign-off line present in STATE.",
       "touch_paths": [
@@ -231,6 +271,7 @@
       ]
     },
     "29": {
+      "cpe_release_group": "C",
       "title": "Invite gate evidence",
       "done_one_liner": "Documented evidence that Railway runtime SHA equals CI-green tip SHA, WebView PASS checklist completed, and FRIENDS_PLAYTEST_GUIDE.md matches deployed behavior.",
       "touch_paths": [
@@ -248,6 +289,7 @@
       ]
     },
     "30": {
+      "cpe_release_group": "C",
       "title": "Friends vertical slice accepted (north star)",
       "done_one_liner": "Owner completes primary Chapter One on production WebView; release checklist in STATE marked complete; owner merges main (agent does not).",
       "touch_paths": [

@@ -28,6 +28,19 @@
 | **SRD 5.1** | Oficiální pravidla D&D 5e — u nás jen to, co Kapitola 1 potřebuje. |
 | **Backbone / monolith** | Centrální serverový modul (~3500 řádků), který rozdělujeme na menší soubory bez změny chování hry. |
 | **Journal SSOT** | Deník událostí má jednu autoritu (server + uložená data), UI jen zobrazuje. |
+| **CPE skupina A / B / C** | **Jen** master položky **17–30** v STATE (viz níže) — **ne** acceptance vrstvy machine/human. |
+| **Machine acceptance** | Strojový friend spine (gate **16**, journey E2E) — **není** skupina A. |
+| **Human acceptance** | WebView + Railway SHA + owner **30** — mapuje na **CPE skupinu C** (položky **27–30**), ne na skupinu B. |
+
+### CPE skupiny A / B / C (master **17–30**)
+
+Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole `cpe_release_groups`. Acceptance **machine/human** = jiná osa (STATE § Acceptance vrstvy).
+
+| Skupina | Master # | Stav (2025-12-12) | Obsah |
+|---------|----------|-------------------|--------|
+| **A** | **17–22** | **DONE** | Definition, assertions, engine nav, scene contract, Caldus coda, boss-as-scene |
+| **B** | **23–26** | **QUEUED** (lead **23**) | Scene-first Play UI, plates, EN paths, `service.py` split |
+| **C** | **27–30** | **QUEUED** | Human playtest, triage, invite gate, friends vertical slice (owner) |
 
 **Architektura (technický odkaz):** [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md).
 
@@ -55,22 +68,37 @@
 
 ## Pořadí exekuce (shora dolů — nic nepřeskakovat)
 
-| # | Stav | Jednou větou — co to je | Blokuje |
-|---:|------|-------------------------|---------|
-| — | **HOTOVO** | **SRD-A** — základní kostra SRD v enginu (`b464827`, lineage `eede4db`) | — |
-| — | **HOTOVO** | **ARCH-1.1–1.3** — smlouva deníku, API parita, audit Play UI (`0495041`, `2258e84`, `46a477b`) | — |
-| — | **HOTOVO** | **SRD-B** — inventář v ENGINE_EXTENSION_MAP + STATE (jen dokumentace) | — |
-| — | **HOTOVO** | **Assembly beat-rewrite** — asserty deníku ve spine/API/combat/market (`4cac1e7`…`eb8bcab`) | — |
-| **1** | **HOTOVO** | **Opravit rozbité CI** na tipu větve (owner-green session 2025-12-12) | — |
-| **2** | **QUEUED** | **Rozdělit serverový monolith** — plán, pak řezy (viz § backbone výše; origin `65fced4+`) | SRD closure breadth |
-| **3** | **HOTOVO** | **Mobilní layout 320–430 px** — Ch1 scene-first (chips, market/shrine/combat overlap, composer tap authority) | — |
-| **4** | **HOTOVO** | **SRD jen pro Kapitolu 1** — closure gate `chapter_one_srd_item4_closure_ready` (4 třídy, spine kouzla/monstra, P1 class features) | — |
-| **5** | **HOTOVO** | **Assembly / friend journey E2E** — `--suite=critical` + `--suite=journeys` lokálně zelené na tipu `bbdc2b0` (beat batche + maraton) | release 27–30, acceptance B |
-| **6** | **QUEUED** | **Billing #4** — placená narrace beze změny smlouvy | release skupina C |
-| **7** | **QUEUED** | **CPE master 23–26** — hlubší mechaniky kampaně (viz tabulka níže) | release 27–30 |
-| **8** | **QUEUED** | **Release candidate 27–30** — strukturální quality gates | acceptance B |
-| **9** | **QUEUED** | **Acceptance vrstva B** — lidé hrají v Telegram WebView + Railway SHA | merge na `main` (owner) |
-| **10** | **QUEUED** | **Architektura fáze 2–5** — audit Open Intent, persistence, narrator, paměť kampaně | viz § Architektura |
+**Tip větve (coding):** `f6b5b88` — CI na tom SHA viz STATE (neclaimovat green, dokud workflow neskončí success).
+
+*Předpoklady v changelogu (SRD-A, ARCH-1.x, beat batches) — nejsou samostatné řádky fronty.*
+
+| Item | Status | Blocks | Next |
+|------|--------|--------|------|
+| **1** | **DONE** | — | **6** (billing) nebo paralelně **2** (backbone) |
+| **2** | **QUEUED** | — | další backbone řez po plánu |
+| **3** | **DONE** | — | — |
+| **4** | **DONE** | — | — |
+| **5** | **DONE** | — | **6** |
+| **6** | **QUEUED** | — | **7** |
+| **7** | **QUEUED** | dokud **6** neuzavře billing smlouvu dle STATE **#4** | master **23** (CPE skupina **B**) |
+| **8** | **QUEUED** | **7** (skupina **B**) | **9** |
+| **9** | **QUEUED** | **8** (CPE skupina **C** + green tip) | owner merge `main` |
+| **10** | **QUEUED** | po plánu položky **2** | architektura fáze 2–5 |
+
+**Popis řádků (jednou větou):**
+
+| Item | Co to je |
+|------|----------|
+| **1** | CI zelené na tipu (owner-green 2025-12-12) |
+| **2** | Rozdělit `app/engine/service.py` — plán + řezy (§ backbone) |
+| **3** | Mobilní layout 320–430 px, Ch1 scene-first (`f6b5b88` tap authority) |
+| **4** | SRD closure gate `chapter_one_srd_item4_closure_ready` |
+| **5** | Assembly / friend journey — `critical` + `journeys` lokálně zelené (lineage `28f2c6b` / `bbdc2b0`) |
+| **6** | Billing #4 — Normal narrace beze změny smlouvy |
+| **7** | CPE master **23–26** (skupina **B**) |
+| **8** | Quality / release gates **27–30** (skupina **C**) |
+| **9** | Human acceptance — Telegram WebView + Railway SHA |
+| **10** | Architektura fáze 2–5 |
 
 ---
 
@@ -82,9 +110,9 @@
 
 ---
 
-## Položka 1 — Opravy rozjetého CI (**ACTIVE**)
+## Položka 1 — Opravy rozjetého CI (**DONE**)
 
-**Cíl:** Zelený CI na tipu `agent/nightly-development` (`eb8bcab` + commity položky 1).
+**Cíl:** Zelený CI na tipu `agent/nightly-development` — **splněno** (owner-green 2025-12-12). Historická tabulka P0 témat níže.
 
 **Pravidlo před pushem journey speců:** Každý dotčený Playwright spec lokálně na **plný timeout**; zapsat příkaz + exit **0** + délku. Neclaimovat „opraveno“ v docs dřív než lokální zelená.
 
@@ -93,7 +121,7 @@
 | ~~Cleric channel Bell Warden UI~~ | `cleric-channel-finish.spec.ts` | **HOTOVO** harness: správná cleric deck; lokálně exit 0 |
 | Fighter complete-ui + hub rest | `chapter-one-complete-ui.spec.ts`, helpers | Warden přes UI deck; hub rest bez duplicit |
 | Fighter Second Wind v deníku | `fighter-dueling-finish.spec.ts` | Assert na autoritativní beaty / reload |
-| Wizard sklep Bell Warden | `alpha-chapter-ui-stage-cellar.spec.ts` | `defeatBellWardenViaUiOnly` — engage / End turn ([`SPRINT_P0_2_BELL_WARDEN_COMPLETE.md`](SPRINT_P0_2_BELL_WARDEN_COMPLETE.md)) |
+| Wizard sklep Bell Warden | `alpha-chapter-ui-stage-cellar.spec.ts` | `defeatBellWardenViaUiOnly` — engage / End turn ([`SPRINT_P0_2_BELL_WARDEN_COMPLETE.md`](archive/sprints/SPRINT_P0_2_BELL_WARDEN_COMPLETE.md)) |
 | Critical journey fighter path | `chapter-one-complete-ui.spec.ts` | Po `captive_free`: heal + Warden v budgetu |
 | Narrator billing log | `fallback_logging.py`, pytest | `log_offline_builtin` **jednou** na tier |
 
@@ -242,17 +270,17 @@ Detailní Definition of Done zůstává v STATE § Master queue a [`queue-dod-co
 
 ---
 
-## Položka 8 — Release candidate C (master 27–30)
+## Položka 8 — CPE skupina **C** (master 27–30)
 
-Strukturální / quality gates **27–30** per `queue-dod-contracts.json` a STATE § Definition of Done. **QUEUED** po stabilizaci Assembly na tipu.
+Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_release_groups.C`) a STATE § Definition of Done. **QUEUED** po položce **7** (skupina **B**).
 
 ---
 
-## Položka 9 — Acceptance vrstva B
+## Položka 9 — Human acceptance (WebView)
 
-**Jednou větou:** Lidé hrají na produkčním Railway buildu v **Telegram WebView**; Playwright tuto vrstvu nenahrazuje.
+**Jednou větou:** Lidé hrají na produkčním Railway buildu v **Telegram WebView**; Playwright tuto vrstvu nenahrazuje. **Není** CPE skupina **B** (ta = master **23–26**).
 
-**QUEUED** — neblokuje kódování položek **1–4**.
+**QUEUED** — neblokuje kódování položek **6–8**; blokuje owner release / merge `main`.
 
 ---
 
@@ -269,3 +297,4 @@ Strukturální / quality gates **27–30** per `queue-dod-contracts.json` a STAT
 | 2025-12-11 | Ideal layout vision v položce 3 (`ea6eb95` lineage). |
 | 2025-12-11 | Worker auto-advance bez owner ping; `queue-auto-advance.mdc`. |
 | 2025-12-12 | Přepsáno pro netechnické čtení; jednotné číslování **1–10** + legacy P0–P4 alias; § backbone slices 1–2 origin, 3–8+ lokální. |
+| 2025-12-12 | Položka **5** **DONE**, **6** **QUEUED**; tip `f6b5b88`; tabulka **Item / Status / Blocks / Next**; CPE skupiny A/B/C oddělené od machine/human acceptance; oprava sprint archiv linku. |

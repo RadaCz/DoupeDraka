@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `28f2c6b` — **items 3–5 DONE**; P0 harness **`5272f5a`** (`combat_flags` / `meta.state` guards in `chapter-one-complete-ui-helpers`); Vitest **`71e4e8b`** combat chronicle DOM order. **CI:** **#847** `in_progress` on `28f2c6b` ([48946519236](https://github.com/RadaCz/DoupeDraka/actions/runs/48946519236)) — **frontend** job **success** (agent poll 2025-12-12). **Queue:** item **6** Billing **QUEUED**. |
+| **Branch tip** | `f6b5b88` — MERGED **3–5 DONE**; scene-first tap authority at all widths (`f6b5b88`). **CI:** run [48946768479](https://github.com/RadaCz/DoupeDraka/actions/runs/48946768479) **`in_progress`** on `f6b5b88` (agent `gh_with_env` 2025-12-12) — **not verified green**. **Queue:** MERGED item **5** **DONE** (Assembly maraton lineage `28f2c6b`/`bbdc2b0`); item **6** Billing **QUEUED**. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **Item 6:** Billing #4. **Item 2:** backbone slices (origin `65fced4+`). **Item 8:** release 27–30 po billing/CPE. |
+| **Next product work** | MERGED **6** Billing #4 → **7** CPE skupina **B** (master **23**). Paralelně MERGED **2** backbone. Položka **8** = skupina **C** (**27–30**) po **7**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,14 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — Queue docs cleanup (tip `f6b5b88`, docs-rules)
+
+**Rozhodnutí:** MERGED položka **5** **DONE**, **6** **QUEUED**; CPE skupiny **A/B/C** (master 17–30) oddělené od **machine/human acceptance**; tabulka MERGED **Item / Status / Blocks / Next**; `queue-dod-contracts.json` → `cpe_release_groups`.
+
+**CI:** [48946768479](https://github.com/RadaCz/DoupeDraka/actions/runs/48946768479) `in_progress` on `f6b5b88` — neclaimovat green.
+
+**Next:** MERGED **6** Billing #4; await CI conclusion on `f6b5b88`.
 
 ### 2025-12-12 — P0 harness + Vitest combat layout (`71e4e8b`, `5272f5a`)
 
@@ -263,20 +271,22 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 
 Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojová (bez dostupných lidí); lidský release zůstává north star, když je invite možný.
 
+**Pozor na pojmy:** **CPE skupiny A / B / C** = master **17–30** (§ níže + [`queue-dod-contracts.json`](queue-dod-contracts.json) `cpe_release_groups`). **Machine / human acceptance** níže **nejsou** skupiny A ani B.
+
 | Vrstva | Cíl | Done when (stručně) |
 |--------|-----|---------------------|
-| **(A) Strojová acceptance (machine)** | **Product north-star vrstva A:** Chapter One **primary friend spine** musí jít **start → finish bez lidského zásahu** v CI / automatizované journey — Playwright e2e spine od create přes `chapter_one_complete` / Caldus coda až po **reload persistence** jako pojmenovaný důkaz. | Pojmenovaný e2e journey spec (nebo ekvivalentní spine v regression/critical) prokazuje celý friend spine na tipu **bez** manuálního kroku; persistence po reload uzavřena v tom samém důkazu. |
-| **(B) Lidský release (human)** | **Finální verifikace**, až budou lidé k dispozici: beze změny north star **#27–#30**, WebView, Railway SHA = tested tip, **W1–W11**, friends vertical slice (owner **30**). | **Volitelný gate** — neblokuje prohlášení **vrstva A** DONE; blokuje až owner **release** / merge `main` dle skupiny **C**. |
+| **Machine acceptance** | Chapter One **primary friend spine** **start → finish bez lidského zásahu** v CI — Playwright od create přes Caldus coda až po **reload persistence**. | Gate **16** + MERGED položka **5** maraton (`critical` + `journeys`) na tipu; spine spec na `journey-spine` job. |
+| **Human acceptance** | Finální verifikace v **Telegram WebView** — north star master **27–30** (**CPE skupina C**), Railway SHA, **W1–W11**, owner **30**. | Neblokuje machine acceptance; blokuje owner **release** / merge `main`. |
 
-**Vazby:** Vrstva **(A)** je **oddělená** od master **16** / fronta **#5** („quality layers“ docs sign-off), ale **s ní sladěná** — **16** nepřebírá roli celé friend spine; **(A)** je produktový north-star pro „Chapter One hratelné bez zásahu“. **Playwright ≠ Telegram WebView** — strojová vrstva je **automatizovaný proxy** pro „bez zásahu“, ne náhrada fyzického QA.
+**Vazby:** Machine acceptance je sladěná s master **16** / fronta **#5**, ale **16** ≠ celý friend maraton (ten = MERGED **5**). **Playwright ≠ Telegram WebView**.
 
 #### Poznámka ownera (Rada) — validace bez přátel
 
 - Tým **nemá přátele** na WebView playtest **teď**; Chapter One musí být **navržený a postavený** tak, aby fungoval **bez lidských testerů** jako **primární validační cesta** (vrstva **A**).
 - Důvod, proč lidé hrají D&D — **sociální narrace, improvizace, sdílená rozhodnutí** — přenést do **engine designu + chování NPC** (dialogue, nabídky, `campaign_facts`, stávající resolvery; **ne** druhá AI paměťová vrstva — viz [`AGENTS.md`](../AGENTS.md)).
-- **Lidský release** (vrstva **B**) zůstává platný north star pro invite; spouští se, až bude k dispozici Railway SHA + WebView, ne jako blocker pro uzavření strojové acceptance.
+- **Human acceptance** zůstává north star pro invite (Railway SHA + WebView); neblokuje machine acceptance.
 
-### Pokračování po #5 — dříve master queue 17–30 (A / B / C)
+### Pokračování po #5 — dříve master queue 17–30 (CPE skupiny A / B / C)
 
 **North star (dříve #30):** Rada předá Mini App přátelům a dokončí Chapter One na production WebView — scene-first Play, viditelné důsledky, Caldus coda; **release path** = Railway SHA = tested tip + WebView gate (owner merge `main`).
 
@@ -286,7 +296,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **B — Scene & depth** | **23–26** | Scene-first Play UI (320–430); location plates minimum; EN critical paths; `service.py` modular split (owner scope). |
 | **C — Release path** | **27–30** | Unguided human playtest (parallel po **21**); playtest → triage **21–23**; invite gate evidence; **friends vertical slice accepted** (owner). |
 
-`queue-dod-contracts.json` a tabulka **Definition of Done — items 17–30** níže zůstávají **mapováním # → A/B/C**. Po master **22** **DONE** je **produktový lead** master **23** (§ fronta **#6**). § **#1** SRD zůstává **ACTIVE** pro inventář/mapování — ne předbíhá **23** jako další CPE řez.
+[`queue-dod-contracts.json`](queue-dod-contracts.json) a tabulka **Definition of Done — items 17–30** níže mapují **# → CPE skupina A/B/C** (`cpe_release_groups`). Po master **22** **DONE** je **produktový lead** master **23** (skupina **B**; § fronta **#6**). MERGED exekuce: položka **6** Billing **QUEUED** před paralelním CPE **23** dle pořadí v [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md).
 
 ## Kapitola 1 — Ekonomika (vertikální řez)
 
@@ -345,7 +355,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **29** | QUEUED | Invite gate evidence | Railway runtime SHA = tested tip; WebView PASS; `FRIENDS_PLAYTEST_GUIDE.md` accurate. |
 | **30** | QUEUED | **Friends vertical slice accepted** | Rada completes primary Chapter One on production WebView; release checklist complete (owner merges `main`). |
 
-*(Items **27–29** = § **Produktová fronta** skupina **C**.)*
+*(Master **27–30** = CPE skupina **C**; human acceptance = MERGED položka **9**, ne skupina B.)*
 
 **Out of queue (by design):** WebSocket tests (SSE only); Telegram Bot inbound webhooks; load/soak until invite-scale abuse; billing **37.4** **code** bez owner schválení (structural důkaz = fronta **#4**).
 
@@ -353,7 +363,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 
 ## Definition of Done — items 17–30 (mapuje § Produktová fronta **#6 A–C**)
 
-**Gate:** aktivní od § **Produktová fronta** **#5** / master **16** **DONE** (2025-12-10). Spine prerequisite: [`docs/quality-gate-16-spine.json`](quality-gate-16-spine.json). Canonical DoD registry: [`docs/queue-dod-contracts.json`](../queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces `quality-gate-16` + `queue-dod-require`).
+**Gate:** aktivní od § **Produktová fronta** **#5** / master **16** **DONE** (2025-12-10). Spine prerequisite: [`docs/quality-gate-16-spine.json`](quality-gate-16-spine.json). Canonical DoD registry: [`queue-dod-contracts.json`](queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces `quality-gate-16` + `queue-dod-require`).
 
 ### Contract template
 
