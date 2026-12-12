@@ -4,12 +4,13 @@
 
 ## Write / update
 
-1. **`docs/NIGHTLY_DEVELOPMENT_STATE.md`** — snapshot table at minimum:
+1. **`docs/NIGHTLY_DEVELOPMENT_STATE.md`** — snapshot table at minimum (truthful content):
    - **Branch tip** SHA (short) + what it contains
    - **CI** — last run # attempted, conclusion, failed job names if red
    - **Last verified green** — unchanged unless CI proved green on that SHA
    - **Next product work** — queue item + blocker (e.g. “exact-SHA green”)
-2. **Optional short block** at bottom of STATE or in chat:
+2. **Landing on branch** — [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §11: daytime edits → **`.agent/docs-buffer/`** mirror; **no** commit solely for tip/CI line sync; flush or **`docs-rules:` second** after a code slice.
+3. **Optional short block** at bottom of STATE or in chat:
 
 ```markdown
 ### Session handoff (YYYY-MM-DD)

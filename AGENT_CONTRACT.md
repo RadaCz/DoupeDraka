@@ -269,6 +269,8 @@ Parent **Task** workers: model **`composer-2.5`**; pass AUTONOMIE block in promp
 
 **Push → gate → verify → queue (canonical):** [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) — decision flow, one-push discipline, docs-only vs full matrix, autoadvance, SRD tranches, Ch1 design gates. Do not restate that chain in chat or STATE prose.
 
+**Docs-rules loop (standing — HALT):** Buffer daytime doc edits under `.agent/docs-buffer/`; **one flush per calendar day**; **never** a commit solely for STATE tip / CI run # / handoff lines; `docs-rules:` **only** as **second** commit after a code slice (max **2** commits per push) or as **`docs-rules: daily docs flush`**. Forbidden: tip-chase commits (e.g. `e3b0686`), repeated manual `docs_flush.py flush`, mixing `design/GDD.md` only to evade `docs-buffer-gate`. Full table: CI foundation §11.0–§11.1.
+
 ---
 
 ## 14. Complete Player Experience (CPE) locks
@@ -327,6 +329,7 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | `AGENTS.md` vs this file | Duplicate operating contract | **This file** is merged canonical prose; `AGENTS.md` becomes short index until owner retires duplicates. |
 | Docs-only CI vs autoadvance | “Exit 2 = docs-only” in cursor mirrors | **docs-only** tips may autoadvance when `last_full_matrix_green` ancestor verifies — see CI foundation §4. |
 | One commit vs slice+docs | Nightly “one commit” vs two-commit tranche landings | **One push unit:** 1 commit, or sanctioned product + `docs-rules:` pair (`one_push_policy.py`). |
+| STATE tip vs buffer | Session handoff updates STATE vs daytime pushes | **Buffer** tip/CI/handoff until daily flush or `docs-rules:` **second** after slice — §11 CI foundation; no tip-chase commits. |
 | Execution order | MERGED / STATE / P0–P4 tables | **EXECUTION_SEQUENCE** §2; autoadvance only SRD rows **5–9**. |
 
 ---

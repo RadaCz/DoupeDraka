@@ -85,7 +85,7 @@ flowchart TD
 
 | Commits in push | Allowed? | Mechanism |
 |-----------------|----------|-----------|
-| **1** | Yes (default) | Product, harness, `ci-fix-only`, or `docs-rules:` alone |
+| **1** | Yes (default) | Product, harness, `ci-fix-only`, or **sanctioned** `docs-rules: daily docs flush` only (§11 — no other daytime docs-only) |
 | **2** | Yes **only** if pair | (1) product/engine/harness slice, then (2) `docs-rules:` STATE/EXECUTION_SEQUENCE closure referencing the slice or tranche |
 | **3+** | **No** | CI `one-commit-per-push` and local `cost-push` → `one-push` gate fail |
 
@@ -252,22 +252,51 @@ Full table: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §18.
 
 ---
 
-## 11. Docs buffer and daily flush
+## 11. Docs buffer and daily flush (standing)
 
-Agents **do not** push standalone docs-only commits to `agent/nightly-development` during the day. Deposit bufferable paths under **`.agent/docs-buffer/`** using the **mirror tree** (repo-relative paths preserved — see [`.agent/docs-buffer/README.md`](../.agent/docs-buffer/README.md)).
+**Binding** for all agents on `agent/nightly-development`. Pairs with §3 push discipline and [`tools/docs_buffer_policy.py`](../tools/docs_buffer_policy.py) / [`tools/docs_flush.py`](../tools/docs_flush.py). Mirrors: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §13, [`.cursor/rules/context-preservation.mdc`](../.cursor/rules/context-preservation.mdc), [`.cursor/rules/documentation-coherence.mdc`](../.cursor/rules/documentation-coherence.mdc).
+
+### 11.0 Standing rules (owner-approved loop fix)
+
+| # | Rule |
+|---|------|
+| **(1) Buffer by day** | During the calendar day (**Europe/Prague**), **buffer** doc edits — do **not** land them on the branch tip until flush. **One flush per calendar day** (cron + at most one manual `workflow_dispatch` if cron missed). **Never** create a commit whose **only** purpose is syncing STATE **branch tip**, **CI run #**, or **handoff** lines; **deposit** those edits under **`.agent/docs-buffer/`** (mirror tree) until flush or until they ship as the **second** commit of a §3 sanctioned pair after a code slice. |
+| **(2) `docs-rules:` placement** | `docs-rules:` commits **only** as the **second** commit in a push, **after** a product / `engine-backend` / `harness-ci` / `ci-fix-only` slice. **No** standalone docs-only push during the day except the sanctioned subject **`docs-rules: daily docs flush`** from `tools/docs_flush.py` / [`.github/workflows/docs-daily-flush.yml`](../.github/workflows/docs-daily-flush.yml) `workflow_dispatch` (**once per day**). |
+| **(3) One push unit** | **Max 2 commits per push**; if both code and docs ship together: **code commit first**, **`docs-rules:` second** — never three commits; never `docs-rules:` before harness / engine / product. Local `cost-push` and CI `one-commit-per-push` enforce the same logic as §3. |
+
+Agents **do not** push standalone docs-only commits to `agent/nightly-development` during the day (except daily flush). Deposit bufferable paths under **`.agent/docs-buffer/`** using the **mirror tree** (repo-relative paths preserved — see [`.agent/docs-buffer/README.md`](../.agent/docs-buffer/README.md)).
 
 | Topic | Rule |
 |--------|------|
 | **Bufferable paths** | `docs/**`, `.cursor/**`, root `AGENT_CONTRACT.md`, `AGENTS.md` — classifier: [`tools/docs_buffer_policy.py`](../tools/docs_buffer_policy.py) |
+| **Non-bufferable** | e.g. `design/GDD.md`, `design/**`, app/frontend — **not** a bypass for daytime STATE churn (see §11.1) |
 | **Reading** | Main tree and buffer copy are both valid for agents; flush applies buffer → main tree |
 | **Flush schedule** | **00:00 Europe/Prague** calendar boundary; GHA cron **`23:00 UTC`** ([`docs-daily-flush.yml`](../.github/workflows/docs-daily-flush.yml)) + `workflow_dispatch` |
-| **Flush commit** | Exactly **one** `docs-rules: daily docs flush (…)` commit + **one push** (`tools/docs_flush.py flush`) |
+| **Flush commit** | Exactly **one** `docs-rules: daily docs flush (…)` commit + **one push** (`tools/docs_flush.py flush`; `DOCS_FLUSH_BYPASS=1` only inside that workflow) |
 | **Off-window gate** | CI job `docs-buffer-gate` + local `cost-push` → message contains **`wait for daily flush`** |
 | **Unaffected** | Code-change pushes; **sanctioned tranche pair** (product + `docs-rules:` closure — push is not `docs_only`) |
-| **SRD tranche docs half** | Prefer product push first; queue **STATE / EXECUTION_SEQUENCE** edits in buffer unless part of the **same push** as the product slice |
+| **SRD tranche docs half** | Prefer product push first; queue **STATE / EXECUTION_SEQUENCE** edits in buffer unless part of the **same push** as the product slice (second commit only) |
 
-**CI chain:** `changes` job still sets `docs_only` (now via `docs_buffer_policy.py ci-classify`). Docs-only flush tips still skip the heavy matrix and may autoadvance on §4 ancestor basis — unchanged.
+**CI chain:** `changes` job still sets `docs_only` (via `docs_buffer_policy.py ci-classify`). Docs-only flush tips still skip the heavy matrix and may autoadvance on §4 ancestor basis — unchanged.
+
+**Loop audit (2025-12-12):** the docs-rules **spin** came from **agent session handoffs** (STATE tip / CI # / handoff lines pushed off-window) and **manual / repeated flushes** — **not** from `ci_autoadvance_execution_sequence.py`, **not** from a GitHub Actions bot rewriting STATE.
+
+### 11.1 Docs-rules loop halt (standing)
+
+**HALT** the following — they recreate CI noise and violate §11.0:
+
+| Forbidden | Why |
+|-----------|-----|
+| Repeated manual `python tools/docs_flush.py flush --day-label …` | At most **one** flush landing per calendar day (cron or single `workflow_dispatch`). Extra flushes fight one-push and matrix cadence. |
+| **STATE tip-chase** commits | Example: `e3b0686` — `docs-rules:` whose sole delta is fixing **branch tip** / **CI run #** after a prior slice. Use **buffer** until daily flush or **`docs-rules:` second commit** after the referenced product SHA. |
+| **Mixed-path evasion** | Editing `design/GDD.md` or other **non-bufferable** files **only** so a push is not `docs_only` and `docs-buffer-gate` skips — while the real intent is daytime STATE / contract batching. Land GDD/product doc changes in **product commits**; land STATE / EXECUTION_SEQUENCE / skills in **buffer** or sanctioned pair **second** row. |
+| **docs-rules before slice** | Always fails `validate_sanctioned_tranche_commits` (CI **#914** class). Reorder locally before push; history rewrite on shared tip requires owner approval. |
+| **3+ commits per push** | Always fails `MAX_COMMITS_PER_PUSH` (CI **#913** class). Split pushes or squash locally **before** push. |
+
+**Sanctioned pair reminder:** second subject must start with `docs-rules:`; first must **not**; closure should cite the first commit short SHA, `tranche`, or `closure` in the message ([`tools/one_push_policy.py`](../tools/one_push_policy.py) `is_sanctioned_tranche_second_commit`).
+
+**Gate replay (#913 / #914):** with §11.0 discipline, **#913** (three commits in one push) still **fails** — split into ≤2 commits per push. **#914** ( `docs-rules:` before `harness-ci:` ) **fails** until reordered; **`harness-ci:` then `docs-rules:`** referencing the harness SHA **passes** `one-commit-per-push` (matrix already green on harness tip). No CI workflow change required for that replay.
 
 ---
 
-*Last consolidated: 2025-12-12 — owner mission: single CI/queue decision framework; §11 docs buffer 2025-12-12.*
+*Last consolidated: 2025-12-12 — §11 standing docs-rules loop fix (owner-approved).*

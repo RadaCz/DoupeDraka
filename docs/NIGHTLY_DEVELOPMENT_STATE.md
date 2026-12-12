@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `82da267` — `docs-rules:` Ch1 monster resist/weapon non-goal (GDD Known gaps + RULESET_AUTHORITY); prior `55ee973`. |
+| **Branch tip** | `eb93496` — `docs-rules: daily docs flush` §11 docs-rules loop standing (buffer + halt); prior `e3b0686`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `05ae18f` — CI **#915** / `48978062453` **`success`** (docs-only, **13** checks). Full-matrix basis: `329ae52` — **#914** / `48977210290` (`backend` **success**, **22** jobs; workflow **`failure`** — `one-commit-per-push` only). See §3.1 + Fix D below. Prior: `23a0af1` **#911**. |
+| **Last verified green** | `e3b0686` — CI **#918** / `48982729283` **`success`** (docs-only). **Pending:** `eb93496` push not verified yet. Full-matrix basis: `329ae52` — **#914** / `48977210290` (`backend` **success**; workflow **`failure`** — `one-commit-per-push` only). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **14** **(f)** Bell Warden + Fighter Second Wind. **Ruleset Step 2** (docs + CI gate, no engine edits) closed same session — see [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
@@ -25,7 +25,19 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 **Verify (local):** `pytest tests/test_docs_invariants.py -q` exit **0**; `stability-gate` exit **0**.
 
-**Autoadvance:** `ci_autoadvance_execution_sequence.py --head-sha 2a6122fa4c8a72ef401820ce68f90d980e01006c` → exit **2** (expected: SHA ≠ origin tip `55ee973`). Re-run on new tip after push — expect **2** (no SRD row 5–9) unless matrix basis applies.
+**CI:** **#917** on `82da267` **cancelled** (superseded by tip fix). **#918** / [48982729283](https://github.com/RadaCz/DoupeDraka/actions/runs/48982729283) on `e3b0686` **`success`** (docs-only; `one-commit-per-push` **skipped**).
+
+**Autoadvance:** expect exit **2** on `e3b0686` (no SRD row 5–9) unless matrix basis applies — not re-run this handoff.
+
+### 2025-12-12 — §11 docs-rules loop standing (owner-approved)
+
+**Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) § **11.0–11.1** (buffer-by-day, `docs-rules:` second-only, loop halt); [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §13 mirror; [`.cursor/rules/context-preservation.mdc`](../.cursor/rules/context-preservation.mdc) + [`documentation-coherence.mdc`](../.cursor/rules/documentation-coherence.mdc).
+
+**Mechanism (audit):** spin from agent STATE handoffs + off-window docs pushes — **not** `ci_autoadvance`, **not** GHA bot.
+
+**One-push replay:** **#913** (3 commits) still **fails** under §11; **#914** **passes** only with `harness-ci:` then `docs-rules:` (order fix), not docs-first.
+
+**Verify (local):** `pytest tests/test_docs_invariants.py tests/test_one_push_policy.py tests/test_docs_flush_buffer.py -q`; `python tools/agent_gates.py cost-push`.
 
 ### 2025-12-12 — Fix D: one-push audit (#913 / #914) + slice → docs-rules discipline
 

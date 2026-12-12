@@ -54,8 +54,8 @@ Use these terms consistently. Do not introduce synonyms without updating this li
 1. **Grep cross-references** for renamed concepts, paths, or SHA examples:
    - `rg -n "old_term|old/path" docs/ AGENTS.md README.md`
 2. **Update inbound links** in other living docs if the concept moved (STATE, DOC_TRUTH_MAP, agent-skills README, AGENTS).
-3. **STATE dated log:** material product/CI/decision changes append under STATE (Snapshot and/or `### Session handoff` / `## CI #NNN classification`) with **date (UTC or local, be consistent within file)** and evidence (run #, SHA).
-4. **Contradiction check:** if your edit asserts tip SHA, CI status, queue lead, or “built/partial/missing,” it must match STATE Snapshot **or** you update STATE in the **same slice** (docs-rules commit).
+3. **STATE dated log:** material product/CI/decision changes append under STATE (Snapshot and/or `### Session handoff` / `## CI #NNN classification`) with **date (UTC or local, be consistent within file)** and evidence (run #, SHA). **During the day:** write logs in **buffer** (`/.agent/docs-buffer/docs/NIGHTLY_DEVELOPMENT_STATE.md`); on tip via **daily flush** or sanctioned **`docs-rules:` pair** — see [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §11.
+4. **Contradiction check:** tip/CI/queue claims must match code + CI evidence. **HALT** tip-chase commits; buffer until flush or pair second commit. Do not add `design/GDD.md` only to evade `docs-buffer-gate`.
 
 ## 4. Flag contradictions (do not silently leave them)
 
