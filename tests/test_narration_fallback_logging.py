@@ -194,3 +194,24 @@ def test_other_category_for_connect_error(caplog):
     assert text.strip()
     warnings = _fallback_records(caplog)
     assert _category(warnings[0]) == "other"
+
+
+def test_normal_stream_without_provider_records_offline_fallback(monkeypatch):
+    from app.ai.completion_meta import take_completion_meta
+    from app.ai.stream_frames import StreamReplaceFrame
+
+    monkeypatch.setattr("app.narrator.paid_narration_gateway_for", lambda _: NarrationGateway([]))
+
+    async def collect():
+        take_completion_meta()
+        frames = [frame async for frame in Narrator().stream(_request().context, billing_tier="normal")]
+        return frames, take_completion_meta()
+
+    frames, meta = asyncio.run(collect())
+    assert len(frames) == 1
+    assert isinstance(frames[0], StreamReplaceFrame)
+    assert meta is not None
+    assert meta.provider == "offline"
+    assert meta.provider_request_status == "offline_fallback"
+    assert meta.fallback_reason == "no_online_provider"
+    assert meta.delivered_to_player is True
