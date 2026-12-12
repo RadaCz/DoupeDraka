@@ -3,12 +3,31 @@
 Maintained **offline developer utilities** for this repo. They are not imported by the
 application at runtime.
 
+## GitHub CLI (`gh`) and `GH_TOKEN`
+
+Agents and local shells **do not** auto-load repo-root `.env`. Put `GH_TOKEN=…` there
+(never commit it). Use one of:
+
+| Entry | Example |
+|-------|---------|
+| Python wrapper (canonical) | `python tools/gh_with_env.py run list --branch agent/nightly-development -L 3` |
+| Windows `tools/gh.cmd` | `tools\gh.cmd run view <run-id> --json jobs` |
+| PowerShell `tools/gh.ps1` | `.\tools\gh.ps1 auth status` |
+| Optional profile alias | `function gh { python /path/to/repo/tools/gh_with_env.py @args }` |
+
+`tools/agent_gates.py` (`stability-gate` CI tip check) imports `gh_with_env.run_gh`.
+
+**CI:** `.github/workflows/ci.yml` uses the default `GITHUB_TOKEN` from GitHub Actions
+for checkout and in-workflow API access — no repo `.env` on runners.
+
 | Script | Purpose |
 |--------|---------|
 | `audit_cs_suspects.py` | Audit Czech UI strings for missing diacritics / suspect ASCII |
 | `polish_cs_i18n.py` | Batch polish helpers for `frontend/src/i18n.tsx` (manual review) |
 | `progression_scenarios.py` | Simulate XP / level progression scenarios against engine rules |
 | `simulate_story_main_path.py` | Walk chapter-one main quest path via engine (smoke / balance) |
+| `gh_with_env.py` | Load `GH_TOKEN` from `.env`, run `gh` (used by `agent_gates` stability-gate) |
+| `gh.cmd` / `gh.ps1` | Thin Windows launchers for `gh_with_env.py` |
 
 The encounter **balance calculator** used in production lives in `app/engine/tools.py`
 and is covered by application tests.

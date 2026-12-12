@@ -49,11 +49,13 @@ Agent needs:
 CLI (preferred when installed):
 
 ```bash
-gh auth status
-gh run list --branch agent/nightly-development --limit 5
-gh run list --commit <full-sha> --json databaseId,status,conclusion,url
-gh run watch <run-id> --exit-status
-gh run view <run-id> --json conclusion,jobs
+# Bare `gh` fails in agent shells — repo `.env` is not auto-loaded. Use:
+python tools/gh_with_env.py auth status
+python tools/gh_with_env.py run list --branch agent/nightly-development --limit 5
+python tools/gh_with_env.py run list --commit <full-sha> --json databaseId,status,conclusion,url
+python tools/gh_with_env.py run watch <run-id> --exit-status
+python tools/gh_with_env.py run view <run-id> --json conclusion,jobs
+# Windows: tools\gh.cmd or tools\gh.ps1 — see tools/README.md
 ```
 
 If `gh` is unavailable, use GitHub REST API with a PAT that has the scopes above. Public read of Actions works for public repos without a token; **push always needs credentials**.

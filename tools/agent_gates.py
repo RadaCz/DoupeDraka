@@ -28,6 +28,10 @@ QUEUE_DOD_CONTRACTS_PATH = REPO / "docs" / "queue-dod-contracts.json"
 QUEUE_DOD_ITEM_IDS = tuple(str(i) for i in range(17, 31))
 LOCAL_REPRO_PATH = REPO / "reports" / "agent-local-repro.json"
 BRANCH = "agent/nightly-development"
+_TOOLS = REPO / "tools"
+if str(_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_TOOLS))
+import gh_with_env  # noqa: E402
 
 DOD_META_PATHS = frozenset(
     {
@@ -632,14 +636,18 @@ def _origin_tip_sha() -> str | None:
 
 
 def _latest_ci_conclusion(head_sha: str) -> str | None:
-    proc = _run(
+    proc = gh_with_env.run_gh(
         [
-            "gh", "run", "list",
+            "run", "list",
             "--workflow=ci.yml",
             f"--branch={BRANCH}",
             "-L", "5",
             "--json", "conclusion,headSha,status",
-        ]
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if proc.returncode != 0:
         return None
