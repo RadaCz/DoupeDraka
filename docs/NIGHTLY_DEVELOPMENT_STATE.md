@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `2f38715` — harness-ci CI contract gates bundle. **CI on tip:** contracts failed `test_execution_sequence_head_matches_state_pointer` (docs §4 vs stale invariant); repair in flight. |
+| **Branch tip** | `fc7d495` — ci-fix-only EXECUTION_SEQUENCE §4 invariant + tranche 5 doc sync. **CI on tip:** pending after push (contracts bundle local **45/45** exit **0**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior coding tip `2f38715` — contracts red until docs coherence commit; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
+| **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior red tip `2f38715` — contracts `test_execution_sequence_head_matches_state_pointer`; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **4**, **SRD tranche 5 Classes** (TEĎ). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
@@ -42,6 +42,14 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — EXECUTION_SEQUENCE §4 docs coherence (`fc7d495`, ci-fix-only)
+
+**Shipped:** `test_docs_invariants` → § **4** *Aktuální krok* + tranche **5** head; MERGED § **Pak** → § **4**; tranche **4** Monsters **HOTOVO** across NORTH_STAR, GLOSSARY, ENGINE_EXTENSION_MAP, DOC_TRUTH_MAP.
+
+**CI:** contracts `test_execution_sequence_head_matches_state_pointer` — local **45/45** exit **0**; tip CI pending after push.
+
+**Next:** SRD tranche **5** classes product work per EXECUTION_SEQUENCE řádek **4** — not in this commit.
 
 ### 2025-12-12 — EXECUTION_SEQUENCE reorder (SRD before billing, docs-rules)
 
@@ -315,7 +323,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | **2a** | **DONE** (**MERGED 3**) | **Mobile layout 320–430px** — Scene-first Ch1; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md). | **Met:** `700556a` lineage; play-layout + market Vitest/Playwright local exit **0** (2025-12-12 handoff). |
 | **2b** | **DONE** (**MERGED 4**) | **SRD Chapter One player-facing** — closure gate + scoped MVP integrace. | **Met:** `chapter_one_srd_item4_closure_ready()` + pytest gate; SRD tranches damage+equipment landed (`e1b1bcf`, `6d52158`). |
 | **3** | **DONE** | **Bandit slice** — moral hook (zraněný bandita ≠ NPC) → **viditelné důsledky** u Mara/Caldus/Nib přes `campaign_facts` ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)); § **Nápady** item **1**. | **Met:** refuse/help/owed mění nabídky a recall u pojmenovaných NPC; `test_world_continuity_bandit_mercy_nib` + ae1/campaign_facts; e2e playpass **3/3** local (`03af342`). CI tip pending. |
-| **4** | **QUEUED** (**MERGED 6** — po SRD tranches **4–10**) | **Billing #4** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (master **12 PARTIAL**). | `backend-postgres` trvale green billing 37.4 důkaz; Normal/Lite **contract** beze změny — viz [`NORTH_STAR.md`](NORTH_STAR.md); head dnes = SRD tranche **4**. |
+| **4** | **QUEUED** (**MERGED 6** — po SRD tranches **5–10**) | **Billing #4** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (master **12 PARTIAL**). | `backend-postgres` trvale green billing 37.4 důkaz; Normal/Lite **contract** beze změny — viz [`NORTH_STAR.md`](NORTH_STAR.md); head dnes = SRD tranche **5** (classes). |
 | **5** | **DONE** | **16 quality gate** — § **Test & quality layers reference** podepsán; primární strojový spine + registry [`quality-gate-16-spine.json`](quality-gate-16-spine.json); **odblokováno #6** / master **17+** (stále vyžaduje `dod-stamp` per item). | Explicitní sign-off níže; `chapter-one-spine-ui.spec.ts` na CI `e2e (journey spine)`; mechanical `queue-dod-require` aktivní. |
 | **6** | **ACTIVE** | **CPE master 17–30** — skupina **A** (**17–22**) **DONE**; **next** master **23** (skupina **B**, blocked behind **MERGED 6** per MERGED). Skupiny **B/C** **QUEUED** v [`queue-dod-contracts.json`](queue-dod-contracts.json). | Skupina **A** met; **B** → **C** dle DoD tabulek níže; **release** north star = master **30** / [`NORTH_STAR.md`](NORTH_STAR.md) (friends vertical slice accepted). |
 
