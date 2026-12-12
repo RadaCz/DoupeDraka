@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `da4453a` — `docs-rules:` Ch1 monster resist/weapon non-goal (GDD Known gaps + RULESET_AUTHORITY); prior `55ee973`. |
+| **Branch tip** | `82da267` — `docs-rules:` Ch1 monster resist/weapon non-goal (GDD Known gaps + RULESET_AUTHORITY); prior `55ee973`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `05ae18f` — CI **#915** / `48978062453` **`success`** (docs-only, **13** checks). Full-matrix basis: `329ae52` — **#914** / `48977210290` (`backend` **success**, **22** jobs; workflow **`failure`** — `one-commit-per-push` only). See §3.1 + Fix D below. Prior: `23a0af1` **#911**. |
