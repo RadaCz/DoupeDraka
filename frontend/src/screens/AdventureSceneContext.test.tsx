@@ -127,7 +127,7 @@ describe('AdventureSceneContext', () => {
     );
     expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Scene details' }));
-    expect(screen.getByTestId('scene-full-atmosphere')).toHaveTextContent(pkg.description_facts[0]);
+    expect(screen.getByTestId('scene-full-atmosphere')).toHaveTextContent('Damp stone and a sealed panel wait in the dark.');
     fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
     expect(onAction).toHaveBeenCalledWith('inspect the stone panel');
     fireEvent.click(screen.getByRole('button', { name: 'Hide details' }));
