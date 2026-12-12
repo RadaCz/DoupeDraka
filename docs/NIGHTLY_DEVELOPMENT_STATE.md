@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `db911f3` — **docs-rules:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) consolidation. **CI on tip:** not verified yet (poll after push). Prior product tip `18509d0` SRD tranche **9** spellcasting; prior green docs `1e5995d` — [48971061497](https://github.com/RadaCz/DoupeDraka/actions/runs/48971061497) **`success`**, `head_sha` `1e5995d`. |
+| **Branch tip** | `10251d4` — harness-ci game-design contract tests on tip chain atop `db911f3` foundation + `eefa3be` tools. **CI on tip:** not verified yet. Foundation doc: [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) @ `db911f3`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior red tip `2f38715` — contracts `test_execution_sequence_head_matches_state_pointer`; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
