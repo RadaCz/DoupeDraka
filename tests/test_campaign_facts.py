@@ -300,3 +300,26 @@ def test_bandit_moral_recall_paired_positive_and_negative_by_npc():
         r["fact_id"] == "bargain:nib:refuse_iou_hush"
         for r in recall_campaign_facts(refused, location=SHRINE, npc_id="caldus")
     )
+
+
+def test_superseded_green_hand_clue_is_not_recalled_from_legacy_flags():
+    from app.campaign_facts import (
+        FACT_GREEN_HAND_LORE,
+        FACT_GREEN_HAND_SMUDGED,
+        hydrate_campaign_facts_on_load,
+    )
+
+    hero = _fighter()
+    hero.quest_flags["green_hand_smudged"] = True
+    record_fact_for_quest_flag(hero, "green_hand_smudged")
+    hero.quest_flags["green_hand_lore"] = True
+    hydrate_campaign_facts_on_load(hero)
+    ids = {row["fact_id"] for row in recall_campaign_facts(hero, limit=0)}
+    assert FACT_GREEN_HAND_LORE in ids
+    assert FACT_GREEN_HAND_SMUDGED not in ids
+
+    # Legacy saves may contain only the flags, including both stages.
+    hero.campaign_facts = []
+    ids = {row["fact_id"] for row in recall_campaign_facts(hero, limit=0)}
+    assert FACT_GREEN_HAND_LORE in ids
+    assert FACT_GREEN_HAND_SMUDGED not in ids
