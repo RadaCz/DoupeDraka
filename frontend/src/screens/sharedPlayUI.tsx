@@ -501,7 +501,7 @@ export function PlayJournal({
         preferPersistentScene ? null : (
           <div className="journal-scene journal-presentation-text-first journal-scene-first-visit" role="log" aria-label={t('Adventure journal')}>
             <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
-            {onAction && !suppressNpcTopics ? (
+            {!suppressNpcTopics ? (
               <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />
             ) : null}
             <div className="journal-first-visit-spacer" aria-hidden="true" />
