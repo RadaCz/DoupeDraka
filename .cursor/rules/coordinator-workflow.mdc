@@ -48,7 +48,7 @@ For **`nightly-game-dev`**, paste into `prompt`:
 - **`## Prior worker handoff`** — paste the prior worker’s seven-section block (assumptions, rejected paths, incl. **Why**) from [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) when chaining Tasks.
 - Require returning workers to emit the same template **before finishing** (last substantive message).
 
-When ending coordinator orchestration, emit the handoff block yourself (same template).
+When ending **any** coordinator turn with substantive work (orchestration pause, inline slice, owner handoff, context at risk), emit the handoff block yourself (same template) — **mandatory** even when no `Task` was spawned. Rule detail: [`.cursor/rules/coordinator-handoff.mdc`](coordinator-handoff.mdc).
 
 ## Mirrors
 
@@ -56,3 +56,4 @@ When ending coordinator orchestration, emit the handoff block yourself (same tem
 - Queue order: [`.cursor/rules/queue-auto-advance.mdc`](queue-auto-advance.mdc)
 - Startup before audits: [`.cursor/rules/prevent-redundant-rework.mdc`](prevent-redundant-rework.mdc)
 - Agent definition: [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md)
+- Parent handoff capstone: [`.cursor/rules/coordinator-handoff.mdc`](coordinator-handoff.mdc)

@@ -4,7 +4,7 @@
 
 ## Worker handoff block (mandatory format)
 
-Before finishing, emit the **seven-section block** in [`docs/HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md) (exact headings: **Assumptions made**, **What was tried and rejected**, including **Why**). Applies to **Task subagents**, **`nightly-game-dev`**, and **parent coordinators** ending an orchestration turn. Parents paste the prior block into the next Task `prompt` under `## Prior worker handoff`.
+Before finishing, emit the **seven-section block** in [`docs/HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md) (exact headings through **Single next step recommended**, including **Why**). Applies to **Task subagents**, **`nightly-game-dev`**, and **parent / voice root coordinators** (Grok Build Player experience coordinator on `agent/nightly-development`) — after each completed task or before ending when context is at risk, even when **no** Task was spawned. Parents paste the prior block into the next Task `prompt` under `## Prior worker handoff`. Rule: [`.cursor/rules/coordinator-handoff.mdc`](../../.cursor/rules/coordinator-handoff.mdc).
 
 ## Write / update
 

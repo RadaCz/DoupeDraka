@@ -2,7 +2,16 @@
 
 Structured handoff between **parent coordinators**, **Task subagents** (`nightly-game-dev`, `explore`, `generalPurpose`, …), and **sequential / retained-context** runs on the agent host. Complements [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (tip, CI, queue snapshot) and skill [#7 Context preservation](agent-skills/context-preservation.md).
 
-**Hard requirement:** Every worker or coordinator **must** emit the block below **as the last substantive content** before ending a run (after gates, before exit). Parents must **read** the prior worker’s block before spawning the next Task or continuing inline.
+## Scope (who must emit)
+
+| Actor | When | Surface |
+|--------|------|---------|
+| **Parent / coordinator / voice root session** | After each **completed task or handoff**; before ending any turn where **substantive** work ran or **context is at risk** (long idle, session switch, owner pause) | Final chat message in the **root** Grok Build / Cursor Agent conversation — not only when spawning `Task` |
+| **Grok Build Player experience development coordinator** | Same as parent row — this is the default coordinator on voice for D-DoupeDraka (`agent/nightly-development`) | Seven-section block **demonstrates compliance**; next call/session inherits structured context, not chat tail alone |
+| **Task subagents** (`nightly-game-dev`, `explore`, …) | Before finishing delegated work | Final message to parent; parent merges into coordinator handoff when needed |
+| **Inline workers** (no Task) | End of slice / run | Final chat message |
+
+**Hard requirement:** Every actor in the table **must** emit the block below **as the last substantive content** before ending that run or coordinator turn (after gates, before exit). Parent coordinators must **read** the prior worker’s block before spawning the next Task or continuing inline. When STATE or session notes need persistence, deposit a copy under **`.agent/docs-buffer/`** per [CI foundation §11](CI_AND_QUEUE_FOUNDATION.md) — handoff block still belongs in chat for the next session start.
 
 ---
 
@@ -52,7 +61,7 @@ One imperative sentence aligned with [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SE
 |--------|-----------------|------|
 | Task subagent | Final chat message to parent | — |
 | `nightly-game-dev` (inline / Task) | Final chat message | Buffer STATE snapshot edits per [CI foundation §11](CI_AND_QUEUE_FOUNDATION.md) — do not tip-chase |
-| Parent coordinator | Final message when handing off to owner or pausing orchestration | Paste into next Task `prompt` under `## Prior worker handoff` |
+| Parent coordinator (root / voice session) | **Every** substantive turn end — not only orchestration pause | Paste into next Task `prompt` under `## Prior worker handoff`; buffer mirror when §11 applies |
 | Sequential / same-thread worker | Final message each slice | Parent or daemon operator copies into the following turn |
 
 Do **not** rely on chat memory alone; the next worker’s startup read remains STATE + GDD + this block from the parent prompt or latest sibling transcript.
@@ -85,6 +94,7 @@ Do **not** rely on chat memory alone; the next worker’s startup read remains S
 
 - [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) — startup prior handoff; skill #7  
 - [`.cursor/rules/context-preservation.mdc`](../.cursor/rules/context-preservation.mdc)  
+- [`.cursor/rules/coordinator-handoff.mdc`](../.cursor/rules/coordinator-handoff.mdc) — parent / voice root capstone  
 - [`.cursor/rules/coordinator-workflow.mdc`](../.cursor/rules/coordinator-workflow.mdc) — spawn vs inline  
 - [`.cursor/rules/task-spawn-require-prompt.mdc`](../.cursor/rules/task-spawn-require-prompt.mdc)  
 - [`.cursor/agents/nightly-game-dev.md`](../.cursor/agents/nightly-game-dev.md)  

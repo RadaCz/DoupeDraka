@@ -181,7 +181,7 @@ Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extend
 
 ### 7. Context preservation (session handoff)
 
-Update STATE snapshot per skill #7 and emit the mandatory seven-section worker block (assumptions, rejected paths, incl. **Why**) ([`HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md), [`context-preservation.md`](docs/agent-skills/context-preservation.md)). New runs read STATE + prior **HANDOFF_TEMPLATE** block — not chat memory alone.
+Update STATE snapshot per skill #7 and emit the mandatory seven-section block (assumptions, rejected paths, incl. **Why**) ([`HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md), [`context-preservation.md`](docs/agent-skills/context-preservation.md)). Applies to **Task workers and parent / voice root coordinators** (Grok Build Player experience coordinator) before ending substantive turns — see [`.cursor/rules/coordinator-handoff.mdc`](.cursor/rules/coordinator-handoff.mdc). New runs read STATE + prior **HANDOFF_TEMPLATE** block — not chat memory alone.
 
 ### 8. CI as truth
 

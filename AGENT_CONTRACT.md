@@ -119,7 +119,7 @@ Do not search for or expose owner credentials; sign-in is via `gh auth login` or
 2. **[`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md)** — tip, CI, queue, blockers.  
 3. **[`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md)** — living vs historical docs.  
 4. **This contract** — process and gates; apply **§1 Self-audit & capability honesty** before telling the owner what you cannot do.
-5. **Prior handoff** — Latest **seven-section** worker block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) (**Assumptions made**, **What was tried and rejected**, plus **Why** for judgment inheritance; parent prompt or transcript) plus STATE; correct any capability misstatement proactively this session.
+5. **Prior handoff** — Latest **seven-section** block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) (**Assumptions made** through **Single next step recommended**, including **Why**; parent/voice root transcript, Task prompt, or buffer) plus STATE; correct any capability misstatement proactively this session. **Parent / Grok Build voice coordinators** emit the same block before ending substantive turns — not only Task subagents ([`.cursor/rules/coordinator-handoff.mdc`](.cursor/rules/coordinator-handoff.mdc)).
 
 Code + CI + STATE beat stale markdown. Do not duplicate product order into this file.
 
@@ -201,7 +201,7 @@ Every run uses all sixteen. **Procedure depth** remains in linked files until de
 | 4 | Verification before claim | Before pass/fail/fixed in chat | [`verification-before-claim.md`](docs/agent-skills/verification-before-claim.md) |
 | 5 | Post-action verification | After implement, before push | [`post-action-verification.md`](docs/agent-skills/post-action-verification.md) |
 | 6 | Autonomous backlog | Idle / between slices | [`autonomous-backlog.md`](docs/agent-skills/autonomous-backlog.md) |
-| 7 | Context preservation | Session end; STATE update; **seven-section worker handoff** (incl. assumptions, rejected paths, **Why**) | [`context-preservation.md`](docs/agent-skills/context-preservation.md) + [`HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) |
+| 7 | Context preservation | Session end; STATE update; **seven-section handoff** for workers **and parent/voice coordinators** (incl. assumptions, rejected paths, **Why**) | [`context-preservation.md`](docs/agent-skills/context-preservation.md) + [`HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) + [`.cursor/rules/coordinator-handoff.mdc`](.cursor/rules/coordinator-handoff.mdc) |
 | 8 | CI as truth | Green/fixed claims; after push | [`ci-as-truth.md`](docs/agent-skills/ci-as-truth.md) |
 | 9 | Auto-diagnose on red | CI failure | [`auto-diagnose-on-red.md`](docs/agent-skills/auto-diagnose-on-red.md) |
 | 10 | Cost awareness | Session; before push | [`cost-awareness.md`](docs/agent-skills/cost-awareness.md) |
@@ -365,6 +365,7 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | `.cursor/rules/clean-commits.mdc` |
 | `.cursor/rules/config-dual-end-validation.mdc` |
 | `.cursor/rules/context-preservation.mdc` |
+| `.cursor/rules/coordinator-handoff.mdc` |
 | `.cursor/rules/cost-awareness.mdc` |
 | `.cursor/rules/definition-of-done.mdc` |
 | `.cursor/rules/documentation-coherence.mdc` |
