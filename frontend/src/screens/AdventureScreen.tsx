@@ -4,6 +4,7 @@ import {
   ActionOutcomePanel,
   PlayAdventureTopBar,
   PlayCharacterStatusRail,
+  PlayCoachingStrip,
   PlayJournal,
   PlayErrorPanel,
   TurnDeltaStrip,
@@ -14,7 +15,7 @@ import { PlaySceneIllustration } from '../components/PlaySceneIllustration';
 import { buildSceneContextView } from '../game/sceneContextModel';
 import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
-import { firstSessionPlayHint, playActionChips } from '../game/gameActions';
+import { playActionChips } from '../game/gameActions';
 import { locationDescription } from '../map/worldMap';
 
 function extractMoralChoiceOptions(eventResult: string): string[] | null {
@@ -142,17 +143,6 @@ function OpeningNarration({
   );
 }
 
-function FirstTurnHint({ character }: { character: PlayScreenProps['character'] }) {
-  const { t } = useI18n();
-  const hint = firstSessionPlayHint(character, t);
-  if (!hint) return null;
-  return (
-    <p className="play-first-turn-hint" role="status" data-testid="play-first-turn-hint">
-      {hint}
-    </p>
-  );
-}
-
 function roughlySameLine(a: string, b: string): boolean {
   const tokens = (text: string) => new Set(
     text.toLowerCase().split(/\W+/).filter(token => token.length > 3),
@@ -232,26 +222,20 @@ export function AdventureScreen(props: PlayScreenProps) {
                   atmosphere={atmosphereBeat}
                 />
               ) : null}
-              {!character.in_combat && events.length === 0 && hasPersistentScene ? (
-                <FirstTurnHint character={character} />
-              ) : null}
             </div>
           ) : null}
 
           {showDmPeek ? (
             <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
               <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
-              {hasPersistentScene && events.length === 0 && props.turnPhase !== 'recovering' ? (
-                <div
-                  className="journal-scene journal-presentation-text-first"
-                  role="log"
-                  aria-label={t('Adventure journal')}
-                >
-                  <p className="journal-chronicle-empty">{t('Your story has not begun yet.')}</p>
-                </div>
-              ) : null}
             </div>
           ) : null}
+          <PlayCoachingStrip
+            character={character}
+            events={events}
+            onOpenQuests={onOpenQuests}
+            suppressScenePrompt={hasPersistentScene}
+          />
         </div>
 
         <PlayCharacterStatusRail

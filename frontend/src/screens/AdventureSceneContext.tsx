@@ -279,26 +279,35 @@ export function AdventureSceneContext({
         data-location={view.locationId}
         aria-label={t('What matters now')}
       >
-        <button
-          type="button"
-          className="play-situation-toggle play-situation-toggle-sole"
-          aria-expanded={false}
-          onClick={() => setOpen(true)}
-        >
-          {t('Scene details')}
-        </button>
-        <div className="play-situation-sr-peek" aria-hidden="true">
-          {situationTitle ? (
-            <p className="play-situation-title" data-testid="play-situation-title">{situationTitle}</p>
-          ) : null}
-          {riskSummary ? (
-            <p className="play-situation-risk" data-testid="play-situation-risk">
-              {localizeFact(riskSummary, locale, t)}
-            </p>
-          ) : null}
-          {view.objective ? (
-            <span className="play-situation-objective-label">{t(view.objective.label)}</span>
-          ) : null}
+        <div className="play-situation-compact-closed-row">
+          <div className="play-situation-collapsed-glance">
+            {situationTitle ? (
+              <p className="play-situation-title" data-testid="play-situation-title">{situationTitle}</p>
+            ) : null}
+            {riskSummary ? (
+              <p className="play-situation-risk" data-testid="play-situation-risk">
+                <span className="play-situation-glyph" aria-hidden="true">⚠</span>
+                <span>{localizeFact(riskSummary, locale, t)}</span>
+              </p>
+            ) : null}
+            {echoSummary ? (
+              <p className="play-situation-echo" data-testid="adventure-scene-echo">
+                <span className="play-situation-echo-kicker">{t('They remember')}</span>
+                {localizeFact(echoSummary, locale, t)}
+              </p>
+            ) : null}
+            {!situationTitle && factSummary ? (
+              <p className="play-situation-lede">{localizeFact(factSummary, locale, t)}</p>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            className="play-situation-toggle play-situation-toggle-sole"
+            aria-expanded={false}
+            onClick={() => setOpen(true)}
+          >
+            {t('Scene details')}
+          </button>
         </div>
       </aside>
     );

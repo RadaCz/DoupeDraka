@@ -1874,6 +1874,14 @@
     min-height: 52px;
     max-height: min(14vh, 96px);
   }
+
+  .play-scene-dominant .game-play-story-peek:has(.game-play-journal:empty),
+  .play-scene-dominant .game-play-story-peek:not(:has(.journal-beat, .pending-turn-recovery, .thinking)) {
+    min-height: 0;
+    max-height: 48px;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 /* Journal — no chat chrome */
@@ -4326,6 +4334,11 @@
   flex-direction: column;
   gap: 6px;
   min-height: 0;
+  flex: 1 1 auto;
+}
+
+.app-shell.play-active:has(.play-chapter-one-layout) .app-header {
+  display: none;
 }
 
 .play-adventure-top-bar {
@@ -4386,6 +4399,32 @@
   gap: 6px;
   min-height: 0;
   min-width: 0;
+  overflow: hidden;
+}
+
+.play-chapter-one-layout .play-world-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: min(46vh, 240px);
+  overflow: hidden;
+}
+
+.play-chapter-one-layout .play-scene-dominant .play-scene-illustration {
+  flex: 1 1 auto;
+  min-height: 100px;
+  height: auto;
+  max-height: 100%;
+}
+
+@media (max-height: 700px) {
+  .play-chapter-one-layout .play-world-stage {
+    max-height: min(40vh, 200px);
+  }
+
+  .play-chapter-one-layout .play-scene-dominant .play-scene-illustration {
+    max-height: min(34vh, 180px);
+    min-height: 100px;
+  }
 }
 
 .play-chapter-foot {
@@ -4489,6 +4528,41 @@
   max-height: none;
 }
 
+.play-situation-compact-closed-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.play-situation-collapsed-glance {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.play-situation-compact-closed-row .play-situation-toggle-sole {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 38%;
+  white-space: nowrap;
+}
+
+.play-situation-compact-closed-row .play-situation-title,
+.play-situation-compact-closed-row .play-situation-lede {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.play-situation-compact-closed-row .play-situation-echo {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--text-muted, #c5c9d0);
+}
+
 .play-situation-toggle-sole {
   width: 100%;
   min-height: 40px;
@@ -4521,6 +4595,45 @@
 
 .play-chapter-one-layout .play-situation-compact-closed + .play-opening-narration {
   margin-top: 0;
+}
+
+@media (max-width: 360px) and (max-height: 700px) {
+  .play-chapter-one-layout .play-world-stage {
+    max-height: min(36vh, 168px);
+  }
+
+  .play-chapter-one-layout .play-scene-dominant .play-scene-illustration {
+    max-height: 112px;
+    min-height: 100px;
+  }
+}
+
+@media (max-height: 720px) {
+  .play-chapter-one-layout .play-coaching-strip {
+    display: none;
+  }
+
+  .play-adventure-top-bar {
+    padding-bottom: 4px;
+  }
+
+  .play-adventure-top-quest .eyebrow {
+    display: none;
+  }
+
+  .play-character-rail {
+    padding: 6px 6px 4px;
+    font-size: 0.72rem;
+  }
+
+  .play-chapter-one-layout .play-scene-dominant .play-scene-illustration {
+    max-height: 112px;
+    min-height: 100px;
+  }
+
+  .play-chapter-one-layout .play-world-stage {
+    max-height: min(34vh, 160px);
+  }
 }
 
 @media (max-width: 360px) {

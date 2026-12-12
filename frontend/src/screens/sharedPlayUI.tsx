@@ -186,10 +186,15 @@ export function PlayAdventureTopBar({
         {placeName}
       </h1>
       {questObjective ? (
-        <p className="play-adventure-top-quest" role="status" data-testid="play-top-quest">
+        <section
+          className="play-adventure-top-quest"
+          role="region"
+          aria-label={t('CURRENT OBJECTIVE')}
+          data-testid="play-top-quest"
+        >
           <span className="eyebrow">{t('CURRENT OBJECTIVE')}</span>
           <span className="play-adventure-top-quest-label">{t(questObjective.label)}</span>
-        </p>
+        </section>
       ) : null}
     </header>
   );
@@ -291,11 +296,6 @@ export function PlayCharacterStatusRail({
             data-testid="play-feedback-shortcut"
           >
             {t('Support')}
-          </button>
-        ) : null}
-        {onOpenQuests && questObjective ? (
-          <button type="button" className="play-character-rail-link play-character-rail-quest-detail" onClick={onOpenQuests}>
-            {t('View current quest')}
           </button>
         ) : null}
       </nav>
@@ -566,7 +566,7 @@ export function PlayCoachingStrip({
   const sceneLine = events.length === 0 || suppressScenePrompt
     ? null
     : scenePrompt(character, events, t);
-  const prompt = sceneLine ?? (suppressScenePrompt ? null : firstHint);
+  const prompt = sceneLine ?? firstHint;
   if (!prompt && !levelNotice) return null;
   const showQuestLink = Boolean(
     onOpenQuests && events.length > 0 && prompt && !suppressScenePrompt,
