@@ -83,11 +83,11 @@
 | **SOT layer** | UI vs engine vs E2E journey validation | [`agent-skills/layer-source-of-truth.md`](agent-skills/layer-source-of-truth.md); UI = `frontend-layout-stacking.md`; engine = `GAMEPLAY_CONTRACTS_V1.md` + GDD; E2E = journey beats + harness config |
 | **UI layout stratum** | MERGED **3** “book page” metaphor (scene / hero bar / illustration+text / center flow / action row) | [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) položka 3 |
 | **Acceptance axis** | Machine vs human (orthogonal to CPE A/B/C) | STATE § Acceptance vrstvy |
-| **SRD import tranche** | Numbered data pipeline slice: pin/manifest → generated parity pytest → engine wiring; **2–3 landed**, **4–10 queued** before billing | `data/srd/srd51_*`, `test_srd_*_layer.py`, `app/engine/srd_*` |
+| **SRD import tranche** | Numbered data pipeline slice: pin/manifest → generated parity pytest → engine wiring; **2–4 landed**, **5–10 queued** before billing | `data/srd/srd51_*`, `test_srd_*_layer.py`, `app/engine/srd_*` |
 | **SRD tranche 2** | **Damage types** — **LANDED** (`e1b1bcf`) | `srd_damage_facts`, `srd51_damage_type_hooks.json` |
 | **SRD tranche 3** | **Equipment** — **LANDED** (`6d52158`) | `srd_equipment_facts`, `srd51_equipment_hooks.json` — **not** monsters |
-| **SRD tranche 4** | **Monsters** — execution **head** (planned) | Po equipment; nevolat „tranche 3“ pro monstra |
-| **SRD tranche 5** | **Classes** | MVP 4/12 + pin hooks |
+| **SRD tranche 4** | **Monsters** — **HOTOVO** (`61ce4fd`) | Po equipment; nevolat „tranche 3“ pro monstra |
+| **SRD tranche 5** | **Classes** — execution **head** (TEĎ) | MVP 4/12 + pin hooks |
 | **SRD tranche 6** | **Races** | MVP rasy + traits |
 | **SRD tranche 7** | **Skills** | `srd51_skills` parity |
 | **SRD tranche 8** | **Combat / boj** | attacks, saves, action economy pin |

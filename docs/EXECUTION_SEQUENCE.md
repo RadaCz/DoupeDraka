@@ -67,6 +67,8 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
+### SRD import tranche 5 — Classes
+
 **Řádek 4** § **2** — **SRD import tranche 5 — Classes**
 
 **Co:** Data → parity test → engine; scoped Ch1 MVP class hooks. Detail: [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § SRD stopa.

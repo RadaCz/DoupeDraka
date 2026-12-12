@@ -53,15 +53,15 @@ def test_execution_sequence_head_matches_state_pointer():
     seq = EXECUTION_SEQUENCE.read_text(encoding="utf-8")
     state = STATE.read_text(encoding="utf-8")
     head_match = re.search(
-        r"## 3\. Aktuální krok\s+###\s+(.+)",
+        r"## 4\. Aktuální krok\s+###\s+(.+)",
         seq,
         re.MULTILINE,
     )
-    assert head_match, "EXECUTION_SEQUENCE §3 must name current step"
+    assert head_match, "EXECUTION_SEQUENCE §4 must name current step"
     head_title = head_match.group(1).strip()
     assert "tranche" in head_title.lower() or "SRD" in head_title, head_title
     assert "EXECUTION_SEQUENCE" in state
-    assert "Aktuální krok" in state or "tranche 4" in state.lower()
+    assert "Aktuální krok" in state or "tranche 5" in state.lower()
 
 
 def test_quality_gate_16_ci_labels_in_ci_yml():

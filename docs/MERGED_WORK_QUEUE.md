@@ -13,7 +13,7 @@
 5. Assembly / friend journey — **HOTOVO** (položka **5**).
 6. **MERGED 6** fakturace **až po** SRD bloku; pak CPE **23–30**, lidská acceptance v **Telegram WebView**.
 
-**Pro agenty:** Po dokončení úkolu vezmi **další krok** z [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Pak**; detaily řádku zde. **Jeden** aktivní zápis na větvi. Viz [`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc).
+**Pro agenty:** Po dokončení úkolu vezmi **další krok** z [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** (*Aktuální krok*) nebo § **2** (závazná fronta); detaily řádku zde. **Jeden** aktivní zápis na větvi. Viz [`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc).
 
 **Mapa pojmů (slovníček)** — plná autorita: [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md). **North star:** [`NORTH_STAR.md`](NORTH_STAR.md).
 
@@ -209,15 +209,15 @@ Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících 
 | **SRD-C** | **HOTOVO** (položka **4**) | `chapter_one_srd_data` closure catalog + pytest gate; bulk pin **deferred** |
 | **SRD tranche — damage** | **LANDED** | `srd_damage_facts`, `srd51_damage_type_hooks.json`, `test_srd_damage_type_layer.py` (`e1b1bcf` ci-fix lineage) |
 | **SRD tranche — equipment** | **LANDED** | `srd_equipment_facts`, `srd51_equipment_hooks.json`, `test_srd_equipment_layer.py` (`6d52158`) |
-| **SRD tranche 4 — monsters** | **PLANNED** (head) | data → generated parity test → `srd_monster_*` / encounters hooks — [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) |
-| **SRD tranche 5 — classes** | **PLANNED** | stejný vzor |
+| **SRD tranche 4 — monsters** | **HOTOVO** (`61ce4fd`) | data → generated parity test → `srd_monster_*` / encounters hooks — [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) |
+| **SRD tranche 5 — classes** | **TEĎ** (head) | stejný vzor |
 | **SRD tranche 6 — races** | **PLANNED** | stejný vzor |
 | **SRD tranche 7 — skills** | **PLANNED** | stejný vzor |
 | **SRD tranche 8 — combat** | **PLANNED** | stejný vzor |
 | **SRD tranche 9 — spellcasting** | **PLANNED** | stejný vzor |
 | **SRD tranche 10 — spells** | **PLANNED** | **po dávkách**, ne bulk 319 |
 
-**Execution head:** tranche **4**, ne položka **6** billing — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
+**Execution head:** tranche **5** (classes), ne položka **6** billing — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 ---
 

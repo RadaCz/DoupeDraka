@@ -61,7 +61,7 @@ GDD states the product vision **does not authorize** open-ended billing experime
 
 **Bulk SRD** beyond tranche pattern (319 spells / 334 monsters at once) — **not** the lead; tranches **4–10** follow data → parity test → engine ([`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md)).
 
-**Current execution head (2025-12-12):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Aktuální krok** — **SRD import tranche 4** Monsters; **MERGED 6** Billing **after** SRD block **4–10**; parallel **MERGED 2** backbone. Tip/CI: STATE Snapshot only.
+**Current execution head (2025-12-12):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** (*Aktuální krok*) — **SRD import tranche 5** Classes (tranche **4** Monsters **HOTOVO** `61ce4fd`); **MERGED 6** Billing **after** SRD block **5–10**; parallel **MERGED 2** backbone. Tip/CI: STATE Snapshot only.
 
 ---
 
@@ -69,6 +69,6 @@ GDD states the product vision **does not authorize** open-ended billing experime
 
 | Date | Change |
 |------|--------|
-| 2025-12-12 | SRD tranches 4–10 before billing; head = monsters tranche 4. |
+| 2025-12-12 | SRD tranches 4–10 before billing; tranche 4 monsters HOTOVO; head = classes tranche 5. |
 | 2025-12-12 | EXECUTION_SEQUENCE as execution ladder; MERGED index subordinate. |
 | 2025-12-12 | Initial NORTH_STAR — GDD condensate, queue authority, billing sentence (owner docs rebuild). |
