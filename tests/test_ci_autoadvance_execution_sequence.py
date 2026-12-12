@@ -88,6 +88,60 @@ def test_ci_verify_matrix_detects_docs_only_skip(monkeypatch):
     assert gates._ci_verify_matrix_executed("a" * 40) is False
 
 
+def test_ci_autoadvance_docs_only_uses_ancestor_basis(monkeypatch):
+    mod_gates = importlib.util.spec_from_file_location(
+        "agent_gates_docs_basis",
+        REPO / "tools" / "agent_gates.py",
+    )
+    assert mod_gates and mod_gates.loader
+    gates = importlib.util.module_from_spec(mod_gates)
+    mod_gates.loader.exec_module(gates)
+
+    tip = "c" * 40
+    basis = gates.SEED_FULL_MATRIX_GREEN_SHA
+
+    monkeypatch.setattr(gates, "_ci_verify_matrix_executed", lambda sha: False if sha == tip else True)
+    monkeypatch.setattr(
+        gates,
+        "ensure_last_full_matrix_green_record",
+        lambda: {
+            "sha": basis,
+            "source": "owner_seed_texera",
+            "matrix_verified": True,
+            "run_id": gates.SEED_FULL_MATRIX_GREEN_RUN_ID,
+        },
+    )
+    monkeypatch.setattr(gates, "_git_is_ancestor", lambda anc, desc: anc == basis and desc == tip)
+
+    ok, reason, basis_sha = gates.ci_autoadvance_matrix_verification(tip)
+    assert ok is True
+    assert reason == "docs_only_ancestor_seed"
+    assert basis_sha == basis
+
+
+def test_ci_autoadvance_docs_only_rejects_without_ancestor(monkeypatch):
+    mod_gates = importlib.util.spec_from_file_location(
+        "agent_gates_docs_reject",
+        REPO / "tools" / "agent_gates.py",
+    )
+    assert mod_gates and mod_gates.loader
+    gates = importlib.util.module_from_spec(mod_gates)
+    mod_gates.loader.exec_module(gates)
+
+    tip = "d" * 40
+    monkeypatch.setattr(gates, "_ci_verify_matrix_executed", lambda _sha: False)
+    monkeypatch.setattr(
+        gates,
+        "ensure_last_full_matrix_green_record",
+        lambda: {"sha": gates.SEED_FULL_MATRIX_GREEN_SHA, "matrix_verified": True},
+    )
+    monkeypatch.setattr(gates, "_git_is_ancestor", lambda _anc, _desc: False)
+
+    ok, reason, _basis = gates.ci_autoadvance_matrix_verification(tip)
+    assert ok is False
+    assert reason == "basis_not_ancestor_of_tip"
+
+
 def test_ci_verify_matrix_requires_backend_success(monkeypatch):
     mod_gates = importlib.util.spec_from_file_location(
         "agent_gates_matrix2",

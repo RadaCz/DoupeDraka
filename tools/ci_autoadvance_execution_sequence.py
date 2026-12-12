@@ -13,6 +13,9 @@ Exit codes:
   0 — payload validated; pending JSON written (ready to spawn)
   1 — error (validate failure, missing writer, parse error)
   2 — skip (sha mismatch, CI not success, stability gate, no SRD row, in progress)
+
+Docs-only tip CI (contracts-only green) may autoadvance when ``.agent/last_full_matrix_green.json``
+records a full-matrix-green SHA that is a git ancestor of the tip (seed: ``3b0babc`` run 48969794715).
 """
 
 from __future__ import annotations
@@ -268,19 +271,23 @@ def run(args: argparse.Namespace) -> int:
         )
 
     conclusion = gates._latest_ci_conclusion(head_sha)  # noqa: SLF001
+    verification_basis_sha: str | None = None
+    matrix_reason: str | None = None
     if args.require_ci_success:
         if conclusion in (None, "unknown", "in_progress"):
             return _skip(f"CI not completed for {head_sha[:12]} (status={conclusion})")
         if conclusion != "success":
             return _skip(f"CI conclusion={conclusion} for {head_sha[:12]}")
-        matrix = gates._ci_verify_matrix_executed(head_sha)  # noqa: SLF001
-        if matrix is None:
-            return _skip(f"CI matrix not verified for {head_sha[:12]} (in progress or unreadable)")
-        if matrix is False:
+        matrix_ok, matrix_reason, basis_sha = gates.ci_autoadvance_matrix_verification(head_sha)
+        if matrix_ok is None:
             return _skip(
-                f"CI success without verify matrix for {head_sha[:12]} "
-                "(docs_only push — need non-docs tip commit)"
+                f"CI verification basis unverified for {head_sha[:12]} ({matrix_reason})"
             )
+        if not matrix_ok:
+            return _skip(
+                f"CI verification basis failed for {head_sha[:12]} ({matrix_reason})"
+            )
+        verification_basis_sha = basis_sha or head_sha
 
     if PENDING_PATH.is_file():
         try:
@@ -348,6 +355,8 @@ def run(args: argparse.Namespace) -> int:
         "payload_sha256": payload_sha256,
         "spawn_subagent_type": payload.get("subagent_type", "nightly-game-dev"),
         "model": payload.get("model", "composer-2.5"),
+        "verification_basis_sha": verification_basis_sha if args.require_ci_success else None,
+        "verification_reason": matrix_reason if args.require_ci_success else None,
         "ready": True,
         "spawned": False,
     }

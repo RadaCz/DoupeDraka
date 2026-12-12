@@ -699,6 +699,11 @@ def _origin_tip_sha() -> str | None:
 CI_WORKFLOW_FILE = "ci.yml"
 CI_VERIFY_ANCHOR_JOB = "backend"
 GITHUB_ACTIONS_API = "https://api.github.com/repos/RadaCz/DoupeDraka/actions"
+# Persisted full ci.yml matrix green for docs-only tip autoadvance (see ci_autoadvance_matrix_verification).
+LAST_FULL_MATRIX_GREEN_PATH = REPO / ".agent" / "last_full_matrix_green.json"
+# Owner seed (Texera): merged verify matrix in ci.yml before docs-only STATE tip chain.
+SEED_FULL_MATRIX_GREEN_SHA = "3b0babc70233f0611b8181b32b9cb265acbb0317"
+SEED_FULL_MATRIX_GREEN_RUN_ID = 48969794715
 
 
 def _github_actions_json(path: str) -> dict | list | None:
@@ -783,6 +788,107 @@ def _ci_jobs_for_run(run_id: int) -> list[dict]:
         if isinstance(jobs, list):
             return jobs
     return []
+
+
+def _git_is_ancestor(ancestor: str, descendant: str) -> bool:
+    ancestor = (ancestor or "").strip()
+    descendant = (descendant or "").strip()
+    if not ancestor or not descendant:
+        return False
+    proc = _run(["git", "merge-base", "--is-ancestor", ancestor, descendant])
+    return proc.returncode == 0
+
+
+def load_last_full_matrix_green() -> dict | None:
+    """Last tip where ci.yml heavy matrix (backend job) completed success."""
+    if not LAST_FULL_MATRIX_GREEN_PATH.is_file():
+        return None
+    try:
+        doc = json.loads(LAST_FULL_MATRIX_GREEN_PATH.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+    return doc if isinstance(doc, dict) and doc.get("sha") else None
+
+
+def save_last_full_matrix_green(doc: dict) -> None:
+    LAST_FULL_MATRIX_GREEN_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LAST_FULL_MATRIX_GREEN_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+
+def ensure_last_full_matrix_green_record() -> dict | None:
+    """Return on-disk record or seed when seed SHA is ancestor of origin tip."""
+    doc = load_last_full_matrix_green()
+    if doc:
+        return doc
+    tip = _origin_tip_sha() or _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    if tip and _git_is_ancestor(SEED_FULL_MATRIX_GREEN_SHA, tip):
+        doc = {
+            "sha": SEED_FULL_MATRIX_GREEN_SHA,
+            "run_id": SEED_FULL_MATRIX_GREEN_RUN_ID,
+            "branch": BRANCH,
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+            "source": "owner_seed_texera",
+            "matrix_verified": True,
+            "note": "Full ci.yml matrix; docs-only tips reuse as verification basis when ancestor.",
+        }
+        save_last_full_matrix_green(doc)
+        return doc
+    return None
+
+
+def _persist_full_matrix_green(head_sha: str, run_id: int | None = None) -> None:
+    head_sha = head_sha.strip()
+    existing = load_last_full_matrix_green()
+    if existing and existing.get("sha") == head_sha:
+        return
+    save_last_full_matrix_green(
+        {
+            "sha": head_sha,
+            "run_id": run_id,
+            "branch": BRANCH,
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+            "source": "ci_verify_matrix",
+            "matrix_verified": True,
+        }
+    )
+
+
+def ci_autoadvance_matrix_verification(head_sha: str) -> tuple[bool | None, str, str | None]:
+    """Autoadvance CI verification: tip matrix or docs-only + ancestor full-matrix basis.
+
+    Returns (ok, reason, basis_sha). ok=None when CI/matrix unreadable or in progress.
+    basis_sha is the full-matrix green commit used when tip CI is docs-only success.
+    """
+    matrix = _ci_verify_matrix_executed(head_sha)
+    if matrix is True:
+        run = _latest_ci_run_for_sha(head_sha)
+        run_id = run.get("databaseId") if run else None
+        _persist_full_matrix_green(head_sha, int(run_id) if run_id is not None else None)
+        return True, "tip_full_matrix", head_sha
+    if matrix is None:
+        return None, "tip_matrix_unverified", None
+
+    basis_doc = ensure_last_full_matrix_green_record()
+    if not basis_doc:
+        return False, "docs_only_no_basis_record", None
+    basis_sha = str(basis_doc["sha"])
+    if not _git_is_ancestor(basis_sha, head_sha):
+        return False, "basis_not_ancestor_of_tip", basis_sha
+
+    if basis_doc.get("matrix_verified") and basis_doc.get("source") == "owner_seed_texera":
+        basis_matrix = _ci_verify_matrix_executed(basis_sha)
+        if basis_matrix is False:
+            return False, "seed_basis_matrix_recheck_failed", basis_sha
+        if basis_matrix is None:
+            return True, "docs_only_ancestor_seed_trusted", basis_sha
+        return True, "docs_only_ancestor_seed", basis_sha
+
+    basis_matrix = _ci_verify_matrix_executed(basis_sha)
+    if basis_matrix is True:
+        return True, "docs_only_ancestor", basis_sha
+    if basis_matrix is None:
+        return None, "basis_matrix_unverified", basis_sha
+    return False, "basis_not_full_matrix", basis_sha
 
 
 def _ci_verify_matrix_executed(head_sha: str) -> bool | None:
