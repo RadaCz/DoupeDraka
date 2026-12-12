@@ -1464,7 +1464,7 @@ export async function endCombatTurnViaUiIfSpent(
   if (!state.in_combat || state.combat_turn !== 'player') return false;
   if (!state.combat_flags?.action_used && !state.combat_flags?.bonus_action_used) return false;
   const end = page.getByRole('group', { name: COMBAT_DECK }).getByRole('button', { name: END_TURN_BTN });
-  if (!await end.isEnabled().catch(() => false)) return false;
+  if (await end.count() === 0 || !await end.first().isEnabled()) return false;
   await clickCombatDeckButtonAwaitState(page, request, token, characterId, END_TURN_BTN, 'end_turn');
   return true;
 }
