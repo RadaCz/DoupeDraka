@@ -513,6 +513,9 @@ describe('buildSceneContextView', () => {
 describe('safe scene object actions', () => {
   it('does not turn Inspect into taking an offering or attacking a boss', () => {
     const shrine = characterStub({
+      id: 'safe-scene-1',
+      name: 'Hero',
+      character_class: 'fighter',
       location: 'The Shrine of the Forgotten',
       scene_package: fullPkg('The Shrine of the Forgotten', {
         objects: [{ object_id: 'shrine_offering_bowl', label: 'Offering bowl', inspectable: true, state: 'full' }],
@@ -524,6 +527,9 @@ describe('safe scene object actions', () => {
     });
     expect(buildSceneContextView(shrine)?.objects[0]?.inspectAction).toBe('inspect the offering bowl');
     const pit = characterStub({
+      id: 'safe-scene-2',
+      name: 'Hero',
+      character_class: 'fighter',
       location: "The Bell Warden's Pit",
       scene_package: fullPkg("The Bell Warden's Pit", {
         objects: [{ object_id: 'pit_bell_warden', label: 'Bell Warden', inspectable: true, state: 'hostile' }],
@@ -535,6 +541,9 @@ describe('safe scene object actions', () => {
 
   it('does not turn a ferry inspection into a risky crossing', () => {
     const river = characterStub({
+      id: 'safe-scene-3',
+      name: 'Hero',
+      character_class: 'fighter',
       location: 'The Underground River',
       scene_package: fullPkg('The Underground River', {
         objects: [{ object_id: 'river_ferry_chain', label: 'Ferry chain', inspectable: true, state: 'broken' }],
