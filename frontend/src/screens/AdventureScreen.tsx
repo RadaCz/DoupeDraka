@@ -2,11 +2,10 @@ import { useMemo } from 'react';
 import {
   ActionComposer,
   ActionOutcomePanel,
-  PlayCoachingStrip,
+  PlayAdventureTopBar,
+  PlayCharacterStatusRail,
   PlayJournal,
   PlayErrorPanel,
-  PlaySceneChrome,
-  PlayWorldShortcuts,
   TurnDeltaStrip,
   type PlayScreenProps,
 } from './sharedPlayUI';
@@ -169,7 +168,18 @@ function roughlySameLine(a: string, b: string): boolean {
 }
 
 export function AdventureScreen(props: PlayScreenProps) {
-  const { character, events, turnDelta, questToast, onOpenQuests, onOpenMap, onOpenFeedback, locations } = props;
+  const {
+    character,
+    events,
+    turnDelta,
+    questToast,
+    onOpenQuests,
+    onOpenMap,
+    onOpenFeedback,
+    onOpenSheet,
+    locations,
+    economy,
+  } = props;
   const { t, locale } = useI18n();
   const latestResult = events.length > 0 ? events[events.length - 1].result : '';
   const sceneContext = useMemo(() => buildSceneContextView(character), [character]);
@@ -190,97 +200,92 @@ export function AdventureScreen(props: PlayScreenProps) {
 
   return (
     <section
-      className="screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant"
+      className="screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant play-chapter-one-layout"
       data-play-composition="scene-dominant"
     >
-      <PlaySceneChrome
-        character={character}
-        economy={props.economy}
-        events={events}
-        suppressQuestStrip={hasPersistentScene}
-        coaching={(
-          <PlayCoachingStrip
-            character={character}
-            events={events}
-            onOpenQuests={onOpenQuests}
-            suppressScenePrompt={hasPersistentScene}
-          />
-        )}
-      />
+      <PlayAdventureTopBar placeName={placeName} character={character} />
 
-      {!character.in_combat ? (
-        <div className="play-world-stage" data-testid="play-world-stage">
-          <div className="play-world-stage-head">
-            <h1 className="play-world-location" id="play-scene-title" data-testid="play-world-location">
-              {placeName}
-            </h1>
-            <PlayWorldShortcuts
-              onOpenQuests={onOpenQuests}
-              onOpenMap={onOpenMap}
-              onOpenFeedback={onOpenFeedback}
-              busy={props.busy}
-            />
-          </div>
-          <PlaySceneIllustration
-            location={character.location || 'The Whispering Cellar'}
-            atmosphere={atmosphereBeat}
-          />
-          {hasPersistentScene ? (
-            <AdventureSceneContext
-              character={character}
-              busy={props.busy}
-              expandedByDefault={false}
-              atmosphereOnIllustration={Boolean(atmosphereBeat)}
-              onAction={props.onAction}
-              onOpenQuests={onOpenQuests}
-            />
+      <div className="play-chapter-body">
+        <div className="play-chapter-main">
+          {!character.in_combat ? (
+            <div className="play-world-stage" data-testid="play-world-stage">
+              <PlaySceneIllustration
+                location={character.location || 'The Whispering Cellar'}
+                atmosphere={atmosphereBeat}
+              />
+              {hasPersistentScene ? (
+                <AdventureSceneContext
+                  character={character}
+                  busy={props.busy}
+                  expandedByDefault={false}
+                  autoExpandOnArrive={false}
+                  playerFacingCompact
+                  atmosphereOnIllustration={Boolean(atmosphereBeat)}
+                  onAction={props.onAction}
+                  onOpenQuests={onOpenQuests}
+                />
+              ) : null}
+              {events.length === 0 && hasPersistentScene ? (
+                <OpeningNarration
+                  location={character.location || 'The Whispering Cellar'}
+                  locations={locations}
+                  atmosphere={atmosphereBeat}
+                />
+              ) : null}
+              {!character.in_combat && events.length === 0 && hasPersistentScene ? (
+                <FirstTurnHint character={character} />
+              ) : null}
+            </div>
           ) : null}
-          {events.length === 0 && hasPersistentScene ? (
-            <OpeningNarration
-              location={character.location || 'The Whispering Cellar'}
-              locations={locations}
-              atmosphere={atmosphereBeat}
-            />
-          ) : null}
-          {!character.in_combat && events.length === 0 && hasPersistentScene ? (
-            <FirstTurnHint character={character} />
-          ) : null}
-        </div>
-      ) : null}
 
-      <TurnDeltaStrip message={turnDelta} />
-      <ActionOutcomePanel
-        feedback={props.actionFeedback}
-        onDismiss={props.onDismissActionFeedback}
-        onAction={props.onAction}
-        busy={props.busy}
-      />
-      {questToast ? <p className="quest-step-toast" role="status">{questToast}</p> : null}
-      <MoralChoiceCard
-        character={character}
-        events={events}
-        locations={locations}
-        spells={props.spells}
-        latestResult={latestResult}
-        onAction={props.onAction}
-        busy={props.busy}
-      />
-      {showDmPeek ? (
-        <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
-          <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
-          {hasPersistentScene && events.length === 0 && props.turnPhase !== 'recovering' ? (
-            <div
-              className="journal-scene journal-presentation-text-first"
-              role="log"
-              aria-label={t('Adventure journal')}
-            >
-              <p className="journal-chronicle-empty">{t('Your story has not begun yet.')}</p>
+          {showDmPeek ? (
+            <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
+              <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
+              {hasPersistentScene && events.length === 0 && props.turnPhase !== 'recovering' ? (
+                <div
+                  className="journal-scene journal-presentation-text-first"
+                  role="log"
+                  aria-label={t('Adventure journal')}
+                >
+                  <p className="journal-chronicle-empty">{t('Your story has not begun yet.')}</p>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>
-      ) : null}
-      <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />
-      <ActionComposer {...props} />
+
+        <PlayCharacterStatusRail
+          character={character}
+          economy={economy}
+          busy={props.busy}
+          onOpenSheet={onOpenSheet}
+          onOpenQuests={onOpenQuests}
+          onOpenMap={onOpenMap}
+          onOpenFeedback={onOpenFeedback}
+        />
+      </div>
+
+      <div className="play-chapter-foot">
+        <TurnDeltaStrip message={turnDelta} />
+        <ActionOutcomePanel
+          feedback={props.actionFeedback}
+          onDismiss={props.onDismissActionFeedback}
+          onAction={props.onAction}
+          busy={props.busy}
+        />
+        {questToast ? <p className="quest-step-toast" role="status">{questToast}</p> : null}
+        <MoralChoiceCard
+          character={character}
+          events={events}
+          locations={locations}
+          spells={props.spells}
+          latestResult={latestResult}
+          onAction={props.onAction}
+          busy={props.busy}
+        />
+        <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />
+        <ActionComposer {...props} />
+      </div>
     </section>
   );
 }

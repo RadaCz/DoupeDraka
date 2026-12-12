@@ -199,6 +199,8 @@ export function AdventureSceneContext({
   character,
   busy = false,
   expandedByDefault = false,
+  autoExpandOnArrive = true,
+  playerFacingCompact = false,
   atmosphereOnIllustration = false,
   readOnly = false,
   onAction,
@@ -207,6 +209,10 @@ export function AdventureSceneContext({
   character: Character;
   busy?: boolean;
   expandedByDefault?: boolean;
+  /** When true (default), open furniture on location change so Inspect is reachable in isolation tests. */
+  autoExpandOnArrive?: boolean;
+  /** Adventure play layout: objective lives in the top bar; collapsed shows only a Details affordance. */
+  playerFacingCompact?: boolean;
   /** When Play already paints atmosphere on the scene band, skip duplicating it here. */
   atmosphereOnIllustration?: boolean;
   /** Combat scene mode: show stakes only — no inline scene actions. */
@@ -230,10 +236,11 @@ export function AdventureSceneContext({
       setOpen(expandedByDefault);
       return;
     }
-    const placeNeedsGlance = glance.objects.length > 0 || glance.risks.length > 0;
+    const placeNeedsGlance = autoExpandOnArrive
+      && (glance.objects.length > 0 || glance.risks.length > 0);
     setOpen(expandedByDefault || placeNeedsGlance);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- character identity via location/scene_id
-  }, [character.location, character.scene_package?.scene_id, expandedByDefault]);
+  }, [character.location, character.scene_package?.scene_id, expandedByDefault, autoExpandOnArrive]);
 
   if (!view || !sceneContextHasDetails(view)) return null;
 
@@ -264,9 +271,42 @@ export function AdventureSceneContext({
 
   if (!hasPrioritySignal && !hasExpandableDetails) return null;
 
+  if (playerFacingCompact && !open) {
+    return (
+      <aside
+        className="adventure-scene-context play-situation is-collapsed play-situation-compact-closed"
+        data-testid="adventure-scene-context"
+        data-location={view.locationId}
+        aria-label={t('What matters now')}
+      >
+        <button
+          type="button"
+          className="play-situation-toggle play-situation-toggle-sole"
+          aria-expanded={false}
+          onClick={() => setOpen(true)}
+        >
+          {t('Scene details')}
+        </button>
+        <div className="play-situation-sr-peek" aria-hidden="true">
+          {situationTitle ? (
+            <p className="play-situation-title" data-testid="play-situation-title">{situationTitle}</p>
+          ) : null}
+          {riskSummary ? (
+            <p className="play-situation-risk" data-testid="play-situation-risk">
+              {localizeFact(riskSummary, locale, t)}
+            </p>
+          ) : null}
+          {view.objective ? (
+            <span className="play-situation-objective-label">{t(view.objective.label)}</span>
+          ) : null}
+        </div>
+      </aside>
+    );
+  }
+
   return (
     <aside
-      className={`adventure-scene-context play-situation${open ? ' is-open' : ' is-collapsed'}${riskSummary ? ' has-risk' : ''}${focalNpc ? ' has-npc' : ''}${readOnly ? ' is-combat-readonly' : ''}`}
+      className={`adventure-scene-context play-situation${open ? ' is-open' : ' is-collapsed'}${riskSummary ? ' has-risk' : ''}${focalNpc ? ' has-npc' : ''}${readOnly ? ' is-combat-readonly' : ''}${playerFacingCompact ? ' play-situation-player-compact' : ''}`}
       data-testid="adventure-scene-context"
       data-location={view.locationId}
       data-combat-readonly={readOnly || undefined}
@@ -311,7 +351,7 @@ export function AdventureSceneContext({
         </p>
       ) : null}
 
-      {view.objective ? (
+      {view.objective && !playerFacingCompact ? (
         <section
           className="play-situation-objective"
           aria-label={t('CURRENT OBJECTIVE')}

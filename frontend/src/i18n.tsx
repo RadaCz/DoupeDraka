@@ -1261,6 +1261,7 @@ const cs: Record<string, string> = {
   'What matters now': 'Co teď platí',
   Details: 'Podrobnosti',
   'Hide details': 'Skrýt podrobnosti',
+  'Scene details': 'Detaily scény',
   'Your action': 'Tvoje akce',
   'Send action': 'Odeslat akci',
   'Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.':

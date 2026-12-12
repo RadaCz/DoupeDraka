@@ -2,6 +2,8 @@
 
 **Authority for:** z-index, sticky/fixed layers, and click hit-testing in the Mini App play UI.
 
+**Layout IA (regions, primary vs secondary chrome, panels):** [`docs/FRONTEND_LAYOUT_SPEC.md`](FRONTEND_LAYOUT_SPEC.md).
+
 **Parent rule:** [`docs/agent-skills/layer-source-of-truth.md`](agent-skills/layer-source-of-truth.md).
 
 **Implementation files (must match this doc):**
@@ -36,6 +38,23 @@ On **`.combat-screen`** / **`.combat-fantasy-screen`**:
 2. **`.combat-action-deck`** tier ≥ combat sticky chrome tier.
 
 Regression signal: Playwright `ensureCombatHub` / `clickCombatActionId` failures with “intercepts pointer events” on `#play-combat-title`, `.play-hero-row`, or `.play-location-badge`.
+
+## Chapter One adventure layout (exploration)
+
+**Regions (top → bottom, player-facing):**
+
+| Band | Selector | Content |
+|------|----------|---------|
+| Top bar | `.play-adventure-top-bar` | Location title + current quest objective only |
+| Main column | `.play-chapter-main` | Scene illustration, optional collapsed scene details, adventure journal / narrative scroll |
+| Status rail | `.play-character-rail` | Name, HP, AC, spell slots, credits, Map / Quests / Inventory links |
+| Actions | `.play-chapter-foot` | Turn delta, outcome panels, moral choice, `ActionComposer` |
+
+**Stacking:** top bar uses the same tier as `.play-immersive-bar` (`z-index: 6`, sticky). Composer + bottom nav policy unchanged.
+
+**Hidden on exploration play:** duplicate hero/class strip in the header, coaching strip, auto-expanded situation furniture (use **Scene details** toggle), backup storyteller banner, spell “narrative only” dev tags in composer.
+
+Combat keeps `.play-immersive-bar` hero HUD — not `.play-chapter-one-layout`.
 
 ## Play adventure composer (320–430 px)
 
