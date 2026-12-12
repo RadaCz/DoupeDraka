@@ -66,7 +66,7 @@ flowchart TD
 
 | Stage | Job / step | `docs_only=true` | Code-change push |
 |-------|------------|------------------|------------------|
-| Classify | `changes` | Only `docs/*` and `.cursor/*` in diff | Any other path → not docs-only |
+| Classify | `changes` | Only `docs/*`, `.cursor/*`, `AGENTS.md`, `AGENT_CONTRACT.md` in diff | Any other path → not docs-only |
 | One-push | `one-commit-per-push` | **Skipped** | **Runs** — `one-push-ci` on `before..after` |
 | Contracts | `contracts` | **Runs** (always after classify) | **Runs** |
 | Verify anchor | `backend` | **Skipped** | **Runs** — success ⇒ full matrix considered executed |
@@ -233,4 +233,22 @@ Full table: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §18.
 
 ---
 
-*Last consolidated: 2025-12-12 — owner mission: single CI/queue decision framework.*
+## 11. Docs buffer and daily flush
+
+Agents **do not** push standalone docs-only commits to `agent/nightly-development` during the day. Deposit bufferable paths under **`.agent/docs-buffer/`** using the **mirror tree** (repo-relative paths preserved — see [`.agent/docs-buffer/README.md`](../.agent/docs-buffer/README.md)).
+
+| Topic | Rule |
+|--------|------|
+| **Bufferable paths** | `docs/**`, `.cursor/**`, root `AGENT_CONTRACT.md`, `AGENTS.md` — classifier: [`tools/docs_buffer_policy.py`](../tools/docs_buffer_policy.py) |
+| **Reading** | Main tree and buffer copy are both valid for agents; flush applies buffer → main tree |
+| **Flush schedule** | **00:00 Europe/Prague** calendar boundary; GHA cron **`23:00 UTC`** ([`docs-daily-flush.yml`](../.github/workflows/docs-daily-flush.yml)) + `workflow_dispatch` |
+| **Flush commit** | Exactly **one** `docs-rules: daily docs flush (…)` commit + **one push** (`tools/docs_flush.py flush`) |
+| **Off-window gate** | CI job `docs-buffer-gate` + local `cost-push` → message contains **`wait for daily flush`** |
+| **Unaffected** | Code-change pushes; **sanctioned tranche pair** (product + `docs-rules:` closure — push is not `docs_only`) |
+| **SRD tranche docs half** | Prefer product push first; queue **STATE / EXECUTION_SEQUENCE** edits in buffer unless part of the **same push** as the product slice |
+
+**CI chain:** `changes` job still sets `docs_only` (now via `docs_buffer_policy.py ci-classify`). Docs-only flush tips still skip the heavy matrix and may autoadvance on §4 ancestor basis — unchanged.
+
+---
+
+*Last consolidated: 2025-12-12 — owner mission: single CI/queue decision framework; §11 docs buffer 2025-12-12.*
