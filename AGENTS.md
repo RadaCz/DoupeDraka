@@ -217,6 +217,8 @@ Do not start new feature or structural work while CI is red on tip or a prior sl
 
 ## Git a CI (nightly / cloud)
 
+**CI gate → verify → autoadvance → queue (canonical):** [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md). Process skills remain in [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md).
+
 - Stabilní základ: `main` (žádný agentní commit ani force-push na `main`).
 - Vývojová větev: `agent/nightly-development` only.
 - Po každém souvislém řezu na `agent/nightly-development` hned další řez. Na CI mezi řezy nečekej, mezi řezy se neptej a relaci neukončuj. Červené CI pozastaví jen ten řez (oprava, max 2), ne celou linii. Konec jen když je Chapter One handoff hotový, nebo blocker nejde obejít. Owner dává nápady; agent třídí. Scéna → wiring → jeden test. Žádný denní cron.

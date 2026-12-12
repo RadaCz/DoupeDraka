@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `18509d0` — SRD tranche **9** spellcasting layer (`srd51_spellcasting_hooks.json`, `srd_spellcasting_facts.py`). **CI on tip:** pending [48971339275](https://github.com/RadaCz/DoupeDraka/actions/runs/48971339275) after push. Prior green docs tip `1e5995d` — [48971061497](https://github.com/RadaCz/DoupeDraka/actions/runs/48971061497) **`success`**, **12** checks, `head_sha` `1e5995d765a2456c6cd4eecfba9f55c627c52b4b`. |
+| **Branch tip** | `9436267` — **docs-rules:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) consolidation. **CI on tip:** not verified yet (pending push). Prior product tip `18509d0` SRD tranche **9** spellcasting; prior green docs `1e5995d` — [48971061497](https://github.com/RadaCz/DoupeDraka/actions/runs/48971061497) **`success`**, `head_sha` `1e5995d`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior red tip `2f38715` — contracts `test_execution_sequence_head_matches_state_pointer`; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **9**, **SRD tranche 10 Spells** (TEĎ). |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **9**, **SRD tranche 10 Spells** (TEĎ). Rule foundation: **CI_AND_QUEUE_FOUNDATION** (this tip). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,14 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — CI & queue rule foundation (docs-rules consolidation)
+
+**Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) — single push → gate → verify → autoadvance → EXECUTION_SEQUENCE framework; AGENT_CONTRACT §20 + dedup pointers in cursor rules / agent-skills / NIGHTLY_AGENT_PROMPT.
+
+**Deduplicated:** “docs-only = never autoadvance” mirror text; scattered one-push vs tranche-pair prose; CI chain split across verify workflow docs.
+
+**Next:** SRD tranche **10** spells per EXECUTION_SEQUENCE § **4** (product); CI on consolidation tip pending after push.
 
 ### 2025-12-12 — CI verify same-workflow chain (`3b0babc`, ci-fix-only)
 

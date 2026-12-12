@@ -8,7 +8,7 @@
    - Harness: `node e2e/validate-e2e-harness.mjs`, `pytest tests/test_e2e_harness_validation.py`
    - Frontend: `npm run typecheck:e2e`, vitest for touched UI
    - One failing Playwright phase: `run-tests.mjs` / CLI with `--project=…` + spec path
-2. **Push = verification billing** — each push runs the full workflow matrix (~10 jobs). On `agent/nightly-development`, **one push = one commit** (`tools/agent_gates.py one-push`, CI job `one-commit-per-push`); stack commits locally then squash or push individually before CI cancel-in-progress destroys evidence.
+2. **Push = verification billing** — each code push runs the full workflow matrix (~14 e2e shards + backend jobs). On `agent/nightly-development`, **one push = one commit** unless a **sanctioned tranche pair** (slice + `docs-rules:` closure) — see [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §3, `tools/agent_gates.py one-push`, CI job `one-commit-per-push`. Docs-only pushes skip one-push CI and the heavy matrix.
 3. **Do not** push “try 1”, “try 2” without new evidence; use local gates from [`post-action-verification.md`](post-action-verification.md).
 4. **Track session burn** (report in chat when material):
    - Count **workflow runs triggered** this session (run #s)

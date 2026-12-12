@@ -28,6 +28,7 @@
 17. [Subagent models](#17-subagent-models)
 18. [Resolved contradictions](#18-resolved-contradictions)
 19. [Source inventory (pending owner dedup)](#19-source-inventory-pending-owner-dedup)
+20. [CI, queue, and push foundation](#20-ci-queue-and-push-foundation)
 
 ---
 
@@ -266,6 +267,8 @@ Parent **Task** workers: model **`composer-2.5`**; pass AUTONOMIE block in promp
 - Retries: max 2 repair iterations per CI failure class.  
 - Tests ≠ game quality; green CI ≠ acceptance; API/E2E ≠ Mini App WebView.
 
+**Push → gate → verify → queue (canonical):** [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) — decision flow, one-push discipline, docs-only vs full matrix, autoadvance, SRD tranches, Ch1 design gates. Do not restate that chain in chat or STATE prose.
+
 ---
 
 ## 14. Complete Player Experience (CPE) locks
@@ -322,6 +325,9 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | Verification vs data-path rule | Separate skills | **Merged here** as §1 + §3–§4; same obligation as skills #4, #8, #14 recurrence. |
 | CI claims vs owner override | ci-as-truth vs proceed | Owner may declare green for **claims** in session; still update STATE; do not fabricate run #. |
 | `AGENTS.md` vs this file | Duplicate operating contract | **This file** is merged canonical prose; `AGENTS.md` becomes short index until owner retires duplicates. |
+| Docs-only CI vs autoadvance | “Exit 2 = docs-only” in cursor mirrors | **docs-only** tips may autoadvance when `last_full_matrix_green` ancestor verifies — see CI foundation §4. |
+| One commit vs slice+docs | Nightly “one commit” vs two-commit tranche landings | **One push unit:** 1 commit, or sanctioned product + `docs-rules:` pair (`one_push_policy.py`). |
+| Execution order | MERGED / STATE / P0–P4 tables | **EXECUTION_SEQUENCE** §2; autoadvance only SRD rows **5–9**. |
 
 ---
 
@@ -335,6 +341,7 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 |------|------------|
 | [`AGENTS.md`](AGENTS.md) | Historical full copy; index → this contract |
 | [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) | **This canonical merge** |
+| [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) | **CI gate, one-push, autoadvance, SRD chain, Ch1 design gates** |
 | [`docs/agent-skills/README.md`](docs/agent-skills/README.md) | Skill index |
 | [`docs/agent-skills/*.md`](docs/agent-skills/) | Sixteen skill procedures (18 files incl. hard-gates, layer SOT) |
 | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) | Live tip/CI/queue (not process duplicate) |
@@ -387,4 +394,12 @@ Owner **Cursor user rules** (e.g. commit/PR workflow, communication) apply in ad
 
 ---
 
-*Last consolidated: 2025-12-11 — includes owner voice directives (try first, data path, explicit uncertainty).*
+## 20. CI, queue, and push foundation
+
+Full framework (diagrams, tables, tool paths): **[`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md)**.
+
+**One-line:** push → `ci.yml` classifies **docs-only** vs code → **contracts** always → verify matrix unless docs-only → on tip **success**, autoadvance uses full matrix or **last_full_matrix_green** ancestor → spawn **SRD tranches 6–10** only when EXECUTION_SEQUENCE rows **5–9** are actionable → everything else follows EXECUTION_SEQUENCE manually (Variant A continuous).
+
+---
+
+*Last consolidated: 2025-12-12 — CI/queue foundation doc; owner voice directives in §1.*

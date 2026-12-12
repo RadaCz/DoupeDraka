@@ -12,6 +12,8 @@
 
 Cursor rule: [`.cursor/rules/queue-auto-advance.mdc`](../../.cursor/rules/queue-auto-advance.mdc) (**alwaysApply**).
 
+**CI-driven SRD tranches:** after green tip, coordinators run autoadvance per [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §5–§6 before manually picking SRD row **5–9**.
+
 ## Persistent auto-advance (no owner ping)
 
 Advance the queue when **any** of these land:

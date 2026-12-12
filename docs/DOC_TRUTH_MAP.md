@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2025-12-12 — [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) SRD tranches **5–10** před billing; tranche **4** monsters **HOTOVO**; head **tranche 5** classes; tip per STATE Snapshot.
+**Last aligned:** 2025-12-12 — [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) canonical CI/queue framework; EXECUTION_SEQUENCE SRD row **9** spells **TEĎ**; tip per STATE Snapshot.
 
 ---
 
@@ -53,6 +53,7 @@ Hard living set for agents (always):
 | [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
 | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) | Linear **teď / pak** — sole execution order SOT |
+| [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) | Push → CI gate → verify → autoadvance → one-push → Ch1 design contract gates |
 | [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) | MERGED items **1–10** index + row detail |
 | [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) | Queue numbering + layer/tranche vocabulary |
 | [`NORTH_STAR.md`](NORTH_STAR.md) | Condensed north star; links execution ladder |

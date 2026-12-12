@@ -1,0 +1,26 @@
+---
+description: Standing game-design CI gates (SRD hook graph, encounter budget, mechanical registry)
+alwaysApply: true
+---
+
+# Game design contract gates (owner standing)
+
+**Canonical:** [`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §7 + [`docs/agent-skills/game-design-contract-gates.md`](../../docs/agent-skills/game-design-contract-gates.md). This rule is a Cursor mirror only.
+
+Persisted from owner preference and [Game SRD AI docs research](695f7ab0-2c98-486e-b828-e4d28a99a3b0). Complement `test_srd_extract_gate.py` and SRD tranche extractors — **no** parallel full SRD inventory.
+
+## Mandatory gates (CI `contracts` job)
+
+| Gate | Tool / test | What it proves |
+|------|-------------|----------------|
+| **(a) Hook FK + resolver graph** | `tools/validate_srd_hook_graph.py`, `tests/test_srd_hook_graph.py` | Cross-chapter pin slugs (`srd51_*_hooks.json`, `srd51_chapter_one_hooks.json`), `ENGINE_MODELED` resolver strings import under `app.engine`, extractor ↔ JSON parity for combat/spellcasting modeled blocks |
+| **(b) Chapter One encounter budget** | `tools/encounter_budget_2024.py`, `tests/test_chapter_one_encounter_budget.py` | Labeled Ch1 fights (kobold descent, bandit captain, Bell Warden) stay within 2024 per-level XP budgets (Fight Club-style adjusted XP); tolerances documented in test |
+| **(c) Mechanical facts registry** | `data/design/chapter_one_registry.yaml`, `tools/verify_mechanical_registry.py`, `tests/test_mechanical_registry.py` | UniKit-style grep verify — quest flags, location ids, capability keys MVP |
+
+## Agent workflow
+
+- Before claiming GDD/STATE mechanical consistency on Ch1 spine: run the three pytest modules locally (or full contract bundle).
+- When adding Ch1 quest flags, locations, or capability ids: update **registry YAML** and `srd51_chapter_one_hooks.json` in the same harness-ci slice.
+- When adding SRD layer hooks or resolvers: extend hook JSON + extract script `ENGINE_MODELED` + `validate_srd_hook_graph` expectations.
+
+Pointers: [`docs/ENGINE_EXTENSION_MAP.md`](../../docs/ENGINE_EXTENSION_MAP.md) § Game design contract gates; [`docs/agent-skills/game-design-contract-gates.md`](../../docs/agent-skills/game-design-contract-gates.md).

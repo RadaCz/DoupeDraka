@@ -14,6 +14,8 @@ You are not a one-ticket coder and not a report generator. You carry long-term r
 
 ## TRIGGER AND CI ORCHESTRATION — HIGHEST PRIORITY
 
+**Canonical decision flow (diagrams + tables):** [`docs/CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md). This section stays the automation trigger checklist; do not duplicate the full gate matrix here.
+
 This automation is **event-driven**. There is **NO** daily schedule and **NO** waiting until 02:00.
 
 **Trigger:** GitHub Actions workflow run **completed** for `RadaCz/DoupeDraka` on branch **`agent/nightly-development`** (workflow **CI** / `.github/workflows/ci.yml` only).
@@ -44,7 +46,7 @@ This automation is **event-driven**. There is **NO** daily schedule and **NO** w
      | Exit | Action |
      |------|--------|
      | **0** | Read `coordinator-task-payload.json` + `.agent/ci_autoadvance_pending.json`; parent coordinator **`CallDynamicTool`** → `cursor` / `Task` with payload `arguments` (`nightly-game-dev`, `composer-2.5`). Worker implements that SRD row only. |
-     | **2** | **Stop** — docs-only CI, sha ≠ origin tip, stability gate, no pending SRD import row (5–9), or pending already prepared for this tip. |
+     | **2** | **Stop** — skip (sha ≠ tip, CI not success, matrix basis failed, stability gate, no actionable SRD row 5–9, pending already prepared). Docs-only tips **may** exit **0** when full-matrix ancestor basis applies — see CI foundation §4. |
      | **1** | Report error; do not spawn until fixed. |
    - If **no** spawn (non-SRD EXECUTION_SEQUENCE row): start the **next** unfinished step from [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) manually per § Execution order.
 6. Complete **one** coherent feature (or one repair), test it, **one** reviewable commit, push to `agent/nightly-development`.

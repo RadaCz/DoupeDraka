@@ -1,0 +1,236 @@
+# CI, queue, and push foundation
+
+**Status:** Canonical readable framework for **push → CI gate → verify → autoadvance → queue**.  
+**Audience:** Humans and all coding agents (`nightly-game-dev`, coordinators, Cloud Automations).
+
+**Companion docs (do not duplicate their prose here):**
+
+| Role | Doc |
+|------|-----|
+| Process, sixteen skills, HALT gates, AUTONOMIE | [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) |
+| Linear **teď / pak** product backlog | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) |
+| Tip SHA, CI run #, handoff one-liner | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) |
+| Full nightly prompt + Variant A/B | [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) |
+| Skill procedures | [`docs/agent-skills/`](agent-skills/) — pointers only |
+
+**Rule:** If this file disagrees with **`.github/workflows/ci.yml`** or **`tools/*.py`**, believe **code + green CI evidence**, then fix this doc in the same docs-rules commit.
+
+---
+
+## 1. Decision flow (single path)
+
+Every push to `agent/nightly-development` (and `main` for baseline) enters **one** workflow: **CI gate** (`.github/workflows/ci.yml`). There is no separate verify workflow on the agent branch (merged 2025-12-12 — see STATE handoff `3b0babc`).
+
+```mermaid
+flowchart TD
+  PUSH[Push to agent/nightly-development]
+  CLASSIFY[Job: changes — docs_only?]
+  ONEPUSH[Job: one-commit-per-push]
+  CONTRACTS[Job: contracts — pytest bundle + harness]
+  MATRIX[Verify matrix: backend … e2e x14]
+  SUCCESS{Workflow conclusion success?}
+  MATRIX_OK{Full matrix on tip OR docs_only + ancestor basis?}
+  AUTO[ci_autoadvance_execution_sequence.py]
+  SPAWN{Exit 0?}
+  TASK[Coordinator Task → nightly-game-dev]
+  MANUAL[Variant A: next EXECUTION_SEQUENCE step inline]
+  STOP[Exit 2 skip or Variant B stop after push]
+
+  PUSH --> CLASSIFY
+  CLASSIFY --> ONEPUSH
+  ONEPUSH --> CONTRACTS
+  CLASSIFY -->|docs_only=true| CONTRACTS
+  ONEPUSH -->|skipped if docs_only| CONTRACTS
+  CONTRACTS --> MATRIX
+  CLASSIFY -->|docs_only=true| SKIP_MATRIX[Matrix jobs skipped]
+  CONTRACTS --> SUCCESS
+  MATRIX --> SUCCESS
+  SKIP_MATRIX --> SUCCESS
+  SUCCESS -->|failure| REPAIR[Max 2 repair commits — regression response]
+  SUCCESS -->|success on tip SHA| MATRIX_OK
+  MATRIX_OK -->|yes| AUTO
+  MATRIX_OK -->|no / in progress| STOP
+  AUTO --> SPAWN
+  SPAWN -->|0 + pending SRD row 5–9| TASK
+  SPAWN -->|2| MANUAL
+  SPAWN -->|2| STOP
+  TASK --> IMPLEMENT[Implement EXECUTION_SEQUENCE §2 SRD row]
+  MANUAL --> IMPLEMENT
+```
+
+**Coordinator / Variant B:** on **SUCCESS** for tip SHA, run autoadvance **before** guessing the next slice ([`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) TRIGGER §5). **GHA cannot spawn** subagents — `ci-autoadvance.yml` only validates and uploads `.agent/ci_autoadvance_pending.json` ([`NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.5).
+
+---
+
+## 2. Gate outcomes — what runs
+
+| Stage | Job / step | `docs_only=true` | Code-change push |
+|-------|------------|------------------|------------------|
+| Classify | `changes` | Only `docs/*` and `.cursor/*` in diff | Any other path → not docs-only |
+| One-push | `one-commit-per-push` | **Skipped** | **Runs** — `one-push-ci` on `before..after` |
+| Contracts | `contracts` | **Runs** (always after classify) | **Runs** |
+| Verify anchor | `backend` | **Skipped** | **Runs** — success ⇒ full matrix considered executed |
+| Heavy matrix | `docker-alembic`, `backend-postgres`, `backend-slow`, `frontend`, `e2e-deps` | **Skipped** | **Runs** |
+| E2E | `e2e` matrix (**14** suites) | **Skipped** | **Runs** |
+
+**Contracts bundle** (representative): harness validate, `backend-surface`, coordinator fixture validate, pytest including `test_agent_gates`, `test_ci_autoadvance_execution_sequence`, `test_one_push_policy`, `test_docs_invariants`, journey/harness contract tests, and **Chapter One game-design gates** (§7 below).
+
+**Concurrency:** `cancel-in-progress: false` on the workflow — do not rely on cancelling an in-flight run when a second push lands; preserves one-push evidence and matrix completion.
+
+---
+
+## 3. Push discipline — one commit per push
+
+**Universal rule on `agent/nightly-development`:** each push advances the branch by **at most two commits**, and only when the second is a **sanctioned tranche closure**.
+
+| Commits in push | Allowed? | Mechanism |
+|-----------------|----------|-----------|
+| **1** | Yes (default) | Product, harness, `ci-fix-only`, or `docs-rules:` alone |
+| **2** | Yes **only** if pair | (1) product/engine/harness slice, then (2) `docs-rules:` STATE/EXECUTION_SEQUENCE closure referencing the slice or tranche |
+| **3+** | **No** | CI `one-commit-per-push` and local `cost-push` → `one-push` gate fail |
+
+**Implementation:** [`tools/one_push_policy.py`](../tools/one_push_policy.py) — `MAX_COMMITS_PER_PUSH = 2`, `DOC_RULES_SUBJECT_PREFIX = "docs-rules:"`, `check_one_push` / `check_local_commits_ahead`.
+
+**Local before push:** `python tools/agent_gates.py cost-push` includes **one-push** ahead of origin.
+
+**Docs-only pushes:** one-push job is **skipped** (STATE/contract-only tips are expected to be single-commit); agents still prefer **one logical docs-rules commit** per landing.
+
+**Contradiction removed:** “One reviewable commit per slice” (AGENTS / nightly prompt) **means one push unit** — either one commit, or the sanctioned **slice + docs-rules** pair — not unbounded multi-commit pushes.
+
+---
+
+## 4. Verification evidence — tip matrix vs docs-only basis
+
+**Claims:** Skill #8 — green/fixed requires **run # + `head_sha` + success** ([`ci-as-truth.md`](agent-skills/ci-as-truth.md)).
+
+**Autoadvance eligibility** (stricter than chat claims): after workflow **success**, `ci_autoadvance_matrix_verification(head_sha)` in [`tools/agent_gates.py`](../tools/agent_gates.py):
+
+| Case | `backend` job on tip run | Autoadvance matrix OK? | `basis_sha` stored in pending JSON |
+|------|--------------------------|-------------------------|--------------------------------------|
+| Code push, matrix green | success | Yes — `tip_full_matrix` | tip SHA; record updated in `.agent/last_full_matrix_green.json` |
+| Docs-only push, contracts green | skipped | Yes **if** ancestor basis has verified full matrix | last full-matrix green SHA |
+| Docs-only, no ancestor basis | skipped | **No** — `docs_only_no_basis_record` | — |
+| Tip matrix failed / in progress | failed / missing | **No** / skip `unverified` | — |
+
+**Persisted basis file:** [`.agent/last_full_matrix_green.json`](../.agent/last_full_matrix_green.json) — fields `sha`, `run_id`, `matrix_verified`, `source`.
+
+**Owner seed** (when file absent but seed is git ancestor of tip): SHA `3b0babc70233f0611b8181b32b9cb265acbb0317`, run **48969794715** — documents the first merged full-matrix green on the unified `ci.yml` chain.
+
+**Important:** Docs-only **workflow success** does **not** automatically mean “skip autoadvance.” Autoadvance **may proceed** when matrix verification inherits the last full-matrix green ancestor. Exit **2** with reason `docs_only_*` is **not** the same as “docs-only push” alone — read script stderr.
+
+---
+
+## 5. EXECUTION_SEQUENCE ↔ CI autoadvance ↔ SRD tranches
+
+| Concept | Authority |
+|---------|-----------|
+| **What to build next (product order)** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) §2 — sole execution SOT |
+| **MERGED row detail** | [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) for active id only |
+| **What autoadvance spawns** | **Only** EXECUTION_SEQUENCE §2 table rows **5–9** = **SRD import tranches 6–10** (races → spells) |
+
+**Mapping** (table row → tranche) — from [`tools/ci_autoadvance_execution_sequence.py`](../tools/ci_autoadvance_execution_sequence.py):
+
+| EXECUTION_SEQUENCE §2 row | SRD tranche | Slug |
+|---------------------------|-------------|------|
+| 5 | 6 | races |
+| 6 | 7 | skills |
+| 7 | 8 | combat |
+| 8 | 9 | spellcasting |
+| 9 | 10 | spells |
+
+**Row 10** (Ch1 SRD closure) and rows **11+** (backbone, Assembly, layout, billing, …) are **not** selected by autoadvance — Variant A workers take them from EXECUTION_SEQUENCE directly; coordinators do not spawn from script alone.
+
+**After green tip CI:**
+
+```text
+python tools/ci_autoadvance_execution_sequence.py --head-sha <tip_sha>
+```
+
+| Exit | Meaning | Action |
+|------|---------|--------|
+| **0** | Pending JSON + validated `coordinator-task-payload.json` | Coordinator **`Task`** → `nightly-game-dev`, `composer-2.5` |
+| **2** | Skip (sha mismatch, CI not success, matrix basis failed, stability gate, no actionable SRD row 5–9, pending already prepared) | No spawn; Variant A may continue queue manually |
+| **1** | Validate/write error | Fix tooling or payload; do not spawn |
+
+**SRD tranche product pattern** (EXECUTION_SEQUENCE §2 footer): manifest → parity pytest → engine `app/engine/srd_*` **after** green parity — typically **product commit** then optional **`docs-rules:`** closure commit in **one sanctioned push**.
+
+**P0 table in `queue-auto-advance.mdc`:** still applies for **repair priority** (CI red blocks unrelated product), but **execution order** for SRD backlog is EXECUTION_SEQUENCE §2, not a parallel P3 numbering.
+
+---
+
+## 6. Spawn rules (coordinator)
+
+1. CI **SUCCESS** on `head_sha` == `origin/agent/nightly-development` tip (workflow file `ci.yml`).
+2. Run `ci_autoadvance_execution_sequence.py` with `--head-sha` (default: require CI success + matrix verification).
+3. Exit **0** → load `.agent/ci_autoadvance_pending.json` + `coordinator-task-payload.json`; `python tools/validate_coordinator_task.py` must pass **before** Task invoke ([`task-spawn-require-prompt.mdc`](../.cursor/rules/task-spawn-require-prompt.mdc)).
+4. Set `spawned: true` in pending after successful Task spawn.
+5. Worker prompt must include AUTONOMIE + stability gate + active tranche ([`subagent-model.mdc`](../.cursor/rules/subagent-model.mdc)).
+6. **Single-writer:** refuse if another agent owns the tip (STATE § Single-writer limit).
+
+Mirror: [`.cursor/rules/ci-autoadvance-on-green.mdc`](../.cursor/rules/ci-autoadvance-on-green.mdc) — procedural stub; **this section is canonical** for spawn eligibility tables.
+
+---
+
+## 7. Chapter content quality gates (mandatory for Ch1 content)
+
+Three **game-design contract** validators run in the **contracts** job pytest bundle (fast; no Playwright). Procedural detail: [`docs/agent-skills/game-design-contract-gates.md`](agent-skills/game-design-contract-gates.md).
+
+| Gate | Tool / tests | Proves |
+|------|----------------|--------|
+| **(a) SRD hook FK graph** | [`tools/validate_srd_hook_graph.py`](../tools/validate_srd_hook_graph.py), `tests/test_srd_hook_graph.py` | Open5e-style cross-layer pins: `srd51_*_hooks.json`, chapter hooks, `ENGINE_MODELED` resolvers import under `app.engine`, extractor ↔ JSON parity |
+| **(b) Chapter One encounter budget** | [`tools/encounter_budget_2024.py`](../tools/encounter_budget_2024.py), `tests/test_chapter_one_encounter_budget.py` | Labeled Ch1 fights stay within 2024 per-level XP budgets (adjusted XP); tolerances in test |
+| **(c) Mechanical facts registry** | [`data/design/chapter_one_registry.yaml`](../data/design/chapter_one_registry.yaml), [`tools/verify_mechanical_registry.py`](../tools/verify_mechanical_registry.py), `tests/test_mechanical_registry.py` | UniKit-style verify — quest flags, location ids, capability keys for Ch1 MVP |
+
+**Local proof before Ch1 content landings:**
+
+```text
+python tools/validate_srd_hook_graph.py
+python tools/verify_mechanical_registry.py
+python -m pytest tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py -q
+```
+
+**When to update:** new Ch1 flag/location/capability → registry YAML + hooks; new scripted combat label → encounter budget test `LABELED_ENCOUNTERS`; new modeled resolver → hook JSON + graph validator expectations.
+
+Standing mirror: [`.cursor/rules/game-design-standing.mdc`](../.cursor/rules/game-design-standing.mdc) — pointer only.
+
+---
+
+## 8. Agent run loop (Variant A vs B)
+
+| Mode | Where | After push |
+|------|--------|------------|
+| **A — Local / IDE / parent Task** | This subagent inline | Continue next EXECUTION_SEQUENCE step without waiting for prior CI to **start** coding ([`player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc)) |
+| **B — Cursor Automation** | CI completed trigger | **Stop** after one slice + push; next wake on SUCCESS |
+
+Shared: green **local** proof before push; `clean-commit` / `cost-push`; stability gate before **new** product edits when origin tip CI is red; max **2** repair commits per failure class.
+
+---
+
+## 9. Superseded / deduplicated surfaces
+
+| Former scattered topic | Now |
+|------------------------|-----|
+| Separate `ci-verify.yml` workflow_run chain | **Merged** into `ci.yml` post-`contracts` |
+| “Docs-only SUCCESS = never autoadvance” | **Replaced** by matrix verification + `last_full_matrix_green` ancestor rules (§4) |
+| MERGED / STATE / P0–P4 as execution order | **EXECUTION_SEQUENCE** only; P0 = repair priority, not parallel backlog |
+| Queue prose in `AGENTS.md` Git section | **This file** + EXECUTION_SEQUENCE for CI/queue; AGENT_CONTRACT for skills |
+| `docs/NIGHTLY_DEVELOPMENT_LOG.md` CI tables | Historical; operational truth = STATE + this foundation |
+
+Update mirrors with **short pointers** only; do not fork second rulebooks.
+
+---
+
+## 10. Resolved contradictions (summary)
+
+| Before | After |
+|--------|--------|
+| Autoadvance exit 2 described as “docs-only CI” | Exit 2 = any skip reason; docs-only tips **can** autoadvance with §4 basis |
+| “Wait for green CI before next slice” vs AUTONOMIE | **Start** next slice without waiting; **claims** still need run # + `head_sha` |
+| Multiple commits per push for “slice + docs” | **Sanctioned pair** only (`one_push_policy`); otherwise one commit |
+| SRD work order in MERGED vs STATE vs GDD | **EXECUTION_SEQUENCE** §2; autoadvance rows **5–9** only |
+
+Full table: [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §18.
+
+---
+
+*Last consolidated: 2025-12-12 — owner mission: single CI/queue decision framework.*

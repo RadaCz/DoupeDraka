@@ -5,6 +5,8 @@ alwaysApply: true
 
 # CI autoadvance on green (mandatory — coordinator + subscription handler)
 
+**Canonical framework:** [`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §4–§6 (matrix basis, spawn table). This file is a mechanical reminder only.
+
 When the parent coordinator receives a **`github:ci:branch`** (or equivalent) notification with:
 
 - branch `agent/nightly-development`
@@ -21,7 +23,7 @@ python tools/ci_autoadvance_execution_sequence.py --head-sha <event_head_sha>
 | Script exit | Coordinator action |
 |-------------|---------------------|
 | **0** | Read `.agent/ci_autoadvance_pending.json` + `coordinator-task-payload.json`; **`CallDynamicTool`** → namespace `cursor`, tool `Task` with validated `arguments`; set `spawned: true` in pending after spawn |
-| **2** | Stop — docs-only CI, sha mismatch, stability gate, no SRD row, or pending already prepared |
+| **2** | Stop — skip (sha mismatch, CI not success, matrix basis failed, stability gate, no actionable SRD row 5–9, pending already prepared). Docs-only tips **may** still exit **0** when §4 ancestor basis applies — not all docs-only pushes skip. |
 | **1** | Report error; do not spawn until fixed |
 
 Variant **B** (Cursor Automation / `NIGHTLY_AGENT_PROMPT.md`): same script is the mandatory first step after SUCCESS gate — not optional “read EXECUTION_SEQUENCE and guess.”

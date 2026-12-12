@@ -5,6 +5,8 @@ alwaysApply: true
 
 # Queue auto-advance (mandatory — EXECUTION_SEQUENCE)
 
+**CI → autoadvance → SRD chain:** [`docs/CI_AND_QUEUE_FOUNDATION.md`](../docs/CI_AND_QUEUE_FOUNDATION.md) — push discipline and spawn rules; this rule covers **execution priority** only.
+
 **Ordered execution list:** [`docs/EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) (teď / pak). **Row detail:** [`docs/MERGED_WORK_QUEUE.md`](../docs/MERGED_WORK_QUEUE.md). **Operational snapshot:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). On **order** conflict, **EXECUTION_SEQUENCE** wins.
 
 ## Canonical priority (execute in order)

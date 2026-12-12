@@ -2,6 +2,8 @@
 
 **Mandatory.** Local green is **investigation**; shipped truth is **GitHub Actions on the exact commit SHA**.
 
+**Autoadvance / docs-only basis:** claiming tip green for **spawn** also requires matrix rules in [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §4 (`last_full_matrix_green`) — workflow success alone is not enough when `backend` was skipped.
+
 ## Rules
 
 1. **Never claim “green” or “fixed on CI”** without naming **`CI run #` + `head_sha` + workflow conclusion `success`** (or the specific job you are discussing, if the whole workflow is still running).
