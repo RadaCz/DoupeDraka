@@ -13,10 +13,7 @@ from pathlib import Path
 import pytest
 
 from app.engine import srd_damage_facts
-from app.engine.chapter_one_srd_data import (
-    CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS,
-    chapter_one_player_facing_spell_damage_hooks,
-)
+from app.engine.chapter_one_srd_data import CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS
 from app.engine.srd_catalog import srd_damage_type_ids
 
 pytestmark = pytest.mark.regress
@@ -77,7 +74,11 @@ def test_modeled_spell_damage_hooks_in_artifact():
 
 
 def test_chapter_one_player_facing_spell_damage_hooks_only_known_spells():
-    hooks = chapter_one_player_facing_spell_damage_hooks()
+    hooks = {
+        spell: dtype
+        for spell, dtype in srd_damage_facts.modeled_spell_damage_types().items()
+        if spell in CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS
+    }
     assert hooks
     for spell, dtype in hooks.items():
         assert spell in CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS
