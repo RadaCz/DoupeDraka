@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "dependency_audit.py"
 ALLOWLIST = ROOT / "scripts" / "dependency_audit_allowlist.txt"
-CI = ROOT / ".github" / "workflows" / "ci-verify.yml"
+CI = ROOT / ".github" / "workflows" / "ci.yml"
 
 
 def _audit_module():

@@ -34,7 +34,7 @@ const frontendRoot = resolve(e2eDir, '..');
 const repoRoot = resolve(frontendRoot, '..');
 const playwrightConfigPath = join(e2eDir, 'playwright.config.ts');
 const testConfigPath = join(e2eDir, 'test-config.ts');
-const ciWorkflowPath = join(repoRoot, '.github', 'workflows', 'ci-verify.yml');
+const ciWorkflowPath = join(repoRoot, '.github', 'workflows', 'ci.yml');
 
 const PLAYWRIGHT_DEFAULT_TEST_TIMEOUT_MS = 120_000;
 
@@ -171,7 +171,7 @@ export function parseCiMatrixSuites() {
   return m[1].split(',').map(s => s.trim().replace(/['"]/g, '')).filter(Boolean);
 }
 
-/** Dual-end contract: harness source list vs consumer (ci-verify.yml matrix). */
+/** Dual-end contract: harness source list vs consumer (ci.yml e2e matrix). */
 export function harnessMatrixContract() {
   const ciSuites = parseCiMatrixSuites() ?? [];
   const missing = CI_E2E_MATRIX_SUITES.filter(s => !ciSuites.includes(s));
@@ -246,8 +246,8 @@ export function runE2eHarnessValidation() {
   if (ciSuites) {
     const missing = CI_E2E_MATRIX_SUITES.filter(s => !ciSuites.includes(s));
     const extra = ciSuites.filter(s => !CI_E2E_MATRIX_SUITES.includes(s));
-    if (missing.length) pushError('ci.matrix-missing', `ci-verify.yml matrix missing suites: ${missing.join(', ')}`);
-    if (extra.length) pushWarn('ci.matrix-extra', `ci-verify.yml matrix has extra suites: ${extra.join(', ')}`);
+    if (missing.length) pushError('ci.matrix-missing', `ci.yml matrix missing suites: ${missing.join(', ')}`);
+    if (extra.length) pushWarn('ci.matrix-extra', `ci.yml matrix has extra suites: ${extra.join(', ')}`);
   }
   const ciHardLimitMin = 23;
   if (SUITE_HARD_LIMIT_MS > ciHardLimitMin * 60 * 1000) {

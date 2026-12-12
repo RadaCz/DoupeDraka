@@ -3,7 +3,8 @@ name: CI autoadvance validate
 
 on:
   workflow_run:
-    workflows: [CI verify]
+    # Listens to CI gate (full gate+verify matrix in ci.yml until ci-verify.yml is on main).
+    workflows: [CI gate]
     types: [completed]
     branches: [agent/nightly-development]
 

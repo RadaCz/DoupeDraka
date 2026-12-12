@@ -3,7 +3,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CI_YML = ROOT / ".github" / "workflows" / "ci-verify.yml"
+CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 
 
 def test_backend_postgres_job_runs_fast_layer_on_postgres():

@@ -696,14 +696,14 @@ def _origin_tip_sha() -> str | None:
     return proc.stdout.strip()
 
 
-CI_VERIFY_WORKFLOW = "ci-verify.yml"
+CI_WORKFLOW_FILE = "ci.yml"
 
 
 def _latest_ci_conclusion(head_sha: str) -> str | None:
     proc = gh_with_env.run_gh(
         [
             "run", "list",
-            f"--workflow={CI_VERIFY_WORKFLOW}",
+            f"--workflow={CI_WORKFLOW_FILE}",
             f"--branch={BRANCH}",
             "-L", "5",
             "--json", "conclusion,headSha,status",
