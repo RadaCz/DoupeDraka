@@ -158,7 +158,7 @@ function parseTestConfigApiBase() {
   return m ? Number(m[1]) : null;
 }
 
-function parseCiMatrixSuites() {
+export function parseCiMatrixSuites() {
   if (!existsSync(ciWorkflowPath)) return null;
   const src = readFileSync(ciWorkflowPath, 'utf8');
   const includeBlock = src.match(/matrix:\s*\n\s*include:\s*([\s\S]*?)\n\s*steps:/);
@@ -169,6 +169,20 @@ function parseCiMatrixSuites() {
   const m = src.match(/suite:\s*\[([^\]]+)\]/);
   if (!m) return null;
   return m[1].split(',').map(s => s.trim().replace(/['"]/g, '')).filter(Boolean);
+}
+
+/** Dual-end contract: harness source list vs consumer (ci.yml matrix). */
+export function harnessMatrixContract() {
+  const ciSuites = parseCiMatrixSuites() ?? [];
+  const missing = CI_E2E_MATRIX_SUITES.filter(s => !ciSuites.includes(s));
+  const extra = ciSuites.filter(s => !CI_E2E_MATRIX_SUITES.includes(s));
+  return {
+    harnessSuites: [...CI_E2E_MATRIX_SUITES],
+    ciYmlSuites: ciSuites,
+    inSync: missing.length === 0 && extra.length === 0,
+    missing,
+    extra,
+  };
 }
 
 function explicitPhaseTimeoutForSpec(specPath) {
@@ -383,6 +397,11 @@ export function runE2eHarnessValidation() {
 }
 
 if (process.argv[1] && basename(process.argv[1]) === 'validate-e2e-harness.mjs') {
+  if (process.argv.includes('--matrix-contract-json')) {
+    const contract = harnessMatrixContract();
+    console.log(JSON.stringify(contract));
+    process.exit(contract.inSync ? 0 : 1);
+  }
   const result = runE2eHarnessValidation();
   result.printReport();
   process.exit(result.ok ? 0 : 1);

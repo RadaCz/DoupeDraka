@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
 VALIDATOR = REPO / "tools" / "validate_coordinator_task.py"
 
@@ -74,3 +76,36 @@ def test_cli_accepts_good_stdin():
     )
     assert proc.returncode == 0
     assert "OK" in proc.stdout
+
+
+@pytest.mark.parametrize(
+    "fixture_name,expect_ok",
+    [
+        ("good.json", True),
+        ("missing-prompt.json", False),
+        ("empty-arguments.json", False),
+    ],
+)
+def test_coordinator_fixture_golden_json(fixture_name, expect_ok):
+    path = REPO / "tests" / "fixtures" / "coordinator-task" / fixture_name
+    assert path.is_file(), f"missing golden fixture {path}"
+    proc = subprocess.run(
+        [sys.executable, str(VALIDATOR), str(path)],
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+    )
+    if expect_ok:
+        assert proc.returncode == 0, proc.stderr
+    else:
+        assert proc.returncode != 0
+
+
+def test_good_fixture_matches_validator_inline_shape():
+    v = _load()
+    fixture = json.loads(
+        (REPO / "tests/fixtures/coordinator-task/good.json").read_text(encoding="utf-8")
+    )
+    assert v.validate_payload(fixture) == []
+    inline = _good_payload()
+    assert inline == fixture

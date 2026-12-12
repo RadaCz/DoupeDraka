@@ -69,3 +69,17 @@ def test_playwright_e2e_dedicated_project_wired():
     pw = (FRONTEND / "e2e/playwright.config.ts").read_text(encoding="utf-8")
     assert "name: 'e2e-dedicated'" in pw
     assert "PLAYWRIGHT_E2E_DEDICATED_TEST_MATCH" in pw
+
+
+def test_ci_e2e_matrix_dual_end_consumer():
+    """Pytest consumer: CI_E2E_MATRIX_SUITES must match ci.yml matrix (source: validate-e2e-harness)."""
+    proc = subprocess.run(
+        ["node", "e2e/validate-e2e-harness.mjs", "--matrix-contract-json"],
+        cwd=FRONTEND,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, (proc.stdout or "") + (proc.stderr or "")
+    contract = __import__("json").loads(proc.stdout.strip().splitlines()[-1])
+    assert contract["inSync"], contract

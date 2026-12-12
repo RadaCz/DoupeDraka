@@ -1,0 +1,40 @@
+name: Docs contracts
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main, agent/nightly-development]
+    paths:
+      - 'docs/**'
+      - '.cursor/**'
+      - 'tools/agent_gates.py'
+      - 'tools/validate_coordinator_task.py'
+      - 'tests/test_docs_invariants.py'
+      - 'tests/test_validate_coordinator_task.py'
+      - 'tests/fixtures/coordinator-task/**'
+      - '.github/workflows/docs-contracts.yml'
+
+concurrency:
+  group: docs-contracts-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install backend dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt -c requirements-constraints.txt
+      - name: Pytest (docs + spawn contracts)
+        run: |
+          python -m pytest tests/test_docs_invariants.py tests/test_validate_coordinator_task.py tests/test_agent_gates.py -q

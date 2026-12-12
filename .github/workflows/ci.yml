@@ -9,15 +9,49 @@ on:
     branches: [main, agent/nightly-development]
   pull_request:
 
-concurrency:
-  group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: classify
+        shell: bash
+        run: |
+          set -eu
+          if [ "${{ github.event_name }}" != "push" ]; then
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          before="${{ github.event.before }}"
+          if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          mapfile -t files < <(git diff --name-only "$before" "${{ github.sha }}")
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          docs_only=true
+          for f in "${files[@]}"; do
+            case "$f" in
+              docs/*|.cursor/*) ;;
+              *) docs_only=false; break ;;
+            esac
+          done
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: []
+    concurrency:
+      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,17 +59,36 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-dev.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
       - name: Install backend dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt -c requirements-constraints.txt
+      - name: Backend surface (full tree)
+        run: python tools/agent_gates.py backend-surface --ci
+      - name: Validate E2E harness contract (Node)
+        run: cd frontend && node e2e/validate-e2e-harness.mjs
+      - name: Coordinator spawn fixtures
+        run: |
+          shopt -s nullglob
+          for f in tests/fixtures/coordinator-task/*.json; do
+            echo "validate $f"
+            python tools/validate_coordinator_task.py "$f"
+          done
       - name: Pytest (contract bundle)
         run: |
-          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py -q
+          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py -q
 
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    concurrency:
+      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -72,6 +125,11 @@ jobs:
   docker-alembic:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    concurrency:
+      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     services:
       postgres:
         image: postgres:16
@@ -114,6 +172,11 @@ jobs:
   backend-postgres:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    concurrency:
+      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     services:
       postgres:
         image: postgres:16
@@ -168,6 +231,11 @@ jobs:
   backend-slow:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    concurrency:
+      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -197,6 +265,11 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    concurrency:
+      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     defaults:
       run:
         working-directory: frontend
@@ -217,6 +290,11 @@ jobs:
   e2e-deps:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    needs: [changes]
+    if: needs.changes.outputs.docs_only != 'true'
+    concurrency:
+      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -254,9 +332,13 @@ jobs:
   # Visual must not block Critical; other suites still report independently.
   e2e:
     name: e2e (${{ matrix.label }})
-    needs: [contracts, frontend, e2e-deps]
+    needs: [changes, contracts, frontend, e2e-deps]
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    concurrency:
+      group: ci-e2e-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:

@@ -1,0 +1,93 @@
+"""Docs registry invariants — machine-checkable coherence (not prose review)."""
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+CI_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
+EXECUTION_SEQUENCE = REPO / "docs" / "EXECUTION_SEQUENCE.md"
+STATE = REPO / "docs" / "NIGHTLY_DEVELOPMENT_STATE.md"
+QUEUE_DOD = REPO / "docs" / "queue-dod-contracts.json"
+QUALITY_GATE_16 = REPO / "docs" / "quality-gate-16-spine.json"
+
+KEY_DOC_PATHS = (
+    "design/GDD.md",
+    "AGENTS.md",
+    "docs/NORTH_STAR.md",
+    "docs/EXECUTION_SEQUENCE.md",
+    "docs/NIGHTLY_DEVELOPMENT_STATE.md",
+    "docs/MERGED_WORK_QUEUE.md",
+    "docs/DOC_TRUTH_MAP.md",
+    "docs/agent-skills/post-action-verification.md",
+)
+
+MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
+
+
+def test_key_startup_docs_exist():
+    missing = [p for p in KEY_DOC_PATHS if not (REPO / p).is_file()]
+    assert not missing, f"Missing startup docs: {missing}"
+
+
+def test_doc_truth_map_internal_links_resolve():
+    doc_truth = REPO / "docs" / "DOC_TRUTH_MAP.md"
+    text = doc_truth.read_text(encoding="utf-8")
+    broken: list[str] = []
+    for match in MARKDOWN_LINK_RE.finditer(text):
+        target = match.group(1)
+        if target.startswith("http://") or target.startswith("https://") or target.startswith("#"):
+            continue
+        if target.startswith("../"):
+            resolved = (doc_truth.parent / target).resolve()
+        else:
+            resolved = (doc_truth.parent / target).resolve()
+        if not resolved.is_file():
+            broken.append(target)
+    assert not broken, f"DOC_TRUTH_MAP broken links: {broken[:12]}"
+
+
+def test_execution_sequence_head_matches_state_pointer():
+    seq = EXECUTION_SEQUENCE.read_text(encoding="utf-8")
+    state = STATE.read_text(encoding="utf-8")
+    head_match = re.search(
+        r"## 3\. Aktuální krok\s+###\s+(.+)",
+        seq,
+        re.MULTILINE,
+    )
+    assert head_match, "EXECUTION_SEQUENCE §3 must name current step"
+    head_title = head_match.group(1).strip()
+    assert "tranche" in head_title.lower() or "SRD" in head_title, head_title
+    assert "EXECUTION_SEQUENCE" in state
+    assert "Aktuální krok" in state or "tranche 4" in state.lower()
+
+
+def test_quality_gate_16_ci_labels_in_ci_yml():
+    payload = json.loads(QUALITY_GATE_16.read_text(encoding="utf-8"))
+    spine = payload["primary_spine"]
+    ci_src = CI_WORKFLOW.read_text(encoding="utf-8")
+    assert spine["ci_job_name"] in ci_src or spine["ci_matrix_label"] in ci_src
+
+
+def test_queue_dod_ci_gate_jobs_reference_ci_yml():
+    payload = json.loads(QUEUE_DOD.read_text(encoding="utf-8"))
+    ci_src = CI_WORKFLOW.read_text(encoding="utf-8").lower()
+    aliases = {
+        "backend + e2e (critical journeys)": ["backend", "critical"],
+        "backend + e2e (journey spine)": ["backend", "journey spine"],
+        "backend + e2e (journey cleric or wizard)": ["backend", "journey"],
+        "e2e (journey *)": ["e2e"],
+        "e2e (responsive layout) + frontend": ["responsive", "frontend"],
+        "frontend": ["frontend"],
+        "backend": ["backend:"],
+    }
+    for item_id, row in payload["items"].items():
+        job = (row.get("ci_gate") or {}).get("job", "n/a")
+        if job in ("n/a", "n/a (human)"):
+            continue
+        tokens = aliases.get(job, [t.strip().lower() for t in job.replace("+", " ").split() if t.strip()])
+        assert any(tok in ci_src for tok in tokens), (
+            f"queue-dod item {item_id} ci_gate.job {job!r} not reflected in ci.yml"
+        )

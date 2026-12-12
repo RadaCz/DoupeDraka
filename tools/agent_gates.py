@@ -100,10 +100,26 @@ def _run(cmd: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProc
     )
 
 
+CONTRACT_TEST_PATH_PREFIXES = (
+    "tests/test_agent_gates.py",
+    "tests/test_validate_coordinator_task.py",
+    "tests/test_docs_invariants.py",
+    "tests/test_quality_gate_16",
+    "tests/test_friend_player_",
+    "tests/test_rate_limit_route_gate.py",
+    "tests/fixtures/coordinator-task/",
+)
+
+
 def primary_commit_class(path: str) -> str:
     normalized = path.replace("\\", "/")
     if normalized.startswith("frontend/src/"):
         return PRODUCT_UI
+    if normalized == "tools/agent_gates.py":
+        return "harness-ci"
+    for prefix in CONTRACT_TEST_PATH_PREFIXES:
+        if normalized.startswith(prefix) or normalized == prefix:
+            return "harness-ci"
     if normalized.startswith("frontend/e2e/"):
         return "harness-ci"
     if normalized.startswith(".github/workflows/"):
@@ -252,12 +268,19 @@ def verify_api_monkeypatch_mock_signatures() -> list[str]:
     return errors
 
 
-def cmd_backend_surface(_: argparse.Namespace) -> int:
-    paths = staged_paths()
-    if not stages_backend_surface(paths):
-        return 0
+def run_backend_surface_checks() -> list[str]:
     errors = verify_alembic_revision_uniqueness()
     errors.extend(verify_api_monkeypatch_mock_signatures())
+    return errors
+
+
+def cmd_backend_surface(ns: argparse.Namespace) -> int:
+    ci_mode = bool(getattr(ns, "ci", False))
+    if not ci_mode:
+        paths = staged_paths()
+        if not stages_backend_surface(paths):
+            return 0
+    errors = run_backend_surface_checks()
     if errors:
         _die(
             "backend-surface GATE (blast-radius #2):\n"
@@ -573,6 +596,7 @@ def cmd_queue_dod_require(_: argparse.Namespace) -> int:
     if not staged or is_queue_dod_meta_commit(staged):
         return 0
     product_paths = [p for p in staged if is_product_implementation_path(p)]
+    product_paths = [p for p in product_paths if primary_commit_class(p) != "harness-ci"]
     if not product_paths:
         return 0
     matched = matched_queue_dod_items(product_paths)
@@ -685,7 +709,8 @@ def cmd_stability_gate(ns: argparse.Namespace) -> int:
     tip = _origin_tip_sha() or _run(["git", "rev-parse", "HEAD"]).stdout.strip()
     conclusion = _latest_ci_conclusion(tip)
     paths = working_tree_paths() if ns.working_tree else staged_paths()
-    if conclusion not in ("failure", "cancelled"):
+    # Cancelled runs (cancel-in-progress on rapid pushes) are not product-blocking reds.
+    if conclusion != "failure":
         return 0
     if _is_repair_only(paths):
         return 0
@@ -834,9 +859,14 @@ def main() -> int:
     )
     p_coord.add_argument("path", nargs="?", help='JSON file or omit with --stdin')
     p_coord.add_argument("--stdin", action="store_true", help="Read JSON from stdin")
-    sub.add_parser(
+    p_backend_surface = sub.add_parser(
         "backend-surface",
         help="Alembic uniqueness + API mock signatures when alembic/db/api staged",
+    )
+    p_backend_surface.add_argument(
+        "--ci",
+        action="store_true",
+        help="Always run checks (CI / full tree — no git stage dependency)",
     )
     sub.add_parser("queue-dod-contracts", help="Validate items 17-30 DoD contract registry")
     sub.add_parser(

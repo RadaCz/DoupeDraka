@@ -42,6 +42,19 @@ def test_verify_alembic_revision_uniqueness_passes_on_tip():
     assert g.verify_alembic_revision_uniqueness() == []
 
 
+def test_run_backend_surface_checks_passes_on_tip():
+    g = _load_gates()
+    assert g.run_backend_surface_checks() == []
+
+
+def test_backend_surface_ci_mode_runs_without_staged_paths(monkeypatch):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "staged_paths", lambda: [])
+    assert g.cmd_backend_surface(argparse.Namespace(ci=True)) == 0
+
+
 def test_queue_dod_contracts_cover_items_17_through_30():
     g = _load_gates()
     import argparse
