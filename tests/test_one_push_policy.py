@@ -96,14 +96,21 @@ def test_allows_single_commit_push():
 
 
 def test_recorded_srd_tranche7_two_commit_push_is_sanctioned():
-    """Reproduction of CI #48968618434 push range (8b9eecc + 8b1fb07)."""
+    """Reproduction of CI #48968618434 push range (8b9eecc + 8b1fb07); no git depth required."""
     p = _load_policy()
-    count = p.count_commits_in_push(_RECORDED_SRD7_BEFORE, _RECORDED_SRD7_AFTER)
-    assert count == 2
+    product = "8b9eecc0000000000000000000000000000000"
+    docs = _RECORDED_SRD7_AFTER
+    subjects = {
+        product: "SRD tranche 7: skill pin layer, Ch1 DC hooks, and srd_skill_facts loader.",
+        docs: "docs-rules: record 8b9eecc on SRD tranche 7 closure row.",
+    }
     err = p.check_one_push(
         ref="refs/heads/agent/nightly-development",
         before=_RECORDED_SRD7_BEFORE,
         after=_RECORDED_SRD7_AFTER,
+        rev_list_count=lambda _b, _a: 2,
+        rev_list=lambda _b, _a: [product, docs],
+        subject_for_sha=lambda sha: subjects[sha],
     )
     assert err is None
 
