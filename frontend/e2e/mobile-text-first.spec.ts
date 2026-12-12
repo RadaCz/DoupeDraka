@@ -116,13 +116,15 @@ test.describe('text-first mobile layout', () => {
         sceneDominant: document.querySelector('[data-play-composition="scene-dominant"]') != null,
         peekHeight,
         journalLog: !!document.querySelector('[role="log"][aria-label*="journal"], [role="log"][aria-label*="deník"]'),
+        hasSceneContext: !!document.querySelector('[data-testid="adventure-scene-context"]'),
       };
     });
     expect(layout).toBeTruthy();
     expect(layout!.sceneDominant).toBe(true);
     expect(layout!.peekHeight).toBeGreaterThan(0);
     expect(layout!.peekHeight).toBeLessThanOrEqual(120);
-    expect(layout!.journalLog).toBe(true);
+    // Empty first visit: situation card owns story; chronicle log appears after events.
+    expect(layout!.journalLog || layout!.hasSceneContext).toBe(true);
     expect(layout!.artHeight).toBeGreaterThanOrEqual(100);
     expect(layout!.worldShare).toBeGreaterThan(0.25);
     expect(layout!.worldHeight).toBeGreaterThan(180);

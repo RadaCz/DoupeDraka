@@ -104,6 +104,7 @@ export async function assertPlayStoryFillsMiddle(page: Page) {
     }
     if (!story) return false;
     const upper = scene || bar || document.querySelector('.play-adventure-top-bar');
+    if (!upper) return false;
     const upperBox = upper.getBoundingClientRect();
     const storyBox = story.getBoundingClientRect();
     const gapAbove = storyBox.top - upperBox.bottom;

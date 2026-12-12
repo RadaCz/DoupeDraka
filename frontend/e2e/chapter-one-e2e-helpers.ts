@@ -1146,7 +1146,7 @@ export function playLocationHeading(page: Page, name?: RegExp | string) {
 }
 
 /** Empty-DM first visit hides the journal; world stage + composer still mean Play is mounted. */
-async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
+export async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
   if (await page.getByTestId('combat-fantasy-screen').isVisible().catch(() => false)) return true;
   if (await page.getByTestId('play-world-stage').isVisible().catch(() => false)) return true;
   if (await page.getByTestId('play-story-peek').isVisible().catch(() => false)) return true;
@@ -1157,6 +1157,13 @@ async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
     if (await input.isEnabled().catch(() => false)) return true;
   }
   return false;
+}
+
+/** Scene-dominant first visit hides empty journal log; world stage + peek still mean Play resumed. */
+export async function expectAdventurePlaySurface(page: Page, timeout = 60_000) {
+  await expect
+    .poll(async () => adventurePlaySurfaceVisible(page), { timeout })
+    .toBe(true);
 }
 
 export async function ensureAdventureScreen(page: Page) {

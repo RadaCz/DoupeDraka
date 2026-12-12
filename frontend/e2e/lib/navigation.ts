@@ -3,9 +3,8 @@
  * Single implementation. chapter-one-complete-ui-helpers.ts re-exports the resume API.
  */
 import { expect, type Page } from '@playwright/test';
-import { openMap } from '../chapter-one-e2e-helpers.ts';
+import { expectAdventurePlaySurface, openMap } from '../chapter-one-e2e-helpers.ts';
 import {
-  ADVENTURE_JOURNAL,
   ADVENTURE_NAV,
   MAIN_NAV,
   MAP_HEADING,
@@ -49,9 +48,7 @@ export async function resumeAdventureAfterReload(page: Page) {
     const nav = page.getByRole('navigation', { name: MAIN_NAV });
     await nav.getByRole('button', { name: ADVENTURE_NAV }).click();
   }
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({
-    timeout: JOURNAL_AFTER_RESUME_MS,
-  });
+  await expectAdventurePlaySurface(page, JOURNAL_AFTER_RESUME_MS);
 }
 
 export async function openQuestsFromNav(page: Page) {
@@ -83,9 +80,7 @@ export async function assertContinueMapQuestsNav(page: Page) {
   await expect(page.getByTestId('map-fantasy-screen')).toHaveCount(0);
 
   await nav.getByRole('button', { name: ADVENTURE_NAV }).click();
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({
-    timeout: JOURNAL_AFTER_RESUME_MS,
-  });
+  await expectAdventurePlaySurface(page, JOURNAL_AFTER_RESUME_MS);
   await expect(page.getByRole('heading', { name: QUESTS_HEADING })).toHaveCount(0);
   await expect(page.getByTestId('play-world-location')).toBeVisible({ timeout: NAV_HEADING_MS });
 }
