@@ -108,3 +108,22 @@ def test_ci_yml_declares_one_commit_per_push_job():
     assert "one-push-ci" in text
     assert "github.event.before" in text
     assert "refs/heads/agent/nightly-development" in text
+
+
+# Recorded incident: SRD tranche 7 landed as product `8b9eecc` + docs `8b1fb07` in one push (CI #48968618434).
+_RECORDED_VIOLATION_BEFORE = "832c40d746de2f9b3cefdc48501dcf1235376a01"
+_RECORDED_VIOLATION_AFTER = "8b1fb07655e0b9dbf7923b77ee2e1d6ad5ece1fb"
+
+
+def test_recorded_srd_tranche7_two_commit_push_is_policy_violation():
+    """Fix-forward guard: never repeat multi-commit nightly pushes (re-run CI will not heal)."""
+    p = _load_policy()
+    count = p.count_commits_in_push(_RECORDED_VIOLATION_BEFORE, _RECORDED_VIOLATION_AFTER)
+    assert count == 2
+    err = p.check_one_push(
+        ref="refs/heads/agent/nightly-development",
+        before=_RECORDED_VIOLATION_BEFORE,
+        after=_RECORDED_VIOLATION_AFTER,
+    )
+    assert err is not None
+    assert "2 commit" in err
