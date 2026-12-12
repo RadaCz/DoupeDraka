@@ -474,9 +474,12 @@ export function PlayJournal({
   onResumePending,
   onCancelTurn,
   preferPersistentScene = false,
+  suppressNpcTopics = false,
 }: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
   /** When ScenePackage drives AdventureSceneContext, skip duplicate intro cards. */
   preferPersistentScene?: boolean;
+  /** Scene-dominant Play: NPC topic verbs live in composer chips only. */
+  suppressNpcTopics?: boolean;
 }) {
   const { t } = useI18n();
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
@@ -498,7 +501,9 @@ export function PlayJournal({
         preferPersistentScene ? null : (
           <div className="journal-scene journal-presentation-text-first journal-scene-first-visit" role="log" aria-label={t('Adventure journal')}>
             <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
-            {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
+            {onAction && !suppressNpcTopics ? (
+              <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />
+            ) : null}
             <div className="journal-first-visit-spacer" aria-hidden="true" />
           </div>
         )

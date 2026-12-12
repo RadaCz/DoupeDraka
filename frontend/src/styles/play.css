@@ -32,6 +32,8 @@
 }
 
 .app-shell.play-active .bottom-nav {
+  position: relative;
+  z-index: 5;
   min-height: calc(48px + var(--safe-bottom, 0px));
   border-top: 1px solid color-mix(in srgb, #000 55%, transparent);
   background: color-mix(in srgb, var(--fantasy-stone-0, #07090c) 92%, #000);
@@ -437,6 +439,9 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-left: auto;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
 
 .play-world-shortcut {
@@ -3459,17 +3464,49 @@
   margin-left: 2px;
 }
 
+/* Scene-first tap authority (all widths): composer chips own market/NPC/inline verbs. */
+.play-scene-dominant .play-market-card,
+.play-scene-dominant .play-npc-card.play-npc-compact {
+  display: none;
+}
+
+.play-scene-dominant .play-situation .adventure-scene-inline-action {
+  display: none;
+}
+
+.moral-choice-card {
+  margin: 0 0 8px;
+  border-color: var(--gold);
+}
+
+.moral-choice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.moral-choice-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 48%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.moral-choice-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (max-width: 430px) {
-  /* Scene-first: stall/NPC cards duplicate composer chips — avoid dashboard stack + wrong-target taps. */
-  .play-scene-dominant .play-market-card,
-  .play-scene-dominant .play-npc-card.play-npc-compact {
-    display: none;
-  }
-
-  .play-scene-dominant .play-situation .adventure-scene-inline-action {
-    display: none;
-  }
-
   .action-composer-immersive .suggested-actions-scroll {
     position: relative;
     z-index: 2;
