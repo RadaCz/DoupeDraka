@@ -7,9 +7,9 @@ Focused inventory — extension priorities for Chapter One. Not a rewrite plan. 
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip (docs) | sync with engine commit after tranche 5 classes |
-| Tip (engine) | (pending push) — SRD import tranche **classes** (`srd51_class_hooks.json`, `test_srd_class_layer.py`) |
-| Prior tranche | `61ce4fd` — monsters; `6d52158` — equipment; `e1b1bcf` — damage [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) |
+| Tip (docs) | sync with engine commit after tranche 6 races |
+| Tip (engine) | (pending push) — SRD import tranche **races** (`srd51_race_hooks.json`, `test_srd_race_layer.py`) |
+| Prior tranche | `8f4edcf` — classes; `61ce4fd` — monsters; `6d52158` — equipment; `e1b1bcf` — damage |
 | Last verified green (agent) | `e1b1bcf` — see STATE § Snapshot; tip CI not re-fetched (`gh` unauthenticated locally) |
 
 ## Three architectural tiers (not “SOT layer”)
@@ -41,7 +41,7 @@ Focused inventory — extension priorities for Chapter One. Not a rewrite plan. 
 | Module | Consumed by | Test kotva |
 |--------|-------------|------------|
 | `srd_class_facts.py` (+ `data/srd/srd51_class_hooks.json`) | **SRD import tranche — classes** (tranche 5); Ch1 MVP feature hook slots; `character_creation.py` save proficiencies | `test_srd_class_layer.py`, `test_srd_generic_resolvers.py` |
-| `srd_race_facts.py` | Race speed on create / travel hooks | same |
+| `srd_race_facts.py` (+ `data/srd/srd51_race_hooks.json`) | **SRD import tranche — races** (tranche 6); Ch1 MVP trait hook slots; race speed / pin coverage | `test_srd_race_layer.py`, `test_srd_generic_resolvers.py` |
 | `srd_condition_facts.py` | Pin ↔ `conditions.SRD_CONDITION_RULES` key gate | same + `test_srd_extract_gate.py` |
 | `srd_damage_facts.py` (+ `data/srd/srd51_damage_type_hooks.json`) | **SRD import tranche — damage** (tranche 2) + modeled spell damage hooks | `test_srd_damage_type_layer.py`, `test_srd_extract_gate.py` |
 | `srd_equipment_facts.py` (+ `data/srd/srd51_equipment_hooks.json`) | **SRD import tranche — equipment** (tranche 3); pin records + Ch1 hooks; `equipment.py` finesse + damage dice | `test_srd_equipment_layer.py`, `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` |
@@ -131,12 +131,14 @@ You should **not** need a second combat engine or a parallel rest system if you 
 
 **Mimo Ch1 (out of scope):** ~284 pin kouzel bez `MODELED_SPELL_EFFECTS`; ~317 pin monsterů bez `MONSTERS` šablony (vč. draci); **8** nepřítomných MVP tříd (`barbarian`, `bard`, … — pouze `reference.CLASS_SPECS`); `ogre` má šablonu, ale **není** v žádném Ch1 `encounter_pool`; ~362 magic items bez generického resolveru; Detect Magic / Sanctuary — GDD gap, ne Ch1 lead.
 
-**Priorita (extension map only — not MERGED P0–P4):** **P0** = spine-blocking row; **P1** = Ch1 depth; **P2** = pool-only / dedicated e2e. Bandit moral **#3** **DONE**; product execution head = [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — **SRD import tranche 5** Classes (tranche **4** Monsters **landed**); billing (**MERGED 6**) po tranches **5–10**.
+**Priorita (extension map only — not MERGED P0–P4):** **P0** = spine-blocking row; **P1** = Ch1 depth; **P2** = pool-only / dedicated e2e. Bandit moral **#3** **DONE**; product execution head = [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — **SRD import tranche 7** Skills (tranche **6** Races **landed**); billing (**MERGED 6**) po tranches **5–10**.
 
 | SRD import tranche (planned backlog) | Align s SEQUENCE | Vzor |
 |--------------------------------------|------------------|------|
 | **4** Monsters | **LANDED** (tranche slice) | `srd_monster_facts` + `srd51_monster_hooks.json`; traits pin map via facts |
-| **5–10** Classes → Spells | **PAK** | stejný data → parity → engine řetěz |
+| **5** Classes | **LANDED** (`8f4edcf`) | `srd_class_facts` + `srd51_class_hooks.json` |
+| **6** Races | **LANDED** (tranche slice) | `srd_race_facts` + `srd51_race_hooks.json`; mechanics in `race_features.py` |
+| **7–10** Skills → Spells | **PAK** | stejný data → parity → engine řetěz |
 | **MERGED 6** Billing | Po SRD bloku | Postgres 37.4 per push |
 
 | Kategorie | Entita (SRD id / engine key) | Priorita | Důvod | Autorita dnes (modul) | Test kotvy (pytest / e2e) |
