@@ -1,231 +1,266 @@
-# Merged work queue (owner + gap check)
+# Sloučená pracovní fronta (pro lidi i agenty)
 
-**Living queue** for `agent/nightly-development`. Canonical operational snapshot still [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md); this doc is the **ordered execution list** after the **2025-12-11 owner priority reorder** (CI green → server backbone → mobile layout 320–430px → Chapter One SRD scope → Assembly / journey E2E).
+**Co je tohle:** Jednoduchý **seznam kroků shora dolů** — co má tým na větvi `agent/nightly-development` dělat **v tomto pořadí**. Živý stav (poslední commit, CI) je v [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md); tento dokument říká **prioritu a závislosti**.
 
-**Worker halt:** No parallel CI-fix streams and no second agent on this branch ([`STATE` § Single-writer](NIGHTLY_DEVELOPMENT_STATE.md)). **P0** `ci-fix-only` / harness repair is **ACTIVE** until tip CI is green; do not start **P1** product splits, **P2** layout slices, or bulk SRD import while **P0** failure classes remain open.
+**Důležité pořadí (čtěte jako příběh):**
 
-**Architecture assessment:** SRD/module placement and spine gaps — [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md) (DM layers vs engine authority).
+1. Nejdřív musí být **zelené automatické testy na posledním commitu** — jinak se nepřidávají velké změny hry.
+2. Pak **rozdělit obří serverový soubor** (`service.py`), aby byl kód bezpečnější na údržbu (viz § **Rozdělení backbone — průběh**).
+3. Současně nebo hned potom **opravit rozbité rozložení na mobilu** (úzké displeje 320–430 px) v Kapitole 1.
+4. Pak **dodělat pravidla hry (SRD)** jen pro to, co hráč v Kapitole 1 skutečně potřebuje — ne celý obří katalog.
+5. Teprve potom **spustit dlouhé „celá cesta hráče“ testy** v prohlížeči (Assembly / friend journey).
+6. Nakonec fakturace, hlubší CPE položky **23–30**, lidská acceptance v **Telegram WebView**.
 
-### Worker auto-advance (owner standing)
+**Pro agenty:** Po dokončení úkolu hned vezmi **další řádek tabulky** bez čekání na schválení vlastníka. Na této větvi běží **jen jeden** aktivní zápis; dokud nejsou uzavřené chyby CI (položka **1**), nezačínej rozdělování serveru (položka **2**), mobilní layout (**3**) ani hromadný import SRD (**4**). Viz [`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc).
 
-After **any** task lands — commit pushed, **CI finished** (green or red on tip), or worker session ends — take the **next actionable row** in the dependency table below **without** an owner ping. Do not idle waiting for prior-sha CI success; stability gate and P0 local-full-timeout before harness **push** still apply ([`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc), [`autonomous-backlog.md`](agent-skills/autonomous-backlog.md)).
+**Mapa pojmů (slovníček)**
 
-## Dependency order (execute top → bottom)
+| Termín | Co to znamená jednou větou |
+|--------|----------------------------|
+| **CI** | Automatické kontroly na GitHubu po každém pushi — musí projít, než říkáme „je to v pořádku“. |
+| **CPE** | *Complete Player Experience* — cíl, aby kapitola byla hratelná od začátku do konce s důsledky ve světě. |
+| **Friend journey** | Referenční cesta přátelského hráče Kapitolou 1 (bez „podvádění“ stavu přes API). |
+| **Slice / řez** | Malý hotový kousek práce (jedna logická změna + test), ne obří přepis najednou. |
+| **Slice acceptance** | Hráčský pocit + mechanika + uložení stavu — ne jen zelené testy. |
+| **Playwright** | Robot v Chromu, který klikačí Mini App jako hráč; **není** to skutečný Telegram. |
+| **Telegram WebView** | Skutečná Mini App uvnitř Telegramu — finální lidská kontrola před release. |
+| **Assembly 1** | Balík dlouhých E2E testů celé kapitoly; část assertů už je hotová, běhy čekají na položky **1–4**. |
+| **SRD 5.1** | Oficiální pravidla D&D 5e — u nás jen to, co Kapitola 1 potřebuje. |
+| **Backbone / monolith** | Centrální serverový modul (~3500 řádků), který rozdělujeme na menší soubory bez změny chování hry. |
+| **Journal SSOT** | Deník událostí má jednu autoritu (server + uložená data), UI jen zobrazuje. |
 
-| Order | ID | Status | Blocks |
-|------:|-----|--------|--------|
-| — | **SRD-A** step-zero skeleton | **LANDED** `@ b464827` (`eede4db` lineage) | — |
-| — | **ARCH-1.1–1.3** journal SSOT | **LANDED** (`0495041`, `2258e84`, `46a477b`) | — |
-| — | **SRD-B** ENGINE_EXTENSION_MAP + STATE inventář | **LANDED** (doc-only) | — |
-| — | **Assembly 1 beat-rewrite batches** (A1 spine/API/combat journal asserts) | **LANDED** `@ eb8bcab` (`4cac1e7`…`eb8bcab` harness-ci batches 1–6) | — |
-| **1** | **P0 — In-flight CI fixes** | **ACTIVE** | P1, P2, P3, Assembly journey runs |
-| **2** | **P1 — Server backbone** | **QUEUED** (after P0 green) | P2 layout, P3 breadth, Assembly resume |
-| **3** | **P2 — Mobile layout (320–430px)** | **QUEUED** (after P0 green; **vrstveně** with P1 plan/slices) | P3 breadth; Assembly journey |
-| **4** | **P3 — SRD 5.1 Chapter One player-facing** | **QUEUED** (after P1 plan + first slice; after P2 layout slices) | full-catalog SRD; Assembly journey |
-| **5** | **P4 — Assembly 1 / journey E2E** | **BLOCKED** until **P0 green + P1 + P2 + P3** gates | release C, acceptance B |
-| 6 | **Billing #4** | QUEUED | release C |
-| 7 | **CPE 23–26** | QUEUED | release C |
-| 8 | **Release C 27–30** | QUEUED | acceptance B |
-| 9 | **Acceptance B** | QUEUED | human invite gate |
-| 10 | **Architecture phases 2–5** (umbrella) | QUEUED | see § Architecture phases |
-
-### Pivot notes (2025-12-11 owner reorder)
-
-- **Canonical sequence:** **(1) tip CI green** on in-flight defects → **(2) split ~3500-line server monolith** (`app/engine/service.py` and/or `app/api.py` — identify in split **plan** first; **Continue** / navigation stays under engine authority) → **(3) fix broken UI layout on 320–430px** (Chapter One shop/market, shrine, combat — not full redesign; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md)) → **(4) SRD 5.1 integration scoped to Chapter One player-facing classes and spells only** (full pin catalog deferred) → **(5) resume Assembly / full journey E2E** only after gates **1–4**.
-- **P0 failure classes (in flight, working tree):** fighter **Second Wind** journal assert (`fighter-dueling-finish.spec.ts`); wizard/cellar **`defeatBellWardenViaUiOnly`** combat loop / engage economy (`alpha-chapter-ui-stage-cellar`, helpers); narrator **billing-tier log dedupe** — `log_offline_builtin` **once per tier** (`app/ai/fallback_logging.py` + `tests/test_narration_fallback_logging.py`). **Cleric** `cleric-channel-finish` Bell Warden loop — harness landed (local dedicated spec exit 0); CI on tip pending.
-- **Assembly beat rewrites:** journal beat-first asserts on spine, vault/pit, API combat, market, aftermath specs — **DONE** on tip lineage through **`eb8bcab`**. **Journey runs / dedicated E2E resume** remain **BLOCKED** until P0 CI green + P1 backbone + P2 mobile layout + P3 Ch1 SRD scope — not because beat batches are missing, but because owner gates full Assembly behind backbone + layout + scoped SRD.
-- **P2 layout evidence:** alpha chapter + spine PR screenshot visual inspection on tip lineage **`7c47b66`** — composer/action deck vs narrative overlap, Scene cards, quest pills, horizontal action overflow; immersive + journal modes (320/375/430px captures under `docs/pr-screenshots/`).
-- **Rejected:** assert weakening; bulk SRD import before Ch1 scope; journey marathon while tip CI is red on P0 classes.
+**Architektura (technický odkaz):** [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md), [`AI_DUNGEON_MASTER_ARCHITECTURE_V1.md`](AI_DUNGEON_MASTER_ARCHITECTURE_V1.md).
 
 ---
 
-## P0 — In-flight CI fixes (**ACTIVE**)
+## ⚠️ Rozdělení backbone — průběh (`service.py`) — AKTIVNÍ
 
-**Goal:** CI green on `agent/nightly-development` tip (`eb8bcab` + P0 commits).
+**Co děláme:** Postupně přesouváme části logiky z `app/engine/service.py` do menších modulů `app/engine/service_*.py`. **Chování hry se nemění** — jen pořádek v kódu. Navigace Continue / Map / Quests zůstává pod autoritou enginu.
 
-**Process (owner standing — journey / harness CI):** Before **any** `harness-ci` or `ci-fix-only` **push** that touches journey specs (`chapter-one-complete-ui`, `cleric-channel-finish`, `wizard-cantrip-finish` / cellar stage, `fighter-dueling-finish`, critical-journey suite phases), run **every affected spec locally at full Playwright timeout** (no shortened agent wait) and record **command + exit 0 + duration**. Do not push partial or unverified harness work. `docs-rules` updates for this queue may land **after** local green **or** in a **separate commit** after the harness-ci commit (never docs-only claims of “fixed” before the green local run).
+| Řez | Stav | Commit / poznámka |
+|-----|------|-------------------|
+| **1** | **Na origin** | `13a3dc8` — turn resolution (`service_combat_turn` apod.) |
+| **2** | **Na origin** | `82fc2c6` — sdílené konstanty enginu |
+| **3** | **Lokálně, nepushed** | `9f2b06e` — enemy combat turn (`CombatEnemyTurn`) |
+| **4** | **Lokálně, nepushed** | `be12908` — spellcasting pipeline |
+| **5** | **Lokálně, nepushed** | `f055b3b` — inventory surface |
+| **6–8** | **Lokálně, nepushed** | `a140b63` — progression, exploration, roll_facts |
+| **9+** | **V pracovní kopii (necommit)** | `service_shop`, `service_combat_movement`, `service_action_router`, `service_checks`, `service_player_combat`, `service_player_text` — dokončit, pytest, pak push jako další backbone commity |
 
-| Theme | Typical paths | Notes |
-|-------|---------------|--------|
-| ~~Cleric channel Bell Warden UI loop~~ | `cleric-channel-finish.spec.ts`, `chapter-one-e2e-helpers.ts` | **LANDED** (harness-ci): `completeBellWardenBossViaUI` cleric deck — Bless / Sacred Flame / Inflict / heal slots; **not** Turn Undead on Warden; local `cleric-channel-finish` exit 0 |
-| Fighter complete-ui Bell Warden + hub rest | `chapter-one-complete-ui.spec.ts`, `chapter-one-complete-ui-helpers.ts`, `chapter-one-e2e-helpers.ts` | Fighter via `completeBellWardenBossViaUI` action-id deck (not pre-loop `resolveOpenCombatViaUi`); `recoverAtSafeHubViaUi` must not spin duplicate composer rests |
-| Fighter Second Wind journal | `fighter-dueling-finish.spec.ts`, journal helpers | Assert against authoritative beats / reload, not helper timing alone |
-| Wizard cellar Bell Warden UI loop | `alpha-chapter-ui-stage-cellar.spec.ts`, `chapter-one-complete-ui-helpers.ts` | `defeatBellWardenViaUiOnly` — engage economy / **End turn** before attack loop ([`SPRINT_P0_2_BELL_WARDEN_COMPLETE.md`](SPRINT_P0_2_BELL_WARDEN_COMPLETE.md)) |
-| Critical journey `chapter-one-complete-ui` | `chapter-one-complete-ui.spec.ts` | Primary fighter path post-`captive_free`: heal-at-hub + Warden defeat within journey budget |
-| Narrator billing-tier log dedupe | `app/ai/fallback_logging.py`, `tests/test_narration_fallback_logging.py` | `log_offline_builtin` once per tier |
+**Tip větve origin:** `82fc2c6` (řezy **1–2**). **Lokální HEAD:** `a140b63` + necommitnuté soubory výše. **Součást fronty:** položka **2** níže; plán splitu může být docs-rules commit před dalšími engine-backend řezy.
 
-**Commit class:** `ci-fix-only` / `harness-ci` vs `engine-backend` per clean-commits; max two fix-forward per failure class.
-
----
-
-## P1 — Server backbone (**QUEUED**)
-
-**Goal:** Reduce ~3500-line monolith risk; **plan first**, then vertical slices.
-
-1. **Identify** primary monolith file (`service.py` vs `api.py`) with line-count evidence and import graph.
-2. **Split plan** doc (module boundaries, no second action engine).
-3. **Continue / Map / Quests navigation** — engine authority only; UI consumes contract payloads.
-
-**Commit class:** `engine-backend` or `docs-rules` for plan; no mixed UI+harness in same commit as split.
+**Legacy štítky (starší docs):** Položka **1** = dříve **P0**; **2** = **P1**; **3** = **P2**; **4** = **P3**; **5** = **P4**.
 
 ---
 
-## P2 — Mobile layout 320–430px (**QUEUED**)
+## Pořadí exekuce (shora dolů — nic nepřeskakovat)
 
-**Title:** Fix broken UI layout on smaller displays (320–430px).
-
-**Evidence:** Alpha chapter + spine PR screenshots — visual inspection on lineage **`7c47b66`** — overlap **composer / action deck** vs narrative, **Scene** cards, **quest pills**, **horizontal action overflow**; **immersive** + **journal** modes. Reference screenshots: `docs/pr-screenshots/alpha-chapter-ui/`, `docs/pr-screenshots/chapter-one-spine/` at 320/375/430px where captured.
-
-**Source of truth:** [`frontend-layout-stacking.md`](frontend-layout-stacking.md) (z-index, stacking, hit-testing, **scroll ownership** for the middle layer, **fixed bottom action chrome**) — defects fixed at SOT in the same pass, not one-off E2E patches.
-
-### Ideal layout vision (owner target state)
-
-**Metaphor:** a **book with controls** at the edges — not a **dashboard** of competing panels. The scene is the page; chrome stays thin and predictable.
-
-| Layer | Target | Anti-pattern (current defects) |
-|-------|--------|--------------------------------|
-| **Scene shell** | Play surface fills **almost the entire** viewport (320–430px); minimal dead margin; one primary scroll owner for story content | Fat framed “card” that shrinks the scene; multiple nested scroll regions fighting for height |
-| **Hero stats** | **Thin strip** along the top (HP, key combat/exploration readouts) — readable, not interactive bulk | Fat hero **panel** that steals vertical space from illustration + text |
-| **Illustration + narrative** | **Side by side** on wider narrow widths (e.g. upper 375–430px band when art + copy both fit); **stack** (art then text, or text-first per SOT) when width demands — **illustration and body text both visible without hiding each other** in the same viewport beat | Illustration buried under stats; narrative pushed below fold; composer/action deck overlapping the plate |
-| **Middle layer** | Single **scrollable** story column (journal beats, scene copy, cards) between top strip and bottom actions; Scene cards / quest pills **inside** that flow without horizontal overflow | Quest pills / Scene cards breaking layout; horizontal action overflow eating narrative width |
-| **Actions** | **Small fixed row** at the **bottom** — primary choices, composer send, combat action deck entry — **fixed height budget**; never grows to consume middle scroll space | Expanding action area, composer deck, or pill rows that **eat** the middle layer or cover narrative |
-
-**Acceptance feel (per screen family):** at 320, 375, and 430px widths, player can read the current beat and see available actions **without** overlapping hit targets; reload does not change stacking order (SOT).
-
-**Scope (Chapter One, not full redesign):**
-
-| Screen family | Layout fix focus (vision → concrete) |
-|---------------|--------------------------------------|
-| Shop / market | Bottom **fixed** action/pill row; narrative + vendor plate in **middle scroll**; no dashboard-style stat blocks |
-| Shrine | Scene cards + choices in middle layer; top **strip** only for hero readouts; bottom row for commits |
-| Combat main | Thin top strip; log/resolution in scroll middle; **action deck** fixed bottom — deck/composer must not overlap narrative ([`frontend-layout-stacking.md`](frontend-layout-stacking.md)) |
-
-**Out of scope:** full fantasy P4 chrome rewrite, new locations, z-index hacks without SOT update, assert weakening to hide overlap.
-
-**Commit class:** `product-ui` per screen family; no mixed `frontend/e2e/**` harness repair in same commit; mobile widths validated in browser (Playwright ≠ WebView).
-
-**Gate:** After **P0** green; may **interleave** with **P1** plan/doc slices; complete P2 before declaring **P3** SRD closure or unblocking **P4** journey marathon.
+| # | Stav | Jednou větou — co to je | Blokuje |
+|---:|------|-------------------------|---------|
+| — | **HOTOVO** | **SRD-A** — základní kostra SRD v enginu (`b464827`, lineage `eede4db`) | — |
+| — | **HOTOVO** | **ARCH-1.1–1.3** — smlouva deníku, API parita, audit Play UI (`0495041`, `2258e84`, `46a477b`) | — |
+| — | **HOTOVO** | **SRD-B** — inventář v ENGINE_EXTENSION_MAP + STATE (jen dokumentace) | — |
+| — | **HOTOVO** | **Assembly beat-rewrite** — asserty deníku ve spine/API/combat/market (`4cac1e7`…`eb8bcab`) | — |
+| **1** | **HOTOVO** | **Opravit rozbité CI** na tipu větve (owner-green session 2025-12-12) | — |
+| **2** | **QUEUED** | **Rozdělit serverový monolith** — plán, pak řezy (viz § backbone výše; origin `65fced4+`) | SRD closure breadth |
+| **3** | **HOTOVO** | **Mobilní layout 320–430 px** — Ch1 scene-first (chips, market/shrine/combat overlap, composer tap authority) | — |
+| **4** | **ACTIVE** | **SRD jen pro Kapitolu 1** — čtyři třídy a kouzla, která scény potřebují | položka 5; celý pin katalog |
+| **5** | **BLOCKED** | **Assembly / friend journey E2E** — maraton testů až po **1–4** | release 27–30, acceptance B |
+| **6** | **QUEUED** | **Billing #4** — placená narrace beze změny smlouvy | release skupina C |
+| **7** | **QUEUED** | **CPE master 23–26** — hlubší mechaniky kampaně (viz tabulka níže) | release 27–30 |
+| **8** | **QUEUED** | **Release candidate 27–30** — strukturální quality gates | acceptance B |
+| **9** | **QUEUED** | **Acceptance vrstva B** — lidé hrají v Telegram WebView + Railway SHA | merge na `main` (owner) |
+| **10** | **QUEUED** | **Architektura fáze 2–5** — audit Open Intent, persistence, narrator, paměť kampaně | viz § Architektura |
 
 ---
 
-## P3 — SRD 5.1 Chapter One player-facing (**QUEUED**)
+### Poznámky k pivotu (2025-12-11, stále platí)
 
-**Scope:** Complete integration for **MVP Chapter One classes/spells** (Fighter, Rogue, Cleric, Wizard + modeled spells scenes need) — not full **319** spell / **334** monster catalog.
-
-- Builds on **SRD-A** landed skeleton (`b464827`, `eede4db`) and **SRD-B** inventář.
-- **SRD-C** vertical slices remain scene-driven; **P3** = closure of Ch1-facing gaps in [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) / § SRD v STATE.
-
-**Deferred:** bulk pin import, non–Chapter One classes, magic item catalog.
+- **Zamítnuto:** oslabovat asserty; importovat celý SRD dřív než Kapitola 1; pouštět journey maraton při červeném CI.
+- **Assembly:** asserty batche **hotové** (`eb8bcab`); **běhy** čekají na backbone + mobil + scoped SRD — ne na chybějící batche.
+- **P2 důkazy layoutu:** vizuální kontrola screenshotů lineage `7c47b66` (`docs/pr-screenshots/alpha-chapter-ui/`, `chapter-one-spine/`) — překrytí composer vs narativ, Scene karty, quest pills, vodorovný overflow.
 
 ---
 
-## SRD track (landed + P3)
+## Položka 1 — Opravy rozjetého CI (**ACTIVE**)
 
-### SRD-A — Step-zero skeleton (engine-backend)
+**Cíl:** Zelený CI na tipu `agent/nightly-development` (`eb8bcab` + commity položky 1).
 
-- **Status:** **LANDED** — tip `b464827` `engine-backend(srd): pin authority for class saves, race speed, monster mods, weapon dice` (builds on `eede4db` spell effects, monster traits/positioning, class hit die, equipment finesse).
-- **Scope landed:** monsters, class, equipment, **conditions**, **saves**, **race speed**, **weapon damage / finesse**, spells/combat SRD indexes (`app/engine/srd_*`, pinned `data/srd/srd51_*`, extract scripts, `tests/test_srd_*`).
-- **CI:** verify Actions on landed SHAs per [`STATE`](NIGHTLY_DEVELOPMENT_STATE.md) / ci-as-truth; this doc does not claim green without run # + SHA.
+**Pravidlo před pushem journey speců:** Každý dotčený Playwright spec lokálně na **plný timeout**; zapsat příkaz + exit **0** + délku. Neclaimovat „opraveno“ v docs dřív než lokální zelená.
 
-### SRD-B — ENGINE_EXTENSION_MAP + STATE inventář
+| Téma | Kde se to typicky řeší | Poznámka |
+|------|------------------------|----------|
+| ~~Cleric channel Bell Warden UI~~ | `cleric-channel-finish.spec.ts` | **HOTOVO** harness: správná cleric deck; lokálně exit 0 |
+| Fighter complete-ui + hub rest | `chapter-one-complete-ui.spec.ts`, helpers | Warden přes UI deck; hub rest bez duplicit |
+| Fighter Second Wind v deníku | `fighter-dueling-finish.spec.ts` | Assert na autoritativní beaty / reload |
+| Wizard sklep Bell Warden | `alpha-chapter-ui-stage-cellar.spec.ts` | `defeatBellWardenViaUiOnly` — engage / End turn ([`SPRINT_P0_2_BELL_WARDEN_COMPLETE.md`](SPRINT_P0_2_BELL_WARDEN_COMPLETE.md)) |
+| Critical journey fighter path | `chapter-one-complete-ui.spec.ts` | Po `captive_free`: heal + Warden v budgetu |
+| Narrator billing log | `fallback_logging.py`, pytest | `log_offline_builtin` **jednou** na tier |
 
-- **Status:** **LANDED** (doc-only; sync with `b464827` / `eede4db` `srd_*` modules).
-- **Scope:** Align [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) rows with landed `srd_*` modules; refresh STATE § SRD inventář counts; **no** hromadný spell/monster import.
-- **Commit class:** `docs-rules` only.
-
-### SRD-C — Vertical spell/monster slices (scene-driven)
-
-- **Status:** **Absorbed into P3** for Chapter One player-facing closure; additional scenes queue after P3 gate.
-- **Scope:** Add mechanics only when Chapter One journey needs them (GDD CONTRADICTIONS respected).
+**Typ commitu:** `ci-fix-only` / `harness-ci` vs `engine-backend` dle clean-commits; max **2** opravy na jednu třídu chyby.
 
 ---
 
-## Architecture — journal SSOT (phases 1.x)
+## Položka 2 — Serverový backbone (**QUEUED**)
 
-Backend **persisted journal rows** and **resolution_json** are authoritative; client merge/dedupe must not drop structured beats on SSE refresh.
+**Cíl:** Snížit riziko obřího souboru; nejdřív **plán**, pak **řezy**. Žádný druhý action engine.
 
-| Step | Title | Status | Deliverable |
-|------|--------|--------|-------------|
-| **1.1** | Journal authority contract | **LANDED** `0495041` | [`journal-authority-contract.md`](journal-authority-contract.md) + client `chronicle` / `journalFormat` merge rules + Vitest **10/10** |
-| **1.2** | Engine → API journal parity | **LANDED** `46a477b` | `events.resolution_json` + GET `/events` reload (`bell_warden_bell_chorus`); API skips re-finalize after `resolve_action`; idempotent finalize |
-| **1.3** | Play UI consumer audit | **LANDED** `2258e84` | `chronicle` story/mechanical helpers, `patchPendingJournalEvent`, combat moment authority; Vitest **29** journal suite |
+1. Potvrdit hlavní monolith (`service.py` vs `api.py`) — evidence řádků a importů.
+2. Dokument split plánu (hranice modulů).
+3. Continue / Map / Quests — jen engine; UI čte kontrakt z API.
 
-### Architecture phases 0–5 (umbrella backlog)
+**Aktuální práce:** viz § **Rozdělení backbone — průběh** výše.
 
-| Phase | Focus | Status |
-|-------|--------|--------|
-| 0 | Engine vs content separation (standing) | ONGOING |
-| 1 | Journal / event SSOT (1.1–1.3) | **LANDED** (`46a477b` closes 1.2) |
-| 2 | ScenePackage + Open Intent wiring audit | QUEUED (after P1 plan) |
-| 3 | Persistence reload contracts | QUEUED |
-| 4 | Narrator/billing boundaries | QUEUED (P0 touches log dedupe only) |
-| 5 | Campaign memory facts (no second store) | QUEUED |
+**Typ commitu:** `engine-backend` nebo `docs-rules` pro plán; nemíchat UI + harness ve stejném commitu jako split.
+
+**Gate:** Po zelené položce **1**; může se **vrstvit** s plánováním položky **3**, ale položka **3** musí být hotová před prohlášením SRD closure a před odblokováním položky **5**.
 
 ---
 
-## Assembly 1 — journey CI (harness-ci) **BLOCKED** (P4)
+## Položka 3 — Mobilní layout 320–430 px (**QUEUED**)
 
-**Prerequisites (owner gates):** **P0** tip CI green → **P1** backbone split underway → **P2** mobile layout (320–430px) on Ch1 shop/shrine/combat → **P3** Chapter One SRD player-facing scope met.
+**Jednou větou:** Na úzkém telefonu musí hráč číst scénu a mačkat akce bez překrývání.
 
-**Beat-rewrite batches:** **LANDED** on tip through **`eb8bcab`**:
+**Důkazy:** Alpha chapter + spine screenshoty na lineage **`7c47b66`** — composer/action deck vs narativ, Scene karty, quest pills, horizontální overflow; režimy immersive + journal (320/375/430 px v `docs/pr-screenshots/`).
 
-| Batch | SHA (lineage) | Theme |
-|-------|----------------|--------|
-| 1 | `4cac1e7` | spine and vault pit beat-first journal asserts |
-| 2–6 | `4b036b6`…`eb8bcab` | API combat, market, aftermath, Appendix B journal authority |
+**Zdroj pravdy:** [`frontend-layout-stacking.md`](frontend-layout-stacking.md) (vrstvení, z-index, scroll, spodní akční lišta) — opravy přímo v SOT, ne záplaty jen v E2E.
 
-**When unblocked:** run residual journey shards (Bell Chorus reload, cellar spine budget, `captive_free`) in order **A1.a → A1.b → A1.c** — fix **data path** first per [`journal-authority-contract.md`](journal-authority-contract.md); no assert weakening.
+### Cílová vize (metafora knihy)
 
-| Sub-step | Failure class | Typical paths | Notes |
-|----------|---------------|---------------|-------|
-| **A1.a** | Bell Chorus / hybrid Warden journal read | `chapter-one-complete-ui-helpers.ts`, journal assertions | Engine beats before helper tweaks |
-| **A1.b** | Stream refresh / pending journal merge | `chapter-one-e2e-helpers.ts`, harness timing | Pair with ARCH-1.2 |
-| **A1.c** | Residual dedicated shard / flex (`captive_free`, cellar spine) | `chapter-one-complete-ui.spec.ts`, `run-tests.mjs` | After A1.a–b |
+Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících panelů.
 
----
+| Vrstva | Cíl | Co nechceme |
+|--------|-----|-------------|
+| **Scéna** | Téměř celá výška viewportu; jeden hlavní scroll pro příběh | Více scrollů bojujících o výšku |
+| **Hero stats** | Tenký pruh nahoře (HP, klíčové readouty) | Tlustý panel krade místo ilustraci |
+| **Ilustrace + text** | Vedle sebe nebo pod sebou tak, aby byly obě vidět | Deck překrývá obrázek |
+| **Střed** | Journal, karty scény, quest pills ve flow bez horizontálního přetečení | Pills rozbíjejí šířku |
+| **Akce** | Malý **pevný** řádek dole — composer, bojová deck | Rostoucí akční zóna žere střed |
 
-## Billing #4
+**Rozsah (Kapitola 1, ne full redesign):**
 
-- **Status:** QUEUED (after P0–P3 gates for product focus; structural **12 PARTIAL** in STATE).
-- **Scope:** Normal narration billing contract intact; no GEN-1 settlement without owner approval.
+| Rodina obrazovek | Zaměření |
+|------------------|----------|
+| Shop / market | Pills dole; vendor + text ve scrollu středu |
+| Shrine | Karty a volby ve středu; tenký pruh nahoře |
+| Boj | Tenký pruh; log ve scrollu; deck pevně dole |
 
----
+**Mimo rozsah:** celý fantasy P4 redesign, nové lokace, z-index bez update SOT, oslabení assertů.
 
-## CPE master queue 23–26
-
-| Item | Theme | Status |
-|------|--------|--------|
-| 23 | Skill challenges / evidence persistence | per STATE master queue |
-| 24 | Background features | per STATE |
-| 25 | Action economy | per STATE |
-| 26 | Racial traits | per STATE |
-
-(Detail rows remain in STATE § **Master queue** / `queue-dod-contracts.json` — this doc fixes **order**, not duplicate DoD tables.)
+**Typ commitu:** `product-ui` po rodině obrazovek; Playwright ≠ WebView.
 
 ---
 
-## Release candidate C — items 27–30
+## Položka 4 — SRD 5.1 pro Kapitolu 1 (**QUEUED**)
 
-Structural / quality gates **27–30** per [`queue-dod-contracts.json`](queue-dod-contracts.json) and STATE § Definition of Done. **QUEUED** after Assembly 1 stabilizes tip CI.
+**Jednou větou:** Dokončit pravidla jen pro Fighter, Rogue, Cleric, Wizard a kouzla, která Kapitola 1 používá — ne 319 kouzel / 334 monster najednou.
+
+- Staví na **SRD-A** (`b464827`, `eede4db`) a **SRD-B** inventáři.
+- Vertikální **SRD-C** řezy jen když scéna potřebuje mechaniku (GDD CONTRADICTIONS respektovat).
+
+**Odloženo:** bulk pin import, třídy mimo Ch1, katalog magic items.
+
+### SRD stopa (landed + položka 4)
+
+| Krok | Stav | Co obsahuje |
+|------|------|-------------|
+| **SRD-A** | **LANDED** `b464827` | monstra, třídy, vybavení, conditions, saves, rasa, zbraně, indexy v `app/engine/srd_*`, `data/srd/srd51_*` |
+| **SRD-B** | **LANDED** docs | ENGINE_EXTENSION_MAP + STATE inventář — bez hromadného importu |
+| **SRD-C** | V položce **4** | scene-driven doplnění po gate P1/P3 |
 
 ---
 
-## Acceptance layer B
+## Architektura — deník (fáze 1.x, hotovo)
 
-Human WebView + Railway SHA invite gate; Playwright ≠ Telegram WebView. **QUEUED**; does not block **P0–P3** coding.
+Backendové řádky deníku a `resolution_json` jsou autorita; klient nesmí zahazovat beaty při SSE refreshi.
+
+| Krok | Název | Stav | Výstup |
+|------|-------|------|--------|
+| **1.1** | Smlouva autority deníku | **LANDED** `0495041` | [`journal-authority-contract.md`](journal-authority-contract.md) + Vitest 10/10 |
+| **1.2** | Engine → API parita | **LANDED** `46a477b` | `events.resolution_json`, GET `/events`, idempotentní finalize |
+| **1.3** | Audit Play UI | **LANDED** `2258e84` | chronicle helpers, Vitest journal 29 |
+
+### Položka 10 — Architektura fáze 0–5 (deštník)
+
+| Fáze | Zaměření | Stav |
+|------|----------|------|
+| 0 | Oddělení engine vs obsah (standing) | ONGOING |
+| 1 | Journal / event SSOT (1.1–1.3) | **LANDED** |
+| 2 | ScenePackage + Open Intent audit | QUEUED (po plánu položky **2**) |
+| 3 | Persistence reload smlouvy | QUEUED |
+| 4 | Narrator / billing hranice | QUEUED (položka **1** jen log dedupe) |
+| 5 | Campaign memory fakta (bez druhého store) | QUEUED |
+
+---
+
+## Položka 5 — Assembly 1 / friend journey E2E (**BLOCKED**)
+
+**Předpoklady:** položky **1–4** splněny (CI zelené, backbone rozjetý, mobil layout Ch1, scoped SRD).
+
+**Beat-rewrite batche — LANDED** do `eb8bcab`:
+
+| Batch | SHA | Téma |
+|-------|-----|------|
+| 1 | `4cac1e7` | spine + vault pit beat-first asserty |
+| 2–6 | `4b036b6`…`eb8bcab` | API combat, market, aftermath, Appendix B |
+
+**Až odblokováno:** zbylé journey shardy **A1.a → A1.b → A1.c** — nejdřív data path ([`journal-authority-contract.md`](journal-authority-contract.md)); žádné oslabení assertů.
+
+| Podkrok | Třída chyby | Typické soubory |
+|---------|-------------|-----------------|
+| **A1.a** | Bell Chorus / hybrid Warden journal | `chapter-one-complete-ui-helpers.ts` |
+| **A1.b** | Stream refresh / pending merge | `chapter-one-e2e-helpers.ts` |
+| **A1.c** | Residual shard (`captive_free`, cellar spine) | `chapter-one-complete-ui.spec.ts`, `run-tests.mjs` |
+
+---
+
+## Položka 6 — Billing #4
+
+**QUEUED** (produktové zaměření po gate **1–4**; ve STATE strukturální **12 PARTIAL**).
+
+**Rozsah:** Normal narration billing beze změny smlouvy; žádné GEN-1 settlement bez schválení vlastníka.
+
+---
+
+## Položka 7 — CPE master fronta 23–26
+
+Detailní Definition of Done zůstává v STATE § Master queue a [`queue-dod-contracts.json`](queue-dod-contracts.json). Zde jen **pořadí v rámci položky 7**:
+
+| Master # | Téma | Stav |
+|----------|------|------|
+| **23** | Skill challenges / persistence důkazů | dle STATE |
+| **24** | Background features | dle STATE |
+| **25** | Action economy | dle STATE |
+| **26** | Racial traits (+ v STATE také dokončení rozdělení `service.py` v owner scope) | dle STATE |
+
+*(Položka **26** se technicky překrývá s backbone položkou **2** — obojí musí splnit DoD bez druhého enginu.)*
+
+---
+
+## Položka 8 — Release candidate C (master 27–30)
+
+Strukturální / quality gates **27–30** per `queue-dod-contracts.json` a STATE § Definition of Done. **QUEUED** po stabilizaci Assembly na tipu.
+
+---
+
+## Položka 9 — Acceptance vrstva B
+
+**Jednou větou:** Lidé hrají na produkčním Railway buildu v **Telegram WebView**; Playwright tuto vrstvu nenahrazuje.
+
+**QUEUED** — neblokuje kódování položek **1–4**.
 
 ---
 
 ## Changelog
 
-| Date | Change |
-|------|--------|
-| 2025-12-11 | Created merged queue; SRD-A **LANDED** `eede4db`; ARCH-1.1 **LANDED** `0495041`; Assembly 1 re-queued next. |
-| 2025-12-11 | ARCH-1.3 **LANDED** `2258e84`; Assembly blocked on **ARCH-1.2**. |
-| 2025-12-11 | **Call pivot:** SRD-A `b464827`; ARCH-1.2; Assembly **LAST** until journal + SRD skeleton. |
-| 2025-12-11 | **ARCH-1.2 LANDED** `46a477b`; Assembly harness-ci unblocked for beat batches. |
-| 2025-12-11 | Owner halt (superseded): Playwright stopped pending push batch. |
-| 2025-12-11 | **Owner priority reorder:** **P0** CI fixes **ACTIVE**; **P1** backbone; **P2** Ch1 SRD; **P4** Assembly/journey **BLOCKED** until 1–3; beat batches **LANDED** `eb8bcab`. |
-| 2025-12-11 | **P2 mobile layout** inserted (320–430px, evidence `7c47b66`, `frontend-layout-stacking.md` SOT); former **P2** SRD → **P3**; **P4** blocked until P0–P3. |
-| 2025-12-11 | **P2 ideal layout vision** — book-with-controls target (thin top strip, scroll middle, fixed bottom actions; Ch1 market/shrine/combat) — expanded in § P2 (`ea6eb95` lineage). |
-| 2025-12-11 | **Worker auto-advance** — persistent MERGED_WORK_QUEUE progression without owner ping; `queue-auto-advance.mdc` + skill mirror. |
+| Datum | Změna |
+|-------|--------|
+| 2025-12-11 | Vytvoření merged queue; SRD-A **LANDED** `eede4db`; ARCH-1.1 **LANDED** `0495041`; Assembly re-queued. |
+| 2025-12-11 | ARCH-1.3 **LANDED** `2258e84`; Assembly blocked na **ARCH-1.2**. |
+| 2025-12-11 | Pivot: SRD-A `b464827`; ARCH-1.2; Assembly **LAST** do journal + SRD skeleton. |
+| 2025-12-11 | **ARCH-1.2 LANDED** `46a477b`; beat batches odblokovány. |
+| 2025-12-11 | Owner priority reorder: CI fixes ACTIVE; backbone; layout; SRD; Assembly BLOCKED do 1–4. |
+| 2025-12-11 | Mobilní layout vložen (320–430px); SRD → položka 4; Assembly → položka 5. |
+| 2025-12-11 | Ideal layout vision v položce 3 (`ea6eb95` lineage). |
+| 2025-12-11 | Worker auto-advance bez owner ping; `queue-auto-advance.mdc`. |
+| 2025-12-12 | Přepsáno pro netechnické čtení; jednotné číslování **1–10** + legacy P0–P4 alias; § backbone slices 1–2 origin, 3–8+ lokální. |

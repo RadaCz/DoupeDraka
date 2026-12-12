@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `24d2886` (docs); harness **LANDED** `23429c1` — **P0** fighter Bell Warden: `completeBellWardenBossViaUI` spends **Second Wind** before potions (`fighter-dueling-finish` local dedicated exit **0**, ~59.5s). Prior: cleric `cleric-channel-finish` `bfb89de`. Remaining P0: wizard/cellar Warden loop, narrator tier log dedupe. **CI:** **#839** **in_progress** on tip ([48884685228](https://github.com/RadaCz/DoupeDraka/actions/runs/48884685228)); **#838** **cancelled** on `23429c1` ([48884510444](https://github.com/RadaCz/DoupeDraka/actions/runs/48884510444)) — superseded by docs push; e2e journey fighter shard **not completed** on #838. **Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). **Last verified green:** `aad4ce9` / **#796** (stale). |
+| **Branch tip** | `700556a` (pending push) — **P2 item 3 DONE:** scene-first mobile 320–430 Ch1 (composer chip authority, combat story/deck stack, market trade chips). Prior layout commits `2bd14cd`…`a514d62`. **CI:** owner-green session 2025-12-12 (not re-fetched). **Queue:** item **4** SRD Ch1 **ACTIVE** per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **P0:** close in-flight CI failure classes → tip green. **P1:** server monolith split plan (`service.py` / `api.py`). **P2:** fix broken UI layout 320–430px (Ch1 shop/shrine/combat; SOT `frontend-layout-stacking.md`; evidence `7c47b66`). **P3:** SRD 5.1 Chapter One player-facing classes/spells. **P4:** Assembly/journey E2E after gates 1–4 ([`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md)). **#4** billing **QUEUED**. |
+| **Next product work** | **Item 4:** SRD 5.1 Chapter One player-facing classes/spells. **Item 2:** backbone slices (origin `65fced4+`). **Item 5:** Assembly/journey E2E **BLOCKED** until **4** closure. **Billing #6** **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,14 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — P2 mobile layout item 3 DONE (`700556a` lineage)
+
+**Shipped:** Scene-first 320–430 Ch1 — hide duplicate market/NPC panels + situation inline actions at ≤430px; combat chronicle above sticky deck; Goblin Market buy/sell chips exempt from composer cap; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md).
+
+**Verify (local exit 0):** `play-layout.spec.ts` **7/7** (~52s); `market-sell-ui.spec.ts` **1/1** (~17s); `gameActions.marketShop.test.ts` **7/7**; `sharedPlayUI.composer.test.tsx` **3/3**.
+
+**Next:** MERGED item **4** — SRD Ch1 player-facing scope.
 
 ### 2025-12-11 — Owner priority reorder (queue docs)
 
