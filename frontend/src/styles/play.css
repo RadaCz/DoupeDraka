@@ -1686,6 +1686,11 @@
   min-height: 2.5rem;
 }
 
+/* Pending recovery: peek placeholder must not steal taps from .pending-turn-recovery */
+.play-scene-dominant .game-play-story-peek:has(.pending-turn-recovery) > .journal-scene[role='log'] {
+  pointer-events: none;
+}
+
 .play-scene-dominant .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
   display: none;
 }

@@ -491,7 +491,11 @@ export function PlayJournal({
     return () => window.clearInterval(timer);
   }, [busy]);
   return (
-    <div className="game-play-journal">
+    <div
+      className="game-play-journal"
+      role={turnPhase === 'recovering' && events.length === 0 ? 'log' : undefined}
+      aria-label={turnPhase === 'recovering' && events.length === 0 ? t('Adventure journal') : undefined}
+    >
       {narrationStatus === 'fallback' && economy?.tier !== 'lite' && (
         <p className="storyteller-status storyteller-status-fallback" role="status">
           {t('This turn used the backup storyteller. No credits were charged.')}

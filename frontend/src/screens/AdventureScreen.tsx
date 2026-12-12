@@ -268,7 +268,7 @@ export function AdventureScreen(props: PlayScreenProps) {
       {showDmPeek ? (
         <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
           <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
-          {hasPersistentScene && events.length === 0 ? (
+          {hasPersistentScene && events.length === 0 && props.turnPhase !== 'recovering' ? (
             <div
               className="journal-scene journal-presentation-text-first"
               role="log"
