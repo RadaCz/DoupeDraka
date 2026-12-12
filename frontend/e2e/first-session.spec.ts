@@ -10,6 +10,7 @@ import {
   waitForAdventureComposerReady,
   waitForAdventureComposerIdle,
 } from './telegram.ts';
+import { expectPlayCurrentObjectiveVisible } from './mobile-helpers.ts';
 
 /**
  * Sprint 38 — real first-session UI path for a new player.
@@ -39,7 +40,7 @@ test('first session: create → overview → travel chip → Caldus → explore'
   const scene = page.getByTestId('adventure-scene-context');
   await expect(scene).toBeVisible();
   await expect(scene).toHaveClass(/play-situation/);
-  await expect(scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
+  await expectPlayCurrentObjectiveVisible(page);
   await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
   await waitForAdventureComposerReady(page);
 

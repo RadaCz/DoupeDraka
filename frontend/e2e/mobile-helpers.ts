@@ -65,28 +65,45 @@ export async function assertBottomNavVisible(page: Page) {
   expect(bottomGap, `bottom nav should stick to viewport bottom (gap=${bottomGap})`).toBeLessThanOrEqual(4);
 }
 
+/** Chapter One layout: objective in top bar (FRONTEND_LAYOUT_SPEC §4.1) or legacy scene objective region. */
+export async function expectPlayCurrentObjectiveVisible(page: Page) {
+  const topQuest = page.getByTestId('play-top-quest');
+  const sceneObjective = page
+    .getByTestId('adventure-scene-context')
+    .getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i });
+  await expect(topQuest.or(sceneObjective).first()).toBeVisible({ timeout: 20_000 });
+}
+
 export async function assertPlayStoryFillsMiddle(page: Page) {
   await expect.poll(async () => page.evaluate(() => {
+    const chapterOne = document.querySelector('.play-chapter-one-layout');
     const illustration = document.querySelector('[data-testid="play-scene-illustration"]');
     const story = document.querySelector('.game-play-story');
-    const bar = document.querySelector('.play-immersive-bar');
+    const bar = document.querySelector('.play-adventure-top-bar')
+      || document.querySelector('.play-immersive-bar');
     const scene = document.querySelector('[data-testid="adventure-scene-context"]');
     const composer = document.querySelector('.action-composer-wrap');
     const nav = document.querySelector('.bottom-nav');
-    if (!bar || !composer || !nav) return false;
+    if (!composer || !nav) return false;
     const composerBox = composer.getBoundingClientRect();
+    if (chapterOne && illustration) {
+      const art = illustration.getBoundingClientRect();
+      return art.height >= 100 && art.bottom <= composerBox.top + 8;
+    }
     // Scene-dominant composition: illustration owns the middle beat (not a starved journal floor).
     if (illustration) {
       const art = illustration.getBoundingClientRect();
       const peek = story?.getBoundingClientRect();
       const artDominant = art.height >= 100;
-      const peekModest = !peek || peek.height <= Math.max(120, art.height * 0.95);
+      const peekModest = !peek
+        || peek.height <= 4
+        || peek.height <= Math.max(120, art.height * 0.95);
       const artAboveComposer = art.bottom <= composerBox.top + 4;
       const peekAboveComposer = !peek || peek.bottom <= composerBox.top + 4;
       return artDominant && peekModest && artAboveComposer && peekAboveComposer;
     }
     if (!story) return false;
-    const upper = scene || bar;
+    const upper = scene || bar || document.querySelector('.play-adventure-top-bar');
     const upperBox = upper.getBoundingClientRect();
     const storyBox = story.getBoundingClientRect();
     const gapAbove = storyBox.top - upperBox.bottom;

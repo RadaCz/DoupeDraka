@@ -76,7 +76,9 @@ for (const width of WIDTHS) {
     await expect(
       scene.getByText(/Studený|cold draft|schody|stairs|zvon|bell|Zjisti|Find out/i).first(),
     ).toBeVisible();
-    await expect(scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
+    await expect(page.getByTestId('play-top-quest').or(
+      scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i }),
+    ).first()).toBeVisible();
     const details = scene.getByRole('button', { name: /Details|Podrobnosti|Hide details|Skrýt/i });
     if (await details.isVisible().catch(() => false)) {
       const alreadyOpen = (await details.getAttribute('aria-expanded')) === 'true';
