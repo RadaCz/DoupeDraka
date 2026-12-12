@@ -84,19 +84,49 @@ Other SRD classes exist in reference data but are out of Chapter One MVP player 
 
 ## Modeled spells (engine)
 
+**Count:** `len(MODELED_SPELL_EFFECTS) == 35` in `app/engine/srd_spell_effects.py` (verify: `PYTHONPATH=. python -c "from app.engine.srd_spell_effects import MODELED_SPELL_EFFECTS; print(len(MODELED_SPELL_EFFECTS))"`).
+
 | Spell | Lvl | Kind | Save / attack | Slot | Concentration (SRD) |
 |-------|-----|------|---------------|------|---------------------|
-| Burning Hands | 1 | save damage DEX half | yes | yes | no (SRD: no) |
+| Acid Splash | 0 | save damage | yes | no | no |
+| Burning Hands | 1 | save damage DEX half | yes | yes | no |
+| Chill Touch | 0 | spell attack / rider | attack | no | no |
 | Cure Wounds | 1 | heal | — | yes | no |
 | Eldritch Blast | 0 | spell attack | attack | no | no |
 | Fire Bolt | 0 | spell attack | attack | no | no |
+| Guidance | 0 | buff rider | — | no | no |
+| Guiding Bolt | 1 | spell attack | attack | yes | no |
 | Healing Word | 1 | heal (bonus in combat) | — | yes | no |
+| Inflict Wounds | 1 | spell attack | attack | yes | no |
+| Light | 0 | utility flag | — | no | no |
+| Mage Armor | 1 | AC buff | — | yes | no |
+| Mage Hand | 0 | utility | — | no | no |
 | Magic Missile | 1 | auto damage | — | yes | no |
-| Misty Step | 2 | teleport 30 ft (bonus; does not end combat) | — | yes | no |
-| Invisibility | 2 | self invisible flag | — | yes | yes (MVP: flag only) |
-| Scorching Ray | 2 | multi spell attack | attack | yes | no |
+| Poison Spray | 0 | save damage | yes | no | no |
+| Ray of Frost | 0 | spell attack | attack | no | no |
 | Sacred Flame | 0 | save damage DEX none | yes | no | no |
+| Shield | 1 | reaction +5 AC | — | yes | no |
+| Shield of Faith | 1 | bonus AC buff | — | yes | yes |
+| Shocking Grasp | 0 | spell attack | attack | no | no |
+| Sleep | 1 | condition rider | — | yes | no |
+| Spare the Dying | 0 | stabilize rider | — | no | no |
+| Thunderwave | 1 | save damage / push | yes | yes | no |
 | Vicious Mockery | 0 | save damage WIS none | yes | no | no |
+| Aid | 2 | temp HP party | — | yes | no |
+| Bless | 1 | concentration buff | — | yes | yes |
+| Call Lightning | 3 | save damage | yes | yes | yes |
+| Fireball | 3 | save damage | yes | yes | no |
+| Hunger of Hadar | 2* | area rider | yes | yes | yes |
+| Invisibility | 2 | self invisible flag | — | yes | yes (MVP: flag only) |
+| Lightning Bolt | 3 | line save | yes | yes | no |
+| Mass Healing Word | 3 | heal | — | yes | no |
+| Misty Step | 2 | teleport 30 ft (bonus; does not end combat) | — | yes | no |
+| Prayer of Healing | 2 | heal (out of combat bias) | — | yes | no |
+| Scorching Ray | 2 | multi spell attack | attack | yes | no |
+
+\* `spell_level("Hunger of Hadar")` may be unset in thin catalog — resolver uses pin metadata; treat as leveled slot spell in combat paths.
+
+Sprint 31 originally tracked **11** core combat spells; the registry grew with Chapter One / SRD slice work — this table is the contract set for regressions.
 
 All other names on class lists are **catalog / sheet** unless added to `MODELED_SPELL_EFFECTS`.
 

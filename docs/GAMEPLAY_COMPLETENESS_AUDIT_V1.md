@@ -22,7 +22,7 @@ See [`SPRINT_37_CLOSED_BETA_READINESS.md`](SPRINT_37_CLOSED_BETA_READINESS.md) a
 
 ### Sprint 31 — Spellcasting integrity (2026-11-12, local)
 
-11 modeled spells; contract doc; Fighter/Rogue cast blocked. Concentration and most class-list spells remain catalog-only. See [`SPRINT_31_SPELLCASTING_RULES_INTEGRITY_ACCEPTANCE.md`](SPRINT_31_SPELLCASTING_RULES_INTEGRITY_ACCEPTANCE.md).
+**35** modeled spells in `MODELED_SPELL_EFFECTS` (`srd_spell_effects.py`); contract doc; Fighter/Rogue cast blocked. Concentration and most class-list spells remain catalog-only. See [`SPRINT_31_SPELLCASTING_RULES_INTEGRITY_ACCEPTANCE.md`](SPRINT_31_SPELLCASTING_RULES_INTEGRITY_ACCEPTANCE.md).
 
 ### Sprint 30 — Combat reactions hardening (2026-11-12, committed `b124063`)
 
@@ -235,7 +235,7 @@ It is **not yet proven as an enjoyable tabletop-like experience**. Gameplay is *
 | Shop (2 items, gold spend) | IMPLEMENTED_AND_TESTED | `shop.py`, `_resolve_shop` | shop tests |
 | Equip / potion use | IMPLEMENTED_AND_TESTED | `equipment.py` | `test_chapter_one_journey` |
 | Spell lists (SRD-wide catalog) | UI_ONLY_OR_CATALOG_ONLY | `spells.py` CLASS_SPELL_LISTS for 8 classes | — |
-| Spell **effects** in combat | PARTIALLY_IMPLEMENTED | `MODELED_SPELL_EFFECTS` (~11 spells) | spell tests for modeled set |
+| Spell **effects** in combat | PARTIALLY_IMPLEMENTED | `MODELED_SPELL_EFFECTS` (**35** spells; ~284 pin names catalog-only) | spell tests for modeled set |
 | MVP classes only at create | IMPLEMENTED_AND_TESTED | `validate_mvp_creation` | ruleset tests |
 | Generic NPC talk | IMPLEMENTED_BUT_WEAK | `npc_interactions.py` static lines | no E2E dialogue trees |
 | Quest via natural language | PARTIALLY_IMPLEMENTED | Must match `intent` quest patterns | failure = hint only |

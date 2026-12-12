@@ -28,7 +28,7 @@
 | 10 | Inventář a vybavení | **PARTIAL** | Postava ukáže zbraň/zbroj/štít (`05-character.png`); mix EN/CS; `item_instances.equipped` nesedí vždy s UI/AC |
 | 11 | Kouzla a třídní schopnosti | **PARTIAL** | Fighter: Druhý dech v decku. Kouzla greyed (správně). Rogue/Cleric/Wizard identity v enginu/E2E, ne v této live session |
 | 12 | Odpočinek a léčení | **IMPLEMENTED** | Engine rest/potion; v této session neprocházeno end-to-end UI |
-| 13 | Level-up | **IMPLEMENTED** | XP → L2/L3, `MAX_MVP_LEVEL=3`; první session typicky L1 |
+| 13 | Level-up | **IMPLEMENTED** | XP → L2–L5, `MAX_MVP_LEVEL=5`; Bell Warden access min L3 (separate gate); první session typicky L1 |
 | 14 | Vault | **IMPLEMENTED** | Gate `vault_unlocked`; mimo první přirozenou session |
 | 15 | Bell Warden | **PARTIAL** | Engine + UI cesta existuje; plný UI E2E **OPEN** (timeout combat-loop) |
 | 16 | Porážka / pokračování | **VERIFIED** | `10-defeat-modal.png` — „Padl jsi“ + Obnovit; na Přehledu lze vidět 0 HP + stále „Pokračovat“ |
