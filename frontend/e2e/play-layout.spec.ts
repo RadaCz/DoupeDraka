@@ -21,6 +21,10 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
+import {
+  assertComposerGroundTruth,
+  collectComposerGroundTruthSource,
+} from './play-layout-composer-truth.ts';
 
 const VIEWPORTS = [
   { width: 320, height: 568 },
@@ -121,28 +125,24 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await assertBottomNavVisible(page);
     await assertNoHorizontalOverflow(page);
 
+    const composerTruth = await page.evaluate(collectComposerGroundTruthSource);
     const chipMetrics = await page.evaluate(() => {
       const scroller = document.querySelector('.suggested-actions-scroll') as HTMLElement | null;
-      const row = document.querySelector('.suggested-actions-row') as HTMLElement | null;
-      const buttons = Array.from(document.querySelectorAll('.suggested-actions-row button')) as HTMLButtonElement[];
-      const fadeMask = scroller ? getComputedStyle(scroller).webkitMaskImage || getComputedStyle(scroller).maskImage : '';
-      const wrap = row ? getComputedStyle(row).flexWrap : '';
+      const fadeMask = scroller
+        ? getComputedStyle(scroller).webkitMaskImage || getComputedStyle(scroller).maskImage
+        : '';
       return {
         pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 2,
         scrollerOverflowsPage: scroller
           ? scroller.getBoundingClientRect().right > window.innerWidth + 2
           : false,
         hasFadeMask: Boolean(fadeMask && fadeMask !== 'none'),
-        chipCount: buttons.length,
-        chipsWrap: wrap === 'wrap' || wrap === 'wrap-reverse',
       };
     });
     expect(chipMetrics.pageOverflow).toBe(false);
     expect(chipMetrics.scrollerOverflowsPage).toBe(false);
     expect(chipMetrics.hasFadeMask).toBe(false);
-    if (chipMetrics.chipCount > 1 && viewport.height > 640) {
-      expect(chipMetrics.chipsWrap).toBe(true);
-    }
+    assertComposerGroundTruth(composerTruth, viewport.width);
 
     await expect(page.locator('#adventure-action-input')).toBeEnabled();
     await expect(page.locator('#adventure-action-input')).toHaveAttribute(
