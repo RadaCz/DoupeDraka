@@ -25,6 +25,16 @@ Applies to **parent coordinator** agents (chat root) that may delegate via **`Ca
 | **`bugbot`**, **`security-review`**, **`ci-investigator`** | Spawn those types per owner request — not `nightly-game-dev`. |
 | Another agent run is **in progress** on the same branch (STATE single-writer) | **Do not spawn**; report and halt. |
 
+## Mandatory pre-check (before spawn)
+
+Real delegation is **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**. The repo does not wrap that call; run the mechanical guard on the same JSON first:
+
+```text
+python tools/validate_coordinator_task.py coordinator-task-payload.json
+```
+
+Only invoke Task when the validator exits **0**. This prevents **`prompt undefined`** and empty `{}` arguments from reaching the platform.
+
 ## Mandatory spawn shape
 
 Every **`Task`** call: non-empty `prompt`, `description`, `subagent_type`, explicit **`model`** — see [`.cursor/rules/task-spawn-require-prompt.mdc`](task-spawn-require-prompt.mdc) and [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § Task worker prompts.
