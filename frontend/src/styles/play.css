@@ -4734,8 +4734,22 @@
  * into the error panel/composer. Keep one scroll owner in mobile adventure. */
 @media (max-width: 430px) {
   .adventure-screen.play-chapter-one-layout .play-chapter-body {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     overflow: hidden;
+  }
+
+  /* Reserve the available body for recovery instead of competing with the
+   * hero strip and illustration during a pending transaction. */
+  .adventure-screen.play-chapter-one-layout:has(.pending-turn-recovery) .play-chapter-body {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .adventure-screen.play-chapter-one-layout:has(.pending-turn-recovery) .play-character-rail {
+    display: none;
+  }
+
+  .adventure-screen.play-chapter-one-layout:has(.pending-turn-recovery) .play-chapter-main {
+    grid-row: 1;
   }
 
   .adventure-screen.play-chapter-one-layout .game-play-story.game-play-story-peek:has(.pending-turn-recovery) {
@@ -4750,7 +4764,8 @@
   }
 
   .adventure-screen.play-chapter-one-layout:has(.pending-turn-recovery) .play-chapter-foot {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
+    max-height: 46%;
     overflow-y: auto;
   }
 }
