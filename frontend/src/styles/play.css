@@ -1505,8 +1505,8 @@
 }
 
 /*
- * Tall narrow phones: wrap recommended chips (verbs stay visible).
- * Short phones keep a single horizontal row so the scenic plate + sticky composer fit.
+ * Tall narrow phones (min-height 641px): 2-column wrap; scroller grows with chip stack.
+ * Short+narrow (max-height 640px): same wrap with a capped vertical scroller — block below.
  */
 @media (max-width: 430px) and (min-height: 641px) {
   .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
@@ -1535,8 +1535,8 @@
 }
 
 /*
- * Short+narrow phones: scene plate stays ≥100px; journal peeks; chips stay one row.
- * (Former rule starved illustration to ~36–48px to feed an 80px journal floor.)
+ * Short+narrow phones: scene plate stays ≥100px; journal peeks; chips 2-column wrap + scroller.
+ * (Former single-row rule truncated labels at market/shrine 320px — see layout SOT.)
  */
 @media (max-height: 640px) and (max-width: 430px) {
   .play-immersive-bar {
@@ -1552,23 +1552,28 @@
     max-height: min(28vh, 136px);
   }
 
+  /* Short phones: 2-column wrap — truncated horizontal chips failed P2 (market/shrine 320px). */
   .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: min(22dvh, 76px);
+    -webkit-overflow-scrolling: touch;
   }
 
   .play-scene-dominant .action-composer-immersive .suggested-actions,
   .play-scene-dominant .action-composer-immersive .suggested-actions-row {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 5px;
   }
 
   .play-scene-dominant .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
   .play-fantasy-screen.play-scene-dominant .action-composer-immersive .suggested-actions-row button.suggested-chip {
-    flex: 0 0 auto;
-    max-width: none;
-    white-space: nowrap;
+    flex: 1 1 calc(50% - 5px);
+    max-width: calc(50% - 3px);
+    white-space: normal;
+    line-height: 1.2;
     min-height: 36px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     font-size: 0.78rem;
   }
 
@@ -1803,9 +1808,30 @@
     padding-bottom: calc(2px + var(--app-safe-bottom, var(--tg-safe-bottom, 0px)));
   }
 
-  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip {
+  .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: min(24dvh, 84px);
+    mask-image: none;
+    -webkit-mask-image: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .play-scene-dominant .action-composer-immersive .suggested-actions,
+  .play-scene-dominant .action-composer-immersive .suggested-actions-row {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
+  .play-scene-dominant .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
+  .play-fantasy-screen.play-scene-dominant .action-composer-immersive .suggested-actions-row button.suggested-chip {
+    flex: 1 1 calc(50% - 5px);
+    max-width: calc(50% - 3px);
+    white-space: normal;
+    line-height: 1.22;
     min-height: 36px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     font-size: 0.8rem;
     gap: 4px;
   }
