@@ -49,6 +49,15 @@ def test_handoff_template_has_seven_mandatory_sections():
     assert not missing, f"HANDOFF_TEMPLATE.md missing headings: {missing}"
 
 
+def test_handoff_template_includes_parent_coordinator_scope():
+    text = (REPO / "docs" / "HANDOFF_TEMPLATE.md").read_text(encoding="utf-8")
+    rule = (REPO / ".cursor" / "rules" / "coordinator-handoff.mdc").read_text(encoding="utf-8")
+    assert "## Scope (who must emit)" in text
+    assert "Parent / coordinator / voice root session" in text
+    assert "Player experience development coordinator" in rule
+    assert "alwaysApply: true" in rule
+
+
 def test_doc_truth_map_internal_links_resolve():
     doc_truth = REPO / "docs" / "DOC_TRUTH_MAP.md"
     text = doc_truth.read_text(encoding="utf-8")
