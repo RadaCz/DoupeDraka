@@ -73,6 +73,8 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 **Co:** P0 harness/engine fixes per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § položka **1** (historická P0 tabulka). Row **13** **HOTOVO** (`23a0af1`, CI **#911** / `48974942701`, master **26** DoD).
 
+**Ruleset Step 2:** **HOTOVO** (`329ae52`, CI **#914** / `48977210290`) — doc sync + `validate_ruleset_doc_sync.py` + `test_ruleset_authority_contract.py`; **no** engine behavior change.
+
 ---
 
 ## 5. SRD import tranche vocabulary
