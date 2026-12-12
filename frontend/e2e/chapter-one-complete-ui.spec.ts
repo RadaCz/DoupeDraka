@@ -157,9 +157,9 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     phase('mara_coda');
     await assertMaraChapterCodaJournalEcho(page);
     const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-    const scene = page.getByTestId('adventure-scene-context');
-    await expect(scene).toContainText(
-      /shrine bells quiet|Caldus was told the Warden|Warden fell/i,
+    // Victory/coda prose lives in the journal; compact scene card shows corridor echo only.
+    await expect(journal).toContainText(
+      /shrine bells quiet|Caldus was told the Warden|Caldus knows the Bell Warden|Warden fell/i,
       { timeout: 15_000 },
     );
     state = await fetchCharacterState(request, token, characterId!);
@@ -176,8 +176,9 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
       ],
     });
     phase('reload');
-    await expect(page.getByTestId('adventure-scene-context')).toContainText(
-      /shrine bells quiet|Caldus was told the Warden|Warden fell/i,
+    const journalAfterReload = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    await expect(journalAfterReload).toContainText(
+      /shrine bells quiet|Caldus was told the Warden|Caldus knows the Bell Warden|Warden fell/i,
       { timeout: 15_000 },
     );
 

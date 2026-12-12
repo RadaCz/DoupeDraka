@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type Response } from '@playwright/test';
 import {
+  expandAdventureSceneContext,
   fetchCharacterState,
   syncPlayScreen,
   waitForQuestFlag,
@@ -66,12 +67,7 @@ async function sendComposer(page: Page, text: string): Promise<Response> {
 }
 
 async function expandSceneContext(page: Page) {
-  const scene = page.getByTestId('adventure-scene-context');
-  await expect(scene).toBeVisible({ timeout: 15_000 });
-  const show = scene.getByRole('button', { name: /Show scene|Zobrazit scénu/i });
-  if (await show.isVisible().catch(() => false)) {
-    await show.click();
-  }
+  await expandAdventureSceneContext(page);
 }
 
 async function clickInteraction(page: Page, interactionId: string) {

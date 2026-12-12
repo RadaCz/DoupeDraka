@@ -1166,6 +1166,21 @@ export async function expectAdventurePlaySurface(page: Page, timeout = 60_000) {
     .toBe(true);
 }
 
+/** Open scene-dominant situation card (FRONTEND_LAYOUT_SPEC compact toggle labels). */
+export async function expandAdventureSceneContext(page: Page) {
+  const scene = page.getByTestId('adventure-scene-context');
+  await expect(scene).toBeVisible({ timeout: 15_000 });
+  const toggle = scene.getByRole('button', {
+    name: /Scene details|Detaily scény|Details|Detaily|Show scene|Zobrazit scénu|Hide details|Skrýt detaily/i,
+  });
+  if (await toggle.first().isVisible().catch(() => false)) {
+    const expanded = await toggle.first().getAttribute('aria-expanded');
+    if (expanded !== 'true') {
+      await toggle.first().click();
+    }
+  }
+}
+
 export async function ensureAdventureScreen(page: Page) {
   if (await adventurePlaySurfaceVisible(page)) {
     await waitForAdventureComposerReady(page);
