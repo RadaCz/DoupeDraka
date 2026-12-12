@@ -28,6 +28,7 @@ for checkout and in-workflow API access — no repo `.env` on runners.
 | `simulate_story_main_path.py` | Walk chapter-one main quest path via engine (smoke / balance) |
 | `gh_with_env.py` | Load `GH_TOKEN` from `.env`, run `gh` (used by `agent_gates` stability-gate) |
 | `gh.cmd` / `gh.ps1` | Thin Windows launchers for `gh_with_env.py` |
+| `play-chapter-one-local.mjs` / `.bat` / `.ps1` | One-shot local Mini App play (API + Vite + browser); see README § Chapter One v prohlížeči |
 
 The encounter **balance calculator** used in production lives in `app/engine/tools.py`
 and is covered by application tests.

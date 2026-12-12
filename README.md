@@ -20,6 +20,20 @@ English by default. **Settings → Language** switches to Czech with diacritics 
 
 ## Lokální spuštění
 
+### Chapter One v prohlížeči (doporučeno pro hraní)
+
+Jeden příkaz spustí API, Mini App a otevře hru v prohlížeči — **Telegram není potřeba**
+(registrace přes uživatelské jméno a heslo na přihlašovací obrazovce). Postup: vytvoř
+účet → vytvoř postavu (čtyři hratelné rasy a čtyři třídy) → projdi Kapitolu 1 až k
+souboji s Bell Wardenem. Uložený postup je v `data/local-chapter-one.db`.
+
+```powershell
+cd DoupeDraka
+# první spuštění: .venv + pip install -r requirements.txt, pak ve frontend: npm install
+.\tools\play-chapter-one-local.bat
+# nebo: npm run play:chapter-one   (ze složky frontend)
+```
+
 ### Nejrychlejší hra bez instalace
 
 Python 3.11+ stačí pro malou lokální textovou ukázku:
@@ -115,9 +129,10 @@ npm run dev
 Vite proxy předává `/api/*` backendu na stejném počítači, takže nedochází ke
 konfliktu adresy `localhost` při otevření aplikace v telefonu.
 
-**Náhled na tomto počítači:** otevři `http://localhost:5173`. Zobrazí se obrazovka
-vyžadující Telegram — to je očekávané, protože aplikace odmítá přihlášení mimo
-Telegram. Lokální SQLite a API běží bez Dockeru/PostgreSQL.
+**Náhled na tomto počítači:** otevři `http://localhost:5173` (nebo spusť
+`tools/play-chapter-one-local.bat`). Mimo Telegram Mini App použij **Create account**
+na přihlašovací obrazovce; Telegram můžeš propojit později v nastavení. Lokální
+SQLite a API běží bez Dockeru/PostgreSQL.
 
 **Hraní v Telegramu (odpovídá pohledu hráče):**
 
