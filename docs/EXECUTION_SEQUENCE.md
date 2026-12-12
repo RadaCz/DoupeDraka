@@ -30,7 +30,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 1 | **SRD tranche 2** — damage types | Po MERGED **1** (zelené CI) | Pin + hooks pro rezistence a damage v combat path | **HOTOVO** (`e1b1bcf`) |
 | 2 | **SRD tranche 3** — equipment | Po řádku **1** | Vybavení + AC/attack hooks pro Ch1 loot a combat | **HOTOVO** (`6d52158`) |
 | 3 | **SRD tranche 4** — monsters | Po řádku **2** | Encounter šablony + traits (scoped Ch1, ne bulk 334) | **HOTOVO** (`61ce4fd`) |
-| 4 | **SRD tranche 5** — classes / třídy | Po řádku **3** | MVP class hooks (4/12 hratelné dnes); sloty pro class features | **TEĎ** |
+| 4 | **SRD tranche 5** — classes / třídy | Po řádku **3** | MVP class hooks (4/12 hratelné dnes); sloty pro class features | **HOTOVO** (pending tip push) |
 | 5 | **SRD tranche 6** — races / rasy | Po řádku **4** | MVP rasy + trait hooks | **PAK** |
 | 6 | **SRD tranche 7** — skills / skilly | Po řádku **5** | `srd51_skills` + DC / proficiency parity | **PAK** |
 | 7 | **SRD tranche 8** — combat / boj | Po řádku **6** | Action economy, attacks, saves na pin | **PAK** |

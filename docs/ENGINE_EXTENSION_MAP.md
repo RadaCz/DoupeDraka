@@ -7,9 +7,9 @@ Focused inventory — extension priorities for Chapter One. Not a rewrite plan. 
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip (docs) | `8c4fcad` — STATE sync for equipment tranche |
-| Tip (engine) | `6d52158` — SRD import tranche **equipment** (`srd51_equipment_hooks.json`, `test_srd_equipment_layer.py`) |
-| Prior tranche | `e1b1bcf` — SRD import tranche **damage** ci-fix + green CI [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) |
+| Tip (docs) | sync with engine commit after tranche 5 classes |
+| Tip (engine) | (pending push) — SRD import tranche **classes** (`srd51_class_hooks.json`, `test_srd_class_layer.py`) |
+| Prior tranche | `61ce4fd` — monsters; `6d52158` — equipment; `e1b1bcf` — damage [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) |
 | Last verified green (agent) | `e1b1bcf` — see STATE § Snapshot; tip CI not re-fetched (`gh` unauthenticated locally) |
 
 ## Three architectural tiers (not “SOT layer”)
@@ -33,14 +33,14 @@ Focused inventory — extension priorities for Chapter One. Not a rewrite plan. 
 | Level HP / ASI gates | `level_progression.py` + `class_features.apply_level_up_*` | Level-up |
 | ScenePackage | `director/scene_package.py` | Open Intent validation |
 | **Short-rest exhaustible restore** | `feature_resources.py` | Fighter SW/Surge, Cleric Channel (via `on_*_rest_class_features`) |
-| **SRD pin facts (metadata + Ch1 supplements)** | `srd_catalog.py`, `srd_class_facts.py`, `srd_race_facts.py`, `srd_condition_facts.py`, `srd_equipment_facts.py`, `srd_monster_facts.py`, `srd_monster_traits.py`, `srd_spell_effects.py`, `srd_bandit_attacks.py`, `srd_shadow_drain.py` | Class save proficiencies + hit die pin; race speed; condition id gate vs `SRD_CONDITION_RULES`; weapon/armor dice + finesse; monster ranged/melee pin vs `MONSTERS`; spell effect coverage — **not** a second resolver |
+| **SRD pin facts (metadata + Ch1 supplements)** | `srd_catalog.py`, `srd_class_facts.py`, `srd_race_facts.py`, `srd_condition_facts.py`, `srd_equipment_facts.py`, `srd_monster_facts.py`, `srd_monster_traits.py`, `srd_spell_effects.py`, `srd_bandit_attacks.py`, `srd_shadow_drain.py` | Class layer hooks + save proficiencies + hit die pin; race speed; condition id gate vs `SRD_CONDITION_RULES`; weapon/armor dice + finesse; monster ranged/melee pin vs `MONSTERS`; spell effect coverage — **not** a second resolver |
 | **Journal resolution beats** | `turn_resolution.py` `finalize_turn_resolution`, `service._finalize_turn_result`, `api.commit_action_turn` | Structured `resolution.beats` on `EventRecord.resolution_json`; API skips re-finalize after `resolve_action` (ARCH-1.2) |
 
 ## SRD step-zero skeleton (LANDED `b464827` + `eede4db` lineage)
 
 | Module | Consumed by | Test kotva |
 |--------|-------------|------------|
-| `srd_class_facts.py` | `character_creation.py` save proficiencies; pin coverage report | `test_srd_generic_resolvers.py` |
+| `srd_class_facts.py` (+ `data/srd/srd51_class_hooks.json`) | **SRD import tranche — classes** (tranche 5); Ch1 MVP feature hook slots; `character_creation.py` save proficiencies | `test_srd_class_layer.py`, `test_srd_generic_resolvers.py` |
 | `srd_race_facts.py` | Race speed on create / travel hooks | same |
 | `srd_condition_facts.py` | Pin ↔ `conditions.SRD_CONDITION_RULES` key gate | same + `test_srd_extract_gate.py` |
 | `srd_damage_facts.py` (+ `data/srd/srd51_damage_type_hooks.json`) | **SRD import tranche — damage** (tranche 2) + modeled spell damage hooks | `test_srd_damage_type_layer.py`, `test_srd_extract_gate.py` |
