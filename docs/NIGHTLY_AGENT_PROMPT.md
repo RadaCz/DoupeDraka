@@ -37,7 +37,16 @@ This automation is **event-driven**. There is **NO** daily schedule and **NO** w
    - Verify branch is `agent/nightly-development`.
    - Verify the successful run tested the **exact latest** tip SHA (not a parent).
    - Do **not** redo the same product work already verified on that SHA.
-   - Only then start the **next** unfinished step from [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (see Execution order).
+   - **Mandatory autoadvance (coordinator or Variant B wake):**
+     ```bash
+     python tools/ci_autoadvance_execution_sequence.py --head-sha <event_head_sha>
+     ```
+     | Exit | Action |
+     |------|--------|
+     | **0** | Read `coordinator-task-payload.json` + `.agent/ci_autoadvance_pending.json`; parent coordinator **`CallDynamicTool`** → `cursor` / `Task` with payload `arguments` (`nightly-game-dev`, `composer-2.5`). Worker implements that SRD row only. |
+     | **2** | **Stop** — docs-only CI, sha ≠ origin tip, stability gate, no pending SRD import row (5–9), or pending already prepared for this tip. |
+     | **1** | Report error; do not spawn until fixed. |
+   - If **no** spawn (non-SRD EXECUTION_SEQUENCE row): start the **next** unfinished step from [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) manually per § Execution order.
 6. Complete **one** coherent feature (or one repair), test it, **one** reviewable commit, push to `agent/nightly-development`.
 7. **Stop after the push** (**Variant B — Cursor Automation**). The next Actions completion triggers the next run. Do not wait in-process for CI, do not chain a second feature. *(Local / IDE / parent Task runs use **Variant A** — see [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2 and [`.cursor/rules/player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc).)*
 

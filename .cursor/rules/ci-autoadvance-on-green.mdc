@@ -1,0 +1,33 @@
+---
+description: Coordinator must run ci_autoadvance on CI SUCCESS and spawn nightly-game-dev when exit 0
+alwaysApply: true
+---
+
+# CI autoadvance on green (mandatory — coordinator + subscription handler)
+
+When the parent coordinator receives a **`github:ci:branch`** (or equivalent) notification with:
+
+- branch `agent/nightly-development`
+- workflow **CI** (`.github/workflows/ci.yml`)
+- `conclusion: success`
+- `head_sha` equal to `origin/agent/nightly-development` tip
+
+**MUST** run (no owner ping):
+
+```text
+python tools/ci_autoadvance_execution_sequence.py --head-sha <event_head_sha>
+```
+
+| Script exit | Coordinator action |
+|-------------|---------------------|
+| **0** | Read `.agent/ci_autoadvance_pending.json` + `coordinator-task-payload.json`; **`CallDynamicTool`** → namespace `cursor`, tool `Task` with validated `arguments`; set `spawned: true` in pending after spawn |
+| **2** | Stop — docs-only CI, sha mismatch, stability gate, no SRD row, or pending already prepared |
+| **1** | Report error; do not spawn until fixed |
+
+Variant **B** (Cursor Automation / `NIGHTLY_AGENT_PROMPT.md`): same script is the mandatory first step after SUCCESS gate — not optional “read EXECUTION_SEQUENCE and guess.”
+
+Variant **A** (local continuous): may run the same script after green tip to avoid manual `_write_coordinator_payload_srd_*.py` one-shots.
+
+**Cannot spawn from GitHub Actions alone** — GHA has no `CallDynamicTool`; see `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` §4.5 and workflow `ci-autoadvance.yml` (validate + artifact only).
+
+Mirrors: `docs/NIGHTLY_AGENT_PROMPT.md` TRIGGER § SUCCESS; `queue-auto-advance.mdc` (execution order unchanged — script selects SRD row 5–9 only).

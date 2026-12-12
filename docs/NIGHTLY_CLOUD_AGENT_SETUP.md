@@ -131,6 +131,24 @@ Steps:
 5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
 6. Obtain **human approval** of the draft automation config before enablement. After enablement: each push triggers CI; when that workflow **completes**, the automation runs per the table above.
 
+### 4.5 CI autoadvance hook (script + GHA validate — not Cursor spawn)
+
+GitHub Actions **cannot** invoke Cursor `CallDynamicTool` / `Task` (no platform token in repo). End-to-end spawn stays in **Cursor coordinator** (CI subscription chat or Variant B automation reading the same prompt).
+
+| Step | Where | What |
+|------|--------|------|
+| 1 | GitHub | CI workflow **completed**, `conclusion: success`, branch `agent/nightly-development`, `head_sha` = tip |
+| 2 | Cursor coordinator **or** cloud agent wake | `python tools/ci_autoadvance_execution_sequence.py --head-sha <sha>` |
+| 3 | Script | Match origin tip, CI success, stability-gate, pick first SRD import row **5–9** not **HOTOVO**, run `tools/_write_coordinator_payload_srd_*.py` or inline template, `validate_coordinator_task.py` exit **0**, write `.agent/ci_autoadvance_pending.json` |
+| 4 | Coordinator only | `CallDynamicTool` → `cursor` / `Task` from `coordinator-task-payload.json` |
+| 5 | Worker | `nightly-game-dev` implements one tranche; push; Variant B stops |
+
+Optional workflow [`.github/workflows/ci-autoadvance.yml`](../.github/workflows/ci-autoadvance.yml) runs on `workflow_run` after green **CI**, prepares/validates pending JSON, uploads artifact — **dry-run / validate only**, no subagent spawn.
+
+Rule mirror: [`.cursor/rules/ci-autoadvance-on-green.mdc`](../.cursor/rules/ci-autoadvance-on-green.mdc).
+
+**After tranche 6 (races) lands:** the next autoadvance handoff targets EXECUTION_SEQUENCE table row **6** → SRD tranche **7** skills (`skill` slug, inline prompt until a dedicated `_write_coordinator_payload_srd_skill.py` exists).
+
 ### 4.3 Preventing concurrent nightlies
 
 - Automation concurrency = 1.
