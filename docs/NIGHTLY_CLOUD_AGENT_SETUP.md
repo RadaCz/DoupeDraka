@@ -73,32 +73,11 @@ CI jobs to require green (same as today — do not fork a second pipeline):
 
 `backend`, `backend-slow`, `backend-postgres`, `frontend`, `docker-alembic`, `e2e` matrix `critical|regression|responsive|visual|extended`.
 
-## 4. Railway (deploy safety — not CI orchestration)
-
-Repo docs state Railway is GitHub-connected and intended for **`main`**, but **runtime branch filter is not encoded in-repo**.
-
-**Scope of this section:** only **production deploy risk** (whether a push to `agent/nightly-development` could trigger a Railway deploy). It is **orthogonal** to §5.2 — it does **not** mean “wait for CI tests to pass before the agent runs”, and it is **not** the GitHub Actions **workflow completed** trigger for Cursor Automations.
-
-| Topic | §4 Railway | §5.2 CI trigger |
-|-------|------------|-----------------|
-| Question | Could nightly git push deploy prod? | When should the cloud agent wake? |
-| Gate | Deploy branch filter confirmed | Actions run **completed** on nightly branch |
-| “Blocker” means | Accidental prod deploy | *(not applicable here — see §5.2 step 6)* |
-
-**Before enabling unattended nightly push** (deploy safety checklist):
-
-1. Open Railway project → Service → Settings → Source.
-2. Confirm deploy branch is **`main` only** (or explicit production branch ≠ `agent/nightly-development`).
-3. Confirm automatic deploys are **not** set to “all branches”.
-4. Record runtime SHA vs `main` tip in ops notes.
-
-Until steps 2–3 are confirmed, treat “nightly push might deploy” as a **deploy-risk blocker** for turning Automations **on** — not as a substitute for green CI and not as “do not chain agent runs until CI passes” (once Automations are enabled, CI completion in §5.2 drives the chain; see `NIGHTLY_DEVELOPMENT_STATE.md`).
-
-## 5. Cursor Cloud Agents / Automations (manual)
+## 4. Cursor Cloud Agents / Automations (manual)
 
 These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 
-### 5.1 Environment
+### 4.1 Environment
 
 1. Open Cursor → Cloud Agents / Background Agents settings for this repo.
 2. Attach repo `RadaCz/DoupeDraka`.
@@ -106,7 +85,7 @@ These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 4. Install toolchain per §1 (snapshot or setup script).
 5. Inject **only** non-prod secrets if needed (e.g. `GH_TOKEN` / `GITHUB_TOKEN` for push + Actions). Never paste Railway prod URLs/passwords.
 
-### 5.2 Agent run modes (queue + orchestration)
+### 4.2 Agent run modes (queue + orchestration)
 
 **Execution order** for all modes: [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). **Product bible:** `design/GDD.md`. **Tip / CI / handoff:** [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) only.
 
@@ -119,14 +98,13 @@ Variant A and B differ only in **whether the same process chains slices after pu
 
 There is **no** 02:00 cron and **no** “wait until night” loop.
 
-**Orthogonal to §4:** §5.2 configures **orchestration** (especially Variant B). Cursor Automations start when GitHub Actions reports **workflow completed** on `agent/nightly-development`. That trigger does **not** depend on Railway §4 being “green”; §4 only answers whether unattended pushes are safe from **accidental production deploy**. Do not conflate “Railway confirmed” with “wait for CI tests before enabling the agent chain.”
+Cursor Automations (Variant B) start when GitHub Actions reports **workflow completed** on `agent/nightly-development`. That event drives orchestration only; it is not a substitute for green CI conclusions inside each run (see FAILURE / SUCCESS rows below).
 
-#### 5.2.1 Automation trigger table (Variant B only)
+#### 4.2.1 Automation trigger table (Variant B only)
 
 | EN | CS (shrnutí) |
 |----|----------------|
 | CI **completed** = wake cloud agent | Dokončený běh CI = spustit cloud agenta |
-| Railway §4 = deploy filter only | Railway §4 = jen riziko nasazení na produkci |
 
 | Setting | Value |
 |---------|--------|
@@ -151,15 +129,15 @@ Steps:
 3. Tools: cloud agent + repo git + GitHub Actions read/push. No deploy tools.
 4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical). Startup step 0 is `design/GDD.md` in full, then `AGENTS.md`, `EXECUTION_SEQUENCE.md`, and STATE Snapshot. Skipping the GDD is a process failure.
 5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
-6. **Do not enable** until Railway §4 deploy checklist is confirmed (**deploy risk** cleared — prod will not auto-deploy from `agent/nightly-development`) **and** a human approves the draft config. After enablement: each push still triggers CI; when that workflow **completes**, the automation runs per the table above — step 6 does **not** require waiting for CI green *before* enabling, and it does **not** block the CI-completion-driven agent chain once Automations are on.
+6. Obtain **human approval** of the draft automation config before enablement. After enablement: each push triggers CI; when that workflow **completes**, the automation runs per the table above.
 
-### 5.3 Preventing concurrent nightlies
+### 4.3 Preventing concurrent nightlies
 
 - Automation concurrency = 1.
 - Optionally: agent checks `docs/NIGHTLY_DEVELOPMENT_STATE.md` for `Current in-progress task` ≠ idle and exits.
 - Optionally: GitHub branch protection / ruleset — only allow the automation identity to push `agent/nightly-development`.
 
-### 5.4 Morning review PR
+### 4.4 Morning review PR
 
 After the last successful task of a night (or when stopping):
 
@@ -174,7 +152,7 @@ gh pr create --draft --base main --head agent/nightly-development \
 
 Human reviews and merges. Agent never merges.
 
-## 6. Permissions & secrets checklist
+## 5. Permissions & secrets checklist
 
 | Item | Required? | Notes |
 |------|-----------|-------|
@@ -187,7 +165,7 @@ Human reviews and merges. Agent never merges.
 | Paid LLM keys | **No** for Lite work | Optional only for Normal smoke under human approval |
 | `E2E_WRITE_PR_SCREENSHOTS` | GHA `visual` job (`1`) or local refresh | Avoid implicit doc PNG writes on every E2E run |
 
-## 7. What the agent reads each night
+## 6. What the agent reads each night
 
 1. `AGENTS.md`
 2. `docs/NIGHTLY_DEVELOPMENT_STATE.md`
@@ -196,7 +174,7 @@ Human reviews and merges. Agent never merges.
 5. `docs/REPO_STATUS_CURRENT.md` (may be stale — prefer nightly state for HEAD/CI)
 6. Relevant code for the chosen task
 
-## 8. Out of scope for setup
+## 7. Out of scope for setup
 
 - Starting the first product nightly (human enablement)
 - Changing production Railway variables

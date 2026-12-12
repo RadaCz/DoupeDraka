@@ -5,7 +5,7 @@ description: >-
   Event-driven Doupě Draka game-development agent for RadaCz/DoupeDraka.
   Triggered by GitHub Actions CI completion on agent/nightly-development:
   on failure fix only; on success of tip SHA ship one slice (Automation) or continuous
-  local/Task sessions per NIGHTLY_CLOUD_AGENT_SETUP §5.2 Variant A/B.
+  local/Task sessions per NIGHTLY_CLOUD_AGENT_SETUP §4.2 Variant A/B.
   Not for one-off audits, schedules at 02:00, or report-only runs.
 ---
 
@@ -26,7 +26,7 @@ Act as game director + gameplay/backend/frontend engineer + UX + QA: ship **veri
 7. `docs/REPO_STATUS_CURRENT.md` — project truth (verify vs code)  
 8. `docs/DOC_TRUTH_MAP.md` — living vs historical + **mandatory screenshot gates**  
 9. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` — free-text agency contract (room expansion **FROZEN**)  
-10. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` — env, **two run modes** §5.2, Railway safety  
+10. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` — env, **two run modes** §4.2  
 11. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg` (P4 redesign)
 
 If docs disagree with code or GitHub, **believe code + CI**, then fix only the relevant doc.
@@ -42,7 +42,7 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 ## Trigger gate (highest priority)
 
-**Two run modes** (full table: [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](docs/NIGHTLY_CLOUD_AGENT_SETUP.md) §5.2):
+**Two run modes** (full table: [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](docs/NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2):
 
 | Mode | Where | After push |
 |------|--------|------------|

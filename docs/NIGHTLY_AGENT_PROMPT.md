@@ -39,7 +39,7 @@ This automation is **event-driven**. There is **NO** daily schedule and **NO** w
    - Do **not** redo the same product work already verified on that SHA.
    - Only then start the **next** unfinished step from [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (see Execution order).
 6. Complete **one** coherent feature (or one repair), test it, **one** reviewable commit, push to `agent/nightly-development`.
-7. **Stop after the push** (**Variant B — Cursor Automation**). The next Actions completion triggers the next run. Do not wait in-process for CI, do not chain a second feature. *(Local / IDE / parent Task runs use **Variant A** — see [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §5.2 and [`.cursor/rules/player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc).)*
+7. **Stop after the push** (**Variant B — Cursor Automation**). The next Actions completion triggers the next run. Do not wait in-process for CI, do not chain a second feature. *(Local / IDE / parent Task runs use **Variant A** — see [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2 and [`.cursor/rules/player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc).)*
 
 Also:
 
@@ -81,7 +81,7 @@ player intent → interpretation → validation → engine → real outcome
 6. `docs/REPO_STATUS_CURRENT.md` (verify vs code)
 7. `docs/DOC_TRUTH_MAP.md` (living vs historical + **mandatory screenshot gates**)
 8. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` (architecture contract; room expansion **FROZEN**)
-9. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` (run modes §5.2)
+9. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` (run modes §4.2)
 10. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg`
 11. `.cursor/agents/nightly-game-dev.md`
 
