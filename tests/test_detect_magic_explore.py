@@ -109,3 +109,22 @@ def test_vault_detect_magic_grants_chorus_tip_and_softens_save(monkeypatch):
     assert seen == [BELL_CHORUS_DC - 2]
     assert hero.quest_flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT)
     assert any("detect magic" in line.casefold() for line in events)
+
+
+def test_crypt_unknown_detect_magic_does_not_attempt_a_skill_check(monkeypatch):
+    game = GameEngine()
+    hero = game.create_character(1, "Bram", "human", "fighter")
+    hero.location = "The Forgotten Crypt"
+    game.resolve_action(hero, "inspect the cracked sarcophagus", None)
+    before = asdict(hero)
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("An unavailable spell must not roll a different action")
+
+    monkeypatch.setattr(GameEngine, "skill_check", unexpected)
+    result, monster = game.resolve_action(hero, "reveal the wards with Detect Magic", None)
+    assert monster is None
+    assert not result.state_changed
+    assert not hero.quest_flags.get(FLAG_CLAIMED)
+    assert hero.inventory == before["inventory"]
+    assert hero.spell_slots == before["spell_slots"]

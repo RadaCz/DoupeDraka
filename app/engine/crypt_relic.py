@@ -260,7 +260,7 @@ def try_crypt_relic_action(
 
         from .chapter_one_prep import knows_detect_magic, spend_level_one_spell_slot
 
-        wants_detect = knows_detect_magic(character) and any(
+        wants_detect = any(
             token in folded
             for token in (
                 "detect magic",
@@ -271,6 +271,8 @@ def try_crypt_relic_action(
             )
         )
         if wants_detect:
+            if not knows_detect_magic(character):
+                return TurnResult(action, ["You do not know Detect Magic. The wards remain untouched."], False, costs_adventure_mana=False), None
             ok, slot_line = spend_level_one_spell_slot(character)
             if not ok:
                 return TurnResult(action, [slot_line], False, costs_adventure_mana=False), None
@@ -285,16 +287,18 @@ def try_crypt_relic_action(
 
         skill = _skill_for_action(folded)
         check, success, lucky = engine.skill_check(character, skill, CRYPT_SKILL_DC)
-        if success:
-            return _grant_crypt_relic(character, action, level_up), None
-
         skill_facts = {
             "skill": skill,
             "dc": CRYPT_SKILL_DC,
             "total": check.total,
-            "success": False,
+            "success": success,
             "challenge_id": "crypt_echo_relic",
         }
+        if success:
+            grant = _grant_crypt_relic(character, action, level_up)
+            grant.events.insert(0, f"{skill} check: {check.total} vs DC {CRYPT_SKILL_DC} — success.{lucky}")
+            grant.save_facts = {"skill": skill_facts}
+            return grant, None
         events = [
             f"{skill} check: {check.total} vs DC {CRYPT_SKILL_DC} — failure.{lucky}",
             "The warding magic lashes out — a shadow rises from the niche!",
