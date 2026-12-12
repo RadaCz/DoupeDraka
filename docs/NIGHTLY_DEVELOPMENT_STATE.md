@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `8c4fcad` (docs-rules STATE) — engine **`6d52158`** SRD **import tranche — equipment** landed. **Last verified green:** [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf` (damage-layer ci-fix). Tip CI on `6d52158`/`8c4fcad`: **not verified** here (`gh` unauthenticated) — claim only with run # + `head_sha`. |
+| **Branch tip** | `f1bcf16` — docs-rules glossary + NORTH_STAR + queue consolidation. Engine under docs: **`6d52158`** (SRD tranche equipment). **Last verified green:** [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf`. CI on `f1bcf16`: **not verified** (`gh` unauthenticated). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e1b1bcf` — run [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** (agent `gh_with_env` 2025-12-12). Prior: `aad4ce9` — CI **#796** success. |
@@ -43,13 +43,13 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
 
-### 2025-12-12 — Documentation rebuild (tip `8c4fcad`, docs-rules)
+### 2025-12-12 — Documentation rebuild (`f1bcf16`, docs-rules)
 
-**Shipped:** [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md), [`NORTH_STAR.md`](NORTH_STAR.md); MERGED/STATE/ENGINE_EXTENSION_MAP/DOC_TRUTH_MAP/AGENTS cross-refs — queue **1–10** canonical; layer/tranche vocabulary; equipment+damage tranches documented **done**; next execution **MERGED 6**.
+**Shipped:** [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md), [`NORTH_STAR.md`](NORTH_STAR.md); MERGED/STATE/ENGINE_EXTENSION_MAP/DOC_TRUTH_MAP/AGENTS cross-refs — queue **1–10** canonical; layer/tranche vocabulary; equipment+damage tranches **done**; next **MERGED 6**.
 
-**Verify:** docs-only — no pytest gate.
+**Verify:** docs-only — `clean-commit` exit **0**; push `f1bcf16` exit **0**.
 
-**Next:** MERGED **6** Billing #4 (engine/product per slice); parallel MERGED **2**.
+**Next:** MERGED **6** Billing #4; parallel MERGED **2**.
 
 ### 2025-12-12 — SRD import tranche — equipment (engine-backend, post-`e1b1bcf` green)
 
