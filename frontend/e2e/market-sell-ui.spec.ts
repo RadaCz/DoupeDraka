@@ -65,8 +65,12 @@ test('Market: sell healing potion chip survives page reload', async ({ page, req
     expectLocation: /Goblin Market|Gobliní tržiště|Gobliní trziste/i,
   });
   await waitForAdventureComposerReady(page);
-  await expect(page.getByTestId('play-market-trade')).toBeVisible({ timeout: 30_000 });
-  const sellBtn = page.getByRole('button', { name: /Sell healing potion|Prodat lečivý lektvar/i });
+  await page.setViewportSize({ width: 375, height: 667 });
+  await waitForAdventureComposerReady(page);
+  const sellBtn = page.locator('button.suggested-chip').filter({
+    hasText: /Sell healing potion|Prodat lečivý lektvar/i,
+  });
+  await expect(sellBtn).toBeVisible({ timeout: 30_000 });
   await sellBtn.click();
   await expect.poll(async () => {
     const fresh = await fetchCharacterState(request, token, characterId);
