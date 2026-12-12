@@ -83,6 +83,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | **Pořadí vs billing** | Řádky **1–17** před **(h)** billing (**18**); master **12** **PARTIAL** až po billing důkazu. |
 | **Kouzla** | Řádek **9** jen vertikální dávky — ne bulk **319**. |
 | **Backbone** | **(a)(b)** landed on origin — řádek **13** closeout zbývá před **(f)**. |
+| **Game design CI gates** | Hook FK graph + Ch1 encounter budget 2024 + mechanical registry — [`agent-skills/game-design-contract-gates.md`](agent-skills/game-design-contract-gates.md) (research `695f7ab0-2c98-486e-b828-e4d28a99a3b0`). |
 
 ---
 

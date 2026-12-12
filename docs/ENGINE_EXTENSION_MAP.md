@@ -56,6 +56,18 @@ Focused inventory — extension priorities for Chapter One. Not a rewrite plan. 
 
 No bulk import of 319 spells / 334 monsters — vertical slices only per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) SRD-C.
 
+## Game design contract gates (owner standing)
+
+Research: session `695f7ab0-2c98-486e-b828-e4d28a99a3b0`. CI **contracts** pytest bundle:
+
+| Gate | Artifact / tool | Test |
+|------|------------------|------|
+| Hook FK + resolver graph | `tools/validate_srd_hook_graph.py`, `data/srd/srd51_*_hooks.json` | `tests/test_srd_hook_graph.py` |
+| Ch1 encounter budget (2024 XP) | `tools/encounter_budget_2024.py` | `tests/test_chapter_one_encounter_budget.py` |
+| Mechanical registry + grep | `data/design/chapter_one_registry.yaml`, `tools/verify_mechanical_registry.py` | `tests/test_mechanical_registry.py` |
+
+Skill: [`agent-skills/game-design-contract-gates.md`](agent-skills/game-design-contract-gates.md). Cursor: [`.cursor/rules/game-design-standing.mdc`](../.cursor/rules/game-design-standing.mdc).
+
 **Item 4 closure gate (local):** `chapter_one_srd_data.chapter_one_srd_item4_closure_ready()` — P0+P1 spine monsters/spells, P1 class features wired, four MVP races/classes, `CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS` honest in `spell_library()`; pytest `test_chapter_one_srd_item4_closure_gate` in `tests/test_chapter_one_srd_data.py`.
 
 ## What is class-/race-conditional
