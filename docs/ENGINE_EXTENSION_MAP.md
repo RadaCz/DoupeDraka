@@ -68,7 +68,7 @@ Research: session `695f7ab0-2c98-486e-b828-e4d28a99a3b0`. CI **contracts** pytes
 
 Skill: [`agent-skills/game-design-contract-gates.md`](agent-skills/game-design-contract-gates.md). Cursor: [`.cursor/rules/game-design-standing.mdc`](../.cursor/rules/game-design-standing.mdc).
 
-**Item 4 closure gate (local):** `chapter_one_srd_data.chapter_one_srd_item4_closure_ready()` — P0+P1 spine monsters/spells, P1 class features wired, four MVP races/classes, `CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS` honest in `spell_library()`; pytest `test_chapter_one_srd_item4_closure_gate` in `tests/test_chapter_one_srd_data.py`.
+**Ch1 SRD scoped closure (local, row 10):** `chapter_one_srd_data.chapter_one_srd_scoped_closure_ready()` — MERGED item **4** gate plus SRD tranches **2–10** alignment (class/race/spell layer ↔ `srd51_chapter_one_hooks.json`); hook FK via `tools/validate_srd_hook_graph.py`. Pytest `test_chapter_one_srd_scoped_closure_gate` + `test_chapter_one_srd_item4_closure_gate` in `tests/test_chapter_one_srd_data.py`.
 
 ## What is class-/race-conditional
 
@@ -146,7 +146,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 
 **Mimo Ch1 (out of scope):** ~284 pin kouzel bez `MODELED_SPELL_EFFECTS`; ~317 pin monsterů bez `MONSTERS` šablony (vč. draci); **8** nepřítomných MVP tříd (`barbarian`, `bard`, … — pouze `reference.CLASS_SPECS`); `ogre` má šablonu, ale **není** v žádném Ch1 `encounter_pool`; ~362 magic items bez generického resolveru; Detect Magic / Sanctuary — GDD gap, ne Ch1 lead.
 
-**Priorita (extension map only — not MERGED P0–P4):** **P0** = spine-blocking row; **P1** = Ch1 depth; **P2** = pool-only / dedicated e2e. Bandit moral **#3** **DONE**; product execution head = [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — **SRD Kapitola 1 scoped closure** (řádek **10**); tranche **10** Spells **landed** `c1d9e04`; billing (**MERGED 6**) po SRD bloku **2–10** + closure.
+**Priorita (extension map only — not MERGED P0–P4):** **P0** = spine-blocking row; **P1** = Ch1 depth; **P2** = pool-only / dedicated e2e. Bandit moral **#3** **DONE**; scoped Ch1 SRD **HOTOVO** (řádek **10**); execution head = [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) řádek **13** backbone closeout; billing (**MERGED 6**) po SRD bloku + backbone closeout.
 
 | SRD import tranche (planned backlog) | Align s SEQUENCE | Vzor |
 |--------------------------------------|------------------|------|

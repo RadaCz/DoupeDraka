@@ -59,9 +59,18 @@ def test_execution_sequence_head_matches_state_pointer():
     )
     assert head_match, "EXECUTION_SEQUENCE §4 must name current step"
     head_title = head_match.group(1).strip()
-    assert "tranche" in head_title.lower() or "SRD" in head_title, head_title
+    lowered = head_title.lower()
+    assert (
+        "tranche" in lowered
+        or "srd" in lowered
+        or "backbone" in lowered
+    ), head_title
     assert "EXECUTION_SEQUENCE" in state
-    assert "Aktuální krok" in state or "tranche 5" in state.lower()
+    assert (
+        "Aktuální krok" in state
+        or "tranche 5" in state.lower()
+        or "backbone" in state.lower()
+    )
 
 
 def test_quality_gate_16_ci_labels_in_ci_yml():

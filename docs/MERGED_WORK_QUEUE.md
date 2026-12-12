@@ -210,14 +210,15 @@ Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících 
 | **SRD tranche — damage** | **LANDED** | `srd_damage_facts`, `srd51_damage_type_hooks.json`, `test_srd_damage_type_layer.py` (`e1b1bcf` ci-fix lineage) |
 | **SRD tranche — equipment** | **LANDED** | `srd_equipment_facts`, `srd51_equipment_hooks.json`, `test_srd_equipment_layer.py` (`6d52158`) |
 | **SRD tranche 4 — monsters** | **HOTOVO** (`61ce4fd`) | data → generated parity test → `srd_monster_*` / encounters hooks — [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) |
-| **SRD tranche 5 — classes** | **TEĎ** (head) | stejný vzor |
-| **SRD tranche 6 — races** | **PLANNED** | stejný vzor |
-| **SRD tranche 7 — skills** | **PLANNED** | stejný vzor |
-| **SRD tranche 8 — combat** | **PLANNED** | stejný vzor |
-| **SRD tranche 9 — spellcasting** | **PLANNED** | stejný vzor |
+| **SRD tranche 5 — classes** | **HOTOVO** (`8f4edcf`) | stejný vzor |
+| **SRD tranche 6 — races** | **HOTOVO** (`fa84d78`) | stejný vzor |
+| **SRD tranche 7 — skills** | **HOTOVO** (`8b9eecc`) | stejný vzor |
+| **SRD tranche 8 — combat** | **HOTOVO** (`6d254dc`) | stejný vzor |
+| **SRD tranche 9 — spellcasting** | **HOTOVO** (`18509d0`) | stejný vzor |
 | **SRD tranche 10 — spells** | **HOTOVO** (`c1d9e04`) | Ch1 vertical batch; ne bulk 319 |
+| **Ch1 scoped closure (řádek 10)** | **HOTOVO** (tip commit) | `chapter_one_srd_scoped_closure_ready()` + hook graph FK |
 
-**Execution head:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) řádek **10** — Ch1 scoped closure; billing (**položka 6**) po SRD bloku — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
+**Execution head:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) řádek **13** — backbone closeout; billing (**položka 6**) po backbone — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 ---
 
