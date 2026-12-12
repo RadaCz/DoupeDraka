@@ -28,6 +28,11 @@ from app.engine.srd_skill_facts import (
     compute_skill_pin_coverage,
     skill_ability_from_layer,
 )
+from app.engine.srd_combat_facts import (
+    chapter_one_bandit_camp_combat_hooks,
+    engine_modeled_combat_action,
+    pinned_rule_count,
+)
 from app.engine.encounters import build_monster
 from app.engine.srd_spell_effects import compute_srd_effect_coverage
 
@@ -130,6 +135,14 @@ def test_mvp_class_saving_throws_come_from_pin():
 def test_mvp_race_speed_matches_pin():
     assert race_speed_ft_from_pin("dwarf") == 25
     assert race_speed_ft_from_pin("halfling") == 25
+
+
+def test_combat_layer_hooks_and_modeled_actions():
+    assert pinned_rule_count() == 12
+    attack = engine_modeled_combat_action("attack")
+    assert attack.economy == "action"
+    camp = chapter_one_bandit_camp_combat_hooks()
+    assert camp.opportunity_attack_rule_key == "opportunity attacks"
 
 
 def test_skill_pin_abilities_and_chapter_one_dcs():
