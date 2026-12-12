@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CI = ROOT / ".github" / "workflows" / "ci.yml"
+CI = ROOT / ".github" / "workflows" / "ci-verify.yml"
 BILLING_TEST = ROOT / "tests" / "test_sprint37_4_billing_settlement.py"
 V007 = ROOT / "alembic" / "versions" / "v007_receipt_billing_settlement.py"
 

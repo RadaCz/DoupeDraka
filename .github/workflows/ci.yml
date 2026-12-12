@@ -1,13 +1,20 @@
-name: CI
+# Lightweight push gate — heavy matrix runs in ci-verify.yml (workflow_run after success).
+name: CI gate
 
 permissions:
   contents: read
+  actions: read
 
 on:
   push:
     # main = stable baseline / Railway intent; agent/nightly-development = unattended work (never auto-merge).
     branches: [main, agent/nightly-development]
   pull_request:
+
+# Do not cancel an in-flight gate run when another push lands (preserve one-push evidence).
+concurrency:
+  group: ci-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   changes:
@@ -73,9 +80,6 @@ jobs:
         needs.one-commit-per-push.result == 'success' ||
         needs.one-commit-per-push.result == 'skipped'
       )
-    concurrency:
-      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -97,411 +101,26 @@ jobs:
       - name: Coordinator spawn fixtures
         run: |
           shopt -s nullglob
-          # Top-level only: negative golden JSON lives under negative/ for pytest, not shell CI.
           for f in tests/fixtures/coordinator-task/*.json; do
             echo "validate $f"
             python tools/validate_coordinator_task.py "$f"
           done
       - name: Pytest (contract bundle)
         run: |
-          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_one_push_policy.py -q
+          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_one_push_policy.py -q
 
-  backend:
+  # Verify workflow downloads this to classify docs-only pushes with the full commit range.
+  push-range-meta:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    needs: [changes, one-commit-per-push]
-    if: |
-      needs.changes.outputs.docs_only != 'true' &&
-      always() && (
-        needs.one-commit-per-push.result == 'success' ||
-        needs.one-commit-per-push.result == 'skipped'
-      )
-    concurrency:
-      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
+    timeout-minutes: 2
+    needs: [changes]
+    if: github.event_name == 'push'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - name: Install backend dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
-      - name: Installed ASGI dependency versions
-        run: |
-          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
-      - name: Secret scan
-        run: python scripts/secret_scan.py
-      - name: Dependency audit
-        run: python scripts/dependency_audit.py
-      - name: Pytest (fast layer, no slow sims)
-        env:
-          DOUPE_JUNIT: reports/junit-backend.xml
-        run: |
-          mkdir -p reports
-          python -m pip install pytest-timeout
-          python -m pytest -q -m "not slow" --junitxml=reports/junit-backend.xml
-      - name: Upload pytest JUnit (backend)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: junit-backend
-          path: reports/junit-backend.xml
-          if-no-files-found: ignore
-
-  docker-alembic:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: [changes, one-commit-per-push]
-    if: |
-      needs.changes.outputs.docs_only != 'true' &&
-      always() && (
-        needs.one-commit-per-push.result == 'success' ||
-        needs.one-commit-per-push.result == 'skipped'
-      )
-    concurrency:
-      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: doupe
-          POSTGRES_PASSWORD: doupe
-          POSTGRES_DB: doupedraka
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U doupe -d doupedraka"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build API Docker image
-        run: docker build -t doupe-api:ci .
-      - name: Verify chapter display catalog in runtime image
-        run: |
-          docker run --rm doupe-api:ci test -f /app/localization/chapter_one_display.json
-          docker run --rm doupe-api:ci python -c "from app.display_localization import catalog_for_tests; assert catalog_for_tests().get('locations')"
-      - name: Alembic upgrade head (runtime image)
-        env:
-          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
-        run: |
-          docker run --rm --network host \
-            -e DATABASE_URL="$DATABASE_URL" \
-            -e DB_BOOTSTRAP=none \
-            doupe-api:ci alembic upgrade head
-      - name: Alembic check (runtime image)
-        env:
-          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
-        run: |
-          docker run --rm --network host \
-            -e DATABASE_URL="$DATABASE_URL" \
-            -e DB_BOOTSTRAP=none \
-            doupe-api:ci alembic check
-
-  backend-postgres:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    needs: [changes, one-commit-per-push]
-    if: |
-      needs.changes.outputs.docs_only != 'true' &&
-      always() && (
-        needs.one-commit-per-push.result == 'success' ||
-        needs.one-commit-per-push.result == 'skipped'
-      )
-    concurrency:
-      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: doupe
-          POSTGRES_PASSWORD: doupe
-          POSTGRES_DB: doupedraka
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U doupe -d doupedraka"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    env:
-      DATABASE_URL: postgresql+asyncpg://doupe:doupe@localhost:5432/doupedraka
-      PYTEST_DATABASE_URL: postgresql+asyncpg://doupe:doupe@localhost:5432/doupedraka
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - name: Install backend dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
-      - name: Installed ASGI dependency versions
-        run: |
-          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
-      - name: Alembic upgrade
-        run: alembic upgrade head
-      - name: Verify database matches Alembic head
-        run: alembic check
-      - name: Pytest on PostgreSQL
-        env:
-          DOUPE_JUNIT: reports/junit-postgres.xml
-          DOUPE_LIVE_HTTP: "1"
-        run: |
-          mkdir -p reports
-          python -m pip install pytest-timeout
-          python -m pytest -q -m "not slow" --junitxml=reports/junit-postgres.xml
-      - name: Upload pytest JUnit (postgres)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: junit-postgres
-          path: reports/junit-postgres.xml
-          if-no-files-found: ignore
-
-  backend-slow:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    needs: [changes, one-commit-per-push]
-    if: |
-      needs.changes.outputs.docs_only != 'true' &&
-      always() && (
-        needs.one-commit-per-push.result == 'success' ||
-        needs.one-commit-per-push.result == 'skipped'
-      )
-    concurrency:
-      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - name: Install backend dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
-      - name: Installed ASGI dependency versions
-        run: |
-          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
-      - name: Pytest slow layer
-        run: |
-          mkdir -p reports
-          python -m pytest -q -m slow --junitxml=reports/junit-slow.xml
-      - name: Upload pytest JUnit (slow)
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: junit-slow
-          path: reports/junit-slow.xml
-          if-no-files-found: ignore
-
-  frontend:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: [changes, one-commit-per-push]
-    if: |
-      needs.changes.outputs.docs_only != 'true' &&
-      always() && (
-        needs.one-commit-per-push.result == 'success' ||
-        needs.one-commit-per-push.result == 'skipped'
-      )
-    concurrency:
-      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npm run test -- --run
-      - run: npm run typecheck
-      - run: npm run typecheck:e2e
-      - run: npm run build
-
-  # Warm pip, npm, and Playwright browser caches once so matrix runners avoid thundering-herd installs.
-  e2e-deps:
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    needs: [changes, one-commit-per-push]
-    if: |
-      needs.changes.outputs.docs_only != 'true' &&
-      always() && (
-        needs.one-commit-per-push.result == 'success' ||
-        needs.one-commit-per-push.result == 'skipped'
-      )
-    concurrency:
-      group: ci-fast-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('frontend/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-chromium-
-      - name: Install E2E dependencies (cache warm)
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
-          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
-          cd frontend && npm ci
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: cd frontend && npx playwright install chromium
-        timeout-minutes: 5
-      - name: Validate E2E harness contract
-        run: cd frontend && node e2e/validate-e2e-harness.mjs
-
-  # Parallel Mini App UI jobs — each owns an isolated DB via run-tests.mjs.
-  # Visual must not block Critical; other suites still report independently.
-  e2e:
-    name: e2e (${{ matrix.label }})
-    needs: [changes, contracts, frontend, e2e-deps]
-    if: needs.changes.outputs.docs_only != 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    concurrency:
-      group: ci-e2e-${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - suite: critical
-            label: critical journeys
-          - suite: journey-spine
-            label: journey spine
-          - suite: journey-rogue
-            label: journey rogue
-          - suite: journey-fighter
-            label: journey fighter
-          - suite: journey-cleric
-            label: journey cleric
-          - suite: journey-wizard
-            label: journey wizard
-          - suite: journey-alt
-            label: journey alternate
-          - suite: regression-combat
-            label: regression combat
-          - suite: regression-open-intent
-            label: regression open intent
-          - suite: regression-class-slices
-            label: regression class slices
-          - suite: regression-coupling-smoke
-            label: regression coupling smoke
-          - suite: responsive
-            label: responsive layout
-          - suite: visual
-            label: visual play screen
-          - suite: extended
-            label: extended flows
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-          cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-${{ hashFiles('frontend/package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-playwright-chromium-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
-          python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
-          cd frontend && npm ci
-      - name: Install Playwright browsers
-        if: steps.playwright-cache.outputs.cache-hit != 'true'
-        run: cd frontend && npx playwright install chromium
-        timeout-minutes: 5
-      - name: Playwright cache status
-        run: |
-          echo "Playwright cache hit: ${{ steps.playwright-cache.outputs.cache-hit }}"
-          echo "E2E suite: ${{ matrix.suite }}"
-      - name: Playwright E2E suite
-        env:
-          E2E_PYTHON: python
-          E2E_JOB_SUITE: ${{ matrix.suite }}
-          E2E_SKIP_HARNESS_VALIDATE: '1'
-          # Opt-in PR screenshot writes (docs/pr-screenshots); other jobs use only-on-failure.
-          E2E_WRITE_PR_SCREENSHOTS: ${{ matrix.suite == 'visual' && '1' || '' }}
-        run: cd frontend && npm run test:e2e -- --suite=${{ matrix.suite }}
-        timeout-minutes: 23
-      - name: List E2E diagnostic artifacts
-        if: failure()
-        run: |
-          # Best-effort listing only — must not fail the job (find|head SIGPIPE under pipefail).
+      - run: |
           set -eu
-          echo "Playwright output (configured: frontend/.playwright-results):"
-          if [ -d frontend/.playwright-results ]; then
-            find frontend/.playwright-results -maxdepth 3 -type f 2>/dev/null | head -n 40 || true
-          else
-            echo "::warning::Missing frontend/.playwright-results"
-          fi
-          echo "E2E phase matrix:"
-          if ls reports/e2e-matrix-*.json 1>/dev/null 2>&1; then
-            ls -la reports/e2e-matrix-*.json
-          else
-            echo "::warning::No reports/e2e-matrix-*.json"
-          fi
-          echo "Upload step below preserves full traces/screenshots/error-context."
-      - name: Stage Playwright diagnostics outside gitignore
-        if: failure()
-        run: |
-          # upload-artifact skips gitignored paths; .playwright-results is gitignored.
-          set -eu
-          mkdir -p reports/playwright-results-upload
-          if [ -d frontend/.playwright-results ]; then
-            cp -a frontend/.playwright-results/. reports/playwright-results-upload/ || true
-          fi
-      - name: Upload Playwright diagnostics
-        if: failure()
-        uses: actions/upload-artifact@v4
+          mkdir -p meta
+          printf '%s\n' "{\"before\":\"${{ github.event.before }}\",\"after\":\"${{ github.sha }}\",\"docs_only\":\"${{ needs.changes.outputs.docs_only }}\"}" > meta/push-range.json
+      - uses: actions/upload-artifact@v4
         with:
-          name: playwright-e2e-${{ matrix.suite }}
-          path: |
-            reports/playwright-results-upload/
-            reports/e2e-matrix-*.json
-          if-no-files-found: warn
+          name: push-range-meta
+          path: meta/push-range.json

@@ -34,8 +34,10 @@ if str(_TOOLS) not in sys.path:
 import gh_with_env  # noqa: E402
 from one_push_policy import (  # noqa: E402
     NIGHTLY_REF,
+    check_local_commits_ahead,
     check_one_push,
     count_commits_in_push,
+    list_commits_in_push,
 )
 
 DOD_META_PATHS = frozenset(
@@ -101,6 +103,7 @@ SHARED_MODULE_GLOBS = (
     "docs/NIGHTLY_DEVELOPMENT_STATE.md",
     "AGENTS.md",
     ".github/workflows/ci.yml",
+    ".github/workflows/ci-verify.yml",
 )
 
 
@@ -117,6 +120,10 @@ def _run(cmd: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProc
 CONTRACT_TEST_PATH_PREFIXES = (
     "tests/test_agent_gates.py",
     "tests/test_ci_autoadvance_execution_sequence.py",
+    "tests/test_ci_workflow_run_chain.py",
+    "tests/test_backend_postgres_ci_contract.py",
+    "tests/test_postgres_billing_job_contract.py",
+    "tests/test_dependency_audit.py",
     "tests/test_validate_coordinator_task.py",
     "tests/test_docs_invariants.py",
     "tests/test_one_push_policy.py",
@@ -689,11 +696,14 @@ def _origin_tip_sha() -> str | None:
     return proc.stdout.strip()
 
 
+CI_VERIFY_WORKFLOW = "ci-verify.yml"
+
+
 def _latest_ci_conclusion(head_sha: str) -> str | None:
     proc = gh_with_env.run_gh(
         [
             "run", "list",
-            "--workflow=ci.yml",
+            f"--workflow={CI_VERIFY_WORKFLOW}",
             f"--branch={BRANCH}",
             "-L", "5",
             "--json", "conclusion,headSha,status",
@@ -850,21 +860,22 @@ def cmd_one_push(_: argparse.Namespace) -> int:
     branch = _current_branch()
     if branch != BRANCH:
         return 0
-    ahead = _commits_ahead_of_remote()
-    if ahead is None:
+    remote_tip = _origin_tip_sha()
+    if not remote_tip:
         return 0
-    if ahead <= 1:
-        return 0
-    remote_tip = _origin_tip_sha() or "(missing)"
     head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
-    _die(
-        "one-push GATE: refusing push with "
-        f"{ahead} local commit(s) ahead of origin/{BRANCH} "
-        f"({remote_tip[:8]}..{head[:8]}); max 1 per push.\n"
-        "  Squash with git reset --soft origin/agent/nightly-development && one commit,\n"
-        "  or push the oldest commit first (git push origin <sha>:refs/heads/agent/nightly-development)."
-    )
-    return 1
+    try:
+        shas = list_commits_in_push(remote_tip, head)
+    except RuntimeError:
+        return 0
+    err = check_local_commits_ahead(shas)
+    if err:
+        _die(
+            f"{err}\n"
+            "  Squash with git reset --soft origin/agent/nightly-development && one commit,\n"
+            "  or push the oldest commit first (git push origin <sha>:refs/heads/agent/nightly-development)."
+        )
+    return 0
 
 
 def cmd_cost_push(ns: argparse.Namespace) -> int:

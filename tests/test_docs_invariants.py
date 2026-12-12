@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-CI_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
+CI_WORKFLOW = REPO / ".github" / "workflows" / "ci-verify.yml"
 EXECUTION_SEQUENCE = REPO / "docs" / "EXECUTION_SEQUENCE.md"
 STATE = REPO / "docs" / "NIGHTLY_DEVELOPMENT_STATE.md"
 QUEUE_DOD = REPO / "docs" / "queue-dod-contracts.json"

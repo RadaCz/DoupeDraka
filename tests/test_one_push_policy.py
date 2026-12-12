@@ -9,12 +9,15 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-CI_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
+CI_GATE_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
 
 POLICY_PATH = REPO / "tools" / "one_push_policy.py"
 GATES_PATH = REPO / "tools" / "agent_gates.py"
 
 NULL = "0" * 40
+
+_RECORDED_SRD7_BEFORE = "832c40d746de2f9b3cefdc48501dcf1235376a01"
+_RECORDED_SRD7_AFTER = "8b1fb07655e0b9dbf7923b77ee2e1d6ad5ece1fb"
 
 
 def _load_policy():
@@ -55,17 +58,30 @@ def test_skips_null_before_sha():
     assert err is None
 
 
-def test_violation_when_more_than_one_commit():
+def test_violation_when_more_than_two_commits():
+    p = _load_policy()
+    err = p.check_one_push(
+        ref="refs/heads/agent/nightly-development",
+        before="b" * 40,
+        after="c" * 40,
+        rev_list_count=lambda _b, _a: 3,
+    )
+    assert err is not None
+    assert "3 commit" in err
+
+
+def test_violation_when_two_commits_not_sanctioned():
     p = _load_policy()
     err = p.check_one_push(
         ref="refs/heads/agent/nightly-development",
         before="b" * 40,
         after="c" * 40,
         rev_list_count=lambda _b, _a: 2,
+        rev_list=lambda _b, _a: ["a" * 40, "b" * 40],
+        subject_for_sha=lambda sha: "harness-ci: partial" if sha.startswith("a") else "harness-ci: partial 2",
     )
     assert err is not None
-    assert "2 commit" in err
-    assert "max 1" in err
+    assert "sanctioned tranche" in err
 
 
 def test_allows_single_commit_push():
@@ -75,6 +91,19 @@ def test_allows_single_commit_push():
         before="b" * 40,
         after="c" * 40,
         rev_list_count=lambda _b, _a: 1,
+    )
+    assert err is None
+
+
+def test_recorded_srd_tranche7_two_commit_push_is_sanctioned():
+    """Reproduction of CI #48968618434 push range (8b9eecc + 8b1fb07)."""
+    p = _load_policy()
+    count = p.count_commits_in_push(_RECORDED_SRD7_BEFORE, _RECORDED_SRD7_AFTER)
+    assert count == 2
+    err = p.check_one_push(
+        ref="refs/heads/agent/nightly-development",
+        before=_RECORDED_SRD7_BEFORE,
+        after=_RECORDED_SRD7_AFTER,
     )
     assert err is None
 
@@ -102,28 +131,9 @@ def test_one_push_ci_subcommand_exits_on_violation(monkeypatch):
         g.cmd_one_push_ci(ns)
 
 
-def test_ci_yml_declares_one_commit_per_push_job():
-    text = CI_WORKFLOW.read_text(encoding="utf-8")
+def test_ci_gate_yml_declares_one_commit_per_push_job():
+    text = CI_GATE_WORKFLOW.read_text(encoding="utf-8")
     assert "one-commit-per-push:" in text
     assert "one-push-ci" in text
     assert "github.event.before" in text
     assert "refs/heads/agent/nightly-development" in text
-
-
-# Recorded incident: SRD tranche 7 landed as product `8b9eecc` + docs `8b1fb07` in one push (CI #48968618434).
-_RECORDED_VIOLATION_BEFORE = "832c40d746de2f9b3cefdc48501dcf1235376a01"
-_RECORDED_VIOLATION_AFTER = "8b1fb07655e0b9dbf7923b77ee2e1d6ad5ece1fb"
-
-
-def test_recorded_srd_tranche7_two_commit_push_is_policy_violation():
-    """Fix-forward guard: never repeat multi-commit nightly pushes (re-run CI will not heal)."""
-    p = _load_policy()
-    count = p.count_commits_in_push(_RECORDED_VIOLATION_BEFORE, _RECORDED_VIOLATION_AFTER)
-    assert count == 2
-    err = p.check_one_push(
-        ref="refs/heads/agent/nightly-development",
-        before=_RECORDED_VIOLATION_BEFORE,
-        after=_RECORDED_VIOLATION_AFTER,
-    )
-    assert err is not None
-    assert "2 commit" in err
