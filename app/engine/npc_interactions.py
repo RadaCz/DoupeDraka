@@ -377,10 +377,15 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
             )
 
     if flags.get("mc_freed_prisoner"):
-        if flags.get("vault_scribe_chorus_tip") and not flags.get("vault_scribe_chorus_tip_spent"):
+        if flags.get("vault_scribe_chorus_tip_spent"):
             lines.append(
                 "He recognizes the Bell Chorus rhythm chalked by the scribe you freed — "
-                "that tip still softens the first Wisdom save in the pit (DC 11)."
+                "you carried that knowledge into the Warden's chorus."
+            )
+        elif flags.get("vault_scribe_chorus_tip"):
+            lines.append(
+                "He recognizes the Bell Chorus rhythm chalked by the scribe you freed — "
+                "the notes remain part of your journey, even though that preparation was not spent."
             )
         elif flags.get("vault_scribe_chalk_unreadable"):
             lines.append(
@@ -390,24 +395,23 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
         elif flags.get("mc_freed_prisoner_noisy"):
             lines.append(
                 "When you mention wrenching the chained scribe free, he nods — mercy still, "
-                "but he warns the vault heard that yank; the Warden keeps its first-strike reaction. "
-                "Study any chalk they left before the pit."
+                "but the vault heard that yank; the Warden retained its opening reaction. "
+                "The scribe's fate remains part of your story."
             )
         elif flags.get("mc_freed_prisoner_tools"):
             lines.append(
                 "When you mention picking the vault locks with thieves' tools, he smiles — "
-                "quiet craft that still blocks the Warden's first reaction, and chalk may remain readable."
+                "quiet craft that bought you a breath before the Warden's first reaction."
             )
         elif flags.get("mc_freed_prisoner_mage_hand"):
             lines.append(
                 "When you mention Mage Hand turning the vault locks, he smiles — "
-                "arcane quiet that still blocks the Warden's first reaction."
+                "arcane quiet that bought you a breath before the Warden's first reaction."
             )
         else:
             lines.append(
                 "When you mention freeing the chained scribe in the Vault, he smiles — "
-                "that quiet mercy bought you a breath before the Warden's first reaction, "
-                "and their chalk may still teach the Bell Chorus rhythm."
+                "that quiet mercy bought you a breath before the Warden's first reaction."
             )
     elif flags.get("mc_abandoned_prisoner"):
         if flags.get("corridor_answering_echo_studied"):
@@ -423,8 +427,10 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
 
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         lines.append(
-            "He heard the Vault bells answer an Echo shard — that spent insight still edged "
-            "your first strike against the Warden."
+            "He heard the Vault bells answer an Echo shard — "
+            + ("you used that insight against the Warden."
+               if flags.get(FLAG_WARDEN_WEAKNESS_SPENT)
+               else "you won without spending that insight.")
         )
 
     if flags.get("nib_ledger_bargain_gold"):
@@ -791,8 +797,10 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
 
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         lines.append(
-            "She still hears how Vault bells answered your Echo shard — that spent insight edged "
-            "the first strike that quieted the Warden."
+            "She still hears how Vault bells answered your Echo shard — "
+            + ("you used that insight against the Warden."
+               if flags.get(FLAG_WARDEN_WEAKNESS_SPENT)
+               else "you won without spending that insight.")
         )
 
     lines.append(
