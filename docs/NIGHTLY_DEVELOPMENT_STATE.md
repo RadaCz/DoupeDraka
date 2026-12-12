@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `52ffe6d` — docs-rules [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) teď/pak SOT (substance `2fef90d`). Engine: **`6d52158`** SRD tranche equipment. **CI on tip:** await conclusion after push (prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**). |
+| **Branch tip** | `a587311` — harness-ci CI contract gates bundle. **CI on tip:** owner-green 2025-12-12 (**10** checks event, **`success`**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `37fd54e` — run [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`** (agent `gh_with_env` poll 2025-12-12). Prior: `e1b1bcf` — [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`**. |
+| **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior: `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **Execution head:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Aktuální krok** — **SRD import tranche 4** Monsters (data → parity test → engine). **MERGED 6** Billing **deferred** po SRD **4–10**. Paralelně **MERGED 2** backbone. |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **4**, **SRD tranche 5 Classes** (TEĎ). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
