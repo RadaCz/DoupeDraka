@@ -43,7 +43,7 @@ const character: Character = {
 const events: JournalEvent[] = [];
 
 describe('CombatScreen layout P0', () => {
-  it('places action deck before story chronicle region', () => {
+  it('places story chronicle region before action deck in DOM order', () => {
     const { container } = render(
       <CombatScreen
         character={character}
@@ -68,7 +68,7 @@ describe('CombatScreen layout P0', () => {
       deck.closest('.combat-action-deck')!,
     );
     const storyIndex = Array.from(container.querySelectorAll('.combat-screen > *')).indexOf(story!);
-    expect(deckIndex).toBeLessThan(storyIndex);
+    expect(storyIndex).toBeLessThan(deckIndex);
   });
 
   it('keeps Pit world stage visible during Bell Warden combat', () => {
