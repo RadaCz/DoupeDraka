@@ -39,7 +39,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 10 | **(d)** SRD Kapitola 1 — scoped closure only | Po řádcích **4–9** (celý SRD blok damage→kouzla) | Finální Ch1 SRD surface (`chapter_one_srd_scoped_closure_ready`); [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) | **HOTOVO** (tip commit) |
 | 11 | **(a)** `service.py` push řezy **3–8** | Po řádku **10** | MERGED **2** / master **26** — enemy turn, spellcasting, inventory, progression, exploration, roll_facts | **HOTOVO** origin (`9f2b06e` … `a140b63`) |
 | 12 | **(b)** `service.py` push **9+** — shop, movement, router, checks, player combat, player text | Po řádku **11** | Dokončit extrakci routing/combat surfaces bez druhého action enginu | **HOTOVO** origin (`65fced4`) |
-| 13 | **(b′)** Backbone **closeout** — zbytek monolitu + master **26** DoD | Po řádku **12** | MERGED **2** uzavření; ~1k ř. `service.py` bez změny chování | **PAK** |
+| 13 | **(b′)** Backbone **closeout** — zbytek monolitu + master **26** DoD | Po řádku **12** | MERGED **2** uzavření; `service.py` **559** LOC bez změny chování | **HOTOVO** (`23a0af1`, CI **#911**) |
 | 14 | **(f)** Bell Warden + Fighter **Second Wind** | Po řádku **13** | P0 gameplay bugy; ne snižovat vault/Warden gate | **PAK** |
 | 15 | **(g)** Narrator | Po řádku **14** | Normal/Lite narrace vs Action Outcome; `log_offline_builtin` dedupe; billing hranice | **PAK** |
 | 16 | **(e)** Assembly — dlouhé E2E (`critical` + `journeys`) | Po řádku **15** | Friend journey maraton na **zeleném tip CI** (ne jen lokální batch) | **PAK** |
@@ -67,11 +67,11 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### Backbone closeout — zbytek monolitu + master **26** DoD
+### Post-backbone **(f)** — Bell Warden + Fighter Second Wind (řádek **14**)
 
-**Řádek 13** § **2** — **(b′)** MERGED **2** uzavření (`service.py` bez změny chování)
+**Řádek 14** § **2** — P0 gameplay: fighter **Second Wind** + Bell Warden engage loop (neznižovat vault/Warden gate).
 
-**Co:** Dokončit extrakci zbývajícího `app/engine/service.py` po řezech **(a)(b)** na origin; gate master **26** v [`queue-dod-contracts.json`](queue-dod-contracts.json). Detail: [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § položka **2**.
+**Co:** P0 harness/engine fixes per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § položka **1** (historická P0 tabulka). Row **13** **HOTOVO** (`23a0af1`, CI **#911** / `48974942701`, master **26** DoD).
 
 ---
 
@@ -82,7 +82,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | **Číslování** | **2** damage, **3** equipment, **4** monsters, **5** classes, **6** races, **7** skills, **8** boj, **9** spellcasting, **10** kouzla. |
 | **Pořadí vs billing** | Řádky **1–17** před **(h)** billing (**18**); master **12** **PARTIAL** až po billing důkazu. |
 | **Kouzla** | Řádek **9** jen vertikální dávky — ne bulk **319**. |
-| **Backbone** | **(a)(b)** landed on origin — řádek **13** closeout zbývá před **(f)**. |
+| **Backbone** | **(a)(b)(b′)** **HOTOVO** (`23a0af1`) — řádek **14** **(f)** Bell Warden / Second Wind. |
 | **Game design CI gates** | Hook FK graph + Ch1 encounter budget 2024 + mechanical registry — [`agent-skills/game-design-contract-gates.md`](agent-skills/game-design-contract-gates.md) (research `695f7ab0-2c98-486e-b828-e4d28a99a3b0`). |
 
 ---
@@ -100,6 +100,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 | Date | Change |
 |------|--------|
+| 2025-12-12 | Řádek **13** backbone closeout **HOTOVO** (`23a0af1`, CI **#911**); master **26** DoD; § **4** → řádek **14** Bell Warden + Second Wind. |
 | 2025-12-12 | Řádek **10** Ch1 scoped closure HOTOVO (tip commit); § **4** → řádek **13** backbone closeout. |
 | 2025-12-12 | SRD tranche **10** spells HOTOVO (`c1d9e04`, řádek **9**); § **4** → řádek **10** Ch1 scoped closure. |
 | 2025-12-12 | SRD tranche **9** spellcasting HOTOVO (řádek **8**); § **4** → tranche **10** spells. |

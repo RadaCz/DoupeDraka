@@ -48,7 +48,7 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 
 ---
 
-## ⚠️ Rozdělení backbone — průběh (`service.py`) — AKTIVNÍ
+## Rozdělení backbone — průběh (`service.py`) — **HOTOVO** (closeout `23a0af1`)
 
 **Co děláme:** Postupně přesouváme části logiky z `app/engine/service.py` do menších modulů `app/engine/service_*.py`. **Chování hry se nemění** — jen pořádek v kódu. Navigace Continue / Map / Quests zůstává pod autoritou enginu.
 
@@ -62,7 +62,7 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 | **6–8** | **Lokálně, nepushed** | `a140b63` — progression, exploration, roll_facts |
 | **9+** | **V pracovní kopii (necommit)** | `service_shop`, `service_combat_movement`, `service_action_router`, `service_checks`, `service_player_combat`, `service_player_text` — dokončit, pytest, pak push jako další backbone commity |
 
-**Tip větve (engine):** `6d52158` — více `app/engine/service_*.py` modulů na origin (řezy včetně `65fced4` shop/movement/checks). **Docs tip:** `8c4fcad`. **Zbývá:** položka **2** — dokončit plán + DoD master **26** bez změny chování; stav modulů ověř v `git log` / STATE Snapshot.
+**Closeout:** `23a0af1` — remainder split landed; `service.py` **559** LOC; CI **#911**; master **26** DoD **DONE** (viz STATE). EXECUTION_SEQUENCE řádek **13** **HOTOVO**; **next** řádek **14** (Bell Warden / Second Wind).
 
 **Legacy štítky (deprecated v nových docs):** Položka **1** = **P0**; **2** = **P1**; **3** = **P2**; **4** = **P3**; **5** = **P4** — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
@@ -79,7 +79,7 @@ Lineární **teď / pak** a číslované **Hotovo:** [`EXECUTION_SEQUENCE.md`](E
 | Item | Status | Blocks | Next |
 |------|--------|--------|------|
 | **1** | **DONE** | — | SRD tranche **4** nebo paralelně **2** (backbone) |
-| **2** | **QUEUED** | — | další backbone řez po plánu (**paralelně** SRD **4–10**) |
+| **2** | **DONE** | — | EXECUTION_SEQUENCE řádek **14** **(f)** |
 | **3** | **DONE** | — | — |
 | **4** | **DONE** | — | SRD tranche **4** (exekuce) |
 | **5** | **DONE** | — | — |
@@ -135,7 +135,7 @@ Lineární **teď / pak** a číslované **Hotovo:** [`EXECUTION_SEQUENCE.md`](E
 
 ---
 
-## Položka 2 — Serverový backbone (**QUEUED**)
+## Položka 2 — Serverový backbone (**DONE** — `23a0af1` / CI **#911**)
 
 **Proč:** Centrální `service.py` koncentruje combat, inventory i navigaci — každá oprava sahá na celý svět; rozdělení bez změny chování je předpoklad bezpečných řezů CPE **26** i dalšího engine vývoje. Přeskočení = vyšší riziko nekonzistentních resolverů a zablokovaného split DoD.
 

@@ -8,14 +8,20 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | this commit — řádek **10** Ch1 scoped closure HOTOVO (post `ea61360` tranche **10** docs). **CI on `ea61360`:** [run **#906**](https://github.com/RadaCz/DoupeDraka/actions/runs/48972058065) — polled **`in_progress`** (public API poll); final matrix **not verified yet**. Prior green gate: `d11873a` [**#905**](https://github.com/RadaCz/DoupeDraka/actions/runs/48971845811) owner context. Foundation: [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) @ `db911f3`; harness-ci `eefa3be`. |
+| **Branch tip** | `23a0af1` — engine-backend backbone closeout (remainder `service.py` split, DoD **26** slice). **CI on tip:** [run **#911**](https://github.com/RadaCz/DoupeDraka/actions/runs/48974942701) **`success`** — full matrix (**24** jobs, `backend` **success**); `head_sha` `23a0af1`. Foundation: [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior red tip `2f38715` — contracts `test_execution_sequence_head_matches_state_pointer`; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
+| **Last verified green** | `23a0af1` — CI **#911** / `48974942701` **`success`** (subscription + `gh_with_env`, full matrix, **25** checks). Prior: `a8179ea` **#910**; `2f38715` red — `test_execution_sequence_head_matches_state_pointer`. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **13**, **backbone closeout** (`service.py` remainder). Řádek **10** scoped Ch1 SRD **HOTOVO** this commit. |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **14** **(f)** Bell Warden + Fighter Second Wind (po row **13** closeout `23a0af1`, `service.py` **559** LOC, CI **#911**). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
+
+### 2025-12-12 — EXECUTION_SEQUENCE row **13** backbone slice (`23a0af1`)
+
+**Shipped:** MERGED **2** closeout — remainder `app/engine/service.py` modular split; monolith **559** LOC (budget ≤560 in `test_service_backbone_modules.py`).
+
+**CI:** [48974942701](https://github.com/RadaCz/DoupeDraka/actions/runs/48974942701) **`success`** — workflow **#911**, `head_sha` `23a0af1f8b92765930042642e0e0c2f66f503cfa`, `backend` **success**. **DoD:** master **26** **DONE** (import graph + line budget + CI **#911**).
 
 ## Release-candidate tip handoff
 
@@ -447,7 +453,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **23** | QUEUED | Scene-first Play UI | Illustration + situation + chips + composer; mobile 320–430 browser-verified. |
 | **24** | QUEUED | Location plates (minimum) | Plates for item **17** friend path documented; 8/9 gap named if exempt. |
 | **25** | QUEUED | English critical paths | EN + CS for Chapter One primary journey + Open Intent corridors; contract or smoke on EN creation. |
-| **26** | QUEUED | `service.py` modular split | Engine unchanged; import graph + full backend pytest green on tip (owner-approved scope). |
+| **26** | **DONE** | `service.py` modular split | CI **#911** on `23a0af1`; `service.py` **559** LOC; `test_service_backbone_modules` + full `backend` matrix green. |
 | **27** | QUEUED | Unguided human playtest | 2–3 WebView sessions; `CLOSED_ALPHA_PLAYTEST_NOTES.md`; W1–W11 Android + iOS. |
 | **28** | QUEUED | Playtest → queue triage | Amendments to items **21–23** only in STATE; owner sign-off before reopening item **23**. |
 | **29** | QUEUED | Invite gate evidence | Railway runtime SHA = tested tip; WebView PASS; `FRIENDS_PLAYTEST_GUIDE.md` accurate. |
@@ -485,7 +491,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | **23** | Scene-first Play UI at 320–430 px with documented screenshot. | `frontend/src/**`, responsive e2e | `frontend` + `e2e (responsive layout)` | WebView in CI |
 | **24** | Friend-path location plates inventoried or exempt in STATE. | `frontend/src/**`, `localization/**`, STATE | `frontend` build | Full art pass; new locations |
 | **25** | EN critical Chapter One + Open Intent corridors with proof test. | `app/engine/**`, `localization/**`, `frontend/src/**`, tests/e2e | `backend` + `e2e (journey spine)` | Full-game EN |
-| **26** | `service.py` split with unchanged behavior; pytest fast layer green. | `app/engine/service.py`, `app/engine/**` | `backend` `-m not slow` | Second engine |
+| **26** | **DONE** — split unchanged behavior; pytest fast layer green on CI **#911**. | `app/engine/service.py`, `app/engine/**` | `backend` `-m not slow` | Second engine |
 | **27** | `CLOSED_ALPHA_PLAYTEST_NOTES.md` with 2–3 WebView sessions W1–W11. | playtest docs | Human — dated SHA | CI WebView automation |
 | **28** | Playtest triage amends only items 21–23 in STATE with owner sign-off. | STATE | n/a | Reopen 23 without sign-off |
 | **29** | Invite evidence: Railway SHA = green tip; WebView PASS; guide accurate. | `FRIENDS_PLAYTEST_GUIDE.md`, STATE | n/a | Agent deploy; merge main |
