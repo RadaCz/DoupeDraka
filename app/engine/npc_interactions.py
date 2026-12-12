@@ -428,9 +428,9 @@ def _caldus_chapter_path_echoes(flags: dict[str, bool]) -> list[str]:
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         lines.append(
             "He heard the Vault bells answer an Echo shard — "
-            + ("you used that insight against the Warden."
+            + ("you used that insight on your first strike against the Warden."
                if flags.get(FLAG_WARDEN_WEAKNESS_SPENT)
-               else "you won without spending that insight.")
+               else "you won without spending that insight on your first strike against the Warden.")
         )
 
     if flags.get("nib_ledger_bargain_gold"):
@@ -798,9 +798,9 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         lines.append(
             "She still hears how Vault bells answered your Echo shard — "
-            + ("you used that insight against the Warden."
+            + ("you used that insight on your first strike against the Warden."
                if flags.get(FLAG_WARDEN_WEAKNESS_SPENT)
-               else "you won without spending that insight.")
+               else "you won without spending that insight on your first strike against the Warden.")
         )
 
     lines.append(

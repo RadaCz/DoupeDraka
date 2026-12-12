@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import random
 
-from app.engine.chapter_one_prep import vault_approach_prep_facts, vault_pit_risk_summary
+from app.engine.chapter_one_prep import (
+    FLAG_WARDEN_WEAKNESS_SPENT,
+    vault_approach_prep_facts,
+    vault_pit_risk_summary,
+)
 from app.engine.moral_choices import FLAG_FREED_PRISONER_NOISY
 from app.engine.service import GameEngine
 
@@ -78,7 +82,7 @@ def test_caldus_coda_distinguishes_unused_preparation_from_spent():
             vault_scribe_chorus_tip=True,
             vault_scribe_chorus_tip_spent=spent,
             warden_bell_weakness=True,
-            warden_weakness_spent=spent,
+            **{FLAG_WARDEN_WEAKNESS_SPENT: spent},
             chapter_one_complete=True,
             bell_quest_complete=True,
         )
