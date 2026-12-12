@@ -4648,3 +4648,84 @@
   }
 }
 
+
+/* Mobile adventure: one scrollable scene, full-width art, compact hero strip.
+ * Keep the action composer outside this scroll region and preserve every shortcut.
+ * Desktop and CombatScreen deliberately retain their existing layouts.
+ */
+@media (max-width: 430px) {
+  .adventure-screen.play-chapter-one-layout .play-chapter-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-character-rail {
+    grid-row: 1;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 5px 8px;
+  }
+
+  .play-chapter-one-layout .play-character-rail-identity {
+    flex: 1 1 70px;
+    min-width: 0;
+    align-items: flex-start;
+    text-align: left;
+    gap: 1px;
+  }
+
+  .play-chapter-one-layout .play-character-rail .play-hero-monogram {
+    display: none;
+  }
+
+  .play-chapter-one-layout .play-character-rail .play-hero-hp {
+    flex: 1 1 70px;
+    width: auto;
+    min-width: 0;
+  }
+
+  .play-chapter-one-layout .play-character-rail-nav {
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+    gap: 4px;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .play-chapter-one-layout .play-character-rail-link {
+    min-height: 36px;
+    padding: 4px 2px;
+    overflow-wrap: anywhere;
+    font-size: 0.72rem;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-chapter-main {
+    grid-row: 2;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-world-stage {
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .adventure-screen.play-chapter-one-layout .play-scene-illustration {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
+  .adventure-screen.play-chapter-one-layout .adventure-scene-context.is-open,
+  .adventure-screen.play-chapter-one-layout .adventure-scene-context.is-collapsed {
+    flex: 0 0 auto;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
