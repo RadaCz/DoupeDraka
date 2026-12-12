@@ -30,7 +30,7 @@ Every spawn **MUST** pass a non-empty `arguments` object including:
 | Field | Requirement |
 |-------|-------------|
 | `description` | Short 3–5 word title (shown in UI) |
-| `prompt` | Full task text with context the subagent cannot infer from the parent |
+| `prompt` | Full task text with context the subagent cannot infer from the parent; include `## Prior worker handoff` when continuing from another worker ([`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md)) |
 | `subagent_type` | Valid enum (`explore`, `nightly-game-dev`, `generalPurpose`, …) |
 | `model` | Explicit slug per [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) for implementation workers |
 
@@ -40,6 +40,7 @@ Optional: `run_in_background` (default false for blocking verify); `resume` only
 
 - **Never** invoke Task with `{}`, omitted `prompt`, or `prompt: ""` — platform errors include **`prompt undefined`**.
 - **Never** assume the subagent sees the user message or parent tool history; put requirements **in `prompt`**.
+- **Worker exit:** Task workers must end with the four-section handoff in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (state this in `prompt` for implementation workers).
 
 ## Mirrors
 

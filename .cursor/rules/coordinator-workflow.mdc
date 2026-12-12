@@ -45,6 +45,10 @@ For **`nightly-game-dev`**, paste into `prompt`:
 - Active **STATE** or **MERGED_WORK_QUEUE** row id + acceptance.
 - **Stability gate** if origin tip CI is red (repair class only vs product).
 - **AUTONOMIE** block: green local proof → commit → push → next slice; no wait for prior CI green to **start** next coding.
+- **`## Prior worker handoff`** — paste the prior worker’s four-section block from [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) when chaining Tasks.
+- Require returning workers to emit the same template **before finishing** (last substantive message).
+
+When ending coordinator orchestration, emit the handoff block yourself (same template).
 
 ## Mirrors
 

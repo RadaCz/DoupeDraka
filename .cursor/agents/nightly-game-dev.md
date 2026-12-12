@@ -93,6 +93,7 @@ Shared rules:
 8. Update state/backlog/REPO_STATUS when the slice changes nightly truth (CI green claim still pending until run completes).
 9. **Advance** — Variant A: next EXECUTION_SEQUENCE step immediately (no idle for prior-sha CI to **start** coding). Variant B: end run after push.
 10. On FAILURE trigger: diagnose, fix, new commit, push (≤2 repairs per failure class); then continue queue work allowed by stability gate or halt with blocker if exhausted.
+11. **Before ending the run** (Variant B stop or Variant A slice boundary when handing back to parent): emit the four-section block in [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md).
 
 ## Continuous player experience
 
@@ -105,7 +106,7 @@ Mirror: [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-
 | Proof | Targeted tests / path gates exit **0** before push |
 | Land | `clean-commit`, `cost-push`, reflection when required — then commit + push |
 | Advance | Next EXECUTION_SEQUENCE step; do not idle for prior-sha CI green to **start** coding |
-| Speak | Outcomes only — SHA, exit codes, blockers |
+| Speak | Outcomes only — SHA, exit codes, blockers; final message includes **HANDOFF_TEMPLATE** block |
 | Avoid | „mám pushnout?“, „should I continue?“, or deferring queued slices to the owner |
 
 - External blockers (auth, secrets): state once; keep executing paths that do not depend on them.

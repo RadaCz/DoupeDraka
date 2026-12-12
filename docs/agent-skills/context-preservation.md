@@ -2,6 +2,10 @@
 
 **Mandatory** at end of every agent session (or before long idle), and when **single-writer** may hand off.
 
+## Worker handoff block (mandatory format)
+
+Before finishing, emit the **four-section block** in [`docs/HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md) (exact headings). Applies to **Task subagents**, **`nightly-game-dev`**, and **parent coordinators** ending an orchestration turn. Parents paste the prior block into the next Task `prompt` under `## Prior worker handoff`.
+
 ## Write / update
 
 1. **`docs/NIGHTLY_DEVELOPMENT_STATE.md`** — snapshot table at minimum (truthful content):
@@ -10,15 +14,7 @@
    - **Last verified green** — unchanged unless CI proved green on that SHA
    - **Next product work** — queue item + blocker (e.g. “exact-SHA green”)
 2. **Landing on branch** — [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §11: daytime edits → **`.agent/docs-buffer/`** mirror; **no** commit solely for tip/CI line sync; flush or **`docs-rules:` second** after a code slice.
-3. **Optional short block** at bottom of STATE or in chat:
-
-```markdown
-### Session handoff (YYYY-MM-DD)
-**Decisions:** …
-**Open threads:** …
-**CI minutes (session):** N pushes, runs #…
-**Next actions:** …
-```
+3. **Chat / transcript handoff** — use the canonical template in [`HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md), not ad-hoc headings. Optional dated `### Session handoff (YYYY-MM-DD)` in STATE buffer only when flushing docs; content must still include the four template sections.
 
 ## Must capture
 

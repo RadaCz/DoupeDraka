@@ -181,7 +181,7 @@ Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extend
 
 ### 7. Context preservation (session handoff)
 
-Update STATE snapshot + optional session handoff block ([`context-preservation.md`](docs/agent-skills/context-preservation.md)): decisions, open threads, CI runs this session, next actions. New runs read STATE first — not chat memory.
+Update STATE snapshot per skill #7 and emit the mandatory worker block ([`HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md), [`context-preservation.md`](docs/agent-skills/context-preservation.md)). New runs read STATE + prior **HANDOFF_TEMPLATE** block — not chat memory alone.
 
 ### 8. CI as truth
 

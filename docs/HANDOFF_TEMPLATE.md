@@ -1,0 +1,78 @@
+# Worker context handoff (mandatory)
+
+Structured handoff between **parent coordinators**, **Task subagents** (`nightly-game-dev`, `explore`, `generalPurpose`, …), and **sequential / retained-context** runs on the agent host. Complements [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) (tip, CI, queue snapshot) and skill [#7 Context preservation](agent-skills/context-preservation.md).
+
+**Hard requirement:** Every worker or coordinator **must** emit the block below **as the last substantive content** before ending a run (after gates, before exit). Parents must **read** the prior worker’s block before spawning the next Task or continuing inline.
+
+---
+
+## Copy-paste template (exact four sections)
+
+Use these **exact** `###` headings (wording fixed for grep and host tooling):
+
+```markdown
+### What was decided
+- …
+
+### What is done (with commit SHAs)
+- `abcdef1` — one-line summary (local proof: cmd exit 0, or CI run # + head_sha when claimed green)
+- …
+
+### What is open / blocked
+- …
+
+### Single next step recommended
+One imperative sentence aligned with [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (not a list).
+```
+
+### Section rules
+
+| Section | Content |
+|--------|---------|
+| **What was decided** | Product/process forks, repair strategy (revert vs fix-forward), owner overrides, deferrals — not implementation noise. |
+| **What is done** | Landed commits (**short SHA**), local verification commands + exit codes; CI claims only with run # + `head_sha` + success. |
+| **What is open / blocked** | Unfinished slice, HALT gates, auth/secrets, single-writer conflict, repair budget exhausted (max 2/class). |
+| **Single next step recommended** | Exactly **one** next action for the next agent (queue row id or EXECUTION_SEQUENCE pointer). |
+
+### Where to put the block
+
+| Actor | Primary surface | Also |
+|--------|-----------------|------|
+| Task subagent | Final chat message to parent | — |
+| `nightly-game-dev` (inline / Task) | Final chat message | Buffer STATE snapshot edits per [CI foundation §11](CI_AND_QUEUE_FOUNDATION.md) — do not tip-chase |
+| Parent coordinator | Final message when handing off to owner or pausing orchestration | Paste into next Task `prompt` under `## Prior worker handoff` |
+| Sequential / same-thread worker | Final message each slice | Parent or daemon operator copies into the following turn |
+
+Do **not** rely on chat memory alone; the next worker’s startup read remains STATE + GDD + this block from the parent prompt or latest sibling transcript.
+
+---
+
+## Host daemon (agent-host-daemon)
+
+**Repo:** `D:\DoupeDraka`. **Session id (example):** `107415c0-4861-4449-bf39-af15d970e1fd` (Player experience / D-DoupeDraka).
+
+| Item | Location |
+|------|-----------|
+| Per-conversation exec config | SQLite `C:\Users\Rada\.grok\agent-host-daemon\data.sqlite`, table `ItemTable`, key `agentHostDaemon:execConfig:{conversationId}` |
+| Example fields | `workspacePaths`, `projectDir`, `interactionPolicy` (numeric), `requestContextCache` |
+| Project pointer (handoff SOT) | `C:\Users\Rada\.grok\agent-host-daemon\projects\D-DoupeDraka\worker-handoff-pointer.json` |
+
+**Sequential single-worker mode (owner intent):** There is **no** Doupě Draka repo key that disables Task spawning. Concurrency is controlled by:
+
+1. **Cursor chat mode** — Agent vs Multitask in the UI (`glass-mode-agent` vs `glass-mode-multitask` in molten usage); parent should stay in **Agent** mode for one retained context when not delegating.
+2. **Coordinator discipline** — avoid parallel `Task` on `agent/nightly-development` (STATE single-writer); prefer **inline** or **`resume`** on the same subagent when sequential context is required.
+3. **`interactionPolicy`** in `agentHostDaemon:execConfig:*` — harness-owned enum; **do not** edit `data.sqlite` without owner/daemon docs. When values are documented, align with sequential policy and still require this handoff block on every worker completion.
+
+**Daemon handoff pointer updated:** `worker-handoff-pointer.json` under the project folder references this file and the four required headings (host-only, not game code).
+
+**Parallel specialists:** Same four-section block — one block per worker; parent merges conflicts into coordinator handoff before the next spawn.
+
+---
+
+## Related docs
+
+- [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) — startup prior handoff; skill #7  
+- [`.cursor/rules/context-preservation.mdc`](../.cursor/rules/context-preservation.mdc)  
+- [`.cursor/rules/coordinator-workflow.mdc`](../.cursor/rules/coordinator-workflow.mdc) — spawn vs inline  
+- [`.cursor/rules/task-spawn-require-prompt.mdc`](../.cursor/rules/task-spawn-require-prompt.mdc)  
+- [`.cursor/agents/nightly-game-dev.md`](../.cursor/agents/nightly-game-dev.md)  

@@ -119,7 +119,7 @@ Do not search for or expose owner credentials; sign-in is via `gh auth login` or
 2. **[`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md)** — tip, CI, queue, blockers.  
 3. **[`docs/DOC_TRUTH_MAP.md`](docs/DOC_TRUTH_MAP.md)** — living vs historical docs.  
 4. **This contract** — process and gates; apply **§1 Self-audit & capability honesty** before telling the owner what you cannot do.
-5. **Prior handoff** — STATE or chat: any capability misstatement to correct proactively this session.
+5. **Prior handoff** — Latest worker block per [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) (parent prompt or transcript) plus STATE; correct any capability misstatement proactively this session.
 
 Code + CI + STATE beat stale markdown. Do not duplicate product order into this file.
 
@@ -201,7 +201,7 @@ Every run uses all sixteen. **Procedure depth** remains in linked files until de
 | 4 | Verification before claim | Before pass/fail/fixed in chat | [`verification-before-claim.md`](docs/agent-skills/verification-before-claim.md) |
 | 5 | Post-action verification | After implement, before push | [`post-action-verification.md`](docs/agent-skills/post-action-verification.md) |
 | 6 | Autonomous backlog | Idle / between slices | [`autonomous-backlog.md`](docs/agent-skills/autonomous-backlog.md) |
-| 7 | Context preservation | Session end; STATE update | [`context-preservation.md`](docs/agent-skills/context-preservation.md) |
+| 7 | Context preservation | Session end; STATE update; **worker handoff block** | [`context-preservation.md`](docs/agent-skills/context-preservation.md) + [`HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md) |
 | 8 | CI as truth | Green/fixed claims; after push | [`ci-as-truth.md`](docs/agent-skills/ci-as-truth.md) |
 | 9 | Auto-diagnose on red | CI failure | [`auto-diagnose-on-red.md`](docs/agent-skills/auto-diagnose-on-red.md) |
 | 10 | Cost awareness | Session; before push | [`cost-awareness.md`](docs/agent-skills/cost-awareness.md) |

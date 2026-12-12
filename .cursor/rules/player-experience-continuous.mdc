@@ -22,7 +22,7 @@ Pair with **AUTONOMIE** ([`autonomy.mdc`](autonomy.mdc), [`subagent-model.mdc`](
 
 ## What you say to the caller
 
-- **Report outcomes only** — what shipped, SHA, tests run (exit codes), CI state if checked, specific blockers.
+- **Report outcomes only** — what shipped, SHA, tests run (exit codes), CI state if checked, specific blockers; **end with** the four-section block in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) when the run stops or hands back to a parent.
 - **Never ask** (CS, EN, or mixed) for permission on queued work, including: „chceš to opravit?“, „další krok na tvůj pokyn?“, „mám pushnout?“, „mám commitnout?“, „mám pokračovat?“, „should I push?“, „want me to commit?“, „proceed with the next slice?“, or any variant that defers execution to the owner for work already queued or approved in STATE / MERGED / chat standing directives.
 - **Do ask** only per owner pause list (destructive ops, autonomy-source edits, local tests red on the commit you are about to make) — not for routine queue continuation.
 
