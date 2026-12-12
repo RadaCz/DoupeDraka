@@ -48,6 +48,8 @@ from app.engine.chapter_one_srd_data import (
     chapter_one_player_facing_spells_registered,
     chapter_one_p1_class_features_wired,
     chapter_one_srd_item4_closure_ready,
+    chapter_one_srd_scoped_closure_ready,
+    chapter_one_srd_tranche_layers_ready,
     CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS,
     CHAPTER_ONE_P1_CLASS_FEATURE_ENTITY_IDS,
     CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS,
@@ -226,3 +228,16 @@ def test_chapter_one_srd_item4_closure_gate():
     library = {row["name"]: row for row in spell_library()}
     for name in CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS:
         assert library[name]["effect_modeled"] is True, f"{name} must be player-honest in spell_library"
+
+
+def test_chapter_one_srd_scoped_closure_gate():
+    """EXECUTION_SEQUENCE row 10 — Ch1 SRD surface after tranches damage→spells."""
+    assert chapter_one_srd_tranche_layers_ready()
+    assert chapter_one_srd_scoped_closure_ready()
+    summary = chapter_one_p0_summary()
+    assert summary["srd_tranche_layers_ready"] is True
+    assert summary["srd_scoped_closure_ready"] is True
+
+    from tools.validate_srd_hook_graph import validate_hook_foreign_keys
+
+    assert validate_hook_foreign_keys() == []

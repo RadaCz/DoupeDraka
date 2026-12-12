@@ -31,6 +31,7 @@ HOOK_ARTIFACT_NAMES: tuple[str, ...] = (
     "srd51_skill_hooks.json",
     "srd51_combat_hooks.json",
     "srd51_spellcasting_hooks.json",
+    "srd51_spell_hooks.json",
     "srd51_chapter_one_hooks.json",
 )
 
@@ -200,6 +201,60 @@ def validate_hook_foreign_keys() -> list[str]:
     ):
         if template_key and template_key not in MONSTERS:
             errors.append(f"bandit_captain_combat template {template_key!r} missing from MONSTERS")
+
+    from app.engine.chapter_one_srd_data import (
+        CHAPTER_ONE_P1_MODELED_SPELL_KEYS,
+        CHAPTER_ONE_P1_SPINE_MONSTER_KEYS,
+        CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS,
+        CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS,
+    )
+
+    spell_hooks = _load("srd51_spell_hooks.json")
+    spell_rows = spell_hooks.get("spells") or {}
+    layer_spell_names = {
+        str(row.get("engine_spell_name") or row.get("pin_name") or slug)
+        for slug, row in spell_rows.items()
+        if isinstance(row, dict)
+    }
+    for name in CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS:
+        if name not in layer_spell_names:
+            errors.append(f"spell_hooks missing chapter_one player-facing spell {name!r}")
+    expected_count = len(CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS)
+    if int(spell_hooks.get("chapter_one_spell_count") or -1) != expected_count:
+        errors.append(
+            f"spell_hooks chapter_one_spell_count != {expected_count} player-facing modeled spells"
+        )
+    spine_names = {
+        str(row.get("engine_spell_name"))
+        for row in spell_rows.values()
+        if isinstance(row, dict) and row.get("journey_hook") == "chapter_one_spine"
+    }
+    scene_names = {
+        str(row.get("engine_spell_name"))
+        for row in spell_rows.values()
+        if isinstance(row, dict) and row.get("journey_hook") == "chapter_one_scene"
+    }
+    if spine_names != set(CHAPTER_ONE_P1_MODELED_SPELL_KEYS):
+        errors.append("spell_hooks chapter_one_spine tier != CHAPTER_ONE_P1_MODELED_SPELL_KEYS")
+    if scene_names != set(CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS):
+        errors.append("spell_hooks chapter_one_scene tier != CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS")
+
+    for key in CHAPTER_ONE_P1_SPINE_MONSTER_KEYS:
+        if key not in MONSTERS:
+            errors.append(f"chapter_one P1 spine monster {key!r} missing from MONSTERS")
+
+    combat_camp = _load("srd51_combat_hooks.json").get("chapter_one_bandit_camp") or {}
+    if combat_camp.get("stealth_skill") != camp.get("stealth_skill"):
+        errors.append("combat_hooks chapter_one_bandit_camp.stealth_skill != chapter_one bandit_camp")
+
+    spellcast = _load("srd51_spellcasting_hooks.json").get("chapter_one_spellcasting") or {}
+    from app.engine.chapter_one_srd_data import CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS
+
+    hook_casters = frozenset(str(c).casefold() for c in (spellcast.get("mvp_spellcaster_classes") or []))
+    if hook_casters != CHAPTER_ONE_P0_SPELLCASTING_CLASS_KEYS:
+        errors.append(
+            "spellcasting_hooks mvp_spellcaster_classes != chapter_one_srd_data P0 spellcasting classes"
+        )
 
     return errors
 

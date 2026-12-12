@@ -328,6 +328,59 @@ def chapter_one_mvp_races_playable() -> bool:
     return CHAPTER_ONE_MVP_RACE_KEYS == MVP_RACES
 
 
+def chapter_one_mvp_classes_tranche_aligned() -> bool:
+    """Tranches 5 + chapter_one hooks — four MVP classes are the sole Ch1 playables."""
+    from . import srd_class_facts
+
+    hooks = frozenset(chapter_one_hooks_artifact().get("mvp_classes") or [])
+    layer = frozenset(srd_class_facts.chapter_one_mvp_classes())
+    return hooks == CHAPTER_ONE_MVP_CLASS_KEYS == layer
+
+
+def chapter_one_mvp_races_tranche_aligned() -> bool:
+    """Tranches 6 + chapter_one hooks — four MVP races are the sole Ch1 playables."""
+    from . import srd_race_facts
+
+    hooks = frozenset(chapter_one_hooks_artifact().get("mvp_races") or [])
+    layer = frozenset(srd_race_facts.chapter_one_mvp_races())
+    return hooks == CHAPTER_ONE_MVP_RACE_KEYS == layer
+
+
+def chapter_one_player_facing_spell_layer_aligned() -> bool:
+    """Tranche 10 spell layer pins match Ch1 player-facing modeled spell keys."""
+    from . import srd_spell_layer_facts
+
+    expected = CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS
+    if srd_spell_layer_facts.chapter_one_spell_count() != len(expected):
+        return False
+    spine = frozenset(
+        r.engine_spell_name
+        for r in srd_spell_layer_facts.spells_for_journey_hook("chapter_one_spine")
+    )
+    scene = frozenset(
+        r.engine_spell_name
+        for r in srd_spell_layer_facts.spells_for_journey_hook("chapter_one_scene")
+    )
+    if spine != CHAPTER_ONE_P1_MODELED_SPELL_KEYS:
+        return False
+    if scene != CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS:
+        return False
+    for name in expected:
+        rec = srd_spell_layer_facts.spell_layer_record(name)
+        if not rec.effect_modeled or rec.engine_spell_name != name:
+            return False
+    return True
+
+
+def chapter_one_srd_tranche_layers_ready() -> bool:
+    """EXECUTION_SEQUENCE row 10 — SRD tranches 2–10 aligned to Ch1 hooks (no bulk pin)."""
+    return (
+        chapter_one_mvp_classes_tranche_aligned()
+        and chapter_one_mvp_races_tranche_aligned()
+        and chapter_one_player_facing_spell_layer_aligned()
+    )
+
+
 def chapter_one_srd_item4_closure_ready() -> bool:
     """MERGED item 4 gate — P0+P1 spine + player-facing spells + class features (no bulk pin)."""
     return (
@@ -339,6 +392,11 @@ def chapter_one_srd_item4_closure_ready() -> bool:
         and chapter_one_p1_class_features_wired()
         and chapter_one_mvp_races_playable()
     )
+
+
+def chapter_one_srd_scoped_closure_ready() -> bool:
+    """Final Ch1 SRD surface after tranches damage→spells (row 10 + MERGED item 4)."""
+    return chapter_one_srd_item4_closure_ready() and chapter_one_srd_tranche_layers_ready()
 
 
 def chapter_one_p0_summary() -> dict:
@@ -374,4 +432,6 @@ def chapter_one_p0_summary() -> dict:
         "mvp_race_keys": sorted(CHAPTER_ONE_MVP_RACE_KEYS),
         "srd_item4_closure_entity_ids": sorted(CHAPTER_ONE_SRD_ITEM4_CLOSURE_ENTITY_IDS),
         "srd_item4_closure_ready": chapter_one_srd_item4_closure_ready(),
+        "srd_tranche_layers_ready": chapter_one_srd_tranche_layers_ready(),
+        "srd_scoped_closure_ready": chapter_one_srd_scoped_closure_ready(),
     }
