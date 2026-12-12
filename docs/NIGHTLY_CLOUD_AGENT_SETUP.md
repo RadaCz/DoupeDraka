@@ -73,18 +73,26 @@ CI jobs to require green (same as today — do not fork a second pipeline):
 
 `backend`, `backend-slow`, `backend-postgres`, `frontend`, `docker-alembic`, `e2e` matrix `critical|regression|responsive|visual|extended`.
 
-## 4. Railway (deploy safety)
+## 4. Railway (deploy safety — not CI orchestration)
 
 Repo docs state Railway is GitHub-connected and intended for **`main`**, but **runtime branch filter is not encoded in-repo**.
 
-**Before enabling unattended nightly push:**
+**Scope of this section:** only **production deploy risk** (whether a push to `agent/nightly-development` could trigger a Railway deploy). It is **orthogonal** to §5.2 — it does **not** mean “wait for CI tests to pass before the agent runs”, and it is **not** the GitHub Actions **workflow completed** trigger for Cursor Automations.
+
+| Topic | §4 Railway | §5.2 CI trigger |
+|-------|------------|-----------------|
+| Question | Could nightly git push deploy prod? | When should the cloud agent wake? |
+| Gate | Deploy branch filter confirmed | Actions run **completed** on nightly branch |
+| “Blocker” means | Accidental prod deploy | *(not applicable here — see §5.2 step 6)* |
+
+**Before enabling unattended nightly push** (deploy safety checklist):
 
 1. Open Railway project → Service → Settings → Source.
 2. Confirm deploy branch is **`main` only** (or explicit production branch ≠ `agent/nightly-development`).
 3. Confirm automatic deploys are **not** set to “all branches”.
 4. Record runtime SHA vs `main` tip in ops notes.
 
-Until step 2–3 are confirmed, treat “nightly push might deploy” as a **blocker** (see `NIGHTLY_DEVELOPMENT_STATE.md`).
+Until steps 2–3 are confirmed, treat “nightly push might deploy” as a **deploy-risk blocker** for turning Automations **on** — not as a substitute for green CI and not as “do not chain agent runs until CI passes” (once Automations are enabled, CI completion in §5.2 drives the chain; see `NIGHTLY_DEVELOPMENT_STATE.md`).
 
 ## 5. Cursor Cloud Agents / Automations (manual)
 
@@ -101,6 +109,13 @@ These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 ### 5.2 Automation trigger (CI event — not a daily schedule)
 
 There is **no** 02:00 cron and **no** “wait until night” loop. Development continues when CI finishes.
+
+**Orthogonal to §4:** §5.2 configures **orchestration** — Cursor Automations start when GitHub Actions reports **workflow completed** on `agent/nightly-development`. That trigger does **not** depend on Railway §4 being “green”; §4 only answers whether unattended pushes are safe from **accidental production deploy**. Do not conflate “Railway confirmed” with “wait for CI tests before enabling the agent chain.”
+
+| EN | CS (shrnutí) |
+|----|----------------|
+| CI **completed** = wake cloud agent | Dokončený běh CI = spustit cloud agenta |
+| Railway §4 = deploy filter only | Railway §4 = jen riziko nasazení na produkci |
 
 | Setting | Value |
 |---------|--------|
@@ -125,7 +140,7 @@ Steps:
 3. Tools: cloud agent + repo git + GitHub Actions read/push. No deploy tools.
 4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical). Startup step 0 is `design/GDD.md` in full, then `AGENTS.md` and nightly state/backlog. Skipping the GDD is a process failure.
 5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
-6. **Do not enable** until Railway §4 is confirmed and a human approves the draft config.
+6. **Do not enable** until Railway §4 deploy checklist is confirmed (**deploy risk** cleared — prod will not auto-deploy from `agent/nightly-development`) **and** a human approves the draft config. After enablement: each push still triggers CI; when that workflow **completes**, the automation runs per the table above — step 6 does **not** require waiting for CI green *before* enabling, and it does **not** block the CI-completion-driven agent chain once Automations are on.
 
 ### 5.3 Preventing concurrent nightlies
 
