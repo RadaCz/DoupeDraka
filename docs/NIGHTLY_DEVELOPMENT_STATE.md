@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `bbdc2b0` — **items 3–5 DONE** (layout `4da8e65`, SRD `c7687f0`/`bbdc2b0` docs, Assembly maraton lokálně zelený). **CI:** owner-green session 2025-12-12 (not re-fetched on post-5 docs). **Queue:** item **6** Billing **QUEUED**. |
+| **Branch tip** | `28f2c6b` — **items 3–5 DONE**; P0 harness **`5272f5a`** (`combat_flags` / `meta.state` guards in `chapter-one-complete-ui-helpers`); Vitest **`71e4e8b`** combat chronicle DOM order. **CI:** **#847** `in_progress` on `28f2c6b` ([48946519236](https://github.com/RadaCz/DoupeDraka/actions/runs/48946519236)) — **frontend** job **success** (agent poll 2025-12-12). **Queue:** item **6** Billing **QUEUED**. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
@@ -42,6 +42,16 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — P0 harness + Vitest combat layout (`71e4e8b`, `5272f5a`)
+
+**Shipped:** `CombatScreen.layout.test.tsx` — story chronicle **before** action deck (fixes CI **#845** frontend Vitest on `bbdc2b0`). `chapter-one-complete-ui-helpers` — `requireCombatClickState` + safe `combatDecisionLog` when snapshot missing.
+
+**Verify (local exit 0):** `npm run test -- --run` — **108/108**; `npm run typecheck:e2e`; `node validate-e2e-harness.mjs` — **0** errors; API `GET /health` on **127.0.0.1:8001** — **200** (`dev-8001.db`).
+
+**CI:** **#846** on `71e4e8b` **cancelled** (concurrent push); **#847** on `28f2c6b` pending e2e matrix.
+
+**Next:** Await **#847** conclusion; then **item 6** Billing #4.
 
 ### 2025-12-12 — Assembly item 5 DONE (friend journey maraton, local)
 
