@@ -40,7 +40,7 @@ Optional: `run_in_background` (default false for blocking verify); `resume` only
 
 - **Never** invoke Task with `{}`, omitted `prompt`, or `prompt: ""` — platform errors include **`prompt undefined`**.
 - **Never** assume the subagent sees the user message or parent tool history; put requirements **in `prompt`**.
-- **Worker exit:** Task workers must end with the four-section handoff in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (state this in `prompt` for implementation workers).
+- **Worker exit:** Task workers must end with the five-section handoff (incl. **Why**) in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (state this in `prompt` for implementation workers).
 
 ## Mirrors
 

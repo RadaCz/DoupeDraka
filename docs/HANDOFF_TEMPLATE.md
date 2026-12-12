@@ -6,13 +6,16 @@ Structured handoff between **parent coordinators**, **Task subagents** (`nightly
 
 ---
 
-## Copy-paste template (exact four sections)
+## Copy-paste template (exact five sections)
 
 Use these **exact** `###` headings (wording fixed for grep and host tooling):
 
 ```markdown
 ### What was decided
 - …
+
+### Why
+- For each decision above: reasoning, constraints considered (gates, GDD, stability/queue), alternatives rejected — so the next worker inherits **judgment**, not only outcomes.
 
 ### What is done (with commit SHAs)
 - `abcdef1` — one-line summary (local proof: cmd exit 0, or CI run # + head_sha when claimed green)
@@ -30,6 +33,7 @@ One imperative sentence aligned with [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SE
 | Section | Content |
 |--------|---------|
 | **What was decided** | Product/process forks, repair strategy (revert vs fix-forward), owner overrides, deferrals — not implementation noise. |
+| **Why** | **Judgment inheritance:** tie each material decision to *why* (evidence, HALT gate, queue order, blast radius, owner directive). Not a repeat of “done” — explain tradeoffs so the next agent does not re-litigate without new facts. |
 | **What is done** | Landed commits (**short SHA**), local verification commands + exit codes; CI claims only with run # + `head_sha` + success. |
 | **What is open / blocked** | Unfinished slice, HALT gates, auth/secrets, single-writer conflict, repair budget exhausted (max 2/class). |
 | **Single next step recommended** | Exactly **one** next action for the next agent (queue row id or EXECUTION_SEQUENCE pointer). |
@@ -63,9 +67,9 @@ Do **not** rely on chat memory alone; the next worker’s startup read remains S
 2. **Coordinator discipline** — avoid parallel `Task` on `agent/nightly-development` (STATE single-writer); prefer **inline** or **`resume`** on the same subagent when sequential context is required.
 3. **`interactionPolicy`** in `agentHostDaemon:execConfig:*` — harness-owned enum; **do not** edit `data.sqlite` without owner/daemon docs. When values are documented, align with sequential policy and still require this handoff block on every worker completion.
 
-**Daemon handoff pointer updated:** `worker-handoff-pointer.json` under the project folder references this file and the four required headings (host-only, not game code).
+**Daemon handoff pointer updated:** `worker-handoff-pointer.json` under the project folder references this file and the five required headings (host-only, not game code).
 
-**Parallel specialists:** Same four-section block — one block per worker; parent merges conflicts into coordinator handoff before the next spawn.
+**Parallel specialists:** Same five-section block — one block per worker; parent merges conflicts (and reconciles **Why**) into coordinator handoff before the next spawn.
 
 ---
 

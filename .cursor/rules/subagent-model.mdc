@@ -50,7 +50,7 @@ When invoking `nightly-game-dev` (or other implementation workers on the live fr
 - Finish the active STATE row → **commit + push** → **immediately begin** the next actionable queue item (no pause for owner, **no wait for prior CI green**).
 - Honor stability gate before product/engine **edits** on a red origin tip; interleave `ci-fix-only` / harness repair per regression-response without stalling queue **execution**.
 - Do not re-ask for slices already **QUEUED**, **ACTIVE**, or owner-approved in STATE / chat.
-- **Before finishing:** emit the mandatory handoff block in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (four exact sections).
+- **Before finishing:** emit the mandatory handoff block in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (five exact sections, incl. **Why**).
 
 Parent coordinators **must** pass this autonomy expectation — do not re-ask for slices already queued or owner-approved.
 

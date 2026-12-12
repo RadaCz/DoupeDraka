@@ -7,7 +7,7 @@ alwaysApply: true
 
 Capture session handoff (tip, CI run #, blockers, decisions, next actions) — but **landing** on `agent/nightly-development` follows [`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §11.
 
-**Worker completion (HARD):** Before ending any run, emit the four-section block in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md). Task subagents, `nightly-game-dev`, and coordinators **must** use exact headings; parents paste prior handoff into the next Task `prompt`.
+**Worker completion (HARD):** Before ending any run, emit the five-section block in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (including **Why**). Task subagents, `nightly-game-dev`, and coordinators **must** use exact headings; parents paste prior handoff into the next Task `prompt`.
 
 - **During the day:** deposit STATE / EXECUTION_SEQUENCE / other bufferable edits under **`.agent/docs-buffer/`** (mirror paths). **Do not** push a commit whose **only** purpose is syncing branch tip or CI run # lines.
 - **Flush:** one **`docs-rules: daily docs flush`** per calendar day, or **`docs-rules:` second commit** immediately after a code slice in the same push (≤2 commits).
