@@ -10,6 +10,7 @@ import {
   actionRejectionCoach,
   playActionChips,
   primaryPlayChipKey,
+  type PlayActionChip,
   resolveMarketShopChips,
   resolveNpcTopicChips,
   firstSessionPlayHint,
@@ -23,6 +24,11 @@ import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
 import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, heroSpellRows } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
+import {
+  EXPLORE_DICE_SPIN_MS,
+  isExploreDiceChip,
+  latestExplorationRollFromEvents,
+} from '../game/exploreDice';
 export interface ActionOutcomeFeedback {
   status: 'rejected' | 'clarification' | 'narrative_only';
   message: string;
@@ -756,14 +762,72 @@ function isTravelChip(chip: { key: string; action?: string; run?: string; label:
   return hay.includes('travel') || chip.run === 'map' || hay.startsWith('cest');
 }
 
-/** Generic d6 survey/explore — keep as fallback, never lead the chip row. */
-function isGenericExploreChip(chip: { key: string; action?: string; label: string }): boolean {
-  const key = chip.key.toLowerCase();
-  const action = (chip.action ?? '').toLowerCase();
-  if (key === 'explore' || key === 'explore.survey' || key.startsWith('explore.')) return true;
-  if (action === 'explore' || action.startsWith('search the area') || action.startsWith('survey')) return true;
-  const label = chip.label.toLowerCase();
-  return label === 'survey the area' || label === 'prozkoumat okolí';
+function ExploreDiceChipButton({
+  chip,
+  busy,
+  highlighted,
+  events,
+  onAction,
+  t,
+}: {
+  chip: { key: string; label: string; action?: string };
+  busy: boolean;
+  highlighted: boolean;
+  events: JournalEvent[];
+  onAction: (action: string) => void;
+  t: (value: string) => string;
+}) {
+  const [spinning, setSpinning] = useState(false);
+  const [spinFace, setSpinFace] = useState(1);
+  const pendingExploreRef = useRef(false);
+  const journalRoll = latestExplorationRollFromEvents(events);
+  const [shownRoll, setShownRoll] = useState<number | null>(journalRoll);
+
+  useEffect(() => {
+    if (busy || spinning) return;
+    if (journalRoll !== null) setShownRoll(journalRoll);
+    if (!busy) pendingExploreRef.current = false;
+  }, [journalRoll, busy, spinning]);
+
+  useEffect(() => {
+    if (!spinning) return;
+    const id = window.setInterval(() => {
+      setSpinFace(face => (face % 6) + 1);
+    }, 70);
+    return () => window.clearInterval(id);
+  }, [spinning]);
+
+  const handleClick = () => {
+    if (busy || spinning || !chip.action) return;
+    pendingExploreRef.current = true;
+    setSpinning(true);
+    window.setTimeout(() => {
+      setSpinning(false);
+      onAction(chip.action!);
+    }, EXPLORE_DICE_SPIN_MS);
+  };
+
+  const faceDisplay = spinning ? String(spinFace) : shownRoll !== null ? String(shownRoll) : 'd6';
+  const active = spinning || (busy && pendingExploreRef.current);
+
+  return (
+    <button
+      type="button"
+      data-testid="explore-dice-chip"
+      data-interaction-id={chip.key}
+      data-action={chip.action ?? ''}
+      title={chip.action ? t(chip.action) : undefined}
+      className={`suggested-chip explore-dice-chip${highlighted ? ' suggested-chip-primary' : ''}${active ? ' explore-dice-chip--active' : ''}`}
+      disabled={busy || spinning}
+      aria-label={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}`}
+      onClick={handleClick}
+    >
+      <span className="explore-dice-face" aria-hidden="true" data-face={faceDisplay}>
+        {faceDisplay}
+      </span>
+      <span className="explore-dice-label">{t(chip.label)}</span>
+    </button>
+  );
 }
 
 export function ActionComposer(props: PlayScreenProps) {
@@ -786,8 +850,8 @@ export function ActionComposer(props: PlayScreenProps) {
   // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
   // Context verbs (inspect/listen/NPC/quest) before travel; survey last. Free-text always separate.
   const chipsSorted = [...chipsRaw].sort((left, right) => {
-    const leftExplore = isGenericExploreChip(left) ? 1 : 0;
-    const rightExplore = isGenericExploreChip(right) ? 1 : 0;
+    const leftExplore = isExploreDiceChip(left) ? 1 : 0;
+    const rightExplore = isExploreDiceChip(right) ? 1 : 0;
     if (leftExplore !== rightExplore) return leftExplore - rightExplore;
     const leftTravel = isTravelChip(left) ? 1 : 0;
     const rightTravel = isTravelChip(right) ? 1 : 0;
@@ -798,13 +862,9 @@ export function ActionComposer(props: PlayScreenProps) {
     if (leftMap !== rightMap) return leftMap - rightMap;
     return 0;
   });
-  // Keep all engine-curated scene/quest chips visible (Chapter One E2E + play).
-  // Generic survey/explore stays last with fallback styling — never displace focused verbs.
-  const focusedChips = chipsSorted.filter(chip => !isGenericExploreChip(chip));
-  const exploreFallback = chipsSorted.filter(isGenericExploreChip).slice(0, 1);
-  const chips = focusedChips.length > 0
-    ? [...focusedChips, ...exploreFallback]
-    : exploreFallback;
+  // Scene/quest verbs in the scroller; d6 explore pins below (always visible at 320px).
+  const exploreChip = chipsSorted.find(isExploreDiceChip) ?? null;
+  const sceneChips = chipsSorted.filter(chip => !isExploreDiceChip(chip));
   const primaryChip = primaryPlayChipKey(
     character,
     events,
@@ -849,7 +909,7 @@ export function ActionComposer(props: PlayScreenProps) {
     first?.focus();
   }, [actionMenuOpen]);
 
-  const handleChip = (chip: (typeof chips)[number]) => {
+  const handleChip = (chip: PlayActionChip) => {
     if (chip.run === 'map') {
       onOpenMap?.();
       return;
@@ -939,17 +999,17 @@ export function ActionComposer(props: PlayScreenProps) {
           </button>
         </div>
       </form>
-      {chips.length > 0 && (
+      {sceneChips.length > 0 && (
         <div className="suggested-actions-scroll">
           <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {chips.map(chip => (
+            {sceneChips.map(chip => (
               <button
                 type="button"
                 key={chip.key}
                 data-interaction-id={chip.key}
                 data-action={chip.action ?? ''}
                 title={chip.action ? t(chip.action) : undefined}
-                className={`suggested-chip${chip.key === primaryChip ? ' suggested-chip-primary' : ''}${isGenericExploreChip(chip) ? ' suggested-chip-fallback' : ''}`}
+                className={`suggested-chip${chip.key === primaryChip ? ' suggested-chip-primary' : ''}`}
                 disabled={busy}
                 onClick={() => handleChip(chip)}
               >
@@ -960,6 +1020,18 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             ))}
           </div>
+        </div>
+      )}
+      {exploreChip && !character.in_combat && (
+        <div className="explore-dice-chip-row">
+          <ExploreDiceChipButton
+            chip={exploreChip}
+            busy={busy}
+            highlighted={exploreChip.key === primaryChip}
+            events={events}
+            onAction={onAction}
+            t={t}
+          />
         </div>
       )}
       {actionMenuOpen && (

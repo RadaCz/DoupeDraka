@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
+import { EXPLORE_DICE_SPIN_MS } from '../game/exploreDice';
 import { ActionComposer } from './sharedPlayUI';
 import type { Character, Spell } from '../types';
 
@@ -108,5 +109,60 @@ describe('ActionComposer mobile UX', () => {
     const sheet = screen.getByRole('dialog', { name: /Pick a spell/i });
     fireEvent.click(within(sheet).getByRole('button', { name: /Magic Missile/i }));
     expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Magic Missile');
+  });
+
+  it('pins explore.survey as a d6 chip and submits after the spin beat', () => {
+    vi.useFakeTimers();
+    const heroWithSurvey: Character = {
+      ...hero,
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'cellar_test',
+        location_id: 'The Whispering Cellar',
+        ui_suggestions: [
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Whispering Cellar',
+            priority: 10,
+          },
+          {
+            interaction_id: 'cellar.inspect_panel',
+            label_key: 'Inspect the stone panel',
+            action: 'inspect the stone panel',
+            priority: 40,
+          },
+        ],
+      },
+    };
+    const actions: string[] = [];
+    render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[]}
+          locations={[]}
+          busy={false}
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole('button', { name: /Inspect the stone panel/i })).toBeInTheDocument();
+    const explore = screen.getByTestId('explore-dice-chip');
+    expect(explore).toHaveClass('explore-dice-chip');
+    expect(explore).toHaveAttribute('data-interaction-id', 'explore.survey');
+    fireEvent.click(explore);
+    expect(actions).toHaveLength(0);
+    vi.advanceTimersByTime(EXPLORE_DICE_SPIN_MS + 80);
+    expect(actions).toEqual(['search The Whispering Cellar']);
+    vi.useRealTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 });
