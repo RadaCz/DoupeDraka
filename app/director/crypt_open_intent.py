@@ -72,6 +72,9 @@ def classify_crypt_approach(text: str) -> str | None:
     if _NEGATE_RE.search(folded):
         return "ambiguous"
 
+    if re.search(r"\bdetect magic\b|\bdetekc\w* magie\b|\bodhal\w* magii\b", folded) and re.search(r"ward|relic|sarcophag|ochran|relik|sarkof", folded):
+        return "detect_magic"
+
     hits: list[str] = []
     if _INSPECT_RE.search(folded):
         hits.append("inspect")
@@ -109,6 +112,7 @@ def crypt_open_intent_proposal(
     id_by_approach = {
         "inspect": _INSPECT,
         "investigate": _INVESTIGATE,
+        "detect_magic": "crypt.detect_magic_wards",
     }
 
     if approach == "ambiguous":
@@ -146,6 +150,7 @@ def crypt_open_intent_proposal(
                 if cs
                 else "You've already inspected the sarcophagus — study the relic next, or it's already claimed."
             ),
+            "detect_magic": ("Detect Magic teď na ochrany nelze použít." if cs else "Detect Magic is not available for these wards right now."),
             "investigate": (
                 "Nejdřív prohlédni sarkofág, nebo je relikvie už získaná."
                 if cs
@@ -160,10 +165,23 @@ def crypt_open_intent_proposal(
             confidence=0.5,
         )
 
-    intent_kind = "inspect" if approach == "inspect" else "skill"
+    intent_kind = "inspect" if approach == "inspect" else "cast" if approach == "detect_magic" else "skill"
+    normalized = row.get("suggested_action_text") or text.strip()
+    ability = None
+    if approach == "investigate":
+        for pattern, skill, action in (
+            (r"\bhistory\b|histori", "History", "recall the relic's history"),
+            (r"\barcana\b|arkan|arkán", "Arcana", "study the relic's arcane wards"),
+            (r"\breligion\b|nábožen|nabozen", "Religion", "study the relic's burial ritual"),
+            (r"\binvestigation\b|vyšetř|vysetr", "Investigation", "investigate the relic"),
+        ):
+            if re.search(pattern, _fold(text)):
+                ability, normalized = skill, action
+                break
     return StructuredActionProposal(
         interaction_id=interaction_id,
-        normalized_action=row.get("suggested_action_text") or text.strip(),
+        normalized_action=normalized,
+        ability=ability,
         intent_kind=intent_kind,
         confidence=0.88,
         target_refs=(),
