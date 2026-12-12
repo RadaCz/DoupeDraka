@@ -32,6 +32,7 @@ _TOOLS = REPO / "tools"
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 import gh_with_env  # noqa: E402
+from docs_buffer_policy import check_docs_buffer_push_gate  # noqa: E402
 from one_push_policy import (  # noqa: E402
     NIGHTLY_REF,
     check_local_commits_ahead,
@@ -127,6 +128,7 @@ CONTRACT_TEST_PATH_PREFIXES = (
     "tests/test_validate_coordinator_task.py",
     "tests/test_docs_invariants.py",
     "tests/test_one_push_policy.py",
+    "tests/test_docs_flush_buffer.py",
     "tests/test_srd_hook_graph.py",
     "tests/test_chapter_one_encounter_budget.py",
     "tests/test_mechanical_registry.py",
@@ -144,8 +146,11 @@ def primary_commit_class(path: str) -> str:
     if normalized in (
         "tools/agent_gates.py",
         "tools/ci_autoadvance_execution_sequence.py",
+        "tools/docs_buffer_policy.py",
+        "tools/docs_flush.py",
         "tools/one_push_policy.py",
-    ) or normalized.startswith(".githooks/"):
+        ".gitignore",
+    ) or normalized.startswith(".githooks/") or normalized.startswith(".agent/docs-buffer/"):
         return "harness-ci"
     for prefix in CONTRACT_TEST_PATH_PREFIXES:
         if normalized.startswith(prefix) or normalized == prefix:
@@ -1101,8 +1106,37 @@ def cmd_one_push(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_docs_buffer_local(_: argparse.Namespace) -> int:
+    branch = _current_branch()
+    if branch != BRANCH:
+        return 0
+    remote_tip = _origin_tip_sha()
+    if not remote_tip:
+        return 0
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    err = check_docs_buffer_push_gate(ref=NIGHTLY_REF, before=remote_tip, after=head)
+    if err:
+        _die(err)
+    return 0
+
+
+def cmd_docs_buffer_ci(ns: argparse.Namespace) -> int:
+    err = check_docs_buffer_push_gate(
+        ref=NIGHTLY_REF,
+        before=ns.before,
+        after=ns.after,
+        allow_bypass=False,
+    )
+    if err:
+        _die(err)
+    return 0
+
+
 def cmd_cost_push(ns: argparse.Namespace) -> int:
     code = cmd_one_push(ns)
+    if code != 0:
+        return code
+    code = cmd_docs_buffer_local(ns)
     if code != 0:
         return code
     if not LOCAL_REPRO_PATH.is_file():
@@ -1171,7 +1205,17 @@ def main() -> int:
     )
     p_one_ci.add_argument("--before", required=True)
     p_one_ci.add_argument("--after", required=True)
-    sub.add_parser("cost-push", help="one-push + block push when local repro matches HEAD")
+    p_docs_ci = sub.add_parser(
+        "docs-buffer-ci",
+        help="CI: block off-window docs-only pushes on agent/nightly-development",
+    )
+    p_docs_ci.add_argument("--before", required=True)
+    p_docs_ci.add_argument("--after", required=True)
+    sub.add_parser(
+        "docs-buffer-local",
+        help="Local: block off-window docs-only push ahead of origin",
+    )
+    sub.add_parser("cost-push", help="one-push + docs-buffer + block push when local repro matches HEAD")
     sub.add_parser("pre-commit", help="Hook entry: clean-commit + cost-push")
     p_coord = sub.add_parser(
         "coordinator-task-validate",
@@ -1224,6 +1268,8 @@ def main() -> int:
         "local-repro-mark": cmd_local_repro_mark,
         "one-push": cmd_one_push,
         "one-push-ci": cmd_one_push_ci,
+        "docs-buffer-ci": cmd_docs_buffer_ci,
+        "docs-buffer-local": cmd_docs_buffer_local,
         "cost-push": cmd_cost_push,
         "pre-commit": cmd_pre_commit,
         "coordinator-task-validate": cmd_coordinator_task_validate,

@@ -38,7 +38,10 @@ node_modules/
 dist/
 .pytest-out.txt
 reports/
-.agent/
+# Agent scratch (version only the docs flush buffer mirror)
+.agent/*
+!.agent/docs-buffer/
+!.agent/docs-buffer/**
 SRD_CC_v5.1.pdf
 tools/_*
 # --- end cleanup rules ---

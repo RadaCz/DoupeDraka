@@ -1,0 +1,52 @@
+# Lands buffered doc edits as one docs-rules commit per calendar day (Europe/Prague boundary).
+name: Docs daily flush
+
+permissions:
+  contents: write
+
+on:
+  schedule:
+    # 23:00 UTC ≈ 00:00 Europe/Prague (CET, UTC+1). One hour earlier during CEST — see CI_AND_QUEUE_FOUNDATION §11.
+    - cron: "0 23 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: docs-daily-flush-agent-nightly
+  cancel-in-progress: false
+
+jobs:
+  flush:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: agent/nightly-development
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --ff-only origin agent/nightly-development
+
+      - name: Aggregate docs buffer → single commit
+        run: python tools/docs_flush.py flush
+
+      - name: Push flush commit (one commit per push)
+        run: |
+          ahead=$(git rev-list --count origin/agent/nightly-development..HEAD)
+          if [ "$ahead" -eq 0 ]; then
+            echo "No flush commit to push (buffer was empty)."
+            exit 0
+          fi
+          if [ "$ahead" -ne 1 ]; then
+            echo "Expected exactly one flush commit ahead of origin; got $ahead" >&2
+            exit 1
+          fi
+          git push origin HEAD:agent/nightly-development

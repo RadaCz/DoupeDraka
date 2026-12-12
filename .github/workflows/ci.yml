@@ -26,6 +26,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - id: classify
         shell: bash
         run: |
@@ -39,19 +42,8 @@ jobs:
             echo "docs_only=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          mapfile -t files < <(git diff --name-only "$before" "${{ github.sha }}")
-          if [ "${#files[@]}" -eq 0 ]; then
-            echo "docs_only=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          docs_only=true
-          for f in "${files[@]}"; do
-            case "$f" in
-              docs/*|.cursor/*) ;;
-              *) docs_only=false; break ;;
-            esac
-          done
-          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          flag=$(python tools/docs_buffer_policy.py ci-classify --before "$before" --after "${{ github.sha }}")
+          echo "docs_only=$flag" >> "$GITHUB_OUTPUT"
 
   one-commit-per-push:
     runs-on: ubuntu-latest
@@ -71,14 +63,35 @@ jobs:
       - name: Enforce one commit per push (agent/nightly-development)
         run: python tools/agent_gates.py one-push-ci --before "${{ github.event.before }}" --after "${{ github.sha }}"
 
+  docs-buffer-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    needs: [changes]
+    if: |
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/agent/nightly-development' &&
+      needs.changes.outputs.docs_only == 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Reject off-window docs-only pushes
+        run: python tools/agent_gates.py docs-buffer-ci --before "${{ github.event.before }}" --after "${{ github.sha }}"
+
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [one-commit-per-push]
+    needs: [one-commit-per-push, docs-buffer-gate]
     if: |
       always() && (
         needs.one-commit-per-push.result == 'success' ||
         needs.one-commit-per-push.result == 'skipped'
+      ) && (
+        needs.docs-buffer-gate.result == 'success' ||
+        needs.docs-buffer-gate.result == 'skipped'
       )
     steps:
       - uses: actions/checkout@v4
@@ -109,7 +122,7 @@ jobs:
           done
       - name: Pytest (contract bundle)
         run: |
-          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_one_push_policy.py tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py -q
+          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_one_push_policy.py tests/test_docs_flush_buffer.py tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py -q
 
   # --- verify matrix (after contracts; workflow concurrency cancel-in-progress: false) ---
   backend:
