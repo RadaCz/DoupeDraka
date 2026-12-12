@@ -111,8 +111,39 @@ def first_pending_srd_row(rows: list[ExecutionRow]) -> ExecutionRow | None:
     return None
 
 
+def _inline_payload(slug: str, tranche: int, title: str) -> dict:
+    return {
+        "description": f"SRD {slug} tranche {tranche} layer",
+        "prompt": _inline_prompt(slug, tranche, title),
+        "subagent_type": "nightly-game-dev",
+        "model": "composer-2.5",
+    }
+
+
 def _inline_prompt(slug: str, tranche: int, title: str) -> str:
     templates = {
+        "race": (
+            f"## Owner directive — SRD layer: races ONLY (tranche {tranche})\n\n"
+            f"**Repo:** `D:/DoupeDraka`\n"
+            f"**Branch:** `{DEFAULT_BRANCH}`\n"
+            "**Scope:** SRD import vertical — **races** (mirror classes tranche 5 / monsters tranche 4). "
+            "**Do NOT** start MERGED item 6 Billing or unrelated queue rows.\n\n"
+            "### Execution order (mandatory — same as classes / monsters)\n"
+            "1. **SRD records from dataset first** — add/run `scripts/extract_srd51_race_layer.py`; "
+            "land `data/srd/srd51_race_hooks.json` from pinned `5e-SRD-Races.json` + Chapter One MVP "
+            "trait hooks. No engine consumer edits until the artifact exists.\n"
+            "2. **Generated parity tests** — regenerate `tests/test_srd_race_layer.py`; "
+            "`python -m pytest tests/test_srd_race_layer.py -q` exit **0**.\n"
+            "3. **Engine code last** — extend `app/engine/srd_race_facts.py` (loader SOT) and minimal "
+            "wiring only after (1)+(2) are green locally.\n\n"
+            "### Gates\n"
+            "`python tools/agent_gates.py stability-gate --working-tree` if origin tip CI red.\n"
+            "MVP scope: **4/9** playable (`human`, `elf`, `dwarf`, `halfling`); mechanics in "
+            "`race_features.py` — hooks JSON is metadata + Ch1 `trait_id` slots only.\n\n"
+            "### Deliverables\n"
+            "Extract script + artifact, `srd_race_facts.py`, ENGINE_EXTENSION_MAP + EXECUTION_SEQUENCE "
+            "row HOTOVO, `validate_coordinator_task.py` exit **0**.\n"
+        ),
         "skill": (
             f"## Owner directive — SRD layer: skills ONLY (tranche {tranche})\n\n"
             f"**Repo:** `D:/DoupeDraka`\n"
@@ -166,9 +197,7 @@ def write_payload_for_row(table_num: int, *, dry_run: bool) -> dict:
     writer_name = WRITER_SCRIPTS.get(slug)
     if writer_name:
         script = REPO / "tools" / writer_name
-        if not script.is_file():
-            raise FileNotFoundError(script)
-        if not dry_run:
+        if script.is_file() and not dry_run:
             proc = subprocess.run(
                 [sys.executable, str(script)],
                 cwd=REPO,
@@ -177,29 +206,16 @@ def write_payload_for_row(table_num: int, *, dry_run: bool) -> dict:
             )
             if proc.returncode != 0:
                 raise RuntimeError(f"{writer_name} failed: {proc.stderr or proc.stdout}")
-        elif not PAYLOAD_PATH.is_file():
-            # dry-run without side effects: minimal valid stub for validate in tests only
-            payload = {
-                "description": f"SRD {slug} tranche {tranche} layer (dry-run)",
-                "prompt": f"Dry-run placeholder for {title} tranche {tranche}.",
-                "subagent_type": "nightly-game-dev",
-                "model": "composer-2.5",
-            }
-            return payload
-    else:
-        payload = {
-            "description": f"SRD {slug} tranche {tranche} layer",
-            "prompt": _inline_prompt(slug, tranche, title),
-            "subagent_type": "nightly-game-dev",
-            "model": "composer-2.5",
-        }
-        if not dry_run:
-            PAYLOAD_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-        return payload
+            if PAYLOAD_PATH.is_file():
+                return json.loads(PAYLOAD_PATH.read_text(encoding="utf-8"))
+            raise FileNotFoundError(PAYLOAD_PATH)
+        if script.is_file() and dry_run and PAYLOAD_PATH.is_file():
+            return json.loads(PAYLOAD_PATH.read_text(encoding="utf-8"))
 
-    if PAYLOAD_PATH.is_file():
-        return json.loads(PAYLOAD_PATH.read_text(encoding="utf-8"))
-    raise FileNotFoundError(PAYLOAD_PATH)
+    payload = _inline_payload(slug, tranche, title)
+    if not dry_run:
+        PAYLOAD_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    return payload
 
 
 def validate_payload_file() -> int:

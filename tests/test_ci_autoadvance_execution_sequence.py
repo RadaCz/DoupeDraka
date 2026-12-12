@@ -68,10 +68,21 @@ def test_dry_run_cli_skips_when_sha_mismatch(monkeypatch):
     assert "SKIP" in proc.stderr or "mismatch" in proc.stderr.lower()
 
 
-def test_write_payload_race_shape(tmp_path, monkeypatch):
+def test_write_payload_race_shape(monkeypatch):
+    """Row 5 uses inline template when gitignored writer script is absent (CI checkout)."""
     mod = _load_mod()
+    race_script = (mod.REPO / "tools" / mod.WRITER_SCRIPTS["race"]).resolve()
+    real_is_file = Path.is_file
+
+    def _is_file(self, *args, **kwargs):
+        if self.resolve() == race_script:
+            return False
+        return real_is_file(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "is_file", _is_file)
     payload = mod.write_payload_for_row(5, dry_run=True)
     assert payload["subagent_type"] == "nightly-game-dev"
     assert payload["model"] == "composer-2.5"
-    assert payload["prompt"]
-    assert payload["description"]
+    assert payload["description"] == "SRD race tranche 6 layer"
+    assert "extract_srd51_race_layer" in payload["prompt"]
+    assert "races ONLY" in payload["prompt"]

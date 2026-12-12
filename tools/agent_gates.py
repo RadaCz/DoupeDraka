@@ -111,6 +111,7 @@ def _run(cmd: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProc
 
 CONTRACT_TEST_PATH_PREFIXES = (
     "tests/test_agent_gates.py",
+    "tests/test_ci_autoadvance_execution_sequence.py",
     "tests/test_validate_coordinator_task.py",
     "tests/test_docs_invariants.py",
     "tests/test_quality_gate_16",
@@ -124,7 +125,10 @@ def primary_commit_class(path: str) -> str:
     normalized = path.replace("\\", "/")
     if normalized.startswith("frontend/src/"):
         return PRODUCT_UI
-    if normalized == "tools/agent_gates.py":
+    if normalized in (
+        "tools/agent_gates.py",
+        "tools/ci_autoadvance_execution_sequence.py",
+    ):
         return "harness-ci"
     for prefix in CONTRACT_TEST_PATH_PREFIXES:
         if normalized.startswith(prefix) or normalized == prefix:
