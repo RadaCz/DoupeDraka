@@ -25,6 +25,14 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 **Next:** EXECUTION_SEQUENCE § **4** unchanged — řádek **14** Bell Warden + Second Wind.
 
+### 2025-12-12 — Row **14** fighter Second Wind journal proof (`0e3b8e7`, harness-ci)
+
+**Gap:** `fighter-dueling-finish.spec.ts` required exactly one `.journal-mechanic` Second Wind line; vault descent + Bell Warden can each spend Second Wind (rest restores).
+
+**Shipped:** DOM count matches persisted `second_wind` healing beats; boss-slice journal must still match `Second Wind restores N HP`; beat contract uses latest (Warden) spend.
+
+**Verify (local):** `node e2e/run-tests.mjs --suite=journey-fighter` exit **0** (~87s). **CI on tip:** not verified yet.
+
 ### 2025-12-12 — EXECUTION_SEQUENCE row **13** backbone slice (`23a0af1`)
 
 **Shipped:** MERGED **2** closeout — remainder `app/engine/service.py` modular split; monolith **559** LOC (budget ≤560 in `test_service_backbone_modules.py`).
