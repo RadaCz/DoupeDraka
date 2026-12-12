@@ -343,6 +343,9 @@ def apply_damage_type_modifiers(
     """
     if damage <= 0 or not (damage_type or "").strip():
         return damage, [], {}
+    from .srd_damage_facts import require_damage_type_id
+
+    require_damage_type_id(damage_type)
     key = monster_template_key(monster)
     template = MONSTERS.get(key)
     if template is None:

@@ -229,7 +229,10 @@ def test_engine_condition_ids_are_in_the_srd_extract_or_allowlist():
 
 
 def test_engine_damage_types_are_in_the_srd_extract_or_allowlist():
+    from app.engine.srd_damage_facts import modeled_spell_damage_types
+
     _conditions, damage = engine_condition_and_damage_tokens()
+    damage |= set(modeled_spell_damage_types().values())
     _, official = _srd_ids(_load_extract())
     unknown = _unknown(damage, official, KNOWN_NON_SRD_DAMAGE_TYPE_IDS)
     assert not unknown, (

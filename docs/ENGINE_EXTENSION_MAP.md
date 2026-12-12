@@ -42,6 +42,7 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | `srd_class_facts.py` | `character_creation.py` save proficiencies; pin coverage report | `test_srd_generic_resolvers.py` |
 | `srd_race_facts.py` | Race speed on create / travel hooks | same |
 | `srd_condition_facts.py` | Pin ↔ `conditions.SRD_CONDITION_RULES` key gate | same + `test_srd_extract_gate.py` |
+| `srd_damage_facts.py` (+ `data/srd/srd51_damage_type_hooks.json`) | SRD layer 2 damage types + modeled spell damage hooks | `test_srd_damage_type_layer.py`, `test_srd_extract_gate.py` |
 | `srd_equipment_facts.py` | `equipment.py` finesse + damage dice from pin | same + `test_srd51_chapter_one.py` |
 | `srd_monster_traits.py` | `encounters.build_monster` ranged profile supplements | same + `test_srd_bandit_crossbow.py` |
 | `srd_spell_effects.py` | Modeled spell effect coverage vs pin (`eede4db`) | `test_srd_spell_effects.py` |

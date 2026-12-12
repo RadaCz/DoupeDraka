@@ -1,0 +1,147 @@
+{
+  "schema": "srd_damage_type_layer_v1",
+  "source_pdf_extract": "data/srd/srd51_conditions_damage.json",
+  "source_pin": "data/srd/5e-bits-2014/5e-SRD-Damage-Types.json",
+  "pin_git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "extractor": "scripts/extract_srd51_damage_type_layer.py",
+  "damage_type_count": 13,
+  "damage_types": {
+    "acid": {
+      "index": "acid",
+      "name": "Acid",
+      "definition": "The corrosive spray of a black dragon's breath and the dissolving enzymes secreted by a black pudding deal acid damage.",
+      "pdf_page": 97,
+      "pin_name": "Acid",
+      "pin_desc": "The corrosive spray of a black dragon's breath and the dissolving enzymes secreted by a black pudding deal acid damage.",
+      "pin_url": "/api/2014/damage-types/acid"
+    },
+    "bludgeoning": {
+      "index": "bludgeoning",
+      "name": "Bludgeoning",
+      "definition": "Blunt force attacks—hammers, falling, constriction, and the like—deal bludgeoning damage.",
+      "pdf_page": 97,
+      "pin_name": "Bludgeoning",
+      "pin_desc": "Blunt force attacks, falling, constriction, and the like deal bludgeoning damage.",
+      "pin_url": "/api/2014/damage-types/bludgeoning"
+    },
+    "cold": {
+      "index": "cold",
+      "name": "Cold",
+      "definition": "The infernal chill radiating from an ice devil's spear and the frigid blast of a white dragon's breath deal cold damage.",
+      "pdf_page": 97,
+      "pin_name": "Cold",
+      "pin_desc": "The infernal chill radiating from an ice devil's spear and the frigid blast of a white dragon's breath deal cold damage.",
+      "pin_url": "/api/2014/damage-types/cold"
+    },
+    "fire": {
+      "index": "fire",
+      "name": "Fire",
+      "definition": "Red dragons breathe fire, and many spells conjure flames to deal fire damage.",
+      "pdf_page": 97,
+      "pin_name": "Fire",
+      "pin_desc": "Red dragons breathe fire, and many spells conjure flames to deal fire damage.",
+      "pin_url": "/api/2014/damage-types/fire"
+    },
+    "force": {
+      "index": "force",
+      "name": "Force",
+      "definition": "Force is pure magical energy focused into a damaging form. Most effects that deal force damage are spells, including magic missile and spiritual weapon.",
+      "pdf_page": 97,
+      "pin_name": "Force",
+      "pin_desc": "Force is pure magical energy focused into a damaging form. Most effects that deal force damage are spells, including magic missile and spiritual weapon.",
+      "pin_url": "/api/2014/damage-types/force"
+    },
+    "lightning": {
+      "index": "lightning",
+      "name": "Lightning",
+      "definition": "A lightning bolt spell and a blue dragon's breath deal lightning damage.",
+      "pdf_page": 97,
+      "pin_name": "Lightning",
+      "pin_desc": "A lightning bolt spell and a blue dragon's breath deal lightning damage.",
+      "pin_url": "/api/2014/damage-types/lightning"
+    },
+    "necrotic": {
+      "index": "necrotic",
+      "name": "Necrotic",
+      "definition": "Necrotic damage, dealt by certain undead and a spell such as chill touch, withers matter and even the soul.",
+      "pdf_page": 97,
+      "pin_name": "Necrotic",
+      "pin_desc": "Necrotic damage, dealt by certain undead and a spell such as chill touch, withers matter and even the soul.",
+      "pin_url": "/api/2014/damage-types/necrotic"
+    },
+    "piercing": {
+      "index": "piercing",
+      "name": "Piercing",
+      "definition": "Puncturing and impaling attacks, including spears and monsters' bites, deal piercing damage.",
+      "pdf_page": 97,
+      "pin_name": "Piercing",
+      "pin_desc": "Puncturing and impaling attacks, including spears and monsters' bites, deal piercing damage.",
+      "pin_url": "/api/2014/damage-types/piercing"
+    },
+    "poison": {
+      "index": "poison",
+      "name": "Poison",
+      "definition": "Venomous stings and the toxic gas of a green dragon's breath deal poison damage.",
+      "pdf_page": 97,
+      "pin_name": "Poison",
+      "pin_desc": "Venomous stings and the toxic gas of a green dragon's breath deal poison damage.",
+      "pin_url": "/api/2014/damage-types/poison"
+    },
+    "psychic": {
+      "index": "psychic",
+      "name": "Psychic",
+      "definition": "Mental abilities such as a mind flayer's psionic blast deal psychic damage.",
+      "pdf_page": 97,
+      "pin_name": "Psychic",
+      "pin_desc": "Mental abilities such as a psionic blast deal psychic damage.",
+      "pin_url": "/api/2014/damage-types/psychic"
+    },
+    "radiant": {
+      "index": "radiant",
+      "name": "Radiant",
+      "definition": "Radiant damage, dealt by a cleric's flame strike spell or an angel's smiting weapon, sears the flesh like fire and overloads the spirit with power.",
+      "pdf_page": 97,
+      "pin_name": "Radiant",
+      "pin_desc": "Radiant damage, dealt by a cleric's flame strike spell or an angel's smiting weapon, sears the flesh like fire and overloads the spirit with power.",
+      "pin_url": "/api/2014/damage-types/radiant"
+    },
+    "slashing": {
+      "index": "slashing",
+      "name": "Slashing",
+      "definition": "Swords, axes, and monsters' claws deal slashing damage.",
+      "pdf_page": 97,
+      "pin_name": "Slashing",
+      "pin_desc": "Swords, axes, and monsters' claws deal slashing damage.",
+      "pin_url": "/api/2014/damage-types/slashing"
+    },
+    "thunder": {
+      "index": "thunder",
+      "name": "Thunder",
+      "definition": "A concussive burst of sound, such as the effect of the thunderwave spell, deals thunder damage.",
+      "pdf_page": 97,
+      "pin_name": "Thunder",
+      "pin_desc": "A concussive burst of sound, such as the effect of the thunderwave spell, deals thunder damage.",
+      "pin_url": "/api/2014/damage-types/thunder"
+    }
+  },
+  "modeled_spell_damage_types": {
+    "Acid Splash": "acid",
+    "Burning Hands": "fire",
+    "Call Lightning": "lightning",
+    "Chill Touch": "necrotic",
+    "Eldritch Blast": "force",
+    "Fire Bolt": "fire",
+    "Fireball": "fire",
+    "Guiding Bolt": "radiant",
+    "Inflict Wounds": "necrotic",
+    "Lightning Bolt": "lightning",
+    "Magic Missile": "force",
+    "Poison Spray": "poison",
+    "Ray of Frost": "cold",
+    "Sacred Flame": "radiant",
+    "Scorching Ray": "fire",
+    "Shocking Grasp": "lightning",
+    "Thunderwave": "thunder",
+    "Vicious Mockery": "psychic"
+  }
+}
