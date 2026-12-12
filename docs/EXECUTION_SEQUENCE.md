@@ -32,7 +32,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 3 | **SRD tranche 4** — monsters | Po řádku **2** | Encounter šablony + traits (scoped Ch1, ne bulk 334) | **HOTOVO** (`61ce4fd`) |
 | 4 | **SRD tranche 5** — classes / třídy | Po řádku **3** | MVP class hooks (4/12 hratelné dnes); sloty pro class features | **HOTOVO** (`8f4edcf`) |
 | 5 | **SRD tranche 6** — races / rasy | Po řádku **4** | MVP rasy + trait hooks (4/9 hratelné dnes) | **HOTOVO** (`fa84d78`) |
-| 6 | **SRD tranche 7** — skills / skilly | Po řádku **5** | `srd51_skills` + DC / proficiency parity | **HOTOVO** (this push) |
+| 6 | **SRD tranche 7** — skills / skilly | Po řádku **5** | `srd51_skills` + DC / proficiency parity | **HOTOVO** (`8b9eecc`) |
 | 7 | **SRD tranche 8** — combat / boj | Po řádku **6** | Action economy, attacks, saves na pin | **PAK** |
 | 8 | **SRD tranche 9** — spellcasting | Po řádku **7** | Sloty, příprava, koncentrace (cast pipeline metadata) | **PAK** |
 | 9 | **SRD tranche 10** — spells / kouzla | Po řádku **8** | Vertikální dávky podle scény/journey; **ne** bulk 319 kouzel | **PAK** |
