@@ -33,7 +33,7 @@ Focused inventory — extension priorities for Chapter One. Not a rewrite plan. 
 | Level HP / ASI gates | `level_progression.py` + `class_features.apply_level_up_*` | Level-up |
 | ScenePackage | `director/scene_package.py` | Open Intent validation |
 | **Short-rest exhaustible restore** | `feature_resources.py` | Fighter SW/Surge, Cleric Channel (via `on_*_rest_class_features`) |
-| **SRD pin facts (metadata + Ch1 supplements)** | `srd_catalog.py`, `srd_class_facts.py`, `srd_race_facts.py`, `srd_condition_facts.py`, `srd_equipment_facts.py`, `srd_monster_traits.py`, `srd_spell_effects.py`, `srd_bandit_attacks.py`, `srd_shadow_drain.py` | Class save proficiencies + hit die pin; race speed; condition id gate vs `SRD_CONDITION_RULES`; weapon/armor dice + finesse; monster ranged/melee pin vs `MONSTERS`; spell effect coverage — **not** a second resolver |
+| **SRD pin facts (metadata + Ch1 supplements)** | `srd_catalog.py`, `srd_class_facts.py`, `srd_race_facts.py`, `srd_condition_facts.py`, `srd_equipment_facts.py`, `srd_monster_facts.py`, `srd_monster_traits.py`, `srd_spell_effects.py`, `srd_bandit_attacks.py`, `srd_shadow_drain.py` | Class save proficiencies + hit die pin; race speed; condition id gate vs `SRD_CONDITION_RULES`; weapon/armor dice + finesse; monster ranged/melee pin vs `MONSTERS`; spell effect coverage — **not** a second resolver |
 | **Journal resolution beats** | `turn_resolution.py` `finalize_turn_resolution`, `service._finalize_turn_result`, `api.commit_action_turn` | Structured `resolution.beats` on `EventRecord.resolution_json`; API skips re-finalize after `resolve_action` (ARCH-1.2) |
 
 ## SRD step-zero skeleton (LANDED `b464827` + `eede4db` lineage)
@@ -45,6 +45,7 @@ Focused inventory — extension priorities for Chapter One. Not a rewrite plan. 
 | `srd_condition_facts.py` | Pin ↔ `conditions.SRD_CONDITION_RULES` key gate | same + `test_srd_extract_gate.py` |
 | `srd_damage_facts.py` (+ `data/srd/srd51_damage_type_hooks.json`) | **SRD import tranche — damage** (tranche 2) + modeled spell damage hooks | `test_srd_damage_type_layer.py`, `test_srd_extract_gate.py` |
 | `srd_equipment_facts.py` (+ `data/srd/srd51_equipment_hooks.json`) | **SRD import tranche — equipment** (tranche 3); pin records + Ch1 hooks; `equipment.py` finesse + damage dice | `test_srd_equipment_layer.py`, `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` |
+| `srd_monster_facts.py` (+ `data/srd/srd51_monster_hooks.json`) | **SRD import tranche — monsters** (tranche 4); Ch1 ``MONSTERS`` template pin map + hooks; traits consume mapping | `test_srd_monster_layer.py`, `test_srd_generic_resolvers.py` |
 | `srd_monster_traits.py` | `encounters.build_monster` ranged profile supplements | same + `test_srd_bandit_crossbow.py` |
 | `srd_spell_effects.py` | Modeled spell effect coverage vs pin (`eede4db`) | `test_srd_spell_effects.py` |
 | `srd_bandit_attacks.py` (+ `data/srd/srd51_bandit_attacks.json`) | Bandit light crossbow pin vs `resolve_monster_ranged_shot_from_pin` | `test_srd_generic_resolvers.py` |
@@ -134,7 +135,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 
 | SRD import tranche (planned backlog) | Align s SEQUENCE | Vzor |
 |--------------------------------------|------------------|------|
-| **4** Monsters | **TEĎ** | `srd_monster_traits` + Ch1 encounter hooks |
+| **4** Monsters | **LANDED** (tranche slice) | `srd_monster_facts` + `srd51_monster_hooks.json`; traits pin map via facts |
 | **5–10** Classes → Spells | **PAK** | stejný data → parity → engine řetěz |
 | **MERGED 6** Billing | Po SRD bloku | Postgres 37.4 per push |
 

@@ -17,22 +17,13 @@ _REACH_FT = re.compile(r"reach\s+(\d+)\s*ft", re.IGNORECASE)
 _RANGE_FT = re.compile(r"range\s+(\d+)\s*/\s*(\d+)\s*ft", re.IGNORECASE)
 _DAMAGE_EXPR = re.compile(r"^(\d+d\d+)(?:\s*\+\s*(\d+))?$", re.IGNORECASE)
 
-# Engine template keys that are house variants without a direct pin row.
-_ENGINE_KEYS_WITHOUT_PIN: frozenset[str] = frozenset({"bandit_captain_alerted", "bell_warden"})
-
-_ENGINE_MONSTER_TO_PIN: dict[str, str] = {
-    "animated_armor": "animated-armor",
-    "bandit_captain": "bandit-captain",
-    "giant_spider": "giant-spider",
-    "dire_wolf": "dire-wolf",
-}
-
-
 def _monster_pin_index(engine_key: str) -> str | None:
+    from .srd_monster_facts import resolve_pin_index_for_engine_key
+
     key = str(engine_key or "").strip().casefold()
-    if key in _ENGINE_KEYS_WITHOUT_PIN:
+    if not key:
         return None
-    return _ENGINE_MONSTER_TO_PIN.get(key, key)
+    return resolve_pin_index_for_engine_key(key)
 
 
 @dataclass(frozen=True)
@@ -354,8 +345,11 @@ def compute_monster_pin_coverage() -> MonsterPinCoverageReport:
     melee = 0
     ranged = 0
     resist = 0
+    from .srd_monster_facts import engine_keys_without_pin
+
+    house_keys = engine_keys_without_pin()
     for key in MONSTERS:
-        if key in _ENGINE_KEYS_WITHOUT_PIN:
+        if key in house_keys:
             house += 1
             continue
         facts = resolve_monster_combat_facts_from_pin(key)
