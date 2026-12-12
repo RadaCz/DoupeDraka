@@ -30,7 +30,7 @@ Before any work on this repo — code, docs, tasks, or anything else — read [`
 
 ### Step 2 — operational docs
 
-**Then:** `docs/NORTH_STAR.md` (condensed north star + queue authority), `docs/TERMINOLOGY_GLOSSARY.md` (MERGED **1–10** / master / Produktová labels), `docs/DOC_TRUTH_MAP.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/MERGED_WORK_QUEUE.md`. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
+**Then:** `docs/NORTH_STAR.md`, `docs/EXECUTION_SEQUENCE.md` (teď / pak), `docs/TERMINOLOGY_GLOSSARY.md` (MERGED **1–10** index / master / Produktová labels), `docs/DOC_TRUTH_MAP.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/MERGED_WORK_QUEUE.md` (row detail only). Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
 Before new **inventory / audit / SRD gap** work: [`.cursor/rules/prevent-redundant-rework.mdc`](.cursor/rules/prevent-redundant-rework.mdc) (STATE + `ENGINE_EXTENSION_MAP` + existing manifests/tests).  
 **Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
 

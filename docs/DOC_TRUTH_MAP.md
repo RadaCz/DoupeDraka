@@ -3,21 +3,22 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2025-12-12 — glossary + NORTH_STAR; MERGED **1–10** execution queue; tip `8c4fcad` / engine `6d52158` in STATE.
+**Last aligned:** 2025-12-12 — [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) execution SOT; MERGED **1–10** index; tip per STATE Snapshot.
 
 ---
 
 ## Začni tady (≈10 minut)
 
 0. [`design/GDD.md`](../design/GDD.md) — **povinně celé, dřív než cokoliv jiného.** Přeskočení je procesní chyba.
-1. [`NORTH_STAR.md`](NORTH_STAR.md) — condensed product + release north star + queue authority.
-2. [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) — MERGED **1–10**, master, Produktová mapping; layer vs tranche.
-3. **Tento soubor** — živá vs historická hierarchie (níže).
-4. [`CORE_LOOP.md`](CORE_LOOP.md) — co hráč opakuje každý tah.
-5. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + CI + lead.
-6. [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — execution order **1–10**.
-7. Minulost? → [`HISTORY_INDEX.md`](HISTORY_INDEX.md) nebo `git log` — **ne** 100 sprint MD najednou.
-8. UI práce? → **otevři PNG/JPG** v `docs/product-reality-check-screenshots/`, relevantní `docs/pr-screenshots/`, a `design/visual-reference/play-screen-fantasy-target.jpg`.
+1. [`NORTH_STAR.md`](NORTH_STAR.md) — condensed product + release north star.
+2. [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — **teď / pak** (jediná lineární fronta).
+3. [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) — MERGED **1–10** index, master, Produktová mapping; layer vs tranche.
+4. **Tento soubor** — živá vs historická hierarchie (níže).
+5. [`CORE_LOOP.md`](CORE_LOOP.md) — co hráč opakuje každý tah.
+6. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + CI; pointer na SEQUENCE head.
+7. [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — MERGED **1–10** detail (závislosti, §).
+8. Minulost? → [`HISTORY_INDEX.md`](HISTORY_INDEX.md) nebo `git log` — **ne** 100 sprint MD najednou.
+9. UI práce? → **otevři PNG/JPG** v `docs/product-reality-check-screenshots/`, relevantní `docs/pr-screenshots/`, a `design/visual-reference/play-screen-fantasy-target.jpg`.
 
 **Pravidlo:** kód + CI + STATE > všechno ostatní.
 
@@ -51,9 +52,10 @@ Hard living set for agents (always):
 | [`../.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) | PR blast-radius + rate-limit slice checklist |
 | [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
-| [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) | Canonical execution queue items **1–10** |
+| [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) | Linear **teď / pak** — sole execution order SOT |
+| [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) | MERGED items **1–10** index + row detail |
 | [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) | Queue numbering + layer/tranche vocabulary |
-| [`NORTH_STAR.md`](NORTH_STAR.md) | Condensed north star + queue authority |
+| [`NORTH_STAR.md`](NORTH_STAR.md) | Condensed north star; links execution ladder |
 | [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) | Prioritized player-value backlog |
 | [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) | Canonical HEAD / CI / milestone snapshot |
 | [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) | Unified physical Telegram / invite QA SSOT |

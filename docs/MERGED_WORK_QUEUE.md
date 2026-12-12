@@ -1,6 +1,8 @@
 # Sloučená pracovní fronta (pro lidi i agenty)
 
-**Co je tohle:** Jednoduchý **seznam kroků shora dolů** — co má tým na větvi `agent/nightly-development` dělat **v tomto pořadí**. Živý stav (poslední commit, CI) je v [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md); tento dokument říká **prioritu a závislosti**.
+> **Pořadí exekuce (teď → pak):** Jediná lineární autorita je [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). Tento soubor je **index položek 1–10** (popisy, závislosti, § detaily) — nepište zde paralelní „next work“ bez odkazu na SEQUENCE.
+
+**Co je tohle:** Referenční **tabulka a kapitoly** pro MERGED **1–10** na větvi `agent/nightly-development`. Živý tip a CI: [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) Snapshot.
 
 **Důležité pořadí (čtěte jako příběh):**
 
@@ -11,7 +13,7 @@
 5. Teprve potom **spustit dlouhé „celá cesta hráče“ testy** v prohlížeči (Assembly / friend journey).
 6. Nakonec fakturace, hlubší CPE položky **23–30**, lidská acceptance v **Telegram WebView**.
 
-**Pro agenty:** Po dokončení úkolu hned vezmi **další řádek tabulky** bez čekání na schválení vlastníka. Na této větvi běží **jen jeden** aktivní zápis. Položka **1** je **DONE** — další exekuce = **6** (billing) a/nebo **2** (backbone), ne opakování **3–5**. Viz [`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc).
+**Pro agenty:** Po dokončení úkolu vezmi **další krok** z [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Pak**; detaily řádku zde. **Jeden** aktivní zápis na větvi. Viz [`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc).
 
 **Mapa pojmů (slovníček)** — plná autorita: [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md). **North star:** [`NORTH_STAR.md`](NORTH_STAR.md).
 
@@ -66,7 +68,9 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 
 ---
 
-## Pořadí exekuce (shora dolů — nic nepřeskakovat)
+## Pořadí exekuce (index — kanonické pořadí v EXECUTION_SEQUENCE)
+
+Lineární **teď / pak** a číslované **Hotovo:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). Tabulka níže = závislosti a odkazy na §.
 
 **Tip větve (coding):** `8c4fcad` (docs) / engine `6d52158` — CI evidence viz STATE Snapshot (`e1b1bcf` last verified green local `gh_with_env`; tip CI per STATE).
 

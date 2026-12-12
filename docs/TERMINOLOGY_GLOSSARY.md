@@ -1,7 +1,7 @@
 # Terminology glossary (living)
 
 **Purpose:** One vocabulary for queues, layers, and SRD work so agents do not mix numbering systems or overload *layer*.  
-**Authority:** On conflicts about **tip / CI / next work**, [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) + CI beat this file. On **execution order**, [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) items **1–10** beat STATE thematic tables.  
+**Authority:** On conflicts about **tip / CI**, [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) + CI beat this file. On **execution order (teď / pak)**, [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) beats MERGED/STATE prose; MERGED **1–10** is the **index** for row detail. Pro paralelní číslování fronty (P0–P4, „další MERGED“) používej výhradně **EXECUTION_SEQUENCE** + tabulku mapping níže — ne nové pořadí v GDD/STATE.  
 **North star (condensed):** [`NORTH_STAR.md`](NORTH_STAR.md).
 
 ---
@@ -10,7 +10,7 @@
 
 | Term | Meaning | Never say without label |
 |------|---------|-------------------------|
-| **MERGED item** | Row **1–10** in [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **canonical execution queue** (top → bottom). | “item 6” in chat → **MERGED 6** or **Produktová #4** with mapping below. |
+| **MERGED item** | Row **1–10** in [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — **index**; lineární pořadí v [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). | “item 6” in chat → **MERGED 6** or **Produktová #4** with mapping below. |
 | **Legacy P0–P4** | Deprecated aliases for MERGED **1–5** only. | Unqualified **P0**, **P1**, … in new docs (historical STATE logs may keep them). |
 | **Master #** | Rows **1–30** in STATE § Master queue — **11–16** = structural CI; **17–30** = CPE Definition of Done. | “#16” without “master”. |
 | **Produktová #** | Thematic index **#1–#6** in STATE § Produktová fronta — **subordinate to MERGED** for order. | Treating Produktová # as execution order ahead of MERGED. |
@@ -127,4 +127,5 @@
 
 | Date | Change |
 |------|--------|
+| 2025-12-12 | EXECUTION_SEQUENCE supersedes parallel queue numbering for order. |
 | 2025-12-12 | Initial glossary — queue consolidation, layer disambiguation, SRD tranche naming (owner docs rebuild). |

@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `37fd54e` — docs-rules STATE sync after docs stack (`5909b79` / `f1bcf16` glossary/NORTH_STAR). Engine: **`6d52158`** SRD tranche equipment. **CI on tip:** [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`** on `37fd54e` (agent `gh_with_env` poll 2025-12-12). **Last verified green:** same run (ci-as-truth). Superseded: equipment docs push [48954581983](https://github.com/RadaCz/DoupeDraka/actions/runs/48954581983) **`cancelled`** on `8c4fcad` (branch concurrency). |
+| **Branch tip** | `91c655f` — docs-rules [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) teď/pak SOT. Engine: **`6d52158`** SRD tranche equipment. **CI on tip:** await conclusion after push (prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `37fd54e` — run [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`** (agent `gh_with_env` poll 2025-12-12). Prior: `e1b1bcf` — [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`**. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **MERGED 6** Billing #4 (Produktová **#4**) → **MERGED 7** CPE skupina **B** (master **23**). Paralelně **MERGED 2** backbone. SRD tranches damage+equipment **DONE** — not queue lead. North star: [`NORTH_STAR.md`](NORTH_STAR.md). |
+| **Next product work** | **Execution head:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Aktuální krok** — **MERGED 6** Billing #4. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,14 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — EXECUTION_SEQUENCE SOT (`91c655f`, docs-rules)
+
+**Shipped:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — lineární teď/pak; MERGED **1–10** index; hotovo steps 1–6 (vč. SRD tranches `e1b1bcf`, `6d52158`); head **MERGED 6** Billing; pak **7→10**; SRD po tranches = vertikální kouzla / scénová poptávka (ne bulk monstra tranche).
+
+**Propagate:** NORTH_STAR, DOC_TRUTH_MAP, MERGED banner, GLOSSARY, AGENTS startup, `queue-auto-advance.mdc`.
+
+**Next:** Implement MERGED **6** per SEQUENCE; parallel MERGED **2** backbone.
 
 ### 2025-12-12 — tip CI verified green (`37fd54e`, docs-rules)
 
@@ -291,7 +299,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 
 ## Produktová fronta (thematic index — subordinate to MERGED)
 
-**Kanonické pořadí exekuce:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) items **1–10** (legacy **P0–P4** = items **1–5** only — deprecated unqualified). Tabulka **#1–#6** níže = **thematic index** → MERGED/master; **never** overrides MERGED order. Vocabulary: [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md). **MERGED 1–5** **DONE** (2025-12-12); head = **MERGED 6** Billing.
+**Pořadí exekuce:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (teď / pak). Tabulka **#1–#6** níže = **thematic index** → MERGED/master; **never** overrides SEQUENCE. Vocabulary: [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md). Aktuální krok: SEQUENCE § **Aktuální krok** (**MERGED 6**).
 
 **Účel:** Jedna **řazená produktová fronta** po structural archivu **1–15** (CI **#745** / `4dc6471`). Nahrazuje dřívější lead z § Pořadí integrace a přeřazuje **17–30** za gate **#5** (master **16**). SRD inventář (audit [95f19ad9](95f19ad9-85fe-46a6-8a98-d37fc73c8279)): **35/319** kouzel modeled, **17/334** monster šablon, **4/12** MVP povolání, magic items ~none, ekonomika questů ≠ SRD price list.
 

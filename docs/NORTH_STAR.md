@@ -34,15 +34,16 @@ Human playtest (**master 27**) may run in parallel with **23–26**; invite gate
 
 ```text
 Product vision & scope     →  design/GDD.md (full bible)
-What to execute next       →  MERGED_WORK_QUEUE.md items 1–10 (top → bottom)
-Tip, CI evidence, handoff  →  NIGHTLY_DEVELOPMENT_STATE.md Snapshot
+Teď / pak (execution ladder)→  EXECUTION_SEQUENCE.md (linear SOT)
+MERGED items 1–10           →  index + detail (links EXECUTION_SEQUENCE for order)
+Tip, CI evidence, handoff  →  NIGHTLY_DEVELOPMENT_STATE.md Snapshot + pointer to SEQUENCE head
 Thematic / DoD tables      →  STATE Produktová #1–#6, master 11–30, queue-dod-contracts.json
 Condensed north star       →  this file (NORTH_STAR.md)
 ```
 
-**On conflict:** If STATE Produktová wording disagrees with **MERGED** order, **MERGED wins** for sequencing. If any doc disagrees with **code + exact-SHA CI**, fix the doc or STATE in the same slice.
+**On conflict:** Execution **order** → [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). Row detail / dependencies → [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). If any doc disagrees with **code + exact-SHA CI**, fix the doc or STATE in the same slice.
 
-**Day-to-day agents:** After GDD, read **this file** + **GLOSSARY** for “what is north star” and numbering; then **DOC_TRUTH_MAP** → **STATE** → **MERGED** for execution.
+**Day-to-day agents:** After GDD, read **this file** + [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) + **GLOSSARY**; then **DOC_TRUTH_MAP** → **STATE** Snapshot → **MERGED** § for the active row only.
 
 ---
 
@@ -58,7 +59,7 @@ GDD states the product vision **does not authorize** open-ended billing experime
 - Bulk SRD import beyond Chapter One needs.
 - Equipment/damage **SRD import tranches** — **landed** (tranche damage + equipment); not the execution queue head.
 
-**Current execution head (2025-12-12):** MERGED **6** Billing #4; parallel MERGED **2** backbone where gate allows. See STATE Snapshot.
+**Current execution head (2025-12-12):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Aktuální krok** — MERGED **6** Billing #4; parallel MERGED **2** backbone. Tip/CI: STATE Snapshot only.
 
 ---
 
@@ -66,4 +67,5 @@ GDD states the product vision **does not authorize** open-ended billing experime
 
 | Date | Change |
 |------|--------|
+| 2025-12-12 | EXECUTION_SEQUENCE as execution ladder; MERGED index subordinate. |
 | 2025-12-12 | Initial NORTH_STAR — GDD condensate, queue authority, billing sentence (owner docs rebuild). |
