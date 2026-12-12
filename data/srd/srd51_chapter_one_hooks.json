@@ -63,5 +63,6 @@
     "waterway": ["river_chain_secured"]
   },
   "mvp_classes": ["fighter", "rogue", "cleric", "wizard"],
+  "mvp_races": ["human", "elf", "dwarf", "halfling"],
   "p0_bandit_monsters": ["bandit", "bandit_captain", "bandit_captain_alerted"]
 }

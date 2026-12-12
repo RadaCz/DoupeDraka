@@ -1,0 +1,283 @@
+{
+  "schema": "srd_race_layer_v1",
+  "source_pin": "data/srd/5e-bits-2014/5e-SRD-Races.json",
+  "pin_git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "extractor": "scripts/extract_srd51_race_layer.py",
+  "pin_catalog_count": 9,
+  "mvp_playable_count": 4,
+  "reference_only_count": 5,
+  "engine_mvp_race_trait_hooks": {
+    "dwarf": [
+      "darkvision",
+      "dwarven_resilience",
+      "stonecunning",
+      "dwarven_combat_training"
+    ],
+    "elf": [
+      "darkvision",
+      "keen_senses",
+      "fey_ancestry",
+      "trance"
+    ],
+    "halfling": [
+      "lucky",
+      "brave",
+      "halfling_nimbleness"
+    ],
+    "human": [
+      "versatile"
+    ]
+  },
+  "chapter_one_mvp_races": [
+    "dwarf",
+    "elf",
+    "halfling",
+    "human"
+  ],
+  "races": {
+    "dragonborn": {
+      "index": "dragonborn",
+      "pin_name": "Dragonborn",
+      "pin_url": "/api/2014/races/dragonborn",
+      "speed_ft": 30,
+      "size": "Medium",
+      "ability_bonuses": [
+        {
+          "ability": "strength",
+          "bonus": 2
+        },
+        {
+          "ability": "charisma",
+          "bonus": 1
+        }
+      ],
+      "pin_trait_indexes": [
+        "breath-weapon",
+        "damage-resistance",
+        "draconic-ancestry"
+      ],
+      "subrace_indexes": [],
+      "classification": "reference_only",
+      "engine_trait_hooks": []
+    },
+    "dwarf": {
+      "index": "dwarf",
+      "pin_name": "Dwarf",
+      "pin_url": "/api/2014/races/dwarf",
+      "speed_ft": 25,
+      "size": "Medium",
+      "ability_bonuses": [
+        {
+          "ability": "constitution",
+          "bonus": 2
+        }
+      ],
+      "pin_trait_indexes": [
+        "darkvision",
+        "dwarven-combat-training",
+        "dwarven-resilience",
+        "stonecunning",
+        "tool-proficiency"
+      ],
+      "subrace_indexes": [
+        "hill-dwarf"
+      ],
+      "classification": "mvp_playable",
+      "engine_trait_hooks": [
+        "darkvision",
+        "dwarven_resilience",
+        "stonecunning",
+        "dwarven_combat_training"
+      ]
+    },
+    "elf": {
+      "index": "elf",
+      "pin_name": "Elf",
+      "pin_url": "/api/2014/races/elf",
+      "speed_ft": 30,
+      "size": "Medium",
+      "ability_bonuses": [
+        {
+          "ability": "dexterity",
+          "bonus": 2
+        }
+      ],
+      "pin_trait_indexes": [
+        "darkvision",
+        "fey-ancestry",
+        "keen-senses",
+        "trance"
+      ],
+      "subrace_indexes": [
+        "high-elf"
+      ],
+      "classification": "mvp_playable",
+      "engine_trait_hooks": [
+        "darkvision",
+        "keen_senses",
+        "fey_ancestry",
+        "trance"
+      ]
+    },
+    "gnome": {
+      "index": "gnome",
+      "pin_name": "Gnome",
+      "pin_url": "/api/2014/races/gnome",
+      "speed_ft": 25,
+      "size": "Small",
+      "ability_bonuses": [
+        {
+          "ability": "intelligence",
+          "bonus": 2
+        }
+      ],
+      "pin_trait_indexes": [
+        "darkvision",
+        "gnome-cunning"
+      ],
+      "subrace_indexes": [
+        "rock-gnome"
+      ],
+      "classification": "reference_only",
+      "engine_trait_hooks": []
+    },
+    "half-elf": {
+      "index": "half-elf",
+      "pin_name": "Half-Elf",
+      "pin_url": "/api/2014/races/half-elf",
+      "speed_ft": 30,
+      "size": "Medium",
+      "ability_bonuses": [
+        {
+          "ability": "charisma",
+          "bonus": 2
+        }
+      ],
+      "pin_trait_indexes": [
+        "darkvision",
+        "fey-ancestry",
+        "skill-versatility"
+      ],
+      "subrace_indexes": [],
+      "classification": "reference_only",
+      "engine_trait_hooks": []
+    },
+    "half-orc": {
+      "index": "half-orc",
+      "pin_name": "Half-Orc",
+      "pin_url": "/api/2014/races/half-orc",
+      "speed_ft": 30,
+      "size": "Medium",
+      "ability_bonuses": [
+        {
+          "ability": "strength",
+          "bonus": 2
+        },
+        {
+          "ability": "constitution",
+          "bonus": 1
+        }
+      ],
+      "pin_trait_indexes": [
+        "darkvision",
+        "menacing",
+        "relentless-endurance",
+        "savage-attacks"
+      ],
+      "subrace_indexes": [],
+      "classification": "reference_only",
+      "engine_trait_hooks": []
+    },
+    "halfling": {
+      "index": "halfling",
+      "pin_name": "Halfling",
+      "pin_url": "/api/2014/races/halfling",
+      "speed_ft": 25,
+      "size": "Small",
+      "ability_bonuses": [
+        {
+          "ability": "dexterity",
+          "bonus": 2
+        }
+      ],
+      "pin_trait_indexes": [
+        "brave",
+        "halfling-nimbleness",
+        "lucky"
+      ],
+      "subrace_indexes": [
+        "lightfoot-halfling"
+      ],
+      "classification": "mvp_playable",
+      "engine_trait_hooks": [
+        "lucky",
+        "brave",
+        "halfling_nimbleness"
+      ]
+    },
+    "human": {
+      "index": "human",
+      "pin_name": "Human",
+      "pin_url": "/api/2014/races/human",
+      "speed_ft": 30,
+      "size": "Medium",
+      "ability_bonuses": [
+        {
+          "ability": "strength",
+          "bonus": 1
+        },
+        {
+          "ability": "dexterity",
+          "bonus": 1
+        },
+        {
+          "ability": "constitution",
+          "bonus": 1
+        },
+        {
+          "ability": "intelligence",
+          "bonus": 1
+        },
+        {
+          "ability": "wisdom",
+          "bonus": 1
+        },
+        {
+          "ability": "charisma",
+          "bonus": 1
+        }
+      ],
+      "pin_trait_indexes": [],
+      "subrace_indexes": [],
+      "classification": "mvp_playable",
+      "engine_trait_hooks": [
+        "versatile"
+      ]
+    },
+    "tiefling": {
+      "index": "tiefling",
+      "pin_name": "Tiefling",
+      "pin_url": "/api/2014/races/tiefling",
+      "speed_ft": 30,
+      "size": "Medium",
+      "ability_bonuses": [
+        {
+          "ability": "intelligence",
+          "bonus": 1
+        },
+        {
+          "ability": "charisma",
+          "bonus": 2
+        }
+      ],
+      "pin_trait_indexes": [
+        "darkvision",
+        "hellish-resistance",
+        "infernal-legacy"
+      ],
+      "subrace_indexes": [],
+      "classification": "reference_only",
+      "engine_trait_hooks": []
+    }
+  }
+}
