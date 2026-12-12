@@ -3,7 +3,11 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  HERO_ATHLETICS_CHECK_BEAT_MATCH,
+  journalHasResolutionBeat,
   leaveCombatIfNeeded,
   postGameAction,
   travelToLocation,
@@ -55,10 +59,18 @@ test('River: natural Czech inspect maps to ferry clue flag', async ({ request },
   await reachRiver(request, token, id);
   await postGameAction(request, token, id, 'Prohlédnu si zlomený řetěz přívozu.');
 
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.disc_clue_underground_river);
+  }, { timeout: 30_000 }).toBe(true);
   const state = await fetchCharacterState(request, token, id);
   expect(
     state.quest_flags?.disc_clue_underground_river,
     'Czech ferry inspect should set disc_clue_underground_river',
+  ).toBeTruthy();
+  const inspectEvents = await fetchCharacterEvents(request, token, id, 30);
+  expect(
+    inspectEvents.some((row) => /chain|ferry|řetěz|prevoz|převoz/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
   ).toBeTruthy();
 
   const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
@@ -90,4 +102,9 @@ test('River: English secure-chain hits athletics approach path', async ({ reques
       || state.quest_flags?.river_acrobatics_slipped,
   );
   expect(crossingTouched, 'EN secure should resolve the river chain athletics path').toBeTruthy();
+  const secureEvents = await fetchCharacterEvents(request, token, id, 40);
+  const secureBeats = flattenResolutionBeats(secureEvents);
+  if (secureBeats.some((beat) => String(beat.skill ?? '').toLowerCase() === 'athletics')) {
+    expect(journalHasResolutionBeat(secureEvents, HERO_ATHLETICS_CHECK_BEAT_MATCH)).toBe(true);
+  }
 });

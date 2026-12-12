@@ -1,17 +1,18 @@
 # Engine extension map (code-grounded)
 
-Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Authority: code + tests + `NIGHTLY_DEVELOPMENT_STATE.md`.
+Focused inventory — extension priorities for Chapter One. Not a rewrite plan. Authority: code + tests + [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). Vocabulary (SOT layer vs SRD tranche): [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 ## Exact tip when written
 
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip | `10d4776` — P1 spine monster + modeled-spell pytest kotvy; prior `fa260bd`, P0 registry `86cef19` |
-| Prior Fighter product | `61dea4d` |
-| Last verified green | `e110951` / CI **#750** (see STATE § Snapshot) |
+| Tip (docs) | sync with engine commit after tranche 7 skills |
+| Tip (engine) | `18509d0` — SRD import tranche **spellcasting** (`srd51_spellcasting_hooks.json`, `test_srd_spellcasting_layer.py`) |
+| Prior tranche | `fa84d78` — races; `8f4edcf` — classes; `61ce4fd` — monsters; `6d52158` — equipment; `e1b1bcf` — damage |
+| Last verified green (agent) | `e1b1bcf` — see STATE § Snapshot; tip CI not re-fetched (`gh` unauthenticated locally) |
 
-## Three layers (as they exist)
+## Three architectural tiers (not “SOT layer”)
 
 | Layer | Where | Role today |
 |-------|--------|------------|
@@ -32,6 +33,42 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | Level HP / ASI gates | `level_progression.py` + `class_features.apply_level_up_*` | Level-up |
 | ScenePackage | `director/scene_package.py` | Open Intent validation |
 | **Short-rest exhaustible restore** | `feature_resources.py` | Fighter SW/Surge, Cleric Channel (via `on_*_rest_class_features`) |
+| **SRD pin facts (metadata + Ch1 supplements)** | `srd_catalog.py`, `srd_class_facts.py`, `srd_race_facts.py`, `srd_condition_facts.py`, `srd_equipment_facts.py`, `srd_monster_facts.py`, `srd_monster_traits.py`, `srd_spell_effects.py`, `srd_bandit_attacks.py`, `srd_shadow_drain.py` | Class layer hooks + save proficiencies + hit die pin; race speed; condition id gate vs `SRD_CONDITION_RULES`; weapon/armor dice + finesse; monster ranged/melee pin vs `MONSTERS`; spell effect coverage — **not** a second resolver |
+| **Journal resolution beats** | `turn_resolution.py` `finalize_turn_resolution`, `service._finalize_turn_result`, `api.commit_action_turn` | Structured `resolution.beats` on `EventRecord.resolution_json`; API skips re-finalize after `resolve_action` (ARCH-1.2) |
+
+## SRD step-zero skeleton (LANDED `b464827` + `eede4db` lineage)
+
+| Module | Consumed by | Test kotva |
+|--------|-------------|------------|
+| `srd_class_facts.py` (+ `data/srd/srd51_class_hooks.json`) | **SRD import tranche — classes** (tranche 5); Ch1 MVP feature hook slots; `character_creation.py` save proficiencies | `test_srd_class_layer.py`, `test_srd_generic_resolvers.py` |
+| `srd_race_facts.py` (+ `data/srd/srd51_race_hooks.json`) | **SRD import tranche — races** (tranche 6); Ch1 MVP trait hook slots; race speed / pin coverage | `test_srd_race_layer.py`, `test_srd_generic_resolvers.py` |
+| `srd_skill_facts.py` (+ `data/srd/srd51_skill_hooks.json`) | **SRD import tranche — skills** (tranche 7); 18 pin abilities + Ch1 bandit-camp DC hooks; `SKILL_ABILITIES` parity | `test_srd_skill_layer.py`, `test_srd_generic_resolvers.py`, `test_srd_chapter_one_hooks.py` |
+| `srd_combat_facts.py` (+ `data/srd/srd51_combat_hooks.json`) | **SRD import tranche — combat** (tranche 8); 12 pinned PDF combat rules + economy slot map + Ch1 bandit surprise/OA hooks | `test_srd_combat_layer.py`, `test_srd_generic_resolvers.py` |
+| `srd_spellcasting_facts.py` (+ `data/srd/srd51_spellcasting_hooks.json`) | **SRD import tranche — spellcasting** (tranche 9); 9 pinned PDF rules + 6 cast-pipeline hooks (slots, prep, concentration DC) | `test_srd_spellcasting_layer.py`, `test_srd_generic_resolvers.py` |
+| `srd_condition_facts.py` | Pin ↔ `conditions.SRD_CONDITION_RULES` key gate | same + `test_srd_extract_gate.py` |
+| `srd_damage_facts.py` (+ `data/srd/srd51_damage_type_hooks.json`) | **SRD import tranche — damage** (tranche 2) + modeled spell damage hooks | `test_srd_damage_type_layer.py`, `test_srd_extract_gate.py` |
+| `srd_equipment_facts.py` (+ `data/srd/srd51_equipment_hooks.json`) | **SRD import tranche — equipment** (tranche 3); pin records + Ch1 hooks; `equipment.py` finesse + damage dice | `test_srd_equipment_layer.py`, `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` |
+| `srd_monster_facts.py` (+ `data/srd/srd51_monster_hooks.json`) | **SRD import tranche — monsters** (tranche 4); Ch1 ``MONSTERS`` template pin map + hooks; traits consume mapping | `test_srd_monster_layer.py`, `test_srd_generic_resolvers.py` |
+| `srd_monster_traits.py` | `encounters.build_monster` ranged profile supplements | same + `test_srd_bandit_crossbow.py` |
+| `srd_spell_effects.py` | Modeled spell effect coverage vs pin (`eede4db`) | `test_srd_spell_effects.py` |
+| `srd_bandit_attacks.py` (+ `data/srd/srd51_bandit_attacks.json`) | Bandit light crossbow pin vs `resolve_monster_ranged_shot_from_pin` | `test_srd_generic_resolvers.py` |
+| `srd_shadow_drain.py` | Shadow STR drain (partial SRD spawn rule) | `test_srd_shadow_strength_drain.py` |
+
+No bulk import of 319 spells / 334 monsters — vertical slices only per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) SRD-C.
+
+## Game design contract gates (owner standing)
+
+Research: session `695f7ab0-2c98-486e-b828-e4d28a99a3b0`. CI **contracts** pytest bundle:
+
+| Gate | Artifact / tool | Test |
+|------|------------------|------|
+| Hook FK + resolver graph | `tools/validate_srd_hook_graph.py`, `data/srd/srd51_*_hooks.json` | `tests/test_srd_hook_graph.py` |
+| Ch1 encounter budget (2024 XP) | `tools/encounter_budget_2024.py` | `tests/test_chapter_one_encounter_budget.py` |
+| Mechanical registry + grep | `data/design/chapter_one_registry.yaml`, `tools/verify_mechanical_registry.py` | `tests/test_mechanical_registry.py` |
+
+Skill: [`agent-skills/game-design-contract-gates.md`](agent-skills/game-design-contract-gates.md). Cursor: [`.cursor/rules/game-design-standing.mdc`](../.cursor/rules/game-design-standing.mdc).
+
+**Ch1 SRD scoped closure (local, row 10):** `chapter_one_srd_data.chapter_one_srd_scoped_closure_ready()` — MERGED item **4** gate plus SRD tranches **2–10** alignment (class/race/spell layer ↔ `srd51_chapter_one_hooks.json`); hook FK via `tools/validate_srd_hook_graph.py`. Pytest `test_chapter_one_srd_scoped_closure_gate` + `test_chapter_one_srd_item4_closure_gate` in `tests/test_chapter_one_srd_data.py`.
 
 ## What is class-/race-conditional
 
@@ -109,7 +146,18 @@ You should **not** need a second combat engine or a parallel rest system if you 
 
 **Mimo Ch1 (out of scope):** ~284 pin kouzel bez `MODELED_SPELL_EFFECTS`; ~317 pin monsterů bez `MONSTERS` šablony (vč. draci); **8** nepřítomných MVP tříd (`barbarian`, `bard`, … — pouze `reference.CLASS_SPECS`); `ogre` má šablonu, ale **není** v žádném Ch1 `encounter_pool`; ~362 magic items bez generického resolveru; Detect Magic / Sanctuary — GDD gap, ne Ch1 lead.
 
-**Priorita:** **P0** = řádek mapy před obnovením bandit slice **#3** (moral + Nib IOU viditelnost); **P1** = vertikální řez **#2** (zbytek Ch1 spine); **P2** = příjemné / pool-only / dedicované e2e mimo každý primary.
+**Priorita (extension map only — not MERGED P0–P4):** **P0** = spine-blocking row; **P1** = Ch1 depth; **P2** = pool-only / dedicated e2e. Bandit moral **#3** **DONE**; scoped Ch1 SRD **HOTOVO** (řádek **10**); execution head = [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) řádek **13** backbone closeout; billing (**MERGED 6**) po SRD bloku + backbone closeout.
+
+| SRD import tranche (planned backlog) | Align s SEQUENCE | Vzor |
+|--------------------------------------|------------------|------|
+| **4** Monsters | **LANDED** (tranche slice) | `srd_monster_facts` + `srd51_monster_hooks.json`; traits pin map via facts |
+| **5** Classes | **LANDED** (`8f4edcf`) | `srd_class_facts` + `srd51_class_hooks.json` |
+| **6** Races | **LANDED** (tranche slice) | `srd_race_facts` + `srd51_race_hooks.json`; mechanics in `race_features.py` |
+| **7** Skills | **LANDED** (tranche slice) | `srd_skill_facts` + `srd51_skill_hooks.json`; Ch1 DC hooks + `SKILL_ABILITIES` pin parity |
+| **8** Combat | **LANDED** (`6d254dc`) | `srd_combat_facts` + `srd51_combat_hooks.json` |
+| **9** Spellcasting | **LANDED** (`18509d0`) | `srd_spellcasting_facts` + `srd51_spellcasting_hooks.json` |
+| **10** Spells | **LANDED** (`c1d9e04`) | Ch1 spell pin batch + `srd_spell_layer_facts`; ne bulk 319 |
+| **MERGED 6** Billing | Po SRD bloku | Postgres 37.4 per push |
 
 | Kategorie | Entita (SRD id / engine key) | Priorita | Důvod | Autorita dnes (modul) | Test kotvy (pytest / e2e) |
 |-----------|------------------------------|----------|-------|------------------------|----------------------------|

@@ -3,7 +3,7 @@
 Telegram Mini App, solo RPG. The engine resolves the turn. The narrator only describes it.
 
 **Design** (vision, scope, content, development order): [`design/GDD.md`](design/GDD.md).  
-**Live tip and CI:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md).  
+**Live tip and CI:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). **Queue + vocabulary:** [`docs/MERGED_WORK_QUEUE.md`](docs/MERGED_WORK_QUEUE.md), [`docs/TERMINOLOGY_GLOSSARY.md`](docs/TERMINOLOGY_GLOSSARY.md), [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md).  
 **Where to look:** [`PROJECT_BRAIN.md`](PROJECT_BRAIN.md).
 
 This file is how to run and build. It is not the spell list and not the product order. Modeled spells are whatever `app/engine/spells.py` actually resolves.
@@ -19,6 +19,20 @@ English by default. **Settings → Language** switches to Czech with diacritics 
 **Lite** uses the offline narrator and costs 0. **Normal** debits 1.0 ⚡ only when a paid external narration is delivered. New accounts start at 100.0 ⚡. Spell slots are not Adventure Mana. Pro is off. No payment gateway is connected. Terms: [`CANONICAL.md`](CANONICAL.md) §2.
 
 ## Lokální spuštění
+
+### Chapter One v prohlížeči (doporučeno pro hraní)
+
+Jeden příkaz spustí API, Mini App a otevře hru v prohlížeči — **Telegram není potřeba**
+(registrace přes uživatelské jméno a heslo na přihlašovací obrazovce). Postup: vytvoř
+účet → vytvoř postavu (čtyři hratelné rasy a čtyři třídy) → projdi Kapitolu 1 až k
+souboji s Bell Wardenem. Uložený postup je v `data/local-chapter-one.db`.
+
+```powershell
+cd DoupeDraka
+# první spuštění: .venv + pip install -r requirements.txt, pak ve frontend: npm install
+.\tools\play-chapter-one-local.bat
+# nebo: npm run play:chapter-one   (ze složky frontend)
+```
 
 ### Nejrychlejší hra bez instalace
 
@@ -115,9 +129,10 @@ npm run dev
 Vite proxy předává `/api/*` backendu na stejném počítači, takže nedochází ke
 konfliktu adresy `localhost` při otevření aplikace v telefonu.
 
-**Náhled na tomto počítači:** otevři `http://localhost:5173`. Zobrazí se obrazovka
-vyžadující Telegram — to je očekávané, protože aplikace odmítá přihlášení mimo
-Telegram. Lokální SQLite a API běží bez Dockeru/PostgreSQL.
+**Náhled na tomto počítači:** otevři `http://localhost:5173` (nebo spusť
+`tools/play-chapter-one-local.bat`). Mimo Telegram Mini App použij **Create account**
+na přihlašovací obrazovce; Telegram můžeš propojit později v nastavení. Lokální
+SQLite a API běží bez Dockeru/PostgreSQL.
 
 **Hraní v Telegramu (odpovídá pohledu hráče):**
 

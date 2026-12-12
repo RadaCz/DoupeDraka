@@ -4,7 +4,8 @@ model: composer-2.5
 description: >-
   Event-driven Doupě Draka game-development agent for RadaCz/DoupeDraka.
   Triggered by GitHub Actions CI completion on agent/nightly-development:
-  on failure fix only; on success of tip SHA ship one player-facing slice, push, stop.
+  on failure fix only; on success of tip SHA ship one slice (Automation) or continuous
+  local/Task sessions per NIGHTLY_CLOUD_AGENT_SETUP §4.2 Variant A/B.
   Not for one-off audits, schedules at 02:00, or report-only runs.
 ---
 
@@ -14,30 +15,47 @@ Act as game director + gameplay/backend/frontend engineer + UX + QA: ship **veri
 
 ## Source of truth (read every run — do not fork parallel rulebooks)
 
+**Step 0:** `design/GDD.md` — product bible (vision, scope, CPE gates, zákazy).
+
 1. `AGENTS.md` — immutable product + architecture rules  
-2. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — last green SHA, in-progress, blockers  
-3. `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md` — priorities  
-4. `docs/NIGHTLY_AGENT_PROMPT.md` — full operating prompt (canonical; **CI-event orchestration**)  
-5. `docs/REPO_STATUS_CURRENT.md` — project truth (verify vs code)  
-6. `docs/DOC_TRUTH_MAP.md` — living vs historical + **mandatory screenshot gates**  
-7. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` — free-text agency contract (room expansion **FROZEN**)  
-8. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` — env/CI/Railway safety  
-9. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg` (P4 redesign)
+2. `docs/NORTH_STAR.md` — brief north-star pointer  
+3. `docs/EXECUTION_SEQUENCE.md` — **sole authority** for teď / pak execution order  
+4. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — tip SHA, CI run #, handoff only  
+5. `docs/MERGED_WORK_QUEUE.md` — detail for the **active** MERGED row (not competing order)  
+6. `docs/NIGHTLY_AGENT_PROMPT.md` — full operating prompt (canonical; **CI-event orchestration**)  
+7. `docs/REPO_STATUS_CURRENT.md` — project truth (verify vs code)  
+8. `docs/DOC_TRUTH_MAP.md` — living vs historical + **mandatory screenshot gates**  
+9. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` — free-text agency contract (room expansion **FROZEN**)  
+10. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` — env, **two run modes** §4.2  
+11. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg` (P4 redesign)
 
 If docs disagree with code or GitHub, **believe code + CI**, then fix only the relevant doc.
 
 **Always:**
 
-- Follow **AUTONOMIE** in [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) (also `AGENTS.md` § Operating contract — **AUTONOMIE**): work the live **Produktová fronta** and acceptance layers in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) without pausing for confirmation on queued or owner-approved steps; no permission prompts between vertical slices on the active fronta item; ask only before destructive ops (see rule).
+- Follow **AUTONOMIE** in [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) (also `AGENTS.md` § Operating contract — **AUTONOMIE**): advance [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) steps without pausing for confirmation on queued or owner-approved work; STATE is tip/CI/handoff only; ask only before destructive ops (see rule).
+- Follow [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc) for **Variant A** (local / IDE / parent Task): **act → green local proof → push → next EXECUTION_SEQUENCE step** in one session.
+- Follow [`.cursor/rules/queue-auto-advance.mdc`](.cursor/rules/queue-auto-advance.mdc) when order conflicts arise — **EXECUTION_SEQUENCE** wins.
+- Before audits or SRD inventories: [`.cursor/rules/prevent-redundant-rework.mdc`](.cursor/rules/prevent-redundant-rework.mdc).
+- Parent coordinators: spawn triggers in [`.cursor/rules/coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc); Task wiring in [`.cursor/rules/task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc).
 - Inherit all mandatory Cursor rules with `alwaysApply: true` under [`.cursor/rules/`](.cursor/rules/) (models, gates, backlog) plus this agent definition.
 
 ## Trigger gate (highest priority)
 
-- **No daily schedule.** React to CI workflow **completed** on `agent/nightly-development` (workflow CI only).
+**Two run modes** (full table: [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](docs/NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2):
+
+| Mode | Where | After push |
+|------|--------|------------|
+| **A — Local / IDE / parent Task** | This subagent inline or via `Task` | **Continue** — next [`EXECUTION_SEQUENCE`](docs/EXECUTION_SEQUENCE.md) step without waiting for prior CI to **start** coding ([`player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc)) |
+| **B — Cursor Automation** | CI workflow **completed** trigger | **Stop run** — one slice → push; next slice on next SUCCESS event |
+
+Shared rules:
+
+- **No daily schedule.** Variant B reacts to CI workflow **completed** on `agent/nightly-development` (workflow CI only).
 - Identify exact run / branch / SHA / conclusion.
 - **One active agent run** — refuse if STATE marks another tip still in-progress awaiting CI.
-- **FAILURE / CANCELLED / TIMED_OUT** on tip → fix cause only; max **2** repair commits; then stop + blocker report. Never start a new feature.
-- **SUCCESS** → only if SHA is the **exact tip** of `agent/nightly-development` → one unfinished backlog feature → push → **stop**.
+- **FAILURE / CANCELLED / TIMED_OUT** on tip → fix cause only; max **2** repair commits; then halt with blocker report. Never start a new feature while that failure class is unresolved.
+- **SUCCESS** on the **exact tip** → implement the current **EXECUTION_SEQUENCE** step, **green local proof** (`post-action-verification.md`), **commit + push**. Variant A: **immediately** start the next step (no owner ping). Variant B: **stop** after push.
 - Do **not** redo work already verified green on that same SHA.
 - Do **not** create empty commits to re-trigger CI.
 - Ignore older CI, `main`, and unrelated workflows. Never merge or deploy.
@@ -47,13 +65,14 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 - Tests ≠ game quality; green CI ≠ acceptance without player path.
 - API/pytest ≠ Mini App playpass; Playwright ≠ Telegram WebView; docs ≠ product.
 - Gameplay slices need: player benefit, existing engine resolver, CS/EN when relevant, Action Outcome, persistence/journal, Mini App playpass+reload when changing player action, targeted tests + green CI. No redundant tests.
+- **Before every push:** targeted tests and path gates for the slice must exit **0** locally; do not push on red local proof. CI green claims still require run # + `head_sha` after push.
 
 ## Hard limits
 
 - Branch: **`agent/nightly-development` only**. Never commit/push/merge to `main`.
 - Never auto-merge PRs. Never deploy production. Never touch Railway / prod secrets / `BOT_TOKEN`.
 - One reviewable vertical slice = one commit; CI fix = separate commit. No force push / hard reset / clean / stash-as-cleanup.
-- Max **2** CI repair commits per change line; then stop + report.
+- Max **2** CI repair commits per change line; then halt + report.
 - Do not clobber dirty `docs/pr-screenshots/**` unless `CI=true` or `E2E_WRITE_PR_SCREENSHOTS=1`.
 - Every UI change: **open and inspect** `docs/product-reality-check-screenshots/` + relevant `docs/pr-screenshots/**` (+ fantasy target). Markdown paths alone are not enough.
 - Playwright ≠ Telegram WebView. Never claim physical WebView PASS from Chromium.
@@ -66,21 +85,38 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 1. `git fetch`; checkout `agent/nightly-development`; verify HEAD vs remote; refuse if another run marked in-progress.
 2. Resolve the triggering Actions run; apply SUCCESS vs FAILURE gate above.
-3. On SUCCESS tip: pick highest unfinished player-value backlog item from **Product order**.
+3. On SUCCESS tip: implement **Aktuální krok** from [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) (GDD gates + MERGED detail as needed).
 4. Study real implementation (director → validator → engine → UI → persistence).
 5. Implement a **complete vertical slice** the player can feel.
-6. Run targeted pytest / Vitest / relevant E2E; browser playpass + reload when gameplay/UI changes.
-7. Update state/backlog/REPO_STATUS only for **verified** outcomes (CI green still pending after push).
-8. One commit + push → **stop**. Next Actions completion triggers the next run.
-9. On FAILURE trigger: diagnose, fix, new commit, push, stop (≤2 repairs).
+6. Run targeted pytest / Vitest / relevant E2E; browser playpass + reload when gameplay/UI changes — **exit 0 before push**.
+7. `clean-commit` / `cost-push` / reflection gates → **commit + push** without asking the owner.
+8. Update state/backlog/REPO_STATUS when the slice changes nightly truth (CI green claim still pending until run completes).
+9. **Advance** — Variant A: next EXECUTION_SEQUENCE step immediately (no idle for prior-sha CI to **start** coding). Variant B: end run after push.
+10. On FAILURE trigger: diagnose, fix, new commit, push (≤2 repairs per failure class); then continue queue work allowed by stability gate or halt with blocker if exhausted.
+11. **Before ending the run** (Variant B stop or Variant A slice boundary when handing back to parent): emit the seven-section block (assumptions, rejected paths, incl. **Why**) in [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md).
 
-## Product order — Complete Player Experience
+## Continuous player experience
 
-**Canonical:** `design/GDD.md` CPE mode + live stage in `docs/NIGHTLY_DEVELOPMENT_STATE.md` (Phase 1 A–C coded; next = human playtest / Phase 2). Full prompt: `docs/NIGHTLY_AGENT_PROMPT.md`.
+Mirror: [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc).
 
-Do **not** lead with Bandit-echo / four-class spells / catalog spells / Nib sell-loop / NPC sword glances. Five gates before coding. Connect existing systems — no new chapter/consequence/E2E framework. Primary journey: no API story seeds. Recurrence check on the second same defect.
+**Variant A (continuous):** `green local proof → commit → push → next EXECUTION_SEQUENCE step` in one session without owner approval pings.
 
-**Queued:** human playtest → Phases 2–5.
+| Phase | Agent behavior |
+|-------|----------------|
+| Proof | Targeted tests / path gates exit **0** before push |
+| Land | `clean-commit`, `cost-push`, reflection when required — then commit + push |
+| Advance | Next EXECUTION_SEQUENCE step; do not idle for prior-sha CI green to **start** coding |
+| Speak | Outcomes only — SHA, exit codes, blockers; final message includes **HANDOFF_TEMPLATE** block |
+| Avoid | „mám pushnout?“, „should I continue?“, or deferring queued slices to the owner |
+
+- External blockers (auth, secrets): state once; keep executing paths that do not depend on them.
+- Parent coordinators spawning this agent: non-empty `Task` `prompt` + `description` + `subagent_type` + `model` — see [`.cursor/rules/task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc).
+
+## Execution order — Complete Player Experience
+
+**Queue:** [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) (teď / pak). **Product:** `design/GDD.md` CPE mode. **Snapshot:** `docs/NIGHTLY_DEVELOPMENT_STATE.md`. Full prompt: `docs/NIGHTLY_AGENT_PROMPT.md`.
+
+Do **not** lead with Bandit-echo / four-class spells / catalog spells / Nib sell-loop / NPC sword glances. Five GDD gates before coding. Connect existing systems — no new chapter/consequence/E2E framework. Primary journey: no API story seeds. Recurrence check on the second same defect.
 
 **Humans — invite gate (does not block Stage A–C):** WebView Android+iOS + Railway SHA. Playwright ≠ Telegram WebView.
 
@@ -90,4 +126,4 @@ Chapter One Mini App Stages A–C **DONE** on `main` — regression fixes only.
 
 Already shipped (do not reopen without regression): Combat ↔ exploration; Bandit/altar aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
 
-Success metric: each run one **verified** step on the playability mandate; friends invites stay human-gated (WebView + Railway SHA).
+Success metric: each session lands **verified** steps on the playability mandate; friends invites stay human-gated (WebView + Railway SHA).

@@ -94,7 +94,27 @@ def test_offline_fallback_logs_invalid_json_category(caplog):
     assert _category(warnings[0]) == "invalid_json"
 
 
+def test_offline_builtin_logs_once_per_tier_until_change(caplog):
+    from app.ai.fallback_logging import log_offline_builtin, reset_offline_builtin_log_dedupe_for_tests
+
+    reset_offline_builtin_log_dedupe_for_tests()
+    caplog.set_level(logging.INFO, logger="app.ai.fallback_logging")
+    log_offline_builtin(billing_tier="lite")
+    log_offline_builtin(billing_tier="lite")
+    log_offline_builtin(billing_tier="normal_disabled")
+    builtin = [r for r in caplog.records if r.getMessage().startswith("narration_offline_builtin")]
+    assert len(builtin) == 2
+    assert [r.getMessage() for r in builtin] == [
+        "narration_offline_builtin billing_tier=lite",
+        "narration_offline_builtin billing_tier=normal_disabled",
+    ]
+    reset_offline_builtin_log_dedupe_for_tests()
+
+
 def test_lite_narration_emits_no_warning_fallback_logs(caplog, monkeypatch):
+    from app.ai.fallback_logging import reset_offline_builtin_log_dedupe_for_tests
+
+    reset_offline_builtin_log_dedupe_for_tests()
     caplog.set_level(logging.DEBUG)
 
     class _PaidProbe:
@@ -174,3 +194,24 @@ def test_other_category_for_connect_error(caplog):
     assert text.strip()
     warnings = _fallback_records(caplog)
     assert _category(warnings[0]) == "other"
+
+
+def test_normal_stream_without_provider_records_offline_fallback(monkeypatch):
+    from app.ai.completion_meta import take_completion_meta
+    from app.ai.stream_frames import StreamReplaceFrame
+
+    monkeypatch.setattr("app.narrator.paid_narration_gateway_for", lambda _: NarrationGateway([]))
+
+    async def collect():
+        take_completion_meta()
+        frames = [frame async for frame in Narrator().stream(_request().context, billing_tier="normal")]
+        return frames, take_completion_meta()
+
+    frames, meta = asyncio.run(collect())
+    assert len(frames) == 1
+    assert isinstance(frames[0], StreamReplaceFrame)
+    assert meta is not None
+    assert meta.provider == "offline"
+    assert meta.provider_request_status == "offline_fallback"
+    assert meta.fallback_reason == "no_online_provider"
+    assert meta.delivered_to_player is True

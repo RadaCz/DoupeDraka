@@ -7,10 +7,16 @@ return travel and in ScenePackage facts — without inventing mechanical outcome
 
 from __future__ import annotations
 
+from .srd_chapter_one_facts import (
+    BANDIT_SHRINE_EVIDENCE_FLAG,
+    CHAPTER_ONE_BANDIT_CAMP_LOCATION,
+    FLAG_BANDIT_SOCIAL_CHALLENGE_DONE,
+    FLAG_BANDIT_STEALTH_CHALLENGE_DONE,
+)
 from .locations import LOCATIONS
 from .models import CharacterState
 
-BANDIT_CAMP = "The Bandit Camp"
+BANDIT_CAMP = CHAPTER_ONE_BANDIT_CAMP_LOCATION
 SHRINE = "The Shrine of the Forgotten"
 MARKET = "The Goblin Market"
 PIT = "The Bell Warden's Pit"
@@ -40,7 +46,7 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "Ash cools where hard justice left a colder camp. The corner that held a wounded "
                     "runner stays empty under the quiet after the Vault."
                 )
-            if flags.get("bandit_shrine_evidence"):
+            if flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
                 return (
                     "Cookfires are dead. The ledger is gone from this yard — the market and shrine "
                     "already felt that theft, and the Warden's silence seals the chapter."
@@ -49,7 +55,7 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "The bandit yard is quiet under the chapter's end. Wind picks at cold ash where "
                 "drills once rattled."
             )
-        if flags.get("bandit_shrine_evidence"):
+        if flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
             if not flags.get("bandit_captain_stash_looted"):
                 return (
                     "Cookfires smolder untended. The captain's drill-yard is empty — "
@@ -64,7 +70,9 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "Sentries pace with drawn steel. Rough laughter has thinned — "
                 "the camp knows an outsider slipped through."
             )
-        if flags.get("bandit_stealth_challenge_done") and flags.get("bandit_social_challenge_done"):
+        if flags.get(FLAG_BANDIT_STEALTH_CHALLENGE_DONE) and flags.get(
+            FLAG_BANDIT_SOCIAL_CHALLENGE_DONE
+        ):
             return (
                 "The captain's tent is still watched. Soft approaches already failed — "
                 "steel may be the only way left to the shrine goods ledger."
@@ -119,7 +127,7 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                 "Nib's stall still glitters with mismatched charms, "
                 "but his eyes track you — the ledger confrontation is not forgotten."
             )
-        if flags.get("bandit_shrine_evidence"):
+        if flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
             return (
                 "Market noise continues, yet Nib glances at your pack — "
                 "he can smell trouble when shrine goods proof walks into his stall."

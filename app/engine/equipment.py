@@ -406,10 +406,31 @@ def weapon_proficiency(character: CharacterState, weapon_key: str) -> bool:
     return weapon_key == "unarmed"
 
 
+def _weapon_uses_finesse(weapon: WeaponDefinition) -> bool:
+    from .srd_equipment_facts import weapon_is_finesse_from_pin
+
+    pin = weapon_is_finesse_from_pin(weapon.key)
+    if pin is not None:
+        return pin
+    return weapon.finesse
+
+
+def weapon_damage_dice(weapon: WeaponDefinition) -> str:
+    """Damage die count from pin equipment when mapped; house unarmed stays local."""
+    from .srd_equipment_facts import resolve_weapon_from_pin
+
+    if weapon.key == "unarmed":
+        return weapon.damage
+    facts = resolve_weapon_from_pin(weapon.key)
+    if facts is not None:
+        return facts.damage_dice
+    return weapon.damage
+
+
 def attack_modifier(character: CharacterState, weapon: WeaponDefinition) -> int:
     strength = character.abilities.get("strength", 10)
     dexterity = character.abilities.get("dexterity", 10)
-    if weapon.finesse:
+    if _weapon_uses_finesse(weapon):
         mod = max(_ability_mod(strength), _ability_mod(dexterity))
     else:
         mod = _ability_mod(character.abilities.get(weapon.ability, strength))
@@ -420,7 +441,7 @@ def attack_modifier(character: CharacterState, weapon: WeaponDefinition) -> int:
 def damage_modifier(character: CharacterState, weapon: WeaponDefinition) -> int:
     strength = character.abilities.get("strength", 10)
     dexterity = character.abilities.get("dexterity", 10)
-    if weapon.finesse:
+    if _weapon_uses_finesse(weapon):
         return max(_ability_mod(strength), _ability_mod(dexterity))
     return _ability_mod(character.abilities.get(weapon.ability, strength))
 

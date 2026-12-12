@@ -247,11 +247,15 @@ export function HomeScreen({
             </button>
           )}
           <div className="home-shortcut-row">
-            {onOpenJournal && (
+            {onOpenJournal ? (
               <button type="button" className="home-shortcut" onClick={onOpenJournal}>{t('Journal')}</button>
-            )}
-            <button type="button" className="home-shortcut" onClick={onOpenMap}>{t('Map')}</button>
-            <button type="button" className="home-shortcut" onClick={onOpenQuests}>{t('Quests')}</button>
+            ) : null}
+            {onOpenMap ? (
+              <button type="button" className="home-shortcut" onClick={onOpenMap}>{t('Map')}</button>
+            ) : null}
+            {onOpenQuests ? (
+              <button type="button" className="home-shortcut" onClick={onOpenQuests}>{t('Quests')}</button>
+            ) : null}
           </div>
         </article>
       ) : (

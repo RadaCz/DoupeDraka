@@ -45,6 +45,11 @@
       "file": "5e-SRD-Magic-Items.json",
       "bytes": 435018,
       "entries": 362
+    },
+    {
+      "file": "5e-SRD-Skills.json",
+      "bytes": 9566,
+      "entries": 18
     }
   ]
 }

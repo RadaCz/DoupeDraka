@@ -1,8 +1,10 @@
 import type { JournalEvent } from '../types';
+import { hasCombatResolutionBeats, narrationProseFromJournalEvent } from '../journal/chronicle';
 import { chipsFromResolution } from './combatResolution';
 import type { Locale } from '../i18n';
 
 export function isCombatJournalEvent(event: JournalEvent): boolean {
+  if (hasCombatResolutionBeats(event)) return true;
   const blob = `${event.action} ${event.result}`.toLowerCase();
   return (
     /^(attack|defend|flee|cast|use potion|advance|retreat|disengage|end turn)/i.test(event.action.trim())
@@ -43,6 +45,7 @@ export function chronicleEntryLabel(event: JournalEvent, locale: Locale): string
 export function chronicleEntrySummary(event: JournalEvent, locale: Locale): string {
   const chips = chipsFromResolution(event.resolution, locale);
   if (chips.length) return chips.map(c => c.label).join(' · ');
-  const line = event.result.split('\n').find(row => row.trim())?.trim();
-  return line ?? event.action;
+  const prose = narrationProseFromJournalEvent(event, locale);
+  if (prose) return prose;
+  return event.action.trim();
 }

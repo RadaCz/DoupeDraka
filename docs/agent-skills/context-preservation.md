@@ -2,22 +2,19 @@
 
 **Mandatory** at end of every agent session (or before long idle), and when **single-writer** may hand off.
 
+## Worker handoff block (mandatory format)
+
+Before finishing, emit the **seven-section block** in [`docs/HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md) (exact headings through **Single next step recommended**, including **Why**). Applies to **Task subagents**, **`nightly-game-dev`**, and **parent / voice root coordinators** (Grok Build Player experience coordinator on `agent/nightly-development`) — after each completed task or before ending when context is at risk, even when **no** Task was spawned. Parents paste the prior block into the next Task `prompt` under `## Prior worker handoff`. Rule: [`.cursor/rules/coordinator-handoff.mdc`](../../.cursor/rules/coordinator-handoff.mdc).
+
 ## Write / update
 
-1. **`docs/NIGHTLY_DEVELOPMENT_STATE.md`** — snapshot table at minimum:
+1. **`docs/NIGHTLY_DEVELOPMENT_STATE.md`** — snapshot table at minimum (truthful content):
    - **Branch tip** SHA (short) + what it contains
    - **CI** — last run # attempted, conclusion, failed job names if red
    - **Last verified green** — unchanged unless CI proved green on that SHA
    - **Next product work** — queue item + blocker (e.g. “exact-SHA green”)
-2. **Optional short block** at bottom of STATE or in chat:
-
-```markdown
-### Session handoff (YYYY-MM-DD)
-**Decisions:** …
-**Open threads:** …
-**CI minutes (session):** N pushes, runs #…
-**Next actions:** …
-```
+2. **Landing on branch** — [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §11: daytime edits → **`.agent/docs-buffer/`** mirror; **no** commit solely for tip/CI line sync; flush or **`docs-rules:` second** after a code slice.
+3. **Chat / transcript handoff** — use the canonical template in [`HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md), not ad-hoc headings. Optional dated `### Session handoff (YYYY-MM-DD)` in STATE buffer only when flushing docs; content must still include all seven template sections (including **Why**).
 
 ## Must capture
 

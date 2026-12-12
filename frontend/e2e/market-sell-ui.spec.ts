@@ -3,6 +3,7 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
@@ -64,13 +65,22 @@ test('Market: sell healing potion chip survives page reload', async ({ page, req
     expectLocation: /Goblin Market|Gobliní tržiště|Gobliní trziste/i,
   });
   await waitForAdventureComposerReady(page);
-  await expect(page.getByTestId('play-market-trade')).toBeVisible({ timeout: 30_000 });
-  const sellBtn = page.getByRole('button', { name: /Sell healing potion|Prodat lečivý lektvar/i });
+  await page.setViewportSize({ width: 375, height: 667 });
+  await waitForAdventureComposerReady(page);
+  const sellBtn = page.locator('button.suggested-chip').filter({
+    hasText: /Sell healing potion|Prodat lečivý lektvar/i,
+  });
+  await expect(sellBtn).toBeVisible({ timeout: 30_000 });
   await sellBtn.click();
   await expect.poll(async () => {
     const fresh = await fetchCharacterState(request, token, characterId);
     return fresh.gold ?? 0;
   }, { timeout: 90_000 }).toBeGreaterThan(goldBefore);
+  const sellEvents = await fetchCharacterEvents(request, token, characterId, 30);
+  expect(
+    sellEvents.some((row) => /sell|prodat|potion|lektvar/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+    'Market sell should persist a journal event row',
+  ).toBeTruthy();
 
   await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
     expectLocation: /Goblin Market|Gobliní tržiště|Gobliní trziste/i,

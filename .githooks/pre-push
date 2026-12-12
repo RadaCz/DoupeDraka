@@ -1,0 +1,4 @@
+#!/bin/sh
+# Optional: git config core.hooksPath .githooks
+set -eu
+python tools/agent_gates.py cost-push

@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Callable
 
+from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
 from .combat_positioning import ensure_encounter_distance
 from .encounters import build_monster
 from .models import CharacterState, MonsterState
+from .engine_constants import XP_PER_LEVEL
 from .ruleset_v1 import MAX_MVP_LEVEL
-
-XP_PER_LEVEL = 100  # Keep in sync with GameEngine.XP_THRESHOLD
 
 LevelUpFn = Callable[[CharacterState], tuple[list[str], dict]]
 
@@ -37,7 +37,7 @@ def apply_xp_with_level_ups(
     events: list[str] = []
     facts: dict = {}
     if character.level >= MAX_MVP_LEVEL:
-        character.xp = min(character.xp, 99)
+        character.xp = min(character.xp, XP_PER_LEVEL - 1)
         return events, facts
     if amount > 0:
         character.xp += amount
@@ -92,7 +92,7 @@ def award_vault_first_descent_story_xp(
     character: CharacterState,
     level_up: LevelUpFn,
 ) -> tuple[list[str], dict, bool]:
-    if not character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED):
+    if not character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED) or not character.quest_flags.get("_vault_descent_cleared_kill"):
         return [], {}, False
     return grant_idempotent_story_xp(
         character,
@@ -108,7 +108,7 @@ def award_bandit_evidence_story_xp(
     level_up: LevelUpFn,
 ) -> tuple[list[str], dict, bool]:
     """One-time XP for securing the shrine ledger — stealth, talk, or captain fight."""
-    if not character.quest_flags.get("bandit_shrine_evidence"):
+    if not character.quest_flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
         return [], {}, False
     return grant_idempotent_story_xp(
         character,
@@ -174,7 +174,11 @@ def begin_vault_first_descent(
     return events, monster
 
 
-def on_vault_descent_victory(character: CharacterState) -> None:
-    """Mark kill cleared so we do not respawn after success."""
-    if character.location == VAULT_LOCATION and character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED):
+def on_vault_descent_victory(character: CharacterState, defeated_key: str) -> None:
+    """Only the scripted descent enemy can clear the descent."""
+    if (
+        character.location == VAULT_LOCATION
+        and defeated_key == FIRST_DESCENT_MONSTER_KEY
+        and character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED)
+    ):
         character.quest_flags["_vault_descent_cleared_kill"] = True

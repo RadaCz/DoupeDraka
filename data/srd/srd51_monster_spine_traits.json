@@ -1,0 +1,792 @@
+{
+  "source": "data/srd/5e-bits-2014/5e-SRD-Monsters.json",
+  "extractor": "scripts/extract_srd51_pin_monster_spine.py",
+  "engine_monster_template_count": 17,
+  "pin_monster_row_count": 334,
+  "entries": [
+    {
+      "engine_key": "animated_armor",
+      "engine_display": "Animated armor",
+      "house_boss": false,
+      "pin_index_match": null,
+      "engine_unmapped_trait_notes": []
+    },
+    {
+      "engine_key": "bandit",
+      "engine_display": "Road bandit",
+      "house_boss": false,
+      "pin_index_match": "bandit",
+      "engine_unmapped_trait_notes": [
+        "Challenge XP is 25 in the SRD; this chapter awards 70"
+      ],
+      "pin_name": "Bandit",
+      "pin_challenge_rating": 0.125,
+      "pin_xp": 25,
+      "pin_ac": [
+        {
+          "type": "armor",
+          "value": 12,
+          "armor": [
+            {
+              "index": "leather-armor",
+              "name": "Leather Armor",
+              "url": "/api/2014/equipment/leather-armor"
+            }
+          ]
+        }
+      ],
+      "pin_hp": 11,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [],
+      "action_summaries": [
+        {
+          "name": "Scimitar",
+          "attack_bonus": 3,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "slashing",
+                "name": "Slashing",
+                "url": "/api/2014/damage-types/slashing"
+              },
+              "damage_dice": "1d6+1"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 4 (1d6 + 1) slashing damage."
+        },
+        {
+          "name": "Light Crossbow",
+          "attack_bonus": 3,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "1d8+1"
+            }
+          ],
+          "desc_preview": "Ranged Weapon Attack: +3 to hit, range 80/320 ft., one target. Hit: 5 (1d8 + 1) piercing damage."
+        }
+      ]
+    },
+    {
+      "engine_key": "bandit_captain",
+      "engine_display": "Bandit captain",
+      "house_boss": false,
+      "pin_index_match": null,
+      "engine_unmapped_trait_notes": [
+        "SRD captain is 65 HP with three attacks and Parry; this chapter uses a reduced captain"
+      ]
+    },
+    {
+      "engine_key": "bandit_captain_alerted",
+      "engine_display": "Alerted bandit captain",
+      "house_boss": false,
+      "pin_index_match": null,
+      "engine_unmapped_trait_notes": [],
+      "derived_from": "bandit_captain (house tuned variant)"
+    },
+    {
+      "engine_key": "bell_warden",
+      "engine_display": "Bell Warden",
+      "house_boss": true,
+      "pin_index_match": null,
+      "engine_unmapped_trait_notes": [
+        "No SRD stat block — chapter boss, not a mapped creature"
+      ]
+    },
+    {
+      "engine_key": "cultist",
+      "engine_display": "Fanatical cultist",
+      "house_boss": false,
+      "pin_index_match": "cultist",
+      "engine_unmapped_trait_notes": [],
+      "pin_name": "Cultist",
+      "pin_challenge_rating": 0.125,
+      "pin_xp": 25,
+      "pin_ac": [
+        {
+          "type": "armor",
+          "value": 12,
+          "armor": [
+            {
+              "index": "leather-armor",
+              "name": "Leather Armor",
+              "url": "/api/2014/equipment/leather-armor"
+            }
+          ]
+        }
+      ],
+      "pin_hp": 9,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Dark Devotion"
+      ],
+      "action_summaries": [
+        {
+          "name": "Scimitar",
+          "attack_bonus": 3,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "slashing",
+                "name": "Slashing",
+                "url": "/api/2014/damage-types/slashing"
+              },
+              "damage_dice": "1d6+1"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +3 to hit, reach 5 ft., one creature. Hit: 4 (1d6 + 1) slashing damage."
+        }
+      ]
+    },
+    {
+      "engine_key": "dire_wolf",
+      "engine_display": "Dire wolf",
+      "house_boss": false,
+      "pin_index_match": null,
+      "engine_unmapped_trait_notes": []
+    },
+    {
+      "engine_key": "ghoul",
+      "engine_display": "Cellar ghoul",
+      "house_boss": false,
+      "pin_index_match": "ghoul",
+      "engine_unmapped_trait_notes": [],
+      "pin_name": "Ghoul",
+      "pin_challenge_rating": 1,
+      "pin_xp": 200,
+      "pin_ac": [
+        {
+          "type": "dex",
+          "value": 12
+        }
+      ],
+      "pin_hp": 22,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [
+        "poison"
+      ],
+      "condition_immunities": [
+        {
+          "index": "poisoned",
+          "name": "Poisoned",
+          "url": "/api/2014/conditions/poisoned"
+        },
+        {
+          "index": "charmed",
+          "name": "Charmed",
+          "url": "/api/2014/conditions/charmed"
+        },
+        {
+          "index": "exhaustion",
+          "name": "Exhaustion",
+          "url": "/api/2014/conditions/exhaustion"
+        }
+      ],
+      "special_ability_names": [],
+      "action_summaries": [
+        {
+          "name": "Bite",
+          "attack_bonus": 2,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "2d6+2"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +2 to hit, reach 5 ft., one creature. Hit: 9 (2d6 + 2) piercing damage."
+        },
+        {
+          "name": "Claws",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "slashing",
+                "name": "Slashing",
+                "url": "/api/2014/damage-types/slashing"
+              },
+              "damage_dice": "2d4+2"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) slashing damage. If the target is a creature other than an elf or undead, it must succeed on a DC 10 Constitution saving throw or be paralyzed for 1 minute. The targe"
+        }
+      ]
+    },
+    {
+      "engine_key": "giant_spider",
+      "engine_display": "Giant spider",
+      "house_boss": false,
+      "pin_index_match": null,
+      "engine_unmapped_trait_notes": []
+    },
+    {
+      "engine_key": "goblin",
+      "engine_display": "Goblin scout",
+      "house_boss": false,
+      "pin_index_match": "goblin",
+      "engine_unmapped_trait_notes": [
+        "Nimble Escape: Disengage or Hide as a bonus action"
+      ],
+      "pin_name": "Goblin",
+      "pin_challenge_rating": 0.25,
+      "pin_xp": 50,
+      "pin_ac": [
+        {
+          "type": "armor",
+          "value": 15,
+          "armor": [
+            {
+              "index": "leather-armor",
+              "name": "Leather Armor",
+              "url": "/api/2014/equipment/leather-armor"
+            },
+            {
+              "index": "shield",
+              "name": "Shield",
+              "url": "/api/2014/equipment/shield"
+            }
+          ]
+        }
+      ],
+      "pin_hp": 7,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Nimble Escape"
+      ],
+      "action_summaries": [
+        {
+          "name": "Scimitar",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "slashing",
+                "name": "Slashing",
+                "url": "/api/2014/damage-types/slashing"
+              },
+              "damage_dice": "1d6+2"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) slashing damage."
+        },
+        {
+          "name": "Shortbow",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "1d6+2"
+            }
+          ],
+          "desc_preview": "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+        }
+      ]
+    },
+    {
+      "engine_key": "hobgoblin",
+      "engine_display": "Hobgoblin soldier",
+      "house_boss": false,
+      "pin_index_match": "hobgoblin",
+      "engine_unmapped_trait_notes": [],
+      "pin_name": "Hobgoblin",
+      "pin_challenge_rating": 0.5,
+      "pin_xp": 100,
+      "pin_ac": [
+        {
+          "type": "armor",
+          "value": 18,
+          "armor": [
+            {
+              "index": "chain-mail",
+              "name": "Chain Mail",
+              "url": "/api/2014/equipment/chain-mail"
+            },
+            {
+              "index": "shield",
+              "name": "Shield",
+              "url": "/api/2014/equipment/shield"
+            }
+          ]
+        }
+      ],
+      "pin_hp": 11,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Martial Advantage"
+      ],
+      "action_summaries": [
+        {
+          "name": "Longsword",
+          "attack_bonus": 3,
+          "damage": [
+            {
+              "choose": 1,
+              "type": "damage",
+              "from": {
+                "option_set_type": "options_array",
+                "options": [
+                  {
+                    "option_type": "damage",
+                    "notes": "One handed",
+                    "damage_type": {
+                      "index": "slashing",
+                      "name": "Slashing",
+                      "url": "/api/2014/damage-types/slashing"
+                    },
+                    "damage_dice": "1d8+1"
+                  },
+                  {
+                    "option_type": "damage",
+                    "notes": "Two handed",
+                    "damage_type": {
+                      "index": "slashing",
+                      "name": "Slashing",
+                      "url": "/api/2014/damage-types/slashing"
+                    },
+                    "damage_dice": "1d10+1"
+                  }
+                ]
+              }
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +3 to hit, reach 5 ft., one target. Hit: 5 (1d8 + 1) slashing damage, or 6 (1d10 + 1) slashing damage if used with two hands."
+        },
+        {
+          "name": "Longbow",
+          "attack_bonus": 3,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "1d8+1"
+            }
+          ],
+          "desc_preview": "Ranged Weapon Attack: +3 to hit, range 150/600 ft., one target. Hit: 5 (1d8 + 1) piercing damage."
+        }
+      ]
+    },
+    {
+      "engine_key": "kobold",
+      "engine_display": "Kobold skirmisher",
+      "house_boss": false,
+      "pin_index_match": "kobold",
+      "engine_unmapped_trait_notes": [],
+      "pin_name": "Kobold",
+      "pin_challenge_rating": 0.125,
+      "pin_xp": 25,
+      "pin_ac": [
+        {
+          "type": "dex",
+          "value": 12
+        }
+      ],
+      "pin_hp": 5,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Sunlight Sensitivity",
+        "Pack Tactics"
+      ],
+      "action_summaries": [
+        {
+          "name": "Dagger",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "1d4+2"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 4 (1d4 + 2) piercing damage."
+        },
+        {
+          "name": "Sling",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "bludgeoning",
+                "name": "Bludgeoning",
+                "url": "/api/2014/damage-types/bludgeoning"
+              },
+              "damage_dice": "1d4+2"
+            }
+          ],
+          "desc_preview": "Ranged Weapon Attack: +4 to hit, range 30/120 ft., one target. Hit: 4 (1d4 + 2) bludgeoning damage."
+        }
+      ]
+    },
+    {
+      "engine_key": "ogre",
+      "engine_display": "Cellar ogre",
+      "house_boss": false,
+      "pin_index_match": "ogre",
+      "engine_unmapped_trait_notes": [],
+      "pin_name": "Ogre",
+      "pin_challenge_rating": 2,
+      "pin_xp": 450,
+      "pin_ac": [
+        {
+          "type": "armor",
+          "value": 11,
+          "armor": [
+            {
+              "index": "hide-armor",
+              "name": "Hide Armor",
+              "url": "/api/2014/equipment/hide-armor"
+            }
+          ]
+        }
+      ],
+      "pin_hp": 59,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [],
+      "action_summaries": [
+        {
+          "name": "Greatclub",
+          "attack_bonus": 6,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "bludgeoning",
+                "name": "Bludgeoning",
+                "url": "/api/2014/damage-types/bludgeoning"
+              },
+              "damage_dice": "2d8+4"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +6 to hit, reach 5 ft., one target. Hit: 13 (2d8 + 4) bludgeoning damage."
+        },
+        {
+          "name": "Javelin",
+          "attack_bonus": 6,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "2d6+4"
+            }
+          ],
+          "desc_preview": "Melee or Ranged Weapon Attack: +6 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 11 (2d6 + 4) piercing damage."
+        }
+      ]
+    },
+    {
+      "engine_key": "orc",
+      "engine_display": "Orc marauder",
+      "house_boss": false,
+      "pin_index_match": "orc",
+      "engine_unmapped_trait_notes": [],
+      "pin_name": "Orc",
+      "pin_challenge_rating": 0.5,
+      "pin_xp": 100,
+      "pin_ac": [
+        {
+          "type": "armor",
+          "value": 13,
+          "armor": [
+            {
+              "index": "hide-armor",
+              "name": "Hide Armor",
+              "url": "/api/2014/equipment/hide-armor"
+            }
+          ]
+        }
+      ],
+      "pin_hp": 15,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Aggressive"
+      ],
+      "action_summaries": [
+        {
+          "name": "Greataxe",
+          "attack_bonus": 5,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "slashing",
+                "name": "Slashing",
+                "url": "/api/2014/damage-types/slashing"
+              },
+              "damage_dice": "1d12+3"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +5 to hit, reach 5 ft., one target. Hit: 9 (1d12 + 3) slashing damage."
+        },
+        {
+          "name": "Javelin",
+          "attack_bonus": 5,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "1d6+3"
+            }
+          ],
+          "desc_preview": "Melee or Ranged Weapon Attack: +5 to hit, reach 5 ft. or range 30/120 ft., one target. Hit: 6 (1d6 + 3) piercing damage."
+        }
+      ]
+    },
+    {
+      "engine_key": "shadow",
+      "engine_display": "Shadow",
+      "house_boss": false,
+      "pin_index_match": "shadow",
+      "engine_unmapped_trait_notes": [
+        "Strength Drain death at 0 does not spawn a new shadow (no hour clock or second creature)",
+        "the attack deals necrotic damage; the engine does not track damage type on monster swings",
+        "nonmagical weapon resistances, damage immunities, and condition immunities are not applied",
+        "Amorphous, Shadow Stealth, Sunlight Weakness",
+        "Challenge XP is 100 in the SRD; this chapter awards 110"
+      ],
+      "pin_name": "Shadow",
+      "pin_challenge_rating": 0.5,
+      "pin_xp": 100,
+      "pin_ac": [
+        {
+          "type": "dex",
+          "value": 12
+        }
+      ],
+      "pin_hp": 16,
+      "damage_vulnerabilities": [
+        "radiant"
+      ],
+      "damage_resistances": [
+        "acid",
+        "cold",
+        "fire",
+        "lightning",
+        "thunder",
+        "bludgeoning, piercing, and slashing from nonmagical weapons"
+      ],
+      "damage_immunities": [
+        "necrotic",
+        "poison"
+      ],
+      "condition_immunities": [
+        {
+          "index": "exhaustion",
+          "name": "Exhaustion",
+          "url": "/api/2014/conditions/exhaustion"
+        },
+        {
+          "index": "frightened",
+          "name": "Frightened",
+          "url": "/api/2014/conditions/frightened"
+        },
+        {
+          "index": "grappled",
+          "name": "Grappled",
+          "url": "/api/2014/conditions/grappled"
+        },
+        {
+          "index": "paralyzed",
+          "name": "Paralyzed",
+          "url": "/api/2014/conditions/paralyzed"
+        },
+        {
+          "index": "petrified",
+          "name": "Petrified",
+          "url": "/api/2014/conditions/petrified"
+        },
+        {
+          "index": "poisoned",
+          "name": "Poisoned",
+          "url": "/api/2014/conditions/poisoned"
+        },
+        {
+          "index": "prone",
+          "name": "Prone",
+          "url": "/api/2014/conditions/prone"
+        },
+        {
+          "index": "restrained",
+          "name": "Restrained",
+          "url": "/api/2014/conditions/restrained"
+        }
+      ],
+      "special_ability_names": [
+        "Amorphous",
+        "Shadow Stealth",
+        "Sunlight Weakness"
+      ],
+      "action_summaries": [
+        {
+          "name": "Strength Drain",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "necrotic",
+                "name": "Necrotic",
+                "url": "/api/2014/damage-types/necrotic"
+              },
+              "damage_dice": "2d6+2"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +4 to hit, reach 5 ft., one creature. Hit: 9 (2d6 + 2) necrotic damage, and the target's Strength score is reduced by 1d4. The target dies if this reduces its Strength to 0. Otherwise, the reduction lasts until the targ"
+        }
+      ]
+    },
+    {
+      "engine_key": "skeleton",
+      "engine_display": "Rattling skeleton",
+      "house_boss": false,
+      "pin_index_match": "skeleton",
+      "engine_unmapped_trait_notes": [],
+      "pin_name": "Skeleton",
+      "pin_challenge_rating": 0.25,
+      "pin_xp": 50,
+      "pin_ac": [
+        {
+          "type": "armor",
+          "value": 13,
+          "desc": "armor scraps"
+        }
+      ],
+      "pin_hp": 13,
+      "damage_vulnerabilities": [
+        "bludgeoning"
+      ],
+      "damage_resistances": [],
+      "damage_immunities": [
+        "poison"
+      ],
+      "condition_immunities": [
+        {
+          "index": "poisoned",
+          "name": "Poisoned",
+          "url": "/api/2014/conditions/poisoned"
+        },
+        {
+          "index": "exhaustion",
+          "name": "Exhaustion",
+          "url": "/api/2014/conditions/exhaustion"
+        }
+      ],
+      "special_ability_names": [],
+      "action_summaries": [
+        {
+          "name": "Shortsword",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "1d6+2"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+        },
+        {
+          "name": "Shortbow",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "1d6+2"
+            }
+          ],
+          "desc_preview": "Ranged Weapon Attack: +4 to hit, range 80/320 ft., one target. Hit: 5 (1d6 + 2) piercing damage."
+        }
+      ]
+    },
+    {
+      "engine_key": "wolf",
+      "engine_display": "Starving wolf",
+      "house_boss": false,
+      "pin_index_match": "wolf",
+      "engine_unmapped_trait_notes": [],
+      "pin_name": "Wolf",
+      "pin_challenge_rating": 0.25,
+      "pin_xp": 50,
+      "pin_ac": [
+        {
+          "type": "natural",
+          "value": 13
+        }
+      ],
+      "pin_hp": 11,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Keen Hearing and Smell",
+        "Pack Tactics"
+      ],
+      "action_summaries": [
+        {
+          "name": "Bite",
+          "attack_bonus": 4,
+          "damage": [
+            {
+              "damage_type": {
+                "index": "piercing",
+                "name": "Piercing",
+                "url": "/api/2014/damage-types/piercing"
+              },
+              "damage_dice": "2d4+2"
+            }
+          ],
+          "desc_preview": "Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage. If the target is a creature, it must succeed on a DC 11 Strength saving throw or be knocked prone."
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startCellarCombat, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
@@ -17,6 +16,7 @@ import { E2E_TELEGRAM_ID } from './test-config.ts';
 import {
   clickOverviewResume,
 } from './chapter-one-complete-ui-helpers.ts';
+import { prScreenshotPath } from './lib/pr-screenshots.ts';
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -40,15 +40,6 @@ function patchE2ECombatDistance(characterId: string, distanceFt: number) {
     cwd: REPO_ROOT,
     stdio: 'pipe',
   });
-}
-
-/** Avoid clobbering dirty local docs/pr-screenshots unless CI (or explicit) asks. */
-function shotPath(testInfo: { outputPath: (name: string) => string }, name: string) {
-  if (process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1') {
-    mkdirSync(PR_SHOT_DIR, { recursive: true });
-    return `${PR_SHOT_DIR}/${name}`;
-  }
-  return testInfo.outputPath(name);
 }
 
 for (const width of WIDTHS) {
@@ -106,7 +97,10 @@ for (const width of WIDTHS) {
     await expect(tactics).toBeVisible({ timeout: 30_000 });
     await expect(tactics).toContainText(csMetres('18'));
 
-    await combat.screenshot({ path: shotPath(testInfo, `kobold-18m-${width}px.png`) });
+    const beforeAdvance = prScreenshotPath(PR_SHOT_DIR, `kobold-18m-${width}px.png`);
+    if (beforeAdvance) {
+      await combat.screenshot({ path: beforeAdvance });
+    }
 
     const advance = page.getByRole('button', { name: ADVANCE_BTN });
     const stream = playStreamResponse(page);
@@ -114,12 +108,14 @@ for (const width of WIDTHS) {
     await stream;
     await waitForGameScreenIdle(page);
     await expect(tactics).toContainText(csMetres('13,5'), { timeout: 20_000 });
-    const afterAdvance = shotPath(testInfo, `kobold-after-advance-${width}px.png`);
-    await combat.screenshot({ path: afterAdvance });
-    await testInfo.attach(`kobold-metres-${width}px`, {
-      path: afterAdvance,
-      contentType: 'image/png',
-    });
+    const afterAdvance = prScreenshotPath(PR_SHOT_DIR, `kobold-after-advance-${width}px.png`);
+    if (afterAdvance) {
+      await combat.screenshot({ path: afterAdvance });
+      await testInfo.attach(`kobold-metres-${width}px`, {
+        path: afterAdvance,
+        contentType: 'image/png',
+      });
+    }
   });
 }
 
@@ -170,7 +166,9 @@ test('combat units metres paralyzed 375px (no movement row)', async ({ page, req
   await expect(tactics).toBeVisible({ timeout: 30_000 });
   await expect(tactics).toContainText(csMetres('18'));
   await expect(tactics).not.toContainText(/Zbyva pohybu|Zbývá pohybu|Movement left/i);
-  const outfile = shotPath(testInfo, 'paralyzed-no-movement-375px.png');
-  await combat.screenshot({ path: outfile });
-  await testInfo.attach('paralyzed-metres', { path: outfile, contentType: 'image/png' });
+  const outfile = prScreenshotPath(PR_SHOT_DIR, 'paralyzed-no-movement-375px.png');
+  if (outfile) {
+    await combat.screenshot({ path: outfile });
+    await testInfo.attach('paralyzed-metres', { path: outfile, contentType: 'image/png' });
+  }
 });

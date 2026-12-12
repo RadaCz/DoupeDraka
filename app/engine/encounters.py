@@ -11,10 +11,22 @@ rendered into the legacy "1d6+2" string for `MonsterState`, which keeps stored
 import re
 from dataclasses import dataclass, replace
 
-from .chapter_one_srd_data import (
-    CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS,
-    CHAPTER_ONE_BANDIT_MONSTER_KEYS,
+from .srd_chapter_one_facts import (
+    BANDIT_CAPTAIN_FULL_TEMPLATE_KEY,
+    BANDIT_CAPTAIN_UNDERLEVEL_TEMPLATE_KEY,
+    BANDIT_SHRINE_EVIDENCE_FLAG,
+    CHAPTER_ONE_BANDIT_CAMP_LOCATION,
+    FLAG_BANDIT_SOCIAL_CHALLENGE_DONE,
+    FLAG_BANDIT_STEALTH_CHALLENGE_DONE,
+    FLAG_VAULT_UNLOCKED,
+    chapter_one_hooks_artifact,
 )
+
+_CHAPTER_ONE_P0_BANDIT_MONSTERS = frozenset(chapter_one_hooks_artifact()["p0_bandit_monsters"])
+CHAPTER_ONE_P0_BANDIT_MONSTER_KEYS = _CHAPTER_ONE_P0_BANDIT_MONSTERS
+CHAPTER_ONE_BANDIT_MONSTER_KEYS = _CHAPTER_ONE_P0_BANDIT_MONSTERS
+BANDIT_CAPTAIN_TEMPLATE_KEYS = frozenset(k for k in _CHAPTER_ONE_P0_BANDIT_MONSTERS if k != "bandit")
+CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS = BANDIT_CAPTAIN_TEMPLATE_KEYS
 from .locations import LOCATIONS
 from .models import DIFFICULTIES, CharacterState, MonsterState
 
@@ -180,9 +192,9 @@ def minimum_level_for_tier(tier: int) -> int:
 
 def bandit_camp_captain_fight_allowed(character: CharacterState) -> bool:
     """At Bandit Camp without ledger evidence, fighting the captain is a legal ledger path."""
-    if character.location != "The Bandit Camp":
+    if character.location != CHAPTER_ONE_BANDIT_CAMP_LOCATION:
         return False
-    return not bool(character.quest_flags.get("bandit_shrine_evidence"))
+    return not bool(character.quest_flags.get(BANDIT_SHRINE_EVIDENCE_FLAG))
 
 
 def bandit_camp_captain_fail_forward(character: CharacterState) -> bool:
@@ -190,7 +202,10 @@ def bandit_camp_captain_fail_forward(character: CharacterState) -> bool:
     if not bandit_camp_captain_fight_allowed(character):
         return False
     flags = character.quest_flags
-    return bool(flags.get("bandit_stealth_challenge_done") and flags.get("bandit_social_challenge_done"))
+    return bool(
+        flags.get(FLAG_BANDIT_STEALTH_CHALLENGE_DONE)
+        and flags.get(FLAG_BANDIT_SOCIAL_CHALLENGE_DONE)
+    )
 
 
 BANDIT_CAPTAIN_TEMPLATE_KEYS = CHAPTER_ONE_BANDIT_CAPTAIN_MONSTER_KEYS
@@ -199,12 +214,12 @@ CHAPTER_ONE_P0_BANDIT_MONSTER_KEYS = CHAPTER_ONE_BANDIT_MONSTER_KEYS
 
 def resolve_bandit_captain_encounter_key(character: CharacterState) -> str:
     """Pick full vs alerted captain. Underleveled camp fights use the weaker alerted fight."""
-    full = MONSTERS["bandit_captain"]
+    full = MONSTERS[BANDIT_CAPTAIN_FULL_TEMPLATE_KEY]
     if bandit_camp_captain_fight_allowed(character) and not tier_allowed_for_level(
         full, character.level
     ):
-        return "bandit_captain_alerted"
-    return "bandit_captain"
+        return BANDIT_CAPTAIN_UNDERLEVEL_TEMPLATE_KEY
+    return BANDIT_CAPTAIN_FULL_TEMPLATE_KEY
 
 
 def attack_block_message(character: CharacterState, key: str) -> str:
@@ -288,6 +303,22 @@ def monster_key_from_phrase(phrase: str) -> str | None:
     return None
 
 
+def _template_damage_traits(key: str, template: MonsterTemplate) -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    """Pin supplies resist/vuln/immune when the engine template omits them."""
+    if template.damage_vulnerabilities or template.damage_resistances or template.damage_immunities:
+        return (
+            template.damage_vulnerabilities,
+            template.damage_resistances,
+            template.damage_immunities,
+        )
+    from .srd_monster_traits import resolve_monster_combat_facts_from_pin
+
+    facts = resolve_monster_combat_facts_from_pin(key)
+    if facts is None:
+        return (), (), ()
+    return facts.damage_vulnerabilities, facts.damage_resistances, facts.damage_immunities
+
+
 def monster_template_key(monster: MonsterState) -> str:
     stored = (monster.template_key or "").strip()
     if stored in MONSTERS:
@@ -312,16 +343,21 @@ def apply_damage_type_modifiers(
     """
     if damage <= 0 or not (damage_type or "").strip():
         return damage, [], {}
-    template = MONSTERS.get(monster_template_key(monster))
+    from .srd_damage_facts import require_damage_type_id
+
+    require_damage_type_id(damage_type)
+    key = monster_template_key(monster)
+    template = MONSTERS.get(key)
     if template is None:
         return damage, [], {}
+    vulnerabilities, resistances, immunities = _template_damage_traits(key, template)
     dtype = damage_type.casefold()
     extras: dict = {"damage_type": dtype, "damage_before_traits": damage}
-    if dtype in template.damage_immunities:
+    if dtype in immunities:
         extras["immunity"] = dtype
         return 0, [f"{monster.name} is immune to {dtype} damage."], extras
-    vulnerable = dtype in template.damage_vulnerabilities
-    resistant = dtype in template.damage_resistances
+    vulnerable = dtype in vulnerabilities
+    resistant = dtype in resistances
     if vulnerable and resistant:
         return damage, [], extras
     if resistant:
@@ -371,14 +407,14 @@ def monster_allowed_for_character(character: CharacterState, key: str) -> bool:
     if key == "bell_warden":
         if character.location != "The Bell Warden's Pit":
             return False
-        if not character.quest_flags.get("vault_unlocked"):
+        if not character.quest_flags.get(FLAG_VAULT_UNLOCKED):
             return False
 
     if tier_allowed_for_level(MONSTERS[key], character.level):
         return True
 
     # Only the Bandit Camp captain may waive the tier gate (voluntary steel or fail-forward).
-    return key == "bandit_captain" and bandit_camp_captain_fight_allowed(character)
+    return key == BANDIT_CAPTAIN_FULL_TEMPLATE_KEY and bandit_camp_captain_fight_allowed(character)
 
 
 def resolve_template(target: str | None) -> MonsterTemplate:
@@ -400,6 +436,19 @@ def build_monster(difficulty: str = "normal", target: str | None = None) -> Mons
     profile = DIFFICULTY_PROFILES.get(difficulty, DIFFICULTY_PROFILES["normal"])
     template = resolve_template(target)
     scaled = scale_template(template, profile)
+    from .srd_monster_traits import monster_ability_modifiers_from_pin
+
+    pin_mods = monster_ability_modifiers_from_pin(scaled.key)
+    if pin_mods is not None:
+        saving_throws = {
+            "dexterity": pin_mods.get("dexterity", 0),
+            "wisdom": pin_mods.get("wisdom", 0),
+        }
+    else:
+        saving_throws = {
+            "dexterity": DEX_SAVE_MODIFIERS.get(scaled.key, 0),
+            "wisdom": WIS_SAVE_MODIFIERS.get(scaled.key, 0),
+        }
     return MonsterState(
         name=scaled.name,
         hp=scaled.hp,
@@ -409,10 +458,7 @@ def build_monster(difficulty: str = "normal", target: str | None = None) -> Mons
         damage=format_damage(scaled.damage_dice, scaled.damage_bonus),
         reward_xp=scaled.reward_xp,
         template_key=scaled.key,
-        saving_throws={
-            "dexterity": DEX_SAVE_MODIFIERS.get(scaled.key, 0),
-            "wisdom": WIS_SAVE_MODIFIERS.get(scaled.key, 0),
-        },
+        saving_throws=saving_throws,
     )
 
 

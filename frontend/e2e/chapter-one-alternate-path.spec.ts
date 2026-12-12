@@ -2,11 +2,15 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 import {
   apiTelegramToken,
   bossLoopSnapshot,
+  BANDIT_CAMP_SOCIAL_BEAT_MATCH,
+  fetchCharacterEvents,
   fetchCharacterState,
+  journalHasResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import {
   abandonVaultCaptiveViaUi,
   assertAbandonedPitDivergenceViaUi,
+  assertWardenDefeatEchoAfterBellChorusBeat,
   buyHealingPotionAtMarketViaUi,
   claimBanditMercyRunnerCacheViaUi,
   claimCryptRelicViaUi,
@@ -133,6 +137,8 @@ async function runAlternateThroughSocial(
   expect(socialProof.challengeId).toBe('bandit_camp_social');
   expect(socialProof.success).toBe(true);
   expect(socialProof.dc).toBe(12);
+  const socialEvents = await fetchCharacterEvents(request, token, characterId!, 80);
+  expect(journalHasResolutionBeat(socialEvents, BANDIT_CAMP_SOCIAL_BEAT_MATCH)).toBe(true);
   console.info(
     `[chapter-one-alternate-path] social proof skill=${socialProof.skill} total=${socialProof.total} vs DC ${socialProof.dc}`,
   );
@@ -227,6 +233,8 @@ test('UI alternate: mercy green-hand social success through chapter_one_complete
       state.quest_flags?.chapter_one_complete,
       bossLoopSnapshot(state, 0, 'pre_report'),
     ).toBe(true);
+
+    await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId);
 
     await reportWardenVictoryToCaldusViaUi(page, request, token, characterId);
     phase('caldus_report');

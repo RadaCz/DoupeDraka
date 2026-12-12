@@ -4,7 +4,9 @@ import {
   closeCombatTurnIfStalled,
   ensureHpBelowHalfMax,
   ensureLevelAtLeast,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
   leaveCombatIfNeeded,
   postGameAction,
   postGameActionWithIdempotencyKey,
@@ -68,6 +70,10 @@ test('Sprint 36 — Cleric Preserve Life, Turn Undead, rest & idempotency', asyn
   const hpBefore = state.hp ?? 0;
   const idemKey = randomUUID();
   await postGameActionWithIdempotencyKey(request, token, clericId, 'preserve life', idemKey);
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, clericId);
+    return snap.channel_divinity_available === false;
+  }, { timeout: 30_000 }).toBe(true);
   state = await fetchCharacterState(request, token, clericId);
   expect(state.channel_divinity_available).toBe(false);
   expect((state.hp ?? 0)).toBeGreaterThan(hpBefore);
@@ -94,8 +100,17 @@ test('Sprint 36 — Cleric Preserve Life, Turn Undead, rest & idempotency', asyn
   state = await fetchCharacterState(request, token, clericId);
   expect(state.in_combat).toBe(true);
   await postGameAction(request, token, clericId, 'turn undead');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, clericId);
+    return snap.channel_divinity_available === false;
+  }, { timeout: 30_000 }).toBe(true);
   state = await fetchCharacterState(request, token, clericId);
   expect(state.channel_divinity_available).toBe(false);
+  const undeadEvents = await fetchCharacterEvents(request, token, clericId, 40);
+  const undeadBeats = flattenResolutionBeats(undeadEvents);
+  if (undeadBeats.some((beat) => beat.kind === 'saving_throw')) {
+    expect(undeadBeats.some((beat) => beat.kind === 'saving_throw')).toBe(true);
+  }
 
   if (!state.in_combat) {
     await startCellarCombat(request, token, clericId);

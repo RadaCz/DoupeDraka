@@ -1,4 +1,9 @@
-"""Locked MVP ruleset scope (SRD 5.1 compatible). Etapa 3."""
+"""Locked MVP ruleset scope (SRD 5.1 compatible). Etapa 3.
+
+Mechanical outcomes are **not** defined here — only MVP boundaries and public summary.
+Authority stack (SRD pin → Ruleset v1 → engine): ``docs/RULESET_AUTHORITY.md``.
+Intentional house rules: ``design/GDD.md`` § CONTRADICTIONS.
+"""
 
 from __future__ import annotations
 
@@ -39,7 +44,7 @@ def validate_mvp_creation(race: str, character_class: str) -> None:
 
 
 def public_summary() -> dict:
-    from .service import XP_THRESHOLD
+    from .engine_constants import XP_THRESHOLD
 
     return {
         "edition": RULESET_EDITION,

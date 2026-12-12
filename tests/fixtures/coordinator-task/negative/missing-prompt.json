@@ -1,0 +1,9 @@
+{
+  "namespace": "cursor",
+  "toolName": "Task",
+  "arguments": {
+    "description": "Broken spawn",
+    "subagent_type": "explore",
+    "model": "composer-2.5"
+  }
+}

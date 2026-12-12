@@ -12,32 +12,10 @@ if TYPE_CHECKING:
     from .service import GameEngine
 
 
-# Damage types for modeled spells. Unlisted spells are untyped here, so monster
-# vulnerability does not apply to them.
-SPELL_DAMAGE_TYPES: dict[str, str] = {
-    "Sacred Flame": "radiant",
-    "Guiding Bolt": "radiant",
-    "Inflict Wounds": "necrotic",
-    "Fire Bolt": "fire",
-    "Burning Hands": "fire",
-    "Fireball": "fire",
-    "Scorching Ray": "fire",
-    "Vicious Mockery": "psychic",
-    "Thunderwave": "thunder",
-    "Call Lightning": "lightning",
-    "Lightning Bolt": "lightning",
-    "Acid Splash": "acid",
-    "Poison Spray": "poison",
-    "Chill Touch": "necrotic",
-    "Ray of Frost": "cold",
-    "Shocking Grasp": "lightning",
-    "Eldritch Blast": "force",
-    "Magic Missile": "force",
-}
-
-
 def spell_damage_type(spell_name: str) -> str:
-    return SPELL_DAMAGE_TYPES.get(spell_name, "")
+    from .srd_damage_facts import spell_damage_type as _catalog_spell_damage_type
+
+    return _catalog_spell_damage_type(spell_name)
 
 
 def resolve_spell_save_damage(

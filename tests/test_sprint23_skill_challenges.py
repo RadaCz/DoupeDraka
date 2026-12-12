@@ -300,7 +300,8 @@ def test_bandit_captain_combat_awards_without_duplication():
     hero.quest_flags[FLAG_SOCIAL_DONE] = True
     for _ in range(3):
         game._grant_xp(hero, 100)
-    game.rng.randint = lambda a, b: b
+    # High d20 for player hits; minimal damage dice so the captain fight survives the sim loop.
+    game.rng.randint = lambda a, b: 20 if a == 1 and b == 20 else a
     from tests.combat_turn_helpers import resolve_combat_action_for_simulation
 
     _, captain = resolve_combat_action_for_simulation(game, hero, "attack the bandit captain", None)
@@ -417,17 +418,40 @@ def test_alerted_captain_fail_forward_fair_for_level_one_fighter():
     assert wins >= 32, f"alerted captain too hard for L1 fighter: {wins}/{trials}"
 
 
-def test_evidence_persists_reload(monkeypatch):
+def test_skill_challenge_evidence_survives_db_payload_roundtrip(monkeypatch):
+    """MERGED item 7 master 23 — skill challenge outcomes survive API/DB payload reload."""
+    from app.db import decode_character_state, encode_character_state
+    from app.engine.chapter_one_progression import FLAG_BANDIT_EVIDENCE_XP
+    from app.engine.economy_balance import BANDIT_CAMP_EVIDENCE_GOLD_GP
+
     game, hero = _camp_hero()
+    gold_before = hero.gold
 
     def win(self, character, skill, dc):
         return RollResult("1d20", (16,), 3, 19), True, ""
 
     monkeypatch.setattr(GameEngine, "skill_check", win)
     game.resolve_action(hero, "sneak past the bandit sentries", None)
-    restored = load_character_state(asdict(hero))
+    assert hero.quest_flags[FLAG_STEALTH_DONE]
+    assert hero.quest_flags[FLAG_BANDIT_EVIDENCE_XP]
+    assert hero.gold == gold_before + BANDIT_CAMP_EVIDENCE_GOLD_GP
+
+    payload = encode_character_state(asdict(hero))
+    decoded = decode_character_state(payload)
+    decoded["quest_flags"].pop(FLAG_EVIDENCE, None)
+    restored = load_character_state(decoded)
+
     assert restored.quest_flags.get(FLAG_EVIDENCE)
+    assert restored.quest_flags.get(FLAG_STEALTH_DONE)
+    assert restored.quest_flags.get(FLAG_BANDIT_EVIDENCE_XP)
+    assert restored.gold == hero.gold
     assert "Shrine goods ledger" in restored.inventory
+    fact_ids = {str(row.get("fact_id")) for row in (restored.campaign_facts or [])}
+    assert "evidence:hero:bandit_ledger_secured" in fact_ids
+
+    again, _ = game.resolve_action(restored, "sneak past the bandit sentries", None)
+    assert not again.state_changed
+    assert any("secured proof" in line.casefold() for line in again.events)
 
 
 def test_proficiency_raises_stealth_total(monkeypatch):

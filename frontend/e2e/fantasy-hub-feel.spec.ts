@@ -1,7 +1,7 @@
 /**
  * Fantasy hub feel — Play scene-first + chips at phone widths (functional chrome asserts).
  * CI visual keep: one play-chips screenshot per width (not Overview/Inventory/Map dumps).
- * Screenshots: docs/pr-screenshots/feel-overhaul/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/feel-overhaul/ when E2E_WRITE_PR_SCREENSHOTS=1.
  * Playwright Chromium ≠ Telegram WebView.
  */
 import { mkdirSync } from 'node:fs';
@@ -15,14 +15,12 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerReady,
 } from './telegram.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
+import { expectPlayCurrentObjectiveVisible } from './mobile-helpers.ts';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'feel-overhaul');
 const WIDTHS = [320, 375, 430] as const;
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string, width: number) {
   if (!mayWritePrScreenshots()) return;
@@ -64,7 +62,7 @@ for (const [index, width] of WIDTHS.entries()) {
     await expect(page.getByTestId('play-world-location')).toBeVisible();
     await expect(page.getByTestId('adventure-scene-context')).toBeVisible();
     await expect(page.getByTestId('adventure-scene-context')).toHaveClass(/play-situation/);
-    await expect(page.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i })).toBeVisible();
+    await expectPlayCurrentObjectiveVisible(page);
     // Empty-DM coaching / JournalOpeningBeat removed; genuine peek only after events.
     await expect(page.getByTestId('journal-opening-beat')).toHaveCount(0);
     await expect(page.getByText(/Your moves will be written here|Tvoje tahy se tady zapíšou/i)).toHaveCount(0);

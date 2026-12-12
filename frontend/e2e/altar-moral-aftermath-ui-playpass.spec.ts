@@ -2,13 +2,14 @@
  * Shrine altar moral branches — Mini App UI playpass.
  * Respect → Market pilgrim charity gold.
  * Take → Market coin-wash clears potion heat.
- * Screenshots: docs/pr-screenshots/altar-moral-aftermath/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/altar-moral-aftermath/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   syncPlayScreen,
@@ -29,6 +30,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
 
@@ -61,10 +63,6 @@ type SceneState = CharacterSnapshot & {
     risks?: Array<{ risk_id?: string }>;
   } | null;
 };
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;
@@ -222,6 +220,10 @@ test('Respect branch: shrine → Market pilgrim charity via UI', async ({ page, 
   expect(shrineFacts).toMatch(/Nib|charity|pilgrim|favor|milodar/i);
 
   await submitAdventureAction(page, 'talk to Caldus');
+  await expect.poll(async () => {
+    const events = await fetchCharacterEvents(request, token, characterId, 40);
+    return events.some((row) => /talk to caldus|caldus/i.test(`${row.action ?? ''}`.toLowerCase()));
+  }, { timeout: 45_000 }).toBe(true);
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   await expect(journal).toContainText(/Nib/i, { timeout: 45_000 });
   await expect(journal).toContainText(/charity|pilgrim|paid|milodar/i, { timeout: 45_000 });

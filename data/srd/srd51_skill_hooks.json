@@ -1,0 +1,242 @@
+{
+  "schema": "srd_skill_layer_v1",
+  "source_pin": "data/srd/5e-bits-2014/5e-SRD-Skills.json",
+  "pin_git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "extractor": "scripts/extract_srd51_skill_layer.py",
+  "pin_catalog_count": 18,
+  "engine_playable_count": 18,
+  "chapter_one_hooked_skill_count": 4,
+  "engine_chapter_one_skill_hooks": {
+    "Deception": [
+      "bandit_camp_social"
+    ],
+    "Intimidation": [
+      "bandit_camp_social"
+    ],
+    "Persuasion": [
+      "bandit_camp_social"
+    ],
+    "Stealth": [
+      "bandit_camp_stealth"
+    ]
+  },
+  "chapter_one_bandit_camp": {
+    "stealth_skill": "Stealth",
+    "stealth_dc": 13,
+    "social_skills": [
+      "Persuasion",
+      "Deception",
+      "Intimidation"
+    ],
+    "social_dc": 14,
+    "social_dc_alerted_bonus": 2
+  },
+  "skills": {
+    "acrobatics": {
+      "index": "acrobatics",
+      "pin_name": "Acrobatics",
+      "engine_skill_name": "Acrobatics",
+      "engine_ability": "dexterity",
+      "pin_ability_index": "dex",
+      "pin_desc_preview": "Your Dexterity (Acrobatics) check covers your attempt to stay on your feet in a tricky situation, such as when you're trying to run across a sheet of ice, balance on a tightrope, or stay upright on a rocking ship's deck. The GM might also c",
+      "pin_url": "/api/2014/skills/acrobatics",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "animal-handling": {
+      "index": "animal-handling",
+      "pin_name": "Animal Handling",
+      "engine_skill_name": "Animal Handling",
+      "engine_ability": "wisdom",
+      "pin_ability_index": "wis",
+      "pin_desc_preview": "When there is any question whether you can calm down a domesticated animal, keep a mount from getting spooked, or intuit an animal's intentions, the GM might call for a Wisdom (Animal Handling) check. You also make a Wisdom (Animal Handling",
+      "pin_url": "/api/2014/skills/animal-handling",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "arcana": {
+      "index": "arcana",
+      "pin_name": "Arcana",
+      "engine_skill_name": "Arcana",
+      "engine_ability": "intelligence",
+      "pin_ability_index": "int",
+      "pin_desc_preview": "Your Intelligence (Arcana) check measures your ability to recall lore about spells, magic items, eldritch symbols, magical traditions, the planes of existence, and the inhabitants of those planes.",
+      "pin_url": "/api/2014/skills/arcana",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "athletics": {
+      "index": "athletics",
+      "pin_name": "Athletics",
+      "engine_skill_name": "Athletics",
+      "engine_ability": "strength",
+      "pin_ability_index": "str",
+      "pin_desc_preview": "Your Strength (Athletics) check covers difficult situations you encounter while climbing, jumping, or swimming.",
+      "pin_url": "/api/2014/skills/athletics",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "deception": {
+      "index": "deception",
+      "pin_name": "Deception",
+      "engine_skill_name": "Deception",
+      "engine_ability": "charisma",
+      "pin_ability_index": "cha",
+      "pin_desc_preview": "Your Charisma (Deception) check determines whether you can convincingly hide the truth, either verbally or through your actions. This deception can encompass everything from misleading others through ambiguity to telling outright lies. Typi",
+      "pin_url": "/api/2014/skills/deception",
+      "classification": "engine_playable",
+      "chapter_one_hooks": [
+        "bandit_camp_social"
+      ]
+    },
+    "history": {
+      "index": "history",
+      "pin_name": "History",
+      "engine_skill_name": "History",
+      "engine_ability": "intelligence",
+      "pin_ability_index": "int",
+      "pin_desc_preview": "Your Intelligence (History) check measures your ability to recall lore about historical events, legendary people, ancient kingdoms, past disputes, recent wars, and lost civilizations.",
+      "pin_url": "/api/2014/skills/history",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "insight": {
+      "index": "insight",
+      "pin_name": "Insight",
+      "engine_skill_name": "Insight",
+      "engine_ability": "wisdom",
+      "pin_ability_index": "wis",
+      "pin_desc_preview": "Your Wisdom (Insight) check decides whether you can determine the true intentions of a creature, such as when searching out a lie or predicting someone's next move. Doing so involves gleaning clues from body language, speech habits, and cha",
+      "pin_url": "/api/2014/skills/insight",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "intimidation": {
+      "index": "intimidation",
+      "pin_name": "Intimidation",
+      "engine_skill_name": "Intimidation",
+      "engine_ability": "charisma",
+      "pin_ability_index": "cha",
+      "pin_desc_preview": "When you attempt to influence someone through overt threats, hostile actions, and physical violence, the GM might ask you to make a Charisma (Intimidation) check. Examples include trying to pry information out of a prisoner, convincing stre",
+      "pin_url": "/api/2014/skills/intimidation",
+      "classification": "engine_playable",
+      "chapter_one_hooks": [
+        "bandit_camp_social"
+      ]
+    },
+    "investigation": {
+      "index": "investigation",
+      "pin_name": "Investigation",
+      "engine_skill_name": "Investigation",
+      "engine_ability": "intelligence",
+      "pin_ability_index": "int",
+      "pin_desc_preview": "When you look around for clues and make deductions based on those clues, you make an Intelligence (Investigation) check. You might deduce the location of a hidden object, discern from the appearance of a wound what kind of weapon dealt it, ",
+      "pin_url": "/api/2014/skills/investigation",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "medicine": {
+      "index": "medicine",
+      "pin_name": "Medicine",
+      "engine_skill_name": "Medicine",
+      "engine_ability": "wisdom",
+      "pin_ability_index": "wis",
+      "pin_desc_preview": "A Wisdom (Medicine) check lets you try to stabilize a dying companion or diagnose an illness.",
+      "pin_url": "/api/2014/skills/medicine",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "nature": {
+      "index": "nature",
+      "pin_name": "Nature",
+      "engine_skill_name": "Nature",
+      "engine_ability": "intelligence",
+      "pin_ability_index": "int",
+      "pin_desc_preview": "Your Intelligence (Nature) check measures your ability to recall lore about terrain, plants and animals, the weather, and natural cycles.",
+      "pin_url": "/api/2014/skills/nature",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "perception": {
+      "index": "perception",
+      "pin_name": "Perception",
+      "engine_skill_name": "Perception",
+      "engine_ability": "wisdom",
+      "pin_ability_index": "wis",
+      "pin_desc_preview": "Your Wisdom (Perception) check lets you spot, hear, or otherwise detect the presence of something. It measures your general awareness of your surroundings and the keenness of your senses. For example, you might try to hear a conversation th",
+      "pin_url": "/api/2014/skills/perception",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "performance": {
+      "index": "performance",
+      "pin_name": "Performance",
+      "engine_skill_name": "Performance",
+      "engine_ability": "charisma",
+      "pin_ability_index": "cha",
+      "pin_desc_preview": "Your Charisma (Performance) check determines how well you can delight an audience with music, dance, acting, storytelling, or some other form of entertainment.",
+      "pin_url": "/api/2014/skills/performance",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "persuasion": {
+      "index": "persuasion",
+      "pin_name": "Persuasion",
+      "engine_skill_name": "Persuasion",
+      "engine_ability": "charisma",
+      "pin_ability_index": "cha",
+      "pin_desc_preview": "When you attempt to influence someone or a group of people with tact, social graces, or good nature, the GM might ask you to make a Charisma (Persuasion) check. Typically, you use persuasion when acting in good faith, to foster friendships,",
+      "pin_url": "/api/2014/skills/persuasion",
+      "classification": "engine_playable",
+      "chapter_one_hooks": [
+        "bandit_camp_social"
+      ]
+    },
+    "religion": {
+      "index": "religion",
+      "pin_name": "Religion",
+      "engine_skill_name": "Religion",
+      "engine_ability": "intelligence",
+      "pin_ability_index": "int",
+      "pin_desc_preview": "Your Intelligence (Religion) check measures your ability to recall lore about deities, rites and prayers, religious hierarchies, holy symbols, and the practices of secret cults.",
+      "pin_url": "/api/2014/skills/religion",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "sleight-of-hand": {
+      "index": "sleight-of-hand",
+      "pin_name": "Sleight of Hand",
+      "engine_skill_name": "Sleight of Hand",
+      "engine_ability": "dexterity",
+      "pin_ability_index": "dex",
+      "pin_desc_preview": "Whenever you attempt an act of legerdemain or manual trickery, such as planting something on someone else or concealing an object on your person, make a Dexterity (Sleight of Hand) check. The GM might also call for a Dexterity (Sleight of H",
+      "pin_url": "/api/2014/skills/sleight-of-hand",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    },
+    "stealth": {
+      "index": "stealth",
+      "pin_name": "Stealth",
+      "engine_skill_name": "Stealth",
+      "engine_ability": "dexterity",
+      "pin_ability_index": "dex",
+      "pin_desc_preview": "Make a Dexterity (Stealth) check when you attempt to conceal yourself from enemies, slink past guards, slip away without being noticed, or sneak up on someone without being seen or heard.",
+      "pin_url": "/api/2014/skills/stealth",
+      "classification": "engine_playable",
+      "chapter_one_hooks": [
+        "bandit_camp_stealth"
+      ]
+    },
+    "survival": {
+      "index": "survival",
+      "pin_name": "Survival",
+      "engine_skill_name": "Survival",
+      "engine_ability": "wisdom",
+      "pin_ability_index": "wis",
+      "pin_desc_preview": "The GM might ask you to make a Wisdom (Survival) check to follow tracks, hunt wild game, guide your group through frozen wastelands, identify signs that owlbears live nearby, predict the weather, or avoid quicksand and other natural hazards",
+      "pin_url": "/api/2014/skills/survival",
+      "classification": "engine_playable",
+      "chapter_one_hooks": []
+    }
+  }
+}

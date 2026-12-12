@@ -148,7 +148,7 @@ function jsonResponse(body: unknown, status = 200) {
 function setupApp(
   initialCharacters: Character[] = [],
   initialHistory: Record<string, JournalEvent[]> = {},
-  options?: { streamStatus?: number; streamFailures?: number },
+  options?: { streamStatus?: number; streamFailures?: number; truncateStream?: boolean },
 ) {
   let characters = [...initialCharacters];
   const history = { ...initialHistory };
@@ -309,7 +309,9 @@ function setupApp(
             controller.enqueue(encoder.encode(frames[0]));
             controller.enqueue(encoder.encode(frames[1]));
             await new Promise(resolve => setTimeout(resolve, 80));
-            frames.slice(2).forEach(frame => controller.enqueue(encoder.encode(frame)));
+            if (!options?.truncateStream) {
+              frames.slice(2).forEach(frame => controller.enqueue(encoder.encode(frame)));
+            }
             controller.close();
           })();
         },
@@ -539,6 +541,7 @@ describe('Telegram Mini App', () => {
         item.url.endsWith('/actions/stream') && item.body?.action === 'travel to The Sunken Corridor',
       )).toBe(true);
     });
+    await waitFor(() => expect(screen.getByLabelText('Your action')).toBeEnabled());
   });
 
   it('offers the shrine quest at the correct location', async () => {
@@ -560,6 +563,7 @@ describe('Telegram Mini App', () => {
         item.url.endsWith('/actions/stream') && item.body?.action === 'talk to Caldus about the shrine bell',
       )).toBe(true);
     });
+    await waitFor(() => expect(screen.getByLabelText('Your action')).toBeEnabled());
   });
 
   it('saves campaign settings and shows persistent journal events', async () => {
@@ -581,6 +585,7 @@ describe('Telegram Mini App', () => {
     expect(within(journal).getByText('attack goblin')).toBeInTheDocument();
     expect(screen.queryByText(/built-in offline storyteller is narrating/i)).not.toBeInTheDocument();
     expect(requests.some(item => item.url.endsWith('/actions/stream') && item.method === 'POST')).toBe(true);
+    await waitFor(() => expect(screen.getByLabelText('Your action')).toBeEnabled());
   });
 
   it('does not PATCH narration language when UI locale already matches the character', async () => {
@@ -652,6 +657,7 @@ describe('Telegram Mini App', () => {
     ).not.toBeInTheDocument();
     expect(requests.some(item => item.url.endsWith('/actions/stream'))).toBe(true);
 
+    await waitFor(() => expect(screen.getByLabelText(/tvoje akce/i)).toBeEnabled());
     fireEvent.click(screen.getByRole('button', { name: 'Přepnout na Lite' }));
     await waitFor(() => expect(requests.some(item => item.url === '/api/economy/tier' && item.body?.tier === 'lite')).toBe(true));
   });
@@ -816,6 +822,7 @@ describe('Telegram Mini App', () => {
     await waitFor(() => {
       expect(requests.filter(item => item.url.endsWith('/actions/stream'))).toHaveLength(2);
     });
+    await waitFor(() => expect(screen.getByLabelText(/tvoje akce/i)).toBeEnabled());
     const streamPosts = requests.filter(item => item.url.endsWith('/actions/stream'));
     expect(idemHeader(streamPosts[0])).toBe(idemHeader(streamPosts[1]));
     expect(streamPosts[0].body?.action).toBe('prozkoumat chodbu');
@@ -825,4 +832,23 @@ describe('Telegram Mini App', () => {
       screen.queryByText('Poslední akce se možná nedokončila. Zkus to znovu – nic se nezapočítá dvakrát.'),
     ).not.toBeInTheDocument());
   });
+
+  it('recovers a committed turn when narration ends without a complete frame', async () => {
+    const requests = setupApp([mockCharacter], {}, { truncateStream: true });
+    render(<App />);
+    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
+    const input = screen.getByLabelText('Your action');
+    fireEvent.change(input, { target: { value: 'inspect the room' } });
+    const readsBefore = requests.filter(item => item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET').length;
+    fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
+    await waitFor(() => expect(requests.filter(item => item.url.endsWith('/actions/stream'))).toHaveLength(1));
+    await waitFor(() => expect(screen.getByLabelText('Your action')).toBeEnabled());
+    expect(requests.filter(item => item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET').length).toBeGreaterThan(readsBefore);
+    expect(requests.filter(item => item.url.endsWith('/actions/stream'))).toHaveLength(1);
+    expect(sessionStorage.getItem('pending_action_v1')).toBeNull();
+    const journal = screen.getByRole('log', { name: 'Adventure journal' });
+    expect(within(journal).getByText('inspect the room')).toBeInTheDocument();
+  });
+
 });

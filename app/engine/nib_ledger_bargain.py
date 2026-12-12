@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from .chapter_one_economy_prices import list_price_gp as catalog_list_price_gp
+from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
 from .models import CharacterState, TurnResult
 
 MARKET = "The Goblin Market"
@@ -34,7 +35,7 @@ def nib_ledger_bargain_eligible(character: CharacterState) -> bool:
     flags = character.quest_flags
     if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED):
         return False
-    if not flags.get("bandit_shrine_evidence"):
+    if not flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
         return False
     return _carries_ledger(character)
 
@@ -203,7 +204,7 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
                     False,
                     costs_adventure_mana=False,
                 )
-            if not character.quest_flags.get("bandit_shrine_evidence"):
+            if not character.quest_flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
                 return TurnResult(
                     action,
                     ["Nib shrugs — without proof from the bandit camp, the ledger is just paper."],
@@ -269,7 +270,7 @@ def nib_ledger_talk_hint(flags: dict[str, bool], *, carries_ledger: bool = False
         if carries_ledger and not flags.get("vault_briefed_bandits"):
             return " " + _caldus_next_step_line(flags)
         return ""
-    if flags.get("bandit_shrine_evidence"):
+    if flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
         return (
             " He watches your pack — if you carry the Shrine goods ledger, confront him before he sells another charm."
         )

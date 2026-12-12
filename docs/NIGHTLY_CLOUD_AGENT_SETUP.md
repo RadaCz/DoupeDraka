@@ -49,11 +49,13 @@ Agent needs:
 CLI (preferred when installed):
 
 ```bash
-gh auth status
-gh run list --branch agent/nightly-development --limit 5
-gh run list --commit <full-sha> --json databaseId,status,conclusion,url
-gh run watch <run-id> --exit-status
-gh run view <run-id> --json conclusion,jobs
+# Bare `gh` fails in agent shells — repo `.env` is not auto-loaded. Use:
+python tools/gh_with_env.py auth status
+python tools/gh_with_env.py run list --branch agent/nightly-development --limit 5
+python tools/gh_with_env.py run list --commit <full-sha> --json databaseId,status,conclusion,url
+python tools/gh_with_env.py run watch <run-id> --exit-status
+python tools/gh_with_env.py run view <run-id> --json conclusion,jobs
+# Windows: tools\gh.cmd or tools\gh.ps1 — see tools/README.md
 ```
 
 If `gh` is unavailable, use GitHub REST API with a PAT that has the scopes above. Public read of Actions works for public repos without a token; **push always needs credentials**.
@@ -71,24 +73,11 @@ CI jobs to require green (same as today — do not fork a second pipeline):
 
 `backend`, `backend-slow`, `backend-postgres`, `frontend`, `docker-alembic`, `e2e` matrix `critical|regression|responsive|visual|extended`.
 
-## 4. Railway (deploy safety)
-
-Repo docs state Railway is GitHub-connected and intended for **`main`**, but **runtime branch filter is not encoded in-repo**.
-
-**Before enabling unattended nightly push:**
-
-1. Open Railway project → Service → Settings → Source.
-2. Confirm deploy branch is **`main` only** (or explicit production branch ≠ `agent/nightly-development`).
-3. Confirm automatic deploys are **not** set to “all branches”.
-4. Record runtime SHA vs `main` tip in ops notes.
-
-Until step 2–3 are confirmed, treat “nightly push might deploy” as a **blocker** (see `NIGHTLY_DEVELOPMENT_STATE.md`).
-
-## 5. Cursor Cloud Agents / Automations (manual)
+## 4. Cursor Cloud Agents / Automations (manual)
 
 These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 
-### 5.1 Environment
+### 4.1 Environment
 
 1. Open Cursor → Cloud Agents / Background Agents settings for this repo.
 2. Attach repo `RadaCz/DoupeDraka`.
@@ -96,9 +85,26 @@ These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 4. Install toolchain per §1 (snapshot or setup script).
 5. Inject **only** non-prod secrets if needed (e.g. `GH_TOKEN` / `GITHUB_TOKEN` for push + Actions). Never paste Railway prod URLs/passwords.
 
-### 5.2 Automation trigger (CI event — not a daily schedule)
+### 4.2 Agent run modes (queue + orchestration)
 
-There is **no** 02:00 cron and **no** “wait until night” loop. Development continues when CI finishes.
+**Execution order** for all modes: [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). **Product bible:** `design/GDD.md`. **Tip / CI / handoff:** [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) only.
+
+| Mode | Who runs | Session shape | After `git push` |
+|------|-----------|---------------|------------------|
+| **A — Local / IDE / parent Task (`nightly-game-dev`)** | Owner machine, Cursor chat, or coordinator `Task` spawn | Continuous session — multiple slices until HALT | **Continue** — begin the **next** EXECUTION_SEQUENCE step **without waiting** for the prior push’s CI to finish or turn green before **starting** the next implementation. Canonical loop: [`.cursor/rules/player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc) + [`autonomy.mdc`](../.cursor/rules/autonomy.mdc). |
+| **B — Cursor Automation (CI workflow completed)** | Cloud automation on Actions **completed** | One slice per wake | **Stop run** — one coherent slice → commit → push; the **next** slice starts on the **next** SUCCESS event for tip SHA. |
+
+Variant A and B differ only in **whether the same process chains slices after push**; both pick work from EXECUTION_SEQUENCE. Variant A does **not** mean “wait for CI green before coding the next slice.” Variant B does **not** mean “idle in chat until CI” — the automation **ends** and CI completion **re-triggers** it.
+
+There is **no** 02:00 cron and **no** “wait until night” loop.
+
+Cursor Automations (Variant B) start when GitHub Actions reports **workflow completed** on `agent/nightly-development`. That event drives orchestration only; it is not a substitute for green CI conclusions inside each run (see FAILURE / SUCCESS rows below).
+
+#### 4.2.1 Automation trigger table (Variant B only)
+
+| EN | CS (shrnutí) |
+|----|----------------|
+| CI **completed** = wake cloud agent | Dokončený běh CI = spustit cloud agenta |
 
 | Setting | Value |
 |---------|--------|
@@ -121,17 +127,35 @@ Steps:
 1. Open **Cursor Automations** (Agents Window).
 2. Create automation with the table above (event = Actions completed, not schedule).
 3. Tools: cloud agent + repo git + GitHub Actions read/push. No deploy tools.
-4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical). Startup step 0 is `design/GDD.md` in full, then `AGENTS.md` and nightly state/backlog. Skipping the GDD is a process failure.
+4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical). Startup step 0 is `design/GDD.md` in full, then `AGENTS.md`, `EXECUTION_SEQUENCE.md`, and STATE Snapshot. Skipping the GDD is a process failure.
 5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
-6. **Do not enable** until Railway §4 is confirmed and a human approves the draft config.
+6. Obtain **human approval** of the draft automation config before enablement. After enablement: each push triggers CI; when that workflow **completes**, the automation runs per the table above.
 
-### 5.3 Preventing concurrent nightlies
+### 4.5 CI autoadvance hook (script + GHA validate — not Cursor spawn)
+
+GitHub Actions **cannot** invoke Cursor `CallDynamicTool` / `Task` (no platform token in repo). End-to-end spawn stays in **Cursor coordinator** (CI subscription chat or Variant B automation reading the same prompt).
+
+| Step | Where | What |
+|------|--------|------|
+| 1 | GitHub | CI workflow **completed**, `conclusion: success`, branch `agent/nightly-development`, `head_sha` = tip |
+| 2 | Cursor coordinator **or** cloud agent wake | `python tools/ci_autoadvance_execution_sequence.py --head-sha <sha>` |
+| 3 | Script | Match origin tip, CI success, stability-gate, pick first SRD import row **5–9** not **HOTOVO**, run `tools/_write_coordinator_payload_srd_*.py` or inline template, `validate_coordinator_task.py` exit **0**, write `.agent/ci_autoadvance_pending.json` |
+| 4 | Coordinator only | `CallDynamicTool` → `cursor` / `Task` from `coordinator-task-payload.json` |
+| 5 | Worker | `nightly-game-dev` implements one tranche; push; Variant B stops |
+
+Optional workflow [`.github/workflows/ci-autoadvance.yml`](../.github/workflows/ci-autoadvance.yml) runs on `workflow_run` after green **CI**, prepares/validates pending JSON, uploads artifact — **dry-run / validate only**, no subagent spawn.
+
+Rule mirror: [`.cursor/rules/ci-autoadvance-on-green.mdc`](../.cursor/rules/ci-autoadvance-on-green.mdc).
+
+**After tranche 6 (races) lands:** the next autoadvance handoff targets EXECUTION_SEQUENCE table row **6** → SRD tranche **7** skills (`skill` slug, inline prompt until a dedicated `_write_coordinator_payload_srd_skill.py` exists).
+
+### 4.3 Preventing concurrent nightlies
 
 - Automation concurrency = 1.
 - Optionally: agent checks `docs/NIGHTLY_DEVELOPMENT_STATE.md` for `Current in-progress task` ≠ idle and exits.
 - Optionally: GitHub branch protection / ruleset — only allow the automation identity to push `agent/nightly-development`.
 
-### 5.4 Morning review PR
+### 4.4 Morning review PR
 
 After the last successful task of a night (or when stopping):
 
@@ -146,7 +170,7 @@ gh pr create --draft --base main --head agent/nightly-development \
 
 Human reviews and merges. Agent never merges.
 
-## 6. Permissions & secrets checklist
+## 5. Permissions & secrets checklist
 
 | Item | Required? | Notes |
 |------|-----------|-------|
@@ -157,9 +181,9 @@ Human reviews and merges. Agent never merges.
 | Railway token | **No** | |
 | Production `BOT_TOKEN` / DB URL | **No** | |
 | Paid LLM keys | **No** for Lite work | Optional only for Normal smoke under human approval |
-| `E2E_WRITE_PR_SCREENSHOTS` | Only in CI if intentional | Avoid local doc PNG clobber |
+| `E2E_WRITE_PR_SCREENSHOTS` | GHA `visual` job (`1`) or local refresh | Avoid implicit doc PNG writes on every E2E run |
 
-## 7. What the agent reads each night
+## 6. What the agent reads each night
 
 1. `AGENTS.md`
 2. `docs/NIGHTLY_DEVELOPMENT_STATE.md`
@@ -168,7 +192,7 @@ Human reviews and merges. Agent never merges.
 5. `docs/REPO_STATUS_CURRENT.md` (may be stale — prefer nightly state for HEAD/CI)
 6. Relevant code for the chosen task
 
-## 8. Out of scope for setup
+## 7. Out of scope for setup
 
 - Starting the first product nightly (human enablement)
 - Changing production Railway variables

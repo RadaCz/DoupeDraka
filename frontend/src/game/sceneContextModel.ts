@@ -116,9 +116,18 @@ function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestSte
   return active;
 }
 
+export interface BuildSceneContextOptions {
+  /** When true, build read-only pit/adventure context while `in_combat` (no talk/inspect actions). */
+  includeDuringCombat?: boolean;
+}
+
 /** Compact player-facing scene model derived solely from ScenePackage (+ quest timeline). */
-export function buildSceneContextView(character: Character): SceneContextView | null {
-  if (character.in_combat) return null;
+export function buildSceneContextView(
+  character: Character,
+  options?: BuildSceneContextOptions,
+): SceneContextView | null {
+  const combatScene = Boolean(character.in_combat);
+  if (combatScene && !options?.includeDuringCombat) return null;
   const pkg = scenePackageForCharacter(character);
   if (!pkg) return null;
 
@@ -175,14 +184,14 @@ export function buildSceneContextView(character: Character): SceneContextView | 
       npcId: npc.npc_id,
       name: npc.display_name,
       role: npc.role,
-      talkAction: talkActionForNpc(npc, interactions),
+      talkAction: combatScene ? null : talkActionForNpc(npc, interactions),
     }));
 
   const objects = (pkg.objects ?? []).map(object => ({
     objectId: object.object_id,
     label: object.label,
     state: object.state,
-    inspectAction: inspectActionForObject(object, interactions),
+    inspectAction: combatScene ? null : inspectActionForObject(object, interactions),
     actionVerb: OBJECT_ACTION_VERBS[object.object_id] ?? 'inspect',
   }));
 

@@ -8,6 +8,7 @@ import {
   clickOverviewResume,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
+  expandAdventureSceneContext,
   fetchCharacterEvents,
   fetchCharacterState,
   leaveCombatIfNeeded,
@@ -176,14 +177,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
     (state.scene_package?.interactions || []).some(row => row.interaction_id === 'corridor.talk_mara'),
   ).toBeTruthy();
 
-  // Expand scene card and confirm Mara is visible to the player.
-  const sceneToggle = page.getByRole('button', { name: /Show scene|Zobrazit scénu|Hide scene|Skrýt scénu/i });
-  if (await sceneToggle.count()) {
-    const expanded = await sceneToggle.first().getAttribute('aria-expanded');
-    if (expanded !== 'true') {
-      await sceneToggle.first().click();
-    }
-  }
+  await expandAdventureSceneContext(page);
   await expect(page.getByTestId('adventure-scene-context')).toContainText(/Mara/i, { timeout: 10_000 });
 
   // Absent NPC: Caldus is not in the corridor — clarify, no quest mutation.

@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type Response } from '@playwright/test';
 import {
+  expandAdventureSceneContext,
   fetchCharacterState,
   syncPlayScreen,
   waitForQuestFlag,
@@ -31,6 +32,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(360_000);
@@ -39,10 +41,6 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'alpha-chapter-ui');
 const WIDTHS = [320, 375, 430] as const;
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;
@@ -69,12 +67,7 @@ async function sendComposer(page: Page, text: string): Promise<Response> {
 }
 
 async function expandSceneContext(page: Page) {
-  const scene = page.getByTestId('adventure-scene-context');
-  await expect(scene).toBeVisible({ timeout: 15_000 });
-  const show = scene.getByRole('button', { name: /Show scene|Zobrazit scénu/i });
-  if (await show.isVisible().catch(() => false)) {
-    await show.click();
-  }
+  await expandAdventureSceneContext(page);
 }
 
 async function clickInteraction(page: Page, interactionId: string) {

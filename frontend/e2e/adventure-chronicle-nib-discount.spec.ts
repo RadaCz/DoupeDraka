@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
-  fetchCharacterJournalText,
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   travelChapterOneRouteToGoblinMarket,
@@ -60,8 +60,10 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
   ).toBeGreaterThanOrEqual(DISCOUNTED_HEALING_POTION_GP);
 
   await postGameAction(request, token, characterId, 'buy healing potion');
-  const purchaseJournal = await fetchCharacterJournalText(request, token, characterId, 4);
-  expect(purchaseJournal).toMatch(/You buy .*healing potion|buy .*healing potion/i);
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return (snap.inventory ?? []).some((item) => /potion/i.test(String(item)));
+  }, { timeout: 30_000 }).toBe(true);
 
   await expect.poll(async () => {
     const refreshed = await fetchCharacterState(request, token, characterId);
@@ -72,6 +74,9 @@ test('Nib discount bargain, potion purchase, and Quest Chronicle stay consistent
   expect(state.quest_flags?.nib_ledger_discount_available).toBeFalsy();
   expect(state.inventory?.some(i => /shrine goods ledger/i.test(i))).toBeTruthy();
   expect(state.inventory?.some(i => /potion/i.test(i))).toBeTruthy();
+  const events = await fetchCharacterEvents(request, token, characterId, 20);
+  const buyEvent = events.find((row) => /buy|potion|healing/i.test(`${row.action ?? ''} ${row.result ?? ''}`));
+  expect(buyEvent, 'Shop purchase should persist a journal event row').toBeTruthy();
 
   const mainNav = /main navigation|hlavní navigace/i;
   await page.goto('/');

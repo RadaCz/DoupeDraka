@@ -4,9 +4,11 @@ import {
   ensureHpBelowMaxForPotionUse,
   fetchCharacterState,
   leaveCombatIfNeeded,
+  POTION_HEALING_BEAT_MATCH,
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
   travelToLocation,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import {
   completeWizardFighter,
@@ -52,6 +54,13 @@ test('inventory hub: equip, potion via shop, reload keeps state', async ({ page,
   state = await fetchCharacterState(request, token, characterId!);
   const hpBefore = state.hp as number;
   await postGameAction(request, token, characterId!, 'use potion');
+  await waitForJournalResolutionBeat(
+    request,
+    token,
+    characterId!,
+    POTION_HEALING_BEAT_MATCH,
+    30_000,
+  );
   const afterPotion = await fetchCharacterState(request, token, characterId!);
   expect(afterPotion.hp as number).toBeGreaterThanOrEqual(hpBefore);
   expect((afterPotion.inventory as string[]).filter(i => i.toLowerCase().includes('potion')).length).toBe(0);

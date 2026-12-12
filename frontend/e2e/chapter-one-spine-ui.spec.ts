@@ -11,7 +11,7 @@
  * clarification, free-captive chip, Bell Warden combat deck, report to Caldus.
  *
  * Reuses Stage A/B/C helpers. Playwright ≠ Telegram WebView.
- * Screenshots: docs/pr-screenshots/chapter-one-spine/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/chapter-one-spine/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -31,12 +31,15 @@ import {
   unlockVaultViaCaldusAfterBell,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertCaldusWardenReportJournalEcho,
+  assertWardenDefeatEchoAfterBellChorusBeat,
   defeatBellWardenViaUiOnly,
   dismissTurnMomentIfPresent,
   mapTravelHandlingCombat,
   resumeAdventureAfterReload,
   submitAdventureAction,
 } from './chapter-one-complete-ui-helpers.ts';
+import { waitForJournalResolutionBeat, BELL_CHORUS_BEAT_MATCH } from './chapter-one-e2e-helpers.ts';
 import {
   apiTelegramToken,
   completeWizardFighter,
@@ -47,6 +50,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(420_000);
@@ -54,14 +58,6 @@ test.setTimeout(420_000);
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'chapter-one-spine');
 const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
-/** Substrings unique to `bell_warden_defeat_echo_lines` (not captive prep / Caldus hints). */
-const BELL_WARDEN_DEFEAT_JOURNAL_ECHO =
-  /pit falls silent|quiet mercy in the Vault denied|before you broke it at last|before you struck it down|final blow silences the bells|never walked free — guilt|only your steel ended the Warden|Vault bells answered your Echo shard|spent insight edged the strike/i;
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
-
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;
   mkdirSync(SHOT_DIR, { recursive: true });
@@ -197,8 +193,8 @@ test('Chapter One spine: crypt, captive, Bell Warden, Caldus echo', async ({
   expect(state.quest_flags?.mc_freed_prisoner).toBeTruthy();
   await shot(page, 'warden-down');
 
+  await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId!);
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  await expect(journal).toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
 
   // --- Player: tell Caldus; ending text must reflect the same-session captive choice. ---
   await mapTravelHandlingCombat(page, request, token, characterId!, /Shrine of the Forgotten|Svatyn/i);
@@ -229,15 +225,13 @@ test('Chapter One spine: crypt, captive, Bell Warden, Caldus echo', async ({
     return Boolean(snap.quest_flags?.caldus_warden_victory_reported);
   }, { timeout: 30_000 }).toBe(true);
 
-  await expect(journal).toContainText(
-    /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
-    { timeout: 20_000 },
-  );
+  await assertCaldusWardenReportJournalEcho(page, request, token, characterId!);
   await shot(page, 'caldus-captive-echo');
 
   await page.reload({ timeout: 20_000 });
   await resumeAdventureAfterReload(page);
   await waitForAdventureComposerReady(page);
+  await waitForJournalResolutionBeat(request, token, characterId!, BELL_CHORUS_BEAT_MATCH);
   await expect(journal).toContainText(
     /chained scribe|freeing the Vault|mercy that blunted|Warden's first strike|osvobo/i,
     { timeout: 20_000 },

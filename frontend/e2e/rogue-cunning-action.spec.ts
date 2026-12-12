@@ -4,8 +4,11 @@ import {
   closeCombatTurnIfStalled,
   ensureLevelAtLeast,
   fetchCharacterState,
+  HERO_DISENGAGE_BEAT_MATCH,
   postGameAction,
+  ROGUE_BONUS_DISENGAGE_BEAT_MATCH,
   startCellarCombat,
+  waitForJournalResolutionBeat,
   waitForPlayerCombatTurn,
 } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
@@ -69,6 +72,7 @@ test('Sprint 36 — Rogue Cunning Action Dash, Disengage, Hide', async ({ reques
   expect(state.combat_flags?.bonus_action_used).toBeFalsy();
   const hpAtMelee = state.hp ?? 1;
   await postGameAction(request, token, rogueId, 'disengage');
+  await waitForJournalResolutionBeat(request, token, rogueId, ROGUE_BONUS_DISENGAGE_BEAT_MATCH, 30_000);
   state = await fetchCharacterState(request, token, rogueId);
   expect(state.combat_flags?.bonus_action_used).toBe(true);
   expect(state.combat_flags?.action_used).toBeFalsy();
@@ -110,6 +114,7 @@ test('Sprint 36 — Fighter uses action Disengage (not bonus)', async ({ request
   const { id } = await created.json() as { id: string };
   await startCellarCombat(request, token, id);
   await postGameAction(request, token, id, 'disengage');
+  await waitForJournalResolutionBeat(request, token, id, HERO_DISENGAGE_BEAT_MATCH, 30_000);
   const state = await fetchCharacterState(request, token, id);
   expect(state.combat_flags?.action_used).toBe(true);
   expect(state.combat_flags?.bonus_action_used).toBeFalsy();

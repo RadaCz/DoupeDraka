@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "play:chapter-one": "node ../tools/play-chapter-one-local.mjs",
     "build": "vite build",
     "test": "vitest",
     "test:run": "vitest run",

@@ -212,11 +212,12 @@ describe('Fantasy Play chrome hierarchy', () => {
     renderCs(<AdventureScreen {...props} />);
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
     expect(screen.getByTestId('play-story-peek')).toBeInTheDocument();
-    expect(screen.getByRole('log', { name: /Adventure journal|Dobrodružný deník/i })).toBeInTheDocument();
+    expect(screen.queryByRole('log', { name: /Adventure journal|Dobrodružný deník/i })).toBeNull();
     expect(screen.getByTestId('play-world-location')).toBeInTheDocument();
     expect(screen.getByTestId('adventure-scene-context')).toBeInTheDocument();
+    expect(screen.getByTestId('play-top-quest')).toBeInTheDocument();
     expect(screen.getByTestId('play-first-turn-hint')).toBeInTheDocument();
     expect(screen.getByTestId('play-first-turn-hint').textContent).toMatch(/čip|chip/i);
-    expect(screen.getByRole('button', { name: /Zobrazit aktuální úkol|View current quest/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Úkoly|Quests/i })).toBeInTheDocument();
   });
 });

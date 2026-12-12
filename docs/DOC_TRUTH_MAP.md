@@ -3,18 +3,22 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2026-12-09 — sole product bible = [`design/GDD.md`](../design/GDD.md) (owner Complete Spec folded in; no MASTER_PRODUCT_SPEC); tip honesty in STATE; WebView/Railway = invite/release gate; [`HISTORY_INDEX.md`](HISTORY_INDEX.md) chronology spine.
+**Last aligned:** 2025-12-12 — [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) canonical CI/queue framework; EXECUTION_SEQUENCE SRD row **9** spells **TEĎ**; tip per STATE Snapshot.
 
 ---
 
 ## Začni tady (≈10 minut)
 
 0. [`design/GDD.md`](../design/GDD.md) — **povinně celé, dřív než cokoliv jiného.** Přeskočení je procesní chyba.
-1. **Tento soubor** — živá vs historická hierarchie (níže).
-2. [`CORE_LOOP.md`](CORE_LOOP.md) — co hráč opakuje každý tah.
-3. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — kde jsme (tip SHA + CI + lead).
-4. Minulost? → [`HISTORY_INDEX.md`](HISTORY_INDEX.md) nebo `git log` / konkrétní commit — **ne** 100 sprint MD najednou.
-5. UI práce? → **otevři PNG/JPG** v `docs/product-reality-check-screenshots/`, relevantní `docs/pr-screenshots/`, a `design/visual-reference/play-screen-fantasy-target.jpg` (cesta v markdownu nestačí).
+1. [`NORTH_STAR.md`](NORTH_STAR.md) — condensed product + release north star.
+2. [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — **teď / pak** (jediná lineární fronta).
+3. [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) — MERGED **1–10** index, master, Produktová mapping; layer vs tranche.
+4. **Tento soubor** — živá vs historická hierarchie (níže).
+5. [`CORE_LOOP.md`](CORE_LOOP.md) — co hráč opakuje každý tah.
+6. [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA + CI; pointer na SEQUENCE head.
+7. [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — MERGED **1–10** detail (závislosti, §).
+8. Minulost? → [`HISTORY_INDEX.md`](HISTORY_INDEX.md) nebo `git log` — **ne** 100 sprint MD najednou.
+9. UI práce? → **otevři PNG/JPG** v `docs/product-reality-check-screenshots/`, relevantní `docs/pr-screenshots/`, a `design/visual-reference/play-screen-fantasy-target.jpg`.
 
 **Pravidlo:** kód + CI + STATE > všechno ostatní.
 
@@ -43,11 +47,19 @@ Hard living set for agents (always):
 | Doc | Role |
 |-----|------|
 | [`../design/GDD.md`](../design/GDD.md) | Authoritative game design: vision, lessons as principles, honest current state, SRD map |
+| [`RULESET_AUTHORITY.md`](RULESET_AUTHORITY.md) | **Single Rule Set** index: normative stack SRD 5.1 → `ruleset_v1` → engine; Step 2 decisions + CI doc sync |
+| [`RULESET_CONTRACT_MATRIX.md`](RULESET_CONTRACT_MATRIX.md) | Engine ↔ doc cross-walk (constants, house rules, tests) |
+| [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md) | Binding Step 2 owner defaults + deferred mechanical forks |
 | [`../AGENTS.md`](../AGENTS.md) | Immutable architecture + agent hard rules (incl. HTTP rate-limit same-change rule) |
 | [`../app/rate_limit_policy.py`](../app/rate_limit_policy.py) | Canonical SlowAPI route inventory + allowlist (CI: `tests/test_rate_limit_route_gate.py`) |
 | [`../.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) | PR blast-radius + rate-limit slice checklist |
 | [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
+| [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) | Linear **teď / pak** — sole execution order SOT |
+| [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) | Push → CI gate → verify → autoadvance → one-push → Ch1 design contract gates |
+| [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) | MERGED items **1–10** index + row detail |
+| [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) | Queue numbering + layer/tranche vocabulary |
+| [`NORTH_STAR.md`](NORTH_STAR.md) | Condensed north star; links execution ladder |
 | [`NIGHTLY_DEVELOPMENT_BACKLOG.md`](NIGHTLY_DEVELOPMENT_BACKLOG.md) | Prioritized player-value backlog |
 | [`REPO_STATUS_CURRENT.md`](REPO_STATUS_CURRENT.md) | Canonical HEAD / CI / milestone snapshot |
 | [`QA_PLAYTEST_PROTOCOL.md`](QA_PLAYTEST_PROTOCOL.md) | Unified physical Telegram / invite QA SSOT |
@@ -92,7 +104,7 @@ Agents **must open and look at** the image files — not only paths in markdown 
 **Rules**
 
 - Playwright Chromium screenshots **≠** Telegram WebView acceptance.
-- Do **not** overwrite dirty user `docs/pr-screenshots/**` unless `CI=true` or `E2E_WRITE_PR_SCREENSHOTS=1`.
+- Do **not** overwrite dirty user `docs/pr-screenshots/**` unless `E2E_WRITE_PR_SCREENSHOTS=1` (GHA `visual` job sets this).
 - Listing a path without opening the PNG/JPG does **not** satisfy this gate.
 
 ---

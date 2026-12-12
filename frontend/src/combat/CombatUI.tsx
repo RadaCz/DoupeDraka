@@ -3,7 +3,7 @@ import type { TurnPhase } from '../pendingTurn';
 import type { Character, JournalEvent, Spell } from '../types';
 import { useI18n } from '../i18n';
 import { SpellSlots } from '../components/characterVitals';
-import { splitJournalResult, splitNarrationAndFacts } from '../components/journalBlocks';
+import { splitNarrationAndFacts } from '../components/journalBlocks';
 import {
   buildCombatActionDeck,
   buildReactionCombatActions,
@@ -16,6 +16,7 @@ import { displayCreature, displayInventoryLabel, displayLocation, presentEngineE
 import { buildTacticalCombatHint } from './combatTacticalHint';
 import { combatAtmosphereLine, canonicalPlayLocation, combatIntroProse, isPreStrikeCombatBeat } from './combatDisplay';
 import { CombatIcon, EnemyPortraitPlate } from './combatIcons';
+import { isBellWardenCombatant } from './bellWardenCombatant';
 import {
   chipsFromResolution,
   suggestNextCombatAction,
@@ -133,6 +134,8 @@ export function CombatArena({
 }) {
   const { t, locale } = useI18n();
   const enemy = character.combatant;
+  const bellWarden = isBellWardenCombatant(enemy);
+  const wardenPhase = enemy?.boss_phase ?? 1;
   const playerTurn = isPlayerCombatTurn(character);
   const atmosphere = combatAtmosphereLine(character, locale);
   const enemyHpPct = enemy && enemy.max_hp > 0
@@ -183,10 +186,10 @@ export function CombatArena({
               <p className="combat-enemy-stats">
                 <span data-testid="combat-enemy-hp">{t('HP')} {enemy.hp}/{enemy.max_hp}</span>
                 <span>{t('AC')} {enemy.armor_class}</span>
-                {enemy.template_key === 'bell_warden' && (enemy.boss_phase ?? 1) >= 2 && (
+                {bellWarden && wardenPhase >= 2 && (
                   <span className="combat-boss-phase">{t('The Bell Chorus')}</span>
                 )}
-                {enemy.template_key === 'bell_warden' && (enemy.boss_phase ?? 1) < 2 && (
+                {bellWarden && wardenPhase < 2 && (
                   <span className="combat-boss-phase">{t('The Silent Guardian')}</span>
                 )}
               </p>
@@ -269,22 +272,6 @@ export function CombatHeroStrip({ character }: { character: Character }) {
   );
 }
 
-function ResolutionFallbackFold({ facts, locale }: { facts: string; locale: 'en' | 'cs' }) {
-  const { t } = useI18n();
-  const blocks = splitJournalResult(facts, locale);
-  if (!blocks.length) return null;
-  return (
-    <details className="combat-mechanics-fold">
-      <summary>{t('Mechanical details (legacy)')}</summary>
-      <div className="combat-mechanics-body">
-        {blocks.map((block, index) => (
-          <p key={index} className={`journal-mechanic journal-mechanic-${block.tone ?? 'neutral'}`}>{block.text}</p>
-        ))}
-      </div>
-    </details>
-  );
-}
-
 export function CombatMoment({
   character,
   events,
@@ -354,7 +341,6 @@ export function CombatMoment({
             ) : (
               <p className="combat-result-fallback">{t('Structured turn facts are unavailable for this entry.')}</p>
             )}
-            {!hasStructured && facts && <ResolutionFallbackFold facts={facts} locale={locale} />}
           </article>
           {nextHint && !busy && (
             <article className="combat-result-layer combat-result-next">

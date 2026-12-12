@@ -8,14 +8,66 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `e78bbc9` — harness-ci: spine defeat journal assert narrowed (`BELL_WARDEN_DEFEAT_JOURNAL_ECHO`); atop `e89ec8e` STATE + master **21** stack (`586eb71` / `07f34c6`). CI on `e78bbc9` **pending**. **Last verified green:** `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). Structural **12** **PARTIAL** (§ **#4**). |
+| **Branch tip** | `eb93496` — `docs-rules: daily docs flush` §11 docs-rules loop standing (buffer + halt); prior `e3b0686`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `e89ec8e` — CI **#790** success (`head_sha=e89ec8ec…`, `e2e (journey spine)` success). [Workflow run](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369). Prior: `1373e21` / **#777** ([48649490272](https://github.com/RadaCz/DoupeDraka/actions/runs/48649490272)). |
-| **Local CPE evidence** | `fighter-dueling-finish.spec.ts` green after wounded Second Wind; spine engage settle is in the same tip. Full matrix not re-run. WebView not claimed. |
-| **Next product work** | **Lead:** master **22** boss-as-scene. CPE **17–21** **DONE** ( **21** accepted on **#790** / `e89ec8e`; assert hardening `e78bbc9`). Ekonomika **1–5** **DONE**; gate **16** **DONE**. § **#1** SRD **ACTIVE** (parallel). **#4** billing PG **QUEUED**. |
+| **Last verified green** | `e3b0686` — CI **#918** / `48982729283` **`success`** (docs-only). **Pending:** `eb93496` push not verified yet. Full-matrix basis: `329ae52` — **#914** / `48977210290` (`backend` **success**; workflow **`failure`** — `one-commit-per-push` only). |
+| **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **14** **(f)** Bell Warden + Fighter Second Wind. **Ruleset Step 2** (docs + CI gate, no engine edits) closed same session — see [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
+
+### 2025-12-12 — Ch1 monster resist on weapon hits (non-goal, docs only)
+
+**Owner decision:** Chapter One does **not** promise full SRD monster resist/immune/vulnerable on **weapon** hits; typed damage only on **modeled spells** (e.g. Sacred Flame radiant vs shadow); shadow narrowed template + `SRD_UNMAPPED_MONSTER_TRAITS` policy. **No engine edits.**
+
+**Shipped:** [`design/GDD.md`](../design/GDD.md) § Known gaps row; [`RULESET_AUTHORITY.md`](RULESET_AUTHORITY.md) § Ch1 monster resist non-goal.
+
+**Verify (local):** `pytest tests/test_docs_invariants.py -q` exit **0**; `stability-gate` exit **0**.
+
+**CI:** **#917** on `82da267` **cancelled** (superseded by tip fix). **#918** / [48982729283](https://github.com/RadaCz/DoupeDraka/actions/runs/48982729283) on `e3b0686` **`success`** (docs-only; `one-commit-per-push` **skipped**).
+
+**Autoadvance:** expect exit **2** on `e3b0686` (no SRD row 5–9) unless matrix basis applies — not re-run this handoff.
+
+### 2025-12-12 — §11 docs-rules loop standing (owner-approved)
+
+**Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) § **11.0–11.1** (buffer-by-day, `docs-rules:` second-only, loop halt); [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §13 mirror; [`.cursor/rules/context-preservation.mdc`](../.cursor/rules/context-preservation.mdc) + [`documentation-coherence.mdc`](../.cursor/rules/documentation-coherence.mdc).
+
+**Mechanism (audit):** spin from agent STATE handoffs + off-window docs pushes — **not** `ci_autoadvance`, **not** GHA bot.
+
+**One-push replay:** **#913** (3 commits) still **fails** under §11; **#914** **passes** only with `harness-ci:` then `docs-rules:` (order fix), not docs-first.
+
+**Verify (local):** `pytest tests/test_docs_invariants.py tests/test_one_push_policy.py tests/test_docs_flush_buffer.py -q`; `python tools/agent_gates.py cost-push`.
+
+### 2025-12-12 — Fix D: one-push audit (#913 / #914) + slice → docs-rules discipline
+
+**Context:** Ruleset Step 1/2 landed with multi-commit pushes — CI **#913** (`8b149eb`, **3** commits in push) and **#914** (`329ae52`, `docs-rules` before `harness-ci` pair). Matrix otherwise green on `329ae52`; failures are **`one-commit-per-push` only**.
+
+**Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) § **3.1** — incident table, fix-forward rule, future pairing discipline (≤2 commits; slice then `docs-rules:`).
+
+**Verify (local):** `pytest tests/test_docs_invariants.py tests/test_one_push_policy.py -q` exit **0**; `python tools/agent_gates.py one-push` exit **0** (one commit ahead).
+
+**Next:** EXECUTION_SEQUENCE § **4** — řádek **14** Bell Warden + Second Wind.
+
+### 2025-12-12 — Ruleset Step 2 (docs + CI gate, no engine edits)
+
+**Shipped:** [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md), [`RULESET_CONTRACT_MATRIX.md`](RULESET_CONTRACT_MATRIX.md), `tools/validate_ruleset_doc_sync.py`, `tests/test_ruleset_authority_contract.py`; `ci.yml` `contracts` job wire; [`RULESET_AUTHORITY.md`](RULESET_AUTHORITY.md) Step 2 closeout.
+
+**Verify (local):** `python tools/validate_ruleset_doc_sync.py` exit **0**; `pytest tests/test_ruleset_authority_contract.py tests/test_docs_invariants.py -q` exit **0**.
+
+**CI (harness tip):** **#914** / [48977210290](https://github.com/RadaCz/DoupeDraka/actions/runs/48977210290) on `329ae52` — **tip_full_matrix** (`backend` **success**); workflow **`failure`** (`one-commit-per-push`). **Docs tip:** **#915** / `48978062453` on `05ae18f` **`success`**.
+
+**Closed:** Step 2 harness + STATE flush (`05ae18f`); Fix D docs on following commit.
+
+**Next:** řádek **14** per EXECUTION_SEQUENCE.
+
+### 2025-12-12 — EXECUTION_SEQUENCE row **13** backbone slice (`23a0af1`)
+
+**Shipped:** MERGED **2** closeout — remainder `app/engine/service.py` modular split; monolith **559** LOC (budget ≤560 in `test_service_backbone_modules.py`).
+
+**CI:** [48974942701](https://github.com/RadaCz/DoupeDraka/actions/runs/48974942701) **`success`** — workflow **#911**, `head_sha` `23a0af1f8b92765930042642e0e0c2f66f503cfa`, `backend` **success**. **DoD:** master **26** **DONE** (import graph + line budget + CI **#911**).
+
+**CI (docs tip `4b2b277`):** workflow **#912** / [48975856316](https://github.com/RadaCz/DoupeDraka/actions/runs/48975856316) **`success`** — `head_sha` `4b2b277b8324723f3f4db4e039f1e3fb5a083bc0` (`gh_with_env` poll, **13** checks contracts-path); `ci_autoadvance_execution_sequence.py` exit **2** (no SRD row 5–9).
 
 ## Release-candidate tip handoff
 
@@ -43,6 +95,224 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
 
+### 2025-12-12 — Ch1 scoped SRD closure (EXECUTION_SEQUENCE řádek 10)
+
+**Shipped:** `chapter_one_srd_scoped_closure_ready()` + tranche layer alignment (classes/races/spell layer); hook graph FK extended (`srd51_spell_hooks.json`, P1 spine monsters, spellcasting MVP casters). Pytest `test_chapter_one_srd_scoped_closure_gate`.
+
+**Verify (local):** `python tools/validate_srd_hook_graph.py` exit **0**; `pytest tests/test_chapter_one_srd_data.py tests/test_srd_hook_graph.py -q` exit **0**.
+
+**Next:** § **4** → řádek **13** backbone closeout.
+
+### 2025-12-12 — SRD tranche 10 docs closure (docs-rules)
+
+**Shipped:** EXECUTION_SEQUENCE řádek **9** **HOTOVO** (`c1d9e04`); § **4** → řádek **10** Ch1 scoped closure; propagate NORTH_STAR, MERGED SRD stopa, ENGINE_EXTENSION_MAP, GLOSSARY.
+
+**Verify (local):** `test_docs_invariants` + autoadvance/one-push bundle — see commit message.
+
+**CI (`d11873a`):** Docs contracts **#26** / `48971845887` **`success`**; CI gate **#905** / `48971845811` — `changes` **success**, `contracts` **in_progress** at poll. `ci_autoadvance_execution_sequence.py --head-sha d11873a` → exit **2** (`CI not completed`, `in_progress`). **Autoadvance spawn:** none — řádky **5–9** SRD import **HOTOVO**; next execution head = řádek **10** Ch1 scoped closure (outside autoadvance tranche **5–9** table).
+
+### 2025-12-12 — `10251d4` commit-class hygiene (documented, no rewrite)
+
+**Finding:** `10251d4` message **docs-rules** but staged harness-ci paths (`ci.yml`, game-design contract pytest, `agent_gates`) — split across **`eefa3be`** (tools/data) + **`10251d4`** (tests/CI wire). Violates clean-commit class pairing; **not** reverted (no force-push). If tip CI **success**, treat as harmless lineage; if **failure** on contracts, repair per regression-response (max 2).
+
+### 2025-12-12 — CI & queue rule foundation (docs-rules consolidation)
+
+**Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) — single push → gate → verify → autoadvance → EXECUTION_SEQUENCE framework; AGENT_CONTRACT §20 + dedup pointers in cursor rules / agent-skills / NIGHTLY_AGENT_PROMPT.
+
+**Deduplicated:** “docs-only = never autoadvance” mirror text; scattered one-push vs tranche-pair prose; CI chain split across verify workflow docs.
+
+**Next:** SRD tranche **10** spells per EXECUTION_SEQUENCE § **4** (product); CI on consolidation tip pending after push.
+
+### 2025-12-12 — CI verify same-workflow chain (`3b0babc`, ci-fix-only)
+
+**Root cause:** `ci-verify.yml` + `ci-autoadvance.yml` `workflow_run` never fired on `agent/nightly-development` — GitHub requires the listener workflow on **default branch (`main`)**; gate green on `a3fecd8` (**48969309732**) had **no** verify run (404 on `ci-verify.yml` list); `ci_autoadvance` exit **2** / `unknown` conclusion.
+
+**Shipped:** Heavy matrix merged into `.github/workflows/ci.yml` after `contracts` (`cancel-in-progress: false` preserved). `ci-verify.yml` → `workflow_dispatch` stub for future main merge. `agent_gates` + harness dual-end → `ci.yml`. Autoadvance listener → **CI gate** (full matrix).
+
+**Verified locally:** contract pytest bundle **68/68** exit **0**; harness validate exit **0**. **Actions:** run **48969794715** — `backend`, `backend-postgres`, `e2e-deps`, … **in_progress** after `contracts` **success** (same workflow). Autoadvance `--head-sha 3b0babc` exit **2** `in_progress` (not `unknown`).
+
+**Remaining:** `ci-autoadvance.yml` GHA validate still needs merge to `main` for `workflow_run`; coordinator/script path uses `gh run list --workflow=ci.yml` after full matrix **success**. **Do not start SRD tranche 8 combat** until tip CI **success** + autoadvance exit **0**.
+
+### 2025-12-12 — EXECUTION_SEQUENCE §4 docs coherence (`fc7d495`, ci-fix-only)
+
+**Shipped:** `test_docs_invariants` → § **4** *Aktuální krok* + tranche **5** head; MERGED § **Pak** → § **4**; tranche **4** Monsters **HOTOVO** across NORTH_STAR, GLOSSARY, ENGINE_EXTENSION_MAP, DOC_TRUTH_MAP.
+
+**CI:** contracts `test_execution_sequence_head_matches_state_pointer` — local **45/45** exit **0**; tip CI pending after push.
+
+**Next:** SRD tranche **5** classes product work per EXECUTION_SEQUENCE řádek **4** — not in this commit.
+
+### 2025-12-12 — EXECUTION_SEQUENCE reorder (SRD before billing, docs-rules)
+
+**Rozhodnutí:** SRD import tranches **4–10** (monsters → spells po dávkách) **před** **MERGED 6** Billing; tranche **4** Monsters = head; parallel **MERGED 2** po celý SRD blok.
+
+**Shipped:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **5** lineární seznam **7–18**; propagate NORTH_STAR, MERGED SRD stopa, GLOSSARY tranche **2–10**, ENGINE_EXTENSION_MAP, DOC_TRUTH_MAP.
+
+**Next:** Implement SRD tranche **4** (zatím docs-only reorder); billing po SRD bloku.
+
+### 2025-12-12 — EXECUTION_SEQUENCE SOT (`2fef90d`, docs-rules; tip sync `52ffe6d`)
+
+**Shipped:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — lineární teď/pak; MERGED **1–10** index — superseded billing-first head rozhodnutím výše.
+
+**Propagate:** NORTH_STAR, DOC_TRUTH_MAP, MERGED banner, GLOSSARY, AGENTS startup, `queue-auto-advance.mdc`.
+
+### 2025-12-12 — tip CI verified green (`37fd54e`, docs-rules)
+
+**CI:** Tip `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`** (`head_sha` `37fd54efa68c730fafc385b0a5ef6c1e7cfdaa27`, agent poll 2025-12-12). Superseded by concurrency: `8c4fcad` equipment STATE docs — [48954581983](https://github.com/RadaCz/DoupeDraka/actions/runs/48954581983) **`cancelled`**; interim docs tips `5909b79` — [48955026390](https://github.com/RadaCz/DoupeDraka/actions/runs/48955026390) **`cancelled`**.
+
+**Shipped:** STATE **Last verified green** + snapshot CI row aligned to tip run (merged with concurrent docs-sync handoff).
+
+**Next:** MERGED **6** Billing #4.
+
+### 2025-12-12 — docs rebuild tip sync (`5909b79`, docs-rules)
+
+**Shipped:** STATE snapshot — branch tip `5909b79` (was stale `2e7b7fc`); CI poll via `gh_with_env`.
+
+**CI:** docs tip `5909b79` — [48955026390](https://github.com/RadaCz/DoupeDraka/actions/runs/48955026390) **`cancelled`** (superseded); equipment docs `8c4fcad` — [48954581983](https://github.com/RadaCz/DoupeDraka/actions/runs/48954581983) **`cancelled`** (concurrent docs pushes). Green later on `37fd54e` — see block above.
+
+### 2025-12-12 — Documentation rebuild (`f1bcf16`, docs-rules)
+
+**Shipped:** [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md), [`NORTH_STAR.md`](NORTH_STAR.md); MERGED/STATE cross-refs — superseded billing-first head rozhodnutím 2025-12-12 SRD reorder (viz handoff výše).
+
+**Verify:** docs-only — `clean-commit` exit **0**; push `f1bcf16` exit **0**.
+
+**Next:** MERGED **6** Billing #4; parallel MERGED **2**.
+
+### 2025-12-12 — SRD import tranche — equipment (engine-backend, post-`e1b1bcf` green)
+
+**Shipped:** `extract_srd51_equipment_layer.py` → `data/srd/srd51_equipment_hooks.json` (237 pin rows, 73 PDF merges) + generated `tests/test_srd_equipment_layer.py`; `srd_equipment_facts` reads merged layer (fixes `studded_leather` → `studded-leather-armor` pin index).
+
+**Verify (local exit 0):** `python -m pytest tests/test_srd_equipment_layer.py tests/test_srd_extract_gate.py tests/test_srd_generic_resolvers.py tests/test_srd51_chapter_one.py -q` — **37/37**.
+
+**CI:** await conclusion on new tip after push — do not claim green without run # + `head_sha`.
+
+### 2025-12-12 — P0 ci-fix-only SRD damage test regen (tip `e1b1bcf`, ci-fix-only)
+
+**Shipped:** `e1b1bcf` — regenerate `tests/test_srd_damage_type_layer.py` from extract script; fixes import of nonexistent `chapter_one_player_facing_spell_damage_hooks`.
+
+**CI:** [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf` (agent `gh_with_env` poll 2025-12-12, all jobs green). Prior: [48951202365](https://github.com/RadaCz/DoupeDraka/actions/runs/48951202365) `failure` on `0b76dd9` (SRD layer 2 damage merge).
+
+**Next:** MERGED **6** Billing #4 per queue; tip CI green unblocks product slices on `e1b1bcf`.
+
+### 2025-12-12 — Queue docs cleanup (tip `f6b5b88`, docs-rules)
+
+**Rozhodnutí:** MERGED položka **5** **DONE**, **6** **QUEUED**; CPE skupiny **A/B/C** (master 17–30) oddělené od **machine/human acceptance**; tabulka MERGED **Item / Status / Blocks / Next**; `queue-dod-contracts.json` → `cpe_release_groups`.
+
+**CI:** [48946768479](https://github.com/RadaCz/DoupeDraka/actions/runs/48946768479) `in_progress` on `f6b5b88` — neclaimovat green.
+
+**Next:** MERGED **6** Billing #4; await CI conclusion on `f6b5b88`.
+
+### 2025-12-12 — P0 harness + Vitest combat layout (`71e4e8b`, `5272f5a`)
+
+**Shipped:** `CombatScreen.layout.test.tsx` — story chronicle **before** action deck (fixes CI **#845** frontend Vitest on `bbdc2b0`). `chapter-one-complete-ui-helpers` — `requireCombatClickState` + safe `combatDecisionLog` when snapshot missing.
+
+**Verify (local exit 0):** `npm run test -- --run` — **108/108**; `npm run typecheck:e2e`; `node validate-e2e-harness.mjs` — **0** errors; API `GET /health` on **127.0.0.1:8001** — **200** (`dev-8001.db`).
+
+**CI:** **#846** on `71e4e8b` **cancelled** (concurrent push); **#847** on `28f2c6b` pending e2e matrix.
+
+**Next:** Await **#847** conclusion; then **item 6** Billing #4.
+
+### 2025-12-12 — Assembly item 5 DONE (friend journey maraton, local)
+
+**Verify (local exit 0):** `node e2e/run-tests.mjs --suite=critical` — **330s**, 5/5 phases; `node e2e/run-tests.mjs --suite=journeys` — **884s**, 10/10 shards (spine, cellar, market, finale, rogue/fighter/cleric/wizard, alternate path, echo shard). Tip **`bbdc2b0`** — žádná změna harnessu/assertů; A1.a Bell Chorus, A1.b stream merge, A1.c captive/cellar kryto ve `chapter-one-complete-ui` + spine shardech.
+
+**Next:** MERGED item **6** — Billing #4.
+
+### 2025-12-12 — SRD Ch1 item 4 DONE (closure gate)
+
+**Shipped:** `chapter_one_srd_data` — P1 class feature entity catalog, P2 scene spell keys, `chapter_one_srd_item4_closure_ready()` + `test_chapter_one_srd_item4_closure_gate` (spell_library `effect_modeled` honesty).
+
+**Verify (local exit 0):** `python -m pytest tests/test_chapter_one_srd_data.py tests/test_srd51_chapter_one.py tests/test_srd_ch1_four_holes.py -q` — **30/30**.
+
+**Next:** MERGED item **5** — Assembly / friend journey E2E marathons.
+
+### 2025-12-12 — P2 mobile layout item 3 DONE (`700556a` lineage)
+
+**Shipped:** Scene-first 320–430 Ch1 — hide duplicate market/NPC panels + situation inline actions at ≤430px; combat chronicle above sticky deck; Goblin Market buy/sell chips exempt from composer cap; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md).
+
+**Verify (local exit 0):** `play-layout.spec.ts` **7/7** (~52s); `market-sell-ui.spec.ts` **1/1** (~17s); `gameActions.marketShop.test.ts` **7/7**; `sharedPlayUI.composer.test.tsx` **3/3**.
+
+**Next:** MERGED item **4** — SRD Ch1 player-facing scope.
+
+### 2025-12-11 — Owner priority reorder (queue docs)
+
+**Rozhodnutí:** Kanonické pořadí = [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) **P0 → P1 → P2 → P3 → P4**. Assembly beat-rewrite batches **LANDED** `4cac1e7`…`eb8bcab`; **journey / full Assembly E2E resume BLOCKED** until P0 CI green + P1 backbone + P2 mobile layout + P3 Ch1 SRD scope. P0 themes: **fighter Second Wind** (`23429c1` harness landed — CI **#839** pending on tip; **#838** cancelled), wizard `defeatBellWardenViaUiOnly` loop, `log_offline_builtin` once per billing tier. **Cleric** Bell Warden UI loop — harness landed (`bfb89de`).
+
+### 2025-12-11 — CI verify #838 cancelled; #839 on tip (`24d2886`, docs-rules)
+
+**CI:** **#838** (`23429c1`, run [48884510444](https://github.com/RadaCz/DoupeDraka/actions/runs/48884510444)) — **cancelled** (concurrent push); failed jobs: none (run-wide cancel). `e2e (${{ matrix.label }})` matrix — **cancelled** before fighter journey shard finished; **no** CI pass/fail for `fighter-dueling-finish` on #838. **#839** on `24d2886` — **in_progress** ([48884685228](https://github.com/RadaCz/DoupeDraka/actions/runs/48884685228)); e2e shards pending.
+
+**Next actions:** Await **#839** conclusion; remaining P0 unchanged.
+
+### 2025-12-11 — P0 fighter Second Wind harness (`23429c1`, harness-ci)
+
+**Rozhodnutí:** Bell Warden UI loop orders **Fighter Second Wind** before potion clicks so `friend-player-journey-beats.json` `fighter-dueling-finish` beat sees Second Wind spent in combat journal.
+
+**Verify (local only):** `node e2e/run-tests.mjs --project=e2e-dedicated e2e/fighter-dueling-finish.spec.ts` exit **0** (~59.5s).
+
+**CI:** **#838** on `23429c1` — **cancelled** (see verify block above); fighter shard CI outcome pending **#839**.
+
+**Next actions:** Await **#839**; remaining P0 (wizard cellar Warden loop, narrator `log_offline_builtin` dedupe).
+
+### 2025-12-11 — P0 cleric Bell Warden harness (harness-ci)
+
+**Rozhodnutí:** `completeBellWardenBossViaUI` routes cleric through `data-combat-action-id` spells (Bless, Sacred Flame / Guiding Bolt / Inflict Wounds, heal slots when critical) — no Turn Undead on immune Warden; mirrors wizard pattern from `061eb3d`.
+
+**Verify (local only):** `node e2e/run-tests.mjs --project=e2e-dedicated e2e/cleric-channel-finish.spec.ts` exit **0** (112s).
+
+**Next actions:** Remaining P0 (wizard cellar, narrator dedupe); superseded for fighter loop by `23429c1` block above.
+
+**Supersedes:** owner halt “E2E stopped” — P0 actively permits targeted `ci-fix-only` / harness repair; marathon journey runs remain gated at **P4**.
+
+### 2025-12-11 — P2 mobile layout queue insert (docs)
+
+**Rozhodnutí:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — nová **P2** (layout 320–430px, evidence `7c47b66`, SOT `frontend-layout-stacking.md`); bývalá **P2** SRD → **P3**; **P4** blocked until P0–P3.
+
+**Next actions:** Uzavřít **P0** CI; pak **P1** plan + **P2** layout řezy na Ch1 shop/shrine/combat.
+
+### 2025-12-11 — Owner halt: E2E stopped; SRD-B closed; push gate *(historical — superseded by priority reorder above)*
+
+**Rozhodnutí:** **STOP** all Playwright (vč. `alpha-chapter-ui-stage-cellar`); **no Assembly 1** until owner approves push of local commit batch. SRD-B docs-only inventář sync **complete** (ENGINE_EXTENSION_MAP + STATE § SRD + fronta **#1** DONE).
+
+**Local tip (unpushed):** `1bcbf74` queue pivot → `46a477b` ARCH-1.2 → `f7b3dce` SRD-B → `a162508` harness (**omit harness from push** unless owner explicitly wants Assembly).
+
+**E2E (local, pre-halt):** `chapter-one-spine-ui.spec.ts` **1/1** exit **0** (~62s); `alpha-chapter-ui-stage-cellar` **interrupted** (wizard/Bell Warden test in progress) — **not claimed pass/fail**.
+
+### 2025-12-11 — SRD-A land + merged queue (`eede4db`)
+
+**Shipped:** `engine-backend(srd)` — authoritative pinned facts for spell effects, monster traits/positioning, class hit die, equipment finesse; `tests/test_srd_*` + chapter-one SRD pytest **44/44** local exit **0**.
+
+**Queue:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) — pivot SRD-first; Assembly 1 re-queued after ARCH-1.1.
+
+**CI:** pending on `eede4db` (not claimed green).
+
+**Next:** ARCH-1.1 journal authority (`journal-authority-contract.md` + client merge).
+
+### 2025-12-11 — natural L3 / no vault-search grind verify (`aad4ce9`, docs only)
+
+**Verdict:** Přírodní cesta **stačí** — žádná úprava `chapter_one_progression.py` ani resolverů. Třída problému: historický **E2E mask** (`ensureLevelAtLeast`) už není v primárním `chapter-one-complete-ui` cold path; `completeVaultDescentViaUi` **zakazuje** survey-grind a failne, pokud descent story XP nedá L3. `search the vault` v helperech = **jednorázový hazard + captive** (ne XP smyčka).
+
+**Story XP budget (idempotentní, `chapter_one_progression.py` + `quests.py`):**
+
+| Událost | XP | Klíč / podmínka |
+|---------|-----|----------------|
+| Vrácení zvonu (Caldus) | 30 | `return_bell` |
+| Odhalení trasy do vaultu | 50 | `story_xp_vault_route_awarded` |
+| Důkaz banditů (stealth/talk/fight) | 50 | `bandit_shrine_evidence` + `story_xp_bandit_evidence_awarded` |
+| První sestup (kobold kill + story) | ~35 + **85** | combat + `vault_first_descent_story_awarded` |
+| Volitelně krypt | +10 | `crypt_relic_claimed` |
+
+Minimální bell → vault cesta bez evidence: **30+50+35+85 ≈ 200** → **L3** (`test_xp_budget_without_bandit_evidence_still_reaches_l3`). `chapter-one-complete-ui` bere i evidence (+50).
+
+**Local gates (exit 0):** `python -m pytest tests/test_sprint15_story_progression.py tests/test_sprint23_skill_challenges.py::test_stealth_evidence_story_path_reaches_level_three_without_survey -q`; `node frontend/e2e/run-tests.mjs e2e/chapter-one-complete-ui.spec.ts`.
+
+**CI:** owner **#796** green on `aad4ce9`; agent `gh` bez auth — neověřeno duplicitně.
+
+**Next:** master **22** až po owner queue — tento řez **ne** měnil produkt.
+
+### 2025-12-11 — complete-ui captive + defeat echo (merged in tip lineage)
+
+**Shipped (prior commits):** `freeVaultCaptiveViaUi`; `BELL_WARDEN_DEFEAT_JOURNAL_ECHO`; journal captive coda. Superseded snapshot: was `62e6e61` pending — tip is **`aad4ce9` / #796**.
+
 ## Nápady od uživatele
 
 **Údržba:** Když owner v hovoru nebo relaci řekne nový produktový nápad, přidej ho sem jako novou číslovanou položku s krátkým popisem (datum volitelně). Tato sekce není fronta CI ani náhrada za § **Master queue** níže — ukládá nápady pro budoucí relace a hovory.
@@ -66,13 +336,13 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 
 | Doména | Katalog / reference | Implementováno v engine (Chapter One relevantní) | Testovací kotvy |
 |--------|---------------------|-----------------------------------------------------|-----------------|
-| **Povolání** | Pin: 12 tříd (`5e-SRD-Classes.json`); `reference.py` `CLASS_SPECS` pro všechny třídy | **4/12 MVP hratelné:** Fighter, Rogue, Cleric, Wizard (`MVP_CLASSES`); features: Second Wind, Action Surge, Sneak Attack, Hide/Cunning, Channel, cantrips, … (`class_features.py`, `feature_resources.py`) | `test_srd_class_hit_dice.py`, `test_srd51_chapter_one.py` |
-| **Kouzla** | Pin: **319** jmen; `srd51_spells.json` ≥300; tenký `app/engine/srd_spells.json` pro `/reference` | **35** efektů v `MODELED_SPELL_EFFECTS` (`spells.py`); fakta z pinu přes `srd_spell_facts`; **9** částečně modelovaných s `SPELL_UNMAPPED_RIDERS` | `test_srd_spell_consumer.py`, `test_srd_utility_cantrips.py`, `test_srd51_chapter_one.py` |
-| **Schopnosti / rasy** | Pin rasy 9; subclass v Ruleset jen flavor | MVP rasy Human/Elf/Dwarf/Halfling — mix modeled + **deferred** traitů (`race_features.py`); ostatní rasy/povolání `mvp_playable: false` | `test_srd51_chapter_one.py` |
-| **Monstra / encounter** | Pin: **334**; boss Bell Warden mimo SRD | **17** `MONSTERS` šablon (`encounters.py`); house XP/HP u bandit/shadow/Warden; `SRD_UNMAPPED_MONSTER_TRAITS` dokumentuje mezery | `test_srd_bandit_crossbow.py`, `test_srd_shadow_strength_drain.py`, `test_srd51_chapter_one.py` |
+| **Povolání** | Pin: 12 tříd (`5e-SRD-Classes.json`); `srd_class_facts.py` save prof + hit die vs pin | **4/12 MVP hratelné:** Fighter, Rogue, Cleric, Wizard (`MVP_CLASSES`); features: Second Wind, Action Surge, Sneak Attack, Hide/Cunning, Channel, cantrips, … (`class_features.py`, `feature_resources.py`) | `test_srd_generic_resolvers.py`, `test_srd_class_hit_dice.py`, `test_srd51_chapter_one.py` |
+| **Kouzla** | Pin: **319** jmen; `srd51_spells.json` ≥300; `srd_spell_effects.py` coverage gate (`eede4db`) | **35** efektů v `MODELED_SPELL_EFFECTS` (`spells.py`); meta přes `srd_catalog.srd_spell_facts`; **9** částečně modelovaných s `SPELL_UNMAPPED_RIDERS` | `test_srd_spell_effects.py`, `test_srd_spell_consumer.py`, `test_srd51_chapter_one.py` |
+| **Schopnosti / rasy** | Pin rasy 9; `srd_race_facts.py` (speed / pin coverage) | MVP rasy Human/Elf/Dwarf/Halfling — mix modeled + **deferred** traitů (`race_features.py`); ostatní rasy/povolání `mvp_playable: false` | `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` |
+| **Monstra / encounter** | Pin: **334**; `srd_monster_traits.py` + `srd_bandit_attacks.json`; boss Bell Warden mimo SRD | **17** `MONSTERS` šablon (`encounters.py`); pin ranged/melee supplements; house XP/HP; `SRD_UNMAPPED_MONSTER_TRAITS` | `test_srd_generic_resolvers.py`, `test_srd_bandit_crossbow.py`, `test_srd_shadow_strength_drain.py` |
 | **Dovednosti / DC** | `srd51_skills.json`; SRD ability scores | Chapter One skill challenges: stealth **DC 13**, social **14** (+alerted), house úpravy (`skill_challenges.py`); Open Intent mapuje na stejné resolvery | bandit / Phase 3A e2e + pytest skill path |
-| **Stavy (conditions)** | Pin: **15** + engine riders (`ENGINE_CONDITION_IDS`); `srd51_conditions_damage.json` CI lock | `conditions.py` + `SRD_CONDITION_RULES` — část SRD klauzulí záměrně **unmapped** dokud scéna nepotřebuje | `test_srd_condition_attack_rules.py`, `test_srd_extract_gate.py` |
-| **Vybavení** | Pin: **237** gear + **362** magic items | **15** zbraní, **5** armor definic + štít (`equipment.py`); ekonomické shardy oddělené od Echo | `test_srd51_chapter_one.py` (longsword damage), equipment pytest lineage |
+| **Stavy (conditions)** | Pin: **15** + `srd_condition_facts.py` gate vs `SRD_CONDITION_RULES`; `srd51_conditions_damage.json` CI lock | `conditions.py` + `SRD_CONDITION_RULES` — část SRD klauzulí záměrně **unmapped** dokud scéna nepotřebuje | `test_srd_generic_resolvers.py`, `test_srd_condition_attack_rules.py`, `test_srd_extract_gate.py` |
+| **Vybavení** | Pin: **237** gear + **362** magic items; `srd_equipment_facts.py` finesse/damage dice | **15** zbraní, **5** armor definic + štít (`equipment.py`); ekonomické shardy oddělené od Echo | `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` (longsword damage) |
 
 **Počty (pin SHA `7a36b5c…`, lokální `python` na tipu):** modeled kouzla **35 / 319**; `Hunger of Hadar` v MODELED bez pin řádku (warlock — reference-only třída). Magic Weapon v kapitole = **craft imbue**, ne spell slot (GDD CONTRADICTIONS).
 
@@ -131,37 +401,42 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 **Open threads:** **#1** ACTIVE; **#3** **DONE**; CI na tip po push **not verified**; WebView stále NOT TESTED.  
 **Next actions:** CI na `03af342`+; pokračovat **#1** SRD krok 1; **#4** billing PG.
 
-## Produktová fronta (SRD-first)
+## Produktová fronta (thematic index — subordinate to MERGED)
+
+**Pořadí exekuce:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (teď / pak). Tabulka **#1–#6** níže = **thematic index** → MERGED/master; **never** overrides SEQUENCE. Vocabulary: [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md). Aktuální krok: SEQUENCE § **Aktuální krok** (**MERGED 6**).
 
 **Účel:** Jedna **řazená produktová fronta** po structural archivu **1–15** (CI **#745** / `4dc6471`). Nahrazuje dřívější lead z § Pořadí integrace a přeřazuje **17–30** za gate **#5** (master **16**). SRD inventář (audit [95f19ad9](95f19ad9-85fe-46a6-8a98-d37fc73c8279)): **35/319** kouzel modeled, **17/334** monster šablon, **4/12** MVP povolání, magic items ~none, ekonomika questů ≠ SRD price list.
 
 | # | Status | Proč + co (jedna věta) | Done when |
 |---|--------|------------------------|-----------|
-| **1** | **ACTIVE** | **SRD krok 1** — skeleton před mechanikou: mapovat pin/katalog → `app/engine/*` modul + [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) řádky + **test kotvy** pro Chapter One journey; žádný hromadný import. | Chybějící autorita v ENGINE_EXTENSION_MAP doplněna; každý Ch1-relevantní pin má pojmenovaný engine modul a ≥1 pytest kotvu; inventář tabulka výše aktualizovaná. |
-| **2** | QUEUED | **SRD vertikální řezy po kategoriích** — spells / monsters / conditions / equipment, které Ch1 skutečně potřebuje, **vrstveně** (jeden resolver + jeden test na řez), ne bulk import pinu. | Každý řez uzavřený testem; `MODELED_SPELL_EFFECTS` / `MONSTERS` / conditions jen kde scéna vyžaduje; mezery tabulka snížená u dotčených řádků. |
+| **1** | **DONE** | **SRD krok 1** — skeleton před mechanikou: pin → `app/engine/srd_*` + mapa + pytest kotvy (`b464827` / `eede4db`); žádný hromadný import. | **Met:** § **SRD 5.1 začlenění** + [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) § SRD step-zero; `test_srd_generic_resolvers.py` + lineage `test_srd_*`; **SRD-B** docs sync **2025-12-11**. |
+| **2a** | **DONE** (**MERGED 3**) | **Mobile layout 320–430px** — Scene-first Ch1; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md). | **Met:** `700556a` lineage; play-layout + market Vitest/Playwright local exit **0** (2025-12-12 handoff). |
+| **2b** | **DONE** (**MERGED 4**) | **SRD Chapter One player-facing** — closure gate + scoped MVP integrace. | **Met:** `chapter_one_srd_item4_closure_ready()` + pytest gate; SRD tranches damage+equipment landed (`e1b1bcf`, `6d52158`). |
 | **3** | **DONE** | **Bandit slice** — moral hook (zraněný bandita ≠ NPC) → **viditelné důsledky** u Mara/Caldus/Nib přes `campaign_facts` ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)); § **Nápady** item **1**. | **Met:** refuse/help/owed mění nabídky a recall u pojmenovaných NPC; `test_world_continuity_bandit_mercy_nib` + ae1/campaign_facts; e2e playpass **3/3** local (`03af342`). CI tip pending. |
-| **4** | QUEUED | **12 billing Postgres** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (dokončit mezeru za master **12 PARTIAL** na #745). | `backend-postgres` workflow trvale obsahuje green billing 37.4 důkaz; owner uzavře **12** z PARTIAL → DONE nebo nechá PARTIAL jen historicky. |
+| **4** | **QUEUED** (**MERGED 6** — po SRD tranches **5–10**) | **Billing #4** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (master **12 PARTIAL**). | `backend-postgres` trvale green billing 37.4 důkaz; Normal/Lite **contract** beze změny — viz [`NORTH_STAR.md`](NORTH_STAR.md); head dnes = SRD tranche **5** (classes). |
 | **5** | **DONE** | **16 quality gate** — § **Test & quality layers reference** podepsán; primární strojový spine + registry [`quality-gate-16-spine.json`](quality-gate-16-spine.json); **odblokováno #6** / master **17+** (stále vyžaduje `dod-stamp` per item). | Explicitní sign-off níže; `chapter-one-spine-ui.spec.ts` na CI `e2e (journey spine)`; mechanical `queue-dod-require` aktivní. |
-| **6** | **ACTIVE** | **Pokračování CPE** — master **17–18** **DONE**; **next slice master 19** (Continue/Map/Quests authority). Skupiny **A / B / C**; north star **30** zachován. | Všechny řádky **A–C** DONE dle tabulek níže; item **30** = friends vertical slice accepted. |
+| **6** | **ACTIVE** | **CPE master 17–30** — skupina **A** (**17–22**) **DONE**; **next** master **23** (skupina **B**, blocked behind **MERGED 6** per MERGED). Skupiny **B/C** **QUEUED** v [`queue-dod-contracts.json`](queue-dod-contracts.json). | Skupina **A** met; **B** → **C** dle DoD tabulek níže; **release** north star = master **30** / [`NORTH_STAR.md`](NORTH_STAR.md) (friends vertical slice accepted). |
 
 ### Acceptance vrstvy (Chapter One)
 
 Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojová (bez dostupných lidí); lidský release zůstává north star, když je invite možný.
 
+**Pozor na pojmy:** **CPE skupiny A / B / C** = master **17–30** (§ níže + [`queue-dod-contracts.json`](queue-dod-contracts.json) `cpe_release_groups`). **Machine / human acceptance** níže **nejsou** skupiny A ani B.
+
 | Vrstva | Cíl | Done when (stručně) |
 |--------|-----|---------------------|
-| **(A) Strojová acceptance (machine)** | **Product north-star vrstva A:** Chapter One **primary friend spine** musí jít **start → finish bez lidského zásahu** v CI / automatizované journey — Playwright e2e spine od create přes `chapter_one_complete` / Caldus coda až po **reload persistence** jako pojmenovaný důkaz. | Pojmenovaný e2e journey spec (nebo ekvivalentní spine v regression/critical) prokazuje celý friend spine na tipu **bez** manuálního kroku; persistence po reload uzavřena v tom samém důkazu. |
-| **(B) Lidský release (human)** | **Finální verifikace**, až budou lidé k dispozici: beze změny north star **#27–#30**, WebView, Railway SHA = tested tip, **W1–W11**, friends vertical slice (owner **30**). | **Volitelný gate** — neblokuje prohlášení **vrstva A** DONE; blokuje až owner **release** / merge `main` dle skupiny **C**. |
+| **Machine acceptance** | Chapter One **primary friend spine** **start → finish bez lidského zásahu** v CI — Playwright od create přes Caldus coda až po **reload persistence**. | Gate **16** + MERGED položka **5** maraton (`critical` + `journeys`) na tipu; spine spec na `journey-spine` job. |
+| **Human acceptance** | Finální verifikace v **Telegram WebView** — release path [**NORTH_STAR.md**](NORTH_STAR.md) + master **27–30** (**CPE skupina C**), Railway SHA, **W1–W11**. | Neblokuje machine acceptance; blokuje owner **release** / merge `main`. |
 
-**Vazby:** Vrstva **(A)** je **oddělená** od master **16** / fronta **#5** („quality layers“ docs sign-off), ale **s ní sladěná** — **16** nepřebírá roli celé friend spine; **(A)** je produktový north-star pro „Chapter One hratelné bez zásahu“. **Playwright ≠ Telegram WebView** — strojová vrstva je **automatizovaný proxy** pro „bez zásahu“, ne náhrada fyzického QA.
+**Vazby:** Machine acceptance je sladěná s master **16** / fronta **#5**, ale **16** ≠ celý friend maraton (ten = MERGED **5**). **Playwright ≠ Telegram WebView**.
 
 #### Poznámka ownera (Rada) — validace bez přátel
 
 - Tým **nemá přátele** na WebView playtest **teď**; Chapter One musí být **navržený a postavený** tak, aby fungoval **bez lidských testerů** jako **primární validační cesta** (vrstva **A**).
 - Důvod, proč lidé hrají D&D — **sociální narrace, improvizace, sdílená rozhodnutí** — přenést do **engine designu + chování NPC** (dialogue, nabídky, `campaign_facts`, stávající resolvery; **ne** druhá AI paměťová vrstva — viz [`AGENTS.md`](../AGENTS.md)).
-- **Lidský release** (vrstva **B**) zůstává platný north star pro invite; spouští se, až bude k dispozici Railway SHA + WebView, ne jako blocker pro uzavření strojové acceptance.
+- **Human acceptance** zůstává north star pro invite (Railway SHA + WebView); neblokuje machine acceptance.
 
-### Pokračování po #5 — dříve master queue 17–30 (A / B / C)
+### Pokračování po #5 — dříve master queue 17–30 (CPE skupiny A / B / C)
 
 **North star (dříve #30):** Rada předá Mini App přátelům a dokončí Chapter One na production WebView — scene-first Play, viditelné důsledky, Caldus coda; **release path** = Railway SHA = tested tip + WebView gate (owner merge `main`).
 
@@ -171,7 +446,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **B — Scene & depth** | **23–26** | Scene-first Play UI (320–430); location plates minimum; EN critical paths; `service.py` modular split (owner scope). |
 | **C — Release path** | **27–30** | Unguided human playtest (parallel po **21**); playtest → triage **21–23**; invite gate evidence; **friends vertical slice accepted** (owner). |
 
-`queue-dod-contracts.json` a tabulka **Definition of Done — items 17–30** níže zůstávají **mapováním # → A/B/C**. Po master **16** / CPE **17–18** **DONE** je **produktový lead** master **19** (§ fronta **#6** **ACTIVE**). § **#1** SRD zůstává **ACTIVE** pro inventář/mapování — ne předbíhá **19** jako další CPE řez.
+[`queue-dod-contracts.json`](queue-dod-contracts.json) a tabulka **Definition of Done — items 17–30** níže mapují **# → CPE skupina A/B/C** (`cpe_release_groups`). Po master **22** **DONE** je **produktový lead** master **23** (skupina **B**; § fronta **#6**). MERGED exekuce: položka **6** Billing **QUEUED** před paralelním CPE **23** dle pořadí v [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md).
 
 ## Kapitola 1 — Ekonomika (vertikální řez)
 
@@ -191,7 +466,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 
 ## Master queue (single writer) — structural archive **1–15** + numbering pro DoD **16–30**
 
-**North star:** stejný jako § **Produktová fronta** **#6** / dříve item **30** (friends Chapter One na WebView).
+**North star:** [`NORTH_STAR.md`](NORTH_STAR.md) — product (GDD) + release (master **30**).
 
 **Operating contract:** [`AGENTS.md`](../AGENTS.md) + [`docs/agent-skills/README.md`](agent-skills/README.md) (skills **1–15**, mirrored in [`.cursor/rules/`](../.cursor/rules/)). [`definition-of-done.md`](agent-skills/definition-of-done.md) — every row has **Done when**. [`stability-gate.md`](agent-skills/stability-gate.md) — **items 9+ do not start until item 7 is DONE** (exact-SHA green). While CI is red on tip, only **item 7** repairs (max **two** commits per failure class) plus **item 8** speedup if green.
 
@@ -220,17 +495,17 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **19** | **DONE** | Engine authority (Continue / Map / Quests) | `b2b32e5` + `81482e8`: `main_quest_step_id` / `completed_step_ids` in quest_context; FE steps from engine catalog JSON; `continue-map-quests-nav` + `tests/test_chapter_one_quest_routing_authority.py` (local exit **0**). |
 | **20** | **DONE** | Scene-first UX build contract | § **Scene-first UX build contract** + [`friend-player-scene-first-ux-contract.json`](friend-player-scene-first-ux-contract.json); gate `friend-player-scene-first-ux-contract`. |
 | **21** | **DONE** | Reactive defeat + Caldus coda | `586eb71` engine + `07f34c6`/`e78bbc9` spine: `bell_warden_defeat_echo_lines` in `_chapter_one_boss_rewards`; pytest `test_chapter_one_reactive_defeat.py`; spine post-Warden + Caldus + reload on **`e2e (journey spine)`** — CI **#790** / `e89ec8e` success. |
-| **22** | QUEUED | Boss-as-scene (Pit / Bell Warden) | Engage, phases, victory on Play; ≥1 vertical proof spec per item **20**. |
+| **22** | **DONE** | Boss-as-scene (Pit / Bell Warden) | `CombatScreen` Pit band + read-only Scene Context; `vault-captive-pit-ui-playpass` 3/3 local (exit **0** incl. engine Phase II path); flex fix on `.play-world-stage-combat`; CI pending on final tip. |
 | **23** | QUEUED | Scene-first Play UI | Illustration + situation + chips + composer; mobile 320–430 browser-verified. |
 | **24** | QUEUED | Location plates (minimum) | Plates for item **17** friend path documented; 8/9 gap named if exempt. |
 | **25** | QUEUED | English critical paths | EN + CS for Chapter One primary journey + Open Intent corridors; contract or smoke on EN creation. |
-| **26** | QUEUED | `service.py` modular split | Engine unchanged; import graph + full backend pytest green on tip (owner-approved scope). |
+| **26** | **DONE** | `service.py` modular split | CI **#911** on `23a0af1`; `service.py` **559** LOC; `test_service_backbone_modules` + full `backend` matrix green. |
 | **27** | QUEUED | Unguided human playtest | 2–3 WebView sessions; `CLOSED_ALPHA_PLAYTEST_NOTES.md`; W1–W11 Android + iOS. |
 | **28** | QUEUED | Playtest → queue triage | Amendments to items **21–23** only in STATE; owner sign-off before reopening item **23**. |
 | **29** | QUEUED | Invite gate evidence | Railway runtime SHA = tested tip; WebView PASS; `FRIENDS_PLAYTEST_GUIDE.md` accurate. |
 | **30** | QUEUED | **Friends vertical slice accepted** | Rada completes primary Chapter One on production WebView; release checklist complete (owner merges `main`). |
 
-*(Items **27–29** = § **Produktová fronta** skupina **C**.)*
+*(Master **27–30** = CPE skupina **C**; human acceptance = MERGED položka **9**, ne skupina B.)*
 
 **Out of queue (by design):** WebSocket tests (SSE only); Telegram Bot inbound webhooks; load/soak until invite-scale abuse; billing **37.4** **code** bez owner schválení (structural důkaz = fronta **#4**).
 
@@ -238,7 +513,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 
 ## Definition of Done — items 17–30 (mapuje § Produktová fronta **#6 A–C**)
 
-**Gate:** aktivní od § **Produktová fronta** **#5** / master **16** **DONE** (2025-12-10). Spine prerequisite: [`docs/quality-gate-16-spine.json`](quality-gate-16-spine.json). Canonical DoD registry: [`docs/queue-dod-contracts.json`](../queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces `quality-gate-16` + `queue-dod-require`).
+**Gate:** aktivní od § **Produktová fronta** **#5** / master **16** **DONE** (2025-12-10). Spine prerequisite: [`docs/quality-gate-16-spine.json`](quality-gate-16-spine.json). Canonical DoD registry: [`queue-dod-contracts.json`](queue-dod-contracts.json). Before a **product-path** commit for any of these items, post the contract in chat and run `python tools/agent_gates.py dod-stamp --items <id>…` (`clean-commit` enforces `quality-gate-16` + `queue-dod-require`).
 
 ### Contract template
 
@@ -262,7 +537,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | **23** | Scene-first Play UI at 320–430 px with documented screenshot. | `frontend/src/**`, responsive e2e | `frontend` + `e2e (responsive layout)` | WebView in CI |
 | **24** | Friend-path location plates inventoried or exempt in STATE. | `frontend/src/**`, `localization/**`, STATE | `frontend` build | Full art pass; new locations |
 | **25** | EN critical Chapter One + Open Intent corridors with proof test. | `app/engine/**`, `localization/**`, `frontend/src/**`, tests/e2e | `backend` + `e2e (journey spine)` | Full-game EN |
-| **26** | `service.py` split with unchanged behavior; pytest fast layer green. | `app/engine/service.py`, `app/engine/**` | `backend` `-m not slow` | Second engine |
+| **26** | **DONE** — split unchanged behavior; pytest fast layer green on CI **#911**. | `app/engine/service.py`, `app/engine/**` | `backend` `-m not slow` | Second engine |
 | **27** | `CLOSED_ALPHA_PLAYTEST_NOTES.md` with 2–3 WebView sessions W1–W11. | playtest docs | Human — dated SHA | CI WebView automation |
 | **28** | Playtest triage amends only items 21–23 in STATE with owner sign-off. | STATE | n/a | Reopen 23 without sign-off |
 | **29** | Invite evidence: Railway SHA = green tip; WebView PASS; guide accurate. | `FRIENDS_PLAYTEST_GUIDE.md`, STATE | n/a | Agent deploy; merge main |
@@ -309,10 +584,10 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | Beat id (item 17) | ≥1 machine proof | Tightened this slice |
 |-------------------|------------------|----------------------|
 | `create_and_onboard` | `chapter-one-complete-ui`, `chapter-one-spine-ui` | — |
-| `primary_friend_spine` | spine + complete-ui | spine reload: journal keeps Caldus captive coda |
+| `primary_friend_spine` | spine + complete-ui | complete-ui cold path: captive clarify/free + defeat echo + Caldus captive coda (UI-only) |
 | `alternate_friend_spine` | alternate-path + phase3a-bandit-open-intent | — |
 | `bandit_moral_fork` | bandit-moral playpass + world continuity + nib economy moral pytest | — |
-| `captive_mercy_abandon` | vault-captive playpass + spine + open-intent vault pytest | — |
+| `captive_mercy_abandon` | vault-captive playpass + spine + complete-ui free path + open-intent vault pytest | complete-ui `freeVaultCaptiveViaUi` |
 | `bell_warden_to_caldus` | spine + three class `*-finish` specs | reactive defeat copy → **21** |
 | `reload_persistence` | spine + webview-resume + bandit playpass | spine reload journal assertion |
 | `scene_first_play` | webview-resume, fantasy-hub-feel, play-fantasy, play-layout + brittle gate | plates → **24** |
@@ -362,7 +637,7 @@ Playwright **≠** Telegram WebView (layer **B** items **27–30**).
 **Downstream acceptance checkboxes (reference only — proof lands in items 21–24):**
 
 - [ ] **21** — Defeat / Caldus coda uses persisted flags in echo + journal; not generic-only when prep flags exist.
-- [ ] **22** — Pit / Bell Warden = phased **scene mode** on Play (orient + stakes preserved), not a separate app shell.
+- [x] **22** — Pit / Bell Warden = phased **scene mode** on Play (orient + stakes preserved), not a separate app shell.
 - [ ] **23** — 320–430 px screenshot matches region order vs fantasy target + FANTASY_PLAY_VISUAL_SYSTEM.
 - [ ] **24** — Friend-path plates inventory: WebP vs SVG per `location_id`; 8/9 gap named.
 

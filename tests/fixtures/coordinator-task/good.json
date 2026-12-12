@@ -1,0 +1,10 @@
+{
+  "namespace": "cursor",
+  "toolName": "Task",
+  "arguments": {
+    "description": "Quick repo probe",
+    "prompt": "Grep for foo in app/ and report paths only.",
+    "subagent_type": "explore",
+    "model": "composer-2.5"
+  }
+}

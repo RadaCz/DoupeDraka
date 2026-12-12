@@ -5,6 +5,8 @@ import {
   postCombatAttack,
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
+  VAULT_FALLING_STONES_BEAT_MATCH,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import {
   ACTION_TEXTBOX,
@@ -73,6 +75,13 @@ test('vault falling stones trigger a dexterity saving throw in the journal', asy
   await send.click();
   await waitForAdventureComposerIdle(page);
 
+  await waitForJournalResolutionBeat(
+    request,
+    token,
+    characterId!,
+    VAULT_FALLING_STONES_BEAT_MATCH,
+    60_000,
+  );
   await expect(journal).toContainText(SAVE_LINE, { timeout: 30_000 });
   await expect(journal).toContainText(DEX_LINE);
   await expect(journal).toContainText(/success|failure|úspěch|neúspěch/i);

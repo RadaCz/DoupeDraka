@@ -1,0 +1,126 @@
+{
+  "schema": "srd_spellcasting_layer_v1",
+  "source_extract": "data/srd/srd51_spellcasting.json",
+  "pin_git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "extractor": "scripts/extract_srd51_spellcasting_layer.py",
+  "pinned_rule_count": 9,
+  "engine_modeled_pipeline_count": 6,
+  "engine_modeled_cast_pipeline": {
+    "spend_spell_slot": {
+      "srd_rule_keys": [
+        "spell slots"
+      ],
+      "resolver": "service_spellcasting",
+      "notes": "Expends slot on cast; long rest restores per SRD pin"
+    },
+    "prepared_known_gate": {
+      "srd_rule_keys": [
+        "known and prepared spells"
+      ],
+      "resolver": "service_spellcasting",
+      "notes": "Reject cast when spell not in known+prepared"
+    },
+    "cantrip_no_slot": {
+      "srd_rule_keys": [
+        "cantrips"
+      ],
+      "resolver": "spells",
+      "notes": "Level-0 spells do not consume spell slots"
+    },
+    "concentration_start": {
+      "srd_rule_keys": [
+        "casting a spell",
+        "concentration"
+      ],
+      "resolver": "concentration.start_concentration",
+      "notes": "Single active concentration; replaces prior"
+    },
+    "concentration_damage_save": {
+      "srd_rule_keys": [
+        "casting a spell",
+        "concentration"
+      ],
+      "resolver": "concentration.concentration_save_after_damage",
+      "dc_formula": "max(10, damage // 2)",
+      "save_ability": "constitution"
+    },
+    "armor_proficiency_gate": {
+      "srd_rule_keys": [
+        "casting in armor"
+      ],
+      "resolver": "service_spellcasting",
+      "notes": "Armor proficiency required to cast (SRD pin)"
+    }
+  },
+  "chapter_one_spellcasting": {
+    "mvp_spellcaster_classes": [
+      "cleric",
+      "wizard"
+    ],
+    "concentration_spell_names": [
+      "Bless",
+      "Guidance",
+      "Invisibility",
+      "Shield of Faith"
+    ],
+    "concentration_save_ability": "constitution",
+    "concentration_damage_dc_formula": "max(10, damage // 2)"
+  },
+  "rules": {
+    "cantrips": {
+      "key": "cantrips",
+      "name": "Cantrips",
+      "pdf_page": 101,
+      "desc_preview": "A cantrip is a spell that can be cast at will, without using a spell slot and without being prepared in advance. Repeated practice has fixed the spell in the caster's mind and infused the caster with the magic needed to produce the effect over and over. A cantrip's spell level is"
+    },
+    "casting a spell": {
+      "key": "casting a spell",
+      "name": "Casting a Spell",
+      "pdf_page": 101,
+      "desc_preview": "When a character casts any spell, the same basic rules are followed, regardless of the character' s class or the spell's effects. Each spell description begins with a block of information, including the spell's name, level, school of magic, casting time, range, components, and du"
+    },
+    "casting in armor": {
+      "key": "casting in armor",
+      "name": "Casting in Armor",
+      "pdf_page": 100,
+      "desc_preview": "Because of the mental focus and precise gestures required for spellcasting, you must be proficient with the armor you are wearing to cast a spell. You are otherwise too distracted and physically hampered by your armor for spellcasting."
+    },
+    "concentration": {
+      "key": "concentration",
+      "name": "Concentration",
+      "pdf_page": 101,
+      "desc_preview": "Concentration Some spells require you to maintain concentration in order to keep their magic active. If you lose concentration, such a spell ends. If a spell must be maintained with concentration, that fact appears in its Duration entry, and the spell specifies how long you can concentrate on it. You can end concentrat",
+      "synthetic_from": "casting a spell"
+    },
+    "known and prepared spells": {
+      "key": "known and prepared spells",
+      "name": "Known and Prepared Spells",
+      "pdf_page": 100,
+      "desc_preview": "Before a spellcaster can use a spell, he or she must have the spell firmly fixed in mind, or must have access to the spell in a magic item. Members of a few classes, including bards and sorcerers, have a limited list of spells they know that are always fixed i n mind. The same th"
+    },
+    "rituals": {
+      "key": "rituals",
+      "name": "Rituals",
+      "pdf_page": 101,
+      "desc_preview": "Certain spells have a special tag: ritual. Such a spell can be cast following the normal rules for spellcasting, or the spell can be cast as a ritual. The ritual version of a spell takes 10 minut es longer to cast than normal. It also doesn't expend a spell slot, which means the "
+    },
+    "spell level": {
+      "key": "spell level",
+      "name": "Spell Level",
+      "pdf_page": 100,
+      "desc_preview": "Every spell has a level from 0 to 9. A spell's l evel is a general indicator of how powerful it is, with the lowly (but still impressive) magic missile at 1st level and the earth-‐‑shaking wish at 9th. Cantrips—simple but powerful spells that characters can cast almost by rote—ar"
+    },
+    "spell slots": {
+      "key": "spell slots",
+      "name": "Spell Slots",
+      "pdf_page": 100,
+      "desc_preview": "Regardless of how many spells a caster knows or prepares, he or she can cast only a limited number of spells before resting. Manipulating the fabric of magic and channeling its energy into even a simple spell is physically and mentally taxing, and higher -‐‑ level spells are even"
+    },
+    "what is a spell?": {
+      "key": "what is a spell?",
+      "name": "What Is a Spell?",
+      "pdf_page": 100,
+      "desc_preview": "A spell is a discrete magical effect, a single shaping of the magical energies that suffuse the multiverse into a specific, limited expression. In casting a spell, a character carefully plucks at the invisible strands of raw magic suffusing the world, pins them in pl ace in a par"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "description": "SRD monster tranche 4 layer",
+  "prompt": "## Owner directive \u2014 SRD layer: monsters ONLY (tranche 4)\n\n**Repo:** `D:/DoupeDraka`\n**Branch:** `agent/nightly-development`\n**Scope:** SRD import vertical \u2014 **monsters** (mirror equipment tranche 3). **Do NOT** start MERGED item 6 Billing or unrelated queue rows.\n\n### Gates\n1. `python tools/agent_gates.py stability-gate --working-tree` before product/engine edits if origin tip CI is red.\n2. Pattern: `scripts/extract_srd51_monster_layer.py`, `app/engine/srd_monster_facts.py`, `data/srd/srd51_monster_hooks.json`, generated `tests/test_srd_monster_layer.py`.\n3. Wire `srd_monster_traits.py` minimally; no bulk 334-monster import.\n\n### Deliverables\n1. Extract script + artifact JSON\n2. `srd_monster_facts.py` loader SOT\n3. Generated parity test green locally\n4. Update `docs/ENGINE_EXTENSION_MAP.md` row\n5. Coordinator payload validated: `python tools/validate_coordinator_task.py coordinator-task-payload.json`\n\n### Return\nCommit SHA, pytest exit codes for monster layer + contracts bundle.",
+  "subagent_type": "nightly-game-dev",
+  "model": "composer-2.5"
+}

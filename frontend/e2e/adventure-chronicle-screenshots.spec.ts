@@ -3,6 +3,7 @@ import type { APIRequestContext } from '@playwright/test';
 import {
   claimCryptRelicViaEngine,
   completeBellQuestViaEngine,
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   seedBanditLedgerEvidence,
@@ -63,6 +64,15 @@ async function prepareChronicleStates(request: APIRequestContext): Promise<Chron
   await unlockVaultViaCaldusAfterBell(request, briefingToken, briefingCharacterId);
   await travelToLocation(request, briefingToken, briefingCharacterId, 'The Shrine of the Forgotten');
   await postGameAction(request, briefingToken, briefingCharacterId, 'talk to Caldus about the bandit ledger');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, briefingToken, briefingCharacterId);
+    return Boolean(snap.quest_flags?.vault_briefed_bandits);
+  }, { timeout: 30_000 }).toBe(true);
+  const briefEvents = await fetchCharacterEvents(request, briefingToken, briefingCharacterId, 40);
+  expect(
+    briefEvents.some((row) => /ledger|bandit|brief/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+    'Ledger briefing prep should persist a journal event row',
+  ).toBeTruthy();
   await claimCryptRelicViaEngine(request, briefingToken, briefingCharacterId);
   const state = await fetchCharacterState(request, briefingToken, briefingCharacterId);
   expect(state.inventory?.some(i => /echo shard/i.test(i))).toBeTruthy();

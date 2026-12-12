@@ -2,12 +2,11 @@ import { useMemo } from 'react';
 import {
   ActionComposer,
   ActionOutcomePanel,
+  PlayAdventureTopBar,
+  PlayCharacterStatusRail,
   PlayCoachingStrip,
   PlayJournal,
   PlayErrorPanel,
-  PlaySceneChrome,
-  PlayWorldShortcuts,
-  PlayMarketTradeCard,
   TurnDeltaStrip,
   type PlayScreenProps,
 } from './sharedPlayUI';
@@ -16,7 +15,7 @@ import { PlaySceneIllustration } from '../components/PlaySceneIllustration';
 import { buildSceneContextView } from '../game/sceneContextModel';
 import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
-import { firstSessionPlayHint } from '../game/gameActions';
+import { playActionChips } from '../game/gameActions';
 import { locationDescription } from '../map/worldMap';
 
 function extractMoralChoiceOptions(eventResult: string): string[] | null {
@@ -27,39 +26,93 @@ function extractMoralChoiceOptions(eventResult: string): string[] | null {
   return null;
 }
 
+function normalizeChoiceToken(value: string): string {
+  return value.toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+function resolveMoralChoiceButtons(
+  options: string[],
+  composerChips: ReturnType<typeof playActionChips>,
+  t: (key: string) => string,
+): Array<{ key: string; label: string; action: string }> | null {
+  const actionable = composerChips.filter(chip => Boolean(chip.action));
+  if (!actionable.length) {
+    return options.map(option => ({ key: option, label: option, action: option }));
+  }
+  const resolved = options.map((option) => {
+    const needle = normalizeChoiceToken(option);
+    const chip = actionable.find((row) => {
+      const action = normalizeChoiceToken(row.action ?? '');
+      const label = normalizeChoiceToken(t(row.label));
+      return action === needle || label === needle || needle.includes(action) || action.includes(needle);
+    });
+    return {
+      key: option,
+      label: option,
+      action: chip?.action ?? option,
+    };
+  });
+  const composerAlreadySurfaces = resolved.every(row =>
+    actionable.some(chip => normalizeChoiceToken(chip.action ?? '') === normalizeChoiceToken(row.action)),
+  );
+  if (composerAlreadySurfaces) return null;
+  return resolved;
+}
+
 function MoralChoiceCard({
+  character,
+  events,
+  locations,
+  spells,
   latestResult,
   onAction,
   busy,
 }: {
+  character: PlayScreenProps['character'];
+  events: PlayScreenProps['events'];
+  locations: PlayScreenProps['locations'];
+  spells: PlayScreenProps['spells'];
   latestResult: string;
   onAction: (action: string) => void;
   busy: boolean;
 }) {
   const { t } = useI18n();
   const options = useMemo(() => extractMoralChoiceOptions(latestResult), [latestResult]);
+  const choices = useMemo(() => {
+    if (!options || options.length < 2) return null;
+    const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
+    const chips = playActionChips(
+      character,
+      events,
+      locations,
+      t,
+      spells.length > 0,
+      hasPotion,
+    );
+    return resolveMoralChoiceButtons(options, chips, t);
+  }, [character, events, locations, options, spells.length, t]);
 
-  if (!options || options.length < 2) return null;
+  if (!choices || choices.length < 2) return null;
 
   return (
     <div
-      className="quest-next-card"
-      style={{ marginBottom: '8px', borderColor: 'var(--gold)' }}
+      className="quest-next-card moral-choice-card"
       role="complementary"
       aria-label={t('Choice')}
+      data-testid="play-moral-choice-card"
     >
       <p className="eyebrow">{t('MAKE YOUR CHOICE')}</p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '6px' }}>
-        {options.map((option) => (
+      <div className="moral-choice-actions">
+        {choices.map((choice) => (
           <button
-            key={option}
+            key={choice.key}
             type="button"
-            className="play-coaching-quest-link"
+            className="moral-choice-chip"
             disabled={busy}
-            onClick={() => onAction(option)}
-            style={{ fontSize: '0.82rem', padding: '7px 12px' }}
+            data-action={choice.action}
+            onClick={() => onAction(choice.action)}
           >
-            {option}
+            {choice.label}
           </button>
         ))}
       </div>
@@ -90,17 +143,6 @@ function OpeningNarration({
   );
 }
 
-function FirstTurnHint({ character }: { character: PlayScreenProps['character'] }) {
-  const { t } = useI18n();
-  const hint = firstSessionPlayHint(character, t);
-  if (!hint) return null;
-  return (
-    <p className="play-first-turn-hint" role="status" data-testid="play-first-turn-hint">
-      {hint}
-    </p>
-  );
-}
-
 function roughlySameLine(a: string, b: string): boolean {
   const tokens = (text: string) => new Set(
     text.toLowerCase().split(/\W+/).filter(token => token.length > 3),
@@ -116,7 +158,18 @@ function roughlySameLine(a: string, b: string): boolean {
 }
 
 export function AdventureScreen(props: PlayScreenProps) {
-  const { character, events, turnDelta, questToast, onOpenQuests, onOpenMap, onOpenFeedback, locations } = props;
+  const {
+    character,
+    events,
+    turnDelta,
+    questToast,
+    onOpenQuests,
+    onOpenMap,
+    onOpenFeedback,
+    onOpenSheet,
+    locations,
+    economy,
+  } = props;
   const { t, locale } = useI18n();
   const latestResult = events.length > 0 ? events[events.length - 1].result : '';
   const sceneContext = useMemo(() => buildSceneContextView(character), [character]);
@@ -137,96 +190,86 @@ export function AdventureScreen(props: PlayScreenProps) {
 
   return (
     <section
-      className="screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant"
+      className="screen game-screen adventure-screen text-first play-fantasy-screen play-scene-dominant play-chapter-one-layout"
       data-play-composition="scene-dominant"
     >
-      <PlaySceneChrome
-        character={character}
-        economy={props.economy}
-        events={events}
-        suppressQuestStrip={hasPersistentScene}
-        coaching={(
+      <PlayAdventureTopBar placeName={placeName} character={character} />
+
+      <div className="play-chapter-body">
+        <div className="play-chapter-main">
+          {!character.in_combat ? (
+            <div className="play-world-stage" data-testid="play-world-stage">
+              <PlaySceneIllustration
+                location={character.location || 'The Whispering Cellar'}
+                atmosphere={atmosphereBeat}
+              />
+              {hasPersistentScene ? (
+                <AdventureSceneContext
+                  character={character}
+                  busy={props.busy}
+                  expandedByDefault={false}
+                  autoExpandOnArrive={false}
+                  playerFacingCompact
+                  atmosphereOnIllustration={Boolean(atmosphereBeat)}
+                  onAction={props.onAction}
+                  onOpenQuests={onOpenQuests}
+                />
+              ) : null}
+              {events.length === 0 && hasPersistentScene ? (
+                <OpeningNarration
+                  location={character.location || 'The Whispering Cellar'}
+                  locations={locations}
+                  atmosphere={atmosphereBeat}
+                />
+              ) : null}
+            </div>
+          ) : null}
+
+          {showDmPeek ? (
+            <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
+              <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
+            </div>
+          ) : null}
           <PlayCoachingStrip
             character={character}
             events={events}
             onOpenQuests={onOpenQuests}
             suppressScenePrompt={hasPersistentScene}
           />
-        )}
-      />
-
-      {!character.in_combat ? (
-        <div className="play-world-stage" data-testid="play-world-stage">
-          <div className="play-world-stage-head">
-            <h1 className="play-world-location" id="play-scene-title" data-testid="play-world-location">
-              {placeName}
-            </h1>
-            <PlayWorldShortcuts
-              onOpenQuests={onOpenQuests}
-              onOpenMap={onOpenMap}
-              onOpenFeedback={onOpenFeedback}
-              busy={props.busy}
-            />
-          </div>
-          <PlaySceneIllustration
-            location={character.location || 'The Whispering Cellar'}
-            atmosphere={atmosphereBeat}
-          />
-          {hasPersistentScene ? (
-            <AdventureSceneContext
-              character={character}
-              busy={props.busy}
-              expandedByDefault={false}
-              atmosphereOnIllustration={Boolean(atmosphereBeat)}
-              onAction={props.onAction}
-              onOpenQuests={onOpenQuests}
-            />
-          ) : null}
-          {events.length === 0 && hasPersistentScene ? (
-            <OpeningNarration
-              location={character.location || 'The Whispering Cellar'}
-              locations={locations}
-              atmosphere={atmosphereBeat}
-            />
-          ) : null}
-          {!character.in_combat && events.length === 0 && hasPersistentScene ? (
-            <FirstTurnHint character={character} />
-          ) : null}
         </div>
-      ) : null}
 
-      <TurnDeltaStrip message={turnDelta} />
-      <ActionOutcomePanel
-        feedback={props.actionFeedback}
-        onDismiss={props.onDismissActionFeedback}
-        onAction={props.onAction}
-        busy={props.busy}
-      />
-      {questToast ? <p className="quest-step-toast" role="status">{questToast}</p> : null}
-      <MoralChoiceCard
-        latestResult={latestResult}
-        onAction={props.onAction}
-        busy={props.busy}
-      />
-      {showDmPeek ? (
-        <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
-          <PlayJournal {...props} preferPersistentScene={hasPersistentScene} />
-          {hasPersistentScene && events.length === 0 ? (
-            <div
-              className="journal-scene journal-presentation-text-first"
-              role="log"
-              aria-label={t('Adventure journal')}
-            >
-              <p className="journal-chronicle-empty">{t('Your story has not begun yet.')}</p>
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-      <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />
-      {props.onAction ? (
-        <PlayMarketTradeCard character={character} busy={props.busy} onAction={props.onAction} />
-      ) : null}
-      <ActionComposer {...props} />
+        <PlayCharacterStatusRail
+          character={character}
+          economy={economy}
+          busy={props.busy}
+          onOpenSheet={onOpenSheet}
+          onOpenQuests={onOpenQuests}
+          onOpenMap={onOpenMap}
+          onOpenFeedback={onOpenFeedback}
+        />
+      </div>
+
+      <div className="play-chapter-foot">
+        <TurnDeltaStrip message={turnDelta} />
+        <ActionOutcomePanel
+          feedback={props.actionFeedback}
+          onDismiss={props.onDismissActionFeedback}
+          onAction={props.onAction}
+          busy={props.busy}
+        />
+        {questToast ? <p className="quest-step-toast" role="status">{questToast}</p> : null}
+        <MoralChoiceCard
+          character={character}
+          events={events}
+          locations={locations}
+          spells={props.spells}
+          latestResult={latestResult}
+          onAction={props.onAction}
+          busy={props.busy}
+        />
+        <PlayErrorPanel error={props.error} onOpenSettings={props.onOpenSettings} onRetry={props.onRetryError} />
+        <ActionComposer {...props} />
+      </div>
     </section>
   );
 }

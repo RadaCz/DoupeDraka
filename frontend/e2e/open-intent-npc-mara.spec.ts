@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   travelToLocation,
@@ -38,9 +39,18 @@ test('Sunken Corridor: natural Czech ask Mara warns about waterway', async ({ re
 
   await postGameAction(request, token, id, 'Zeptám se Mary na nebezpečí ve vodě');
 
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.mara_warned && snap.quest_flags?.heard_waterway_danger);
+  }, { timeout: 30_000 }).toBe(true);
   state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.mara_warned).toBeTruthy();
   expect(state.quest_flags?.heard_waterway_danger).toBeTruthy();
+  const warnEvents = await fetchCharacterEvents(request, token, id, 30);
+  expect(
+    warnEvents.some((row) => /mara|waterway|danger|mary/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+    'Mara warning should persist a journal event row',
+  ).toBeTruthy();
 
   const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -73,8 +83,16 @@ test('Sunken Corridor: English warn Mara maps to same engine talk', async ({ req
   await travelToLocation(request, token, id, 'The Sunken Corridor');
   await postGameAction(request, token, id, 'Ask Mara about the waterway danger');
 
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.mara_warned);
+  }, { timeout: 30_000 }).toBe(true);
   const state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.mara_warned).toBeTruthy();
+  const enWarnEvents = await fetchCharacterEvents(request, token, id, 30);
+  expect(
+    enWarnEvents.some((row) => /mara|waterway/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+  ).toBeTruthy();
 
   // World continuity: Mara's warning must shape the next river ScenePackage + survive reload.
   await travelToLocation(request, token, id, 'The Underground River');

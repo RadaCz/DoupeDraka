@@ -1,0 +1,18 @@
+---
+description: Session handoff via NIGHTLY_DEVELOPMENT_STATE snapshot
+alwaysApply: true
+---
+
+# Context preservation (mandatory)
+
+Capture session handoff (tip, CI run #, blockers, decisions, next actions) — but **landing** on `agent/nightly-development` follows [`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §11.
+
+**Worker completion (HARD):** Before ending any run or **parent coordinator turn** on substantive work, emit the seven-section block in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (**Assumptions made** through **Single next step recommended**, including **Why**). Applies to **Task subagents**, **`nightly-game-dev`**, and **parent / voice root coordinators** (Grok Build Player experience coordinator) — not subagents only. Parents paste prior handoff into the next Task `prompt`; parent capstone still required when no Task ran. See [`.cursor/rules/coordinator-handoff.mdc`](coordinator-handoff.mdc).
+
+- **During the day:** deposit STATE / EXECUTION_SEQUENCE / other bufferable edits under **`.agent/docs-buffer/`** (mirror paths). **Do not** push a commit whose **only** purpose is syncing branch tip or CI run # lines.
+- **Flush:** one **`docs-rules: daily docs flush`** per calendar day, or **`docs-rules:` second commit** immediately after a code slice in the same push (≤2 commits).
+- **HALT** tip-chase pushes (example `e3b0686`) and repeated manual `docs_flush.py flush`.
+
+Canonical skill: `docs/agent-skills/context-preservation.md`. Operating contract #7.
+
+**Hard gate:** **HALT** session end without handoff **captured** (buffer or sanctioned landing) when tip/CI/queue changed — not “must push STATE every session.”

@@ -10,6 +10,7 @@ Companion to the 15 skills. Cursor rules in [`.cursor/rules/agent-hard-gates.mdc
 | Pre-commit hook | `python tools/agent_gates.py pre-commit` | #3, #10 |
 | Stability (red tip) | `python tools/agent_gates.py stability-gate --working-tree` | #15 Stability gate |
 | Shared-module reflection | `reflection-stamp` then `reflection-require` | #1, #2 |
+| One commit per push (`agent/nightly-development`) | `one-push` (also runs inside `cost-push`) | #10 Cost awareness |
 | No push on local repro | `local-repro-mark`, `cost-push` | #10 Cost awareness |
 
 Optional: `git config core.hooksPath .githooks` runs `pre-commit` on every commit.

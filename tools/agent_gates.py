@@ -28,6 +28,18 @@ QUEUE_DOD_CONTRACTS_PATH = REPO / "docs" / "queue-dod-contracts.json"
 QUEUE_DOD_ITEM_IDS = tuple(str(i) for i in range(17, 31))
 LOCAL_REPRO_PATH = REPO / "reports" / "agent-local-repro.json"
 BRANCH = "agent/nightly-development"
+_TOOLS = REPO / "tools"
+if str(_TOOLS) not in sys.path:
+    sys.path.insert(0, str(_TOOLS))
+import gh_with_env  # noqa: E402
+from docs_buffer_policy import check_docs_buffer_push_gate  # noqa: E402
+from one_push_policy import (  # noqa: E402
+    NIGHTLY_REF,
+    check_local_commits_ahead,
+    check_one_push,
+    count_commits_in_push,
+    list_commits_in_push,
+)
 
 DOD_META_PATHS = frozenset(
     {
@@ -38,7 +50,9 @@ DOD_META_PATHS = frozenset(
         "docs/agent-skills/definition-of-done.md",
         ".cursor/rules/definition-of-done.mdc",
         "tools/agent_gates.py",
+        "tools/validate_coordinator_task.py",
         "tests/test_agent_gates.py",
+        "tests/test_validate_coordinator_task.py",
         "tests/test_quality_gate_16_spine.py",
         "tests/test_friend_player_journey_beats_registry.py",
         "tests/test_friend_player_assertion_intent_audit.py",
@@ -59,6 +73,15 @@ PRODUCT_IMPLEMENTATION_PREFIXES = (
     "tests/",
     "frontend/e2e/",
 )
+
+# EXECUTION_SEQUENCE SRD import tranches (rows 1–10) — not Friends queue items 17–30.
+SRD_IMPORT_LAYER_PREFIXES = (
+    "app/engine/srd_",
+    "data/srd/srd51_",
+    "scripts/extract_srd51_",
+    "tests/test_srd_",
+)
+SRD_IMPORT_LAYER_EXACT = frozenset({"coordinator-task-payload.json"})
 
 PRODUCT_UI = "product-ui"
 CI_FIX_HINTS = ("ci-fix-only", "harness-ci", "docs-rules")
@@ -81,6 +104,7 @@ SHARED_MODULE_GLOBS = (
     "docs/NIGHTLY_DEVELOPMENT_STATE.md",
     "AGENTS.md",
     ".github/workflows/ci.yml",
+    ".github/workflows/ci-verify.yml",
 )
 
 
@@ -94,10 +118,43 @@ def _run(cmd: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProc
     )
 
 
+CONTRACT_TEST_PATH_PREFIXES = (
+    "tests/test_agent_gates.py",
+    "tests/test_ci_autoadvance_execution_sequence.py",
+    "tests/test_ci_workflow_run_chain.py",
+    "tests/test_backend_postgres_ci_contract.py",
+    "tests/test_postgres_billing_job_contract.py",
+    "tests/test_dependency_audit.py",
+    "tests/test_validate_coordinator_task.py",
+    "tests/test_docs_invariants.py",
+    "tests/test_one_push_policy.py",
+    "tests/test_docs_flush_buffer.py",
+    "tests/test_srd_hook_graph.py",
+    "tests/test_chapter_one_encounter_budget.py",
+    "tests/test_mechanical_registry.py",
+    "tests/test_quality_gate_16",
+    "tests/test_friend_player_",
+    "tests/test_rate_limit_route_gate.py",
+    "tests/fixtures/coordinator-task/",
+)
+
+
 def primary_commit_class(path: str) -> str:
     normalized = path.replace("\\", "/")
     if normalized.startswith("frontend/src/"):
         return PRODUCT_UI
+    if normalized in (
+        "tools/agent_gates.py",
+        "tools/ci_autoadvance_execution_sequence.py",
+        "tools/docs_buffer_policy.py",
+        "tools/docs_flush.py",
+        "tools/one_push_policy.py",
+        ".gitignore",
+    ) or normalized.startswith(".githooks/") or normalized.startswith(".agent/docs-buffer/"):
+        return "harness-ci"
+    for prefix in CONTRACT_TEST_PATH_PREFIXES:
+        if normalized.startswith(prefix) or normalized == prefix:
+            return "harness-ci"
     if normalized.startswith("frontend/e2e/"):
         return "harness-ci"
     if normalized.startswith(".github/workflows/"):
@@ -246,12 +303,19 @@ def verify_api_monkeypatch_mock_signatures() -> list[str]:
     return errors
 
 
-def cmd_backend_surface(_: argparse.Namespace) -> int:
-    paths = staged_paths()
-    if not stages_backend_surface(paths):
-        return 0
+def run_backend_surface_checks() -> list[str]:
     errors = verify_alembic_revision_uniqueness()
     errors.extend(verify_api_monkeypatch_mock_signatures())
+    return errors
+
+
+def cmd_backend_surface(ns: argparse.Namespace) -> int:
+    ci_mode = bool(getattr(ns, "ci", False))
+    if not ci_mode:
+        paths = staged_paths()
+        if not stages_backend_surface(paths):
+            return 0
+    errors = run_backend_surface_checks()
     if errors:
         _die(
             "backend-surface GATE (blast-radius #2):\n"
@@ -318,6 +382,13 @@ def matched_queue_dod_items(staged: list[str]) -> set[str]:
 def is_product_implementation_path(path: str) -> bool:
     n = _normalized(path)
     return any(n.startswith(prefix) for prefix in PRODUCT_IMPLEMENTATION_PREFIXES)
+
+
+def is_srd_import_layer_path(path: str) -> bool:
+    n = _normalized(path)
+    if n in SRD_IMPORT_LAYER_EXACT:
+        return True
+    return any(n.startswith(prefix) for prefix in SRD_IMPORT_LAYER_PREFIXES)
 
 
 def is_queue_dod_meta_commit(staged: list[str]) -> bool:
@@ -567,6 +638,8 @@ def cmd_queue_dod_require(_: argparse.Namespace) -> int:
     if not staged or is_queue_dod_meta_commit(staged):
         return 0
     product_paths = [p for p in staged if is_product_implementation_path(p)]
+    product_paths = [p for p in product_paths if primary_commit_class(p) != "harness-ci"]
+    product_paths = [p for p in product_paths if not is_srd_import_layer_path(p)]
     if not product_paths:
         return 0
     matched = matched_queue_dod_items(product_paths)
@@ -631,15 +704,242 @@ def _origin_tip_sha() -> str | None:
     return proc.stdout.strip()
 
 
-def _latest_ci_conclusion(head_sha: str) -> str | None:
-    proc = _run(
+CI_WORKFLOW_FILE = "ci.yml"
+CI_VERIFY_ANCHOR_JOB = "backend"
+GITHUB_ACTIONS_API = "https://api.github.com/repos/RadaCz/DoupeDraka/actions"
+# Persisted full ci.yml matrix green for docs-only tip autoadvance (see ci_autoadvance_matrix_verification).
+LAST_FULL_MATRIX_GREEN_PATH = REPO / ".agent" / "last_full_matrix_green.json"
+# Owner seed (Texera): merged verify matrix in ci.yml before docs-only STATE tip chain.
+SEED_FULL_MATRIX_GREEN_SHA = "3b0babc70233f0611b8181b32b9cb265acbb0317"
+SEED_FULL_MATRIX_GREEN_RUN_ID = 48969794715
+
+
+def _github_actions_json(path: str) -> dict | list | None:
+    import urllib.error
+    import urllib.request
+
+    url = path if path.startswith("http") else f"{GITHUB_ACTIONS_API}/{path.lstrip('/')}"
+    try:
+        with urllib.request.urlopen(url, timeout=45) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError):
+        return None
+
+
+def _sha_matches_run(head_sha: str, run_head: str) -> bool:
+    head_sha = head_sha.strip().lower()
+    run_head = (run_head or "").strip().lower()
+    return bool(run_head) and (run_head == head_sha or run_head.startswith(head_sha[:12]))
+
+
+def _latest_ci_run_for_sha(head_sha: str) -> dict | None:
+    proc = gh_with_env.run_gh(
         [
-            "gh", "run", "list",
-            "--workflow=ci.yml",
+            "run",
+            "list",
+            f"--workflow={CI_WORKFLOW_FILE}",
+            f"--branch={BRANCH}",
+            "-L",
+            "8",
+            "--json",
+            "databaseId,headSha,status,conclusion",
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0:
+        try:
+            runs = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            runs = []
+        for run in runs:
+            if _sha_matches_run(head_sha, run.get("headSha", "")):
+                return run
+    payload = _github_actions_json(f"runs?branch={BRANCH}&per_page=15")
+    if not isinstance(payload, dict):
+        return None
+    for run in payload.get("workflow_runs", []):
+        path = run.get("path") or ""
+        if not path.endswith(CI_WORKFLOW_FILE):
+            continue
+        if _sha_matches_run(head_sha, run.get("head_sha", "")):
+            return {
+                "databaseId": run.get("id"),
+                "headSha": run.get("head_sha"),
+                "status": run.get("status"),
+                "conclusion": run.get("conclusion"),
+            }
+    return None
+
+
+def _ci_jobs_for_run(run_id: int) -> list[dict]:
+    proc = gh_with_env.run_gh(
+        ["run", "view", str(run_id), "--json", "jobs"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0:
+        try:
+            data = json.loads(proc.stdout)
+            jobs = data.get("jobs")
+            if isinstance(jobs, list):
+                return jobs
+        except json.JSONDecodeError:
+            pass
+    payload = _github_actions_json(f"runs/{run_id}/jobs?per_page=50")
+    if isinstance(payload, dict):
+        jobs = payload.get("jobs")
+        if isinstance(jobs, list):
+            return jobs
+    return []
+
+
+def _git_is_ancestor(ancestor: str, descendant: str) -> bool:
+    ancestor = (ancestor or "").strip()
+    descendant = (descendant or "").strip()
+    if not ancestor or not descendant:
+        return False
+    proc = _run(["git", "merge-base", "--is-ancestor", ancestor, descendant])
+    return proc.returncode == 0
+
+
+def load_last_full_matrix_green() -> dict | None:
+    """Last tip where ci.yml heavy matrix (backend job) completed success."""
+    if not LAST_FULL_MATRIX_GREEN_PATH.is_file():
+        return None
+    try:
+        doc = json.loads(LAST_FULL_MATRIX_GREEN_PATH.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
+    return doc if isinstance(doc, dict) and doc.get("sha") else None
+
+
+def save_last_full_matrix_green(doc: dict) -> None:
+    LAST_FULL_MATRIX_GREEN_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LAST_FULL_MATRIX_GREEN_PATH.write_text(json.dumps(doc, indent=2) + "\n", encoding="utf-8")
+
+
+def ensure_last_full_matrix_green_record() -> dict | None:
+    """Return on-disk record or seed when seed SHA is ancestor of origin tip."""
+    doc = load_last_full_matrix_green()
+    if doc:
+        return doc
+    tip = _origin_tip_sha() or _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    if tip and _git_is_ancestor(SEED_FULL_MATRIX_GREEN_SHA, tip):
+        doc = {
+            "sha": SEED_FULL_MATRIX_GREEN_SHA,
+            "run_id": SEED_FULL_MATRIX_GREEN_RUN_ID,
+            "branch": BRANCH,
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+            "source": "owner_seed_texera",
+            "matrix_verified": True,
+            "note": "Full ci.yml matrix; docs-only tips reuse as verification basis when ancestor.",
+        }
+        save_last_full_matrix_green(doc)
+        return doc
+    return None
+
+
+def _persist_full_matrix_green(head_sha: str, run_id: int | None = None) -> None:
+    head_sha = head_sha.strip()
+    existing = load_last_full_matrix_green()
+    if existing and existing.get("sha") == head_sha:
+        return
+    save_last_full_matrix_green(
+        {
+            "sha": head_sha,
+            "run_id": run_id,
+            "branch": BRANCH,
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+            "source": "ci_verify_matrix",
+            "matrix_verified": True,
+        }
+    )
+
+
+def ci_autoadvance_matrix_verification(head_sha: str) -> tuple[bool | None, str, str | None]:
+    """Autoadvance CI verification: tip matrix or docs-only + ancestor full-matrix basis.
+
+    Returns (ok, reason, basis_sha). ok=None when CI/matrix unreadable or in progress.
+    basis_sha is the full-matrix green commit used when tip CI is docs-only success.
+    """
+    matrix = _ci_verify_matrix_executed(head_sha)
+    if matrix is True:
+        run = _latest_ci_run_for_sha(head_sha)
+        run_id = run.get("databaseId") if run else None
+        _persist_full_matrix_green(head_sha, int(run_id) if run_id is not None else None)
+        return True, "tip_full_matrix", head_sha
+    if matrix is None:
+        return None, "tip_matrix_unverified", None
+
+    basis_doc = ensure_last_full_matrix_green_record()
+    if not basis_doc:
+        return False, "docs_only_no_basis_record", None
+    basis_sha = str(basis_doc["sha"])
+    if not _git_is_ancestor(basis_sha, head_sha):
+        return False, "basis_not_ancestor_of_tip", basis_sha
+
+    if basis_doc.get("matrix_verified") and basis_doc.get("source") == "owner_seed_texera":
+        basis_matrix = _ci_verify_matrix_executed(basis_sha)
+        if basis_matrix is False:
+            return False, "seed_basis_matrix_recheck_failed", basis_sha
+        if basis_matrix is None:
+            return True, "docs_only_ancestor_seed_trusted", basis_sha
+        return True, "docs_only_ancestor_seed", basis_sha
+
+    basis_matrix = _ci_verify_matrix_executed(basis_sha)
+    if basis_matrix is True:
+        return True, "docs_only_ancestor", basis_sha
+    if basis_matrix is None:
+        return None, "basis_matrix_unverified", basis_sha
+    return False, "basis_not_full_matrix", basis_sha
+
+
+def _ci_verify_matrix_executed(head_sha: str) -> bool | None:
+    """True when ci.yml heavy matrix ran (backend job success, not docs_only skip)."""
+    run = _latest_ci_run_for_sha(head_sha)
+    if not run:
+        return None
+    run_id = run.get("databaseId")
+    status = run.get("status")
+    conclusion = run.get("conclusion")
+    if status != "completed":
+        return None
+    if conclusion != "success":
+        return False
+    if run_id is None:
+        return None
+    jobs = _ci_jobs_for_run(int(run_id))
+    if not jobs:
+        return None
+    by_name = {j.get("name"): j for j in jobs if j.get("name")}
+    anchor = by_name.get(CI_VERIFY_ANCHOR_JOB)
+    if not anchor:
+        return False
+    if anchor.get("conclusion") == "success":
+        return True
+    if anchor.get("conclusion") == "skipped":
+        return False
+    return False
+
+
+def _latest_ci_conclusion(head_sha: str) -> str | None:
+    proc = gh_with_env.run_gh(
+        [
+            "run", "list",
+            f"--workflow={CI_WORKFLOW_FILE}",
             f"--branch={BRANCH}",
             "-L", "5",
             "--json", "conclusion,headSha,status",
-        ]
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     if proc.returncode != 0:
         return None
@@ -675,7 +975,8 @@ def cmd_stability_gate(ns: argparse.Namespace) -> int:
     tip = _origin_tip_sha() or _run(["git", "rev-parse", "HEAD"]).stdout.strip()
     conclusion = _latest_ci_conclusion(tip)
     paths = working_tree_paths() if ns.working_tree else staged_paths()
-    if conclusion not in ("failure", "cancelled"):
+    # Cancelled runs (cancel-in-progress on rapid pushes) are not product-blocking reds.
+    if conclusion != "failure":
         return 0
     if _is_repair_only(paths):
         return 0
@@ -756,7 +1057,88 @@ def cmd_local_repro_mark(ns: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_cost_push(_: argparse.Namespace) -> int:
+def _current_branch() -> str | None:
+    proc = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip()
+
+
+def _commits_ahead_of_remote() -> int | None:
+    upstream = f"origin/{BRANCH}"
+    proc = _run(["git", "rev-parse", "--verify", upstream])
+    if proc.returncode != 0:
+        return None
+    tip = proc.stdout.strip()
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    try:
+        return count_commits_in_push(tip, head)
+    except (RuntimeError, ValueError):
+        return None
+
+
+def cmd_one_push_ci(ns: argparse.Namespace) -> int:
+    err = check_one_push(ref=NIGHTLY_REF, before=ns.before, after=ns.after)
+    if err:
+        _die(err)
+    return 0
+
+
+def cmd_one_push(_: argparse.Namespace) -> int:
+    branch = _current_branch()
+    if branch != BRANCH:
+        return 0
+    remote_tip = _origin_tip_sha()
+    if not remote_tip:
+        return 0
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    try:
+        shas = list_commits_in_push(remote_tip, head)
+    except RuntimeError:
+        return 0
+    err = check_local_commits_ahead(shas)
+    if err:
+        _die(
+            f"{err}\n"
+            "  Squash with git reset --soft origin/agent/nightly-development && one commit,\n"
+            "  or push the oldest commit first (git push origin <sha>:refs/heads/agent/nightly-development)."
+        )
+    return 0
+
+
+def cmd_docs_buffer_local(_: argparse.Namespace) -> int:
+    branch = _current_branch()
+    if branch != BRANCH:
+        return 0
+    remote_tip = _origin_tip_sha()
+    if not remote_tip:
+        return 0
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    err = check_docs_buffer_push_gate(ref=NIGHTLY_REF, before=remote_tip, after=head)
+    if err:
+        _die(err)
+    return 0
+
+
+def cmd_docs_buffer_ci(ns: argparse.Namespace) -> int:
+    err = check_docs_buffer_push_gate(
+        ref=NIGHTLY_REF,
+        before=ns.before,
+        after=ns.after,
+        allow_bypass=False,
+    )
+    if err:
+        _die(err)
+    return 0
+
+
+def cmd_cost_push(ns: argparse.Namespace) -> int:
+    code = cmd_one_push(ns)
+    if code != 0:
+        return code
+    code = cmd_docs_buffer_local(ns)
+    if code != 0:
+        return code
     if not LOCAL_REPRO_PATH.is_file():
         return 0
     try:
@@ -784,6 +1166,17 @@ def cmd_pre_commit(_: argparse.Namespace) -> int:
     return cmd_cost_push(_)
 
 
+def cmd_coordinator_task_validate(ns: argparse.Namespace) -> int:
+    """Delegate to tools/validate_coordinator_task.py (stdin / file passthrough)."""
+    script = REPO / "tools" / "validate_coordinator_task.py"
+    argv = [sys.executable, str(script)]
+    if ns.stdin or ns.path is None:
+        argv.append("--stdin")
+        return subprocess.call(argv)
+    argv.append(ns.path)
+    return subprocess.call(argv)
+
+
 def _die(msg: str) -> None:
     print(msg, file=sys.stderr)
     sys.exit(1)
@@ -805,11 +1198,39 @@ def main() -> int:
     p_mark.add_argument("--failure-class", required=True)
     p_mark.add_argument("--command", required=True)
 
-    sub.add_parser("cost-push", help="Block push when local repro file matches HEAD")
-    sub.add_parser("pre-commit", help="Hook entry: clean-commit + cost-push")
+    sub.add_parser("one-push", help="Block push when >1 commit ahead on nightly branch")
+    p_one_ci = sub.add_parser(
+        "one-push-ci",
+        help="CI: enforce one commit between github.event.before and after SHA",
+    )
+    p_one_ci.add_argument("--before", required=True)
+    p_one_ci.add_argument("--after", required=True)
+    p_docs_ci = sub.add_parser(
+        "docs-buffer-ci",
+        help="CI: block off-window docs-only pushes on agent/nightly-development",
+    )
+    p_docs_ci.add_argument("--before", required=True)
+    p_docs_ci.add_argument("--after", required=True)
     sub.add_parser(
+        "docs-buffer-local",
+        help="Local: block off-window docs-only push ahead of origin",
+    )
+    sub.add_parser("cost-push", help="one-push + docs-buffer + block push when local repro matches HEAD")
+    sub.add_parser("pre-commit", help="Hook entry: clean-commit + cost-push")
+    p_coord = sub.add_parser(
+        "coordinator-task-validate",
+        help="Validate CallDynamicTool Task JSON before parent spawn (see task-spawn-require-prompt.mdc)",
+    )
+    p_coord.add_argument("path", nargs="?", help='JSON file or omit with --stdin')
+    p_coord.add_argument("--stdin", action="store_true", help="Read JSON from stdin")
+    p_backend_surface = sub.add_parser(
         "backend-surface",
         help="Alembic uniqueness + API mock signatures when alembic/db/api staged",
+    )
+    p_backend_surface.add_argument(
+        "--ci",
+        action="store_true",
+        help="Always run checks (CI / full tree — no git stage dependency)",
     )
     sub.add_parser("queue-dod-contracts", help="Validate items 17-30 DoD contract registry")
     sub.add_parser(
@@ -845,8 +1266,13 @@ def main() -> int:
         "reflection-require": cmd_reflection_require,
         "reflection-stamp": cmd_reflection_stamp,
         "local-repro-mark": cmd_local_repro_mark,
+        "one-push": cmd_one_push,
+        "one-push-ci": cmd_one_push_ci,
+        "docs-buffer-ci": cmd_docs_buffer_ci,
+        "docs-buffer-local": cmd_docs_buffer_local,
         "cost-push": cmd_cost_push,
         "pre-commit": cmd_pre_commit,
+        "coordinator-task-validate": cmd_coordinator_task_validate,
     }
     return handlers[ns.cmd](ns)
 

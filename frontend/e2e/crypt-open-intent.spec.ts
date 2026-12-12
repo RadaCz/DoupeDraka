@@ -3,7 +3,11 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  CRYPT_RELIC_SKILL_BEAT_MATCH,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  journalHasResolutionBeat,
   postGameAction,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
@@ -80,6 +84,14 @@ test('Crypt: English relic study hits skill challenge path', async ({ request },
   expect(state.quest_flags?.crypt_sarcophagus_inspected).toBeTruthy();
 
   await postGameAction(request, token, id, "I'll investigate the relic wards.");
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(
+      snap.quest_flags?.crypt_relic_claimed
+        || snap.quest_flags?.crypt_echo_shadow_spawned
+        || snap.in_combat,
+    );
+  }, { timeout: 60_000 }).toBe(true);
   state = await fetchCharacterState(request, token, id);
   const relicTouched = Boolean(
     state.quest_flags?.crypt_relic_claimed
@@ -87,4 +99,9 @@ test('Crypt: English relic study hits skill challenge path', async ({ request },
       || state.in_combat,
   );
   expect(relicTouched, 'EN relic study should resolve the crypt skill challenge').toBeTruthy();
+  const events = await fetchCharacterEvents(request, token, id, 80);
+  const beats = flattenResolutionBeats(events);
+  if (beats.some((beat) => beat.kind === 'check' && beat.challenge_id === 'crypt_echo_relic')) {
+    expect(journalHasResolutionBeat(events, CRYPT_RELIC_SKILL_BEAT_MATCH)).toBe(true);
+  }
 });

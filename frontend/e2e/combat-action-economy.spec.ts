@@ -3,7 +3,9 @@ import {
   closeCombatTurnIfStalled,
   fetchCharacterState,
   postGameAction,
+  SECOND_WIND_HEALING_BEAT_MATCH,
   startCellarCombat,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
@@ -58,6 +60,7 @@ test('Sprint 25 — bonus then action economy & reload', async ({ request }, tes
   }, { timeout: 60_000 }).toBe(true);
 
   await postGameAction(request, token, fighter.id, 'second wind');
+  await waitForJournalResolutionBeat(request, token, fighter.id, SECOND_WIND_HEALING_BEAT_MATCH, 30_000);
   const afterBonus = await fetchCharacterState(request, token, fighter.id);
   expect(afterBonus.combat_flags?.bonus_action_used).toBe(true);
   expect(afterBonus.combat_flags?.action_used).toBeFalsy();

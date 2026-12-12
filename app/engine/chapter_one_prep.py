@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
 from .equipment import sync_item_instances
 from .models import CharacterState, TurnResult
 
@@ -463,7 +464,7 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
                 )
         if (
             not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
-            and flags.get("bandit_shrine_evidence")
+            and flags.get(BANDIT_SHRINE_EVIDENCE_FLAG)
             and flags.get("bell_quest_complete")
             and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
         ):
@@ -528,7 +529,7 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
         ready.append("Bell Chorus DC 11 once")
     else:
         if (
-            flags.get("bandit_shrine_evidence")
+            flags.get(BANDIT_SHRINE_EVIDENCE_FLAG)
             and flags.get("bell_quest_complete")
             and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
             and any("shrine goods ledger" in item.casefold() for item in character.inventory)

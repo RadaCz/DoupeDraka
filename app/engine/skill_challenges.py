@@ -9,19 +9,25 @@ from .chapter_one_srd_data import (
     BANDIT_CAMP_SOCIAL_DC,
     BANDIT_CAMP_STEALTH_DC,
     BANDIT_SHRINE_EVIDENCE_FLAG,
+    CHAPTER_ONE_BANDIT_CAMP_LOCATION,
+    FLAG_BANDIT_CAMP_ALERTED,
+    FLAG_BANDIT_CAPTAIN_STASH_LOOTED,
+    FLAG_BANDIT_SOCIAL_CHALLENGE_DONE,
+    FLAG_BANDIT_STEALTH_CHALLENGE_DONE,
 )
+from .srd_chapter_one_facts import BANDIT_CAMP_SOCIAL_DC_ALERTED_BONUS
 from .economy_balance import BANDIT_CAMP_EVIDENCE_GOLD_GP
 from .models import TurnResult
 
 if TYPE_CHECKING:
     from .service import GameEngine
 
-BANDIT_CAMP = "The Bandit Camp"
+BANDIT_CAMP = CHAPTER_ONE_BANDIT_CAMP_LOCATION
 FLAG_EVIDENCE = BANDIT_SHRINE_EVIDENCE_FLAG
-FLAG_STEALTH_DONE = "bandit_stealth_challenge_done"
-FLAG_SOCIAL_DONE = "bandit_social_challenge_done"
-FLAG_ALERTED = "bandit_camp_alerted"
-FLAG_CAPTAIN_STASH_LOOTED = "bandit_captain_stash_looted"
+FLAG_STEALTH_DONE = FLAG_BANDIT_STEALTH_CHALLENGE_DONE
+FLAG_SOCIAL_DONE = FLAG_BANDIT_SOCIAL_CHALLENGE_DONE
+FLAG_ALERTED = FLAG_BANDIT_CAMP_ALERTED
+FLAG_CAPTAIN_STASH_LOOTED = FLAG_BANDIT_CAPTAIN_STASH_LOOTED
 CAPTAIN_STASH_GOLD_GP = 5
 
 CHALLENGE_STEALTH = "bandit_camp_stealth"
@@ -327,7 +333,7 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
                 costs_adventure_mana=False,
             )
         flags[FLAG_SOCIAL_DONE] = True
-        dc = SOCIAL_DC + (2 if flags.get(FLAG_ALERTED) else 0)
+        dc = SOCIAL_DC + (BANDIT_CAMP_SOCIAL_DC_ALERTED_BONUS if flags.get(FLAG_ALERTED) else 0)
         # Green-hand brand lore from the shrine fragment makes the fence talk easier once.
         if flags.get("green_hand_lore"):
             dc = max(8, dc - 2)

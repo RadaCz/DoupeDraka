@@ -1,6 +1,8 @@
 # AGENTS.md — Doupě Draka
 
-Canonical rules for any coding agent (local or Cursor Cloud).
+**Unified canonical contract:** [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) — merged standing rules, sixteen skills, owner directives (try first / data-path tracing / explicit uncertainty), gates, and conventions. **Prefer that file** for a single read; sections below remain as legacy mirrors until owner confirms dedup ([`AGENT_CONTRACT.md` § Source inventory](AGENT_CONTRACT.md#19-source-inventory-pending-owner-dedup)).
+
+Legacy index for tooling that still links here (local or Cursor Cloud):
 
 ## Safety metric (pause vs proceed)
 
@@ -28,7 +30,8 @@ Before any work on this repo — code, docs, tasks, or anything else — read [`
 
 ### Step 2 — operational docs
 
-**Then:** `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
+**Then:** `docs/NORTH_STAR.md`, `docs/EXECUTION_SEQUENCE.md` (teď / pak), `docs/TERMINOLOGY_GLOSSARY.md` (MERGED **1–10** index / master / Produktová labels), `docs/DOC_TRUTH_MAP.md`, `docs/NIGHTLY_DEVELOPMENT_STATE.md`, `docs/MERGED_WORK_QUEUE.md` (row detail only). Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
+Before new **inventory / audit / SRD gap** work: [`.cursor/rules/prevent-redundant-rework.mdc`](.cursor/rules/prevent-redundant-rework.mdc) (STATE + `ENGINE_EXTENSION_MAP` + existing manifests/tests).  
 **Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
 
 ### AUTONOMIE — every worker (read before coding)
@@ -52,6 +55,15 @@ This complements Operating contract § **AUTONOMIE** and skill #6; it does **not
 ## Subagent models
 
 Implementation workers (`nightly-game-dev`, `generalPurpose`, `explore`, and custom `.cursor/agents/*`): canonical slug **`composer-2.5`**. Parent coordinators must set `model` on every **Task** invocation — see [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc).
+
+## Parent coordinator checklist
+
+| Rule | Use |
+|------|-----|
+| [`.cursor/rules/coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc) | **When** to spawn `nightly-game-dev` vs work inline |
+| [`.cursor/rules/task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc) | Non-empty Task `prompt` + `model` + `subagent_type` |
+| [`.cursor/rules/queue-auto-advance.mdc`](.cursor/rules/queue-auto-advance.mdc) | MERGED_WORK_QUEUE order; advance without owner ping |
+| [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc) | Green local proof → commit → push → next slice |
 
 ## Produktový cíl
 
@@ -103,6 +115,7 @@ Mandatory for every worker — not a footnote, not optional competitive note-tak
 - Každá změna musí mít konkrétní hráčský přínos.
 - Preferuj několik hodnotných testů před nafukováním počtu testů.
 - U UI změn ověř reálný browser flow a mobilní šířky (320–430 px).
+- **Layer source of truth (celá hra):** Každá změna UI, engine nebo E2E musí být ověřená proti jedinému SOT pro danou vrstvu — layout/z-index [`docs/frontend-layout-stacking.md`](docs/frontend-layout-stacking.md), přechody stavu a mechanika [`docs/GAMEPLAY_CONTRACTS_V1.md`](docs/GAMEPLAY_CONTRACTS_V1.md) + GDD + `app/engine/*`, journey flow [`docs/friend-player-journey-beats.json`](docs/friend-player-journey-beats.json) + `frontend/e2e/e2e-harness-config.mjs`. Defekt oprav v **tom samém SOT a stejném průchodu**, ne jednorázovým patchem jinde. Rada dostává **rozhodnutí a výsledek**, ne ano/ne otázky — viz [`docs/agent-skills/layer-source-of-truth.md`](docs/agent-skills/layer-source-of-truth.md).
 - U každé UI změny **povinně otevři a prohlédni** obrázky v `docs/product-reality-check-screenshots/` a relevantní podsložku `docs/pr-screenshots/` (+ fantasy target JPG) — viz `docs/DOC_TRUTH_MAP.md`. Cesta v markdownu nestačí.
 - Nikdy nevydávej Playwright za skutečný Telegram WebView.
 - Neprováděj dokumentační sprint bez návaznosti na skutečnou změnu produktu.
@@ -124,7 +137,7 @@ Pre-action reflection (below) is the **landing** counterpart: proactive implicat
 
 ## Operating contract (mandatory — every run)
 
-**Fifteen skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
+**Sixteen skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
 
 ### 1. Pre-action reflection (before commit / push / structural change)
 
@@ -168,7 +181,7 @@ Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extend
 
 ### 7. Context preservation (session handoff)
 
-Update STATE snapshot + optional session handoff block ([`context-preservation.md`](docs/agent-skills/context-preservation.md)): decisions, open threads, CI runs this session, next actions. New runs read STATE first — not chat memory.
+Update STATE snapshot per skill #7 and emit the mandatory seven-section block (assumptions, rejected paths, incl. **Why**) ([`HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md), [`context-preservation.md`](docs/agent-skills/context-preservation.md)). Applies to **Task workers and parent / voice root coordinators** (Grok Build Player experience coordinator) before ending substantive turns — see [`.cursor/rules/coordinator-handoff.mdc`](.cursor/rules/coordinator-handoff.mdc). New runs read STATE + prior **HANDOFF_TEMPLATE** block — not chat memory alone.
 
 ### 8. CI as truth
 
@@ -203,6 +216,8 @@ When a change adds CI failures: diagnose, choose **revert vs fix forward** with 
 Do not start new feature or structural work while CI is red on tip or a prior slice is unresolved ([`stability-gate.md`](docs/agent-skills/stability-gate.md)). Restore exact-SHA green first, or get explicit caller approval to proceed on red (documented). This is a **HALT** on disallowed **edit class**, not an § **Safety metric** owner pause — **PROCEED** with allowed repair / queue rows without idle.
 
 ## Git a CI (nightly / cloud)
+
+**CI gate → verify → autoadvance → queue (canonical):** [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md). Process skills remain in [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md).
 
 - Stabilní základ: `main` (žádný agentní commit ani force-push na `main`).
 - Vývojová větev: `agent/nightly-development` only.

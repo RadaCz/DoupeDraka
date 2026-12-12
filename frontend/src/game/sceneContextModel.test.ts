@@ -53,6 +53,44 @@ describe('buildSceneContextView', () => {
     expect(buildSceneContextView(character)).toBeNull();
   });
 
+  it('preserves pit stakes during combat without scene action wiring', () => {
+    const character = characterStub({
+      id: '1',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: "The Bell Warden's Pit",
+      in_combat: true,
+      scene_package: fullPkg("The Bell Warden's Pit", {
+        description_facts: ['Chalk scrapes mark a frantic exit along the pit rim.'],
+        objects: [
+          {
+            object_id: 'pit_scribe_chalk_rim',
+            label: 'Scribe chalk at the rim',
+            inspectable: true,
+            state: 'fresh',
+          },
+        ],
+        interactions: [
+          {
+            interaction_id: 'pit.inspect_scribe_chalk_rim',
+            label: 'Study the chalk scraps',
+            category: 'inspect',
+            suggested_action_text: 'inspect the scribe chalk at the pit rim',
+          },
+        ],
+        risks: [
+          {
+            risk_id: 'pit_bell_warden_fight',
+            summary: 'The Bell Warden tolls when you step too close.',
+          },
+        ],
+      }),
+    });
+    const view = buildSceneContextView(character, { includeDuringCombat: true });
+    expect(view?.risks[0]?.riskId).toBe('pit_bell_warden_fight');
+    expect(view?.objects[0]?.inspectAction).toBeNull();
+  });
+
   it('maps cellar atmosphere, panel object, and risk from ScenePackage', () => {
     const character = characterStub({
       id: '1',

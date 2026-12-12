@@ -1,0 +1,30 @@
+---
+description: Parent coordinator seven-section handoff before turn end
+alwaysApply: true
+---
+
+# Coordinator handoff (mandatory — parent / voice root)
+
+Applies to **parent coordinator** agents: Grok Build root chat, **Player experience development coordinator on voice**, and any chat root that orchestrates `agent/nightly-development` without delegating every slice to `Task`.
+
+Canonical template: [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md). Skill mirror: [`docs/agent-skills/context-preservation.md`](../../docs/agent-skills/context-preservation.md). Pairs with [`.cursor/rules/context-preservation.mdc`](context-preservation.mdc).
+
+## Hard requirement
+
+After each **completed task or handoff**, and **before ending** when context is at risk (substantive work this turn, owner-visible pause, session handoff, or long idle):
+
+1. Emit the **full seven-section** block with **exact** `###` headings from `HANDOFF_TEMPLATE.md` (**Assumptions made** through **Single next step recommended**, including **Why**).
+2. Place it as the **last substantive content** of the coordinator message (after verification gates, before exit).
+3. When tip/CI/queue notes changed and §11 applies, deposit bufferable edits under **`.agent/docs-buffer/`** — the seven-section block still appears in chat so the **next** call/session inherits judgment, not only STATE lines.
+
+## Not limited to Task delegation
+
+This rule binds the **parent** even when **no** `Task` subagent ran (inline docs-rules, owner directive wiring, read-only audits with decisions). Subagent-only handoff is insufficient; the root session owns the merged capstone.
+
+## Spawn discipline
+
+When invoking `Task`, paste the prior block under `## Prior worker handoff` per [`.cursor/rules/task-spawn-require-prompt.mdc`](task-spawn-require-prompt.mdc). When parallel workers return, reconcile **Assumptions**, **What was tried and rejected**, and **Why** into one coordinator block before the next spawn or turn end.
+
+## HALT
+
+**HALT** ending a coordinator turn on substantive work without the seven-section block captured in chat (and buffer when §11 requires persistence for tip/CI/queue).

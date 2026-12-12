@@ -3,6 +3,7 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   travelToLocation,
@@ -56,10 +57,18 @@ test('Market: natural Czech ask-bell maps to Nib quest step', async ({ request }
 
   await reachMarketWithBellQuest(request, token, id);
   await postGameAction(request, token, id, 'Zeptám se Niba na ukradený zvon.');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.bell_acquired);
+  }, { timeout: 60_000 }).toBe(true);
 
   const state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.bell_acquired, 'Czech ask-bell should hand over the shrine bell').toBeTruthy();
   expect(state.inventory?.some(item => /shrine bell/i.test(item))).toBeTruthy();
+  const bellEvents = await fetchCharacterEvents(request, token, id, 30);
+  expect(
+    bellEvents.some((row) => /bell|nib|shrine/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+  ).toBeTruthy();
 
   const verify = await request.get(`${E2E_API_BASE}/characters/${id}`, {
     headers: { Authorization: `Bearer ${token}` },
@@ -77,7 +86,15 @@ test('Market: English stall inspect hits focused discovery', async ({ request },
 
   await reachMarketWithBellQuest(request, token, id);
   await postGameAction(request, token, id, "I'll inspect Nib's stall carefully.");
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.bell_market_rumor);
+  }, { timeout: 60_000 }).toBe(true);
 
   const state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.bell_market_rumor, 'Stall inspect should set market rumor clue').toBeTruthy();
+  const rumorEvents = await fetchCharacterEvents(request, token, id, 30);
+  expect(
+    rumorEvents.some((row) => /stall|nib|inspect|rumor/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+  ).toBeTruthy();
 });

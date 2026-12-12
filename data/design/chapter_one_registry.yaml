@@ -1,0 +1,59 @@
+# UniKit-style mechanical facts registry (Chapter One MVP).
+# Verified by tools/verify_mechanical_registry.py — research 695f7ab0-2c98-486e-b828-e4d28a99a3b0.
+schema: mechanical_registry_v1
+
+quest_flags:
+  - mc_bandit_owed
+  - mc_refused_bandit
+  - mc_bandit_refuse_iou_collected
+  - mc_helped_bandit
+  - mc_took_altar_gold
+  - mc_altar_coins_washed
+  - mc_abandoned_prisoner
+  - bell_market_rumor
+  - bell_quest_accepted
+  - chapter_one_complete
+  - mc_wounded_bandit_seen
+  - mc_bandit_runner_cache_found
+  - mc_bandit_slip_pressed
+  - mc_bandit_refuse_scrap_taken
+  - bandit_stealth_challenge_done
+  - bandit_social_challenge_done
+  - bandit_camp_alerted
+  - bandit_captain_stash_looted
+  - bandit_shrine_evidence
+  - nib_shop_healing_potion_bought
+  - nib_shop_shortsword_plus_1_bought
+  - mc_freed_prisoner
+  - mc_freed_prisoner_noisy
+  - river_chain_secured
+  - vault_unlocked
+  - vault_first_descent_spawned
+  - vault_first_descent_story_awarded
+
+locations:
+  - The Whispering Cellar
+  - The Sunken Corridor
+  - The Shrine of the Forgotten
+  - The Goblin Market
+  - The Vault of Echoes
+  - The Bell Warden's Pit
+  - The Forgotten Crypt
+  - The Bandit Camp
+  - The Underground River
+
+capability_keys:
+  - use_second_wind
+  - spell_slots_cast_path
+  - healing_potion_economy
+  - moral_wounded_bandit_catalog
+  - fighter
+  - rogue
+  - cleric
+  - wizard
+  - bandit
+  - bandit_captain
+  - bandit_captain_alerted
+  - bandit_camp_social_skills
+  - Stealth
+  - healing_potion

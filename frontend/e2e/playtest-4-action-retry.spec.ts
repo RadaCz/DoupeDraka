@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACTION_TEXTBOX, HOME_HEADING, SEND_ACTION_BTN } from './lib/labels.ts';
@@ -9,6 +8,7 @@ import { PENDING_TURN_RETRY_NAME } from './lib/pending-turn.ts';
 import { waitForAdventureComposerReady, waitForGameScreenIdle } from './lib/waits.ts';
 import { apiTelegramToken, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
+import { prScreenshotPath } from './lib/pr-screenshots.ts';
 
 const API = 'http://127.0.0.1:8001';
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -20,7 +20,6 @@ test.describe.configure({ mode: 'serial' });
 for (const width of WIDTHS) {
   test(`playtest 4 — action retry error UI ${width}px`, async ({ page, request }, testInfo) => {
     test.setTimeout(180_000);
-    mkdirSync(SCREENSHOT_DIR, { recursive: true });
     const telegramId = E2E_TELEGRAM_ID.idempotencyRetry + width;
     const initData = signedTelegramInitData(telegramId);
     await page.setViewportSize({ width, height: 760 });
@@ -91,9 +90,11 @@ for (const width of WIDTHS) {
 
     const panel = page.locator('.game-play-journal .pending-turn-recovery');
       await expect(panel).toBeVisible();
-    const outfile = join(SCREENSHOT_DIR, `action-retry-error-${width}px.png`);
-    await panel.screenshot({ path: outfile });
-    await testInfo.attach(`action-retry-error-${width}px`, { path: outfile, contentType: 'image/png' });
+    const outfile = prScreenshotPath(SCREENSHOT_DIR, `action-retry-error-${width}px.png`);
+    if (outfile) {
+      await panel.screenshot({ path: outfile });
+      await testInfo.attach(`action-retry-error-${width}px`, { path: outfile, contentType: 'image/png' });
+    }
 
     if (width === 375) {
       await page.getByRole('button', { name: PENDING_TURN_RETRY_NAME }).first().click();

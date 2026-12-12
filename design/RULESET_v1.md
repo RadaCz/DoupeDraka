@@ -31,14 +31,14 @@ Ostatní rasy a povolání z katalogu SRD jsou jen referenční (`mvp_playable: 
 
 ## 3. Schopnosti povolání (modelované)
 
-| Povolání | L1 | L2 | L3 |
-|---|---|---|---|
-| Fighter | Fighting Style, Second Wind (bonusová akce, 1d10 + level) | Action Surge (obnova na krátký odpočinek) | archetyp jen popisně |
-| Rogue | Expertise, Sneak Attack (výhoda nebo skrytí) | Cunning Action: Dash, Disengage, Hide (bonusová akce) | archetyp jen popisně; Sneak Attack dle `sneak_attack_dice` |
-| Cleric | Life doména (doménová kouzla Bless, Cure Wounds), Disciple of Life | Channel Divinity: Turn Undead, Preserve Life (obnova na krátký odpočinek) | sloty 4×1. + 2×2. úroveň |
-| Wizard | kniha kouzel vs. připravená kouzla, Arcane Recovery | — | Arcane Tradition jen popisně; sloty 4×1. + 2×2. úroveň |
+| Povolání | L1 | L2 | L3 | L4 | L5 |
+|---|---|---|---|---|---|
+| Fighter | Fighting Style, Second Wind (bonusová akce, 1d10 + level) | Action Surge (obnova na krátký odpočinek) | archetyp jen popisně | ASI (+2 primární stat) | Extra Attack |
+| Rogue | Expertise, Sneak Attack (výhoda nebo skrytí), **Hide (bonusová akce, house rule)** | Cunning Action: Dash, Disengage; Hide přejmenováno na **Cunning Action: Hide** | archetyp jen popisně; Sneak Attack dle `sneak_attack_dice` | ASI | Uncanny Dodge (reakce; UI cesta omezená) |
+| Cleric | Life doména (doménová kouzla Bless, Cure Wounds), Disciple of Life | Channel Divinity: Turn Undead, Preserve Life; **připravená L2 kouzla Aid, Prayer of Healing** | sloty 4×1. + 2×2. úroveň | ASI | Destroy Undead (CR ½) |
+| Wizard | kniha kouzel vs. připravená kouzla, Arcane Recovery | Arcane Tradition jen popisně (bez mechaniky) | sloty 4×1. + 2×2. úroveň | ASI | sloty 3. úrovně |
 
-Pozn.: Hide v boji je v kódu podmíněný Rogue L2 (`try_hide_in_combat`), ne L1.
+**Hide v boji (Rogue):** `try_hide_in_combat` — **bonusová akce od L1** (úmyslná odchylka od SRD; viz `design/GDD.md` § CONTRADICTIONS). **Úspěch:** Stealth celkem **≥ 12** (ne soutěž s passive Perception). **Neúspěch:** `attack_disadvantage` („vystavený“), ne ležící/strach.
 
 ## 4. Souboj
 
@@ -52,13 +52,16 @@ Pozn.: Hide v boji je v kódu podmíněný Rogue L2 (`try_hide_in_combat`), ne L
 
 ## 5. Kouzla
 
-Hratelná jsou **jen** kouzla v `MODELED_SPELL_EFFECTS`:
+Hratelná jsou **jen** kouzla registrovaná v `MODELED_SPELL_EFFECTS` (**35** jmen k `2025-12-12`; zdroj `app/engine/srd_spell_effects.py`):
 
-- Triky: Fire Bolt, Sacred Flame, (Vicious Mockery, Eldritch Blast — mimo MVP povolání)
-- 1. úroveň: Bless, Shield of Faith, Mage Armor, Shield (reakce), Burning Hands, Cure Wounds, Healing Word (bonus), Magic Missile
-- 2. úroveň: Misty Step (bonus), Invisibility, Scorching Ray
+- Triky: Acid Splash, Chill Touch, Eldritch Blast, Fire Bolt, Guidance, Light, Mage Hand, Poison Spray, Ray of Frost, Sacred Flame, Shocking Grasp, Spare the Dying, Vicious Mockery
+- 1. úroveň: Bless, Burning Hands, Cure Wounds, Guiding Bolt, Healing Word, Inflict Wounds, Mage Armor, Magic Missile, Shield (reakce), Shield of Faith, Sleep, Thunderwave
+- 2. úroveň: Aid, Invisibility, Misty Step (bonus), Prayer of Healing, Scorching Ray
+- 3. úroveň (modeled těla; L5 sloty u full casterů): Call Lightning, Fireball, Hunger of Hadar, Lightning Bolt, Mass Healing Word
 
-Ostatní kouzla v seznamech povolání a v `srd_spells.json` jsou jen katalog.
+Část jmen (např. Guidance, Light, Sleep) slouží i jako startovní / sheet výběry — UI musí respektovat `effect_modeled` z API; ne-modelované efekty nesmí utratit slot.
+
+Ostatní kouzla v seznamech povolání a v pin katalogu (~284 bez tuple) jsou **jen katalog**.
 
 ## 6. Odpočinek, inventář, svět
 
@@ -66,16 +69,18 @@ Ostatní kouzla v seznamech povolání a v `srd_spells.json` jsou jen katalog.
 - Výbava a zbroj přes instance předmětů (`equipment.py`), obchod v Goblin Market.
 - Cestování po grafu lokací, questové flagy (zvon, vault, kapitola 1), Bell Warden vyžaduje L3.
 
-## 7. Neslibovat hráči
+## 7. Neslibovat hráči (co engine ještě nemá nebo UI neprodává)
 
-- L4 a výš, ASI, featy, Extra Attack, Uncanny Dodge, Destroy Undead, kouzla 3. úrovně
-- Subclass mechaniky, další Cleric domény, Wizard tradice
-- Plná iniciativa s více protivníky, death saves, ostatní stavy
-- Kouzla mimo `MODELED_SPELL_EFFECTS`
+- Úrovně **> 5** (`MAX_MVP_LEVEL`), featy, plné subclass mechaniky (Martial Archetype, Roguish Archetype, Arcane Tradition)
+- Další Cleric domény mimo Life
+- Plná iniciativa s více protivníky současně, death saves, většina SRD stavů mimo MVP sadu
+- Kouzla mimo `MODELED_SPELL_EFFECTS` jako **hrané efekty**
 - Multiplayer
+
+**L4–L5 jsou v enginu částečně modelované** (ASI, Extra Attack, Uncanny Dodge, Destroy Undead, L3 sloty) — viz `ruleset_v1.public_summary()` a `apply_level_up_class_features`. Nepředpokládej plné UI copy nebo stejné pokrytí jako pro L1–3 boss cestu (Bell Warden gate zůstává min L3).
 
 ## 8. Zjištěné mezery k rozhodnutí (návrh, neověřeno v UI)
 
-1. **Cleric L3 nemá žádné kouzlo 2. úrovně** (`LEVEL_TWO_SPELL_LISTS["cleric"] = ()`), ale dostává 2 sloty 2. úrovně. Ověřit, zda je lze použít na zesílení kouzel 1. úrovně; jinak jde o mrtvý zdroj.
-2. **Startovní kouzla Wizarda obsahují nemodelovaná kouzla** (Sleep, Detect Magic, Light, Mage Hand) a Cleric (Guidance, Spare the Dying). Ověřit, že je UI nenabízí jako sesílatelná v boji, nebo je jasně označí jako „jen příběhově“.
-3. `docs/RULESET_v1.md` uvádí Hide u Rogue jako L1; kód jej vyžaduje L2. Sjednotit text.
+1. **Startovní / sheet kouzla vs. boj:** část startovních jmen je v `MODELED_SPELL_EFFECTS`, část jen v katalogu (např. Detect Magic). UI musí držet `effect_modeled` — viz [`docs/RULESET_AUTHORITY.md`](../docs/RULESET_AUTHORITY.md) § Mechanical follow-ups.
+2. **Uncanny Dodge / Destroy Undead:** engine granty na L5; play copy a reakční UX nemusí být stejně viditelné jako Second Wind na L1.
+3. **Zjednodušený boj** (solo aktivní nepřítel, zkrácená iniciativa) — záměr, ne mezera k „SRD opravě“ bez rozhodnutí vlastníka.

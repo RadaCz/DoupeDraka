@@ -1,0 +1,158 @@
+{
+  "schema": "srd_combat_layer_v1",
+  "source_extract": "data/srd/srd51_combat.json",
+  "pin_git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "extractor": "scripts/extract_srd51_combat_layer.py",
+  "pinned_rule_count": 12,
+  "standard_action_count": 10,
+  "engine_modeled_action_count": 7,
+  "srd_standard_actions": [
+    "Attack",
+    "Cast a Spell",
+    "Dash",
+    "Disengage",
+    "Dodge",
+    "Help",
+    "Hide",
+    "Ready",
+    "Search",
+    "Use an Object"
+  ],
+  "engine_economy_slots": {
+    "action": "action_used",
+    "bonus_action": "bonus_action_used",
+    "reaction": "reaction_used"
+  },
+  "engine_modeled_combat_actions": {
+    "attack": {
+      "srd_labels": [
+        "Attack"
+      ],
+      "economy": "action",
+      "resolver": "service_player_combat"
+    },
+    "dash": {
+      "srd_labels": [
+        "Dash"
+      ],
+      "economy": "action",
+      "resolver": "service_combat_movement.resolve_dash"
+    },
+    "disengage": {
+      "srd_labels": [
+        "Disengage"
+      ],
+      "economy": "action",
+      "resolver": "service_combat_movement.resolve_disengage"
+    },
+    "hide": {
+      "srd_labels": [
+        "Hide"
+      ],
+      "economy": "bonus_action",
+      "resolver": "class_features.hide"
+    },
+    "cast_spell": {
+      "srd_labels": [
+        "Cast a Spell"
+      ],
+      "economy": "action",
+      "resolver": "spells"
+    },
+    "opportunity_attack": {
+      "srd_labels": [
+        "Opportunity Attacks"
+      ],
+      "economy": "reaction",
+      "resolver": "combat_reactions"
+    },
+    "end_turn": {
+      "srd_labels": [
+        "The Order of Combat"
+      ],
+      "economy": "free",
+      "resolver": "service_combat_turn"
+    }
+  },
+  "chapter_one_bandit_camp": {
+    "stealth_skill": "Stealth",
+    "surprise_rule_key": "surprise",
+    "opportunity_attack_rule_key": "opportunity attacks",
+    "initiative_rule_key": "initiative",
+    "disengage_flag": "disengaged"
+  },
+  "rules": {
+    "actions in combat": {
+      "key": "actions in combat",
+      "name": "Actions in Combat",
+      "pdf_page": 93,
+      "desc_preview": "When you take your action on your turn, you can take one of the actions presented here, an action you gained from your class or a special feature, or an action that you improvise. Many monsters have action options of their own in their stat blocks. When you describe an action not"
+    },
+    "attack rolls": {
+      "key": "attack rolls",
+      "name": "Attack Rolls",
+      "pdf_page": 94,
+      "desc_preview": "When you make an attack, your attack roll determines whether the attack hits or misses. To make an attack roll, roll a d20 and add the appropriate modifiers. If the total of the roll plus modifiers equals or exceeds the target's Armor Class (AC), the attack hits. The AC of a char"
+    },
+    "grappling": {
+      "key": "grappling",
+      "name": "Grappling",
+      "pdf_page": 95,
+      "desc_preview": "When you want to grab a creature or wrestle with it, you can use the Attack action to make a special melee attack, a grapple. If you're able to make multiple attacks with the Attack action, this attack replaces one of them. The target of your grapple must be no more than one size"
+    },
+    "initiative": {
+      "key": "initiative",
+      "name": "Initiative",
+      "pdf_page": 80,
+      "desc_preview": "At the beginning of every combat, you roll initiative by making a Dexterity check. Initiative determines the order of creatures' turns in combat. Hiding The GM decides when circumstances are appropriate for hiding. When you try to hide, make a Dexterity (Stealth) check. Until you"
+    },
+    "making an attack": {
+      "key": "making an attack",
+      "name": "Making an Attack",
+      "pdf_page": 94,
+      "desc_preview": "Whether you're striking with a melee weapon, firing a weapon at range, or making an attack roll as part of a spell, an attack has a simple structure. 1. Choose a target. Pick a target within your attack's range: a creature, an object, or a location. 2. Determine modifiers. The GM"
+    },
+    "melee attacks": {
+      "key": "melee attacks",
+      "name": "Melee Attacks",
+      "pdf_page": 95,
+      "desc_preview": "Used in hand-‐‑to-‐‑hand combat, a melee attack allows you to attack a foe within your reach. A melee attack typically uses a handheld weapon such as a sword, a warhammer, or an axe. A typical monster makes a melee attack when it strikes with its claws, horns, teeth, tentacles, o"
+    },
+    "movement and position": {
+      "key": "movement and position",
+      "name": "Movement and Position",
+      "pdf_page": 91,
+      "desc_preview": "In combat, characters and monsters are in constant motion, often using movement and position to gain the upper hand. On your turn, you can move a distance up to your speed. You can use as much or as little of your speed as you like on your turn, following the rules here. Your mov"
+    },
+    "opportunity attacks": {
+      "key": "opportunity attacks",
+      "name": "Opportunity Attacks",
+      "pdf_page": 95,
+      "desc_preview": "In a fight, everyone is constantly watching for a chance to strike an enemy who is fleeing or passing by. Such a strike is called an opportunity attack. You can make an opportunity attack when a hostile creature tha t you can see moves out of your reach. To make the opportunity a"
+    },
+    "ranged attacks": {
+      "key": "ranged attacks",
+      "name": "Ranged Attacks",
+      "pdf_page": 95,
+      "desc_preview": "When you make a ranged attack, you fire a bow or a crossbow, hurl a handaxe, or otherwise send projectiles to strike a foe at a distance. A monster might shoot spines from its tail. Many spells also involve making a ranged attack. Range You can make ranged attacks only against ta"
+    },
+    "shoving a creature": {
+      "key": "shoving a creature",
+      "name": "Shoving a Creature",
+      "pdf_page": 96,
+      "desc_preview": "Using the Attack action, you can make a special melee attack to shove a creature, either to knock it prone or push it away from you. If you're able to make multiple attacks with the Attack action, this attack replaces one of them. The target must be no more than one size larger t"
+    },
+    "surprise": {
+      "key": "surprise",
+      "name": "Surprise",
+      "pdf_page": 90,
+      "desc_preview": "A band of adventurers sneaks up on a bandit camp, springing from the trees to attack them. A gelatinous cube glides down a dungeon passage, unnoticed by the adventurers until the cube engulfs one of them. In these situations, one side of the battle gains surprise over the other. "
+    },
+    "the order of combat": {
+      "key": "the order of combat",
+      "name": "The Order of Combat",
+      "pdf_page": 90,
+      "desc_preview": "A typical combat encounter is a clash between two sides, a flurry of weapon swings, feints, parries, footwork, and spellcasting. The game organizes the chaos of combat into a cycle of rounds and turns. A round represents about 6 seconds in the game world. During a round, each par"
+    }
+  }
+}

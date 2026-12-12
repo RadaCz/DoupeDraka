@@ -1008,6 +1008,24 @@ def _coerce_fact_row(raw: Any) -> dict[str, Any] | None:
     return row
 
 
+def reconcile_quest_flags_from_campaign_facts(character: CharacterState) -> None:
+    """Restore authoritative quest flags from persisted campaign facts (reload safety)."""
+    active_ids: set[str] = set()
+    for raw in _fact_rows(character):
+        row = _coerce_fact_row(raw)
+        if not row or row.get("status", FACT_STATUS_ACTIVE) != FACT_STATUS_ACTIVE:
+            continue
+        active_ids.add(str(row["fact_id"]))
+    if not active_ids:
+        return
+    flags = character.quest_flags
+    for flag_name, template in _LEGACY_FLAG_FACTS:
+        if flag_name == "green_hand_smudged" and flags.get("green_hand_lore"):
+            continue
+        if template.fact_id in active_ids:
+            flags[flag_name] = True
+
+
 def _effective_fact_rows(character: CharacterState) -> list[dict[str, Any]]:
     """Stored facts plus legacy flag-derived facts for read-only recall (no mutation)."""
     rows: list[dict[str, Any]] = []
@@ -1017,10 +1035,18 @@ def _effective_fact_rows(character: CharacterState) -> list[dict[str, Any]]:
         coerced = _coerce_fact_row(raw)
         if coerced:
             rows.append(coerced)
-    known_ids = {str(r.get("fact_id")) for r in rows}
+    # A fulfilled persisted fact is still authoritative: legacy flags must
+    # not resurrect it in read-only recall.
+    known_ids = {
+        str(row["fact_id"])
+        for raw in _fact_rows(character)
+        if (row := _coerce_fact_row(raw)) is not None
+    }
     flags = character.quest_flags
     for flag_name, template in _LEGACY_FLAG_FACTS:
         if not flags.get(flag_name) or template.fact_id in known_ids:
+            continue
+        if flag_name == "green_hand_smudged" and flags.get("green_hand_lore"):
             continue
         rows.append(template.as_dict())
         known_ids.add(template.fact_id)
@@ -1165,6 +1191,7 @@ def hydrate_campaign_facts_on_load(character: CharacterState) -> None:
     cleaned = [r for r in rows if _coerce_fact_row(r)]
     if len(cleaned) != len(rows):
         rows[:] = cleaned
+    reconcile_quest_flags_from_campaign_facts(character)
     reconcile_legacy_campaign_facts(character)
 
 

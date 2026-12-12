@@ -2,13 +2,22 @@ import { expect, test } from '@playwright/test';
 import {
   apiTelegramToken,
   bossLoopSnapshot,
+  BANDIT_CAMP_SOCIAL_BEAT_MATCH,
+  BANDIT_CAMP_STEALTH_BEAT_MATCH,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  journalHasResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertCaldusWardenReportJournalEcho,
+  assertMaraChapterCodaJournalEcho,
+  assertWardenDefeatEchoAfterBellChorusBeat,
   completeBanditEvidenceAndRefuseViaUi,
   completeBellQuestViaUi,
   completeVaultDescentViaUi,
   defeatBellWardenViaUiOnly,
+  freeVaultCaptiveViaUi,
   presentLedgerToCaldusViaUi,
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
@@ -38,7 +47,7 @@ const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k
  * F Mara corridor coda → shrine bells quiet / Caldus knows Warden fell
  * G final reload → flags/inventory/HP/journal continuity including report flag
  *
- * Optional Vault prep (Echo shard / prisoner) is intentionally skipped — still completable.
+ * Vault captive: falling stones → leave clarification → free prisoner (UI only, like spine).
  */
 test.describe.configure({ mode: 'serial' });
 /** Local usually ~50–90s; CI Windows/Linux narration+combat needs extra headroom. */
@@ -92,6 +101,13 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     await completeBanditEvidenceAndRefuseViaUi(page, request, token, characterId!);
     phase('bandit_moral');
     state = await fetchCharacterState(request, token, characterId!);
+    const banditEvents = await fetchCharacterEvents(request, token, characterId!, 120);
+    const banditBeats = flattenResolutionBeats(banditEvents);
+    if (banditBeats.some((beat) => beat.challenge_id === 'bandit_camp_social')) {
+      expect(journalHasResolutionBeat(banditEvents, BANDIT_CAMP_SOCIAL_BEAT_MATCH)).toBe(true);
+    } else if (banditBeats.some((beat) => beat.challenge_id === 'bandit_camp_stealth')) {
+      expect(journalHasResolutionBeat(banditEvents, BANDIT_CAMP_STEALTH_BEAT_MATCH)).toBe(true);
+    }
     expect(state.quest_flags?.bandit_shrine_evidence).toBe(true);
     expect(state.quest_flags?.mc_refused_bandit).toBe(true);
     expect(state.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);
@@ -109,6 +125,12 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     expect(state.level).toBeGreaterThanOrEqual(3);
     expect(state.quest_flags?.vault_first_descent_story_awarded).toBe(true);
 
+    await freeVaultCaptiveViaUi(page, request, token, characterId!);
+    phase('captive_free');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.mc_freed_prisoner).toBe(true);
+    expect(state.quest_flags?.mc_abandoned_prisoner).toBeFalsy();
+
     await recoverAtSafeHubViaUi(page, request, token, characterId!);
     token = await defeatBellWardenViaUiOnly(page, request, token, characterId!, initData);
     phase('boss');
@@ -118,6 +140,9 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
       state.quest_flags?.chapter_one_complete,
       bossLoopSnapshot(state, 0, 'pre_report'),
     ).toBe(true);
+    expect(state.quest_flags?.mc_freed_prisoner).toBeTruthy();
+
+    await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId!);
 
     await reportWardenVictoryToCaldusViaUi(page, request, token, characterId!);
     phase('caldus_report');
@@ -126,21 +151,15 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     expect(state.quest_flags?.mc_refused_bandit).toBe(true);
     expect(state.quest_flags?.mc_bandit_refuse_iou_collected).toBe(true);
 
-    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-    await expect(journal).toContainText(
-      /hush gold|IOU|paper trail|refused the wounded|hard justice/i,
-      { timeout: 20_000 },
-    );
+    await assertCaldusWardenReportJournalEcho(page, request, token, characterId!);
 
     await talkMaraChapterCodaViaUi(page, request, token, characterId!);
     phase('mara_coda');
+    await assertMaraChapterCodaJournalEcho(page);
+    const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    // Victory/coda prose lives in the journal; compact scene card shows corridor echo only.
     await expect(journal).toContainText(
-      /shrine bells quiet|Caldus knows the Bell Warden|Bell Warden fell|deeper pulse/i,
-      { timeout: 20_000 },
-    );
-    const scene = page.getByTestId('adventure-scene-context');
-    await expect(scene).toContainText(
-      /shrine bells quiet|Caldus was told the Warden|Warden fell/i,
+      /shrine bells quiet|Caldus was told the Warden|Caldus knows the Bell Warden|Warden fell/i,
       { timeout: 15_000 },
     );
     state = await fetchCharacterState(request, token, characterId!);
@@ -152,12 +171,14 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
       pathFlags: [
         'mc_refused_bandit',
         'mc_bandit_refuse_iou_collected',
+        'mc_freed_prisoner',
         'caldus_warden_victory_reported',
       ],
     });
     phase('reload');
-    await expect(page.getByTestId('adventure-scene-context')).toContainText(
-      /shrine bells quiet|Caldus was told the Warden|Warden fell/i,
+    const journalAfterReload = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+    await expect(journalAfterReload).toContainText(
+      /shrine bells quiet|Caldus was told the Warden|Caldus knows the Bell Warden|Warden fell/i,
       { timeout: 15_000 },
     );
 

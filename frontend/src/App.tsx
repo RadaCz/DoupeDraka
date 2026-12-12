@@ -25,6 +25,7 @@ import type {
   TurnResolution,
 } from './types';
 import { ApiError } from './apiErrors';
+import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
   type AuthFailureKind,
   type BootstrapOutcome,
@@ -44,7 +45,11 @@ import { isFallenError, questStepCompletionLine } from './game/gameActions';
 import { formatTurnDelta } from './game/turnDelta';
 import { formatResolutionStakes, mergeTurnDeltaWithStakes } from './game/resolutionStakes';
 import { clarifyOptionsFromMessage, mentionsCellarPanel } from './game/clarifyOptions';
-import { formatJournalStreamResult, mergeJournalAfterRefresh } from './journalFormat';
+import {
+  formatJournalStreamResult,
+  mergeJournalAfterRefresh,
+  patchPendingJournalEvent,
+} from './journalFormat';
 import {
   CombatVictoryOverlay,
   DefeatOverlay,
@@ -114,6 +119,7 @@ interface ActionResponse {
   energy_tenths: number;
   tier: string;
   level_up_facts?: { new_level?: number; hp_gained?: number } | null;
+  class_facts?: { boss_phase?: number; bell_warden_phase?: string; [key: string]: unknown } | null;
   resolution?: TurnResolution | null;
   action_rejected?: boolean;
 }
@@ -296,7 +302,9 @@ function AppContent() {
     const pending = readPendingAction();
     if (pending?.characterId === character.id) {
       setPendingTurn(pending);
-      setTurnPhase('recovering');
+      // Session storage is written before stream turn clears — only treat as recovery
+      // on a cold resume (idle), not mid-flight character refreshes during combat.
+      setTurnPhase(phase => (phase === 'idle' ? 'recovering' : phase));
     } else {
       setPendingTurn(null);
     }
@@ -641,7 +649,7 @@ function AppContent() {
     }
   };
 
-  const takeAction = async (action: string) => {
+  const takeAction = async (action: string, retryHeld: StoredPendingAction | null = null) => {
     if (!character || busy) return;
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
     if (character.hp <= 0) {
@@ -665,19 +673,25 @@ function AppContent() {
     let pendingHardcoreDefeat = false;
     let pendingVictory: CombatVictoryRewards | null = null;
     let rejectedOutcome = false;
+    let deferRefreshForBellChorusFrame = false;
     setTurnPhase('sending');
     setLevelUpNotice(null);
     setShowDefeatOverlay(false);
     setShowHardcoreDefeat(false);
     setCombatVictory(null);
-    const updatePendingNarration = (narration: string, facts: string[]) => {
+    const updatePendingNarration = (
+      narration: string,
+      facts: string[],
+      resolution?: JournalEvent['resolution'],
+    ) => {
       const result = formatJournalStreamResult(narration, facts, locale);
-      setEvents(previous => previous.map(event => event.id === pendingEventId
-        ? { ...event, result }
-        : event));
+      setEvents(previous => patchPendingJournalEvent(previous, pendingEventId, {
+        result,
+        ...(resolution ? { resolution } : {}),
+      }));
     };
     try {
-      const pending = resolvePendingTurnKey(character.id, action, pendingTurn);
+      const pending = resolvePendingTurnKey(character.id, action, retryHeld);
       setPendingTurn(pending);
       const idempotencyKey = pending.idempotencyKey;
       await streamRequest(`/characters/${character.id}/actions/stream`, {
@@ -748,7 +762,24 @@ function AppContent() {
           }
           const levelNotice = noticeFromLevelUp(snapshot, result.character, result.level_up_facts);
           if (levelNotice) pendingLevelUp = levelNotice;
-          updateCharacter(result.character);
+          const mergedCharacter = mergeBellWardenChorusFromTurn(
+            snapshot,
+            result.character,
+            result.events,
+            result.class_facts,
+          );
+          if (
+            mergedCharacter.in_combat
+            && !result.character.in_combat
+            && streamMentionsBellChorus(result.events)
+          ) {
+            deferRefreshForBellChorusFrame = true;
+          }
+          if (!rejectedOutcome) {
+            clearPendingAction();
+            setPendingTurn(null);
+          }
+          updateCharacter(mergedCharacter);
           const completedStep = questStepCompletionLine(
             snapshot.quest_flags ?? {},
             result.character.quest_flags ?? {},
@@ -772,7 +803,11 @@ function AppContent() {
               // before journal refresh completes after narration.
               ...(result.resolution ? { resolution: result.resolution } : {}),
             }]);
-            updatePendingNarration(streamedNarration, resolvedFacts);
+            updatePendingNarration(
+              streamedNarration,
+              resolvedFacts,
+              result.resolution ?? undefined,
+            );
           }
         } else if (event.type === 'delta' && typeof event.data.text === 'string') {
           setTurnPhase('narrating');
@@ -805,8 +840,14 @@ function AppContent() {
           setTurnPhase('idle');
         }
       });
+      if (!streamCompleted) throw new Error('The turn stream ended before completion.');
       await refreshEvents(character.id);
       if (streamCompleted) {
+        if (deferRefreshForBellChorusFrame) {
+          await new Promise<void>(resolve => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          });
+        }
         await refreshCharacter(character.id);
         clearPendingAction();
         setPendingTurn(null);
@@ -818,6 +859,11 @@ function AppContent() {
         setNarrationStatus('fallback');
         try {
           await refreshEvents(character.id);
+          await refreshCharacter(character.id);
+          if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
+          else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
+          if (pendingVictory) setCombatVictory(pendingVictory);
+          if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           clearPendingAction();
           setPendingTurn(null);
           setTurnPhase('idle');
@@ -851,7 +897,7 @@ function AppContent() {
   const resumePendingTurn = () => {
     const pending = readPendingAction();
     if (!pending || !character || pending.characterId !== character.id || busy) return;
-    void takeAction(pending.action);
+    void takeAction(pending.action, pending);
   };
 
   const updateCampaign = async (settings: Record<string, string | boolean>) => {

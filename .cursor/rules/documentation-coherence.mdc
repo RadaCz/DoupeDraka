@@ -9,9 +9,10 @@ When editing `docs/**/*.md`, `AGENTS.md`, READMEs, or agent-skills:
 
 1. Use canonical terminology (`docs/agent-skills/documentation-coherence.md`).
 2. Grep and update cross-references when concepts/paths change.
-3. Align with `docs/NIGHTLY_DEVELOPMENT_STATE.md` or update STATE in the same docs-rules commit.
-4. Dated STATE logs for material tip/CI/queue changes.
+3. **STATE / tip / CI:** content must stay truthful — update STATE in **buffer** during the day; on branch tip only via **daily flush** or **`docs-rules:` second commit** after a code slice ([`CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §11). **HALT** commits solely to fix Snapshot tip/CI lines.
+4. Dated STATE logs for material tip/CI/queue changes (in buffer until flush).
+5. Do not touch `design/GDD.md` (or other non-bufferable paths) only to bypass `docs-buffer-gate` for a doc batch.
 
 Canonical: `AGENTS.md` § Operating contract #11.
 
-**Hard gate:** Doc edits touching STATE/tip/CI must match reality or update STATE same commit; agent **HALT** on contradiction (no script).
+**Hard gate:** Doc claims about tip/CI must not contradict code + CI evidence; agent **HALT** on contradiction — landing path is §11, not “always same-commit STATE push.”

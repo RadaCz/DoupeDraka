@@ -11,7 +11,11 @@ Use these terms consistently. Do not introduce synonyms without updating this li
 | Concept | Use | Avoid / notes |
 |---------|-----|----------------|
 | E2E scheduler unit | **phase** (`Phase 6/57`, `SUITE_PHASES`) | **step** for runner phases (GitHub Actions **step** is OK for workflow jobs only) |
-| Backlog unit | **queue item** (STATE numbered list) | random “task” / “ticket” for the same thing |
+| Backlog unit | **queue item** — label queue: **MERGED item 1–10**, **master #**, **Produktová #** | random “task” / “ticket”; bare “#3” without label |
+| Execution order | **MERGED items 1–10** ([`MERGED_WORK_QUEUE.md`](../MERGED_WORK_QUEUE.md)) | duplicating order in AGENTS; unqualified **P0–P4** in new prose |
+| North star (condensed) | [`NORTH_STAR.md`](../NORTH_STAR.md) | a third parallel “vision” doc |
+| Terminology | [`TERMINOLOGY_GLOSSARY.md`](../TERMINOLOGY_GLOSSARY.md) | ambiguous *layer*, *vrstva*, *L2* |
+| SRD shipped slice | **SRD import tranche** (damage, equipment) | “equipment import layer” as queue lead |
 | Work delivery unit | **slice** or **vertical slice** | “batch” without context |
 | Ship readiness (implementation) | **built** / **partial** / **missing** / **shipped** / **accepted** | “done” alone; “complete” without player/CI qualifier |
 | Product line | **Complete Player Experience** (CPE) | parallel product tracks in STATE |
@@ -26,6 +30,10 @@ Use these terms consistently. Do not introduce synonyms without updating this li
 | Commit intent class | **harness-ci**, **product-ui**, **engine-backend**, **docs-rules**, **ci-fix-only** | mixed-class commits |
 | Dedicated E2E specs | **`e2e-dedicated`** project, **`dedicatedSpecPhase()`** | `--project=e2e-smoke` + ignored dedicated file |
 | Skills | **agent skill** (file under `docs/agent-skills/`) | one-off rules only in chat |
+| UI stacking SOT | **`frontend-layout-stacking.md`** (`docs/`) | undocumented `z-index` bumps in components |
+| Engine contract SOT | **`GAMEPLAY_CONTRACTS_V1.md`** | behavior changed only in tests/helpers |
+| Journey SOT | **`friend-player-journey-beats.json`** | spine claims without beat registry row |
+| Cross-layer rule | **layer source of truth** skill | one-off fixes outside layer SOT |
 
 **Czech/English:** Operating docs may use Czech in `AGENTS.md` / GDD-linked sections; skill names and CI identifiers stay English for searchability.
 
@@ -46,8 +54,8 @@ Use these terms consistently. Do not introduce synonyms without updating this li
 1. **Grep cross-references** for renamed concepts, paths, or SHA examples:
    - `rg -n "old_term|old/path" docs/ AGENTS.md README.md`
 2. **Update inbound links** in other living docs if the concept moved (STATE, DOC_TRUTH_MAP, agent-skills README, AGENTS).
-3. **STATE dated log:** material product/CI/decision changes append under STATE (Snapshot and/or `### Session handoff` / `## CI #NNN classification`) with **date (UTC or local, be consistent within file)** and evidence (run #, SHA).
-4. **Contradiction check:** if your edit asserts tip SHA, CI status, queue lead, or “built/partial/missing,” it must match STATE Snapshot **or** you update STATE in the **same slice** (docs-rules commit).
+3. **STATE dated log:** material product/CI/decision changes append under STATE (Snapshot and/or `### Session handoff` / `## CI #NNN classification`) with **date (UTC or local, be consistent within file)** and evidence (run #, SHA). **During the day:** write logs in **buffer** (`/.agent/docs-buffer/docs/NIGHTLY_DEVELOPMENT_STATE.md`); on tip via **daily flush** or sanctioned **`docs-rules:` pair** — see [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §11.
+4. **Contradiction check:** tip/CI/queue claims must match code + CI evidence. **HALT** tip-chase commits; buffer until flush or pair second commit. Do not add `design/GDD.md` only to evade `docs-buffer-gate`.
 
 ## 4. Flag contradictions (do not silently leave them)
 

@@ -1,0 +1,30 @@
+---
+description: Standing operator rules — capability, data-path verification, epistemic honesty
+alwaysApply: true
+---
+
+# Verify capability, data path, and claims (standing — owner directive)
+
+Canonical merge: [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) §§1, 3–5. This file is a Cursor mirror until dedup.
+
+## 1. Try before deferring to the owner
+
+Never tell the user something is **not possible** or **must be done by them** until you have checked what you can do in this environment (shell, browser/MCP, API, logs, `gh` when authenticated, local repro, subagents).
+
+If blocked, state **what you tried**, **what failed**, and **what only the owner can unblock** (e.g. `gh auth login`).
+
+## 2. Repeated failure → trace the data path first
+
+When the **same failure class** repeats across **multiple CI runs or days**, do **not** lead with another surface patch (E2E asserts, harness helpers, TypeScript-only narrowing, timeout tweaks).
+
+**First** verify the underlying path **end-to-end** with evidence, e.g.:
+
+- engine state → persistence → API/`character` payload → stream `turn` → React `character.combatant` → CombatUI DOM
+
+Only after the break is **located with proof** should the next fix target that layer.
+
+## 3. Unverified ≠ certain
+
+Do not state pass/fail/fixed/green/root-cause as fact without cited command exit code, CI run # + `head_sha`, or observed browser/network/DOM evidence.
+
+Use explicit wording: **not verified yet**, **local only**, **hypothesis**, per `verification-before-claim` and `ci-as-truth`.

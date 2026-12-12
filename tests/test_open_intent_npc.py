@@ -180,3 +180,59 @@ def test_natural_warden_report_sets_flag_and_clarification_does_not():
     assert clarify.interaction_id is None
     assert hero2.quest_flags == before
     assert not hero2.quest_flags.get("caldus_warden_victory_reported")
+
+
+@pytest.mark.parametrize(
+    "phrase,language,expected",
+    [
+        ("Zeptám se Mary na mokré stopy.", "cs", "corridor.talk_mara"),
+        ("Ask Mara about the wet footprints.", "en", "corridor.talk_mara"),
+        ("Prohlédnu mokré stopy.", "cs", "corridor.inspect_tracks"),
+        ("Inspect the wet footprints.", "en", "corridor.inspect_tracks"),
+        ("Promluvím s Marou a Caldusem.", "cs", None),
+        ("Talk to Mara and Caldus.", "en", None),
+        ("Nechci mluvit s Marou.", "cs", None),
+        ("Don't ask Mara about the footprints.", "en", None),
+    ],
+)
+def test_corridor_talk_and_exploration_do_not_steal_each_others_intents(phrase, language, expected):
+    _, hero = _hero(CORRIDOR)
+    before = dict(hero.quest_flags)
+    proposal = lite_interpret(phrase, build_scene_package(hero), language=language)
+    assert proposal is not None
+    assert proposal.interaction_id == expected
+    assert proposal.needs_clarification is (expected is None)
+    assert hero.quest_flags == before
+
+
+def test_roster_names_do_not_match_inside_other_words():
+    assert classify_npc_open_intent("Ask about the nightmare") is None
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Ask Mara about Caldus.", "en"),
+        ("Talk to Mara about Nib.", "en"),
+        ("Zeptám se Mary na Calduse.", "cs"),
+        ("Promluvím s Marou o Nibovi.", "cs"),
+    ],
+)
+def test_dialogue_topic_npc_is_not_a_second_addressee(phrase, language):
+    _, hero = _hero(CORRIDOR)
+    proposal = lite_interpret(phrase, build_scene_package(hero), language=language)
+    assert proposal and not proposal.needs_clarification
+    assert proposal.interaction_id == "corridor.talk_mara"
+    assert proposal.target_refs == ("mara",)
+
+
+@pytest.mark.parametrize("phrase", [
+    "Ask Mara and Caldus about the footprints.",
+    "Zeptám se Mary a Calduse na stopy.",
+    "Ask Caldus about Mara.",
+])
+def test_dialogue_does_not_choose_present_npc_over_actual_addressee(phrase):
+    _, hero = _hero(CORRIDOR)
+    proposal = lite_interpret(phrase, build_scene_package(hero))
+    assert proposal and proposal.needs_clarification
+    assert proposal.interaction_id is None

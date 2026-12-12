@@ -4,26 +4,36 @@
  * Abandon → Pit shows answering chains / left-behind prisoner (not chalk).
  * Reload preserves flags + distinct Pit scene. Reuses mc_freed_prisoner /
  * mc_abandoned_prisoner only — no second memory store. No hybrid combat.
- * Screenshots: docs/pr-screenshots/vault-captive-pit/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/vault-captive-pit/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  BELL_CHORUS_BEAT_MATCH,
   completeBellQuestViaEngine,
   fetchCharacterState,
+  journalHasResolutionBeat,
+  fetchCharacterEvents,
   leaveCombatIfNeeded,
   postGameAction,
+  prepareBellWardenUiFight,
+  settleFreshPlayerTurnAfterEngage,
   syncPlayScreen,
   travelToLocation,
   unlockVaultViaCaldusAfterBell,
+  waitForJournalResolutionBeat,
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import {
+  assertBellWardenPitBossSceneOnCombatUi,
+  assertWardenDefeatEchoAfterBellChorusBeat,
   clickOverviewResumeOrEnter,
+  expectAdventureJournalProse,
+  resolveOpenCombatViaUi,
   resumeAdventureAfterReload,
-  submitAdventureAction
+  submitAdventureAction,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   ACTION_TEXTBOX,
@@ -36,6 +46,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 const ADVENTURE_JOURNAL = /Adventure journal|Deník dobrodružství/i;
 
@@ -65,10 +76,6 @@ type SceneState = CharacterSnapshot & {
     ui_suggestions?: Array<{ interaction_id?: string; label?: string }>;
   } | null;
 };
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;
@@ -105,12 +112,18 @@ async function expandSceneContext(page: Page) {
   }
 }
 
+const COMBAT_DECK = /combat actions|bojové akce/i;
+
 async function clickInteraction(page: Page, interactionId: string) {
   const chip = page.locator(`[data-interaction-id="${interactionId}"]`);
   await expect(chip).toBeVisible({ timeout: 20_000 });
   const stream = playStreamResponse(page);
   await chip.click();
   await stream;
+  // Pit engage switches to combat — adventure composer is intentionally hidden.
+  if (await page.getByRole('group', { name: COMBAT_DECK }).isVisible().catch(() => false)) {
+    return;
+  }
   await waitForAdventureComposerIdle(page);
 }
 
@@ -358,4 +371,65 @@ test('Abandon captive: Pit shows answering-chain consequence + reload keeps it',
   const reloadScene = await page.getByTestId('adventure-scene-context').innerText();
   expect(reloadScene).toMatch(/prisoner|chain|left|answer/i);
   await shot(page, 'pit-abandon-after-reload');
+});
+
+test('Freed captive: Bell Warden combat keeps Pit scene through engine phases', async ({
+  page,
+  request,
+}, testInfo) => {
+  const telegramId = E2E_TELEGRAM_ID.vaultCaptivePitUi + 80 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  let token = await apiTelegramToken(request, initData);
+  const characterId = await createHero(request, token, 'Captive Boss Scene UI');
+
+  await prepVaultCaptiveReady(request, token, characterId);
+  await openPlayWithCharacter(page, initData, characterId);
+  token = await apiTelegramToken(request, initData);
+  await clickInteraction(page, 'vault.free_prisoner');
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, characterId);
+    return Boolean(snap.quest_flags?.mc_freed_prisoner);
+  }, { timeout: 30_000 }).toBe(true);
+
+  await travelToPitViaUi(page, request, token, characterId);
+  await prepareBellWardenUiFight(request, token, characterId);
+  token = await reloadResumeRemint(page, request, initData);
+  await syncPlayScreen(page);
+  await expandSceneContext(page);
+  await shot(page, 'pit-pre-engage-boss-scene');
+
+  await clickInteraction(page, 'pit.attack_warden');
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return Boolean(probe.in_combat);
+  }, { timeout: 30_000 }).toBe(true);
+  await syncPlayScreen(page);
+  await settleFreshPlayerTurnAfterEngage(page, request, token, characterId);
+  await assertBellWardenPitBossSceneOnCombatUi(page);
+  await shot(page, 'pit-boss-phase-one-combat');
+
+  const combatResult = await resolveOpenCombatViaUi(page, request, token, characterId, 56);
+  token = combatResult.token;
+  const final = await fetchCharacterState(request, token, characterId);
+  expect(final.quest_flags?.chapter_one_complete).toBeTruthy();
+  expect(final.quest_flags?.mc_freed_prisoner).toBeTruthy();
+
+  await waitForJournalResolutionBeat(request, token, characterId, BELL_CHORUS_BEAT_MATCH, 120_000);
+  await expectAdventureJournalProse(
+    page,
+    /Bell Chorus|Sbor zvonů|Wisdom save|moudrosti|WIS/i,
+    30_000,
+  );
+
+  await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId);
+  await shot(page, 'pit-boss-victory');
+
+  token = await reloadResumeRemint(page, request, initData);
+  await syncPlayScreen(page);
+  const reloaded = await fetchCharacterState(request, token, characterId);
+  expect(reloaded.quest_flags?.chapter_one_complete).toBeTruthy();
+  expect(reloaded.quest_flags?.mc_freed_prisoner).toBeTruthy();
+  const events = await fetchCharacterEvents(request, token, characterId, 200);
+  expect(journalHasResolutionBeat(events, BELL_CHORUS_BEAT_MATCH)).toBe(true);
+  await assertWardenDefeatEchoAfterBellChorusBeat(page, request, token, characterId);
 });

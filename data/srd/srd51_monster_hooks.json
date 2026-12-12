@@ -1,0 +1,410 @@
+{
+  "schema": "srd_monster_layer_v1",
+  "source_pin": "data/srd/5e-bits-2014/5e-SRD-Monsters.json",
+  "pin_git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "extractor": "scripts/extract_srd51_monster_layer.py",
+  "pin_catalog_count": 334,
+  "engine_template_count": 17,
+  "engine_pin_matched_count": 15,
+  "engine_house_without_pin_count": 2,
+  "engine_monster_to_pin": {
+    "animated_armor": "animated-armor",
+    "bandit_captain": "bandit-captain",
+    "dire_wolf": "dire-wolf",
+    "giant_spider": "giant-spider"
+  },
+  "engine_keys_without_pin": [
+    "bandit_captain_alerted",
+    "bell_warden"
+  ],
+  "chapter_one_p0_bandit_monsters": [
+    "bandit",
+    "bandit_captain",
+    "bandit_captain_alerted"
+  ],
+  "monster_templates": {
+    "animated_armor": {
+      "engine_key": "animated_armor",
+      "pin_index": "animated-armor",
+      "pin_name": "Animated Armor",
+      "pin_url": "/api/2014/monsters/animated-armor",
+      "armor_class": 18,
+      "hit_points": 33,
+      "xp": 200,
+      "challenge_rating": 1.0,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [
+        "poison",
+        "psychic"
+      ],
+      "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "exhaustion",
+        "frightened",
+        "paralyzed",
+        "petrified",
+        "poisoned"
+      ],
+      "special_ability_names": [
+        "Antimagic Susceptibility",
+        "False Appearance"
+      ],
+      "action_names": [
+        "Multiattack",
+        "Slam"
+      ],
+      "classification": "pin_template"
+    },
+    "bandit": {
+      "engine_key": "bandit",
+      "pin_index": "bandit",
+      "pin_name": "Bandit",
+      "pin_url": "/api/2014/monsters/bandit",
+      "armor_class": 12,
+      "hit_points": 11,
+      "xp": 25,
+      "challenge_rating": 0.125,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [],
+      "action_names": [
+        "Light Crossbow",
+        "Scimitar"
+      ],
+      "classification": "pin_template"
+    },
+    "bandit_captain": {
+      "engine_key": "bandit_captain",
+      "pin_index": "bandit-captain",
+      "pin_name": "Bandit Captain",
+      "pin_url": "/api/2014/monsters/bandit-captain",
+      "armor_class": 15,
+      "hit_points": 65,
+      "xp": 450,
+      "challenge_rating": 2.0,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [],
+      "action_names": [
+        "Dagger",
+        "Multiattack",
+        "Scimitar"
+      ],
+      "classification": "pin_template"
+    },
+    "bandit_captain_alerted": {
+      "engine_key": "bandit_captain_alerted",
+      "pin_index": null,
+      "pin_name": null,
+      "classification": "house_template"
+    },
+    "bell_warden": {
+      "engine_key": "bell_warden",
+      "pin_index": null,
+      "pin_name": null,
+      "classification": "house_template"
+    },
+    "cultist": {
+      "engine_key": "cultist",
+      "pin_index": "cultist",
+      "pin_name": "Cultist",
+      "pin_url": "/api/2014/monsters/cultist",
+      "armor_class": 12,
+      "hit_points": 9,
+      "xp": 25,
+      "challenge_rating": 0.125,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Dark Devotion"
+      ],
+      "action_names": [
+        "Scimitar"
+      ],
+      "classification": "pin_template"
+    },
+    "dire_wolf": {
+      "engine_key": "dire_wolf",
+      "pin_index": "dire-wolf",
+      "pin_name": "Dire Wolf",
+      "pin_url": "/api/2014/monsters/dire-wolf",
+      "armor_class": 14,
+      "hit_points": 37,
+      "xp": 200,
+      "challenge_rating": 1.0,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Keen Hearing and Smell",
+        "Pack Tactics"
+      ],
+      "action_names": [
+        "Bite"
+      ],
+      "classification": "pin_template"
+    },
+    "ghoul": {
+      "engine_key": "ghoul",
+      "pin_index": "ghoul",
+      "pin_name": "Ghoul",
+      "pin_url": "/api/2014/monsters/ghoul",
+      "armor_class": 12,
+      "hit_points": 22,
+      "xp": 200,
+      "challenge_rating": 1.0,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [
+        "poison"
+      ],
+      "condition_immunities": [
+        "charmed",
+        "exhaustion",
+        "poisoned"
+      ],
+      "special_ability_names": [],
+      "action_names": [
+        "Bite",
+        "Claws"
+      ],
+      "classification": "pin_template"
+    },
+    "giant_spider": {
+      "engine_key": "giant_spider",
+      "pin_index": "giant-spider",
+      "pin_name": "Giant Spider",
+      "pin_url": "/api/2014/monsters/giant-spider",
+      "armor_class": 14,
+      "hit_points": 26,
+      "xp": 200,
+      "challenge_rating": 1.0,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Spider Climb",
+        "Web Sense",
+        "Web Walker"
+      ],
+      "action_names": [
+        "Bite",
+        "Web"
+      ],
+      "classification": "pin_template"
+    },
+    "goblin": {
+      "engine_key": "goblin",
+      "pin_index": "goblin",
+      "pin_name": "Goblin",
+      "pin_url": "/api/2014/monsters/goblin",
+      "armor_class": 15,
+      "hit_points": 7,
+      "xp": 50,
+      "challenge_rating": 0.25,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Nimble Escape"
+      ],
+      "action_names": [
+        "Scimitar",
+        "Shortbow"
+      ],
+      "classification": "pin_template"
+    },
+    "hobgoblin": {
+      "engine_key": "hobgoblin",
+      "pin_index": "hobgoblin",
+      "pin_name": "Hobgoblin",
+      "pin_url": "/api/2014/monsters/hobgoblin",
+      "armor_class": 18,
+      "hit_points": 11,
+      "xp": 100,
+      "challenge_rating": 0.5,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Martial Advantage"
+      ],
+      "action_names": [
+        "Longbow",
+        "Longsword"
+      ],
+      "classification": "pin_template"
+    },
+    "kobold": {
+      "engine_key": "kobold",
+      "pin_index": "kobold",
+      "pin_name": "Kobold",
+      "pin_url": "/api/2014/monsters/kobold",
+      "armor_class": 12,
+      "hit_points": 5,
+      "xp": 25,
+      "challenge_rating": 0.125,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Pack Tactics",
+        "Sunlight Sensitivity"
+      ],
+      "action_names": [
+        "Dagger",
+        "Sling"
+      ],
+      "classification": "pin_template"
+    },
+    "ogre": {
+      "engine_key": "ogre",
+      "pin_index": "ogre",
+      "pin_name": "Ogre",
+      "pin_url": "/api/2014/monsters/ogre",
+      "armor_class": 11,
+      "hit_points": 59,
+      "xp": 450,
+      "challenge_rating": 2.0,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [],
+      "action_names": [
+        "Greatclub",
+        "Javelin"
+      ],
+      "classification": "pin_template"
+    },
+    "orc": {
+      "engine_key": "orc",
+      "pin_index": "orc",
+      "pin_name": "Orc",
+      "pin_url": "/api/2014/monsters/orc",
+      "armor_class": 13,
+      "hit_points": 15,
+      "xp": 100,
+      "challenge_rating": 0.5,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Aggressive"
+      ],
+      "action_names": [
+        "Greataxe",
+        "Javelin"
+      ],
+      "classification": "pin_template"
+    },
+    "shadow": {
+      "engine_key": "shadow",
+      "pin_index": "shadow",
+      "pin_name": "Shadow",
+      "pin_url": "/api/2014/monsters/shadow",
+      "armor_class": 12,
+      "hit_points": 16,
+      "xp": 100,
+      "challenge_rating": 0.5,
+      "damage_vulnerabilities": [
+        "radiant"
+      ],
+      "damage_resistances": [
+        "acid",
+        "bludgeoning, piercing, and slashing from nonmagical weapons",
+        "cold",
+        "fire",
+        "lightning",
+        "thunder"
+      ],
+      "damage_immunities": [
+        "necrotic",
+        "poison"
+      ],
+      "condition_immunities": [
+        "exhaustion",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained"
+      ],
+      "special_ability_names": [
+        "Amorphous",
+        "Shadow Stealth",
+        "Sunlight Weakness"
+      ],
+      "action_names": [
+        "Strength Drain"
+      ],
+      "classification": "pin_template"
+    },
+    "skeleton": {
+      "engine_key": "skeleton",
+      "pin_index": "skeleton",
+      "pin_name": "Skeleton",
+      "pin_url": "/api/2014/monsters/skeleton",
+      "armor_class": 13,
+      "hit_points": 13,
+      "xp": 50,
+      "challenge_rating": 0.25,
+      "damage_vulnerabilities": [
+        "bludgeoning"
+      ],
+      "damage_resistances": [],
+      "damage_immunities": [
+        "poison"
+      ],
+      "condition_immunities": [
+        "exhaustion",
+        "poisoned"
+      ],
+      "special_ability_names": [],
+      "action_names": [
+        "Shortbow",
+        "Shortsword"
+      ],
+      "classification": "pin_template"
+    },
+    "wolf": {
+      "engine_key": "wolf",
+      "pin_index": "wolf",
+      "pin_name": "Wolf",
+      "pin_url": "/api/2014/monsters/wolf",
+      "armor_class": 13,
+      "hit_points": 11,
+      "xp": 50,
+      "challenge_rating": 0.25,
+      "damage_vulnerabilities": [],
+      "damage_resistances": [],
+      "damage_immunities": [],
+      "condition_immunities": [],
+      "special_ability_names": [
+        "Keen Hearing and Smell",
+        "Pack Tactics"
+      ],
+      "action_names": [
+        "Bite"
+      ],
+      "classification": "pin_template"
+    }
+  }
+}

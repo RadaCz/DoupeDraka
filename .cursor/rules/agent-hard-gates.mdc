@@ -11,7 +11,7 @@ Skills in `docs/agent-skills/` are **contracts**, not suggestions. Before the ac
 |------|---------|--------|
 | Before **every commit** | `python tools/agent_gates.py pre-commit` | clean-commits (#3), cost-awareness (#10) |
 | Before **commit** (staged only) | `python tools/agent_gates.py clean-commit` | clean-commits |
-| Before **push** | `python tools/agent_gates.py cost-push` then pre-action reflection | cost-awareness |
+| Before **push** | `python tools/agent_gates.py cost-push` (includes `one-push` on `agent/nightly-development`) then pre-action reflection | cost-awareness |
 | Before **product/engine edits** while CI red on `origin/agent/nightly-development` tip | `python tools/agent_gates.py stability-gate --working-tree` | stability-gate (#15) |
 | Before **editing shared modules** (see `tools/agent_gates.py` SHARED list) | Post reflection in chat → `python tools/agent_gates.py reflection-stamp --paths …` → `python tools/agent_gates.py reflection-require` | pre-action reflection (#1), blast-radius (#2) |
 | After **local CI failure repro** (same tip) | `python tools/agent_gates.py local-repro-mark --failure-class … --command …` | cost-awareness — blocks push until fix or clear `reports/agent-local-repro.json` |

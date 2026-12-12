@@ -1,7 +1,7 @@
 /**
  * Open Intent M1.3 — Intent Quality & Czech Narration (real Mini App UI).
  * Composer-only; no API quest-flag seeding or inventory mutation.
- * Screenshots: docs/pr-screenshots/open-intent-m13/
+ * Screenshots: docs/pr-screenshots/open-intent-m13/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -22,6 +22,7 @@ import {
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
 } from './telegram.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(420_000);
@@ -65,6 +66,7 @@ function parseStreamResolution(body: string): Record<string, unknown> {
 }
 
 async function shot(page: Page, name: string, widths: number[]) {
+  if (!mayWritePrScreenshots()) return;
   mkdirSync(SHOT_DIR, { recursive: true });
   for (const width of widths) {
     await page.setViewportSize({ width, height: 812 });

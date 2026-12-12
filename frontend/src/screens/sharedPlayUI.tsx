@@ -17,11 +17,11 @@ import {
 } from '../game/gameActions';
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
+import { canonicalPlayLocation } from '../combat/combatDisplay';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
 import { DAMAGE_TARGET_SPELLS } from '../spells/spellbook';
-import { SpellNarrativeOnlyTag } from '../spells/SpellNarrativeOnlyTag';
 import { displaySpellName } from '../spells/spellDisplay';
 export interface ActionOutcomeFeedback {
   status: 'rejected' | 'clarification' | 'narrative_only';
@@ -166,6 +166,143 @@ export function PlayWorldShortcuts({
   );
 }
 
+/** Chapter One adventure: location + active quest only (no hero strip). */
+export function PlayAdventureTopBar({
+  placeName,
+  character,
+}: {
+  placeName: string;
+  character: Character;
+}) {
+  const { t } = useI18n();
+  const questObjective = visibleQuestTimelineForCharacter(character).active;
+  return (
+    <header className="play-adventure-top-bar play-fantasy-chrome" role="banner">
+      <h1
+        className="play-adventure-top-location"
+        id="play-scene-title"
+        data-testid="play-world-location"
+      >
+        {placeName}
+      </h1>
+      {questObjective ? (
+        <section
+          className="play-adventure-top-quest"
+          role="region"
+          aria-label={t('CURRENT OBJECTIVE')}
+          data-testid="play-top-quest"
+        >
+          <span className="eyebrow">{t('CURRENT OBJECTIVE')}</span>
+          <span className="play-adventure-top-quest-label">{t(questObjective.label)}</span>
+        </section>
+      ) : null}
+    </header>
+  );
+}
+
+/** Compact vitals rail — character status beside the narrative column. */
+export function PlayCharacterStatusRail({
+  character,
+  economy,
+  busy = false,
+  onOpenSheet,
+  onOpenQuests,
+  onOpenMap,
+  onOpenFeedback,
+}: {
+  character: Character;
+  economy?: Economy | null;
+  busy?: boolean;
+  onOpenSheet?: () => void;
+  onOpenQuests?: () => void;
+  onOpenMap?: () => void;
+  onOpenFeedback?: () => void;
+}) {
+  const { t, locale } = useI18n();
+  const hpRatio = character.max_hp > 0
+    ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
+    : 0;
+  const liteNarratorOnly = Boolean(
+    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
+  );
+  const showHudCredits = economy && !liteNarratorOnly;
+  const manaLabel = economy ? economy.balance.toFixed(1) : '—';
+  const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
+  const questObjective = visibleQuestTimelineForCharacter(character).active;
+
+  return (
+    <aside className="play-character-rail" aria-label={t('Character')} data-testid="play-character-rail">
+      <div className="play-character-rail-identity">
+        <span className="play-hero-monogram" aria-hidden="true">{monogram}</span>
+        <p className="play-hero-name" data-testid="play-hero-name">{character.name}</p>
+        <p className="play-character-rail-level tabular-nums">
+          {t('Level')} {character.level}
+        </p>
+      </div>
+      <div
+        className="play-immersive-stat play-immersive-hp play-hero-hp"
+        role="group"
+        aria-label={t('Hit points')}
+      >
+        <span className="play-immersive-hp-track" aria-hidden="true">
+          <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
+        </span>
+        <span className="play-immersive-num tabular-nums" data-testid="play-hero-hp">
+          {character.hp}<span className="play-immersive-num-dim"> / {character.max_hp}</span>
+        </span>
+      </div>
+      <p className="play-character-rail-ac" title={t('ARMOR CLASS')}>
+        <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
+        <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
+      </p>
+      {(character.known_spells?.length ?? 0) > 0 && (
+        <p className="play-character-rail-slots tabular-nums" title={t('Spell slots')}>
+          <span aria-hidden="true">✦</span>
+          <SpellSlots character={character} t={t} />
+        </p>
+      )}
+      {showHudCredits ? (
+        <p className="play-character-rail-credits tabular-nums" title={t('NARRATOR CREDITS')}>
+          <span aria-hidden="true">⚡</span>
+          {manaLabel}
+        </p>
+      ) : null}
+      <nav
+        className="play-character-rail-nav"
+        aria-label={t('Chapter navigation')}
+        data-testid="play-world-shortcuts"
+      >
+        {onOpenSheet ? (
+          <button type="button" className="play-character-rail-link" disabled={busy} onClick={onOpenSheet}>
+            {t('Inventory')}
+          </button>
+        ) : null}
+        {onOpenQuests ? (
+          <button type="button" className="play-character-rail-link" disabled={busy} onClick={onOpenQuests}>
+            {t('Quests')}
+          </button>
+        ) : null}
+        {onOpenMap ? (
+          <button type="button" className="play-character-rail-link" disabled={busy} onClick={onOpenMap}>
+            {t('Map')}
+          </button>
+        ) : null}
+        {onOpenFeedback ? (
+          <button
+            type="button"
+            className="play-character-rail-link"
+            disabled={busy}
+            onClick={onOpenFeedback}
+            data-testid="play-feedback-shortcut"
+          >
+            {t('Support')}
+          </button>
+        ) : null}
+      </nav>
+    </aside>
+  );
+}
+
 export function PlaySceneChrome({
   character,
   economy,
@@ -188,8 +325,13 @@ export function PlaySceneChrome({
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
+  const playLocation = combat ? canonicalPlayLocation(character) : null;
   const combatPlaceLine = combat
-    ? (enemy?.name ? displayCreature(enemy.name, locale) : t('Combat in progress'))
+    ? (playLocation
+      ? displayLocation(playLocation, locale)
+      : enemy?.name
+        ? displayCreature(enemy.name, locale)
+        : t('Combat in progress'))
     : null;
   const playerTurn = !combat || (character as Character & { combat_turn?: string }).combat_turn !== 'enemy';
   const liteNarratorOnly = Boolean(
@@ -238,7 +380,7 @@ export function PlaySceneChrome({
               <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
               <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
             </span>
-            {(character.known_spells?.length ?? 0) > 0 && (
+            {!combat && (character.known_spells?.length ?? 0) > 0 && (
               <span className="play-immersive-stat play-immersive-slots tabular-nums" title={t('Spell slots')}>
                 <span className="play-immersive-stat-glyph" aria-hidden="true">✦</span>
                 <SpellSlots character={character} t={t} />
@@ -424,7 +566,7 @@ export function PlayCoachingStrip({
   const sceneLine = events.length === 0 || suppressScenePrompt
     ? null
     : scenePrompt(character, events, t);
-  const prompt = sceneLine ?? (suppressScenePrompt ? null : firstHint);
+  const prompt = sceneLine ?? firstHint;
   if (!prompt && !levelNotice) return null;
   const showQuestLink = Boolean(
     onOpenQuests && events.length > 0 && prompt && !suppressScenePrompt,
@@ -468,9 +610,12 @@ export function PlayJournal({
   onResumePending,
   onCancelTurn,
   preferPersistentScene = false,
+  suppressNpcTopics = false,
 }: Pick<PlayScreenProps, 'character' | 'economy' | 'events' | 'busy' | 'turnPhase' | 'narrationStatus' | 'locations' | 'onAction' | 'onOpenQuests' | 'onResumePending' | 'onCancelTurn'> & {
   /** When ScenePackage drives AdventureSceneContext, skip duplicate intro cards. */
   preferPersistentScene?: boolean;
+  /** Scene-dominant Play: NPC topic verbs live in composer chips only. */
+  suppressNpcTopics?: boolean;
 }) {
   const { t } = useI18n();
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
@@ -482,7 +627,11 @@ export function PlayJournal({
     return () => window.clearInterval(timer);
   }, [busy]);
   return (
-    <div className="game-play-journal">
+    <div
+      className="game-play-journal"
+      role={turnPhase === 'recovering' && events.length === 0 ? 'log' : undefined}
+      aria-label={turnPhase === 'recovering' && events.length === 0 ? t('Adventure journal') : undefined}
+    >
       {narrationStatus === 'fallback' && economy?.tier !== 'lite' && (
         <p className="storyteller-status storyteller-status-fallback" role="status">
           {t('This turn used the backup storyteller. No credits were charged.')}
@@ -492,7 +641,9 @@ export function PlayJournal({
         preferPersistentScene ? null : (
           <div className="journal-scene journal-presentation-text-first journal-scene-first-visit" role="log" aria-label={t('Adventure journal')}>
             <PlaySceneIntroCard character={character} locations={locations} onOpenQuests={onOpenQuests} />
-            {onAction && <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />}
+            {!suppressNpcTopics ? (
+              <PlayNpcTopicsCard character={character} busy={busy} onAction={onAction} />
+            ) : null}
             <div className="journal-first-visit-spacer" aria-hidden="true" />
           </div>
         )
@@ -884,19 +1035,15 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <ul className="composer-spell-sheet-list">
-              {characterSpells.map(spell => {
-                const modeled = spell.effect_modeled;
-                return (
+              {characterSpells.filter(spell => spell.effect_modeled).map(spell => (
                 <li key={spell.name}>
                   <button
                     type="button"
-                    disabled={busy || !modeled}
+                    disabled={busy}
                     className={selectedSpell === spell.name ? 'selected' : undefined}
-                    title={!modeled ? t('This spell has no modeled effect yet. It will not be sent and no spell slot will be spent.') : undefined}
                     onClick={() => {
-                      if (!modeled) return;
                       setSelectedSpell(spell.name);
-                      const target = enemy && modeled && DAMAGE_TARGET_SPELLS.has(spell.name)
+                      const target = enemy && DAMAGE_TARGET_SPELLS.has(spell.name)
                         ? ` at ${enemy.name}`
                         : '';
                       setAction(`cast ${spell.name}${target}`);
@@ -906,11 +1053,9 @@ export function ActionComposer(props: PlayScreenProps) {
                   >
                     <strong>{displaySpellName(spell.name, locale, t)}</strong>
                     <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
-                    {!modeled && <SpellNarrativeOnlyTag className="char-v2-tag warn composer-spell-tag" />}
                   </button>
                 </li>
-              );
-              })}
+              ))}
             </ul>
           </div>
         </>

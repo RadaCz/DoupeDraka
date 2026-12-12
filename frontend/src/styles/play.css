@@ -32,6 +32,8 @@
 }
 
 .app-shell.play-active .bottom-nav {
+  position: relative;
+  z-index: 5;
   min-height: calc(48px + var(--safe-bottom, 0px));
   border-top: 1px solid color-mix(in srgb, #000 55%, transparent);
   background: color-mix(in srgb, var(--fantasy-stone-0, #07090c) 92%, #000);
@@ -95,6 +97,11 @@
     );
   backdrop-filter: blur(12px);
   box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--fantasy-gold, #c9a45c) 12%, transparent);
+}
+
+/* Combat deck sits under sticky chrome in the stack (z-index 2 vs 6); hero row / place badge must not steal taps. */
+.combat-screen .play-immersive-bar {
+  pointer-events: none;
 }
 
 .play-immersive-bar-inner {
@@ -418,11 +425,23 @@
   min-width: 0;
 }
 
+.combat-screen .play-world-stage-combat {
+  flex: 0 0 auto;
+  margin-bottom: 4px;
+}
+
+.combat-screen .play-world-stage-combat .play-situation.is-combat-readonly .adventure-scene-inline-action {
+  display: none;
+}
+
 .play-world-shortcuts {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 6px;
   margin-left: auto;
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
 }
 
 .play-world-shortcut {
@@ -1491,8 +1510,8 @@
 }
 
 /*
- * Tall narrow phones: wrap recommended chips (verbs stay visible).
- * Short phones keep a single horizontal row so the scenic plate + sticky composer fit.
+ * Tall narrow phones (min-height 641px): 2-column wrap; scroller grows with chip stack.
+ * Short+narrow (max-height 640px): same wrap with a capped vertical scroller — block below.
  */
 @media (max-width: 430px) and (min-height: 641px) {
   .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
@@ -1521,8 +1540,8 @@
 }
 
 /*
- * Short+narrow phones: scene plate stays ≥100px; journal peeks; chips stay one row.
- * (Former rule starved illustration to ~36–48px to feed an 80px journal floor.)
+ * Short+narrow phones: scene plate stays ≥100px; journal peeks; chips 2-column wrap + scroller.
+ * (Former single-row rule truncated labels at market/shrine 320px — see layout SOT.)
  */
 @media (max-height: 640px) and (max-width: 430px) {
   .play-immersive-bar {
@@ -1538,23 +1557,28 @@
     max-height: min(28vh, 136px);
   }
 
+  /* Short phones: 2-column wrap — truncated horizontal chips failed P2 (market/shrine 320px). */
   .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: min(24dvh, 84px);
+    -webkit-overflow-scrolling: touch;
   }
 
   .play-scene-dominant .action-composer-immersive .suggested-actions,
   .play-scene-dominant .action-composer-immersive .suggested-actions-row {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    gap: 5px;
   }
 
   .play-scene-dominant .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
   .play-fantasy-screen.play-scene-dominant .action-composer-immersive .suggested-actions-row button.suggested-chip {
-    flex: 0 0 auto;
-    max-width: none;
-    white-space: nowrap;
+    flex: 1 1 calc(50% - 5px);
+    max-width: calc(50% - 3px);
+    white-space: normal;
+    line-height: 1.2;
     min-height: 36px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     font-size: 0.78rem;
   }
 
@@ -1660,6 +1684,11 @@
 /* Empty chronicle in peek must still paint a box (resume helpers wait on role=log visibility). */
 .play-scene-dominant .game-play-story-peek .journal-scene[role='log'] {
   min-height: 2.5rem;
+}
+
+/* Pending recovery: peek placeholder must not steal taps from .pending-turn-recovery */
+.play-scene-dominant .game-play-story-peek:has(.pending-turn-recovery) > .journal-scene[role='log'] {
+  pointer-events: none;
 }
 
 .play-scene-dominant .game-play-story-peek .journal-scene > .journal-beat:not(:last-child) {
@@ -1789,9 +1818,30 @@
     padding-bottom: calc(2px + var(--app-safe-bottom, var(--tg-safe-bottom, 0px)));
   }
 
-  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip {
+  .play-scene-dominant .action-composer-immersive .suggested-actions-scroll {
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: min(24dvh, 84px);
+    mask-image: none;
+    -webkit-mask-image: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .play-scene-dominant .action-composer-immersive .suggested-actions,
+  .play-scene-dominant .action-composer-immersive .suggested-actions-row {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
+  .play-scene-dominant .play-fantasy-screen .action-composer-immersive .suggested-actions-row button.suggested-chip,
+  .play-fantasy-screen.play-scene-dominant .action-composer-immersive .suggested-actions-row button.suggested-chip {
+    flex: 1 1 calc(50% - 5px);
+    max-width: calc(50% - 3px);
+    white-space: normal;
+    line-height: 1.22;
     min-height: 36px;
-    padding: 6px 10px;
+    padding: 6px 8px;
     font-size: 0.8rem;
     gap: 4px;
   }
@@ -1823,6 +1873,14 @@
     flex: 0 1 auto;
     min-height: 52px;
     max-height: min(14vh, 96px);
+  }
+
+  .play-scene-dominant .game-play-story-peek:has(.game-play-journal:empty),
+  .play-scene-dominant .game-play-story-peek:not(:has(.journal-beat, .pending-turn-recovery, .thinking)) {
+    min-height: 0;
+    max-height: 48px;
+    margin: 0;
+    padding: 0;
   }
 }
 
@@ -3174,7 +3232,7 @@
 .combat-action-deck {
   position: sticky;
   bottom: 0;
-  z-index: 2;
+  z-index: 8;
   background: var(--tg-bg, #0d120e);
   margin-top: auto;
   padding-top: 8px;
@@ -3419,7 +3477,63 @@
   margin-left: 2px;
 }
 
+/* Scene-first tap authority (all widths): composer chips own market/NPC/inline verbs. */
+.play-scene-dominant .play-market-card,
+.play-scene-dominant .play-npc-card.play-npc-compact {
+  display: none;
+}
+
+.play-scene-dominant .play-situation .adventure-scene-inline-action {
+  display: none;
+}
+
+.moral-choice-card {
+  margin: 0 0 8px;
+  border-color: var(--gold);
+}
+
+.moral-choice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.moral-choice-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 48%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.moral-choice-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 @media (max-width: 430px) {
+  .action-composer-immersive .suggested-actions-scroll {
+    position: relative;
+    z-index: 2;
+  }
+
+  .combat-screen.combat-v2.play-scene-dominant {
+    overflow: hidden;
+  }
+
+  .combat-screen.combat-v2 .combat-action-deck {
+    margin-top: auto;
+    flex-shrink: 0;
+  }
+
   .combat-screen.combat-v2 .combat-arena {
     margin: 0;
     padding: 10px 10px 8px;
@@ -3462,7 +3576,9 @@
   }
 
   .combat-v2-story {
-    max-height: min(18vh, 140px);
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: min(20vh, 148px);
   }
 }
 
@@ -4209,6 +4325,326 @@
     min-height: 40px;
     padding: 7px 11px;
     font-size: 0.82rem;
+  }
+}
+
+/* Chapter One adventure — five-band player layout (top / main / actions / status rail). */
+.adventure-screen.play-chapter-one-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.app-shell.play-active:has(.play-chapter-one-layout) .app-header {
+  display: none;
+}
+
+.play-adventure-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  flex: 0 0 auto;
+  margin: 0 -18px;
+  padding: calc(6px + var(--app-safe-top, env(safe-area-inset-top, 0px))) 18px 8px;
+  border-bottom: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--fantasy-stone-1, #10141a) 92%, transparent) 0%,
+      color-mix(in srgb, var(--fantasy-stone-0, #07090c) 88%, transparent) 100%
+    );
+  backdrop-filter: blur(12px);
+}
+
+.play-adventure-top-location {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+}
+
+.play-adventure-top-quest {
+  margin: 4px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.play-adventure-top-quest .eyebrow {
+  margin: 0;
+  font-size: 0.62rem;
+}
+
+.play-adventure-top-quest-label {
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.play-chapter-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(118px, 30vw);
+  gap: 8px 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.play-chapter-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.play-chapter-one-layout .play-world-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: min(46vh, 240px);
+  overflow: hidden;
+}
+
+.play-chapter-one-layout .play-scene-dominant .play-scene-illustration {
+  flex: 1 1 auto;
+  min-height: 100px;
+  height: auto;
+  max-height: 100%;
+}
+
+@media (max-height: 700px) {
+  .play-chapter-one-layout .play-world-stage {
+    max-height: min(40vh, 200px);
+  }
+
+  .play-chapter-one-layout .play-scene-dominant .play-scene-illustration {
+    max-height: min(34vh, 180px);
+    min-height: 100px;
+  }
+}
+
+.play-chapter-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.play-character-rail {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 8px 6px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 86%, transparent);
+  font-size: 0.78rem;
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.play-character-rail-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.play-character-rail .play-hero-monogram {
+  width: 36px;
+  height: 36px;
+  font-size: 0.9rem;
+}
+
+.play-character-rail .play-hero-name {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-character-rail-level {
+  margin: 0;
+  opacity: 0.75;
+  font-size: 0.68rem;
+}
+
+.play-character-rail .play-hero-hp {
+  width: 100%;
+}
+
+.play-character-rail-ac,
+.play-character-rail-slots,
+.play-character-rail-credits {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.play-character-rail-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.play-character-rail-link {
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play-character-rail-link:disabled {
+  opacity: 0.45;
+}
+
+.play-chapter-one-layout .play-world-stage-head {
+  display: none;
+}
+
+.play-situation-compact-closed {
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-height: none;
+}
+
+.play-situation-compact-closed-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.play-situation-collapsed-glance {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.play-situation-compact-closed-row .play-situation-toggle-sole {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: 38%;
+  white-space: nowrap;
+}
+
+.play-situation-compact-closed-row .play-situation-title,
+.play-situation-compact-closed-row .play-situation-lede {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.25;
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.play-situation-compact-closed-row .play-situation-echo {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.25;
+  color: var(--text-muted, #c5c9d0);
+}
+
+.play-situation-toggle-sole {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px dashed color-mix(in srgb, var(--gold) 35%, transparent);
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play-situation-sr-peek {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.play-chapter-one-layout .storyteller-status-fallback,
+.play-chapter-one-layout .error-panel-technical {
+  display: none;
+}
+
+.play-chapter-one-layout .play-situation-compact-closed + .play-opening-narration {
+  margin-top: 0;
+}
+
+@media (max-width: 360px) and (max-height: 700px) {
+  .play-chapter-one-layout .play-world-stage {
+    max-height: min(36vh, 168px);
+  }
+
+  .play-chapter-one-layout .play-scene-dominant .play-scene-illustration {
+    max-height: 112px;
+    min-height: 100px;
+  }
+}
+
+@media (max-height: 720px) {
+  .play-chapter-one-layout .play-coaching-strip {
+    display: none;
+  }
+
+  .play-adventure-top-bar {
+    padding-bottom: 4px;
+  }
+
+  .play-adventure-top-quest .eyebrow {
+    display: none;
+  }
+
+  .play-character-rail {
+    padding: 6px 6px 4px;
+    font-size: 0.72rem;
+  }
+
+  .play-chapter-one-layout .play-scene-dominant .play-scene-illustration {
+    max-height: 112px;
+    min-height: 100px;
+  }
+
+  .play-chapter-one-layout .play-world-stage {
+    max-height: min(34vh, 160px);
+  }
+}
+
+@media (max-width: 360px) {
+  .play-chapter-body {
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: 6px;
+  }
+
+  .play-character-rail-link {
+    font-size: 0.65rem;
+    padding: 5px 6px;
   }
 }
 

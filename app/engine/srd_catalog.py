@@ -3,8 +3,8 @@
 The dump lives in ``data/srd/5e-bits-2014/`` at one upstream git SHA
 (``/api/2014`` only). Spell beats and condition ids read this catalog.
 
-``data/srd/srd51_conditions_damage.json`` stays the CI vocabulary lock.
-It is not the runtime source.
+``data/srd/srd51_conditions_damage.json`` stays the CI vocabulary lock for scans.
+Runtime damage type records: ``srd_damage_facts`` + ``srd51_damage_type_hooks.json``.
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ PIN_FILES = {
     "classes": "5e-SRD-Classes.json",
     "monsters": "5e-SRD-Monsters.json",
     "magic_items": "5e-SRD-Magic-Items.json",
+    "skills": "5e-SRD-Skills.json",
 }
 
 # Riders this engine applies that are not SRD appendix conditions.
@@ -109,7 +110,9 @@ def srd_condition_ids() -> frozenset[str]:
 
 
 def srd_damage_type_ids() -> frozenset[str]:
-    return frozenset(_by_index("damage_types"))
+    from .srd_damage_facts import damage_type_ids
+
+    return damage_type_ids()
 
 
 def srd_condition_definition(condition_id: str) -> str | None:

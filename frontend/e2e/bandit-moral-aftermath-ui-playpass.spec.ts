@@ -3,14 +3,18 @@
  * Help → Market fence cache → press slip (green-hand lore).
  * Refuse → search scrap → Market IOU hush gold.
  * Setup may place the hero at camp with a potion; the decision + aftermath are UI-only.
- * Screenshots: docs/pr-screenshots/bandit-moral-aftermath/ (CI or E2E_WRITE_PR_SCREENSHOTS=1).
+ * Screenshots: docs/pr-screenshots/bandit-moral-aftermath/ when E2E_WRITE_PR_SCREENSHOTS=1.
  */
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  journalHasResolutionBeat,
+  POTION_HEALING_BEAT_MATCH,
   postGameAction,
   seedBanditLedgerEvidence,
   syncPlayScreen,
@@ -29,6 +33,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 import {
   clickOverviewResume,
   clickOverviewResumeOrEnter
@@ -48,10 +53,6 @@ type SceneState = CharacterSnapshot & {
     campaign_recall?: Array<{ fact_id?: string }>;
   } | null;
 };
-
-function mayWritePrScreenshots(): boolean {
-  return process.env.CI === 'true' || process.env.E2E_WRITE_PR_SCREENSHOTS === '1';
-}
 
 async function shot(page: Page, name: string) {
   if (!mayWritePrScreenshots()) return;
@@ -184,6 +185,11 @@ test('Help branch: camp decision → Market fence tip → green-hand lore via UI
     const state = await fetchCharacterState(request, token, characterId);
     return Boolean(state.quest_flags?.mc_helped_bandit);
   }, { timeout: 30_000 }).toBe(true);
+  const mercyEvents = await fetchCharacterEvents(request, token, characterId, 30);
+  const mercyBeats = flattenResolutionBeats(mercyEvents);
+  if (mercyBeats.some((beat) => beat.kind === 'healing')) {
+    expect(journalHasResolutionBeat(mercyEvents, POTION_HEALING_BEAT_MATCH)).toBe(true);
+  }
 
   await sendComposer(page, 'travel to The Goblin Market');
   await expect.poll(async () => {
@@ -240,6 +246,10 @@ test('give potion reaches the wounded bandit, and reload keeps the mercy', async
   });
 
   await sendComposer(page, 'give potion');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId);
+    return Boolean(state.quest_flags?.mc_helped_bandit);
+  }, { timeout: 20_000 }).toBe(true);
   await expect(page.getByRole('log')).toContainText(/hand over a healing potion|won't forget this/i, {
     timeout: 15_000,
   });

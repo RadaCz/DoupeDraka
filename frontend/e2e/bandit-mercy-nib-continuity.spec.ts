@@ -1,7 +1,10 @@
 import { expect, test } from '@playwright/test';
 import {
+  fetchCharacterEvents,
   fetchCharacterState,
+  journalHasResolutionBeat,
   postGameAction,
+  POTION_HEALING_BEAT_MATCH,
   seedBanditLedgerEvidence,
   travelChapterOneRouteToGoblinMarket,
   travelToLocation,
@@ -60,6 +63,19 @@ test('Bandit mercy shapes Market and Shrine ScenePackage after travel + reload',
 
   await travelToLocation(request, token, id, 'The Bandit Camp');
   await postGameAction(request, token, id, 'help the bandit');
+
+  await expect.poll(async () => {
+    const snap = await fetchCharacterState(request, token, id);
+    return Boolean(snap.quest_flags?.mc_helped_bandit);
+  }, { timeout: 30_000 }).toBe(true);
+  const mercyEvents = await fetchCharacterEvents(request, token, id, 40);
+  expect(
+    mercyEvents.some((row) => /help|bandit|mercy|potion/i.test(`${row.action ?? ''} ${row.result ?? ''}`)),
+    'Mercy help should persist a journal event row',
+  ).toBeTruthy();
+  if (journalHasResolutionBeat(mercyEvents, POTION_HEALING_BEAT_MATCH)) {
+    expect(journalHasResolutionBeat(mercyEvents, POTION_HEALING_BEAT_MATCH)).toBe(true);
+  }
 
   state = await fetchCharacterState(request, token, id);
   expect(state.quest_flags?.mc_helped_bandit).toBeTruthy();

@@ -13,13 +13,10 @@ afterEach(() => {
 });
 
 describe('pendingTurn idempotency', () => {
-  it('reuses the same key until the pending turn is cleared', () => {
-    const first = idempotencyKeyForTurn('hero-1', 'look around');
-    const second = idempotencyKeyForTurn('hero-1', 'look around');
-    expect(second).toBe(first);
-    clearPendingAction();
-    const third = idempotencyKeyForTurn('hero-1', 'look around');
-    expect(third).not.toBe(first);
+  it('mints a fresh key for each new turn even when the action text repeats', () => {
+    const first = idempotencyKeyForTurn('hero-1', 'attack Bell Warden');
+    const second = idempotencyKeyForTurn('hero-1', 'attack Bell Warden');
+    expect(second).not.toBe(first);
   });
 
   it('reuses held pending state on retry without minting a new key', () => {

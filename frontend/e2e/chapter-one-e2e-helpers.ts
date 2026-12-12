@@ -395,6 +395,173 @@ export async function fetchCharacterJournalText(
   return rows.map(row => row.result ?? '').join('\n');
 }
 
+export type ResolutionBeat = Record<string, unknown>;
+
+function spellNameMatches(beat: ResolutionBeat, name: string): boolean {
+  return String(beat.spell_name ?? '').toLowerCase() === name.toLowerCase();
+}
+
+/** Bell Warden phase II — authoritative Wis save beat (`ARCH-1.2` parity). */
+export const BELL_CHORUS_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'saving_throw' && beat.source_id === 'bell_warden_bell_chorus'
+);
+
+/** Wizard cantrip floor — hero spell attack / damage with spell_name Fire Bolt. */
+export const FIRE_BOLT_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.actor === 'hero'
+  && (beat.kind === 'attack' || beat.kind === 'spell_damage')
+  && spellNameMatches(beat, 'Fire Bolt')
+);
+
+/** Mage Armor concentration buff — spell_effect beat from engine. */
+export const MAGE_ARMOR_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'spell_effect' && spellNameMatches(beat, 'Mage Armor')
+);
+
+/** Enemy swung at hero with a recorded target AC (Mage Armor / Shield proof). */
+export const ENEMY_ATTACK_VS_AC_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'attack' && beat.actor === 'enemy' && Number(beat.target_ac) > 0
+);
+
+/** Vault hazard before captive fork. */
+export const VAULT_FALLING_STONES_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'saving_throw' && beat.source_id === 'vault_falling_stones'
+);
+
+/** Any Dexterity saving throw on persisted combat/exploration beats. */
+export const DEX_SAVING_THROW_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'saving_throw' && String(beat.ability ?? '').toLowerCase() === 'dexterity'
+);
+
+/** Fighter Second Wind — healing beat from class feature resolver. */
+export const SECOND_WIND_HEALING_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  (beat.kind === 'healing' && beat.source === 'second_wind')
+  || beat.kind === 'second_wind'
+);
+
+/** Hero disengage — no opportunity attack when movement is legal. */
+export const HERO_DISENGAGE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'disengage' && beat.actor === 'hero'
+);
+
+/** Burning Hands (and similar) — spell save damage beats on the monster turn. */
+export const BURNING_HANDS_SAVE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  spellNameMatches(beat, 'Burning Hands')
+  && (beat.kind === 'spell_damage' || beat.kind === 'saving_throw')
+);
+
+/** Bandit camp / Open Intent social skill challenges that gate shrine evidence. */
+export const BANDIT_SOCIAL_SKILL_SUCCESS_BEAT = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'check'
+  && beat.success === true
+  && /^(persuasion|stealth|intimidation|deception)$/i.test(String(beat.skill ?? ''))
+);
+
+export function skillChallengeBeatMatch(challengeId: string) {
+  return (beat: ResolutionBeat): boolean => (
+    beat.kind === 'check' && beat.challenge_id === challengeId
+  );
+}
+
+/** Bandit camp stealth sentries — `CHALLENGE_STEALTH` on success path. */
+export const BANDIT_CAMP_STEALTH_BEAT_MATCH = skillChallengeBeatMatch('bandit_camp_stealth');
+
+/** Bandit camp captain social bluff — `bandit_camp_social` Intimidation/Deception check. */
+export const BANDIT_CAMP_SOCIAL_BEAT_MATCH = skillChallengeBeatMatch('bandit_camp_social');
+
+/** Inflict Wounds melee spell attack roll beat. */
+export const INFlict_WOUNDS_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  spellNameMatches(beat, 'Inflict Wounds')
+  && (beat.kind === 'attack' || beat.kind === 'spell_damage' || beat.kind === 'damage')
+);
+
+/** River chain secure / similar Athletics skill checks on exploration beats. */
+export const HERO_ATHLETICS_CHECK_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'check' && String(beat.skill ?? '').toLowerCase() === 'athletics'
+);
+
+/** Sunken Corridor waterway stalker — Dex hazard save or Perception light path. */
+export const CORRIDOR_STALKER_OUTCOME_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  skillChallengeBeatMatch('corridor_stalker_light')(beat)
+  || (beat.kind === 'saving_throw' && beat.source_id === 'corridor_waterway_stalker')
+);
+
+/** Forgotten Crypt relic skill challenge failure (success may flag-only). */
+export const CRYPT_RELIC_SKILL_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  skillChallengeBeatMatch('crypt_echo_relic')(beat)
+);
+
+/** Failed combat flee — Dex check recorded on `kind: flee` beats. */
+export const HERO_FLEE_FAILED_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'flee' && beat.actor === 'hero' && beat.success === false
+);
+
+/** Healing potion consumption (generic hero healing, not Second Wind). */
+export const POTION_HEALING_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'healing'
+  && beat.actor === 'hero'
+  && beat.source !== 'second_wind'
+  && Number(beat.healing ?? 0) > 0
+);
+
+export function spellEffectBeatMatch(spellName: string) {
+  return (beat: ResolutionBeat): boolean => (
+    beat.kind === 'spell_effect' && spellNameMatches(beat, spellName)
+  );
+}
+
+/** Concentration buffs and similar — Bless, Shield of Faith, … */
+export const BLESS_SPELL_EFFECT_BEAT_MATCH = spellEffectBeatMatch('Bless');
+
+/** Cantrip / spell saves — Sacred Flame Dex save damage path. */
+export const SACRED_FLAME_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  spellNameMatches(beat, 'Sacred Flame')
+  && (beat.kind === 'spell_damage' || beat.kind === 'saving_throw' || beat.kind === 'attack')
+);
+
+/** Rogue Cunning Action disengage (bonus action). */
+export const ROGUE_BONUS_DISENGAGE_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'disengage' && beat.actor === 'hero' && beat.bonus_action === true
+);
+
+/** Combat reposition / step back — `beat_movement` from engine. */
+export const HERO_MOVEMENT_BEAT_MATCH = (beat: ResolutionBeat): boolean => (
+  beat.kind === 'movement' && beat.actor === 'hero'
+);
+
+export function flattenResolutionBeats(events: JournalEventSnapshot[]): ResolutionBeat[] {
+  return events.flatMap((event) => {
+    const beats = (event.resolution as { beats?: ResolutionBeat[] } | undefined)?.beats;
+    return Array.isArray(beats) ? beats : [];
+  });
+}
+
+/** Authoritative journal proof — persisted `resolution.beats`, not DOM regex alone. */
+export function journalHasResolutionBeat(
+  events: JournalEventSnapshot[],
+  match: (beat: ResolutionBeat) => boolean,
+): boolean {
+  for (const event of events) {
+    const beats = (event.resolution as { beats?: ResolutionBeat[] } | undefined)?.beats;
+    if (!Array.isArray(beats)) continue;
+    if (beats.some(match)) return true;
+  }
+  return false;
+}
+
+export async function waitForJournalResolutionBeat(
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  match: (beat: ResolutionBeat) => boolean,
+  timeoutMs = 90_000,
+): Promise<void> {
+  await expect.poll(async () => {
+    const events = await fetchCharacterEvents(request, token, characterId, 200);
+    return journalHasResolutionBeat(events, match);
+  }, { timeout: timeoutMs, intervals: [250, 500, 1000] }).toBe(true);
+}
+
 /** After Sprint 25 economy, lone Action leaves player turn open when Bonus remains — close it like the UI. */
 export async function closeCombatTurnIfStalled(
   request: APIRequestContext,
@@ -979,7 +1146,8 @@ export function playLocationHeading(page: Page, name?: RegExp | string) {
 }
 
 /** Empty-DM first visit hides the journal; world stage + composer still mean Play is mounted. */
-async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
+export async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
+  if (await page.getByTestId('combat-fantasy-screen').isVisible().catch(() => false)) return true;
   if (await page.getByTestId('play-world-stage').isVisible().catch(() => false)) return true;
   if (await page.getByTestId('play-story-peek').isVisible().catch(() => false)) return true;
   if (await page.getByRole('log', { name: ADVENTURE_JOURNAL }).isVisible().catch(() => false)) return true;
@@ -989,6 +1157,28 @@ async function adventurePlaySurfaceVisible(page: Page): Promise<boolean> {
     if (await input.isEnabled().catch(() => false)) return true;
   }
   return false;
+}
+
+/** Scene-dominant first visit hides empty journal log; world stage + peek still mean Play resumed. */
+export async function expectAdventurePlaySurface(page: Page, timeout = 60_000) {
+  await expect
+    .poll(async () => adventurePlaySurfaceVisible(page), { timeout })
+    .toBe(true);
+}
+
+/** Open scene-dominant situation card (FRONTEND_LAYOUT_SPEC compact toggle labels). */
+export async function expandAdventureSceneContext(page: Page) {
+  const scene = page.getByTestId('adventure-scene-context');
+  await expect(scene).toBeVisible({ timeout: 15_000 });
+  const toggle = scene.getByRole('button', {
+    name: /Scene details|Detaily scény|Details|Detaily|Show scene|Zobrazit scénu|Hide details|Skrýt detaily/i,
+  });
+  if (await toggle.first().isVisible().catch(() => false)) {
+    const expanded = await toggle.first().getAttribute('aria-expanded');
+    if (expanded !== 'true') {
+      await toggle.first().click();
+    }
+  }
 }
 
 export async function ensureAdventureScreen(page: Page) {
@@ -1152,7 +1342,7 @@ async function clickCombatDeckButton(page: Page, name: RegExp, hub?: RegExp) {
  * Bell Warden UI loop: require stream 200, then a short idle — not the full 120s aria-busy budget.
  * A completed stream already proves the combat action was accepted by the API.
  */
-async function clickCombatDeckButtonAwaitState(
+export async function clickCombatDeckButtonAwaitState(
   page: Page,
   _request: APIRequestContext,
   _token: string,
@@ -1187,6 +1377,54 @@ async function clickCombatDeckButtonAwaitState(
   const screen = page.locator('section.game-screen, section.combat-screen').first();
   await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 8_000 });
   return actionLabel;
+}
+
+function spellSlotsRemaining(state: CharacterSnapshot): number {
+  const slots = state.spell_slots ?? {};
+  return Object.values(slots).reduce((sum, count) => sum + Number(count || 0), 0);
+}
+
+async function combatActionIdEnabled(page: Page, actionId: string): Promise<boolean> {
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+  if ((await button.count()) === 0) return false;
+  return button.isEnabled().catch(() => false);
+}
+
+async function firstEnabledCombatActionId(page: Page, actionIds: string[]): Promise<string | null> {
+  for (const actionId of actionIds) {
+    if (await combatActionIdEnabled(page, actionId)) return actionId;
+  }
+  return null;
+}
+
+async function clickCombatActionIdAwaitState(
+  page: Page,
+  actionId: string,
+): Promise<string> {
+  const continueAdventure = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+  if (await continueAdventure.isVisible().catch(() => false)) {
+    return actionId;
+  }
+  const deck = page.getByRole('group', { name: COMBAT_DECK });
+  await expect(deck).toBeVisible({ timeout: 15_000 });
+  await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+  const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
+  await expect(button).toBeEnabled({ timeout: 8_000 });
+  const streamDone = page.waitForResponse(
+    response => response.url().includes('/actions/stream')
+      && response.request().method() === 'POST'
+      && response.status() === 200,
+    { timeout: 25_000 },
+  );
+  await button.click();
+  await streamDone;
+  if (await continueAdventure.isVisible().catch(() => false)) {
+    return actionId;
+  }
+  const screen = page.locator('section.game-screen, section.combat-screen').first();
+  await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 8_000 });
+  return actionId;
 }
 
 export function combatProgressSignature(state: CharacterSnapshot): string {
@@ -1300,39 +1538,55 @@ export async function completeBellWardenBossViaUI(
   characterId: string,
   initData: string,
   maxRounds = 48,
-  hooks?: { onRound?: (round: number, action: string, state: CharacterSnapshot) => void },
+  hooks?: {
+    onRound?: (round: number, action: string, state: CharacterSnapshot) => void;
+    /** Journey already traveled to pit and engaged — run deck loop only. */
+    skipPrep?: boolean;
+    skipPostFightReload?: boolean;
+  },
 ): Promise<string> {
   let activeToken = token;
   const victoryPattern = /Chapter complete|bells fall silent|Warden.*defeated|kapitol/i;
   const fightT0 = Date.now();
 
-  const prepared = await prepareBellWardenUiFight(request, activeToken, characterId);
-  expect(prepared.location, bossLoopSnapshot(prepared, 0, 'prep_location')).toBe("The Bell Warden's Pit");
-  expect(prepared.level, bossLoopSnapshot(prepared, 0, 'prep_level')).toBeGreaterThanOrEqual(3);
-  expect(prepared.quest_flags?.vault_unlocked, bossLoopSnapshot(prepared, 0, 'prep_vault')).toBe(true);
-  expect(prepared.in_combat, bossLoopSnapshot(prepared, 0, 'prep_combat')).toBeFalsy();
-  expect(prepared.quest_flags?.chapter_one_complete, bossLoopSnapshot(prepared, 0, 'prep_done')).toBeFalsy();
+  let goldBefore = 0;
+  let xpBefore = 0;
+  let levelBefore = 1;
+  if (!hooks?.skipPrep) {
+    const prepared = await prepareBellWardenUiFight(request, activeToken, characterId);
+    expect(prepared.location, bossLoopSnapshot(prepared, 0, 'prep_location')).toBe("The Bell Warden's Pit");
+    expect(prepared.level, bossLoopSnapshot(prepared, 0, 'prep_level')).toBeGreaterThanOrEqual(3);
+    expect(prepared.quest_flags?.vault_unlocked, bossLoopSnapshot(prepared, 0, 'prep_vault')).toBe(true);
+    expect(prepared.in_combat, bossLoopSnapshot(prepared, 0, 'prep_combat')).toBeFalsy();
+    expect(prepared.quest_flags?.chapter_one_complete, bossLoopSnapshot(prepared, 0, 'prep_done')).toBeFalsy();
 
-  // API fixture moved the hero — stale journal mount is not enough; force client refresh.
-  const before = await refreshAdventureUiAfterFixtureMutation(
-    page,
-    request,
-    activeToken,
-    characterId,
-    {
-      expectLocation: /Bell Warden|Pit|Jáma/i,
-      expectChip: BELL_WARDEN_ENGAGE_CHIP,
-    },
-  );
-  const goldBefore = before.gold ?? 0;
-  const xpBefore = before.xp ?? 0;
+    // API fixture moved the hero — stale journal mount is not enough; force client refresh.
+    const before = await refreshAdventureUiAfterFixtureMutation(
+      page,
+      request,
+      activeToken,
+      characterId,
+      {
+        expectLocation: /Bell Warden|Pit|Jáma/i,
+        expectChip: BELL_WARDEN_ENGAGE_CHIP,
+      },
+    );
+    goldBefore = before.gold ?? 0;
+    xpBefore = before.xp ?? 0;
+    levelBefore = before.level ?? 1;
 
-  await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
-  await expect.poll(async () => {
-    const probe = await fetchCharacterState(request, activeToken, characterId);
-    return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
-  }, { timeout: 30_000 }).toBe(true);
-  await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+    await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
+    await expect.poll(async () => {
+      const probe = await fetchCharacterState(request, activeToken, characterId);
+      return Boolean(probe.in_combat) || Boolean(probe.quest_flags?.chapter_one_complete);
+    }, { timeout: 30_000 }).toBe(true);
+    await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
+  } else {
+    const before = await fetchCharacterState(request, activeToken, characterId);
+    goldBefore = before.gold ?? 0;
+    xpBefore = before.xp ?? 0;
+    levelBefore = before.level ?? 1;
+  }
 
   let sawDamage = false;
   let priorFoeHp: number | undefined;
@@ -1473,6 +1727,20 @@ export async function completeBellWardenBossViaUI(
     let combatFlags = state.combat_flags ?? {};
     const lowHp = heroHp < Math.max(10, Math.floor(maxHp * 0.45));
     const criticalHp = heroHp < Math.max(8, Math.floor(maxHp * 0.35));
+    const onBellWardenBoss =
+      atBellWardenPit(state)
+      || /bell warden|str[aá]žce zvonu/i.test(String(state.combatant?.name ?? ''));
+    const fighterPrefersSecondWind =
+      onBellWardenBoss
+      && state.character_class === 'fighter'
+      && state.second_wind_available
+      && !combatFlags.bonus_action_used;
+    const fighterSecondWindHpGate =
+      fighterPrefersSecondWind
+        ? Math.max(Math.max(10, Math.floor(maxHp * 0.45)), Math.floor(maxHp * 0.55))
+        : Math.max(10, Math.floor(maxHp * 0.45));
+    const fighterShouldSecondWind =
+      fighterPrefersSecondWind && heroHp <= fighterSecondWindHpGate;
     if (state.in_combat && state.combat_turn !== 'player') {
       throw new Error(
         `Bell Warden UI: expected player turn before deck actions. ${bossLoopSnapshot(state, round, 'not_player')}`,
@@ -1482,15 +1750,38 @@ export async function completeBellWardenBossViaUI(
     state = await fetchCharacterState(request, activeToken, characterId);
 
     const logAfterClick = async (act: string) => {
+      const foeHpBefore = state.in_combat ? state.combatant?.hp : undefined;
       const post = await fetchCharacterState(request, activeToken, characterId);
+      const foeHpAfter = post.in_combat ? post.combatant?.hp : undefined;
+      if (foeHpBefore != null && foeHpAfter != null && foeHpAfter < foeHpBefore) {
+        sawDamage = true;
+      } else if (
+        foeHpBefore != null
+        && foeHpBefore > 0
+        && post.quest_flags?.chapter_one_complete
+        && /attack|spell|second_wind|hide/i.test(act)
+      ) {
+        sawDamage = true;
+      }
       logBellWardenRound(round, act, post, fightT0);
       hooks?.onRound?.(round, act, post);
       return post;
     };
 
+    // Fighter primary journey: Second Wind beat must persist — prefer class feature over potion on Bell Warden.
+    if (
+      fighterShouldSecondWind
+      && await combatActionIdEnabled(page, 'second_wind')
+    ) {
+      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      await logAfterClick(await clickCombatActionIdAwaitState(page, 'second_wind'));
+      await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+      continue;
+    }
+
     await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
     const potionBtn = deck.getByRole('button', { name: POTION_BTN });
-    if (lowHp && await potionBtn.isEnabled().catch(() => false)) {
+    if (lowHp && !fighterPrefersSecondWind && await potionBtn.isEnabled().catch(() => false)) {
       await logAfterClick(await clickBoss(POTION_BTN, 'potion', ITEMS_HUB));
       await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
       continue;
@@ -1499,6 +1790,7 @@ export async function completeBellWardenBossViaUI(
     const secondWind = deck.getByRole('button', { name: /Second Wind|Druhý dech/i });
     if (
       lowHp
+      && !fighterPrefersSecondWind
       && combatFlags.action_used
       && !combatFlags.bonus_action_used
       && await secondWind.isEnabled().catch(() => false)
@@ -1506,6 +1798,115 @@ export async function completeBellWardenBossViaUI(
       await logAfterClick(await clickBoss(/Second Wind|Druhý dech/i, 'second_wind', ABILITIES_HUB));
       await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
       continue;
+    }
+
+    if (state.character_class === 'wizard' && !combatFlags.action_used) {
+      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      const mageArmorActive =
+        Boolean(state.mage_armor_active)
+        || /mage armor/i.test(String(state.concentration_spell ?? ''));
+      const mageArmorBtn = deck.getByRole('button', { name: /^Mage Armor$/i });
+      if (
+        !mageArmorActive
+        && await mageArmorBtn.isEnabled().catch(() => false)
+      ) {
+        await logAfterClick(await clickBoss(/^Mage Armor$/i, 'spell-Mage Armor', ABILITIES_HUB));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+      const magicMissile = deck.getByRole('button', { name: /^Magic Missile$/i });
+      const fireBolt = deck.getByRole('button', { name: /^Fire Bolt$/i });
+      const spellBtn = (await magicMissile.isEnabled().catch(() => false))
+        ? magicMissile
+        : (await fireBolt.isEnabled().catch(() => false))
+          ? fireBolt
+          : null;
+      if (spellBtn) {
+        const label = (await spellBtn.innerText()).trim();
+        await logAfterClick(await clickBoss(new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), 'wizard_spell', ABILITIES_HUB));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+    }
+
+    // Cleric: Bless for Bell Chorus concentration, then damage cantrips/spells — never Turn Undead
+    // on the living Warden (immune); mirrors resolveOpenCombatViaUi in complete-ui-helpers.
+    if (state.character_class === 'cleric' && !combatFlags.action_used) {
+      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      if (criticalHp) {
+        if (await combatActionIdEnabled(page, 'preserve_life')) {
+          await logAfterClick(await clickCombatActionIdAwaitState(page, 'preserve_life'));
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
+        const healSpell = await firstEnabledCombatActionId(page, [
+          'spell-Healing Word',
+          'spell-Cure Wounds',
+        ]);
+        if (healSpell) {
+          await logAfterClick(await clickCombatActionIdAwaitState(page, healSpell));
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
+      }
+      const needsBless = !(state.concentration_spell || '').trim()
+        && spellSlotsRemaining(state) > 0
+        && await combatActionIdEnabled(page, 'spell-Bless');
+      if (needsBless && !criticalHp) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'spell-Bless'));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+      const clericSpell = await firstEnabledCombatActionId(page, [
+        'spell-Sacred Flame',
+        'spell-Guiding Bolt',
+        'spell-Inflict Wounds',
+      ]);
+      if (clericSpell) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, clericSpell));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+    }
+
+    // Fighter: stream-aware deck via data-combat-action-id (mirrors resolveOpenCombatViaUi).
+    if (state.character_class === 'fighter' && state.in_combat) {
+      if (lowHp && !fighterPrefersSecondWind && await combatActionIdEnabled(page, 'potion')) {
+        await openCombatHubIfNeeded(page, ITEMS_HUB, 'items');
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'potion'));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+      if (
+        fighterShouldSecondWind
+        && await combatActionIdEnabled(page, 'second_wind')
+      ) {
+        await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'second_wind'));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
+      if (distance > MELEE_REACH_FT && moveLeft > 0 && await combatActionIdEnabled(page, 'advance')) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'advance'));
+        continue;
+      }
+      if (combatFlags.action_used) {
+        if (await combatActionIdEnabled(page, 'action_surge')) {
+          await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+          await logAfterClick(await clickCombatActionIdAwaitState(page, 'action_surge'));
+          continue;
+        }
+        if (await combatActionIdEnabled(page, 'attack')) {
+          await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
+      }
+      if (!combatFlags.action_used && await combatActionIdEnabled(page, 'attack')) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
+        await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+        continue;
+      }
     }
 
     const advanceBtn = deck.getByRole('button', { name: ADVANCE_BTN });
@@ -1655,25 +2056,30 @@ export async function completeBellWardenBossViaUI(
   expect(final.in_combat, 'Chapter completion should leave combat').toBeFalsy();
   expect(sawDamage, 'Expected Bell Warden HP to decrease at least once during UI combat').toBeTruthy();
   expect(final.gold ?? 0).toBeGreaterThanOrEqual(goldBefore);
-  expect((final.xp ?? 0)).toBeGreaterThanOrEqual(xpBefore);
+  expect(final.level ?? 1).toBeGreaterThanOrEqual(levelBefore);
+  if ((final.level ?? 1) <= levelBefore) {
+    expect(final.xp ?? 0).toBeGreaterThanOrEqual(xpBefore);
+  }
 
   await syncPlayScreen(page);
   await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toContainText(victoryPattern, { timeout: 60_000 });
 
-  await page.reload();
-  const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
-  if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
-    await continueBtn.click();
-  } else {
-    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
-    await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  if (!hooks?.skipPostFightReload) {
+    await page.reload();
+    const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
+    if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
+      await continueBtn.click();
+    } else {
+      const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+      await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+    }
+    await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
+    await waitForGameScreenIdle(page);
+    activeToken = await apiTelegramToken(request, initData);
+    const reloaded = await fetchCharacterState(request, activeToken, characterId);
+    expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
+    expect(reloaded.gold).toBe(final.gold);
   }
-  await expect(page.getByRole('log', { name: ADVENTURE_JOURNAL })).toBeVisible({ timeout: 60_000 });
-  await waitForGameScreenIdle(page);
-  activeToken = await apiTelegramToken(request, initData);
-  const reloaded = await fetchCharacterState(request, activeToken, characterId);
-  expect(reloaded.quest_flags?.chapter_one_complete).toBe(true);
-  expect(reloaded.gold).toBe(final.gold);
   return activeToken;
 }
 
@@ -2110,10 +2516,15 @@ async function travelToSafeRestHub(
 ) {
   let state = await fetchCharacterState(request, token, characterId);
   if (atSafeRestHub(state)) return;
-  if (atBellWardenPit(state) || LOCATION_WAIT['The Vault of Echoes']!.test(state.location ?? '')) {
-    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  // Pit connects to Vault only — cannot jump straight to the Sunken Corridor.
+  if (atBellWardenPit(state)) {
+    await travelToLocation(request, token, characterId, 'The Vault of Echoes');
+    state = await fetchCharacterState(request, token, characterId);
   }
-  state = await fetchCharacterState(request, token, characterId);
+  if (LOCATION_WAIT['The Vault of Echoes']!.test(state.location ?? '')) {
+    await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+    state = await fetchCharacterState(request, token, characterId);
+  }
   if (!atSafeRestHub(state)) {
     await travelToLocation(request, token, characterId, 'The Whispering Cellar');
   }

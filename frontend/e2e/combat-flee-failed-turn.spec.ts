@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test';
 import {
   closeCombatTurnIfStalled,
-  fetchCharacterJournalText,
+  fetchCharacterEvents,
   fetchCharacterState,
+  HERO_FLEE_FAILED_BEAT_MATCH,
+  journalHasResolutionBeat,
   postGameAction,
   seedCellarGoblinCombat,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
@@ -47,16 +50,17 @@ test('Schválená pravidla §3 — neúspěšný útěk, hráč dál jedná', as
   expect(state.combat_flags?.action_used).toBeFalsy();
 
   await postGameAction(request, token, rogueId, 'flee');
+  await waitForJournalResolutionBeat(
+    request,
+    token,
+    rogueId,
+    HERO_FLEE_FAILED_BEAT_MATCH,
+    30_000,
+  );
   state = await fetchCharacterState(request, token, rogueId);
 
-  const eventsRes = await request.get(`${E2E_API_BASE}/characters/${rogueId}/events?limit=3`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(eventsRes.ok()).toBeTruthy();
-  const events = (await eventsRes.json()) as Array<{ action?: string; result?: string }>;
-  const fleeEvent = events.find(row => row.action?.toLowerCase() === 'flee') ?? events[0];
-  expect(fleeEvent?.result ?? '').toMatch(/fail to break away/i);
-  expect(fleeEvent?.result ?? '').toMatch(/5 vs DC 10|vs DC 10/i);
+  const events = await fetchCharacterEvents(request, token, rogueId, 12);
+  expect(journalHasResolutionBeat(events, HERO_FLEE_FAILED_BEAT_MATCH)).toBe(true);
 
   expect(state.in_combat).toBe(true);
   expect(state.combat_turn).toBe('player');

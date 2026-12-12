@@ -1,0 +1,19 @@
+# DEPRECATED on agent/nightly-development: heavy jobs merged into ci.yml (same-workflow needs chain).
+# workflow_run triggers require this file on the default branch (main); restore split layout after main merge.
+# Sync job bodies from ci.yml verify section when re-enabling.
+name: CI verify
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deprecated-pointer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::warning::CI verify jobs run in .github/workflows/ci.yml after the contracts job."
+          echo "This workflow is a placeholder until ci-verify.yml lands on main for workflow_run chain."

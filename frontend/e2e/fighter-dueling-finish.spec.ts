@@ -16,6 +16,8 @@ import {
   fetchCharacterEvents,
   fetchCharacterJournalText,
   fetchCharacterState,
+  SECOND_WIND_HEALING_BEAT_MATCH,
+  waitForJournalResolutionBeat,
 } from './chapter-one-e2e-helpers.ts';
 import {
   completeBanditEvidenceAndRefuseViaUi,
@@ -185,6 +187,14 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     expect(state.fighting_style).toBe('dueling');
     expect(state.in_combat).toBeFalsy();
 
+    await waitForJournalResolutionBeat(
+      request,
+      token,
+      characterId!,
+      SECOND_WIND_HEALING_BEAT_MATCH,
+      60_000,
+    );
+
     const afterBossJournal = await journalBlob(request, token, characterId!);
     expect(
       afterBossJournal,
@@ -194,27 +204,32 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
       afterBossJournal,
       'Second Wind must restore HP through the engine on this playthrough',
     ).toMatch(/Second Wind restores \d+ HP/);
-    await expect(
-      page.locator('.journal-mechanic').filter({
-        hasText: /(?:Second Wind: \+\d+ HP.*spent|Druhý dech: \+\d+ ŽP.*vyčerpáno)/,
-      }),
-    ).toHaveCount(1);
 
     // The Fighter path must use the same persisted resolution stream as Rogue
     // damage and the Warden save: source, actual healing, roll, resource state,
     // and the HP snapshot must agree with the engine result the player saw.
     const afterBossEvents = await fetchCharacterEvents(request, token, characterId!, 160);
-    const secondWindEntry = afterBossEvents
-      .flatMap((event) => {
-        const beats = event.resolution?.beats;
-        return Array.isArray(beats)
-          ? beats
-              .filter((beat): beat is Record<string, unknown> => typeof beat === 'object' && beat !== null)
-              .map((beat) => ({ event, beat }))
-          : [];
-      })
-      .find(({ beat }) => beat.kind === 'healing' && beat.source === 'second_wind');
-    expect(secondWindEntry, 'Second Wind must be a persisted shared healing beat').toBeDefined();
+    const secondWindHealings = afterBossEvents.flatMap((event) => {
+      const beats = event.resolution?.beats;
+      return Array.isArray(beats)
+        ? beats
+            .filter((beat): beat is Record<string, unknown> => typeof beat === 'object' && beat !== null)
+            .filter((beat) => beat.kind === 'healing' && beat.source === 'second_wind')
+            .map((beat) => ({ event, beat }))
+        : [];
+    });
+    expect(secondWindHealings.length, 'Second Wind must be a persisted shared healing beat').toBeGreaterThanOrEqual(1);
+    const bossSliceJournal = afterBossJournal.slice(beforeBossJournal.length);
+    expect(
+      bossSliceJournal,
+      'Bell Warden fight must spend Second Wind under pressure on this playthrough',
+    ).toMatch(/Second Wind restores \d+ HP/);
+    await expect(
+      page.locator('.journal-mechanic').filter({
+        hasText: /(?:Second Wind: \+\d+ HP.*spent|Druhý dech: \+\d+ ŽP.*vyčerpáno)/,
+      }),
+    ).toHaveCount(secondWindHealings.length);
+    const secondWindEntry = secondWindHealings[secondWindHealings.length - 1]!;
     const secondWindBeat = secondWindEntry!.beat;
     expect(secondWindBeat.healing).toBeGreaterThan(0);
     expect(secondWindBeat.roll).toMatchObject({ dice: '1d10' });
@@ -229,7 +244,7 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     ).toMatch(/Action Surge!/);
 
     // Boss path starts with Surge ready after short rest — expect another use or prior descent use.
-    const bossSlice = afterBossJournal.slice(beforeBossJournal.length);
+    const bossSlice = bossSliceJournal;
     expect(
       /Action Surge!/.test(bossSlice) || surgedDuringDescent,
       'Action Surge must resolve in a real combat on this playthrough',

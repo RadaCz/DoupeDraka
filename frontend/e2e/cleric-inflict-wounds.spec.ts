@@ -7,7 +7,11 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
   advanceIntoMeleeIfNeeded,
+  fetchCharacterEvents,
   fetchCharacterState,
+  flattenResolutionBeats,
+  INFlict_WOUNDS_BEAT_MATCH,
+  journalHasResolutionBeat,
   postGameAction,
   resolvePendingReactionForE2E,
   syncPlayScreen,
@@ -177,6 +181,11 @@ test('Cleric creation keeps Inflict Wounds and combat casts it', async ({ page, 
   await expect(page.getByText(/Inflict Wounds: roll \d+ vs AC \d+/i)).toBeVisible({ timeout: 15_000 });
 
   const cast = await fetchCharacterState(request, token, characterId!);
+  const castEvents = await fetchCharacterEvents(request, token, characterId!, 40);
+  const castBeats = flattenResolutionBeats(castEvents);
+  if (castBeats.some((beat) => String(beat.spell_name ?? '').toLowerCase() === 'inflict wounds')) {
+    expect(journalHasResolutionBeat(castEvents, INFlict_WOUNDS_BEAT_MATCH)).toBe(true);
+  }
   expect(cast.prepared_spells ?? []).toContain('Inflict Wounds');
   expect(cast.prepared_spells ?? []).not.toContain('Healing Word');
   expect(slotCount(cast.spell_slots)).toBe(slotsBefore - 1);
