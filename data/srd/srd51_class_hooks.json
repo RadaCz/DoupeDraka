@@ -1,0 +1,273 @@
+{
+  "schema": "srd_class_layer_v1",
+  "source_pin": "data/srd/5e-bits-2014/5e-SRD-Classes.json",
+  "pin_git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "extractor": "scripts/extract_srd51_class_layer.py",
+  "pin_catalog_count": 12,
+  "mvp_playable_count": 4,
+  "reference_only_count": 8,
+  "engine_mvp_class_feature_hooks": {
+    "cleric": [
+      "channel_divinity",
+      "channel_divinity_turn_undead",
+      "channel_divinity_preserve_life"
+    ],
+    "fighter": [
+      "second_wind",
+      "use_action_surge",
+      "fighting_style_dueling",
+      "extra_attack"
+    ],
+    "rogue": [
+      "sneak_attack",
+      "combat_hide",
+      "cunning_action",
+      "uncanny_dodge"
+    ],
+    "wizard": [
+      "use_arcane_recovery",
+      "spellcasting"
+    ]
+  },
+  "chapter_one_mvp_classes": [
+    "cleric",
+    "fighter",
+    "rogue",
+    "wizard"
+  ],
+  "classes": {
+    "barbarian": {
+      "index": "barbarian",
+      "pin_name": "Barbarian",
+      "pin_url": "/api/2014/classes/barbarian",
+      "hit_die": 12,
+      "saving_throw_proficiencies": [
+        "strength",
+        "constitution"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": null,
+      "spellcasting_ability": null,
+      "subclass_indexes": [
+        "berserker"
+      ],
+      "classification": "reference_only",
+      "engine_feature_hooks": []
+    },
+    "bard": {
+      "index": "bard",
+      "pin_name": "Bard",
+      "pin_url": "/api/2014/classes/bard",
+      "hit_die": 8,
+      "saving_throw_proficiencies": [
+        "dexterity",
+        "charisma"
+      ],
+      "proficiency_choices_count": 3,
+      "spellcasting_level": 1,
+      "spellcasting_ability": "charisma",
+      "subclass_indexes": [
+        "lore"
+      ],
+      "classification": "reference_only",
+      "engine_feature_hooks": []
+    },
+    "cleric": {
+      "index": "cleric",
+      "pin_name": "Cleric",
+      "pin_url": "/api/2014/classes/cleric",
+      "hit_die": 8,
+      "saving_throw_proficiencies": [
+        "wisdom",
+        "charisma"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": 1,
+      "spellcasting_ability": "wisdom",
+      "subclass_indexes": [
+        "life"
+      ],
+      "classification": "mvp_playable",
+      "engine_feature_hooks": [
+        "channel_divinity",
+        "channel_divinity_turn_undead",
+        "channel_divinity_preserve_life"
+      ]
+    },
+    "druid": {
+      "index": "druid",
+      "pin_name": "Druid",
+      "pin_url": "/api/2014/classes/druid",
+      "hit_die": 8,
+      "saving_throw_proficiencies": [
+        "intelligence",
+        "wisdom"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": 1,
+      "spellcasting_ability": "wisdom",
+      "subclass_indexes": [
+        "land"
+      ],
+      "classification": "reference_only",
+      "engine_feature_hooks": []
+    },
+    "fighter": {
+      "index": "fighter",
+      "pin_name": "Fighter",
+      "pin_url": "/api/2014/classes/fighter",
+      "hit_die": 10,
+      "saving_throw_proficiencies": [
+        "strength",
+        "constitution"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": null,
+      "spellcasting_ability": null,
+      "subclass_indexes": [
+        "champion"
+      ],
+      "classification": "mvp_playable",
+      "engine_feature_hooks": [
+        "second_wind",
+        "use_action_surge",
+        "fighting_style_dueling",
+        "extra_attack"
+      ]
+    },
+    "monk": {
+      "index": "monk",
+      "pin_name": "Monk",
+      "pin_url": "/api/2014/classes/monk",
+      "hit_die": 8,
+      "saving_throw_proficiencies": [
+        "strength",
+        "dexterity"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": null,
+      "spellcasting_ability": null,
+      "subclass_indexes": [
+        "open-hand"
+      ],
+      "classification": "reference_only",
+      "engine_feature_hooks": []
+    },
+    "paladin": {
+      "index": "paladin",
+      "pin_name": "Paladin",
+      "pin_url": "/api/2014/classes/paladin",
+      "hit_die": 10,
+      "saving_throw_proficiencies": [
+        "wisdom",
+        "charisma"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": 2,
+      "spellcasting_ability": "charisma",
+      "subclass_indexes": [
+        "devotion"
+      ],
+      "classification": "reference_only",
+      "engine_feature_hooks": []
+    },
+    "ranger": {
+      "index": "ranger",
+      "pin_name": "Ranger",
+      "pin_url": "/api/2014/classes/ranger",
+      "hit_die": 10,
+      "saving_throw_proficiencies": [
+        "strength",
+        "dexterity"
+      ],
+      "proficiency_choices_count": 3,
+      "spellcasting_level": 2,
+      "spellcasting_ability": "wisdom",
+      "subclass_indexes": [
+        "hunter"
+      ],
+      "classification": "reference_only",
+      "engine_feature_hooks": []
+    },
+    "rogue": {
+      "index": "rogue",
+      "pin_name": "Rogue",
+      "pin_url": "/api/2014/classes/rogue",
+      "hit_die": 8,
+      "saving_throw_proficiencies": [
+        "dexterity",
+        "intelligence"
+      ],
+      "proficiency_choices_count": 4,
+      "spellcasting_level": null,
+      "spellcasting_ability": null,
+      "subclass_indexes": [
+        "thief"
+      ],
+      "classification": "mvp_playable",
+      "engine_feature_hooks": [
+        "sneak_attack",
+        "combat_hide",
+        "cunning_action",
+        "uncanny_dodge"
+      ]
+    },
+    "sorcerer": {
+      "index": "sorcerer",
+      "pin_name": "Sorcerer",
+      "pin_url": "/api/2014/classes/sorcerer",
+      "hit_die": 6,
+      "saving_throw_proficiencies": [
+        "constitution",
+        "charisma"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": 1,
+      "spellcasting_ability": "charisma",
+      "subclass_indexes": [
+        "draconic"
+      ],
+      "classification": "reference_only",
+      "engine_feature_hooks": []
+    },
+    "warlock": {
+      "index": "warlock",
+      "pin_name": "Warlock",
+      "pin_url": "/api/2014/classes/warlock",
+      "hit_die": 8,
+      "saving_throw_proficiencies": [
+        "wisdom",
+        "charisma"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": 1,
+      "spellcasting_ability": "charisma",
+      "subclass_indexes": [
+        "fiend"
+      ],
+      "classification": "reference_only",
+      "engine_feature_hooks": []
+    },
+    "wizard": {
+      "index": "wizard",
+      "pin_name": "Wizard",
+      "pin_url": "/api/2014/classes/wizard",
+      "hit_die": 6,
+      "saving_throw_proficiencies": [
+        "intelligence",
+        "wisdom"
+      ],
+      "proficiency_choices_count": 2,
+      "spellcasting_level": 1,
+      "spellcasting_ability": "intelligence",
+      "subclass_indexes": [
+        "evocation"
+      ],
+      "classification": "mvp_playable",
+      "engine_feature_hooks": [
+        "use_arcane_recovery",
+        "spellcasting"
+      ]
+    }
+  }
+}
