@@ -1,0 +1,2312 @@
+{
+  "schema": "srd_equipment_layer_v1",
+  "source_pdf_extract": "data/srd/srd51_equipment.json",
+  "source_pin": "data/srd/5e-bits-2014/5e-SRD-Equipment.json",
+  "pin_git_sha": "7a36b5c14508eec72b9acfc804a485fed403cff6",
+  "extractor": "scripts/extract_srd51_equipment_layer.py",
+  "pin_equipment_count": 237,
+  "pin_weapon_count": 36,
+  "pin_armor_count": 13,
+  "pdf_matched_count": 73,
+  "engine_weapon_to_pin": {
+    "hand_crossbow": "crossbow-hand",
+    "heavy_crossbow": "crossbow-heavy",
+    "light_crossbow": "crossbow-light"
+  },
+  "engine_armor_to_pin": {
+    "chain_mail": "chain-mail",
+    "leather_armor": "leather-armor",
+    "scale_mail": "scale-mail",
+    "shield": "shield",
+    "studded_leather": "studded-leather-armor"
+  },
+  "chapter_one_equipment_hooks": {
+    "healing_potion": "potion-of-healing"
+  },
+  "equipment": {
+    "abacus": {
+      "index": "abacus",
+      "pin_name": "Abacus",
+      "pin_url": "/api/2014/equipment/abacus",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "acid-vial": {
+      "index": "acid-vial",
+      "pin_name": "Acid (vial)",
+      "pin_url": "/api/2014/equipment/acid-vial",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "alchemists-fire-flask": {
+      "index": "alchemists-fire-flask",
+      "pin_name": "Alchemist's fire (flask)",
+      "pin_url": "/api/2014/equipment/alchemists-fire-flask",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "alchemists-supplies": {
+      "index": "alchemists-supplies",
+      "pin_name": "Alchemist's Supplies",
+      "pin_url": "/api/2014/equipment/alchemists-supplies",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "alms-box": {
+      "index": "alms-box",
+      "pin_name": "Alms box",
+      "pin_url": "/api/2014/equipment/alms-box",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "amulet": {
+      "index": "amulet",
+      "pin_name": "Amulet",
+      "pin_url": "/api/2014/equipment/amulet",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "animal-feed-1-day": {
+      "index": "animal-feed-1-day",
+      "pin_name": "Animal Feed (1 day)",
+      "pin_url": "/api/2014/equipment/animal-feed-1-day",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "antitoxin-vial": {
+      "index": "antitoxin-vial",
+      "pin_name": "Antitoxin (vial)",
+      "pin_url": "/api/2014/equipment/antitoxin-vial",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "arrow": {
+      "index": "arrow",
+      "pin_name": "Arrow",
+      "pin_url": "/api/2014/equipment/arrow",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "backpack": {
+      "index": "backpack",
+      "pin_name": "Backpack",
+      "pin_url": "/api/2014/equipment/backpack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "bagpipes": {
+      "index": "bagpipes",
+      "pin_name": "Bagpipes",
+      "pin_url": "/api/2014/equipment/bagpipes",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "ball-bearings-bag-of-1000": {
+      "index": "ball-bearings-bag-of-1000",
+      "pin_name": "Ball bearings (bag of 1,000)",
+      "pin_url": "/api/2014/equipment/ball-bearings-bag-of-1000",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "barding-breastplate": {
+      "index": "barding-breastplate",
+      "pin_name": "Barding: Breastplate",
+      "pin_url": "/api/2014/equipment/barding-breastplate",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-chain-mail": {
+      "index": "barding-chain-mail",
+      "pin_name": "Barding: Chain mail",
+      "pin_url": "/api/2014/equipment/barding-chain-mail",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-chain-shirt": {
+      "index": "barding-chain-shirt",
+      "pin_name": "Barding: Chain shirt",
+      "pin_url": "/api/2014/equipment/barding-chain-shirt",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-half-plate": {
+      "index": "barding-half-plate",
+      "pin_name": "Barding: Half plate",
+      "pin_url": "/api/2014/equipment/barding-half-plate",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-hide": {
+      "index": "barding-hide",
+      "pin_name": "Barding: Hide",
+      "pin_url": "/api/2014/equipment/barding-hide",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-leather": {
+      "index": "barding-leather",
+      "pin_name": "Barding: Leather",
+      "pin_url": "/api/2014/equipment/barding-leather",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-padded": {
+      "index": "barding-padded",
+      "pin_name": "Barding: Padded",
+      "pin_url": "/api/2014/equipment/barding-padded",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-plate": {
+      "index": "barding-plate",
+      "pin_name": "Barding: Plate",
+      "pin_url": "/api/2014/equipment/barding-plate",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-ring-mail": {
+      "index": "barding-ring-mail",
+      "pin_name": "Barding: Ring mail",
+      "pin_url": "/api/2014/equipment/barding-ring-mail",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-scale-mail": {
+      "index": "barding-scale-mail",
+      "pin_name": "Barding: Scale mail",
+      "pin_url": "/api/2014/equipment/barding-scale-mail",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-splint": {
+      "index": "barding-splint",
+      "pin_name": "Barding: Splint",
+      "pin_url": "/api/2014/equipment/barding-splint",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barding-studded-leather": {
+      "index": "barding-studded-leather",
+      "pin_name": "Barding: Studded Leather",
+      "pin_url": "/api/2014/equipment/barding-studded-leather",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "barrel": {
+      "index": "barrel",
+      "pin_name": "Barrel",
+      "pin_url": "/api/2014/equipment/barrel",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "basket": {
+      "index": "basket",
+      "pin_name": "Basket",
+      "pin_url": "/api/2014/equipment/basket",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "battleaxe": {
+      "index": "battleaxe",
+      "pin_name": "Battleaxe",
+      "pin_url": "/api/2014/equipment/battleaxe",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "slashing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "versatile"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "10 gp",
+      "pdf_weight": "4 lb.",
+      "pdf_section": "weapons"
+    },
+    "bedroll": {
+      "index": "bedroll",
+      "pin_name": "Bedroll",
+      "pin_url": "/api/2014/equipment/bedroll",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "bell": {
+      "index": "bell",
+      "pin_name": "Bell",
+      "pin_url": "/api/2014/equipment/bell",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "bit-and-bridle": {
+      "index": "bit-and-bridle",
+      "pin_name": "Bit and bridle",
+      "pin_url": "/api/2014/equipment/bit-and-bridle",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "blanket": {
+      "index": "blanket",
+      "pin_name": "Blanket",
+      "pin_url": "/api/2014/equipment/blanket",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "block-and-tackle": {
+      "index": "block-and-tackle",
+      "pin_name": "Block and tackle",
+      "pin_url": "/api/2014/equipment/block-and-tackle",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "block-of-incense": {
+      "index": "block-of-incense",
+      "pin_name": "Block of incense",
+      "pin_url": "/api/2014/equipment/block-of-incense",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "blowgun": {
+      "index": "blowgun",
+      "pin_name": "Blowgun",
+      "pin_url": "/api/2014/equipment/blowgun",
+      "kind": "weapon",
+      "damage_dice": "1",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Ranged",
+      "properties": [
+        "ammunition",
+        "loading"
+      ],
+      "normal_range_ft": 25,
+      "long_range_ft": 100,
+      "pdf_page": 66,
+      "pdf_cost": "10 gp",
+      "pdf_weight": "1 lb.",
+      "pdf_section": "weapons"
+    },
+    "blowgun-needle": {
+      "index": "blowgun-needle",
+      "pin_name": "Blowgun needle",
+      "pin_url": "/api/2014/equipment/blowgun-needle",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "book": {
+      "index": "book",
+      "pin_name": "Book",
+      "pin_url": "/api/2014/equipment/book",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "bottle-glass": {
+      "index": "bottle-glass",
+      "pin_name": "Bottle, glass",
+      "pin_url": "/api/2014/equipment/bottle-glass",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "breastplate": {
+      "index": "breastplate",
+      "pin_name": "Breastplate",
+      "pin_url": "/api/2014/equipment/breastplate",
+      "kind": "armor",
+      "armor_category": "medium",
+      "base_ac": 14,
+      "dex_bonus": true,
+      "max_dex_bonus": 2,
+      "strength_requirement": 0,
+      "stealth_disadvantage": false,
+      "pdf_page": 64,
+      "pdf_cost": "400 gp",
+      "pdf_weight": "20 lb.",
+      "pdf_section": "armor"
+    },
+    "brewers-supplies": {
+      "index": "brewers-supplies",
+      "pin_name": "Brewer's Supplies",
+      "pin_url": "/api/2014/equipment/brewers-supplies",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "bucket": {
+      "index": "bucket",
+      "pin_name": "Bucket",
+      "pin_url": "/api/2014/equipment/bucket",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "burglars-pack": {
+      "index": "burglars-pack",
+      "pin_name": "Burglar's Pack",
+      "pin_url": "/api/2014/equipment/burglars-pack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "calligraphers-supplies": {
+      "index": "calligraphers-supplies",
+      "pin_name": "Calligrapher's Supplies",
+      "pin_url": "/api/2014/equipment/calligraphers-supplies",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "caltrops": {
+      "index": "caltrops",
+      "pin_name": "Caltrops",
+      "pin_url": "/api/2014/equipment/caltrops",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "camel": {
+      "index": "camel",
+      "pin_name": "Camel",
+      "pin_url": "/api/2014/equipment/camel",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles",
+      "pdf_page": 71,
+      "pdf_cost": "50 gp",
+      "pdf_weight": "480 lb.",
+      "pdf_section": "armor"
+    },
+    "candle": {
+      "index": "candle",
+      "pin_name": "Candle",
+      "pin_url": "/api/2014/equipment/candle",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "carpenters-tools": {
+      "index": "carpenters-tools",
+      "pin_name": "Carpenter's Tools",
+      "pin_url": "/api/2014/equipment/carpenters-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "carriage": {
+      "index": "carriage",
+      "pin_name": "Carriage",
+      "pin_url": "/api/2014/equipment/carriage",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "cart": {
+      "index": "cart",
+      "pin_name": "Cart",
+      "pin_url": "/api/2014/equipment/cart",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "cartographers-tools": {
+      "index": "cartographers-tools",
+      "pin_name": "Cartographer's Tools",
+      "pin_url": "/api/2014/equipment/cartographers-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "case-crossbow-bolt": {
+      "index": "case-crossbow-bolt",
+      "pin_name": "Case, crossbow bolt",
+      "pin_url": "/api/2014/equipment/case-crossbow-bolt",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "case-map-or-scroll": {
+      "index": "case-map-or-scroll",
+      "pin_name": "Case, map or scroll",
+      "pin_url": "/api/2014/equipment/case-map-or-scroll",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "censer": {
+      "index": "censer",
+      "pin_name": "Censer",
+      "pin_url": "/api/2014/equipment/censer",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "chain-10-feet": {
+      "index": "chain-10-feet",
+      "pin_name": "Chain (10 feet)",
+      "pin_url": "/api/2014/equipment/chain-10-feet",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "chain-mail": {
+      "index": "chain-mail",
+      "pin_name": "Chain Mail",
+      "pin_url": "/api/2014/equipment/chain-mail",
+      "kind": "armor",
+      "armor_category": "heavy",
+      "base_ac": 16,
+      "dex_bonus": false,
+      "max_dex_bonus": null,
+      "strength_requirement": 13,
+      "stealth_disadvantage": true,
+      "pdf_page": 64,
+      "pdf_cost": "75 gp",
+      "pdf_weight": "55 lb.",
+      "pdf_section": "armor"
+    },
+    "chain-shirt": {
+      "index": "chain-shirt",
+      "pin_name": "Chain Shirt",
+      "pin_url": "/api/2014/equipment/chain-shirt",
+      "kind": "armor",
+      "armor_category": "medium",
+      "base_ac": 13,
+      "dex_bonus": true,
+      "max_dex_bonus": 2,
+      "strength_requirement": 0,
+      "stealth_disadvantage": false,
+      "pdf_page": 64,
+      "pdf_cost": "50 gp",
+      "pdf_weight": "20 lb.",
+      "pdf_section": "armor"
+    },
+    "chalk-1-piece": {
+      "index": "chalk-1-piece",
+      "pin_name": "Chalk (1 piece)",
+      "pin_url": "/api/2014/equipment/chalk-1-piece",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "chariot": {
+      "index": "chariot",
+      "pin_name": "Chariot",
+      "pin_url": "/api/2014/equipment/chariot",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "chest": {
+      "index": "chest",
+      "pin_name": "Chest",
+      "pin_url": "/api/2014/equipment/chest",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "climbers-kit": {
+      "index": "climbers-kit",
+      "pin_name": "Climber's Kit",
+      "pin_url": "/api/2014/equipment/climbers-kit",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "clothes-common": {
+      "index": "clothes-common",
+      "pin_name": "Clothes, common",
+      "pin_url": "/api/2014/equipment/clothes-common",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "clothes-costume": {
+      "index": "clothes-costume",
+      "pin_name": "Clothes, costume",
+      "pin_url": "/api/2014/equipment/clothes-costume",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "clothes-fine": {
+      "index": "clothes-fine",
+      "pin_name": "Clothes, fine",
+      "pin_url": "/api/2014/equipment/clothes-fine",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "clothes-travelers": {
+      "index": "clothes-travelers",
+      "pin_name": "Clothes, traveler's",
+      "pin_url": "/api/2014/equipment/clothes-travelers",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "club": {
+      "index": "club",
+      "pin_name": "Club",
+      "pin_url": "/api/2014/equipment/club",
+      "kind": "weapon",
+      "damage_dice": "1d4",
+      "damage_type": "bludgeoning",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "light",
+        "monk"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "1 sp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "cobblers-tools": {
+      "index": "cobblers-tools",
+      "pin_name": "Cobbler's Tools",
+      "pin_url": "/api/2014/equipment/cobblers-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "component-pouch": {
+      "index": "component-pouch",
+      "pin_name": "Component pouch",
+      "pin_url": "/api/2014/equipment/component-pouch",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "cooks-utensils": {
+      "index": "cooks-utensils",
+      "pin_name": "Cook's utensils",
+      "pin_url": "/api/2014/equipment/cooks-utensils",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "crossbow-bolt": {
+      "index": "crossbow-bolt",
+      "pin_name": "Crossbow bolt",
+      "pin_url": "/api/2014/equipment/crossbow-bolt",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "crossbow-hand": {
+      "index": "crossbow-hand",
+      "pin_name": "Crossbow, hand",
+      "pin_url": "/api/2014/equipment/crossbow-hand",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Ranged",
+      "properties": [
+        "ammunition",
+        "light",
+        "loading"
+      ],
+      "normal_range_ft": 30,
+      "long_range_ft": 120,
+      "pdf_page": 66,
+      "pdf_cost": "75 gp",
+      "pdf_weight": "3 lb.",
+      "pdf_section": "weapons"
+    },
+    "crossbow-heavy": {
+      "index": "crossbow-heavy",
+      "pin_name": "Crossbow, heavy",
+      "pin_url": "/api/2014/equipment/crossbow-heavy",
+      "kind": "weapon",
+      "damage_dice": "1d10",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Ranged",
+      "properties": [
+        "ammunition",
+        "heavy",
+        "loading",
+        "two-handed"
+      ],
+      "normal_range_ft": 100,
+      "long_range_ft": 400,
+      "pdf_page": 66,
+      "pdf_cost": "50 gp",
+      "pdf_weight": "18 lb.",
+      "pdf_section": "weapons"
+    },
+    "crossbow-light": {
+      "index": "crossbow-light",
+      "pin_name": "Crossbow, light",
+      "pin_url": "/api/2014/equipment/crossbow-light",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "piercing",
+      "weapon_category": "simple",
+      "weapon_range": "Ranged",
+      "properties": [
+        "ammunition",
+        "loading",
+        "two-handed"
+      ],
+      "normal_range_ft": 80,
+      "long_range_ft": 320,
+      "pdf_page": 66,
+      "pdf_cost": "25 gp",
+      "pdf_weight": "5 lb.",
+      "pdf_section": "weapons"
+    },
+    "crowbar": {
+      "index": "crowbar",
+      "pin_name": "Crowbar",
+      "pin_url": "/api/2014/equipment/crowbar",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "crystal": {
+      "index": "crystal",
+      "pin_name": "Crystal",
+      "pin_url": "/api/2014/equipment/crystal",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "dagger": {
+      "index": "dagger",
+      "pin_name": "Dagger",
+      "pin_url": "/api/2014/equipment/dagger",
+      "kind": "weapon",
+      "damage_dice": "1d4",
+      "damage_type": "piercing",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "finesse",
+        "light",
+        "monk",
+        "thrown"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "2 gp",
+      "pdf_weight": "1 lb.",
+      "pdf_section": "weapons"
+    },
+    "dart": {
+      "index": "dart",
+      "pin_name": "Dart",
+      "pin_url": "/api/2014/equipment/dart",
+      "kind": "weapon",
+      "damage_dice": "1d4",
+      "damage_type": "piercing",
+      "weapon_category": "simple",
+      "weapon_range": "Ranged",
+      "properties": [
+        "finesse",
+        "thrown"
+      ],
+      "normal_range_ft": 20,
+      "long_range_ft": 60
+    },
+    "dice-set": {
+      "index": "dice-set",
+      "pin_name": "Dice Set",
+      "pin_url": "/api/2014/equipment/dice-set",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "diplomats-pack": {
+      "index": "diplomats-pack",
+      "pin_name": "Diplomat's Pack",
+      "pin_url": "/api/2014/equipment/diplomats-pack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "disguise-kit": {
+      "index": "disguise-kit",
+      "pin_name": "Disguise Kit",
+      "pin_url": "/api/2014/equipment/disguise-kit",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 71,
+      "pdf_section": "adventuring_gear"
+    },
+    "donkey": {
+      "index": "donkey",
+      "pin_name": "Donkey",
+      "pin_url": "/api/2014/equipment/donkey",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "drum": {
+      "index": "drum",
+      "pin_name": "Drum",
+      "pin_url": "/api/2014/equipment/drum",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "dulcimer": {
+      "index": "dulcimer",
+      "pin_name": "Dulcimer",
+      "pin_url": "/api/2014/equipment/dulcimer",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "dungeoneers-pack": {
+      "index": "dungeoneers-pack",
+      "pin_name": "Dungeoneer's Pack",
+      "pin_url": "/api/2014/equipment/dungeoneers-pack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "elephant": {
+      "index": "elephant",
+      "pin_name": "Elephant",
+      "pin_url": "/api/2014/equipment/elephant",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "emblem": {
+      "index": "emblem",
+      "pin_name": "Emblem",
+      "pin_url": "/api/2014/equipment/emblem",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "entertainers-pack": {
+      "index": "entertainers-pack",
+      "pin_name": "Entertainer's Pack",
+      "pin_url": "/api/2014/equipment/entertainers-pack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "explorers-pack": {
+      "index": "explorers-pack",
+      "pin_name": "Explorer's Pack",
+      "pin_url": "/api/2014/equipment/explorers-pack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "fishing-tackle": {
+      "index": "fishing-tackle",
+      "pin_name": "Fishing tackle",
+      "pin_url": "/api/2014/equipment/fishing-tackle",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "flail": {
+      "index": "flail",
+      "pin_name": "Flail",
+      "pin_url": "/api/2014/equipment/flail",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "bludgeoning",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "10 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "flask-or-tankard": {
+      "index": "flask-or-tankard",
+      "pin_name": "Flask or tankard",
+      "pin_url": "/api/2014/equipment/flask-or-tankard",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "flute": {
+      "index": "flute",
+      "pin_name": "Flute",
+      "pin_url": "/api/2014/equipment/flute",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "forgery-kit": {
+      "index": "forgery-kit",
+      "pin_name": "Forgery Kit",
+      "pin_url": "/api/2014/equipment/forgery-kit",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 71,
+      "pdf_section": "adventuring_gear"
+    },
+    "galley": {
+      "index": "galley",
+      "pin_name": "Galley",
+      "pin_url": "/api/2014/equipment/galley",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "glaive": {
+      "index": "glaive",
+      "pin_name": "Glaive",
+      "pin_url": "/api/2014/equipment/glaive",
+      "kind": "weapon",
+      "damage_dice": "1d10",
+      "damage_type": "slashing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "heavy",
+        "reach",
+        "two-handed"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "20 gp",
+      "pdf_weight": "6 lb.",
+      "pdf_section": "weapons"
+    },
+    "glassblowers-tools": {
+      "index": "glassblowers-tools",
+      "pin_name": "Glassblower's Tools",
+      "pin_url": "/api/2014/equipment/glassblowers-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "grappling-hook": {
+      "index": "grappling-hook",
+      "pin_name": "Grappling hook",
+      "pin_url": "/api/2014/equipment/grappling-hook",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "greataxe": {
+      "index": "greataxe",
+      "pin_name": "Greataxe",
+      "pin_url": "/api/2014/equipment/greataxe",
+      "kind": "weapon",
+      "damage_dice": "1d12",
+      "damage_type": "slashing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "heavy",
+        "two-handed"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "30 gp",
+      "pdf_weight": "7 lb.",
+      "pdf_section": "weapons"
+    },
+    "greatclub": {
+      "index": "greatclub",
+      "pin_name": "Greatclub",
+      "pin_url": "/api/2014/equipment/greatclub",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "bludgeoning",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "two-handed"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "2 sp",
+      "pdf_weight": "10 lb.",
+      "pdf_section": "weapons"
+    },
+    "greatsword": {
+      "index": "greatsword",
+      "pin_name": "Greatsword",
+      "pin_url": "/api/2014/equipment/greatsword",
+      "kind": "weapon",
+      "damage_dice": "2d6",
+      "damage_type": "slashing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "heavy",
+        "two-handed"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "50 gp",
+      "pdf_weight": "6 lb.",
+      "pdf_section": "weapons"
+    },
+    "halberd": {
+      "index": "halberd",
+      "pin_name": "Halberd",
+      "pin_url": "/api/2014/equipment/halberd",
+      "kind": "weapon",
+      "damage_dice": "1d10",
+      "damage_type": "slashing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "heavy",
+        "reach",
+        "two-handed"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "20 gp",
+      "pdf_weight": "6 lb.",
+      "pdf_section": "weapons"
+    },
+    "half-plate-armor": {
+      "index": "half-plate-armor",
+      "pin_name": "Half Plate Armor",
+      "pin_url": "/api/2014/equipment/half-plate-armor",
+      "kind": "armor",
+      "armor_category": "medium",
+      "base_ac": 15,
+      "dex_bonus": true,
+      "max_dex_bonus": 2,
+      "strength_requirement": 0,
+      "stealth_disadvantage": true
+    },
+    "hammer": {
+      "index": "hammer",
+      "pin_name": "Hammer",
+      "pin_url": "/api/2014/equipment/hammer",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "hammer-sledge": {
+      "index": "hammer-sledge",
+      "pin_name": "Hammer, sledge",
+      "pin_url": "/api/2014/equipment/hammer-sledge",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "handaxe": {
+      "index": "handaxe",
+      "pin_name": "Handaxe",
+      "pin_url": "/api/2014/equipment/handaxe",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "slashing",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "light",
+        "monk",
+        "thrown"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "5 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "healers-kit": {
+      "index": "healers-kit",
+      "pin_name": "Healer's Kit",
+      "pin_url": "/api/2014/equipment/healers-kit",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "herbalism-kit": {
+      "index": "herbalism-kit",
+      "pin_name": "Herbalism Kit",
+      "pin_url": "/api/2014/equipment/herbalism-kit",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 71,
+      "pdf_section": "adventuring_gear"
+    },
+    "hide-armor": {
+      "index": "hide-armor",
+      "pin_name": "Hide Armor",
+      "pin_url": "/api/2014/equipment/hide-armor",
+      "kind": "armor",
+      "armor_category": "medium",
+      "base_ac": 12,
+      "dex_bonus": true,
+      "max_dex_bonus": 2,
+      "strength_requirement": 0,
+      "stealth_disadvantage": false
+    },
+    "holy-water-flask": {
+      "index": "holy-water-flask",
+      "pin_name": "Holy water (flask)",
+      "pin_url": "/api/2014/equipment/holy-water-flask",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "horn": {
+      "index": "horn",
+      "pin_name": "Horn",
+      "pin_url": "/api/2014/equipment/horn",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "horse-draft": {
+      "index": "horse-draft",
+      "pin_name": "Horse, draft",
+      "pin_url": "/api/2014/equipment/horse-draft",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles",
+      "pdf_page": 72,
+      "pdf_cost": "50 gp",
+      "pdf_weight": "540 lb.",
+      "pdf_section": "armor"
+    },
+    "horse-riding": {
+      "index": "horse-riding",
+      "pin_name": "Horse, riding",
+      "pin_url": "/api/2014/equipment/horse-riding",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles",
+      "pdf_page": 72,
+      "pdf_cost": "75 gp",
+      "pdf_weight": "480 lb.",
+      "pdf_section": "armor"
+    },
+    "hourglass": {
+      "index": "hourglass",
+      "pin_name": "Hourglass",
+      "pin_url": "/api/2014/equipment/hourglass",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "hunting-trap": {
+      "index": "hunting-trap",
+      "pin_name": "Hunting trap",
+      "pin_url": "/api/2014/equipment/hunting-trap",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 67,
+      "pdf_section": "adventuring_gear"
+    },
+    "ink-1-ounce-bottle": {
+      "index": "ink-1-ounce-bottle",
+      "pin_name": "Ink (1 ounce bottle)",
+      "pin_url": "/api/2014/equipment/ink-1-ounce-bottle",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "ink-pen": {
+      "index": "ink-pen",
+      "pin_name": "Ink pen",
+      "pin_url": "/api/2014/equipment/ink-pen",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "javelin": {
+      "index": "javelin",
+      "pin_name": "Javelin",
+      "pin_url": "/api/2014/equipment/javelin",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "piercing",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "monk",
+        "thrown"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "5 sp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "jewelers-tools": {
+      "index": "jewelers-tools",
+      "pin_name": "Jeweler's Tools",
+      "pin_url": "/api/2014/equipment/jewelers-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "jug-or-pitcher": {
+      "index": "jug-or-pitcher",
+      "pin_name": "Jug or pitcher",
+      "pin_url": "/api/2014/equipment/jug-or-pitcher",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "keelboat": {
+      "index": "keelboat",
+      "pin_name": "Keelboat",
+      "pin_url": "/api/2014/equipment/keelboat",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "ladder-10-foot": {
+      "index": "ladder-10-foot",
+      "pin_name": "Ladder (10-foot)",
+      "pin_url": "/api/2014/equipment/ladder-10-foot",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "lamp": {
+      "index": "lamp",
+      "pin_name": "Lamp",
+      "pin_url": "/api/2014/equipment/lamp",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "lance": {
+      "index": "lance",
+      "pin_name": "Lance",
+      "pin_url": "/api/2014/equipment/lance",
+      "kind": "weapon",
+      "damage_dice": "1d12",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "reach",
+        "special"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "10 gp",
+      "pdf_weight": "6 lb.",
+      "pdf_section": "weapons"
+    },
+    "lantern-bullseye": {
+      "index": "lantern-bullseye",
+      "pin_name": "Lantern, bullseye",
+      "pin_url": "/api/2014/equipment/lantern-bullseye",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "lantern-hooded": {
+      "index": "lantern-hooded",
+      "pin_name": "Lantern, hooded",
+      "pin_url": "/api/2014/equipment/lantern-hooded",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "leather-armor": {
+      "index": "leather-armor",
+      "pin_name": "Leather Armor",
+      "pin_url": "/api/2014/equipment/leather-armor",
+      "kind": "armor",
+      "armor_category": "light",
+      "base_ac": 11,
+      "dex_bonus": true,
+      "max_dex_bonus": null,
+      "strength_requirement": 0,
+      "stealth_disadvantage": false
+    },
+    "leatherworkers-tools": {
+      "index": "leatherworkers-tools",
+      "pin_name": "Leatherworker's Tools",
+      "pin_url": "/api/2014/equipment/leatherworkers-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "light-hammer": {
+      "index": "light-hammer",
+      "pin_name": "Light hammer",
+      "pin_url": "/api/2014/equipment/light-hammer",
+      "kind": "weapon",
+      "damage_dice": "1d4",
+      "damage_type": "bludgeoning",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "light",
+        "monk",
+        "thrown"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "2 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "little-bag-of-sand": {
+      "index": "little-bag-of-sand",
+      "pin_name": "Little bag of sand",
+      "pin_url": "/api/2014/equipment/little-bag-of-sand",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "lock": {
+      "index": "lock",
+      "pin_name": "Lock",
+      "pin_url": "/api/2014/equipment/lock",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "longbow": {
+      "index": "longbow",
+      "pin_name": "Longbow",
+      "pin_url": "/api/2014/equipment/longbow",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Ranged",
+      "properties": [
+        "ammunition",
+        "heavy",
+        "two-handed"
+      ],
+      "normal_range_ft": 150,
+      "long_range_ft": 600,
+      "pdf_page": 66,
+      "pdf_cost": "50 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "longship": {
+      "index": "longship",
+      "pin_name": "Longship",
+      "pin_url": "/api/2014/equipment/longship",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "longsword": {
+      "index": "longsword",
+      "pin_name": "Longsword",
+      "pin_url": "/api/2014/equipment/longsword",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "slashing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "versatile"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "15 gp",
+      "pdf_weight": "3 lb.",
+      "pdf_section": "weapons"
+    },
+    "lute": {
+      "index": "lute",
+      "pin_name": "Lute",
+      "pin_url": "/api/2014/equipment/lute",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "lyre": {
+      "index": "lyre",
+      "pin_name": "Lyre",
+      "pin_url": "/api/2014/equipment/lyre",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "mace": {
+      "index": "mace",
+      "pin_name": "Mace",
+      "pin_url": "/api/2014/equipment/mace",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "bludgeoning",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "monk"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "5 gp",
+      "pdf_weight": "4 lb.",
+      "pdf_section": "weapons"
+    },
+    "magnifying-glass": {
+      "index": "magnifying-glass",
+      "pin_name": "Magnifying glass",
+      "pin_url": "/api/2014/equipment/magnifying-glass",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "manacles": {
+      "index": "manacles",
+      "pin_name": "Manacles",
+      "pin_url": "/api/2014/equipment/manacles",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "masons-tools": {
+      "index": "masons-tools",
+      "pin_name": "Mason's Tools",
+      "pin_url": "/api/2014/equipment/masons-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "mastiff": {
+      "index": "mastiff",
+      "pin_name": "Mastiff",
+      "pin_url": "/api/2014/equipment/mastiff",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles",
+      "pdf_page": 72,
+      "pdf_cost": "25 gp",
+      "pdf_weight": "195 lb.",
+      "pdf_section": "armor"
+    },
+    "maul": {
+      "index": "maul",
+      "pin_name": "Maul",
+      "pin_url": "/api/2014/equipment/maul",
+      "kind": "weapon",
+      "damage_dice": "2d6",
+      "damage_type": "bludgeoning",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "heavy",
+        "two-handed"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "10 gp",
+      "pdf_weight": "10 lb.",
+      "pdf_section": "weapons"
+    },
+    "mess-kit": {
+      "index": "mess-kit",
+      "pin_name": "Mess Kit",
+      "pin_url": "/api/2014/equipment/mess-kit",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "mirror-steel": {
+      "index": "mirror-steel",
+      "pin_name": "Mirror, steel",
+      "pin_url": "/api/2014/equipment/mirror-steel",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "morningstar": {
+      "index": "morningstar",
+      "pin_name": "Morningstar",
+      "pin_url": "/api/2014/equipment/morningstar",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "15 gp",
+      "pdf_weight": "4 lb.",
+      "pdf_section": "weapons"
+    },
+    "mule": {
+      "index": "mule",
+      "pin_name": "Mule",
+      "pin_url": "/api/2014/equipment/mule",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "navigators-tools": {
+      "index": "navigators-tools",
+      "pin_name": "Navigator's Tools",
+      "pin_url": "/api/2014/equipment/navigators-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools",
+      "pdf_page": 71,
+      "pdf_section": "adventuring_gear"
+    },
+    "net": {
+      "index": "net",
+      "pin_name": "Net",
+      "pin_url": "/api/2014/equipment/net",
+      "kind": "gear",
+      "equipment_category_index": "weapon"
+    },
+    "oil-flask": {
+      "index": "oil-flask",
+      "pin_name": "Oil (flask)",
+      "pin_url": "/api/2014/equipment/oil-flask",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "orb": {
+      "index": "orb",
+      "pin_name": "Orb",
+      "pin_url": "/api/2014/equipment/orb",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "padded-armor": {
+      "index": "padded-armor",
+      "pin_name": "Padded Armor",
+      "pin_url": "/api/2014/equipment/padded-armor",
+      "kind": "armor",
+      "armor_category": "light",
+      "base_ac": 11,
+      "dex_bonus": true,
+      "max_dex_bonus": null,
+      "strength_requirement": 0,
+      "stealth_disadvantage": true
+    },
+    "painters-supplies": {
+      "index": "painters-supplies",
+      "pin_name": "Painter's Supplies",
+      "pin_url": "/api/2014/equipment/painters-supplies",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "pan-flute": {
+      "index": "pan-flute",
+      "pin_name": "Pan flute",
+      "pin_url": "/api/2014/equipment/pan-flute",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "paper-one-sheet": {
+      "index": "paper-one-sheet",
+      "pin_name": "Paper (one sheet)",
+      "pin_url": "/api/2014/equipment/paper-one-sheet",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "parchment-one-sheet": {
+      "index": "parchment-one-sheet",
+      "pin_name": "Parchment (one sheet)",
+      "pin_url": "/api/2014/equipment/parchment-one-sheet",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "perfume-vial": {
+      "index": "perfume-vial",
+      "pin_name": "Perfume (vial)",
+      "pin_url": "/api/2014/equipment/perfume-vial",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "pick-miners": {
+      "index": "pick-miners",
+      "pin_name": "Pick, miner's",
+      "pin_url": "/api/2014/equipment/pick-miners",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "pike": {
+      "index": "pike",
+      "pin_name": "Pike",
+      "pin_url": "/api/2014/equipment/pike",
+      "kind": "weapon",
+      "damage_dice": "1d10",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "heavy",
+        "reach",
+        "two-handed"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "5 gp",
+      "pdf_weight": "18 lb.",
+      "pdf_section": "weapons"
+    },
+    "piton": {
+      "index": "piton",
+      "pin_name": "Piton",
+      "pin_url": "/api/2014/equipment/piton",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "plate-armor": {
+      "index": "plate-armor",
+      "pin_name": "Plate Armor",
+      "pin_url": "/api/2014/equipment/plate-armor",
+      "kind": "armor",
+      "armor_category": "heavy",
+      "base_ac": 18,
+      "dex_bonus": false,
+      "max_dex_bonus": null,
+      "strength_requirement": 15,
+      "stealth_disadvantage": true
+    },
+    "playing-card-set": {
+      "index": "playing-card-set",
+      "pin_name": "Playing Card Set",
+      "pin_url": "/api/2014/equipment/playing-card-set",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "poison-basic-vial": {
+      "index": "poison-basic-vial",
+      "pin_name": "Poison, basic (vial)",
+      "pin_url": "/api/2014/equipment/poison-basic-vial",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "poisoners-kit": {
+      "index": "poisoners-kit",
+      "pin_name": "Poisoner's Kit",
+      "pin_url": "/api/2014/equipment/poisoners-kit",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 71,
+      "pdf_section": "adventuring_gear"
+    },
+    "pole-10-foot": {
+      "index": "pole-10-foot",
+      "pin_name": "Pole (10-foot)",
+      "pin_url": "/api/2014/equipment/pole-10-foot",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "pony": {
+      "index": "pony",
+      "pin_name": "Pony",
+      "pin_url": "/api/2014/equipment/pony",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles",
+      "pdf_page": 72,
+      "pdf_cost": "30 gp",
+      "pdf_weight": "225 lb.",
+      "pdf_section": "armor"
+    },
+    "pot-iron": {
+      "index": "pot-iron",
+      "pin_name": "Pot, iron",
+      "pin_url": "/api/2014/equipment/pot-iron",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "potters-tools": {
+      "index": "potters-tools",
+      "pin_name": "Potter's Tools",
+      "pin_url": "/api/2014/equipment/potters-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "pouch": {
+      "index": "pouch",
+      "pin_name": "Pouch",
+      "pin_url": "/api/2014/equipment/pouch",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "priests-pack": {
+      "index": "priests-pack",
+      "pin_name": "Priest's Pack",
+      "pin_url": "/api/2014/equipment/priests-pack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "quarterstaff": {
+      "index": "quarterstaff",
+      "pin_name": "Quarterstaff",
+      "pin_url": "/api/2014/equipment/quarterstaff",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "bludgeoning",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "monk",
+        "versatile"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "2 sp",
+      "pdf_weight": "4 lb.",
+      "pdf_section": "weapons"
+    },
+    "quiver": {
+      "index": "quiver",
+      "pin_name": "Quiver",
+      "pin_url": "/api/2014/equipment/quiver",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "ram-portable": {
+      "index": "ram-portable",
+      "pin_name": "Ram, portable",
+      "pin_url": "/api/2014/equipment/ram-portable",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "rapier": {
+      "index": "rapier",
+      "pin_name": "Rapier",
+      "pin_url": "/api/2014/equipment/rapier",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "finesse"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "25 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "rations-1-day": {
+      "index": "rations-1-day",
+      "pin_name": "Rations (1 day)",
+      "pin_url": "/api/2014/equipment/rations-1-day",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "reliquary": {
+      "index": "reliquary",
+      "pin_name": "Reliquary",
+      "pin_url": "/api/2014/equipment/reliquary",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "ring-mail": {
+      "index": "ring-mail",
+      "pin_name": "Ring Mail",
+      "pin_url": "/api/2014/equipment/ring-mail",
+      "kind": "armor",
+      "armor_category": "heavy",
+      "base_ac": 14,
+      "dex_bonus": false,
+      "max_dex_bonus": null,
+      "strength_requirement": 0,
+      "stealth_disadvantage": true,
+      "pdf_page": 64,
+      "pdf_cost": "30 gp",
+      "pdf_weight": "40 lb.",
+      "pdf_section": "armor"
+    },
+    "robes": {
+      "index": "robes",
+      "pin_name": "Robes",
+      "pin_url": "/api/2014/equipment/robes",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "rod": {
+      "index": "rod",
+      "pin_name": "Rod",
+      "pin_url": "/api/2014/equipment/rod",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "rope-hempen-50-feet": {
+      "index": "rope-hempen-50-feet",
+      "pin_name": "Rope, hempen (50 feet)",
+      "pin_url": "/api/2014/equipment/rope-hempen-50-feet",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "rope-silk-50-feet": {
+      "index": "rope-silk-50-feet",
+      "pin_name": "Rope, silk (50 feet)",
+      "pin_url": "/api/2014/equipment/rope-silk-50-feet",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "rowboat": {
+      "index": "rowboat",
+      "pin_name": "Rowboat",
+      "pin_url": "/api/2014/equipment/rowboat",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "sack": {
+      "index": "sack",
+      "pin_name": "Sack",
+      "pin_url": "/api/2014/equipment/sack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "saddle-exotic": {
+      "index": "saddle-exotic",
+      "pin_name": "Saddle, Exotic",
+      "pin_url": "/api/2014/equipment/saddle-exotic",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "saddle-military": {
+      "index": "saddle-military",
+      "pin_name": "Saddle, Military",
+      "pin_url": "/api/2014/equipment/saddle-military",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "saddle-pack": {
+      "index": "saddle-pack",
+      "pin_name": "Saddle, Pack",
+      "pin_url": "/api/2014/equipment/saddle-pack",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "saddle-riding": {
+      "index": "saddle-riding",
+      "pin_name": "Saddle, Riding",
+      "pin_url": "/api/2014/equipment/saddle-riding",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "saddlebags": {
+      "index": "saddlebags",
+      "pin_name": "Saddlebags",
+      "pin_url": "/api/2014/equipment/saddlebags",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "sailing-ship": {
+      "index": "sailing-ship",
+      "pin_name": "Sailing ship",
+      "pin_url": "/api/2014/equipment/sailing-ship",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "scale-mail": {
+      "index": "scale-mail",
+      "pin_name": "Scale Mail",
+      "pin_url": "/api/2014/equipment/scale-mail",
+      "kind": "armor",
+      "armor_category": "medium",
+      "base_ac": 14,
+      "dex_bonus": true,
+      "max_dex_bonus": 2,
+      "strength_requirement": 0,
+      "stealth_disadvantage": true,
+      "pdf_page": 64,
+      "pdf_cost": "50 gp",
+      "pdf_weight": "45 lb.",
+      "pdf_section": "armor"
+    },
+    "scale-merchants": {
+      "index": "scale-merchants",
+      "pin_name": "Scale, merchant's",
+      "pin_url": "/api/2014/equipment/scale-merchants",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "scholars-pack": {
+      "index": "scholars-pack",
+      "pin_name": "Scholar's Pack",
+      "pin_url": "/api/2014/equipment/scholars-pack",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "scimitar": {
+      "index": "scimitar",
+      "pin_name": "Scimitar",
+      "pin_url": "/api/2014/equipment/scimitar",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "slashing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "finesse",
+        "light"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "25 gp",
+      "pdf_weight": "3 lb.",
+      "pdf_section": "weapons"
+    },
+    "sealing-wax": {
+      "index": "sealing-wax",
+      "pin_name": "Sealing wax",
+      "pin_url": "/api/2014/equipment/sealing-wax",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "shawm": {
+      "index": "shawm",
+      "pin_name": "Shawm",
+      "pin_url": "/api/2014/equipment/shawm",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "shield": {
+      "index": "shield",
+      "pin_name": "Shield",
+      "pin_url": "/api/2014/equipment/shield",
+      "kind": "armor",
+      "armor_category": "shield",
+      "base_ac": 2,
+      "dex_bonus": false,
+      "max_dex_bonus": null,
+      "strength_requirement": 0,
+      "stealth_disadvantage": false,
+      "pdf_page": 64,
+      "pdf_cost": "10 gp",
+      "pdf_weight": "6 lb.",
+      "pdf_section": "armor"
+    },
+    "shortbow": {
+      "index": "shortbow",
+      "pin_name": "Shortbow",
+      "pin_url": "/api/2014/equipment/shortbow",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "piercing",
+      "weapon_category": "simple",
+      "weapon_range": "Ranged",
+      "properties": [
+        "ammunition",
+        "two-handed"
+      ],
+      "normal_range_ft": 80,
+      "long_range_ft": 320,
+      "pdf_page": 66,
+      "pdf_cost": "25 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "shortsword": {
+      "index": "shortsword",
+      "pin_name": "Shortsword",
+      "pin_url": "/api/2014/equipment/shortsword",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "finesse",
+        "light",
+        "monk"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "10 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "shovel": {
+      "index": "shovel",
+      "pin_name": "Shovel",
+      "pin_url": "/api/2014/equipment/shovel",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "sickle": {
+      "index": "sickle",
+      "pin_name": "Sickle",
+      "pin_url": "/api/2014/equipment/sickle",
+      "kind": "weapon",
+      "damage_dice": "1d4",
+      "damage_type": "slashing",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "light",
+        "monk"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "1 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "signal-whistle": {
+      "index": "signal-whistle",
+      "pin_name": "Signal whistle",
+      "pin_url": "/api/2014/equipment/signal-whistle",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "signet-ring": {
+      "index": "signet-ring",
+      "pin_name": "Signet ring",
+      "pin_url": "/api/2014/equipment/signet-ring",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "sled": {
+      "index": "sled",
+      "pin_name": "Sled",
+      "pin_url": "/api/2014/equipment/sled",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "sling": {
+      "index": "sling",
+      "pin_name": "Sling",
+      "pin_url": "/api/2014/equipment/sling",
+      "kind": "weapon",
+      "damage_dice": "1d4",
+      "damage_type": "bludgeoning",
+      "weapon_category": "simple",
+      "weapon_range": "Ranged",
+      "properties": [
+        "ammunition"
+      ],
+      "normal_range_ft": 30,
+      "long_range_ft": 120
+    },
+    "sling-bullet": {
+      "index": "sling-bullet",
+      "pin_name": "Sling bullet",
+      "pin_url": "/api/2014/equipment/sling-bullet",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "small-knife": {
+      "index": "small-knife",
+      "pin_name": "Small knife",
+      "pin_url": "/api/2014/equipment/small-knife",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "smiths-tools": {
+      "index": "smiths-tools",
+      "pin_name": "Smith's Tools",
+      "pin_url": "/api/2014/equipment/smiths-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "soap": {
+      "index": "soap",
+      "pin_name": "Soap",
+      "pin_url": "/api/2014/equipment/soap",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "spear": {
+      "index": "spear",
+      "pin_name": "Spear",
+      "pin_url": "/api/2014/equipment/spear",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "piercing",
+      "weapon_category": "simple",
+      "weapon_range": "Melee",
+      "properties": [
+        "monk",
+        "thrown",
+        "versatile"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "1 gp",
+      "pdf_weight": "3 lb.",
+      "pdf_section": "weapons"
+    },
+    "spellbook": {
+      "index": "spellbook",
+      "pin_name": "Spellbook",
+      "pin_url": "/api/2014/equipment/spellbook",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "spike-iron": {
+      "index": "spike-iron",
+      "pin_name": "Spike, iron",
+      "pin_url": "/api/2014/equipment/spike-iron",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "splint-armor": {
+      "index": "splint-armor",
+      "pin_name": "Splint Armor",
+      "pin_url": "/api/2014/equipment/splint-armor",
+      "kind": "armor",
+      "armor_category": "heavy",
+      "base_ac": 17,
+      "dex_bonus": false,
+      "max_dex_bonus": null,
+      "strength_requirement": 15,
+      "stealth_disadvantage": true
+    },
+    "sprig-of-mistletoe": {
+      "index": "sprig-of-mistletoe",
+      "pin_name": "Sprig of mistletoe",
+      "pin_url": "/api/2014/equipment/sprig-of-mistletoe",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "spyglass": {
+      "index": "spyglass",
+      "pin_name": "Spyglass",
+      "pin_url": "/api/2014/equipment/spyglass",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "stabling-1-day": {
+      "index": "stabling-1-day",
+      "pin_name": "Stabling (1 day)",
+      "pin_url": "/api/2014/equipment/stabling-1-day",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "staff": {
+      "index": "staff",
+      "pin_name": "Staff",
+      "pin_url": "/api/2014/equipment/staff",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "string-10-feet": {
+      "index": "string-10-feet",
+      "pin_name": "String (10 feet)",
+      "pin_url": "/api/2014/equipment/string-10-feet",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "studded-leather-armor": {
+      "index": "studded-leather-armor",
+      "pin_name": "Studded Leather Armor",
+      "pin_url": "/api/2014/equipment/studded-leather-armor",
+      "kind": "armor",
+      "armor_category": "light",
+      "base_ac": 12,
+      "dex_bonus": true,
+      "max_dex_bonus": null,
+      "strength_requirement": 0,
+      "stealth_disadvantage": false
+    },
+    "tent-two-person": {
+      "index": "tent-two-person",
+      "pin_name": "Tent, two-person",
+      "pin_url": "/api/2014/equipment/tent-two-person",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "thieves-tools": {
+      "index": "thieves-tools",
+      "pin_name": "Thieves' Tools",
+      "pin_url": "/api/2014/equipment/thieves-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools",
+      "pdf_page": 71,
+      "pdf_section": "adventuring_gear"
+    },
+    "tinderbox": {
+      "index": "tinderbox",
+      "pin_name": "Tinderbox",
+      "pin_url": "/api/2014/equipment/tinderbox",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "tinkers-tools": {
+      "index": "tinkers-tools",
+      "pin_name": "Tinker's Tools",
+      "pin_url": "/api/2014/equipment/tinkers-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "torch": {
+      "index": "torch",
+      "pin_name": "Torch",
+      "pin_url": "/api/2014/equipment/torch",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear",
+      "pdf_page": 68,
+      "pdf_section": "adventuring_gear"
+    },
+    "totem": {
+      "index": "totem",
+      "pin_name": "Totem",
+      "pin_url": "/api/2014/equipment/totem",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "trident": {
+      "index": "trident",
+      "pin_name": "Trident",
+      "pin_url": "/api/2014/equipment/trident",
+      "kind": "weapon",
+      "damage_dice": "1d6",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "thrown",
+        "versatile"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "5 gp",
+      "pdf_weight": "4 lb.",
+      "pdf_section": "weapons"
+    },
+    "vestments": {
+      "index": "vestments",
+      "pin_name": "Vestments",
+      "pin_url": "/api/2014/equipment/vestments",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "vial": {
+      "index": "vial",
+      "pin_name": "Vial",
+      "pin_url": "/api/2014/equipment/vial",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "viol": {
+      "index": "viol",
+      "pin_name": "Viol",
+      "pin_url": "/api/2014/equipment/viol",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "wagon": {
+      "index": "wagon",
+      "pin_name": "Wagon",
+      "pin_url": "/api/2014/equipment/wagon",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "wand": {
+      "index": "wand",
+      "pin_name": "Wand",
+      "pin_url": "/api/2014/equipment/wand",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "war-pick": {
+      "index": "war-pick",
+      "pin_name": "War pick",
+      "pin_url": "/api/2014/equipment/war-pick",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "piercing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "5 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "warhammer": {
+      "index": "warhammer",
+      "pin_name": "Warhammer",
+      "pin_url": "/api/2014/equipment/warhammer",
+      "kind": "weapon",
+      "damage_dice": "1d8",
+      "damage_type": "bludgeoning",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "versatile"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "15 gp",
+      "pdf_weight": "2 lb.",
+      "pdf_section": "weapons"
+    },
+    "warhorse": {
+      "index": "warhorse",
+      "pin_name": "Warhorse",
+      "pin_url": "/api/2014/equipment/warhorse",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles",
+      "pdf_page": 72,
+      "pdf_cost": "400 gp",
+      "pdf_weight": "540 lb.",
+      "pdf_section": "armor"
+    },
+    "warship": {
+      "index": "warship",
+      "pin_name": "Warship",
+      "pin_url": "/api/2014/equipment/warship",
+      "kind": "gear",
+      "equipment_category_index": "mounts-and-vehicles"
+    },
+    "waterskin": {
+      "index": "waterskin",
+      "pin_name": "Waterskin",
+      "pin_url": "/api/2014/equipment/waterskin",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "weavers-tools": {
+      "index": "weavers-tools",
+      "pin_name": "Weaver's Tools",
+      "pin_url": "/api/2014/equipment/weavers-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "whetstone": {
+      "index": "whetstone",
+      "pin_name": "Whetstone",
+      "pin_url": "/api/2014/equipment/whetstone",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "whip": {
+      "index": "whip",
+      "pin_name": "Whip",
+      "pin_url": "/api/2014/equipment/whip",
+      "kind": "weapon",
+      "damage_dice": "1d4",
+      "damage_type": "slashing",
+      "weapon_category": "martial",
+      "weapon_range": "Melee",
+      "properties": [
+        "finesse",
+        "reach"
+      ],
+      "normal_range_ft": 5,
+      "long_range_ft": 5,
+      "pdf_page": 66,
+      "pdf_cost": "2 gp",
+      "pdf_weight": "3 lb.",
+      "pdf_section": "weapons"
+    },
+    "woodcarvers-tools": {
+      "index": "woodcarvers-tools",
+      "pin_name": "Woodcarver's Tools",
+      "pin_url": "/api/2014/equipment/woodcarvers-tools",
+      "kind": "gear",
+      "equipment_category_index": "tools"
+    },
+    "wooden-staff": {
+      "index": "wooden-staff",
+      "pin_name": "Wooden staff",
+      "pin_url": "/api/2014/equipment/wooden-staff",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    },
+    "yew-wand": {
+      "index": "yew-wand",
+      "pin_name": "Yew wand",
+      "pin_url": "/api/2014/equipment/yew-wand",
+      "kind": "gear",
+      "equipment_category_index": "adventuring-gear"
+    }
+  }
+}

@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `f6b5b88` — MERGED **3–5 DONE**; scene-first tap authority at all widths (`f6b5b88`). **CI:** run [48946768479](https://github.com/RadaCz/DoupeDraka/actions/runs/48946768479) **`in_progress`** on `f6b5b88` (agent `gh_with_env` 2025-12-12) — **not verified green**. **Queue:** MERGED item **5** **DONE** (Assembly maraton lineage `28f2c6b`/`bbdc2b0`); item **6** Billing **QUEUED**. |
+| **Branch tip** | *(pending push)* — **engine-backend(srd):** SRD layer 2 equipment (`srd51_equipment_hooks.json`, `extract_srd51_equipment_layer.py`, `srd_equipment_facts` artifact loader). **Prior tip CI:** [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf` (agent poll 2025-12-12). **Queue (owner scope this run):** SRD equipment layer only — not Billing/backbone. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
+| **Last verified green** | `e1b1bcf` — run [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** (agent `gh_with_env` 2025-12-12). Prior: `aad4ce9` — CI **#796** success. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
 | **Next product work** | MERGED **6** Billing #4 → **7** CPE skupina **B** (master **23**). Paralelně MERGED **2** backbone. Položka **8** = skupina **C** (**27–30**) po **7**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
@@ -42,6 +42,22 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — SRD layer 2 equipment (engine-backend, post-`e1b1bcf` green)
+
+**Shipped:** `extract_srd51_equipment_layer.py` → `data/srd/srd51_equipment_hooks.json` (237 pin rows, 73 PDF merges) + generated `tests/test_srd_equipment_layer.py`; `srd_equipment_facts` reads merged layer (fixes `studded_leather` → `studded-leather-armor` pin index).
+
+**Verify (local exit 0):** `python -m pytest tests/test_srd_equipment_layer.py tests/test_srd_extract_gate.py tests/test_srd_generic_resolvers.py tests/test_srd51_chapter_one.py -q` — **37/37**.
+
+**CI:** await conclusion on new tip after push — do not claim green without run # + `head_sha`.
+
+### 2025-12-12 — P0 ci-fix-only SRD damage test regen (tip `e1b1bcf`, ci-fix-only)
+
+**Shipped:** `e1b1bcf` — regenerate `tests/test_srd_damage_type_layer.py` from extract script; fixes import of nonexistent `chapter_one_player_facing_spell_damage_hooks`.
+
+**CI:** [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf` (agent `gh_with_env` poll 2025-12-12, all jobs green). Prior: [48951202365](https://github.com/RadaCz/DoupeDraka/actions/runs/48951202365) `failure` on `0b76dd9` (SRD layer 2 damage merge).
+
+**Next:** MERGED **6** Billing #4 per queue; tip CI green unblocks product slices on `e1b1bcf`.
 
 ### 2025-12-12 — Queue docs cleanup (tip `f6b5b88`, docs-rules)
 
