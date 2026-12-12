@@ -7,6 +7,8 @@ alwaysApply: true
 
 Repo default for **implementation** workers: **`composer-2.5`** (Composer ecosystem; long Python + TypeScript + pytest + Playwright slices such as queue 11–15 and product vertical cuts).
 
+**Coordinator checklist:** spawn triggers → [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc); Task shape → [`.cursor/rules/task-spawn-require-prompt.mdc`](task-spawn-require-prompt.mdc); queue order → [`.cursor/rules/queue-auto-advance.mdc`](queue-auto-advance.mdc); continuous loop → [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc).
+
 ## Parent coordinator — every `Task` call
 
 When the parent agent invokes the **Task** tool (subagents), **always** set `model` explicitly. Do not rely on platform defaults.

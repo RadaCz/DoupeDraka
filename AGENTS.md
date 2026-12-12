@@ -31,6 +31,7 @@ Before any work on this repo — code, docs, tasks, or anything else — read [`
 ### Step 2 — operational docs
 
 **Then:** `docs/NIGHTLY_DEVELOPMENT_STATE.md` for the live tip. `docs/DOC_TRUTH_MAP.md` for living vs historical. Past milestones → `docs/HISTORY_INDEX.md` or `git log` — not every `docs/SPRINT_*`.  
+Before new **inventory / audit / SRD gap** work: [`.cursor/rules/prevent-redundant-rework.mdc`](.cursor/rules/prevent-redundant-rework.mdc) (STATE + `ENGINE_EXTENSION_MAP` + existing manifests/tests).  
 **Code + CI + STATE beat every other markdown.** This file is operating rules only. Do not copy a second product order into it.
 
 ### AUTONOMIE — every worker (read before coding)
@@ -54,6 +55,15 @@ This complements Operating contract § **AUTONOMIE** and skill #6; it does **not
 ## Subagent models
 
 Implementation workers (`nightly-game-dev`, `generalPurpose`, `explore`, and custom `.cursor/agents/*`): canonical slug **`composer-2.5`**. Parent coordinators must set `model` on every **Task** invocation — see [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc).
+
+## Parent coordinator checklist
+
+| Rule | Use |
+|------|-----|
+| [`.cursor/rules/coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc) | **When** to spawn `nightly-game-dev` vs work inline |
+| [`.cursor/rules/task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc) | Non-empty Task `prompt` + `model` + `subagent_type` |
+| [`.cursor/rules/queue-auto-advance.mdc`](.cursor/rules/queue-auto-advance.mdc) | MERGED_WORK_QUEUE order; advance without owner ping |
+| [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc) | Green local proof → commit → push → next slice |
 
 ## Produktový cíl
 

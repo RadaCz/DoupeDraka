@@ -366,6 +366,11 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | `.cursor/rules/subagent-model.mdc` |
 | `.cursor/rules/verification-before-claim.mdc` |
 | `.cursor/rules/verify-data-path-first.mdc` |
+| `.cursor/rules/player-experience-continuous.mdc` |
+| `.cursor/rules/queue-auto-advance.mdc` |
+| `.cursor/rules/task-spawn-require-prompt.mdc` |
+| `.cursor/rules/coordinator-workflow.mdc` |
+| `.cursor/rules/prevent-redundant-rework.mdc` |
 
 ### Agents & tooling
 

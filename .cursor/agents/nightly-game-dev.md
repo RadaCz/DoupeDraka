@@ -31,6 +31,9 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 
 - Follow **AUTONOMIE** in [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) (also `AGENTS.md` § Operating contract — **AUTONOMIE**): work the live **Produktová fronta** and acceptance layers in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) without pausing for confirmation on queued or owner-approved steps; no permission prompts between vertical slices on the active fronta item; ask only before destructive ops (see rule).
 - Follow [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc) for the default **act → green local proof → push → next slice** loop in the same session.
+- Follow [`.cursor/rules/queue-auto-advance.mdc`](.cursor/rules/queue-auto-advance.mdc) for MERGED_WORK_QUEUE order when STATE and queue disagree on sequencing.
+- Before audits or SRD inventories: [`.cursor/rules/prevent-redundant-rework.mdc`](.cursor/rules/prevent-redundant-rework.mdc).
+- Parent coordinators: spawn triggers in [`.cursor/rules/coordinator-workflow.mdc`](.cursor/rules/coordinator-workflow.mdc); Task wiring in [`.cursor/rules/task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc).
 - Inherit all mandatory Cursor rules with `alwaysApply: true` under [`.cursor/rules/`](.cursor/rules/) (models, gates, backlog) plus this agent definition.
 
 ## Trigger gate (highest priority)

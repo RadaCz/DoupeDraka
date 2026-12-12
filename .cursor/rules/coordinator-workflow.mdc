@@ -1,0 +1,44 @@
+---
+description: When parent coordinators spawn Task vs work inline
+alwaysApply: true
+---
+
+# Parent coordinator workflow (Task invocation)
+
+Applies to **parent coordinator** agents (chat root) that may delegate via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
+
+## When to spawn `nightly-game-dev`
+
+| Trigger | Action |
+|---------|--------|
+| Owner or STATE asks **continuous mode**, **no approval asks**, or **AUTONOMIE** queue run on `agent/nightly-development` | Spawn **`nightly-game-dev`** with full prompt (branch, CI trigger or SUCCESS/FAILURE class, active STATE/MERGED row). |
+| GitHub Actions **CI completed** on `agent/nightly-development` and the parent is orchestrating (not the CI webhook worker itself) | Spawn **`nightly-game-dev`** with run id, `head_sha`, conclusion; worker applies SUCCESS vs FAILURE gate in [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md). |
+| Vertical slice needs **engine + UI + harness + pytest** in one session and parent context is saturated | Spawn **`nightly-game-dev`** (`composer-2.5`) instead of parallel `generalPurpose` for the same fronta item. |
+| **P0** repair on red tip (`ci-fix-only`, harness, STATE) and parent is not executing repairs | Spawn **`nightly-game-dev`** or **`explore`** (`composer-2.5`) with failure class + repro command. |
+
+## When to work inline (no Task)
+
+| Situation | Action |
+|-----------|--------|
+| Single-file **docs-rules** / **AGENT_CONTRACT** inventory / cursor rule cross-refs | Parent commits directly; no subagent required. |
+| Owner **question-only** or **read-only** audit with no queued STATE row | Parent answers; use **`explore`** only if repo search is large. |
+| **`bugbot`**, **`security-review`**, **`ci-investigator`** | Spawn those types per owner request — not `nightly-game-dev`. |
+| Another agent run is **in progress** on the same branch (STATE single-writer) | **Do not spawn**; report and halt. |
+
+## Mandatory spawn shape
+
+Every **`Task`** call: non-empty `prompt`, `description`, `subagent_type`, explicit **`model`** — see [`.cursor/rules/task-spawn-require-prompt.mdc`](task-spawn-require-prompt.mdc) and [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) § Task worker prompts.
+
+For **`nightly-game-dev`**, paste into `prompt`:
+
+- Branch **`agent/nightly-development`**, continuous mode / no approval asks.
+- Active **STATE** or **MERGED_WORK_QUEUE** row id + acceptance.
+- **Stability gate** if origin tip CI is red (repair class only vs product).
+- **AUTONOMIE** block: green local proof → commit → push → next slice; no wait for prior CI green to **start** next coding.
+
+## Mirrors
+
+- Implementation loop: [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc)
+- Queue order: [`.cursor/rules/queue-auto-advance.mdc`](queue-auto-advance.mdc)
+- Startup before audits: [`.cursor/rules/prevent-redundant-rework.mdc`](prevent-redundant-rework.mdc)
+- Agent definition: [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md)

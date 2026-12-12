@@ -7,6 +7,10 @@ alwaysApply: true
 
 Applies to **parent coordinator** agents that delegate via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
 
+## When to invoke Task
+
+See [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc) for **spawn vs inline** triggers (`nightly-game-dev` on continuous/AUTONOMIE/CI-orchestration, `explore` for wide search, no spawn on single-writer conflict).
+
 ## Mandatory invocation shape
 
 Every spawn **MUST** pass a non-empty `arguments` object including:
@@ -27,5 +31,6 @@ Optional: `run_in_background` (default false for blocking verify); `resume` only
 
 ## Mirrors
 
+- Spawn triggers (WHEN): [`.cursor/rules/coordinator-workflow.mdc`](coordinator-workflow.mdc)
 - Model slugs + AUTONOMIE prompt block: [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc)
 - Nightly continuous loop (no approval pings): [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc)
