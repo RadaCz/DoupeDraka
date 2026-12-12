@@ -1411,20 +1411,20 @@ function AppContent() {
         <BottomNav screen={screen} onNavigate={navigate} />
       )}
 
-      {levelUpNotice && character && (
+      {levelUpNotice && character && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
         <LevelUpModal
           notice={levelUpNotice}
           character={character}
           onDismiss={() => setLevelUpNotice(null)}
         />
       )}
-      {showDefeatOverlay && (
+      {showDefeatOverlay && !showHardcoreDefeat && (
         <DefeatOverlay
           character={character}
           onDismiss={() => setShowDefeatOverlay(false)}
         />
       )}
-      {combatVictory && (
+      {combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
         <CombatVictoryOverlay
           rewards={combatVictory}
           character={character}

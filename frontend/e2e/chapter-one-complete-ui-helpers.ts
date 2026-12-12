@@ -376,7 +376,9 @@ export async function dismissTurnMomentIfPresent(page: Page) {
     } else {
       await page.keyboard.press('Escape');
     }
-    await expect(overlay).toHaveCount(0, { timeout: 15_000 }).catch(() => undefined);
+    // A victory can reveal a queued level-up. Wait for this dialog, not the
+    // entire queue; the next iteration dismisses the newly visible dialog.
+    // The final zero-count assertion remains mandatory.
   }
   // Must actually clear — swallowing a stuck Defeat/level-up overlay lets Map/chip clicks no-op.
   await expect(overlay).toHaveCount(0, { timeout: 15_000 });
