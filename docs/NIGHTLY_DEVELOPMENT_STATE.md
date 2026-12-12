@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `8b9eecc` — SRD tranche **7** skills (`srd51_skill_hooks.json`). **CI on tip:** pending after push; prior green **48968300190** on `832c40d`. |
+| **Branch tip** | `3b0babc` — CI verify merged into `ci.yml` (same-workflow `needs`; fixes `workflow_run`/main 404). **CI on tip:** [48969794715](https://github.com/RadaCz/DoupeDraka/actions/runs/48969794715) **in_progress** (verify jobs: backend, e2e-deps, …). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior red tip `2f38715` — contracts `test_execution_sequence_head_matches_state_pointer`; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
@@ -42,6 +42,16 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — CI verify same-workflow chain (`3b0babc`, ci-fix-only)
+
+**Root cause:** `ci-verify.yml` + `ci-autoadvance.yml` `workflow_run` never fired on `agent/nightly-development` — GitHub requires the listener workflow on **default branch (`main`)**; gate green on `a3fecd8` (**48969309732**) had **no** verify run (404 on `ci-verify.yml` list); `ci_autoadvance` exit **2** / `unknown` conclusion.
+
+**Shipped:** Heavy matrix merged into `.github/workflows/ci.yml` after `contracts` (`cancel-in-progress: false` preserved). `ci-verify.yml` → `workflow_dispatch` stub for future main merge. `agent_gates` + harness dual-end → `ci.yml`. Autoadvance listener → **CI gate** (full matrix).
+
+**Verified locally:** contract pytest bundle **68/68** exit **0**; harness validate exit **0**. **Actions:** run **48969794715** — `backend`, `backend-postgres`, `e2e-deps`, … **in_progress** after `contracts` **success** (same workflow). Autoadvance `--head-sha 3b0babc` exit **2** `in_progress` (not `unknown`).
+
+**Remaining:** `ci-autoadvance.yml` GHA validate still needs merge to `main` for `workflow_run`; coordinator/script path uses `gh run list --workflow=ci.yml` after full matrix **success**. **Do not start SRD tranche 8 combat** until tip CI **success** + autoadvance exit **0**.
 
 ### 2025-12-12 — EXECUTION_SEQUENCE §4 docs coherence (`fc7d495`, ci-fix-only)
 
