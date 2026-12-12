@@ -203,6 +203,49 @@ CHAPTER_ONE_P1_EXTENSION_MAP_ENTITY_IDS: frozenset[str] = frozenset(
     }
 )
 
+# P1 class features on Chapter One primary finish paths (ENGINE_EXTENSION_MAP § P1).
+CHAPTER_ONE_P1_CLASS_FEATURE_ENTITY_IDS: frozenset[str] = frozenset(
+    {
+        "use_action_surge",
+        "sneak_attack",
+        "combat_hide",
+        "cunning_action",
+        "channel_divinity_turn_undead",
+        "channel_divinity_preserve_life",
+        "use_arcane_recovery",
+        "fighting_style_dueling",
+    }
+)
+
+# P2 utility / swap spells modeled for Ch1 scenes (creation + dedicated e2e).
+CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS: frozenset[str] = frozenset(
+    {
+        "Inflict Wounds",
+        "Sleep",
+        "Ray of Frost",
+        "Light",
+        "Guidance",
+        "Spare the Dying",
+        "Guiding Bolt",
+        "Thunderwave",
+    }
+)
+
+CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS: frozenset[str] = (
+    CHAPTER_ONE_P1_MODELED_SPELL_KEYS | CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS
+)
+
+CHAPTER_ONE_MVP_RACE_KEYS: frozenset[str] = frozenset({"human", "elf", "dwarf", "halfling"})
+
+CHAPTER_ONE_SRD_ITEM4_CLOSURE_ENTITY_IDS: frozenset[str] = frozenset(
+    {
+        *CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS,
+        *CHAPTER_ONE_P1_EXTENSION_MAP_ENTITY_IDS,
+        *CHAPTER_ONE_P1_CLASS_FEATURE_ENTITY_IDS,
+        *{f"race_{race}" for race in CHAPTER_ONE_MVP_RACE_KEYS},
+    }
+)
+
 
 def chapter_one_mvp_class_playable(key: str) -> bool:
     """True when the class key is one of the four Chapter One MVP playables."""
@@ -253,6 +296,51 @@ def chapter_one_p1_modeled_spells_registered() -> bool:
     return all(name in MODELED_SPELL_EFFECTS for name in CHAPTER_ONE_P1_MODELED_SPELL_KEYS)
 
 
+def chapter_one_player_facing_spells_registered() -> bool:
+    """All Chapter One player-facing modeled spell keys resolve in MODELED_SPELL_EFFECTS."""
+    from .spells import MODELED_SPELL_EFFECTS
+
+    return all(name in MODELED_SPELL_EFFECTS for name in CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS)
+
+
+def chapter_one_p1_class_features_wired() -> bool:
+    """P1 class feature hooks exist on the engine (no parallel action engine)."""
+    from . import class_features as cf
+
+    return all(
+        callable(getattr(cf, name, None))
+        for name in (
+            "use_action_surge",
+            "apply_sneak_attack",
+            "try_hide_in_combat",
+            "use_cunning_dash",
+            "use_turn_undead",
+            "use_preserve_life",
+            "use_arcane_recovery",
+            "dueling_style_damage_bonus",
+        )
+    )
+
+
+def chapter_one_mvp_races_playable() -> bool:
+    from .ruleset_v1 import MVP_RACES
+
+    return CHAPTER_ONE_MVP_RACE_KEYS == MVP_RACES
+
+
+def chapter_one_srd_item4_closure_ready() -> bool:
+    """MERGED item 4 gate — P0+P1 spine + player-facing spells + class features (no bulk pin)."""
+    return (
+        chapter_one_p0_monsters_registered()
+        and chapter_one_p1_spine_monsters_registered()
+        and chapter_one_p1_spine_monsters_in_location_pools()
+        and chapter_one_p1_modeled_spells_registered()
+        and chapter_one_player_facing_spells_registered()
+        and chapter_one_p1_class_features_wired()
+        and chapter_one_mvp_races_playable()
+    )
+
+
 def chapter_one_p0_summary() -> dict:
     """Read-only inventory for tests, director hints, and extension map audits."""
     return {
@@ -280,4 +368,10 @@ def chapter_one_p0_summary() -> dict:
         "p1_spine_monsters": sorted(CHAPTER_ONE_P1_SPINE_MONSTER_KEYS),
         "p1_modeled_spells": sorted(CHAPTER_ONE_P1_MODELED_SPELL_KEYS),
         "p1_extension_map_entity_ids": sorted(CHAPTER_ONE_P1_EXTENSION_MAP_ENTITY_IDS),
+        "p1_class_feature_entity_ids": sorted(CHAPTER_ONE_P1_CLASS_FEATURE_ENTITY_IDS),
+        "p2_scene_modeled_spells": sorted(CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS),
+        "player_facing_modeled_spells": sorted(CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS),
+        "mvp_race_keys": sorted(CHAPTER_ONE_MVP_RACE_KEYS),
+        "srd_item4_closure_entity_ids": sorted(CHAPTER_ONE_SRD_ITEM4_CLOSURE_ENTITY_IDS),
+        "srd_item4_closure_ready": chapter_one_srd_item4_closure_ready(),
     }

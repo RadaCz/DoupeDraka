@@ -45,10 +45,18 @@ from app.engine.chapter_one_srd_data import (
     SECOND_WIND_FEATURE_RESOURCE_ID,
     USE_SECOND_WIND_ACTION_KEY,
     chapter_one_p0_summary,
+    chapter_one_player_facing_spells_registered,
+    chapter_one_p1_class_features_wired,
+    chapter_one_srd_item4_closure_ready,
+    CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS,
+    CHAPTER_ONE_P1_CLASS_FEATURE_ENTITY_IDS,
+    CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS,
+    CHAPTER_ONE_SRD_ITEM4_CLOSURE_ENTITY_IDS,
     is_bandit_camp_social_skill,
     is_moral_wounded_bandit_quest_flag,
     normalize_chapter_one_mvp_class_key,
 )
+from app.engine.tools import spell_library
 from app.engine.economy_balance import (
     ALTAR_COIN_HEAT_SURCHARGE_GP,
     BANDIT_OWED_POTION_SURCHARGE_GP,
@@ -203,3 +211,18 @@ def test_healing_potion_and_moral_flag_catalog():
     assert summary["p0_spellcasting_classes"] == ["cleric", "wizard"]
     assert summary["p0_full_caster_l1_slots"] == {1: 2}
     assert set(summary["p0_extension_map_entity_ids"]) == set(CHAPTER_ONE_P0_EXTENSION_MAP_ENTITY_IDS)
+
+
+def test_chapter_one_srd_item4_closure_gate():
+    """MERGED queue item 4 — scoped Ch1 SRD (4 classes, spine monsters/spells, class features)."""
+    assert chapter_one_p1_class_features_wired()
+    assert chapter_one_player_facing_spells_registered()
+    assert chapter_one_srd_item4_closure_ready()
+    assert CHAPTER_ONE_P1_CLASS_FEATURE_ENTITY_IDS <= CHAPTER_ONE_SRD_ITEM4_CLOSURE_ENTITY_IDS
+    for spell in CHAPTER_ONE_P2_SCENE_MODELED_SPELL_KEYS:
+        assert spell in CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS
+    summary = chapter_one_p0_summary()
+    assert summary["srd_item4_closure_ready"] is True
+    library = {row["name"]: row for row in spell_library()}
+    for name in CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS:
+        assert library[name]["effect_modeled"] is True, f"{name} must be player-honest in spell_library"
