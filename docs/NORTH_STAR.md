@@ -61,7 +61,7 @@ GDD states the product vision **does not authorize** open-ended billing experime
 
 **Bulk SRD** beyond tranche pattern (319 spells / 334 monsters at once) — **not** the lead; tranches **4–10** follow data → parity test → engine ([`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md)).
 
-**Current execution head (2025-12-12):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** (*Aktuální krok*) — **SRD import tranche 5** Classes (tranche **4** Monsters **HOTOVO** `61ce4fd`); **MERGED 6** Billing **after** SRD block **5–10**; parallel **MERGED 2** backbone. Tip/CI: STATE Snapshot only.
+**Current execution head (2025-12-12):** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — **SRD Kapitola 1 scoped closure** (řádek **10**); tranches **2–10** landed (spells `c1d9e04`); **MERGED 6** Billing **after** closure + backbone rows; parallel **MERGED 2** closeout. Tip/CI: STATE Snapshot only.
 
 ---
 

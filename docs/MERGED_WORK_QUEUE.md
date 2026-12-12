@@ -215,9 +215,9 @@ Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících 
 | **SRD tranche 7 — skills** | **PLANNED** | stejný vzor |
 | **SRD tranche 8 — combat** | **PLANNED** | stejný vzor |
 | **SRD tranche 9 — spellcasting** | **PLANNED** | stejný vzor |
-| **SRD tranche 10 — spells** | **PLANNED** | **po dávkách**, ne bulk 319 |
+| **SRD tranche 10 — spells** | **HOTOVO** (`c1d9e04`) | Ch1 vertical batch; ne bulk 319 |
 
-**Execution head:** tranche **5** (classes), ne položka **6** billing — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
+**Execution head:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) řádek **10** — Ch1 scoped closure; billing (**položka 6**) po SRD bloku — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 ---
 

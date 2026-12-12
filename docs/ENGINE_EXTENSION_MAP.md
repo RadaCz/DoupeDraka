@@ -146,7 +146,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 
 **Mimo Ch1 (out of scope):** ~284 pin kouzel bez `MODELED_SPELL_EFFECTS`; ~317 pin monsterů bez `MONSTERS` šablony (vč. draci); **8** nepřítomných MVP tříd (`barbarian`, `bard`, … — pouze `reference.CLASS_SPECS`); `ogre` má šablonu, ale **není** v žádném Ch1 `encounter_pool`; ~362 magic items bez generického resolveru; Detect Magic / Sanctuary — GDD gap, ne Ch1 lead.
 
-**Priorita (extension map only — not MERGED P0–P4):** **P0** = spine-blocking row; **P1** = Ch1 depth; **P2** = pool-only / dedicated e2e. Bandit moral **#3** **DONE**; product execution head = [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — **SRD import tranche 10** Spells (tranche **9** Spellcasting **landed** `18509d0`); billing (**MERGED 6**) po tranches **5–10**.
+**Priorita (extension map only — not MERGED P0–P4):** **P0** = spine-blocking row; **P1** = Ch1 depth; **P2** = pool-only / dedicated e2e. Bandit moral **#3** **DONE**; product execution head = [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — **SRD Kapitola 1 scoped closure** (řádek **10**); tranche **10** Spells **landed** `c1d9e04`; billing (**MERGED 6**) po SRD bloku **2–10** + closure.
 
 | SRD import tranche (planned backlog) | Align s SEQUENCE | Vzor |
 |--------------------------------------|------------------|------|
@@ -156,7 +156,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 | **7** Skills | **LANDED** (tranche slice) | `srd_skill_facts` + `srd51_skill_hooks.json`; Ch1 DC hooks + `SKILL_ABILITIES` pin parity |
 | **8** Combat | **LANDED** (`6d254dc`) | `srd_combat_facts` + `srd51_combat_hooks.json` |
 | **9** Spellcasting | **LANDED** (`18509d0`) | `srd_spellcasting_facts` + `srd51_spellcasting_hooks.json` |
-| **10** Spells | **PAK** | vertikální dávky — ne bulk 319 |
+| **10** Spells | **LANDED** (`c1d9e04`) | Ch1 spell pin batch + `srd_spell_layer_facts`; ne bulk 319 |
 | **MERGED 6** Billing | Po SRD bloku | Postgres 37.4 per push |
 
 | Kategorie | Entita (SRD id / engine key) | Priorita | Důvod | Autorita dnes (modul) | Test kotvy (pytest / e2e) |

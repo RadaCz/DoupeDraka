@@ -35,7 +35,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 6 | **SRD tranche 7** — skills / skilly | Po řádku **5** | `srd51_skills` + DC / proficiency parity | **HOTOVO** (`8b9eecc`) |
 | 7 | **SRD tranche 8** — combat / boj | Po řádku **6** | Action economy, attacks, saves na pin | **HOTOVO** (`6d254dc`) |
 | 8 | **SRD tranche 9** — spellcasting | Po řádku **7** | Sloty, příprava, koncentrace (cast pipeline metadata) | **HOTOVO** (`18509d0`) |
-| 9 | **SRD tranche 10** — spells / kouzla | Po řádku **8** | Vertikální dávky podle scény/journey; **ne** bulk 319 kouzel | **PAK** |
+| 9 | **SRD tranche 10** — spells / kouzla | Po řádku **8** | Vertikální dávky podle scény/journey; **ne** bulk 319 kouzel | **HOTOVO** (`c1d9e04`) |
 | 10 | **(d)** SRD Kapitola 1 — scoped closure only | Po řádcích **4–9** (celý SRD blok damage→kouzla) | Finální Ch1 SRD surface (`chapter_one_srd_item4_closure_ready`); [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) | **PAK** |
 | 11 | **(a)** `service.py` push řezy **3–8** | Po řádku **10** | MERGED **2** / master **26** — enemy turn, spellcasting, inventory, progression, exploration, roll_facts | **HOTOVO** origin (`9f2b06e` … `a140b63`) |
 | 12 | **(b)** `service.py` push **9+** — shop, movement, router, checks, player combat, player text | Po řádku **11** | Dokončit extrakci routing/combat surfaces bez druhého action enginu | **HOTOVO** origin (`65fced4`) |
@@ -67,11 +67,11 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### SRD import tranche 10 — Spells
+### SRD Kapitola 1 — scoped closure only
 
-**Řádek 9** § **2** — **SRD import tranche 10 — Spells / kouzla**
+**Řádek 10** § **2** — **(d)** finální Ch1 SRD surface (`chapter_one_srd_item4_closure_ready`)
 
-**Co:** Vertikální dávky podle scény/journey; ne bulk 319 kouzel. Detail: [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § SRD stopa.
+**Co:** Scoped closure po tranches **2–9** (damage → kouzla); ne bulk pin import. Detail: [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § SRD stopa + [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md).
 
 ---
 
@@ -100,6 +100,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 | Date | Change |
 |------|--------|
+| 2025-12-12 | SRD tranche **10** spells HOTOVO (`c1d9e04`, řádek **9**); § **4** → řádek **10** Ch1 scoped closure. |
 | 2025-12-12 | SRD tranche **9** spellcasting HOTOVO (řádek **8**); § **4** → tranche **10** spells. |
 | 2025-12-12 | SRD tranche **8** combat HOTOVO (řádek **7**); § **4** → tranche **9** spellcasting. |
 | 2025-12-12 | SRD tranche **7** skills HOTOVO (řádek **6**); § **4** → tranche **8** combat. |

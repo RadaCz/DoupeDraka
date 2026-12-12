@@ -92,7 +92,7 @@
 | **SRD tranche 7** | **Skills** | `srd51_skills` parity |
 | **SRD tranche 8** | **Combat / boj** | attacks, saves, action economy pin |
 | **SRD tranche 9** | **Spellcasting** | slots, prep, concentration metadata |
-| **SRD tranche 10** | **Spells** | **vertikální dávky** — ne bulk 319 |
+| **SRD tranche 10** | **Spells** — **HOTOVO** (`c1d9e04`) | Ch1 vertical batch — ne bulk 319 |
 | **Extension priority P0/P1/P2** | **Only** inside [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) entity table (Ch1 spine priority) | **Not** MERGED legacy P0–P4 |
 
 **Avoid:** unqualified *layer*, *vrstva*, or *L2* unless the column above is named in the same sentence.

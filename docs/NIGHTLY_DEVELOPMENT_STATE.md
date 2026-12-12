@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `bb61320` — STATE sync after foundation + harness-ci tip chain. **CI on tip:** not verified yet. [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) landed `db911f3`; game-design contract tests `eefa3be` / `10251d4`. |
+| **Branch tip** | this commit — tranche **10** docs HOTOVO (`d53cca2` lineage post `d11873a`). **CI on `d11873a`:** docs-only — Docs contracts [**#26**](https://github.com/RadaCz/DoupeDraka/actions/runs/48971845887) **`success`**; CI gate [**#905**](https://github.com/RadaCz/DoupeDraka/actions/runs/48971845811) **`contracts` in_progress** at last poll (subscription: 1 check green). Full-matrix tip green: **not verified yet**. Foundation: [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) @ `db911f3`; harness-ci `eefa3be`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior red tip `2f38715` — contracts `test_execution_sequence_head_matches_state_pointer`; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **9**, **SRD tranche 10 Spells** (TEĎ). Rule foundation: **CI_AND_QUEUE_FOUNDATION** (this tip). |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **10**, **SRD Kapitola 1 scoped closure** (TEĎ). Tranche **10** spells **HOTOVO** `c1d9e04`. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,18 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — SRD tranche 10 docs closure (docs-rules)
+
+**Shipped:** EXECUTION_SEQUENCE řádek **9** **HOTOVO** (`c1d9e04`); § **4** → řádek **10** Ch1 scoped closure; propagate NORTH_STAR, MERGED SRD stopa, ENGINE_EXTENSION_MAP, GLOSSARY.
+
+**Verify (local):** `test_docs_invariants` + autoadvance/one-push bundle — see commit message.
+
+**CI (`d11873a`):** Docs contracts **#26** / `48971845887` **`success`**; CI gate **#905** / `48971845811` — `changes` **success**, `contracts` **in_progress** at poll. `ci_autoadvance_execution_sequence.py --head-sha d11873a` → exit **2** (`CI not completed`, `in_progress`). **Autoadvance spawn:** none — řádky **5–9** SRD import **HOTOVO**; next execution head = řádek **10** Ch1 scoped closure (outside autoadvance tranche **5–9** table).
+
+### 2025-12-12 — `10251d4` commit-class hygiene (documented, no rewrite)
+
+**Finding:** `10251d4` message **docs-rules** but staged harness-ci paths (`ci.yml`, game-design contract pytest, `agent_gates`) — split across **`eefa3be`** (tools/data) + **`10251d4`** (tests/CI wire). Violates clean-commit class pairing; **not** reverted (no force-push). If tip CI **success**, treat as harmless lineage; if **failure** on contracts, repair per regression-response (max 2).
 
 ### 2025-12-12 — CI & queue rule foundation (docs-rules consolidation)
 
