@@ -265,7 +265,9 @@ def run(args: argparse.Namespace) -> int:
 
     gates = _load_agent_gates()
     origin_tip = gates._origin_tip_sha()  # noqa: SLF001 — shared CI helper
-    if origin_tip and not _sha_matches(head_sha, origin_tip):
+    if not origin_tip:
+        return _skip(f"origin/{branch} tip unavailable; cannot verify --head-sha")
+    if not _sha_matches(head_sha, origin_tip):
         return _skip(
             f"--head-sha {head_sha[:12]} does not match origin/{branch} tip {origin_tip[:12]}"
         )

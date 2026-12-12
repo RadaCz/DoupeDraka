@@ -49,23 +49,35 @@ def test_inline_skill_prompt_not_empty():
     assert "extract_srd51_skill_layer" in p
 
 
-def test_dry_run_cli_skips_when_sha_mismatch(monkeypatch):
-    """Integration: module exits 2 without matching origin tip (typical in CI)."""
-    proc = subprocess.run(
-        [
-            sys.executable,
-            str(SCRIPT),
-            "--head-sha",
-            "0" * 40,
-            "--dry-run",
-            "--no-require-ci-success",
-        ],
-        cwd=REPO,
-        capture_output=True,
-        text=True,
+@pytest.mark.parametrize(
+    ("origin_tip", "reason"),
+    [("a" * 40, "does not match"), (None, "tip unavailable")],
+)
+def test_dry_run_cli_skips_when_sha_unverified(monkeypatch, capsys, origin_tip, reason):
+    """CLI must reject an unverified SHA before contacting GitHub."""
+    from types import SimpleNamespace
+
+    mod = _load_mod()
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("unverified SHA must not reach CI or stability checks")
+
+    monkeypatch.setattr(
+        mod, "_load_agent_gates",
+        lambda: SimpleNamespace(
+            _origin_tip_sha=lambda: origin_tip,
+            _latest_ci_conclusion=unexpected,
+        ),
     )
-    assert proc.returncode == 2
-    assert "SKIP" in proc.stderr or "mismatch" in proc.stderr.lower()
+    monkeypatch.setattr(mod.subprocess, "run", unexpected)
+    monkeypatch.setattr(
+        sys, "argv",
+        [str(SCRIPT), "--head-sha", "0" * 40, "--dry-run", "--no-require-ci-success"],
+    )
+    assert mod.main() == 2
+    stderr = capsys.readouterr().err
+    assert "SKIP" in stderr
+    assert reason in stderr
 
 
 def test_ci_verify_matrix_detects_docs_only_skip(monkeypatch):
