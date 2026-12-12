@@ -85,7 +85,11 @@ for (const width of WIDTHS) {
       .locator('.pending-turn-recovery')
       .getByRole('button', { name: PENDING_TURN_RETRY_NAME });
     await expect(retryBtn).toBeVisible();
+    await retryBtn.scrollIntoViewIfNeeded();
     await assertRetryControlReceivesPointer(page, retryBtn);
+    // Playwright's real hit-test also catches a covering footer or error panel.
+    // Trial click does not dispatch another turn.
+    await retryBtn.click({ trial: true });
     await expect(page.getByText(/stejným klíčem|idempotenc/i)).toHaveCount(0);
 
     const panel = page.locator('.game-play-journal .pending-turn-recovery');
