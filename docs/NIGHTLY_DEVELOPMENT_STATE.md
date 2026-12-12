@@ -13,7 +13,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `37fd54e` — run [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`** (agent `gh_with_env` poll 2025-12-12). Prior: `e1b1bcf` — [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`**. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **Execution head:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Aktuální krok** — **MERGED 6** Billing #4. |
+| **Next product work** | **Execution head:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Aktuální krok** — **SRD import tranche 4** Monsters (data → parity test → engine). **MERGED 6** Billing **deferred** po SRD **4–10**. Paralelně **MERGED 2** backbone. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -43,13 +43,19 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
 
+### 2025-12-12 — EXECUTION_SEQUENCE reorder (SRD before billing, docs-rules)
+
+**Rozhodnutí:** SRD import tranches **4–10** (monsters → spells po dávkách) **před** **MERGED 6** Billing; tranche **4** Monsters = head; parallel **MERGED 2** po celý SRD blok.
+
+**Shipped:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **5** lineární seznam **7–18**; propagate NORTH_STAR, MERGED SRD stopa, GLOSSARY tranche **2–10**, ENGINE_EXTENSION_MAP, DOC_TRUTH_MAP.
+
+**Next:** Implement SRD tranche **4** (zatím docs-only reorder); billing po SRD bloku.
+
 ### 2025-12-12 — EXECUTION_SEQUENCE SOT (`2fef90d`, docs-rules; tip sync `52ffe6d`)
 
-**Shipped:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — lineární teď/pak; MERGED **1–10** index; hotovo steps 1–6 (vč. SRD tranches `e1b1bcf`, `6d52158`); head **MERGED 6** Billing; pak **7→10**; SRD po tranches = vertikální kouzla / scénová poptávka (ne bulk monstra tranche).
+**Shipped:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — lineární teď/pak; MERGED **1–10** index — superseded billing-first head rozhodnutím výše.
 
 **Propagate:** NORTH_STAR, DOC_TRUTH_MAP, MERGED banner, GLOSSARY, AGENTS startup, `queue-auto-advance.mdc`.
-
-**Next:** Implement MERGED **6** per SEQUENCE; parallel MERGED **2** backbone.
 
 ### 2025-12-12 — tip CI verified green (`37fd54e`, docs-rules)
 
@@ -67,7 +73,7 @@ When ending a run, update the snapshot table above and append a dated block per 
 
 ### 2025-12-12 — Documentation rebuild (`f1bcf16`, docs-rules)
 
-**Shipped:** [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md), [`NORTH_STAR.md`](NORTH_STAR.md); MERGED/STATE/ENGINE_EXTENSION_MAP/DOC_TRUTH_MAP/AGENTS cross-refs — queue **1–10** canonical; layer/tranche vocabulary; equipment+damage tranches **done**; next **MERGED 6**.
+**Shipped:** [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md), [`NORTH_STAR.md`](NORTH_STAR.md); MERGED/STATE cross-refs — superseded billing-first head rozhodnutím 2025-12-12 SRD reorder (viz handoff výše).
 
 **Verify:** docs-only — `clean-commit` exit **0**; push `f1bcf16` exit **0**.
 
@@ -309,7 +315,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 | **2a** | **DONE** (**MERGED 3**) | **Mobile layout 320–430px** — Scene-first Ch1; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md). | **Met:** `700556a` lineage; play-layout + market Vitest/Playwright local exit **0** (2025-12-12 handoff). |
 | **2b** | **DONE** (**MERGED 4**) | **SRD Chapter One player-facing** — closure gate + scoped MVP integrace. | **Met:** `chapter_one_srd_item4_closure_ready()` + pytest gate; SRD tranches damage+equipment landed (`e1b1bcf`, `6d52158`). |
 | **3** | **DONE** | **Bandit slice** — moral hook (zraněný bandita ≠ NPC) → **viditelné důsledky** u Mara/Caldus/Nib přes `campaign_facts` ([20273d23](20273d23-0745-4725-8984-0ced7bb3e33b), [84074724](84074724-6175-48d5-9753-87ed42a8cf72)); § **Nápady** item **1**. | **Met:** refuse/help/owed mění nabídky a recall u pojmenovaných NPC; `test_world_continuity_bandit_mercy_nib` + ae1/campaign_facts; e2e playpass **3/3** local (`03af342`). CI tip pending. |
-| **4** | **QUEUED** (**MERGED 6** ACTIVE) | **Billing #4** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (master **12 PARTIAL**). | `backend-postgres` trvale green billing 37.4 důkaz; Normal/Lite **contract** beze změny — viz [`NORTH_STAR.md`](NORTH_STAR.md). |
+| **4** | **QUEUED** (**MERGED 6** — po SRD tranches **4–10**) | **Billing #4** — dokázat settlement **37.4** v jobu `backend-postgres` **na každém push** (master **12 PARTIAL**). | `backend-postgres` trvale green billing 37.4 důkaz; Normal/Lite **contract** beze změny — viz [`NORTH_STAR.md`](NORTH_STAR.md); head dnes = SRD tranche **4**. |
 | **5** | **DONE** | **16 quality gate** — § **Test & quality layers reference** podepsán; primární strojový spine + registry [`quality-gate-16-spine.json`](quality-gate-16-spine.json); **odblokováno #6** / master **17+** (stále vyžaduje `dod-stamp` per item). | Explicitní sign-off níže; `chapter-one-spine-ui.spec.ts` na CI `e2e (journey spine)`; mechanical `queue-dod-require` aktivní. |
 | **6** | **ACTIVE** | **CPE master 17–30** — skupina **A** (**17–22**) **DONE**; **next** master **23** (skupina **B**, blocked behind **MERGED 6** per MERGED). Skupiny **B/C** **QUEUED** v [`queue-dod-contracts.json`](queue-dod-contracts.json). | Skupina **A** met; **B** → **C** dle DoD tabulek níže; **release** north star = master **30** / [`NORTH_STAR.md`](NORTH_STAR.md) (friends vertical slice accepted). |
 

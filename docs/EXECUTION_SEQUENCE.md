@@ -34,56 +34,92 @@
 | 5 | **SRD import tranche 3** — equipment hooks (`srd_equipment_facts`, `srd51_equipment_hooks.json`) | `6d52158` |
 | 6 | **MERGED 5** — Assembly / friend journey marathons (`critical` + `journeys`) | Lineage `bbdc2b0` / `28f2c6b`; local exit **0** per STATE |
 
-CPE skupina **A** (master **17–22**) — **DONE** (viz [`queue-dod-contracts.json`](queue-dod-contracts.json)); není samostatná čísla fronty, navazuje na MERGED **7**.
+CPE skupina **A** (master **17–22**) — **DONE** (viz [`queue-dod-contracts.json`](queue-dod-contracts.json)); není samostatná čísla fronty, navazuje na MERGED **7** (až po billing).
 
 ---
 
 ## 3. Aktuální krok
 
-### MERGED **6** — Billing #4 (Produktová **#4**)
+### SRD import tranche **4** — Monsters
 
-**Co:** Dokázat settlement **37.4** v jobu `backend-postgres` **na každém pushi** bez změny smlouvy Lite (zdarma) + Normal (placená narrace).
+**Co:** Další číslovaná **SRD import tranche** po equipment (tranche **3**). Monstra **nejsou** „tranche 3“ — to bylo vybavení ([`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md)).
 
-**Proč jednou větou:** GDD nepovoluje tichý drift billingu ani otevřené monetizační experimenty; structural master **12** zůstává **PARTIAL**, dokud Postgres neprokazuje kontrakt kontinuálně ([`NORTH_STAR.md`](NORTH_STAR.md) § Billing vs vision).
+**Vzor exekuce (každá tranche 4–10):**
 
-**Detail:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § položka **6**; STATE § Produktová fronta **#4**.
+1. **SRD record / data** — pin nebo manifest (`data/srd/srd51_*`, extract skript dle existujícího vzoru damage/equipment).
+2. **Generated parity test** — pytest vrstva (jako `test_srd_damage_type_layer.py` / `test_srd_equipment_layer.py`) před širokým engine wiringem.
+3. **Engine kód** — `app/engine/srd_*` + existující resolvery (`encounters`, combat path) **až po** zelené parity.
 
-### Paralelní inženýrský řez (nezastavuje krok 6)
+**Scope monstra (tranche 4):** rozšířit pin/manifest + hooks pro Chapter One encounter šablony a traits — **ne** bulk import 334 monsterů najednou; navázat na [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) entity tabulku.
 
-**MERGED 2** — rozdělení `app/engine/service.py` (backbone řezy, DoD master **26**). **Paralelní** údržba monolitu, **ne** konkurenční „další číslo“ produktové fronty — viz MERGED § backbone.
+**Detail stopa:** [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § položka **4** — **SRD stopa**.
+
+### Paralelní inženýrský řez (nezastavuje tranche 4)
+
+**MERGED 2** — rozdělení `app/engine/service.py` (backbone řezy, DoD master **26**). **Paralelní** údržba monolitu po celý SRD blok **4–10** — viz MERGED § backbone.
 
 ---
 
 ## 4. Pak (ordered)
 
-Po uzavření MERGED **6** pokračuj **shora dolů** (žádné přeskakování bez owner override):
+Po uzavření každého řádku pokračuj **shora dolů** (žádné přeskakování bez owner override). **MERGED 6** billing až **po** dokončení SRD tranches **4–10** (plánovaná sekvence — ne tvrzení, že je implementováno).
 
-| Pořadí | ID | Téma |
-|--------|-----|------|
-| 1 | **MERGED 7** | CPE skupina **B** — master **23–26** (scene-first Play UI, desky, EN kritické cesty, dokončení splitu `service.py`) |
-| 2 | **MERGED 8** | CPE skupina **C** — master **27–30** (human playtest notes, triage, invite gate tabulka, owner **30**) |
-| 3 | **MERGED 9** | Human acceptance — Telegram WebView + Railway runtime SHA (blokuje owner merge `main`, ne kódování 6–8) |
-| 4 | **MERGED 10** | Architektura fáze **2–5** (po plánu položky **2** / journal SSOT) |
-
-**Lead v rámci 7:** master **23** po billing smlouvě — viz [`queue-dod-contracts.json`](queue-dod-contracts.json) `cpe_release_groups`.
+| Pořadí | ID / tranche | Téma | Vzor kroků |
+|--------|----------------|------|------------|
+| 1 | **SRD tranche 5** | **Classes** — pin facts + Ch1 MVP class hooks (4/12 hratelné dnes) | data → parity test → engine |
+| 2 | **SRD tranche 6** | **Races** — MVP rasy + trait hooks | data → parity test → engine |
+| 3 | **SRD tranche 7** | **Skills** — `srd51_skills` + DC / proficiency parity | data → parity test → engine |
+| 4 | **SRD tranche 8** | **Combat / boj** — action economy, attacks, saves na pin | data → parity test → engine |
+| 5 | **SRD tranche 9** | **Spellcasting** — sloty, příprava, koncentrace (cast pipeline metadata) | data → parity test → engine |
+| 6 | **SRD tranche 10** | **Spells** — **po dávkách** (vertikální batche podle scény/journey; **ne** bulk 319 kouzel) | data → parity test → engine |
+| 7 | **MERGED 6** | **Billing #4** — settlement **37.4** v `backend-postgres` **na každém pushi** | Produktová **#4**; STATE § billing |
+| 8 | **MERGED 7** | CPE skupina **B** — master **23–26** | lead **23** po billing smlouvě |
+| 9 | **MERGED 8** | CPE skupina **C** — master **27–30** | human playtest parallel |
+| 10 | **MERGED 9** | Human acceptance — Telegram WebView + Railway SHA | blokuje owner merge `main`, ne kódování 7–8 |
+| 11 | **MERGED 10** | Architektura fáze **2–5** | po plánu položky **2** / journal SSOT |
 
 ---
 
-## 5. SRD po tranches 2–3
+## 5. Teď / pak (lineární seznam)
+
+Jediný číslovaný žebříček pro chat a handoff (kombinuje § **Hotovo** + § **3–4**):
+
+| # | Stav | Krok |
+|---|------|------|
+| 1–6 | **HOTOVO** | MERGED **1**, **3**, **4**, SRD tranches **2–3**, MERGED **5** — viz § **2** |
+| 7 | **TEĎ** | SRD import tranche **4** — **Monsters** |
+| 8 | **PAK** | SRD import tranche **5** — **Classes** |
+| 9 | **PAK** | SRD import tranche **6** — **Races** |
+| 10 | **PAK** | SRD import tranche **7** — **Skills** |
+| 11 | **PAK** | SRD import tranche **8** — **Combat / boj** |
+| 12 | **PAK** | SRD import tranche **9** — **Spellcasting** |
+| 13 | **PAK** | SRD import tranche **10** — **Spells** (dávky, ne bulk 319) |
+| 14 | **PAK** | **MERGED 6** — Billing #4 |
+| 15 | **PAK** | **MERGED 7** — CPE skupina **B** |
+| 16 | **PAK** | **MERGED 8** — CPE skupina **C** |
+| 17 | **PAK** | **MERGED 9** — Human WebView acceptance |
+| 18 | **PAK** | **MERGED 10** — Architektura **2–5** |
+| — | **PARALELNĚ** (#7–13) | **MERGED 2** — `service.py` backbone |
+
+---
+
+## 6. SRD import tranche vocabulary
 
 | Téma | Rozhodnutí |
 |------|------------|
-| **Další číslovaná SRD import tranche** | **Žádná** — tranche **2** = damage, **3** = equipment ([`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md)); **monstra nejsou „tranche 4“** — pin fakta + scénová poptávka (SRD-A), ne fronta bulk importu |
-| **Kouzla / spell modeling** | Pouze **vertikální řezy** na scénu nebo journey beat — GDD zastavil samostatný spell-only řetězec ([`design/GDD.md`](../design/GDD.md) § What was attempted and stopped); MERGED **4** uzavřel scoped Ch1 katalog, ne celý pin |
-| **Třídy / rasy / monstra mimo Ch1 pin** | Na poptávku scény, ne frontové bulk fronty — inventář a priority: [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) |
+| **Číslování** | **Tranche 2** = damage, **3** = equipment (landed). **Tranche 4+** = monsters → spells — viz glossary; ne přejmenovávat monstra na „tranche 3“. |
+| **Pořadí vs billing** | SRD block **4–10** před **MERGED 6**; structural master **12** zůstává **PARTIAL** až do billing důkazu — viz [`NORTH_STAR.md`](NORTH_STAR.md). |
+| **Kouzla** | Tranche **10** jen **vertikální dávky** — GDD zastavil samostatný spell-only lead bez scény; MERGED **4** uzavřel scoped Ch1 katalog. |
+| **Inventář / priority** | Entity tabulka: [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) — align s tranche pořadím, ne paralelní bulk fronta. |
 
 ---
 
-## 6. Zakázané
+## 7. Zakázané
 
 - Psát **„další práce“ / „next“** odstavce v GDD, STATE, MERGED, NORTH_STAR nebo GLOSSARY **bez odkazu** na tento soubor pro **pořadí exekuce**.
-- Zavádět **druhou číslovanou frontu** (P0–P4, „SRD vrstva 3 = monstra“, paralelní Produktová pořadí) — legacy štítky jen s explicitním mapováním v glossary.
-- Leadovat **bulk SRD import** nebo **spell-only commity** místo MERGED **6** / scénových řezů.
+- Zavádět **druhou číslovanou frontu** (P0–P4 jako exekuce, „SRD vrstva 3 = monstra“, paralelní Produktová pořadí) — legacy štítky jen s explicitním mapováním v glossary.
+- Leadovat **MERGED 6** billing **před** dokončením plánovaných SRD tranches **4–10** (bez owner override).
+- Bulk import **319** kouzel nebo **334** monsterů v jednom řezu místo tranche vzoru + dávek.
 
 ---
 
@@ -91,4 +127,5 @@ Po uzavření MERGED **6** pokračuj **shora dolů** (žádné přeskakování b
 
 | Date | Change |
 |------|--------|
+| 2025-12-12 | Owner reorder — SRD tranches **4–10** (monsters→spells) před **MERGED 6** billing; tranche 4 head; parallel **MERGED 2**; §5 lineární seznam 7–18. |
 | 2025-12-12 | Initial EXECUTION_SEQUENCE — owner directive; billing head; SRD tranches 2–3 hotovo; MERGED index subordinate (audits `5d721180`, `9410a61e`, rebuild `f2a54359` lineage). |

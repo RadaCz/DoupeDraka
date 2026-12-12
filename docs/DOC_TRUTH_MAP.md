@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2025-12-12 — [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) execution SOT; MERGED **1–10** index; tip per STATE Snapshot.
+**Last aligned:** 2025-12-12 — [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) SRD tranches **4–10** před billing; head **tranche 4** monsters; tip per STATE Snapshot.
 
 ---
 

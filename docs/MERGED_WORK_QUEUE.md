@@ -9,9 +9,9 @@
 1. Nejdřív musí být **zelené automatické testy na posledním commitu** — jinak se nepřidávají velké změny hry.
 2. Pak **rozdělit obří serverový soubor** (`service.py`), aby byl kód bezpečnější na údržbu (viz § **Rozdělení backbone — průběh**).
 3. Současně nebo hned potom **opravit rozbité rozložení na mobilu** (úzké displeje 320–430 px) v Kapitole 1.
-4. Pak **dodělat pravidla hry (SRD)** jen pro to, co hráč v Kapitole 1 skutečně potřebuje — ne celý obří katalog.
-5. Teprve potom **spustit dlouhé „celá cesta hráče“ testy** v prohlížeči (Assembly / friend journey).
-6. Nakonec fakturace, hlubší CPE položky **23–30**, lidská acceptance v **Telegram WebView**.
+4. **SRD import tranches 4–10** (monstra → kouzla po dávkách) — vzor data → parity test → engine; viz [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **3–5**.
+5. Assembly / friend journey — **HOTOVO** (položka **5**).
+6. **MERGED 6** fakturace **až po** SRD bloku; pak CPE **23–30**, lidská acceptance v **Telegram WebView**.
 
 **Pro agenty:** Po dokončení úkolu vezmi **další krok** z [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **Pak**; detaily řádku zde. **Jeden** aktivní zápis na větvi. Viz [`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc).
 
@@ -78,12 +78,12 @@ Lineární **teď / pak** a číslované **Hotovo:** [`EXECUTION_SEQUENCE.md`](E
 
 | Item | Status | Blocks | Next |
 |------|--------|--------|------|
-| **1** | **DONE** | — | **6** (billing) nebo paralelně **2** (backbone) |
-| **2** | **QUEUED** | — | další backbone řez po plánu |
+| **1** | **DONE** | — | SRD tranche **4** nebo paralelně **2** (backbone) |
+| **2** | **QUEUED** | — | další backbone řez po plánu (**paralelně** SRD **4–10**) |
 | **3** | **DONE** | — | — |
-| **4** | **DONE** | — | — |
-| **5** | **DONE** | — | **6** |
-| **6** | **QUEUED** | — | **7** |
+| **4** | **DONE** | — | SRD tranche **4** (exekuce) |
+| **5** | **DONE** | — | — |
+| **6** | **QUEUED** | dokud SRD tranches **4–10** nejsou v plánu hotové | **7** po billing |
 | **7** | **QUEUED** | dokud **6** neuzavře billing smlouvu dle STATE **#4** | master **23** (CPE skupina **B**) |
 | **8** | **QUEUED** | **7** (skupina **B**) | **9** |
 | **9** | **QUEUED** | **8** (CPE skupina **C** + green tip) | owner merge `main` |
@@ -209,8 +209,15 @@ Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících 
 | **SRD-C** | **HOTOVO** (položka **4**) | `chapter_one_srd_data` closure catalog + pytest gate; bulk pin **deferred** |
 | **SRD tranche — damage** | **LANDED** | `srd_damage_facts`, `srd51_damage_type_hooks.json`, `test_srd_damage_type_layer.py` (`e1b1bcf` ci-fix lineage) |
 | **SRD tranche — equipment** | **LANDED** | `srd_equipment_facts`, `srd51_equipment_hooks.json`, `test_srd_equipment_layer.py` (`6d52158`) |
+| **SRD tranche 4 — monsters** | **PLANNED** (head) | data → generated parity test → `srd_monster_*` / encounters hooks — [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) |
+| **SRD tranche 5 — classes** | **PLANNED** | stejný vzor |
+| **SRD tranche 6 — races** | **PLANNED** | stejný vzor |
+| **SRD tranche 7 — skills** | **PLANNED** | stejný vzor |
+| **SRD tranche 8 — combat** | **PLANNED** | stejný vzor |
+| **SRD tranche 9 — spellcasting** | **PLANNED** | stejný vzor |
+| **SRD tranche 10 — spells** | **PLANNED** | **po dávkách**, ne bulk 319 |
 
-Import tranche = **done backlog**, not MERGED queue lead — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
+**Execution head:** tranche **4**, ne položka **6** billing — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 ---
 
@@ -269,7 +276,7 @@ Backendové řádky deníku a `resolution_json` jsou autorita; klient nesmí zah
 
 ## Položka 6 — Billing #4
 
-**QUEUED** (produktové zaměření po gate **1–4**; ve STATE strukturální **12 PARTIAL**).
+**QUEUED** — **za** SRD import tranches **4–10** dle [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (ne head dokud SRD blok není v plánu uzavřen; ve STATE strukturální **12 PARTIAL**).
 
 **Proč:** Placená **Normal** narrace je produktová závazek ([`AGENTS.md`](../AGENTS.md) — Lite zdarma, billing kontrakt nesmí tiše driftovat). Structural gate **12** zůstává **PARTIAL**, dokud job `backend-postgres` neprokáže settlement **37.4** **na každém pushi**, ne jen na historickém běhu #745 — dokončení mapuje STATE § Produktová fronta **#4**. Bez uzavření položky **6** hrozí dvojité účtování, tiché selhání placeného tieru v produkci nebo náhodná změna narrator hranice; paralelní CPE skupina **B** (položka **7**) má v [`queue-dod-contracts.json`](queue-dod-contracts.json) explicitní závislost na billing smlouvě.
 
@@ -327,4 +334,5 @@ Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_
 | 2025-12-12 | Přepsáno pro netechnické čtení; jednotné číslování **1–10** + legacy P0–P4 alias; § backbone slices 1–2 origin, 3–8+ lokální. |
 | 2025-12-12 | Položka **5** **DONE**, **6** **QUEUED**; tip `f6b5b88`; tabulka **Item / Status / Blocks / Next**; CPE skupiny A/B/C oddělené od machine/human acceptance; oprava sprint archiv linku. |
 | 2025-12-12 | Položky **1–10** — pole **Proč** v popisné tabulce a v § detailech (priorita hloubka **6–9**: billing, CPE B/C, human WebView). |
+| 2025-12-12 | SRD tranches **4–10** v SRD stopě před billing; položka **6** za SRD blokem; head = tranche **4** monsters. |
 | 2025-12-12 | Položky **3–4** hlavičky **DONE**; SRD tranche damage+equipment; backbone honesty; glossary/NORTH_STAR odkazy; tip `8c4fcad` / `6d52158`. |

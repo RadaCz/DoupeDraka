@@ -83,8 +83,16 @@
 | **SOT layer** | UI vs engine vs E2E journey validation | [`agent-skills/layer-source-of-truth.md`](agent-skills/layer-source-of-truth.md); UI = `frontend-layout-stacking.md`; engine = `GAMEPLAY_CONTRACTS_V1.md` + GDD; E2E = journey beats + harness config |
 | **UI layout stratum** | MERGED **3** “book page” metaphor (scene / hero bar / illustration+text / center flow / action row) | [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) položka 3 |
 | **Acceptance axis** | Machine vs human (orthogonal to CPE A/B/C) | STATE § Acceptance vrstvy |
-| **SRD import tranche** | Shipped data pipeline slice: **damage types**, **equipment hooks** — **done tranches**, not queue lead | `srd_damage_facts`, `srd_equipment_facts`, `data/srd/srd51_*_hooks.json`, extract scripts + generated tests |
-| **SRD tranche 2 / 3** | Numeric hook in code/docs = **damage** (2) and **equipment** (3) import tranches only | This glossary — not “layer 2” in prose |
+| **SRD import tranche** | Numbered data pipeline slice: pin/manifest → generated parity pytest → engine wiring; **2–3 landed**, **4–10 queued** before billing | `data/srd/srd51_*`, `test_srd_*_layer.py`, `app/engine/srd_*` |
+| **SRD tranche 2** | **Damage types** — **LANDED** (`e1b1bcf`) | `srd_damage_facts`, `srd51_damage_type_hooks.json` |
+| **SRD tranche 3** | **Equipment** — **LANDED** (`6d52158`) | `srd_equipment_facts`, `srd51_equipment_hooks.json` — **not** monsters |
+| **SRD tranche 4** | **Monsters** — execution **head** (planned) | Po equipment; nevolat „tranche 3“ pro monstra |
+| **SRD tranche 5** | **Classes** | MVP 4/12 + pin hooks |
+| **SRD tranche 6** | **Races** | MVP rasy + traits |
+| **SRD tranche 7** | **Skills** | `srd51_skills` parity |
+| **SRD tranche 8** | **Combat / boj** | attacks, saves, action economy pin |
+| **SRD tranche 9** | **Spellcasting** | slots, prep, concentration metadata |
+| **SRD tranche 10** | **Spells** | **vertikální dávky** — ne bulk 319 |
 | **Extension priority P0/P1/P2** | **Only** inside [`ENGINE_EXTENSION_MAP.md`](ENGINE_EXTENSION_MAP.md) entity table (Ch1 spine priority) | **Not** MERGED legacy P0–P4 |
 
 **Avoid:** unqualified *layer*, *vrstva*, or *L2* unless the column above is named in the same sentence.
@@ -127,5 +135,6 @@
 
 | Date | Change |
 |------|--------|
+| 2025-12-12 | SRD tranche **2–10** definitions; 4=monsters head; billing after block. |
 | 2025-12-12 | EXECUTION_SEQUENCE supersedes parallel queue numbering for order. |
 | 2025-12-12 | Initial glossary — queue consolidation, layer disambiguation, SRD tranche naming (owner docs rebuild). |
