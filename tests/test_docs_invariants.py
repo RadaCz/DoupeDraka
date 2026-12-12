@@ -27,6 +27,7 @@ KEY_DOC_PATHS = (
 
 HANDOFF_REQUIRED_HEADINGS = (
     "### What was decided",
+    "### Why",
     "### What is done (with commit SHAs)",
     "### What is open / blocked",
     "### Single next step recommended",
@@ -40,7 +41,7 @@ def test_key_startup_docs_exist():
     assert not missing, f"Missing startup docs: {missing}"
 
 
-def test_handoff_template_has_four_sections():
+def test_handoff_template_has_five_sections_including_why():
     text = (REPO / "docs" / "HANDOFF_TEMPLATE.md").read_text(encoding="utf-8")
     missing = [h for h in HANDOFF_REQUIRED_HEADINGS if h not in text]
     assert not missing, f"HANDOFF_TEMPLATE.md missing headings: {missing}"
