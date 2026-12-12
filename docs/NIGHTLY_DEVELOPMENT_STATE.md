@@ -8,20 +8,30 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `23a0af1` — engine-backend backbone closeout (remainder `service.py` split, DoD **26** slice). **CI on tip:** [run **#911**](https://github.com/RadaCz/DoupeDraka/actions/runs/48974942701) **`success`** — full matrix (**24** jobs, `backend` **success**); `head_sha` `23a0af1`. Foundation: [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md). |
+| **Branch tip** | `8b149eb` — Ruleset Step 1 buffer + authority pointer (pre–Step 2 land). **CI on `23a0af1`:** [run **#911**](https://github.com/RadaCz/DoupeDraka/actions/runs/48974942701) **`success`**. Step 2 docs+CI gate landing pending push this session. Foundation: [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `23a0af1` — CI **#911** / `48974942701` **`success`** (subscription + `gh_with_env`, full matrix, **25** checks). Prior: `a8179ea` **#910**; `2f38715` red — `test_execution_sequence_head_matches_state_pointer`. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **14** **(f)** Bell Warden + Fighter Second Wind (po row **13** closeout `23a0af1`, `service.py` **559** LOC, CI **#911**). |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **14** **(f)** Bell Warden + Fighter Second Wind. **Ruleset Step 2** (docs + CI gate, no engine edits) closed same session — see [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
+
+### 2025-12-12 — Ruleset Step 2 (docs + CI gate, no engine edits)
+
+**Shipped:** [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md), [`RULESET_CONTRACT_MATRIX.md`](RULESET_CONTRACT_MATRIX.md), `tools/validate_ruleset_doc_sync.py`, `tests/test_ruleset_authority_contract.py`; `ci.yml` `contracts` job wire; [`RULESET_AUTHORITY.md`](RULESET_AUTHORITY.md) Step 2 closeout.
+
+**Verify (local):** `python tools/validate_ruleset_doc_sync.py` exit **0**; `pytest tests/test_ruleset_authority_contract.py tests/test_docs_invariants.py -q` exit **0**.
+
+**Next:** EXECUTION_SEQUENCE § **4** unchanged — řádek **14** Bell Warden + Second Wind.
 
 ### 2025-12-12 — EXECUTION_SEQUENCE row **13** backbone slice (`23a0af1`)
 
 **Shipped:** MERGED **2** closeout — remainder `app/engine/service.py` modular split; monolith **559** LOC (budget ≤560 in `test_service_backbone_modules.py`).
 
 **CI:** [48974942701](https://github.com/RadaCz/DoupeDraka/actions/runs/48974942701) **`success`** — workflow **#911**, `head_sha` `23a0af1f8b92765930042642e0e0c2f66f503cfa`, `backend` **success**. **DoD:** master **26** **DONE** (import graph + line budget + CI **#911**).
+
+**CI (docs tip `4b2b277`):** workflow **#912** / [48975856316](https://github.com/RadaCz/DoupeDraka/actions/runs/48975856316) **`success`** — `head_sha` `4b2b277b8324723f3f4db4e039f1e3fb5a083bc0` (`gh_with_env` poll, **13** checks contracts-path); `ci_autoadvance_execution_sequence.py` exit **2** (no SRD row 5–9).
 
 ## Release-candidate tip handoff
 

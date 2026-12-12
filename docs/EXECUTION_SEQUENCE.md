@@ -100,6 +100,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 | Date | Change |
 |------|--------|
+| 2025-12-12 | **Ruleset Step 2** closed (docs + `validate_ruleset_doc_sync.py` + `test_ruleset_authority_contract.py`); **no** engine behavior change; § **4** unchanged — řádek **14** Bell Warden + Second Wind **PAK**. |
 | 2025-12-12 | Řádek **13** backbone closeout **HOTOVO** (`23a0af1`, CI **#911**); master **26** DoD; § **4** → řádek **14** Bell Warden + Second Wind. |
 | 2025-12-12 | Řádek **10** Ch1 scoped closure HOTOVO (tip commit); § **4** → řádek **13** backbone closeout. |
 | 2025-12-12 | SRD tranche **10** spells HOTOVO (`c1d9e04`, řádek **9**); § **4** → řádek **10** Ch1 scoped closure. |
