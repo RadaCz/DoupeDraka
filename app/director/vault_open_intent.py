@@ -23,7 +23,7 @@ _ECHO = "vault.echo_shard_weakness"
 
 # CS players say zajatec/písař; EN often "cut chains" / "chained scribe".
 _CAPTIVE = (
-    r"(?:prisoner|captive|v[eě]ze[nň]|zajate?c\w*|scribe|písa[rř]\w*|pisar\w*)"
+    r"(?:prisoner|captive|v[eě]z(?:e[nň]|n\w*)|zajate?c\w*|scribe|písa[rř]\w*|pisar\w*)"
 )
 _FREE_FORCE_RE = re.compile(
     r"(?:force|yank|wrench|athletics|vynut|vyrv|vytrh).{0,40}"
