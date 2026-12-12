@@ -1035,10 +1035,18 @@ def _effective_fact_rows(character: CharacterState) -> list[dict[str, Any]]:
         coerced = _coerce_fact_row(raw)
         if coerced:
             rows.append(coerced)
-    known_ids = {str(r.get("fact_id")) for r in rows}
+    # A fulfilled persisted fact is still authoritative: legacy flags must
+    # not resurrect it in read-only recall.
+    known_ids = {
+        str(row["fact_id"])
+        for raw in _fact_rows(character)
+        if (row := _coerce_fact_row(raw)) is not None
+    }
     flags = character.quest_flags
     for flag_name, template in _LEGACY_FLAG_FACTS:
         if not flags.get(flag_name) or template.fact_id in known_ids:
+            continue
+        if flag_name == "green_hand_smudged" and flags.get("green_hand_lore"):
             continue
         rows.append(template.as_dict())
         known_ids.add(template.fact_id)
