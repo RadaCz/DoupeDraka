@@ -50,6 +50,8 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 
 No bulk import of 319 spells / 334 monsters — vertical slices only per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) SRD-C.
 
+**Item 4 closure gate (local):** `chapter_one_srd_data.chapter_one_srd_item4_closure_ready()` — P0+P1 spine monsters/spells, P1 class features wired, four MVP races/classes, `CHAPTER_ONE_PLAYER_FACING_MODELED_SPELL_KEYS` honest in `spell_library()`; pytest `test_chapter_one_srd_item4_closure_gate` in `tests/test_chapter_one_srd_data.py`.
+
 ## What is class-/race-conditional
 
 | Area | Evidence |

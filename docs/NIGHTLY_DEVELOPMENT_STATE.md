@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `700556a` (pending push) — **P2 item 3 DONE:** scene-first mobile 320–430 Ch1 (composer chip authority, combat story/deck stack, market trade chips). Prior layout commits `2bd14cd`…`a514d62`. **CI:** owner-green session 2025-12-12 (not re-fetched). **Queue:** item **4** SRD Ch1 **ACTIVE** per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md). |
+| **Branch tip** | `c7687f0` (pending push) — **items 3–4 DONE** (`4da8e65` P2 layout, `c7687f0` SRD Ch1 closure). **CI:** owner-green session 2025-12-12 (not re-fetched). **Queue:** item **5** Assembly/journey E2E **QUEUED**. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **Item 4:** SRD 5.1 Chapter One player-facing classes/spells. **Item 2:** backbone slices (origin `65fced4+`). **Item 5:** Assembly/journey E2E **BLOCKED** until **4** closure. **Billing #6** **QUEUED**. |
+| **Next product work** | **Item 5:** Assembly / friend journey E2E (unblocked after item 4 closure). **Item 2:** backbone slices (origin `65fced4+`). **Billing #6** **QUEUED**. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,14 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — SRD Ch1 item 4 DONE (closure gate)
+
+**Shipped:** `chapter_one_srd_data` — P1 class feature entity catalog, P2 scene spell keys, `chapter_one_srd_item4_closure_ready()` + `test_chapter_one_srd_item4_closure_gate` (spell_library `effect_modeled` honesty).
+
+**Verify (local exit 0):** `python -m pytest tests/test_chapter_one_srd_data.py tests/test_srd51_chapter_one.py tests/test_srd_ch1_four_holes.py -q` — **30/30**.
+
+**Next:** MERGED item **5** — Assembly / friend journey E2E marathons.
 
 ### 2025-12-12 — P2 mobile layout item 3 DONE (`700556a` lineage)
 

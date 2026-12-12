@@ -64,8 +64,8 @@
 | **1** | **HOTOVO** | **Opravit rozbité CI** na tipu větve (owner-green session 2025-12-12) | — |
 | **2** | **QUEUED** | **Rozdělit serverový monolith** — plán, pak řezy (viz § backbone výše; origin `65fced4+`) | SRD closure breadth |
 | **3** | **HOTOVO** | **Mobilní layout 320–430 px** — Ch1 scene-first (chips, market/shrine/combat overlap, composer tap authority) | — |
-| **4** | **ACTIVE** | **SRD jen pro Kapitolu 1** — čtyři třídy a kouzla, která scény potřebují | položka 5; celý pin katalog |
-| **5** | **BLOCKED** | **Assembly / friend journey E2E** — maraton testů až po **1–4** | release 27–30, acceptance B |
+| **4** | **HOTOVO** | **SRD jen pro Kapitolu 1** — closure gate `chapter_one_srd_item4_closure_ready` (4 třídy, spine kouzla/monstra, P1 class features) | — |
+| **5** | **QUEUED** | **Assembly / friend journey E2E** — maraton testů po **1–4** (beat batche hotové) | release 27–30, acceptance B |
 | **6** | **QUEUED** | **Billing #4** — placená narrace beze změny smlouvy | release skupina C |
 | **7** | **QUEUED** | **CPE master 23–26** — hlubší mechaniky kampaně (viz tabulka níže) | release 27–30 |
 | **8** | **QUEUED** | **Release candidate 27–30** — strukturální quality gates | acceptance B |
@@ -166,7 +166,7 @@ Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících 
 |------|------|-------------|
 | **SRD-A** | **LANDED** `b464827` | monstra, třídy, vybavení, conditions, saves, rasa, zbraně, indexy v `app/engine/srd_*`, `data/srd/srd51_*` |
 | **SRD-B** | **LANDED** docs | ENGINE_EXTENSION_MAP + STATE inventář — bez hromadného importu |
-| **SRD-C** | V položce **4** | scene-driven doplnění po gate P1/P3 |
+| **SRD-C** | **HOTOVO** (položka **4**) | `chapter_one_srd_data` closure catalog + pytest gate; bulk pin **deferred** |
 
 ---
 
