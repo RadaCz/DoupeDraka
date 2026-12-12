@@ -32,6 +32,11 @@ _TOOLS = REPO / "tools"
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 import gh_with_env  # noqa: E402
+from one_push_policy import (  # noqa: E402
+    NIGHTLY_REF,
+    check_one_push,
+    count_commits_in_push,
+)
 
 DOD_META_PATHS = frozenset(
     {
@@ -114,6 +119,7 @@ CONTRACT_TEST_PATH_PREFIXES = (
     "tests/test_ci_autoadvance_execution_sequence.py",
     "tests/test_validate_coordinator_task.py",
     "tests/test_docs_invariants.py",
+    "tests/test_one_push_policy.py",
     "tests/test_quality_gate_16",
     "tests/test_friend_player_",
     "tests/test_rate_limit_route_gate.py",
@@ -128,7 +134,8 @@ def primary_commit_class(path: str) -> str:
     if normalized in (
         "tools/agent_gates.py",
         "tools/ci_autoadvance_execution_sequence.py",
-    ):
+        "tools/one_push_policy.py",
+    ) or normalized.startswith(".githooks/"):
         return "harness-ci"
     for prefix in CONTRACT_TEST_PATH_PREFIXES:
         if normalized.startswith(prefix) or normalized == prefix:
@@ -812,7 +819,58 @@ def cmd_local_repro_mark(ns: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_cost_push(_: argparse.Namespace) -> int:
+def _current_branch() -> str | None:
+    proc = _run(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+    if proc.returncode != 0:
+        return None
+    return proc.stdout.strip()
+
+
+def _commits_ahead_of_remote() -> int | None:
+    upstream = f"origin/{BRANCH}"
+    proc = _run(["git", "rev-parse", "--verify", upstream])
+    if proc.returncode != 0:
+        return None
+    tip = proc.stdout.strip()
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    try:
+        return count_commits_in_push(tip, head)
+    except (RuntimeError, ValueError):
+        return None
+
+
+def cmd_one_push_ci(ns: argparse.Namespace) -> int:
+    err = check_one_push(ref=NIGHTLY_REF, before=ns.before, after=ns.after)
+    if err:
+        _die(err)
+    return 0
+
+
+def cmd_one_push(_: argparse.Namespace) -> int:
+    branch = _current_branch()
+    if branch != BRANCH:
+        return 0
+    ahead = _commits_ahead_of_remote()
+    if ahead is None:
+        return 0
+    if ahead <= 1:
+        return 0
+    remote_tip = _origin_tip_sha() or "(missing)"
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    _die(
+        "one-push GATE: refusing push with "
+        f"{ahead} local commit(s) ahead of origin/{BRANCH} "
+        f"({remote_tip[:8]}..{head[:8]}); max 1 per push.\n"
+        "  Squash with git reset --soft origin/agent/nightly-development && one commit,\n"
+        "  or push the oldest commit first (git push origin <sha>:refs/heads/agent/nightly-development)."
+    )
+    return 1
+
+
+def cmd_cost_push(ns: argparse.Namespace) -> int:
+    code = cmd_one_push(ns)
+    if code != 0:
+        return code
     if not LOCAL_REPRO_PATH.is_file():
         return 0
     try:
@@ -872,7 +930,14 @@ def main() -> int:
     p_mark.add_argument("--failure-class", required=True)
     p_mark.add_argument("--command", required=True)
 
-    sub.add_parser("cost-push", help="Block push when local repro file matches HEAD")
+    sub.add_parser("one-push", help="Block push when >1 commit ahead on nightly branch")
+    p_one_ci = sub.add_parser(
+        "one-push-ci",
+        help="CI: enforce one commit between github.event.before and after SHA",
+    )
+    p_one_ci.add_argument("--before", required=True)
+    p_one_ci.add_argument("--after", required=True)
+    sub.add_parser("cost-push", help="one-push + block push when local repro matches HEAD")
     sub.add_parser("pre-commit", help="Hook entry: clean-commit + cost-push")
     p_coord = sub.add_parser(
         "coordinator-task-validate",
@@ -923,6 +988,8 @@ def main() -> int:
         "reflection-require": cmd_reflection_require,
         "reflection-stamp": cmd_reflection_stamp,
         "local-repro-mark": cmd_local_repro_mark,
+        "one-push": cmd_one_push,
+        "one-push-ci": cmd_one_push_ci,
         "cost-push": cmd_cost_push,
         "pre-commit": cmd_pre_commit,
         "coordinator-task-validate": cmd_coordinator_task_validate,

@@ -1,0 +1,110 @@
+"""One commit per push — policy unit tests + CI wiring contract."""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+from pathlib import Path
+
+import pytest
+
+REPO = Path(__file__).resolve().parents[1]
+CI_WORKFLOW = REPO / ".github" / "workflows" / "ci.yml"
+
+POLICY_PATH = REPO / "tools" / "one_push_policy.py"
+GATES_PATH = REPO / "tools" / "agent_gates.py"
+
+NULL = "0" * 40
+
+
+def _load_policy():
+    spec = importlib.util.spec_from_file_location("one_push_policy", POLICY_PATH)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _load_gates():
+    spec = importlib.util.spec_from_file_location("agent_gates", GATES_PATH)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_should_enforce_only_nightly_branch():
+    p = _load_policy()
+    assert p.should_enforce_for_ref("refs/heads/agent/nightly-development")
+    assert p.should_enforce_for_ref("agent/nightly-development")
+    assert not p.should_enforce_for_ref("refs/heads/main")
+    assert not p.should_enforce_for_ref(None)
+
+
+def test_skips_null_before_sha():
+    p = _load_policy()
+    assert p.is_null_before(None)
+    assert p.is_null_before("")
+    assert p.is_null_before(NULL)
+    err = p.check_one_push(
+        ref="refs/heads/agent/nightly-development",
+        before=NULL,
+        after="a" * 40,
+        rev_list_count=lambda _b, _a: 99,
+    )
+    assert err is None
+
+
+def test_violation_when_more_than_one_commit():
+    p = _load_policy()
+    err = p.check_one_push(
+        ref="refs/heads/agent/nightly-development",
+        before="b" * 40,
+        after="c" * 40,
+        rev_list_count=lambda _b, _a: 2,
+    )
+    assert err is not None
+    assert "2 commit" in err
+    assert "max 1" in err
+
+
+def test_allows_single_commit_push():
+    p = _load_policy()
+    err = p.check_one_push(
+        ref="refs/heads/agent/nightly-development",
+        before="b" * 40,
+        after="c" * 40,
+        rev_list_count=lambda _b, _a: 1,
+    )
+    assert err is None
+
+
+def test_one_push_ci_subcommand_accepts_valid_range(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "check_one_push",
+        lambda **_: None,
+    )
+    ns = argparse.Namespace(before="a" * 40, after="b" * 40)
+    assert g.cmd_one_push_ci(ns) == 0
+
+
+def test_one_push_ci_subcommand_exits_on_violation(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "check_one_push",
+        lambda **_: "one-push GATE: simulated",
+    )
+    ns = argparse.Namespace(before="a" * 40, after="b" * 40)
+    with pytest.raises(SystemExit):
+        g.cmd_one_push_ci(ns)
+
+
+def test_ci_yml_declares_one_commit_per_push_job():
+    text = CI_WORKFLOW.read_text(encoding="utf-8")
+    assert "one-commit-per-push:" in text
+    assert "one-push-ci" in text
+    assert "github.event.before" in text
+    assert "refs/heads/agent/nightly-development" in text

@@ -46,9 +46,33 @@ jobs:
           done
           echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
 
+  one-commit-per-push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    needs: [changes]
+    if: |
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/agent/nightly-development' &&
+      needs.changes.outputs.docs_only != 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Enforce one commit per push (agent/nightly-development)
+        run: python tools/agent_gates.py one-push-ci --before "${{ github.event.before }}" --after "${{ github.sha }}"
+
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    needs: [one-commit-per-push]
+    if: |
+      always() && (
+        needs.one-commit-per-push.result == 'success' ||
+        needs.one-commit-per-push.result == 'skipped'
+      )
     concurrency:
       group: ci-fast-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
@@ -80,13 +104,18 @@ jobs:
           done
       - name: Pytest (contract bundle)
         run: |
-          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py -q
+          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_one_push_policy.py -q
 
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, one-commit-per-push]
+    if: |
+      needs.changes.outputs.docs_only != 'true' &&
+      always() && (
+        needs.one-commit-per-push.result == 'success' ||
+        needs.one-commit-per-push.result == 'skipped'
+      )
     concurrency:
       group: ci-fast-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
@@ -126,8 +155,13 @@ jobs:
   docker-alembic:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, one-commit-per-push]
+    if: |
+      needs.changes.outputs.docs_only != 'true' &&
+      always() && (
+        needs.one-commit-per-push.result == 'success' ||
+        needs.one-commit-per-push.result == 'skipped'
+      )
     concurrency:
       group: ci-fast-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
@@ -173,8 +207,13 @@ jobs:
   backend-postgres:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, one-commit-per-push]
+    if: |
+      needs.changes.outputs.docs_only != 'true' &&
+      always() && (
+        needs.one-commit-per-push.result == 'success' ||
+        needs.one-commit-per-push.result == 'skipped'
+      )
     concurrency:
       group: ci-fast-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
@@ -232,8 +271,13 @@ jobs:
   backend-slow:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, one-commit-per-push]
+    if: |
+      needs.changes.outputs.docs_only != 'true' &&
+      always() && (
+        needs.one-commit-per-push.result == 'success' ||
+        needs.one-commit-per-push.result == 'skipped'
+      )
     concurrency:
       group: ci-fast-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
@@ -266,8 +310,13 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, one-commit-per-push]
+    if: |
+      needs.changes.outputs.docs_only != 'true' &&
+      always() && (
+        needs.one-commit-per-push.result == 'success' ||
+        needs.one-commit-per-push.result == 'skipped'
+      )
     concurrency:
       group: ci-fast-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
@@ -291,8 +340,13 @@ jobs:
   e2e-deps:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    needs: [changes]
-    if: needs.changes.outputs.docs_only != 'true'
+    needs: [changes, one-commit-per-push]
+    if: |
+      needs.changes.outputs.docs_only != 'true' &&
+      always() && (
+        needs.one-commit-per-push.result == 'success' ||
+        needs.one-commit-per-push.result == 'skipped'
+      )
     concurrency:
       group: ci-fast-${{ github.workflow }}-${{ github.ref }}
       cancel-in-progress: true
