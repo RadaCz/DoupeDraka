@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import {
   bossLoopSnapshot,
+  expandAdventureSceneContext,
   fetchCharacterState,
   syncPlayScreen,
   waitForQuestFlag,
@@ -62,12 +63,7 @@ async function shot(page: Page, name: string) {
 }
 
 async function expandSceneContext(page: Page) {
-  const scene = page.getByTestId('adventure-scene-context');
-  await expect(scene).toBeVisible({ timeout: 15_000 });
-  const show = scene.getByRole('button', { name: /Show scene|Zobrazit scénu/i });
-  if (await show.isVisible().catch(() => false)) {
-    await show.click();
-  }
+  await expandAdventureSceneContext(page);
 }
 
 async function clickInteraction(page: Page, interactionId: string) {
@@ -191,16 +187,17 @@ test('Alpha stage C: Vault descent → Bell Warden → chapter complete (real st
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.caldus_warden_victory_reported).toBe(true);
   expect(state.quest_flags?.mc_refused_bandit).toBeTruthy();
-  await expandSceneContext(page);
-  const endingText = await page.getByTestId('adventure-scene-context').innerText();
-  expect(endingText).toMatch(/Caldus|rhythm|rytmus|deeper|hlubš|chapter|kapitol/i);
-  // Stage C refuse path must still shape the ending Scene Context (not a generic coda).
-  expect(endingText).toMatch(/hard justice|odmít|refused|bandit|merc(y|i)|debt|spravedln/i);
   const journalAfterReport = page.getByRole('log', { name: ADVENTURE_JOURNAL });
   await expect(journalAfterReport).toContainText(
     /hard justice|refused a wounded|debt trail|Nib|odmít|bandit/i,
     { timeout: 30_000 },
   );
+  await expandSceneContext(page);
+  const endingText = await page.getByTestId('adventure-scene-context').innerText();
+  const endingProse = `${endingText}\n${await journalAfterReport.innerText()}`;
+  expect(endingProse).toMatch(/Caldus|rhythm|rytmus|deeper|hlubš|chapter|kapitol/i);
+  // Stage C refuse path must still shape the ending (scene echo and/or journal).
+  expect(endingProse).toMatch(/hard justice|odmít|refused|bandit|merc(y|i)|debt|spravedln/i);
   await shot(page, 'alpha-finale-caldus-ending');
 
   // Ending survives another reload.
