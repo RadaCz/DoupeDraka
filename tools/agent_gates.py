@@ -42,7 +42,9 @@ DOD_META_PATHS = frozenset(
         "docs/agent-skills/definition-of-done.md",
         ".cursor/rules/definition-of-done.mdc",
         "tools/agent_gates.py",
+        "tools/validate_coordinator_task.py",
         "tests/test_agent_gates.py",
+        "tests/test_validate_coordinator_task.py",
         "tests/test_quality_gate_16_spine.py",
         "tests/test_friend_player_journey_beats_registry.py",
         "tests/test_friend_player_assertion_intent_audit.py",
@@ -792,6 +794,17 @@ def cmd_pre_commit(_: argparse.Namespace) -> int:
     return cmd_cost_push(_)
 
 
+def cmd_coordinator_task_validate(ns: argparse.Namespace) -> int:
+    """Delegate to tools/validate_coordinator_task.py (stdin / file passthrough)."""
+    script = REPO / "tools" / "validate_coordinator_task.py"
+    argv = [sys.executable, str(script)]
+    if ns.stdin or ns.path is None:
+        argv.append("--stdin")
+        return subprocess.call(argv)
+    argv.append(ns.path)
+    return subprocess.call(argv)
+
+
 def _die(msg: str) -> None:
     print(msg, file=sys.stderr)
     sys.exit(1)
@@ -815,6 +828,12 @@ def main() -> int:
 
     sub.add_parser("cost-push", help="Block push when local repro file matches HEAD")
     sub.add_parser("pre-commit", help="Hook entry: clean-commit + cost-push")
+    p_coord = sub.add_parser(
+        "coordinator-task-validate",
+        help="Validate CallDynamicTool Task JSON before parent spawn (see task-spawn-require-prompt.mdc)",
+    )
+    p_coord.add_argument("path", nargs="?", help='JSON file or omit with --stdin')
+    p_coord.add_argument("--stdin", action="store_true", help="Read JSON from stdin")
     sub.add_parser(
         "backend-surface",
         help="Alembic uniqueness + API mock signatures when alembic/db/api staged",
@@ -855,6 +874,7 @@ def main() -> int:
         "local-repro-mark": cmd_local_repro_mark,
         "cost-push": cmd_cost_push,
         "pre-commit": cmd_pre_commit,
+        "coordinator-task-validate": cmd_coordinator_task_validate,
     }
     return handlers[ns.cmd](ns)
 
