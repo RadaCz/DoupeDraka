@@ -66,6 +66,15 @@ PRODUCT_IMPLEMENTATION_PREFIXES = (
     "frontend/e2e/",
 )
 
+# EXECUTION_SEQUENCE SRD import tranches (rows 1–10) — not Friends queue items 17–30.
+SRD_IMPORT_LAYER_PREFIXES = (
+    "app/engine/srd_",
+    "data/srd/srd51_",
+    "scripts/extract_srd51_",
+    "tests/test_srd_",
+)
+SRD_IMPORT_LAYER_EXACT = frozenset({"coordinator-task-payload.json"})
+
 PRODUCT_UI = "product-ui"
 CI_FIX_HINTS = ("ci-fix-only", "harness-ci", "docs-rules")
 
@@ -349,6 +358,13 @@ def is_product_implementation_path(path: str) -> bool:
     return any(n.startswith(prefix) for prefix in PRODUCT_IMPLEMENTATION_PREFIXES)
 
 
+def is_srd_import_layer_path(path: str) -> bool:
+    n = _normalized(path)
+    if n in SRD_IMPORT_LAYER_EXACT:
+        return True
+    return any(n.startswith(prefix) for prefix in SRD_IMPORT_LAYER_PREFIXES)
+
+
 def is_queue_dod_meta_commit(staged: list[str]) -> bool:
     if not staged:
         return False
@@ -597,6 +613,7 @@ def cmd_queue_dod_require(_: argparse.Namespace) -> int:
         return 0
     product_paths = [p for p in staged if is_product_implementation_path(p)]
     product_paths = [p for p in product_paths if primary_commit_class(p) != "harness-ci"]
+    product_paths = [p for p in product_paths if not is_srd_import_layer_path(p)]
     if not product_paths:
         return 0
     matched = matched_queue_dod_items(product_paths)
