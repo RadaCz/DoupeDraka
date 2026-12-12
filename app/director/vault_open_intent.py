@@ -15,6 +15,9 @@ VAULT = "The Vault of Echoes"
 
 _FREE = "vault.free_prisoner"
 _FREE_FORCE = "vault.free_prisoner_force"
+_FREE_TOOLS = "vault.free_prisoner_tools"
+_FREE_MAGE_HAND = "vault.free_prisoner_mage_hand"
+_FREE_GUIDANCE = "vault.free_prisoner_force_guidance"
 _ABANDON = "vault.abandon_prisoner"
 _ECHO = "vault.echo_shard_weakness"
 
@@ -116,7 +119,24 @@ def classify_vault_approach(text: str) -> str | None:
     if len(hits) > 1:
         return "ambiguous"
     if len(hits) == 1:
-        return hits[0]
+        approach = hits[0]
+        if approach in ("free", "free_force"):
+            methods = []
+            if re.search(r"mage hand|magick\w*\s+r[uů][ck]\w*", folded):
+                methods.append("free_mage_hand")
+            if re.search(r"thieves['’]? tools|lockpick|zlod[eě]jsk\w*\s+n[aá]stroj\w*|pakl[ií][cč]", folded):
+                methods.append("free_tools")
+            if re.search(r"\bguidance\b|\bveden[ií]\b", folded):
+                methods.append("free_guidance")
+            if len(methods) > 1:
+                return "ambiguous"
+            if methods:
+                if methods[0] == "free_guidance" and approach != "free_force":
+                    return "ambiguous"
+                if methods[0] != "free_guidance" and approach == "free_force":
+                    return "ambiguous"
+                return methods[0]
+        return approach
     bare = re.sub(r"[.!?…]+$", "", folded).strip()
     if _BARE_DEPARTURE_RE.match(bare):
         return "confirm_depart"
@@ -143,6 +163,9 @@ def vault_open_intent_proposal(
     id_by_approach = {
         "free": _FREE,
         "free_force": _FREE_FORCE,
+        "free_tools": _FREE_TOOLS,
+        "free_mage_hand": _FREE_MAGE_HAND,
+        "free_guidance": _FREE_GUIDANCE,
         "abandon": _ABANDON,
         "echo_shard": _ECHO,
     }
@@ -153,6 +176,9 @@ def vault_open_intent_proposal(
             options.append("osvobodit vězně" if cs else "free the prisoner")
         if _FREE_FORCE in interactions:
             options.append("vynutit řetězy" if cs else "force the prisoner's chains")
+        for iid, en, cz in ((_FREE_TOOLS, "pick the chains with thieves’ tools", "použít zlodějské nástroje"), (_FREE_MAGE_HAND, "free the prisoner with Mage Hand", "použít magickou ruku"), (_FREE_GUIDANCE, "force the chains with Guidance", "použít sílu s Guidance")):
+            if iid in interactions:
+                options.append(cz if cs else en)
         if _ABANDON in interactions:
             options.append("nechat vězně" if cs else "leave the prisoner")
         if _ECHO in interactions:
@@ -207,6 +233,10 @@ def vault_open_intent_proposal(
                 if cs
                 else "Freeing the prisoner is not available yet — explore the vault first (falling stones)."
             ),
+            "free_force": ("Řetězy teď nelze vynutit." if cs else "Forcing the chains is not available right now."),
+            "free_tools": ("Zlodějské nástroje teď nelze použít." if cs else "Picking the chains with thieves’ tools is not available right now."),
+            "free_mage_hand": ("Magickou ruku teď nelze použít." if cs else "Mage Hand is not available for these chains right now."),
+            "free_guidance": ("Guidance teď nelze použít k vynucení řetězů." if cs else "Guidance is not available for forcing these chains right now."),
             "abandon": (
                 "Opuštění vězně tu teď není nabízené — nejdřív prozkoumej trezor."
                 if cs
@@ -226,7 +256,7 @@ def vault_open_intent_proposal(
             confidence=0.5,
         )
 
-    intent_kind = "use_item" if approach == "echo_shard" else "manipulate"
+    intent_kind = "use_item" if approach == "echo_shard" else ("cast" if approach in ("free_mage_hand", "free_guidance") else "manipulate")
     return StructuredActionProposal(
         interaction_id=interaction_id,
         normalized_action=row.get("suggested_action_text") or text.strip(),

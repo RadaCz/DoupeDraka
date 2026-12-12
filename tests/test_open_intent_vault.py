@@ -249,3 +249,34 @@ def test_ambiguous_vault_intent_asks_without_mutation():
     assert proposal.interaction_id is None
     assert hero.quest_flags == before
     assert game is not None
+
+
+@pytest.mark.parametrize("phrase,expected", [
+    ("Release the captive using Mage Hand.", "vault.free_prisoner_mage_hand"),
+    ("Osvobodím vězně magickou rukou.", "vault.free_prisoner_mage_hand"),
+    ("Release the captive with thieves' tools.", "vault.free_prisoner_tools"),
+    ("Osvobodím zajatce zlodějskými nástroji.", "vault.free_prisoner_tools"),
+    ("Force the chains using Guidance.", "vault.free_prisoner_force_guidance"),
+])
+def test_explicit_captive_method_is_not_replaced_by_generic_mercy(phrase, expected):
+    package = {
+        "location_id": VAULT,
+        "interactions": [
+            {"interaction_id": "vault.free_prisoner", "suggested_action_text": "free the prisoner"},
+            {"interaction_id": "vault.free_prisoner_force", "suggested_action_text": "force the prisoner's chains"},
+            {"interaction_id": expected, "suggested_action_text": "specific method"},
+        ],
+    }
+    proposal = vault_open_intent_proposal(phrase, package)
+    assert proposal and proposal.interaction_id == expected
+    assert not proposal.needs_clarification
+    package["interactions"].pop()
+    unavailable = vault_open_intent_proposal(phrase, package)
+    assert unavailable and unavailable.needs_clarification
+    assert unavailable.interaction_id is None
+
+
+def test_unavailable_force_has_clarification_not_key_error():
+    _, hero = _hero_at_vault()
+    proposal = vault_open_intent_proposal("Break the chains.", build_scene_package(hero))
+    assert proposal and proposal.needs_clarification
