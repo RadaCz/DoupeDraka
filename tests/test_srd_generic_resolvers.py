@@ -23,6 +23,11 @@ from app.engine.srd_class_facts import class_saving_throw_proficiencies_from_pin
 from app.engine.srd_condition_facts import srd_condition_rules_registry_keys
 from app.engine.srd_monster_traits import monster_ability_modifiers_from_pin
 from app.engine.srd_race_facts import compute_race_pin_coverage, race_speed_ft_from_pin, resolve_race_facts_from_pin
+from app.engine.srd_skill_facts import (
+    chapter_one_bandit_camp_hooks,
+    compute_skill_pin_coverage,
+    skill_ability_from_layer,
+)
 from app.engine.encounters import build_monster
 from app.engine.srd_spell_effects import compute_srd_effect_coverage
 
@@ -125,6 +130,17 @@ def test_mvp_class_saving_throws_come_from_pin():
 def test_mvp_race_speed_matches_pin():
     assert race_speed_ft_from_pin("dwarf") == 25
     assert race_speed_ft_from_pin("halfling") == 25
+
+
+def test_skill_pin_abilities_and_chapter_one_dcs():
+    assert skill_ability_from_layer("Stealth") == "dexterity"
+    assert skill_ability_from_layer("Persuasion") == "charisma"
+    camp = chapter_one_bandit_camp_hooks()
+    assert camp.stealth_dc == 13
+    assert camp.social_dc == 14
+    cov = compute_skill_pin_coverage()
+    assert cov.pin_skill_count == 18
+    assert cov.engine_with_pin_abilities == 18
 
 
 def test_monster_saving_throws_use_pin_ability_mods():

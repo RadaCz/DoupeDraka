@@ -1,4 +1,4 @@
-"""The 2014 5e-bits dump is the checked-in rules source for the seven domains."""
+"""The 2014 5e-bits dump is the checked-in rules source for the eight pin domains."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ def test_pin_records_the_upstream_sha_and_cc_by():
         assert (PIN_DIR / filename).is_file()
 
 
-def test_pin_covers_the_seven_domains():
+def test_pin_covers_the_eight_domains():
     spells = pinned_rows("spells")
     aid = next(row for row in spells if row["index"] == "aid")
     detect = next(row for row in spells if row["index"] == "detect-magic")
@@ -47,3 +47,6 @@ def test_pin_covers_the_seven_domains():
     bag = next(row for row in pinned_rows("magic_items") if row["index"] == "bag-of-holding")
     assert bag["rarity"]["name"] == "Uncommon"
     assert "/api/2024/" not in bag["url"]
+    stealth = next(row for row in pinned_rows("skills") if row["index"] == "stealth")
+    assert stealth["ability_score"]["index"] == "dex"
+    assert len(pinned_rows("skills")) == 18

@@ -27,6 +27,7 @@ PIN_FILES = {
     "classes": "5e-SRD-Classes.json",
     "monsters": "5e-SRD-Monsters.json",
     "magic_items": "5e-SRD-Magic-Items.json",
+    "skills": "5e-SRD-Skills.json",
 }
 
 # Riders this engine applies that are not SRD appendix conditions.

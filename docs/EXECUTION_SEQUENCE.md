@@ -32,7 +32,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 3 | **SRD tranche 4** — monsters | Po řádku **2** | Encounter šablony + traits (scoped Ch1, ne bulk 334) | **HOTOVO** (`61ce4fd`) |
 | 4 | **SRD tranche 5** — classes / třídy | Po řádku **3** | MVP class hooks (4/12 hratelné dnes); sloty pro class features | **HOTOVO** (`8f4edcf`) |
 | 5 | **SRD tranche 6** — races / rasy | Po řádku **4** | MVP rasy + trait hooks (4/9 hratelné dnes) | **HOTOVO** (`fa84d78`) |
-| 6 | **SRD tranche 7** — skills / skilly | Po řádku **5** | `srd51_skills` + DC / proficiency parity | **PAK** |
+| 6 | **SRD tranche 7** — skills / skilly | Po řádku **5** | `srd51_skills` + DC / proficiency parity | **HOTOVO** (this push) |
 | 7 | **SRD tranche 8** — combat / boj | Po řádku **6** | Action economy, attacks, saves na pin | **PAK** |
 | 8 | **SRD tranche 9** — spellcasting | Po řádku **7** | Sloty, příprava, koncentrace (cast pipeline metadata) | **PAK** |
 | 9 | **SRD tranche 10** — spells / kouzla | Po řádku **8** | Vertikální dávky podle scény/journey; **ne** bulk 319 kouzel | **PAK** |
@@ -67,11 +67,11 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### SRD import tranche 7 — Skills
+### SRD import tranche 8 — Combat
 
-**Řádek 6** § **2** — **SRD import tranche 7 — Skills**
+**Řádek 7** § **2** — **SRD import tranche 8 — Combat**
 
-**Co:** Data → parity test → engine; `srd51_skills` + DC / proficiency parity pro Ch1 skill challenges. Detail: [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § SRD stopa.
+**Co:** Action economy, attacks, saves na pin; combat metadata parity pro existující encounter/combat path. Detail: [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § SRD stopa.
 
 ---
 
@@ -99,6 +99,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 | Date | Change |
 |------|--------|
+| 2025-12-12 | SRD tranche **7** skills HOTOVO (řádek **6**); § **4** → tranche **8** combat. |
 | 2025-12-12 | Owner binding **závázná fronta** § **2** řádky **1–20**; SRD **2–4** HOTOVO; **TEĎ** řádek **4** classes; post-SRD **(d)(a)(b)(f)(g)(e)(c)(h)(i)**; tip `a587311` green. |
 | 2025-12-12 | Gap expansion §5 řádky 1–29 + backbone audit (superseded tabulkou §2). |
 | 2025-12-12 | Initial EXECUTION_SEQUENCE — SRD před billing; MERGED subordinate. |
