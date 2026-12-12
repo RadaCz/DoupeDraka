@@ -273,6 +273,14 @@ def run(args: argparse.Namespace) -> int:
             return _skip(f"CI not completed for {head_sha[:12]} (status={conclusion})")
         if conclusion != "success":
             return _skip(f"CI conclusion={conclusion} for {head_sha[:12]}")
+        matrix = gates._ci_verify_matrix_executed(head_sha)  # noqa: SLF001
+        if matrix is None:
+            return _skip(f"CI matrix not verified for {head_sha[:12]} (in progress or unreadable)")
+        if matrix is False:
+            return _skip(
+                f"CI success without verify matrix for {head_sha[:12]} "
+                "(docs_only push — need non-docs tip commit)"
+            )
 
     if PENDING_PATH.is_file():
         try:

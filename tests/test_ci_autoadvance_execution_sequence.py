@@ -68,6 +68,48 @@ def test_dry_run_cli_skips_when_sha_mismatch(monkeypatch):
     assert "SKIP" in proc.stderr or "mismatch" in proc.stderr.lower()
 
 
+def test_ci_verify_matrix_detects_docs_only_skip(monkeypatch):
+    mod_gates = importlib.util.spec_from_file_location(
+        "agent_gates_matrix",
+        REPO / "tools" / "agent_gates.py",
+    )
+    assert mod_gates and mod_gates.loader
+    gates = importlib.util.module_from_spec(mod_gates)
+    mod_gates.loader.exec_module(gates)
+
+    def _run(_sha: str):
+        return {"databaseId": 1, "headSha": "a" * 40, "status": "completed", "conclusion": "success"}
+
+    def _jobs(_run_id: int):
+        return [{"name": "contracts", "conclusion": "success"}, {"name": "backend", "conclusion": "skipped"}]
+
+    monkeypatch.setattr(gates, "_latest_ci_run_for_sha", _run)
+    monkeypatch.setattr(gates, "_ci_jobs_for_run", _jobs)
+    assert gates._ci_verify_matrix_executed("a" * 40) is False
+
+
+def test_ci_verify_matrix_requires_backend_success(monkeypatch):
+    mod_gates = importlib.util.spec_from_file_location(
+        "agent_gates_matrix2",
+        REPO / "tools" / "agent_gates.py",
+    )
+    assert mod_gates and mod_gates.loader
+    gates = importlib.util.module_from_spec(mod_gates)
+    mod_gates.loader.exec_module(gates)
+
+    monkeypatch.setattr(
+        gates,
+        "_latest_ci_run_for_sha",
+        lambda _sha: {"databaseId": 2, "headSha": "b" * 40, "status": "completed", "conclusion": "success"},
+    )
+    monkeypatch.setattr(
+        gates,
+        "_ci_jobs_for_run",
+        lambda _run_id: [{"name": "backend", "conclusion": "success"}, {"name": "e2e-deps", "conclusion": "success"}],
+    )
+    assert gates._ci_verify_matrix_executed("b" * 40) is True
+
+
 def test_write_payload_race_shape(monkeypatch):
     """Row 5 uses inline template when gitignored writer script is absent (CI checkout)."""
     mod = _load_mod()

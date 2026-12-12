@@ -697,6 +697,120 @@ def _origin_tip_sha() -> str | None:
 
 
 CI_WORKFLOW_FILE = "ci.yml"
+CI_VERIFY_ANCHOR_JOB = "backend"
+GITHUB_ACTIONS_API = "https://api.github.com/repos/RadaCz/DoupeDraka/actions"
+
+
+def _github_actions_json(path: str) -> dict | list | None:
+    import urllib.error
+    import urllib.request
+
+    url = path if path.startswith("http") else f"{GITHUB_ACTIONS_API}/{path.lstrip('/')}"
+    try:
+        with urllib.request.urlopen(url, timeout=45) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, json.JSONDecodeError, TimeoutError, OSError):
+        return None
+
+
+def _sha_matches_run(head_sha: str, run_head: str) -> bool:
+    head_sha = head_sha.strip().lower()
+    run_head = (run_head or "").strip().lower()
+    return bool(run_head) and (run_head == head_sha or run_head.startswith(head_sha[:12]))
+
+
+def _latest_ci_run_for_sha(head_sha: str) -> dict | None:
+    proc = gh_with_env.run_gh(
+        [
+            "run",
+            "list",
+            f"--workflow={CI_WORKFLOW_FILE}",
+            f"--branch={BRANCH}",
+            "-L",
+            "8",
+            "--json",
+            "databaseId,headSha,status,conclusion",
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0:
+        try:
+            runs = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            runs = []
+        for run in runs:
+            if _sha_matches_run(head_sha, run.get("headSha", "")):
+                return run
+    payload = _github_actions_json(f"runs?branch={BRANCH}&per_page=15")
+    if not isinstance(payload, dict):
+        return None
+    for run in payload.get("workflow_runs", []):
+        path = run.get("path") or ""
+        if not path.endswith(CI_WORKFLOW_FILE):
+            continue
+        if _sha_matches_run(head_sha, run.get("head_sha", "")):
+            return {
+                "databaseId": run.get("id"),
+                "headSha": run.get("head_sha"),
+                "status": run.get("status"),
+                "conclusion": run.get("conclusion"),
+            }
+    return None
+
+
+def _ci_jobs_for_run(run_id: int) -> list[dict]:
+    proc = gh_with_env.run_gh(
+        ["run", "view", str(run_id), "--json", "jobs"],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode == 0:
+        try:
+            data = json.loads(proc.stdout)
+            jobs = data.get("jobs")
+            if isinstance(jobs, list):
+                return jobs
+        except json.JSONDecodeError:
+            pass
+    payload = _github_actions_json(f"runs/{run_id}/jobs?per_page=50")
+    if isinstance(payload, dict):
+        jobs = payload.get("jobs")
+        if isinstance(jobs, list):
+            return jobs
+    return []
+
+
+def _ci_verify_matrix_executed(head_sha: str) -> bool | None:
+    """True when ci.yml heavy matrix ran (backend job success, not docs_only skip)."""
+    run = _latest_ci_run_for_sha(head_sha)
+    if not run:
+        return None
+    run_id = run.get("databaseId")
+    status = run.get("status")
+    conclusion = run.get("conclusion")
+    if status != "completed":
+        return None
+    if conclusion != "success":
+        return False
+    if run_id is None:
+        return None
+    jobs = _ci_jobs_for_run(int(run_id))
+    if not jobs:
+        return None
+    by_name = {j.get("name"): j for j in jobs if j.get("name")}
+    anchor = by_name.get(CI_VERIFY_ANCHOR_JOB)
+    if not anchor:
+        return False
+    if anchor.get("conclusion") == "success":
+        return True
+    if anchor.get("conclusion") == "skipped":
+        return False
+    return False
 
 
 def _latest_ci_conclusion(head_sha: str) -> str | None:
