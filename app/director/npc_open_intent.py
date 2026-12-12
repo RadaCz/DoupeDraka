@@ -79,6 +79,21 @@ def _mentioned_roster_npcs(folded: str) -> list[tuple[str, str]]:
     ]
 
 
+def _dialogue_addressees(folded: str) -> list[tuple[str, str]]:
+    """An explicit topic is not a second dialogue target."""
+    mentions = _mentioned_roster_npcs(folded)
+    if len(mentions) < 2:
+        return mentions
+    topic = re.search(r"\b(?:about|regarding|concerning|o|na)\b", folded)
+    if topic:
+        prefix = folded[:topic.start()]
+        if _TALK_VERB_RE.search(prefix):
+            targets = _mentioned_roster_npcs(prefix)
+            if targets:
+                return targets
+    return mentions
+
+
 def _npc_present(package: dict[str, Any], npc_id: str) -> bool:
     for npc in package.get("npcs_present") or []:
         if str(npc.get("npc_id") or "").casefold() == npc_id:
@@ -116,7 +131,7 @@ def classify_npc_open_intent(text: str) -> str | None:
         return None
     if _NEGATE_RE.search(folded):
         return "ambiguous"
-    npc = _mentioned_roster_npcs(folded)
+    npc = _dialogue_addressees(folded)
     if not npc:
         return None
     if _AMBIGUOUS_NPC_RE.search(folded):
@@ -125,7 +140,7 @@ def classify_npc_open_intent(text: str) -> str | None:
         return "ambiguous" if len(npc) > 1 else "talk"
     # Topical cue without an explicit verb: "Mara about the waterway".
     if re.search(r"(?:about|regarding|concerning|\bo\b|\bna\b)", folded):
-        return "talk"
+        return "ambiguous" if len(npc) > 1 else "talk"
     return None
 
 
@@ -140,7 +155,7 @@ def npc_open_intent_proposal(
         return None
 
     folded = _fold(text)
-    mentioned = _mentioned_roster_npcs(folded)
+    mentioned = _dialogue_addressees(folded)
     if not mentioned:
         return None
     cs = language == "cs"

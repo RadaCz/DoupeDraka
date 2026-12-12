@@ -207,3 +207,32 @@ def test_corridor_talk_and_exploration_do_not_steal_each_others_intents(phrase, 
 
 def test_roster_names_do_not_match_inside_other_words():
     assert classify_npc_open_intent("Ask about the nightmare") is None
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Ask Mara about Caldus.", "en"),
+        ("Talk to Mara about Nib.", "en"),
+        ("Zeptám se Mary na Calduse.", "cs"),
+        ("Promluvím s Marou o Nibovi.", "cs"),
+    ],
+)
+def test_dialogue_topic_npc_is_not_a_second_addressee(phrase, language):
+    _, hero = _hero(CORRIDOR)
+    proposal = lite_interpret(phrase, build_scene_package(hero), language=language)
+    assert proposal and not proposal.needs_clarification
+    assert proposal.interaction_id == "corridor.talk_mara"
+    assert proposal.target_refs == ("mara",)
+
+
+@pytest.mark.parametrize("phrase", [
+    "Ask Mara and Caldus about the footprints.",
+    "Zeptám se Mary a Calduse na stopy.",
+    "Ask Caldus about Mara.",
+])
+def test_dialogue_does_not_choose_present_npc_over_actual_addressee(phrase):
+    _, hero = _hero(CORRIDOR)
+    proposal = lite_interpret(phrase, build_scene_package(hero))
+    assert proposal and proposal.needs_clarification
+    assert proposal.interaction_id is None
