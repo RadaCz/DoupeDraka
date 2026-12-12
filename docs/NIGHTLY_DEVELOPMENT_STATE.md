@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `2e7b7fc` — docs rebuild (`f1bcf16` glossary/NORTH_STAR). Engine: **`6d52158`** SRD tranche equipment. **Last verified green:** [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf`. CI on docs tip: **not verified** (`gh` unauthenticated). |
+| **Branch tip** | `5909b79` — docs rebuild tip (`f1bcf16` glossary/NORTH_STAR). Engine: **`6d52158`** SRD tranche equipment (`8c4fcad` docs STATE). **CI on tip:** [48955026390](https://github.com/RadaCz/DoupeDraka/actions/runs/48955026390) **`in_progress`** on `5909b79` (agent `gh_with_env` 2025-12-12). **Last verified green:** [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf` — docs-stack tips not green yet (ci-as-truth). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e1b1bcf` — run [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** (agent `gh_with_env` 2025-12-12). Prior: `aad4ce9` — CI **#796** success. |
@@ -42,6 +42,14 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — docs rebuild tip sync (`5909b79`, docs-rules)
+
+**Shipped:** STATE snapshot — branch tip `5909b79` (was stale `2e7b7fc`); CI poll via `gh_with_env`.
+
+**CI:** docs tip `5909b79` — [48955026390](https://github.com/RadaCz/DoupeDraka/actions/runs/48955026390) **`in_progress`**; equipment docs `8c4fcad` — [48954581983](https://github.com/RadaCz/DoupeDraka/actions/runs/48954581983) **`cancelled`** (concurrent docs pushes). **Last verified green** unchanged: `e1b1bcf` [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`**.
+
+**Next:** MERGED **6** Billing #4; await tip CI conclusion before claiming green on `5909b79`.
 
 ### 2025-12-12 — Documentation rebuild (`f1bcf16`, docs-rules)
 
