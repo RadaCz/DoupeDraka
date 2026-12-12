@@ -120,9 +120,11 @@ jobs:
             echo "validate $f"
             python tools/validate_coordinator_task.py "$f"
           done
+      - name: Validate ruleset doc sync
+        run: python tools/validate_ruleset_doc_sync.py
       - name: Pytest (contract bundle)
         run: |
-          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_one_push_policy.py tests/test_docs_flush_buffer.py tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py -q
+          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_one_push_policy.py tests/test_docs_flush_buffer.py tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py tests/test_ruleset_authority_contract.py -q
 
   # --- verify matrix (after contracts; workflow concurrency cancel-in-progress: false) ---
   backend:

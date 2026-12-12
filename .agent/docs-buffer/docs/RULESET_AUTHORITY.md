@@ -64,28 +64,31 @@ Aligned to engine @ same commit:
 
 Historical sprint acceptances under `docs/archive/sprints/` may still say cap 3 or 11 spells — **contracts + this file** win for regressions.
 
-## Mechanical follow-ups (owner approval required)
+## Step 2 — owner decisions closed (2025-12-12)
 
-Items from the [Single ruleset authority audit](38146a2d-50ca-4bd2-b620-23b4bc642ac6) that **change mechanics, house rules, or CI enforcement** — **not** done in Step 1:
+Binding defaults (reasoning delegation): [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md).  
+Cross-walk: [`RULESET_CONTRACT_MATRIX.md`](RULESET_CONTRACT_MATRIX.md).
 
-| # | Topic | Why not doc-only |
-|---|--------|------------------|
-| 1 | **Subclass + lineage mechanics** | Today flavor-only (`design/RULESET_v1.md`); engine would need new grants in `class_features.py` / creation |
-| 2 | **Deferred racial traits** | `race_features.py` is thin; MVP racial behavior is Lucky/darkvision slice — expanding needs resolver work |
-| 3 | **Catalog vs modeled spell UX** | Sheet may list names without `effect_modeled`; fixing player confusion may need UI + API policy, not markdown |
-| 4 | **Generic pin spell resolver coverage** | ~284 pin spells without tuples — bulk behavior change if mapped without scene need |
-| 5 | **Simplified combat profile** | Solo active enemy, shortened initiative — intentional MVP; “full SRD combat” is product fork |
-| 6 | **Uncanny Dodge / Destroy Undead player path** | L5 grants exist; reaction/UI parity may need engine + harness, not prose |
-| 7 | **Wizard Arcane Tradition L2** | Still `deferred` in `apply_level_up_class_features` — implement or keep deferred explicitly |
-| 8 | **House rules vs SRD** | Hide L1, DC 12 Stealth, imbue vs Magic Weapon — **documented** in GDD CONTRADICTIONS; reverting to raw SRD needs owner rule change |
-| 9 | **`RULESET_CONTRACT_MATRIX.md`** | New cross-walk doc (Step 2 proposal) |
-| 10 | **`ruleset_v1` metadata re-export** | Constants for CI/doc gates without duplicating behavior |
-| 11 | **`tools/validate_ruleset_doc_sync.py` + `tests/test_ruleset_authority_contract.py`** | CI `contracts` job enforcement when counts/constants drift |
+**CI (doc drift):** `tools/validate_ruleset_doc_sync.py` + `tests/test_ruleset_authority_contract.py` in the `contracts` job — reads `ruleset_v1` / `MODELED_SPELL_EFFECTS` directly (**no** `ruleset_v1` re-export slice; item **10** skipped).
 
-## Planned hardening (not implemented until owner approves master plan)
+**Locked without new owner fork:** cap **5**, **35** modeled spells, Rogue **L1 Hide + DC 12**, Cleric **L2 Aid/Prayer**, solo MVP combat profile, catalog show + `effect_modeled` cast block, Life domain only mechanical subclass, imbue craft, GDD **CONTRADICTIONS** binding. Bell Warden **L3** gate separate from cap.
 
-- Contract matrix doc + `tests/test_ruleset_authority_contract.py` (constants in `ruleset_v1` re-exported vs docs).
-- Optional `tools/validate_ruleset_doc_sync.py` in CI `contracts` job (no test weakening).
+## Deferred mechanical forks
+
+Engine/gameplay changes require explicit owner approval — full list in [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md) § **Deferred mechanical forks** (SRD Hide revert, cap 3, 11 spells, full multi-combat, bulk pin spells, new subclass mechanics, racial trait expansion, CONTRADICTIONS revert).
+
+## Audit items — doc/policy resolution (Step 2)
+
+| # | Topic | Step 2 outcome |
+|---|--------|----------------|
+| 1 | Subclass + lineage | Flavor-only except **Life domain** — documented in matrix |
+| 2 | Deferred racial traits | Stay deferred |
+| 3 | Catalog vs modeled UX | Show catalog, block non-modeled cast (keep) |
+| 4 | Pin spell bulk import | No bulk expansion |
+| 5 | Simplified combat | Keep MVP solo profile |
+| 6 | Uncanny / Destroy Undead | Keep grants; doc playtest note only |
+| 7 | Wizard tradition | Stay deferred at L2 |
+| 8 | House rules vs SRD | CONTRADICTIONS binding — see Step 2 decisions |
 
 ## Mirrors / duplicates
 

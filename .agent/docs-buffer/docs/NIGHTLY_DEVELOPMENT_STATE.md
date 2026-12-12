@@ -8,14 +8,30 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `9b70fac` — docs buffer harness `c140878` + foundation §11 `9b70fac` (pair push post `90c64b5`). **CI on tip:** pending after push — **not verified yet**. **CI on `90c64b5`:** [run **#907**](https://github.com/RadaCz/DoupeDraka/actions/runs/48972337224) — single poll **`in_progress`**; matrix **not verified yet**. **`ea61360`:** [run **#906**](https://github.com/RadaCz/DoupeDraka/actions/runs/48972058065) **`success`**. Foundation: [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) §11 @ `9b70fac`. |
+| **Branch tip** | `8b149eb` — Ruleset Step 1 buffer + authority pointer (pre–Step 2 land). **CI on `23a0af1`:** [run **#911**](https://github.com/RadaCz/DoupeDraka/actions/runs/48974942701) **`success`**. Step 2 docs+CI gate landing pending push this session. Foundation: [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior red tip `2f38715` — contracts `test_execution_sequence_head_matches_state_pointer`; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
+| **Last verified green** | `23a0af1` — CI **#911** / `48974942701` **`success`** (subscription + `gh_with_env`, full matrix, **25** checks). Prior: `a8179ea` **#910**; `2f38715` red — `test_execution_sequence_head_matches_state_pointer`. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **13** backbone closeout (`service.py`) **after** tip CI green on `9b70fac` + buffer flush lands buffered STATE. Řádek **10** **HOTOVO** (`90c64b5` / `fbc1e07`). |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **14** **(f)** Bell Warden + Fighter Second Wind. **Ruleset Step 2** (docs + CI gate, no engine edits) closed same session — see [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
+
+### 2025-12-12 — Ruleset Step 2 (docs + CI gate, no engine edits)
+
+**Shipped:** [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md), [`RULESET_CONTRACT_MATRIX.md`](RULESET_CONTRACT_MATRIX.md), `tools/validate_ruleset_doc_sync.py`, `tests/test_ruleset_authority_contract.py`; `ci.yml` `contracts` job wire; [`RULESET_AUTHORITY.md`](RULESET_AUTHORITY.md) Step 2 closeout.
+
+**Verify (local):** `python tools/validate_ruleset_doc_sync.py` exit **0**; `pytest tests/test_ruleset_authority_contract.py tests/test_docs_invariants.py -q` exit **0**.
+
+**Next:** EXECUTION_SEQUENCE § **4** unchanged — řádek **14** Bell Warden + Second Wind.
+
+### 2025-12-12 — EXECUTION_SEQUENCE row **13** backbone slice (`23a0af1`)
+
+**Shipped:** MERGED **2** closeout — remainder `app/engine/service.py` modular split; monolith **559** LOC (budget ≤560 in `test_service_backbone_modules.py`).
+
+**CI:** [48974942701](https://github.com/RadaCz/DoupeDraka/actions/runs/48974942701) **`success`** — workflow **#911**, `head_sha` `23a0af1f8b92765930042642e0e0c2f66f503cfa`, `backend` **success**. **DoD:** master **26** **DONE** (import graph + line budget + CI **#911**).
+
+**CI (docs tip `4b2b277`):** workflow **#912** / [48975856316](https://github.com/RadaCz/DoupeDraka/actions/runs/48975856316) **`success`** — `head_sha` `4b2b277b8324723f3f4db4e039f1e3fb5a083bc0` (`gh_with_env` poll, **13** checks contracts-path); `ci_autoadvance_execution_sequence.py` exit **2** (no SRD row 5–9).
 
 ## Release-candidate tip handoff
 
@@ -42,16 +58,6 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
-
-### 2025-12-12 — Daily docs flush buffer (harness-ci `c140878`)
-
-**Shipped:** `.agent/docs-buffer/` mirror deposit; `tools/docs_flush.py` + `docs_buffer_policy.py`; CI `docs-buffer-gate` + `docs-daily-flush.yml`; local `cost-push` rejects off-window docs-only with **`wait for daily flush`**. Sanctioned tranche pair unchanged.
-
-**Verify (local):** `pytest tests/test_docs_flush_buffer.py tests/test_one_push_policy.py -q` exit **0**; `cost-push` exit **0** before push.
-
-**STATE:** snapshot updates **buffered** (`.agent/docs-buffer/docs/NIGHTLY_DEVELOPMENT_STATE.md`) — lands on next daily flush or `workflow_dispatch`.
-
-**CI:** `#907` on `90c64b5` **in_progress** at poll; tip `9b70fac` CI pending.
 
 ### 2025-12-12 — Ch1 scoped SRD closure (EXECUTION_SEQUENCE řádek 10)
 
@@ -457,7 +463,7 @@ Dvě **nezaměnitelné** acceptance vrstvy — **primární validace** = strojov
 | **23** | QUEUED | Scene-first Play UI | Illustration + situation + chips + composer; mobile 320–430 browser-verified. |
 | **24** | QUEUED | Location plates (minimum) | Plates for item **17** friend path documented; 8/9 gap named if exempt. |
 | **25** | QUEUED | English critical paths | EN + CS for Chapter One primary journey + Open Intent corridors; contract or smoke on EN creation. |
-| **26** | QUEUED | `service.py` modular split | Engine unchanged; import graph + full backend pytest green on tip (owner-approved scope). |
+| **26** | **DONE** | `service.py` modular split | CI **#911** on `23a0af1`; `service.py` **559** LOC; `test_service_backbone_modules` + full `backend` matrix green. |
 | **27** | QUEUED | Unguided human playtest | 2–3 WebView sessions; `CLOSED_ALPHA_PLAYTEST_NOTES.md`; W1–W11 Android + iOS. |
 | **28** | QUEUED | Playtest → queue triage | Amendments to items **21–23** only in STATE; owner sign-off before reopening item **23**. |
 | **29** | QUEUED | Invite gate evidence | Railway runtime SHA = tested tip; WebView PASS; `FRIENDS_PLAYTEST_GUIDE.md` accurate. |
@@ -495,7 +501,7 @@ Items **11–16** (structural CI / E2E / docs gates) keep queue-table **Done whe
 | **23** | Scene-first Play UI at 320–430 px with documented screenshot. | `frontend/src/**`, responsive e2e | `frontend` + `e2e (responsive layout)` | WebView in CI |
 | **24** | Friend-path location plates inventoried or exempt in STATE. | `frontend/src/**`, `localization/**`, STATE | `frontend` build | Full art pass; new locations |
 | **25** | EN critical Chapter One + Open Intent corridors with proof test. | `app/engine/**`, `localization/**`, `frontend/src/**`, tests/e2e | `backend` + `e2e (journey spine)` | Full-game EN |
-| **26** | `service.py` split with unchanged behavior; pytest fast layer green. | `app/engine/service.py`, `app/engine/**` | `backend` `-m not slow` | Second engine |
+| **26** | **DONE** — split unchanged behavior; pytest fast layer green on CI **#911**. | `app/engine/service.py`, `app/engine/**` | `backend` `-m not slow` | Second engine |
 | **27** | `CLOSED_ALPHA_PLAYTEST_NOTES.md` with 2–3 WebView sessions W1–W11. | playtest docs | Human — dated SHA | CI WebView automation |
 | **28** | Playtest triage amends only items 21–23 in STATE with owner sign-off. | STATE | n/a | Reopen 23 without sign-off |
 | **29** | Invite evidence: Railway SHA = green tip; WebView PASS; guide accurate. | `FRIENDS_PLAYTEST_GUIDE.md`, STATE | n/a | Agent deploy; merge main |
