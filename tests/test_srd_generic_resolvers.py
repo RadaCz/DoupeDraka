@@ -33,6 +33,11 @@ from app.engine.srd_combat_facts import (
     engine_modeled_combat_action,
     pinned_rule_count,
 )
+from app.engine.srd_spellcasting_facts import (
+    chapter_one_spellcasting_hooks,
+    engine_modeled_cast_pipeline,
+    pinned_rule_count as spellcasting_pinned_rule_count,
+)
 from app.engine.encounters import build_monster
 from app.engine.srd_spell_effects import compute_srd_effect_coverage
 
@@ -143,6 +148,14 @@ def test_combat_layer_hooks_and_modeled_actions():
     assert attack.economy == "action"
     camp = chapter_one_bandit_camp_combat_hooks()
     assert camp.opportunity_attack_rule_key == "opportunity attacks"
+
+
+def test_spellcasting_layer_hooks_and_pipeline():
+    assert spellcasting_pinned_rule_count() == 9
+    slot_pipe = engine_modeled_cast_pipeline("spend_spell_slot")
+    assert "spell slots" in slot_pipe.srd_rule_keys
+    ch1 = chapter_one_spellcasting_hooks()
+    assert ch1.mvp_spellcaster_classes == ("cleric", "wizard")
 
 
 def test_skill_pin_abilities_and_chapter_one_dcs():
