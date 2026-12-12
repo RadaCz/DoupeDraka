@@ -840,6 +840,7 @@ function AppContent() {
           setTurnPhase('idle');
         }
       });
+      if (!streamCompleted) throw new Error('The turn stream ended before completion.');
       await refreshEvents(character.id);
       if (streamCompleted) {
         if (deferRefreshForBellChorusFrame) {
@@ -858,6 +859,11 @@ function AppContent() {
         setNarrationStatus('fallback');
         try {
           await refreshEvents(character.id);
+          await refreshCharacter(character.id);
+          if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
+          else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
+          if (pendingVictory) setCombatVictory(pendingVictory);
+          if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           clearPendingAction();
           setPendingTurn(null);
           setTurnPhase('idle');
