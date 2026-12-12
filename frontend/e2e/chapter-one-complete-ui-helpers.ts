@@ -514,13 +514,40 @@ async function listCombatDeckActions(page: Page): Promise<string[]> {
   return rows;
 }
 
+type CombatClickMeta = {
+  round: number;
+  state?: CharacterSnapshot | null;
+  choice: string;
+};
+
+/** Harness-only: every combat click must carry the latest GET /characters snapshot for diagnostics. */
+function requireCombatClickState(meta: CombatClickMeta, context: string): CharacterSnapshot {
+  if (meta.state && typeof meta.state === 'object') {
+    return meta.state;
+  }
+  throw new Error(
+    `Combat UI ${context} requires character snapshot but meta.state was `
+    + `${meta.state === undefined ? 'undefined' : 'null'} (round=${meta.round}, choice=${meta.choice}). `
+    + 'Pass { round, state, choice } from fetchCharacterState before clicking the combat deck.',
+  );
+}
+
 function combatDecisionLog(
-  state: CharacterSnapshot,
+  state: CharacterSnapshot | null | undefined,
   round: number,
   choice: string,
   deckRows: string[],
   extra = '',
 ): string {
+  if (!state) {
+    return [
+      `[combat-ui] r=${round}`,
+      'state=MISSING',
+      `choice=${choice}`,
+      `deck=[${deckRows.join(' | ')}]`,
+      extra,
+    ].filter(Boolean).join(' ');
+  }
   const flags = state.combat_flags ?? {};
   return [
     `[combat-ui] r=${round}`,
@@ -610,20 +637,21 @@ function actionIdFromSpellName(spellName: string): string {
 async function clickCombatActionId(
   page: Page,
   actionId: string,
-  meta: { round: number; state: CharacterSnapshot; choice: string },
+  meta: CombatClickMeta,
 ): Promise<void> {
+  const state = requireCombatClickState(meta, `clickCombatActionId(${actionId})`);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck, `combat deck missing before ${actionId}`).toBeVisible({ timeout: 10_000 });
   const button = deck.locator(`[data-combat-action-id="${actionId}"]`).first();
   await expect(button, `action id ${actionId} not in deck`).toBeVisible({ timeout: 5_000 });
   const enabled = await button.isEnabled();
   const deckRows = await listCombatDeckActions(page);
-  console.info(combatDecisionLog(meta.state, meta.round, meta.choice, deckRows, `click=${actionId}`));
+  console.info(combatDecisionLog(state, meta.round, meta.choice, deckRows, `click=${actionId}`));
   if (!enabled) {
     const reason = (await button.getAttribute('title')) || (await button.innerText().catch(() => ''));
     throw new Error(
       `Refusing disabled combat action ${actionId} (${reason}). `
-      + `${bossLoopSnapshot(meta.state, meta.round, meta.choice)} deck=[${deckRows.join(' | ')}]`,
+      + `${bossLoopSnapshot(state, meta.round, meta.choice)} deck=[${deckRows.join(' | ')}]`,
     );
   }
 
@@ -650,7 +678,7 @@ async function clickCombatActionId(
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(
       `Combat UI click failed actionId=${actionId} awaited=${awaiting} streamReceived=${streamReceived} `
-      + `url=${page.url()} ${bossLoopSnapshot(meta.state, meta.round, meta.choice)} `
+      + `url=${page.url()} ${bossLoopSnapshot(state, meta.round, meta.choice)} `
       + `deck=[${afterRows.join(' | ')}] detail=${detail}`,
     );
   }
@@ -663,8 +691,9 @@ async function clickCombatActionId(
 
 async function clickEndTurnIfOffered(
   page: Page,
-  meta: { round: number; state: CharacterSnapshot; choice: string },
+  meta: CombatClickMeta,
 ): Promise<boolean> {
+  const state = requireCombatClickState(meta, 'clickEndTurnIfOffered');
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   // end_turn uses data-combat-action-id when rendered as CombatActionButton; footer button also exists.
   const byId = deck.locator('[data-combat-action-id="end_turn"]');
@@ -674,7 +703,7 @@ async function clickEndTurnIfOffered(
   if (!(await button.isEnabled().catch(() => false))) return false;
 
   const deckRows = await listCombatDeckActions(page);
-  console.info(combatDecisionLog(meta.state, meta.round, 'end_turn', deckRows));
+  console.info(combatDecisionLog(state, meta.round, 'end_turn', deckRows));
   let streamReceived = false;
   try {
     const streamDone = page.waitForResponse(
@@ -692,7 +721,7 @@ async function clickEndTurnIfOffered(
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(
       `End turn failed streamReceived=${streamReceived} url=${page.url()} `
-      + `${bossLoopSnapshot(meta.state, meta.round, 'end_turn')} detail=${detail}`,
+      + `${bossLoopSnapshot(state, meta.round, 'end_turn')} detail=${detail}`,
     );
   }
   await dismissTurnMomentIfPresent(page);
