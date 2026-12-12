@@ -621,9 +621,19 @@ export function playActionChips(
     return key.startsWith('rest.');
   };
   const isMapTravelChip = (chip: PlayActionChip) => chip.key === 'travel' || chip.run === 'map';
+  const isMarketTradeChip = (chip: PlayActionChip) => {
+    if (character.location !== 'The Goblin Market' || character.in_combat) return false;
+    const action = (chip.action ?? '').toLowerCase();
+    if (!action) return false;
+    if (action.startsWith('buy ') || action.startsWith('sell ')) return true;
+    return (character.nib_shop_offers ?? []).some(offer => offer.action.toLowerCase() === action);
+  };
   const recovery = out.filter(isRecoveryChip);
   const mapTravel = out.filter(isMapTravelChip);
-  const contextual = out.filter(chip => !isRecoveryChip(chip) && !isMapTravelChip(chip));
+  const marketTrade = out.filter(isMarketTradeChip);
+  const contextual = out.filter(
+    chip => !isRecoveryChip(chip) && !isMapTravelChip(chip) && !isMarketTradeChip(chip),
+  );
   const scored = contextual
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key));
@@ -635,7 +645,7 @@ export function playActionChips(
   const selected = [...moral, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
-  return [...selected, ...recovery, ...mapTravel];
+  return [...selected, ...marketTrade, ...recovery, ...mapTravel];
 }
 
 function isMoralAftermathPlayChip(chip: { key: string }): boolean {

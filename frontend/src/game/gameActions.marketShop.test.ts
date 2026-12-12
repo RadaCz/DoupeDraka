@@ -92,4 +92,26 @@ describe('playActionChips market integration', () => {
     const chips = playActionChips(base, [], [], t, false, false);
     expect(chips.some(c => c.action === 'buy healing potion')).toBe(true);
   });
+
+  it('keeps sell chip when scene package fills the contextual cap', () => {
+    const character: Character = {
+      ...base,
+      inventory: ['healing potion'],
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'market_test',
+        location_id: 'The Goblin Market',
+        ui_suggestions: [
+          { interaction_id: 'market.ask_nib_bell', label_key: 'Ask Nib about the bell', action: 'ask Nib about the shrine bell', priority: 90 },
+          { interaction_id: 'market.talk_nib', label_key: 'Talk to Nib', action: 'talk to Nib', priority: 80 },
+          { interaction_id: 'market.stall_a', label_key: 'Browse stall', action: 'browse the stall', priority: 70 },
+          { interaction_id: 'market.stall_b', label_key: 'Check ledger', action: 'check the ledger', priority: 60 },
+          { interaction_id: 'explore.survey', label_key: 'Survey the area', action: 'search The Goblin Market', priority: 10 },
+        ],
+      },
+    };
+    const chips = playActionChips(character, [], [], t, false, false);
+    expect(chips.some(c => c.action === 'sell healing potion')).toBe(true);
+  });
 });

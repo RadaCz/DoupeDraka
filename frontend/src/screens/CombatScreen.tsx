@@ -77,17 +77,6 @@ export function CombatScreen(props: PlayScreenProps) {
         onAction={props.onAction}
         busy={busy}
       />
-      <CombatActionDeck
-        character={character}
-        spells={props.spells}
-        busy={busy}
-        onAction={props.onAction}
-      />
-      <PlayErrorPanel
-        error={props.error}
-        onOpenSettings={props.onOpenSettings}
-        onRetry={props.onRetryError}
-      />
       <div className="combat-v2-story">
         <CombatMoment
           character={character}
@@ -98,6 +87,17 @@ export function CombatScreen(props: PlayScreenProps) {
         />
         <CombatChronicleFold events={events} />
       </div>
+      <PlayErrorPanel
+        error={props.error}
+        onOpenSettings={props.onOpenSettings}
+        onRetry={props.onRetryError}
+      />
+      <CombatActionDeck
+        character={character}
+        spells={props.spells}
+        busy={busy}
+        onAction={props.onAction}
+      />
     </section>
   );
 }
