@@ -130,3 +130,31 @@ def test_skipping_prep_still_allows_pit_fight_summary():
     # Mechanics flags untouched
     assert not hero.quest_flags.get(FLAG_WARDEN_BELL_WEAKNESS)
     assert not hero.quest_flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+
+
+def test_completed_vault_no_longer_spends_preparation_resources():
+    from app.engine.chapter_one_prep import (
+        try_detect_magic_vault_bells,
+        try_echo_shard_vault,
+        try_study_scribe_chalk,
+    )
+
+    game, hero = _hero(chapter_one_complete=True, mc_freed_prisoner=True)
+    hero.inventory.append("Echo shard")
+    hero.known_spells = ["Detect Magic"]
+    hero.spell_slots = {1: 1}
+    flags_before = dict(hero.quest_flags)
+    for result in (
+        try_study_scribe_chalk(game, hero, "study the chalk"),
+        try_detect_magic_vault_bells(hero, "detect magic"),
+        try_echo_shard_vault(hero, "use echo shard"),
+    ):
+        assert result is not None
+        assert not result.state_changed
+        assert not result.costs_adventure_mana
+        assert "has fallen" in " ".join(result.events)
+    assert hero.spell_slots == {1: 1}
+    assert "Echo shard" in hero.inventory
+    assert hero.quest_flags == flags_before
+    assert "has fallen" in " ".join(vault_approach_prep_facts(hero))
+    assert "has fallen" in vault_pit_risk_summary(hero)

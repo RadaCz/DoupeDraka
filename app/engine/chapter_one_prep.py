@@ -155,6 +155,13 @@ def try_study_scribe_chalk(
         return None
 
     flags = character.quest_flags
+    if flags.get("chapter_one_complete"):
+        return TurnResult(
+            action,
+            ["The Bell Warden has fallen. Its bells are silent; no further battle preparation is needed."],
+            False,
+            costs_adventure_mana=False,
+        )
     if not flags.get(PRISONER_FREED_FLAG):
         return TurnResult(
             action,
@@ -246,7 +253,7 @@ def try_detect_magic_vault_bells(character: CharacterState, action: str) -> Turn
     if character.location != VAULT_LOCATION or character.in_combat:
         return None
     folded = _fold(action)
-    wants = knows_detect_magic(character) and any(
+    wants = any(
         token in folded
         for token in (
             "detect magic",
@@ -268,6 +275,13 @@ def try_detect_magic_vault_bells(character: CharacterState, action: str) -> Turn
             costs_adventure_mana=False,
         )
     flags = character.quest_flags
+    if flags.get("chapter_one_complete"):
+        return TurnResult(
+            action,
+            ["The Bell Warden has fallen. Its bells are silent; no further battle preparation is needed."],
+            False,
+            costs_adventure_mana=False,
+        )
     if chorus_prep_active(flags) or flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP):
         return TurnResult(
             action,
@@ -321,6 +335,13 @@ def try_echo_shard_vault(character: CharacterState, action: str) -> TurnResult |
         return None
 
     flags = character.quest_flags
+    if flags.get("chapter_one_complete"):
+        return TurnResult(
+            action,
+            ["The Bell Warden has fallen. Its bells are silent; no further battle preparation is needed."],
+            False,
+            costs_adventure_mana=False,
+        )
     if flags.get(FLAG_WARDEN_BELL_WEAKNESS):
         return TurnResult(
             action,
@@ -403,6 +424,8 @@ def consume_bell_warden_weakness(character: CharacterState, monster_key: str) ->
 def vault_approach_prep_facts(character: CharacterState) -> list[str]:
     """Read-only status lines so Vault/Pit prep feels intentional without forcing every option."""
     flags = character.quest_flags
+    if flags.get("chapter_one_complete"):
+        return ["The Bell Warden has fallen. The silent bells mark your victory."]
     lines: list[str] = []
 
     if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT) and flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
@@ -523,6 +546,8 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
 def vault_pit_risk_summary(character: CharacterState) -> str:
     """One-line Pit risk that names ready prep without inventing new combat math."""
     flags = character.quest_flags
+    if flags.get("chapter_one_complete"):
+        return "The Bell Warden has fallen. The pit is quiet."
     ready: list[str] = []
     open_opts: list[str] = []
     if chorus_prep_active(flags):
