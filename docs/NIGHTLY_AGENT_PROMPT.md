@@ -37,9 +37,9 @@ This automation is **event-driven**. There is **NO** daily schedule and **NO** w
    - Verify branch is `agent/nightly-development`.
    - Verify the successful run tested the **exact latest** tip SHA (not a parent).
    - Do **not** redo the same product work already verified on that SHA.
-   - Only then start the **next** unfinished player-facing backlog task (see Product order).
+   - Only then start the **next** unfinished step from [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (see Execution order).
 6. Complete **one** coherent feature (or one repair), test it, **one** reviewable commit, push to `agent/nightly-development`.
-7. **Stop after the push.** The next Actions completion triggers the next run. Do not wait in-process for CI, do not chain a second feature.
+7. **Stop after the push** (**Variant B — Cursor Automation**). The next Actions completion triggers the next run. Do not wait in-process for CI, do not chain a second feature. *(Local / IDE / parent Task runs use **Variant A** — see [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §5.2 and [`.cursor/rules/player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc).)*
 
 Also:
 
@@ -69,15 +69,23 @@ player intent → interpretation → validation → engine → real outcome
 
 ## Read every run
 
+**Step 0 (product bible):** `design/GDD.md` in full — before this prompt’s trigger steps.
+
+**Operational (in order):**
+
 1. `AGENTS.md`
-2. `docs/NIGHTLY_DEVELOPMENT_STATE.md`
-3. `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md`
-4. `docs/REPO_STATUS_CURRENT.md` (verify vs code)
-5. `docs/DOC_TRUTH_MAP.md` (living vs historical + **mandatory screenshot gates**)
-6. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` (architecture contract; room expansion **FROZEN**)
-7. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md`
-8. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg`
-9. `.cursor/agents/nightly-game-dev.md`
+2. `docs/NORTH_STAR.md` (brief north-star pointer)
+3. `docs/EXECUTION_SEQUENCE.md` — **sole authority** for teď / pak execution order
+4. `docs/NIGHTLY_DEVELOPMENT_STATE.md` — tip SHA, CI run #, handoff only (one-line pointer to *Aktuální krok* in EXECUTION_SEQUENCE)
+5. `docs/MERGED_WORK_QUEUE.md` — detail for the **active** MERGED id / row referenced from EXECUTION_SEQUENCE (not a competing order)
+6. `docs/REPO_STATUS_CURRENT.md` (verify vs code)
+7. `docs/DOC_TRUTH_MAP.md` (living vs historical + **mandatory screenshot gates**)
+8. `docs/OPEN_INTENT_GAMEPLAY_ROADMAP.md` (architecture contract; room expansion **FROZEN**)
+9. `docs/NIGHTLY_CLOUD_AGENT_SETUP.md` (run modes §5.2)
+10. Visual target: `design/visual-reference/play-screen-fantasy-target.jpg`
+11. `.cursor/agents/nightly-game-dev.md`
+
+Historical backlog prose: `docs/NIGHTLY_DEVELOPMENT_BACKLOG.md` — amend only when material; it does **not** override EXECUTION_SEQUENCE.
 
 Then inspect **code**, not only docs.
 
@@ -97,25 +105,28 @@ Then inspect **code**, not only docs.
 12. Never weaken assertions to greenwash CI.
 13. **UI visual gate:** for every UI change, **open and inspect** images under `docs/product-reality-check-screenshots/` and the relevant `docs/pr-screenshots/**` folder (+ fantasy target). Paths in markdown alone do not count (`docs/DOC_TRUTH_MAP.md`).
 
-## Product order (after green tip) — Complete Player Experience
+## Execution order (after green tip)
 
-**Canonical:** [`design/GDD.md`](../design/GDD.md) CPE mode + live tip in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md).
+| Question | Source of truth |
+|----------|-----------------|
+| **What to do teď / pak** | [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) only |
+| **Product vision, scope, CPE gates, zákazy** | [`design/GDD.md`](../design/GDD.md) (Step 0) |
+| **Tip, CI, blockers, handoff** | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — snapshot only |
+| **Row detail (active MERGED id)** | [`docs/MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) |
 
-**Phase 1 A–C coded. Phase 2 Class Identity shipped. Phase 3A + alternate Ch1 accepted.** Active coding after green tip: CI repair if red, else the highest unfinished **Chapter One player** gap STATE/GDD names (pacing, Open Intent honesty, NPC continuity, combat/resources UX — not new rooms). Human playtest runs **in parallel** and does **not** block coding. Do **not** lead with Bandit-echo, four-class spell catalog gaps, Sanctuary, Nib sell-loop, or “next NPC sword glance.”
+After SUCCESS on tip: CI repair if red, else implement the **Aktuální krok** (and ordered *pak* list) in EXECUTION_SEQUENCE. Human playtest runs **in parallel** and does **not** block coding.
 
-Before coding a stage, state the five gates (player value, integration, mechanical consequences, UI+engine+persistence proof, quality). Primary journey e2e: no API story/inventory/flag seeds. Supporting tests stay. Recurrence: second same defect → shared-cause check. No new chapter/consequence/E2E framework.
-
-**Queued (deepen existing chapter):** natural L3 without vault-search grind → Open Intent honesty → NPC memory/continuity → combat/resource clarity → fantasy presentation when art is commissioned → release prep (WebView/Railway).
+**Complete Player Experience constraints** (from GDD — not a second queue): five gates before coding (player value, integration, mechanical consequences, UI+engine+persistence proof, quality). Primary journey e2e: no API story/inventory/flag seeds. Do **not** lead with Bandit-echo, four-class spell catalog gaps, Sanctuary, Nib sell-loop, or “next NPC sword glance.” Recurrence: second same defect → shared-cause check. No new chapter/consequence/E2E framework.
 
 **Humans — invite gate (does not block coding):** Android + iOS Telegram WebView + Railway SHA. Playwright ≠ WebView.
 
 **Freeze:** STOP new locations, further Open Intent rooms, GEN-1, parallel engines, vault/Warden gate lowering, Sanctuary while unpinned.
 
-Alpha Chapter One Stages A–C rooms are **DONE** on `main` — fix regressions only; do not re-ship those rooms as “new product.” [`AGENTS.md`](../AGENTS.md) wins over any stale wording in this prompt.
+Alpha Chapter One Stages A–C rooms are **DONE** on `main` — fix regressions only. [`AGENTS.md`](../AGENTS.md) wins over stale wording in this prompt.
 
-## One-run loop (after SUCCESS gate)
+## One-run loop (after SUCCESS gate — Variant B)
 
-1. Confirm the active CPE stage in STATE; state the five gates.
+1. Confirm **Aktuální krok** in EXECUTION_SEQUENCE (STATE Snapshot for tip/CI); state the five CPE gates from GDD.
 2. Study existing director → validator → engine → UI — connect; do not invent architecture.
 3. Implement the full player-visible path needed for that stage (or the next coherent slice inside it).
 4. Run targeted pytest / Vitest / relevant E2E (browser playpass + reload when UI/action changes).
@@ -134,7 +145,7 @@ On FAILURE trigger: fix only; max 2 repair commits on the same line; then stop +
 **E.** Branch / SHA (no claim of green until Actions says so for that SHA)  
 **F.** Triggering CI run that authorized this work (if SUCCESS) or was fixed (if FAILURE)  
 **G.** Gaps  
-**H.** Next backlog item  
+**H.** Next EXECUTION_SEQUENCE step (or repair class if red)  
 **I.** Known limits (WebView, Railway SHA, etc.)
 
 **Order of value:** hratelnost → kontinuita → prezentace — always one coherent product.

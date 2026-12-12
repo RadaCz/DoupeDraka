@@ -3,7 +3,7 @@ description: Persistent MERGED_WORK_QUEUE auto-advance after any task lands (no 
 alwaysApply: true
 ---
 
-# Queue auto-advance (mandatory — MERGED_WORK_QUEUE)
+# Queue auto-advance (mandatory — EXECUTION_SEQUENCE)
 
 **Ordered execution list:** [`docs/EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) (teď / pak). **Row detail:** [`docs/MERGED_WORK_QUEUE.md`](../docs/MERGED_WORK_QUEUE.md). **Operational snapshot:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). On **order** conflict, **EXECUTION_SEQUENCE** wins.
 
@@ -29,9 +29,9 @@ On **any task landing** — without waiting for an owner message:
 - **Worker / subagent session finished** (parent coordinator or implementation worker)
 - **Local repair stopped** (max two fix-forward per failure class) → take the **next** queue row, not random work
 
-Then **immediately** select the **next actionable** row in MERGED_WORK_QUEUE (same tier if still **ACTIVE**, else next **QUEUED** tier). Do **not** ask permission between vertical slices on the active tier. Do **not** idle because CI on a **prior** push is pending, in progress, or red.
+Then **immediately** select the **next actionable** step in [`EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) (MERGED row detail when the active id needs § prose). Do **not** ask permission between vertical slices on the active step. Do **not** idle because CI on a **prior** push is pending, in progress, or red.
 
-**Claims** about green/fixed still require ci-as-truth (run # + `head_sha` + success). **Execution** does not wait on that verification to **begin** the next queue row.
+**Claims** about green/fixed still require ci-as-truth (run # + `head_sha` + success). **Execution** does not wait on that verification to **begin** the next EXECUTION_SEQUENCE step.
 
 ## Hard gates (unchanged)
 

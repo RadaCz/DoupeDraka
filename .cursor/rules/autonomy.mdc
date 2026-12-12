@@ -11,8 +11,8 @@ alwaysApply: true
 
 On **slice or queue-item completion** (that item’s commit pushed, or explicit handoff when the slice has no commit):
 
-- Immediately take the **next actionable** row from [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) — **Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued — **without** an owner ping and **without** waiting for CI **success**, **pending**, or **in progress** on the prior push.
-- Work continuously on already-queued or owner-approved steps; do **not** ask permission between vertical slices on the active **fronta** item or when advancing to the next STATE row.
+- Immediately take the **next actionable** step from [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) (use STATE Snapshot only for tip/CI and its one-line *Aktuální krok* pointer) — **without** an owner ping and **without** waiting for CI **success**, **pending**, or **in progress** on the prior push.
+- Work continuously on already-queued or owner-approved steps; do **not** ask permission between vertical slices on the active step or when advancing EXECUTION_SEQUENCE.
 - Do **not** stop after **commit + push** because CI is **pending**, **in progress**, or **red** on that SHA; Actions on the prior SHA may run in the background while you **start** the next queued slice.
 - Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** for that session until STATE is updated).
 
@@ -34,7 +34,7 @@ Otherwise: scene → wiring → one test; gates from `AGENTS.md` still apply (st
 
 ## CI and owner override
 
-- **Verify** CI after push before **claims** of green/fixed (run # + `head_sha` + success per ci-as-truth); local pass ≠ CI green. Queue **execution** does not wait on that verification to begin the next STATE row.
+- **Verify** CI after push before **claims** of green/fixed (run # + `head_sha` + success per ci-as-truth); local pass ≠ CI green. Queue **execution** does not wait on that verification to begin the next EXECUTION_SEQUENCE step.
 - When the owner declares green for the session, do **not** block on re-fetching CI — proceed to the next queue item until STATE is updated (pairs with `subagent-model.mdc` / `ci-as-truth.mdc` owner override).
 
 Canonical mirror: [`AGENTS.md`](../AGENTS.md) § Operating contract — **AUTONOMIE** and skill #6 **Autonomous backlog** ([`docs/agent-skills/autonomous-backlog.md`](../docs/agent-skills/autonomous-backlog.md) — queue source of truth; sequencing aligns with this rule and subagent-model).

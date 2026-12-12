@@ -106,11 +106,22 @@ These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 4. Install toolchain per §1 (snapshot or setup script).
 5. Inject **only** non-prod secrets if needed (e.g. `GH_TOKEN` / `GITHUB_TOKEN` for push + Actions). Never paste Railway prod URLs/passwords.
 
-### 5.2 Automation trigger (CI event — not a daily schedule)
+### 5.2 Agent run modes (queue + orchestration)
 
-There is **no** 02:00 cron and **no** “wait until night” loop. Development continues when CI finishes.
+**Execution order** for all modes: [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). **Product bible:** `design/GDD.md`. **Tip / CI / handoff:** [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) only.
 
-**Orthogonal to §4:** §5.2 configures **orchestration** — Cursor Automations start when GitHub Actions reports **workflow completed** on `agent/nightly-development`. That trigger does **not** depend on Railway §4 being “green”; §4 only answers whether unattended pushes are safe from **accidental production deploy**. Do not conflate “Railway confirmed” with “wait for CI tests before enabling the agent chain.”
+| Mode | Who runs | Session shape | After `git push` |
+|------|-----------|---------------|------------------|
+| **A — Local / IDE / parent Task (`nightly-game-dev`)** | Owner machine, Cursor chat, or coordinator `Task` spawn | Continuous session — multiple slices until HALT | **Continue** — begin the **next** EXECUTION_SEQUENCE step **without waiting** for the prior push’s CI to finish or turn green before **starting** the next implementation. Canonical loop: [`.cursor/rules/player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc) + [`autonomy.mdc`](../.cursor/rules/autonomy.mdc). |
+| **B — Cursor Automation (CI workflow completed)** | Cloud automation on Actions **completed** | One slice per wake | **Stop run** — one coherent slice → commit → push; the **next** slice starts on the **next** SUCCESS event for tip SHA. |
+
+Variant A and B differ only in **whether the same process chains slices after push**; both pick work from EXECUTION_SEQUENCE. Variant A does **not** mean “wait for CI green before coding the next slice.” Variant B does **not** mean “idle in chat until CI” — the automation **ends** and CI completion **re-triggers** it.
+
+There is **no** 02:00 cron and **no** “wait until night” loop.
+
+**Orthogonal to §4:** §5.2 configures **orchestration** (especially Variant B). Cursor Automations start when GitHub Actions reports **workflow completed** on `agent/nightly-development`. That trigger does **not** depend on Railway §4 being “green”; §4 only answers whether unattended pushes are safe from **accidental production deploy**. Do not conflate “Railway confirmed” with “wait for CI tests before enabling the agent chain.”
+
+#### 5.2.1 Automation trigger table (Variant B only)
 
 | EN | CS (shrnutí) |
 |----|----------------|
@@ -138,7 +149,7 @@ Steps:
 1. Open **Cursor Automations** (Agents Window).
 2. Create automation with the table above (event = Actions completed, not schedule).
 3. Tools: cloud agent + repo git + GitHub Actions read/push. No deploy tools.
-4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical). Startup step 0 is `design/GDD.md` in full, then `AGENTS.md` and nightly state/backlog. Skipping the GDD is a process failure.
+4. Instructions: `@docs/NIGHTLY_AGENT_PROMPT.md` (canonical). Startup step 0 is `design/GDD.md` in full, then `AGENTS.md`, `EXECUTION_SEQUENCE.md`, and STATE Snapshot. Skipping the GDD is a process failure.
 5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
 6. **Do not enable** until Railway §4 deploy checklist is confirmed (**deploy risk** cleared — prod will not auto-deploy from `agent/nightly-development`) **and** a human approves the draft config. After enablement: each push still triggers CI; when that workflow **completes**, the automation runs per the table above — step 6 does **not** require waiting for CI green *before* enabling, and it does **not** block the CI-completion-driven agent chain once Automations are on.
 

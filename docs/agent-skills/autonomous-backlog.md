@@ -4,9 +4,11 @@
 
 ## Living queue (source of truth)
 
-1. **Ordered execution:** [`docs/MERGED_WORK_QUEUE.md`](../MERGED_WORK_QUEUE.md) — dependency table **top → bottom**. Canonical priority: **P0** CI → **P1** server backbone → **P2** mobile layout (320–430px) → **P3** Chapter One SRD player-facing → **P4** Assembly / journey E2E → Billing #4 → CPE 23–26 → Release C → Acceptance B (see table in that doc).
-2. **Operational snapshot:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA, CI status, blockers, CPE stage mapping. Amend STATE when material; it does **not** override MERGED_WORK_QUEUE **order**.
-3. **Derived gaps** (audit, harness, WebView evidence) → amend MERGED_WORK_QUEUE or STATE in the same session; do not invent a second backlog in chat or AGENTS.md.
+1. **Ordered execution (teď / pak):** [`docs/EXECUTION_SEQUENCE.md`](../EXECUTION_SEQUENCE.md) — **sole** linear queue on `agent/nightly-development`. On order conflict, EXECUTION_SEQUENCE wins.
+2. **Row detail:** [`docs/MERGED_WORK_QUEUE.md`](../MERGED_WORK_QUEUE.md) — dependencies, § prose, and acceptance for the **active** MERGED id referenced from EXECUTION_SEQUENCE; **not** a competing “next work” order.
+3. **Operational snapshot:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../NIGHTLY_DEVELOPMENT_STATE.md) — tip SHA, CI status, blockers, one-line pointer to *Aktuální krok* in EXECUTION_SEQUENCE. Amend STATE when material; it does **not** override EXECUTION_SEQUENCE **order**.
+4. **Product vision / scope:** [`design/GDD.md`](../../design/GDD.md) — Step 0; not execution sequencing.
+5. **Derived gaps** (audit, harness, WebView evidence) → amend EXECUTION_SEQUENCE / MERGED / STATE in the same session; do not invent a second backlog in chat or AGENTS.md.
 
 Cursor rule: [`.cursor/rules/queue-auto-advance.mdc`](../../.cursor/rules/queue-auto-advance.mdc) (**alwaysApply**).
 
@@ -18,7 +20,7 @@ Advance the queue when **any** of these land:
 - **CI completed** on `agent/nightly-development` (pass or fail) for the relevant SHA
 - **Worker session ends** (coordinator or implementation agent)
 
-**Immediately** take the next actionable MERGED_WORK_QUEUE row. Do **not** wait for CI green on a prior push to **start** the next slice. Do **not** ask the owner to assign the next task when the queue names it.
+**Immediately** take the next actionable **EXECUTION_SEQUENCE** step. Do **not** wait for CI green on a prior push to **start** the next slice. Do **not** ask the owner to assign the next task when EXECUTION_SEQUENCE names it.
 
 **Exception — harness P0 pushes:** Before **push** on `harness-ci` / `ci-fix-only` that touches journey specs listed in MERGED_WORK_QUEUE § P0, run every affected spec locally at **full Playwright timeout**; record command + exit **0** + duration. Do not push unverified harness work (standing from `31748a3`).
 
@@ -26,9 +28,9 @@ Advance the queue when **any** of these land:
 
 - After completing an instructed task, if no conflicting instruction is in flight.
 - When idle between slices on `agent/nightly-development`.
-- After a red CI slice is repaired or stopped (max two repairs) — resume at the **next** queue row.
+- After a red CI slice is repaired or stopped (max two repairs) — resume at the **next** EXECUTION_SEQUENCE step.
 
-**Pick the top actionable item** in MERGED_WORK_QUEUE that is not blocked by:
+**Pick the next actionable step** in EXECUTION_SEQUENCE that is not blocked by:
 
 - Single-writer conflict (another agent on the branch)
 - An in-progress owner directive that overrides the queue
@@ -39,7 +41,7 @@ Advance the queue when **any** of these land:
 
 - Product tradeoffs (scope, story, monetization, new chapter content).
 - Violating or changing a standing lock.
-- Two valid queue orderings with different player value — present a one-paragraph recommendation, then default to MERGED_WORK_QUEUE order unless the owner answers.
+- Two valid queue orderings with different player value — present a one-paragraph recommendation, then default to EXECUTION_SEQUENCE order unless the owner answers.
 - Destructive ops (force push, hard reset, mass delete, production secrets).
 - Queue empty with no standing directive and no clear next slice.
 
@@ -51,5 +53,5 @@ Apply the five CPE gates from AGENTS.md, then: scene → wiring → one test (or
 
 - Inventing a parallel lead (spell catalog, new room, GEN-1) because the queue feels boring.
 - Documentation-only sprints with no product slice in the queue.
-- Stopping after push or CI completion without advancing MERGED_WORK_QUEUE when the next row is actionable.
+- Stopping after push or CI completion without advancing EXECUTION_SEQUENCE when the next step is actionable (Variant A sessions).
 - Idling for prior-sha CI green before starting the next queued slice (claims still need ci-as-truth; execution does not wait).
