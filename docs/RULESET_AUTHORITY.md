@@ -53,6 +53,14 @@ Gate: `tools/validate_srd_hook_graph.py`, `tests/test_srd_hook_graph.py`.
 
 Listed in [`design/GDD.md`](../design/GDD.md) § **CONTRADICTIONS** (e.g. Rogue L1 bonus Hide, DC 12 Stealth hide, house XP, craft imbue vs Magic Weapon). **Do not “SRD-correct” these without owner decision.**
 
+## Chapter One — monster resist/immunity on weapon hits (non-goal)
+
+**Chapter One does not promise** full SRD monster **resistance, immunity, or vulnerability** on **player weapon hits**. Enemy weapon swings likewise skip typed mitigation in the engine (see `SRD_UNMAPPED_MONSTER_TRAITS` in `app/engine/encounters.py`, e.g. `shadow`).
+
+**Typed damage** is applied only where spell effects are **modeled** (`MODELED_SPELL_EFFECTS` / `srd_spell_effects.py`) — e.g. Sacred Flame **radiant** vs shadow — not as a general weapon damage-type layer.
+
+Player-facing honesty: [`design/GDD.md`](../design/GDD.md) § **Known gaps** (same non-goal).
+
 ## Doc sync — Step 1 (2025-12-12, text-only)
 
 Aligned to engine @ same commit:

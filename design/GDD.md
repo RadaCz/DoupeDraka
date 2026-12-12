@@ -465,6 +465,7 @@ Two design authorities still conflict:
 | Human playtest not yet recorded | Run 2–3 unguided non-dev sessions; feed clarity/difficulty notes into fixes. |
 | Generic D6 `_explore` still present as progress feel | Demote survey chips; keep focused Open Intent / quest handlers as the spotlight. |
 | `direction.md` vs Fantasy Visual System | Owner decides; proposal above — Fantasy live, direction deferred. |
+| Monster resist/immunity on **weapon** hits (Ch1) | **Non-goal for Chapter One:** no full SRD resist/immune/vulnerable layer on mundane weapon swings. **Typed damage** applies only on **modeled spells** (e.g. Sacred Flame radiant vs shadow). Shadows use a narrowed template; pin gaps live in `SRD_UNMAPPED_MONSTER_TRAITS` — not Ch1 ship criteria. |
 
 ---
 

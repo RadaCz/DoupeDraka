@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | Fix D `docs-rules:` one-push audit #913/#914 ([`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) §3.1); prior docs tip `05ae18f`; harness `329ae52`. |
+| **Branch tip** | `da4453a` — `docs-rules:` Ch1 monster resist/weapon non-goal (GDD Known gaps + RULESET_AUTHORITY); prior `55ee973`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `05ae18f` — CI **#915** / `48978062453` **`success`** (docs-only, **13** checks). Full-matrix basis: `329ae52` — **#914** / `48977210290` (`backend` **success**, **22** jobs; workflow **`failure`** — `one-commit-per-push` only). See §3.1 + Fix D below. Prior: `23a0af1` **#911**. |
@@ -16,6 +16,16 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **14** **(f)** Bell Warden + Fighter Second Wind. **Ruleset Step 2** (docs + CI gate, no engine edits) closed same session — see [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
+
+### 2025-12-12 — Ch1 monster resist on weapon hits (non-goal, docs only)
+
+**Owner decision:** Chapter One does **not** promise full SRD monster resist/immune/vulnerable on **weapon** hits; typed damage only on **modeled spells** (e.g. Sacred Flame radiant vs shadow); shadow narrowed template + `SRD_UNMAPPED_MONSTER_TRAITS` policy. **No engine edits.**
+
+**Shipped:** [`design/GDD.md`](../design/GDD.md) § Known gaps row; [`RULESET_AUTHORITY.md`](RULESET_AUTHORITY.md) § Ch1 monster resist non-goal.
+
+**Verify (local):** `pytest tests/test_docs_invariants.py -q` exit **0**; `stability-gate` exit **0**.
+
+**Autoadvance:** `ci_autoadvance_execution_sequence.py --head-sha 2a6122fa4c8a72ef401820ce68f90d980e01006c` → exit **2** (expected: SHA ≠ origin tip `55ee973`). Re-run on new tip after push — expect **2** (no SRD row 5–9) unless matrix basis applies.
 
 ### 2025-12-12 — Fix D: one-push audit (#913 / #914) + slice → docs-rules discipline
 
