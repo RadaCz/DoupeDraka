@@ -183,6 +183,11 @@ def lite_interpret(
     if exact:
         return exact
 
+    # Resolve explicit NPC ambiguity and corridor dialogue before scene keyword rules.
+    npc_open = npc_open_intent_proposal(text, package, language=language)
+    if npc_open and (npc_open.needs_clarification or package.get("location_id") == "The Sunken Corridor"):
+        return npc_open
+
     # Cellar open-intent before broad aliases so pry ≠ force and listen ≠ survey.
     cellar = cellar_open_intent_proposal(
         text,
@@ -233,7 +238,6 @@ def lite_interpret(
         return vault
 
     # NPC open-intent: topical ask/warn + absent-NPC honesty before broad aliases.
-    npc_open = npc_open_intent_proposal(text, package, language=language)
     if npc_open:
         return npc_open
 
