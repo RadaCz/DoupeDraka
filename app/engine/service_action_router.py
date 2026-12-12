@@ -40,26 +40,10 @@ from .service_player_text import (
 )
 from .spells import ensure_spellcasting
 
+from .service_intent_lexicon import FLEE_DC, HIT_DIE_VERBS, SHORT_REST_VERBS
+
 if TYPE_CHECKING:
     from .service import GameEngine
-
-FLEE_DC = 10
-SHORT_REST_VERBS = (
-    "short rest",
-    "take a short rest",
-    "take a breather",
-    "brief rest",
-    "kratky odpocinek",
-    "kratky oddech",
-)
-HIT_DIE_VERBS = (
-    "spend another hit die",
-    "spend a hit die",
-    "spend another hit dice",
-    "spend hit die",
-    "dalsi kostka zivotu",
-    "další kostka životů",
-)
 
 
 class ActionRouter:

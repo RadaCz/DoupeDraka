@@ -79,7 +79,7 @@ class ExplorationSurface:
     def explore(
         self, character: CharacterState, action: str
     ) -> tuple[TurnResult, MonsterState | None]:
-        from .service import ENCOUNTER_TRIGGER
+        from .service_intent_lexicon import ENCOUNTER_TRIGGER
 
         game = self._engine
 
@@ -230,7 +230,7 @@ class ExplorationSurface:
 
     @staticmethod
     def ability_for_action(text: str) -> str:
-        from .service import ACTION_ABILITIES
+        from .service_intent_lexicon import ACTION_ABILITIES
 
         for ability, cues in ACTION_ABILITIES:
             if any(re.search(rf"\b{re.escape(cue)}", text) for cue in cues):
