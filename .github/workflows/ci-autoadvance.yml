@@ -44,7 +44,9 @@ jobs:
       - name: Upload pending artifact if present
         uses: actions/upload-artifact@v4
         if: always()
+        continue-on-error: true
         with:
           name: ci-autoadvance-pending
           path: .agent/ci_autoadvance_pending.json
           if-no-files-found: ignore
+          retention-days: 3
