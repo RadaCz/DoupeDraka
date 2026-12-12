@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `3df690b` — docs-rules [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) teď/pak SOT. Engine: **`6d52158`** SRD tranche equipment. **CI on tip:** await conclusion after push (prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**). |
+| **Branch tip** | `9c083c3` — docs-rules [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) teď/pak SOT. Engine: **`6d52158`** SRD tranche equipment. **CI on tip:** await conclusion after push (prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `37fd54e` — run [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`** (agent `gh_with_env` poll 2025-12-12). Prior: `e1b1bcf` — [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`**. |
@@ -43,7 +43,7 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
 
-### 2025-12-12 — EXECUTION_SEQUENCE SOT (`3df690b`, docs-rules)
+### 2025-12-12 — EXECUTION_SEQUENCE SOT (`9c083c3`, docs-rules)
 
 **Shipped:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) — lineární teď/pak; MERGED **1–10** index; hotovo steps 1–6 (vč. SRD tranches `e1b1bcf`, `6d52158`); head **MERGED 6** Billing; pak **7→10**; SRD po tranches = vertikální kouzla / scénová poptávka (ne bulk monstra tranche).
 
