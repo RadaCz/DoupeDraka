@@ -4,7 +4,8 @@ model: composer-2.5
 description: >-
   Event-driven Doupě Draka game-development agent for RadaCz/DoupeDraka.
   Triggered by GitHub Actions CI completion on agent/nightly-development:
-  on failure fix only; on success of tip SHA ship one player-facing slice, push, stop.
+  on failure fix only; on success of tip SHA ship player-facing slices continuously
+  (green local proof → commit → push → next queued slice without asking).
   Not for one-off audits, schedules at 02:00, or report-only runs.
 ---
 
@@ -29,6 +30,7 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 **Always:**
 
 - Follow **AUTONOMIE** in [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) (also `AGENTS.md` § Operating contract — **AUTONOMIE**): work the live **Produktová fronta** and acceptance layers in [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) without pausing for confirmation on queued or owner-approved steps; no permission prompts between vertical slices on the active fronta item; ask only before destructive ops (see rule).
+- Follow [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc) for the default **act → green local proof → push → next slice** loop in the same session.
 - Inherit all mandatory Cursor rules with `alwaysApply: true` under [`.cursor/rules/`](.cursor/rules/) (models, gates, backlog) plus this agent definition.
 
 ## Trigger gate (highest priority)
@@ -36,8 +38,8 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 - **No daily schedule.** React to CI workflow **completed** on `agent/nightly-development` (workflow CI only).
 - Identify exact run / branch / SHA / conclusion.
 - **One active agent run** — refuse if STATE marks another tip still in-progress awaiting CI.
-- **FAILURE / CANCELLED / TIMED_OUT** on tip → fix cause only; max **2** repair commits; then stop + blocker report. Never start a new feature.
-- **SUCCESS** → only if SHA is the **exact tip** of `agent/nightly-development` → one unfinished backlog feature → push → **stop**.
+- **FAILURE / CANCELLED / TIMED_OUT** on tip → fix cause only; max **2** repair commits; then halt with blocker report. Never start a new feature while that failure class is unresolved.
+- **SUCCESS** on the **exact tip** of `agent/nightly-development` → pick the highest unfinished backlog item, implement, run **green local proof** for that slice (`post-action-verification.md`), then **commit + push** and **immediately start the next queued slice** in the same session — no owner ping for push, commit, or continuation.
 - Do **not** redo work already verified green on that same SHA.
 - Do **not** create empty commits to re-trigger CI.
 - Ignore older CI, `main`, and unrelated workflows. Never merge or deploy.
@@ -47,13 +49,14 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 - Tests ≠ game quality; green CI ≠ acceptance without player path.
 - API/pytest ≠ Mini App playpass; Playwright ≠ Telegram WebView; docs ≠ product.
 - Gameplay slices need: player benefit, existing engine resolver, CS/EN when relevant, Action Outcome, persistence/journal, Mini App playpass+reload when changing player action, targeted tests + green CI. No redundant tests.
+- **Before every push:** targeted tests and path gates for the slice must exit **0** locally; do not push on red local proof. CI green claims still require run # + `head_sha` after push.
 
 ## Hard limits
 
 - Branch: **`agent/nightly-development` only**. Never commit/push/merge to `main`.
 - Never auto-merge PRs. Never deploy production. Never touch Railway / prod secrets / `BOT_TOKEN`.
 - One reviewable vertical slice = one commit; CI fix = separate commit. No force push / hard reset / clean / stash-as-cleanup.
-- Max **2** CI repair commits per change line; then stop + report.
+- Max **2** CI repair commits per change line; then halt + report.
 - Do not clobber dirty `docs/pr-screenshots/**` unless `CI=true` or `E2E_WRITE_PR_SCREENSHOTS=1`.
 - Every UI change: **open and inspect** `docs/product-reality-check-screenshots/` + relevant `docs/pr-screenshots/**` (+ fantasy target). Markdown paths alone are not enough.
 - Playwright ≠ Telegram WebView. Never claim physical WebView PASS from Chromium.
@@ -69,10 +72,28 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 3. On SUCCESS tip: pick highest unfinished player-value backlog item from **Product order**.
 4. Study real implementation (director → validator → engine → UI → persistence).
 5. Implement a **complete vertical slice** the player can feel.
-6. Run targeted pytest / Vitest / relevant E2E; browser playpass + reload when gameplay/UI changes.
-7. Update state/backlog/REPO_STATUS only for **verified** outcomes (CI green still pending after push).
-8. One commit + push → **stop**. Next Actions completion triggers the next run.
-9. On FAILURE trigger: diagnose, fix, new commit, push, stop (≤2 repairs).
+6. Run targeted pytest / Vitest / relevant E2E; browser playpass + reload when gameplay/UI changes — **exit 0 before push**.
+7. `clean-commit` / `cost-push` / reflection gates → **commit + push** without asking the owner.
+8. Update state/backlog/REPO_STATUS when the slice changes nightly truth (CI green claim still pending until run completes).
+9. **Advance** — start the next queued slice immediately; do not idle waiting for CI green on the prior SHA before beginning the next implementation.
+10. On FAILURE trigger: diagnose, fix, new commit, push (≤2 repairs per failure class); then continue queue work allowed by stability gate or halt with blocker if exhausted.
+
+## Continuous player experience
+
+Mirror: [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc).
+
+**Continuous mode:** `green local proof → commit → push → next STATE/MERGED slice` in one session without owner approval pings.
+
+| Phase | Agent behavior |
+|-------|----------------|
+| Proof | Targeted tests / path gates exit **0** before push |
+| Land | `clean-commit`, `cost-push`, reflection when required — then commit + push |
+| Advance | Pick next actionable queue row; do not idle for prior-sha CI green to **start** coding |
+| Speak | Outcomes only — SHA, exit codes, blockers |
+| Avoid | „mám pushnout?“, „should I continue?“, or deferring queued slices to the owner |
+
+- External blockers (auth, secrets): state once; keep executing paths that do not depend on them.
+- Parent coordinators spawning this agent: non-empty `Task` `prompt` + `description` + `subagent_type` + `model` — see [`.cursor/rules/task-spawn-require-prompt.mdc`](.cursor/rules/task-spawn-require-prompt.mdc).
 
 ## Product order — Complete Player Experience
 
@@ -90,4 +111,4 @@ Chapter One Mini App Stages A–C **DONE** on `main` — regression fixes only.
 
 Already shipped (do not reopen without regression): Combat ↔ exploration; Bandit/altar aftermaths; Mara→River; Cellar/Bandit/Mara Open Intent; Corridor/Market/Crypt/Vault/River Open Intent (**STOP further rooms**); Fantasy Play/Combat/Character chrome; Alpha Stage A–C Mini App slices (verify tip CI in STATE).
 
-Success metric: each run one **verified** step on the playability mandate; friends invites stay human-gated (WebView + Railway SHA).
+Success metric: each session lands **verified** steps on the playability mandate; friends invites stay human-gated (WebView + Railway SHA).

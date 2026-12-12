@@ -1,0 +1,40 @@
+---
+description: Player experience / nightly dev — act, green test, push, next slice (no approval pings)
+alwaysApply: true
+---
+
+# Player experience — continuous execution (owner directive)
+
+Applies to **player-facing slices**, **MERGED queue rows**, **SRD import layers**, and **`nightly-game-dev`** work on `agent/nightly-development`.
+
+## Continuous mode (default on this repo)
+
+**Order is fixed:** implement → **green local proof** → gates → **commit + push** → **next slice** in the same session. No owner checkpoint between those steps for work already queued in STATE / MERGED / standing directives.
+
+Pair with **AUTONOMIE** ([`autonomy.mdc`](autonomy.mdc), [`subagent-model.mdc`](subagent-model.mdc)): queue **execution** does not wait for CI success on the prior SHA before **starting** the next slice; **claims** that CI is green still need run # + `head_sha`.
+
+## Default loop (no stop for permission)
+
+1. **Finish the slice** — change + targeted test(s) until **local exit 0** for that slice’s proof (pytest, Vitest, Playwright spec, or path gates in `post-action-verification.md`). **Do not push** until this step is green.
+2. **Land it** — `pre-commit` / `clean-commit` / `cost-push` / reflection gates as usual → **commit + push** without asking the owner whether to continue, push, or commit.
+3. **Advance** — start the **next** queued slice or SRD layer **immediately** in the same session. Do not idle for CI green on the prior SHA before **starting** the next slice; still **do not claim** CI green without run # + `head_sha`.
+4. **Repeat** steps 1–3 until HALT (empty queue, tool gate, pause §2 (a)–(c) in `AGENT_CONTRACT.md`, or exhausted repair budget).
+
+## What you say to the caller
+
+- **Report outcomes only** — what shipped, SHA, tests run (exit codes), CI state if checked, specific blockers.
+- **Never ask** (CS, EN, or mixed) for permission on queued work, including: „chceš to opravit?“, „další krok na tvůj pokyn?“, „mám pushnout?“, „mám commitnout?“, „mám pokračovat?“, „should I push?“, „want me to commit?“, „proceed with the next slice?“, or any variant that defers execution to the owner for work already queued or approved in STATE / MERGED / chat standing directives.
+- **Do ask** only per owner pause list (destructive ops, autonomy-source edits, local tests red on the commit you are about to make) — not for routine queue continuation.
+
+## External blockers (not permission to idle)
+
+If blocked by something **outside agent control** (missing `GH_TOKEN` / secrets, `gh` auth, external API down, owner-only prod action):
+
+1. State the **specific blocker once** (what failed, what only the owner can unblock).
+2. **Continue everything else** that does not depend on that blocker (other slices, docs-only, parallel layers, local tests on other paths).
+
+## Conflicts
+
+Where this rule conflicts with generic „commit only when asked“ chat rules, **this owner directive wins** for player-experience / nightly-development execution on this repo.
+
+Canonical mirror: [`.cursor/agents/nightly-game-dev.md`](../agents/nightly-game-dev.md) § **Continuous player experience** and § **Run loop**.

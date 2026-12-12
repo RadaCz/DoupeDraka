@@ -1,0 +1,15 @@
+---
+description: Prevent duplicate audits — startup checklist in AGENT_CONTRACT §6
+alwaysApply: true
+---
+
+# Prevent redundant re-work (owner directive — hard requirement)
+
+**Startup (mandatory):** [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) §6 and [`AGENTS.md`](../../AGENTS.md) § Startup — read GDD, STATE, DOC_TRUTH_MAP, and the contract before new work.
+
+Before starting any **new investigation**, **inventory**, **audit**, or **implementation** task:
+
+1. Read [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../../docs/NIGHTLY_DEVELOPMENT_STATE.md) and [`docs/ENGINE_EXTENSION_MAP.md`](../../docs/ENGINE_EXTENSION_MAP.md).
+2. Grep or consult existing `data/srd/srd51_*` manifests and `test_srd51_*` / `test_srd_*` coverage — **no** second full SRD inventory or parallel audit subagents when those sources already answer the question.
+
+Violation = process failure; owner has flagged repeated duplication as unacceptable.

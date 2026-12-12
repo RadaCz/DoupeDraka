@@ -1,0 +1,31 @@
+---
+description: Parent coordinators must pass non-empty Task prompt + model + subagent_type
+alwaysApply: true
+---
+
+# Task spawn — required prompt (parent coordinator)
+
+Applies to **parent coordinator** agents that delegate via **`CallDynamicTool`** → namespace **`cursor`**, tool **`Task`**.
+
+## Mandatory invocation shape
+
+Every spawn **MUST** pass a non-empty `arguments` object including:
+
+| Field | Requirement |
+|-------|-------------|
+| `description` | Short 3–5 word title (shown in UI) |
+| `prompt` | Full task text with context the subagent cannot infer from the parent |
+| `subagent_type` | Valid enum (`explore`, `nightly-game-dev`, `generalPurpose`, …) |
+| `model` | Explicit slug per [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc) for implementation workers |
+
+Optional: `run_in_background` (default false for blocking verify); `resume` only when continuing the same agent.
+
+## Forbidden
+
+- **Never** invoke Task with `{}`, omitted `prompt`, or `prompt: ""` — platform errors include **`prompt undefined`**.
+- **Never** assume the subagent sees the user message or parent tool history; put requirements **in `prompt`**.
+
+## Mirrors
+
+- Model slugs + AUTONOMIE prompt block: [`.cursor/rules/subagent-model.mdc`](subagent-model.mdc)
+- Nightly continuous loop (no approval pings): [`.cursor/rules/player-experience-continuous.mdc`](player-experience-continuous.mdc)
