@@ -97,6 +97,25 @@ flowchart TD
 
 **Contradiction removed:** “One reviewable commit per slice” (AGENTS / nightly prompt) **means one push unit** — either one commit, or the sanctioned **slice + docs-rules** pair — not unbounded multi-commit pushes.
 
+### 3.1 Incident — ruleset Step 1/2 pushes (#913 / #914)
+
+**Fix-forward (2025-12-12):** do **not** rewrite history on `329ae52` / `8b149eb`; land a **single** `docs-rules:` note commit so the next tip CI is workflow-**success** while keeping an honest audit of the offending pushes.
+
+| Run | `head_sha` | Push range | Violation |
+|-----|------------|------------|-----------|
+| **#913** / `48976746142` | `8b149eb` | `4b2b277..8b149eb` (**3** commits) | `max 2` — `docs-rules:` + `engine-backend:` + `harness-ci:` in one push |
+| **#914** / `48977210290` | `329ae52` | `8b149eb..329ae52` (**2** commits) | Unsanctioned pair — `docs-rules:` (`8cfe005`) **before** `harness-ci:` (`329ae52`); policy requires **slice first**, `docs-rules:` **second** only |
+
+**Future discipline (ruleset / multi-layer slices):**
+
+1. **Never 3+ commits** on one push — split into separate pushes or squash locally **before** push.
+2. **Two-commit push** = **`engine-backend` / `harness-ci` / product slice** → then **`docs-rules:`** closure referencing the slice SHA, tranche id, or `closure` in the subject.
+3. **Wrong order cannot be fixed by pairing** — `docs-rules` then `harness-ci` always fails `validate_sanctioned_tranche_commits`.
+4. **Deposit §11 buffer** for daytime STATE / EXECUTION_SEQUENCE edits; **flush** one `docs-rules:` commit, or include the `docs-rules:` row in the **same sanctioned pair** as the code slice.
+5. **Matrix basis** on a code tip that failed only `one-commit-per-push`: record full-matrix green on the harness SHA in `.agent/last_full_matrix_green.json` when `backend` **success**; land **one** docs-only commit forward for green workflow conclusion on the new tip.
+
+Prior partial closeout: `05ae18f` — `docs-rules: daily docs flush (Ruleset Step 2 closed)` — CI **#915** **`success`** (`before=329ae52`, one commit). This section records the **#913 / #914** audit and agent pairing rules explicitly (Fix D).
+
 ---
 
 ## 4. Verification evidence — tip matrix vs docs-only basis

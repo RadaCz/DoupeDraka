@@ -8,14 +8,24 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `329ae52` — harness-ci: Ruleset Step 2 doc sync CI gate ([`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md)). |
+| **Branch tip** | Fix D `docs-rules:` one-push audit #913/#914 ([`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) §3.1); prior docs tip `05ae18f`; harness `329ae52`. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `329ae52` — CI **#914** / [48977210290](https://github.com/RadaCz/DoupeDraka/actions/runs/48977210290) — owner tip-green **2025-12-12** (`gh_with_env`: full matrix **22** checks, `backend` **success**; workflow **`failure`** — `one-commit-per-push` only). Prior full-matrix record: `23a0af1` **#911** / `48974942701` (**25** checks). |
+| **Last verified green** | `05ae18f` — CI **#915** / `48978062453` **`success`** (docs-only, **13** checks). Full-matrix basis: `329ae52` — **#914** / `48977210290` (`backend` **success**, **22** jobs; workflow **`failure`** — `one-commit-per-push` only). See §3.1 + Fix D below. Prior: `23a0af1` **#911**. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — řádek **14** **(f)** Bell Warden + Fighter Second Wind. **Ruleset Step 2** (docs + CI gate, no engine edits) closed same session — see [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
+
+### 2025-12-12 — Fix D: one-push audit (#913 / #914) + slice → docs-rules discipline
+
+**Context:** Ruleset Step 1/2 landed with multi-commit pushes — CI **#913** (`8b149eb`, **3** commits in push) and **#914** (`329ae52`, `docs-rules` before `harness-ci` pair). Matrix otherwise green on `329ae52`; failures are **`one-commit-per-push` only**.
+
+**Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) § **3.1** — incident table, fix-forward rule, future pairing discipline (≤2 commits; slice then `docs-rules:`).
+
+**Verify (local):** `pytest tests/test_docs_invariants.py tests/test_one_push_policy.py -q` exit **0**; `python tools/agent_gates.py one-push` exit **0** (one commit ahead).
+
+**Next:** EXECUTION_SEQUENCE § **4** — řádek **14** Bell Warden + Second Wind.
 
 ### 2025-12-12 — Ruleset Step 2 (docs + CI gate, no engine edits)
 
@@ -23,11 +33,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 **Verify (local):** `python tools/validate_ruleset_doc_sync.py` exit **0**; `pytest tests/test_ruleset_authority_contract.py tests/test_docs_invariants.py -q` exit **0**.
 
-**CI (tip):** workflow **#914** / [48977210290](https://github.com/RadaCz/DoupeDraka/actions/runs/48977210290) on `329ae52da65c017e98f16fc529c47771f63b54a8` — **tip_full_matrix** (`contracts` skipped, `backend` **success**); **22** completed jobs; owner session green on tip.
+**CI (harness tip):** **#914** / [48977210290](https://github.com/RadaCz/DoupeDraka/actions/runs/48977210290) on `329ae52` — **tip_full_matrix** (`backend` **success**); workflow **`failure`** (`one-commit-per-push`). **Docs tip:** **#915** / `48978062453` on `05ae18f` **`success`**.
 
-**Closed:** Step 2 official — docs flush lands buffer → `docs/`; no engine behavior change.
+**Closed:** Step 2 harness + STATE flush (`05ae18f`); Fix D docs on following commit.
 
-**Next:** EXECUTION_SEQUENCE § **4** — řádek **14** Bell Warden + Second Wind.
+**Next:** řádek **14** per EXECUTION_SEQUENCE.
 
 ### 2025-12-12 — EXECUTION_SEQUENCE row **13** backbone slice (`23a0af1`)
 
