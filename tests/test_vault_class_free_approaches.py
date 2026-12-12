@@ -113,3 +113,45 @@ def test_fighter_keeps_force_without_class_pick_chips():
     assert "vault.free_prisoner_tools" not in ids
     assert "vault.free_prisoner_mage_hand" not in ids
     assert "vault.free_prisoner_force_guidance" not in ids
+
+
+def test_natural_class_methods_reach_engine_and_persist(monkeypatch):
+    from dataclasses import asdict
+
+    from app.db import decode_character_state, encode_character_state
+    from app.director.lite_interpreter import lite_interpret
+    from app.engine.equipment import load_character_state
+
+    cases = (
+        ("fighter", "Vytrhnu řetězy silou.", "vault.free_prisoner_force", "Athletics", FLAG_FREED_PRISONER_NOISY),
+        ("rogue", "Unlock the chains with thieves' tools.", "vault.free_prisoner_tools", "Sleight of Hand", FLAG_FREED_PRISONER_TOOLS),
+        ("cleric", "Vytrhnu řetězy s Guidance.", "vault.free_prisoner_force_guidance", "Athletics", FLAG_FREED_PRISONER_NOISY),
+        ("wizard", "Osvobodím vězně kouzelnou rukou.", "vault.free_prisoner_mage_hand", "Sleight of Hand", FLAG_FREED_PRISONER_MAGE_HAND),
+    )
+    for cls, phrase, interaction_id, expected_skill, flag in cases:
+        game, hero = _vault_ready(cls)
+        if cls == "wizard" and "Mage Hand" not in (hero.known_spells or []) and "Mage Hand" not in (hero.prepared_spells or []):
+            hero.known_spells = list(hero.known_spells or []) + ["Mage Hand"]
+        before = dict(hero.quest_flags)
+        proposal = lite_interpret(phrase, build_scene_package(hero))
+        assert proposal and proposal.interaction_id == interaction_id
+        assert not proposal.needs_clarification
+        assert hero.quest_flags == before
+        seen = []
+
+        def succeed(self, character, skill, dc, **kwargs):
+            seen.append((skill, dc))
+            return RollResult("1d20", (20,), 0, 20), True, ""
+
+        monkeypatch.setattr(GameEngine, "skill_check", succeed)
+        result, _ = game.resolve_action(hero, proposal.normalized_action, None)
+        assert result.state_changed
+        assert seen == [(expected_skill, 13 if expected_skill == "Athletics" else 12)]
+        assert hero.quest_flags.get(flag)
+        restored = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
+        assert restored.quest_flags.get(flag)
+        assert restored.quest_flags.get("mc_freed_prisoner")
+        restored.combat_round = 1
+        restored.combatant = {"name": "Bell Warden", "template_key": "bell_warden"}
+        allowed, _ = spend_enemy_reaction(restored)
+        assert allowed is (flag == FLAG_FREED_PRISONER_NOISY)

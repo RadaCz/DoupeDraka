@@ -26,7 +26,7 @@ _CAPTIVE = (
     r"(?:prisoner|captive|v[eě]ze[nň]|zajate?c\w*|scribe|písa[rř]\w*|pisar\w*)"
 )
 _FREE_FORCE_RE = re.compile(
-    r"(?:force|yank|wrench|athletics|vynutit|vyrvat).{0,40}"
+    r"(?:force|yank|wrench|athletics|vynut|vyrv|vytrh).{0,40}"
     rf"(?:chain|řetěz|retez|okov|{_CAPTIVE})|"
     r"(?:break|rozbij|cut|přeříz|preriz|přesek|presek).{0,24}(?:chain|řetěz|retez)|"
     r"force the prisoner'?s? chains",
@@ -34,7 +34,7 @@ _FREE_FORCE_RE = re.compile(
 )
 _FREE_RE = re.compile(
     # \bpust avoids matching inside Czech opustím (abandon). Quiet mercy — not force/break.
-    rf"(?:free|release|rescue|osvobo[dď]|\bpust(?:ím|im|it)?|open|otevř|otevr).{{0,40}}"
+    rf"(?:free|release|rescue|pick|unlock|odemk|osvobo[dď]|\bpust(?:ím|im|it)?|open|otevř|otevr).{{0,40}}"
     rf"(?:{_CAPTIVE}|řetěz|retez|chains)|"
     rf"(?:help|pomoz).{{0,24}}(?:prisoner|captive|v[eě]zn|zajate)",
     re.I,
@@ -122,7 +122,7 @@ def classify_vault_approach(text: str) -> str | None:
         approach = hits[0]
         if approach in ("free", "free_force"):
             methods = []
-            if re.search(r"mage hand|magick\w*\s+r[uů][ck]\w*", folded):
+            if re.search(r"mage hand|spectral hand|(?:magick|kouzeln)\w*\s+r[uů][ck]\w*", folded):
                 methods.append("free_mage_hand")
             if re.search(r"thieves['’]? tools|lockpick|zlod[eě]jsk\w*\s+n[aá]stroj\w*|pakl[ií][cč]", folded):
                 methods.append("free_tools")
