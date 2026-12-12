@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | *(pending push)* — **engine-backend(srd):** SRD layer 2 equipment (`srd51_equipment_hooks.json`, `extract_srd51_equipment_layer.py`, `srd_equipment_facts` artifact loader). **Prior tip CI:** [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf` (agent poll 2025-12-12). **Queue (owner scope this run):** SRD equipment layer only — not Billing/backbone. |
+| **Branch tip** | `6d52158` — **engine-backend(srd):** SRD layer 2 equipment hooks + artifact loader. **CI:** in_progress on tip after push — prior [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** on `e1b1bcf`. **Queue (owner scope):** SRD equipment layer only. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `e1b1bcf` — run [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) **`success`** (agent `gh_with_env` 2025-12-12). Prior: `aad4ce9` — CI **#796** success. |
