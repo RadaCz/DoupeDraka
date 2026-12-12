@@ -92,7 +92,7 @@ def award_vault_first_descent_story_xp(
     character: CharacterState,
     level_up: LevelUpFn,
 ) -> tuple[list[str], dict, bool]:
-    if not character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED):
+    if not character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED) or not character.quest_flags.get("_vault_descent_cleared_kill"):
         return [], {}, False
     return grant_idempotent_story_xp(
         character,
@@ -174,7 +174,11 @@ def begin_vault_first_descent(
     return events, monster
 
 
-def on_vault_descent_victory(character: CharacterState) -> None:
-    """Mark kill cleared so we do not respawn after success."""
-    if character.location == VAULT_LOCATION and character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED):
+def on_vault_descent_victory(character: CharacterState, defeated_key: str) -> None:
+    """Only the scripted descent enemy can clear the descent."""
+    if (
+        character.location == VAULT_LOCATION
+        and defeated_key == FIRST_DESCENT_MONSTER_KEY
+        and character.quest_flags.get(FLAG_VAULT_DESCENT_SPAWNED)
+    ):
         character.quest_flags["_vault_descent_cleared_kill"] = True

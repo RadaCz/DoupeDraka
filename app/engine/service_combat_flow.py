@@ -225,7 +225,7 @@ class CombatFlowSurface:
         events.extend(evidence_events)
         if evidence_facts:
             level_up_facts = {**level_up_facts, **evidence_facts}
-        on_vault_descent_victory(character)
+        on_vault_descent_victory(character, defeated_key)
         story_events, story_facts, _ = award_vault_first_descent_story_xp(
             character, game._level_up,
         )

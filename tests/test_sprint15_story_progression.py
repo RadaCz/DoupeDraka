@@ -214,3 +214,27 @@ def test_stream_idempotency_no_double_state(setup_db):
     assert after["xp"] == before["xp"]
     assert after["level"] == before["level"]
     assert after["quest_flags"] == before["quest_flags"]
+
+
+def test_descent_reward_requires_actual_descent_victory():
+    from app.engine.chapter_one_progression import (
+        award_vault_first_descent_story_xp,
+        on_vault_descent_victory,
+    )
+
+    game = GameEngine(random.Random(7))
+    hero = game.create_character(1, "Retry", "human", "fighter")
+    hero.quest_flags = {"vault_unlocked": True, FLAG_VAULT_DESCENT_SPAWNED: True}
+    hero.location = "The Sunken Corridor"
+    xp = hero.xp
+    on_vault_descent_victory(hero, "kobold")
+    assert award_vault_first_descent_story_xp(hero, game._level_up) == ([], {}, False)
+    hero.location = "The Vault of Echoes"
+    on_vault_descent_victory(hero, "goblin")
+    assert award_vault_first_descent_story_xp(hero, game._level_up) == ([], {}, False)
+    assert hero.xp == xp
+    assert not hero.quest_flags.get("_vault_descent_cleared_kill")
+    on_vault_descent_victory(hero, "kobold")
+    assert award_vault_first_descent_story_xp(hero, game._level_up)[2]
+    assert hero.quest_flags[FLAG_VAULT_DESCENT_STORY_XP]
+    assert award_vault_first_descent_story_xp(hero, game._level_up) == ([], {}, False)
