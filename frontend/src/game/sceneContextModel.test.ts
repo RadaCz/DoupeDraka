@@ -508,3 +508,39 @@ describe('buildSceneContextView', () => {
     );
   });
 });
+
+
+describe('safe scene object actions', () => {
+  it('does not turn Inspect into taking an offering or attacking a boss', () => {
+    const shrine = characterStub({
+      location: 'The Shrine of the Forgotten',
+      scene_package: fullPkg('The Shrine of the Forgotten', {
+        objects: [{ object_id: 'shrine_offering_bowl', label: 'Offering bowl', inspectable: true, state: 'full' }],
+        interactions: [
+          { interaction_id: 'shrine.altar_take', label: 'Take altar gold', category: 'manipulate', suggested_action_text: 'take the altar gold' },
+          { interaction_id: 'shrine.inspect_bowl', label: 'Inspect the offering bowl', category: 'inspect', suggested_action_text: 'inspect the offering bowl' },
+        ],
+      }),
+    });
+    expect(buildSceneContextView(shrine)?.objects[0]?.inspectAction).toBe('inspect the offering bowl');
+    const pit = characterStub({
+      location: "The Bell Warden's Pit",
+      scene_package: fullPkg("The Bell Warden's Pit", {
+        objects: [{ object_id: 'pit_bell_warden', label: 'Bell Warden', inspectable: true, state: 'hostile' }],
+        interactions: [{ interaction_id: 'pit.attack_warden', label: 'Attack Bell Warden', category: 'combat', suggested_action_text: 'attack Bell Warden' }],
+      }),
+    });
+    expect(buildSceneContextView(pit)?.objects[0]?.inspectAction).toBeNull();
+  });
+
+  it('does not turn a ferry inspection into a risky crossing', () => {
+    const river = characterStub({
+      location: 'The Underground River',
+      scene_package: fullPkg('The Underground River', {
+        objects: [{ object_id: 'river_ferry_chain', label: 'Ferry chain', inspectable: true, state: 'broken' }],
+        interactions: [{ interaction_id: 'river.secure_chain', label: 'Secure the ferry chain', category: 'investigate', suggested_action_text: 'secure the ferry chain' }],
+      }),
+    });
+    expect(buildSceneContextView(river)?.objects[0]?.inspectAction).toBeNull();
+  });
+});
