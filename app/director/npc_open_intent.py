@@ -15,8 +15,8 @@ from .models import StructuredActionProposal
 # Canonical roster: match tokens → npc_id + human home label for clarifications.
 _NPC_ROSTER: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("mara", ("mara", "mary", "marou", "mare", "maru"), "The Sunken Corridor"),
-    ("caldus", ("caldus", "calduse", "caldusem", "caldusa"), "The Shrine of the Forgotten"),
-    ("nib", ("nib", "niba", "nibem"), "The Goblin Market"),
+    ("caldus", ("caldus", "calduse", "caldusem", "caldusa", "caldusovi"), "The Shrine of the Forgotten"),
+    ("nib", ("nib", "niba", "nibem", "nibovi"), "The Goblin Market"),
 )
 
 _TALK_VERB_RE = re.compile(
@@ -70,17 +70,13 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold().translate(_DIACRITIC_MAP)).strip()
 
 
-def _mentioned_roster_npc(folded: str) -> tuple[str, str] | None:
-    """Return (npc_id, home_label) for the longest matching roster token in text."""
-    hits: list[tuple[int, str, str]] = []
-    for npc_id, tokens, home in _NPC_ROSTER:
-        for token in tokens:
-            if token and token in folded:
-                hits.append((len(token), npc_id, home))
-    if not hits:
-        return None
-    hits.sort(key=lambda row: row[0], reverse=True)
-    return hits[0][1], hits[0][2]
+def _mentioned_roster_npcs(folded: str) -> list[tuple[str, str]]:
+    """Match whole roster names, deduplicating inflections of the same NPC."""
+    return [
+        (npc_id, home)
+        for npc_id, tokens, home in _NPC_ROSTER
+        if any(re.search(r"\b" + re.escape(token) + r"\b", folded) for token in tokens)
+    ]
 
 
 def _npc_present(package: dict[str, Any], npc_id: str) -> bool:
@@ -120,13 +116,13 @@ def classify_npc_open_intent(text: str) -> str | None:
         return None
     if _NEGATE_RE.search(folded):
         return "ambiguous"
-    npc = _mentioned_roster_npc(folded)
+    npc = _mentioned_roster_npcs(folded)
     if not npc:
         return None
     if _AMBIGUOUS_NPC_RE.search(folded):
         return "ambiguous"
     if _TALK_VERB_RE.search(folded):
-        return "talk"
+        return "ambiguous" if len(npc) > 1 else "talk"
     # Topical cue without an explicit verb: "Mara about the waterway".
     if re.search(r"(?:about|regarding|concerning|\bo\b|\bna\b)", folded):
         return "talk"
@@ -144,11 +140,23 @@ def npc_open_intent_proposal(
         return None
 
     folded = _fold(text)
-    mentioned = _mentioned_roster_npc(folded)
+    mentioned = _mentioned_roster_npcs(folded)
     if not mentioned:
         return None
-    npc_id, home = mentioned
     cs = language == "cs"
+    if len(mentioned) > 1:
+        names = ", ".join(npc_id.title() for npc_id, _ in mentioned)
+        return StructuredActionProposal(
+            interaction_id=None,
+            normalized_action=text.strip(),
+            needs_clarification=True,
+            clarification_question=(
+                f"S kým chceš mluvit jako první: {names}?" if cs
+                else f"Who do you want to speak to first: {names}?"
+            ),
+            confidence=0.45,
+        )
+    npc_id, home = mentioned[0]
     display = npc_id.title()
 
     if kind == "ambiguous":
