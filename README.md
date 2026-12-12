@@ -3,7 +3,7 @@
 Telegram Mini App, solo RPG. The engine resolves the turn. The narrator only describes it.
 
 **Design** (vision, scope, content, development order): [`design/GDD.md`](design/GDD.md).  
-**Live tip and CI:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md).  
+**Live tip and CI:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md). **Queue + vocabulary:** [`docs/MERGED_WORK_QUEUE.md`](docs/MERGED_WORK_QUEUE.md), [`docs/TERMINOLOGY_GLOSSARY.md`](docs/TERMINOLOGY_GLOSSARY.md), [`docs/NORTH_STAR.md`](docs/NORTH_STAR.md).  
 **Where to look:** [`PROJECT_BRAIN.md`](PROJECT_BRAIN.md).
 
 This file is how to run and build. It is not the spell list and not the product order. Modeled spells are whatever `app/engine/spells.py` actually resolves.

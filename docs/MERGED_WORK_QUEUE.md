@@ -11,9 +11,9 @@
 5. Teprve potom **spustit dlouhé „celá cesta hráče“ testy** v prohlížeči (Assembly / friend journey).
 6. Nakonec fakturace, hlubší CPE položky **23–30**, lidská acceptance v **Telegram WebView**.
 
-**Pro agenty:** Po dokončení úkolu hned vezmi **další řádek tabulky** bez čekání na schválení vlastníka. Na této větvi běží **jen jeden** aktivní zápis; dokud nejsou uzavřené chyby CI (položka **1**), nezačínej rozdělování serveru (položka **2**), mobilní layout (**3**) ani hromadný import SRD (**4**). Viz [`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc).
+**Pro agenty:** Po dokončení úkolu hned vezmi **další řádek tabulky** bez čekání na schválení vlastníka. Na této větvi běží **jen jeden** aktivní zápis. Položka **1** je **DONE** — další exekuce = **6** (billing) a/nebo **2** (backbone), ne opakování **3–5**. Viz [`.cursor/rules/queue-auto-advance.mdc`](../.cursor/rules/queue-auto-advance.mdc).
 
-**Mapa pojmů (slovníček)**
+**Mapa pojmů (slovníček)** — plná autorita: [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md). **North star:** [`NORTH_STAR.md`](NORTH_STAR.md).
 
 | Termín | Co to znamená jednou větou |
 |--------|----------------------------|
@@ -60,15 +60,15 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 | **6–8** | **Lokálně, nepushed** | `a140b63` — progression, exploration, roll_facts |
 | **9+** | **V pracovní kopii (necommit)** | `service_shop`, `service_combat_movement`, `service_action_router`, `service_checks`, `service_player_combat`, `service_player_text` — dokončit, pytest, pak push jako další backbone commity |
 
-**Tip větve origin:** `82fc2c6` (řezy **1–2**). **Lokální HEAD:** `a140b63` + necommitnuté soubory výše. **Součást fronty:** položka **2** níže; plán splitu může být docs-rules commit před dalšími engine-backend řezy.
+**Tip větve (engine):** `6d52158` — více `app/engine/service_*.py` modulů na origin (řezy včetně `65fced4` shop/movement/checks). **Docs tip:** `8c4fcad`. **Zbývá:** položka **2** — dokončit plán + DoD master **26** bez změny chování; stav modulů ověř v `git log` / STATE Snapshot.
 
-**Legacy štítky (starší docs):** Položka **1** = dříve **P0**; **2** = **P1**; **3** = **P2**; **4** = **P3**; **5** = **P4**.
+**Legacy štítky (deprecated v nových docs):** Položka **1** = **P0**; **2** = **P1**; **3** = **P2**; **4** = **P3**; **5** = **P4** — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 ---
 
 ## Pořadí exekuce (shora dolů — nic nepřeskakovat)
 
-**Tip větve (coding):** `f6b5b88` — CI na tom SHA viz STATE (neclaimovat green, dokud workflow neskončí success).
+**Tip větve (coding):** `8c4fcad` (docs) / engine `6d52158` — CI evidence viz STATE Snapshot (`e1b1bcf` last verified green local `gh_with_env`; tip CI per STATE).
 
 *Předpoklady v changelogu (SRD-A, ARCH-1.x, beat batches) — nejsou samostatné řádky fronty.*
 
@@ -87,18 +87,18 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 
 **Popis řádků (jednou větou):**
 
-| Item | Co to je |
-|------|----------|
-| **1** | CI zelené na tipu (owner-green 2025-12-12) |
-| **2** | Rozdělit `app/engine/service.py` — plán + řezy (§ backbone) |
-| **3** | Mobilní layout 320–430 px, Ch1 scene-first (`f6b5b88` tap authority) |
-| **4** | SRD closure gate `chapter_one_srd_item4_closure_ready` |
-| **5** | Assembly / friend journey — `critical` + `journeys` lokálně zelené (lineage `28f2c6b` / `bbdc2b0`) |
-| **6** | Billing #4 — Normal narrace beze změny smlouvy |
-| **7** | CPE master **23–26** (skupina **B**) |
-| **8** | Quality / release gates **27–30** (skupina **C**) |
-| **9** | Human acceptance — Telegram WebView + Railway SHA |
-| **10** | Architektura fáze 2–5 |
+| Item | Co to je | **Proč** |
+|------|----------|----------|
+| **1** | CI zelené na tipu (owner-green 2025-12-12) | Bez zeleného tipu se regrese schová pod novými řezy a stability gate blokuje produkt; viz úvod bod **1**. |
+| **2** | Rozdělit `app/engine/service.py` — plán + řezy (§ backbone) | Monolit ~3500 řádků zvyšuje riziko chybné opravy a koliduje s DoD master **26**; bez řezů zůstává každý engine commit „vše nebo nic“. |
+| **3** | Mobilní layout 320–430 px, Ch1 scene-first (`f6b5b88` tap authority) | Na reálném telefonu musí být scéna čitelná a akce klikatelné; překryvy ≠ hrátelná Kapitola 1 — SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md). |
+| **4** | SRD closure gate `chapter_one_srd_item4_closure_ready` | Ch1 mechaniky bez uzavřeného scoped katalogu vedou k nelegálním akcím nebo tichým mezerám v pravidlech; bulk import záměrně odložen. |
+| **5** | Assembly / friend journey — `critical` + `journeys` lokálně zelené (lineage `28f2c6b` / `bbdc2b0`) | Dlouhý friend spine ověřuje data path journal → persistence → UI; bez předpokladů **1–4** je maraton diagnostický šum, ne důkaz CPE. |
+| **6** | Billing #4 — Normal narrace beze změny smlouvy | Structural **12 PARTIAL** + smlouva Normal tier — viz detail § položka **6** a STATE § Produktová fronta **#4**. |
+| **7** | CPE master **23–26** (skupina **B**) | Hloubka po skupině **A** — scene, desky, EN, split; blokuje se na billing položce **6** — viz [`queue-dod-contracts.json`](queue-dod-contracts.json). |
+| **8** | Quality / release gates **27–30** (skupina **C**) | Release dráha po skupině **B** — playtest, triage, invite SHA, owner **30**; viz detail § položka **8**. |
+| **9** | Human acceptance — Telegram WebView + Railway SHA | Finální vrstva mimo CI; blokuje owner merge `main` — viz STATE § Acceptance vrstvy (human). |
+| **10** | Architektura fáze 2–5 | Po journal SSOT (**1.x**) musí následovat audit scén, persistence a narrator hranice bez druhého enginu — až po plánu položky **2**. |
 
 ---
 
@@ -111,6 +111,8 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 ---
 
 ## Položka 1 — Opravy rozjetého CI (**DONE**)
+
+**Proč:** GitHub Actions je jediný opakovatelný důkaz, že tip větve nezlomil backend, harness ani journey shardy; bez toho by další řezy maskovaly regrese a agentní pravidla by zastavily novou produktovou práci ([`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) — owner-green 2025-12-12).
 
 **Cíl:** Zelený CI na tipu `agent/nightly-development` — **splněno** (owner-green 2025-12-12). Historická tabulka P0 témat níže.
 
@@ -131,6 +133,8 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 
 ## Položka 2 — Serverový backbone (**QUEUED**)
 
+**Proč:** Centrální `service.py` koncentruje combat, inventory i navigaci — každá oprava sahá na celý svět; rozdělení bez změny chování je předpoklad bezpečných řezů CPE **26** i dalšího engine vývoje. Přeskočení = vyšší riziko nekonzistentních resolverů a zablokovaného split DoD.
+
 **Cíl:** Snížit riziko obřího souboru; nejdřív **plán**, pak **řezy**. Žádný druhý action engine.
 
 1. Potvrdit hlavní monolith (`service.py` vs `api.py`) — evidence řádků a importů.
@@ -145,19 +149,21 @@ Autoritativní mapa: [`queue-dod-contracts.json`](queue-dod-contracts.json) pole
 
 ---
 
-## Položka 3 — Mobilní layout 320–430 px (**QUEUED**)
+## Položka 3 — Mobilní layout 320–430 px (**DONE**)
+
+**Proč:** Mini App cílí na Telegram na úzkých viewportech; překrytý composer, horizontální overflow nebo neklikovatelné decky znamenají, že hráč nedojde friend spine i při zeleném CI na desktopu. Opravy musí jít přes layout SOT, ne jen E2E záplaty.
 
 **Jednou větou:** Na úzkém telefonu musí hráč číst scénu a mačkat akce bez překrývání.
 
 **Důkazy:** Alpha chapter + spine screenshoty na lineage **`7c47b66`** — composer/action deck vs narativ, Scene karty, quest pills, horizontální overflow; režimy immersive + journal (320/375/430 px v `docs/pr-screenshots/`).
 
-**Zdroj pravdy:** [`frontend-layout-stacking.md`](frontend-layout-stacking.md) (vrstvení, z-index, scroll, spodní akční lišta) — opravy přímo v SOT, ne záplaty jen v E2E.
+**Zdroj pravdy:** [`frontend-layout-stacking.md`](frontend-layout-stacking.md) (SOT layer — vrstvení, z-index, scroll, spodní akční lišta) — opravy přímo v SOT, ne záplaty jen v E2E. **Uzavření:** lineage `700556a` / `f6b5b88` tap authority — viz STATE handoff 2025-12-12.
 
 ### Cílová vize (metafora knihy)
 
 Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících panelů.
 
-| Vrstva | Cíl | Co nechceme |
+| UI layout stratum | Cíl | Co nechceme |
 |--------|-----|-------------|
 | **Scéna** | Téměř celá výška viewportu; jeden hlavní scroll pro příběh | Více scrollů bojujících o výšku |
 | **Hero stats** | Tenký pruh nahoře (HP, klíčové readouty) | Tlustý panel krade místo ilustraci |
@@ -179,7 +185,9 @@ Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících 
 
 ---
 
-## Položka 4 — SRD 5.1 pro Kapitolu 1 (**QUEUED**)
+## Položka 4 — SRD 5.1 pro Kapitolu 1 (**DONE**)
+
+**Proč:** Hráč v Ch1 používá konkrétní povolání a kouzla — engine musí mít scoped data a pytest closure (`chapter_one_srd_item4_closure_ready`), jinak UI slibuje akce, které resolver neumí, nebo naopak tiše selhávají. Hromadný SRD import by oddálil dokončení kapitoly bez hráčského přínosu.
 
 **Jednou větou:** Dokončit pravidla jen pro Fighter, Rogue, Cleric, Wizard a kouzla, která Kapitola 1 používá — ne 319 kouzel / 334 monster najednou.
 
@@ -195,6 +203,10 @@ Ovládání na okrajích; scéna je „stránka“, ne dashboard soupeřících 
 | **SRD-A** | **LANDED** `b464827` | monstra, třídy, vybavení, conditions, saves, rasa, zbraně, indexy v `app/engine/srd_*`, `data/srd/srd51_*` |
 | **SRD-B** | **LANDED** docs | ENGINE_EXTENSION_MAP + STATE inventář — bez hromadného importu |
 | **SRD-C** | **HOTOVO** (položka **4**) | `chapter_one_srd_data` closure catalog + pytest gate; bulk pin **deferred** |
+| **SRD tranche — damage** | **LANDED** | `srd_damage_facts`, `srd51_damage_type_hooks.json`, `test_srd_damage_type_layer.py` (`e1b1bcf` ci-fix lineage) |
+| **SRD tranche — equipment** | **LANDED** | `srd_equipment_facts`, `srd51_equipment_hooks.json`, `test_srd_equipment_layer.py` (`6d52158`) |
+
+Import tranche = **done backlog**, not MERGED queue lead — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 ---
 
@@ -210,6 +222,8 @@ Backendové řádky deníku a `resolution_json` jsou autorita; klient nesmí zah
 
 ### Položka 10 — Architektura fáze 0–5 (deštník)
 
+**Proč:** Journal SSOT (**fáze 1.x**) je landed; fáze **2–5** drží hranice architektury — ScenePackage audit, persistence reload smlouvy, narrator vs engine autorita, campaign memory bez druhého store — aby další CPE řezy nezavedly paralelní pravidla. Spouští se **po plánu položky 2** (backbone), ne místo něj; přeskočení = technický dluh, který rozbije AGENTS neměnné zásady (jeden engine, žádná druhá paměť).
+
 | Fáze | Zaměření | Stav |
 |------|----------|------|
 | 0 | Oddělení engine vs obsah (standing) | ONGOING |
@@ -222,6 +236,8 @@ Backendové řádky deníku a `resolution_json` jsou autorita; klient nesmí zah
 ---
 
 ## Položka 5 — Assembly 1 / friend journey E2E (**HOTOVO**)
+
+**Proč:** Strojová **machine acceptance** vyžaduje celou primary friend cestu bez API seedů — journal autorita, reload a scene-first přechody ([`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § Acceptance vrstvy). Bez splněných **1–4** by dlouhý běh neprokázal integraci, jen by flaky harness málil zeleně.
 
 **Předpoklady:** položky **1–4** splněny (CI zelené, backbone rozjetý, mobil layout Ch1, scoped SRD). **Maraton lokálně ověřen 2025-12-12** na tipu `bbdc2b0` — bez změny harnessu (A1.a–c již na tipu).
 
@@ -251,11 +267,15 @@ Backendové řádky deníku a `resolution_json` jsou autorita; klient nesmí zah
 
 **QUEUED** (produktové zaměření po gate **1–4**; ve STATE strukturální **12 PARTIAL**).
 
+**Proč:** Placená **Normal** narrace je produktová závazek ([`AGENTS.md`](../AGENTS.md) — Lite zdarma, billing kontrakt nesmí tiše driftovat). Structural gate **12** zůstává **PARTIAL**, dokud job `backend-postgres` neprokáže settlement **37.4** **na každém pushi**, ne jen na historickém běhu #745 — dokončení mapuje STATE § Produktová fronta **#4**. Bez uzavření položky **6** hrozí dvojité účtování, tiché selhání placeného tieru v produkci nebo náhodná změna narrator hranice; paralelní CPE skupina **B** (položka **7**) má v [`queue-dod-contracts.json`](queue-dod-contracts.json) explicitní závislost na billing smlouvě.
+
 **Rozsah:** Normal narration billing beze změny smlouvy; žádné GEN-1 settlement bez schválení vlastníka.
 
 ---
 
 ## Položka 7 — CPE master fronta 23–26
+
+**Proč:** Skupina **B** (`cpe_release_groups.B`) převádí kontrakt ze skupiny **A** do hráčské hloubky — scene-first Play UI na 320–430 px, minimální desky lokací friend path, EN kritické cesty a dokončení modulárního splitu `service.py` (master **26**). Přeskočení znamená „definition hotová“, ale Play pořád působí jako dashboard, EN větev je neověřená a monolit blokuje další engine řezy. Pořadí MERGED: až po položce **6**, aby placená narrace a Postgres billing nebyly rozestavěné během UI/engine hloubky.
 
 Detailní Definition of Done zůstává v STATE § Master queue a [`queue-dod-contracts.json`](queue-dod-contracts.json). Zde jen **pořadí v rámci položky 7**:
 
@@ -272,11 +292,15 @@ Detailní Definition of Done zůstává v STATE § Master queue a [`queue-dod-co
 
 ## Položka 8 — CPE skupina **C** (master 27–30)
 
+**Proč:** Skupina **C** je **release candidate** dráha — ne další engine feature, ale důkazy před pozvánkou přátel: neřízený human playtest (**27**), zápis triáže do STATE (**28**), tabulka invite gate (Railway runtime SHA = CI-green tip, WebView checklist — **29**) a owner north star **30** (friends vertical slice accepted). [`queue-dod-contracts.json`](queue-dod-contracts.json) blokuje **C** na dokončení skupiny **B** (**23–26**). Bez položky **8** může být strojový spine zelený, ale chybí commitnuté playtest notes, SHA parita a formaální uzavření před mergem `main`.
+
 Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_release_groups.C`) a STATE § Definition of Done. **QUEUED** po položce **7** (skupina **B**).
 
 ---
 
 ## Položka 9 — Human acceptance (WebView)
+
+**Proč:** **Acceptance B** (lidská osa) je jediná vrstva, která ověří Telegram shell — gesta, scroll, latency, restart Mini App — na stejném Railway SHA jako zelený tip ([`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § Acceptance vrstvy; checklist W1–W11 v playtest guide). Playwright je Chrom bez Telegramu; zelené journey joby nejsou náhrada WebView PASS. Položka **9** neblokuje kódování **6–8**, ale **blokuje owner release a merge `main`** — bez ní hrozí invite přátel na buildu, který v CI prošel, ve WebView ale padá. **Není** to CPE skupina **B** (master **23–26**); mapuje na skupinu **C** spolu s položkou **8**.
 
 **Jednou větou:** Lidé hrají na produkčním Railway buildu v **Telegram WebView**; Playwright tuto vrstvu nenahrazuje. **Není** CPE skupina **B** (ta = master **23–26**).
 
@@ -298,3 +322,5 @@ Strukturální / quality gates **27–30** per `queue-dod-contracts.json` (`cpe_
 | 2025-12-11 | Worker auto-advance bez owner ping; `queue-auto-advance.mdc`. |
 | 2025-12-12 | Přepsáno pro netechnické čtení; jednotné číslování **1–10** + legacy P0–P4 alias; § backbone slices 1–2 origin, 3–8+ lokální. |
 | 2025-12-12 | Položka **5** **DONE**, **6** **QUEUED**; tip `f6b5b88`; tabulka **Item / Status / Blocks / Next**; CPE skupiny A/B/C oddělené od machine/human acceptance; oprava sprint archiv linku. |
+| 2025-12-12 | Položky **1–10** — pole **Proč** v popisné tabulce a v § detailech (priorita hloubka **6–9**: billing, CPE B/C, human WebView). |
+| 2025-12-12 | Položky **3–4** hlavičky **DONE**; SRD tranche damage+equipment; backbone honesty; glossary/NORTH_STAR odkazy; tip `8c4fcad` / `6d52158`. |

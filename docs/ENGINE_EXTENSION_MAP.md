@@ -1,17 +1,18 @@
 # Engine extension map (code-grounded)
 
-Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Authority: code + tests + `NIGHTLY_DEVELOPMENT_STATE.md`.
+Focused inventory — extension priorities for Chapter One. Not a rewrite plan. Authority: code + tests + [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md). Vocabulary (SOT layer vs SRD tranche): [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 ## Exact tip when written
 
 | Field | Value |
 |-------|--------|
 | Branch | `agent/nightly-development` |
-| Tip (docs sync) | **SRD-B complete** on branch tip — engine spine `b464827` + `eede4db`; journal `46a477b`; local unpushed harness `a162508` (**Assembly paused**) |
-| Prior Fighter product | `61dea4d` |
-| Last verified green | `e110951` / CI **#750** (see STATE § Snapshot) |
+| Tip (docs) | `8c4fcad` — STATE sync for equipment tranche |
+| Tip (engine) | `6d52158` — SRD import tranche **equipment** (`srd51_equipment_hooks.json`, `test_srd_equipment_layer.py`) |
+| Prior tranche | `e1b1bcf` — SRD import tranche **damage** ci-fix + green CI [48953804827](https://github.com/RadaCz/DoupeDraka/actions/runs/48953804827) |
+| Last verified green (agent) | `e1b1bcf` — see STATE § Snapshot; tip CI not re-fetched (`gh` unauthenticated locally) |
 
-## Three layers (as they exist)
+## Three architectural tiers (not “SOT layer”)
 
 | Layer | Where | Role today |
 |-------|--------|------------|
@@ -42,8 +43,8 @@ Focused inventory after Fighter CI repair (`ebc1d5b`). Not a rewrite plan. Autho
 | `srd_class_facts.py` | `character_creation.py` save proficiencies; pin coverage report | `test_srd_generic_resolvers.py` |
 | `srd_race_facts.py` | Race speed on create / travel hooks | same |
 | `srd_condition_facts.py` | Pin ↔ `conditions.SRD_CONDITION_RULES` key gate | same + `test_srd_extract_gate.py` |
-| `srd_damage_facts.py` (+ `data/srd/srd51_damage_type_hooks.json`) | SRD layer 2 damage types + modeled spell damage hooks | `test_srd_damage_type_layer.py`, `test_srd_extract_gate.py` |
-| `srd_equipment_facts.py` (+ `data/srd/srd51_equipment_hooks.json`) | SRD layer 2 equipment pin records + engine/Ch1 hooks; `equipment.py` finesse + damage dice | `test_srd_equipment_layer.py`, `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` |
+| `srd_damage_facts.py` (+ `data/srd/srd51_damage_type_hooks.json`) | **SRD import tranche — damage** (tranche 2) + modeled spell damage hooks | `test_srd_damage_type_layer.py`, `test_srd_extract_gate.py` |
+| `srd_equipment_facts.py` (+ `data/srd/srd51_equipment_hooks.json`) | **SRD import tranche — equipment** (tranche 3); pin records + Ch1 hooks; `equipment.py` finesse + damage dice | `test_srd_equipment_layer.py`, `test_srd_generic_resolvers.py`, `test_srd51_chapter_one.py` |
 | `srd_monster_traits.py` | `encounters.build_monster` ranged profile supplements | same + `test_srd_bandit_crossbow.py` |
 | `srd_spell_effects.py` | Modeled spell effect coverage vs pin (`eede4db`) | `test_srd_spell_effects.py` |
 | `srd_bandit_attacks.py` (+ `data/srd/srd51_bandit_attacks.json`) | Bandit light crossbow pin vs `resolve_monster_ranged_shot_from_pin` | `test_srd_generic_resolvers.py` |
@@ -129,7 +130,7 @@ You should **not** need a second combat engine or a parallel rest system if you 
 
 **Mimo Ch1 (out of scope):** ~284 pin kouzel bez `MODELED_SPELL_EFFECTS`; ~317 pin monsterů bez `MONSTERS` šablony (vč. draci); **8** nepřítomných MVP tříd (`barbarian`, `bard`, … — pouze `reference.CLASS_SPECS`); `ogre` má šablonu, ale **není** v žádném Ch1 `encounter_pool`; ~362 magic items bez generického resolveru; Detect Magic / Sanctuary — GDD gap, ne Ch1 lead.
 
-**Priorita:** **P0** = řádek mapy před obnovením bandit slice **#3** (moral + Nib IOU viditelnost); **P1** = vertikální řez **#2** (zbytek Ch1 spine); **P2** = příjemné / pool-only / dedicované e2e mimo každý primary.
+**Priorita (extension map only — not MERGED P0–P4):** **P0** = spine-blocking row; **P1** = Ch1 depth; **P2** = pool-only / dedicated e2e. Bandit moral **#3** **DONE**; MERGED head = **6** Billing — viz [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md).
 
 | Kategorie | Entita (SRD id / engine key) | Priorita | Důvod | Autorita dnes (modul) | Test kotvy (pytest / e2e) |
 |-----------|------------------------------|----------|-------|------------------------|----------------------------|

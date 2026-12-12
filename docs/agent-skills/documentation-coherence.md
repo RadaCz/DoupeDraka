@@ -11,7 +11,11 @@ Use these terms consistently. Do not introduce synonyms without updating this li
 | Concept | Use | Avoid / notes |
 |---------|-----|----------------|
 | E2E scheduler unit | **phase** (`Phase 6/57`, `SUITE_PHASES`) | **step** for runner phases (GitHub Actions **step** is OK for workflow jobs only) |
-| Backlog unit | **queue item** (STATE numbered list) | random “task” / “ticket” for the same thing |
+| Backlog unit | **queue item** — label queue: **MERGED item 1–10**, **master #**, **Produktová #** | random “task” / “ticket”; bare “#3” without label |
+| Execution order | **MERGED items 1–10** ([`MERGED_WORK_QUEUE.md`](../MERGED_WORK_QUEUE.md)) | duplicating order in AGENTS; unqualified **P0–P4** in new prose |
+| North star (condensed) | [`NORTH_STAR.md`](../NORTH_STAR.md) | a third parallel “vision” doc |
+| Terminology | [`TERMINOLOGY_GLOSSARY.md`](../TERMINOLOGY_GLOSSARY.md) | ambiguous *layer*, *vrstva*, *L2* |
+| SRD shipped slice | **SRD import tranche** (damage, equipment) | “equipment import layer” as queue lead |
 | Work delivery unit | **slice** or **vertical slice** | “batch” without context |
 | Ship readiness (implementation) | **built** / **partial** / **missing** / **shipped** / **accepted** | “done” alone; “complete” without player/CI qualifier |
 | Product line | **Complete Player Experience** (CPE) | parallel product tracks in STATE |

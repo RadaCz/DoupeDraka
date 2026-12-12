@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Layer source of truth (mandatory — full game)
 
-Every change that touches **UI**, **authoritative engine** behavior, or **Playwright player journeys** must be validated against that layer’s **single source of truth**. Defects (layout overlap, click interception, illegal transitions, journey drift) are **fixed at the SOT in the same pass** — not with one-off patches elsewhere.
+Every change that touches **UI**, **authoritative engine** behavior, or **Playwright player journeys** must be validated against that **SOT layer** (not SRD import tranche — see [`docs/TERMINOLOGY_GLOSSARY.md`](../../docs/TERMINOLOGY_GLOSSARY.md)). Defects (layout overlap, click interception, illegal transitions, journey drift) are **fixed at the SOT in the same pass** — not with one-off patches elsewhere.
 
 **Bring Rada decisions, not questions:** diagnose, repair, report outcome (cause, files, verification). Ask only for genuine product forks.
 
