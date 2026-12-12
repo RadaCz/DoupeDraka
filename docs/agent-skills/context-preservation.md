@@ -4,7 +4,7 @@
 
 ## Worker handoff block (mandatory format)
 
-Before finishing, emit the **five-section block** in [`docs/HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md) (exact headings, including **Why**). Applies to **Task subagents**, **`nightly-game-dev`**, and **parent coordinators** ending an orchestration turn. Parents paste the prior block into the next Task `prompt` under `## Prior worker handoff`.
+Before finishing, emit the **seven-section block** in [`docs/HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md) (exact headings: **Assumptions made**, **What was tried and rejected**, including **Why**). Applies to **Task subagents**, **`nightly-game-dev`**, and **parent coordinators** ending an orchestration turn. Parents paste the prior block into the next Task `prompt` under `## Prior worker handoff`.
 
 ## Write / update
 
@@ -14,7 +14,7 @@ Before finishing, emit the **five-section block** in [`docs/HANDOFF_TEMPLATE.md`
    - **Last verified green** — unchanged unless CI proved green on that SHA
    - **Next product work** — queue item + blocker (e.g. “exact-SHA green”)
 2. **Landing on branch** — [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §11: daytime edits → **`.agent/docs-buffer/`** mirror; **no** commit solely for tip/CI line sync; flush or **`docs-rules:` second** after a code slice.
-3. **Chat / transcript handoff** — use the canonical template in [`HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md), not ad-hoc headings. Optional dated `### Session handoff (YYYY-MM-DD)` in STATE buffer only when flushing docs; content must still include all five template sections (including **Why**).
+3. **Chat / transcript handoff** — use the canonical template in [`HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md), not ad-hoc headings. Optional dated `### Session handoff (YYYY-MM-DD)` in STATE buffer only when flushing docs; content must still include all seven template sections (including **Why**).
 
 ## Must capture
 

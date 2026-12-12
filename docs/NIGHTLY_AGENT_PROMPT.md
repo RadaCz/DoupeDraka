@@ -159,6 +159,6 @@ On FAILURE trigger: fix only; max 2 repair commits on the same line; then stop +
 **H.** Next EXECUTION_SEQUENCE step (or repair class if red)  
 **I.** Known limits (WebView, Railway SHA, etc.)
 
-**Mandatory capstone:** After A–I (or when stopping without a product slice), emit the five-section block (incl. **Why**) in [`HANDOFF_TEMPLATE.md`](HANDOFF_TEMPLATE.md) as the **last substantive message**.
+**Mandatory capstone:** After A–I (or when stopping without a product slice), emit the seven-section block (assumptions, rejected paths, incl. **Why**) in [`HANDOFF_TEMPLATE.md`](HANDOFF_TEMPLATE.md) as the **last substantive message**.
 
 **Order of value:** hratelnost → kontinuita → prezentace — always one coherent product.

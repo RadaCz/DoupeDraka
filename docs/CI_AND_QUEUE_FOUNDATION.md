@@ -10,7 +10,7 @@
 | Process, sixteen skills, HALT gates, AUTONOMIE | [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) |
 | Linear **teď / pak** product backlog | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) |
 | Tip SHA, CI run #, handoff one-liner | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) |
-| Worker ↔ worker context (five sections, incl. **Why**) | [`HANDOFF_TEMPLATE.md`](HANDOFF_TEMPLATE.md) |
+| Worker ↔ worker context (seven sections: assumptions, rejected paths, incl. **Why**) | [`HANDOFF_TEMPLATE.md`](HANDOFF_TEMPLATE.md) |
 | Full nightly prompt + Variant A/B | [`NIGHTLY_AGENT_PROMPT.md`](NIGHTLY_AGENT_PROMPT.md) |
 | Skill procedures | [`docs/agent-skills/`](agent-skills/) — pointers only |
 

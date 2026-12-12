@@ -93,7 +93,7 @@ Shared rules:
 8. Update state/backlog/REPO_STATUS when the slice changes nightly truth (CI green claim still pending until run completes).
 9. **Advance** — Variant A: next EXECUTION_SEQUENCE step immediately (no idle for prior-sha CI to **start** coding). Variant B: end run after push.
 10. On FAILURE trigger: diagnose, fix, new commit, push (≤2 repairs per failure class); then continue queue work allowed by stability gate or halt with blocker if exhausted.
-11. **Before ending the run** (Variant B stop or Variant A slice boundary when handing back to parent): emit the five-section block (incl. **Why**) in [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md).
+11. **Before ending the run** (Variant B stop or Variant A slice boundary when handing back to parent): emit the seven-section block (assumptions, rejected paths, incl. **Why**) in [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md).
 
 ## Continuous player experience
 
