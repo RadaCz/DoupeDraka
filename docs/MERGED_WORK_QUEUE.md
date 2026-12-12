@@ -65,7 +65,7 @@
 | **2** | **QUEUED** | **Rozdělit serverový monolith** — plán, pak řezy (viz § backbone výše; origin `65fced4+`) | SRD closure breadth |
 | **3** | **HOTOVO** | **Mobilní layout 320–430 px** — Ch1 scene-first (chips, market/shrine/combat overlap, composer tap authority) | — |
 | **4** | **HOTOVO** | **SRD jen pro Kapitolu 1** — closure gate `chapter_one_srd_item4_closure_ready` (4 třídy, spine kouzla/monstra, P1 class features) | — |
-| **5** | **QUEUED** | **Assembly / friend journey E2E** — maraton testů po **1–4** (beat batche hotové) | release 27–30, acceptance B |
+| **5** | **HOTOVO** | **Assembly / friend journey E2E** — `--suite=critical` + `--suite=journeys` lokálně zelené na tipu `bbdc2b0` (beat batche + maraton) | release 27–30, acceptance B |
 | **6** | **QUEUED** | **Billing #4** — placená narrace beze změny smlouvy | release skupina C |
 | **7** | **QUEUED** | **CPE master 23–26** — hlubší mechaniky kampaně (viz tabulka níže) | release 27–30 |
 | **8** | **QUEUED** | **Release candidate 27–30** — strukturální quality gates | acceptance B |
@@ -193,9 +193,9 @@ Backendové řádky deníku a `resolution_json` jsou autorita; klient nesmí zah
 
 ---
 
-## Položka 5 — Assembly 1 / friend journey E2E (**BLOCKED**)
+## Položka 5 — Assembly 1 / friend journey E2E (**HOTOVO**)
 
-**Předpoklady:** položky **1–4** splněny (CI zelené, backbone rozjetý, mobil layout Ch1, scoped SRD).
+**Předpoklady:** položky **1–4** splněny (CI zelené, backbone rozjetý, mobil layout Ch1, scoped SRD). **Maraton lokálně ověřen 2025-12-12** na tipu `bbdc2b0` — bez změny harnessu (A1.a–c již na tipu).
 
 **Beat-rewrite batche — LANDED** do `eb8bcab`:
 
@@ -204,7 +204,12 @@ Backendové řádky deníku a `resolution_json` jsou autorita; klient nesmí zah
 | 1 | `4cac1e7` | spine + vault pit beat-first asserty |
 | 2–6 | `4b036b6`…`eb8bcab` | API combat, market, aftermath, Appendix B |
 
-**Až odblokováno:** zbylé journey shardy **A1.a → A1.b → A1.c** — nejdřív data path ([`journal-authority-contract.md`](journal-authority-contract.md)); žádné oslabení assertů.
+**Uzavření (2025-12-12):** journey shardy **A1.a → A1.b → A1.c** prošly v rámci `critical` + `journeys` — data path ([`journal-authority-contract.md`](journal-authority-contract.md)); asserty beze změny.
+
+**Lokální důkaz (exit 0):**
+
+- `cd frontend && node e2e/run-tests.mjs --suite=critical` — **330s** (5/5 fází vč. `chapter-one-complete-ui`)
+- `cd frontend && node e2e/run-tests.mjs --suite=journeys` — **884s** (10/10 shardů spine + třídy + alt)
 
 | Podkrok | Třída chyby | Typické soubory |
 |---------|-------------|-----------------|

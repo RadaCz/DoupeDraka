@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `c7687f0` (pending push) — **items 3–4 DONE** (`4da8e65` P2 layout, `c7687f0` SRD Ch1 closure). **CI:** owner-green session 2025-12-12 (not re-fetched). **Queue:** item **5** Assembly/journey E2E **QUEUED**. |
+| **Branch tip** | `bbdc2b0` — **items 3–5 DONE** (layout `4da8e65`, SRD `c7687f0`/`bbdc2b0` docs, Assembly maraton lokálně zelený). **CI:** owner-green session 2025-12-12 (not re-fetched on post-5 docs). **Queue:** item **6** Billing **QUEUED**. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `aad4ce9` — CI **#796** success (owner-verified 20/20 on tip SHA; agent `gh` unauthenticated — no duplicate fetch). Prior: `e89ec8e` / **#790** ([48674246369](https://github.com/RadaCz/DoupeDraka/actions/runs/48674246369)). |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | **Item 5:** Assembly / friend journey E2E (unblocked after item 4 closure). **Item 2:** backbone slices (origin `65fced4+`). **Billing #6** **QUEUED**. |
+| **Next product work** | **Item 6:** Billing #4. **Item 2:** backbone slices (origin `65fced4+`). **Item 8:** release 27–30 po billing/CPE. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -42,6 +42,12 @@ Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 
 ## Session handoff (agent)
 
 When ending a run, update the snapshot table above and append a dated block per [`docs/agent-skills/context-preservation.md`](agent-skills/context-preservation.md): decisions, open threads, CI runs burned (#721–#724 lineage), next actions. New agents start here + GDD step 0 — not prior chat.
+
+### 2025-12-12 — Assembly item 5 DONE (friend journey maraton, local)
+
+**Verify (local exit 0):** `node e2e/run-tests.mjs --suite=critical` — **330s**, 5/5 phases; `node e2e/run-tests.mjs --suite=journeys` — **884s**, 10/10 shards (spine, cellar, market, finale, rogue/fighter/cleric/wizard, alternate path, echo shard). Tip **`bbdc2b0`** — žádná změna harnessu/assertů; A1.a Bell Chorus, A1.b stream merge, A1.c captive/cellar kryto ve `chapter-one-complete-ui` + spine shardech.
+
+**Next:** MERGED item **6** — Billing #4.
 
 ### 2025-12-12 — SRD Ch1 item 4 DONE (closure gate)
 
