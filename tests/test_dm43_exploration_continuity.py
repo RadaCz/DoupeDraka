@@ -117,3 +117,24 @@ def test_positive_secure_still_works_after_negation_guard():
     result, _ = game.resolve_action(hero, "secure the ferry chain", None)
     assert result.state_changed
     assert hero.quest_flags.get("river_chain_secured")
+
+
+def test_completed_chapter_revisit_guidance_follows_report_state():
+    for location in ("The Vault of Echoes", "The Bell Warden's Pit", "The Shrine of the Forgotten"):
+        _, hero = _hero(location)
+        _exhaust(hero)
+        hero.quest_flags["chapter_one_complete"] = True
+        hero.quest_flags["vault_unlocked"] = True
+        hero.inventory.append("Echo shard")
+        before = dict(hero.quest_flags)
+        pending = exhausted_revisit_guidance(hero).casefold()
+        assert "caldus" in pending
+        assert "fell" in pending
+        assert hero.quest_flags == before
+        hero.quest_flags["caldus_warden_victory_reported"] = True
+        finished = exhausted_revisit_guidance(hero).casefold()
+        assert "optional prep" not in finished
+        assert "first descent" not in finished
+        assert "level 3" not in finished
+        assert "tell him how" not in finished
+        assert "echo shard" not in finished
