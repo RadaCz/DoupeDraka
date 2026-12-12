@@ -8,7 +8,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `fc7d495` — ci-fix-only EXECUTION_SEQUENCE §4 invariant + tranche 5 doc sync. **CI on tip:** pending after push (contracts bundle local **45/45** exit **0**). |
+| **Branch tip** | `07ca8ff` — docs-rules STATE sync after `fc7d495` ci-fix. **CI on tip:** pending after push (contracts bundle local **45/45** exit **0**). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
 | **Last verified green** | `a587311` — owner-green 2025-12-12 (**10** checks event, **`success`**). Prior red tip `2f38715` — contracts `test_execution_sequence_head_matches_state_pointer`; prior green `37fd54e` — [48955127974](https://github.com/RadaCz/DoupeDraka/actions/runs/48955127974) **`success`**. |
