@@ -84,9 +84,9 @@ jobs:
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [one-commit-per-push, docs-buffer-gate]
+    needs: [changes, one-commit-per-push, docs-buffer-gate]
     if: |
-      always() && (
+      always() && needs.changes.result == 'success' && (
         needs.one-commit-per-push.result == 'success' ||
         needs.one-commit-per-push.result == 'skipped'
       ) && (
@@ -132,10 +132,9 @@ jobs:
     timeout-minutes: 25
     needs: [contracts, changes]
     if: |
-      always() && (
-        needs.contracts.result == 'success' ||
-        needs.contracts.result == 'skipped'
-      ) && needs.changes.outputs.docs_only != 'true'
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -176,10 +175,9 @@ jobs:
     timeout-minutes: 15
     needs: [contracts, changes]
     if: |
-      always() && (
-        needs.contracts.result == 'success' ||
-        needs.contracts.result == 'skipped'
-      ) && needs.changes.outputs.docs_only != 'true'
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
     services:
       postgres:
         image: postgres:16
@@ -224,10 +222,9 @@ jobs:
     timeout-minutes: 25
     needs: [contracts, changes]
     if: |
-      always() && (
-        needs.contracts.result == 'success' ||
-        needs.contracts.result == 'skipped'
-      ) && needs.changes.outputs.docs_only != 'true'
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
     services:
       postgres:
         image: postgres:16
@@ -286,10 +283,9 @@ jobs:
     timeout-minutes: 45
     needs: [contracts, changes]
     if: |
-      always() && (
-        needs.contracts.result == 'success' ||
-        needs.contracts.result == 'skipped'
-      ) && needs.changes.outputs.docs_only != 'true'
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -323,10 +319,9 @@ jobs:
     timeout-minutes: 15
     needs: [contracts, changes]
     if: |
-      always() && (
-        needs.contracts.result == 'success' ||
-        needs.contracts.result == 'skipped'
-      ) && needs.changes.outputs.docs_only != 'true'
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
     defaults:
       run:
         working-directory: frontend
@@ -348,10 +343,9 @@ jobs:
     timeout-minutes: 12
     needs: [contracts, changes]
     if: |
-      always() && (
-        needs.contracts.result == 'success' ||
-        needs.contracts.result == 'skipped'
-      ) && needs.changes.outputs.docs_only != 'true'
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -389,10 +383,10 @@ jobs:
     name: e2e (${{ matrix.label }})
     needs: [contracts, changes, frontend, e2e-deps]
     if: |
-      always() && (
-        needs.contracts.result == 'success' ||
-        needs.contracts.result == 'skipped'
-      ) && needs.changes.outputs.docs_only != 'true'
+      always() && needs.changes.result == 'success' &&
+      needs.contracts.result == 'success' &&
+      needs.changes.outputs.docs_only != 'true' &&
+      needs.frontend.result == 'success' && needs.e2e-deps.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:

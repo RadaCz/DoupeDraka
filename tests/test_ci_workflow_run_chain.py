@@ -44,3 +44,18 @@ def test_agent_gates_ci_conclusion_targets_ci_yml():
     gates = (REPO / "tools" / "agent_gates.py").read_text(encoding="utf-8")
     assert 'CI_WORKFLOW_FILE = "ci.yml"' in gates
     assert '"--workflow=ci.yml"' in gates or "CI_WORKFLOW_FILE" in gates
+
+def test_heavy_jobs_require_successful_classification_and_contracts():
+    import re
+
+    text = _text(CI_GATE)
+    assert "needs: [changes, one-commit-per-push, docs-buffer-gate]" in text
+    assert "needs.contracts.result == 'skipped'" not in text
+    for job in ("backend", "docker-alembic", "backend-postgres", "backend-slow", "frontend", "e2e-deps", "e2e"):
+        block = re.split(r"\n  [\w-]+:\n", text.split(f"\n  {job}:\n", 1)[1], maxsplit=1)[0]
+        condition = re.search(r"    if: \|\n((?:      [^\n]*\n)+)", block).group(1)
+        assert "needs.changes.result == 'success'" in condition
+        assert "needs.contracts.result == 'success'" in condition
+        if job == "e2e":
+            assert "needs.frontend.result == 'success'" in condition
+            assert "needs.e2e-deps.result == 'success'" in condition
