@@ -21,7 +21,15 @@ KEY_DOC_PATHS = (
     "docs/NIGHTLY_DEVELOPMENT_STATE.md",
     "docs/MERGED_WORK_QUEUE.md",
     "docs/DOC_TRUTH_MAP.md",
+    "docs/HANDOFF_TEMPLATE.md",
     "docs/agent-skills/post-action-verification.md",
+)
+
+HANDOFF_REQUIRED_HEADINGS = (
+    "### What was decided",
+    "### What is done (with commit SHAs)",
+    "### What is open / blocked",
+    "### Single next step recommended",
 )
 
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -30,6 +38,12 @@ MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 def test_key_startup_docs_exist():
     missing = [p for p in KEY_DOC_PATHS if not (REPO / p).is_file()]
     assert not missing, f"Missing startup docs: {missing}"
+
+
+def test_handoff_template_has_four_sections():
+    text = (REPO / "docs" / "HANDOFF_TEMPLATE.md").read_text(encoding="utf-8")
+    missing = [h for h in HANDOFF_REQUIRED_HEADINGS if h not in text]
+    assert not missing, f"HANDOFF_TEMPLATE.md missing headings: {missing}"
 
 
 def test_doc_truth_map_internal_links_resolve():
