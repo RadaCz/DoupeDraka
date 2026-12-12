@@ -207,6 +207,13 @@ class Narrator:
             else:
                 log_offline_not_configured(provider=settings.llm_provider or "unknown")
             offline = (await OfflineProvider().complete(request)).strip()
+            set_completion_meta(
+                "offline",
+                "offline",
+                provider_request_status="offline_fallback",
+                fallback_reason="no_online_provider",
+                delivered_to_player=bool(offline),
+            )
             if offline:
                 yield StreamReplaceFrame(offline)
             return
