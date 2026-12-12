@@ -37,6 +37,16 @@ On **`.combat-screen`** / **`.combat-fantasy-screen`**:
 
 Regression signal: Playwright `ensureCombatHub` / `clickCombatActionId` failures with “intercepts pointer events” on `#play-combat-title`, `.play-hero-row`, or `.play-location-badge`.
 
+## Play adventure composer (320–430 px)
+
+**Scroll ownership:** `.game-play-story` / journal peek owns the **middle** scroll between `.play-immersive-bar` and `.action-composer-wrap`. Composer chrome stays a **fixed-height bottom budget** (chips + input + bottom nav).
+
+**Suggested chips (`.action-composer-immersive`):**
+
+- At `max-width: 430px`, multi-chip rows use **2-column `flex-wrap`** with readable multi-line labels — no clipped single-line horizontal scroll (P2 market/shrine evidence).
+- Short / mid viewports (`max-height: 720px`) keep the same wrap; chip scroller uses a **fixed max-height** (~2 rows) with **internal vertical scroll** so the composer cannot grow upward over the scene plate.
+- Regression: `frontend/e2e/play-layout.spec.ts` + `play-layout-composer-truth.ts` — recorded DOM metrics at **320×568** (vertical chip scroller, ~145px half-widths) and **430×932** (full wrap growth, ~199px half-widths); `assertNoHorizontalOverflow`.
+
 ## Changing this layer
 
 1. Edit the tier table in **this file** first (or in the same commit).
