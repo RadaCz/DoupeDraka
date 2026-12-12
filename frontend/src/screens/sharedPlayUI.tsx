@@ -21,7 +21,7 @@ import { canonicalPlayLocation } from '../combat/combatDisplay';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
-import { DAMAGE_TARGET_SPELLS } from '../spells/spellbook';
+import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, heroSpellRows } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
 export interface ActionOutcomeFeedback {
   status: 'rejected' | 'clarification' | 'narrative_only';
@@ -780,10 +780,7 @@ export function ActionComposer(props: PlayScreenProps) {
   const [spellSheetOpen, setSpellSheetOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const enemy = character.in_combat ? character.combatant : null;
-  const accessibleSpells = new Set([...(character.known_spells ?? []), ...(character.prepared_spells ?? [])]);
-  const characterSpells = spells
-    .filter(spell => accessibleSpells.has(spell.name))
-    .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name));
+  const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
   const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
   // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
@@ -1035,27 +1032,28 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <ul className="composer-spell-sheet-list">
-              {characterSpells.filter(spell => spell.effect_modeled).map(spell => (
+              {characterSpells.filter(spell => spell.effect_modeled).map(spell => {
+                const blocked = castBlockReasonKey(character, spell, busy);
+                return (
                 <li key={spell.name}>
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={Boolean(blocked)}
                     className={selectedSpell === spell.name ? 'selected' : undefined}
                     onClick={() => {
                       setSelectedSpell(spell.name);
-                      const target = enemy && DAMAGE_TARGET_SPELLS.has(spell.name)
-                        ? ` at ${enemy.name}`
-                        : '';
-                      setAction(`cast ${spell.name}${target}`);
+                      setAction(buildCastAction(character, spell.name));
                       closeSpellSheet();
                       actionInputRef.current?.focus();
                     }}
                   >
                     <strong>{displaySpellName(spell.name, locale, t)}</strong>
                     <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
+                    {blocked ? <small>{t(CAST_BLOCK_MESSAGES[blocked])}</small> : null}
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         </>

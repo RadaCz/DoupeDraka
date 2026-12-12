@@ -50,13 +50,13 @@ const composerBase = {
   narrationStatus: null as 'narrated' | 'fallback' | null,
 };
 
-function renderComposer() {
+function renderComposer(character: Character = { ...hero, spell_slots: { '1': 2 } }, availableSpells: Spell[] = spells) {
   return render(
     <LocaleProvider>
       <ActionComposer
         {...composerBase}
-        character={hero}
-        spells={spells}
+        character={character}
+        spells={availableSpells}
         events={[]}
         locations={[]}
         busy={false}
@@ -86,6 +86,19 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByRole('dialog', { name: /Play actions/i })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: /Play actions/i })).not.toBeInTheDocument();
+  });
+
+  it('explains exhausted slots while leaving known cantrips selectable', () => {
+    const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0 };
+    renderComposer({ ...hero, known_spells: ['Magic Missile', 'Fire Bolt'] }, [...spells, cantrip]);
+    fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Cast spell/i }));
+    const sheet = screen.getByRole('dialog', { name: /Pick a spell/i });
+    const blocked = within(sheet).getByRole('button', { name: /Magic Missile/i });
+    expect(blocked).toBeDisabled();
+    expect(blocked).toHaveTextContent('You have no spell slots available for this spell level.');
+    fireEvent.click(within(sheet).getByRole('button', { name: /Fire Bolt/i }));
+    expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Fire Bolt');
   });
 
   it('picks a spell from the visible sheet', () => {
