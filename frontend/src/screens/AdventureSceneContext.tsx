@@ -69,7 +69,6 @@ function SceneContextBody({
   onAction,
   t,
   locale,
-  skipAtmosphere,
   skipObjective,
 }: {
   view: SceneContextView;
@@ -77,13 +76,12 @@ function SceneContextBody({
   onAction?: (action: string) => void;
   t: (value: string) => string;
   locale: string;
-  skipAtmosphere?: boolean;
   skipObjective?: boolean;
 }) {
   return (
     <>
-      {!skipAtmosphere && view.atmosphere ? (
-        <p className="adventure-scene-atmosphere">
+      {view.atmosphere ? (
+        <p className="adventure-scene-atmosphere" data-testid="scene-full-atmosphere">
           {localizeFact(view.atmosphere, locale, t)}
         </p>
       ) : null}
@@ -263,8 +261,9 @@ export function AdventureSceneContext({
     ? rawFact
     : null;
   const hasPrioritySignal = Boolean(riskSummary || echoSummary || view.objective || factSummary || situationTitle);
-  const hasExpandableDetails = view.npcs.length > 0
-    || view.objects.length > 1
+  const hasExpandableDetails = Boolean(view.atmosphere)
+    || view.npcs.length > 0
+    || view.objects.length > 0
     || view.extraFacts.length > 0
     || view.risks.length > 1
     || Boolean(view.objective?.hint);
@@ -321,7 +320,7 @@ export function AdventureSceneContext({
       data-combat-readonly={readOnly || undefined}
       aria-label={t('What matters now')}
     >
-      {(situationTitle || factSummary) ? (
+      {(situationTitle || factSummary || (playerFacingCompact && hasExpandableDetails)) ? (
         <div className="play-situation-head">
           <div className="play-situation-head-copy">
             {situationTitle ? (
@@ -333,7 +332,7 @@ export function AdventureSceneContext({
               </p>
             ) : null}
           </div>
-          {hasExpandableDetails && situationTitle ? (
+          {hasExpandableDetails && (situationTitle || playerFacingCompact) ? (
             <button
               type="button"
               className="play-situation-toggle"
@@ -404,7 +403,6 @@ export function AdventureSceneContext({
             onAction={sceneAction}
             t={t}
             locale={locale}
-            skipAtmosphere={atmosphereOnIllustration}
             skipObjective
           />
           {onOpenQuests && view.objective ? (

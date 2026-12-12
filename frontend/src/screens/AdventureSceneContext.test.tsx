@@ -106,6 +106,34 @@ describe('AdventureSceneContext', () => {
     expect(screen.getByRole('button', { name: /Inspect|Prozkoumat/i })).toBeInTheDocument();
   });
 
+  it('keeps the complete atmosphere and a single object accessible in compact scene details', () => {
+    const onAction = vi.fn();
+    const pkg = cellarPkg();
+    pkg.risks = [];
+    pkg.quest_context = { main_quest_step_id: 'bell_quest_accepted' };
+    const character = characterStub({
+      id: 'compact-cellar',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      scene_package: pkg,
+    });
+    localStorage.setItem('app_locale', 'en');
+    render(
+      <LocaleProvider>
+        <AdventureSceneContext character={character} playerFacingCompact
+          autoExpandOnArrive={false} atmosphereOnIllustration onAction={onAction} />
+      </LocaleProvider>,
+    );
+    expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Scene details' }));
+    expect(screen.getByTestId('scene-full-atmosphere')).toHaveTextContent(pkg.description_facts[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));
+    expect(onAction).toHaveBeenCalledWith('inspect the stone panel');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide details' }));
+    expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
+  });
+
   it('labels vault captive Free and routes free-the-prisoner through onAction', () => {
     const onAction = vi.fn();
     const character = characterStub({
