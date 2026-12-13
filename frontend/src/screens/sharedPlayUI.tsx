@@ -26,6 +26,10 @@ import { visibleQuestTimelineForCharacter } from '../questProgress';
 import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, hasSpellSlots, heroSpellRows } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
 import {
+  dismissExploreDiceCoach,
+  shouldShowExploreDiceCoach,
+} from '../game/playerOnboarding';
+import {
   EXPLORE_DICE_SPIN_MS,
   firstExplorationRollAfterIndex,
   isExploreDiceChip,
@@ -796,6 +800,7 @@ function ExploreDiceChipButton({
   highlighted,
   events,
   onAction,
+  characterId,
   t,
 }: {
   chip: { key: string; label: string; action?: string };
@@ -803,6 +808,7 @@ function ExploreDiceChipButton({
   highlighted: boolean;
   events: JournalEvent[];
   onAction: (action: string) => void;
+  characterId: string;
   t: (value: string) => string;
 }) {
   const eventsAtClickRef = useRef(0);
@@ -838,6 +844,7 @@ function ExploreDiceChipButton({
 
   const handleClick = () => {
     if (busy || pendingExplore || !chip.action) return;
+    dismissExploreDiceCoach(characterId);
     eventsAtClickRef.current = events.length;
     setLandedRoll(null);
     setSpinFace((Math.floor(Math.random() * 6) + 1));
@@ -1012,6 +1019,15 @@ export function ActionComposer(props: PlayScreenProps) {
     )
     : null;
 
+  const hasExploreDice = Boolean(exploreChip || chipsSorted.some(isExploreDiceChip));
+  const showExploreDiceCoach = shouldShowExploreDiceCoach(character, events) && hasExploreDice;
+
+  useEffect(() => {
+    if (latestExplorationRollFromEvents(events) !== null) {
+      dismissExploreDiceCoach(character.id);
+    }
+  }, [events, character.id]);
+
   return (
     <div className="action-composer-wrap action-composer-text-first action-composer-immersive">
       {rejection && (
@@ -1104,6 +1120,22 @@ export function ActionComposer(props: PlayScreenProps) {
           </div>
         </div>
       )}
+      {showExploreDiceCoach && !character.in_combat && (
+        <div
+          className="explore-dice-onboarding"
+          data-testid="explore-dice-onboarding"
+          role="status"
+        >
+          <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
+          <button
+            type="button"
+            className="text-button explore-dice-onboarding-dismiss"
+            onClick={() => dismissExploreDiceCoach(character.id)}
+          >
+            {t('Got it')}
+          </button>
+        </div>
+      )}
       {exploreChip && pinExploreDiceRow && !character.in_combat && (
         <div className="explore-dice-chip-row">
           <ExploreDiceChipButton
@@ -1112,6 +1144,7 @@ export function ActionComposer(props: PlayScreenProps) {
             highlighted={exploreChip.key === primaryChip}
             events={events}
             onAction={onAction}
+            characterId={character.id}
             t={t}
           />
         </div>
@@ -1225,6 +1258,7 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <p>{t('Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.')}</p>
+            <p>{t('The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.')}</p>
             <p>{t('Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).')}</p>
           </div>
         </>

@@ -111,9 +111,19 @@ const cs: Record<string, string> = {
     'Vyber hotového hrdinu nebo si postav vlastního — po vytvoření tě hra přenese do Hry a Kapitoly 1.',
   'Your first turn is on the Adventure tab — tap a chip or type what you try.':
     'První tah je na záložce Hra — klepni na čip nebo napiš, co zkusíš.',
+  'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.':
+    'Záložka Hra: klepni na kostku d6 a prozkoumej okolí, nebo na libovolný čip — česky i anglicky.',
+  'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
+  'Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.':
+    'Klepni na kostku d6 a prozkoumej okolí. Každý hod může odhalit stopy, zlato nebo nebezpečí — zkus to hned.',
+  'Got it': 'Rozumím',
+  'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
+    'Čip s kostkou d6 prozkoumává okolí — každý hod může přinést stopy, kořist nebo boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
+  'Tap the d6 chip to survey the cellar — tracks, coins, or trouble. Then use travel chips toward the shrine.':
+    'Klepni na kostku d6 a prozkoumej sklep — stopy, mince nebo potíže. Pak čipy cestování směrem ke svatyni.',
   'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
     'Klepni na čip nebo napiš, co děláš (čeština nebo angličtina). Cestovní čipy vedou hlouběji — první je cesta ke svatyni.',
   'Tap a chip or type your action — Czech or English. The rules decide what happens.':

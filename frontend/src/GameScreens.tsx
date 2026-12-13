@@ -80,6 +80,7 @@ export function HomeScreen({
   : null;
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
+  const freshCampaign = Boolean(character && events.length === 0 && !lastBeat);
   const resumePlace = character ? displayLocation(character.location, locale) : '';
   const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
     .map(row => String(row.summary || '').trim())
@@ -90,7 +91,13 @@ export function HomeScreen({
       <div className="welcome-banner home-fantasy-banner">
         <div>
           <p className="eyebrow">{t('CHAPTER ONE')}</p>
-          <h1>{character ? `${t('Welcome back,')} ${character.name}.` : t('An adventure awaits.')}</h1>
+          <h1>
+            {character
+              ? freshCampaign
+                ? t('Your adventure begins, {name}.').replace('{name}', character.name)
+                : `${t('Welcome back,')} ${character.name}.`
+              : t('An adventure awaits.')}
+          </h1>
           <p>
             {character
               ? (resumePlace
@@ -149,7 +156,7 @@ export function HomeScreen({
           )}
           {!unfinishedTurn && events.length === 0 && character.hp > 0 && (
             <p className="home-first-session-hint" role="status" data-testid="home-first-session-hint">
-              {t('Your first turn is on the Adventure tab — tap a chip or type what you try.')}
+              {t('Adventure tab: tap the d6 to survey, or any chip — Czech or English works.')}
             </p>
           )}
           {unfinishedTurn && character.hp > 0 && (

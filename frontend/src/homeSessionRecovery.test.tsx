@@ -52,7 +52,7 @@ describe('HomeScreen session recovery hint', () => {
       </LocaleProvider>,
     );
     expect(screen.getByTestId('home-first-session-hint')).toBeInTheDocument();
-    expect(screen.getByText(/Adventure tab/i)).toBeInTheDocument();
+    expect(screen.getByText(/d6|Adventure tab/i)).toBeInTheDocument();
   });
 
   it('surfaces unfinished turn on overview in Czech', () => {

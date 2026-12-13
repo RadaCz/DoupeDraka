@@ -871,7 +871,7 @@ export function firstSessionPlayHint(
   const classHint = classOpeningAbilityHint(character, t);
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
     const base = t(
-      'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.',
+      'Tap the d6 chip to survey the cellar — tracks, coins, or trouble. Then use travel chips toward the shrine.',
     );
     return classHint ? `${classHint} ${base}` : base;
   }

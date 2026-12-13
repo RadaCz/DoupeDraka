@@ -4383,6 +4383,32 @@
   font-size: 0.82rem;
 }
 
+.explore-dice-onboarding {
+  flex-shrink: 0;
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c9a45c) 45%, #2a3528);
+  background: color-mix(in srgb, #152018 90%, var(--fantasy-gold, #c9a45c) 10%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 12px;
+}
+
+.explore-dice-onboarding p {
+  margin: 0;
+  flex: 1 1 200px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: #d8e4d0;
+}
+
+.explore-dice-onboarding-dismiss {
+  flex: 0 0 auto;
+  font-size: 0.8rem;
+}
+
 /* Pinned d6 explore — outside chip scroller so 320px short viewports still show the roll affordance. */
 .explore-dice-chip-row {
   flex-shrink: 0;
