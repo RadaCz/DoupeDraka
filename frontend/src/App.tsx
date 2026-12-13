@@ -72,6 +72,8 @@ import {
   syncTelegramMainButton,
   teardownTelegramMainButton,
 } from './telegramWebApp';
+import { combatStrikeCueFromTurn } from './audio/combatStrikeCue';
+import { playCombatStrikeCue } from './audio/gameAudio';
 import {
   invalidateTelegramAuthCache,
   linkTelegramAccount,
@@ -787,8 +789,10 @@ function AppContent() {
           );
           if (completedStep) setQuestToast(completedStep);
           const narrationBlob = `${result.events.join('\n')} ${streamedNarration}`;
-          if (/critical hit|misses|miss\b/i.test(narrationBlob)) {
-            haptic(/miss/i.test(narrationBlob) ? 'warning' : 'heavy');
+          const strikeCue = combatStrikeCueFromTurn(result.resolution, narrationBlob);
+          if (strikeCue) {
+            playCombatStrikeCue(strikeCue);
+            haptic(strikeCue === 'miss' ? 'warning' : 'heavy');
           }
           setEconomy(previous => previous ? { ...previous, balance: result.energy, balance_tenths: result.energy_tenths, tier: result.tier } : previous);
           // Rejected / clarification outcomes are not journal turns — keep them in

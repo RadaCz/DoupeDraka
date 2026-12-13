@@ -23,6 +23,7 @@ import {
 } from './combatResolution';
 import { economyDenialReason, readCombatEconomy, spellEconomySlot } from './combatEconomy';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
+import { playCombatAttackSwing } from '../audio/gameAudio';
 import { formatWeaponRangeFromFt, formatWizardSpeedFt } from '../character/wizardDisplay';
 import { formatWeaponRangeDenialDetail } from './combatWeaponRange';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
@@ -471,6 +472,7 @@ export function CombatActionDeck({
     if (busy || !action.trim()) return;
     setPendingId(actionId);
     setOpenPanel(null);
+    if (actionId === 'attack') playCombatAttackSwing();
     onAction(action);
   };
 

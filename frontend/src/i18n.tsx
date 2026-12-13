@@ -635,6 +635,10 @@ const cs: Record<string, string> = {
   'Tools': 'Nástroje',
   'Campaign': 'Kampan',
   'Settings': 'Nastavení',
+  'Game sounds': 'Zvuky hry',
+  'Short dice and combat cues when you roll or strike. Off automatically when reduced motion is on.':
+    'Krátké zvuky při hodu kostkou a útoku. Vypnuto při zapnutém omezení pohybu v systému.',
+  'Enable game sounds': 'Zapnout zvuky hry',
   'LEGAL': 'PRÁVNÍ',
   'YOUR DATA': 'TVA DATA',
   'Privacy & data': 'Soukromí a data',

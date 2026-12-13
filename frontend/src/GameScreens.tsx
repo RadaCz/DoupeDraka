@@ -25,6 +25,7 @@ import { QuestChronicle } from './quests/QuestChronicle';
 import { formatExperienceDisplay, isAtMaxMvpLevel } from './character/characterSheet';
 import { HpBar, SpellSlots, titleCase } from './components/characterVitals';
 import { GameScreenRouter } from './screens/GameScreenRouter';
+import { readGameAudioEnabled, writeGameAudioEnabled } from './audio/gameAudio';
 
 function ManaHelp() {
   const { t } = useI18n();
@@ -617,6 +618,7 @@ export function SettingsScreen({
 }) {
   const { t, locale, setLocale } = useI18n();
   const [wipeConfirm, setWipeConfirm] = useState('');
+  const [gameSoundsOn, setGameSoundsOn] = useState(() => readGameAudioEnabled());
   const accountStatusLabel =
     accountAuth === 'telegram'
       ? t('Signed in with Telegram')
@@ -667,6 +669,26 @@ export function SettingsScreen({
           <option value="en">{t('English')}</option>
           <option value="cs">{t('Czech')}</option>
         </select>
+      </section>
+      <section className="section-block locale-setting" data-testid="settings-game-sounds">
+        <label className="field-label" htmlFor="game-sounds-toggle">
+          <span className="settings-section-icon" aria-hidden="true">🔊</span>
+          {t('Game sounds')}
+        </label>
+        <p className="settings-tier-hint muted">{t('Short dice and combat cues when you roll or strike. Off automatically when reduced motion is on.')}</p>
+        <label className="toggle-row">
+          <input
+            id="game-sounds-toggle"
+            type="checkbox"
+            checked={gameSoundsOn}
+            onChange={event => {
+              const next = event.target.checked;
+              setGameSoundsOn(next);
+              writeGameAudioEnabled(next);
+            }}
+          />
+          <span>{t('Enable game sounds')}</span>
+        </label>
       </section>
       {onOpenTools && (
         <div className="settings-shortcuts">

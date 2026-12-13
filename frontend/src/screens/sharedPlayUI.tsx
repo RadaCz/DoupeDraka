@@ -31,6 +31,7 @@ import {
   isExploreDiceChip,
   latestExplorationRollFromEvents,
 } from '../game/exploreDice';
+import { playExploreDiceLand, playExploreDiceRoll } from '../audio/gameAudio';
 export interface ActionOutcomeFeedback {
   status: 'rejected' | 'clarification' | 'narrative_only';
   message: string;
@@ -814,7 +815,10 @@ function ExploreDiceChipButton({
     : null;
 
   useEffect(() => {
-    if (rollFromThisAction !== null) setLandedRoll(rollFromThisAction);
+    if (rollFromThisAction !== null) {
+      setLandedRoll(rollFromThisAction);
+      playExploreDiceLand();
+    }
   }, [rollFromThisAction]);
 
   useEffect(() => {
@@ -838,6 +842,7 @@ function ExploreDiceChipButton({
     setLandedRoll(null);
     setSpinFace((Math.floor(Math.random() * 6) + 1));
     setPendingExplore(true);
+    playExploreDiceRoll();
     // Submit immediately: animation must never queue an action across a scene change.
     onAction(chip.action);
   };
