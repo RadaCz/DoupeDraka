@@ -1,4 +1,4 @@
-"""One commit per push — policy unit tests + CI wiring contract."""
+"""Bounded push-pair policy tests + CI wiring contract."""
 
 from __future__ import annotations
 
@@ -87,7 +87,47 @@ def test_violation_when_two_commits_not_sanctioned():
         subject_for_sha=lambda sha: "harness-ci: partial" if sha.startswith("a") else "harness-ci: partial 2",
     )
     assert err is not None
-    assert "sanctioned tranche" in err
+    assert "sanctioned pair" in err
+
+
+def test_allows_product_ui_then_harness_ci_as_one_slice_push():
+    p = _load_policy()
+    shas = ["a" * 40, "b" * 40]
+    subjects = {
+        shas[0]: "product-ui: wire location plates",
+        shas[1]: "harness-ci: assert all plates load",
+    }
+    subject_for_sha = lambda sha: subjects[sha]
+
+    err = p.check_one_push(
+        ref="refs/heads/agent/nightly-development",
+        before="c" * 40,
+        after="d" * 40,
+        rev_list_count=lambda _b, _a: 2,
+        rev_list=lambda _b, _a: shas,
+        subject_for_sha=subject_for_sha,
+    )
+    assert err is None
+    assert p.check_local_commits_ahead(shas, subject_for_sha=subject_for_sha) is None
+
+
+def test_rejects_harness_ci_then_product_ui_as_one_slice_push():
+    p = _load_policy()
+    shas = ["a" * 40, "b" * 40]
+    subjects = {
+        shas[0]: "harness-ci: assert all plates load",
+        shas[1]: "product-ui: wire location plates",
+    }
+    err = p.check_one_push(
+        ref="refs/heads/agent/nightly-development",
+        before="c" * 40,
+        after="d" * 40,
+        rev_list_count=lambda _b, _a: 2,
+        rev_list=lambda _b, _a: shas,
+        subject_for_sha=lambda sha: subjects[sha],
+    )
+    assert err is not None
+    assert "sanctioned pair" in err
 
 
 def test_allows_single_commit_push():
