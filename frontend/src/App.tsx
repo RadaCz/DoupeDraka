@@ -273,6 +273,15 @@ function AppContent() {
   useEffect(() => {
     characterRef.current = character;
   }, [character]);
+
+  useEffect(() => {
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('fresh_hero_home_')) keys.push(key);
+    }
+    keys.forEach(key => localStorage.removeItem(key));
+  }, []);
   const [turnDelta, setTurnDelta] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<ActionOutcomeFeedback | null>(null);
   const [questToast, setQuestToast] = useState<string | null>(null);
