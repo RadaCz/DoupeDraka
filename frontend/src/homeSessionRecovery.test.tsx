@@ -51,6 +51,7 @@ describe('HomeScreen session recovery hint', () => {
         />
       </LocaleProvider>,
     );
+    expect(screen.getByRole('heading', { name: /Welcome back, Rada/i })).toBeInTheDocument();
     expect(screen.getByTestId('home-first-session-hint')).toBeInTheDocument();
     expect(screen.getByText(/d6|Adventure tab/i)).toBeInTheDocument();
   });

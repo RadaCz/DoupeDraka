@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { LocaleProvider } from '../i18n';
-import { ActionComposer } from './sharedPlayUI';
+import { AdventureScreen } from './AdventureScreen';
 import type { Character } from '../types';
 import '../styles.css';
 
@@ -52,7 +52,7 @@ describe('explore dice onboarding coach', () => {
   it('surfaces d6 coach copy before the first exploration roll', () => {
     render(
       <LocaleProvider>
-        <ActionComposer
+        <AdventureScreen
           character={cellarHero}
           events={[]}
           spells={[]}
@@ -65,7 +65,11 @@ describe('explore dice onboarding coach', () => {
         />
       </LocaleProvider>,
     );
-    expect(screen.getByTestId('explore-dice-onboarding')).toBeInTheDocument();
+    const tip = screen.getByTestId('explore-dice-onboarding');
+    expect(tip.closest('.play-chapter-main')).not.toBeNull();
+    expect(tip.closest('.play-chapter-foot')).toBeNull();
+    fireEvent.click(tip.querySelector('button')!);
+    expect(screen.queryByTestId('explore-dice-onboarding')).not.toBeInTheDocument();
     expect(screen.getByTestId('explore-dice-chip')).toBeInTheDocument();
   });
 });

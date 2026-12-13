@@ -40,11 +40,6 @@ import {
 } from './authSession';
 import { canGoBackFrom, goBackScreen, navigateScreen } from './navigationHistory';
 import { continueToAdventure } from './navigation/adventureResume';
-import {
-  hasColdTelegramPlayRouted,
-  isTelegramMiniApp,
-  markColdTelegramPlayRouted,
-} from './game/playerOnboarding';
 import { MVP_RULESET_DISPLAY_FALLBACK } from './game/mvpRulesetDisplay';
 import { isFallenError, questStepCompletionLine } from './game/gameActions';
 import { formatTurnDelta } from './game/turnDelta';
@@ -587,15 +582,6 @@ function AppContent() {
   }, [screen, character?.id, busy, refreshCharacter]);
 
   useEffect(() => {
-    if (bootstrapPhase !== 'authenticated' || !character?.id) return;
-    if (!isTelegramMiniApp() || authViaBrowser) return;
-    if (events.length > 0 || screen !== 'home') return;
-    if (hasColdTelegramPlayRouted(character.id)) return;
-    markColdTelegramPlayRouted(character.id);
-    continueToAdventure(navigate);
-  }, [authViaBrowser, bootstrapPhase, character?.id, events.length, navigate, screen]);
-
-  useEffect(() => {
     const syncFromServer = () => {
       if (document.visibilityState !== 'visible' || screen !== 'game' || !character?.id || busy) return;
       void refreshCharacter(character.id);
@@ -643,7 +629,6 @@ function AppContent() {
       localStorage.setItem(ACTIVE_CHARACTER_KEY, created.id);
       setEvents([]);
       navStackRef.current = [];
-      markColdTelegramPlayRouted(created.id);
       setScreen('game');
     } catch (reason) {
       setError(reason instanceof Error ? presentError(reason.message) : t('Could not create the character.'));
@@ -667,7 +652,6 @@ function AppContent() {
       localStorage.setItem(ACTIVE_CHARACTER_KEY, created.id);
       setEvents([]);
       navStackRef.current = [];
-      markColdTelegramPlayRouted(created.id);
       setScreen('game');
     } catch (reason) {
       setError(reason instanceof Error ? presentError(reason.message) : t('Could not create the ready-made hero.'));

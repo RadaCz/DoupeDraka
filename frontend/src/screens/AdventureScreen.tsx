@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { dismissExploreDiceCoach, shouldShowExploreDiceCoach } from '../game/playerOnboarding';
+import { isExploreDiceChip } from '../game/exploreDice';
 import {
   ActionComposer,
   ActionOutcomePanel,
@@ -182,6 +184,12 @@ export function AdventureScreen(props: PlayScreenProps) {
     return presentEngineEventLine(sceneContext.atmosphere, locale);
   }, [sceneContext?.atmosphere, t, locale]);
 
+  const [dismissedCoachHero, setDismissedCoachHero] = useState<string | null>(null);
+  const showExploreDiceCoach = dismissedCoachHero !== character.id
+    && shouldShowExploreDiceCoach(character, events)
+    && playActionChips(character, events, locations, t, props.spells.length > 0,
+      character.inventory.some(item => item.toLowerCase().includes('potion'))).some(isExploreDiceChip);
+
   const showDmPeek = hasPersistentScene
     || events.length > 0
     || Boolean(props.busy)
@@ -230,6 +238,26 @@ export function AdventureScreen(props: PlayScreenProps) {
               <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
             </div>
           ) : null}
+      {showExploreDiceCoach && !character.in_combat && (
+        <div
+          className="explore-dice-onboarding"
+          data-testid="explore-dice-onboarding"
+          role="complementary"
+          aria-label={t('Explore tip')}
+        >
+          <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
+          <button
+            type="button"
+            className="text-button explore-dice-onboarding-dismiss"
+            onClick={() => {
+              dismissExploreDiceCoach(character.id);
+              setDismissedCoachHero(character.id);
+            }}
+          >
+            {t('Got it')}
+          </button>
+        </div>
+      )}
           <PlayCoachingStrip
             character={character}
             events={events}

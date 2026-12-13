@@ -80,7 +80,6 @@ export function HomeScreen({
   : null;
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
-  const freshCampaign = Boolean(character && events.length === 0 && !lastBeat);
   const resumePlace = character ? displayLocation(character.location, locale) : '';
   const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
     .map(row => String(row.summary || '').trim())
@@ -93,9 +92,7 @@ export function HomeScreen({
           <p className="eyebrow">{t('CHAPTER ONE')}</p>
           <h1>
             {character
-              ? freshCampaign
-                ? t('Your adventure begins, {name}.').replace('{name}', character.name)
-                : `${t('Welcome back,')} ${character.name}.`
+              ? `${t('Welcome back,')} ${character.name}.`
               : t('An adventure awaits.')}
           </h1>
           <p>

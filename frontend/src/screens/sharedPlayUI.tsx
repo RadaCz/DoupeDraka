@@ -27,7 +27,6 @@ import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, hasSpellSlots
 import { displaySpellName } from '../spells/spellDisplay';
 import {
   dismissExploreDiceCoach,
-  shouldShowExploreDiceCoach,
 } from '../game/playerOnboarding';
 import {
   EXPLORE_DICE_SPIN_MS,
@@ -1019,9 +1018,6 @@ export function ActionComposer(props: PlayScreenProps) {
     )
     : null;
 
-  const hasExploreDice = Boolean(exploreChip || chipsSorted.some(isExploreDiceChip));
-  const showExploreDiceCoach = shouldShowExploreDiceCoach(character, events) && hasExploreDice;
-
   useEffect(() => {
     if (latestExplorationRollFromEvents(events) !== null) {
       dismissExploreDiceCoach(character.id);
@@ -1118,23 +1114,6 @@ export function ActionComposer(props: PlayScreenProps) {
             );
             })}
           </div>
-        </div>
-      )}
-      {showExploreDiceCoach && !character.in_combat && (
-        <div
-          className="explore-dice-onboarding"
-          data-testid="explore-dice-onboarding"
-          role="complementary"
-          aria-label={t('Explore tip')}
-        >
-          <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
-          <button
-            type="button"
-            className="text-button explore-dice-onboarding-dismiss"
-            onClick={() => dismissExploreDiceCoach(character.id)}
-          >
-            {t('Got it')}
-          </button>
         </div>
       )}
       {exploreChip && pinExploreDiceRow && !character.in_combat && (
