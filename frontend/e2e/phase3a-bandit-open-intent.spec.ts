@@ -79,6 +79,7 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     await waitForAdventureComposerReady(page);
     phase('wizard');
 
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('app_locale'))).toBe('en');
     const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
     expect(characterId).toBeTruthy();
     let token = await apiTelegramToken(request, initData);
@@ -86,6 +87,7 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
     let state = await fetchCharacterState(request, token, characterId!);
     expect(state.character_class).toBe('rogue');
     expect(state.name).toBe(HERO_NAME);
+    expect(state.narration_language).toBe('en');
     expect(state.quest_flags?.bandit_shrine_evidence).toBeFalsy();
     expect(state.quest_flags?.vault_briefed_bandits).toBeFalsy();
 
@@ -158,6 +160,12 @@ test('Phase 3A: Bandit free-text → engine evidence → Caldus reaction → rel
       skillSuccess,
       'Evidence must come from an authoritative free-text skill success, not only killing the captain',
     ).toBeTruthy();
+    const resolvedAction = events.find(event => event.action.trim() === usedApproach);
+    expect(resolvedAction, 'the English free-text action must be stored as an API event').toBeTruthy();
+    expect(
+      `${resolvedAction?.action ?? ''}\n${resolvedAction?.result ?? ''}`,
+      'English API event must not fall back to Czech-only text',
+    ).not.toMatch(/[áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]/u);
     expect(
       usedApproach === FREE_TEXT_APPROACHES[0] || usedApproach === FREE_TEXT_APPROACHES[1] || skillSuccess,
       `Last approach should be free-text when skill succeeded (last=${usedApproach})`,
