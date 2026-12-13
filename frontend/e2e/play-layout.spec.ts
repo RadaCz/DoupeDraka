@@ -60,7 +60,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       localStorage.setItem('app_locale', 'cs');
     });
     await page.reload();
-    await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
     if (!(await tryClickOverviewResume(page, 5_000))) {
       await page.getByRole('navigation', { name: MAIN_NAV }).getByRole('button', { name: /^Hra$|^Adventure$/i }).click();
     }
