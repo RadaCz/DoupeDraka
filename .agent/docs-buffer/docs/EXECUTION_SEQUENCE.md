@@ -67,11 +67,33 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### Post-backbone **(f)** — Bell Warden + Fighter Second Wind (řádek **14**)
+### Owner binding — player-first spine (post-backbone řádek **14** **odloženo**)
 
-**Řádek 14** § **2** — P0 gameplay: fighter **Second Wind** + Bell Warden engage loop (neznižovat vault/Warden gate).
+**Autorita:** Owner voice **2025-12-13** — combat feel, Telegram UX a explore d6 před dalším engine/backend spine. § **2** řádky **14–20** beze změny čísel; **exekuce** běží interim player blok, dokud není splněn.
 
-**Co:** P0 harness/engine fixes per [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) § položka **1** (historická P0 tabulka). Row **13** **HOTOVO** (`23a0af1`, CI **#911** / `48974942701`, master **26** DoD).
+#### 0 — TEĎ — P0 Guidance CI (blokuje vše)
+
+| Co | Detail |
+|----|--------|
+| **Lineage** | `6442b38` — CI **#994** / **#995** **`failure`**; fix-forward `37a74ae` (`ci-fix-only: restore legacy quiet vault free without engine`) |
+| **Důkaz** | Workflow CI na tipu — **#996** / `49075264425` nebo novější — **`success`** na přesném `head_sha` `37a74ae…` |
+| **Pravidlo** | Dokud tip není zelený: jen `ci-fix-only` / harness / STATE — **žádné** nové `engine-backend` ani feature engine edits |
+
+#### 1–3 — PAK (po zeleném tipu) — player-facing pouze
+
+| Pořadí | Slice | Scope |
+|--------|-------|--------|
+| **1** | **Combat loop tightness** | Feel, pacing, UI↔engine feedback — **ne** nové mechaniky |
+| **2** | **Telegram feed pacing** | Narration/chronicle density; mobil **320–430 px** |
+| **3** | **Explore die polish** | Pinned d6 chip UX (`8354cd1` / `8c2d9bf`); spin → beat; existující exploration resolvery |
+
+**HALT:** Po kroku **0** zeleném **nespouštět** nové backend/engine feature řezy (řádek **14** Bell Warden, další SRD, backbone) dokud **1–3** nejsou uzavřené (commit + lokální proof každý).
+
+#### Resume § **2**
+
+Po interim **1–3** → řádek **14** **(f)** Bell Warden + Fighter Second Wind (neznižovat vault/Warden gate).
+
+**Backbone:** řádek **13** **HOTOVO** (`23a0af1`, CI **#911** / `48974942701`, master **26** DoD).
 
 ---
 
