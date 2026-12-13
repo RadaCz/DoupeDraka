@@ -132,6 +132,8 @@ function combatResultCs(result: string): string {
 
 /** Exact engine discovery lines → Czech (presentation only; DB stays EN). */
 const DISCOVERY_BODY_CS: Record<string, string> = {
+  'You do not know Guidance — try crossing without the spell or use another approach.': 'Kouzlo Guidance neznáš — zkus přejít bez něj nebo zvol jiný postup.',
+  'You do not know Guidance — force the chains without the spell or choose another approach.': 'Kouzlo Guidance neznáš — zkus vynutit řetězy bez něj nebo zvol jiný postup.',
   "The ferry chain you secured strains against the current. Water breaks against the anchor stone, but the way across holds.":
     "Řetěz přívozu, který jsi zajistil, se napíná v proudu. Voda se tříští o kotevní kámen, ale cesta na druhý břeh drží.",
   "Water beads on the slick stones where you found your footing. You recognize the narrow way across to the crypt.":

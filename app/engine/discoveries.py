@@ -1274,9 +1274,11 @@ def try_river_chain_secure(
     from .concentration import EFFECT_GUIDANCE, start_concentration
 
     guidance_prelude: list[str] = []
-    wants_guidance = knows_guidance(character) and any(
+    wants_guidance = any(
         token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
     )
+    if wants_guidance and not knows_guidance(character):
+        return TurnResult(action, ["You do not know Guidance — try crossing without the spell or use another approach."], False, costs_adventure_mana=False)
     if wants_guidance:
         # Cast Guidance first so skill_check spends the existing cantrip die on this Athletics check.
         guidance_roll = engine.roll("1d4", 0).total

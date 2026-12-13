@@ -155,3 +155,27 @@ def test_natural_class_methods_reach_engine_and_persist(monkeypatch):
         restored.combatant = {"name": "Bell Warden", "template_key": "bell_warden"}
         allowed, _ = spend_enemy_reaction(restored)
         assert allowed is (flag == FLAG_FREED_PRISONER_NOISY)
+
+
+def test_unknown_guidance_and_missing_engine_cannot_free_captive(monkeypatch):
+    from dataclasses import asdict
+    from app.engine.moral_choices import try_moral_choice
+
+    game, hero = _vault_ready("fighter")
+    hero.known_spells = []
+    hero.prepared_spells = []
+    before = asdict(hero)
+
+    def unexpected_roll(*args, **kwargs):
+        raise AssertionError("Unavailable Guidance must not roll dice")
+
+    monkeypatch.setattr(GameEngine, "skill_check", unexpected_roll)
+    monkeypatch.setattr(GameEngine, "roll", unexpected_roll)
+    result = try_moral_choice(hero, "force the prisoner's chains with Guidance", game._level_up, game)
+    assert result is not None
+    accepted, message, changed = result
+    assert not accepted and not changed
+    assert "do not know Guidance" in message
+    assert asdict(hero) == before
+    assert try_moral_choice(hero, "force the prisoner's chains", game._level_up) is None
+    assert asdict(hero) == before
