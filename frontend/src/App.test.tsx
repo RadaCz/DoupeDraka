@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { resetAppInitForTests } from './authSession';
 import { __resetAppSessionForTests } from './App';
-import { markColdTelegramPlayRouted } from './game/playerOnboarding';
 import type { Character, JournalEvent } from './types';
 
 const mockCharacter: Character = {
@@ -331,7 +330,6 @@ describe('Telegram Mini App', () => {
     __resetAppSessionForTests();
     localStorage.clear();
     sessionStorage.clear();
-    markColdTelegramPlayRouted('hero-1');
     vi.stubGlobal('fetch', vi.fn());
     window.Telegram = { WebApp: { initData: 'signed-init-data' } };
   });
@@ -354,11 +352,12 @@ describe('Telegram Mini App', () => {
     expect(localStorage.getItem('active_character_id')).toBeNull();
   });
 
-  it('restores a selected hero and loads its saved campaign journal', async () => {
+  it('keeps an empty-journal Telegram hero on Overview with a returning-player greeting', async () => {
     localStorage.setItem('active_character_id', mockCharacter.id);
     const requests = setupApp([mockCharacter]);
     render(<App />);
-    expect(await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /welcome back, rada/i })).toBeInTheDocument();
+    expect(screen.getByTestId('overview-fantasy-screen')).toBeInTheDocument();
     await waitFor(() => expect(requests.some(item => item.url === `/api/characters/${mockCharacter.id}/events`)).toBe(true));
     expect(screen.getByText(/ranger/i)).toBeInTheDocument();
   });
@@ -447,7 +446,7 @@ describe('Telegram Mini App', () => {
     expect(screen.queryByRole('button', { name: /^Attack\b/ })).not.toBeInTheDocument();
   });
 
-  it('creates a character through the guided race, class and campaign steps', async () => {
+  it('keeps the first-session greeting until a committed journal turn', async () => {
     const requests = setupApp();
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: /create your character/i }));
@@ -457,6 +456,20 @@ describe('Telegram Mini App', () => {
     expect(await screen.findByRole('heading', { name: /meet your adventurer/i })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /enter the adventure/i }));
     expect(await screen.findByRole('heading', { name: /the whispering cellar/i })).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Overview' }));
+    expect(await screen.findByRole('heading', { name: /your adventure begins, rada/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
+    const action = screen.getByLabelText('Your action');
+    fireEvent.change(action, { target: { value: 'look around the cellar' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
+    await screen.findByText('Steel rings.');
+    await waitFor(() => expect(requests.some(item =>
+      item.url.endsWith('/actions/stream') && item.body?.action === 'look around the cellar',
+    )).toBe(true));
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Main navigation' })).getByRole('button', { name: 'Overview' }));
+    expect(await screen.findByRole('heading', { name: /welcome back, rada/i })).toBeInTheDocument();
+
     const createRequest = requests.find(item => item.url === '/api/characters' && item.method === 'POST');
     expect(createRequest?.body).toMatchObject({ name: 'Rada', difficulty: 'normal', abilities: expect.any(Object) });
     const klass = createRequest?.body?.character_class as string | undefined;
@@ -593,7 +606,6 @@ describe('Telegram Mini App', () => {
   it('does not PATCH narration language when UI locale already matches the character', async () => {
     localStorage.setItem('app_locale', 'cs');
     const csHero = { ...mockCharacter, id: 'cs-hero', name: 'Mila', narration_language: 'cs' };
-    markColdTelegramPlayRouted('cs-hero');
     const requests = setupApp([csHero]);
     render(<App />);
     await screen.findByRole('heading', { name: /(?:Tvoje dobrodružství začíná|Vítej zpět), mila/i });
@@ -605,7 +617,6 @@ describe('Telegram Mini App', () => {
   it('syncs narration language to UI locale when the saved character differs', async () => {
     localStorage.setItem('app_locale', 'cs');
     const enHero = { ...mockCharacter, id: 'en-hero', name: 'Olek', narration_language: 'en' };
-    markColdTelegramPlayRouted('en-hero');
     const requests = setupApp([enHero]);
     render(<App />);
     await screen.findByRole('heading', { name: /(?:Tvoje dobrodružství začíná|Vítej zpět), olek/i });

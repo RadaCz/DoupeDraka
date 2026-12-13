@@ -242,6 +242,7 @@ function AppContent() {
   const [spells, setSpells] = useState<Spell[]>([]);
   const [economy, setEconomy] = useState<Economy | null>(null);
   const [events, setEvents] = useState<JournalEvent[]>([]);
+  const [freshHeroHomeIds, setFreshHeroHomeIds] = useState<Set<string>>(() => new Set());
   const [narrationStatus, setNarrationStatus] = useState<'narrated' | 'fallback' | null>(null);
   const [screen, setScreen] = useState<AppScreen>('home');
   const [bootstrapPhase, setBootstrapPhase] = useState<BootstrapPhase>('checking_session');
@@ -269,14 +270,6 @@ function AppContent() {
     characterRef.current = character;
   }, [character]);
 
-  useEffect(() => {
-    const keys: string[] = [];
-    for (let i = 0; i < localStorage.length; i += 1) {
-      const key = localStorage.key(i);
-      if (key?.startsWith('fresh_hero_home_')) keys.push(key);
-    }
-    keys.forEach(key => localStorage.removeItem(key));
-  }, []);
   const [turnDelta, setTurnDelta] = useState<string | null>(null);
   const [actionFeedback, setActionFeedback] = useState<ActionOutcomeFeedback | null>(null);
   const [questToast, setQuestToast] = useState<string | null>(null);
@@ -288,6 +281,14 @@ function AppContent() {
 
   const refreshEvents = useCallback(async (characterId: string) => {
     const history = await request<JournalEvent[]>(`/characters/${characterId}/events`);
+    if (history.length > 0) {
+      setFreshHeroHomeIds(previous => {
+        if (!previous.has(characterId)) return previous;
+        const next = new Set(previous);
+        next.delete(characterId);
+        return next;
+      });
+    }
     setEvents(previous => mergeJournalAfterRefresh(history, previous));
   }, []);
 
@@ -629,6 +630,7 @@ function AppContent() {
       localStorage.setItem(ACTIVE_CHARACTER_KEY, created.id);
       setEvents([]);
       navStackRef.current = [];
+      setFreshHeroHomeIds(previous => new Set(previous).add(created.id));
       setScreen('game');
     } catch (reason) {
       setError(reason instanceof Error ? presentError(reason.message) : t('Could not create the character.'));
@@ -652,6 +654,7 @@ function AppContent() {
       localStorage.setItem(ACTIVE_CHARACTER_KEY, created.id);
       setEvents([]);
       navStackRef.current = [];
+      setFreshHeroHomeIds(previous => new Set(previous).add(created.id));
       setScreen('game');
     } catch (reason) {
       setError(reason instanceof Error ? presentError(reason.message) : t('Could not create the ready-made hero.'));
@@ -1240,6 +1243,7 @@ function AppContent() {
             presets={presets}
             economy={economy}
             events={events}
+            freshHeroThisSession={Boolean(character && freshHeroHomeIds.has(character.id))}
             questCatalog={catalog?.quests}
             xpPerLevel={catalog?.ruleset?.xp_per_level ?? MVP_RULESET_DISPLAY_FALLBACK.xpPerLevel}
             maxLevel={catalog?.ruleset?.max_level ?? MVP_RULESET_DISPLAY_FALLBACK.maxLevel}
