@@ -52,7 +52,9 @@ Regression signal: Playwright `ensureCombatHub` / `clickCombatActionId` failures
 
 **Stacking:** top bar uses the same tier as `.play-immersive-bar` (`z-index: 6`, sticky). Composer + bottom nav policy unchanged.
 
-**Hidden on exploration play:** duplicate hero/class strip in the header, coaching strip, auto-expanded situation furniture (use **Scene details** toggle), backup storyteller banner, spell “narrative only” dev tags in composer.
+**Hidden on exploration play:** duplicate hero/class strip in the header, generic scene coaching when persistent Scene Context already covers the place/objective, auto-expanded situation furniture (use **Scene details** toggle), backup storyteller banner, spell “narrative only” dev tags in composer.
+
+**First-turn onboarding exception:** `PlayCoachingStrip` may give the cellar hint “d6 → Shrine travel” when the journal is empty. The `explore-dice-onboarding` coach explains the pinned d6 and sits in `.play-chapter-main`; it scrolls with the scene and stays outside the fixed `.play-chapter-foot` composer budget. It is dismissed by **Got it**, a d6 tap, or the first recorded exploration roll.
 
 Combat keeps `.play-immersive-bar` hero HUD — not `.play-chapter-one-layout`.
 
