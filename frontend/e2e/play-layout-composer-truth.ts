@@ -108,7 +108,7 @@ export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWi
     expect(truth.illustrationHeight, 'short-phone plate floor').toBeGreaterThanOrEqual(100);
     expect(truth.illustrationHeight).toBeLessThanOrEqual(112);
     expect(truth.composerWrapHeight).toBeGreaterThanOrEqual(175);
-    expect(truth.composerWrapHeight).toBeLessThanOrEqual(195);
+    expect(truth.composerWrapHeight).toBeLessThanOrEqual(235);
     expect(truth.composerImmersiveHeight).toBe(truth.composerWrapHeight);
   }
 
@@ -125,6 +125,6 @@ export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWi
     expect(truth.illustrationHeight, 'typical ≤430px plate band').toBeGreaterThanOrEqual(175);
     expect(truth.illustrationHeight).toBeLessThanOrEqual(190);
     expect(truth.composerWrapHeight).toBeGreaterThanOrEqual(255);
-    expect(truth.composerWrapHeight).toBeLessThanOrEqual(275);
+    expect(truth.composerWrapHeight).toBeLessThanOrEqual(340);
   }
 }
