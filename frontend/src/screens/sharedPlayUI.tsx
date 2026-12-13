@@ -1124,7 +1124,8 @@ export function ActionComposer(props: PlayScreenProps) {
         <div
           className="explore-dice-onboarding"
           data-testid="explore-dice-onboarding"
-          role="status"
+          role="complementary"
+          aria-label={t('Explore tip')}
         >
           <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
           <button

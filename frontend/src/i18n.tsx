@@ -117,6 +117,7 @@ const cs: Record<string, string> = {
   'Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.':
     'Klepni na kostku d6 a prozkoumej okolí. Každý hod může odhalit stopy, zlato nebo nebezpečí — zkus to hned.',
   'Got it': 'Rozumím',
+  'Explore tip': 'Průzkum kostkou',
   'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
     'Čip s kostkou d6 prozkoumává okolí — každý hod může přinést stopy, kořist nebo boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':

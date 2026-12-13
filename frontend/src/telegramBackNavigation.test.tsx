@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { resetAppInitForTests } from './authSession';
+import { markColdTelegramPlayRouted } from './game/playerOnboarding';
 import type { Character } from './types';
 
 const mockCharacter: Character = {
@@ -97,7 +98,9 @@ describe('Telegram back navigation', () => {
     backHandlers.length = 0;
     resetAppInitForTests();
     vi.clearAllMocks();
+    localStorage.clear();
     localStorage.setItem('active_character_id', 'hero-1');
+    markColdTelegramPlayRouted('hero-1');
   });
 
   afterEach(() => {

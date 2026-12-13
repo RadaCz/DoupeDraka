@@ -52,6 +52,7 @@ describe('explore dice onboarding coach', () => {
           error={null}
           narrationStatus={null}
           onAction={vi.fn()}
+          onOpenSheet={vi.fn()}
         />
       </LocaleProvider>,
     );

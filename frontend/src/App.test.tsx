@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { resetAppInitForTests } from './authSession';
 import { __resetAppSessionForTests } from './App';
+import { markColdTelegramPlayRouted } from './game/playerOnboarding';
 import type { Character, JournalEvent } from './types';
 
 const mockCharacter: Character = {
@@ -330,6 +331,7 @@ describe('Telegram Mini App', () => {
     __resetAppSessionForTests();
     localStorage.clear();
     sessionStorage.clear();
+    markColdTelegramPlayRouted('hero-1');
     vi.stubGlobal('fetch', vi.fn());
     window.Telegram = { WebApp: { initData: 'signed-init-data' } };
   });
@@ -356,7 +358,7 @@ describe('Telegram Mini App', () => {
     localStorage.setItem('active_character_id', mockCharacter.id);
     const requests = setupApp([mockCharacter]);
     render(<App />);
-    expect(await screen.findByRole('heading', { name: /welcome back, rada/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i })).toBeInTheDocument();
     await waitFor(() => expect(requests.some(item => item.url === `/api/characters/${mockCharacter.id}/events`)).toBe(true));
     expect(screen.getByText(/ranger/i)).toBeInTheDocument();
   });
@@ -371,7 +373,7 @@ describe('Telegram Mini App', () => {
     };
     const requests = setupApp([paralyzed]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     const resumeFight = screen.getByRole('button', { name: /continue adventure|return to the fight/i });
     expect(resumeFight).toHaveAttribute('data-action', 'return-to-fight');
     fireEvent.click(resumeFight);
@@ -387,7 +389,7 @@ describe('Telegram Mini App', () => {
     const combatant = { name: 'Goblin scout', hp: 4, max_hp: 7, armor_class: 13 };
     setupApp([{ ...mockCharacter, in_combat: true, combatant }]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     const resumeFight = screen.getByRole('button', { name: /continue adventure|return to the fight/i });
     expect(resumeFight).toHaveAttribute('data-action', 'return-to-fight');
     fireEvent.click(resumeFight);
@@ -413,7 +415,7 @@ describe('Telegram Mini App', () => {
     };
     const requests = setupApp([wizard]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     const resumeFight = screen.getByRole('button', { name: /continue adventure|return to the fight/i });
     expect(resumeFight).toHaveAttribute('data-action', 'return-to-fight');
     fireEvent.click(resumeFight);
@@ -438,7 +440,7 @@ describe('Telegram Mini App', () => {
     };
     setupApp([injured], { [injured.id]: [discovery] });
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Study the fresh tracks' }));
@@ -481,7 +483,7 @@ describe('Telegram Mini App', () => {
   it('shows the character sheet and navigates to the spell library', async () => {
     setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     ensureBottomNav();
     fireEvent.click(screen.getByRole('button', { name: /^(Character|Postava)$/ }));
     expect(await screen.findByRole('heading', { name: /^Rada$/i })).toBeInTheDocument();
@@ -504,7 +506,7 @@ describe('Telegram Mini App', () => {
     const wizard = { ...mockCharacter, character_class: 'wizard', level: 1 };
     setupApp([wizard]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     openMoreSubscreen('Settings');
     fireEvent.click(screen.getByRole('button', { name: /rules and spell reference/i }));
     fireEvent.click(await screen.findByRole('tab', { name: /SRD reference/i }));
@@ -516,7 +518,7 @@ describe('Telegram Mini App', () => {
   it('runs the encounter calculator against the game API', async () => {
     const requests = setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     openMoreSubscreen('Settings');
     fireEvent.click(screen.getByRole('button', { name: /rules and spell reference/i }));
     fireEvent.click(await screen.findByRole('tab', { name: /combat balance/i }));
@@ -528,7 +530,7 @@ describe('Telegram Mini App', () => {
   it('offers travel to a connected location from the game screen', async () => {
     const requests = setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
 
     const travelButtons = screen.getAllByRole('button', { name: 'Travel' });
@@ -551,7 +553,7 @@ describe('Telegram Mini App', () => {
       quest_flags: {},
     }]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
 
     const input = screen.getByLabelText('Your action');
@@ -569,7 +571,7 @@ describe('Telegram Mini App', () => {
   it('saves campaign settings and shows persistent journal events', async () => {
     const requests = setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     ensureBottomNav();
     openMoreSubscreen('Settings');
     expect(await screen.findByRole('heading', { name: /campaign mood and tone/i })).toBeInTheDocument();
@@ -591,9 +593,10 @@ describe('Telegram Mini App', () => {
   it('does not PATCH narration language when UI locale already matches the character', async () => {
     localStorage.setItem('app_locale', 'cs');
     const csHero = { ...mockCharacter, id: 'cs-hero', name: 'Mila', narration_language: 'cs' };
+    markColdTelegramPlayRouted('cs-hero');
     const requests = setupApp([csHero]);
     render(<App />);
-    await screen.findByRole('heading', { name: /Vítej zpět, mila/i });
+    await screen.findByRole('heading', { name: /(?:Tvoje dobrodružství začíná|Vítej zpět), mila/i });
     fireEvent.click(screen.getByRole('button', { name: /Pokračovat/i }));
     await screen.findByRole('heading', { name: /šeptající sklep/i });
     expect(requests.filter(item => item.url.endsWith('/settings') && item.body?.language)).toHaveLength(0);
@@ -602,9 +605,10 @@ describe('Telegram Mini App', () => {
   it('syncs narration language to UI locale when the saved character differs', async () => {
     localStorage.setItem('app_locale', 'cs');
     const enHero = { ...mockCharacter, id: 'en-hero', name: 'Olek', narration_language: 'en' };
+    markColdTelegramPlayRouted('en-hero');
     const requests = setupApp([enHero]);
     render(<App />);
-    await screen.findByRole('heading', { name: /Vítej zpět, olek/i });
+    await screen.findByRole('heading', { name: /(?:Tvoje dobrodružství začíná|Vítej zpět), olek/i });
     fireEvent.click(screen.getByRole('button', { name: /Pokračovat/i }));
     await screen.findByRole('heading', { name: /šeptající sklep/i });
     await waitFor(() => {
@@ -617,7 +621,7 @@ describe('Telegram Mini App', () => {
   it('does not render Normal or Pro narrator tier options in Settings', async () => {
     const requests = setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     openMoreSubscreen('Settings');
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
     const tierButtons = screen.getAllByRole('button').filter(
@@ -634,7 +638,7 @@ describe('Telegram Mini App', () => {
     localStorage.setItem('active_character_id', mockCharacter.id);
     const requests = setupApp([mockCharacter], {}, { streamStatus: 402 });
     render(<App />);
-    await screen.findByRole('heading', { name: /Vítej zpět, rada/i });
+    await screen.findByRole('heading', { name: /(?:Tvoje dobrodružství začíná|Vítej zpět), rada/i });
     fireEvent.click(screen.getByRole('button', { name: /Pokračovat/i }));
     await screen.findByRole('heading', { name: /Šeptající sklep/i });
 
@@ -665,7 +669,7 @@ describe('Telegram Mini App', () => {
   it('changes narrator tier but makes no false promise of payments', async () => {
     const requests = setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     openMoreSubscreen('Settings');
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
     fireEvent.click(screen.getByText('?', { selector: 'summary' }));
@@ -689,7 +693,7 @@ describe('Telegram Mini App', () => {
     const fallen = { ...mockCharacter, hp: 0, in_combat: false, combatant: null, gold: 10 };
     const requests = setupApp([fallen]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: /continue to revive/i }));
     expect(await screen.findByRole('heading', { name: 'You have fallen' })).toBeInTheDocument();
     expect(screen.queryByText(/thread of the weave/i)).not.toBeInTheDocument();
@@ -711,7 +715,7 @@ describe('Telegram Mini App', () => {
   it('shows first-turn guidance on Adventure for a new hero in the Whispering Cellar', async () => {
     setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     expect(
       await screen.findByTestId('play-first-turn-hint'),
@@ -721,7 +725,7 @@ describe('Telegram Mini App', () => {
   it('opens the Map screen from play world shortcuts on Adventure', async () => {
     setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Map$/i }));
     expect(await screen.findByRole('heading', { name: /^Map$/i })).toBeInTheDocument();
@@ -730,7 +734,7 @@ describe('Telegram Mini App', () => {
   it('opens the Quests screen from View current quest on Adventure', async () => {
     setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     fireEvent.click(await screen.findByRole('button', { name: 'View current quest' }));
     expect(await screen.findByRole('heading', { name: 'Quests' })).toBeInTheDocument();
@@ -744,7 +748,7 @@ describe('Telegram Mini App', () => {
     };
     setupApp([preBoss]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     expect(await screen.findByText(/Bell Warden requires at least level 3/i)).toBeInTheDocument();
     expect(screen.getByText(/You are level 2/i)).toBeInTheDocument();
@@ -758,7 +762,7 @@ describe('Telegram Mini App', () => {
     };
     setupApp([ready]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     await screen.findByRole('button', { name: 'View current quest' });
     expect(screen.queryByText(/Bell Warden requires at least level 3/i)).not.toBeInTheDocument();
@@ -767,7 +771,7 @@ describe('Telegram Mini App', () => {
   it('opens the draft privacy policy from Settings', async () => {
     setupApp([mockCharacter]);
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     openMoreSubscreen('Settings');
     fireEvent.click(screen.getByRole('button', { name: /open privacy policy/i }));
     expect(await screen.findByRole('heading', { name: /privacy policy \(draft\)/i })).toBeInTheDocument();
@@ -777,7 +781,7 @@ describe('Telegram Mini App', () => {
   it('switches the interface to Czech and saves the preference', async () => {
     setupApp([mockCharacter]);
     const { container } = render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     openMoreSubscreen('Settings');
     fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'cs' } });
 
@@ -800,7 +804,7 @@ describe('Telegram Mini App', () => {
     localStorage.setItem('active_character_id', mockCharacter.id);
     const requests = setupApp([mockCharacter], {}, { streamFailures: 1, streamStatus: 500 });
     render(<App />);
-    await screen.findByRole('heading', { name: /Vítej zpět, rada/i });
+    await screen.findByRole('heading', { name: /(?:Tvoje dobrodružství začíná|Vítej zpět), rada/i });
     fireEvent.click(screen.getByRole('button', { name: /Pokračovat/i }));
     await screen.findByRole('heading', { name: /Šeptající sklep/i });
 
@@ -836,7 +840,7 @@ describe('Telegram Mini App', () => {
   it('recovers a committed turn when narration ends without a complete frame', async () => {
     const requests = setupApp([mockCharacter], {}, { truncateStream: true });
     render(<App />);
-    await screen.findByRole('heading', { name: /welcome back, rada/i });
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
     fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
     const input = screen.getByLabelText('Your action');
     fireEvent.change(input, { target: { value: 'inspect the room' } });
