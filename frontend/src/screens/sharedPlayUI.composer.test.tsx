@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
 import { ActionComposer, PlayCharacterStatusRail } from './sharedPlayUI';
-import type { Character, Spell } from '../types';
+import type { Character, JournalEvent, Spell } from '../types';
 
 const hero: Character = {
   id: '1',
@@ -219,8 +219,9 @@ describe('ActionComposer mobile UX', () => {
         ],
       },
     };
-    const journalEvent = {
-      turn: 1,
+    const journalEvent: JournalEvent = {
+      id: 1,
+      created_at: '2026-01-01T00:00:00.000Z',
       action: 'search The Whispering Cellar',
       result: 'Cold stone.\n\nExploration roll: 4 on a six-sided die.',
     };
