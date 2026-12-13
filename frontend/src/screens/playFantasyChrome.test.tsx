@@ -107,7 +107,7 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
   });
 
-  it('keeps a scenic plate band on Corridor when no painted WebP ships yet', () => {
+  it('uses the Corridor painted plate without changing its scene-first context', () => {
     const character = characterStub({
       id: 'corridor-1',
       name: 'Chulimanga',
@@ -177,8 +177,8 @@ describe('Fantasy Play chrome hierarchy', () => {
     renderCs(<AdventureScreen {...props} />);
     const plate = screen.getByTestId('play-scene-illustration');
     expect(plate).toHaveAttribute('data-scene-kind', 'river');
-    expect(plate).toHaveAttribute('data-has-photo', 'false');
-    expect(plate.querySelector('.play-scene-silhouette.play-scene-plate')).toBeTruthy();
+    expect(plate).toHaveAttribute('data-has-photo', 'true');
+    expect(plate.querySelector('img')?.getAttribute('src')).toBe('/locations/sunken-corridor.webp');
     expect(document.querySelector('[data-play-composition="scene-dominant"]')).toBeTruthy();
     expect(screen.getByTestId('adventure-scene-context')).toHaveTextContent(/Mokré stopy/i);
     expect(screen.getByRole('button', { name: /Prozkoumat mokré stopy/i })).toBeInTheDocument();

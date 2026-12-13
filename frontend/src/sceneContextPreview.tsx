@@ -173,7 +173,7 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
   },
   {
     id: 'corridor-scenic',
-    label: 'Sunken Corridor scenic SVG plate (no painted WebP)',
+    label: 'Sunken Corridor painted scene plate',
     events: [
       {
         id: 31,
@@ -371,7 +371,7 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
   },
   {
     id: 'bandit-scenic',
-    label: 'Bandit Camp scenic SVG plate (no painted WebP)',
+    label: 'Bandit Camp painted scene plate',
     events: [
       {
         id: 61,
@@ -429,7 +429,7 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
   },
   {
     id: 'river-scenic',
-    label: 'Underground River scenic SVG plate (no painted WebP)',
+    label: 'Underground River painted scene plate',
     events: [
       {
         id: 91,
@@ -487,7 +487,7 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
   },
   {
     id: 'crypt-scenic',
-    label: 'Forgotten Crypt scenic SVG plate (no painted WebP)',
+    label: 'Forgotten Crypt painted scene plate',
     events: [
       {
         id: 81,
@@ -545,7 +545,7 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
   },
   {
     id: 'pit-scenic',
-    label: "Bell Warden's Pit scenic SVG plate (no painted WebP)",
+    label: "Bell Warden's Pit painted scene plate",
     events: [
       {
         id: 101,
@@ -607,7 +607,7 @@ const fixtures: Array<{ id: string; label: string; character: Character; events:
   },
   {
     id: 'vault-scenic',
-    label: 'Vault of Echoes scenic SVG plate (no painted WebP)',
+    label: 'Vault of Echoes painted scene plate',
     events: [
       {
         id: 71,
