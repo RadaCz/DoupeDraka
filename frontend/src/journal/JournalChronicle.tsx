@@ -58,17 +58,25 @@ export function JournalChronicle({
           {events.length === 0 ? t('Your story has not begun yet.') : t('No entries match this filter yet.')}
         </p>
       )}
-      {chronicle.map((event, index) => (
-        <JournalBeatCard
-          key={event.id}
-          event={event}
-          character={character}
-          mode={mode}
-          collapseMechanics={mode === 'page' || mode === 'play'}
-          showTurnBoundary={mode === 'play' && isPlayFeedTurnBoundary(chronicle[index - 1], event)}
-          playFeedCompact={mode === 'play'}
-        />
-      ))}
+      {chronicle.map((event, index) => {
+        const isLatestPlayBeat = mode === 'play' && index === chronicle.length - 1;
+        return (
+          <JournalBeatCard
+            key={event.id}
+            event={event}
+            character={character}
+            mode={mode}
+            collapseMechanics={mode === 'page' || mode === 'play'}
+            showTurnBoundary={
+              mode === 'play'
+              && !isLatestPlayBeat
+              && isPlayFeedTurnBoundary(chronicle[index - 1], event)
+            }
+            playFeedCompact={mode === 'play'}
+            isLatestPlayBeat={isLatestPlayBeat}
+          />
+        );
+      })}
     </div>
   );
 }
