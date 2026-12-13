@@ -43,6 +43,8 @@ export function CombatScreen(props: PlayScreenProps) {
         economy={props.economy}
         events={events}
         combat
+        busy={busy}
+        turnPhase={turnPhase}
         suppressQuestStrip={hasPersistentScene}
       />
 
@@ -68,7 +70,7 @@ export function CombatScreen(props: PlayScreenProps) {
         ) : null}
       </div>
 
-      <CombatArena character={character} busy={busy} spells={props.spells} />
+      <CombatArena character={character} busy={busy} turnPhase={turnPhase} spells={props.spells} />
       <CombatHeroStrip character={character} />
       <TurnDeltaStrip message={turnDelta} />
       <ActionOutcomePanel

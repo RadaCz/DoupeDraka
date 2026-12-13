@@ -2005,6 +2005,11 @@
   color: var(--accent-verb);
 }
 
+.combat-turn-banner-busy {
+  color: var(--muted);
+  font-weight: 650;
+}
+
 .game-screen.text-first .journal-scene > .journal-beat:first-child,
 .game-screen.text-first .journal-scene > .scene-empty:first-child,
 .journal-presentation-text-first > .journal-beat:first-child,
@@ -2198,6 +2203,17 @@
 .play-fantasy-screen .suggested-actions-row button.suggested-chip-primary {
   border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 78%, transparent);
   background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 18%, var(--fantasy-stone-2, #1a212b));
+}
+
+.play-fantasy-screen .suggested-actions-row button.suggested-chip-pending {
+  border-color: color-mix(in srgb, var(--accent-verb, #7cb87a) 55%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-verb, #7cb87a) 22%, transparent);
+  opacity: 0.92;
+}
+
+.play-fantasy-screen .suggested-chip-pending .suggested-chip-label::after {
+  content: '…';
+  margin-left: 2px;
 }
 
 .action-outcome-panel {
@@ -2678,6 +2694,34 @@
   background: color-mix(in srgb, #8b3030 20%, transparent);
   color: #e8b0b0;
   border: 1px solid color-mix(in srgb, #8b3030 35%, transparent);
+}
+
+.combat-turn-pill.resolving {
+  color: var(--muted);
+  border-color: var(--border-subtle);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.combat-turn-pill.turn-edge {
+  animation: combat-turn-edge-flash 0.52s ease-out;
+}
+
+@keyframes combat-turn-edge-flash {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-verb) 45%, transparent);
+  }
+  35% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-verb) 35%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-turn-pill.turn-edge {
+    animation: none;
+  }
 }
 
 .combat-economy-strip {
@@ -3439,6 +3483,29 @@
   color: var(--text);
   font-size: 0.875rem;
   font-weight: 700;
+}
+
+.combat-end-turn:disabled {
+  opacity: 0.55;
+}
+
+.combat-end-turn-pending {
+  border-color: color-mix(in srgb, var(--accent-verb) 55%, var(--border-subtle));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent-verb) 25%, transparent);
+  opacity: 0.92;
+}
+
+.combat-end-turn-pending::after {
+  content: '…';
+  margin-left: 2px;
+}
+
+.combat-action-deck[data-busy='true'] .combat-action-card:not(.combat-action-pending) {
+  opacity: 0.5;
+}
+
+.combat-action-deck[data-busy='true'] .combat-end-turn:not(.combat-end-turn-pending) {
+  opacity: 0.5;
 }
 
 .combat-action-card.combat-action-primary {

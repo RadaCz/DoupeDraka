@@ -19,6 +19,7 @@ import {
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
 import { canonicalPlayLocation } from '../combat/combatDisplay';
+import { combatTurnStatusLine } from '../combat/combatTurnStatus';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
@@ -314,6 +315,8 @@ export function PlaySceneChrome({
   events,
   combat,
   coaching,
+  busy = false,
+  turnPhase = 'idle',
   suppressQuestStrip = false,
 }: {
   character: Character;
@@ -322,6 +325,8 @@ export function PlaySceneChrome({
   onOpenSheet?: () => void;
   combat?: boolean;
   coaching?: ReactNode;
+  busy?: boolean;
+  turnPhase?: TurnPhase;
   /** When AdventureSceneContext shows the objective, skip the HUD quest strip. */
   suppressQuestStrip?: boolean;
 }) {
@@ -338,7 +343,9 @@ export function PlaySceneChrome({
         ? displayCreature(enemy.name, locale)
         : t('Combat in progress'))
     : null;
-  const playerTurn = !combat || (character as Character & { combat_turn?: string }).combat_turn !== 'enemy';
+  const combatTurnLine = combat
+    ? combatTurnStatusLine(character, t, { busy, turnPhase })
+    : null;
   const liteNarratorOnly = Boolean(
     economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
   );
@@ -411,11 +418,16 @@ export function PlaySceneChrome({
             </h1>
           ) : null}
         </div>
-        {combat && (
-          <p className="combat-turn-banner" role="status">
-            {playerTurn ? t('Your turn — choose an action.') : t('Enemy turn — wait for the outcome.')}
+        {combat && combatTurnLine ? (
+          <p
+            className={`combat-turn-banner${busy ? ' combat-turn-banner-busy' : ''}`}
+            role="status"
+            aria-live="polite"
+            data-testid="combat-immersive-turn-banner"
+          >
+            {combatTurnLine}
           </p>
-        )}
+        ) : null}
         {questObjective && !coaching && !suppressQuestStrip && (events?.length ?? 0) > 0 && (
           <p className="play-quest-strip" role="status">
             <span className="eyebrow">{t('CURRENT OBJECTIVE')}</span>
@@ -826,7 +838,12 @@ export function ActionComposer(props: PlayScreenProps) {
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
   const [spellSheetOpen, setSpellSheetOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [pendingChipKey, setPendingChipKey] = useState('');
   const enemy = character.in_combat ? character.combatant : null;
+
+  useEffect(() => {
+    if (!busy) setPendingChipKey('');
+  }, [busy]);
   const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
   const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
@@ -901,7 +918,10 @@ export function ActionComposer(props: PlayScreenProps) {
       actionInputRef.current?.focus();
       return;
     }
-    if (chip.action) onAction(chip.action);
+    if (chip.action) {
+      setPendingChipKey(chip.key);
+      onAction(chip.action);
+    }
   };
 
   const runMenuAction = (runner: () => void) => {
@@ -985,15 +1005,22 @@ export function ActionComposer(props: PlayScreenProps) {
       {sceneChips.length > 0 && (
         <div className="suggested-actions-scroll">
           <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {sceneChips.map(chip => (
+            {sceneChips.map(chip => {
+              const chipPending = busy && pendingChipKey === chip.key;
+              return (
               <button
                 type="button"
                 key={chip.key}
                 data-interaction-id={chip.key}
                 data-action={chip.action ?? ''}
                 title={chip.action ? t(chip.action) : undefined}
-                className={`suggested-chip${chip.key === primaryChip ? ' suggested-chip-primary' : ''}`}
+                className={[
+                  'suggested-chip',
+                  chip.key === primaryChip ? 'suggested-chip-primary' : '',
+                  chipPending ? 'suggested-chip-pending' : '',
+                ].filter(Boolean).join(' ')}
                 disabled={busy}
+                aria-busy={chipPending || undefined}
                 onClick={() => handleChip(chip)}
               >
                 <span className="suggested-chip-glyph" aria-hidden="true">
@@ -1001,7 +1028,8 @@ export function ActionComposer(props: PlayScreenProps) {
                 </span>
                 <span className="suggested-chip-label">{t(chip.label)}</span>
               </button>
-            ))}
+            );
+            })}
           </div>
         </div>
       )}

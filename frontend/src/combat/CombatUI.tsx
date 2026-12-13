@@ -28,6 +28,7 @@ import { formatWeaponRangeDenialDetail } from './combatWeaponRange';
 import { rangeDisadvantageLabel, readCombatTactics } from './combatRange';
 import type { CombatActionItem } from './combatActions';
 import { sneakAttackCombatStatus } from './combatSneakAttack';
+import { combatTurnStatusLine } from './combatTurnStatus';
 
 function economyChipLabel(
   available: boolean,
@@ -127,16 +128,25 @@ export function CombatArena({
   character,
   busy,
   spells,
+  turnPhase = 'idle',
 }: {
   character: Character;
   busy: boolean;
   spells: Spell[];
+  turnPhase?: TurnPhase;
 }) {
   const { t, locale } = useI18n();
   const enemy = character.combatant;
   const bellWarden = isBellWardenCombatant(enemy);
   const wardenPhase = enemy?.boss_phase ?? 1;
   const playerTurn = isPlayerCombatTurn(character);
+  const turnLine = combatTurnStatusLine(character, t, { busy, turnPhase });
+  const [turnEdge, setTurnEdge] = useState(false);
+  useEffect(() => {
+    setTurnEdge(true);
+    const timer = globalThis.setTimeout(() => setTurnEdge(false), 520);
+    return () => globalThis.clearTimeout(timer);
+  }, [character.combat_turn, character.combat_reaction_pending?.kind]);
   const atmosphere = combatAtmosphereLine(character, locale);
   const enemyHpPct = enemy && enemy.max_hp > 0
     ? Math.max(0, Math.min(100, (enemy.hp / enemy.max_hp) * 100))
@@ -147,14 +157,18 @@ export function CombatArena({
     <header className="combat-arena combat-fantasy-arena" role="banner" data-busy={busy || undefined}>
       <p className="combat-arena-eyebrow">{t('COMBAT')}</p>
       <div className="combat-arena-focus">
-        <p className={`combat-turn-pill ${playerTurn ? 'player' : 'enemy'}`} role="status">
-          {isReactionWindow(character)
-            ? t('Reaction — choose Shield or decline.')
-            : playerTurn && playerParalyzed(character)
-              ? t('You are paralyzed this turn and cannot act.')
-            : playerTurn
-              ? t('Your turn — choose an action.')
-              : t('Enemy turn — wait for the outcome.')}
+        <p
+          className={[
+            'combat-turn-pill',
+            playerTurn ? 'player' : 'enemy',
+            busy ? 'resolving' : '',
+            turnEdge ? 'turn-edge' : '',
+          ].filter(Boolean).join(' ')}
+          role="status"
+          aria-live="polite"
+          data-testid="combat-turn-status"
+        >
+          {turnLine}
         </p>
         {character.in_combat && (
           <>
@@ -456,6 +470,7 @@ export function CombatActionDeck({
   const fire = (action: string, actionId: string) => {
     if (busy || !action.trim()) return;
     setPendingId(actionId);
+    setOpenPanel(null);
     onAction(action);
   };
 
@@ -507,9 +522,15 @@ export function CombatActionDeck({
         </p>
         <button
           type="button"
-          className="combat-end-turn combat-paralyzed-continue primary"
+          className={[
+            'combat-end-turn',
+            'combat-paralyzed-continue',
+            'primary',
+            pendingId === cont.id && busy ? 'combat-end-turn-pending' : '',
+          ].filter(Boolean).join(' ')}
           disabled={busy}
           data-combat-action-id={cont.id}
+          aria-busy={pendingId === cont.id && busy ? true : undefined}
           onClick={() => cont.action && fire(cont.action, cont.id)}
         >
           {cont.label}
@@ -519,7 +540,14 @@ export function CombatActionDeck({
   }
 
   return (
-    <div className="combat-action-deck" role="group" aria-label={t('Combat actions')}>
+    <div
+      className="combat-action-deck"
+      role="group"
+      aria-label={t('Combat actions')}
+      data-busy={busy || undefined}
+      data-pending-action-id={pendingId || undefined}
+      data-testid="combat-action-deck"
+    >
       {!renderDeck && !deck.paralyzedTurn && tacticalHint ? (
         <div className="combat-tactical-hint-wrap combat-tactical-hint-deck">
           <p className="combat-tactical-hint" role="status">
@@ -666,8 +694,13 @@ export function CombatActionDeck({
           {deck.endTurn && (
             <button
               type="button"
-              className="combat-end-turn"
+              className={[
+                'combat-end-turn',
+                pendingId === deck.endTurn.id && busy ? 'combat-end-turn-pending' : '',
+              ].filter(Boolean).join(' ')}
               disabled={busy}
+              data-combat-action-id={deck.endTurn.id}
+              aria-busy={pendingId === deck.endTurn.id && busy ? true : undefined}
               onClick={() => fire(deck.endTurn!.action!, deck.endTurn!.id)}
             >
               {deck.endTurn.label}
