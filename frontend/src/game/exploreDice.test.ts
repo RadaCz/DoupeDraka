@@ -43,6 +43,11 @@ describe('exploreDice', () => {
       label: 'Inspect the stone panel',
       action: 'inspect the stone panel',
     })).toBe(false);
+    expect(isExploreDiceChip({
+      key: 'bandit.survey_camp',
+      label: 'Survey the camp',
+      action: 'survey the camp',
+    })).toBe(false);
   });
 
 });

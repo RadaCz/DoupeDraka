@@ -13,7 +13,7 @@ export function isExploreDiceChip(chip: { key: string; action?: string; label: s
   const key = chip.key.toLowerCase();
   const action = (chip.action ?? '').toLowerCase();
   if (key === 'explore' || key === 'explore.survey' || key.startsWith('explore.')) return true;
-  if (action === 'explore' || action.startsWith('search the area') || action.startsWith('survey')) return true;
+  if (action === 'explore' || action.startsWith('search ')) return true;
   const label = chip.label.toLowerCase();
   return label === 'survey the area' || label === 'prozkoumat okolí'
     || label === 'look around again' || label === 'rozhlédnout se znovu';
