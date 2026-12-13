@@ -52,7 +52,9 @@ Regression signal: Playwright `ensureCombatHub` / `clickCombatActionId` failures
 
 **Stacking:** top bar uses the same tier as `.play-immersive-bar` (`z-index: 6`, sticky). Composer + bottom nav policy unchanged.
 
-**Hidden on exploration play:** duplicate hero/class strip in the header, coaching strip, auto-expanded situation furniture (use **Scene details** toggle), backup storyteller banner, spell “narrative only” dev tags in composer.
+**Hidden on exploration play:** duplicate hero/class strip in the header, generic scene coaching when persistent Scene Context already covers the place/objective, auto-expanded situation furniture (use **Scene details** toggle), backup storyteller banner, spell “narrative only” dev tags in composer.
+
+**First-turn onboarding exception:** `PlayCoachingStrip` may give the cellar hint “d6 → Shrine travel” when the journal is empty. The `explore-dice-onboarding` coach explains the pinned d6 and sits in `.play-chapter-main`; it scrolls with the scene and stays outside the fixed `.play-chapter-foot` composer budget. It is dismissed by **Got it**, a d6 tap, or the first recorded exploration roll.
 
 Combat keeps `.play-immersive-bar` hero HUD — not `.play-chapter-one-layout`.
 
@@ -63,9 +65,11 @@ Combat keeps `.play-immersive-bar` hero HUD — not `.play-chapter-one-layout`.
 **Suggested chips (`.action-composer-immersive`):**
 
 - At `max-width: 430px`, multi-chip rows use **2-column `flex-wrap`** with readable multi-line labels — no clipped single-line horizontal scroll (P2 market/shrine evidence).
-- Short / mid viewports (`max-height: 720px`) keep the same wrap; chip scroller uses a **fixed max-height** (~2 rows, **84px** cap) with **internal vertical scroll** so the composer cannot grow upward over the scene plate.
+- Short / mid viewports (`max-height: 720px`) keep the same wrap; chip scroller uses a **fixed max-height** (~2 rows, **84px** cap, **~52px** when a pinned **explore d6** row is present) with **internal vertical scroll** so the composer cannot grow upward over the scene plate.
+- **Pinned explore d6** (`.explore-dice-chip-row`) sits **below** `.suggested-actions-scroll` so the roll affordance stays visible at 320px; mid-height phones (`641–749px`) re-cap the scroller when that row is present so the composer stays above `.bottom-nav`.
 - **Scene-first tap authority (all play widths):** `.play-market-card` and `.play-npc-compact` are **hidden** on `.play-scene-dominant` — Nib/Caldus trade and topic verbs live in composer chips only (no duplicate dashboard row above or below 430px). Situation **inline** Inspect/Talk buttons are hidden when the same verbs are in the composer row. Sticky composer (`z-index: 4`) must not cover `.bottom-nav` on Play (`z-index: 5` on `.app-shell.play-active`).
 - **Pending turn recovery (320–430 px):** `.pending-turn-recovery` is in-scene tier **2** (`flex-shrink: 0`, `pointer-events: auto`). The peek-column duplicate `.journal-chronicle-empty` placeholder is **not rendered** while `turnPhase === 'recovering'` — recovery actions must receive taps without a sibling `journal-scene` intercepting.
+- **Play feed pacing (320–430 px):** `.play-feed-pacing` on the peek journal collapses duplicate adjacent beats (presentation-only), folds mechanic lines under **Rolls and outcomes** on Play, and renders `.journal-turn-boundary` separators when the player action changes. Category/share chrome hides via `.journal-beat-head-compact` in peek; latest narration stays line-clamped in `.game-play-story-peek`. Lite narrator wait copy uses `.play-feed-thinking[data-lite-wait='true']` (no cancel affordance).
 - **Combat (≤430px):** chronicle/moment (`.combat-v2-story`) stacks **above** `.combat-action-deck`; deck is last in DOM with `margin-top: auto` and `z-index: 8` so arena/story do not cover deck taps.
 - Regression: `frontend/e2e/play-layout.spec.ts` + `play-layout-composer-truth.ts` — recorded DOM metrics at **320×568** (vertical chip scroller, ~145px half-widths) and **430×932** (full wrap growth, ~199px half-widths); `assertNoHorizontalOverflow`.
 

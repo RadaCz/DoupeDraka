@@ -1,6 +1,9 @@
 import type { Character } from '../types';
 import type { Locale } from '../i18n';
 import { displayCreature } from '../i18n/gameDisplay';
+import { ENGINE_CHAPTER_ONE_QUEST_STEPS } from '../questProgress';
+
+const MAIN_QUEST_STEP_IDS = new Set(ENGINE_CHAPTER_ONE_QUEST_STEPS.map(step => step.id));
 
 function foeName(character: Character, locale: Locale): string {
   const raw = character.combatant?.name?.trim();
@@ -16,6 +19,7 @@ export function formatTurnDelta(
   before: Character,
   after: Character,
   locale: Locale = 'en',
+  localizeLabel: (label: string) => string = value => value,
 ): string | null {
   const parts: string[] = [];
   const hpLabel = locale === 'cs' ? 'Životy' : 'HP';
@@ -49,10 +53,11 @@ export function formatTurnDelta(
   const beforeFlags = before.quest_flags ?? {};
   const afterFlags = after.quest_flags ?? {};
   for (const [key, value] of Object.entries(afterFlags)) {
-    if (value && !beforeFlags[key]) {
-      const prefix = locale === 'cs' ? 'Úkol' : 'Quest';
-      parts.push(`${prefix}: ${key.replace(/_/g, ' ')}`);
-    }
+    if (!value || beforeFlags[key] || !MAIN_QUEST_STEP_IDS.has(key)) continue;
+    const step = ENGINE_CHAPTER_ONE_QUEST_STEPS.find(row => row.id === key);
+    if (!step) continue;
+    const prefix = locale === 'cs' ? 'Úkol' : 'Quest';
+    parts.push(`${prefix}: ${localizeLabel(step.label)}`);
   }
   return parts.length ? parts.join(' · ') : null;
 }

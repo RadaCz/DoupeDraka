@@ -133,6 +133,7 @@ def test_crypt_return_after_relic_claimed_empty_niche():
         crypt_sarcophagus_inspected=True,
         crypt_relic_claimed=True,
     )
+    hero.inventory.append("Echo shard")
     line = location_arrival_atmosphere(hero)
     assert "empty niche" in line.casefold() or "already" in line.casefold()
     assert "burial rite gone wrong" not in line.casefold()
@@ -184,3 +185,50 @@ def test_return_travel_narrates_post_chapter_corridor():
     assert result.state_changed
     assert hero.location == "The Sunken Corridor"
     assert any("already walked" in line.casefold() for line in result.events)
+
+
+def test_river_atmosphere_distinguishes_crossing_methods_and_failure():
+    cases = (
+        ("river_chain_secured", "chain you secured"),
+        ("river_acrobatics_crossed", "found your footing"),
+        ("river_shard_parted", "echo shard"),
+        ("river_acrobatics_slipped", "where you slipped"),
+    )
+    for flag, expected in cases:
+        _, hero = _hero("The Underground River", **{flag: True})
+        before = dict(hero.quest_flags)
+        assert expected in location_arrival_atmosphere(hero).casefold()
+        assert expected in " ".join(build_scene_package(hero)["description_facts"]).casefold()
+        assert hero.quest_flags == before
+
+
+def test_successful_river_crossing_takes_priority_over_old_failure():
+    _, hero = _hero("The Underground River", river_acrobatics_slipped=True, river_chain_secured=True)
+    line = location_arrival_atmosphere(hero).casefold()
+    assert "chain you secured" in line
+    assert "out of reach" not in line
+
+
+def test_crypt_claimed_but_spent_relic_does_not_reappear_in_description():
+    _, hero = _hero(
+        "The Forgotten Crypt",
+        crypt_sarcophagus_inspected=True,
+        crypt_relic_claimed=True,
+        warden_bell_weakness=True,
+    )
+    before = (list(hero.inventory), dict(hero.quest_flags))
+    assert "no longer in your pack" in location_arrival_atmosphere(hero)
+    facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
+    assert "no longer in your pack" in facts
+    assert "already in your pack" not in facts
+    assert "take the echo shard to the vault bells" not in facts
+    assert before == (hero.inventory, hero.quest_flags)
+
+
+def test_completed_chapter_does_not_complete_unclaimed_crypt_relic():
+    _, hero = _hero("The Forgotten Crypt", chapter_one_complete=True)
+    assert "burial rite gone wrong" in location_arrival_atmosphere(hero)
+    hero.quest_flags["crypt_sarcophagus_inspected"] = True
+    assert "study them before you take it" in location_arrival_atmosphere(hero)
+    package = build_scene_package(hero)
+    assert any(row["interaction_id"] == "crypt.investigate_relic" for row in package["interactions"])

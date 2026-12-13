@@ -29,7 +29,8 @@ test('manual step-by-step creation persists on character sheet after reload', as
   await expect(page.getByRole('heading', { name: /Racial traits|Rasove vlastnosti/i })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Welcome back, Manual E2E/i })).toBeVisible();
+  const homeHeading = page.getByRole('heading', { name: HOME_HEADING });
+  await expect(homeHeading).toContainText('Manual E2E');
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: /^Character$/i }).click();
   await expect(page.getByRole('heading', { name: 'Manual E2E' })).toBeVisible();
 });

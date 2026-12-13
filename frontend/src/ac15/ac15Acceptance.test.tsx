@@ -42,7 +42,8 @@ describe('AC15-2 play chips per chapter location', () => {
       });
       const chips = playActionChips(hero, [], locations, t, false, false);
       expect(chips.length).toBeGreaterThanOrEqual(2);
-      expect(chips.length).toBeLessThanOrEqual(4);
+      // Four contextual chips plus pinned explore d6 (and optional map travel) at most.
+      expect(chips.length).toBeLessThanOrEqual(5);
     });
   }
 

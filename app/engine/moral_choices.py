@@ -444,10 +444,12 @@ def try_moral_choice(
             # Fighter / Cleric Guidance: Athletics force → noisy free (Warden keeps round-one reaction).
             if _vault_force_free_tokens(text):
                 guidance_note = ""
-                wants_guidance = knows_guidance(character) and any(
+                wants_guidance = any(
                     token in text
                     for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
                 )
+                if wants_guidance and not knows_guidance(character):
+                    return False, "You do not know Guidance — force the chains without the spell or choose another approach.", False
                 if wants_guidance:
                     from .concentration import EFFECT_GUIDANCE, start_concentration
 
@@ -489,11 +491,13 @@ def try_moral_choice(
                     message = message + " " + " ".join(xp_events)
                 return True, _vault_captive_line(character, message), True
 
-        # Class pick/Mage Hand paths need engine rolls — do not collapse to quiet free.
-        if choice.location == "The Vault of Echoes" and engine is None and (
-            _vault_tools_free_tokens(text) or _vault_mage_hand_free_tokens(text)
-        ):
-            return None
+        # Class-specific vault frees need engine rolls; legacy accept phrases stay quiet without engine.
+        if vault_class_accept and engine is None:
+            legacy_accept = any(
+                _action_matches_keyword(text, kw) for kw in choice.accept_keywords
+            )
+            if not legacy_accept:
+                return None
 
         character.quest_flags[choice.flag_key] = True
         character.quest_flags[choice.accept_flag] = True

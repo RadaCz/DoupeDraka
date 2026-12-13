@@ -44,6 +44,7 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
+  waitForGameScreenIdle,
 } from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
@@ -122,6 +123,8 @@ async function clickInteraction(page: Page, interactionId: string) {
   await stream;
   // Pit engage switches to combat — adventure composer is intentionally hidden.
   if (await page.getByRole('group', { name: COMBAT_DECK }).isVisible().catch(() => false)) {
+    // The combat screen can mount before the stream clears its busy state and enables actions.
+    await waitForGameScreenIdle(page);
     return;
   }
   await waitForAdventureComposerIdle(page);

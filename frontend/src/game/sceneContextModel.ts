@@ -47,27 +47,28 @@ export interface SceneContextView {
   objective: QuestStep | null;
 }
 
-const OBJECT_INSPECT_HINTS: Record<string, string[]> = {
-  cellar_stone_panel: ['panel', 'stone panel'],
-  shrine_offering_bowl: ['offering bowl', 'bowl', 'altar'],
-  market_nib_stall: ["nib's stall", 'stall', 'nib'],
-  market_fence_board: ['fence board', 'loose fence', 'packing', 'force open'],
-  bandit_bounty_notice: ['bounty', 'notice'],
-  bandit_wounded_runner: ['wounded', 'bandit', 'help the bandit'],
-  bandit_captain_stash: ['stash', 'captain'],
-  corridor_wet_tracks: ['wet footprints', 'tracks', 'footprints'],
-  corridor_broken_moon_brass_token: ['brass token', 'brass', 'broken moon', 'token', 'silt', 'mosaz'],
-  corridor_scribe_chalk_marks: ['chalk'],
-  corridor_answering_chain_echo: ['chain', 'answering', 'scrapes', 'řetěz'],
-  vault_shrine_tag_keyring: ['key ring', 'keyring', 'shrine tag', 'tag', 'klíč'],
-  pit_warden_toll_carving: ['toll', 'carving', 'wall', 'mýt', 'myt', 'rytin'],
-  pit_scribe_chalk_rim: ['chalk', 'rim', 'scribe'],
-  pit_answering_chains: ['chain', 'answering', 'scrapes'],
-  river_ferry_chain: ['ferry', 'chain'],
-  vault_captive: ['prisoner', 'captive'],
-  vault_scribe_chalk_trail: ['chalk'],
-  crypt_sarcophagus: ['sarcophagus', 'claw', 'lid'],
-  pit_bell_warden: ['bell warden', 'warden'],
+// Explicit scene actions only. A matching word in a travel, attack, or moral
+// choice must never turn an Inspect button into an unrelated commitment.
+const OBJECT_ACTION_IDS: Record<string, string[]> = {
+  cellar_stone_panel: ['cellar.inspect_panel'],
+  shrine_offering_bowl: ['shrine.inspect_bowl'],
+  market_nib_stall: ['market.inspect_stall'],
+  market_fence_board: ['market.search_runner_cache'],
+  bandit_bounty_notice: ['bandit.read_bounty'],
+  bandit_wounded_runner: ['bandit.help_wounded'],
+  bandit_captain_stash: ['bandit.search_captain_stash'],
+  corridor_wet_tracks: ['corridor.inspect_tracks'],
+  corridor_broken_moon_brass_token: ['corridor.inspect_brass_token'],
+  corridor_scribe_chalk_marks: ['corridor.follow_scribe_chalk'],
+  corridor_answering_chain_echo: ['corridor.inspect_answering_echo'],
+  vault_shrine_tag_keyring: ['vault.inspect_shrine_tag'],
+  pit_warden_toll_carving: ['pit.inspect_toll_carving'],
+  pit_scribe_chalk_rim: ['pit.inspect_scribe_chalk_rim'],
+  pit_answering_chains: ['pit.inspect_answering_chains'],
+  river_ferry_chain: ['river.inspect_chain'],
+  vault_captive: ['vault.free_prisoner'],
+  vault_scribe_chalk_trail: ['vault.study_scribe_chalk'],
+  crypt_sarcophagus: ['crypt.inspect_sarcophagus', 'crypt.inspect_claw_marks', 'crypt.investigate_relic'],
 };
 
 function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {
@@ -97,13 +98,11 @@ function inspectActionForObject(
   interactions: ScenePackageInteraction[],
 ): string | null {
   if (!object.inspectable) return null;
-  const hints = OBJECT_INSPECT_HINTS[object.object_id] ?? [object.label.toLowerCase()];
-  const match = interactions.find(ix => {
-    const action = (ix.suggested_action_text || '').toLowerCase();
-    const label = (ix.label || '').toLowerCase();
-    return hints.some(hint => action.includes(hint) || label.includes(hint));
-  });
-  return match?.suggested_action_text ?? null;
+  for (const id of OBJECT_ACTION_IDS[object.object_id] ?? []) {
+    const match = interactions.find(ix => ix.interaction_id === id);
+    if (match?.suggested_action_text) return match.suggested_action_text;
+  }
+  return null;
 }
 
 function objectiveFromPackage(character: Character, pkg: ScenePackage): QuestStep | null {
@@ -192,7 +191,9 @@ export function buildSceneContextView(
     label: object.label,
     state: object.state,
     inspectAction: combatScene ? null : inspectActionForObject(object, interactions),
-    actionVerb: OBJECT_ACTION_VERBS[object.object_id] ?? 'inspect',
+    actionVerb: object.object_id === 'crypt_sarcophagus' && object.state !== 'warded'
+      ? 'inspect'
+      : OBJECT_ACTION_VERBS[object.object_id] ?? 'inspect',
   }));
 
   const risks = (pkg.risks ?? []).map((risk: ScenePackageRisk) => ({

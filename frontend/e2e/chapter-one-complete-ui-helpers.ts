@@ -376,7 +376,9 @@ export async function dismissTurnMomentIfPresent(page: Page) {
     } else {
       await page.keyboard.press('Escape');
     }
-    await expect(overlay).toHaveCount(0, { timeout: 15_000 }).catch(() => undefined);
+    // A victory can reveal a queued level-up. Wait for this dialog, not the
+    // entire queue; the next iteration dismisses the newly visible dialog.
+    // The final zero-count assertion remains mandatory.
   }
   // Must actually clear — swallowing a stuck Defeat/level-up overlay lets Map/chip clicks no-op.
   await expect(overlay).toHaveCount(0, { timeout: 15_000 });
@@ -724,6 +726,10 @@ async function clickEndTurnIfOffered(
       + `${bossLoopSnapshot(state, meta.round, 'end_turn')} detail=${detail}`,
     );
   }
+  // Response headers precede the final narration/character refresh. Do not
+  // choose another action from a deck that is still disabled by busy.
+  await expect(page.locator('section.game-screen, section.combat-screen').first())
+    .not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
   await dismissTurnMomentIfPresent(page);
   return true;
 }
@@ -777,6 +783,8 @@ export async function resolveOpenCombatViaUi(
       );
     }
 
+    await expect(page.locator('section.game-screen, section.combat-screen').first())
+      .not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
     const state = await fetchCharacterState(request, activeToken, characterId);
     if (bellWardenPhaseTwo) {
       await maybeMarkBellWardenPhaseTwoOnUi(page, state, bellWardenPhaseTwo);
@@ -1234,12 +1242,12 @@ export async function resolveOpenCombatViaUi(
     // Stale client or Sprint 25 engage economy: resync and close spent turns before failing.
     await syncPlayScreen(page);
     const screen = page.locator('section.game-screen, section.combat-screen').first();
-    await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 }).catch(() => undefined);
+    await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 15_000 });
     if (await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId)) {
       continue;
     }
     const paralyzedContinue = deck.locator('[data-combat-action-id="paralyzed_continue"]');
-    if (await paralyzedContinue.isEnabled().catch(() => false)) {
+    if (await paralyzedContinue.count() > 0 && await paralyzedContinue.isEnabled()) {
       await clickCombatActionId(page, 'paralyzed_continue', { ...meta, choice: 'paralyzed_continue' });
       continue;
     }

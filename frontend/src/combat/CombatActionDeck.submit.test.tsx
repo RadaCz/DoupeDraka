@@ -73,4 +73,43 @@ describe('CombatActionDeck submit contract', () => {
     );
     expect(screen.getByRole('button', { name: /Cast spell/i })).toBeDisabled();
   });
+
+  it('marks attack as aria-busy and pins deck pending id while resolving', () => {
+    const onAction = vi.fn();
+    const { rerender } = renderDeck(
+      <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={onAction} />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Attack/i }));
+    expect(onAction).toHaveBeenCalled();
+    rerender(
+      <LocaleProvider>
+        <CombatActionDeck character={wizard} spells={spells} busy onAction={onAction} />
+      </LocaleProvider>,
+    );
+    const deck = screen.getByTestId('combat-action-deck');
+    expect(deck).toHaveAttribute('data-busy', 'true');
+    expect(deck).toHaveAttribute('data-pending-action-id', 'attack');
+    expect(screen.getByRole('button', { name: /^Attack/i })).toHaveAttribute('aria-busy', 'true');
+  });
+
+  it('shows end turn pending affordance while busy', () => {
+    const fighter: Character = {
+      ...wizard,
+      character_class: 'fighter',
+      combat_flags: { action_used: true },
+    };
+    const onAction = vi.fn();
+    const { rerender } = renderDeck(
+      <CombatActionDeck character={fighter} spells={[]} busy={false} onAction={onAction} />,
+    );
+  const endTurn = screen.getByRole('button', { name: /End turn/i });
+    fireEvent.click(endTurn);
+    rerender(
+      <LocaleProvider>
+        <CombatActionDeck character={fighter} spells={[]} busy onAction={onAction} />
+      </LocaleProvider>,
+    );
+    expect(endTurn).toHaveClass('combat-end-turn-pending');
+    expect(endTurn).toHaveAttribute('aria-busy', 'true');
+  });
 });

@@ -186,6 +186,20 @@ def exhausted_revisit_guidance(character: CharacterState) -> str:
         f"You take another careful look around {loc}. "
         "Nothing new stands out beyond what you already logged."
     )
+    # Completed story beats must not send a returning hero back to a defeated boss.
+    if flags.get("chapter_one_complete") and loc in {
+        "The Vault of Echoes", "The Bell Warden's Pit", "The Shrine of the Forgotten",
+    }:
+        if not flags.get("caldus_warden_victory_reported"):
+            if loc == "The Shrine of the Forgotten":
+                return base + " Caldus is here — tell him how the Bell Warden fell."
+            return base + " The bells are silent. Return to Caldus at the shrine to tell him how the Warden fell."
+        aftermath = {
+            "The Vault of Echoes": " The bells hang silent above the corridor; the road back to the shrine remains open.",
+            "The Bell Warden's Pit": " The chapter's toll is paid; the vault corridor remains open behind you.",
+            "The Shrine of the Forgotten": " Caldus knows of your victory. Rest at the cellar or revisit the roads you opened.",
+        }
+        return base + aftermath[loc]
     hint = ""
     if loc == "The Whispering Cellar":
         if flags.get("cellar_panel_opened"):
@@ -1260,9 +1274,11 @@ def try_river_chain_secure(
     from .concentration import EFFECT_GUIDANCE, start_concentration
 
     guidance_prelude: list[str] = []
-    wants_guidance = knows_guidance(character) and any(
+    wants_guidance = any(
         token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
     )
+    if wants_guidance and not knows_guidance(character):
+        return TurnResult(action, ["You do not know Guidance — try crossing without the spell or use another approach."], False, costs_adventure_mana=False)
     if wants_guidance:
         # Cast Guidance first so skill_check spends the existing cantrip die on this Athletics check.
         guidance_roll = engine.roll("1d4", 0).total

@@ -40,6 +40,24 @@ export function isPreStrikeCombatBeat(events: JournalEvent[]): boolean {
   return blob.includes('an enemy appears:') || blob.includes('initiative:');
 }
 
+/** Show first-fight coaching only while the campaign's first encounter awaits its opening action. */
+export function isFirstCombatEncounter(events: JournalEvent[]): boolean {
+  return events.filter(event => /an enemy appears:/i.test(event.result)).length === 1;
+}
+
+/** True only when the first encounter journal beat explicitly records a natural survey d6 trigger. */
+export function firstCombatWasTriggeredBySurveyRoll(events: JournalEvent[]): boolean {
+  const firstSpawn = events.find(event => /an enemy appears:/i.test(event.result));
+  if (!firstSpawn) return false;
+
+  const result = firstSpawn.result;
+  // A loud cellar panel forces the encounter; a coincidental 1 is not its cause.
+  if (/grinding noise from forcing the panel|answers the noise you made at the panel/i.test(result)) {
+    return false;
+  }
+  return /exploration roll:\s*1\s+on a six-sided die/i.test(result);
+}
+
 export function combatIntroProse(character: Character, locale: Locale): string {
   const foe = character.combatant?.name ?? (locale === 'cs' ? 'nepřítel' : 'a foe');
   const place = canonicalPlayLocation(character);

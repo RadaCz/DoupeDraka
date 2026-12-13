@@ -103,8 +103,17 @@ test.describe('text-first mobile layout', () => {
       const storyRect = story?.getBoundingClientRect();
       const composerRect = composer.getBoundingClientRect();
       // Scene-first: world stage owns the middle; journal peek stays modest until real events.
-      const worldBottom = storyRect ? Math.max(worldRect.bottom, storyRect.bottom) : worldRect.bottom;
-      const worldHeight = Math.max(0, worldBottom - worldRect.top);
+      const contentBottom = storyRect ? Math.max(worldRect.bottom, storyRect.bottom) : worldRect.bottom;
+      const scrollOwner = world.closest('.play-chapter-main') as HTMLElement | null;
+      const scrollStyle = scrollOwner ? getComputedStyle(scrollOwner) : null;
+      const scrollRect = scrollOwner?.getBoundingClientRect();
+      const clipped = scrollStyle?.overflowY === 'auto' && !!scrollRect;
+      // The scene is now scrollable. Measure the actual painted viewport,
+      // not offscreen content that is intentionally clipped by its owner.
+      const worldBottom = clipped ? Math.min(contentBottom, scrollRect!.bottom) : contentBottom;
+      const worldHeight = Math.max(0, contentBottom - worldRect.top);
+      const contentReachable = !clipped || contentBottom <= scrollRect!.bottom
+        + (scrollOwner!.scrollHeight - scrollOwner!.clientHeight - scrollOwner!.scrollTop) + 2;
       const peekHeight = storyRect?.height ?? 0;
       return {
         artHeight: artRect?.height ?? 0,
@@ -113,6 +122,8 @@ test.describe('text-first mobile layout', () => {
         worldShare: worldHeight / screenRect.height,
         composerTop: composerRect.top,
         worldBottom,
+        contentReachable,
+        visibleWorldHeight: Math.max(0, worldBottom - Math.max(worldRect.top, clipped ? scrollRect!.top : worldRect.top)),
         sceneDominant: document.querySelector('[data-play-composition="scene-dominant"]') != null,
         peekHeight,
         journalLog: !!document.querySelector('[role="log"][aria-label*="journal"], [role="log"][aria-label*="deník"]'),
@@ -129,5 +140,7 @@ test.describe('text-first mobile layout', () => {
     expect(layout!.worldShare).toBeGreaterThan(0.25);
     expect(layout!.worldHeight).toBeGreaterThan(180);
     expect(layout!.composerTop).toBeGreaterThanOrEqual(layout!.worldBottom - 4);
+    expect(layout!.contentReachable, 'all scene content must fit within the scroll range').toBe(true);
+    expect(layout!.visibleWorldHeight, 'scroll viewport must expose a meaningful scene').toBeGreaterThanOrEqual(100);
   });
 });

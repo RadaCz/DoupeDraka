@@ -30,6 +30,7 @@ test('creates a hero, completes a real game turn, and restores its journal after
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'An adventure awaits.' })).toBeVisible();
   await completeWizardFighter(page, 'E2E Arin');
+  await expect(page.getByTestId('explore-dice-chip')).toBeVisible();
   await page.getByRole('textbox', { name: 'Your action' }).fill('look around');
   await page.getByRole('button', { name: 'Send action' }).click();
   await expect.poll(() => actionStatuses.length).toBe(1);
@@ -38,6 +39,7 @@ test('creates a hero, completes a real game turn, and restores its journal after
   const journal = page.getByRole('log', { name: 'Adventure journal' });
   await expect(journal.locator('.journal-action')).toContainText('look around');
   await expect(journal.getByText(/Exploration roll/i)).toBeVisible();
+  await expect(page.getByTestId('explore-dice-chip').locator('.explore-dice-face')).toHaveAttribute('data-face', /^[1-6]$/);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('active_character_id'))).not.toBeNull();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('api_token'))).toBeNull();
 

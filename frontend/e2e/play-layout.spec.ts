@@ -60,7 +60,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       localStorage.setItem('app_locale', 'cs');
     });
     await page.reload();
-    await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 25_000 });
+    await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
     if (!(await tryClickOverviewResume(page, 5_000))) {
       await page.getByRole('navigation', { name: MAIN_NAV }).getByRole('button', { name: /^Hra$|^Adventure$/i }).click();
     }
@@ -104,6 +104,25 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       'src',
       /\/locations\/whispering-cellar\.webp$/,
     );
+    const main = page.locator('.play-chapter-main');
+    const rail = page.getByTestId('play-character-rail');
+    await expect(rail).toBeVisible();
+    await expect(page.getByTestId('play-hero-hp')).toBeVisible();
+    const composition = await page.evaluate(() => {
+      const body = document.querySelector('.play-chapter-body')!;
+      const scene = document.querySelector('.play-chapter-main')!;
+      const hero = document.querySelector('.play-character-rail')!;
+      return {
+        bodyWidth: body.getBoundingClientRect().width,
+        sceneWidth: scene.getBoundingClientRect().width,
+        heroBottom: hero.getBoundingClientRect().bottom,
+        sceneTop: scene.getBoundingClientRect().top,
+      };
+    });
+    expect(composition.sceneWidth).toBeGreaterThanOrEqual(composition.bodyWidth - 2);
+    expect(composition.heroBottom).toBeLessThanOrEqual(composition.sceneTop + 1);
+    await expect(main).toBeVisible();
+
     const artBox = await illustration.boundingBox();
     expect(artBox, 'scene plate must be world-dominant, not a ~48px stub').toBeTruthy();
     expect(artBox!.height).toBeGreaterThanOrEqual(100);

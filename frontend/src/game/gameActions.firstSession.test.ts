@@ -36,8 +36,8 @@ describe('firstSessionPlayHint', () => {
 
   it('guides new cellar heroes toward travel and the shrine', () => {
     const hint = firstSessionPlayHint(cellarHero, t);
+    expect(hint).toMatch(/d6/i);
     expect(hint).toMatch(/shrine/i);
-    expect(hint).toMatch(/chip/i);
   });
 
   it('names Fighter tools on the first cellar glance', () => {

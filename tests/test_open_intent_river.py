@@ -142,3 +142,22 @@ def test_ambiguous_river_intent_asks_without_mutation():
     assert proposal.interaction_id is None
     assert hero.quest_flags == before
     assert game is not None
+
+
+@pytest.mark.parametrize("phrase,expected", [
+    ("Zajistím řetěz s Guidance.", "river.secure_chain_guidance"),
+    ("Carefully cross the chain using Guidance.", "river.balance_chain_guidance"),
+])
+def test_river_guidance_preserves_explicit_spell(phrase, expected):
+    game = GameEngine()
+    hero = game.create_character(1, "Guide", "human", "cleric")
+    hero.location = RIVER
+    hero.quest_flags[CLUE] = True
+    proposal = lite_interpret(phrase, build_scene_package(hero))
+    assert proposal and proposal.interaction_id == expected
+    assert "Guidance" in proposal.normalized_action
+    fighter = game.create_character(2, "Fighter", "human", "fighter")
+    fighter.location = RIVER
+    fighter.quest_flags[CLUE] = True
+    denied = lite_interpret(phrase, build_scene_package(fighter))
+    assert denied and denied.needs_clarification

@@ -10,6 +10,7 @@ import {
   actionRejectionCoach,
   playActionChips,
   primaryPlayChipKey,
+  type PlayActionChip,
   resolveMarketShopChips,
   resolveNpcTopicChips,
   firstSessionPlayHint,
@@ -18,11 +19,22 @@ import {
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
 import { canonicalPlayLocation } from '../combat/combatDisplay';
+import { combatTurnStatusLine } from '../combat/combatTurnStatus';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
-import { DAMAGE_TARGET_SPELLS } from '../spells/spellbook';
+import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, hasSpellSlots, heroSpellRows } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
+import {
+  dismissExploreDiceCoach,
+} from '../game/playerOnboarding';
+import {
+  EXPLORE_DICE_SPIN_MS,
+  firstExplorationRollAfterIndex,
+  isExploreDiceChip,
+  latestExplorationRollFromEvents,
+} from '../game/exploreDice';
+import { playExploreDiceLand, playExploreDiceRoll } from '../audio/gameAudio';
 export interface ActionOutcomeFeedback {
   status: 'rejected' | 'clarification' | 'narrative_only';
   message: string;
@@ -51,6 +63,7 @@ export interface PlayScreenProps {
   onCancelTurn?: () => void;
   onRetryError?: () => void;
   onOpenQuests?: () => void;
+  onOpenJournal?: () => void;
   onOpenFeedback?: () => void;
   onDismissActionFeedback?: () => void;
 }
@@ -208,6 +221,7 @@ export function PlayCharacterStatusRail({
   onOpenSheet,
   onOpenQuests,
   onOpenMap,
+  onOpenJournal,
   onOpenFeedback,
 }: {
   character: Character;
@@ -216,6 +230,7 @@ export function PlayCharacterStatusRail({
   onOpenSheet?: () => void;
   onOpenQuests?: () => void;
   onOpenMap?: () => void;
+  onOpenJournal?: () => void;
   onOpenFeedback?: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -255,7 +270,7 @@ export function PlayCharacterStatusRail({
         <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
         <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
       </p>
-      {(character.known_spells?.length ?? 0) > 0 && (
+      {hasSpellSlots(character) && (
         <p className="play-character-rail-slots tabular-nums" title={t('Spell slots')}>
           <span aria-hidden="true">✦</span>
           <SpellSlots character={character} t={t} />
@@ -287,6 +302,17 @@ export function PlayCharacterStatusRail({
             {t('Map')}
           </button>
         ) : null}
+        {onOpenJournal ? (
+          <button
+            type="button"
+            className="play-character-rail-link"
+            disabled={busy}
+            onClick={onOpenJournal}
+            data-testid="play-journal-shortcut"
+          >
+            {t('Journal')}
+          </button>
+        ) : null}
         {onOpenFeedback ? (
           <button
             type="button"
@@ -309,6 +335,8 @@ export function PlaySceneChrome({
   events,
   combat,
   coaching,
+  busy = false,
+  turnPhase = 'idle',
   suppressQuestStrip = false,
 }: {
   character: Character;
@@ -317,6 +345,8 @@ export function PlaySceneChrome({
   onOpenSheet?: () => void;
   combat?: boolean;
   coaching?: ReactNode;
+  busy?: boolean;
+  turnPhase?: TurnPhase;
   /** When AdventureSceneContext shows the objective, skip the HUD quest strip. */
   suppressQuestStrip?: boolean;
 }) {
@@ -333,7 +363,9 @@ export function PlaySceneChrome({
         ? displayCreature(enemy.name, locale)
         : t('Combat in progress'))
     : null;
-  const playerTurn = !combat || (character as Character & { combat_turn?: string }).combat_turn !== 'enemy';
+  const combatTurnLine = combat
+    ? combatTurnStatusLine(character, t, { busy, turnPhase })
+    : null;
   const liteNarratorOnly = Boolean(
     economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
   );
@@ -380,7 +412,7 @@ export function PlaySceneChrome({
               <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
               <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
             </span>
-            {!combat && (character.known_spells?.length ?? 0) > 0 && (
+            {!combat && hasSpellSlots(character) && (
               <span className="play-immersive-stat play-immersive-slots tabular-nums" title={t('Spell slots')}>
                 <span className="play-immersive-stat-glyph" aria-hidden="true">✦</span>
                 <SpellSlots character={character} t={t} />
@@ -406,11 +438,16 @@ export function PlaySceneChrome({
             </h1>
           ) : null}
         </div>
-        {combat && (
-          <p className="combat-turn-banner" role="status">
-            {playerTurn ? t('Your turn — choose an action.') : t('Enemy turn — wait for the outcome.')}
+        {combat && combatTurnLine ? (
+          <p
+            className={`combat-turn-banner${busy ? ' combat-turn-banner-busy' : ''}`}
+            role="status"
+            aria-live="polite"
+            data-testid="combat-immersive-turn-banner"
+          >
+            {combatTurnLine}
           </p>
-        )}
+        ) : null}
         {questObjective && !coaching && !suppressQuestStrip && (events?.length ?? 0) > 0 && (
           <p className="play-quest-strip" role="status">
             <span className="eyebrow">{t('CURRENT OBJECTIVE')}</span>
@@ -619,6 +656,12 @@ export function PlayJournal({
 }) {
   const { t } = useI18n();
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
+  const liteNarratorWait = Boolean(
+    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
+  );
+  const latestFeedKey = events.length
+    ? `${events[events.length - 1]?.id ?? 0}:${events[events.length - 1]?.result.length ?? 0}`
+    : 'empty';
   useEffect(() => {
     if (!busy) { setThinkingSeconds(0); return; }
     setThinkingSeconds(0);
@@ -653,7 +696,7 @@ export function PlayJournal({
           character={character}
           mode="play"
           scrollOnChange
-          scrollKey={`${events.length}-${busy ? 'busy' : 'idle'}`}
+          scrollKey={latestFeedKey}
         />
       )}
       {turnPhase === 'recovering' && !busy && onResumePending && (
@@ -667,24 +710,32 @@ export function PlayJournal({
         </div>
       )}
       {busy && (
-        <div className="thinking" role="status">
+        <div className="thinking play-feed-thinking" data-lite-wait={liteNarratorWait ? 'true' : 'false'} role="status">
           <div key={thinkingSeconds >= 12 ? 'long' : thinkingSeconds >= 5 ? 'mid' : 'short'}>
             <span className="thinking-die" aria-hidden="true">◆</span>
             <span className="thinking-elapsed">
               {turnPhase === 'sending'
                 ? t('Sending your action…')
                 : turnPhase === 'resolved'
-                  ? t('The dice have spoken. The narrator continues…')
+                  ? (liteNarratorWait
+                    ? t('Dice settled — story text is on its way…')
+                    : t('The dice have spoken. The narrator continues…'))
                   : turnPhase === 'recovering'
                     ? t('Restoring the saved result…')
-                    : thinkingSeconds >= 12
-                      ? t('The narrator is still writing this moment…')
-                      : thinkingSeconds >= 5
-                        ? t('Doupě Draka is weighing your fate…')
-                        : t('The narrator is shaping the moment…')}
+                    : liteNarratorWait
+                      ? (thinkingSeconds >= 12
+                        ? t('Lite narrator is still drafting — hang on…')
+                        : thinkingSeconds >= 5
+                          ? t('Lite narrator is writing the next beat…')
+                          : t('Lite narrator is shaping your beat…'))
+                      : (thinkingSeconds >= 12
+                        ? t('The narrator is still writing this moment…')
+                        : thinkingSeconds >= 5
+                          ? t('Doupě Draka is weighing your fate…')
+                          : t('The narrator is shaping the moment…'))}
             </span>
           </div>
-          {thinkingSeconds >= 12 && onCancelTurn && (
+          {thinkingSeconds >= 12 && onCancelTurn && !liteNarratorWait && (
             <button type="button" className="thinking-cancel" onClick={onCancelTurn}>{t('Cancel this turn')}</button>
           )}
         </div>
@@ -756,14 +807,110 @@ function isTravelChip(chip: { key: string; action?: string; run?: string; label:
   return hay.includes('travel') || chip.run === 'map' || hay.startsWith('cest');
 }
 
-/** Generic d6 survey/explore — keep as fallback, never lead the chip row. */
-function isGenericExploreChip(chip: { key: string; action?: string; label: string }): boolean {
-  const key = chip.key.toLowerCase();
-  const action = (chip.action ?? '').toLowerCase();
-  if (key === 'explore' || key === 'explore.survey' || key.startsWith('explore.')) return true;
-  if (action === 'explore' || action.startsWith('search the area') || action.startsWith('survey')) return true;
-  const label = chip.label.toLowerCase();
-  return label === 'survey the area' || label === 'prozkoumat okolí';
+function ExploreDiceChipButton({
+  chip,
+  busy,
+  highlighted,
+  events,
+  onAction,
+  characterId,
+  t,
+}: {
+  chip: { key: string; label: string; action?: string };
+  busy: boolean;
+  highlighted: boolean;
+  events: JournalEvent[];
+  onAction: (action: string) => void;
+  characterId: string;
+  t: (value: string) => string;
+}) {
+  const eventsAtClickRef = useRef(0);
+  const [pendingExplore, setPendingExplore] = useState(false);
+  const [spinFace, setSpinFace] = useState(1);
+  const [landedRoll, setLandedRoll] = useState<number | null>(null);
+  const journalRoll = latestExplorationRollFromEvents(events);
+  const rollFromThisAction = pendingExplore
+    ? firstExplorationRollAfterIndex(events, eventsAtClickRef.current)
+    : null;
+
+  useEffect(() => {
+    if (rollFromThisAction !== null) {
+      setLandedRoll(rollFromThisAction);
+      playExploreDiceLand();
+    }
+  }, [rollFromThisAction]);
+
+  useEffect(() => {
+    if (busy) return;
+    setPendingExplore(false);
+    setLandedRoll(null);
+  }, [busy]);
+
+  const spinning = pendingExplore && landedRoll === null;
+  useEffect(() => {
+    if (!spinning) return;
+    const id = window.setInterval(() => {
+      setSpinFace(face => (face % 6) + 1);
+    }, EXPLORE_DICE_SPIN_MS);
+    return () => window.clearInterval(id);
+  }, [spinning]);
+
+  const handleClick = () => {
+    if (busy || pendingExplore || !chip.action) return;
+    dismissExploreDiceCoach(characterId);
+    eventsAtClickRef.current = events.length;
+    setLandedRoll(null);
+    setSpinFace((Math.floor(Math.random() * 6) + 1));
+    setPendingExplore(true);
+    playExploreDiceRoll();
+    // Submit immediately: animation must never queue an action across a scene change.
+    onAction(chip.action);
+  };
+
+  const settled = landedRoll !== null;
+  const idleRoll = !pendingExplore && journalRoll !== null ? journalRoll : null;
+  const faceValue = spinning
+    ? spinFace
+    : settled
+      ? landedRoll
+      : idleRoll;
+  const faceDisplay = faceValue === null ? 'd6' : String(faceValue);
+  const shortLabel = spinning ? t('Rolling explore…') : t('Roll explore d6');
+
+  return (
+    <button
+      type="button"
+      data-testid="explore-dice-chip"
+      data-interaction-id={chip.key}
+      data-action={chip.action ?? ''}
+      title={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}${chip.action ? ` (${t(chip.action)})` : ''}`}
+      className={`suggested-chip explore-dice-chip${highlighted ? ' suggested-chip-primary' : ''}${spinning ? ' explore-dice-chip--active' : ''}${settled ? ' explore-dice-chip--landed' : ''}`}
+      disabled={busy || !chip.action}
+      aria-label={`${shortLabel}${faceValue !== null ? ` — ${faceValue}` : ''}${idleRoll !== null && !pendingExplore ? ` — ${t('Last exploration roll')}: ${idleRoll}` : ''}`}
+      onClick={handleClick}
+    >
+      <span className="explore-dice-face" aria-hidden="true" data-face={faceDisplay}>
+        {faceDisplay}
+      </span>
+      <span className="explore-dice-label">{shortLabel}</span>
+    </button>
+  );
+}
+
+/** Pinned row only when the visual viewport can afford input + chips + nav (see play-layout E2E keyboard sim). */
+const PIN_EXPLORE_DICE_MIN_HEIGHT = 400;
+
+function usePinExploreDiceChipRow(): boolean {
+  const [pinned, setPinned] = useState(
+    () => typeof window !== 'undefined' && window.innerHeight >= PIN_EXPLORE_DICE_MIN_HEIGHT,
+  );
+  useEffect(() => {
+    const sync = () => setPinned(window.innerHeight >= PIN_EXPLORE_DICE_MIN_HEIGHT);
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+  return pinned;
 }
 
 export function ActionComposer(props: PlayScreenProps) {
@@ -771,6 +918,7 @@ export function ActionComposer(props: PlayScreenProps) {
     character, events, spells, locations, busy, error, onAction, onOpenMap, onOpenSheet,
   } = props;
   const { t, locale } = useI18n();
+  const pinExploreDiceRow = usePinExploreDiceChipRow();
   const actionInputRef = useRef<HTMLInputElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const actionSheetRef = useRef<HTMLDivElement>(null);
@@ -779,18 +927,20 @@ export function ActionComposer(props: PlayScreenProps) {
   const [actionMenuOpen, setActionMenuOpen] = useState(false);
   const [spellSheetOpen, setSpellSheetOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [pendingChipKey, setPendingChipKey] = useState('');
   const enemy = character.in_combat ? character.combatant : null;
-  const accessibleSpells = new Set([...(character.known_spells ?? []), ...(character.prepared_spells ?? [])]);
-  const characterSpells = spells
-    .filter(spell => accessibleSpells.has(spell.name))
-    .sort((left, right) => left.level - right.level || left.name.localeCompare(right.name));
+
+  useEffect(() => {
+    if (!busy) setPendingChipKey('');
+  }, [busy]);
+  const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
   const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
   // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
   // Context verbs (inspect/listen/NPC/quest) before travel; survey last. Free-text always separate.
   const chipsSorted = [...chipsRaw].sort((left, right) => {
-    const leftExplore = isGenericExploreChip(left) ? 1 : 0;
-    const rightExplore = isGenericExploreChip(right) ? 1 : 0;
+    const leftExplore = isExploreDiceChip(left) ? 1 : 0;
+    const rightExplore = isExploreDiceChip(right) ? 1 : 0;
     if (leftExplore !== rightExplore) return leftExplore - rightExplore;
     const leftTravel = isTravelChip(left) ? 1 : 0;
     const rightTravel = isTravelChip(right) ? 1 : 0;
@@ -801,13 +951,11 @@ export function ActionComposer(props: PlayScreenProps) {
     if (leftMap !== rightMap) return leftMap - rightMap;
     return 0;
   });
-  // Keep all engine-curated scene/quest chips visible (Chapter One E2E + play).
-  // Generic survey/explore stays last with fallback styling — never displace focused verbs.
-  const focusedChips = chipsSorted.filter(chip => !isGenericExploreChip(chip));
-  const exploreFallback = chipsSorted.filter(isGenericExploreChip).slice(0, 1);
-  const chips = focusedChips.length > 0
-    ? [...focusedChips, ...exploreFallback]
-    : exploreFallback;
+  // Scene/quest verbs in the scroller; d6 explore pins below when the viewport is tall enough.
+  const exploreChip = pinExploreDiceRow ? chipsSorted.find(isExploreDiceChip) ?? null : null;
+  const sceneChips = pinExploreDiceRow
+    ? chipsSorted.filter(chip => !isExploreDiceChip(chip))
+    : chipsSorted;
   const primaryChip = primaryPlayChipKey(
     character,
     events,
@@ -852,7 +1000,7 @@ export function ActionComposer(props: PlayScreenProps) {
     first?.focus();
   }, [actionMenuOpen]);
 
-  const handleChip = (chip: (typeof chips)[number]) => {
+  const handleChip = (chip: PlayActionChip) => {
     if (chip.run === 'map') {
       onOpenMap?.();
       return;
@@ -861,7 +1009,10 @@ export function ActionComposer(props: PlayScreenProps) {
       actionInputRef.current?.focus();
       return;
     }
-    if (chip.action) onAction(chip.action);
+    if (chip.action) {
+      setPendingChipKey(chip.key);
+      onAction(chip.action);
+    }
   };
 
   const runMenuAction = (runner: () => void) => {
@@ -880,6 +1031,12 @@ export function ActionComposer(props: PlayScreenProps) {
       hasPotion,
     )
     : null;
+
+  useEffect(() => {
+    if (latestExplorationRollFromEvents(events) !== null) {
+      dismissExploreDiceCoach(character.id);
+    }
+  }, [events, character.id]);
 
   return (
     <div className="action-composer-wrap action-composer-text-first action-composer-immersive">
@@ -942,18 +1099,25 @@ export function ActionComposer(props: PlayScreenProps) {
           </button>
         </div>
       </form>
-      {chips.length > 0 && (
+      {sceneChips.length > 0 && (
         <div className="suggested-actions-scroll">
           <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {chips.map(chip => (
+            {sceneChips.map(chip => {
+              const chipPending = busy && pendingChipKey === chip.key;
+              return (
               <button
                 type="button"
                 key={chip.key}
                 data-interaction-id={chip.key}
                 data-action={chip.action ?? ''}
                 title={chip.action ? t(chip.action) : undefined}
-                className={`suggested-chip${chip.key === primaryChip ? ' suggested-chip-primary' : ''}${isGenericExploreChip(chip) ? ' suggested-chip-fallback' : ''}`}
+                className={[
+                  'suggested-chip',
+                  chip.key === primaryChip ? 'suggested-chip-primary' : '',
+                  chipPending ? 'suggested-chip-pending' : '',
+                ].filter(Boolean).join(' ')}
                 disabled={busy}
+                aria-busy={chipPending || undefined}
                 onClick={() => handleChip(chip)}
               >
                 <span className="suggested-chip-glyph" aria-hidden="true">
@@ -961,8 +1125,22 @@ export function ActionComposer(props: PlayScreenProps) {
                 </span>
                 <span className="suggested-chip-label">{t(chip.label)}</span>
               </button>
-            ))}
+            );
+            })}
           </div>
+        </div>
+      )}
+      {exploreChip && pinExploreDiceRow && !character.in_combat && (
+        <div className="explore-dice-chip-row">
+          <ExploreDiceChipButton
+            chip={exploreChip}
+            busy={busy}
+            highlighted={exploreChip.key === primaryChip}
+            events={events}
+            onAction={onAction}
+            characterId={character.id}
+            t={t}
+          />
         </div>
       )}
       {actionMenuOpen && (
@@ -1035,27 +1213,28 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <ul className="composer-spell-sheet-list">
-              {characterSpells.filter(spell => spell.effect_modeled).map(spell => (
+              {characterSpells.filter(spell => spell.effect_modeled).map(spell => {
+                const blocked = castBlockReasonKey(character, spell, busy);
+                return (
                 <li key={spell.name}>
                   <button
                     type="button"
-                    disabled={busy}
+                    disabled={Boolean(blocked)}
                     className={selectedSpell === spell.name ? 'selected' : undefined}
                     onClick={() => {
                       setSelectedSpell(spell.name);
-                      const target = enemy && DAMAGE_TARGET_SPELLS.has(spell.name)
-                        ? ` at ${enemy.name}`
-                        : '';
-                      setAction(`cast ${spell.name}${target}`);
+                      setAction(buildCastAction(character, spell.name));
                       closeSpellSheet();
                       actionInputRef.current?.focus();
                     }}
                   >
                     <strong>{displaySpellName(spell.name, locale, t)}</strong>
                     <small>{spell.level === 0 ? t('Cantrip') : t(`Level ${spell.level}`)}</small>
+                    {blocked ? <small>{t(CAST_BLOCK_MESSAGES[blocked])}</small> : null}
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           </div>
         </>
@@ -1073,6 +1252,7 @@ export function ActionComposer(props: PlayScreenProps) {
               </button>
             </div>
             <p>{t('Tap a suggested action, or describe what you try in your own words — Czech or English. The game rules resolve the outcome; unclear intent asks a short clarifying question.')}</p>
+            <p>{t('The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.')}</p>
             <p>{t('Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).')}</p>
           </div>
         </>

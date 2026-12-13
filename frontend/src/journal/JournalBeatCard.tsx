@@ -17,11 +17,19 @@ export function JournalBeatCard({
   character,
   mode,
   collapseMechanics,
+  showTurnBoundary = false,
+  playFeedCompact = false,
+  isLatestPlayBeat = false,
 }: {
   event: JournalEvent;
   character?: Character | null;
   mode: 'play' | 'page';
   collapseMechanics?: boolean;
+  /** Play feed: separator before a new player action beat. */
+  showTurnBoundary?: boolean;
+  playFeedCompact?: boolean;
+  /** Peek feed shows only the latest beat — keep its action line for players and harness. */
+  isLatestPlayBeat?: boolean;
 }) {
   const { t, locale } = useI18n();
   const category = journalBeatCategory(event);
@@ -29,9 +37,18 @@ export function JournalBeatCard({
   const location = character?.location;
   const showAction = shouldShowJournalActionLine(event, location);
   const levelUp = event.result.includes('LEVEL UP!');
+  const turnActionLabel = presentJournalAction(event.action, locale);
   return (
-    <article className={`journal-beat journal-beat-${category} ${levelUp ? 'level-up-entry' : ''}`}>
-      <div className="journal-beat-head">
+    <article
+      className={`journal-beat journal-beat-${category} ${levelUp ? 'level-up-entry' : ''}${playFeedCompact ? ' journal-beat-play-feed' : ''}`}
+      data-turn-boundary={showTurnBoundary ? 'true' : undefined}
+    >
+      {showTurnBoundary && (
+        <div className="journal-turn-boundary" role="separator" aria-label={turnActionLabel}>
+          <span className="journal-turn-boundary-label">{turnActionLabel}</span>
+        </div>
+      )}
+      <div className={`journal-beat-head${playFeedCompact ? ' journal-beat-head-compact' : ''}`}>
         <span className="journal-beat-category" title={t(categoryLabelKey(category))}>
           <span aria-hidden="true">{categoryGlyph(category)}</span>
           <span className="journal-beat-category-label">{t(categoryLabelKey(category))}</span>
@@ -43,7 +60,7 @@ export function JournalBeatCard({
           />
         )}
       </div>
-      {showAction && (
+      {showAction && !(playFeedCompact && showTurnBoundary && !isLatestPlayBeat) && (
         <p className="journal-action">
           <span aria-hidden="true">›</span> {presentJournalAction(event.action, locale)}
         </p>

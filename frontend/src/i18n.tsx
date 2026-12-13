@@ -57,6 +57,8 @@ const cs: Record<string, string> = {
   'Hit points short': 'Životy',
   'Close help': 'Zavřít nápovědu',
   'Pick a spell': 'Vyber kouzlo',
+  'Shield is available only during an enemy attack reaction window.': 'Štít lze seslat pouze v reakčním okně při útoku nepřítele.',
+  'Only Shield can be cast during this reaction window.': 'V tomto reakčním okně lze seslat pouze Štít.',
   Cantrip: 'Kantrip',
   Quests: 'Úkoly',
   'Filter journal': 'Filtrovat deník',
@@ -109,9 +111,20 @@ const cs: Record<string, string> = {
     'Vyber hotového hrdinu nebo si postav vlastního — po vytvoření tě hra přenese do Hry a Kapitoly 1.',
   'Your first turn is on the Adventure tab — tap a chip or type what you try.':
     'První tah je na záložce Hra — klepni na čip nebo napiš, co zkusíš.',
+  'Adventure tab: tap the d6 to survey, or any chip — Czech or English works.':
+    'Záložka Hra: klepni na kostku d6 a prozkoumej okolí, nebo na libovolný čip — česky i anglicky.',
+  'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
+  'Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.':
+    'Klepni na kostku d6 a prozkoumej okolí. Každý hod může odhalit stopy, zlato nebo nebezpečí — zkus to hned.',
+  'Got it': 'Rozumím',
+  'Explore tip': 'Průzkum kostkou',
+  'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
+    'Čip s kostkou d6 prozkoumává okolí — každý hod může přinést stopy, kořist nebo boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
+  'Tap the d6 chip to survey the cellar — tracks, coins, or trouble. Then use travel chips toward the shrine.':
+    'Klepni na kostku d6 a prozkoumej sklep — stopy, mince nebo potíže. Pak čipy cestování směrem ke svatyni.',
   'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
     'Klepni na čip nebo napiš, co děláš (čeština nebo angličtina). Cestovní čipy vedou hlouběji — první je cesta ke svatyni.',
   'Tap a chip or type your action — Czech or English. The rules decide what happens.':
@@ -206,6 +219,11 @@ const cs: Record<string, string> = {
   'Story': 'Příběh',
   Combat: 'Boj',
   'Combat actions': 'Bojové akce',
+  'First fight guide': 'Nápověda k prvnímu souboji',
+  'Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.':
+    'Zvol akci níže, jako bys u stolu řekl, co děláš. Hra vyhodnotí hod i jeho důsledky a pak jedná protivník. Po boji pokračuješ v dobrodružství na tomto místě.',
+  'The d6 landed on 1 during your survey, bringing a foe into this scene.':
+    'Při průzkumu padla na šestistěnné kostce jednička — v téhle scéně se objevil nepřítel.',
   'Combat abilities': 'Schopnosti',
   Items: 'Předměty',
   Tactics: 'Taktika',
@@ -635,6 +653,10 @@ const cs: Record<string, string> = {
   'Tools': 'Nástroje',
   'Campaign': 'Kampan',
   'Settings': 'Nastavení',
+  'Game sounds': 'Zvuky hry',
+  'Short dice and combat cues when you roll or strike. Off automatically when reduced motion is on.':
+    'Krátké zvuky při hodu kostkou a útoku. Vypnuto při zapnutém omezení pohybu v systému.',
+  'Enable game sounds': 'Zapnout zvuky hry',
   'LEGAL': 'PRÁVNÍ',
   'YOUR DATA': 'TVA DATA',
   'Privacy & data': 'Soukromí a data',
@@ -1293,6 +1315,10 @@ const cs: Record<string, string> = {
   'Rules and spell reference': 'Pravidla a kouzla',
   'Sending your action…': 'Odesílám tvoji akci…',
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
+  'Roll a six-sided die to explore': 'Hod šestistrannou kostkou pro průzkum',
+  'Roll explore d6': 'Hod průzkum 1d6',
+  'Rolling explore…': 'Hodí kostkou…',
+  'Last exploration roll': 'Poslední hod průzkumu',
   'Restoring the saved result…': 'Obnovuji uložený výsledek…',
   'Your last action may not have finished. You can try again without losing progress.':
     'Poslední akce se možná nedokončila. Zkus to znovu – nic se nezapočítá dvakrát.',
@@ -1532,6 +1558,10 @@ const cs: Record<string, string> = {
   'Technical detail': 'Technicky detail',
   'Doupě Draka is weighing your fate…': 'Doupe Draka zvazuje tvůj osud…',
   'The narrator is still writing this moment…': 'Vypravěč ještě pise tento okamzik…',
+  'Dice settled — story text is on its way…': 'Kostky padly — text příběhu je na cestě…',
+  'Lite narrator is shaping your beat…': 'Lite vypravěč utváří další beat…',
+  'Lite narrator is writing the next beat…': 'Lite vypravěč píše další beat…',
+  'Lite narrator is still drafting — hang on…': 'Lite vypravěč ještě píše — chvíli vydrž…',
   'Cancel this turn': 'Zrusit tento tah',
   'Easy': 'Lehky',
   'Hard': 'Tezky',

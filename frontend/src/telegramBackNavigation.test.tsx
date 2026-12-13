@@ -97,6 +97,7 @@ describe('Telegram back navigation', () => {
     backHandlers.length = 0;
     resetAppInitForTests();
     vi.clearAllMocks();
+    localStorage.clear();
     localStorage.setItem('active_character_id', 'hero-1');
   });
 

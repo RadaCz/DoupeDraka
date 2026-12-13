@@ -141,6 +141,8 @@ export type CastBlockReasonKey =
   | 'not_learned'
   | 'no_slots'
   | 'enemy_turn'
+  | 'reaction_only'
+  | 'reaction_window'
   | 'needs_combat_target'
   | 'busy'
   | null;
@@ -155,6 +157,9 @@ export function castBlockReasonKey(
   if (!names.has(spell.name)) return 'not_learned';
   if (!spell.effect_modeled) return 'not_modeled';
   if (character.in_combat && character.combat_turn === 'enemy') return 'enemy_turn';
+  const reactionWindow = character.in_combat && character.combat_turn === 'reaction';
+  if (spell.name === 'Shield' && !reactionWindow) return 'reaction_only';
+  if (reactionWindow && spell.name !== 'Shield') return 'reaction_window';
   if (spell.level > 0 && !slotAvailableForSpell(character, spell.level)) return 'no_slots';
   if (
     DAMAGE_TARGET_SPELLS.has(spell.name)
@@ -173,6 +178,8 @@ export const CAST_BLOCK_MESSAGES: Record<Exclude<CastBlockReasonKey, null>, stri
   not_modeled: 'This spell is in the SRD catalog only. The engine does not spend slots or apply its effect yet.',
   no_slots: 'You have no spell slots available for this spell level.',
   enemy_turn: 'Wait for your turn in combat before casting.',
+  reaction_only: 'Shield is available only during an enemy attack reaction window.',
+  reaction_window: 'Only Shield can be cast during this reaction window.',
   needs_combat_target: 'This spell needs an enemy target in combat.',
 };
 

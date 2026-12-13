@@ -232,16 +232,10 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == CRYPT:
-        if flags.get("chapter_one_complete"):
-            return (
-                "Collapsed biers and cracked skulls keep their quiet. The burial rite's wrongness "
-                "feels finished — only dust answers now."
-            )
         if flags.get("crypt_relic_claimed"):
-            return (
-                "Collapsed biers frame an empty niche. The echo shard already rides in your pack — "
-                "only dust answers from the cracked sarcophagus."
-            )
+            from .crypt_relic import claimed_crypt_relic_description
+
+            return claimed_crypt_relic_description(character)
         if flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
                 return (
@@ -260,6 +254,27 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == RIVER:
+        # The crossing is a visible physical consequence, not just a quest objective.
+        if flags.get("river_chain_secured"):
+            return (
+                "The ferry chain you secured strains against the current. Water breaks "
+                "against the anchor stone, but the way across holds."
+            )
+        if flags.get("river_acrobatics_crossed"):
+            return (
+                "Water beads on the slick stones where you found your footing. "
+                "You recognize the narrow way across to the crypt."
+            )
+        if flags.get("river_shard_parted"):
+            return (
+                "Pale traces of the Echo shard mark the crossing you opened. "
+                "The black current murmurs beside the path to the crypt."
+            )
+        if flags.get("river_chain_slipped") or flags.get("river_acrobatics_slipped"):
+            return (
+                "The current claws at the broken ferry chain. The stones are still slick "
+                "where you slipped; the far bank remains out of reach."
+            )
         if flags.get("chapter_one_complete"):
             return (
                 "Black water still tugs at your boots, but the current no longer pulls toward "

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { locationPlateSrc, sceneKindFromLocation } from './PlaySceneIllustration';
 
 /** Chapter One map nodes — inventory for location art commission (see design/location-art/README.md). */
@@ -12,14 +14,14 @@ const CHAPTER_ONE_PLAY_INVENTORY: Array<{
     sceneKind: 'cellar',
     plate: '/locations/whispering-cellar.webp',
   },
-  { location: 'The Sunken Corridor', sceneKind: 'river', plate: null },
-  { location: 'The Underground River', sceneKind: 'river', plate: null },
-  { location: 'The Shrine of the Forgotten', sceneKind: 'shrine', plate: null },
-  { location: 'The Goblin Market', sceneKind: 'market', plate: null },
-  { location: 'The Bandit Camp', sceneKind: 'bandit', plate: null },
-  { location: 'The Vault of Echoes', sceneKind: 'crypt', plate: null },
-  { location: 'The Forgotten Crypt', sceneKind: 'crypt', plate: null },
-  { location: "The Bell Warden's Pit", sceneKind: 'crypt', plate: null },
+  { location: 'The Sunken Corridor', sceneKind: 'river', plate: '/locations/sunken-corridor.webp' },
+  { location: 'The Underground River', sceneKind: 'river', plate: '/locations/underground-river.webp' },
+  { location: 'The Shrine of the Forgotten', sceneKind: 'shrine', plate: '/locations/shrine-forgotten.webp' },
+  { location: 'The Goblin Market', sceneKind: 'market', plate: '/locations/goblin-market.webp' },
+  { location: 'The Bandit Camp', sceneKind: 'bandit', plate: '/locations/bandit-camp.webp' },
+  { location: 'The Vault of Echoes', sceneKind: 'crypt', plate: '/locations/vault-of-echoes.webp' },
+  { location: 'The Forgotten Crypt', sceneKind: 'crypt', plate: '/locations/forgotten-crypt.webp' },
+  { location: "The Bell Warden's Pit", sceneKind: 'crypt', plate: '/locations/bell-warden-pit.webp' },
 ];
 
 describe('locationPlateSrc', () => {
@@ -29,17 +31,20 @@ describe('locationPlateSrc', () => {
     expect(locationPlateSrc('Šepotící sklep')).toBe('/locations/whispering-cellar.webp');
   });
 
-  it('chapter inventory: one painted plate, grouped SVG silhouettes otherwise', () => {
+  it('maps every Chapter One location to its own existing painted WebP', () => {
     for (const row of CHAPTER_ONE_PLAY_INVENTORY) {
       expect(sceneKindFromLocation(row.location)).toBe(row.sceneKind);
       expect(locationPlateSrc(row.location)).toBe(row.plate);
+      if (!row.plate) throw new Error(`${row.location} is missing its painted plate.`);
+      expect(existsSync(resolve(process.cwd(), 'public', row.plate.slice(1)))).toBe(true);
     }
     const painted = CHAPTER_ONE_PLAY_INVENTORY.filter(row => row.plate);
-    expect(painted).toHaveLength(1);
+    expect(painted).toHaveLength(9);
+    expect(new Set(painted.map(row => row.plate)).size).toBe(9);
   });
 
   it('prefers a canonical location-name plate over the shared sceneKind fallback', () => {
     expect(locationPlateSrc('The Whispering Cellar')).toBe('/locations/whispering-cellar.webp');
-    expect(locationPlateSrc('The Sunken Corridor')).toBeNull();
+    expect(locationPlateSrc('The Sunken Corridor')).toBe('/locations/sunken-corridor.webp');
   });
 });

@@ -136,6 +136,13 @@ def preferred_relic_study_skill(character: CharacterState) -> str:
     return _skill_for_action(_fold(preferred_relic_study_action(character)))
 
 
+def claimed_crypt_relic_description(character: CharacterState) -> str:
+    """Describe the claimed niche from current inventory, not from its historical reward flag."""
+    if any(item.casefold() == "echo shard" for item in character.inventory):
+        return "Collapsed biers frame an empty niche. The echo shard is already in your pack — only dust answers from the cracked sarcophagus."
+    return "Collapsed biers frame an empty niche. You claimed the Echo shard earlier, but it is no longer in your pack."
+
+
 def _grant_crypt_relic(
     character: CharacterState,
     action: str,
@@ -159,7 +166,11 @@ def _grant_crypt_relic(
         action,
         [
             f"You safely claim the echo shard and {CRYPT_RELIC_GOLD_GP} gold from the forgotten burial.",
-            "Take the Echo shard to the Vault bells before the Pit — or spend it on the river if the crossing still blocks you.",
+            (
+                "The Bell Warden has already fallen. The Echo shard can still help if the river crossing blocks you."
+                if flags.get("chapter_one_complete")
+                else "Take the Echo shard to the Vault bells before the Pit — or spend it on the river if the crossing still blocks you."
+            ),
             *xp_events,
         ],
         True,
@@ -185,7 +196,7 @@ def try_crypt_relic_action(
             return (
                 TurnResult(
                     action,
-                    ["The crypt's echo relic is already in your pack; only dust remains in the niche."],
+                    [claimed_crypt_relic_description(character)],
                     False,
                     costs_adventure_mana=False,
                 ),
@@ -260,7 +271,7 @@ def try_crypt_relic_action(
 
         from .chapter_one_prep import knows_detect_magic, spend_level_one_spell_slot
 
-        wants_detect = knows_detect_magic(character) and any(
+        wants_detect = any(
             token in folded
             for token in (
                 "detect magic",
@@ -271,6 +282,8 @@ def try_crypt_relic_action(
             )
         )
         if wants_detect:
+            if not knows_detect_magic(character):
+                return TurnResult(action, ["You do not know Detect Magic. The wards remain untouched."], False, costs_adventure_mana=False), None
             ok, slot_line = spend_level_one_spell_slot(character)
             if not ok:
                 return TurnResult(action, [slot_line], False, costs_adventure_mana=False), None
@@ -285,16 +298,18 @@ def try_crypt_relic_action(
 
         skill = _skill_for_action(folded)
         check, success, lucky = engine.skill_check(character, skill, CRYPT_SKILL_DC)
-        if success:
-            return _grant_crypt_relic(character, action, level_up), None
-
         skill_facts = {
             "skill": skill,
             "dc": CRYPT_SKILL_DC,
             "total": check.total,
-            "success": False,
+            "success": success,
             "challenge_id": "crypt_echo_relic",
         }
+        if success:
+            grant = _grant_crypt_relic(character, action, level_up)
+            grant.events.insert(0, f"{skill} check: {check.total} vs DC {CRYPT_SKILL_DC} — success.{lucky}")
+            grant.save_facts = {"skill": skill_facts}
+            return grant, None
         events = [
             f"{skill} check: {check.total} vs DC {CRYPT_SKILL_DC} — failure.{lucky}",
             "The warding magic lashes out — a shadow rises from the niche!",

@@ -99,6 +99,22 @@ def test_d6_encounter_pipeline_unchanged_trigger():
     assert hero.in_combat
 
 
+def test_exploration_roll_journal_line_matches_play_ui_parser():
+    """Play UI reads `Exploration roll: N on a six-sided die.` from journal events."""
+    game, hero = _hero(location=CELLAR)
+    slug = location_slug(CELLAR)
+    hero.quest_flags[track_flag(slug)] = True
+    hero.quest_flags[clue_flag(slug)] = True
+    game.roll = _safe_roll(3)
+    result, monster = game.resolve_action(hero, "search the cellar", None)
+    assert monster is None
+    # d6=3 → secondary 1d4 gold when primary discoveries are exhausted.
+    assert any(
+        event == "Exploration roll: 3 on a six-sided die."
+        for event in result.events
+    )
+
+
 def test_cellar_noise_still_forces_encounter_on_next_explore():
     game, hero = _hero(location=CELLAR)
     hero.quest_flags["cellar_panel_marked"] = True

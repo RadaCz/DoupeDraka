@@ -49,5 +49,5 @@ Screenshots: `docs/pr-screenshots/fantasy-hub-feel/`
 ## Follow-on slices
 
 - P2-1 polish overflow/clipping across denser ScenePackages
-- **P2-3 Cellar painted plate SHIPPED** — `frontend/public/locations/whispering-cellar.webp` + provenance in `design/location-art/`; other Chapter One plates still planned (do not mass-produce until Cellar XP is judged)
+- **P2-3 Chapter One painted plates SHIPPED (9/9)** — each canonical location maps to a distinct WebP with a retained source master in `design/location-art/`. Asset mapping and browser image-load proofs cover all nine; physical Telegram WebView crop review remains part of human device QA.
 - Spell UX / journal presentation polish when they block Alpha fun

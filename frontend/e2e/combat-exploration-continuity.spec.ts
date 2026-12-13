@@ -11,6 +11,7 @@ import {
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
+  fetchCharacterEvents,
   fetchCharacterState,
   syncPlayScreen,
   type CharacterSnapshot,
@@ -197,4 +198,57 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   await expect(page.getByTestId('adventure-scene-context')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('group', { name: /combat actions|bojové akce/i })).toBeHidden();
   await assertContinueMapQuestsNav(page);
+});
+
+test('new hero: first d6 survey enters combat in the same scene with a clear handoff', async ({
+  page,
+  request,
+}) => {
+  // E2E_RNG_SEED=27 + this Telegram identity and hero name make the first survey roll 1.
+  const telegramId = E2E_TELEGRAM_ID.firstSurveyCombatHandoff;
+  const heroName = 'D6 Handoff';
+  const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
+  await page.goto('/');
+  await completeWizardFighter(page, heroName);
+
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  const token = await apiTelegramToken(request, initData);
+  const adventure = page.locator('.adventure-screen');
+  await expect(adventure).toBeVisible();
+  await expect(page.getByTestId('play-world-location')).toContainText(CELLAR_HEADING);
+
+  const survey = page.getByTestId('explore-dice-chip');
+  await expect(survey).toBeVisible();
+  await expect(survey).toBeEnabled();
+  const stream = playStreamResponse(page);
+  await survey.click();
+  await stream;
+
+  await expect(page.getByTestId('combat-fantasy-screen')).toBeVisible({ timeout: 20_000 });
+  await expect(adventure).toHaveCount(0);
+  await expect(page.getByTestId('play-world-location')).toContainText(CELLAR_HEADING);
+  const encounterScene = page.getByTestId('play-scene-illustration');
+  await expect(encounterScene).toHaveAttribute('data-has-photo', 'true');
+  const encounterPlate = page.getByTestId('play-scene-photo');
+  await expect(encounterPlate).toHaveAttribute('src', '/locations/whispering-cellar.webp');
+  await expect
+    .poll(
+      () => encounterPlate.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+      { timeout: 10_000 },
+    )
+    .toBe(true);
+  await expect(page.getByRole('group', { name: /combat actions|bojové akce/i })).toBeVisible();
+  await expect(page.getByTestId('combat-first-fight-guide')).toContainText(/d6 landed on 1/i);
+
+  const state = await fetchCharacterState(request, token, characterId!);
+  expect(state.in_combat, 'The encounter must be resolved and saved by the game engine').toBe(true);
+  expect(state.location).toMatch(/Whispering Cellar/i);
+  expect(state.combatant?.hp).toBeGreaterThan(0);
+  const events = await fetchCharacterEvents(request, token, characterId!, 10);
+  expect(events.some(event => (
+    /Exploration roll: 1 on a six-sided die/i.test(event.result)
+      && /An enemy appears:/i.test(event.result)
+  )), 'The d6 result and encounter must persist in the journal').toBe(true);
 });

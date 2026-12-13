@@ -1,4 +1,4 @@
-"""One commit per push on agent/nightly-development — shared CI + local gate logic."""
+"""Bounded push pairs on agent/nightly-development — shared CI + local gate logic."""
 
 from __future__ import annotations
 
@@ -11,6 +11,8 @@ NIGHTLY_REF = f"refs/heads/{NIGHTLY_BRANCH}"
 NULL_SHA = "0" * 40
 MAX_COMMITS_PER_PUSH = 2
 DOC_RULES_SUBJECT_PREFIX = "docs-rules:"
+PRODUCT_UI_SUBJECT_PREFIX = "product-ui:"
+HARNESS_CI_SUBJECT_PREFIX = "harness-ci:"
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -135,6 +137,11 @@ def validate_sanctioned_tranche_commits(
         return False
     first_subject = commit_subject(shas[0], subject_for_sha=subject_for_sha)
     second_subject = commit_subject(shas[1], subject_for_sha=subject_for_sha)
+    if (
+        first_subject.strip().lower().startswith(PRODUCT_UI_SUBJECT_PREFIX)
+        and second_subject.strip().lower().startswith(HARNESS_CI_SUBJECT_PREFIX)
+    ):
+        return True
     return is_sanctioned_tranche_second_commit(
         first_subject,
         second_subject,
@@ -152,10 +159,10 @@ def check_one_push(
     subject_for_sha: Callable[[str], str] | None = None,
 ) -> str | None:
     """
-    Return an error message when the push violates one-commit-per-push policy, else None.
+    Return an error when the push exceeds one commit or uses an unapproved pair.
 
-    Allowed: 1 commit, or 2 commits forming a sanctioned product+harness slice then docs-rules
-    tranche closure (see ALLOWED_TRANCHE_SECOND_COMMIT above).
+    Allowed: 1 commit, or 2 commits forming either a product-ui + harness-ci pair
+    or a product slice + docs-rules tranche closure.
     """
     if not should_enforce_for_ref(ref):
         return None
@@ -173,7 +180,7 @@ def check_one_push(
         return (
             f"one-push GATE: push advanced {NIGHTLY_BRANCH} by {count} commit(s) "
             f"({before_n[:8]}..{after_n[:8]}); max {MAX_COMMITS_PER_PUSH} per push "
-            "(or 1 unless sanctioned tranche pair: slice + docs-rules closure)."
+            "(or 1 unless product-ui + harness-ci or slice + docs-rules closure)."
         )
     if count <= 1:
         return None
@@ -185,8 +192,8 @@ def check_one_push(
         return None
     return (
         f"one-push GATE: push advanced {NIGHTLY_BRANCH} by {count} commit(s) "
-        f"({before_n[:8]}..{after_n[:8]}) without a sanctioned tranche pair "
-        f"(product/engine/harness slice then docs-rules closure). "
+        f"({before_n[:8]}..{after_n[:8]}) without a sanctioned pair "
+        "(product-ui then harness-ci, or slice then docs-rules closure). "
         "Squash unrelated commits or split into separate pushes."
     )
 
@@ -204,12 +211,13 @@ def check_local_commits_ahead(
         return (
             f"one-push GATE: refusing push with {count} local commit(s) ahead of "
             f"origin/{NIGHTLY_BRANCH}; max {MAX_COMMITS_PER_PUSH} "
-            "(or 1 unless sanctioned tranche pair)."
+            "(or 1 unless product-ui + harness-ci or slice + docs-rules closure)."
         )
     if validate_sanctioned_tranche_commits(shas_oldest_first, subject_for_sha=subject_for_sha):
         return None
     return (
         f"one-push GATE: refusing push with {count} local commit(s) ahead of "
         f"origin/{NIGHTLY_BRANCH} without a sanctioned tranche pair "
-        "(slice + docs-rules closure). Squash or push the oldest commit first."
+        "(product-ui + harness-ci or slice + docs-rules closure). "
+        "Squash or push the oldest commit first."
     )

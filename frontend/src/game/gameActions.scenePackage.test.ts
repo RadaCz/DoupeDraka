@@ -530,7 +530,10 @@ describe('playActionChips quest priority contract', () => {
     const chips = playActionChips(character, [], shrineGraph, t, false, false);
     expect(chips[0]?.action).toMatch(/talk to caldus about the shrine bell/i);
     expect(chips.some(c => /talk to caldus about the shrine bell/i.test(c.action ?? ''))).toBe(true);
-    expect(chips.some(c => c.key === 'explore.survey')).toBe(false);
+    expect(chips.some(c => c.key === 'explore.survey')).toBe(true);
+    expect(chips.findIndex(c => /talk to caldus about the shrine bell/i.test(c.action ?? ''))).toBeLessThan(
+      chips.findIndex(c => c.key === 'explore.survey'),
+    );
   });
 
   it('Shrine after accepting the quest keeps Travel to Goblin Market over Survey clutter', () => {
@@ -578,7 +581,9 @@ describe('playActionChips quest priority contract', () => {
     });
     const chips = playActionChips(character, [], shrineGraph, t, false, false);
     expect(chips.some(c => /Goblin Market/i.test(c.action ?? '') || /Goblin Market/i.test(c.label))).toBe(true);
-    expect(chips.some(c => c.key === 'explore.survey')).toBe(false);
+    expect(chips.some(c => c.key === 'explore.survey')).toBe(true);
+    const marketIdx = chips.findIndex(c => /Goblin Market/i.test(c.action ?? '') || /Goblin Market/i.test(c.label));
+    expect(marketIdx).toBeLessThan(chips.findIndex(c => c.key === 'explore.survey'));
     // Quest-travel key must win over the ScenePackage travel exit duplicate.
     const market = chips.find(c => /Goblin Market/i.test(c.action ?? '') || /Goblin Market/i.test(c.label));
     expect(market?.key.startsWith('quest-travel-')).toBe(true);
@@ -937,6 +942,7 @@ describe('playActionChips quest priority contract', () => {
     expect(chips.some(c => c.key === 'rest.long')).toBe(true);
     expect(chips.some(c => c.action === 'take a short rest')).toBe(true);
     expect(chips.some(c => c.action === 'rest')).toBe(true);
+    expect(chips.some(c => c.key === 'explore.survey')).toBe(true);
   });
 
   it('hides ScenePackage rest chips when the hero is at 0 HP', () => {

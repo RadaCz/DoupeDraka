@@ -18,6 +18,7 @@ import {
 import {
   ACTION_TEXTBOX,
   CELLAR_HEADING,
+  HOME_HEADING,
   SEND_ACTION_BTN,
   apiTelegramToken,
   completeWizardFighter,
@@ -253,7 +254,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   const eventsBefore = await fetchCharacterEvents(request, token, characterId!, 20);
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
   await clickOverviewResume(page);
   await expect(page.getByTestId('play-world-location').filter({
     hasText: /Sunken Corridor|Potopená chodba|Potopen/i,

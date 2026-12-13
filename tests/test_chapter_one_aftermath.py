@@ -69,6 +69,8 @@ def test_caldus_ending_echoes_echo_shard_bell_weakness():
     assert "echo shard" in joined or "echo" in joined
     assert "bell" in joined
     assert "first strike" in joined
+    assert "without spending that insight" in joined
+    assert "you used that insight" not in joined
     assert hero.quest_flags[FLAG_CALDUS_WARDEN_REPORT]
 
     facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()

@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom';
+import { beforeEach } from 'vitest';
 
 /**
  * Recent Node versions define a global `localStorage` accessor that resolves to
@@ -47,4 +48,13 @@ Object.defineProperty(globalThis, 'localStorage', {
   value: usableStorage ?? new MemoryStorage(),
   configurable: true,
   writable: true,
+});
+
+beforeEach(() => {
+  try {
+    localStorage.clear();
+    sessionStorage.clear();
+  } catch {
+    // jsdom may not expose sessionStorage on every host
+  }
 });

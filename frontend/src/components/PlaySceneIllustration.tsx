@@ -13,10 +13,18 @@ type SceneKind =
 
 /**
  * Painted plates under frontend/public/locations.
- * Prefer one WebP per canonical English location name; sceneKind is SVG fallback only.
+ * Canonical Chapter One names get distinct art; sceneKind remains the SVG fallback.
  */
 const LOCATION_NAME_PLATES: Record<string, string> = {
   'the whispering cellar': '/locations/whispering-cellar.webp',
+  'the sunken corridor': '/locations/sunken-corridor.webp',
+  'the underground river': '/locations/underground-river.webp',
+  'the shrine of the forgotten': '/locations/shrine-forgotten.webp',
+  'the goblin market': '/locations/goblin-market.webp',
+  'the bandit camp': '/locations/bandit-camp.webp',
+  'the vault of echoes': '/locations/vault-of-echoes.webp',
+  'the forgotten crypt': '/locations/forgotten-crypt.webp',
+  "the bell warden's pit": '/locations/bell-warden-pit.webp',
 };
 
 const SCENE_KIND_PLATES: Partial<Record<SceneKind, string>> = {
@@ -233,7 +241,7 @@ function SceneSilhouette({ kind }: { kind: SceneKind }) {
   );
 }
 
-/** Location-keyed atmosphere band — painted plate when shipped, else SVG vignette. */
+/** Location-keyed atmosphere band — painted plate for Chapter One, else SVG fallback. */
 export function PlaySceneIllustration({
   location,
   atmosphere,

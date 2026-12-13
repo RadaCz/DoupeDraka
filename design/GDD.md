@@ -154,7 +154,7 @@ Condensed from [`docs/HISTORY_INDEX.md`](../docs/HISTORY_INDEX.md), living state
 - Chapter One on the existing map: Whispering Cellar, Sunken Corridor, Shrine of the Forgotten, Goblin Market, Bandit Camp, Underground River, Forgotten Crypt, Vault of Echoes, Bell Warden’s Pit. Open Intent was wired for those rooms, then **further rooms were stopped**.
 - Mini App Stages A–C (cellar inspect, Mara/Caldus/altar/Nib, vault through Warden and the report to Caldus) landed on `main` and are not reopened without a regression.
 - Moral residue that survives reload: altar respect or theft, bandit help or refusal, captive freed or abandoned, ledger and hush gold. NPCs (Mara, Caldus, Nib) echo those flags after the chapter.
-- Combat that is a real turn, not a chat coin-flip: distance, action economy, reactions, flee. Fantasy play/combat/character chrome exists; scenic SVG plates cover most locations; the painted WebP commission is still 1 of 9 vs the fantasy target.
+- Combat that is a real turn, not a chat coin-flip: distance, action economy, reactions, flee. Fantasy play/combat/character chrome exists; each of Chapter One’s nine locations now maps to a distinct painted WebP plate, with runtime-load coverage in the scene preview journey.
 - Character creation for the four played classes (fighter, rogue, cleric, wizard), with a reference catalog that is wider than play.
 - Craft that the engine already resolved: dismantle a spare into a white shard, five whites into one green, imbue Magic Weapon on a worn mundane weapon with one green and one spark residue (`app/engine/item_crafting.py`). The Echo shard is never spent by craft. No encounter drops a green shard. Five greens for a catalog weapon stay scarce.
 - The pack offers that imbue only when the resolver would accept it. The button does not mark the sword enchanted; the journal does after the engine spends both reagents.
@@ -197,11 +197,11 @@ This is a dated snapshot, not a second operational status document. For newer ru
 | **Integrated automated paths** | Primary Rogue: [`rogue-spark-imbue.spec.ts`](../frontend/e2e/rogue-spark-imbue.spec.ts). Refusal/IOU: [`chapter-one-complete-ui.spec.ts`](../frontend/e2e/chapter-one-complete-ui.spec.ts). Alternate mercy/abandon: [`chapter-one-alternate-path.spec.ts`](../frontend/e2e/chapter-one-alternate-path.spec.ts). Phase 3A Bandit Open Intent: [`phase3a-bandit-open-intent.spec.ts`](../frontend/e2e/phase3a-bandit-open-intent.spec.ts). Class Vertical Finish + Caldus report. Optional Echo vault prep: [`echo-shard-warden-advantage.spec.ts`](../frontend/e2e/echo-shard-warden-advantage.spec.ts). Chromium ≠ WebView or fun. |
 | **Combat / class proof** | Magic Weapon +1 arithmetic; Cleric Bless → Chorus; Wizard Mage Armor through Warden; Echo weakness advantage in beats/chips when spent; authoritative saves → journal. |
 | **Rules and pacing detail** | Bell Warden remains level ≥ 3 / tier 3 behind `vault_unlocked`. Story XP is designed for L3 without survey grind; some E2E helpers may still repeat Vault searches — open pacing concern, not a gate-lowering excuse. |
-| **Illustrated presentation** | Painted WebP: **1 of 9**. Remaining locations use scenic SVG plates. See [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md). |
+| **Illustrated presentation at snapshot date (2026-12-09)** | Painted WebP: **1 of 9** at that date; item 24 later delivered the other eight. Current status and proof are recorded below and in [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md). |
 | **Telegram WebView / Railway** | Physical Android/iOS WebView and Railway runtime SHA are not verified. |
 | **Human playtest** | Not yet validated by unguided non-developer playtests. Does not freeze coding. |
 
-The current UI paths demonstrate meaningful parts of the loop, but they do not prove the full product vision. In particular, they do not certify painted image-led presentation across locations, fun for the three target groups, or a later chapter consuming all carried-forward state.
+The dated snapshot above demonstrates meaningful parts of the loop, but it does not prove the full product vision. Since it was recorded, item 24 delivered and wired all nine location plates; the current automated proof checks asset mapping and image loading, not physical Telegram WebView rendering or human art quality. The existing paths still do not prove fun for the three target groups or a later chapter consuming all carried-forward state.
 
 ---
 
@@ -297,7 +297,7 @@ Chapter One should let the player choose how to deal with people and threats, ra
 
 **Friend player beat map (item 17):** verifiable journey beats for invites and machine acceptance layer A — each tied to a named E2E spec, pytest anchor, or documented gap — live in [`docs/friend-player-journey-beats.json`](../docs/friend-player-journey-beats.json) and [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md) § Friend player definition.
 
-**Current product gap:** painted presentation is not delivered chapter-wide. [`LOCATION_ART_BRIEFS.md`](../docs/LOCATION_ART_BRIEFS.md) records painted art for 1 of 9 locations; scenic SVG plates cover the rest. The Play screen still needs to read as the painted fantasy target across locations while preserving engine proof.
+**Current product gap:** the nine Chapter One locations now have distinct painted plates and the UI maps each canonical location to its own asset. Automated preview coverage verifies that the image actually loads. Human review still needs to judge art quality, mobile crop, and Telegram WebView rendering alongside the game’s full first-session journey.
 
 ### 1. Classes in Chapter One
 
@@ -365,9 +365,9 @@ This is **not** casting the SRD Magic Weapon spell from a slot. Bless and other 
 
 **You hear what Lite NPCs know from quest-flag templates** — not a full walk of every `campaign_facts` row (`app/campaign_facts.py`, [`docs/CONTENT.md`](../docs/CONTENT.md)). **You still own persisted facts** for Normal/recall and future chapters; a Lite line not mentioning a fact is not proof the fact is absent.
 
-### Painted plates 1/9 vs visual target
+### Painted Chapter One plates — 9/9 shipped
 
-**You see a painted WebP only in the Whispering Cellar** (`locationPlateSrc` → `/locations/whispering-cellar.webp`). **You see scenic SVG plates** elsewhere (`PlaySceneIllustration.tsx`, scene previews) until more commissions land. Fantasy target JPG is the bar, not current completion.
+**You see a distinct painted WebP in every Chapter One location** (`locationPlateSrc` → `frontend/public/locations/*.webp`). Canonical English location names select individual plates even when several locations share a `sceneKind`; the SVG remains a fallback when a name has no commissioned plate or its image fails to load. Vitest inventories the nine mappings and files; the scene preview checks each asset loads. Fantasy target JPG remains a human visual-quality reference, and automated browser coverage does not certify Telegram WebView rendering.
 
 ### XP / vault search pacing
 
@@ -457,7 +457,6 @@ Two design authorities still conflict:
 
 | Gap | Remediation (one line) |
 |---|---|
-| Painted plates still 1/9 vs fantasy target | Commission remaining WebPs per `LOCATION_ART_BRIEFS.md`; wire via `locationPlateSrc`. |
 | Vault survey as XP path (helpers used to grind) | Story budget reaches L3 without evidence; UI helpers fail loudly instead of surveying — do not lower Warden gate. |
 | Detect Magic still not a mechanical effect | Model a real scene effect or keep it catalog-only — no fake success. |
 | Sanctuary dirty / unpinned | Keep unstaged until pin + condition contract exist. |

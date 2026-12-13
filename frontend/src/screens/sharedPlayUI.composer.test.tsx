@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
-import { ActionComposer } from './sharedPlayUI';
-import type { Character, Spell } from '../types';
+import { ActionComposer, PlayCharacterStatusRail } from './sharedPlayUI';
+import type { Character, JournalEvent, Spell } from '../types';
 
 const hero: Character = {
   id: '1',
@@ -50,13 +50,13 @@ const composerBase = {
   narrationStatus: null as 'narrated' | 'fallback' | null,
 };
 
-function renderComposer() {
+function renderComposer(character: Character = { ...hero, spell_slots: { '1': 2 } }, availableSpells: Spell[] = spells) {
   return render(
     <LocaleProvider>
       <ActionComposer
         {...composerBase}
-        character={hero}
-        spells={spells}
+        character={character}
+        spells={availableSpells}
         events={[]}
         locations={[]}
         busy={false}
@@ -66,6 +66,28 @@ function renderComposer() {
     </LocaleProvider>,
   );
 }
+
+describe('Adventure resource status', () => {
+  it('shows exhausted and remaining slots for a prepared-only caster', () => {
+    const cleric: Character = {
+      ...hero,
+      character_class: 'cleric',
+      known_spells: [],
+      prepared_spells: ['Bless'],
+      spell_slots: { '1': 0, '2': 1 },
+      max_spell_slots: { '1': 4, '2': 2 },
+    };
+    render(<LocaleProvider><PlayCharacterStatusRail character={cleric} /></LocaleProvider>);
+    expect(screen.getByTestId('play-character-rail')).toHaveTextContent('L1: 0/4 · L2: 1/2');
+  });
+
+  it('does not show a slot counter for a cantrip-only hero without slot capacity', () => {
+    render(<LocaleProvider><PlayCharacterStatusRail character={{
+      ...hero, known_spells: ['Fire Bolt'], prepared_spells: [], max_spell_slots: {},
+    }} /></LocaleProvider>);
+    expect(screen.getByTestId('play-character-rail').querySelector('.play-character-rail-slots')).toBeNull();
+  });
+});
 
 describe('ActionComposer mobile UX', () => {
   it('opens help from action sheet and closes with Close help', () => {
@@ -88,6 +110,19 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.queryByRole('dialog', { name: /Play actions/i })).not.toBeInTheDocument();
   });
 
+  it('explains exhausted slots while leaving known cantrips selectable', () => {
+    const cantrip: Spell = { ...spells[0], name: 'Fire Bolt', level: 0 };
+    renderComposer({ ...hero, known_spells: ['Magic Missile', 'Fire Bolt'] }, [...spells, cantrip]);
+    fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Cast spell/i }));
+    const sheet = screen.getByRole('dialog', { name: /Pick a spell/i });
+    const blocked = within(sheet).getByRole('button', { name: /Magic Missile/i });
+    expect(blocked).toBeDisabled();
+    expect(blocked).toHaveTextContent('You have no spell slots available for this spell level.');
+    fireEvent.click(within(sheet).getByRole('button', { name: /Fire Bolt/i }));
+    expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Fire Bolt');
+  });
+
   it('picks a spell from the visible sheet', () => {
     renderComposer();
     fireEvent.click(screen.getByRole('button', { name: /Play actions/i }));
@@ -95,5 +130,136 @@ describe('ActionComposer mobile UX', () => {
     const sheet = screen.getByRole('dialog', { name: /Pick a spell/i });
     fireEvent.click(within(sheet).getByRole('button', { name: /Magic Missile/i }));
     expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Magic Missile');
+  });
+
+  it('pins explore.survey and submits immediately without a delayed second action', () => {
+    vi.useFakeTimers();
+    const heroWithSurvey: Character = {
+      ...hero,
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'cellar_test',
+        location_id: 'The Whispering Cellar',
+        ui_suggestions: [
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Whispering Cellar',
+            priority: 10,
+          },
+          {
+            interaction_id: 'cellar.inspect_panel',
+            label_key: 'Inspect the stone panel',
+            action: 'inspect the stone panel',
+            priority: 40,
+          },
+        ],
+      },
+    };
+    const actions: string[] = [];
+    const { rerender } = render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[]}
+          locations={[]}
+          busy={false}
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByRole('button', { name: /Inspect the stone panel/i })).toBeInTheDocument();
+    const explore = screen.getByTestId('explore-dice-chip');
+    expect(explore).toHaveClass('explore-dice-chip');
+    expect(explore).toHaveAttribute('data-interaction-id', 'explore.survey');
+    expect(explore).toHaveTextContent(/Roll explore d6|Hod průzkum 1d6/i);
+    fireEvent.click(explore);
+    expect(actions).toEqual(['search The Whispering Cellar']);
+    rerender(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[]}
+          locations={[]}
+          busy
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('explore-dice-chip')).toHaveClass('explore-dice-chip--active');
+    fireEvent.click(screen.getByTestId('explore-dice-chip'));
+    vi.advanceTimersByTime(500);
+    expect(actions).toEqual(['search The Whispering Cellar']);
+    vi.useRealTimers();
+  });
+
+  it('lands the d6 face when a new Exploration roll journal line arrives', () => {
+    const actions: string[] = [];
+    const heroWithSurvey: Character = {
+      ...hero,
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'cellar_test',
+        location_id: 'The Whispering Cellar',
+        ui_suggestions: [
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Whispering Cellar',
+            priority: 10,
+          },
+        ],
+      },
+    };
+    const journalEvent: JournalEvent = {
+      id: 1,
+      created_at: '2026-01-01T00:00:00.000Z',
+      action: 'search The Whispering Cellar',
+      result: 'Cold stone.\n\nExploration roll: 4 on a six-sided die.',
+    };
+    const { rerender } = render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[]}
+          locations={[]}
+          busy={false}
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    fireEvent.click(screen.getByTestId('explore-dice-chip'));
+    rerender(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[journalEvent]}
+          locations={[]}
+          busy
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    const explore = screen.getByTestId('explore-dice-chip');
+    expect(explore.querySelector('.explore-dice-face')?.getAttribute('data-face')).toBe('4');
+    expect(explore).toHaveClass('explore-dice-chip--landed');
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 });

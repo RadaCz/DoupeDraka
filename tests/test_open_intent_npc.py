@@ -236,3 +236,25 @@ def test_dialogue_does_not_choose_present_npc_over_actual_addressee(phrase):
     proposal = lite_interpret(phrase, build_scene_package(hero))
     assert proposal and proposal.needs_clarification
     assert proposal.interaction_id is None
+
+
+@pytest.mark.parametrize("phrase", [
+    "Inspect the footprints near Mara.",
+    "Inspect the note about Mara.",
+    "Prohlédnu stopy u Mary.",
+    "Prozkoumám zápis o Caldusovi.",
+])
+def test_npc_reference_alone_does_not_turn_exploration_into_dialogue(phrase):
+    assert classify_npc_open_intent(phrase) is None
+
+
+@pytest.mark.parametrize("phrase", ["Mara about the waterway", "Mara o řece"])
+def test_npc_topic_shorthand_remains_available(phrase):
+    assert classify_npc_open_intent(phrase) == "talk"
+
+
+def test_corridor_inspection_near_mara_is_not_dialogue():
+    _, hero = _hero(CORRIDOR)
+    proposal = lite_interpret("Inspect the footprints near Mara.", build_scene_package(hero))
+    assert proposal and not proposal.needs_clarification
+    assert proposal.interaction_id == "corridor.inspect_tracks"

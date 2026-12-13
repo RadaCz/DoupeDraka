@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { LocaleProvider } from '../i18n';
 import { characterStub } from '../test/characterStub';
 import type { ScenePackage } from '../types';
@@ -107,7 +107,7 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.queryByTestId('journal-opening-beat')).toBeNull();
   });
 
-  it('keeps a scenic plate band on Corridor when no painted WebP ships yet', () => {
+  it('uses the Corridor painted plate without changing its scene-first context', () => {
     const character = characterStub({
       id: 'corridor-1',
       name: 'Chulimanga',
@@ -177,8 +177,8 @@ describe('Fantasy Play chrome hierarchy', () => {
     renderCs(<AdventureScreen {...props} />);
     const plate = screen.getByTestId('play-scene-illustration');
     expect(plate).toHaveAttribute('data-scene-kind', 'river');
-    expect(plate).toHaveAttribute('data-has-photo', 'false');
-    expect(plate.querySelector('.play-scene-silhouette.play-scene-plate')).toBeTruthy();
+    expect(plate).toHaveAttribute('data-has-photo', 'true');
+    expect(plate.querySelector('img')?.getAttribute('src')).toBe('/locations/sunken-corridor.webp');
     expect(document.querySelector('[data-play-composition="scene-dominant"]')).toBeTruthy();
     expect(screen.getByTestId('adventure-scene-context')).toHaveTextContent(/Mokré stopy/i);
     expect(screen.getByRole('button', { name: /Prozkoumat mokré stopy/i })).toBeInTheDocument();
@@ -219,5 +219,45 @@ describe('Fantasy Play chrome hierarchy', () => {
     expect(screen.getByTestId('play-first-turn-hint')).toBeInTheDocument();
     expect(screen.getByTestId('play-first-turn-hint').textContent).toMatch(/čip|chip/i);
     expect(screen.getByRole('button', { name: /Úkoly|Quests/i })).toBeInTheDocument();
+  });
+
+  it('opens the full journal directly from the adventure shortcut rail', () => {
+    const onOpenJournal = vi.fn();
+    const character = characterStub({
+      id: 'journal-shortcut',
+      name: 'Novice',
+      character_class: 'fighter',
+      level: 1,
+      hp: 12,
+      max_hp: 12,
+      location: 'The Whispering Cellar',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: cellarPkg(),
+    });
+    const props: PlayScreenProps = {
+      character,
+      events: [
+        {
+          id: 1,
+          action: 'inspect stone panel',
+          result: 'Cold air slips from behind the sealed stone panel.',
+          created_at: '2026-01-01T12:00:00Z',
+        },
+      ],
+      spells: [],
+      locations: [],
+      busy: false,
+      error: null,
+      narrationStatus: null,
+      onAction: vi.fn(),
+      onOpenSheet: vi.fn(),
+      onOpenQuests: vi.fn(),
+      onOpenMap: vi.fn(),
+      onOpenJournal,
+    };
+
+    renderCs(<AdventureScreen {...props} />);
+    fireEvent.click(screen.getByTestId('play-journal-shortcut'));
+    expect(onOpenJournal).toHaveBeenCalledTimes(1);
   });
 });

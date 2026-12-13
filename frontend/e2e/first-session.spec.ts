@@ -3,6 +3,7 @@ import { apiTelegramToken, fetchCharacterState } from './chapter-one-e2e-helpers
 import { assertContinueMapQuestsNav, clickOverviewResume } from './lib/navigation.ts';
 import {
   CELLAR_HEADING,
+  HOME_HEADING,
   completeWizardFighter,
   mockTelegramWebApp,
   playStreamResponse,
@@ -47,7 +48,7 @@ test('first session: create → overview → travel chip → Caldus → explore'
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: /^Home$|^Overview$|^Přehled$/i }).click();
   // Campaign-home contract (not the old MAIN QUEST dashboard eyebrow).
-  await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: /^First Session$/i })).toBeVisible();
   await expect(page.getByTestId('overview-location')).toBeVisible();
   await expect(page.getByTestId('overview-location')).toHaveText(CELLAR_HEADING);

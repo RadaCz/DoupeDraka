@@ -25,6 +25,7 @@ import { QuestChronicle } from './quests/QuestChronicle';
 import { formatExperienceDisplay, isAtMaxMvpLevel } from './character/characterSheet';
 import { HpBar, SpellSlots, titleCase } from './components/characterVitals';
 import { GameScreenRouter } from './screens/GameScreenRouter';
+import { readGameAudioEnabled, writeGameAudioEnabled } from './audio/gameAudio';
 
 function ManaHelp() {
   const { t } = useI18n();
@@ -45,6 +46,7 @@ export function HomeScreen({
   presets,
   economy,
   events,
+  freshHeroThisSession = false,
   questCatalog,
   onContinue,
   onCreate,
@@ -61,6 +63,7 @@ export function HomeScreen({
   presets: HeroPreset[];
   economy: Economy | null;
   events: JournalEvent[];
+  freshHeroThisSession?: boolean;
   questCatalog?: QuestCatalog;
   xpPerLevel?: number;
   maxLevel?: number;
@@ -79,6 +82,7 @@ export function HomeScreen({
   : null;
   const questStakes = character ? questStakesMessage(flags) : '';
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
+  const freshCampaign = Boolean(character && freshHeroThisSession && events.length === 0 && !lastBeat);
   const resumePlace = character ? displayLocation(character.location, locale) : '';
   const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
     .map(row => String(row.summary || '').trim())
@@ -89,7 +93,13 @@ export function HomeScreen({
       <div className="welcome-banner home-fantasy-banner">
         <div>
           <p className="eyebrow">{t('CHAPTER ONE')}</p>
-          <h1>{character ? `${t('Welcome back,')} ${character.name}.` : t('An adventure awaits.')}</h1>
+          <h1>
+            {character
+              ? freshCampaign
+                ? t('Your adventure begins, {name}.').replace('{name}', character.name)
+                : `${t('Welcome back,')} ${character.name}.`
+              : t('An adventure awaits.')}
+          </h1>
           <p>
             {character
               ? (resumePlace
@@ -148,7 +158,7 @@ export function HomeScreen({
           )}
           {!unfinishedTurn && events.length === 0 && character.hp > 0 && (
             <p className="home-first-session-hint" role="status" data-testid="home-first-session-hint">
-              {t('Your first turn is on the Adventure tab — tap a chip or type what you try.')}
+              {t('Adventure tab: tap the d6 to survey, or any chip — Czech or English works.')}
             </p>
           )}
           {unfinishedTurn && character.hp > 0 && (
@@ -313,6 +323,7 @@ export function GameScreen(props: {
   onOpenMap?: () => void;
   onOpenSettings?: () => void;
   onOpenQuests?: () => void;
+  onOpenJournal?: () => void;
   onOpenFeedback?: () => void;
   onCancelTurn?: () => void;
   onRetryError?: () => void;
@@ -617,6 +628,7 @@ export function SettingsScreen({
 }) {
   const { t, locale, setLocale } = useI18n();
   const [wipeConfirm, setWipeConfirm] = useState('');
+  const [gameSoundsOn, setGameSoundsOn] = useState(() => readGameAudioEnabled());
   const accountStatusLabel =
     accountAuth === 'telegram'
       ? t('Signed in with Telegram')
@@ -667,6 +679,26 @@ export function SettingsScreen({
           <option value="en">{t('English')}</option>
           <option value="cs">{t('Czech')}</option>
         </select>
+      </section>
+      <section className="section-block locale-setting" data-testid="settings-game-sounds">
+        <label className="field-label" htmlFor="game-sounds-toggle">
+          <span className="settings-section-icon" aria-hidden="true">🔊</span>
+          {t('Game sounds')}
+        </label>
+        <p className="settings-tier-hint muted">{t('Short dice and combat cues when you roll or strike. Off automatically when reduced motion is on.')}</p>
+        <label className="toggle-row">
+          <input
+            id="game-sounds-toggle"
+            type="checkbox"
+            checked={gameSoundsOn}
+            onChange={event => {
+              const next = event.target.checked;
+              setGameSoundsOn(next);
+              writeGameAudioEnabled(next);
+            }}
+          />
+          <span>{t('Enable game sounds')}</span>
+        </label>
       </section>
       {onOpenTools && (
         <div className="settings-shortcuts">

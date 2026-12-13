@@ -76,3 +76,32 @@ def test_fighter_has_no_river_guidance_chip():
     ids = {row["interaction_id"] for row in build_scene_package(fighter)["ui_suggestions"]}
     assert "river.secure_chain_guidance" not in ids
     assert "river.secure_chain" in ids
+
+
+def test_unknown_guidance_rejects_both_river_methods_without_rolling(monkeypatch):
+    from app.engine.discoveries import try_river_chain_secure
+    from app.engine.waterway_arc import try_river_acrobatics_cross
+
+    game = GameEngine(random.Random(53))
+    hero = game.create_character(1, "Bram", "human", "fighter")
+    hero.location = "The Underground River"
+    hero.quest_flags[clue_flag(location_slug(hero.location))] = True
+    hero.known_spells = []
+    hero.prepared_spells = []
+    before = asdict(hero)
+
+    def unexpected_roll(*args, **kwargs):
+        raise AssertionError("Unavailable Guidance must not roll dice")
+
+    monkeypatch.setattr(GameEngine, "skill_check", unexpected_roll)
+    monkeypatch.setattr(GameEngine, "roll", unexpected_roll)
+    for handler, action in (
+        (try_river_chain_secure, "secure the ferry chain with Guidance"),
+        (try_river_acrobatics_cross, "balance along the chain with Guidance"),
+    ):
+        result = handler(game, hero, action)
+        assert result is not None
+        assert not result.state_changed
+        assert not result.costs_adventure_mana
+        assert "do not know Guidance" in result.events[0]
+        assert asdict(hero) == before

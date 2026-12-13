@@ -13,6 +13,7 @@ import {
 import {
   ACTION_TEXTBOX,
   CELLAR_HEADING,
+  HOME_HEADING,
   SEND_ACTION_BTN,
   apiTelegramToken,
   completeCharacterWizard,
@@ -143,7 +144,7 @@ test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async 
     localStorage.setItem('app_locale', 'cs');
   });
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
   await clickOverviewResume(page);
 
   await expect(page.getByTestId('play-world-location').or(
@@ -256,7 +257,7 @@ test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async 
     localStorage.setItem('app_locale', 'en');
   });
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
   await clickOverviewResume(page);
   await waitForAdventureComposerReady(page);
   await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
@@ -289,7 +290,7 @@ test('Open Intent M1.3: Czech listen/force/observe + narration playpass', async 
   const journalCountBefore = journalBefore.length;
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: /Welcome back|Vítej zpět/i })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
   await clickOverviewResume(page);
   await expect(page.getByTestId('play-world-location').or(
     page.getByRole('heading', { name: CELLAR_HEADING }),

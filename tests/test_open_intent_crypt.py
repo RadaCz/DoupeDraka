@@ -158,3 +158,36 @@ def test_claimed_relic_clarifies_without_mutation():
     assert proposal.interaction_id is None
     assert hero.quest_flags == before
     assert game is not None
+
+
+@pytest.mark.parametrize("phrase,skill", [
+    ("Study the echo shard with History.", "History"),
+    ("Study the relic with Arcana.", "Arcana"),
+    ("Study the relic with Religion.", "Religion"),
+])
+def test_explicit_relic_skill_survives_validation(phrase, skill):
+    from app.director.validator import validate_proposal
+
+    _, hero = _hero_at_crypt(crypt_sarcophagus_inspected=True)
+    package = build_scene_package(hero)
+    proposal = lite_interpret(phrase, package)
+    assert proposal and proposal.ability == skill
+    validated = validate_proposal(proposal, package, hero)
+    assert validated.ability == skill
+    from app.engine.crypt_relic import _skill_for_action
+    assert _skill_for_action(validated.normalized_action.casefold()) == skill
+
+
+def test_detect_magic_on_crypt_wards_does_not_fall_back_to_skill_check():
+    game = GameEngine()
+    hero = game.create_character(1, "Caster", "human", "wizard")
+    hero.location = CRYPT
+    hero.quest_flags["crypt_sarcophagus_inspected"] = True
+    hero.known_spells = ["Detect Magic"]
+    hero.spell_slots = {1: 1}
+    proposal = lite_interpret("Study the wards using Detect Magic.", build_scene_package(hero))
+    assert proposal and proposal.interaction_id == "crypt.detect_magic_wards"
+    result, monster = game.resolve_action(hero, proposal.normalized_action, None)
+    assert result.state_changed and monster is None
+    assert hero.spell_slots.get(1, 0) == 0
+    assert hero.quest_flags.get("crypt_relic_claimed")

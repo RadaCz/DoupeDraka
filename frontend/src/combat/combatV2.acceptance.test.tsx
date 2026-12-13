@@ -136,6 +136,55 @@ describe('AC16-7 no emoji in combat chrome', () => {
 });
 
 describe('AC16-4 result card layers', () => {
+  it('explains the table-to-app combat loop only for the first unplayed encounter', () => {
+    const firstEncounter: JournalEvent[] = [
+      {
+        id: 1,
+        action: 'search',
+        result: 'Exploration roll: 1 on a six-sided die.\n\nAn enemy appears: Goblin scout (7 HP).\n\nInitiative: you 14 (DEX), Goblin scout 11 (DEX).',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    const { rerender } = render(
+      <CombatMoment character={fighter} events={firstEncounter} busy={false} />,
+    );
+    expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/calling your move at the table/i);
+    expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/d6 landed on 1/i);
+    expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/game resolves the roll/i);
+    expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/foe takes a turn/i);
+
+    rerender(
+      <CombatMoment
+        character={fighter}
+        events={[
+          {
+            ...firstEncounter[0]!,
+            result: 'The grinding noise from forcing the panel still hangs in the air — something stirs in response to your next step.\n\nExploration roll: 1 on a six-sided die.\n\nAn enemy appears: Goblin scout (7 HP).',
+          },
+        ]}
+        busy={false}
+      />,
+    );
+    expect(screen.getByTestId('combat-first-fight-guide')).not.toHaveTextContent(/d6 landed on 1/i);
+
+    rerender(
+      <CombatMoment
+        character={fighter}
+        events={[
+          ...firstEncounter,
+          {
+            id: 4,
+            action: 'investigate relic',
+            result: 'An enemy appears: Crypt shadow (18 HP).',
+            created_at: new Date().toISOString(),
+          },
+        ]}
+        busy={false}
+      />,
+    );
+    expect(screen.queryByTestId('combat-first-fight-guide')).not.toBeInTheDocument();
+  });
+
   it('renders story, outcome chips, and what next from resolution', () => {
     const events: JournalEvent[] = [
       {

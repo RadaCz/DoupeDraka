@@ -6,7 +6,8 @@ import { E2E_BOT_TOKEN } from './test-config.ts';
 const E2E_API_BASE = 'http://127.0.0.1:8001';
 
 /** Bilingual patterns — E2E shares one browser context; `locale.spec` can leave `app_locale=cs`. */
-export const HOME_HEADING = /adventure awaits|dobrodružství čeká|welcome back|vítej zpět/i;
+export const HOME_HEADING =
+  /adventure awaits|dobrodružství čeká|welcome back|vítej zpět|your adventure begins|tvoje dobrodružství začíná/i;
 export const CREATE_CHARACTER_BTN = /create your character|vytvořit postavu/i;
 export const BUILD_YOUR_OWN_BTN = /build your own|vytvořit vlastní/i;
 export const STEP_BY_STEP_WIZARD_BTN = /step-by-step wizard|průvodce krok za krokem/i;

@@ -132,6 +132,24 @@ function combatResultCs(result: string): string {
 
 /** Exact engine discovery lines → Czech (presentation only; DB stays EN). */
 const DISCOVERY_BODY_CS: Record<string, string> = {
+  'You do not know Guidance — try crossing without the spell or use another approach.': 'Kouzlo Guidance neznáš — zkus přejít bez něj nebo zvol jiný postup.',
+  'You do not know Guidance — force the chains without the spell or choose another approach.': 'Kouzlo Guidance neznáš — zkus vynutit řetězy bez něj nebo zvol jiný postup.',
+  "The ferry chain you secured strains against the current. Water breaks against the anchor stone, but the way across holds.":
+    "Řetěz přívozu, který jsi zajistil, se napíná v proudu. Voda se tříští o kotevní kámen, ale cesta na druhý břeh drží.",
+  "Water beads on the slick stones where you found your footing. You recognize the narrow way across to the crypt.":
+    "Na kluzkých kamenech, kde jsi našel pevnou půdu pod nohama, se třpytí kapky vody. Poznáváš úzkou cestu ke kryptě.",
+  "Pale traces of the Echo shard mark the crossing you opened. The black current murmurs beside the path to the crypt.":
+    "Bledé stopy střepu ozvěny značí přechod, který jsi otevřel. Černý proud ševelí podél cesty ke kryptě.",
+  "The current claws at the broken ferry chain. The stones are still slick where you slipped; the far bank remains out of reach.":
+    "Proud lomcuje přetrženým řetězem přívozu. Kameny, na nichž jsi uklouzl, jsou stále kluzké; protější břeh zůstává nedosažitelný.",
+  "The Bell Warden has fallen. Its bells are silent; no further battle preparation is needed.":
+    "Strážce zvonu padl. Jeho zvony umlkly; další příprava na boj už není potřeba.",
+  "The Bell Warden has fallen. The silent bells mark your victory.":
+    "Strážce zvonu padl. Umlklé zvony připomínají tvé vítězství.",
+  "The Bell Warden has fallen. The pit is quiet.":
+    "Strážce zvonu padl. V jámě vládne ticho.",
+  "You do not know Detect Magic. The wards remain untouched.":
+    "Kouzlo Detekce magie neovládáš. Magické ochrany zůstávají nedotčené.",
   'Fresh tracks cross the dust and lead toward the sunken corridor.':
     'Čerstvé stopy kříží prach a vedou k potopené chodbě.',
   'Fresh tracks cross the wet stone toward the shrine light ahead.':
@@ -596,6 +614,8 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
   const trimmed = line.trim();
   if (/^New discovery:/i.test(trimmed)) return localizeDiscoveryLine(line);
   if (DISCOVERY_BODY_CS[trimmed]) return DISCOVERY_BODY_CS[trimmed];
+  const arrival = displayArrivalBeat(trimmed, locale);
+  if (arrival !== trimmed) return arrival;
   return localizeMechanicsLine(line, locale);
 }
 

@@ -138,8 +138,10 @@ def classify_npc_open_intent(text: str) -> str | None:
         return "ambiguous"
     if _TALK_VERB_RE.search(folded):
         return "ambiguous" if len(npc) > 1 else "talk"
-    # Topical cue without an explicit verb: "Mara about the waterway".
-    if re.search(r"(?:about|regarding|concerning|\bo\b|\bna\b)", folded):
+    # A shorthand topic must begin with the addressee, not an unrelated
+    # action mentioning an NPC (e.g. "inspect the note about Mara").
+    names = "|".join(re.escape(token) for _, tokens, _ in _NPC_ROSTER for token in tokens)
+    if re.match(rf"^(?:{names})\b\s*[:,]?\s*(?:about|regarding|concerning|o|na)\b", folded):
         return "ambiguous" if len(npc) > 1 else "talk"
     return None
 

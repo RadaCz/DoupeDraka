@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import random
 
-from app.engine.chapter_one_prep import vault_approach_prep_facts, vault_pit_risk_summary
+from app.engine.chapter_one_prep import (
+    FLAG_WARDEN_WEAKNESS_SPENT,
+    vault_approach_prep_facts,
+    vault_pit_risk_summary,
+)
 from app.engine.moral_choices import FLAG_FREED_PRISONER_NOISY
 from app.engine.service import GameEngine
 
@@ -69,3 +73,35 @@ def test_quiet_free_still_promises_breath_to_caldus():
     )
     assert quiet_marks_reaction_block, joined
     assert "keeps its first-strike reaction" not in joined
+
+
+def test_caldus_coda_distinguishes_unused_preparation_from_spent():
+    for spent in (False, True):
+        game, hero = _hero(
+            mc_freed_prisoner=True,
+            vault_scribe_chorus_tip=True,
+            vault_scribe_chorus_tip_spent=spent,
+            warden_bell_weakness=True,
+            **{FLAG_WARDEN_WEAKNESS_SPENT: spent},
+            chapter_one_complete=True,
+            bell_quest_complete=True,
+        )
+        hero.location = "The Shrine of the Forgotten"
+        result, _ = game.resolve_action(hero, "talk to Caldus", None)
+        joined = " ".join(result.events).casefold()
+        assert "first wisdom save in the pit" not in joined
+        assert ("you used that insight" in joined) is spent
+        assert ("without spending that insight" in joined) is (not spent)
+        assert ("preparation was not spent" in joined) is (not spent)
+
+
+def test_mara_coda_does_not_claim_unused_echo_shard_advantage():
+    game, hero = _hero(
+        chapter_one_complete=True,
+        warden_bell_weakness=True,
+    )
+    hero.location = "The Sunken Corridor"
+    result, _ = game.resolve_action(hero, "talk to Mara", None)
+    joined = " ".join(result.events).casefold()
+    assert "without spending that insight" in joined
+    assert "spent insight edged" not in joined

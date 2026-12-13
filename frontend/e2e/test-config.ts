@@ -32,6 +32,7 @@ export const E2E_TELEGRAM_ID = {
   idempotencyRetry: 779_200_000,
   combatUiResolve: 779_300_000,
   combatExplorationContinuity: 779_400_000,
+  firstSurveyCombatHandoff: 781_120_012,
   banditMercyNibContinuity: 779_500_000,
   banditMoralAftermathUi: 779_600_000,
   altarMoralAftermathUi: 779_700_000,
