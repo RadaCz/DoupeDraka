@@ -66,7 +66,7 @@ export function JournalChronicle({
             event={event}
             character={character}
             mode={mode}
-            collapseMechanics={mode === 'page' || mode === 'play'}
+            collapseMechanics={mode === 'page' || (mode === 'play' && !isLatestPlayBeat)}
             showTurnBoundary={
               mode === 'play'
               && !isLatestPlayBeat
