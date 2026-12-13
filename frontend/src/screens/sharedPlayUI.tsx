@@ -22,7 +22,7 @@ import { canonicalPlayLocation } from '../combat/combatDisplay';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
 import { visibleQuestTimelineForCharacter } from '../questProgress';
-import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, heroSpellRows } from '../spells/spellbook';
+import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, hasSpellSlots, heroSpellRows } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
 import {
   isExploreDiceChip,
@@ -260,7 +260,7 @@ export function PlayCharacterStatusRail({
         <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
         <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
       </p>
-      {(character.known_spells?.length ?? 0) > 0 && (
+      {hasSpellSlots(character) && (
         <p className="play-character-rail-slots tabular-nums" title={t('Spell slots')}>
           <span aria-hidden="true">✦</span>
           <SpellSlots character={character} t={t} />
@@ -385,7 +385,7 @@ export function PlaySceneChrome({
               <span className="play-immersive-stat-glyph" aria-hidden="true">🛡</span>
               <span className="play-immersive-num tabular-nums">{character.armor_class}</span>
             </span>
-            {!combat && (character.known_spells?.length ?? 0) > 0 && (
+            {!combat && hasSpellSlots(character) && (
               <span className="play-immersive-stat play-immersive-slots tabular-nums" title={t('Spell slots')}>
                 <span className="play-immersive-stat-glyph" aria-hidden="true">✦</span>
                 <SpellSlots character={character} t={t} />

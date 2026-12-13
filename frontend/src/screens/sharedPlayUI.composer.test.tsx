@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
-import { ActionComposer } from './sharedPlayUI';
+import { ActionComposer, PlayCharacterStatusRail } from './sharedPlayUI';
 import type { Character, Spell } from '../types';
 
 const hero: Character = {
@@ -66,6 +66,28 @@ function renderComposer(character: Character = { ...hero, spell_slots: { '1': 2 
     </LocaleProvider>,
   );
 }
+
+describe('Adventure resource status', () => {
+  it('shows exhausted and remaining slots for a prepared-only caster', () => {
+    const cleric: Character = {
+      ...hero,
+      character_class: 'cleric',
+      known_spells: [],
+      prepared_spells: ['Bless'],
+      spell_slots: { '1': 0, '2': 1 },
+      max_spell_slots: { '1': 4, '2': 2 },
+    };
+    render(<LocaleProvider><PlayCharacterStatusRail character={cleric} /></LocaleProvider>);
+    expect(screen.getByTestId('play-character-rail')).toHaveTextContent('L1: 0/4 · L2: 1/2');
+  });
+
+  it('does not show a slot counter for a cantrip-only hero without slot capacity', () => {
+    render(<LocaleProvider><PlayCharacterStatusRail character={{
+      ...hero, known_spells: ['Fire Bolt'], prepared_spells: [], max_spell_slots: {},
+    }} /></LocaleProvider>);
+    expect(screen.getByTestId('play-character-rail').querySelector('.play-character-rail-slots')).toBeNull();
+  });
+});
 
 describe('ActionComposer mobile UX', () => {
   it('opens help from action sheet and closes with Close help', () => {
