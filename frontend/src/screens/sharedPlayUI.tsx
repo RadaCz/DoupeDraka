@@ -872,11 +872,28 @@ function ExploreDiceChipButton({
   );
 }
 
+/** Pinned row only when the visual viewport can afford input + chips + nav (see play-layout E2E keyboard sim). */
+const PIN_EXPLORE_DICE_MIN_HEIGHT = 400;
+
+function usePinExploreDiceChipRow(): boolean {
+  const [pinned, setPinned] = useState(
+    () => typeof window !== 'undefined' && window.innerHeight >= PIN_EXPLORE_DICE_MIN_HEIGHT,
+  );
+  useEffect(() => {
+    const sync = () => setPinned(window.innerHeight >= PIN_EXPLORE_DICE_MIN_HEIGHT);
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
+  }, []);
+  return pinned;
+}
+
 export function ActionComposer(props: PlayScreenProps) {
   const {
     character, events, spells, locations, busy, error, onAction, onOpenMap, onOpenSheet,
   } = props;
   const { t, locale } = useI18n();
+  const pinExploreDiceRow = usePinExploreDiceChipRow();
   const actionInputRef = useRef<HTMLInputElement>(null);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const actionSheetRef = useRef<HTMLDivElement>(null);
@@ -909,9 +926,11 @@ export function ActionComposer(props: PlayScreenProps) {
     if (leftMap !== rightMap) return leftMap - rightMap;
     return 0;
   });
-  // Scene/quest verbs in the scroller; d6 explore pins below (always visible at 320px).
-  const exploreChip = chipsSorted.find(isExploreDiceChip) ?? null;
-  const sceneChips = chipsSorted.filter(chip => !isExploreDiceChip(chip));
+  // Scene/quest verbs in the scroller; d6 explore pins below when the viewport is tall enough.
+  const exploreChip = pinExploreDiceRow ? chipsSorted.find(isExploreDiceChip) ?? null : null;
+  const sceneChips = pinExploreDiceRow
+    ? chipsSorted.filter(chip => !isExploreDiceChip(chip))
+    : chipsSorted;
   const primaryChip = primaryPlayChipKey(
     character,
     events,
@@ -1080,7 +1099,7 @@ export function ActionComposer(props: PlayScreenProps) {
           </div>
         </div>
       )}
-      {exploreChip && !character.in_combat && (
+      {exploreChip && pinExploreDiceRow && !character.in_combat && (
         <div className="explore-dice-chip-row">
           <ExploreDiceChipButton
             chip={exploreChip}
