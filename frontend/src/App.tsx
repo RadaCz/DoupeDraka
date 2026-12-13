@@ -1298,6 +1298,7 @@ function AppContent() {
             onOpenMap={() => navigate('map')}
             onOpenSettings={() => navigate('settings')}
             onOpenQuests={() => navigate('quests')}
+            onOpenJournal={() => navigate('journal')}
             onOpenFeedback={() => navigate('feedback')}
             onDismissActionFeedback={() => setActionFeedback(null)}
             onRetryError={

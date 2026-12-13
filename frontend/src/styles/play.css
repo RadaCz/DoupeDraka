@@ -5045,7 +5045,7 @@
   .play-chapter-one-layout .play-character-rail-nav {
     flex: 1 0 100%;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(48px, 1fr));
     gap: 4px;
     margin: 0;
     min-width: 0;

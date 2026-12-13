@@ -166,6 +166,7 @@ export function AdventureScreen(props: PlayScreenProps) {
     turnDelta,
     questToast,
     onOpenQuests,
+    onOpenJournal,
     onOpenMap,
     onOpenFeedback,
     onOpenSheet,
@@ -273,6 +274,7 @@ export function AdventureScreen(props: PlayScreenProps) {
           onOpenSheet={onOpenSheet}
           onOpenQuests={onOpenQuests}
           onOpenMap={onOpenMap}
+          onOpenJournal={onOpenJournal}
           onOpenFeedback={onOpenFeedback}
         />
       </div>

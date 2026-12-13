@@ -63,6 +63,7 @@ export interface PlayScreenProps {
   onCancelTurn?: () => void;
   onRetryError?: () => void;
   onOpenQuests?: () => void;
+  onOpenJournal?: () => void;
   onOpenFeedback?: () => void;
   onDismissActionFeedback?: () => void;
 }
@@ -220,6 +221,7 @@ export function PlayCharacterStatusRail({
   onOpenSheet,
   onOpenQuests,
   onOpenMap,
+  onOpenJournal,
   onOpenFeedback,
 }: {
   character: Character;
@@ -228,6 +230,7 @@ export function PlayCharacterStatusRail({
   onOpenSheet?: () => void;
   onOpenQuests?: () => void;
   onOpenMap?: () => void;
+  onOpenJournal?: () => void;
   onOpenFeedback?: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -297,6 +300,17 @@ export function PlayCharacterStatusRail({
         {onOpenMap ? (
           <button type="button" className="play-character-rail-link" disabled={busy} onClick={onOpenMap}>
             {t('Map')}
+          </button>
+        ) : null}
+        {onOpenJournal ? (
+          <button
+            type="button"
+            className="play-character-rail-link"
+            disabled={busy}
+            onClick={onOpenJournal}
+            data-testid="play-journal-shortcut"
+          >
+            {t('Journal')}
           </button>
         ) : null}
         {onOpenFeedback ? (
