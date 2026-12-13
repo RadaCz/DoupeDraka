@@ -48,6 +48,11 @@ describe('exploreDice', () => {
       label: 'Survey the camp',
       action: 'survey the camp',
     })).toBe(false);
+    expect(isExploreDiceChip({
+      key: 'market.search_runner_cache',
+      label: 'Search the loose fence board behind Nib\'s stall',
+      action: 'search the loose fence board behind Nib\'s stall',
+    })).toBe(false);
   });
 
 });

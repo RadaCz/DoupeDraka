@@ -13,7 +13,9 @@ export function isExploreDiceChip(chip: { key: string; action?: string; label: s
   const key = chip.key.toLowerCase();
   const action = (chip.action ?? '').toLowerCase();
   if (key === 'explore' || key === 'explore.survey' || key.startsWith('explore.')) return true;
-  if (action === 'explore' || action.startsWith('search ')) return true;
+  if (action === 'explore' || action.startsWith('search the area')) return true;
+  // Legacy generic explore chip (key `explore`) — not authored ScenePackage search verbs (dotted ids).
+  if (!key.includes('.') && action.startsWith('search ')) return true;
   const label = chip.label.toLowerCase();
   return label === 'survey the area' || label === 'prozkoumat okolí'
     || label === 'look around again' || label === 'rozhlédnout se znovu';
