@@ -12,7 +12,7 @@ function outcomeToCue(outcome: string | undefined): CombatStrikeCue | null {
 
 /** Prefer structured resolution beats; fall back to narration text from the engine stream. */
 export function combatStrikeCueFromTurn(
-  resolution: TurnResolution | undefined,
+  resolution: TurnResolution | null | undefined,
   narrationBlob: string,
 ): CombatStrikeCue | null {
   const beats = resolution?.beats;
