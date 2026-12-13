@@ -11,53 +11,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 | **Branch tip** | `37a74ae` — `ci-fix-only: restore legacy quiet vault free without engine` (Guidance CI fix-forward po `6442b38`). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `5b04ce5` — CI **#993** / `49072241963` **`success`** (pre-Guidance spine). **Pending:** `37a74ae` — CI **#996** / `49075264425` **`in_progress`** at poll (workflow CI on tip). Prior red: `6442b38` — **#994** / **#995** **`failure`**. |
+| **Last verified green** | `5b04ce5` — CI **#993** / `49072241963` **`success`**. **Pending:** `37a74ae` — CI **#996** / `49075264425` **`in_progress`**; `6442b38` — **#994**/**#995** **`failure`**. |
 | **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — **0** Guidance CI green on tip → **1–3** player-first (combat feel → Telegram feed → explore d6); řádek **14** Bell Warden **odloženo**. Spawn: `.agent/coordinator-task-payload.json`. |
+| **Next product work** | § **4** player-first interim (**0** Guidance CI → **1–3** UX); spawn `.agent/coordinator-task-payload.json`. |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
-
-### 2025-12-13 — Player-first queue rebalance (owner voice)
-
-**Rozhodnutí:** Interim exekuce před řádkem **14** — skin/muscle (combat loop, feed pacing, explore d6) po zeleném Guidance CI; **HALT** nových backend/engine feature řezů po P0 zeleném, dokud interim **1–3** nejsou hotové.
-
-**Co:** § **4** player-first binding; `.agent/coordinator-task-payload.json` + `coordinator-task-player-first.json`; buffer mirrors pod `.agent/docs-buffer/docs/`.
-
-**CI (poll):** `37a74ae` — **#996** / `49075264425` **`in_progress`**; `6442b38` — **#994**/**#995** **`failure`**.
-
-**Next:** Po **#996** **`success`** → spawn slice **1** combat loop tightness (`product-ui` only).
-
-### 2025-12-12 — Ch1 monster resist on weapon hits (non-goal, docs only)
-
-**Owner decision:** Chapter One does **not** promise full SRD monster resist/immune/vulnerable on **weapon** hits; typed damage only on **modeled spells** (e.g. Sacred Flame radiant vs shadow); shadow narrowed template + `SRD_UNMAPPED_MONSTER_TRAITS` policy. **No engine edits.**
-
-**Shipped:** [`design/GDD.md`](../design/GDD.md) § Known gaps row; [`RULESET_AUTHORITY.md`](RULESET_AUTHORITY.md) § Ch1 monster resist non-goal.
-
-**Verify (local):** `pytest tests/test_docs_invariants.py -q` exit **0**; `stability-gate` exit **0**.
-
-**CI:** **#917** on `82da267` **cancelled** (superseded by tip fix). **#918** / [48982729283](https://github.com/RadaCz/DoupeDraka/actions/runs/48982729283) on `e3b0686` **`success`** (docs-only; `one-commit-per-push` **skipped**).
-
-**Autoadvance:** expect exit **2** on `e3b0686` (no SRD row 5–9) unless matrix basis applies — not re-run this handoff.
-
-### 2025-12-12 — §11 docs-rules loop standing (owner-approved)
-
-**Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) § **11.0–11.1** (buffer-by-day, `docs-rules:` second-only, loop halt); [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) §13 mirror; [`.cursor/rules/context-preservation.mdc`](../.cursor/rules/context-preservation.mdc) + [`documentation-coherence.mdc`](../.cursor/rules/documentation-coherence.mdc).
-
-**Mechanism (audit):** spin from agent STATE handoffs + off-window docs pushes — **not** `ci_autoadvance`, **not** GHA bot.
-
-**One-push replay:** **#913** (3 commits) still **fails** under §11; **#914** **passes** only with `harness-ci:` then `docs-rules:` (order fix), not docs-first.
-
-**Verify (local):** `pytest tests/test_docs_invariants.py tests/test_one_push_policy.py tests/test_docs_flush_buffer.py -q`; `python tools/agent_gates.py cost-push`.
-
-### 2025-12-12 — Fix D: one-push audit (#913 / #914) + slice → docs-rules discipline
-
-**Context:** Ruleset Step 1/2 landed with multi-commit pushes — CI **#913** (`8b149eb`, **3** commits in push) and **#914** (`329ae52`, `docs-rules` before `harness-ci` pair). Matrix otherwise green on `329ae52`; failures are **`one-commit-per-push` only**.
-
-**Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) § **3.1** — incident table, fix-forward rule, future pairing discipline (≤2 commits; slice then `docs-rules:`).
-
-**Verify (local):** `pytest tests/test_docs_invariants.py tests/test_one_push_policy.py -q` exit **0**; `python tools/agent_gates.py one-push` exit **0** (one commit ahead).
-
-**Next:** EXECUTION_SEQUENCE § **4** — řádek **14** Bell Warden + Second Wind.
 
 ### 2025-12-12 — Ruleset Step 2 (docs + CI gate, no engine edits)
 
@@ -65,11 +23,15 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 **Verify (local):** `python tools/validate_ruleset_doc_sync.py` exit **0**; `pytest tests/test_ruleset_authority_contract.py tests/test_docs_invariants.py -q` exit **0**.
 
-**CI (harness tip):** **#914** / [48977210290](https://github.com/RadaCz/DoupeDraka/actions/runs/48977210290) on `329ae52` — **tip_full_matrix** (`backend` **success**); workflow **`failure`** (`one-commit-per-push`). **Docs tip:** **#915** / `48978062453` on `05ae18f` **`success`**.
+**Next:** EXECUTION_SEQUENCE § **4** unchanged — řádek **14** Bell Warden + Second Wind.
 
-**Closed:** Step 2 harness + STATE flush (`05ae18f`); Fix D docs on following commit.
+### 2025-12-12 — Row **14** fighter Second Wind journal proof (`0e3b8e7`, harness-ci)
 
-**Next:** řádek **14** per EXECUTION_SEQUENCE.
+**Gap:** `fighter-dueling-finish.spec.ts` required exactly one `.journal-mechanic` Second Wind line; vault descent + Bell Warden can each spend Second Wind (rest restores).
+
+**Shipped:** DOM count matches persisted `second_wind` healing beats; boss-slice journal must still match `Second Wind restores N HP`; beat contract uses latest (Warden) spend.
+
+**Verify (local):** `node e2e/run-tests.mjs --suite=journey-fighter` exit **0** (~87s). **CI on tip:** not verified yet.
 
 ### 2025-12-12 — EXECUTION_SEQUENCE row **13** backbone slice (`23a0af1`)
 
@@ -413,16 +375,7 @@ Tady jsou Radiny produktové nápady a explicitní pořadí práce, které nejso
 
 ## Produktová fronta (thematic index — subordinate to MERGED)
 
-**Pořadí exekuce:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (teď / pak). Tabulka **#1–#6** níže = **thematic index** → MERGED/master; **never** overrides SEQUENCE. Vocabulary: [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md). **Aktuální krok:** SEQUENCE § **4** player-first interim (**0** Guidance CI → **1–3** UX); řádek **14** deferred.
-
-#### Interim player-first (owner 2025-12-13 — subordinate to SEQUENCE § **4**)
-
-| # | Status | Slice |
-|---|--------|--------|
-| **0** | **ACTIVE** | Guidance CI green on `37a74ae` (fix `6442b38` red); ci-fix-only max **2** |
-| **1** | **QUEUED** | Combat loop tightness (feel, UI↔engine, no new mechanics) |
-| **2** | **QUEUED** | Telegram feed pacing (320–430 px narration density) |
-| **3** | **QUEUED** | Explore d6 chip polish (`8354cd1` / `8c2d9bf` chain) |
+**Pořadí exekuce:** [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) (teď / pak). Tabulka **#1–#6** níže = **thematic index** → MERGED/master; **never** overrides SEQUENCE. Vocabulary: [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md). Aktuální krok: SEQUENCE § **Aktuální krok** (**MERGED 6**).
 
 **Účel:** Jedna **řazená produktová fronta** po structural archivu **1–15** (CI **#745** / `4dc6471`). Nahrazuje dřívější lead z § Pořadí integrace a přeřazuje **17–30** za gate **#5** (master **16**). SRD inventář (audit [95f19ad9](95f19ad9-85fe-46a6-8a98-d37fc73c8279)): **35/319** kouzel modeled, **17/334** monster šablon, **4/12** MVP povolání, magic items ~none, ekonomika questů ≠ SRD price list.
 

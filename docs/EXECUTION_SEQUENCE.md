@@ -122,7 +122,6 @@ Po interim **1–3** → řádek **14** **(f)** Bell Warden + Fighter Second Win
 
 | Date | Change |
 |------|--------|
-| 2025-12-13 | Owner **player-first** rebalance: § **4** interim **0–3** (Guidance CI → combat feel → feed pacing → explore d6); řádek **14** **odloženo** do po **3**. |
 | 2025-12-12 | **Ruleset Step 2** closed (docs + `validate_ruleset_doc_sync.py` + `test_ruleset_authority_contract.py`); **no** engine behavior change; § **4** unchanged — řádek **14** Bell Warden + Second Wind **PAK**. |
 | 2025-12-12 | Řádek **13** backbone closeout **HOTOVO** (`23a0af1`, CI **#911**); master **26** DoD; § **4** → řádek **14** Bell Warden + Second Wind. |
 | 2025-12-12 | Řádek **10** Ch1 scoped closure HOTOVO (tip commit); § **4** → řádek **13** backbone closeout. |
