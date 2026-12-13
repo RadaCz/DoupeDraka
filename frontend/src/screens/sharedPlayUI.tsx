@@ -26,6 +26,8 @@ import { visibleQuestTimelineForCharacter } from '../questProgress';
 import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, hasSpellSlots, heroSpellRows } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
 import {
+  EXPLORE_DICE_SPIN_MS,
+  firstExplorationRollAfterIndex,
   isExploreDiceChip,
   latestExplorationRollFromEvents,
 } from '../game/exploreDice';
@@ -802,22 +804,53 @@ function ExploreDiceChipButton({
   onAction: (action: string) => void;
   t: (value: string) => string;
 }) {
-  const pendingExploreRef = useRef(false);
+  const eventsAtClickRef = useRef(0);
+  const [pendingExplore, setPendingExplore] = useState(false);
+  const [spinFace, setSpinFace] = useState(1);
+  const [landedRoll, setLandedRoll] = useState<number | null>(null);
   const journalRoll = latestExplorationRollFromEvents(events);
+  const rollFromThisAction = pendingExplore
+    ? firstExplorationRollAfterIndex(events, eventsAtClickRef.current)
+    : null;
 
   useEffect(() => {
-    if (!busy) pendingExploreRef.current = false;
+    if (rollFromThisAction !== null) setLandedRoll(rollFromThisAction);
+  }, [rollFromThisAction]);
+
+  useEffect(() => {
+    if (busy) return;
+    setPendingExplore(false);
+    setLandedRoll(null);
   }, [busy]);
 
+  const spinning = pendingExplore && landedRoll === null;
+  useEffect(() => {
+    if (!spinning) return;
+    const id = window.setInterval(() => {
+      setSpinFace(face => (face % 6) + 1);
+    }, EXPLORE_DICE_SPIN_MS);
+    return () => window.clearInterval(id);
+  }, [spinning]);
+
   const handleClick = () => {
-    if (busy || pendingExploreRef.current || !chip.action) return;
-    pendingExploreRef.current = true;
+    if (busy || pendingExplore || !chip.action) return;
+    eventsAtClickRef.current = events.length;
+    setLandedRoll(null);
+    setSpinFace((Math.floor(Math.random() * 6) + 1));
+    setPendingExplore(true);
     // Submit immediately: animation must never queue an action across a scene change.
     onAction(chip.action);
   };
 
-  const active = busy && pendingExploreRef.current;
-  const faceDisplay = active || journalRoll === null ? 'd6' : String(journalRoll);
+  const settled = landedRoll !== null;
+  const idleRoll = !pendingExplore && journalRoll !== null ? journalRoll : null;
+  const faceValue = spinning
+    ? spinFace
+    : settled
+      ? landedRoll
+      : idleRoll;
+  const faceDisplay = faceValue === null ? 'd6' : String(faceValue);
+  const shortLabel = spinning ? t('Rolling explore…') : t('Roll explore d6');
 
   return (
     <button
@@ -825,16 +858,16 @@ function ExploreDiceChipButton({
       data-testid="explore-dice-chip"
       data-interaction-id={chip.key}
       data-action={chip.action ?? ''}
-      title={chip.action ? t(chip.action) : undefined}
-      className={`suggested-chip explore-dice-chip${highlighted ? ' suggested-chip-primary' : ''}${active ? ' explore-dice-chip--active' : ''}`}
+      title={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}${chip.action ? ` (${t(chip.action)})` : ''}`}
+      className={`suggested-chip explore-dice-chip${highlighted ? ' suggested-chip-primary' : ''}${spinning ? ' explore-dice-chip--active' : ''}${settled ? ' explore-dice-chip--landed' : ''}`}
       disabled={busy || !chip.action}
-      aria-label={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}${!active && journalRoll !== null ? ` — ${t('Last exploration roll')}: ${journalRoll}` : ''}`}
+      aria-label={`${shortLabel}${faceValue !== null ? ` — ${faceValue}` : ''}${idleRoll !== null && !pendingExplore ? ` — ${t('Last exploration roll')}: ${idleRoll}` : ''}`}
       onClick={handleClick}
     >
       <span className="explore-dice-face" aria-hidden="true" data-face={faceDisplay}>
         {faceDisplay}
       </span>
-      <span className="explore-dice-label">{t(chip.label)}{!active && journalRoll !== null ? <small> · {t('Last exploration roll')}</small> : null}</span>
+      <span className="explore-dice-label">{shortLabel}</span>
     </button>
   );
 }

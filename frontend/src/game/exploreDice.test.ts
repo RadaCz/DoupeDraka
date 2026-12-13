@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  firstExplorationRollAfterIndex,
   isExploreDiceChip,
   latestExplorationRollFromEvents,
   parseExplorationRollFromText,
@@ -18,6 +19,17 @@ describe('exploreDice', () => {
       { result: 'Exploration roll: 6 on a six-sided die.\n\nQuiet.' },
     ]);
     expect(roll).toBe(6);
+  });
+
+  it('finds the first roll only among events after a click baseline', () => {
+    const events = [
+      { result: 'Exploration roll: 2 on a six-sided die.\n\nTracks.' },
+      { result: 'Story beat without a roll.' },
+      { result: 'Exploration roll: 5 on a six-sided die.\n\nQuiet.' },
+    ];
+    expect(firstExplorationRollAfterIndex(events, 0)).toBe(2);
+    expect(firstExplorationRollAfterIndex(events, 1)).toBe(5);
+    expect(firstExplorationRollAfterIndex(events, 3)).toBeNull();
   });
 
   it('flags explore.survey and generic search chips', () => {

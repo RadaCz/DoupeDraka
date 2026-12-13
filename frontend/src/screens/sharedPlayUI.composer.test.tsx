@@ -158,7 +158,7 @@ describe('ActionComposer mobile UX', () => {
       },
     };
     const actions: string[] = [];
-    render(
+    const { rerender } = render(
       <LocaleProvider>
         <ActionComposer
           {...composerBase}
@@ -176,12 +176,86 @@ describe('ActionComposer mobile UX', () => {
     const explore = screen.getByTestId('explore-dice-chip');
     expect(explore).toHaveClass('explore-dice-chip');
     expect(explore).toHaveAttribute('data-interaction-id', 'explore.survey');
+    expect(explore).toHaveTextContent(/Roll explore d6|Hod průzkum 1d6/i);
     fireEvent.click(explore);
     expect(actions).toEqual(['search The Whispering Cellar']);
-    fireEvent.click(explore);
-    vi.runAllTimers();
+    rerender(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[]}
+          locations={[]}
+          busy
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    expect(screen.getByTestId('explore-dice-chip')).toHaveClass('explore-dice-chip--active');
+    fireEvent.click(screen.getByTestId('explore-dice-chip'));
+    vi.advanceTimersByTime(500);
     expect(actions).toEqual(['search The Whispering Cellar']);
     vi.useRealTimers();
+  });
+
+  it('lands the d6 face when a new Exploration roll journal line arrives', () => {
+    const actions: string[] = [];
+    const heroWithSurvey: Character = {
+      ...hero,
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_slice_v1',
+        scene_id: 'cellar_test',
+        location_id: 'The Whispering Cellar',
+        ui_suggestions: [
+          {
+            interaction_id: 'explore.survey',
+            label_key: 'Survey the area',
+            action: 'search The Whispering Cellar',
+            priority: 10,
+          },
+        ],
+      },
+    };
+    const journalEvent = {
+      turn: 1,
+      action: 'search The Whispering Cellar',
+      result: 'Cold stone.\n\nExploration roll: 4 on a six-sided die.',
+    };
+    const { rerender } = render(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[]}
+          locations={[]}
+          busy={false}
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    fireEvent.click(screen.getByTestId('explore-dice-chip'));
+    rerender(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[journalEvent]}
+          locations={[]}
+          busy
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    const explore = screen.getByTestId('explore-dice-chip');
+    expect(explore.querySelector('.explore-dice-face')?.getAttribute('data-face')).toBe('4');
+    expect(explore).toHaveClass('explore-dice-chip--landed');
   });
 
   afterEach(() => {

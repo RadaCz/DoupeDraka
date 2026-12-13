@@ -5,6 +5,9 @@
 
 const EXPLORATION_ROLL_RE = /Exploration roll:\s*(\d+)\s+on a six-sided die/i;
 
+/** Face cycling interval while waiting for the engine journal line (UI only). */
+export const EXPLORE_DICE_SPIN_MS = 70;
+
 /** ScenePackage explore.survey and legacy generic search/explore chips. */
 export function isExploreDiceChip(chip: { key: string; action?: string; label: string }): boolean {
   const key = chip.key.toLowerCase();
@@ -26,6 +29,18 @@ export function parseExplorationRollFromText(text: string): number | null {
 
 export function latestExplorationRollFromEvents(events: Array<{ result: string }>): number | null {
   for (let i = events.length - 1; i >= 0; i -= 1) {
+    const roll = parseExplorationRollFromText(events[i]?.result ?? '');
+    if (roll !== null) return roll;
+  }
+  return null;
+}
+
+/** First roll appended after `afterIndex` — ties chip settle to the new journal beat. */
+export function firstExplorationRollAfterIndex(
+  events: Array<{ result: string }>,
+  afterIndex: number,
+): number | null {
+  for (let i = Math.max(0, afterIndex); i < events.length; i += 1) {
     const roll = parseExplorationRollFromText(events[i]?.result ?? '');
     if (roll !== null) return roll;
   }
