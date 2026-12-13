@@ -229,6 +229,16 @@ test('new hero: first d6 survey enters combat in the same scene with a clear han
   await expect(page.getByTestId('combat-fantasy-screen')).toBeVisible({ timeout: 20_000 });
   await expect(adventure).toHaveCount(0);
   await expect(page.getByTestId('play-world-location')).toContainText(CELLAR_HEADING);
+  const encounterScene = page.getByTestId('play-scene-illustration');
+  await expect(encounterScene).toHaveAttribute('data-has-photo', 'true');
+  const encounterPlate = page.getByTestId('play-scene-photo');
+  await expect(encounterPlate).toHaveAttribute('src', '/locations/whispering-cellar.webp');
+  await expect
+    .poll(
+      () => encounterPlate.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0),
+      { timeout: 10_000 },
+    )
+    .toBe(true);
   await expect(page.getByRole('group', { name: /combat actions|bojové akce/i })).toBeVisible();
   await expect(page.getByTestId('combat-first-fight-guide')).toContainText(/d6 landed on 1/i);
 
