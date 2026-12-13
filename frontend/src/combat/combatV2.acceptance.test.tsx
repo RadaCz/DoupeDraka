@@ -141,7 +141,7 @@ describe('AC16-4 result card layers', () => {
       {
         id: 1,
         action: 'search',
-        result: 'An enemy appears: Goblin scout (7 HP).\n\nInitiative: you 14 (DEX), Goblin scout 11 (DEX).',
+        result: 'Exploration roll: 1 on a six-sided die.\n\nAn enemy appears: Goblin scout (7 HP).\n\nInitiative: you 14 (DEX), Goblin scout 11 (DEX).',
         created_at: new Date().toISOString(),
       },
     ];
@@ -149,8 +149,23 @@ describe('AC16-4 result card layers', () => {
       <CombatMoment character={fighter} events={firstEncounter} busy={false} />,
     );
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/calling your move at the table/i);
+    expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/d6 landed on 1/i);
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/game resolves the roll/i);
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/foe takes a turn/i);
+
+    rerender(
+      <CombatMoment
+        character={fighter}
+        events={[
+          {
+            ...firstEncounter[0]!,
+            result: 'The grinding noise from forcing the panel still hangs in the air — something stirs in response to your next step.\n\nExploration roll: 1 on a six-sided die.\n\nAn enemy appears: Goblin scout (7 HP).',
+          },
+        ]}
+        busy={false}
+      />,
+    );
+    expect(screen.getByTestId('combat-first-fight-guide')).not.toHaveTextContent(/d6 landed on 1/i);
 
     rerender(
       <CombatMoment

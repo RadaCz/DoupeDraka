@@ -18,6 +18,7 @@ import {
   combatAtmosphereLine,
   canonicalPlayLocation,
   combatIntroProse,
+  firstCombatWasTriggeredBySurveyRoll,
   isFirstCombatEncounter,
   isPreStrikeCombatBeat,
 } from './combatDisplay';
@@ -310,6 +311,7 @@ export function CombatMoment({
   const beat = useMemo(() => lastCombatBeat(events), [events]);
   const preStrike = useMemo(() => isPreStrikeCombatBeat(events), [events]);
   const firstEncounter = useMemo(() => isFirstCombatEncounter(events), [events]);
+  const firstEncounterFromSurvey = useMemo(() => firstCombatWasTriggeredBySurveyRoll(events), [events]);
   const { narration, facts } = beat ? splitNarrationAndFacts(beat.result) : { narration: '', facts: '' };
   const showIntro = preStrike && !busy;
   const chips = useMemo(
@@ -347,6 +349,11 @@ export function CombatMoment({
               aria-label={t('First fight guide')}
               data-testid="combat-first-fight-guide"
             >
+              {firstEncounterFromSurvey && (
+                <>
+                  {t('The d6 landed on 1 during your survey, bringing a foe into this scene.')}{' '}
+                </>
+              )}
               {t('Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.')}
             </p>
           )}

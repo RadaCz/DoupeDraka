@@ -222,6 +222,8 @@ const cs: Record<string, string> = {
   'First fight guide': 'Nápověda k prvnímu souboji',
   'Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.':
     'Zvol akci níže, jako bys u stolu řekl, co děláš. Hra vyhodnotí hod i jeho důsledky a pak jedná protivník. Po boji pokračuješ v dobrodružství na tomto místě.',
+  'The d6 landed on 1 during your survey, bringing a foe into this scene.':
+    'Při průzkumu padla na šestistěnné kostce jednička — v téhle scéně se objevil nepřítel.',
   'Combat abilities': 'Schopnosti',
   Items: 'Předměty',
   Tactics: 'Taktika',
