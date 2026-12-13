@@ -57,6 +57,8 @@ const cs: Record<string, string> = {
   'Hit points short': 'Životy',
   'Close help': 'Zavřít nápovědu',
   'Pick a spell': 'Vyber kouzlo',
+  'Shield is available only during an enemy attack reaction window.': 'Štít lze seslat pouze v reakčním okně při útoku nepřítele.',
+  'Only Shield can be cast during this reaction window.': 'V tomto reakčním okně lze seslat pouze Štít.',
   Cantrip: 'Kantrip',
   Quests: 'Úkoly',
   'Filter journal': 'Filtrovat deník',

@@ -27,6 +27,7 @@ import { classFeatureLines } from '../character/classFeatures';
 import { resolveMarketShopChips } from '../game/gameActions';
 import { characterRaceFeatureRows, displayRaceTraits, raceTraitStatus } from '../character/raceTraits';
 import {
+  CAST_BLOCK_MESSAGES,
   castBlockReasonKey,
   heroModeledSpellRows,
   heroSpellRows,
@@ -545,7 +546,7 @@ export function CharacterScreen({
                           {known && <span className="char-v2-tag">{t('Known')}</span>}
                           {prepared && <span className="char-v2-tag prepared">{t('Prepared')}</span>}
                           <span className="char-v2-tag">{t('Engine modeled')}</span>
-                          {block && <span className="char-v2-tag warn">{t('Not ready')}</span>}
+                          {block && <span className="char-v2-tag warn">{t(CAST_BLOCK_MESSAGES[block])}</span>}
                         </div>
                       </li>
                     );

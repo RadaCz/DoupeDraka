@@ -62,6 +62,17 @@ describe('spellbook', () => {
     expect(castBlockReasonKey(wizard, spells[1], false)).toBe('not_modeled');
   });
 
+  it('respects the engine reaction-only Shield contract', () => {
+    const shield = { ...spells[1], effect_modeled: true };
+    expect(castBlockReasonKey(wizard, shield, false)).toBe('reaction_only');
+    const player: Character = { ...wizard, in_combat: true, combat_turn: 'player' };
+    expect(castBlockReasonKey(player, shield, false)).toBe('reaction_only');
+    const reaction: Character = { ...player, combat_turn: 'reaction' };
+    expect(castBlockReasonKey(reaction, shield, false)).toBeNull();
+    expect(castBlockReasonKey(reaction, spells[0], false)).toBe('reaction_window');
+    expect(castBlockReasonKey({ ...reaction, spell_slots: {} }, shield, false)).toBe('no_slots');
+  });
+
   it('builds targeted combat cast', () => {
     const inCombat = { ...wizard, in_combat: true, combat_turn: 'player', combatant: { name: 'Goblin', hp: 5, max_hp: 7, armor_class: 13 } };
     expect(buildCastAction(inCombat, 'Fire Bolt')).toBe('cast Fire Bolt at Goblin');
