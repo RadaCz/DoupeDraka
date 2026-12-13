@@ -491,9 +491,13 @@ def try_moral_choice(
                     message = message + " " + " ".join(xp_events)
                 return True, _vault_captive_line(character, message), True
 
-        # Explicit class approaches require engine rolls — never collapse to quiet free.
+        # Class-specific vault frees need engine rolls; legacy accept phrases stay quiet without engine.
         if vault_class_accept and engine is None:
-            return None
+            legacy_accept = any(
+                _action_matches_keyword(text, kw) for kw in choice.accept_keywords
+            )
+            if not legacy_accept:
+                return None
 
         character.quest_flags[choice.flag_key] = True
         character.quest_flags[choice.accept_flag] = True
