@@ -3,8 +3,6 @@
  * UI-only helpers; outcomes remain authoritative in app/engine/service_exploration.py.
  */
 
-export const EXPLORE_DICE_SPIN_MS = 720;
-
 const EXPLORATION_ROLL_RE = /Exploration roll:\s*(\d+)\s+on a six-sided die/i;
 
 /** ScenePackage explore.survey and legacy generic search/explore chips. */

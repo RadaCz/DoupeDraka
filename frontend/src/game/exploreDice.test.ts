@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  EXPLORE_DICE_SPIN_MS,
   isExploreDiceChip,
   latestExplorationRollFromEvents,
   parseExplorationRollFromText,
@@ -34,8 +33,4 @@ describe('exploreDice', () => {
     })).toBe(false);
   });
 
-  it('uses a Telegram-fast spin budget', () => {
-    expect(EXPLORE_DICE_SPIN_MS).toBeGreaterThanOrEqual(500);
-    expect(EXPLORE_DICE_SPIN_MS).toBeLessThanOrEqual(1200);
-  });
 });

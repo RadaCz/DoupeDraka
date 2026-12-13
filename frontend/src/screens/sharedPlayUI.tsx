@@ -25,7 +25,6 @@ import { visibleQuestTimelineForCharacter } from '../questProgress';
 import { buildCastAction, CAST_BLOCK_MESSAGES, castBlockReasonKey, heroSpellRows } from '../spells/spellbook';
 import { displaySpellName } from '../spells/spellDisplay';
 import {
-  EXPLORE_DICE_SPIN_MS,
   isExploreDiceChip,
   latestExplorationRollFromEvents,
 } from '../game/exploreDice';
@@ -777,38 +776,22 @@ function ExploreDiceChipButton({
   onAction: (action: string) => void;
   t: (value: string) => string;
 }) {
-  const [spinning, setSpinning] = useState(false);
-  const [spinFace, setSpinFace] = useState(1);
   const pendingExploreRef = useRef(false);
   const journalRoll = latestExplorationRollFromEvents(events);
-  const [shownRoll, setShownRoll] = useState<number | null>(journalRoll);
 
   useEffect(() => {
-    if (busy || spinning) return;
-    if (journalRoll !== null) setShownRoll(journalRoll);
     if (!busy) pendingExploreRef.current = false;
-  }, [journalRoll, busy, spinning]);
-
-  useEffect(() => {
-    if (!spinning) return;
-    const id = window.setInterval(() => {
-      setSpinFace(face => (face % 6) + 1);
-    }, 70);
-    return () => window.clearInterval(id);
-  }, [spinning]);
+  }, [busy]);
 
   const handleClick = () => {
-    if (busy || spinning || !chip.action) return;
+    if (busy || pendingExploreRef.current || !chip.action) return;
     pendingExploreRef.current = true;
-    setSpinning(true);
-    window.setTimeout(() => {
-      setSpinning(false);
-      onAction(chip.action!);
-    }, EXPLORE_DICE_SPIN_MS);
+    // Submit immediately: animation must never queue an action across a scene change.
+    onAction(chip.action);
   };
 
-  const faceDisplay = spinning ? String(spinFace) : shownRoll !== null ? String(shownRoll) : 'd6';
-  const active = spinning || (busy && pendingExploreRef.current);
+  const active = busy && pendingExploreRef.current;
+  const faceDisplay = active || journalRoll === null ? 'd6' : String(journalRoll);
 
   return (
     <button
@@ -818,14 +801,14 @@ function ExploreDiceChipButton({
       data-action={chip.action ?? ''}
       title={chip.action ? t(chip.action) : undefined}
       className={`suggested-chip explore-dice-chip${highlighted ? ' suggested-chip-primary' : ''}${active ? ' explore-dice-chip--active' : ''}`}
-      disabled={busy || spinning}
-      aria-label={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}`}
+      disabled={busy || !chip.action}
+      aria-label={`${t(chip.label)} — ${t('Roll a six-sided die to explore')}${!active && journalRoll !== null ? ` — ${t('Last exploration roll')}: ${journalRoll}` : ''}`}
       onClick={handleClick}
     >
       <span className="explore-dice-face" aria-hidden="true" data-face={faceDisplay}>
         {faceDisplay}
       </span>
-      <span className="explore-dice-label">{t(chip.label)}</span>
+      <span className="explore-dice-label">{t(chip.label)}{!active && journalRoll !== null ? <small> · {t('Last exploration roll')}</small> : null}</span>
     </button>
   );
 }

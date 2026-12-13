@@ -1294,6 +1294,7 @@ const cs: Record<string, string> = {
   'Sending your action…': 'Odesílám tvoji akci…',
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
   'Roll a six-sided die to explore': 'Hod šestistrannou kostkou pro průzkum',
+  'Last exploration roll': 'Poslední hod průzkumu',
   'Restoring the saved result…': 'Obnovuji uložený výsledek…',
   'Your last action may not have finished. You can try again without losing progress.':
     'Poslední akce se možná nedokončila. Zkus to znovu – nic se nezapočítá dvakrát.',

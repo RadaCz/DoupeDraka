@@ -1,7 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LocaleProvider } from '../i18n';
-import { EXPLORE_DICE_SPIN_MS } from '../game/exploreDice';
 import { ActionComposer } from './sharedPlayUI';
 import type { Character, Spell } from '../types';
 
@@ -111,7 +110,7 @@ describe('ActionComposer mobile UX', () => {
     expect(screen.getByLabelText(/Your action/i)).toHaveValue('cast Magic Missile');
   });
 
-  it('pins explore.survey as a d6 chip and submits after the spin beat', () => {
+  it('pins explore.survey and submits immediately without a delayed second action', () => {
     vi.useFakeTimers();
     const heroWithSurvey: Character = {
       ...hero,
@@ -156,8 +155,9 @@ describe('ActionComposer mobile UX', () => {
     expect(explore).toHaveClass('explore-dice-chip');
     expect(explore).toHaveAttribute('data-interaction-id', 'explore.survey');
     fireEvent.click(explore);
-    expect(actions).toHaveLength(0);
-    vi.advanceTimersByTime(EXPLORE_DICE_SPIN_MS + 80);
+    expect(actions).toEqual(['search The Whispering Cellar']);
+    fireEvent.click(explore);
+    vi.runAllTimers();
     expect(actions).toEqual(['search The Whispering Cellar']);
     vi.useRealTimers();
   });
