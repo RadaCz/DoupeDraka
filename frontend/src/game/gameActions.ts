@@ -6,6 +6,7 @@ import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackag
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, visibleQuestTimelineForCharacter } from '../questProgress';
 import { displayInventoryLabel } from '../i18n/gameDisplay';
+import { isExploreDiceChip } from './exploreDice';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
 export const SAFE_LONG_REST_LOCATIONS = new Set([
@@ -631,8 +632,14 @@ export function playActionChips(
   const recovery = out.filter(isRecoveryChip);
   const mapTravel = out.filter(isMapTravelChip);
   const marketTrade = out.filter(isMarketTradeChip);
+  // Pinned explore d6 row — never drop generic survey when ScenePackage still offers it.
+  const explorePinned = out.filter(chip => isExploreDiceChip(chip));
   const contextual = out.filter(
-    chip => !isRecoveryChip(chip) && !isMapTravelChip(chip) && !isMarketTradeChip(chip),
+    chip =>
+      !isRecoveryChip(chip)
+      && !isMapTravelChip(chip)
+      && !isMarketTradeChip(chip)
+      && !isExploreDiceChip(chip),
   );
   const scored = contextual
     .map(chip => ({ chip, score: scorePlayChip(chip, character, scenePkg) }))
@@ -645,7 +652,7 @@ export function playActionChips(
   const selected = [...moral, ...capped]
     .sort((left, right) => right.score - left.score || left.chip.key.localeCompare(right.chip.key))
     .map(entry => entry.chip);
-  return [...selected, ...marketTrade, ...recovery, ...mapTravel];
+  return [...selected, ...marketTrade, ...recovery, ...explorePinned.slice(0, 1), ...mapTravel];
 }
 
 function isMoralAftermathPlayChip(chip: { key: string }): boolean {
