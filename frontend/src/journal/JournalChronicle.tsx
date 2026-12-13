@@ -5,6 +5,7 @@ import { dedupeJournalEvents } from '../journalFormat';
 import { filterJournalEvents, type JournalFilter } from '../journalCategories';
 import { JournalBeatCard } from './JournalBeatCard';
 import { isPlayerVisibleJournalEvent, sortJournalChronologically } from './chronicle';
+import { collapseAdjacentPlayFeedDuplicates, isPlayFeedTurnBoundary } from './feedPacing';
 
 export function JournalChronicle({
   events,
@@ -21,13 +22,14 @@ export function JournalChronicle({
   scrollOnChange?: boolean;
   scrollKey?: string | number;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const scrollRef = useRef<HTMLDivElement>(null);
   const chronicle = useMemo(() => {
     const ordered = sortJournalChronologically(dedupeJournalEvents(events));
     const visible = ordered.filter(isPlayerVisibleJournalEvent);
-    return filterJournalEvents(visible, filter);
-  }, [events, filter]);
+    const filtered = filterJournalEvents(visible, filter);
+    return mode === 'play' ? collapseAdjacentPlayFeedDuplicates(filtered, locale) : filtered;
+  }, [events, filter, locale, mode]);
 
   useEffect(() => {
     if (!scrollOnChange) return;
@@ -36,7 +38,7 @@ export function JournalChronicle({
     const top = node.scrollHeight;
     if (mode === 'play' && typeof node.scrollTo === 'function') {
       try {
-        node.scrollTo({ top, behavior: chronicle.length > 1 ? 'smooth' : 'auto' });
+        node.scrollTo({ top, behavior: mode === 'play' ? 'auto' : chronicle.length > 1 ? 'smooth' : 'auto' });
         return;
       } catch {
         // fall through
@@ -47,7 +49,7 @@ export function JournalChronicle({
 
   const className = mode === 'page'
     ? 'journal-chronicle journal-chronicle-page'
-  : 'journal-scene journal-presentation-text-first';
+    : 'journal-scene journal-presentation-text-first play-feed-pacing';
 
   return (
     <div className={className} ref={scrollRef} role="log" aria-label={t('Adventure journal')} aria-live={mode === 'play' ? 'polite' : undefined}>
@@ -56,13 +58,15 @@ export function JournalChronicle({
           {events.length === 0 ? t('Your story has not begun yet.') : t('No entries match this filter yet.')}
         </p>
       )}
-      {chronicle.map(event => (
+      {chronicle.map((event, index) => (
         <JournalBeatCard
           key={event.id}
           event={event}
           character={character}
           mode={mode}
-          collapseMechanics={mode === 'page'}
+          collapseMechanics={mode === 'page' || mode === 'play'}
+          showTurnBoundary={mode === 'play' && isPlayFeedTurnBoundary(chronicle[index - 1], event)}
+          playFeedCompact={mode === 'play'}
         />
       ))}
     </div>

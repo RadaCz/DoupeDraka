@@ -636,6 +636,12 @@ export function PlayJournal({
 }) {
   const { t } = useI18n();
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
+  const liteNarratorWait = Boolean(
+    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
+  );
+  const latestFeedKey = events.length
+    ? `${events[events.length - 1]?.id ?? 0}:${events[events.length - 1]?.result.length ?? 0}`
+    : 'empty';
   useEffect(() => {
     if (!busy) { setThinkingSeconds(0); return; }
     setThinkingSeconds(0);
@@ -670,7 +676,7 @@ export function PlayJournal({
           character={character}
           mode="play"
           scrollOnChange
-          scrollKey={`${events.length}-${busy ? 'busy' : 'idle'}`}
+          scrollKey={latestFeedKey}
         />
       )}
       {turnPhase === 'recovering' && !busy && onResumePending && (
@@ -684,24 +690,32 @@ export function PlayJournal({
         </div>
       )}
       {busy && (
-        <div className="thinking" role="status">
+        <div className="thinking play-feed-thinking" data-lite-wait={liteNarratorWait ? 'true' : 'false'} role="status">
           <div key={thinkingSeconds >= 12 ? 'long' : thinkingSeconds >= 5 ? 'mid' : 'short'}>
             <span className="thinking-die" aria-hidden="true">◆</span>
             <span className="thinking-elapsed">
               {turnPhase === 'sending'
                 ? t('Sending your action…')
                 : turnPhase === 'resolved'
-                  ? t('The dice have spoken. The narrator continues…')
+                  ? (liteNarratorWait
+                    ? t('Dice settled — story text is on its way…')
+                    : t('The dice have spoken. The narrator continues…'))
                   : turnPhase === 'recovering'
                     ? t('Restoring the saved result…')
-                    : thinkingSeconds >= 12
-                      ? t('The narrator is still writing this moment…')
-                      : thinkingSeconds >= 5
-                        ? t('Doupě Draka is weighing your fate…')
-                        : t('The narrator is shaping the moment…')}
+                    : liteNarratorWait
+                      ? (thinkingSeconds >= 12
+                        ? t('Lite narrator is still drafting — hang on…')
+                        : thinkingSeconds >= 5
+                          ? t('Lite narrator is writing the next beat…')
+                          : t('Lite narrator is shaping your beat…'))
+                      : (thinkingSeconds >= 12
+                        ? t('The narrator is still writing this moment…')
+                        : thinkingSeconds >= 5
+                          ? t('Doupě Draka is weighing your fate…')
+                          : t('The narrator is shaping the moment…'))}
             </span>
           </div>
-          {thinkingSeconds >= 12 && onCancelTurn && (
+          {thinkingSeconds >= 12 && onCancelTurn && !liteNarratorWait && (
             <button type="button" className="thinking-cancel" onClick={onCancelTurn}>{t('Cancel this turn')}</button>
           )}
         </div>

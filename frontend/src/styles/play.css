@@ -2263,6 +2263,60 @@
   scrollbar-width: thin;
 }
 
+/* Play feed pacing — turn separators + compact peek (320–430px). */
+.play-feed-pacing .journal-beat-play-feed {
+  margin-bottom: 16px;
+}
+
+.play-feed-pacing .journal-turn-boundary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 6px;
+  color: var(--muted);
+  font: 600 0.62rem/1.2 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.play-feed-pacing .journal-turn-boundary::before,
+.play-feed-pacing .journal-turn-boundary::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--border-subtle, #2a352c) 80%, transparent);
+}
+
+.play-feed-pacing .journal-beat-head-compact {
+  display: none;
+}
+
+.play-scene-dominant .game-play-story-peek .play-feed-pacing .journal-beat:not(:last-child) {
+  margin-bottom: 0;
+}
+
+.play-scene-dominant .game-play-story-peek .play-feed-pacing .journal-turn-boundary {
+  margin-bottom: 4px;
+}
+
+.play-scene-dominant .game-play-story-peek .play-feed-pacing .journal-mechanics-fold {
+  margin-top: 4px;
+  font-size: 0.72rem;
+}
+
+.play-scene-dominant .game-play-story-peek .play-feed-pacing .journal-mechanics-fold summary {
+  padding: 2px 0;
+}
+
+.game-play-journal .play-feed-thinking[data-lite-wait='true'] .thinking-elapsed {
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.game-play-journal .play-feed-thinking[data-lite-wait='true'] .thinking-die {
+  opacity: 0.85;
+}
+
 /* Latest story beat reads louder than prior chronicle noise. */
 .adventure-screen.text-first .journal-scene > .journal-beat:last-child .journal-narration-prose {
   font-family: var(--fantasy-display, var(--font-journal), Georgia, serif);
