@@ -111,6 +111,9 @@
     "crypt_echo_relic": "Prohledej Zapomenutou kryptu. Za puklým sarkofágem je ukrytá relikvie."
   },
   "arrival_beats_cs": {
+    "Collapsed biers frame an empty niche. The echo shard is already in your pack — only dust answers from the cracked sarcophagus.": "Zřícené máry obklopují prázdný výklenek. Střep ozvěny už máš v batohu — z puklého sarkofágu odpovídá jen prach.",
+    "Collapsed biers frame an empty niche. You claimed the Echo shard earlier, but it is no longer in your pack.": "Zřícené máry obklopují prázdný výklenek. Střep ozvěny jsi již získal, ale v batohu ho už nemáš.",
+    "The Bell Warden has already fallen. The Echo shard can still help if the river crossing blocks you.": "Strážce zvonu už padl. Střep ozvěny ti ještě může pomoci, pokud ti řeka brání v přechodu.",
     "A cold draft curls around the old stone stairs.": "Studený průvan se vine kolem starých kamenných schodů.",
     "Mara, a lantern-bearing scavenger, warns that something follows the waterway.": "Mara s lucernou varuje, že po kanálu něco kráčí.",
     "A quiet caretaker named Caldus asks you to return a stolen shrine bell.": "Tichý správce Caldus tě prosí o návrat ukradeného chrámového zvonu.",

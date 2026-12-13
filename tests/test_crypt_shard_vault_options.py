@@ -48,3 +48,29 @@ def test_caldus_notices_unused_crypt_shard():
         "crypt" in fact.casefold() or "shard" in fact.casefold()
         for fact in shrine_pkg["description_facts"]
     )
+
+
+def test_spent_shard_reinspection_is_truthful_and_cannot_grant_it_again():
+    from app.engine.crypt_relic import try_crypt_relic_action
+
+    game, hero = _crypt_ready(crypt_sarcophagus_inspected=True)
+    _grant_crypt_relic(hero, "claim the echo relic", game._level_up)
+    hero.inventory.remove("Echo shard")
+    hero.quest_flags["warden_bell_weakness"] = True
+    before = (hero.gold, hero.xp, list(hero.inventory), dict(hero.quest_flags))
+    result, monster = try_crypt_relic_action(game, hero, "inspect the sarcophagus", game._level_up)
+    assert monster is None
+    assert not result.state_changed
+    assert any("no longer in your pack" in line for line in result.events)
+    assert before == (hero.gold, hero.xp, hero.inventory, hero.quest_flags)
+
+
+def test_post_chapter_relic_claim_does_not_offer_obsolete_boss_preparation():
+    game, hero = _crypt_ready(crypt_sarcophagus_inspected=True, chapter_one_complete=True)
+    result = _grant_crypt_relic(hero, "claim the echo relic", game._level_up)
+    assert "Echo shard" in hero.inventory
+    assert any("already fallen" in line for line in result.events)
+    assert not any("Vault bells before the Pit" in line for line in result.events)
+    assert "crypt.take_shard_to_vault_bells" not in {
+        row["interaction_id"] for row in build_scene_package(hero)["interactions"]
+    }

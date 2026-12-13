@@ -612,6 +612,8 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
   const trimmed = line.trim();
   if (/^New discovery:/i.test(trimmed)) return localizeDiscoveryLine(line);
   if (DISCOVERY_BODY_CS[trimmed]) return DISCOVERY_BODY_CS[trimmed];
+  const arrival = displayArrivalBeat(trimmed, locale);
+  if (arrival !== trimmed) return arrival;
   return localizeMechanicsLine(line, locale);
 }
 

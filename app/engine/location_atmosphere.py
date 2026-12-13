@@ -232,16 +232,10 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == CRYPT:
-        if flags.get("chapter_one_complete"):
-            return (
-                "Collapsed biers and cracked skulls keep their quiet. The burial rite's wrongness "
-                "feels finished — only dust answers now."
-            )
         if flags.get("crypt_relic_claimed"):
-            return (
-                "Collapsed biers frame an empty niche. The echo shard already rides in your pack — "
-                "only dust answers from the cracked sarcophagus."
-            )
+            from .crypt_relic import claimed_crypt_relic_description
+
+            return claimed_crypt_relic_description(character)
         if flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
                 return (

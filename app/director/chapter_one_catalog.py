@@ -3868,11 +3868,7 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     "The niche is empty — take the Echo shard to the Vault bells before the Pit, "
                     "or spend it on the river if the crossing still blocks you."
                 )
-            else:
-                facts.append(
-                    "The cracked sarcophagus niche is empty — the echo shard is already in your pack "
-                    "or spent onward from here."
-                )
+            # The leading arrival fact already describes the claimed niche and actual inventory.
         elif flags.get("crypt_sarcophagus_inspected"):
             if flags.get("crypt_echo_shadow_spawned"):
                 facts.append(

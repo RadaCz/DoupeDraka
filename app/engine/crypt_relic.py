@@ -136,6 +136,13 @@ def preferred_relic_study_skill(character: CharacterState) -> str:
     return _skill_for_action(_fold(preferred_relic_study_action(character)))
 
 
+def claimed_crypt_relic_description(character: CharacterState) -> str:
+    """Describe the claimed niche from current inventory, not from its historical reward flag."""
+    if any(item.casefold() == "echo shard" for item in character.inventory):
+        return "Collapsed biers frame an empty niche. The echo shard is already in your pack — only dust answers from the cracked sarcophagus."
+    return "Collapsed biers frame an empty niche. You claimed the Echo shard earlier, but it is no longer in your pack."
+
+
 def _grant_crypt_relic(
     character: CharacterState,
     action: str,
@@ -159,7 +166,11 @@ def _grant_crypt_relic(
         action,
         [
             f"You safely claim the echo shard and {CRYPT_RELIC_GOLD_GP} gold from the forgotten burial.",
-            "Take the Echo shard to the Vault bells before the Pit — or spend it on the river if the crossing still blocks you.",
+            (
+                "The Bell Warden has already fallen. The Echo shard can still help if the river crossing blocks you."
+                if flags.get("chapter_one_complete")
+                else "Take the Echo shard to the Vault bells before the Pit — or spend it on the river if the crossing still blocks you."
+            ),
             *xp_events,
         ],
         True,
@@ -185,7 +196,7 @@ def try_crypt_relic_action(
             return (
                 TurnResult(
                     action,
-                    ["The crypt's echo relic is already in your pack; only dust remains in the niche."],
+                    [claimed_crypt_relic_description(character)],
                     False,
                     costs_adventure_mana=False,
                 ),
