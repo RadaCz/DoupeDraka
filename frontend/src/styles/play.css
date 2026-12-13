@@ -3325,6 +3325,18 @@
   gap: 8px;
 }
 
+.combat-first-fight-guide {
+  margin: 0;
+  padding: 7px 9px;
+  border-left: 2px solid color-mix(in srgb, var(--accent-verb) 72%, transparent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent-verb) 7%, var(--surface-deep));
+  color: var(--text-soft);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 .combat-result-layer {
   padding: 8px 10px;
   border-radius: 10px;

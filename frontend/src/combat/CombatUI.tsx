@@ -14,7 +14,13 @@ import {
 } from './combatActions';
 import { displayCreature, displayInventoryLabel, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import { buildTacticalCombatHint } from './combatTacticalHint';
-import { combatAtmosphereLine, canonicalPlayLocation, combatIntroProse, isPreStrikeCombatBeat } from './combatDisplay';
+import {
+  combatAtmosphereLine,
+  canonicalPlayLocation,
+  combatIntroProse,
+  isFirstCombatEncounter,
+  isPreStrikeCombatBeat,
+} from './combatDisplay';
 import { CombatIcon, EnemyPortraitPlate } from './combatIcons';
 import { isBellWardenCombatant } from './bellWardenCombatant';
 import {
@@ -303,6 +309,7 @@ export function CombatMoment({
   const { t, locale } = useI18n();
   const beat = useMemo(() => lastCombatBeat(events), [events]);
   const preStrike = useMemo(() => isPreStrikeCombatBeat(events), [events]);
+  const firstEncounter = useMemo(() => isFirstCombatEncounter(events), [events]);
   const { narration, facts } = beat ? splitNarrationAndFacts(beat.result) : { narration: '', facts: '' };
   const showIntro = preStrike && !busy;
   const chips = useMemo(
@@ -333,6 +340,16 @@ export function CombatMoment({
         <article className="combat-result-layer combat-result-story">
           <h2 className="combat-result-heading">{t('Story')}</h2>
           <p className="combat-story-prose combat-intro-prose">{combatIntroProse(character, locale)}</p>
+          {firstEncounter && (
+            <p
+              className="combat-first-fight-guide"
+              role="note"
+              aria-label={t('First fight guide')}
+              data-testid="combat-first-fight-guide"
+            >
+              {t('Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.')}
+            </p>
+          )}
           {descentCraft && <p className="combat-story-prose">{descentCraft}</p>}
         </article>
       )}

@@ -136,6 +136,40 @@ describe('AC16-7 no emoji in combat chrome', () => {
 });
 
 describe('AC16-4 result card layers', () => {
+  it('explains the table-to-app combat loop only for the first unplayed encounter', () => {
+    const firstEncounter: JournalEvent[] = [
+      {
+        id: 1,
+        action: 'search',
+        result: 'An enemy appears: Goblin scout (7 HP).\n\nInitiative: you 14 (DEX), Goblin scout 11 (DEX).',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    const { rerender } = render(
+      <CombatMoment character={fighter} events={firstEncounter} busy={false} />,
+    );
+    expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/calling your move at the table/i);
+    expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/game resolves the roll/i);
+    expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/foe takes a turn/i);
+
+    rerender(
+      <CombatMoment
+        character={fighter}
+        events={[
+          ...firstEncounter,
+          {
+            id: 4,
+            action: 'investigate relic',
+            result: 'An enemy appears: Crypt shadow (18 HP).',
+            created_at: new Date().toISOString(),
+          },
+        ]}
+        busy={false}
+      />,
+    );
+    expect(screen.queryByTestId('combat-first-fight-guide')).not.toBeInTheDocument();
+  });
+
   it('renders story, outcome chips, and what next from resolution', () => {
     const events: JournalEvent[] = [
       {

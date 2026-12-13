@@ -35,6 +35,7 @@ describe('locationPlateSrc', () => {
     for (const row of CHAPTER_ONE_PLAY_INVENTORY) {
       expect(sceneKindFromLocation(row.location)).toBe(row.sceneKind);
       expect(locationPlateSrc(row.location)).toBe(row.plate);
+      if (!row.plate) throw new Error(`${row.location} is missing its painted plate.`);
       expect(existsSync(resolve(process.cwd(), 'public', row.plate.slice(1)))).toBe(true);
     }
     const painted = CHAPTER_ONE_PLAY_INVENTORY.filter(row => row.plate);

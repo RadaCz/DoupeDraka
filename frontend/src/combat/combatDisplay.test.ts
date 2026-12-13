@@ -4,6 +4,7 @@ import {
   canonicalPlayLocation,
   combatAtmosphereLine,
   combatIntroProse,
+  isFirstCombatEncounter,
   isPreStrikeCombatBeat,
 } from './combatDisplay';
 
@@ -88,6 +89,29 @@ describe('combatDisplay', () => {
       },
     ];
     expect(isPreStrikeCombatBeat(openedByTheStrike)).toBe(false);
+  });
+
+  it('recognizes the first encounter from persisted journal entries', () => {
+    const firstEncounter: JournalEvent[] = [
+      {
+        id: 1,
+        action: 'search',
+        result: 'An enemy appears: Goblin scout (7 HP).',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    const laterEncounter = [
+      ...firstEncounter,
+      {
+        id: 5,
+        action: 'investigate relic',
+        result: 'An enemy appears: Crypt shadow (18 HP).',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    expect(isFirstCombatEncounter(firstEncounter)).toBe(true);
+    expect(isFirstCombatEncounter(laterEncounter)).toBe(false);
+    expect(isFirstCombatEncounter([])).toBe(false);
   });
 
   it('writes distinct intro prose in CS and EN using foe and location', () => {

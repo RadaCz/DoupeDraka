@@ -40,6 +40,11 @@ export function isPreStrikeCombatBeat(events: JournalEvent[]): boolean {
   return blob.includes('an enemy appears:') || blob.includes('initiative:');
 }
 
+/** Show first-fight coaching only while the campaign's first encounter awaits its opening action. */
+export function isFirstCombatEncounter(events: JournalEvent[]): boolean {
+  return events.filter(event => /an enemy appears:/i.test(event.result)).length === 1;
+}
+
 export function combatIntroProse(character: Character, locale: Locale): string {
   const foe = character.combatant?.name ?? (locale === 'cs' ? 'nepřítel' : 'a foe');
   const place = canonicalPlayLocation(character);
