@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest';
 import { LocaleProvider } from '../i18n';
 import { ActionComposer } from './sharedPlayUI';
 import type { Character } from '../types';
@@ -35,9 +35,18 @@ const cellarHero: Character = {
 };
 
 describe('explore dice onboarding coach', () => {
+  const defaultInnerHeight = window.innerHeight;
+
   beforeEach(() => {
-    localStorage.clear();
     Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 720 });
+  });
+
+  afterEach(() => {
+    Object.defineProperty(window, 'innerHeight', {
+      writable: true,
+      configurable: true,
+      value: defaultInnerHeight,
+    });
   });
 
   it('surfaces d6 coach copy before the first exploration roll', () => {
