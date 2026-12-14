@@ -106,6 +106,89 @@ describe('AdventureSceneContext', () => {
     expect(screen.getByRole('button', { name: /Inspect|Prozkoumat/i })).toBeInTheDocument();
   });
 
+  it('shows localized river risks and every current approach before the player acts', () => {
+    const character = characterStub({
+      id: 'river-choice-readout',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Underground River',
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'the_underground_river.default',
+        location_id: 'The Underground River',
+        description_facts: ['Black water tugs at your boots beside the broken chain.'],
+        npcs_present: [],
+        objects: [
+          { object_id: 'river_ferry_chain', label: 'Broken ferry chain', state: 'broken', inspectable: true },
+        ],
+        interactions: [
+          {
+            interaction_id: 'river.secure_chain',
+            label: 'Secure the ferry chain',
+            category: 'investigate',
+            suggested_action_text: 'secure the ferry chain',
+            outcomes_summary: 'Athletics check: a miss leaves the chain loose without damage; you may try again. Success secures a safer crossing.',
+          },
+          {
+            interaction_id: 'river.secure_chain_guidance',
+            label: 'Secure the ferry chain with Guidance',
+            category: 'investigate',
+            suggested_action_text: 'secure the ferry chain with Guidance',
+            outcomes_summary: 'Guidance adds 1d4 to Athletics and requires concentration; a miss leaves the chain loose without damage, success secures a safer crossing.',
+          },
+          {
+            interaction_id: 'river.balance_chain',
+            label: 'Carefully balance along the chain',
+            category: 'investigate',
+            suggested_action_text: 'carefully balance along the chain',
+            outcomes_summary: 'Acrobatics check crosses without securing the chain; a slip deals 1d6 damage. You can try again or choose another way.',
+          },
+          {
+            interaction_id: 'river.balance_chain_guidance',
+            label: 'Balance the ferry chain with Guidance',
+            category: 'investigate',
+            suggested_action_text: 'carefully balance along the chain with Guidance',
+            outcomes_summary: 'Guidance adds 1d4 to Acrobatics and requires concentration; a slip still deals 1d6 damage.',
+          },
+          {
+            interaction_id: 'river.use_echo_shard',
+            label: 'Part the water with the Echo shard',
+            category: 'investigate',
+            suggested_action_text: 'use the Echo shard to part the water',
+            outcomes_summary: 'No check is needed; the Echo shard is consumed to open the crossing.',
+          },
+        ],
+        clues: [],
+        quest_context: { main_quest_step_id: 'bell_quest_accepted' },
+        risks: [
+          {
+            risk_id: 'river_chain_slip',
+            summary: 'A failed Athletics attempt leaves the chain loose without damage. A balancing slip costs 1d6 damage.',
+          },
+        ],
+        ui_suggestions: [],
+      },
+    });
+
+    renderCs(<AdventureSceneContext character={character} />);
+
+    const root = screen.getByTestId('adventure-scene-context');
+    expect(root).toHaveClass('is-open');
+    const approaches = screen.getByTestId('scene-context-approaches');
+    expect(approaches).toHaveAccessibleName('Možnosti postupu');
+    expect(approaches).toHaveTextContent('Zajistit přívozní řetěz');
+    expect(approaches).toHaveTextContent('Zajistit přívozní řetěz Vedením');
+    expect(approaches).toHaveTextContent('Opatrně přejít po řetězu');
+    expect(approaches).toHaveTextContent('Přejít přívozní řetěz Vedením');
+    expect(approaches).toHaveTextContent('Rozestoupit vodu střepem ozvěny');
+    expect(approaches).toHaveTextContent(/uklouznutí způsobí zranění za 1k6/i);
+    expect(approaches).toHaveTextContent('Vedení přidá k Atletice 1k4');
+    expect(approaches).toHaveTextContent('střep ozvěny se spotřebuje');
+    expect(root).toHaveTextContent('Neúspěšný pokus Atletikou nechá řetěz volný');
+    expect(root).not.toHaveTextContent(/Athletics|Acrobatics|\bDC\b/);
+  });
+
   it('keeps the complete atmosphere and a single object accessible in compact scene details', () => {
     const onAction = vi.fn();
     const pkg = cellarPkg();

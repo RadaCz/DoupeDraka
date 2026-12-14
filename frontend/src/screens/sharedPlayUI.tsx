@@ -913,7 +913,7 @@ export function ActionComposer(props: PlayScreenProps) {
   }, [busy]);
   const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
-  const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
+  const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion, locale);
   // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
   // Context verbs (inspect/listen/NPC/quest) before travel; survey last. Free-text always separate.
   const chipsSorted = [...chipsRaw].sort((left, right) => {

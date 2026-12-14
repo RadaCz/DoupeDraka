@@ -78,7 +78,7 @@ function MoralChoiceCard({
   onAction: (action: string) => void;
   busy: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const options = useMemo(() => extractMoralChoiceOptions(latestResult), [latestResult]);
   const choices = useMemo(() => {
     if (!options || options.length < 2) return null;
@@ -90,9 +90,10 @@ function MoralChoiceCard({
       t,
       spells.length > 0,
       hasPotion,
+      locale,
     );
     return resolveMoralChoiceButtons(options, chips, t);
-  }, [character, events, locations, options, spells.length, t]);
+  }, [character, events, locations, locale, options, spells.length, t]);
 
   if (!choices || choices.length < 2) return null;
 
@@ -189,7 +190,7 @@ export function AdventureScreen(props: PlayScreenProps) {
   const showExploreDiceCoach = dismissedCoachHero !== character.id
     && shouldShowExploreDiceCoach(character, events)
     && playActionChips(character, events, locations, t, props.spells.length > 0,
-      character.inventory.some(item => item.toLowerCase().includes('potion'))).some(isExploreDiceChip);
+      character.inventory.some(item => item.toLowerCase().includes('potion')), locale).some(isExploreDiceChip);
 
   const showDmPeek = hasPersistentScene
     || events.length > 0

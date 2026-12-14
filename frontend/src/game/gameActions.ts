@@ -5,7 +5,7 @@ import type { Character, JournalEvent, LocationReference, NibShopOffer } from '.
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, visibleQuestTimelineForCharacter } from '../questProgress';
-import { displayInventoryLabel } from '../i18n/gameDisplay';
+import { displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { isExploreDiceChip } from './exploreDice';
 
 /** Mirrors `SAFE_LONG_REST_LOCATIONS` in `app/engine/economy_balance.py`. */
@@ -465,6 +465,7 @@ export function playActionChips(
   t: (value: string) => string,
   hasSpells: boolean,
   hasPotion: boolean,
+  locale: Locale = 'en',
 ): PlayActionChip[] {
   const seen = new Set<string>();
   const out: PlayActionChip[] = [];
@@ -498,7 +499,11 @@ export function playActionChips(
       if ((iid === 'rest.short' || iid === 'rest.long' || iid.startsWith('rest.')) && character.hp <= 0) {
         continue;
       }
-      push(suggestion.interaction_id, suggestion.label_key, suggestion.action);
+      const translatedLabel = t(suggestion.label_key);
+      const label = translatedLabel === suggestion.label_key
+        ? presentEngineEventLine(suggestion.label_key, locale)
+        : translatedLabel;
+      push(suggestion.interaction_id, label, suggestion.action);
       added += 1;
     }
     const questTravel = resolveQuestTravelAction(character, locations, t);

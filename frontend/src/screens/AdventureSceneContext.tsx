@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Character, ScenePackageCampaignRecallFact } from '../types';
 import { useI18n } from '../i18n';
-import { presentEngineEventLine } from '../i18n/gameDisplay';
+import {
+  displaySceneApproachesHeading,
+  presentEngineEventLine,
+} from '../i18n/gameDisplay';
 import { displayCampaignRecallLine } from '../i18n/campaignRecallDisplay';
 import {
   buildSceneContextView,
@@ -186,6 +189,25 @@ function SceneContextBody({
         </section>
       ) : null}
 
+      {view.approaches.length >= 2 ? (
+        <section
+          className="adventure-scene-section"
+          aria-label={displaySceneApproachesHeading(locale as 'en' | 'cs')}
+          data-testid="scene-context-approaches"
+        >
+          <p className="adventure-scene-section-label">
+            {displaySceneApproachesHeading(locale as 'en' | 'cs')}
+          </p>
+          <ul className="adventure-scene-facts">
+            {view.approaches.map(approach => (
+              <li key={approach.interactionId} data-interaction-id={approach.interactionId}>
+                <strong>{presentFact(approach.label)}:</strong> {presentFact(approach.summary)}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {!skipObjective && view.objective ? (
         <section className="adventure-scene-section adventure-scene-objective" aria-label={t('CURRENT OBJECTIVE')}>
           <p className="adventure-scene-section-label">{t('CURRENT OBJECTIVE')}</p>
@@ -247,7 +269,7 @@ export function AdventureSceneContext({
       return;
     }
     const placeNeedsGlance = autoExpandOnArrive
-      && (glance.objects.length > 0 || glance.risks.length > 0);
+      && (glance.objects.length > 0 || glance.risks.length > 0 || glance.approaches.length >= 2);
     setOpen(expandedByDefault || placeNeedsGlance);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- character identity via location/scene_id
   }, [character.location, character.scene_package?.scene_id, expandedByDefault, autoExpandOnArrive]);
@@ -278,6 +300,7 @@ export function AdventureSceneContext({
     || view.objects.length > 0
     || view.extraFacts.length > 0
     || view.risks.length > 1
+    || view.approaches.length >= 2
     || Boolean(view.objective?.hint);
 
   if (!hasPrioritySignal && !hasExpandableDetails) return null;

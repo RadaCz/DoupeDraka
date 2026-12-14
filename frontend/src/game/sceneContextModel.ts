@@ -25,6 +25,12 @@ export interface SceneContextObjectView {
   actionVerb: 'inspect' | 'free' | 'help' | 'search' | 'study';
 }
 
+export interface SceneContextApproachView {
+  interactionId: string;
+  label: string;
+  summary: string;
+}
+
 const OBJECT_ACTION_VERBS: Record<string, SceneContextObjectView['actionVerb']> = {
   vault_captive: 'free',
   bandit_wounded_runner: 'help',
@@ -44,6 +50,8 @@ export interface SceneContextView {
   npcs: SceneContextNpcView[];
   objects: SceneContextObjectView[];
   risks: Array<{ riskId: string; summary: string }>;
+  /** Current ScenePackage choices with engine-authored consequences, for informed decisions. */
+  approaches: SceneContextApproachView[];
   objective: QuestStep | null;
 }
 
@@ -200,6 +208,22 @@ export function buildSceneContextView(
     riskId: risk.risk_id,
     summary: risk.summary,
   }));
+  // River summaries have been authored and reviewed for spoiler-safe risk disclosure.
+  // Other ScenePackage summaries are not yet under that player-facing contract.
+  const approaches = pkg.location_id === 'The Underground River'
+    ? interactions
+      .filter(interaction => {
+        const summary = interaction.outcomes_summary?.trim();
+        return Boolean(summary)
+          && interaction.category !== 'travel'
+          && interaction.category !== 'explore_survey';
+      })
+      .map(interaction => ({
+        interactionId: interaction.interaction_id,
+        label: interaction.label,
+        summary: interaction.outcomes_summary!.trim(),
+      }))
+    : [];
 
   return {
     locationId: pkg.location_id,
@@ -209,6 +233,7 @@ export function buildSceneContextView(
     npcs,
     objects,
     risks,
+    approaches,
     objective: objectiveFromPackage(character, pkg),
   };
 }
@@ -221,6 +246,7 @@ export function sceneContextHasDetails(view: SceneContextView): boolean {
     || view.npcs.length
     || view.objects.length
     || view.risks.length
+    || view.approaches.length >= 2
     || view.objective,
   );
 }

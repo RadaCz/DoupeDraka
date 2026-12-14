@@ -552,4 +552,87 @@ describe('safe scene object actions', () => {
     });
     expect(buildSceneContextView(river)?.objects[0]?.inspectAction).toBeNull();
   });
+
+  it('keeps only available, authored approach summaries for the current scene', () => {
+    const river = characterStub({
+      id: 'river-approaches',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Underground River',
+      scene_package: fullPkg('The Underground River', {
+        interactions: [
+          {
+            interaction_id: 'river.secure_chain',
+            label: 'Secure the ferry chain',
+            category: 'investigate',
+            suggested_action_text: 'secure the ferry chain',
+            outcomes_summary: 'A miss leaves the chain loose without damage; you may try again.',
+          },
+          {
+            interaction_id: 'river.balance_chain',
+            label: 'Carefully balance along the chain',
+            category: 'investigate',
+            suggested_action_text: 'carefully balance along the chain',
+            outcomes_summary: 'A slip deals 1d6 damage; you may try this approach again.',
+          },
+          {
+            interaction_id: 'river.travel_crypt',
+            label: 'Travel toward the Forgotten Crypt',
+            category: 'travel',
+            suggested_action_text: 'travel to the crypt',
+            outcomes_summary: 'Leave for the crypt.',
+          },
+          {
+            interaction_id: 'explore.survey',
+            label: 'Survey the area',
+            category: 'explore_survey',
+            suggested_action_text: 'search the river',
+            outcomes_summary: 'Exploration roll for tracks, clues, hazards, or moral prompts.',
+          },
+        ],
+      }),
+    });
+
+    expect(buildSceneContextView(river)?.approaches).toEqual([
+      {
+        interactionId: 'river.secure_chain',
+        label: 'Secure the ferry chain',
+        summary: 'A miss leaves the chain loose without damage; you may try again.',
+      },
+      {
+        interactionId: 'river.balance_chain',
+        label: 'Carefully balance along the chain',
+        summary: 'A slip deals 1d6 damage; you may try this approach again.',
+      },
+    ]);
+  });
+
+  it('does not expose unreviewed scene summaries outside the river slice', () => {
+    const cellar = characterStub({
+      id: 'cellar-unreviewed-approaches',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      scene_package: fullPkg('The Whispering Cellar', {
+        interactions: [
+          {
+            interaction_id: 'cellar.force_panel',
+            label: 'Force the panel',
+            category: 'investigate',
+            suggested_action_text: 'force the panel',
+            outcomes_summary: 'Strength check DC 13; failure alerts a nearby threat.',
+          },
+          {
+            interaction_id: 'cellar.search_cracks',
+            label: 'Search the cracks',
+            category: 'investigate',
+            suggested_action_text: 'search the cracks',
+            outcomes_summary: 'Find the hidden passage without a check.',
+          },
+        ],
+      }),
+    });
+
+    expect(buildSceneContextView(cellar)?.approaches).toEqual([]);
+  });
 });

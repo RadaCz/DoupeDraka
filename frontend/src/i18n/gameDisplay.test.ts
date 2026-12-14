@@ -3,6 +3,7 @@ import {
   displayCreature,
   displayInventoryLabel,
   displayLocation,
+  displaySceneApproachesHeading,
   localizeMechanicsLine,
   presentEngineEventLine,
 } from './gameDisplay';
@@ -11,6 +12,11 @@ describe('gameDisplay', () => {
   it('localizes canonical locations for CS UI', () => {
     expect(displayLocation('The Sunken Corridor', 'cs')).toBe('Potopená chodba');
     expect(displayLocation('The Sunken Corridor', 'en')).toBe('The Sunken Corridor');
+  });
+
+  it('localizes the scene decision heading consistently', () => {
+    expect(displaySceneApproachesHeading('cs')).toBe('Možnosti postupu');
+    expect(displaySceneApproachesHeading('en')).toBe('Ways forward');
   });
 
   it.each([
@@ -175,6 +181,144 @@ describe('gameDisplay', () => {
         'cs',
       ),
     ).toMatch(/Jáma je tichá/i);
+  });
+
+  it.each([
+    [
+      'The ferry chain is already secured to the stone.',
+      'Řetěz přívozu už je připevněný ke kameni.',
+    ],
+    [
+      'The crossing is already open; lashing the ferry again will not change it.',
+      'Přechod už je otevřený; další přivazování řetězu nic nezmění.',
+    ],
+    [
+      'You lash the chain to a cracked pillar. The current still whispers, but the ferry line holds.',
+      'Přivážeš řetěz k popraskanému sloupu. Proud dál ševelí, ale cesta přes vodu drží.',
+    ],
+    [
+      'The secured crossing opens a safer path toward the Forgotten Crypt — Mara will want to hear this.',
+      'Zajištěný přechod otevírá bezpečnější cestu do Zapomenuté krypty — Mara se o tom bude chtít dozvědět.',
+    ],
+    [
+      'Your knot slips in the wet dark. You pull back soaked and shaken — the chain is still loose in the current.',
+      'Uzel ti v mokré tmě povolí. Stáhneš se promočený a otřesený; řetěz zůstává v proudu volný.',
+    ],
+    [
+      'The chain is still loose. Adjust the knot and try again, or choose another way across — Mara will remember that the ferry fought you.',
+      'Řetěz zůstává volný. Uprav uzel a zkus to znovu, nebo zvol jinou cestu přes vodu — Mara si zapamatuje, že přívoz vzdoroval.',
+    ],
+    [
+      'You edge along the slick links and reach the far stones without lashing the ferry down.',
+      'Opatrně přejdeš po kluzkých článcích a dostaneš se na protější břeh, aniž bys řetěz zajišťoval.',
+    ],
+    [
+      'The crypt side is reachable — Mara will recognize a careful crossing when she sees you dry.',
+      'Cesta ke kryptě je volná — Mara pozná, že ses dostal na druhý břeh bezpečně.',
+    ],
+    [
+      'You already balanced across the ferry chain — the crypt route is open to you.',
+      'Po řetězu už jsi přešel — cesta do krypty je otevřená.',
+    ],
+    [
+      'The crossing is already yours; another balance attempt will not change it.',
+      'Přechod už máš za sebou; další pokus o přechod nic nezmění.',
+    ],
+    [
+      'You haul yourself back to the near bank. You can try the balance again, secure the chain with Athletics, or find another way.',
+      'Vytáhneš se zpět na bližší břeh. Můžeš přechod zkusit znovu, zajistit řetěz Atletikou, nebo najít jinou cestu.',
+    ],
+    [
+      "The shard's resonance already parted this stretch — the insight is spent.",
+      'Ozvěna střepu už tuto část řeky rozestoupila — jeho síla je vyčerpaná.',
+    ],
+    [
+      'The crossing is already open; the echo shard is not needed here.',
+      'Přechod už je otevřený; střep ozvěny tu nepotřebuješ.',
+    ],
+    [
+      'You need an Echo shard in your pack to resonate with the black water.',
+      'K rezonanci s černou vodou potřebuješ v batohu střep ozvěny.',
+    ],
+    [
+      'You press the Echo shard to the ferry links. The water shudders aside in a brief corridor of silence.',
+      'Přitiskneš střep ozvěny k řetězu přívozu. Voda se zachvěje a na okamžik ustoupí, až vznikne tichá cesta.',
+    ],
+    [
+      "The Echo shard crumbles to dust — spent on the crossing rather than the vault's bells.",
+      'Střep ozvěny se rozpadne na prach — spotřeboval jsi ho na přechod místo na zvony v kryptě.',
+    ],
+    [
+      'The crypt side stands clear. Mara will hear how you parted the current.',
+      'Cesta ke kryptě je volná. Mara se dozví, jak jsi rozestoupil proud.',
+    ],
+  ])('localizes Underground River outcome: %s', (english, czech) => {
+    expect(presentEngineEventLine(english, 'cs')).toBe(czech);
+    expect(presentEngineEventLine(english, 'en')).toBe(english);
+  });
+
+  it.each([
+    [
+      'Secure the ferry chain',
+      'Zajistit přívozní řetěz',
+    ],
+    [
+      'Carefully balance along the chain',
+      'Opatrně přejít po řetězu',
+    ],
+    [
+      'Part the water with the Echo shard',
+      'Rozestoupit vodu střepem ozvěny',
+    ],
+    [
+      'A failed Athletics attempt leaves the chain loose without damage. A balancing slip costs 1d6 damage.',
+      'Neúspěšný pokus Atletikou nechá řetěz volný, ale nezpůsobí zranění. Uklouznutí při balancování způsobí zranění za 1k6.',
+    ],
+    [
+      'Your last attempt left the chain loose; Mara will remember the setback. A balancing slip costs 1d6 damage.',
+      'Po posledním pokusu zůstal řetěz volný; Mara si nezdar zapamatuje. Uklouznutí při balancování způsobí zranění za 1k6.',
+    ],
+    [
+      'Athletics check: a miss leaves the chain loose without damage; you may try again. Success secures a safer crossing.',
+      'Atletika: neúspěch nechá řetěz volný, ale nezpůsobí zranění; můžeš to zkusit znovu. Úspěch zajistí bezpečnější přechod.',
+    ],
+    [
+      'Guidance adds 1d4 to Athletics and requires concentration; a miss leaves the chain loose without damage, success secures a safer crossing.',
+      'Vedení přidá k Atletice 1k4 a vyžaduje soustředění; neúspěch nechá řetěz volný bez zranění, úspěch zajistí bezpečnější přechod.',
+    ],
+    [
+      'Acrobatics check crosses without securing the chain; a slip deals 1d6 damage. You can try again or choose another way.',
+      'Akrobacií přejdeš bez zajištění řetězu; uklouznutí způsobí zranění za 1k6. Můžeš to zkusit znovu nebo zvolit jinou cestu.',
+    ],
+    [
+      'No check is needed; the Echo shard is consumed to open the crossing.',
+      'Není třeba házet; střep ozvěny se spotřebuje a otevře přechod.',
+    ],
+  ])('localizes river choice copy: %s', (english, czech) => {
+    expect(presentEngineEventLine(english, 'cs')).toBe(czech);
+    expect(presentEngineEventLine(english, 'en')).toBe(english);
+  });
+
+  it('localizes river skill rolls, spell/race notes, and slip damage without changing facts', () => {
+    expect(presentEngineEventLine(
+      'Athletics check 15 vs DC 13 — success.',
+      'cs',
+    )).toBe('Test Atletiky: 15 proti ST 13 — úspěch.');
+    expect(presentEngineEventLine(
+      'Acrobatics check 12 vs DC 14 — failure. Halfling Lucky: 1 → 8. Guidance +3 (the spell ends). (hermit insight — the broken chain\'s telltale grip)',
+      'cs',
+    )).toBe('Test Akrobacie: 12 proti ST 14 — neúspěch. Šťastný půlčík: 1 → 8. Vedení +3 (kouzlo končí). (poustevnický vhled — bezpečný úchop zlomeného řetězu)');
+
+    const slip = presentEngineEventLine(
+      'You slip into the current and slam against the stones. You take 4 damage. Your HP: 7/22.',
+      'cs',
+    );
+    expect(slip).toBe('Proud tě strhne a udeříš o kameny. Utrpíš 4 poškození. Životy: 7/22.');
+    expect(slip).not.toContain('damage');
+    expect(presentEngineEventLine(
+      'You slip into the current and slam against the stones. You take 4 damage. Your HP: 7/22.',
+      'en',
+    )).toBe('You slip into the current and slam against the stones. You take 4 damage. Your HP: 7/22.');
   });
 });
 
