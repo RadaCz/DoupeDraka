@@ -68,11 +68,14 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   await applyGrowth.click();
   await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
   const growthApplied = page.getByRole('dialog', { name: /Growth applied|Růst dokončen/i });
-  const overlay = page.locator('.turn-moment-overlay:visible');
-  await expect.poll(async () => {
-    return await growthApplied.isVisible().catch(() => false) || (await overlay.count()) === 0;
-  }, { timeout: 15_000 }).toBe(true);
-  if (await growthApplied.isVisible().catch(() => false)) {
+  // Victory and other turn moments may remain open on the same page. Only
+  // wait for the growth-specific confirmation; requiring every overlay to
+  // disappear can block a completed chapter victory screen.
+  const hasGrowthConfirmation = await growthApplied
+    .waitFor({ state: 'visible', timeout: 2_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (hasGrowthConfirmation) {
     await growthApplied
       .getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i })
       .click();
