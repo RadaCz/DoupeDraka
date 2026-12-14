@@ -280,6 +280,12 @@ test('Mini App: Cellar → Corridor → River shows the stakes, accepts free tex
   const available = new Set((riverState.scene_package?.interactions || []).map(row => row.interaction_id));
   expect(available.has('river.secure_chain')).toBe(true);
   expect(available.has('river.balance_chain')).toBe(true);
+  const sceneContext = page.getByTestId('adventure-scene-context');
+  const detailsToggle = sceneContext.getByRole('button', { name: 'Detaily scény' });
+  await expect(detailsToggle).toHaveAttribute('aria-expanded', 'false');
+  await detailsToggle.click();
+  await expect(sceneContext.getByRole('button', { name: 'Skrýt podrobnosti' })).toHaveAttribute('aria-expanded', 'true');
+
   const approaches = page.getByTestId('scene-context-approaches');
   await expect(approaches).toBeVisible({ timeout: 15_000 });
   await expect(approaches).toHaveAccessibleName('Možnosti postupu');
@@ -326,10 +332,31 @@ test('Mini App: Cellar → Corridor → River shows the stakes, accepts free tex
   const slipped = Boolean(afterCrossing.quest_flags?.river_acrobatics_slipped);
   expect(crossed || slipped).toBe(true);
   if (slipped) expect(afterCrossing.hp).toBeLessThan(startingHp);
+  await expect(sceneContext).toHaveClass(/is-collapsed/);
+  await expect(sceneContext.getByTestId('play-situation-risk')).toContainText(/zranění za 1k6/i);
   const journal = page.getByRole('log', { name: /Adventure journal|Deník dobrodružství/i }).last();
   await expect(journal).toBeVisible();
   await expect(journal).toContainText(/Akrobacie|Akrobacií|řetěz|uklouzn/i);
   await expect(journal).not.toContainText('Acrobatics check');
+  const sceneAndOutcome = await Promise.all([
+    sceneContext.boundingBox(),
+    journal.boundingBox(),
+    journal.evaluate(element => {
+      const bounds = element.getBoundingClientRect();
+      return bounds.bottom > 0 && bounds.top < window.innerHeight
+        && bounds.right > 0 && bounds.left < window.innerWidth;
+    }),
+  ]);
+  expect(sceneAndOutcome[0]).not.toBeNull();
+  expect(sceneAndOutcome[1]).not.toBeNull();
+  expect(sceneAndOutcome[2]).toBe(true);
+  const sceneBounds = sceneAndOutcome[0]!;
+  const outcomeBounds = sceneAndOutcome[1]!;
+  const overlap = sceneBounds.x < outcomeBounds.x + outcomeBounds.width
+    && sceneBounds.x + sceneBounds.width > outcomeBounds.x
+    && sceneBounds.y < outcomeBounds.y + outcomeBounds.height
+    && sceneBounds.y + sceneBounds.height > outcomeBounds.y;
+  expect(overlap).toBe(false);
 
   const eventsBeforeReload = await fetchCharacterEvents(request, token, characterId!, 30);
   await page.reload();
