@@ -36,7 +36,10 @@ export function CombatScreen(props: PlayScreenProps) {
   useEffect(() => {
     if (!latestCombatBeat || !storyRef.current) return;
     const screen = storyRef.current.closest<HTMLElement>('.combat-screen');
-    const outcome = storyRef.current.querySelector<HTMLElement>('[data-testid="combat-latest-outcome"]');
+    const outcome = storyRef.current.querySelector<HTMLElement>('[data-testid="combat-latest-outcome"]')
+      ?? storyRef.current.querySelector<HTMLElement>('[data-testid="combat-survey-trigger"]')
+      ?? storyRef.current.querySelector<HTMLElement>('[data-testid="combat-first-fight-guide"]')
+      ?? storyRef.current.querySelector<HTMLElement>('.combat-intro-prose');
     const header = screen?.querySelector<HTMLElement>('.play-immersive-bar');
     const deck = screen?.querySelector<HTMLElement>('.combat-action-deck');
     if (!screen || !outcome || !header || !deck) return;
@@ -44,7 +47,7 @@ export function CombatScreen(props: PlayScreenProps) {
     const screenRect = screen.getBoundingClientRect();
     const outcomeRect = outcome.getBoundingClientRect();
     const visibleTop = Math.max(screenRect.top, header.getBoundingClientRect().bottom);
-    const visibleBottom = screenRect.bottom - deck.getBoundingClientRect().height;
+    const visibleBottom = Math.min(screenRect.bottom, deck.getBoundingClientRect().top - 8);
     const delta = outcomeRect.top < visibleTop
       ? outcomeRect.top - visibleTop
       : outcomeRect.bottom > visibleBottom

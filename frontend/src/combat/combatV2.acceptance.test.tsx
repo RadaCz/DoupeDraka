@@ -152,6 +152,7 @@ describe('AC16-4 result card layers', () => {
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/d6 landed on 1/i);
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/game resolves the roll/i);
     expect(screen.getByTestId('combat-first-fight-guide')).toHaveTextContent(/foe takes a turn/i);
+    expect(screen.queryByTestId('combat-survey-trigger')).not.toBeInTheDocument();
 
     rerender(
       <CombatMoment
@@ -183,6 +184,31 @@ describe('AC16-4 result card layers', () => {
       />,
     );
     expect(screen.queryByTestId('combat-first-fight-guide')).not.toBeInTheDocument();
+
+    rerender(
+      <CombatMoment
+        character={fighter}
+        events={[
+          ...firstEncounter,
+          {
+            id: 2,
+            action: 'attack Goblin scout',
+            result: 'Attack with mace: 15 vs AC 13 — hit.',
+            created_at: new Date().toISOString(),
+            resolution: { beats: [{ kind: 'attack', message: 'A mace strike lands.' }] },
+          },
+          {
+            id: 3,
+            action: 'search The Whispering Cellar',
+            result: 'Exploration roll: 1 on a six-sided die.\n\nAn enemy appears: Goblin scout (7 HP).',
+            created_at: new Date().toISOString(),
+          },
+        ]}
+        busy={false}
+      />,
+    );
+    expect(screen.queryByTestId('combat-first-fight-guide')).not.toBeInTheDocument();
+    expect(screen.getByTestId('combat-survey-trigger')).toHaveTextContent(/d6 landed on 1/i);
   });
 
   it('renders story, outcome chips, and what next from resolution', () => {

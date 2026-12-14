@@ -45,12 +45,12 @@ export function isFirstCombatEncounter(events: JournalEvent[]): boolean {
   return events.filter(event => /an enemy appears:/i.test(event.result)).length === 1;
 }
 
-/** True only when the first encounter journal beat explicitly records a natural survey d6 trigger. */
-export function firstCombatWasTriggeredBySurveyRoll(events: JournalEvent[]): boolean {
-  const firstSpawn = events.find(event => /an enemy appears:/i.test(event.result));
-  if (!firstSpawn) return false;
+/** True when the current/latest encounter explicitly records a natural survey d6 trigger. */
+export function latestCombatWasTriggeredBySurveyRoll(events: JournalEvent[]): boolean {
+  const latestSpawn = [...events].reverse().find(event => /an enemy appears:/i.test(event.result));
+  if (!latestSpawn) return false;
 
-  const result = firstSpawn.result;
+  const result = latestSpawn.result;
   // A loud cellar panel forces the encounter; a coincidental 1 is not its cause.
   if (/grinding noise from forcing the panel|answers the noise you made at the panel/i.test(result)) {
     return false;

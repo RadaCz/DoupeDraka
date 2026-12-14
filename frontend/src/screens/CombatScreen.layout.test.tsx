@@ -200,7 +200,7 @@ describe('CombatScreen layout P0', () => {
     );
 
     expect(story).toHaveAttribute('data-latest-beat-id', '2');
-    expect(combatScreen.scrollTop).toBe(240);
+    expect(combatScreen.scrollTop).toBe(248);
     expect(story.querySelector('[data-testid="combat-latest-outcome"]')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Turn outcome' })).toBeInTheDocument();
   });
