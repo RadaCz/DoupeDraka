@@ -92,18 +92,12 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
     && !playerParalyzed(character)
     && !isReactionWindow(character);
   return (
-    <div className="combat-tactics-strip" role="status" aria-label={t('Battlefield')}>
-      <p className="combat-tactics-line">
-        <span>{t('Distance')}: <strong>{fmtDist(tactics.distance_ft ?? 0)}</strong></span>
-        {showMovementLeft && (
-          <>
-            {' · '}
-            <span className="combat-tactics-nowrap">
-              {t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong>
-            </span>
-          </>
-        )}
-      </p>
+    <div className="combat-tactics-strip" role="status" aria-label={t('Movement and defense')}>
+      {showMovementLeft && (
+        <p className="combat-tactics-line">
+          {t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong>
+        </p>
+      )}
       {wr && (
         <p className="combat-tactics-line">
           {t('Weapon')}: <strong>{wr.weapon_key ? (locale === 'cs' ? displayInventoryLabel(wr.weapon_key, locale) : wr.weapon_key) : '—'}</strong>
@@ -123,9 +117,14 @@ export function CombatActionEconomyStrip({ character }: { character: Character }
     return null;
   }
   return (
-    <ul className="combat-economy-strip" role="list" aria-label={t('Action economy')}>
+    <ul
+      className="combat-economy-strip"
+      role="list"
+      aria-label={t('Action economy')}
+      data-testid="combat-action-economy"
+    >
       <li className={economy.actionAvailable ? 'available' : 'spent'}>
-        {economyChipLabel(economy.actionAvailable, t('Action'), t)}
+        {economyChipLabel(economy.actionAvailable, t('Main action'), t)}
       </li>
       <li className={economy.bonusAvailable ? 'available' : 'spent'}>
         {economyChipLabel(economy.bonusAvailable, t('Bonus action'), t)}
@@ -184,10 +183,7 @@ export function CombatArena({
           {turnLine}
         </p>
         {character.in_combat && (
-          <>
-            <CombatActionEconomyStrip character={character} />
-            <CombatBattlefieldTrack character={character} />
-          </>
+          <CombatBattlefieldTrack character={character} />
         )}
         <div
           className="combat-enemy-card combat-enemy-portrait-card combat-target-selected"
@@ -238,7 +234,6 @@ export function CombatArena({
             {sneakStatus.label}
           </p>
         ) : null}
-        {character.in_combat && <CombatTacticsStrip character={character} />}
       </div>
       <p className="combat-atmosphere combat-atmosphere-compact">{atmosphere}</p>
     </header>
@@ -595,6 +590,23 @@ export function CombatActionDeck({
         role="group"
         aria-label={t('Combat actions')}
       >
+        {character.in_combat && activeTarget && (
+          <div className="combat-decision-context" data-testid="combat-decision-context">
+            <p
+              className="combat-action-target-context"
+              role="status"
+              aria-label={t('Target')}
+              data-testid="combat-action-target-context"
+            >
+              <strong className="combat-action-target-name">
+                {t('Target')}: {displayCreature(activeTarget.name, locale)}
+              </strong>
+              {activeTargetDistanceLabel && (
+                <span>{t('Distance')}: {activeTargetDistanceLabel}</span>
+              )}
+            </p>
+          </div>
+        )}
         <p className="combat-paralyzed-message" role="status">
           {deck.paralyzedTurn.message}
         </p>
@@ -626,21 +638,26 @@ export function CombatActionDeck({
       data-pending-action-id={pendingId || undefined}
       data-testid="combat-action-deck"
     >
-      {activeTarget && (
-        <p
-          className="combat-action-target-context"
-          role="status"
-          aria-label={t('Target')}
-          data-testid="combat-action-target-context"
-        >
-          <strong className="combat-action-target-name">
-            {t('Target')}: {displayCreature(activeTarget.name, locale)}
-          </strong>
-          <span>{activeTarget.hp}/{activeTarget.max_hp} {t('HP')}</span>
-          {activeTargetDistanceLabel && (
-            <span>{t('Distance')}: {activeTargetDistanceLabel}</span>
+      {character.in_combat && (
+        <div className="combat-decision-context" data-testid="combat-decision-context">
+          {activeTarget && (
+            <p
+              className="combat-action-target-context"
+              role="status"
+              aria-label={t('Target')}
+              data-testid="combat-action-target-context"
+            >
+              <strong className="combat-action-target-name">
+                {t('Target')}: {displayCreature(activeTarget.name, locale)}
+              </strong>
+              {activeTargetDistanceLabel && (
+                <span>{t('Distance')}: {activeTargetDistanceLabel}</span>
+              )}
+            </p>
           )}
-        </p>
+          <CombatTacticsStrip character={character} />
+          <CombatActionEconomyStrip character={character} />
+        </div>
       )}
       {!renderDeck && !deck.paralyzedTurn && tacticalHint ? (
         <div className="combat-tactical-hint-wrap combat-tactical-hint-deck">
@@ -771,9 +788,9 @@ export function CombatActionDeck({
           )}
           {deck.tactics.length > 0 && (
             <>
-              <p className="combat-tactics-heading">{t('Tactics')}</p>
+              <p className="combat-tactics-heading">{t('Movement and defense')}</p>
               <p className="combat-tactics-explainer" data-testid="combat-tactics-explainer">
-                {t('Attacks and spells use your main action. Move closer and step back use movement, so you can still move after an attack. Sprint spends your main action for extra movement.')}
+                {t('You can move after an attack; Sprint spends your main action.')}
               </p>
               <div className="combat-action-grid combat-action-grid-tactics">
                 {deck.tactics.map(item => (

@@ -64,7 +64,7 @@ describe('CombatActionDeck paralysis', () => {
     );
 
     expect(screen.getByTestId('combat-tactics-explainer')).toHaveTextContent(
-      'Move closer and step back use movement, so you can still move after an attack.',
+      'You can move after an attack; Sprint spends your main action.',
     );
     expect(screen.getByRole('button', { name: /Advance/i })).toBeEnabled();
     expect(screen.getByRole('button', { name: /^Attack/i })).toBeDisabled();

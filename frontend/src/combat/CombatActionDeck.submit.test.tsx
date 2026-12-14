@@ -57,21 +57,38 @@ const wizard: Character = {
 };
 
 describe('CombatActionDeck submit contract', () => {
-  it('keeps target, opponent HP, and distance with the pinned actions in English', () => {
+  it('keeps the target, distance, movement, weapon range, and action budget with the controls', () => {
     localStorage.setItem('app_locale', 'en');
     const character: Character = {
       ...wizard,
-      combat_tactics: { distance_ft: 15, movement_remaining_ft: 30, speed_ft: 30 },
+      combat_flags: { action_used: true },
+      combat_tactics: {
+        distance_ft: 15,
+        movement_remaining_ft: 15,
+        speed_ft: 30,
+        weapon_range: {
+          can_attack: true,
+          weapon_key: 'longsword',
+          weapon_type: 'melee',
+          normal_ft: 5,
+        },
+      },
     };
     renderDeck(
       <CombatActionDeck character={character} spells={spells} busy={false} onAction={vi.fn()} />,
     );
 
-    const context = screen.getByTestId('combat-action-target-context');
-    expect(context).toHaveTextContent('Target: Goblin scout');
-    expect(context).toHaveTextContent('6/6 HP');
-    expect(context).toHaveTextContent('Distance: 15 ft.');
-    expect(screen.getByTestId('combat-action-deck')).toContainElement(context);
+    const decisionContext = screen.getByTestId('combat-decision-context');
+    expect(decisionContext).toHaveTextContent('Target: Goblin scout');
+    expect(decisionContext).toHaveTextContent('Distance: 15 ft.');
+    expect(decisionContext).toHaveTextContent('Movement left: 15 ft.');
+    expect(decisionContext).toHaveTextContent('Weapon: longsword');
+    expect(decisionContext).toHaveTextContent('Range: 5 ft.');
+    expect(decisionContext).toHaveTextContent(/Main action.*spent/);
+    expect(decisionContext.querySelector('[data-testid="combat-action-target-context"]')).not.toHaveTextContent('6/6 HP');
+    expect(screen.getByTestId('combat-action-deck')).toContainElement(decisionContext);
+    expect(screen.getByRole('button', { name: /^Advance/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Attack/i })).toBeDisabled();
   });
 
   it('localizes pinned opponent details and converts feet to metres in Czech', () => {
@@ -86,8 +103,8 @@ describe('CombatActionDeck submit contract', () => {
 
     const context = screen.getByTestId('combat-action-target-context');
     expect(context).toHaveTextContent(/Cíl: Gobliní zvěd/);
-    expect(context).toHaveTextContent('6/6 ŽP');
     expect(context).toHaveTextContent(/Vzdálenost: 4,5\s*m/);
+    expect(screen.getByTestId('combat-decision-context')).toHaveTextContent(/Zbývá pohybu: 9\s*m/);
   });
 
   it('omits stale target context outside combat', () => {

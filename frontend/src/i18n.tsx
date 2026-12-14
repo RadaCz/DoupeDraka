@@ -228,6 +228,7 @@ const cs: Record<string, string> = {
   'Combat abilities': 'Schopnosti',
   Items: 'Předměty',
   Tactics: 'Taktika',
+  'Movement and defense': 'Pohyb a obrana',
   'Turn outcome': 'Výsledek',
   'What next': 'Co dál',
   'Structured turn facts are unavailable for this entry.': 'U tohoto staršího záznamu podrobnosti tahu chybí.',
@@ -252,6 +253,7 @@ const cs: Record<string, string> = {
   'You are paralyzed and cannot act.': 'Jsi paralyzován a nemůžeš jednat.',
   'You are paralyzed this turn and cannot act.': 'Jsi paralyzovaný. Tento tah nemůžeš jednat.',
   'Action economy': 'Ekonomika akcí',
+  'Main action': 'Hlavní akce',
   'Action': 'Akce',
   'Bonus action': 'Bonusová akce',
   'Reaction': 'Reakce',
@@ -1295,8 +1297,8 @@ const cs: Record<string, string> = {
     'Přibliž se k nepříteli (spotřebuje pohyb, ne Akci).',
   'Increase distance (uses movement, not your Action).':
     'Zvětši vzdálenost (spotřebuje pohyb, ne Akci).',
-  'Attacks and spells use your main action. Move closer and step back use movement, so you can still move after an attack. Sprint spends your main action for extra movement.':
-    'Útoky a kouzla spotřebují hlavní akci. Přiblížení a ústup spotřebují pohyb, takže se můžeš hýbat i po útoku. Sprint spotřebuje hlavní akci a přidá pohyb.',
+  'You can move after an attack; Sprint spends your main action.':
+    'Po útoku se můžeš hýbat. Sprint spotřebuje hlavní akci.',
   'No movement remaining this turn.': 'Tento tah už nemáš pohyb.',
   'Ruleset v1 supports Human, Elf, Dwarf, and Halfling for chapter one.':
     'V 1. kapitole můžeš hrát za člověka, elfa, trpaslíka nebo hobita.',

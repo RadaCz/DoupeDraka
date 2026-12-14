@@ -69,8 +69,12 @@ describe('AC16-2 action deck layout', () => {
     expect(within(deck).getByRole('button', { name: /^Cast spell/ })).toBeInTheDocument();
     expect(within(deck).getByRole('button', { name: /^Use item/ })).toBeInTheDocument();
     expect(within(deck).getByRole('button', { name: /^Flee/ })).toBeInTheDocument();
-  expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
-  expect(deck.querySelector('.combat-action-hints')).toBeNull();
+    const economy = within(deck).getByRole('list', { name: 'Action economy' });
+    expect(within(economy).getAllByRole('listitem')).toHaveLength(3);
+    expect(economy).toHaveTextContent(/Main action/);
+    expect(economy).toHaveTextContent(/Bonus action/);
+    expect(economy).toHaveTextContent(/Reaction/);
+    expect(deck.querySelector('.combat-action-hints')).toBeNull();
   });
 
   it('places Attack first in the deck model', () => {
@@ -104,6 +108,10 @@ describe('AC16-5 disabled reasons visible', () => {
     const hint = container.querySelector('.combat-tactical-hint-deck .combat-tactical-hint');
     expect(hint).not.toBeNull();
     expect(hint?.textContent).toMatch(/Advance .+ or Sprint/i);
+    const decisionContext = screen.getByTestId('combat-decision-context');
+    expect(decisionContext).toHaveTextContent(/Target:|Cíl:/i);
+    expect(decisionContext).toHaveTextContent(/Distance:|Vzdálenost:/i);
+    expect(decisionContext).toHaveTextContent(/Movement left:|Zbývá pohybu:/i);
     const attackBtn = screen.getByRole('button', { name: /^Attack/i });
     expect(attackBtn.querySelector('.combat-action-reason')).toBeNull();
   });

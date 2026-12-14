@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { Character } from '../types';
 import { CS_METRE_SUFFIX } from '../character/wizardDisplay';
 import { CombatBattlefieldTrack } from './CombatBattlefieldTrack';
-import { CombatArena } from './CombatUI';
+import { CombatActionDeck } from './CombatUI';
 
 vi.mock('../i18n', () => ({
   useI18n: () => ({
@@ -49,16 +49,16 @@ const fighterAtRange: Character = {
 
 describe('Combat metres display (cs)', () => {
   it('shows 18 m distance, weapon 1,5 m, and 9 m movement left', () => {
-    render(<CombatArena character={fighterAtRange} busy={false} spells={[]} />);
-    const strip = screen.getByRole('status', { name: 'Battlefield' });
-    expect(strip).toHaveTextContent('Distance');
+    render(<CombatActionDeck character={fighterAtRange} busy={false} spells={[]} onAction={vi.fn()} />);
+    const context = screen.getByTestId('combat-decision-context');
+    expect(context).toHaveTextContent(/Distance: 18\s*m/);
+    const strip = within(context).getByRole('status', { name: 'Movement and defense' });
     const lines = strip.querySelectorAll('.combat-tactics-line');
     const distanceStrongs = lines[0]?.querySelectorAll('strong') ?? [];
-    expect(distanceStrongs[0]?.textContent).toBe(`18${CS_METRE_SUFFIX}`);
-    expect(distanceStrongs[1]?.textContent).toBe(`9${CS_METRE_SUFFIX}`);
+    expect(distanceStrongs[0]?.textContent).toBe(`9${CS_METRE_SUFFIX}`);
     const rangeStrong = lines[1]?.querySelectorAll('strong')[1];
     expect(rangeStrong?.textContent).toBe(`1,5${CS_METRE_SUFFIX}`);
-    expect(strip.textContent).not.toMatch(/\d+\s*ft/);
+    expect(context.textContent).not.toMatch(/\d+\s*ft/);
   });
 
   it('hides movement left when paralyzed', () => {
@@ -66,11 +66,12 @@ describe('Combat metres display (cs)', () => {
       ...fighterAtRange,
       conditions: [{ condition_id: 'paralyzed', source_id: 'ghoul' }],
     };
-    render(<CombatArena character={paralyzed} busy={false} spells={[]} />);
-    const strip = screen.getByRole('status', { name: 'Battlefield' });
-    expect(strip.querySelector('strong')?.textContent).toBe(`18${CS_METRE_SUFFIX}`);
-    expect(strip).not.toHaveTextContent('Movement left');
-    expect(strip).not.toHaveTextContent(`9${CS_METRE_SUFFIX}`);
+    render(<CombatActionDeck character={paralyzed} busy={false} spells={[]} onAction={vi.fn()} />);
+    const context = screen.getByTestId('combat-decision-context');
+    expect(context).toHaveTextContent(/Distance: 18\s*m/);
+    expect(context).not.toHaveTextContent('Movement left');
+    expect(context).not.toHaveTextContent(/9\s*m/);
+    expect(screen.getByText(/paralyzed/i)).toHaveTextContent(/paralyzed/i);
   });
 
   it('renders battlefield track ticks and caption in metres', () => {
