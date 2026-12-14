@@ -79,6 +79,22 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
   characterId: string,
 ) {
   await waitForJournalResolutionBeat(request, token, characterId, BELL_CHORUS_BEAT_MATCH);
+
+  // The Chorus beat may be persisted several rounds before the Warden falls. Do not let
+  // that earlier beat stand in for the actual victory record or for its screen refresh.
+  await expect.poll(async () => {
+    const events = await fetchCharacterEvents(request, token, characterId, 200);
+    return events.some(event => BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(event.result));
+  }, { timeout: 30_000, intervals: [250, 500, 1000] }).toBe(true);
+
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  const visibleText = await journal.textContent().catch(() => '');
+  if (!BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(visibleText ?? '')) {
+    // The engine has committed the victory record; reload the player surface so the
+    // Chronicle proves the persisted result rather than a stale in-memory feed.
+    await page.reload();
+    await resumeAdventureAfterReload(page);
+  }
   await expectAdventureJournalProse(page, BELL_WARDEN_DEFEAT_JOURNAL_ECHO);
 }
 
