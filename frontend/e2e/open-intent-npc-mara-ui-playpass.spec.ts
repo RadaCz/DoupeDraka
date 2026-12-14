@@ -276,21 +276,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
     await expect(journal.first()).toBeVisible();
   }
 
-  // Player discovers the separate route, then follows it through natural Czech text.
-  const inspectTracks = page.locator('[data-interaction-id="corridor.inspect_tracks"]');
-  await expect(inspectTracks).toBeVisible({ timeout: 15_000 });
-  const inspectStream = playStreamResponse(page);
-  await inspectTracks.click();
-  await inspectStream;
-  await waitForAdventureComposerIdle(page);
-
-  const tracksState = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
-  expect(tracksState.quest_flags?.disc_track_sunken_corridor).toBeTruthy();
-  expect(tracksState.location).toMatch(/Sunken Corridor|Potopen/i);
-  expect((tracksState.scene_package?.interactions || []).some(
-    row => row.interaction_id === 'corridor.follow_tracks_to_shrine',
-  )).toBeTruthy();
-
+  // The route-discovery leg is explicitly Czech, including any free-text fallback.
   await page.evaluate(() => {
     localStorage.setItem('mara_p3_force_locale', 'cs');
     localStorage.setItem('app_locale', 'cs');
@@ -300,6 +286,29 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
     data: { language: 'cs' },
   });
   expect(routeLanguage.ok()).toBeTruthy();
+
+  // Player follows the discovered route through natural Czech text.
+  let tracksState = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
+  if (!tracksState.quest_flags?.disc_track_sunken_corridor) {
+    const inspectTracks = page.locator('[data-interaction-id="corridor.inspect_tracks"]');
+    if (await inspectTracks.isVisible()) {
+      const inspectStream = playStreamResponse(page);
+      await inspectTracks.click();
+      await inspectStream;
+      await waitForAdventureComposerIdle(page);
+    } else {
+      // The visible chip row is intentionally compact; free text must reach the same resolver.
+      const { payload } = await sendComposer(page, 'Prohlédnu si mokré stopy.');
+      const resolution = (payload.resolution || {}) as Record<string, unknown>;
+      expect(resolution.interaction_id).toBe('corridor.inspect_tracks');
+    }
+    tracksState = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
+  }
+  expect(tracksState.quest_flags?.disc_track_sunken_corridor).toBeTruthy();
+  expect(tracksState.location).toMatch(/Sunken Corridor|Potopen/i);
+  expect((tracksState.scene_package?.interactions || []).some(
+    row => row.interaction_id === 'corridor.follow_tracks_to_shrine',
+  )).toBeTruthy();
 
   const { payload: followPayload } = await sendComposer(page, 'Následuju mokré stopy ke svatyni.');
   const followResolution = (followPayload.resolution || {}) as Record<string, unknown>;
