@@ -147,6 +147,26 @@ describe('journalBlocks', () => {
     expect(blocks.some(block => block.kind === 'mechanic' && block.text.startsWith('Průzkum:'))).toBe(true);
   });
 
+  it('does not reintroduce unknown English narration in the Czech journal', () => {
+    const knownCaldusLine =
+      "Caldus glances at the damp prints you tracked from the flooded corridor — Mara's lantern already marked that same trail under these doors.";
+    const unknownCaldusLine =
+      'He somehow already sees you mapped a floor in vaulted bells. Spend that echo inside on your first strike.';
+    const result = splitJournalResult(`${knownCaldusLine}\n\n${unknownCaldusLine}`, 'cs');
+    const visibleText = result.map(block => block.text).join('\n');
+
+    expect(visibleText).toContain('Caldus se podívá na mokré stopy');
+    expect(visibleText).not.toMatch(/He somehow|Spend that echo/i);
+  });
+
+  it('preserves Czech prose and English narration in their own locales', () => {
+    const czech = 'Caldus přikývne a ukáže k řece.';
+    const english = 'Caldus nods and points toward the river.';
+
+    expect(splitJournalResult(czech, 'cs').map(block => block.text)).toContain(czech);
+    expect(splitJournalResult(english, 'en').map(block => block.text)).toContain(english);
+  });
+
   it('labels quest and mechanic lines in the facts block', () => {
     const blocks = splitJournalResult(
       'Caldus nods grimly.\n\nYou accept the quest to recover the shrine bell.\n\nAttack roll: 12 vs AC 10 — hit.',

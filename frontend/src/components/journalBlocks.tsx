@@ -34,6 +34,11 @@ function localizeMechanic(line: string, locale: 'en' | 'cs') {
   return localizeMechanicsLine(line, locale);
 }
 
+function presentJournalProse(line: string, locale: 'en' | 'cs'): string {
+  if (locale !== 'cs') return line;
+  return presentNarrationProse(presentEngineEventLine(line, locale), locale);
+}
+
 function mechanicTone(line: string): 'success' | 'failure' | 'neutral' {
   const lower = line.toLowerCase();
   if (/failure|miss|fail/.test(lower)) return 'failure';
@@ -83,12 +88,11 @@ export function splitJournalResult(result: string, locale: 'en' | 'cs') {
         });
       } else if (DIALOGUE_LINE.test(trimmed)) {
         flushProse();
-        blocks.push({
-          kind: 'dialogue',
-          text: locale === 'cs' ? presentNarrationProse(trimmed, locale) : trimmed,
-        });
+        const text = presentJournalProse(trimmed, locale);
+        if (text) blocks.push({ kind: 'dialogue', text });
       } else if (trimmed) {
-        prose.push(locale === 'cs' ? presentEngineEventLine(trimmed, locale) : line);
+        const text = presentJournalProse(trimmed, locale);
+        if (text) prose.push(text);
       }
     }
     flushProse();
