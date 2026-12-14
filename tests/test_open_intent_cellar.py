@@ -53,6 +53,10 @@ def _hero(*, marked: bool = True, dagger: bool = True) -> tuple[GameEngine, Char
         ("I press my ear to the crack by the panel.", "listen"),
         ("Zkusím ji vypáčit dýkou.", "pry"),
         ("I'll pry the stone panel with my dagger.", "pry"),
+        ("Vypáčím desku páčidlem.", "pry"),
+        ("I pry the stone panel with a crowbar.", "pry"),
+        ("I'll look for a crowbar to brace the panel.", "find_support"),
+        ("I have a crowbar in my pack.", None),
         ("Zkusím desku vypáčit.", "force"),
         ("I try to pry the panel open", "force"),
         ("Zatlačím na desku celou vahou.", "force"),
@@ -126,7 +130,7 @@ def test_lite_maps_czech_approaches(phrase, expected_approach):
     assert not proposal.narrative_only
     if expected_approach == "pry":
         assert proposal.item_reference
-        assert proposal.interaction_id in {"cellar.panel_dex", "cellar.panel_force"}
+        assert proposal.interaction_id == "cellar.panel_dex"
     if expected_approach == "force":
         assert proposal.interaction_id == "cellar.panel_force"
 
@@ -145,6 +149,111 @@ async def test_pry_without_tool_is_unsupported_no_state_change():
     assert result.kind == "unsupported"
     assert "nástroj" in result.player_message.casefold() or "tool" in result.player_message.casefold()
     assert hero.quest_flags == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("action", "language", "requested_name"),
+    [
+        ("I pry the stone panel with a crowbar.", "en", "crowbar"),
+        ("Vypáčím desku páčidlem.", "cs", "páčidlo"),
+    ],
+)
+async def test_named_missing_pry_tool_does_not_substitute_another_item(action, language, requested_name):
+    game, hero = _hero()
+    hero.inventory = ["dagger"]
+    flags_before = dict(hero.quest_flags)
+    rng_before = game.rng.getstate()
+
+    result = await interpret_player_text(
+        action,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "clarification"
+    assert result.proposal is not None
+    assert result.proposal.item_reference is None
+    assert requested_name in result.player_message.casefold()
+    assert "dagger" in result.player_message.casefold()
+    assert hero.inventory == ["dagger"]
+    assert hero.quest_flags == flags_before
+    assert game.rng.getstate() == rng_before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("action", "language", "tool", "tool_word", "expected_approach"),
+    [
+        ("I pry the stone panel with my dagger.", "en", "dagger", "dagger", "pry"),
+        ("I open the stone panel using a crowbar.", "en", "crowbar", "crowbar", "pry"),
+        ("Vypáčím desku páčidlem.", "cs", "páčidlo", "páčidlem", "pry"),
+        (
+            "Pick the stone panel with thieves' tools.",
+            "en",
+            "thieves' tools",
+            "thieves' tools",
+            "thieves_tools",
+        ),
+    ],
+)
+async def test_owned_named_pry_tool_reaches_existing_engine_resolver(
+    action, language, tool, tool_word, expected_approach
+):
+    game, hero = _hero()
+    hero.inventory = [tool]
+
+    result = await interpret_player_text(
+        action,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.approach == expected_approach
+    assert result.proposal.item_reference == tool
+    assert tool_word in result.action_text.casefold()
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert f"using {tool}" in turn.action.casefold()
+
+
+@pytest.mark.asyncio
+async def test_dexterity_intent_never_falls_back_to_force_interaction(monkeypatch):
+    game, hero = _hero()
+    package = build_scene_package(hero)
+    package["interactions"] = [
+        row
+        for row in package.get("interactions") or []
+        if row.get("interaction_id") == "cellar.panel_force"
+    ]
+    monkeypatch.setattr("app.director.interpret.build_scene_package", lambda _hero: package)
+    flags_before = dict(hero.quest_flags)
+    rng_before = game.rng.getstate()
+
+    result = await interpret_player_text(
+        "I carefully release the mechanism pins with my fingers.",
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language="en",
+    )
+
+    assert result.kind == "normalized"
+    assert result.proposal is not None
+    assert result.proposal.approach == "dex"
+    assert result.proposal.interaction_id is None
+    assert result.proposal.ability == "Dexterity"
+    assert "force" not in result.action_text.casefold()
+    assert hero.quest_flags == flags_before
+    assert game.rng.getstate() == rng_before
+    turn, _ = game.resolve_action(hero, result.action_text, None)
+    assert "Dexterity check" in " ".join(turn.events)
+    assert "Athletics check" not in " ".join(turn.events)
 
 
 @pytest.mark.asyncio
@@ -436,6 +545,54 @@ def test_api_pry_without_tool_rejected_free(auth):
     assert after.get("quest_flags") == flags_before
     if energy_before is not None:
         assert after.get("energy_tenths") == energy_before
+
+
+def test_api_rejects_missing_named_tool_and_persists_real_dexterity_path(auth):
+    created = client.post(
+        "/characters",
+        headers=auth,
+        json={
+            "name": "Cellar Agency",
+            "race": "human",
+            "character_class": "wizard",
+            "language": "en",
+        },
+    )
+    assert created.status_code == 201
+    character_id = created.json()["id"]
+    before = client.get(f"/characters/{character_id}", headers=auth).json()
+    assert before["location"] == "The Whispering Cellar"
+    assert any("dagger" in str(item).casefold() for item in before["inventory"])
+    assert not any("crowbar" in str(item).casefold() for item in before["inventory"])
+
+    rejected = client.post(
+        f"/characters/{character_id}/actions",
+        headers=auth,
+        json={"action": "I pry the stone panel with a crowbar."},
+    )
+    assert rejected.status_code == 200
+    rejection = rejected.json()
+    assert rejection["resolution"]["dm_interpretation"] == "clarification"
+    assert rejection["resolution"]["approach"] == "pry"
+    after_rejection = client.get(f"/characters/{character_id}", headers=auth).json()
+    for field in ("quest_flags", "inventory", "turn_count", "energy_tenths", "rng_state", "hp"):
+        assert after_rejection.get(field) == before.get(field)
+
+    careful = client.post(
+        f"/characters/{character_id}/actions",
+        headers=auth,
+        json={"action": "I carefully release the mechanism pins with my fingers."},
+    )
+    assert careful.status_code == 200
+    resolved = careful.json()
+    assert resolved["resolution"]["dm_interpretation"] == "normalized"
+    assert resolved["resolution"]["approach"] == "dex"
+    assert resolved["resolution"]["ability"] == "Dexterity"
+    assert resolved["resolution"]["interaction_id"] == "cellar.panel_dex"
+    assert "Dexterity check" in " ".join(resolved.get("events") or [])
+    persisted = client.get(f"/characters/{character_id}", headers=auth).json()
+    assert persisted["quest_flags"].get("cellar_panel_marked")
+    assert persisted["turn_count"] > before["turn_count"]
 
 
 def test_lite_check_narration_cs_has_no_english_prefix():

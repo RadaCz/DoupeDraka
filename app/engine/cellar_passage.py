@@ -59,6 +59,7 @@ def _panel_tokens(folded: str) -> bool:
 
 _PRY_TOOLS = (
     "dagger",
+    "blade",
     "dýka",
     "dyka",
     "knife",
@@ -86,7 +87,7 @@ def _has_thieves_tools(character: CharacterState) -> str | None:
         if "thieves" in folded and "tool" in folded:
             return item
         if "zloděj" in folded or "zlodej" in folded:
-            if "nářad" in folded or "narad" in folded or "tool" in folded:
+            if any(token in folded for token in ("nářad", "narad", "náčin", "nacin", "tool")):
                 return item
     return None
 
@@ -109,6 +110,9 @@ def _pry_tokens(folded: str) -> bool:
             "dyk",
             "knife",
             "blade",
+            "crowbar",
+            "páčidl",
+            "pacidl",
         )
     )
 

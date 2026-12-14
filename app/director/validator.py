@@ -13,7 +13,9 @@ _ALLOWED_APPROACHES = frozenset(
     {
         "inspect",
         "listen",
+        "dex",
         "pry",
+        "thieves_tools",
         "force",
         "find_support",
         "refuse_open",
@@ -50,6 +52,10 @@ _KNOWN_SKILLS = frozenset(
         "Performance",
         "Persuasion",
     }
+)
+
+_KNOWN_ABILITIES = frozenset(
+    {"Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"}
 )
 
 
@@ -166,7 +172,11 @@ def validate_proposal(
     target_refs = tuple(ref for ref in proposal.target_refs if ref in allowed_refs)
 
     approach = proposal.approach if proposal.approach in _ALLOWED_APPROACHES else None
-    ability = proposal.ability if proposal.ability in _KNOWN_SKILLS else None
+    ability = (
+        proposal.ability
+        if proposal.ability in _KNOWN_SKILLS or proposal.ability in _KNOWN_ABILITIES
+        else None
+    )
 
     item_reference = proposal.item_reference
     if item_reference:
