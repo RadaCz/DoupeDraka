@@ -31,6 +31,7 @@ test('after create, Overview Continue plus Map and Quests replace prior screen',
   const map = page.getByTestId('map-fantasy-screen');
   const campaignMap = page.getByRole('region', { name: /Campaign map|Mapa kampaně/i });
   const currentNode = page.getByTestId('map-node-current');
+  await expect(map.getByTestId('map-orientation')).toContainText(CELLAR_HEADING);
   for (const width of [320, 430]) {
     await page.setViewportSize({ width, height: 640 });
     await expect(campaignMap).toBeInViewport({ ratio: 0.95 });
