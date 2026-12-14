@@ -207,6 +207,7 @@ test('Character inventory remains reachable after reload on mobile widths', asyn
   await nav.getByRole('button', { name: /^Postava$|^Character$/i }).click();
   const main = page.locator('.main-content');
   const inventory = page.locator('#char-inventory-section');
+  const inventoryHeading = inventory.getByRole('heading', { name: /Inventář|Inventory/i });
   const readInventoryLabels = async () => inventory.locator('.inventory-item-label').allTextContents();
 
   await expect(inventory).toBeVisible();
@@ -222,11 +223,13 @@ test('Character inventory remains reachable after reload on mobile widths', asyn
     }));
     expect(scrollLayout.overflowY).toBe('auto');
     expect(scrollLayout.scrollHeight).toBeGreaterThan(scrollLayout.clientHeight);
-    await inventory.scrollIntoViewIfNeeded();
+    // The section is taller than the viewport, so scrolling its full box can
+    // leave the heading off-screen. Scroll the actual destination players need.
+    await inventoryHeading.scrollIntoViewIfNeeded();
     await expect.poll(() => main.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
-    await expect(inventory.getByRole('heading', { name: /Inventář|Inventory/i })).toBeInViewport();
+    await expect(inventoryHeading).toBeInViewport();
     await expect(nav.getByRole('button', { name: /^Postava$|^Character$/i })).toBeVisible();
-    const inventoryBox = await inventory.getByRole('heading', { name: /Inventář|Inventory/i }).boundingBox();
+    const inventoryBox = await inventoryHeading.boundingBox();
     const navBox = await nav.boundingBox();
     expect(inventoryBox).toBeTruthy();
     expect(navBox).toBeTruthy();
@@ -239,7 +242,15 @@ test('Character inventory remains reachable after reload on mobile widths', asyn
     .getByRole('button', { name: /^Postava$|^Character$/i })
     .click();
   const reloadedInventory = page.locator('#char-inventory-section');
+  const reloadedHeading = reloadedInventory.getByRole('heading', { name: /Inventář|Inventory/i });
   await expect(reloadedInventory).toBeVisible();
-  await reloadedInventory.scrollIntoViewIfNeeded();
+  await reloadedHeading.scrollIntoViewIfNeeded();
+  await expect(reloadedHeading).toBeInViewport();
+  const reloadedNav = page.getByRole('navigation', { name: MAIN_NAV });
+  const reloadedHeadingBox = await reloadedHeading.boundingBox();
+  const reloadedNavBox = await reloadedNav.boundingBox();
+  expect(reloadedHeadingBox).toBeTruthy();
+  expect(reloadedNavBox).toBeTruthy();
+  expect(reloadedHeadingBox!.y + reloadedHeadingBox!.height).toBeLessThan(reloadedNavBox!.y);
   expect(await reloadedInventory.locator('.inventory-item-label').allTextContents()).toEqual(carriedBeforeReload);
 });
