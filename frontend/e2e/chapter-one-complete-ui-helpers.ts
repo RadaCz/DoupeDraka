@@ -102,13 +102,19 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
   // The Adventure surface is intentionally a latest-beat peek. A subsequent
   // level-up action can replace the defeat beat there, while the full Chronicle
   // remains the player's persistent record of how the fight ended.
+  // Resolve the player's queued growth/victory moments before switching screens;
+  // the modal is intentionally blocking, so the chapter navigation cannot be used
+  // until the actual UI choice and confirmation have been completed.
+  await dismissTurnMomentIfPresent(page);
   const chapterNavigation = page.getByRole('navigation', { name: /chapter navigation|navigace kapitoly/i });
   await chapterNavigation.getByRole('button', { name: /^journal$|^deník$/i }).click();
   const journalScreen = page.getByTestId('journal-fantasy-screen');
   await expect(journalScreen).toBeVisible();
+  await expect(page.getByTestId('play-world-location')).toBeHidden();
   await expect(journalScreen.getByRole('log', { name: ADVENTURE_JOURNAL }))
     .toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
   await page.getByTestId('journal-continue-adventure').click();
+  await expect(journalScreen).toBeHidden();
   await expect(page.getByTestId('play-world-location')).toBeVisible();
 }
 
