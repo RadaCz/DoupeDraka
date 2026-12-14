@@ -583,7 +583,7 @@
 
 @media (max-width: 430px) {
   .map-screen-v2 .map-graph-wrap.map-parchment {
-    min-height: 460px;
+    min-height: 390px;
   }
 
   .map-screen-v2 .map-graph-node {
