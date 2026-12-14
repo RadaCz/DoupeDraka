@@ -240,6 +240,8 @@ describe('MapScreen', () => {
     expect(screen.getByTestId('map-node-next-step')).toHaveTextContent(/Vault of Echoes/i);
     expect(screen.getByTestId('map-node-next-step')).toHaveClass('quest-next-step');
     expect(screen.getByTestId('map-node-next-step')).toHaveAccessibleName(/Next stop/i);
+    expect(screen.getByTestId('map-edge-next-step')).toHaveClass('quest-next-step-route');
+    expect(document.querySelectorAll('.map-edge.quest-next-step-route')).toHaveLength(1);
     fireEvent.click(screen.getByTestId('map-next-step-travel'));
     expect(onTravel).toHaveBeenCalledWith('travel to The Vault of Echoes');
   });

@@ -127,11 +127,20 @@ export function MapScreen({
             if (!a || !b) return null;
             const locked = !travelAllowedDestination(edge.to, quests) || !travelAllowedDestination(edge.from, quests);
             const fromHere = edge.from === character.location || edge.to === character.location;
+            const questNextStepRoute = Boolean(
+              nextQuestStep
+              && (
+                (edge.from === character.location && edge.to === nextQuestStep)
+                || (edge.to === character.location && edge.from === nextQuestStep)
+              ),
+            );
             const edgeClass = locked
               ? 'map-edge locked'
-              : fromHere
-                ? 'map-edge from-current'
-                : 'map-edge';
+              : questNextStepRoute
+                ? 'map-edge quest-next-step-route'
+                : fromHere
+                  ? 'map-edge from-current'
+                  : 'map-edge';
             return (
               <line
                 key={`${edge.from}-${edge.to}`}
@@ -140,6 +149,7 @@ export function MapScreen({
                 x2={b.x}
                 y2={b.y}
                 className={edgeClass}
+                data-testid={questNextStepRoute ? 'map-edge-next-step' : undefined}
               />
             );
           })}
