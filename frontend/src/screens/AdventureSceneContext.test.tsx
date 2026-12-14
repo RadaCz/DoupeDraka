@@ -107,6 +107,7 @@ describe('AdventureSceneContext', () => {
   });
 
   it('shows localized river risks and every current approach before the player acts', () => {
+    const onAction = vi.fn();
     const character = characterStub({
       id: 'river-choice-readout',
       name: 'Hero',
@@ -176,6 +177,7 @@ describe('AdventureSceneContext', () => {
       character,
       playerFacingCompact: true,
       autoExpandOnArrive: false,
+      onAction,
     } as const;
     const { rerender } = render(
       <LocaleProvider><AdventureSceneContext {...props} busy={false} /></LocaleProvider>,
@@ -199,6 +201,10 @@ describe('AdventureSceneContext', () => {
     expect(approaches).toHaveTextContent('střep ozvěny se spotřebuje');
     expect(root).toHaveTextContent('Neúspěšný pokus Atletikou nechá řetěz volný');
     expect(root).not.toHaveTextContent(/Athletics|Acrobatics|\bDC\b/);
+    const secureChoice = screen.getByTestId('scene-approach-river.secure_chain');
+    expect(secureChoice).toHaveTextContent('Zajistit přívozní řetěz');
+    fireEvent.click(secureChoice);
+    expect(onAction).toHaveBeenCalledWith('secure the ferry chain');
 
     rerender(<LocaleProvider><AdventureSceneContext {...props} busy /></LocaleProvider>);
     rerender(<LocaleProvider><AdventureSceneContext {...props} busy={false} /></LocaleProvider>);

@@ -1323,6 +1323,58 @@
   line-height: 1.4;
 }
 
+.adventure-scene-approaches {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adventure-scene-approach-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 8px;
+  border: 1px solid color-mix(in srgb, #5a3f24 28%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, #fff 20%, transparent);
+  color: var(--fantasy-parchment-ink, #2a1f14);
+  text-align: left;
+  cursor: pointer;
+}
+
+.adventure-scene-approach-choice:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.adventure-scene-approach-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.adventure-scene-approach-copy strong {
+  color: var(--fantasy-parchment-ink, #2a1f14);
+  font-weight: 650;
+}
+
+.adventure-scene-approach-copy > span {
+  color: var(--fantasy-parchment-muted, #5a4632);
+}
+
+.adventure-scene-approach-arrow {
+  color: var(--fantasy-gold, #8b5d24);
+  font-size: 16px;
+}
+
 .adventure-scene-section {
   display: grid;
   gap: 4px;

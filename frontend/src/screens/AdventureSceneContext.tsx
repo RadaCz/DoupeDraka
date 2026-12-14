@@ -198,10 +198,26 @@ function SceneContextBody({
           <p className="adventure-scene-section-label">
             {displaySceneApproachesHeading(locale as 'en' | 'cs')}
           </p>
-          <ul className="adventure-scene-facts">
+          <ul className="adventure-scene-approaches">
             {view.approaches.map(approach => (
               <li key={approach.interactionId} data-interaction-id={approach.interactionId}>
-                <strong>{presentFact(approach.label)}:</strong> {presentFact(approach.summary)}
+                {onAction && approach.action ? (
+                  <button
+                    type="button"
+                    className="adventure-scene-approach-choice"
+                    data-testid={`scene-approach-${approach.interactionId}`}
+                    disabled={busy}
+                    onClick={() => onAction(approach.action!)}
+                  >
+                    <span className="adventure-scene-approach-copy">
+                      <strong>{presentFact(approach.label)}</strong>
+                      <span>{presentFact(approach.summary)}</span>
+                    </span>
+                    <span className="adventure-scene-approach-arrow" aria-hidden="true">→</span>
+                  </button>
+                ) : (
+                  <><strong>{presentFact(approach.label)}:</strong> {presentFact(approach.summary)}</>
+                )}
               </li>
             ))}
           </ul>

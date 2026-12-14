@@ -29,6 +29,7 @@ export interface SceneContextApproachView {
   interactionId: string;
   label: string;
   summary: string;
+  action: string | null;
 }
 
 const OBJECT_ACTION_VERBS: Record<string, SceneContextObjectView['actionVerb']> = {
@@ -222,6 +223,7 @@ export function buildSceneContextView(
         interactionId: interaction.interaction_id,
         label: interaction.label,
         summary: interaction.outcomes_summary!.trim(),
+        action: interaction.suggested_action_text?.trim() || null,
       }))
     : [];
 

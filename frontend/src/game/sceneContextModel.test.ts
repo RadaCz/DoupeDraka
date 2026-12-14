@@ -598,11 +598,13 @@ describe('safe scene object actions', () => {
         interactionId: 'river.secure_chain',
         label: 'Secure the ferry chain',
         summary: 'A miss leaves the chain loose without damage; you may try again.',
+        action: 'secure the ferry chain',
       },
       {
         interactionId: 'river.balance_chain',
         label: 'Carefully balance along the chain',
         summary: 'A slip deals 1d6 damage; you may try this approach again.',
+        action: 'carefully balance along the chain',
       },
     ]);
   });
