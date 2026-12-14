@@ -145,7 +145,7 @@ The following **must not** appear together in `.play-adventure-top-bar`, `.play-
 
 | Panel | Pattern | Rationale |
 |-------|---------|-----------|
-| **Map** | **Slide-over** (full-width sheet, `z-index: 40`) | Needs space; optional thumbnail in scene is **preview only** — tap expands (Written Realms map pattern). Not inline beside text on 320 px. |
+| **Map** | **Dedicated More-screen destination**; selecting a place opens the existing location sheet (`z-index: 40`) | Map topology needs space and stays outside the Play scroll. The screen begins with the current location and next legal hop; the graph follows, with its legend and location archive available on demand. |
 | **Journal (full chronicle)** | **Slide-over** | Long scroll content; peek stays in narrative band. |
 | **Quests** | **Slide-over** | Multiple stages, text-heavy; top bar keeps **one** objective line. |
 | **Inventory (list)** | **Slide-over** or **Character tab inline** | List browsing fits sheet; equip/detail → **modal** overlay (`z-index: 1100`). |
@@ -167,6 +167,12 @@ The following **must not** appear together in `.play-adventure-top-bar`, `.play-
 
 - Layout: `.play-chapter-one-layout` per stacking doc bands A–D.
 - **Scene-dominant:** Hide duplicate dashboard NPC/market rows; verbs in composer only.
+
+### Map screen
+
+- Start with **You are here** and, when an active objective supplies one, the **next legal stop**. Keep the existing graph immediately after this orientation line so the player can read the route without opening a reference panel.
+- Keep the color and route legend in a collapsed disclosure; the map’s current/next/quest marks and the location sheet remain usable without opening it.
+- Keep reachable-route and known-place archives collapsed. They are references, not the first decision the player needs to make.
 
 ### Combat
 
