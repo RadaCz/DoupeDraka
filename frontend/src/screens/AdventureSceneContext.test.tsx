@@ -171,9 +171,21 @@ describe('AdventureSceneContext', () => {
       },
     });
 
-    renderCs(<AdventureSceneContext character={character} />);
+    localStorage.setItem('app_locale', 'cs');
+    const props = {
+      character,
+      playerFacingCompact: true,
+      autoExpandOnArrive: false,
+    } as const;
+    const { rerender } = render(
+      <LocaleProvider><AdventureSceneContext {...props} busy={false} /></LocaleProvider>,
+    );
 
     const root = screen.getByTestId('adventure-scene-context');
+    expect(root).toHaveClass('is-collapsed');
+    expect(root).toHaveTextContent(/zranění za 1k6/i);
+    expect(screen.queryByTestId('scene-context-approaches')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Detaily scény' }));
     expect(root).toHaveClass('is-open');
     const approaches = screen.getByTestId('scene-context-approaches');
     expect(approaches).toHaveAccessibleName('Možnosti postupu');
@@ -187,6 +199,12 @@ describe('AdventureSceneContext', () => {
     expect(approaches).toHaveTextContent('střep ozvěny se spotřebuje');
     expect(root).toHaveTextContent('Neúspěšný pokus Atletikou nechá řetěz volný');
     expect(root).not.toHaveTextContent(/Athletics|Acrobatics|\bDC\b/);
+
+    rerender(<LocaleProvider><AdventureSceneContext {...props} busy /></LocaleProvider>);
+    rerender(<LocaleProvider><AdventureSceneContext {...props} busy={false} /></LocaleProvider>);
+    expect(root).toHaveClass('is-collapsed');
+    expect(screen.queryByTestId('scene-context-approaches')).toBeNull();
+    expect(root).toHaveTextContent(/zranění za 1k6/i);
   });
 
   it('keeps the complete atmosphere and a single object accessible in compact scene details', () => {

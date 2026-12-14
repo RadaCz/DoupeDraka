@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Character, ScenePackageCampaignRecallFact } from '../types';
 import { useI18n } from '../i18n';
 import {
@@ -259,6 +259,16 @@ export function AdventureSceneContext({
   );
   const sceneAction = readOnly ? undefined : onAction;
   const [open, setOpen] = useState(expandedByDefault);
+  const wasBusy = useRef(busy);
+
+  // Keep the reviewed stakes available before a choice, then get the long
+  // details out of the way when the action resolves so the DM's answer can be
+  // read in the same scene flow.
+  useEffect(() => {
+    const actionFinished = wasBusy.current && !busy;
+    wasBusy.current = busy;
+    if (playerFacingCompact && actionFinished) setOpen(false);
+  }, [busy, playerFacingCompact]);
 
   // On arrive / reload: open place furniture so Inspect isn't buried behind Details.
   // Re-run only on location/scene change so a manual collapse survives later turns.
