@@ -38,6 +38,34 @@ const hero: Character = {
 const spells: Spell[] = [];
 
 describe('CharacterScreen V2', () => {
+  it('jumps from the hero card to the real inventory and shows its item count', () => {
+    render(
+      <LocaleProvider>
+        <CharacterScreen
+          character={hero}
+          characters={[hero]}
+          spells={spells}
+          onSelect={() => {}}
+          onCreate={() => {}}
+        />
+      </LocaleProvider>,
+    );
+
+    const inventoryHeading = screen.getByRole('heading', { name: /Inventory|Inventář/i });
+    const scrollIntoView = vi.fn();
+    const focus = vi.fn();
+    inventoryHeading.scrollIntoView = scrollIntoView;
+    inventoryHeading.focus = focus;
+
+    const shortcut = screen.getByTestId('character-inventory-shortcut');
+    expect(shortcut).toHaveAttribute('aria-controls', 'char-inventory-section');
+    expect(shortcut).toHaveAccessibleName(/Open inventory \(1\)|Zobrazit inventář \(1\)/i);
+    fireEvent.click(shortcut);
+
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
   it('renders identity, abilities, equipment, and progress', () => {
     render(
       <LocaleProvider>

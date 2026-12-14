@@ -649,6 +649,7 @@ const cs: Record<string, string> = {
   Gold: 'Zlato',
   gp: 'zl',
   Inventory: 'Inventář',
+  'Open inventory': 'Zobrazit inventář',
   'Choose or create an adventurer to track quests.': 'Pro sledovani ukolu vyber nebo vytvoř dobrodruzce.',
   'Home': 'Uvod',
   'Lv.': 'Úroveň',

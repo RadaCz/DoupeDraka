@@ -148,6 +148,7 @@ export function CharacterScreen({
   const vitalsXp = formatExperienceVitalsValue(character.xp, resolvedXpPerLevel, atLevelCap);
   const experienceDisplay = formatExperienceDisplay(character.xp, resolvedXpPerLevel, atLevelCap, t);
   const marketShop = resolveMarketShopChips(character, t, locale);
+  const inventoryItemCount = character.inventory?.length ?? 0;
 
   return (
     <section
@@ -169,6 +170,23 @@ export function CharacterScreen({
             </p>
           </div>
         </div>
+        <button
+          type="button"
+          className="char-v2-inventory-shortcut"
+          data-testid="character-inventory-shortcut"
+          aria-label={`${t('Open inventory')} (${inventoryItemCount})`}
+          aria-controls="char-inventory-section"
+          onClick={() => {
+            const inventoryHeading = document.getElementById('char-inventory-heading');
+            inventoryHeading?.scrollIntoView({ block: 'start' });
+            inventoryHeading?.focus({ preventScroll: true });
+          }}
+        >
+          <span className="char-v2-inventory-shortcut-label">
+            <span aria-hidden="true">🎒</span> {t('Open inventory')}
+          </span>
+          <span className="char-v2-inventory-shortcut-count" aria-hidden="true">{inventoryItemCount}</span>
+        </button>
         {fight ? (
           <div
             className="char-v2-combat-interrupt char-v2-combat-interrupt-lead"
@@ -346,8 +364,8 @@ export function CharacterScreen({
         </section>
       )}
 
-      <section className="char-v2-section" aria-labelledby="char-inventory-heading">
-        <h2 id="char-inventory-heading" className="char-v2-section-title">{t('Inventory')}</h2>
+      <section id="char-inventory-section" className="char-v2-section" aria-labelledby="char-inventory-heading">
+        <h2 id="char-inventory-heading" className="char-v2-section-title" tabIndex={-1}>{t('Inventory')}</h2>
         <CharacterInventoryPanel
           character={character}
           busy={busy}
