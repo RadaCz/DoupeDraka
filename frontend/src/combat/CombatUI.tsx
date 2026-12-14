@@ -3,7 +3,7 @@ import type { TurnPhase } from '../pendingTurn';
 import type { Character, JournalEvent, Spell } from '../types';
 import { useI18n } from '../i18n';
 import { SpellSlots } from '../components/characterVitals';
-import { splitNarrationAndFacts } from '../components/journalBlocks';
+import { splitJournalResult, splitNarrationAndFacts } from '../components/journalBlocks';
 import {
   buildCombatActionDeck,
   buildReactionCombatActions,
@@ -43,6 +43,12 @@ function economyChipLabel(
   t: (key: string) => string,
 ): string {
   return available ? label : `${label} — ${t('spent')}`;
+}
+
+function legacyCombatFactTone(label: string): 'hit' | 'miss' | 'neutral' {
+  if (/\b(miss|failure|failed|neúspěch|minut[íi])\b/i.test(label)) return 'miss';
+  if (/\b(hit|success|defeated|zásah|úspěch|poražen|padl)\b/i.test(label)) return 'hit';
+  return 'neutral';
 }
 
 export function CombatTacticalHintStrip({
@@ -335,6 +341,17 @@ export function CombatMoment({
     [character, locale, t, spells],
   );
   const hasStructured = chips.length > 0;
+  const legacyFacts = useMemo(
+    () => splitJournalResult(facts, locale)
+      .filter(block => block.kind === 'mechanic' || block.kind === 'state')
+      .slice(0, 4)
+      .map((block, index) => ({
+        id: `legacy-${index}`,
+        label: block.text,
+        tone: legacyCombatFactTone(block.text),
+      })),
+    [facts, locale],
+  );
   const descentCraft = useMemo(() => {
     const line = (beat?.result ?? '')
       .split('\n')
@@ -383,6 +400,12 @@ export function CombatMoment({
               <ul className="combat-result-chips" role="list">
                 {chips.map(chip => (
                   <li key={chip.id} className={`combat-result-chip tone-${chip.tone}`}>{chip.label}</li>
+                ))}
+              </ul>
+            ) : legacyFacts.length > 0 ? (
+              <ul className="combat-result-chips" role="list">
+                {legacyFacts.map(fact => (
+                  <li key={fact.id} className={`combat-result-chip tone-${fact.tone}`}>{fact.label}</li>
                 ))}
               </ul>
             ) : (
