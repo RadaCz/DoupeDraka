@@ -975,17 +975,34 @@ def cmd_stability_gate(ns: argparse.Namespace) -> int:
     tip = _origin_tip_sha() or _run(["git", "rev-parse", "HEAD"]).stdout.strip()
     conclusion = _latest_ci_conclusion(tip)
     paths = working_tree_paths() if ns.working_tree else staged_paths()
-    # Cancelled runs (cancel-in-progress on rapid pushes) are not product-blocking reds.
-    # Only a known success or a known cancellation is clear. Missing `gh` access,
-    # an absent run, or an in-progress run must not silently open the product gate.
-    if conclusion in ("success", "cancelled"):
+    # AUTONOMIE allows queue work while CI is running; only a completed failure
+    # on the current tip blocks product edits. A missing/cancelled run can reuse
+    # the existing full-matrix green basis, but must not be called a current pass.
+    if conclusion == "success":
+        return 0
+    if conclusion == "in_progress":
+        print(f"stability-gate: CI is in progress on {tip[:8]}…; continuing per AUTONOMIE.")
         return 0
     if _is_repair_only(paths):
         return 0
     if not paths:
         return 0
+    if conclusion in (None, "unknown", "cancelled", "skipped", "neutral"):
+        baseline = ensure_last_full_matrix_green_record()
+        baseline_sha = baseline.get("sha") if baseline else None
+        if baseline_sha and _git_is_ancestor(str(baseline_sha), tip):
+            print(
+                "stability-gate: current CI is "
+                f"{conclusion or 'unavailable'} on {tip[:8]}…; continuing from verified "
+                f"green ancestor {str(baseline_sha)[:8]}… per AUTONOMIE."
+            )
+            return 0
+    if conclusion in ("failure", "timed_out", "action_required", "startup_failure", "stale"):
+        block_reason = "CI run failed or requires action on the origin tip"
+    else:
+        block_reason = "CI is unavailable and no verified green ancestor exists for the origin tip"
     _die(
-        "stability-gate BLOCK: CI is not verified green on origin tip "
+        f"stability-gate BLOCK: {block_reason} "
         f"({tip[:8]}…, conclusion={conclusion or 'unavailable'}).\n"
         "  Only ci-fix-only / harness-ci / STATE classification allowed until green.\n"
         f"  Blocked paths: {paths[:12]}{'…' if len(paths) > 12 else ''}\n"

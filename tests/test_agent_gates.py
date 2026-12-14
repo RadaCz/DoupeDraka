@@ -94,8 +94,8 @@ def test_queue_dod_allows_ci_yml_without_stamp(monkeypatch):
     assert g.cmd_queue_dod_require(argparse.Namespace()) == 0
 
 
-@pytest.mark.parametrize("conclusion", [None, "unknown", "in_progress", "failure"])
-def test_stability_gate_blocks_product_changes_without_verified_ci(monkeypatch, conclusion, capsys):
+@pytest.mark.parametrize("conclusion", ["failure", "timed_out"])
+def test_stability_gate_blocks_product_changes_after_ci_failure(monkeypatch, conclusion, capsys):
     g = _load_gates()
     import argparse
 
@@ -109,15 +109,54 @@ def test_stability_gate_blocks_product_changes_without_verified_ci(monkeypatch, 
     assert "stability-gate BLOCK" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("conclusion", ["success", "cancelled"])
-def test_stability_gate_allows_known_non_red_conclusions(monkeypatch, conclusion):
+def test_stability_gate_allows_successful_ci(monkeypatch):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(g, "_latest_ci_conclusion", lambda _sha: "success")
+    monkeypatch.setattr(g, "working_tree_paths", lambda: ["frontend/src/App.tsx"])
+    assert g.cmd_stability_gate(argparse.Namespace(working_tree=True)) == 0
+
+
+def test_stability_gate_continues_while_ci_is_running(monkeypatch, capsys):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(g, "_latest_ci_conclusion", lambda _sha: "in_progress")
+    monkeypatch.setattr(g, "working_tree_paths", lambda: ["frontend/src/App.tsx"])
+    assert g.cmd_stability_gate(argparse.Namespace(working_tree=True)) == 0
+    assert "in progress" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("conclusion", [None, "unknown", "cancelled"])
+def test_stability_gate_reuses_verified_green_ancestor_when_run_is_unavailable(monkeypatch, conclusion):
     g = _load_gates()
     import argparse
 
     monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
     monkeypatch.setattr(g, "_latest_ci_conclusion", lambda _sha: conclusion)
     monkeypatch.setattr(g, "working_tree_paths", lambda: ["frontend/src/App.tsx"])
+    monkeypatch.setattr(g, "ensure_last_full_matrix_green_record", lambda: {"sha": "b" * 40})
+    monkeypatch.setattr(g, "_git_is_ancestor", lambda _base, _tip: True)
     assert g.cmd_stability_gate(argparse.Namespace(working_tree=True)) == 0
+
+
+@pytest.mark.parametrize("conclusion", [None, "unknown", "cancelled"])
+def test_stability_gate_blocks_unavailable_run_without_green_ancestor(monkeypatch, conclusion, capsys):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(g, "_latest_ci_conclusion", lambda _sha: conclusion)
+    monkeypatch.setattr(g, "working_tree_paths", lambda: ["frontend/src/App.tsx"])
+    monkeypatch.setattr(g, "ensure_last_full_matrix_green_record", lambda: {"sha": "b" * 40})
+    monkeypatch.setattr(g, "_git_is_ancestor", lambda _base, _tip: False)
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_stability_gate(argparse.Namespace(working_tree=True))
+    assert exc_info.value.code == 1
+    assert "no verified green ancestor" in capsys.readouterr().err
 
 
 def test_stability_gate_allows_harness_repair_while_ci_is_unknown(monkeypatch):
