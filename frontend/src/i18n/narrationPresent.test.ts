@@ -8,10 +8,16 @@ describe('narrationPresent', () => {
     expect(presentNarrationProse(raw, 'cs')).toContain('Zastavíš');
   });
 
-  it('hides unknown English prose while keeping Czech narration', () => {
+  it('localizes a known Caldus departure beat while keeping Czech narration', () => {
     const raw =
       'He still watches, offering a bow when you turn to leave.\n\nCaldus se tiše usměje a čeká.';
-    expect(presentNarrationProse(raw, 'cs')).toBe('Caldus se tiše usměje a čeká.');
+    expect(presentNarrationProse(raw, 'cs')).toBe(
+      'Stále tě pozoruje a na rozloučenou se ukloní.\n\nCaldus se tiše usměje a čeká.',
+    );
+  });
+
+  it('still hides unknown English narration in Czech', () => {
+    expect(presentNarrationProse('The silver arch waits beneath the water.', 'cs')).toBe('');
   });
 
   it('localizes embedded location names in CS prose', () => {
