@@ -59,7 +59,6 @@ Aligned to engine @ same commit:
 
 - **35** `MODELED_SPELL_EFFECTS` — `GAMEPLAY_CONTRACTS_V1`, `SPELLCASTING_CONTRACT_V1`, `design/RULESET_v1.md`, `GAMEPLAY_COMPLETENESS_AUDIT_V1`
 - **Level cap 5** — sprint 35 contract row; design RULESET L4–L5 table (modeled vs UI caveats)
-- **L4 ability improvement** — the engine persists the player's +2-to-one or +1-to-two choice, applies derived HP/AC changes, and holds further XP level-ups until the choice is complete; `GAMEPLAY_CONTRACTS_V1`, `design/RULESET_v1.md`
 - **Rogue Hide L1** bonus + DC 12 — `design/RULESET_v1.md`, `docs/RULESET_v1.md` (house rules in GDD CONTRADICTIONS unchanged)
 - **Cleric L2** Aid + Prayer of Healing — `design/RULESET_v1.md` §3 / §8
 
