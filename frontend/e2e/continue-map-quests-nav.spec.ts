@@ -3,8 +3,9 @@
  * Scheduled once per regression CI shard (see e2e-harness-config.mjs).
  */
 import { expect, test } from '@playwright/test';
+import { openMap } from './chapter-one-e2e-helpers.ts';
 import { CELLAR_HEADING } from './lib/labels.ts';
-import { assertContinueMapQuestsNav } from './lib/navigation.ts';
+import { assertContinueMapQuestsNav, resumeAdventureAfterReload } from './lib/navigation.ts';
 import { waitForAdventureComposerReady } from './lib/waits.ts';
 import {
   completeWizardFighter,
@@ -25,4 +26,29 @@ test('after create, Overview Continue plus Map and Quests replace prior screen',
   await waitForAdventureComposerReady(page);
   await assertContinueMapQuestsNav(page);
   await waitForAdventureComposerReady(page);
+
+  await openMap(page);
+  const map = page.getByTestId('map-fantasy-screen');
+  const campaignMap = page.getByRole('region', { name: /Campaign map|Mapa kampaně/i });
+  const currentNode = page.getByTestId('map-node-current');
+  for (const width of [320, 430]) {
+    await page.setViewportSize({ width, height: 640 });
+    await expect(campaignMap).toBeInViewport({ ratio: 0.95 });
+    await expect(currentNode).toBeInViewport();
+  }
+
+  await page.getByRole('button', { name: /Sunken Corridor|Potopená chodba/i }).first().click();
+  const locationSheet = page.getByRole('dialog', { name: /Sunken Corridor|Potopená chodba/i });
+  await expect(locationSheet).toBeVisible();
+  await expect(locationSheet).toContainText(/Next stop|Další zastávka/i);
+  await locationSheet.getByRole('button', { name: /Set out|Vydat se/i }).click();
+  await expect(map).toHaveCount(0, { timeout: 15_000 });
+  await waitForAdventureComposerReady(page);
+  const currentLocation = page.getByTestId('play-world-location');
+  await expect(currentLocation).toHaveText(/Sunken Corridor|Potopená chodba/i, { timeout: 30_000 });
+
+  await page.reload();
+  await resumeAdventureAfterReload(page);
+  await expect(map).toHaveCount(0);
+  await expect(currentLocation).toHaveText(/Sunken Corridor|Potopená chodba/i, { timeout: 30_000 });
 });
