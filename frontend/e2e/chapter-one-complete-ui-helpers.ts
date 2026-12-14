@@ -88,14 +88,17 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
   }, { timeout: 30_000, intervals: [250, 500, 1000] }).toBe(true);
 
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
-  const visibleText = await journal.textContent().catch(() => '');
+  const visibleText = await readAdventureJournalSurfaceText(journal);
   if (!BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(visibleText ?? '')) {
     // The engine has committed the victory record; reload the player surface so the
     // Chronicle proves the persisted result rather than a stale in-memory feed.
     await page.reload();
     await resumeAdventureAfterReload(page);
   }
-  await expectAdventureJournalProse(page, BELL_WARDEN_DEFEAT_JOURNAL_ECHO);
+  await expect.poll(async () => {
+    const newestJournalText = await readAdventureJournalSurfaceText(journal);
+    return BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(newestJournalText);
+  }, { timeout: 20_000, intervals: [250, 500] }).toBe(true);
 }
 
 /** Caldus Warden report — flag is authoritative; journal prose is player-visible residue. */
