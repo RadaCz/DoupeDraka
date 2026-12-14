@@ -241,8 +241,13 @@ def test_athletics_path_still_valid():
     fail = try_river_chain_secure(game2, wet, "secure the ferry chain")
     assert fail and wet.quest_flags.get(FLAG_RIVER_CHAIN_SLIPPED)
     assert not wet.in_combat
+    assert wet.hp == wet.max_hp
+    assert "Mara will remember" in " ".join(fail.events)
+
+    _pass_skill(game2, "Athletics")
     retry = try_river_chain_secure(game2, wet, "secure the ferry chain")
-    assert retry and not retry.state_changed
+    assert retry and retry.state_changed
+    assert wet.quest_flags.get(FLAG_RIVER_CHAIN_SECURED)
 
 
 def test_athletics_blocked_after_other_crossing():
@@ -357,6 +362,31 @@ def test_scene_package_chips_and_aliases():
     assert "river.secure_chain" in ids2
     assert "river.balance_chain" in ids2
     assert "river.use_echo_shard" in ids2
+    river_options = {
+        row["interaction_id"]: row
+        for row in pkg2["interactions"]
+        if row["interaction_id"].startswith("river.")
+    }
+    assert "without damage" in river_options["river.secure_chain"]["outcomes_summary"]
+    assert "may try again" in river_options["river.secure_chain"]["outcomes_summary"]
+    assert "1d6 damage" in river_options["river.balance_chain"]["outcomes_summary"]
+    assert "Echo shard is consumed" in river_options["river.use_echo_shard"]["outcomes_summary"]
+    river_risk = next(risk["summary"] for risk in pkg2["risks"] if risk["risk_id"] == "river_chain_slip")
+    assert "1d6 damage" in river_risk
+    assert "DC" not in river_risk
+
+    hero.quest_flags[FLAG_RIVER_CHAIN_SLIPPED] = True
+    slipped_pkg = build_scene_package(hero)
+    slipped_ids = {row["interaction_id"] for row in slipped_pkg["interactions"]}
+    assert "river.secure_chain" in slipped_ids
+    assert "river.secure_chain_guidance" not in slipped_ids
+    assert "river.balance_chain" in slipped_ids
+    assert "river.use_echo_shard" in slipped_ids
+    slipped_risk = next(
+        risk["summary"] for risk in slipped_pkg["risks"] if risk["risk_id"] == "river_chain_slip"
+    )
+    assert "chain loose" in slipped_risk
+    assert "Mara will remember" in slipped_risk
 
     hero.quest_flags[FLAG_RIVER_ACROBATICS_CROSSED] = True
     pkg3 = build_scene_package(hero)

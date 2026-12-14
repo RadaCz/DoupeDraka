@@ -1322,7 +1322,7 @@ def try_river_chain_secure(
             *guidance_prelude,
             f"Athletics check {roll.total} vs DC {river_dc} — failure.{detail}{hermit_note}",
             "Your knot slips in the wet dark. You pull back soaked and shaken — the chain is still loose in the current.",
-            "You can try again, or return to Mara with the unfinished work.",
+            "The chain is still loose. Adjust the knot and try again, or choose another way across — Mara will remember that the ferry fought you.",
         ],
         first_slip,
         costs_adventure_mana=False,

@@ -132,6 +132,28 @@ def test_secure_before_inspect_clarifies_without_mutation():
     assert game is not None
 
 
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Secure the ferry chain again.", "en"),
+        ("Zajistím řetěz znovu.", "cs"),
+    ],
+)
+def test_failed_athletics_approach_can_be_retried_as_free_text(phrase, language):
+    _, hero = _hero_at_river(**{CLUE: True, "river_chain_slipped": True})
+    hero.inventory.append("Echo shard")
+    pkg = build_scene_package(hero)
+    ids = {row["interaction_id"] for row in pkg["interactions"]}
+    assert "river.secure_chain" in ids
+    assert "river.balance_chain" in ids
+    assert "river.use_echo_shard" in ids
+
+    proposal = river_open_intent_proposal(phrase, pkg, language=language)
+    assert proposal is not None
+    assert not proposal.needs_clarification
+    assert proposal.interaction_id == "river.secure_chain"
+
+
 def test_ambiguous_river_intent_asks_without_mutation():
     game, hero = _hero_at_river(**{CLUE: True})
     before = dict(hero.quest_flags)

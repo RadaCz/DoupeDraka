@@ -2485,7 +2485,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
                     requires_roll=True,
-                    outcomes_summary="Athletics DC 13; failure is slippery but does not start combat.",
+                    outcomes_summary=(
+                        "Athletics check: a miss leaves the chain loose without damage; "
+                        "you may try again. Success secures a safer crossing."
+                    ),
                 )
             )
             if knows_guidance(character):
@@ -2502,7 +2505,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
                         requires_roll=True,
                         outcomes_summary=(
-                            "Guidance adds 1d4 to Athletics DC 13 — opens the crypt crossing; Mara remembers."
+                            "Guidance adds 1d4 to Athletics and requires concentration; "
+                            "a miss leaves the chain loose without damage, success secures a safer crossing."
                         ),
                     )
                 )
@@ -2518,7 +2522,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "handler", "handler": "waterway_arc.try_river_acrobatics_cross"},
                     requires_roll=True,
-                    outcomes_summary="Acrobatics DC 14; failure deals 1d6, no combat, retry allowed.",
+                    outcomes_summary=(
+                        "Acrobatics check crosses without securing the chain; a slip deals 1d6 damage. "
+                        "You can try again or choose another way."
+                    ),
                 )
             )
             if knows_guidance(character):
@@ -2535,7 +2542,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         resolution={"type": "handler", "handler": "waterway_arc.try_river_acrobatics_cross"},
                         requires_roll=True,
                         outcomes_summary=(
-                            "Guidance adds 1d4 to Acrobatics DC 14 — careful crossing; slip still hurts."
+                            "Guidance adds 1d4 to Acrobatics and requires concentration; "
+                            "a slip still deals 1d6 damage."
                         ),
                     )
                 )
@@ -2551,7 +2559,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                             "not_in_combat": True,
                         },
                         resolution={"type": "handler", "handler": "waterway_arc.try_river_echo_shard"},
-                        outcomes_summary="Consumes the Echo shard; opens the crypt-side crossing.",
+                        outcomes_summary=(
+                            "No check is needed; the Echo shard is consumed to open the crossing."
+                        ),
                     )
                 )
         else:
@@ -4196,13 +4206,15 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
     elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_crossing_complete(
         flags
     ):
+        summary = (
+            "Your last attempt left the chain loose; Mara will remember the setback. A balancing slip costs 1d6 damage."
+            if flags.get(FLAG_RIVER_CHAIN_SLIPPED)
+            else "A failed Athletics attempt leaves the chain loose without damage. A balancing slip costs 1d6 damage."
+        )
         risks.append(
             {
                 "risk_id": "river_chain_slip",
-                "summary": (
-                    "Athletics DC 13 to secure, Acrobatics DC 14 to balance, "
-                    "or spend an Echo shard — slips hurt but do not start combat."
-                ),
+                "summary": summary,
             }
         )
     elif loc == CORRIDOR and (
