@@ -94,8 +94,11 @@ for (const [index, width] of WIDTHS.entries()) {
     await expect(campaign.getByText('easy', { exact: true })).toHaveCount(0);
     await expect(campaign.getByText('hard', { exact: true })).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
-    await expect(settings.getByText('This closed beta build uses the Lite storyteller only. Paid narration tiers are not selectable.')).toBeVisible();
-    await expect(settings.getByText('Lite is free. These credits stay untouched in this beta.')).toBeVisible();
+    await expect(settings.getByText('Free offline storyteller (Lite)')).toBeVisible();
+    await expect(settings.getByText('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')).toBeVisible();
+    await expect(settings.locator('.balance-card')).toHaveCount(0);
+    await expect(settings.getByText('Top-ups are not available yet')).toHaveCount(0);
+    await expect(settings.getByText('HOW IT WORKS')).toHaveCount(0);
     await expect(settings.locator('.tier-cost')).toHaveText('No cost');
     await expect(page.locator('.header-balance')).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
@@ -108,8 +111,10 @@ for (const [index, width] of WIDTHS.entries()) {
     await expect(campaign.getByText('Nepřátelé jsou odolnější, víc zraňují a přinesou více ZK.')).toBeVisible();
     await expect(campaign.getByText('Dobrodružný, nadějeplný tón; nebezpečí lze překonat.')).toBeVisible();
     await expect(campaign.getByText('Bez vtipů; scény se berou vážně.')).toBeVisible();
-    await expect(settings.getByText('KREDITY ZA PLACENÉ VYPRÁVĚNÍ')).toBeVisible();
-    await expect(settings.getByText('Lite je zdarma. Tyto kredity se v této betě neodečítají.')).toBeVisible();
+    await expect(settings.getByText('Bezplatný offline vypravěč (Lite)')).toBeVisible();
+    await expect(settings.getByText('Placené vyprávění a nákupy jsou v této betě vypnuté. Kredity vypravěče se nepoužívají; kouzelné sloty slouží jen k sesílání kouzel.')).toBeVisible();
+    await expect(settings.locator('.balance-card')).toHaveCount(0);
+    await expect(settings.getByText('Dobití zatím není dostupné')).toHaveCount(0);
     await expect(settings.locator('.tier-cost')).toHaveText('Zdarma');
     await expect(page.locator('.header-balance')).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
