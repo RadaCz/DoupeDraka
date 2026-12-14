@@ -67,6 +67,19 @@ describe('gameDisplay', () => {
     expect(cs).toContain('úspěch');
   });
 
+  it('localizes level-four progression events while preserving the English facts', () => {
+    const levelUp = 'LEVEL UP! You are now level 4. Your maximum and current HP increase by 6.';
+    const feature = 'New class features: Ability Score Improvement (choose +2 or +1/+1).';
+    expect(presentEngineEventLine(levelUp, 'cs')).toBe(
+      'POSTUP! Nyní jsi na 4. úrovni. Maximum i aktuální životy se zvýšily o 6.',
+    );
+    expect(presentEngineEventLine(feature, 'cs')).toBe(
+      'Nová schopnost: můžeš rozdělit 2 body vlastností (+2 k jedné, nebo +1 ke dvěma).',
+    );
+    expect(presentEngineEventLine(levelUp, 'en')).toBe(levelUp);
+    expect(presentEngineEventLine(feature, 'en')).toBe(feature);
+  });
+
   it('localizes exploration gold and rest facts', () => {
     expect(localizeMechanicsLine('You find 3 gold pieces tucked beneath loose stones (a one-time find here).', 'cs')).toMatch(
       /3 zlatých/,

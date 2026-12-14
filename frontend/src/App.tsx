@@ -60,7 +60,7 @@ import {
 } from './components/TurnMoments';
 import type { CombatVictoryRewards } from './combat/combatOutcome';
 import { shouldOfferCombatVictory, extractCombatVictory } from './combat/combatOutcome';
-import { isCombatDefeatRespawn, noticeFromLevelUp } from './game/turnMoments';
+import { isCombatDefeatRespawn, noticeFromLevelUp, type LevelUpFacts } from './game/turnMoments';
 import { FallenScreen } from './screens/FallenScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
 import type { ActionOutcomeFeedback } from './screens/sharedPlayUI';
@@ -120,7 +120,7 @@ interface ActionResponse {
   energy: number;
   energy_tenths: number;
   tier: string;
-  level_up_facts?: { new_level?: number; hp_gained?: number } | null;
+  level_up_facts?: LevelUpFacts | null;
   class_facts?: { boss_phase?: number; bell_warden_phase?: string; [key: string]: unknown } | null;
   resolution?: TurnResolution | null;
   action_rejected?: boolean;
@@ -275,6 +275,7 @@ function AppContent() {
   const [actionFeedback, setActionFeedback] = useState<ActionOutcomeFeedback | null>(null);
   const [questToast, setQuestToast] = useState<string | null>(null);
   const [levelUpNotice, setLevelUpNotice] = useState<LevelUpNotice | null>(null);
+  const [abilityChoiceSaving, setAbilityChoiceSaving] = useState(false);
   const [showDefeatOverlay, setShowDefeatOverlay] = useState(false);
   const [combatVictory, setCombatVictory] = useState<CombatVictoryRewards | null>(null);
   const [showEnergyExhaustedModal, setShowEnergyExhaustedModal] = useState(false);
@@ -667,10 +668,12 @@ function AppContent() {
   const takeAction = async (action: string, retryHeld: StoredPendingAction | null = null) => {
     if (!character || busy) return;
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
-    if (character.hp <= 0) {
+    const resolvesPendingAbilityChoice = character.pending_ability_score_improvement === true;
+    if (character.hp <= 0 && !resolvesPendingAbilityChoice) {
       setError(t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.'));
       return;
     }
+    if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(true);
     setBusy(true);
     setError(null);
     setLastRetryableAction(null);
@@ -783,7 +786,12 @@ function AppContent() {
             pendingVictory = extractCombatVictory(result.events);
           }
           const levelNotice = noticeFromLevelUp(snapshot, result.character, result.level_up_facts);
-          if (levelNotice) pendingLevelUp = levelNotice;
+          if (levelNotice) {
+            pendingLevelUp = levelNotice;
+            if (resolvesPendingAbilityChoice && levelNotice.abilityScoreImprovements?.length) {
+              setLevelUpNotice(levelNotice);
+            }
+          }
           const mergedCharacter = mergeBellWardenChorusFromTurn(
             snapshot,
             result.character,
@@ -857,6 +865,7 @@ function AppContent() {
           if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
           else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
           if (pendingVictory) setCombatVictory(pendingVictory);
+          if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           haptic('success');
           clearPendingAction();
@@ -887,6 +896,7 @@ function AppContent() {
           if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
           else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
           if (pendingVictory) setCombatVictory(pendingVictory);
+          if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           clearPendingAction();
           setPendingTurn(null);
@@ -895,6 +905,7 @@ function AppContent() {
           setError(refreshError instanceof Error ? presentError(refreshError.message) : t('Could not load the saved journal.'));
         }
       } else {
+        if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
         setTurnPhase(readPendingAction() ? 'recovering' : 'idle');
         setEvents(previous => previous.filter(event => event.id !== pendingEventId));
         const message = reason instanceof Error ? reason.message : t('The turn could not be completed.');
@@ -1451,10 +1462,13 @@ function AppContent() {
         <BottomNav screen={screen} onNavigate={navigate} />
       )}
 
-      {levelUpNotice && character && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
+      {character && (levelUpNotice || character.pending_ability_score_improvement || abilityChoiceSaving) && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
         <LevelUpModal
           notice={levelUpNotice}
           character={character}
+          busy={busy}
+          choiceSaving={abilityChoiceSaving}
+          onChoose={action => { void takeAction(action); }}
           onDismiss={() => setLevelUpNotice(null)}
         />
       )}

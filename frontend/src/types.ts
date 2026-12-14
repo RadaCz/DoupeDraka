@@ -5,6 +5,8 @@ export interface Character {
   character_class: string;
   level: number;
   abilities: Record<string, number>;
+  /** Engine-owned level-four choice; absent on legacy character payloads means false. */
+  pending_ability_score_improvement?: boolean;
   hp: number;
   max_hp: number;
   armor_class: number;

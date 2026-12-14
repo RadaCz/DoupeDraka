@@ -246,6 +246,14 @@ const BELL_WARDEN_LEVEL_BLOCK =
 
 const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
   [
+    /^LEVEL UP! You are now level (\d+)\. Your maximum and current HP increase by (\d+)\.$/i,
+    (level, hp) => `POSTUP! Nyní jsi na ${level}. úrovni. Maximum i aktuální životy se zvýšily o ${hp}.`,
+  ],
+  [
+    /^New class features: Ability Score Improvement \(choose \+2 or \+1\/\+1\)\.$/i,
+    'Nová schopnost: můžeš rozdělit 2 body vlastností (+2 k jedné, nebo +1 ke dvěma).',
+  ],
+  [
     /^You travel to (.+)\.$/i,
     (place) => `Cestuješ do místa ${displayLocation(place, 'cs')}.`,
   ],
