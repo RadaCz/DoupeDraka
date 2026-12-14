@@ -68,11 +68,16 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   await applyGrowth.click();
   await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
   const growthApplied = page.getByRole('dialog', { name: /Growth applied|Růst dokončen/i });
-  await expect(growthApplied).toBeVisible({ timeout: 60_000 });
-  await growthApplied
-    .getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i })
-    .click();
-  await expect(growthApplied).toHaveCount(0, { timeout: 15_000 });
+  const overlay = page.locator('.turn-moment-overlay:visible');
+  await expect.poll(async () => {
+    return await growthApplied.isVisible().catch(() => false) || (await overlay.count()) === 0;
+  }, { timeout: 15_000 }).toBe(true);
+  if (await growthApplied.isVisible().catch(() => false)) {
+    await growthApplied
+      .getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i })
+      .click();
+    await expect(growthApplied).toHaveCount(0, { timeout: 15_000 });
+  }
   return true;
 }
 

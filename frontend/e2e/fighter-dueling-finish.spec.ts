@@ -224,6 +224,10 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
       bossSliceJournal,
       'Bell Warden fight must spend Second Wind under pressure on this playthrough',
     ).toMatch(/Second Wind restores \d+ HP/);
+    const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await nav.getByRole('button', { name: /More|Více/i }).click();
+    await page.getByRole('button', { name: /Journal|Deník/i }).click();
+    await expect(page.getByRole('heading', { name: /Journal|Deník/i })).toBeVisible();
     await expect(
       page.locator('.journal-mechanic').filter({
         hasText: /(?:Second Wind: \+\d+ HP.*spent|Druhý dech: \+\d+ ŽP.*vyčerpáno)/,
@@ -237,6 +241,9 @@ test('Fighter primary: Dueling, Second Wind, Action Surge through chapter_one_co
     expect(secondWindBeat.resource_available_after).toBe(false);
     expect((secondWindBeat.hero as Record<string, unknown>)?.hp_current).toBeGreaterThan(0);
     expect(secondWindEntry!.event.result).toContain(`Second Wind restores ${secondWindBeat.healing} HP`);
+
+    await nav.getByRole('button', { name: /Adventure|Hra|Dobrodružství/i }).click();
+    await expect(page.getByRole('log', { name: /Adventure journal|Deník dobrodružství/i })).toBeVisible();
 
     expect(
       afterBossJournal,
