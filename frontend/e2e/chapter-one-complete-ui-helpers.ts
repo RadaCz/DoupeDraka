@@ -368,6 +368,19 @@ export async function dismissTurnMomentIfPresent(page: Page) {
   // Boss kills can stack victory then level-up — clear every overlay, not only the first.
   for (let i = 0; i < 8; i += 1) {
     if (!(await overlay.first().isVisible().catch(() => false))) return;
+    const abilityChoice = overlay.first().locator('.ability-choice-card');
+    if (await abilityChoice.isVisible().catch(() => false)) {
+      const availableAbility = abilityChoice.locator('.ability-choice-option:not(:disabled)').first();
+      await expect(availableAbility).toBeVisible();
+      await availableAbility.click();
+      const applyGrowth = abilityChoice.getByRole('button', { name: /Apply growth|Potvrdit růst/i });
+      await expect(applyGrowth).toBeEnabled();
+      await applyGrowth.click();
+      // Resolve the actual pending engine choice through the Mini App. The next
+      // overlay, if any, is the ordinary level-up confirmation queued behind it.
+      await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
+      continue;
+    }
     const continueBtn = overlay.getByRole('button', {
       name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
     });

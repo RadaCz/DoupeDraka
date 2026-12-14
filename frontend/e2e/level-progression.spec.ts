@@ -83,3 +83,53 @@ test('fighter levels through real combat, uses Action Surge, persists after relo
   expect(state.level).toBe(levelBeforeReload);
   expect(state.max_hp).toBe(maxHpBeforeReload);
 });
+
+test('player chooses a level-four improvement in Mini App and it survives reload', async ({
+  page,
+  request,
+}, testInfo) => {
+  const telegramId = 757_000_000 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId);
+  await mockTelegramWebApp(page, initData);
+  await page.goto('/');
+  await completeWizardFighter(page, 'Ability Choice E2E');
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  const token = await apiTelegramToken(request, initData);
+
+  await ensureLevelAtLeast(request, token, characterId!, 4, 100);
+  const before = await fetchCharacterState(request, token, characterId!);
+  expect(before.level).toBeGreaterThanOrEqual(4);
+  expect(before.pending_ability_score_improvement).toBe(true);
+  const wisdomBefore = before.abilities?.wisdom ?? 10;
+  const dexterityBefore = before.abilities?.dexterity ?? 10;
+
+  // The pending choice is engine-persisted, so a cold Mini App reload must restore its UI.
+  await page.reload();
+  const choiceCard = page.locator('.ability-choice-card');
+  await expect(choiceCard).toBeVisible({ timeout: 60_000 });
+  await page.getByRole('button', { name: /Balance two|Rozvíjej dvě/i }).click();
+  await page.locator('.ability-choice-option[data-ability="wisdom"]').click();
+  await page.locator('.ability-choice-option[data-ability="dexterity"]').click();
+  await page.getByRole('button', { name: /Apply growth|Potvrdit růst/i }).click();
+
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return state.pending_ability_score_improvement === false
+      && state.abilities?.wisdom === wisdomBefore + 1
+      && state.abilities?.dexterity === dexterityBefore + 1;
+  }, { timeout: 60_000 }).toBe(true);
+
+  const applied = await fetchCharacterState(request, token, characterId!);
+  await expect(page.getByRole('heading', { name: /Growth applied|Růst dokončen|Level 5|Úroveň 5/i })).toBeVisible({ timeout: 60_000 });
+  expect(applied.pending_ability_score_improvement).toBe(false);
+  expect(applied.abilities?.wisdom).toBe(wisdomBefore + 1);
+  expect(applied.abilities?.dexterity).toBe(dexterityBefore + 1);
+
+  await page.reload();
+  await expect(page.locator('.ability-choice-card')).toHaveCount(0, { timeout: 60_000 });
+  const reloaded = await fetchCharacterState(request, token, characterId!);
+  expect(reloaded.pending_ability_score_improvement).toBe(false);
+  expect(reloaded.abilities?.wisdom).toBe(wisdomBefore + 1);
+  expect(reloaded.abilities?.dexterity).toBe(dexterityBefore + 1);
+});

@@ -153,6 +153,7 @@ export type CharacterSnapshot = {
   concentration_spell?: string;
   mage_armor_active?: boolean;
   abilities?: Record<string, number>;
+  pending_ability_score_improvement?: boolean;
   ability_drain?: Record<string, number>;
   /** Present when the character payload includes the live ScenePackage. */
   scene_package?: {
