@@ -296,7 +296,29 @@ test('Mini App: Cellar → Corridor → River shows the stakes, accepts free tex
   await expect(secureChip).toBeEnabled();
   await expect(balanceChip).toBeVisible();
   await expect(balanceChip).toBeEnabled();
+  const secureChoice = approaches.getByTestId('scene-approach-river.secure_chain');
+  const balanceChoice = approaches.getByTestId('scene-approach-river.balance_chain');
+  await expect(secureChoice).toBeVisible();
+  await expect(secureChoice).toBeEnabled();
+  await expect(balanceChoice).toBeVisible();
+  await expect(balanceChoice).toBeEnabled();
   await expect(page.getByRole('textbox', { name: ACTION_TEXTBOX })).toBeVisible();
+
+  const choiceGeometry = await Promise.all([secureChoice, balanceChoice].map(async choice => {
+    const box = await choice.boundingBox();
+    expect(box, 'each described approach should be a tappable full-width row').not.toBeNull();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+    return box;
+  }));
+  expect(choiceGeometry).toHaveLength(2);
+  const approachScreenshot = testInfo.outputPath('river-approaches-320.png');
+  await sceneContext.screenshot({ path: approachScreenshot });
+  await testInfo.attach('river-approaches-320', {
+    path: approachScreenshot,
+    contentType: 'image/png',
+  });
 
   const geometry = await approaches.evaluate(element => {
     const node = element as HTMLElement;
@@ -313,7 +335,7 @@ test('Mini App: Cellar → Corridor → River shows the stakes, accepts free tex
 
   const startingHp = riverState.hp ?? 0;
   const crossingStream = playStreamResponse(page);
-  await balanceChip.click();
+  await balanceChoice.click();
   const crossingResponse = await crossingStream;
   const crossingPayload = parseStreamResolution(await crossingResponse.text());
   await waitForAdventureComposerIdle(page);
