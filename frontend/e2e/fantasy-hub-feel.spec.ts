@@ -84,6 +84,16 @@ for (const [index, width] of WIDTHS.entries()) {
     await page.getByRole('button', { name: /^Settings\b/i }).click();
     const settings = page.locator('.settings-screen');
     await expect(settings).toBeVisible();
+    const campaign = settings.locator('.campaign-style-panel');
+    await campaign.scrollIntoViewIfNeeded();
+    await expect(campaign.getByText('Enemies have less health, lower defense, and weaker attacks.')).toBeVisible();
+    await expect(campaign.getByText('Standard enemy strength.')).toBeVisible();
+    await expect(campaign.getByText('Enemies are tougher, hit harder, and reward more XP.')).toBeVisible();
+    await expect(campaign.getByText('Hopeful adventures; danger feels survivable.')).toBeVisible();
+    await expect(campaign.getByText('No jokes; scenes stay straight.')).toBeVisible();
+    await expect(campaign.getByText('easy', { exact: true })).toHaveCount(0);
+    await expect(campaign.getByText('hard', { exact: true })).toHaveCount(0);
+    await assertNoHorizontalOverflow(page);
     await expect(settings.getByText('This closed beta build uses the Lite storyteller only. Paid narration tiers are not selectable.')).toBeVisible();
     await expect(settings.getByText('Lite is free. These credits stay untouched in this beta.')).toBeVisible();
     await expect(settings.locator('.tier-cost')).toHaveText('No cost');
@@ -91,6 +101,13 @@ for (const [index, width] of WIDTHS.entries()) {
     await assertNoHorizontalOverflow(page);
 
     await settings.getByLabel('Language').selectOption('cs');
+    await expect(campaign.getByRole('heading', { name: 'Nálada a tón kampaně' })).toBeVisible();
+    await expect(campaign.getByText('STYL DOBRODRUŽSTVÍ')).toBeVisible();
+    await expect(campaign.getByText('Nepřátelé mají méně životů, nižší obranu a slabší útoky.')).toBeVisible();
+    await expect(campaign.getByText('Základní síla nepřátel.')).toBeVisible();
+    await expect(campaign.getByText('Nepřátelé jsou odolnější, víc zraňují a přinesou více ZK.')).toBeVisible();
+    await expect(campaign.getByText('Dobrodružný, nadějeplný tón; nebezpečí lze překonat.')).toBeVisible();
+    await expect(campaign.getByText('Bez vtipů; scény se berou vážně.')).toBeVisible();
     await expect(settings.getByText('KREDITY ZA PLACENÉ VYPRÁVĚNÍ')).toBeVisible();
     await expect(settings.getByText('Lite je zdarma. Tyto kredity se v této betě neodečítají.')).toBeVisible();
     await expect(settings.locator('.tier-cost')).toHaveText('Zdarma');
