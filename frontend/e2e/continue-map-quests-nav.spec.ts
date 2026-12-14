@@ -40,7 +40,7 @@ test('after create, Overview Continue plus Map and Quests replace prior screen',
   await page.getByRole('button', { name: /Sunken Corridor|Potopená chodba/i }).first().click();
   const locationSheet = page.getByRole('dialog', { name: /Sunken Corridor|Potopená chodba/i });
   await expect(locationSheet).toBeVisible();
-  await expect(locationSheet).toContainText(/Next stop|Další zastávka/i);
+  await expect(locationSheet).toContainText(/Available route|Dostupná cesta/i);
   await locationSheet.getByRole('button', { name: /Set out|Vydat se/i }).click();
   await expect(map).toHaveCount(0, { timeout: 15_000 });
   await waitForAdventureComposerReady(page);
