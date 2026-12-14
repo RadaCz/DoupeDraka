@@ -70,8 +70,29 @@ describe('MapScreen', () => {
     expect(screen.getByTestId('map-resume-location')).toHaveTextContent(/Whispering Cellar/i);
     expect(screen.getByTestId('map-node-current')).toBeInTheDocument();
     expect(screen.getByTestId('map-explored-count')).toHaveTextContent(/1|Explored/i);
-    expect(screen.getByRole('heading', { name: /Reachable from here/i })).toBeInTheDocument();
+    expect(screen.getByText(/Reachable from here/i)).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
+  });
+
+  it('puts the route map ahead of secondary place lists and labels node status accessibly', () => {
+    renderMap(
+      <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,
+    );
+
+    const map = screen.getByTestId('map-fantasy-screen');
+    const graph = screen.getByLabelText('Campaign map');
+    const routeDetails = screen.getByText(/Reachable from here/i).closest('details');
+    const knownPlaces = screen.getByText(/Known places/i).closest('details');
+    const graphIndex = Array.from(map.children).indexOf(graph);
+
+    expect(graphIndex).toBeGreaterThan(-1);
+    expect(graphIndex).toBeLessThan(Array.from(map.children).indexOf(routeDetails!));
+    expect(routeDetails).not.toHaveAttribute('open');
+    expect(knownPlaces).not.toHaveAttribute('open');
+    expect(screen.getByTestId('map-node-current')).toHaveAttribute(
+      'aria-label',
+      'The Whispering Cellar · You are here',
+    );
   });
 
   it('surfaces living campaign recall on map continue path', () => {

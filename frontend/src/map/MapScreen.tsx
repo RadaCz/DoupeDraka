@@ -124,7 +124,6 @@ export function MapScreen({
         data-testid="map-resume-card"
         aria-labelledby="map-you-are-here"
       >
-        <p className="eyebrow">{t('Resume where you left off')}</p>
         <p className="eyebrow map-you-are-here-label">{t('You are here')}</p>
         <h2 id="map-you-are-here" data-testid="map-resume-location">
           <span aria-hidden="true">{mapLocationEmoji(character.location)}</span>{' '}
@@ -155,7 +154,6 @@ export function MapScreen({
             </p>
           </div>
         ) : null}
-        {currentBeat && !fight ? <p>{t(currentBeat)}</p> : null}
         <p className="map-explored-meta" data-testid="map-explored-count">
           {t('Explored places')}: {exploredCount}
         </p>
@@ -198,39 +196,32 @@ export function MapScreen({
             ) : null}
           </p>
         )}
-        {memoryEcho ? (
-          <p className="map-resume-echo" data-testid="map-resume-echo">
-            <span className="eyebrow">{t('They remember')}</span>
-            {memoryEcho}
-          </p>
-        ) : null}
-        {onContinueAdventure ? (
+        {onContinueAdventure && (
           <button
             type="button"
-            className="primary map-resume-continue"
+            className={fight ? 'primary map-resume-continue' : 'text-button map-resume-continue map-return-link'}
             data-testid="map-continue-adventure"
             data-action={fight ? 'return-to-fight' : 'continue-adventure'}
             disabled={busy}
             onClick={onContinueAdventure}
           >
-            {fight ? t('Return to the fight') : t('Continue adventure')}{' '}
+            {fight ? t('Return to the fight') : t('Return to the game')}{' '}
             <span aria-hidden="true">→</span>
           </button>
+        )}
+        {(currentBeat && !fight) || memoryEcho ? (
+          <details className="map-resume-memory">
+            <summary>{t('Location notes')}</summary>
+            {currentBeat && !fight ? <p className="map-current-beat">{t(currentBeat)}</p> : null}
+            {memoryEcho ? (
+              <p className="map-resume-echo" data-testid="map-resume-echo">
+                <span className="eyebrow">{t('They remember')}</span>
+                {memoryEcho}
+              </p>
+            ) : null}
+          </details>
         ) : null}
       </article>
-
-      <div className="map-quick-links" role="navigation" aria-label={t('Map links')}>
-        {onOpenQuests && (
-          <button type="button" className="text-button" onClick={onOpenQuests}>
-            {t('Current quest')}
-          </button>
-        )}
-        {onOpenJournal && (
-          <button type="button" className="text-button" onClick={onOpenJournal}>
-            {t('Journal')}
-          </button>
-        )}
-      </div>
 
       <div className="map-graph-wrap map-parchment" aria-label={t('Campaign map')}>
         <svg className="map-graph" viewBox="0 0 100 100" role="img" aria-hidden="true">
@@ -267,6 +258,7 @@ export function MapScreen({
                 key={place}
                 className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}`}
                 style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+                aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}`}
                 title={displayLocation(place, locale)}
                 data-testid={state === 'current' ? 'map-node-current' : undefined}
                 onClick={() => setSelected(place)}
@@ -298,9 +290,22 @@ export function MapScreen({
         <li><span className="legend-dot quest" /> {t('Quest destination')}</li>
       </ul>
 
+      <div className="map-quick-links" role="navigation" aria-label={t('Map links')}>
+        {onOpenQuests && (
+          <button type="button" className="text-button" onClick={onOpenQuests}>
+            {t('Current quest')}
+          </button>
+        )}
+        {onOpenJournal && (
+          <button type="button" className="text-button" onClick={onOpenJournal}>
+            {t('Journal')}
+          </button>
+        )}
+      </div>
+
       {routesHere.length > 0 && (
-        <section className="map-routes-card">
-          <h2>{t('Reachable from here')}</h2>
+        <details className="map-routes-card">
+          <summary>{t('Reachable from here')} · {routesHere.length}</summary>
           <ol className="map-route-list">
             {routesHere.map(route => (
               <li key={route}>
@@ -313,11 +318,11 @@ export function MapScreen({
               </li>
             ))}
           </ol>
-        </section>
+        </details>
       )}
 
-      <section className="map-known-list">
-        <h2>{t('Known places')}</h2>
+      <details className="map-known-list">
+        <summary>{t('Known places')} · {visiblePlaces.length}</summary>
         <ul>
           {visiblePlaces.map(({ name, state }) => {
             const beat = locationDescription(name, locations);
@@ -336,7 +341,7 @@ export function MapScreen({
             );
           })}
         </ul>
-      </section>
+      </details>
 
       {selected && selectedRef && (
         <div className="map-location-sheet" role="dialog" aria-modal="true" aria-labelledby="map-sheet-title">
