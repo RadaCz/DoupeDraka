@@ -19,6 +19,7 @@ export const MAIN_NAV = /main navigation|hlavní navigace/i;
 export const ACTION_TEXTBOX = /your action|tvoje akce/i;
 export const SEND_ACTION_BTN = /send action|odeslat akci/i;
 export const SENDING_ACTION_STATUS = /sending your action|odesílám tvoji akci/i;
+export const ADVENTURE_NAV = /^Adventure$|^Play$|^Hra$|^Dobrodružství$/i;
 
 export function signedTelegramInitData(
   userId: number,
@@ -414,9 +415,9 @@ export async function setPlayLanguage(page: Page, language: 'en' | 'cs') {
   }
   await expect(languageSelect).toHaveValue(language, { timeout: 10_000 });
 
-  const playButton = navigation.getByRole('button', { name: /Play|Hra/i });
-  await expect(playButton, 'Play must remain available after changing language').toBeVisible({ timeout: 10_000 });
-  await playButton.click({ timeout: 10_000 });
+  const adventureButton = navigation.getByRole('button', { name: ADVENTURE_NAV });
+  await expect(adventureButton, 'Adventure must remain available after changing language').toBeVisible({ timeout: 10_000 });
+  await adventureButton.click({ timeout: 10_000 });
 }
 
 /** Default fighter manual wizard — used by legacy chapter E2E specs. */

@@ -4,6 +4,7 @@
  */
 export {
   ACTION_TEXTBOX,
+  ADVENTURE_NAV,
   CELLAR_HEADING,
   HOME_HEADING,
   SEND_ACTION_BTN,
@@ -25,7 +26,6 @@ export const OVERVIEW_RESUME_OR_ENTER_NAME =
 
 export const MAP_HEADING = /^Map$|^Mapa$/i;
 export const QUESTS_HEADING = /^Quests$|^Úkoly$/i;
-export const ADVENTURE_NAV = /^Adventure$|^Hra$/i;
 export const OVERVIEW_NAV = /^Home$|^Overview$|^Přehled$/i;
 export const MORE_NAV = /^More$|^Více$/i;
 export const QUESTS_NAV = /^Quests\b|^Úkoly\b/i;
