@@ -24,9 +24,11 @@ import {
   mockTelegramWebApp,
   playStreamResponse,
   signedTelegramInitData,
+  setPlayLanguage,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
 } from './telegram.ts';
+import { ADVENTURE_JOURNAL } from './lib/labels.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
 
 type StreamPayload = Record<string, unknown>;
@@ -223,19 +225,14 @@ test('Mini App: Cellar → Corridor → River shows the stakes, accepts free tex
   await page.setViewportSize({ width: 320, height: 740 });
   const telegramId = E2E_TELEGRAM_ID.riverOpenIntent + 80 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
-  await mockTelegramWebApp(page, initData);
-  await page.addInitScript(() => localStorage.setItem('app_locale', 'cs'));
+  await mockTelegramWebApp(page, initData, { locale: 'cs' });
   await page.goto('/');
 
   await completeWizardFighter(page, 'River Journey UI');
   const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
   expect(characterId).toBeTruthy();
   const token = await apiTelegramToken(request, initData);
-  const language = await request.patch(`${E2E_API_BASE}/characters/${characterId}/settings`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { language: 'cs' },
-  });
-  expect(language.ok()).toBeTruthy();
+  await setPlayLanguage(page, 'cs');
 
   // The hero is created and advances through each location in the Mini App itself.
   await reachCorridorThroughPlay(page, request, token, characterId!);
@@ -334,7 +331,7 @@ test('Mini App: Cellar → Corridor → River shows the stakes, accepts free tex
   if (slipped) expect(afterCrossing.hp).toBeLessThan(startingHp);
   await expect(sceneContext).toHaveClass(/is-collapsed/);
   await expect(sceneContext.getByTestId('play-situation-risk')).toContainText(/zranění za 1k6/i);
-  const journal = page.getByRole('log', { name: /Adventure journal|Deník dobrodružství/i }).last();
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL }).last();
   await expect(journal).toBeVisible();
   await expect(journal).toContainText(/Akrobacie|Akrobacií|řetěz|uklouzn/i);
   await expect(journal).not.toContainText('Acrobatics check');

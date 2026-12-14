@@ -25,12 +25,15 @@ import {
   mockTelegramWebApp,
   playStreamResponse,
   signedTelegramInitData,
+  setPlayLanguage,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
 } from './telegram.ts';
+import { ADVENTURE_JOURNAL } from './lib/labels.ts';
 
 test.describe.configure({ mode: 'serial' });
 test.setTimeout(420_000);
+const PLAY_ACTION_RESPONSE_TIMEOUT_MS = 30_000;
 
 type StreamPayload = Record<string, unknown>;
 
@@ -68,7 +71,7 @@ async function sendComposer(
   const input = page.getByRole('textbox', { name: ACTION_TEXTBOX });
   await expect(input).toBeEnabled();
   await input.fill(text);
-  const pending = playStreamResponse(page);
+  const pending = playStreamResponse(page, PLAY_ACTION_RESPONSE_TIMEOUT_MS);
   await page.getByRole('button', { name: SEND_ACTION_BTN }).click();
   const response = await pending;
   const body = await response.text();
@@ -89,7 +92,7 @@ async function reachSunkenCorridorViaPlay(
 
   const inspectChip = page.locator('[data-interaction-id="cellar.inspect_panel"]');
   await expect(inspectChip).toBeVisible({ timeout: 15_000 });
-  const streamInspect = playStreamResponse(page);
+  const streamInspect = playStreamResponse(page, PLAY_ACTION_RESPONSE_TIMEOUT_MS);
   await inspectChip.click();
   await streamInspect;
   await waitForAdventureComposerIdle(page);
@@ -110,7 +113,7 @@ async function reachSunkenCorridorViaPlay(
     const forceChip = page.locator('[data-interaction-id="cellar.panel_force"]');
     if (await forceChip.count()) {
       await expect(forceChip).toBeVisible({ timeout: 15_000 });
-      const streamForce = playStreamResponse(page);
+      const streamForce = playStreamResponse(page, PLAY_ACTION_RESPONSE_TIMEOUT_MS);
       await forceChip.click();
       await streamForce;
       await waitForAdventureComposerIdle(page);
@@ -131,7 +134,7 @@ async function reachSunkenCorridorViaPlay(
     page.getByRole('button', { name: /Travel to The Sunken Corridor|Cesta do Potopen/i }),
   );
   await expect(corridorChip.first()).toBeVisible({ timeout: 20_000 });
-  const streamTravel = playStreamResponse(page);
+  const streamTravel = playStreamResponse(page, PLAY_ACTION_RESPONSE_TIMEOUT_MS);
   await corridorChip.first().click();
   await streamTravel;
   await waitForAdventureComposerIdle(page);
@@ -151,12 +154,6 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   const telegramId = 784_100_000 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
   await mockTelegramWebApp(page, initData);
-  await page.addInitScript(() => {
-    const forced = localStorage.getItem('mara_p3_force_locale');
-    if (forced === 'cs' || forced === 'en') {
-      localStorage.setItem('app_locale', forced);
-    }
-  });
   await page.goto('/');
 
   await completeWizardFighter(page, 'Mara P3 UI');
@@ -203,15 +200,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   expect(afterAmbiguous.quest_flags?.mara_warned).toBeFalsy();
 
   // Natural Czech composer ask → existing corridor.talk_mara engine path.
-  await page.evaluate(() => {
-    localStorage.setItem('mara_p3_force_locale', 'cs');
-    localStorage.setItem('app_locale', 'cs');
-  });
-  const csSettings = await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { language: 'cs' },
-  });
-  expect(csSettings.ok()).toBeTruthy();
+  await setPlayLanguage(page, 'cs');
 
   const { payload: csPayload } = await sendComposer(page, 'Zeptám se Mary na nebezpečí ve vodě');
   const csRes = (csPayload.resolution || {}) as Record<string, unknown>;
@@ -233,14 +222,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   expect(journalBlob.toLowerCase()).toMatch(/mara|vod|water|warn|varov|nebez/);
 
   // English topical ask still binds to the same talk handler (already warned — no flag regression).
-  await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { language: 'en' },
-  });
-  await page.evaluate(() => {
-    localStorage.setItem('mara_p3_force_locale', 'en');
-    localStorage.setItem('app_locale', 'en');
-  });
+  await setPlayLanguage(page, 'en');
   const beforeEn = await fetchCharacterState(request, token, characterId!);
   const { payload: enPayload } = await sendComposer(page, 'Ask Mara about the waterway danger');
   const enRes = (enPayload.resolution || {}) as Record<string, unknown>;
@@ -271,28 +253,18 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   const eventsAfter = await fetchCharacterEvents(request, token, characterId!, 20);
   expect(eventsAfter.length).toBeGreaterThanOrEqual(Math.min(eventsBefore.length, 1));
 
-  const journal = page.getByRole('log', { name: /Adventure journal|Deník dobrodružství|journal/i });
-  if (await journal.count()) {
-    await expect(journal.first()).toBeVisible();
-  }
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL }).first();
+  await expect(journal, 'The returning play screen should restore its adventure journal').toBeVisible({ timeout: 10_000 });
 
   // The route-discovery leg is explicitly Czech, including any free-text fallback.
-  await page.evaluate(() => {
-    localStorage.setItem('mara_p3_force_locale', 'cs');
-    localStorage.setItem('app_locale', 'cs');
-  });
-  const routeLanguage = await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
-    headers: { Authorization: `Bearer ${token}` },
-    data: { language: 'cs' },
-  });
-  expect(routeLanguage.ok()).toBeTruthy();
+  await setPlayLanguage(page, 'cs');
 
   // Player follows the discovered route through natural Czech text.
   let tracksState = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
   if (!tracksState.quest_flags?.disc_track_sunken_corridor) {
     const inspectTracks = page.locator('[data-interaction-id="corridor.inspect_tracks"]');
     if (await inspectTracks.isVisible()) {
-      const inspectStream = playStreamResponse(page);
+      const inspectStream = playStreamResponse(page, PLAY_ACTION_RESPONSE_TIMEOUT_MS);
       await inspectTracks.click();
       await inspectStream;
       await waitForAdventureComposerIdle(page);
