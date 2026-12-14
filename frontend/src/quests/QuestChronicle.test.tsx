@@ -95,6 +95,15 @@ describe('QuestChronicle Bell Warden objective', () => {
     expect(screen.getByRole('heading', { level: 2, name: /Defeat the Bell Warden/i })).toBeInTheDocument();
     expect(screen.queryByText(/Bell Warden requires at least level/i)).not.toBeInTheDocument();
   });
+
+  it('shows the Bell Warden pit hint in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    renderQuest(<QuestChronicle character={hero(3)} />);
+    expect(
+      screen.getByText('Do Jámy strážce zvonu se vydej, až dosáhneš alespoň 3. úrovně. Potom se Strážci postav.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Enter the Bell Warden's Pit/i)).not.toBeInTheDocument();
+  });
 });
 
 describe('QuestChronicle adventure sections', () => {

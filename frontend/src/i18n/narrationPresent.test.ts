@@ -8,6 +8,12 @@ describe('narrationPresent', () => {
     expect(presentNarrationProse(raw, 'cs')).toContain('Zastavíš');
   });
 
+  it('hides unknown English prose while keeping Czech narration', () => {
+    const raw =
+      'He still watches, offering a bow when you turn to leave.\n\nCaldus se tiše usměje a čeká.';
+    expect(presentNarrationProse(raw, 'cs')).toBe('Caldus se tiše usměje a čeká.');
+  });
+
   it('localizes embedded location names in CS prose', () => {
     const raw = 'V The Sunken Corridor je klid.';
     expect(presentNarrationProse(raw, 'cs')).toContain('Potopená chodba');

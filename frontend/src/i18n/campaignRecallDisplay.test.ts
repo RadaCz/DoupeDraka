@@ -8,7 +8,8 @@ import {
 describe('campaign recall presentation', () => {
   const brokenMoonToken = {
     fact_id: 'clue:corridor:broken_moon_brass_token',
-    summary: 'You logged a brass token stamped with a broken moon in the corridor silt.',
+    summary:
+      'You logged a brass token stamped with a broken moon in the corridor silt — a Goblin Market fence mark Mara and Nib both recognize.',
   };
 
   it('explains a known Chapter One memory in Czech by its stable fact ID', () => {

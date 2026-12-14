@@ -13,6 +13,28 @@ describe('gameDisplay', () => {
     expect(displayLocation('The Sunken Corridor', 'en')).toBe('The Sunken Corridor');
   });
 
+  it.each([
+    [
+      "Caldus has heard Mara's ferry line holds — safer goods on the waterway. Nib softens healing potions at the Goblin Market while that route lasts.",
+      'Caldus slyšel, že Mařina cesta přes vodu je bezpečná. Dokud průjezd drží, Nib zlevňuje léčivé lektvary na Gobliním trhu.',
+    ],
+    [
+      "Caldus glances at the damp prints you tracked from the flooded corridor — Mara's lantern already marked that same trail under these doors.",
+      'Caldus se podívá na mokré stopy, které jsi sledoval Potopenou chodbou. Mařina lucerna už označila stejnou stopu pod těmito dveřmi.',
+    ],
+    [
+      'Caldus nods at the broken-moon brass token from the corridor silt — a Goblin Market fence stamp; press Nib with it or ask him to sanction the hunt.',
+      'Caldus přikývne nad mosazným žetonem s rozlomeným měsícem z bahna Potopené chodby. Je to značka překupníka z Gobliního trhu; ukaž ji Nibovi, nebo požádej Calduse, aby ti povolil pátrání.',
+    ],
+    [
+      'Caldus heard you pressed Nib with the broken-moon brass token — the fence admission from that silt stamp still holds.',
+      'Caldus slyšel, že jsi Niba přitlačil mosazným žetonem s rozlomeným měsícem. Překupníkovo přiznání potvrzené značkou z bahna stále platí.',
+    ],
+  ])('localizes the known Caldus report: %s', (english, czech) => {
+    expect(presentEngineEventLine(english, 'cs')).toBe(czech);
+    expect(presentEngineEventLine(english, 'en')).toBe(english);
+  });
+
   it('localizes inventory labels', () => {
     expect(displayInventoryLabel('shortsword', 'cs')).toBe('krátký meč');
     expect(displayInventoryLabel('shortsword', 'en')).toBe('shortsword');

@@ -1196,6 +1196,8 @@ const cs: Record<string, string> = {
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Komnaty ozvěn.',
   'Enter the Vault of Echoes and face the Bell Warden in the pit.':
     'Vstoup do Komnaty ozvěn a v jámě se postav Strážci zvonu.',
+  "Enter the Bell Warden's Pit when you are at least level 3, then face the Warden.":
+    'Do Jámy strážce zvonu se vydej, až dosáhneš alespoň 3. úrovně. Potom se Strážci postav.',
   'Explore the cellar and follow clues deeper underground.':
     'Prozkoumej sklep a sleduj stopy hlouběji pod zem.',
   'Ask about the stolen shrine bell': 'Zeptej se na ukradený zvon',
