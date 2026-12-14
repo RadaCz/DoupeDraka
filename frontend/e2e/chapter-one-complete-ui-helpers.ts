@@ -98,10 +98,18 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
     await page.reload();
     await resumeAdventureAfterReload(page);
   }
-  await expect.poll(async () => {
-    const newestJournalText = await readAdventureJournalSurfaceText(journal);
-    return BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(newestJournalText);
-  }, { timeout: 20_000, intervals: [250, 500] }).toBe(true);
+
+  // The Adventure surface is intentionally a latest-beat peek. A subsequent
+  // level-up action can replace the defeat beat there, while the full Chronicle
+  // remains the player's persistent record of how the fight ended.
+  const chapterNavigation = page.getByRole('navigation', { name: /chapter navigation|navigace kapitoly/i });
+  await chapterNavigation.getByRole('button', { name: /^journal$|^deník$/i }).click();
+  const journalScreen = page.getByTestId('journal-fantasy-screen');
+  await expect(journalScreen).toBeVisible();
+  await expect(journalScreen.getByRole('log', { name: ADVENTURE_JOURNAL }))
+    .toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
+  await page.getByTestId('journal-continue-adventure').click();
+  await expect(page.getByTestId('play-world-location')).toBeVisible();
 }
 
 /** Caldus Warden report — flag is authoritative; journal prose is player-visible residue. */
