@@ -74,27 +74,35 @@ describe('MapScreen', () => {
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
   });
 
-  it('shows the campaign map before resume details and secondary lists', () => {
+  it('orients the player before the map and keeps reference details secondary', () => {
     renderMap(
       <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,
     );
 
     const map = screen.getByTestId('map-fantasy-screen');
+    const orientation = screen.getByTestId('map-orientation');
     const graph = screen.getByRole('region', { name: 'Campaign map' });
     const resumeCard = screen.getByTestId('map-resume-card');
     const routeDetails = screen.getByText(/Reachable from here/i).closest('details');
     const knownPlaces = screen.getByText(/Known places/i).closest('details');
+    const legend = screen.getByText('Map legend').closest('details');
+    const orientationIndex = Array.from(map.children).indexOf(orientation);
     const graphIndex = Array.from(map.children).indexOf(graph);
     const resumeIndex = Array.from(map.children).indexOf(resumeCard);
 
+    expect(orientation).toHaveTextContent('You are here');
+    expect(orientation).toHaveTextContent('The Whispering Cellar');
+    expect(orientationIndex).toBeGreaterThan(-1);
+    expect(orientationIndex).toBeLessThan(graphIndex);
     expect(graphIndex).toBeGreaterThan(-1);
-    expect(graphIndex).toBe(1);
     expect(graphIndex).toBeLessThan(resumeIndex);
     expect(graphIndex).toBeLessThan(Array.from(map.children).indexOf(routeDetails!));
     expect(routeDetails).not.toHaveAttribute('open');
     expect(knownPlaces).not.toHaveAttribute('open');
+    expect(legend).not.toHaveAttribute('open');
     expect(within(graph).getByRole('button', { name: 'The Sunken Corridor · Available route' })).toBeInTheDocument();
-    expect(screen.getByText('Toward the quest')).toBeInTheDocument();
+    fireEvent.click(within(legend!).getByText('Map legend'));
+    expect(within(legend!).getByText('Toward the quest')).toBeVisible();
     expect(screen.getByTestId('map-node-current')).toHaveAttribute(
       'aria-label',
       'The Whispering Cellar · You are here',
@@ -108,8 +116,10 @@ describe('MapScreen', () => {
     );
 
     const graph = screen.getByRole('region', { name: 'Mapa kampaně' });
+    expect(screen.getByTestId('map-orientation')).toHaveTextContent(/Jsi tady.*Šeptající sklep/i);
     expect(within(graph).getByRole('button', { name: /Dostupná cesta/i })).toBeInTheDocument();
-    expect(screen.getByText('Směr k úkolu')).toBeInTheDocument();
+    fireEvent.click(screen.getByText('Legenda mapy'));
+    expect(screen.getByText('Směr k úkolu')).toBeVisible();
   });
 
   it('keeps full accessible place names while using compact labels on the map', () => {
@@ -260,6 +270,8 @@ describe('MapScreen', () => {
       <MapScreen character={atShrine} locations={allLocations} onTravel={onTravel} />,
     );
 
+    expect(screen.getByTestId('map-orientation')).toHaveTextContent(/The Shrine of the Forgotten/i);
+    expect(screen.getByTestId('map-orientation')).toHaveTextContent(/The Vault of Echoes/i);
     expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Vault of Echoes|Komnat/i);
     expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Bell Warden|Strážce zvonu/i);
     expect(screen.getByTestId('map-node-next-step')).toHaveTextContent('Vault');

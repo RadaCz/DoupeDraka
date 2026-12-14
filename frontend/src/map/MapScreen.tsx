@@ -119,6 +119,18 @@ export function MapScreen({
         <h1>{t('Map')}</h1>
       </div>
 
+      <p className="map-orientation" data-testid="map-orientation">
+        <span>{t('You are here')}:</span>{' '}
+        <strong>{displayLocation(character.location, locale)}</strong>
+        {nextQuestStep ? (
+          <>
+            <span className="map-orientation-separator" aria-hidden="true">·</span>
+            <span>{t('Next stop')}:</span>{' '}
+            <strong>{displayLocation(nextQuestStep, locale)}</strong>
+          </>
+        ) : null}
+      </p>
+
       <div role="region" className="map-graph-wrap map-parchment" aria-label={t('Campaign map')}>
         <svg className="map-graph" viewBox="0 0 100 100" role="img" aria-hidden="true">
           {edges.filter(edge => edgeVisible(edge.from, edge.to)).map(edge => {
@@ -189,14 +201,17 @@ export function MapScreen({
         </div>
       </div>
 
-      <ul className="map-legend" aria-label={t('Map legend')}>
-        <li><span className="legend-dot current" /> {t('You are here')}</li>
-        <li><span className="legend-dot adjacent" /> {t('Available route')}</li>
-        <li><span className="legend-dot visited" /> {t('Visited')}</li>
-        <li><span className="legend-dot locked" /> {t('Locked route')}</li>
-        <li><span className="legend-dot quest" /> {t('Quest destination')}</li>
-        <li><span className="legend-route-line" aria-hidden="true" /> {t('Toward the quest')}</li>
-      </ul>
+      <details className="map-legend-details">
+        <summary>{t('Map legend')}</summary>
+        <ul className="map-legend" aria-label={t('Map legend')}>
+          <li><span className="legend-dot current" /> {t('You are here')}</li>
+          <li><span className="legend-dot adjacent" /> {t('Available route')}</li>
+          <li><span className="legend-dot visited" /> {t('Visited')}</li>
+          <li><span className="legend-dot locked" /> {t('Locked route')}</li>
+          <li><span className="legend-dot quest" /> {t('Quest destination')}</li>
+          <li><span className="legend-route-line" aria-hidden="true" /> {t('Toward the quest')}</li>
+        </ul>
+      </details>
 
       <article
         className="map-current-card map-fantasy-current map-resume-card"

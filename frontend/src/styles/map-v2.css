@@ -449,6 +449,49 @@
   box-shadow: inset 0 0 44px #6148252e, 0 5px 18px #00000026;
 }
 
+.map-screen-v2 .map-orientation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 0 0 6px;
+  color: var(--text-soft, #b9b1a3);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.map-screen-v2 .map-orientation strong {
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-weight: 650;
+}
+
+.map-screen-v2 .map-orientation-separator {
+  margin-inline: 2px;
+  color: var(--muted, #a69b88);
+}
+
+.map-screen-v2 .map-legend-details {
+  margin: 0 0 8px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c9a45c) 28%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+}
+
+.map-screen-v2 .map-legend-details > summary {
+  min-height: 44px;
+  padding: 11px 12px;
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  cursor: pointer;
+}
+
+.map-screen-v2 .map-legend-details[open] > summary {
+  padding-bottom: 4px;
+}
+
+.map-screen-v2 .map-legend-details .map-legend {
+  margin: 0 8px 8px;
+}
+
 .map-screen-v2 .map-graph .map-edge {
   stroke: #796747;
   stroke-width: 0.8;
@@ -583,7 +626,9 @@
 
 @media (max-width: 430px) {
   .map-screen-v2 .map-graph-wrap.map-parchment {
-    min-height: 390px;
+    height: 362px;
+    min-height: 362px;
+    aspect-ratio: auto;
   }
 
   .map-screen-v2 .map-graph-node {
