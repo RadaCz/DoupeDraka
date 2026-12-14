@@ -89,7 +89,7 @@ export function HomeScreen({
   const fight = character ? combatInterruptView(character) : null;
   return (
     <section className="screen home-screen home-screen-campaign home-fantasy-screen" data-testid="overview-fantasy-screen">
-      <div className="welcome-banner home-fantasy-banner">
+      <div className={`welcome-banner home-fantasy-banner${character ? ' has-character' : ''}`}>
         <div>
           <p className="eyebrow">{t('CHAPTER ONE')}</p>
           <h1>
@@ -99,15 +99,8 @@ export function HomeScreen({
                 : `${t('Welcome back,')} ${character.name}.`
               : t('An adventure awaits.')}
           </h1>
-          <p>
-            {character
-              ? (resumePlace
-                ? `${t('You are in')} ${resumePlace}.`
-                : t('Your campaign is ready. What will you do next?'))
-              : t('Step into a world of danger, discovery and dice.')}
-          </p>
+          {!character && <p>{t('Step into a world of danger, discovery and dice.')}</p>}
         </div>
-        <span className="banner-mark" aria-hidden="true">✦</span>
       </div>
 
       {!character && (

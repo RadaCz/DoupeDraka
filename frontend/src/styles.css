@@ -671,13 +671,6 @@ summary:focus-visible {
   font-size: clamp(26px, 6vw, 34px);
 }
 
-.banner-mark {
-  position: absolute;
-  right: 15px;
-  color: #7dd69a26;
-  font: 130px/1 Fraunces, Georgia, serif;
-}
-
 .home-stat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
