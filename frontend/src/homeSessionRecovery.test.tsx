@@ -83,7 +83,7 @@ describe('HomeScreen session recovery hint', () => {
   });
 
   it('surfaces living campaign recall on overview continue path', () => {
-    localStorage.setItem('app_locale', 'en');
+    localStorage.setItem('app_locale', 'cs');
     const withRecall: Character = {
       ...hero,
       location: 'The Goblin Market',
@@ -131,7 +131,7 @@ describe('HomeScreen session recovery hint', () => {
         />
       </LocaleProvider>,
     );
-    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/green hand|Nib/i);
-    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/They remember|Pamatují/i);
+    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/Přitlačil jsi Niba důkazem zelené ruky/);
+    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent('Svět si pamatuje');
   });
 });

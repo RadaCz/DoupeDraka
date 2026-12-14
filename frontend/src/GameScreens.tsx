@@ -14,6 +14,7 @@ import type {
 import { MORE_HUB_SCREENS } from './types';
 import { useI18n } from './i18n';
 import { displayLocation } from './i18n/gameDisplay';
+import { firstCampaignRecallSummary } from './i18n/campaignRecallDisplay';
 import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from './questProgress';
 import { questStakesMessage } from './quests/questStory';
 import { latestStoryBeatForOverview } from './journal/journalPresentation';
@@ -84,9 +85,7 @@ export function HomeScreen({
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const freshCampaign = Boolean(character && freshHeroThisSession && events.length === 0 && !lastBeat);
   const resumePlace = character ? displayLocation(character.location, locale) : '';
-  const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
-    .map(row => String(row.summary || '').trim())
-    .find(Boolean) ?? null;
+  const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
   return (
     <section className="screen home-screen home-screen-campaign home-fantasy-screen" data-testid="overview-fantasy-screen">
@@ -486,9 +485,7 @@ export function JournalScreen({
     : null;
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const resumePlace = character ? displayLocation(character.location, locale) : '';
-  const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
-    .map(row => String(row.summary || '').trim())
-    .find(Boolean) ?? null;
+  const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
   return (
     <section className="screen journal-screen journal-screen-v2" data-testid="journal-fantasy-screen">

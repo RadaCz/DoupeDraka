@@ -3,6 +3,7 @@ import { useOverlayDismiss } from '../hooks/useOverlayDismiss';
 import type { Character, LocationReference, QuestCatalog } from '../types';
 import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, displayLocationShort } from '../i18n/gameDisplay';
+import { firstCampaignRecallSummary } from '../i18n/campaignRecallDisplay';
 import {
   BELL_WARDEN_PIT,
   CHAPTER_ONE_LAYOUT,
@@ -84,9 +85,7 @@ export function MapScreen({
   const levelGateNotice = bellWardenLevelGateNotice(character, t);
   const questTagLabel = active ? t(active.label) : t('Quest destination');
   const fight = combatInterruptView(character);
-  const memoryEcho = (character.scene_package?.campaign_recall ?? [])
-    .map(row => String(row.summary || '').trim())
-    .find(Boolean) ?? null;
+  const memoryEcho = firstCampaignRecallSummary(character.scene_package?.campaign_recall, locale);
   const edges = mapEdges(locations);
   const visiblePlaces = sortPlacesByRelevance(visibleChapterPlaces(character, locations));
   const routesHere = reachableFromCurrent(character, locations);

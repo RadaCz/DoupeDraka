@@ -2,6 +2,7 @@ import type { Character, JournalEvent, QuestCatalog } from '../types';
 import { combatInterruptView } from '../combat/combatInterruptCopy';
 import { useI18n } from '../i18n';
 import { displayLocation } from '../i18n/gameDisplay';
+import { firstCampaignRecallSummary } from '../i18n/campaignRecallDisplay';
 import { bellWardenLevelGateNotice } from '../game/gameActions';
 import { journalExcerpt } from '../share/adventureShare';
 import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from '../questProgress';
@@ -44,9 +45,7 @@ export function QuestChronicle({
   const preparations = bellWardenPreparations(character);
   const fight = combatInterruptView(character);
   const resumePlace = displayLocation(character.location, locale);
-  const memoryEcho = (character.scene_package?.campaign_recall ?? [])
-    .map(row => String(row.summary || '').trim())
-    .find(Boolean) ?? null;
+  const memoryEcho = firstCampaignRecallSummary(character.scene_package?.campaign_recall, locale);
 
   const renderChronicleCards = (cards: ReturnType<typeof optionalLeads>, sectionId: string) => (
     <ul className="adventure-chronicle-list" aria-labelledby={sectionId}>

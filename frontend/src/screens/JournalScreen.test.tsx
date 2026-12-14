@@ -32,6 +32,7 @@ function shrinePkg(): ScenePackage {
 
 describe('JournalScreen interrupt resume', () => {
   it('orients after interrupt with place, Still open, memory, last beat, and Continue', () => {
+    localStorage.setItem('app_locale', 'cs');
     const onContinue = vi.fn();
     const character = characterStub({
       id: '1',
@@ -68,6 +69,8 @@ describe('JournalScreen interrupt resume', () => {
     expect(screen.getByTestId('journal-still-open-objective')).toHaveTextContent(
       /Recover the stolen shrine bell|Ziskej.*zvon|Caldus|Shrine of the Forgotten/i,
     );
+    expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent(/Ohořelý plakát v Táboře banditů/);
+    expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent('Svět si pamatuje');
     expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent(/bounty|odměn|Nib/i);
     expect(screen.getByTestId('journal-resume-last-beat')).toHaveTextContent(/Caldus|zvon|bell/i);
     fireEvent.click(screen.getByTestId('journal-continue-adventure'));

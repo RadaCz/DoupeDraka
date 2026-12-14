@@ -75,6 +75,7 @@ describe('MapScreen', () => {
   });
 
   it('surfaces living campaign recall on map continue path', () => {
+    localStorage.setItem('app_locale', 'cs');
     const withRecall = {
       ...hero,
       location: 'The Goblin Market',
@@ -112,8 +113,8 @@ describe('MapScreen', () => {
         onContinueAdventure={() => undefined}
       />,
     );
-    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/green hand|Nib/i);
-    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/They remember|Pamatují/i);
+    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/zelené ruky|Niba/i);
+    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent('Svět si pamatuje');
   });
 
   it('orients mid-fight interrupt with enemy and Return to the fight', () => {

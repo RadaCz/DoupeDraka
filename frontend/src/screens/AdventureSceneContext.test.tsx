@@ -134,6 +134,39 @@ describe('AdventureSceneContext', () => {
     expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
   });
 
+  it('shows remembered campaign consequences in Czech inside the Play scene', () => {
+    const pkg: ScenePackage = {
+      ...shrinePkg(),
+      description_facts: [],
+      campaign_recall: [
+        {
+          fact_id: 'moral:vault:freed_chained_scribe',
+          summary: 'You freed the chained vault scribe — chalk arrows, Mara\'s lantern, and Nib\'s softer potions still mark that quiet mercy.',
+        },
+      ],
+    };
+    const character = characterStub({
+      id: 'memory-in-scene',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Shrine of the Forgotten',
+      scene_package: pkg,
+    });
+
+    renderCs(
+      <AdventureSceneContext
+        character={character}
+        playerFacingCompact
+        autoExpandOnArrive={false}
+      />,
+    );
+
+    const echo = screen.getByTestId('adventure-scene-echo');
+    expect(echo).toHaveTextContent('Svět si pamatuje');
+    expect(echo).toHaveTextContent(/Osvobodil jsi spoutaného písaře/);
+    expect(echo).not.toHaveTextContent(/You freed the chained vault scribe/);
+  });
+
   it('labels vault captive Free and routes free-the-prisoner through onAction', () => {
     const onAction = vi.fn();
     const character = characterStub({
