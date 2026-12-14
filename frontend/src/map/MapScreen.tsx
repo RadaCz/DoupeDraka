@@ -119,6 +119,73 @@ export function MapScreen({
         <h1>{t('Map')}</h1>
       </div>
 
+      <div role="region" className="map-graph-wrap map-parchment" aria-label={t('Campaign map')}>
+        <svg className="map-graph" viewBox="0 0 100 100" role="img" aria-hidden="true">
+          {edges.filter(edge => edgeVisible(edge.from, edge.to)).map(edge => {
+            const a = CHAPTER_ONE_LAYOUT[edge.from];
+            const b = CHAPTER_ONE_LAYOUT[edge.to];
+            if (!a || !b) return null;
+            const locked = !travelAllowedDestination(edge.to, quests) || !travelAllowedDestination(edge.from, quests);
+            const fromHere = edge.from === character.location || edge.to === character.location;
+            const edgeClass = locked
+              ? 'map-edge locked'
+              : fromHere
+                ? 'map-edge from-current'
+                : 'map-edge';
+            return (
+              <line
+                key={`${edge.from}-${edge.to}`}
+                x1={a.x}
+                y1={a.y}
+                x2={b.x}
+                y2={b.y}
+                className={edgeClass}
+              />
+            );
+          })}
+        </svg>
+        <div className="map-graph-nodes">
+          {visiblePlaces.map(({ name: place, state }) => {
+            const pos = CHAPTER_ONE_LAYOUT[place];
+            const questMark = isQuestDestination(place, active);
+            return (
+              <button
+                type="button"
+                key={place}
+                className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}`}
+                style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+                aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}`}
+                title={displayLocation(place, locale)}
+                data-testid={state === 'current' ? 'map-node-current' : undefined}
+                onClick={() => setSelected(place)}
+              >
+                <span className="map-node-glyph" aria-hidden="true">
+                  {state === 'current' ? '◉' : state === 'locked' ? '🔒' : state === 'visited' ? '◎' : '○'}
+                </span>
+                <span className="map-node-label">
+                  <span className="map-node-place-icon" aria-hidden="true">{mapLocationEmoji(place)}</span>
+                  {displayLocationShort(place, locale)}
+                  {place === BELL_WARDEN_PIT && pitBlockedByLevel(character.level ?? 1, quests) ? (
+                    <span className="map-node-level-tag">{t('From level 3')}</span>
+                  ) : null}
+                  {questMark ? (
+                    <span className="map-node-quest-tag">{questTagLabel}</span>
+                  ) : null}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <ul className="map-legend" aria-label={t('Map legend')}>
+        <li><span className="legend-dot current" /> {t('You are here')}</li>
+        <li><span className="legend-dot adjacent" /> {t('Next stop')}</li>
+        <li><span className="legend-dot visited" /> {t('Visited')}</li>
+        <li><span className="legend-dot locked" /> {t('Locked route')}</li>
+        <li><span className="legend-dot quest" /> {t('Quest destination')}</li>
+      </ul>
+
       <article
         className="map-current-card map-fantasy-current map-resume-card"
         data-testid="map-resume-card"
@@ -222,73 +289,6 @@ export function MapScreen({
           </details>
         ) : null}
       </article>
-
-      <div className="map-graph-wrap map-parchment" aria-label={t('Campaign map')}>
-        <svg className="map-graph" viewBox="0 0 100 100" role="img" aria-hidden="true">
-          {edges.filter(edge => edgeVisible(edge.from, edge.to)).map(edge => {
-            const a = CHAPTER_ONE_LAYOUT[edge.from];
-            const b = CHAPTER_ONE_LAYOUT[edge.to];
-            if (!a || !b) return null;
-            const locked = !travelAllowedDestination(edge.to, quests) || !travelAllowedDestination(edge.from, quests);
-            const fromHere = edge.from === character.location || edge.to === character.location;
-            const edgeClass = locked
-              ? 'map-edge locked'
-              : fromHere
-                ? 'map-edge from-current'
-                : 'map-edge';
-            return (
-              <line
-                key={`${edge.from}-${edge.to}`}
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
-                className={edgeClass}
-              />
-            );
-          })}
-        </svg>
-        <div className="map-graph-nodes">
-          {visiblePlaces.map(({ name: place, state }) => {
-            const pos = CHAPTER_ONE_LAYOUT[place];
-            const questMark = isQuestDestination(place, active);
-            return (
-              <button
-                type="button"
-                key={place}
-                className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}`}
-                style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}`}
-                title={displayLocation(place, locale)}
-                data-testid={state === 'current' ? 'map-node-current' : undefined}
-                onClick={() => setSelected(place)}
-              >
-                <span className="map-node-glyph" aria-hidden="true">
-                  {state === 'current' ? '◉' : state === 'locked' ? '🔒' : state === 'visited' ? '◎' : '○'}
-                </span>
-                <span className="map-node-label">
-                  <span className="map-node-place-icon" aria-hidden="true">{mapLocationEmoji(place)}</span>
-                  {displayLocationShort(place, locale)}
-                  {place === BELL_WARDEN_PIT && pitBlockedByLevel(character.level ?? 1, quests) ? (
-                    <span className="map-node-level-tag">{t('From level 3')}</span>
-                  ) : null}
-                  {questMark ? (
-                    <span className="map-node-quest-tag">{questTagLabel}</span>
-                  ) : null}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <ul className="map-legend" aria-label={t('Map legend')}>
-        <li><span className="legend-dot current" /> {t('You are here')}</li>
-        <li><span className="legend-dot adjacent" /> {t('Next stop')}</li>
-        <li><span className="legend-dot visited" /> {t('Visited')}</li>
-        <li><span className="legend-dot locked" /> {t('Locked route')}</li>
-        <li><span className="legend-dot quest" /> {t('Quest destination')}</li>
-      </ul>
 
       <div className="map-quick-links" role="navigation" aria-label={t('Map links')}>
         {onOpenQuests && (

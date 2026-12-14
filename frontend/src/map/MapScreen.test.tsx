@@ -74,18 +74,22 @@ describe('MapScreen', () => {
     expect(screen.getAllByRole('button', { name: /Sunken Corridor/i }).length).toBeGreaterThan(0);
   });
 
-  it('puts the route map ahead of secondary place lists and labels node status accessibly', () => {
+  it('shows the campaign map before resume details and secondary lists', () => {
     renderMap(
       <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,
     );
 
     const map = screen.getByTestId('map-fantasy-screen');
-    const graph = screen.getByLabelText('Campaign map');
+    const graph = screen.getByRole('region', { name: 'Campaign map' });
+    const resumeCard = screen.getByTestId('map-resume-card');
     const routeDetails = screen.getByText(/Reachable from here/i).closest('details');
     const knownPlaces = screen.getByText(/Known places/i).closest('details');
     const graphIndex = Array.from(map.children).indexOf(graph);
+    const resumeIndex = Array.from(map.children).indexOf(resumeCard);
 
     expect(graphIndex).toBeGreaterThan(-1);
+    expect(graphIndex).toBe(1);
+    expect(graphIndex).toBeLessThan(resumeIndex);
     expect(graphIndex).toBeLessThan(Array.from(map.children).indexOf(routeDetails!));
     expect(routeDetails).not.toHaveAttribute('open');
     expect(knownPlaces).not.toHaveAttribute('open');
