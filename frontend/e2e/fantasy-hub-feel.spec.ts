@@ -16,7 +16,7 @@ import {
   waitForAdventureComposerReady,
 } from './telegram.ts';
 import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
-import { expectPlayCurrentObjectiveVisible } from './mobile-helpers.ts';
+import { assertNoHorizontalOverflow, expectPlayCurrentObjectiveVisible } from './mobile-helpers.ts';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SHOT_DIR = join(REPO_ROOT, 'docs', 'pr-screenshots', 'feel-overhaul');
@@ -79,5 +79,22 @@ for (const [index, width] of WIDTHS.entries()) {
     const map = page.getByTestId('map-fantasy-screen');
     await expect(map).toBeVisible({ timeout: 15_000 });
     await expect(map.locator('.map-fantasy-current')).toBeVisible();
+
+    await nav.getByRole('button', { name: /^More$/i }).click();
+    await page.getByRole('button', { name: /^Settings\b/i }).click();
+    const settings = page.locator('.settings-screen');
+    await expect(settings).toBeVisible();
+    await expect(settings.getByText('This closed beta build uses the Lite storyteller only. Paid narration tiers are not selectable.')).toBeVisible();
+    await expect(settings.getByText('Lite is free. These credits stay untouched in this beta.')).toBeVisible();
+    await expect(settings.locator('.tier-cost')).toHaveText('No cost');
+    await expect(page.locator('.header-balance')).toHaveCount(0);
+    await assertNoHorizontalOverflow(page);
+
+    await settings.getByLabel('Language').selectOption('cs');
+    await expect(settings.getByText('KREDITY ZA PLACENÉ VYPRÁVĚNÍ')).toBeVisible();
+    await expect(settings.getByText('Lite je zdarma. Tyto kredity se v této betě neodečítají.')).toBeVisible();
+    await expect(settings.locator('.tier-cost')).toHaveText('Zdarma');
+    await expect(page.locator('.header-balance')).toHaveCount(0);
+    await assertNoHorizontalOverflow(page);
   });
 }
