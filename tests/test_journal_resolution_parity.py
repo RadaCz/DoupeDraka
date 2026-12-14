@@ -19,6 +19,7 @@ from app.engine.equipment import load_character_state
 from app.engine.models import MonsterState, RollResult
 from app.engine.saving_throws import SavingThrowResult
 from app.engine.service import GameEngine
+from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
 
 client = TestClient(app)
 
@@ -82,6 +83,7 @@ def test_second_finalize_after_resolve_action_keeps_bell_chorus_and_attack_beats
     hero.location = "The Bell Warden's Pit"
     for _ in range(3):
         game._grant_xp(hero, 100)
+    resolve_pending_ability_choice_for_test(game, hero)
     monster = build_monster("normal", "bell_warden")
     hero.in_combat = True
     hero.combatant = asdict(monster)
@@ -138,8 +140,10 @@ async def _seed_warden_combat(character_id: str) -> None:
         hero = load_character_state(decode_character_state(record.payload))
         hero.quest_flags = {"vault_unlocked": True}
         hero.location = "The Bell Warden's Pit"
+        game = GameEngine()
         for _ in range(3):
-            GameEngine()._grant_xp(hero, 100)
+            game._grant_xp(hero, 100)
+        resolve_pending_ability_choice_for_test(game, hero)
         monster = build_monster("normal", "bell_warden")
         monster.hp = 26
         monster.armor_class = 5

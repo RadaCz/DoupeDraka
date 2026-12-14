@@ -15,6 +15,7 @@ from app.engine.combat_positioning import MELEE_REACH_FT
 from app.engine.models import MonsterState, TurnResult
 from app.engine.service import GameEngine
 from tests.test_spells import create_hero
+from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
 
 
 def _finalize(game: GameEngine, hero, monster, result: TurnResult) -> TurnResult:
@@ -402,6 +403,7 @@ def test_weapon_miss_spends_action_and_leaves_enemy_hp_unchanged():
     hero = game.create_character(1, "Chulimanga", "halfling", "cleric")
     while hero.level < 3:
         game._grant_xp(hero, 1000)
+    resolve_pending_ability_choice_for_test(game, hero)
     hero.hp = max(1, hero.max_hp - 4)
     hero.in_combat = True
     hero.combat_turn = "player"

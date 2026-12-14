@@ -144,14 +144,6 @@ class GameEngine:
     def _level_up(self, character: CharacterState) -> tuple[list[str], dict]:
         return self._progression.level_up(character)
 
-    def _resolve_ability_score_improvement(
-        self,
-        character: CharacterState,
-        action: str,
-        changes: tuple[tuple[str, int], ...],
-    ) -> TurnResult:
-        return self._progression.choose_ability_score_improvement(character, action, changes)
-
     def _grant_xp(self, character: CharacterState, amount: int) -> tuple[list[str], dict]:
         return self._progression.grant_xp(character, amount)
 

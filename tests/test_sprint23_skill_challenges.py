@@ -7,6 +7,7 @@ from app.engine.economy_balance import BANDIT_CAMP_EVIDENCE_GOLD_GP
 from app.engine.equipment import load_character_state
 from app.engine.models import MonsterState, RollResult
 from app.engine.service import GameEngine
+from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
 from app.engine.skill_challenges import (
     BANDIT_CAMP,
     FLAG_EVIDENCE,
@@ -281,6 +282,7 @@ def test_bandit_captain_fail_forward_uses_full_captain_at_tier_gate():
     hero.quest_flags[FLAG_SOCIAL_DONE] = True
     for _ in range(5):
         game._grant_xp(hero, 100)
+    resolve_pending_ability_choice_for_test(game, hero)
     assert hero.level >= 3
     result, monster = game.resolve_action(hero, "attack the bandit captain", None)
     assert result.state_changed

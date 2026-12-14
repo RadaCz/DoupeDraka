@@ -28,6 +28,7 @@ from app.engine.models import CharacterState, MonsterState
 from app.engine.moral_choices import try_moral_choice
 from app.engine.saving_throws import SavingThrowResult
 from app.engine.service import GameEngine
+from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
 
 
 def _mock_wis_save_success():
@@ -59,6 +60,7 @@ def _warden_fight_setup():
     hero.location = "The Bell Warden's Pit"
     for _ in range(3):
         game._grant_xp(hero, 100)
+    resolve_pending_ability_choice_for_test(game, hero)
     monster = build_monster("normal", "bell_warden")
     hero.in_combat = True
     hero.combatant = asdict(monster)

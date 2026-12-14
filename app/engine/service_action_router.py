@@ -85,7 +85,7 @@ class ActionRouter:
             return self._engine._resolve_decline_reaction(character, action, monster)
 
         if intent.kind == ABILITY_SCORE_IMPROVEMENT:
-            return self._engine._resolve_ability_score_improvement(
+            return self._engine._progression.choose_ability_score_improvement(
                 character,
                 action,
                 intent.ability_changes,

@@ -4,6 +4,7 @@ import random
 from app.engine.models import MonsterState
 from app.engine.service import GameEngine, XP_THRESHOLD
 from app.engine.spells import LEVEL_THREE_SPELL_LISTS, MODELED_SPELL_EFFECTS, spell_level
+from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
 
 
 class TestLevel3SpellCatalog:
@@ -81,6 +82,7 @@ class TestFireballCast:
         for _ in range(4):
             hero.xp += XP_THRESHOLD
             game._level_up(hero)
+        resolve_pending_ability_choice_for_test(game, hero)
         if "Fireball" not in hero.known_spells:
             hero.known_spells.append("Fireball")
         return game, hero
