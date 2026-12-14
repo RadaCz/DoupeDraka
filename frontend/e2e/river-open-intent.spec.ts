@@ -366,8 +366,8 @@ test('Mini App: Cellar → Corridor → River shows the stakes, accepts free tex
 
   const afterReload = await fetchCharacterState(request, token, characterId!);
   expect(afterReload.location).toMatch(/Underground River|Podzemní řeka|Podzemni/i);
-  expect(afterReload.quest_flags?.river_acrobatics_crossed).toBe(crossed);
-  expect(afterReload.quest_flags?.river_acrobatics_slipped).toBe(slipped);
+  expect(Boolean(afterReload.quest_flags?.river_acrobatics_crossed)).toBe(crossed);
+  expect(Boolean(afterReload.quest_flags?.river_acrobatics_slipped)).toBe(slipped);
   if (slipped) expect(afterReload.hp).toBe(afterCrossing.hp);
   const eventsAfterReload = await fetchCharacterEvents(request, token, characterId!, 30);
   expect(eventsAfterReload.length).toBeGreaterThanOrEqual(eventsBeforeReload.length);
