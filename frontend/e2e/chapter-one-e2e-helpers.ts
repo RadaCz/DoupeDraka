@@ -183,6 +183,7 @@ export type CharacterSnapshot = {
   combatant?: { name?: string; hp?: number; max_hp?: number } | null;
   combat_turn?: string;
   combat_round?: number;
+  dodging?: boolean;
   combat_distance_ft?: number;
   combat_movement_remaining_ft?: number;
   combat_tactics?: {
