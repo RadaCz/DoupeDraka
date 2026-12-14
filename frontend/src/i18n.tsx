@@ -247,7 +247,7 @@ const cs: Record<string, string> = {
   'Drink a potion from your pack.': 'Vypij lektvar z batohu.',
   'No healing potion in your inventory.': 'V inventáři nemáš lektvar.',
   'Loot or buy a healing potion first.': 'Nejdřív získej lektvar.',
-  'Brace yourself and soften the next blow.': 'Připrav se a změkči příští úder.',
+  'Until your next turn begins: visible attackers have disadvantage; Dexterity saves have advantage.': 'Do začátku dalšího tahu: viditelní útočníci mají nevýhodu a záchranné hody na Obratnost mají výhodu.',
   'Look for a chance to break away.': 'Hledej skulinu k úniku.',
   'Wait for the enemy to act.': 'Počkej, až protivník jedná.',
   'You are paralyzed and cannot act.': 'Jsi paralyzován a nemůžeš jednat.',

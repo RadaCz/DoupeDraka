@@ -482,7 +482,7 @@ export function buildCombatActionDeck(
           id: 'defend',
           kind: 'defend',
           label: t('Defend'),
-          description: t('Brace yourself and soften the next blow.'),
+          description: t('Until your next turn begins: visible attackers have disadvantage; Dexterity saves have advantage.'),
           icon: 'defend',
           action: 'defend',
           economySlot: 'action',
