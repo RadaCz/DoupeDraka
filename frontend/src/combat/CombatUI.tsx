@@ -279,7 +279,7 @@ export function CombatHeroStrip({ character }: { character: Character }) {
           </span>
         </span>
         <span className="combat-stat combat-stat-ac">
-          <small>{t('AC')}</small>
+          <small>{t('Defense (AC)')}</small>
           <strong><span aria-hidden="true">🛡</span> {character.armor_class}</strong>
         </span>
       </div>

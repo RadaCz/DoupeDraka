@@ -874,6 +874,8 @@ const cs: Record<string, string> = {
   'Enemy hit points': 'Životy nepřítele',
   'AC': 'OČ',
   'ZK': 'ZK',
+  'Defense (AC)': 'Obrana (OČ)',
+  'Experience (XP)': 'Zkušenosti (ZK)',
   'Hero vitals': 'Přehled hrdiny',
   'Applies in play': 'Platí ve hře',
   'Story only': 'Jen v příběhu',

@@ -242,9 +242,9 @@ export function CharacterScreen({
             <small>{t('Hit points short')}</small>
             <strong className="tabular-nums" data-testid="character-hero-hp">{character.hp}/{character.max_hp}</strong>
           </span>
-          <span className="char-v2-vital"><small>{t('AC')}</small><strong className="tabular-nums">{character.armor_class}</strong></span>
+          <span className="char-v2-vital"><small>{t('Defense (AC)')}</small><strong className="tabular-nums">{character.armor_class}</strong></span>
           <span className="char-v2-vital"><small>{t('Level')}</small><strong className="tabular-nums">{character.level}</strong></span>
-          <span className="char-v2-vital"><small>{t('ZK')}</small><strong className="tabular-nums">{vitalsXp}</strong></span>
+          <span className="char-v2-vital"><small>{t('Experience (XP)')}</small><strong className="tabular-nums">{vitalsXp}</strong></span>
         </div>
         <div className="char-v2-vitals-secondary">
           <span className="char-v2-vital"><small>{t('Gold')}</small><strong className="tabular-nums">{character.gold} {t('gp')}</strong></span>
