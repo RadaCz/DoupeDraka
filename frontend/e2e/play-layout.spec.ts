@@ -14,6 +14,7 @@ import {
 } from './mobile-helpers.ts';
 import {
   completeWizardFighter,
+  completeWizardCleric,
   HOME_HEADING,
   MAIN_NAV,
   mockTelegramWebApp,
@@ -193,3 +194,52 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await assertNoHorizontalOverflow(page);
   });
 }
+
+test('Character inventory remains reachable after reload on mobile widths', async ({ page }) => {
+  test.setTimeout(180_000);
+  const width = 375;
+  await page.setViewportSize({ width, height: 667 });
+  await mockTelegramWebApp(page, signedTelegramInitData(762_210_001));
+  await page.goto('/');
+  await completeWizardCleric(page, 'Scroll Cleric');
+
+  const nav = page.getByRole('navigation', { name: MAIN_NAV });
+  await nav.getByRole('button', { name: /^Postava$|^Character$/i }).click();
+  const main = page.locator('.main-content');
+  const inventory = page.locator('#char-inventory-section');
+  const readInventoryLabels = async () => inventory.locator('.inventory-item-label').allTextContents();
+
+  await expect(inventory).toBeVisible();
+  const carriedBeforeReload = await readInventoryLabels();
+  expect(carriedBeforeReload.length).toBeGreaterThan(0);
+
+  for (const mobileWidth of [320, 375, 430]) {
+    await page.setViewportSize({ width: mobileWidth, height: 568 });
+    const scrollLayout = await main.evaluate(element => ({
+      clientHeight: element.clientHeight,
+      overflowY: getComputedStyle(element).overflowY,
+      scrollHeight: element.scrollHeight,
+    }));
+    expect(scrollLayout.overflowY).toBe('auto');
+    expect(scrollLayout.scrollHeight).toBeGreaterThan(scrollLayout.clientHeight);
+    await inventory.scrollIntoViewIfNeeded();
+    await expect.poll(() => main.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await expect(inventory.getByRole('heading', { name: /Inventář|Inventory/i })).toBeInViewport();
+    await expect(nav.getByRole('button', { name: /^Postava$|^Character$/i })).toBeVisible();
+    const inventoryBox = await inventory.getByRole('heading', { name: /Inventář|Inventory/i }).boundingBox();
+    const navBox = await nav.boundingBox();
+    expect(inventoryBox).toBeTruthy();
+    expect(navBox).toBeTruthy();
+    expect(inventoryBox!.y + inventoryBox!.height).toBeLessThan(navBox!.y);
+  }
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
+  await page.getByRole('navigation', { name: MAIN_NAV })
+    .getByRole('button', { name: /^Postava$|^Character$/i })
+    .click();
+  const reloadedInventory = page.locator('#char-inventory-section');
+  await expect(reloadedInventory).toBeVisible();
+  await reloadedInventory.scrollIntoViewIfNeeded();
+  expect(await reloadedInventory.locator('.inventory-item-label').allTextContents()).toEqual(carriedBeforeReload);
+});
