@@ -437,6 +437,8 @@ const cs: Record<string, string> = {
   'On the way to': 'Cestou k cíli',
   'Travel to the next stop': 'Vydej se na další zastávku',
   'Next stop': 'Další zastávka',
+  'Available route': 'Dostupná cesta',
+  'Toward the quest': 'Směr k úkolu',
   'Visited': 'Navstiveno',
   'Locked route': 'Zamcena cesta',
   'Map legend': 'Legenda mapy',

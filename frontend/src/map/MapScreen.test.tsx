@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MapScreen } from './MapScreen';
 import { LocaleProvider } from '../i18n';
 import type { Character, LocationReference } from '../types';
@@ -93,10 +93,23 @@ describe('MapScreen', () => {
     expect(graphIndex).toBeLessThan(Array.from(map.children).indexOf(routeDetails!));
     expect(routeDetails).not.toHaveAttribute('open');
     expect(knownPlaces).not.toHaveAttribute('open');
+    expect(within(graph).getByRole('button', { name: 'The Sunken Corridor · Available route' })).toBeInTheDocument();
+    expect(screen.getByText('Toward the quest')).toBeInTheDocument();
     expect(screen.getByTestId('map-node-current')).toHaveAttribute(
       'aria-label',
       'The Whispering Cellar · You are here',
     );
+  });
+
+  it('localizes available routes and the quest direction in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    renderMap(
+      <MapScreen character={hero} locations={locations} onTravel={() => undefined} />,
+    );
+
+    const graph = screen.getByRole('region', { name: 'Mapa kampaně' });
+    expect(within(graph).getByRole('button', { name: /Dostupná cesta/i })).toBeInTheDocument();
+    expect(screen.getByText('Směr k úkolu')).toBeInTheDocument();
   });
 
   it('surfaces living campaign recall on map continue path', () => {
@@ -239,7 +252,9 @@ describe('MapScreen', () => {
     expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Bell Warden|Strážce zvonu/i);
     expect(screen.getByTestId('map-node-next-step')).toHaveTextContent(/Vault of Echoes/i);
     expect(screen.getByTestId('map-node-next-step')).toHaveClass('quest-next-step');
-    expect(screen.getByTestId('map-node-next-step')).toHaveAccessibleName(/Next stop/i);
+    expect(screen.getByTestId('map-node-next-step')).toHaveAccessibleName(
+      'The Vault of Echoes · Visited · Next stop',
+    );
     expect(screen.getByTestId('map-edge-next-step')).toHaveClass('quest-next-step-route');
     expect(document.querySelectorAll('.map-edge.quest-next-step-route')).toHaveLength(1);
     fireEvent.click(screen.getByTestId('map-next-step-travel'));

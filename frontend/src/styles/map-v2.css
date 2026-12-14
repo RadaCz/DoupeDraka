@@ -537,6 +537,19 @@
   font-size: 0.74rem;
 }
 
+.map-screen-v2 .map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-screen-v2 .legend-route-line {
+  display: inline-block;
+  flex: 0 0 17px;
+  height: 0;
+  border-top: 3px solid #683713;
+}
+
 .map-screen-v2 .legend-dot.current { background: #d78a28; }
 .map-screen-v2 .legend-dot.adjacent { background: #4f8a47; }
 .map-screen-v2 .legend-dot.visited { background: #6d8075; }

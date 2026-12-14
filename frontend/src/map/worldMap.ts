@@ -155,7 +155,7 @@ export function mapStatusLabelKey(state: MapNodeState): string {
     case 'current':
       return 'You are here';
     case 'adjacent':
-      return 'Next stop';
+      return 'Available route';
     case 'visited':
       return 'Visited';
     case 'locked':

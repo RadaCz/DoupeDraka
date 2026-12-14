@@ -191,10 +191,11 @@ export function MapScreen({
 
       <ul className="map-legend" aria-label={t('Map legend')}>
         <li><span className="legend-dot current" /> {t('You are here')}</li>
-        <li><span className="legend-dot adjacent" /> {t('Next stop')}</li>
+        <li><span className="legend-dot adjacent" /> {t('Available route')}</li>
         <li><span className="legend-dot visited" /> {t('Visited')}</li>
         <li><span className="legend-dot locked" /> {t('Locked route')}</li>
         <li><span className="legend-dot quest" /> {t('Quest destination')}</li>
+        <li><span className="legend-route-line" aria-hidden="true" /> {t('Toward the quest')}</li>
       </ul>
 
       <article
