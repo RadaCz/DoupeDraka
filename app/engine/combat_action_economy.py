@@ -132,8 +132,23 @@ def should_advance_enemy_after_player_activity(character: CharacterState) -> boo
     """Enemy turn when the player's combat activity is complete for this round."""
     if not character.in_combat:
         return False
+    from .combat_positioning import movement_remaining
+
+    # Movement can be split around an action. Keep the turn open while the
+    # player still has movement, even after spending both action pools.
+    if movement_remaining(character) > 0:
+        return False
     action_used = _flag(character, FLAG_ACTION_USED)
     bonus_used = _flag(character, FLAG_BONUS_USED)
+    # Action Surge is only legal after the first action. Keep the turn open
+    # until the fighter either spends it or explicitly ends their turn.
+    if (
+        action_used
+        and getattr(character, "action_surge_available", False)
+        and getattr(character, "character_class", "") == "fighter"
+        and int(getattr(character, "level", 1) or 1) >= 2
+    ):
+        return False
     if action_used and bonus_used:
         return True
     if action_used and not has_legitimate_bonus_action(character):

@@ -118,6 +118,30 @@ def test_disadvantage_uses_lower_die():
     assert result.d20_roll == 3
 
 
+def test_dodge_grants_dexterity_save_advantage_until_next_turn_start():
+    game = GameEngine(random.Random(0))
+    hero = _hero(game)
+    hero.dodging = True
+    rolls = iter([4, 17])
+
+    result = perform_saving_throw(
+        game,
+        hero,
+        SavingThrowRequest("dexterity", 15, "trap", "dodge_advantage"),
+        roll_d20=lambda: next(rolls),
+    )
+
+    assert result.d20_roll == 17
+    assert result.second_d20 == 4
+    assert result.advantage is True
+    assert hero.dodging is True
+
+    from app.engine.class_features import mark_player_turn_start
+
+    mark_player_turn_start(hero)
+    assert hero.dodging is False
+
+
 def test_saving_throw_without_bless_keeps_advantage_and_disadvantage_distinct():
     from app.engine.turn_resolution import beat_saving_throw, finalize_turn_resolution
     from app.engine.models import TurnResult

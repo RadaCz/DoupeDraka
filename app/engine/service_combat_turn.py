@@ -445,18 +445,20 @@ class CombatEnemyTurn:
         game = self._engine
         if character.hp <= 0:
             return [], {}
+        reset_enemy_reaction_for_new_enemy_turn(character)
         if monster_unconscious(monster):
+            game._finish_player_combat_round(character)
             return (
                 [f"{monster.name} sleeps through the round, oblivious to the fight."],
                 {},
             )
         if monster_is_turned(monster):
             clear_monster_turned(monster)
+            game._finish_player_combat_round(character)
             return (
                 [f"{monster.name} is turned and cannot bring itself to attack this round."],
                 {},
             )
-        reset_enemy_reaction_for_new_enemy_turn(character)
         events: list[str] = []
         save_facts: dict = {}
         key = monster_template_key(monster)
@@ -466,6 +468,7 @@ class CombatEnemyTurn:
         if pre_facts:
             save_facts = {**save_facts, **pre_facts}
         if character.hp <= 0:
+            events.extend(game._recover_from_combat_defeat(character))
             return events, save_facts
 
         consumed_disadvantage = consume_monster_disadvantage(monster)
@@ -552,7 +555,7 @@ class CombatEnemyTurn:
             opportunity_attack_preamble(attacker_is_player=False, defender_name=monster.name),
         ]
         oa_advantage, oa_disadvantage = strike_modifiers_against_player(
-            character, monster, extra_disadvantage=False,
+            character, monster,
         )
         events.extend(
             self.enemy_melee_strike(

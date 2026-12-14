@@ -184,7 +184,7 @@ def test_ac17_6_meta_term_pattern_green():
         (("Attack roll: 16 vs AC 13 — hit.", "Damage 4 — goblin has 2 HP."), "B2"),
         (("Attack roll: 4 vs AC 13 — miss.",), "B3"),
         (("Attack with sword: 22 (d20 +2) — hit.", "Damage 8 — goblin has 0 HP."), "B9"),
-        (("You dodge and gain disadvantage protection against the next enemy attack.",), "B5"),
+        (("Until the start of your next turn, attacks against you by enemies you can see have disadvantage, and your Dexterity saving throws have advantage.",), "B5"),
         (("Goblin hits you for 5. Your HP: 15/40.",), "B6"),
         (("Goblin's attack misses.",), "B7"),
         (("Goblin hits you for 8. Your HP: 2/20.",), "B8"),

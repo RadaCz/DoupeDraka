@@ -169,9 +169,14 @@ def perform_saving_throw(
     if bless_bonus:
         modifier_breakdown.append(("bless", bless_bonus))
 
+    from .conditions import player_dodge_active
     from .race_features import halfling_lucky_reroll, saving_throw_racial_advantage
 
-    advantage = request.advantage or saving_throw_racial_advantage(character, request)
+    advantage = (
+        request.advantage
+        or saving_throw_racial_advantage(character, request)
+        or (request.ability == "dexterity" and player_dodge_active(character))
+    )
     disadvantage = request.disadvantage
     if advantage and disadvantage:
         advantage = False

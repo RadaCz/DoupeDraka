@@ -14,6 +14,7 @@ from app.engine.conditions import (
     monster_attacks_with_disadvantage,
     player_attacks_with_disadvantage_from_conditions,
     player_frightened_attack_disadvantage,
+    player_dodge_active,
     strike_modifiers_against_player,
 )
 from app.engine.encounters import MONSTERS, apply_damage_type_modifiers
@@ -103,6 +104,46 @@ def test_frightened_attack_disadvantage_requires_a_visible_source():
     hero.invisible = False
     far_adv, far_dis = strike_modifiers_against_player(hero, monster)
     assert not far_adv and not far_dis
+
+
+def test_dodge_disadvantages_only_attackers_the_hero_can_see():
+    hero = create_hero("fighter")
+    hero.dodging = True
+    foe = _goblin()
+
+    advantage, disadvantage = strike_modifiers_against_player(hero, foe)
+    assert not advantage and disadvantage
+    assert hero.dodging
+
+    apply_player_condition(hero, "blinded", "dust", applied_at_round=1)
+    advantage, disadvantage = strike_modifiers_against_player(hero, foe)
+    assert advantage and not disadvantage  # Blindness grants the attacker advantage.
+    assert hero.dodging  # Blindness hides the attacker; it does not end Dodge itself.
+
+    hero.conditions.clear()
+    apply_monster_condition(foe, "invisible", "spell", applied_at_round=1)
+    advantage, disadvantage = strike_modifiers_against_player(hero, foe)
+    assert not advantage and not disadvantage
+    assert hero.dodging
+
+
+def test_dodge_ends_when_incapacitated_or_speed_reaches_zero():
+    hero = create_hero("fighter")
+    hero.dodging = True
+    apply_player_condition(hero, "grappled", "ghoul", applied_at_round=1)
+    assert not player_dodge_active(hero)
+    assert hero.dodging is False
+
+    hero.conditions.clear()
+    hero.dodging = True
+    apply_player_condition(hero, "incapacitated", "stun", applied_at_round=1)
+    assert hero.dodging is False
+
+    hero.conditions.clear()
+    hero.dodging = True
+    hero.speed = 0
+    assert not player_dodge_active(hero)
+    assert hero.dodging is False
 
 
 def test_sacred_flame_does_not_double_against_undead_without_radiant_vulnerability():

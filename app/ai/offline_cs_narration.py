@@ -156,7 +156,7 @@ def classify_combat_category(context: NarrationContext) -> str | None:
         return "B13-advance"
     if "you retreat " in facts:
         return "B13-retreat"
-    if "you dodge and gain disadvantage" in facts:
+    if "you dodge and gain disadvantage" in facts or "attacks against you by enemies you can see" in facts:
         return "B5"
     if " is defeated" in facts or "defeated. you gain" in facts:
         return "B9"

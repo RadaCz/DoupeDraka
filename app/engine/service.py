@@ -221,11 +221,9 @@ class GameEngine:
         character: CharacterState,
         monster: MonsterState | None,
         events: list[str],
-        *,
-        enemy_disadvantage: bool = False,
     ) -> tuple[list[str], dict]:
         return self._combat_flow.maybe_advance_enemy_after_player_action(
-            character, monster, events, enemy_disadvantage=enemy_disadvantage
+            character, monster, events
         )
 
     def _resolve_end_combat_turn(

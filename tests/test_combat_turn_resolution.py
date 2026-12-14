@@ -241,7 +241,10 @@ def test_defend_beat_matches_journal():
     result = _finalize(game, hero, monster, result)
     defend = next(b for b in result.resolution["beats"] if b["kind"] == "defend")
     assert defend["action"] == "dodge"
-    assert "disadvantage protection" in " ".join(result.events).lower()
+    defend_text = " ".join(result.events).lower()
+    assert "until the start of your next turn" in defend_text
+    assert "attacks against you by enemies you can see have disadvantage" in defend_text
+    assert "dexterity saving throws have advantage" in defend_text
 
 
 def test_disengage_beat_matches_journal():

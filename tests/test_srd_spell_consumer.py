@@ -86,6 +86,7 @@ def test_cure_wounds_beat_snapshots_hp_before_the_enemy_turn():
         hero.prepared_spells.append("Cure Wounds")
     begin_combat(hero)
     mark_player_turn_start(hero)
+    hero.combat_movement_remaining_ft = 0
     monster = MonsterState(name="Goblin scout", hp=40, max_hp=40, armor_class=10)
     result, _ = game.resolve_action(hero, "cast Cure Wounds", monster)
     beat = _effect(result)
@@ -109,6 +110,7 @@ def test_aid_beat_snapshots_the_bolster_before_the_enemy_turn():
         hero.prepared_spells.append("Aid")
     begin_combat(hero)
     mark_player_turn_start(hero)
+    hero.combat_movement_remaining_ft = 0
     monster = MonsterState(name="Goblin scout", hp=40, max_hp=40, armor_class=10)
     result, _ = game.resolve_action(hero, "cast Aid", monster)
     beat = _effect(result)

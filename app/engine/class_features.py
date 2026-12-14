@@ -209,6 +209,9 @@ def mark_player_turn_start(character: CharacterState) -> None:
     from .combat_action_economy import reset_player_turn_economy
     from .combat_positioning import reset_movement_on_player_turn
 
+    # Dodge lasts through the intervening enemy turn and ends exactly as the
+    # character's next turn begins.
+    character.dodging = False
     reset_player_turn_economy(character)
     reset_movement_on_player_turn(character)
 

@@ -123,6 +123,9 @@ def test_fire_bolt_and_magic_missile_cast_against_pin_dice():
     bolt, _ = game.resolve_action(hero, "cast Fire Bolt", monster)
     assert any("Fire Bolt" in e for e in bolt.events)
 
+    end_turn, _ = game.resolve_action(hero, "end turn", monster)
+    assert end_turn.state_changed
+
     mm, _ = game.resolve_action(hero, "cast Magic Missile", monster)
     assert any("Magic Missile" in e for e in mm.events)
     effect = mm.spell_facts.get("effect") or {}

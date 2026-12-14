@@ -19,6 +19,16 @@ DISADVANTAGE_NEXT_ATTACK = "disadvantage_next_attack"
 ADVANTAGE_NEXT_ATTACK = "advantage_next_attack"
 UNCONSCIOUS_ID = "unconscious"
 
+DODGE_ENDING_CONDITIONS = frozenset({
+    "grappled",
+    "incapacitated",
+    "paralyzed",
+    "petrified",
+    "restrained",
+    "stunned",
+    "unconscious",
+})
+
 REPEAT_SAVE_END_OF_TURN = frozenset({PARALYZED_ID})
 
 # SRD 5.1 appendix conditions. Flags name hooks this module already applies.
@@ -153,6 +163,8 @@ def apply_player_condition(
             "repeat_save_dc": repeat_save_dc,
         }
     )
+    if condition_id in DODGE_ENDING_CONDITIONS:
+        character.dodging = False
 
 
 def apply_monster_condition(
@@ -186,6 +198,23 @@ def player_paralyzed(character: CharacterState) -> bool:
 
 def player_dazed(character: CharacterState) -> bool:
     return has_condition(character, DAZED_ID)
+
+
+def player_dodge_active(character: CharacterState) -> bool:
+    """Return whether the SRD Dodge benefit is still active, expiring invalid states."""
+    if not getattr(character, "dodging", False):
+        return False
+    if (
+        int(getattr(character, "speed", 0) or 0) <= 0
+        or int(getattr(character, "hp", 0) or 0) <= 0
+        or any(
+            has_condition(character, condition_id)
+            for condition_id in DODGE_ENDING_CONDITIONS
+        )
+    ):
+        character.dodging = False
+        return False
+    return True
 
 
 def _rules_flag(has_id, flag: str) -> bool:
@@ -332,7 +361,16 @@ def strike_modifiers_against_player(
     Frightened disadvantages the attacker only while the fear source is in sight.
     """
     distance = max(0, int(getattr(character, "combat_distance_ft", 0) or 0))
-    disadvantage = bool(extra_disadvantage) or monster_attacks_with_disadvantage(monster)
+    dodge_active = player_dodge_active(character)
+    attacker_visible = (
+        not has_condition(character, "blinded")
+        and not monster_has_condition(monster, "invisible")
+    )
+    disadvantage = (
+        bool(extra_disadvantage)
+        or monster_attacks_with_disadvantage(monster)
+        or (dodge_active and attacker_visible)
+    )
     if monster_has_condition(monster, PRONE_ID):
         disadvantage = True
     if monster_frightened_attack_disadvantage(monster, character):

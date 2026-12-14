@@ -225,17 +225,23 @@ class ActionRouter:
             if not ok:
                 return combat_action_denied(action, reason), monster
             character.dodging = True
-            events = ["You dodge and gain disadvantage protection against the next enemy attack."]
+            from .conditions import player_dodge_active
+
+            dodge_active = player_dodge_active(character)
+            events = (
+                [
+                    "Until the start of your next turn, attacks against you by enemies you can see "
+                    "have disadvantage, and your Dexterity saving throws have advantage."
+                ]
+                if dodge_active
+                else ["You take the Dodge action, but cannot benefit while your speed is 0 or you are incapacitated."]
+            )
             from .turn_resolution import beat_defend
 
             self._engine._record_resolution_beat(beat_defend(character=character, monster=monster, action="dodge"))
             events, save_payload = self._engine._maybe_advance_enemy_after_player_action(
-                character,
-                monster,
-                events,
-                enemy_disadvantage=True,
+                character, monster, events
             )
-            character.dodging = False
             return (
                 TurnResult(action, events, True, save_facts=save_payload),
                 monster if character.in_combat else None,
