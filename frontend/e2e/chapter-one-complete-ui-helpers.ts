@@ -1818,6 +1818,9 @@ export async function claimCryptRelicViaUi(
       state = await fetchCharacterState(request, token, characterId);
       continue;
     }
+    // A combat victory can be followed by a level-up dialog. Clear both before
+    // clicking a visible relic chip, which otherwise sits behind the overlay.
+    await dismissTurnMomentIfPresent(page);
     if (!state.quest_flags?.crypt_sarcophagus_inspected) {
       const inspect = page.locator('[data-interaction-id="crypt.inspect_sarcophagus"]');
       if (await inspect.isVisible().catch(() => false)) {
