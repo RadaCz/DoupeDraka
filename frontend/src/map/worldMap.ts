@@ -68,6 +68,59 @@ export function reachableFromCurrent(
   );
 }
 
+/** Finds the first visible, legal hop toward a quest destination using only known map routes. */
+export function nextReachableStepToward(
+  character: Character,
+  destination: string,
+  locations: LocationReference[],
+): string | null {
+  const current = character.location;
+  if (!destination || destination === current) return null;
+
+  const locationByName = new Map(locations.map(location => [location.name, location]));
+  if (!locationByName.has(current) || !locationByName.has(destination)) return null;
+
+  const stateFor = (place: string) => mapNodeState(place, character, locations);
+  const destinationState = stateFor(destination);
+  if (destinationState === 'hidden' || destinationState === 'locked') return null;
+
+  const quests = character.quest_flags ?? {};
+  const canFollowKnownRoute = (place: string) => {
+    const state = stateFor(place);
+    return travelAllowedDestination(place, quests) && state !== 'hidden' && state !== 'locked';
+  };
+
+  const firstLocation = locationByName.get(current);
+  if (!firstLocation) return null;
+
+  const visited = new Set([current]);
+  const queue: Array<{ place: string; firstHop: string }> = [];
+
+  for (const neighbor of firstLocation.connections) {
+    if (!travelEligibility(neighbor, character, locations).canTravel || !canFollowKnownRoute(neighbor)) {
+      continue;
+    }
+    if (neighbor === destination) return neighbor;
+    visited.add(neighbor);
+    queue.push({ place: neighbor, firstHop: neighbor });
+  }
+
+  for (let cursor = 0; cursor < queue.length; cursor += 1) {
+    const route = queue[cursor];
+    const location = locationByName.get(route.place);
+    if (!location) continue;
+
+    for (const neighbor of location.connections) {
+      if (visited.has(neighbor) || !canFollowKnownRoute(neighbor)) continue;
+      if (neighbor === destination) return route.firstHop;
+      visited.add(neighbor);
+      queue.push({ place: neighbor, firstHop: route.firstHop });
+    }
+  }
+
+  return null;
+}
+
 export function visibleChapterPlaces(
   character: Character,
   locations: LocationReference[],

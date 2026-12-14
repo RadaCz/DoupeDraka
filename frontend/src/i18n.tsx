@@ -432,6 +432,8 @@ const cs: Record<string, string> = {
   'Use potion': 'Pouzit lektvar',
   'Drink a healing potion': 'Vypij lecivy lektvar',
   'NEXT STEP': 'DALŠÍ KROK',
+  'On the way to': 'Cestou k cíli',
+  'Travel to the next stop': 'Vydej se na další zastávku',
   'Next stop': 'Další zastávka',
   'Visited': 'Navstiveno',
   'Locked route': 'Zamcena cesta',

@@ -21,6 +21,7 @@ import {
   isQuestDestination,
   locationDescription,
   mapStatusLabelKey,
+  nextReachableStepToward,
   reachableFromCurrent,
   sortPlacesByRelevance,
   travelEligibility,
@@ -89,6 +90,10 @@ export function MapScreen({
   const edges = mapEdges(locations);
   const visiblePlaces = sortPlacesByRelevance(visibleChapterPlaces(character, locations));
   const routesHere = reachableFromCurrent(character, locations);
+  const questDestination = active?.location ?? null;
+  const nextQuestStep = questDestination
+    ? nextReachableStepToward(character, questDestination, locations)
+    : null;
   const currentBeat = locationDescription(character.location, locations);
   const selectedRef = selected ? locations.find(item => item.name === selected) : null;
   const selectedState = selected ? mapNodeState(selected, character, locations) : null;
@@ -168,6 +173,26 @@ export function MapScreen({
               : active.location
                 ? `${t('Quest points toward')}: ${displayLocation(active.location, locale)}`
                 : t(active.hint)}
+            {nextQuestStep ? (
+              <span className="map-next-step" data-testid="map-next-step">
+                <span className="eyebrow">{t('NEXT STEP')}</span>
+                <strong>{displayLocation(nextQuestStep, locale)}</strong>
+                {questDestination && nextQuestStep !== questDestination ? (
+                  <small>
+                    {t('On the way to')}: {displayLocation(questDestination, locale)}
+                  </small>
+                ) : null}
+                <button
+                  type="button"
+                  className="primary"
+                  data-testid="map-next-step-travel"
+                  disabled={busy}
+                  onClick={() => onTravel(buildTravelAction(nextQuestStep))}
+                >
+                  {t('Travel to the next stop')} <span aria-hidden="true">→</span>
+                </button>
+              </span>
+            ) : null}
             {levelGateNotice ? (
               <span className="map-quest-level-gate" role="status">{levelGateNotice}</span>
             ) : null}

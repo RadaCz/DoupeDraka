@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MapScreen } from './MapScreen';
 import { LocaleProvider } from '../i18n';
 import type { Character, LocationReference } from '../types';
@@ -189,6 +189,31 @@ describe('MapScreen', () => {
     expect(objective).toHaveTextContent(/Reach level 3 before the Bell Warden/i);
     expect(objective).toHaveTextContent(/Vault of Echoes|Komnat/i);
     expect(objective).not.toHaveTextContent(/Head to.*Forgotten Crypt|Head to.*Zapomenut/i);
+  });
+
+  it('offers the next legal map hop toward the active quest and travels through the engine action', () => {
+    const atShrine = {
+      ...hero,
+      level: 3,
+      location: 'The Shrine of the Forgotten',
+      visited_locations: [
+        'The Whispering Cellar',
+        'The Sunken Corridor',
+        'The Shrine of the Forgotten',
+        'The Vault of Echoes',
+      ],
+      quest_flags: pitReadyFlags,
+    } as Character;
+    const onTravel = vi.fn();
+
+    renderMap(
+      <MapScreen character={atShrine} locations={allLocations} onTravel={onTravel} />,
+    );
+
+    expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Vault of Echoes|Komnat/i);
+    expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Bell Warden|Strážce zvonu/i);
+    fireEvent.click(screen.getByTestId('map-next-step-travel'));
+    expect(onTravel).toHaveBeenCalledWith('travel to The Vault of Echoes');
   });
 
   it('hides the level tag on the pit node when the hero is level 3', () => {
