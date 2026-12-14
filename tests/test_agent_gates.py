@@ -92,3 +92,39 @@ def test_queue_dod_allows_ci_yml_without_stamp(monkeypatch):
 
     monkeypatch.setattr(g, "staged_paths", lambda: [".github/workflows/ci.yml"])
     assert g.cmd_queue_dod_require(argparse.Namespace()) == 0
+
+
+@pytest.mark.parametrize("conclusion", [None, "unknown", "in_progress", "failure"])
+def test_stability_gate_blocks_product_changes_without_verified_ci(monkeypatch, conclusion, capsys):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(g, "_latest_ci_conclusion", lambda _sha: conclusion)
+    monkeypatch.setattr(g, "working_tree_paths", lambda: ["frontend/src/App.tsx"])
+
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_stability_gate(argparse.Namespace(working_tree=True))
+    assert exc_info.value.code == 1
+    assert "stability-gate BLOCK" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("conclusion", ["success", "cancelled"])
+def test_stability_gate_allows_known_non_red_conclusions(monkeypatch, conclusion):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(g, "_latest_ci_conclusion", lambda _sha: conclusion)
+    monkeypatch.setattr(g, "working_tree_paths", lambda: ["frontend/src/App.tsx"])
+    assert g.cmd_stability_gate(argparse.Namespace(working_tree=True)) == 0
+
+
+def test_stability_gate_allows_harness_repair_while_ci_is_unknown(monkeypatch):
+    g = _load_gates()
+    import argparse
+
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: "a" * 40)
+    monkeypatch.setattr(g, "_latest_ci_conclusion", lambda _sha: None)
+    monkeypatch.setattr(g, "working_tree_paths", lambda: ["tools/agent_gates.py"])
+    assert g.cmd_stability_gate(argparse.Namespace(working_tree=True)) == 0

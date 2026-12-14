@@ -976,15 +976,17 @@ def cmd_stability_gate(ns: argparse.Namespace) -> int:
     conclusion = _latest_ci_conclusion(tip)
     paths = working_tree_paths() if ns.working_tree else staged_paths()
     # Cancelled runs (cancel-in-progress on rapid pushes) are not product-blocking reds.
-    if conclusion != "failure":
+    # Only a known success or a known cancellation is clear. Missing `gh` access,
+    # an absent run, or an in-progress run must not silently open the product gate.
+    if conclusion in ("success", "cancelled"):
         return 0
     if _is_repair_only(paths):
         return 0
     if not paths:
         return 0
     _die(
-        "stability-gate BLOCK: CI is red on origin tip "
-        f"({tip[:8]}…, conclusion={conclusion}).\n"
+        "stability-gate BLOCK: CI is not verified green on origin tip "
+        f"({tip[:8]}…, conclusion={conclusion or 'unavailable'}).\n"
         "  Only ci-fix-only / harness-ci / STATE classification allowed until green.\n"
         f"  Blocked paths: {paths[:12]}{'…' if len(paths) > 12 else ''}\n"
         "  Record explicit owner approval in chat to override (do not bypass silently)."
