@@ -3851,13 +3851,33 @@
   }
 
   .combat-hero-strip {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 4px 7px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'identity'
+      'primary'
+      'resources';
+    gap: 5px;
     padding: 6px 8px;
   }
 
+  .combat-hero-name {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
+  .combat-hero-meta {
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    white-space: normal;
+  }
+
   .combat-hero-primary-stats {
+    justify-content: flex-start;
     gap: 5px 8px;
+    width: 100%;
   }
 
   .combat-hero-resources {

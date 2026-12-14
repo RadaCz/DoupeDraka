@@ -13,6 +13,8 @@ describe('AC16-1 compact combat layout', () => {
     expect(css).toMatch(/\.combat-v2-story\s*\{[^}]*max-height:\s*none;[^}]*overflow:\s*visible;/s);
     expect(css).toMatch(/\.combat-screen\.combat-v2\s*\{[^}]*overflow-y:\s*auto;/s);
     expect(css).toMatch(/@media \(max-width: 430px\)/);
+    expect(css).toMatch(/\.combat-hero-strip\s*\{[^}]*grid-template-areas:\s*'identity'\s*'primary'\s*'resources';/s);
+    expect(css).toMatch(/\.combat-hero-name\s*\{[^}]*overflow-wrap:\s*anywhere;[^}]*white-space:\s*normal;/s);
     expect(css).toContain('.combat-deck-denial');
   });
 });
