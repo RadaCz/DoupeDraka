@@ -285,8 +285,31 @@ export async function completeCreationSpellPicksIfVisible(page: Page) {
   }
 }
 
+const WIZARD_CARD_LOCALIZED_LABELS: Record<string, readonly string[]> = {
+  human: ['Human', 'Člověk'],
+  dwarf: ['Dwarf', 'Trpaslík'],
+  halfling: ['Halfling', 'Hobit'],
+  fighter: ['Fighter', 'Bojovník'],
+  rogue: ['Rogue', 'Tulák'],
+  cleric: ['Cleric', 'Klerik'],
+  wizard: ['Wizard', 'Čaroděj'],
+  ranger: ['Ranger', 'Hranicar'],
+  barbarian: ['Barbarian', 'Barbar'],
+  'folk hero': ['Folk Hero', 'Lidový hrdina'],
+  soldier: ['Soldier', 'Voják'],
+  sage: ['Sage', 'Mudrc'],
+  criminal: ['Criminal', 'Zločinec'],
+  acolyte: ['Acolyte', 'Akolita'],
+  hermit: ['Hermit', 'Poustevník'],
+};
+
 function wizardCard(page: Page, label: string) {
-  return page.getByRole('button', { name: new RegExp(`^${label}\\b`, 'i') });
+  const labels = WIZARD_CARD_LOCALIZED_LABELS[label.toLowerCase()] ?? [label];
+  const alternatives = [...new Set([label, ...labels])]
+    .map(candidate => candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|');
+  // Card accessible names append speed, stats, or feature text after the localized title.
+  return page.getByRole('button', { name: new RegExp(`^(?:${alternatives})(?=$|\\s|·)`, 'i') });
 }
 
 export async function completeCharacterWizard(page: Page, options: WizardBuildOptions) {
