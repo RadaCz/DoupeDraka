@@ -49,6 +49,29 @@ def test_long_term_memory_in_system_prompt():
     assert "shrine bell" in prompt
 
 
+def test_campaign_memory_guides_one_relevant_callback_instead_of_a_recap_dump():
+    context = NarrationContext(
+        action="talk to Caldus",
+        events=("Caldus waits by the shrine altar.",),
+        location="The Shrine of the Forgotten",
+        memories=("You followed Mara's tracks through the corridor.",),
+        scene_kind="talk",
+        scene_dossier={
+            "campaign_recall": [
+                {"fact_id": "clue:corridor:wet_tracks_to_shrine", "summary": "Mara marked the same trail."},
+                {"fact_id": "warning:mara:waterway_danger", "summary": "Mara warned about the river."},
+            ],
+        },
+    )
+
+    prompt = Narrator()._request(context).system_prompt
+
+    assert "reference, not a checklist" in prompt
+    assert "Mention at most one earlier memory" in prompt
+    assert "unless the player explicitly asks for a recap" in prompt
+    assert "Do not repeat a clue already stated in the current result" in prompt
+
+
 def test_defeat_instruction_in_system_prompt():
     context = NarrationContext(
         action="attack",

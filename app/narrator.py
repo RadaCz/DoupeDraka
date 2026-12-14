@@ -61,6 +61,13 @@ VARIETY_RULE = (
     "Vary sensory details and sentence rhythm while staying faithful to the facts."
 )
 
+MEMORY_FOCUS_RULE = (
+    "Treat campaign memories, previous beats, and dossier facts as reference, not a checklist. "
+    "Lead with the immediate resolved outcome. Mention at most one earlier memory, chosen for "
+    "direct relevance to this action, unless the player explicitly asks for a recap or multiple "
+    "memories change the choice now available. Do not repeat a clue already stated in the current result."
+)
+
 SCENE_KIND_DIRECTIVES = {
     "talk": "This is a social scene: give NPCs distinct voices from the dossier; let dialogue carry the beat.",
     "combat": "This is combat: keep tension high; describe who moved and what happened in story terms, never like a debug log.",
@@ -108,6 +115,7 @@ class Narrator:
         defeat = Narrator._defeat_scene_instruction(context)
         if defeat:
             parts.append(defeat)
+        parts.append(MEMORY_FOCUS_RULE)
         return " ".join(parts)
 
     @staticmethod
