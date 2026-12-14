@@ -314,15 +314,13 @@ export function CombatVictoryOverlay({
     ? buildVictoryCardMessage(character, rewards.foeName ?? null, rewards.xp ?? 0)
     : null;
 
-  // Celebrate briefly, then clear so exploration chips stay usable (modal must not soft-lock play).
+  // Keep the outcome visible until the player has had time to read and dismiss it.
   useEffect(() => {
-    const timer = window.setTimeout(() => onDismiss(), 2800);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onDismiss();
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      window.clearTimeout(timer);
       window.removeEventListener('keydown', onKey);
     };
     // Intentionally mount-once: parent often passes an inline onDismiss.
