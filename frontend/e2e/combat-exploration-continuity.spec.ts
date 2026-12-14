@@ -52,6 +52,32 @@ async function clickInteraction(page: Parameters<typeof syncPlayScreen>[0], inte
   await waitForAdventureComposerIdle(page);
 }
 
+async function assertCombatDecisionContextFitsMobile(page: Parameters<typeof syncPlayScreen>[0]) {
+  const context = page.getByTestId('combat-decision-context');
+  await expect(context).toBeVisible({ timeout: 15_000 });
+  await expect(context).toContainText(/Target:|Cíl:/i);
+  await expect(context).toContainText(/Distance:|Vzdálenost:/i);
+  await expect(context).toContainText(/Movement left:|Zbývá pohybu:/i);
+  await expect(context.getByTestId('combat-action-economy')).toContainText(/Main action|Hlavní akce/i);
+
+  for (const width of [320, 375, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(context).toBeVisible();
+    const box = await context.boundingBox();
+    expect(box, `Pinned combat context should render at ${width}px`).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+    const documentWidth = await page.evaluate(() => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    expect(documentWidth.scroll, `No horizontal overflow at ${width}px`).toBeLessThanOrEqual(
+      documentWidth.client + 2,
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 test('explore → combat → exit → scene context + chips survive reload', async ({
   page,
   request,
@@ -127,6 +153,7 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   await syncPlayScreen(page);
   const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
   await expect(deck).toBeVisible({ timeout: 15_000 });
+  await assertCombatDecisionContextFitsMobile(page);
 
   const foeName = state.combatant?.name ?? '';
   const heroHp = state.hp;
@@ -240,6 +267,7 @@ test('new hero: first d6 survey enters combat in the same scene with a clear han
     )
     .toBe(true);
   await expect(page.getByRole('group', { name: /combat actions|bojové akce/i })).toBeVisible();
+  await assertCombatDecisionContextFitsMobile(page);
   await expect(page.getByTestId('combat-first-fight-guide')).toContainText(/d6 landed on 1/i);
 
   const state = await fetchCharacterState(request, token, characterId!);
