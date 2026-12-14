@@ -1,7 +1,7 @@
 /**
  * Underground River Open Intent — natural CS/EN free text → existing handlers via API.
  */
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import {
   fetchCharacterEvents,
   fetchCharacterState,
@@ -10,10 +10,119 @@ import {
   journalHasResolutionBeat,
   leaveCombatIfNeeded,
   postGameAction,
+  syncCombatOrAdventurePlay,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
-import { apiTelegramToken, signedTelegramInitData } from './telegram.ts';
+import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
+import {
+  ACTION_TEXTBOX,
+  CELLAR_HEADING,
+  HOME_HEADING,
+  SEND_ACTION_BTN,
+  apiTelegramToken,
+  completeWizardFighter,
+  mockTelegramWebApp,
+  playStreamResponse,
+  signedTelegramInitData,
+  waitForAdventureComposerIdle,
+  waitForAdventureComposerReady,
+} from './telegram.ts';
 import { E2E_API_BASE, E2E_TELEGRAM_ID } from './test-config.ts';
+
+type StreamPayload = Record<string, unknown>;
+
+function parseStreamResolution(body: string): StreamPayload {
+  const chunks: StreamPayload[] = [];
+  for (const line of body.split(/\r?\n/)) {
+    const raw = line.trim().replace(/^data:\s*/, '');
+    if (!raw || raw === '[DONE]') continue;
+    try {
+      chunks.push(JSON.parse(raw) as StreamPayload);
+    } catch {
+      // Partial SSE chunks are not complete turn payloads.
+    }
+  }
+  for (let index = chunks.length - 1; index >= 0; index -= 1) {
+    if (chunks[index]?.resolution || chunks[index]?.character || chunks[index]?.events) {
+      return chunks[index]!;
+    }
+  }
+  return chunks[chunks.length - 1] || {};
+}
+
+async function sendComposer(page: Page, text: string): Promise<StreamPayload> {
+  const input = page.getByRole('textbox', { name: ACTION_TEXTBOX });
+  await expect(input).toBeEnabled();
+  await input.fill(text);
+  const pending = playStreamResponse(page);
+  await page.getByRole('button', { name: SEND_ACTION_BTN }).click();
+  const response = await pending;
+  const payload = parseStreamResolution(await response.text());
+  await waitForAdventureComposerIdle(page);
+  return payload;
+}
+
+async function reachCorridorThroughPlay(
+  page: Page,
+  request: Parameters<typeof fetchCharacterState>[0],
+  token: string,
+  characterId: string,
+) {
+  await expect(page.getByTestId('play-world-location').or(
+    page.getByRole('heading', { name: CELLAR_HEADING }),
+  ).first()).toBeVisible({ timeout: 20_000 });
+  await waitForAdventureComposerReady(page);
+
+  const inspectChip = page.locator('[data-interaction-id="cellar.inspect_panel"]');
+  await expect(inspectChip).toBeVisible({ timeout: 15_000 });
+  const inspectStream = playStreamResponse(page);
+  await inspectChip.click();
+  await inspectStream;
+  await waitForAdventureComposerIdle(page);
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId);
+    return Boolean(state.quest_flags?.cellar_panel_marked);
+  }, { timeout: 30_000 }).toBe(true);
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const state = await fetchCharacterState(request, token, characterId);
+    if (state.quest_flags?.cellar_panel_opened) break;
+    if (state.in_combat) {
+      await leaveCombatIfNeeded(request, token, characterId, 40);
+      await syncCombatOrAdventurePlay(page);
+      continue;
+    }
+    const forceChip = page.locator('[data-interaction-id="cellar.panel_force"]');
+    if (await forceChip.isVisible().catch(() => false)) {
+      const forceStream = playStreamResponse(page);
+      await forceChip.click();
+      await forceStream;
+      await waitForAdventureComposerIdle(page);
+    } else {
+      await sendComposer(page, 'Zapřu se do kamenného panelu.');
+    }
+  }
+
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId);
+    return Boolean(state.quest_flags?.cellar_panel_opened);
+  }, { timeout: 45_000 }).toBe(true);
+  await leaveCombatIfNeeded(request, token, characterId, 40);
+  await syncCombatOrAdventurePlay(page);
+
+  const corridorChip = page.locator('[data-interaction-id="cellar.passage_to_corridor"]').or(
+    page.getByRole('button', { name: /Travel to The Sunken Corridor|Cesta do Potopen/i }),
+  );
+  await expect(corridorChip.first()).toBeVisible({ timeout: 20_000 });
+  const travelStream = playStreamResponse(page);
+  await corridorChip.first().click();
+  await travelStream;
+  await waitForAdventureComposerIdle(page);
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId);
+    return state.location;
+  }, { timeout: 30_000 }).toMatch(/Sunken Corridor|Potopen/i);
+}
 
 async function createFighter(request: Parameters<typeof fetchCharacterState>[0], token: string, name: string) {
   const response = await request.post(`${E2E_API_BASE}/characters`, {
@@ -107,4 +216,135 @@ test('River: English secure-chain hits athletics approach path', async ({ reques
   if (secureBeats.some((beat) => String(beat.skill ?? '').toLowerCase() === 'athletics')) {
     expect(journalHasResolutionBeat(secureEvents, HERO_ATHLETICS_CHECK_BEAT_MATCH)).toBe(true);
   }
+});
+
+test('Mini App: Cellar → Corridor → River shows the stakes, accepts free text, and keeps the outcome on reload', async ({ page, request }, testInfo) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width: 320, height: 740 });
+  const telegramId = E2E_TELEGRAM_ID.riverOpenIntent + 80 + testInfo.workerIndex;
+  const initData = signedTelegramInitData(telegramId, { language_code: 'cs' });
+  await mockTelegramWebApp(page, initData);
+  await page.addInitScript(() => localStorage.setItem('app_locale', 'cs'));
+  await page.goto('/');
+
+  await completeWizardFighter(page, 'River Journey UI');
+  const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+  expect(characterId).toBeTruthy();
+  const token = await apiTelegramToken(request, initData);
+  const language = await request.patch(`${E2E_API_BASE}/characters/${characterId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { language: 'cs' },
+  });
+  expect(language.ok()).toBeTruthy();
+
+  // The hero is created and advances through each location in the Mini App itself.
+  await reachCorridorThroughPlay(page, request, token, characterId!);
+  await expect(page.getByTestId('play-world-location').filter({
+    hasText: /Sunken Corridor|Potopená chodba|Potopen/i,
+  }).first()).toBeVisible();
+  await sendComposer(page, 'Zeptám se Mary na nebezpečí ve vodě.');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return Boolean(state.quest_flags?.mara_warned || state.quest_flags?.heard_waterway_danger);
+  }, { timeout: 30_000 }).toBe(true);
+
+  const waterwayChip = page.locator('[data-interaction-id="corridor.follow_waterway"]');
+  if (await waterwayChip.isVisible().catch(() => false)) {
+    const travelStream = playStreamResponse(page);
+    await waterwayChip.click();
+    await travelStream;
+    await waitForAdventureComposerIdle(page);
+  } else {
+    await sendComposer(page, 'Následuju tok vody k Podzemní řece.');
+  }
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return state.location;
+  }, { timeout: 30_000 }).toMatch(/Underground River|Podzemní řeka|Podzemni/i);
+  await expect(page.getByTestId('play-world-location').filter({
+    hasText: /Underground River|Podzemní řeka|Podzemni/i,
+  }).first()).toBeVisible();
+  await waitForAdventureComposerReady(page);
+
+  const inspectPayload = await sendComposer(page, 'Prohlédnu si zlomený řetěz přívozu.');
+  const inspectResolution = (inspectPayload.resolution || {}) as Record<string, unknown>;
+  expect(inspectResolution.interaction_id).toBe('river.inspect_chain');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return Boolean(state.quest_flags?.disc_clue_underground_river);
+  }, { timeout: 30_000 }).toBe(true);
+
+  const riverState = await fetchCharacterState(request, token, characterId!) as Awaited<ReturnType<typeof fetchCharacterState>> & {
+    scene_package?: { interactions?: Array<{ interaction_id?: string }> } | null;
+  };
+  const available = new Set((riverState.scene_package?.interactions || []).map(row => row.interaction_id));
+  expect(available.has('river.secure_chain')).toBe(true);
+  expect(available.has('river.balance_chain')).toBe(true);
+  const approaches = page.getByTestId('scene-context-approaches');
+  await expect(approaches).toBeVisible({ timeout: 15_000 });
+  await expect(approaches).toHaveAccessibleName('Možnosti postupu');
+  await expect(approaches).toContainText('Zajistit přívozní řetěz');
+  await expect(approaches).toContainText('Opatrně přejít po řetězu');
+  await expect(approaches).toContainText(/nezpůsobí zranění|bez zranění/i);
+  await expect(approaches).toContainText(/zranění za 1k6/i);
+  const secureChip = page.locator('button[data-interaction-id="river.secure_chain"]');
+  const balanceChip = page.locator('button[data-interaction-id="river.balance_chain"]');
+  await expect(secureChip).toBeVisible();
+  await expect(secureChip).toBeEnabled();
+  await expect(balanceChip).toBeVisible();
+  await expect(balanceChip).toBeEnabled();
+  await expect(page.getByRole('textbox', { name: ACTION_TEXTBOX })).toBeVisible();
+
+  const geometry = await approaches.evaluate(element => {
+    const node = element as HTMLElement;
+    return {
+      scrollWidth: node.scrollWidth,
+      clientWidth: node.clientWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      viewportWidth: window.innerWidth,
+    };
+  });
+  expect(geometry.clientWidth).toBeGreaterThan(0);
+  expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
+  expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
+
+  const startingHp = riverState.hp ?? 0;
+  const crossingStream = playStreamResponse(page);
+  await balanceChip.click();
+  const crossingResponse = await crossingStream;
+  const crossingPayload = parseStreamResolution(await crossingResponse.text());
+  await waitForAdventureComposerIdle(page);
+  const crossingResolution = (crossingPayload.resolution || {}) as Record<string, unknown>;
+  expect(crossingResolution.interaction_id).toBe('river.balance_chain');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return Boolean(state.quest_flags?.river_acrobatics_crossed || state.quest_flags?.river_acrobatics_slipped);
+  }, { timeout: 30_000 }).toBe(true);
+
+  const afterCrossing = await fetchCharacterState(request, token, characterId!);
+  const crossed = Boolean(afterCrossing.quest_flags?.river_acrobatics_crossed);
+  const slipped = Boolean(afterCrossing.quest_flags?.river_acrobatics_slipped);
+  expect(crossed || slipped).toBe(true);
+  if (slipped) expect(afterCrossing.hp).toBeLessThan(startingHp);
+  const journal = page.getByRole('log', { name: /Adventure journal|Deník dobrodružství/i }).last();
+  await expect(journal).toBeVisible();
+  await expect(journal).toContainText(/Akrobacie|Akrobacií|řetěz|uklouzn/i);
+  await expect(journal).not.toContainText('Acrobatics check');
+
+  const eventsBeforeReload = await fetchCharacterEvents(request, token, characterId!, 30);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
+  await clickOverviewResume(page);
+  await expect(page.getByTestId('play-world-location').filter({
+    hasText: /Underground River|Podzemní řeka|Podzemni/i,
+  }).first()).toBeVisible({ timeout: 20_000 });
+  await waitForAdventureComposerReady(page);
+
+  const afterReload = await fetchCharacterState(request, token, characterId!);
+  expect(afterReload.location).toMatch(/Underground River|Podzemní řeka|Podzemni/i);
+  expect(afterReload.quest_flags?.river_acrobatics_crossed).toBe(crossed);
+  expect(afterReload.quest_flags?.river_acrobatics_slipped).toBe(slipped);
+  if (slipped) expect(afterReload.hp).toBe(afterCrossing.hp);
+  const eventsAfterReload = await fetchCharacterEvents(request, token, characterId!, 30);
+  expect(eventsAfterReload.length).toBeGreaterThanOrEqual(eventsBeforeReload.length);
 });
