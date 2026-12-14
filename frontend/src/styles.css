@@ -3058,6 +3058,15 @@ summary:focus-visible {
   min-height: 48px;
 }
 
+.campaign-style-panel .settings-card .option-card {
+  text-align: left;
+}
+
+.campaign-style-panel .settings-card .option-card small {
+  font-size: 10px;
+  line-height: 1.35;
+}
+
 .verbose-setting > p {
   color: #9eab9c;
   font-size: 10px;

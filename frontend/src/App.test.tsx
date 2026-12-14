@@ -598,7 +598,8 @@ describe('Telegram Mini App', () => {
     ensureBottomNav();
     openMoreSubscreen('Settings');
     expect(await screen.findByRole('heading', { name: /campaign mood and tone/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /dangerous hard/i }));
+    expect(screen.getByText('Enemies are tougher, hit harder, and reward more XP.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /dangerous.*reward more XP/i }));
     await waitFor(() => expect(requests.some(item => item.url === `/api/characters/${mockCharacter.id}/settings` && item.body?.difficulty === 'hard')).toBe(true));
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Your action' }), { target: { value: 'attack goblin' } });
@@ -611,6 +612,52 @@ describe('Telegram Mini App', () => {
     expect(screen.queryByText(/built-in offline storyteller is narrating/i)).not.toBeInTheDocument();
     expect(requests.some(item => item.url.endsWith('/actions/stream') && item.method === 'POST')).toBe(true);
     await waitFor(() => expect(screen.getByLabelText('Your action')).toBeEnabled());
+  });
+
+  it('explains campaign style choices in English and Czech without raw setting keys', async () => {
+    setupApp([mockCharacter]);
+    render(<App />);
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
+    openMoreSubscreen('Settings');
+
+    const english = await screen.findByRole('region', { name: 'Campaign mood and tone' });
+    for (const detail of [
+      'Enemies have less health, lower defense, and weaker attacks.',
+      'Standard enemy strength.',
+      'Enemies are tougher, hit harder, and reward more XP.',
+      'Hopeful adventures; danger feels survivable.',
+      'Balance wonder and danger with believable stakes.',
+      'Leans into dread and moral compromise.',
+      'An unforgiving world of decay, fear, and hard choices.',
+      'No jokes; scenes stay straight.',
+      'Rare dry asides; no slapstick.',
+      'Light banter and wry observations.',
+      'Comedic timing and absurd situations.',
+    ]) {
+      expect(within(english).getByText(detail)).toBeInTheDocument();
+    }
+    for (const key of ['easy', 'normal', 'hard', 'light', 'balanced', 'dark', 'grimdark', 'serious', 'rare', 'frequent', 'comedy']) {
+      expect(within(english).queryByText(key, { exact: true })).not.toBeInTheDocument();
+    }
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'cs' } });
+    const czech = await screen.findByRole('region', { name: 'Nálada a tón kampaně' });
+    for (const detail of [
+      'Nepřátelé mají méně životů, nižší obranu a slabší útoky.',
+      'Základní síla nepřátel.',
+      'Nepřátelé jsou odolnější, víc zraňují a přinesou více ZK.',
+      'Dobrodružný, nadějeplný tón; nebezpečí lze překonat.',
+      'Vyvažuje úžas a nebezpečí; sázky působí uvěřitelně.',
+      'Zdůrazňuje děs a morální kompromisy.',
+      'Krutý svět plný zmaru, strachu a těžkých rozhodnutí.',
+      'Bez vtipů; scény se berou vážně.',
+      'Vzácné suché poznámky, bez grotesky.',
+      'Lehké žertování a ironické poznámky.',
+      'Komediální načasování i absurdní situace.',
+    ]) {
+      expect(within(czech).getByText(detail)).toBeInTheDocument();
+    }
+    expect(within(czech).getByText('STYL DOBRODRUŽSTVÍ')).toBeInTheDocument();
   });
 
   it('does not PATCH narration language when UI locale already matches the character', async () => {

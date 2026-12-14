@@ -331,9 +331,35 @@ export function GameScreen(props: {
 export { CharacterScreen } from './screens/CharacterScreen';
 
 const CAMPAIGN_STYLE_GROUPS = [
-  { key: 'difficulty' as const, label: 'Combat challenge', choices: [['easy', 'Gentle'], ['normal', 'Balanced'], ['hard', 'Dangerous']] as const },
-  { key: 'tone' as const, label: 'Narrative tone', choices: [['light', 'Hopeful'], ['balanced', 'Balanced'], ['dark', 'Dark'], ['grimdark', 'Grim']] as const },
-  { key: 'humor' as const, label: 'Humor', choices: [['serious', 'Serious'], ['rare', 'Dry wit'], ['frequent', 'Playful'], ['comedy', 'Comedic']] as const },
+  {
+    key: 'difficulty' as const,
+    label: 'Combat challenge',
+    choices: [
+      ['easy', 'Gentle', 'Enemies have less health, lower defense, and weaker attacks.'],
+      ['normal', 'Balanced combat', 'Standard enemy strength.'],
+      ['hard', 'Dangerous', 'Enemies are tougher, hit harder, and reward more XP.'],
+    ] as const,
+  },
+  {
+    key: 'tone' as const,
+    label: 'Narrative tone',
+    choices: [
+      ['light', 'Hopeful', 'Hopeful adventures; danger feels survivable.'],
+      ['balanced', 'Balanced tone', 'Balance wonder and danger with believable stakes.'],
+      ['dark', 'Dark', 'Leans into dread and moral compromise.'],
+      ['grimdark', 'Grim', 'An unforgiving world of decay, fear, and hard choices.'],
+    ] as const,
+  },
+  {
+    key: 'humor' as const,
+    label: 'Humor',
+    choices: [
+      ['serious', 'Serious', 'No jokes; scenes stay straight.'],
+      ['rare', 'Dry wit', 'Rare dry asides; no slapstick.'],
+      ['frequent', 'Playful', 'Light banter and wry observations.'],
+      ['comedy', 'Comedic', 'Comedic timing and absurd situations.'],
+    ] as const,
+  },
 ];
 
 export function CampaignStylePanel({
@@ -366,7 +392,7 @@ export function CampaignStylePanel({
         <fieldset className="settings-card" key={group.key} disabled={busy}>
           <legend>{t(group.label)}</legend>
           <div className="option-row">
-            {group.choices.map(([value, label]) => (
+            {group.choices.map(([value, label, detail]) => (
               <button
                 type="button"
                 key={value}
@@ -375,7 +401,7 @@ export function CampaignStylePanel({
                 onClick={() => onUpdate({ [group.key]: value })}
               >
                 <strong>{t(label)}</strong>
-                <small>{t(value)}</small>
+                <small>{t(detail)}</small>
               </button>
             ))}
           </div>
