@@ -329,6 +329,17 @@
   border-color: var(--border);
 }
 
+.map-screen-v2 .map-graph-node.quest-next-step:not(.current) {
+  border-color: #9b5423;
+  box-shadow: 0 0 0 3px #9b542344, 0 2px 6px #47351e30;
+}
+
+.map-screen-v2 .map-graph-node.quest-next-step .map-node-glyph {
+  color: #854517;
+  font-size: 15px;
+  font-weight: 800;
+}
+
 /* Map-first hierarchy: show the route and the next legal hop before archives. */
 .map-screen-v2 .map-resume-card {
   margin-bottom: 8px;

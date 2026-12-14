@@ -237,6 +237,9 @@ describe('MapScreen', () => {
 
     expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Vault of Echoes|Komnat/i);
     expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Bell Warden|Strážce zvonu/i);
+    expect(screen.getByTestId('map-node-next-step')).toHaveTextContent(/Vault of Echoes/i);
+    expect(screen.getByTestId('map-node-next-step')).toHaveClass('quest-next-step');
+    expect(screen.getByTestId('map-node-next-step')).toHaveAccessibleName(/Next stop/i);
     fireEvent.click(screen.getByTestId('map-next-step-travel'));
     expect(onTravel).toHaveBeenCalledWith('travel to The Vault of Echoes');
   });

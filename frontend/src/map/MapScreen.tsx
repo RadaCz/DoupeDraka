@@ -148,19 +148,20 @@ export function MapScreen({
           {visiblePlaces.map(({ name: place, state }) => {
             const pos = CHAPTER_ONE_LAYOUT[place];
             const questMark = isQuestDestination(place, active);
+            const questNextStep = place === nextQuestStep;
             return (
               <button
                 type="button"
                 key={place}
-                className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}`}
+                className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}${questNextStep ? ' quest-next-step' : ''}`}
                 style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}`}
+                aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}${questNextStep ? ` · ${t('Next stop')}` : ''}`}
                 title={displayLocation(place, locale)}
-                data-testid={state === 'current' ? 'map-node-current' : undefined}
+                data-testid={state === 'current' ? 'map-node-current' : questNextStep ? 'map-node-next-step' : undefined}
                 onClick={() => setSelected(place)}
               >
                 <span className="map-node-glyph" aria-hidden="true">
-                  {state === 'current' ? '◉' : state === 'locked' ? '🔒' : state === 'visited' ? '◎' : '○'}
+                  {questNextStep ? '➤' : state === 'current' ? '◉' : state === 'locked' ? '🔒' : state === 'visited' ? '◎' : '○'}
                 </span>
                 <span className="map-node-label">
                   <span className="map-node-place-icon" aria-hidden="true">{mapLocationEmoji(place)}</span>
