@@ -92,10 +92,11 @@ test('combat tiles 320px layout — hubs, movement nowrap, attack height, deck d
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
   const tactics = combat.locator('.combat-tactics-strip');
-  await expect(tactics).toContainText(csMetres('13,5'));
+  const targetContext = combat.getByTestId('combat-action-target-context');
+  await expect(targetContext).toContainText(csMetres('13,5'));
   await expect(tactics).toContainText(csMetres('4,5'));
 
-  const movementLine = tactics.locator('.combat-tactics-nowrap');
+  const movementLine = tactics.locator('.combat-tactics-line').filter({ hasText: /Zbývá pohybu/i });
   await expect(movementLine).toBeVisible();
   const movementStrong = movementLine.locator('strong');
   await expect(movementStrong).toHaveText(csMetres('4,5'));
