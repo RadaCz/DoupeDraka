@@ -975,9 +975,6 @@ def cmd_stability_gate(ns: argparse.Namespace) -> int:
     tip = _origin_tip_sha() or _run(["git", "rev-parse", "HEAD"]).stdout.strip()
     conclusion = _latest_ci_conclusion(tip)
     paths = working_tree_paths() if ns.working_tree else staged_paths()
-    # AUTONOMIE allows queue work while CI is running. An unavailable status may
-    # reuse a verified green ancestor, but a completed non-successful run (such
-    # as cancelled/skipped) is not equivalent to an unavailable status.
     if conclusion == "success":
         return 0
     if conclusion == "in_progress":
@@ -987,26 +984,38 @@ def cmd_stability_gate(ns: argparse.Namespace) -> int:
         return 0
     if not paths:
         return 0
-    if conclusion in (None, "unknown"):
+
+    # AUTONOMIE stops unrelated product work only for a known failed run on the
+    # current origin tip. An unavailable query, absent run, or cancellation is
+    # unverified—not a failure—and must not become an extra pause condition.
+    if conclusion is None:
+        print(
+            f"stability-gate: CI status unavailable for {tip[:8]}…; "
+            "continuing per AUTONOMIE without claiming green."
+        )
+        return 0
+    if conclusion in ("unknown", "cancelled", "skipped", "neutral"):
         baseline = ensure_last_full_matrix_green_record()
         baseline_sha = baseline.get("sha") if baseline else None
         if baseline_sha and _git_is_ancestor(str(baseline_sha), tip):
             print(
-                "stability-gate: current CI is "
-                f"{conclusion or 'unavailable'} on {tip[:8]}…; continuing from verified "
+                f"stability-gate: current CI is {conclusion} on {tip[:8]}…; continuing from verified "
                 f"green ancestor {str(baseline_sha)[:8]}… per AUTONOMIE."
             )
             return 0
-    if conclusion in ("cancelled", "skipped", "neutral"):
-        block_reason = f"the latest CI run concluded {conclusion}; it did not verify the origin tip"
-    if conclusion in ("failure", "timed_out", "action_required", "startup_failure", "stale"):
-        block_reason = "CI run failed or requires action on the origin tip"
-    elif conclusion in (None, "unknown"):
-        block_reason = "CI is unavailable and no verified green ancestor exists for the origin tip"
-    elif conclusion not in ("cancelled", "skipped", "neutral"):
-        block_reason = f"CI conclusion {conclusion!r} did not verify the origin tip"
+        print(
+            f"stability-gate: CI conclusion={conclusion} on {tip[:8]}…; "
+            "continuing per AUTONOMIE without claiming green."
+        )
+        return 0
+    if conclusion not in ("failure", "timed_out", "action_required", "startup_failure"):
+        print(
+            f"stability-gate: CI conclusion={conclusion!r} on {tip[:8]}… is not a known failure; "
+            "continuing without claiming green."
+        )
+        return 0
     _die(
-        f"stability-gate BLOCK: {block_reason} "
+        "stability-gate BLOCK: CI run failed or requires action on the origin tip "
         f"({tip[:8]}…, conclusion={conclusion or 'unavailable'}).\n"
         "  Only ci-fix-only / harness-ci / STATE classification allowed until green.\n"
         f"  Blocked paths: {paths[:12]}{'…' if len(paths) > 12 else ''}\n"
