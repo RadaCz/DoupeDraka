@@ -729,17 +729,17 @@ export function SettingsScreen({
       {character && onUpdateCampaign && (
         <CampaignStylePanel character={character} busy={busy} onUpdate={onUpdateCampaign} />
       )}
-      <article className="balance-card">
-        <div className="balance-icon" aria-hidden="true">⚡</div>
-        <div className="balance-copy">
-          <small>{t(liteOnlyNarration ? 'PAID NARRATION CREDITS' : 'AVAILABLE NARRATOR CREDITS')}</small>
-          <strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong>
-          <p>{t(liteOnlyNarration
-            ? 'Lite is free. These credits stay untouched in this beta.'
-            : 'Spell slots are separate from narrator credits.')}</p>
-        </div>
-        <ManaHelp economy={economy} />
-      </article>
+      {!liteOnlyNarration && (
+        <article className="balance-card">
+          <div className="balance-icon" aria-hidden="true">⚡</div>
+          <div className="balance-copy">
+            <small>{t('AVAILABLE NARRATOR CREDITS')}</small>
+            <strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong>
+            <p>{t('Spell slots are separate from narrator credits.')}</p>
+          </div>
+          <ManaHelp economy={economy} />
+        </article>
+      )}
       <section className="section-block">
         <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">🎭</span> {t('THE STORYTELLER')}</p><h2>{t('Choose narration quality')}</h2></div></div>
         <div className="tier-list">
@@ -767,37 +767,39 @@ export function SettingsScreen({
             </button>
           ))}
         </div>
-        {liteOnlyNarration && (
-          <p className="settings-tier-hint" role="note">
-            {t('This closed beta build uses the Lite storyteller only. Paid narration tiers are not selectable.')}
-          </p>
-        )}
         {economy && economy.tiers.some(tier => tier.key === 'pro') === false
           && economy.tiers.some(tier => tier.key === 'normal') && (
           <p className="settings-tier-hint muted" role="note">{t('Pro tier is disabled in this beta.')}</p>
         )}
         {error && <p className="error" role="alert">{error}</p>}
       </section>
-      <article className="notice-card"><span aria-hidden="true">ⓘ</span><div><strong>{t('Top-ups are not available yet')}</strong><p>{t('This build does not process payments. No real-money purchase can be made from the Mini App.')}</p></div></article>
-      <section className="section-block">
-        <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">⚡</span> {t('HOW IT WORKS')}</p><h2>{t('Narrator credits')}</h2></div></div>
-        <div className="mana-explainer">
-          <div><strong>⚡ {t('Narrator credits')}</strong><p>{t(liteOnlyNarration
-            ? 'Credits are used only for paid narration. This beta uses free Lite, so the balance stays untouched.'
-            : 'Pays for a story turn when the game state changes. Balance is shared by your Telegram account.')}</p></div>
-          <div><strong>✦ {t('Spell slots')}</strong><p>{t('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')}</p></div>
-        </div>
-      </section>
-      <article className="notice-card storyteller-note" role="note">
-        <div>
-          <strong>{t('When is the storyteller using AI?')}</strong>
-          <p>
-            {economy?.tiers.some(tier => tier.key === 'normal')
-              ? t('Lite always uses the built-in offline storyteller for free. Normal charges narrator credits only when an external provider (for example NVIDIA NIM or Groq) is configured and delivers paid narration. Local Ollama is not billed on Normal. Pro is disabled in closed beta. Tiers never change game rules.')
-              : t('Lite always uses the built-in offline storyteller for free. Paid narration tiers are not available in this closed beta build.')}
-          </p>
-        </div>
-      </article>
+      {liteOnlyNarration ? (
+        <article className="notice-card storyteller-note" role="note">
+          <div>
+            <strong>{t('Free offline storyteller (Lite)')}</strong>
+            <p>{t('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')}</p>
+          </div>
+        </article>
+      ) : (
+        <>
+          <article className="notice-card"><span aria-hidden="true">ⓘ</span><div><strong>{t('Top-ups are not available yet')}</strong><p>{t('This build does not process payments. No real-money purchase can be made from the Mini App.')}</p></div></article>
+          <section className="section-block">
+            <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">⚡</span> {t('HOW IT WORKS')}</p><h2>{t('Narrator credits')}</h2></div></div>
+            <div className="mana-explainer">
+              <div><strong>⚡ {t('Narrator credits')}</strong><p>{t('Pays for a story turn when the game state changes. Balance is shared by your Telegram account.')}</p></div>
+              <div><strong>✦ {t('Spell slots')}</strong><p>{t('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')}</p></div>
+            </div>
+          </section>
+          <article className="notice-card storyteller-note" role="note">
+            <div>
+              <strong>{t('When is the storyteller using AI?')}</strong>
+              <p>{t(economy?.tiers.some(tier => tier.key === 'normal')
+                ? 'Lite always uses the built-in offline storyteller for free. Normal charges narrator credits only when an external provider (for example NVIDIA NIM or Groq) is configured and delivers paid narration. Local Ollama is not billed on Normal. Pro is disabled in closed beta. Tiers never change game rules.'
+                : 'Lite always uses the built-in offline storyteller for free. Paid narration tiers are not available in this closed beta build.')}</p>
+            </div>
+          </article>
+        </>
+      )}
       {(onOpenPrivacy || onDeleteActiveCharacter || onDeleteAllGameData) && (
         <section className="section-block privacy-data-section" aria-labelledby="privacy-data-heading">
           <div className="section-heading">

@@ -780,27 +780,26 @@ describe('Telegram Mini App', () => {
     expect(container.querySelector('.header-balance')).toBeNull();
     openMoreSubscreen('Settings');
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
-    fireEvent.click(screen.getByText('?', { selector: 'summary' }));
-    expect(screen.getByText('Lite is free. No narrator credits are charged in this beta.')).toBeInTheDocument();
-    expect(screen.getByText('Top-ups are not available yet', { selector: 'p' })).toBeInTheDocument();
-    expect(screen.getByText('PAID NARRATION CREDITS')).toBeInTheDocument();
-    expect(screen.getByText('Lite is free. These credits stay untouched in this beta.')).toBeInTheDocument();
+    expect(container.querySelector('.balance-card')).toBeNull();
+    expect(screen.getByText('Free offline storyteller (Lite)')).toBeInTheDocument();
+    expect(screen.getByText('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')).toBeInTheDocument();
+    expect(screen.queryByText('Top-ups are not available yet')).not.toBeInTheDocument();
+    expect(screen.queryByText('HOW IT WORKS')).not.toBeInTheDocument();
     expect(screen.getByText('No cost')).toBeInTheDocument();
     expect(screen.queryByText('/ changed turn')).not.toBeInTheDocument();
-    expect(screen.getByText('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')).toBeInTheDocument();
     expect(screen.queryByText(/spell effects are not implemented yet/i)).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'cs' } });
-    expect(screen.getByText(/Kouzelné sloty pohánějí sesílání u sesílacích povolání/i)).toBeInTheDocument();
-    expect(screen.getByText('Lite je zdarma. V této betě se kredity vypravěče neodečítají.')).toBeInTheDocument();
-    expect(screen.getByText('KREDITY ZA PLACENÉ VYPRÁVĚNÍ')).toBeInTheDocument();
-    expect(screen.getByText('Lite je zdarma. Tyto kredity se v této betě neodečítají.')).toBeInTheDocument();
+    expect(screen.getByText('Bezplatný offline vypravěč (Lite)')).toBeInTheDocument();
+    expect(screen.getByText('Placené vyprávění a nákupy jsou v této betě vypnuté. Kredity vypravěče se nepoužívají; kouzelné sloty slouží jen k sesílání kouzel.')).toBeInTheDocument();
+    expect(screen.queryByText('KREDITY ZA PLACENÉ VYPRÁVĚNÍ')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dobití zatím není dostupné')).not.toBeInTheDocument();
     expect(screen.getByText('Zdarma')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Jazyk' }), { target: { value: 'en' } });
     expect(screen.queryByText(/SRD 5\.1 · Creative Commons/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Show attribution and license'));
     expect(screen.getByRole('link', { name: /official srd page/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /lite built-in offline storyteller/i })).toBeDisabled();
-    expect(screen.getByText(/top-ups are not available yet/i, { selector: 'p' })).toBeInTheDocument();
+    expect(screen.queryByText(/top-ups are not available yet/i, { selector: 'p' })).not.toBeInTheDocument();
   });
 
   it('shows revive flow for a fallen hero instead of the narrator error panel', async () => {

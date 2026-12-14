@@ -712,6 +712,8 @@ const cs: Record<string, string> = {
   'PAID NARRATION CREDITS': 'KREDITY ZA PLACENÉ VYPRÁVĚNÍ',
   'Narrator credits': 'Kredity vypravěče',
   'About narrator credits': 'O kreditech vypravěče',
+  'Free offline storyteller (Lite)': 'Bezplatný offline vypravěč (Lite)',
+  'Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.': 'Placené vyprávění a nákupy jsou v této betě vypnuté. Kredity vypravěče se nepoužívají; kouzelné sloty slouží jen k sesílání kouzel.',
   'Lite is free. No narrator credits are charged in this beta.': 'Lite je zdarma. V této betě se kredity vypravěče neodečítají.',
   'Lite is free. These credits stay untouched in this beta.': 'Lite je zdarma. Tyto kredity se v této betě neodečítají.',
   'Credits are used only for paid narration. This beta uses free Lite, so the balance stays untouched.': 'Kredity se používají jen pro placené vyprávění. Tato beta používá bezplatné Lite, takže se zůstatek nemění.',
