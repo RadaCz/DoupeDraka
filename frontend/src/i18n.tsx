@@ -1261,6 +1261,8 @@ const cs: Record<string, string> = {
     'Přibliž se k nepříteli (spotřebuje pohyb, ne Akci).',
   'Increase distance (uses movement, not your Action).':
     'Zvětši vzdálenost (spotřebuje pohyb, ne Akci).',
+  'Attacks and spells use your main action. Move closer and step back use movement, so you can still move after an attack. Sprint spends your main action for extra movement.':
+    'Útoky a kouzla spotřebují hlavní akci. Přiblížení a ústup spotřebují pohyb, takže se můžeš hýbat i po útoku. Sprint spotřebuje hlavní akci a přidá pohyb.',
   'No movement remaining this turn.': 'Tento tah už nemáš pohyb.',
   'Ruleset v1 supports Human, Elf, Dwarf, and Halfling for chapter one.':
     'V 1. kapitole můžeš hrát za člověka, elfa, trpaslíka nebo hobita.',

@@ -742,6 +742,9 @@ export function CombatActionDeck({
           {deck.tactics.length > 0 && (
             <>
               <p className="combat-tactics-heading">{t('Tactics')}</p>
+              <p className="combat-tactics-explainer" data-testid="combat-tactics-explainer">
+                {t('Attacks and spells use your main action. Move closer and step back use movement, so you can still move after an attack. Sprint spends your main action for extra movement.')}
+              </p>
               <div className="combat-action-grid combat-action-grid-tactics">
                 {deck.tactics.map(item => (
                   <CombatActionButton

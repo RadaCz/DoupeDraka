@@ -41,6 +41,35 @@ const combatHero: Character = {
 };
 
 describe('CombatActionDeck paralysis', () => {
+  it('explains movement separately from actions and keeps it available after an attack', () => {
+    const character: Character = {
+      ...combatHero,
+      combat_turn: 'player',
+      conditions: [],
+      combat_flags: { action_used: true },
+      combat_tactics: {
+        distance_ft: 15,
+        movement_remaining_ft: 15,
+        speed_ft: 30,
+        weapon_range: {
+          can_attack: false,
+          weapon_key: 'longsword',
+          weapon_type: 'melee',
+          normal_ft: 5,
+        },
+      },
+    };
+    render(
+      <CombatActionDeck character={character} spells={[]} busy={false} onAction={vi.fn()} />,
+    );
+
+    expect(screen.getByTestId('combat-tactics-explainer')).toHaveTextContent(
+      'Move closer and step back use movement, so you can still move after an attack.',
+    );
+    expect(screen.getByRole('button', { name: /Advance/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Attack/i })).toBeDisabled();
+  });
+
   it('shows only status message and Continue when paralyzed on player turn', async () => {
     const onAction = vi.fn();
     render(

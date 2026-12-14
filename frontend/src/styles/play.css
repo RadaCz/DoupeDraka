@@ -3595,6 +3595,13 @@
   color: var(--muted);
 }
 
+.combat-tactics-explainer {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.3;
+}
+
 .combat-action-card {
   display: flex;
   flex-direction: column;
