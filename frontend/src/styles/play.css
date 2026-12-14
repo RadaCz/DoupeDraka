@@ -3230,10 +3230,13 @@
 
 .combat-hero-strip {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-  padding: 8px 12px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'identity primary'
+    'resources resources';
+  gap: 5px 10px;
+  align-items: center;
+  padding: 7px 10px;
   border-radius: 12px;
   border: 1px solid var(--border-subtle);
   background: color-mix(in srgb, var(--surface-deep) 90%, #000);
@@ -3242,16 +3245,17 @@
 .combat-hero-identity {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
+  grid-area: identity;
+  gap: 7px;
+  align-items: center;
   min-width: 0;
-  width: 100%;
+  width: auto;
 }
 
 .combat-hero-name-row {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
 }
 
@@ -3259,23 +3263,24 @@
   display: block;
   font-size: 0.92rem;
   line-height: 1.25;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.combat-hero-location {
-  display: block;
-  font-size: 0.68rem;
-  line-height: 1.35;
+.combat-hero-meta {
+  min-width: 0;
+  overflow: hidden;
   color: var(--muted);
-  overflow-wrap: break-word;
-  word-break: normal;
-  hyphens: auto;
-  letter-spacing: 0.01em;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .combat-hero-portrait {
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
   display: grid;
   place-items: center;
@@ -3284,12 +3289,37 @@
   border: 1px solid color-mix(in srgb, var(--accent-verb) 40%, transparent);
 }
 
-.combat-hero-stats {
+.combat-hero-primary-stats {
+  grid-area: primary;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 10px;
+  width: auto;
   min-width: 0;
+}
+
+.combat-hero-resources {
+  grid-area: resources;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.combat-condition-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 2px 7px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-risk, #c45a48) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--fantasy-risk, #c45a48) 12%, transparent);
+  color: var(--text-soft);
+  font-size: 0.68rem;
+  line-height: 1.2;
 }
 
 .combat-stat {
@@ -3312,11 +3342,10 @@
 }
 
 .combat-v2-story {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
-  max-height: min(22vh, 180px);
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  max-height: none;
+  overflow: visible;
 }
 
 .combat-result-card {
@@ -3618,7 +3647,7 @@
 }
 
 .combat-screen.combat-v2:has(.combat-action-deck-paralyzed) .combat-v2-story {
-  max-height: min(16vh, 132px);
+  max-height: none;
 }
 
 .combat-screen.combat-v2:has(.combat-action-deck-paralyzed) .combat-moment {
@@ -3779,10 +3808,6 @@
     z-index: 2;
   }
 
-  .combat-screen.combat-v2.play-scene-dominant {
-    overflow: hidden;
-  }
-
   .combat-screen.combat-v2 .combat-action-deck {
     margin-top: auto;
     flex-shrink: 0;
@@ -3826,13 +3851,23 @@
   }
 
   .combat-hero-strip {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 7px;
     padding: 6px 8px;
   }
 
+  .combat-hero-primary-stats {
+    gap: 5px 8px;
+  }
+
+  .combat-hero-resources {
+    gap: 3px 8px;
+  }
+
   .combat-v2-story {
-    flex: 1 1 auto;
-    min-height: 0;
-    max-height: min(20vh, 148px);
+    flex: 0 0 auto;
+    max-height: none;
+    overflow: visible;
   }
 }
 
@@ -3997,10 +4032,6 @@
 .combat-fantasy-screen .combat-hero-name {
   font: 650 0.95rem/1.25 var(--fantasy-display, var(--font-journal), Georgia, serif);
   color: var(--fantasy-gold-bright, #e8d5a3);
-}
-
-.combat-fantasy-screen .combat-hero-location {
-  color: color-mix(in srgb, var(--muted) 88%, var(--fantasy-gold, #c9a45c));
 }
 
 .combat-fantasy-screen .combat-stat small {

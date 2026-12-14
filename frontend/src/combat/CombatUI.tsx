@@ -12,11 +12,10 @@ import {
   lastCombatBeat,
   playerParalyzed,
 } from './combatActions';
-import { displayCreature, displayInventoryLabel, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
+import { displayCreature, displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { buildTacticalCombatHint } from './combatTacticalHint';
 import {
   combatAtmosphereLine,
-  canonicalPlayLocation,
   combatIntroProse,
   firstCombatWasTriggeredBySurveyRoll,
   isFirstCombatEncounter,
@@ -245,25 +244,30 @@ export function CombatHeroStrip({ character }: { character: Character }) {
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const locationRaw = canonicalPlayLocation(character);
-  const location = locationRaw ? displayLocation(locationRaw, locale) : null;
-
   const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
+  const classKey = character.character_class || '';
+  const classLabel = t(classKey) !== classKey
+    ? t(classKey)
+    : t(classKey.charAt(0).toUpperCase() + classKey.slice(1));
 
   return (
     <div className="combat-hero-strip combat-fantasy-hero" role="group" aria-label={t('Your hero')}>
       <div className="combat-hero-identity">
         <span className="combat-hero-portrait" aria-hidden="true">{monogram}</span>
         <div className="combat-hero-name-row">
-          <strong className="combat-hero-name" data-testid="combat-hero-name">{character.name}</strong>
-          {location && (
-            <span className="combat-hero-location" title={location}>
-              {location}
-            </span>
-          )}
+          <strong
+            className="combat-hero-name"
+            data-testid="combat-hero-name"
+            title={character.name}
+          >
+            {character.name}
+          </strong>
+          <span className="combat-hero-meta">
+            {classLabel} · {t('Level')} {character.level}
+          </span>
         </div>
       </div>
-      <div className="combat-hero-stats">
+      <div className="combat-hero-primary-stats">
         <span className="combat-stat combat-stat-hp">
           <small>{t('HP')}</small>
           <strong className="tabular-nums" data-testid="combat-hero-hp">
@@ -273,23 +277,31 @@ export function CombatHeroStrip({ character }: { character: Character }) {
             <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
           </span>
         </span>
-        <span className="combat-stat"><small>{t('AC')}</small><strong>{character.armor_class}</strong></span>
-        {(character.known_spells?.length ?? 0) > 0 && (
-          <span className="combat-stat combat-stat-slots">
-            <small>{t('Spell slots')}</small>
-            <SpellSlots character={character} t={t} />
-          </span>
-        )}
-        {character.invisible && (
-          <span className="combat-stat"><small>{t('Condition')}</small><strong>{t('Invisible')}</strong></span>
-        )}
-        {(character.conditions ?? []).map(cond => (
-          <span key={String(cond.condition_id)} className="combat-stat">
-            <small>{t('Condition')}</small>
-            <strong>{t(String(cond.condition_id))}</strong>
-          </span>
-        ))}
+        <span className="combat-stat combat-stat-ac">
+          <small>{t('AC')}</small>
+          <strong><span aria-hidden="true">🛡</span> {character.armor_class}</strong>
+        </span>
       </div>
+      {(character.known_spells?.length ?? 0) > 0
+        || character.invisible
+        || (character.conditions?.length ?? 0) > 0 ? (
+        <div className="combat-hero-resources">
+          {(character.known_spells?.length ?? 0) > 0 && (
+            <span className="combat-stat combat-stat-slots">
+              <small>{t('Spell slots')}</small>
+              <SpellSlots character={character} t={t} />
+            </span>
+          )}
+          {character.invisible && (
+            <span className="combat-condition-chip">{t('Invisible')}</span>
+          )}
+          {(character.conditions ?? []).map(cond => (
+            <span key={String(cond.condition_id)} className="combat-condition-chip">
+              {t(String(cond.condition_id))}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -362,14 +374,10 @@ export function CombatMoment({
       )}
       {beat && !showIntro && (
         <>
-          <article className="combat-result-layer combat-result-story">
-            <h2 className="combat-result-heading">{t('Story')}</h2>
-            {!busy && narration && <p className="combat-story-prose">{narration}</p>}
-            {!busy && !narration && facts && (
-              <p className="combat-story-prose combat-story-muted">{facts.split('\n')[0]}</p>
-            )}
-          </article>
-          <article className="combat-result-layer combat-result-facts">
+          <article
+            className="combat-result-layer combat-result-facts"
+            data-testid="combat-latest-outcome"
+          >
             <h2 className="combat-result-heading">{t('Turn outcome')}</h2>
             {hasStructured ? (
               <ul className="combat-result-chips" role="list">
@@ -379,6 +387,13 @@ export function CombatMoment({
               </ul>
             ) : (
               <p className="combat-result-fallback">{t('Structured turn facts are unavailable for this entry.')}</p>
+            )}
+          </article>
+          <article className="combat-result-layer combat-result-story">
+            <h2 className="combat-result-heading">{t('Story')}</h2>
+            {!busy && narration && <p className="combat-story-prose">{narration}</p>}
+            {!busy && !narration && facts && (
+              <p className="combat-story-prose combat-story-muted">{facts.split('\n')[0]}</p>
             )}
           </article>
           {nextHint && !busy && (

@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   ActionOutcomePanel,
   PlayErrorPanel,
@@ -8,6 +8,7 @@ import {
 } from './sharedPlayUI';
 import { CombatChronicleFold } from '../combat/CombatChronicleFold';
 import { CombatActionDeck, CombatArena, CombatHeroStrip, CombatMoment } from '../combat/CombatUI';
+import { lastCombatBeat } from '../combat/combatActions';
 import { AdventureSceneContext } from './AdventureSceneContext';
 import { PlaySceneIllustration } from '../components/PlaySceneIllustration';
 import { buildSceneContextView } from '../game/sceneContextModel';
@@ -17,6 +18,8 @@ import { displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 export function CombatScreen(props: PlayScreenProps) {
   const { character, events, busy, turnPhase, turnDelta } = props;
   const { t, locale } = useI18n();
+  const storyRef = useRef<HTMLDivElement>(null);
+  const latestCombatBeat = useMemo(() => lastCombatBeat(events), [events]);
   const sceneContext = useMemo(
     () => buildSceneContextView(character, { includeDuringCombat: true }),
     [character],
@@ -29,6 +32,26 @@ export function CombatScreen(props: PlayScreenProps) {
     if (translated !== sceneContext.atmosphere) return translated;
     return presentEngineEventLine(sceneContext.atmosphere, locale);
   }, [sceneContext?.atmosphere, t, locale]);
+
+  useEffect(() => {
+    if (!latestCombatBeat || !storyRef.current) return;
+    const screen = storyRef.current.closest<HTMLElement>('.combat-screen');
+    const outcome = storyRef.current.querySelector<HTMLElement>('[data-testid="combat-latest-outcome"]');
+    const header = screen?.querySelector<HTMLElement>('.play-immersive-bar');
+    const deck = screen?.querySelector<HTMLElement>('.combat-action-deck');
+    if (!screen || !outcome || !header || !deck) return;
+
+    const screenRect = screen.getBoundingClientRect();
+    const outcomeRect = outcome.getBoundingClientRect();
+    const visibleTop = Math.max(screenRect.top, header.getBoundingClientRect().bottom);
+    const visibleBottom = screenRect.bottom - deck.getBoundingClientRect().height;
+    const delta = outcomeRect.top < visibleTop
+      ? outcomeRect.top - visibleTop
+      : outcomeRect.bottom > visibleBottom
+        ? outcomeRect.bottom - visibleBottom
+        : 0;
+    if (delta) screen.scrollTop = Math.max(0, screen.scrollTop + delta);
+  }, [latestCombatBeat?.id, latestCombatBeat?.result]);
 
   return (
     <section
@@ -50,7 +73,7 @@ export function CombatScreen(props: PlayScreenProps) {
 
       <div className="play-world-stage play-world-stage-combat" data-testid="play-world-stage">
         <div className="play-world-stage-head">
-          <h1 className="play-world-location" id="play-scene-title" data-testid="play-world-location">
+          <h1 className="play-world-location" id="play-combat-title" data-testid="play-world-location">
             {placeName}
           </h1>
         </div>
@@ -79,7 +102,12 @@ export function CombatScreen(props: PlayScreenProps) {
         onAction={props.onAction}
         busy={busy}
       />
-      <div className="combat-v2-story">
+      <div
+        ref={storyRef}
+        className="combat-v2-story"
+        data-testid="combat-latest-story"
+        data-latest-beat-id={latestCombatBeat?.id ?? ''}
+      >
         <CombatMoment
           character={character}
           events={events}

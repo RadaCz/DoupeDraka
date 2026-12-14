@@ -3,7 +3,7 @@ import { useOverlayDismiss } from '../hooks/useOverlayDismiss';
 import type { TurnPhase } from '../pendingTurn';
 import type { Character, Economy, JournalEvent, LocationReference, Spell } from '../types';
 import { useI18n } from '../i18n';
-import { displayArrivalBeat, displayCreature, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
+import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import {
   bellWardenLevelGateNotice,
   isFallenError,
@@ -18,7 +18,6 @@ import {
 } from '../game/gameActions';
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
-import { canonicalPlayLocation } from '../combat/combatDisplay';
 import { combatTurnStatusLine } from '../combat/combatTurnStatus';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
@@ -351,18 +350,9 @@ export function PlaySceneChrome({
   suppressQuestStrip?: boolean;
 }) {
   const { t, locale } = useI18n();
-  const enemy = character.combatant;
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const playLocation = combat ? canonicalPlayLocation(character) : null;
-  const combatPlaceLine = combat
-    ? (playLocation
-      ? displayLocation(playLocation, locale)
-      : enemy?.name
-        ? displayCreature(enemy.name, locale)
-        : t('Combat in progress'))
-    : null;
   const combatTurnLine = combat
     ? combatTurnStatusLine(character, t, { busy, turnPhase })
     : null;
@@ -383,7 +373,7 @@ export function PlaySceneChrome({
   return (
     <header className="play-immersive-bar play-fantasy-chrome" role="banner">
       <div className="play-immersive-bar-inner">
-        <div className="play-hero-row">
+        {!combat ? <div className="play-hero-row">
           <div className="play-hero-identity">
             <span className="play-hero-monogram" aria-hidden="true">{monogram}</span>
             <div className="play-hero-copy">
@@ -424,20 +414,8 @@ export function PlaySceneChrome({
                 <span className="play-immersive-num tabular-nums">{manaLabel}</span>
               </span>
             )}
-            {combat && enemy && (
-              <span className="play-immersive-stat play-immersive-enemy-hp tabular-nums" title={enemy.name}>
-                <span className="play-immersive-stat-label">{t('vs')}</span>
-                <span className="play-immersive-num">{enemy.hp}/{enemy.max_hp}</span>
-              </span>
-            )}
           </div>
-          {combat && combatPlaceLine ? (
-            <h1 className="play-immersive-place play-location-badge" id="play-combat-title">
-              <span className="play-immersive-combat-glyph" aria-hidden="true">⚔</span>
-              <span className="play-immersive-place-text">{combatPlaceLine}</span>
-            </h1>
-          ) : null}
-        </div>
+        </div> : null}
         {combat && combatTurnLine ? (
           <p
             className={`combat-turn-banner${busy ? ' combat-turn-banner-busy' : ''}`}
