@@ -275,4 +275,49 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   if (await journal.count()) {
     await expect(journal.first()).toBeVisible();
   }
+
+  // Player discovers the separate route, then follows it through natural Czech text.
+  const inspectTracks = page.locator('[data-interaction-id="corridor.inspect_tracks"]');
+  await expect(inspectTracks).toBeVisible({ timeout: 15_000 });
+  const inspectStream = playStreamResponse(page);
+  await inspectTracks.click();
+  await inspectStream;
+  await waitForAdventureComposerIdle(page);
+
+  const tracksState = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
+  expect(tracksState.quest_flags?.disc_track_sunken_corridor).toBeTruthy();
+  expect(tracksState.location).toMatch(/Sunken Corridor|Potopen/i);
+  expect((tracksState.scene_package?.interactions || []).some(
+    row => row.interaction_id === 'corridor.follow_tracks_to_shrine',
+  )).toBeTruthy();
+
+  await page.evaluate(() => {
+    localStorage.setItem('mara_p3_force_locale', 'cs');
+    localStorage.setItem('app_locale', 'cs');
+  });
+  const routeLanguage = await request.patch(`http://127.0.0.1:8001/characters/${characterId}/settings`, {
+    headers: { Authorization: `Bearer ${token}` },
+    data: { language: 'cs' },
+  });
+  expect(routeLanguage.ok()).toBeTruthy();
+
+  const { payload: followPayload } = await sendComposer(page, 'Následuju mokré stopy ke svatyni.');
+  const followResolution = (followPayload.resolution || {}) as Record<string, unknown>;
+  expect(followResolution.interaction_id).toBe('corridor.follow_tracks_to_shrine');
+  await expect.poll(async () => {
+    const next = await fetchCharacterState(request, token, characterId!);
+    return next.location;
+  }, { timeout: 30_000 }).toMatch(/Shrine of the Forgotten|Svatyně zapomenutých/i);
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 20_000 });
+  await clickOverviewResume(page);
+  await expect(page.getByTestId('play-world-location').filter({
+    hasText: /Shrine of the Forgotten|Svatyně zapomenutých/i,
+  }).first()).toBeVisible({ timeout: 20_000 });
+  const atShrineAfterReload = await fetchCharacterState(request, token, characterId!) as CharacterSnapshot & {
+    visited_locations?: string[];
+  };
+  expect(atShrineAfterReload.location).toMatch(/Shrine of the Forgotten|Svatyně zapomenutých/i);
+  expect(atShrineAfterReload.visited_locations).toContain('The Shrine of the Forgotten');
 });
