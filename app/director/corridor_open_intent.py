@@ -17,6 +17,7 @@ _INSPECT_TRACKS = "corridor.inspect_tracks"
 _LISTEN_WATER = "corridor.listen_water"
 _FACE_STALKER = "corridor.face_stalker"
 _FOLLOW_TRAIL = "corridor.follow_stalker_trail"
+_FOLLOW_TRACKS = "corridor.follow_tracks_to_shrine"
 _FOLLOW_WATERWAY = "corridor.follow_waterway"
 
 _TRACKS_RE = re.compile(
@@ -25,6 +26,13 @@ _TRACKS_RE = re.compile(
     r"inspect.{0,24}(?:print|track|stop)|"
     r"prohléd.{0,24}(?:stop|šlép)|prohled.{0,24}(?:stop|šlép)|"
     r"stud(?:y|uj).{0,24}(?:print|track|stop))",
+    re.I,
+)
+
+_FOLLOW_TRACKS_RE = re.compile(
+    r"(?:follow.{0,40}(?:footprints?|tracks?|wet prints?|prints?)|"
+    r"(?:následuj|nasleduj|jdi|jít|jit|půjdu|pujdu|vydej se).{0,40}"
+    r"(?:stopy|stopu|stopě|stope|stopách|stopach|šlépěj|slepěj|otisk))",
     re.I,
 )
 
@@ -81,8 +89,12 @@ def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
 
 
+def _mentions_stalker(text: str) -> bool:
+    return bool(re.search(r"(?:stalker|pronásledovatel|pronasledovatel)", _fold(text)))
+
+
 def classify_corridor_approach(text: str) -> str | None:
-    """Return tracks|listen_water|stalker|follow_trail|follow_waterway|ambiguous|None."""
+    """Return the requested corridor approach without turning travel into inspection."""
     folded = _fold(text)
     if not folded:
         return None
@@ -92,6 +104,8 @@ def classify_corridor_approach(text: str) -> str | None:
     hits: list[str] = []
     if _TRACKS_RE.search(folded):
         hits.append("tracks")
+    if _FOLLOW_TRACKS_RE.search(folded):
+        hits.append("follow_tracks")
     if _LISTEN_WATER_RE.search(folded):
         hits.append("listen_water")
     if _STALKER_RE.search(folded):
@@ -106,6 +120,14 @@ def classify_corridor_approach(text: str) -> str | None:
         hits = [h for h in hits if h != "listen_water"]
     # "follow the stalker's trail" is travel, not the stalker save.
     if "follow_trail" in hits and "stalker" in hits:
+        hits = [h for h in hits if h != "stalker"]
+    if "follow_tracks" in hits and "follow_trail" in hits:
+        preferred = "follow_trail" if _mentions_stalker(folded) else "follow_tracks"
+        discarded = "follow_tracks" if preferred == "follow_trail" else "follow_trail"
+        hits = [hit for hit in hits if hit != discarded]
+    if "follow_tracks" in hits and "tracks" in hits:
+        hits = [h for h in hits if h != "tracks"]
+    if "follow_tracks" in hits and "stalker" in hits:
         hits = [h for h in hits if h != "stalker"]
     # Waterway travel phrases often mention water — keep travel, drop bare listen.
     if "follow_waterway" in hits and "listen_water" in hits:
@@ -141,6 +163,7 @@ def corridor_open_intent_proposal(
         "listen_water": _LISTEN_WATER,
         "stalker": _FACE_STALKER,
         "follow_trail": _FOLLOW_TRAIL,
+        "follow_tracks": _FOLLOW_TRACKS,
         "follow_waterway": _FOLLOW_WATERWAY,
     }
 
@@ -154,6 +177,8 @@ def corridor_open_intent_proposal(
             options.append("naslouchat stalkerovi" if cs else "listen for the waterway stalker")
         if _FOLLOW_TRAIL in interactions:
             options.append("sledovat stopu ke svatyni" if cs else "follow the stalker's trail to the shrine")
+        if _FOLLOW_TRACKS in interactions:
+            options.append("následovat mokré otisky ke svatyni" if cs else "follow the wet footprints to the shrine")
         if _FOLLOW_WATERWAY in interactions:
             options.append("jít po vodní cestě k řece" if cs else "follow the waterway to the river")
         if not options:
@@ -177,6 +202,9 @@ def corridor_open_intent_proposal(
         )
 
     interaction_id = id_by_approach[approach]
+    if approach == "follow_trail":
+        if not _mentions_stalker(text) and _FOLLOW_TRACKS in interactions:
+            interaction_id = _FOLLOW_TRACKS
     row = interactions.get(interaction_id)
     if not row:
         labels = {
@@ -192,9 +220,14 @@ def corridor_open_intent_proposal(
                 else "The waterway stalker challenge is already resolved."
             ),
             "follow_trail": (
-                "Stopa ke svatyni tu teď není nabízená."
+                "Stopa pronásledovatele se ještě neukázala."
                 if cs
-                else "The stalker trail travel option is not available right now."
+                else "The stalker has not revealed a trail yet."
+            ),
+            "follow_tracks": (
+                "Stopy zatím neukazují cestu — nejdřív je prohlédni."
+                if cs
+                else "The footprints do not reveal a route yet — study them first."
             ),
             "follow_waterway": (
                 "Cesta k řece tu teď není nabízená — možná nejdřív varování od Mary."
@@ -202,6 +235,25 @@ def corridor_open_intent_proposal(
                 else "The waterway travel option is not available — Mara's warning may be required first."
             ),
         }
+        if approach == "follow_trail" and _mentions_stalker(text):
+            if _FOLLOW_TRACKS in interactions:
+                labels[approach] = (
+                    "Stopa pronásledovatele ještě není odhalená. Mokré otisky vedou ke svatyni; chceš sledovat je, nebo nejdřív zjistit, co číhá ve vodě?"
+                    if cs
+                    else "The stalker's trail is not marked yet. Wet footprints lead to the shrine; do you want those, or to find what is moving in the water first?"
+                )
+            elif _FACE_STALKER in interactions:
+                labels[approach] = (
+                    "Stopa pronásledovatele se ještě neukázala. Nejdřív se můžeš připravit a zjistit, co se skrývá ve vodě."
+                    if cs
+                    else "The stalker has not revealed a trail yet. You can prepare and find what is moving in the water first."
+                )
+        elif approach in {"follow_trail", "follow_tracks"} and _INSPECT_TRACKS in interactions:
+            labels[approach] = (
+                "Mokré otisky zatím neukazují cestu — nejdřív je prohlédni."
+                if cs
+                else "The wet footprints do not reveal a route yet — study them first."
+            )
         return StructuredActionProposal(
             interaction_id=None,
             normalized_action=text.strip(),
@@ -210,7 +262,11 @@ def corridor_open_intent_proposal(
             confidence=0.5,
         )
 
-    intent_kind = "travel" if approach in ("follow_trail", "follow_waterway") else "inspect"
+    intent_kind = (
+        "travel"
+        if approach in ("follow_trail", "follow_tracks", "follow_waterway")
+        else "inspect"
+    )
     if approach == "stalker":
         intent_kind = "skill"
     return StructuredActionProposal(
