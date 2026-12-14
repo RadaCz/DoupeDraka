@@ -24,7 +24,7 @@
   pointer-events: none;
 }
 
-.app-shell.play-active .main-content {
+.app-shell.play-active:has(.game-screen) .main-content {
   padding-top: 0;
   padding-bottom: 0;
   min-height: 0;
