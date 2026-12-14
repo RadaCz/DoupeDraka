@@ -728,19 +728,26 @@ describe('Telegram Mini App', () => {
 
   it('changes narrator tier but makes no false promise of payments', async () => {
     const requests = setupApp([mockCharacter]);
-    render(<App />);
+    const { container } = render(<App />);
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
+    expect(container.querySelector('.header-balance')).toBeNull();
     openMoreSubscreen('Settings');
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
     fireEvent.click(screen.getByText('?', { selector: 'summary' }));
-    expect(screen.getByText('Narrator credits pay for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.')).toBeInTheDocument();
+    expect(screen.getByText('Lite is free. No narrator credits are charged in this beta.')).toBeInTheDocument();
     expect(screen.getByText('Top-ups are not available yet', { selector: 'p' })).toBeInTheDocument();
-    expect(screen.getByText('Separate from spell slots; spellcaster classes spend slots to cast spells.')).toBeInTheDocument();
+    expect(screen.getByText('PAID NARRATION CREDITS')).toBeInTheDocument();
+    expect(screen.getByText('Lite is free. These credits stay untouched in this beta.')).toBeInTheDocument();
+    expect(screen.getByText('No cost')).toBeInTheDocument();
+    expect(screen.queryByText('/ changed turn')).not.toBeInTheDocument();
     expect(screen.getByText('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')).toBeInTheDocument();
     expect(screen.queryByText(/spell effects are not implemented yet/i)).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'cs' } });
     expect(screen.getByText(/Kouzelné sloty pohánějí sesílání u sesílacích povolání/i)).toBeInTheDocument();
-    expect(screen.getByText(/Je oddělena od kouzelných slotů/i)).toBeInTheDocument();
+    expect(screen.getByText('Lite je zdarma. V této betě se kredity vypravěče neodečítají.')).toBeInTheDocument();
+    expect(screen.getByText('KREDITY ZA PLACENÉ VYPRÁVĚNÍ')).toBeInTheDocument();
+    expect(screen.getByText('Lite je zdarma. Tyto kredity se v této betě neodečítají.')).toBeInTheDocument();
+    expect(screen.getByText('Zdarma')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Jazyk' }), { target: { value: 'en' } });
     expect(screen.queryByText(/SRD 5\.1 · Creative Commons/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Show attribution and license'));

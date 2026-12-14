@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss';
 import type { TurnPhase } from '../pendingTurn';
 import type { Character, Economy, JournalEvent, LocationReference, Spell } from '../types';
+import { isLiteOnlyNarration } from '../economy/narratorAvailability';
 import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import {
@@ -236,9 +237,7 @@ export function PlayCharacterStatusRail({
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const liteNarratorOnly = Boolean(
-    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
-  );
+  const liteNarratorOnly = isLiteOnlyNarration(economy);
   const showHudCredits = economy && !liteNarratorOnly;
   const manaLabel = economy ? economy.balance.toFixed(1) : '—';
   const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
@@ -356,9 +355,7 @@ export function PlaySceneChrome({
   const combatTurnLine = combat
     ? combatTurnStatusLine(character, t, { busy, turnPhase })
     : null;
-  const liteNarratorOnly = Boolean(
-    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
-  );
+  const liteNarratorOnly = isLiteOnlyNarration(economy);
   const showHudCredits = economy && !liteNarratorOnly;
   const manaLabel = economy ? economy.balance.toFixed(1) : '—';
   const questObjective = !combat
@@ -634,9 +631,7 @@ export function PlayJournal({
 }) {
   const { t } = useI18n();
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
-  const liteNarratorWait = Boolean(
-    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
-  );
+  const liteNarratorWait = isLiteOnlyNarration(economy);
   const latestFeedKey = events.length
     ? `${events[events.length - 1]?.id ?? 0}:${events[events.length - 1]?.result.length ?? 0}`
     : 'empty';

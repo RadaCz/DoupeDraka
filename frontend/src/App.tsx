@@ -25,6 +25,7 @@ import type {
   TurnResolution,
 } from './types';
 import { ApiError } from './apiErrors';
+import { isLiteOnlyNarration } from './economy/narratorAvailability';
 import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
   type AuthFailureKind,
@@ -1265,7 +1266,9 @@ function AppContent() {
         <button type="button" className="brand-mark" onClick={() => navigate('home')} aria-label={t('Go to home')}>
           <span className="brand-sigil">✦</span><span>Doupě Draka<small>{t('ADVENTURE COMPANION')}</small></span>
         </button>
-        {character && <div className="header-balance"><span>✧</span>{economy ? economy.balance.toFixed(1) : '—'} <small>⚡</small></div>}
+        {character && economy && !isLiteOnlyNarration(economy) && (
+          <div className="header-balance"><span>✧</span>{economy.balance.toFixed(1)} <small>⚡</small></div>
+        )}
       </header>
 
       <main className="main-content" key={screen}>

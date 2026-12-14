@@ -27,14 +27,18 @@ import { formatExperienceDisplay, isAtMaxMvpLevel } from './character/characterS
 import { HpBar, SpellSlots, titleCase } from './components/characterVitals';
 import { GameScreenRouter } from './screens/GameScreenRouter';
 import { readGameAudioEnabled, writeGameAudioEnabled } from './audio/gameAudio';
+import { isLiteOnlyNarration } from './economy/narratorAvailability';
 
-function ManaHelp() {
+function ManaHelp({ economy }: { economy: Economy | null }) {
   const { t } = useI18n();
+  const liteOnlyNarration = isLiteOnlyNarration(economy);
   return (
     <details className="mana-info">
       <summary aria-label={t('About narrator credits')} title={t('About narrator credits')}>?</summary>
       <div className="mana-info-popover">
-        <p>{t('Narrator credits pay for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.')}</p>
+        <p>{t(liteOnlyNarration
+          ? 'Lite is free. No narrator credits are charged in this beta.'
+          : 'Narrator credits pay for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.')}</p>
         <p>{t('Top-ups are not available yet')}</p>
       </div>
     </details>
@@ -105,7 +109,7 @@ export function HomeScreen({
 
       {!character && (
         <div className="home-stat-grid">
-          {economy && economy.tiers.length === 1 && economy.tiers[0]?.key === 'lite' ? (
+          {isLiteOnlyNarration(economy) ? (
             <article className="stat-card mana-card mana-card-lite-hint">
               <span className="stat-icon" aria-hidden="true">✧</span>
               <div>
@@ -116,7 +120,7 @@ export function HomeScreen({
           ) : (
             <article className="stat-card mana-card">
               <span className="stat-icon" aria-hidden="true">✧</span>
-              <div className="mana-stat-copy"><small>{t('NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><ManaHelp /></div>
+              <div className="mana-stat-copy"><small>{t('NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><ManaHelp economy={economy} /></div>
               <small>
                 {economy?.tier === 'lite' ? t('Lite') : economy?.tier === 'normal' ? t('Normal') : economy?.tier === 'pro' ? t('Pro') : t('Normal')}
                 {' '}{t('tier')}
@@ -617,6 +621,7 @@ export function SettingsScreen({
   onLinkTelegram?: () => void;
 }) {
   const { t, locale, setLocale } = useI18n();
+  const liteOnlyNarration = isLiteOnlyNarration(economy);
   const [wipeConfirm, setWipeConfirm] = useState('');
   const [gameSoundsOn, setGameSoundsOn] = useState(() => readGameAudioEnabled());
   const accountStatusLabel =
@@ -700,7 +705,14 @@ export function SettingsScreen({
       )}
       <article className="balance-card">
         <div className="balance-icon" aria-hidden="true">⚡</div>
-        <div className="balance-copy"><small>{t('AVAILABLE NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><p>{t('Separate from spell slots; spellcaster classes spend slots to cast spells.')}</p></div><ManaHelp />
+        <div className="balance-copy">
+          <small>{t(liteOnlyNarration ? 'PAID NARRATION CREDITS' : 'AVAILABLE NARRATOR CREDITS')}</small>
+          <strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong>
+          <p>{t(liteOnlyNarration
+            ? 'Lite is free. These credits stay untouched in this beta.'
+            : 'Spell slots are separate from narrator credits.')}</p>
+        </div>
+        <ManaHelp economy={economy} />
       </article>
       <section className="section-block">
         <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">🎭</span> {t('THE STORYTELLER')}</p><h2>{t('Choose narration quality')}</h2></div></div>
@@ -719,13 +731,17 @@ export function SettingsScreen({
                 <small>{t(tier.description)}</small>
               </span>
               <span className="tier-cost">
-                {tier.cost.toFixed(1)} <i>⚡</i>
-                <small>{t('/ changed turn')}</small>
+                {tier.cost === 0 ? t('No cost') : (
+                  <>
+                    {tier.cost.toFixed(1)} <i>⚡</i>
+                    <small>{t('/ changed turn')}</small>
+                  </>
+                )}
               </span>
             </button>
           ))}
         </div>
-        {economy && economy.tiers.length === 1 && economy.tiers[0]?.key === 'lite' && (
+        {liteOnlyNarration && (
           <p className="settings-tier-hint" role="note">
             {t('This closed beta build uses the Lite storyteller only. Paid narration tiers are not selectable.')}
           </p>
@@ -740,7 +756,9 @@ export function SettingsScreen({
       <section className="section-block">
         <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">⚡</span> {t('HOW IT WORKS')}</p><h2>{t('Narrator credits')}</h2></div></div>
         <div className="mana-explainer">
-          <div><strong>⚡ {t('Narrator credits')}</strong><p>{t('Pays for a story turn when the game state changes. Balance is shared by your Telegram account.')}</p></div>
+          <div><strong>⚡ {t('Narrator credits')}</strong><p>{t(liteOnlyNarration
+            ? 'Credits are used only for paid narration. This beta uses free Lite, so the balance stays untouched.'
+            : 'Pays for a story turn when the game state changes. Balance is shared by your Telegram account.')}</p></div>
           <div><strong>✦ {t('Spell slots')}</strong><p>{t('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')}</p></div>
         </div>
       </section>
