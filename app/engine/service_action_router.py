@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from .intent import (
     AMBIGUOUS,
+    ABILITY_SCORE_IMPROVEMENT,
     ATTACK,
     CAST,
     CLASS_FEATURE,
@@ -61,6 +62,17 @@ class ActionRouter:
         if not text:
             return TurnResult(action, ["Say what your character attempts."], False), monster
         intent = parse_action_intent(action)
+        if (
+            character.pending_ability_score_improvement
+            and intent.kind != ABILITY_SCORE_IMPROVEMENT
+        ):
+            return TurnResult(
+                action,
+                ["Choose how to use your two ability points before taking another turn."],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), monster
         from .reactive_spells import pending_blocks_unrelated_action
 
         uncanny_reaction = intent.kind == CLASS_FEATURE and intent.class_feature == "uncanny_dodge"
@@ -71,6 +83,13 @@ class ActionRouter:
 
         if intent.kind == DECLINE_REACTION:
             return self._engine._resolve_decline_reaction(character, action, monster)
+
+        if intent.kind == ABILITY_SCORE_IMPROVEMENT:
+            return self._engine._resolve_ability_score_improvement(
+                character,
+                action,
+                intent.ability_changes,
+            ), monster
 
         if intent.kind == AMBIGUOUS:
             return TurnResult(

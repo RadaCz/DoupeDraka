@@ -16,6 +16,22 @@ def _level_up_to(game: GameEngine, hero, target_level: int) -> None:
         hero.xp += XP_THRESHOLD
         events, _ = game._level_up(hero)
         assert hero.level <= target_level, f"Level jumped too far: {hero.level}"
+        if hero.pending_ability_score_improvement:
+            primary = {
+                "fighter": "strength",
+                "rogue": "dexterity",
+                "cleric": "wisdom",
+                "wizard": "intelligence",
+            }.get(hero.character_class, "strength")
+            candidates = [primary, "strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
+            ability = next(
+                (name for name in candidates if hero.abilities.get(name, 10) + ASI_BOOST <= ABILITY_CAP),
+                None,
+            )
+            assert ability is not None
+            result, _ = game.resolve_action(hero, f"Improve {ability} by {ASI_BOOST}", None)
+            assert result.state_changed
+            assert not hero.pending_ability_score_improvement
 
 
 class TestLevelFourASI:
@@ -54,6 +70,105 @@ class TestLevelFourASI:
         assert any("Ability Score Improvement" in e for e in events), (
             f"Level-up events missing ASI message: {events}"
         )
+
+    def test_level_four_waits_for_player_choice_and_keeps_other_turns_unchanged(self):
+        game, hero = _hero("cleric")
+        _level_up_to(game, hero, 3)
+        before = dict(hero.abilities)
+        hero.xp += XP_THRESHOLD
+
+        events, facts = game._grant_xp(hero, 0)
+        denied, _ = game.resolve_action(hero, "look around", None)
+
+        assert hero.level == 4
+        assert hero.pending_ability_score_improvement is True
+        assert hero.abilities == before
+        assert facts["pending_ability_score_improvement"] is True
+        assert any("two ability points" in event for event in events)
+        assert denied.action_rejected and not denied.state_changed
+        assert hero.pending_ability_score_improvement is True
+        assert hero.abilities == before
+
+    def test_invalid_or_over_cap_choice_is_rejected_without_mutation(self):
+        game, hero = _hero("fighter")
+        _level_up_to(game, hero, 3)
+        hero.abilities["strength"] = 19
+        hero.xp += XP_THRESHOLD
+        game._grant_xp(hero, 0)
+        before = (dict(hero.abilities), hero.hp, hero.max_hp, hero.xp)
+
+        wrong_points, _ = game.resolve_action(hero, "Improve Strength by 1", None)
+        over_cap, _ = game.resolve_action(hero, "Improve Strength by 2", None)
+
+        assert wrong_points.action_rejected and not wrong_points.state_changed
+        assert over_cap.action_rejected and not over_cap.state_changed
+        assert hero.pending_ability_score_improvement is True
+        assert (hero.abilities, hero.hp, hero.max_hp, hero.xp) == before
+
+    def test_split_choice_updates_two_scores_and_constitution_hp_persists(self):
+        from dataclasses import asdict
+
+        from app.engine.equipment import load_character_state
+
+        game, hero = _hero("wizard")
+        _level_up_to(game, hero, 3)
+        hero.abilities["constitution"] = 13
+        hero.hp = hero.max_hp - 3
+        hero.xp += XP_THRESHOLD
+        game._grant_xp(hero, 0)
+        before_max_hp = hero.max_hp
+        before_hp = hero.hp
+        before_dexterity = hero.abilities["dexterity"]
+
+        result, _ = game.resolve_action(hero, "Zvyš odolnost a obratnost o 1", None)
+
+        assert result.state_changed and not result.action_rejected
+        assert hero.abilities["constitution"] == 14
+        assert hero.abilities["dexterity"] == before_dexterity + 1
+        assert hero.max_hp == before_max_hp + hero.level
+        assert hero.hp == before_hp + hero.level
+        assert hero.max_hp - hero.hp == 3
+        assert result.level_up_facts["constitution_hp_gain"] == hero.level
+        saved = load_character_state(asdict(hero))
+        assert saved.pending_ability_score_improvement is False
+        assert saved.abilities == hero.abilities
+        assert saved.hp == hero.hp
+
+    def test_dexterity_choice_recalculates_armor_class(self):
+        from app.engine.equipment import refresh_armor_class
+
+        game, hero = _hero("wizard")
+        hero.item_instances = []
+        hero.inventory = []
+        hero.abilities["dexterity"] = 12
+        refresh_armor_class(hero)
+        _level_up_to(game, hero, 3)
+        hero.xp += XP_THRESHOLD
+        game._grant_xp(hero, 0)
+        before_ac = hero.armor_class
+
+        game.resolve_action(hero, "Improve Dexterity by 2", None)
+
+        assert hero.abilities["dexterity"] == 14
+        assert hero.armor_class == before_ac + 1
+
+    def test_saved_xp_resumes_level_five_after_choice(self):
+        game, hero = _hero("fighter")
+        _level_up_to(game, hero, 3)
+
+        game._grant_xp(hero, XP_THRESHOLD * 2)
+
+        assert hero.level == 4
+        assert hero.xp == XP_THRESHOLD
+        assert hero.pending_ability_score_improvement is True
+
+        result, _ = game.resolve_action(hero, "Improve Strength by 2", None)
+
+        assert hero.level == 5
+        assert hero.xp == 0
+        assert hero.extra_attack_available is True
+        assert result.level_up_facts["new_level"] == 5
+        assert result.level_up_facts["ability_score_improvements"][0]["ability"] == "strength"
 
 
 class TestLevelFiveFeatures:

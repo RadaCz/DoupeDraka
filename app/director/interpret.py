@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.engine.intent import AMBIGUOUS, UNKNOWN, parse_action_intent
+from app.engine.intent import ABILITY_SCORE_IMPROVEMENT, AMBIGUOUS, UNKNOWN, parse_action_intent
 
 # UI chips / combat deck / inventory verbs must reach engine resolvers — not soft narrative ack.
 _MECHANICAL_PASSTHROUGH = frozenset(
@@ -27,6 +27,7 @@ _MECHANICAL_PASSTHROUGH = frozenset(
         "disengage",
         "decline_reaction",
         "ability_check",
+        ABILITY_SCORE_IMPROVEMENT,
     }
 )
 from app.engine.models import CharacterState
@@ -100,6 +101,10 @@ async def interpret_player_text(
         return InterpretResult(kind="passthrough", action_text=stripped)
 
     intent = parse_action_intent(stripped)
+    # L4's UI emits one bounded, engine-owned choice. Do not let a narrator model
+    # reinterpret a stat allocation as flavor text or another scene action.
+    if intent.kind == ABILITY_SCORE_IMPROVEMENT and not intent.needs_clarification:
+        return InterpretResult(kind="passthrough", action_text=stripped)
 
     proposal = lite_interpret(
         stripped,

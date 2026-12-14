@@ -88,6 +88,9 @@ class CharacterState:
     ability_drain: dict[str, int] = field(default_factory=dict)
     # Spent class Hit Dice. None is a save from before the pool existed.
     hit_dice_spent: int | None = None
+    # L4's two ability points must be assigned by the player before another turn.
+    # Defaulted at the end so old JSON saves and positional construction remain safe.
+    pending_ability_score_improvement: bool = False
 
 @dataclass
 class MonsterState:
