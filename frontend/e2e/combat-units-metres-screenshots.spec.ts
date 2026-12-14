@@ -92,10 +92,11 @@ for (const width of WIDTHS) {
 
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
-    // Locale sync PATCHes settings; strip must survive that hydration (not only first paint).
+    // Locale sync PATCHes settings; target distance must survive hydration (not only first paint).
     const tactics = combat.locator('.combat-tactics-strip');
     await expect(tactics).toBeVisible({ timeout: 30_000 });
-    await expect(tactics).toContainText(csMetres('18'));
+    const targetContext = combat.getByTestId('combat-action-target-context');
+    await expect(targetContext).toContainText(csMetres('18'));
 
     const beforeAdvance = prScreenshotPath(PR_SHOT_DIR, `kobold-18m-${width}px.png`);
     if (beforeAdvance) {
@@ -107,7 +108,7 @@ for (const width of WIDTHS) {
     await advance.click();
     await stream;
     await waitForGameScreenIdle(page);
-    await expect(tactics).toContainText(csMetres('13,5'), { timeout: 20_000 });
+    await expect(targetContext).toContainText(csMetres('13,5'), { timeout: 20_000 });
     const afterAdvance = prScreenshotPath(PR_SHOT_DIR, `kobold-after-advance-${width}px.png`);
     if (afterAdvance) {
       await combat.screenshot({ path: afterAdvance });
@@ -163,9 +164,11 @@ test('combat units metres paralyzed 375px (no movement row)', async ({ page, req
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
   const tactics = combat.locator('.combat-tactics-strip');
-  await expect(tactics).toBeVisible({ timeout: 30_000 });
-  await expect(tactics).toContainText(csMetres('18'));
-  await expect(tactics).not.toContainText(/Zbyva pohybu|Zbývá pohybu|Movement left/i);
+  const decisionContext = combat.getByTestId('combat-decision-context');
+  await expect(decisionContext).toBeVisible({ timeout: 30_000 });
+  await expect(combat.getByTestId('combat-action-target-context')).toContainText(csMetres('18'));
+  await expect(decisionContext).not.toContainText(/Zbyva pohybu|Zbývá pohybu|Movement left/i);
+  await expect(tactics).toHaveCount(0);
   const outfile = prScreenshotPath(PR_SHOT_DIR, 'paralyzed-no-movement-375px.png');
   if (outfile) {
     await combat.screenshot({ path: outfile });

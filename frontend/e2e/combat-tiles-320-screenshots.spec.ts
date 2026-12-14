@@ -79,7 +79,8 @@ for (const width of WIDTHS) {
 
     const combat = page.locator('.combat-screen.combat-v2');
     await expect(combat).toBeVisible({ timeout: 30_000 });
-    await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('18'));
+    const targetContext = combat.getByTestId('combat-action-target-context');
+    await expect(targetContext).toContainText(csMetres('18'));
     await expect(combat.locator('.combat-tactical-hint-deck')).toContainText(/Sprintem|dosah|Přibliž/i);
     const outfile = prScreenshotPath(OUT, `kobold-18m-${width}px.png`);
     if (outfile) {
@@ -91,7 +92,7 @@ for (const width of WIDTHS) {
     await advance.click();
     await stream;
     await waitForGameScreenIdle(page);
-    await expect(combat.locator('.combat-tactics-strip')).toContainText(csMetres('13,5'), { timeout: 20_000 });
+    await expect(targetContext).toContainText(csMetres('13,5'), { timeout: 20_000 });
     const advanced = prScreenshotPath(OUT, `kobold-after-advance-${width}px.png`);
     if (advanced) {
       await combat.screenshot({ path: advanced });
