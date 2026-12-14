@@ -1563,14 +1563,20 @@ async function mapHopToNamed(
 
   const place = LOCATION_BUTTON[destName]!;
   await openMap(page);
-  // The primary journey can explicitly prove map-graph travel. Other paths keep
-  // preferring exact names from the expanded route list over abbreviated tiles.
-  const exactName = page.getByRole('button', { name: destName, exact: true });
-  const hopBtn = viaMapGraph
-    ? page.locator('.map-graph-node.adjacent').filter({ hasText: place }).first()
-    : (await exactName.count().catch(() => 0)) > 0
-      ? exactName.first()
-      : page.getByRole('button', { name: place }).first();
+  // The visible graph is the primary map route now. Older helpers used to find
+  // route-list buttons even when that list was always open; it is collapsed by
+  // default, so a broad name fallback could select a visible but locked node.
+  let hopBtn = page.locator('.map-graph-node.adjacent').filter({ hasText: place }).first();
+  if (!viaMapGraph && (await hopBtn.count().catch(() => 0)) === 0) {
+    // Keep a narrow compatibility fallback for locations omitted from the graph.
+    const routeDetails = page.locator('details.map-routes-card').first();
+    if (await routeDetails.count().catch(() => 0)) {
+      const isOpen = await routeDetails.evaluate(node => (node as HTMLDetailsElement).open);
+      if (!isOpen) await routeDetails.locator('summary').click();
+    }
+    const exactName = page.getByRole('button', { name: destName, exact: true });
+    if ((await exactName.count().catch(() => 0)) > 0) hopBtn = exactName.first();
+  }
   await expect(hopBtn).toBeVisible({ timeout: 20_000 });
   await hopBtn.click({ timeout: 20_000 });
   const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
