@@ -148,7 +148,13 @@ function jsonResponse(body: unknown, status = 200) {
 function setupApp(
   initialCharacters: Character[] = [],
   initialHistory: Record<string, JournalEvent[]> = {},
-  options?: { streamStatus?: number; streamFailures?: number; truncateStream?: boolean },
+  options?: {
+    streamStatus?: number;
+    streamFailures?: number;
+    truncateStream?: boolean;
+    settingsPatchGate?: Promise<void>;
+    settingsPatchStatus?: number;
+  },
 ) {
   let characters = [...initialCharacters];
   const history = { ...initialHistory };
@@ -252,6 +258,10 @@ function setupApp(
 
     const settingsMatch = url.pathname.match(/^\/api\/characters\/([^/]+)\/settings$/);
     if (settingsMatch && method === 'PATCH') {
+      if (options?.settingsPatchGate) await options.settingsPatchGate;
+      if (options?.settingsPatchStatus) {
+        return jsonResponse({ detail: 'Could not save your language setting.' }, options.settingsPatchStatus);
+      }
       const base = characters.find(item => item.id === settingsMatch[1])!;
       const updated = {
         ...base,
@@ -627,6 +637,45 @@ describe('Telegram Mini App', () => {
         item => item.url.endsWith('/settings') && item.body?.language === 'cs',
       )).toBe(true);
     });
+  });
+
+  it('waits for the saved narration language before sending the first action', async () => {
+    localStorage.setItem('app_locale', 'cs');
+    const enHero = { ...mockCharacter, id: 'en-hero', name: 'Olek', narration_language: 'en' };
+    let releaseSettingsPatch!: () => void;
+    const settingsPatchGate = new Promise<void>(resolve => { releaseSettingsPatch = resolve; });
+    const requests = setupApp([enHero], {}, { settingsPatchGate });
+    render(<App />);
+
+    await waitFor(() => expect(requests.some(
+      item => item.url.endsWith('/settings') && item.body?.language === 'cs',
+    )).toBe(true));
+    fireEvent.click(await screen.findByRole('button', { name: /pokračovat/i }));
+    await screen.findByRole('heading', { name: /šeptající sklep/i });
+    fireEvent.change(screen.getByLabelText(/tvoje akce/i), { target: { value: 'promluvím s Kladusem' } });
+    fireEvent.click(screen.getByRole('button', { name: /odeslat akci/i }));
+
+    expect(requests.some(item => item.url.endsWith('/actions/stream'))).toBe(false);
+    releaseSettingsPatch();
+    await waitFor(() => expect(requests.some(item => item.url.endsWith('/actions/stream'))).toBe(true));
+    const languagePatchIndex = requests.findIndex(item => item.url.endsWith('/settings') && item.body?.language === 'cs');
+    const actionIndex = requests.findIndex(item => item.url.endsWith('/actions/stream'));
+    expect(languagePatchIndex).toBeGreaterThanOrEqual(0);
+    expect(actionIndex).toBeGreaterThan(languagePatchIndex);
+  });
+
+  it('does not send an action when saving the narration language fails', async () => {
+    localStorage.setItem('app_locale', 'cs');
+    const enHero = { ...mockCharacter, id: 'en-hero', name: 'Olek', narration_language: 'en' };
+    const requests = setupApp([enHero], {}, { settingsPatchStatus: 503 });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /pokračovat/i }));
+    await screen.findByRole('heading', { name: /šeptající sklep/i });
+    fireEvent.change(screen.getByLabelText(/tvoje akce/i), { target: { value: 'promluvím s Kladusem' } });
+    fireEvent.click(screen.getByRole('button', { name: /odeslat akci/i }));
+
+    expect(await screen.findByText('Jazyk se nepodařilo uložit. Zkus to znovu.')).toBeInTheDocument();
+    expect(requests.some(item => item.url.endsWith('/actions/stream'))).toBe(false);
   });
 
   it('does not render Normal or Pro narrator tier options in Settings', async () => {

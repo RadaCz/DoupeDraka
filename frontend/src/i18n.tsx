@@ -80,6 +80,7 @@ const cs: Record<string, string> = {
   'Could not create the character.': 'Postavu se nepodařilo vytvořit.',
   'Could not create the ready-made hero.': 'Předpřipravenou postavu se nepodařilo vytvořit.',
   'The turn could not be completed.': 'Tah se nepodařilo dokončit.',
+  'Could not save your language setting.': 'Jazyk se nepodařilo uložit. Zkus to znovu.',
   'Could not update campaign settings.': 'Nastavení kampaně se nepodařilo aktualizovat.',
   'Could not change the narrator tier.': 'Nepodařilo se změnit úroveň vypravěče.',
   'The energy for this narration mode ran out.': 'Došla energie pro tento režim vypravěče.',

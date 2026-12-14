@@ -262,6 +262,7 @@ function AppContent() {
   const [lastRetryableAction, setLastRetryableAction] = useState<string | null>(null);
   const busyRef = useRef(false);
   const characterRef = useRef<Character | null>(null);
+  const narrationLanguageSyncRef = useRef<{ key: string; promise: Promise<boolean> } | null>(null);
   const navStackRef = useRef<AppScreen[]>([]);
   const bootstrapInFlightRef = useRef(false);
   const bootstrapPromiseRef = useRef<Promise<BootstrapOutcome> | null>(null);
@@ -676,7 +677,7 @@ function AppContent() {
     setTurnDelta(null);
     setActionFeedback(null);
     setQuestToast(null);
-    const snapshot = character;
+    let snapshot = characterRef.current?.id === character.id ? characterRef.current : character;
     const pendingEventId = -Date.now();
     let committed = false;
     let streamCompleted = false;
@@ -705,6 +706,13 @@ function AppContent() {
       }));
     };
     try {
+      const savedLanguage = (snapshot.narration_language || 'en').toLowerCase().split('-')[0];
+      if (savedLanguage !== locale) {
+        const languageSaved = await syncNarrationLanguage(locale);
+        if (!languageSaved) throw new Error(t('Could not save your language setting.'));
+        const updatedCharacter = characterRef.current;
+        if (updatedCharacter?.id === snapshot.id) snapshot = updatedCharacter;
+      }
       const pending = resolvePendingTurnKey(character.id, action, retryHeld);
       setPendingTurn(pending);
       const idempotencyKey = pending.idempotencyKey;
@@ -951,18 +959,32 @@ function AppContent() {
     }
   };
 
-  const syncNarrationLanguage = useCallback(async (language: 'en' | 'cs') => {
-    if (!character) return;
-    try {
-      const updated = await request<Character>(`/characters/${character.id}/settings`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language }),
-      });
-      updateCharacter(updated);
-    } catch {
-      // UI locale still updates even if the character patch fails.
+  const syncNarrationLanguage = useCallback((language: 'en' | 'cs'): Promise<boolean> => {
+    const activeCharacter = characterRef.current ?? character;
+    if (!activeCharacter) return Promise.resolve(false);
+    const savedLanguage = (activeCharacter.narration_language || 'en').toLowerCase().split('-')[0];
+    if (savedLanguage === language) return Promise.resolve(true);
+
+    const key = `${activeCharacter.id}:${language}`;
+    if (narrationLanguageSyncRef.current?.key === key) {
+      return narrationLanguageSyncRef.current.promise;
     }
+
+    const promise = request<Character>(`/characters/${activeCharacter.id}/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language }),
+    }).then(updated => {
+      characterRef.current = updated;
+      updateCharacter(updated);
+      return true;
+    }).catch(() => false).finally(() => {
+      if (narrationLanguageSyncRef.current?.key === key) {
+        narrationLanguageSyncRef.current = null;
+      }
+    });
+    narrationLanguageSyncRef.current = { key, promise };
+    return promise;
   }, [character]);
 
   const applyCharacterListAfterDelete = useCallback((nextList: Character[]) => {
