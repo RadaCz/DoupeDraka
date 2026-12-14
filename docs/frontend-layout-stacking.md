@@ -34,10 +34,13 @@ Do **not** add ad-hoc `z-index` or combat-only `pointer-events` hacks in TSX or 
 
 On **`.combat-screen`** / **`.combat-fantasy-screen`**:
 
-1. Sticky **`.play-immersive-bar`** must not intercept taps meant for **`.combat-action-deck`** (hero row, location badge, combat title are non-interactive during combat).
-2. **`.combat-action-deck`** tier ≥ combat sticky chrome tier.
+1. Sticky **`.play-immersive-bar`** is a display-only turn-status banner; hero identity and vitals appear once in **`.combat-hero-strip`** below the arena, the location appears in the world stage, and foe vitals appear in the arena.
+2. The combat screen is the single vertical scroll owner between the sticky status banner and the sticky action deck. On a new beat, the latest outcome is moved into that visible band; prior turns remain in the folded chronicle.
+3. The latest resolved turn outcome is the first content in **`.combat-v2-story`**.
+4. Sticky **`.play-immersive-bar`** must not intercept taps meant for **`.combat-action-deck`**.
+5. **`.combat-action-deck`** tier ≥ combat sticky chrome tier.
 
-Regression signal: Playwright `ensureCombatHub` / `clickCombatActionId` failures with “intercepts pointer events” on `#play-combat-title`, `.play-hero-row`, or `.play-location-badge`.
+Regression signal: duplicate hero/location/foe vitals or Playwright `ensureCombatHub` / `clickCombatActionId` failures with “intercepts pointer events” on `.play-hero-row`, or `.play-location-badge`.
 
 ## Chapter One adventure layout (exploration)
 
@@ -56,7 +59,7 @@ Regression signal: Playwright `ensureCombatHub` / `clickCombatActionId` failures
 
 **First-turn onboarding exception:** `PlayCoachingStrip` may give the cellar hint “d6 → Shrine travel” when the journal is empty. The `explore-dice-onboarding` coach explains the pinned d6 and sits in `.play-chapter-main`; it scrolls with the scene and stays outside the fixed `.play-chapter-foot` composer budget. It is dismissed by **Got it**, a d6 tap, or the first recorded exploration roll.
 
-Combat keeps `.play-immersive-bar` hero HUD — not `.play-chapter-one-layout`.
+Combat keeps `.play-immersive-bar` turn status and one `.combat-hero-strip` hero HUD — not `.play-chapter-one-layout`.
 
 ## Play adventure composer (320–430 px)
 
@@ -70,7 +73,7 @@ Combat keeps `.play-immersive-bar` hero HUD — not `.play-chapter-one-layout`.
 - **Scene-first tap authority (all play widths):** `.play-market-card` and `.play-npc-compact` are **hidden** on `.play-scene-dominant` — Nib/Caldus trade and topic verbs live in composer chips only (no duplicate dashboard row above or below 430px). Situation **inline** Inspect/Talk buttons are hidden when the same verbs are in the composer row. Sticky composer (`z-index: 4`) must not cover `.bottom-nav` on Play (`z-index: 5` on `.app-shell.play-active`).
 - **Pending turn recovery (320–430 px):** `.pending-turn-recovery` is in-scene tier **2** (`flex-shrink: 0`, `pointer-events: auto`). The peek-column duplicate `.journal-chronicle-empty` placeholder is **not rendered** while `turnPhase === 'recovering'` — recovery actions must receive taps without a sibling `journal-scene` intercepting.
 - **Play feed pacing (320–430 px):** `.play-feed-pacing` on the peek journal collapses duplicate adjacent beats (presentation-only), folds mechanic lines under **Rolls and outcomes** on Play, and renders `.journal-turn-boundary` separators when the player action changes. Category/share chrome hides via `.journal-beat-head-compact` in peek; latest narration stays line-clamped in `.game-play-story-peek`. Lite narrator wait copy uses `.play-feed-thinking[data-lite-wait='true']` (no cancel affordance).
-- **Combat (≤430px):** chronicle/moment (`.combat-v2-story`) stacks **above** `.combat-action-deck`; deck is last in DOM with `margin-top: auto` and `z-index: 8` so arena/story do not cover deck taps.
+- **Combat (≤430px):** the combat screen owns vertical scroll; the latest outcome is moved into the visible band above the sticky `.combat-action-deck`. The deck stays last in DOM with `margin-top: auto` and `z-index: 8` so arena/story do not cover deck taps.
 - Regression: `frontend/e2e/play-layout.spec.ts` + `play-layout-composer-truth.ts` — recorded DOM metrics at **320×568** (vertical chip scroller, ~145px half-widths) and **430×932** (full wrap growth, ~199px half-widths); `assertNoHorizontalOverflow`.
 
 ## Changing this layer

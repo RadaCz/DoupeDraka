@@ -51,7 +51,7 @@ Approximate **vertical budget** on a 568 px-tall phone (320×568), excluding OS/
 | **D — Action area** | `.play-chapter-foot` / `.action-composer-wrap` | **~28–38%** viewport cap (chips + input) | Turn delta, choices, `ActionComposer` |
 | **E — Bottom nav** | `.bottom-nav` | **~56 px** | App shell (tier 4–5; must remain tappable — see stacking doc) |
 
-**Combat** swaps B/C/D for `.combat-fantasy-screen` layout: story chronicle above `.combat-action-deck`; top uses **display-only** `.play-immersive-bar` (hero HUD) per [`frontend-layout-stacking.md`](frontend-layout-stacking.md) — not the Chapter One adventure top bar.
+**Combat** swaps B/C/D for `.combat-fantasy-screen` layout: scene and foe occupy the arena; one hero identity/vitals strip follows; the latest resolved outcome leads the story chronicle above `.combat-action-deck`. The combat screen owns vertical scrolling and keeps the new outcome above the pinned action deck after each turn. The sticky `.play-immersive-bar` shows turn status only; it does not repeat hero, location, or foe stats. See [`frontend-layout-stacking.md`](frontend-layout-stacking.md) for stacking and tap behavior.
 
 ---
 
