@@ -12,6 +12,7 @@ import {
   combatProgressSignature,
   BELL_CHORUS_BEAT_MATCH,
   SECOND_WIND_HEALING_BEAT_MATCH,
+  dismissTurnMomentIfPresent,
   fetchCharacterEvents,
   fetchCharacterJournalText,
   journalHasResolutionBeat,
@@ -44,6 +45,8 @@ import {
   resumeAdventureAfterReload,
   tryClickOverviewResume,
 } from './lib/navigation.ts';
+
+export { dismissTurnMomentIfPresent };
 
 export {
   ADVENTURE_JOURNAL,
@@ -380,31 +383,6 @@ function distanceFt(state: CharacterSnapshot): number {
 
 function moveLeftFt(state: CharacterSnapshot): number {
   return state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0;
-}
-
-/** Dismiss combat victory / defeat / level-up turn-moment overlays that intercept chip clicks. */
-export async function dismissTurnMomentIfPresent(page: Page) {
-  const overlay = page.locator('.turn-moment-overlay');
-  // Boss kills can stack victory then level-up — clear every overlay, not only the first.
-  for (let i = 0; i < 8; i += 1) {
-    if (!(await overlay.first().isVisible().catch(() => false))) return;
-    if (await resolveAbilityChoiceIfPresent(page)) {
-      continue;
-    }
-    const continueBtn = overlay.getByRole('button', {
-      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
-    });
-    if (await continueBtn.first().isVisible().catch(() => false)) {
-      await continueBtn.first().click();
-    } else {
-      await page.keyboard.press('Escape');
-    }
-    // A victory can reveal a queued level-up. Wait for this dialog, not the
-    // entire queue; the next iteration dismisses the newly visible dialog.
-    // The final zero-count assertion remains mandatory.
-  }
-  // Must actually clear — swallowing a stuck Defeat/level-up overlay lets Map/chip clicks no-op.
-  await expect(overlay).toHaveCount(0, { timeout: 15_000 });
 }
 
 /** Prefer stream + idle over journal prose (offline narration can cost ~25s/turn). */

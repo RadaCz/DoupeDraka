@@ -84,6 +84,33 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   return true;
 }
 
+/** Resolve the existing queued combat/growth overlays before another screen action. */
+export async function dismissTurnMomentIfPresent(page: Page) {
+  // A reload can briefly show Overview before persisted growth/victory moments
+  // hydrate. Wait for the restored app shell before deciding there is nothing to dismiss.
+  await expect(
+    page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i }),
+  ).toBeVisible({ timeout: 60_000 });
+  const overlay = page.locator('.turn-moment-overlay');
+  // A boss victory and level-up may be queued together. Dismiss only the frontmost
+  // moment, then let the next iteration handle what it reveals.
+  for (let i = 0; i < 8; i += 1) {
+    if (!(await overlay.first().isVisible().catch(() => false))) return;
+    if (await resolveAbilityChoiceIfPresent(page)) {
+      continue;
+    }
+    const continueBtn = overlay.first().getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+    });
+    if (await continueBtn.isVisible().catch(() => false)) {
+      await continueBtn.click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+  }
+  await expect(overlay).toHaveCount(0, { timeout: 15_000 });
+}
+
 /** Sprint 27+ vault kobold opens at range — mirror ``resolve_combat_action_for_simulation`` advance loop. */
 export async function advanceIntoMeleeIfNeeded(
   request: APIRequestContext,
