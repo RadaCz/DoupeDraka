@@ -1532,6 +1532,7 @@ async function mapHopToNamed(
   token: string,
   characterId: string,
   destName: string,
+  viaMapGraph = false,
 ) {
   const before = await fetchCharacterState(request, token, characterId);
   const beforeHere = matchLocationName(before.location ?? '');
@@ -1540,14 +1541,16 @@ async function mapHopToNamed(
     return;
   }
 
-  const usedContextual = await tryAdventureContextualTravelToNamed(
-    page,
-    request,
-    token,
-    characterId,
-    destName,
-    beforeHere,
-  );
+  const usedContextual = viaMapGraph
+    ? false
+    : await tryAdventureContextualTravelToNamed(
+        page,
+        request,
+        token,
+        characterId,
+        destName,
+        beforeHere,
+      );
   if (usedContextual) {
     const after = await fetchCharacterState(request, token, characterId);
     const afterHere = matchLocationName(after.location ?? '');
@@ -1560,11 +1563,14 @@ async function mapHopToNamed(
 
   const place = LOCATION_BUTTON[destName]!;
   await openMap(page);
-  // Prefer exact full name (Reachable / Known lists) over abbreviated map-graph tiles.
+  // The primary journey can explicitly prove map-graph travel. Other paths keep
+  // preferring exact names from the expanded route list over abbreviated tiles.
   const exactName = page.getByRole('button', { name: destName, exact: true });
-  const hopBtn = (await exactName.count().catch(() => 0)) > 0
-    ? exactName.first()
-    : page.getByRole('button', { name: place }).first();
+  const hopBtn = viaMapGraph
+    ? page.locator('.map-graph-node.adjacent').filter({ hasText: place }).first()
+    : (await exactName.count().catch(() => 0)) > 0
+      ? exactName.first()
+      : page.getByRole('button', { name: place }).first();
   await expect(hopBtn).toBeVisible({ timeout: 20_000 });
   await hopBtn.click({ timeout: 20_000 });
   const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
@@ -1609,6 +1615,7 @@ export async function mapTravelHandlingCombat(
   token: string,
   characterId: string,
   place: RegExp,
+  options: { viaMapGraph?: boolean } = {},
 ) {
   const destName = resolveDestinationName(place);
   if (!destName) {
@@ -1639,7 +1646,7 @@ export async function mapTravelHandlingCombat(
       for (const hop of hops) {
         state = await fetchCharacterState(request, token, characterId);
         if (matchLocationName(state.location ?? '') === destName) return;
-        await mapHopToNamed(page, request, token, characterId, hop);
+        await mapHopToNamed(page, request, token, characterId, hop, options.viaMapGraph === true);
         state = await fetchCharacterState(request, token, characterId);
         if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
           await recoverAtSafeHubViaUi(page, request, token, characterId);
