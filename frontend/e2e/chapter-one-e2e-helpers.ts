@@ -52,6 +52,11 @@ export async function resolvePendingReactionForE2E(
 
 /** Resolve the real L4 choice in UI journeys before another control click. */
 export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean> {
+  // After reload, wait for account bootstrap before checking the modal. The main
+  // navigation is rendered with the restored character, including a pending L4 choice.
+  await expect(
+    page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i }),
+  ).toBeVisible({ timeout: 60_000 });
   const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
   if (!(await abilityChoice.isVisible().catch(() => false))) return false;
 
@@ -62,6 +67,12 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   await expect(applyGrowth).toBeEnabled();
   await applyGrowth.click();
   await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
+  const growthApplied = page.getByRole('dialog', { name: /Growth applied|Růst dokončen/i });
+  await expect(growthApplied).toBeVisible({ timeout: 60_000 });
+  await growthApplied
+    .getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i })
+    .click();
+  await expect(growthApplied).toHaveCount(0, { timeout: 15_000 });
   return true;
 }
 
