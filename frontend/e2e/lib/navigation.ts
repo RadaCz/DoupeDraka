@@ -3,7 +3,11 @@
  * Single implementation. chapter-one-complete-ui-helpers.ts re-exports the resume API.
  */
 import { expect, type Page } from '@playwright/test';
-import { expectAdventurePlaySurface, openMap } from '../chapter-one-e2e-helpers.ts';
+import {
+  expectAdventurePlaySurface,
+  openMap,
+  resolveAbilityChoiceIfPresent,
+} from '../chapter-one-e2e-helpers.ts';
 import {
   ADVENTURE_NAV,
   MAIN_NAV,
@@ -44,6 +48,7 @@ export async function tryClickOverviewResume(page: Page, timeout = OVERVIEW_RESU
 
 /** After Mini App reload: Overview → Continue / Return to the fight (or Adventure nav). */
 export async function resumeAdventureAfterReload(page: Page) {
+  await resolveAbilityChoiceIfPresent(page);
   if (!(await tryClickOverviewResume(page, OVERVIEW_RESUME_AFTER_RELOAD_MS))) {
     const nav = page.getByRole('navigation', { name: MAIN_NAV });
     await nav.getByRole('button', { name: ADVENTURE_NAV }).click();

@@ -50,6 +50,21 @@ export async function resolvePendingReactionForE2E(
   expect(reactionPending(state)).toBeFalsy();
 }
 
+/** Resolve the real L4 choice in UI journeys before another control click. */
+export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean> {
+  const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
+  if (!(await abilityChoice.isVisible().catch(() => false))) return false;
+
+  const availableAbility = abilityChoice.locator('.ability-choice-option:not(:disabled)').first();
+  await expect(availableAbility).toBeVisible();
+  await availableAbility.click();
+  const applyGrowth = abilityChoice.getByRole('button', { name: /Apply growth|Potvrdit růst/i });
+  await expect(applyGrowth).toBeEnabled();
+  await applyGrowth.click();
+  await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
+  return true;
+}
+
 /** Sprint 27+ vault kobold opens at range — mirror ``resolve_combat_action_for_simulation`` advance loop. */
 export async function advanceIntoMeleeIfNeeded(
   request: APIRequestContext,
@@ -1215,6 +1230,7 @@ export async function waitForActionRound(page: Page) {
 }
 
 export async function clickQuestChip(page: Page, pattern: RegExp) {
+  await resolveAbilityChoiceIfPresent(page);
   await ensureAdventureScreen(page);
   const row = page.locator('.suggested-actions-row button');
   await expect(row.first()).toBeVisible({ timeout: 20_000 });
@@ -1356,6 +1372,7 @@ export async function clickCombatDeckButtonAwaitState(
   if (await continueAdventure.isVisible().catch(() => false)) {
     return actionLabel; // caller handles defeat modal
   }
+  await resolveAbilityChoiceIfPresent(page);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck).toBeVisible({ timeout: 15_000 });
   if (hub) {
@@ -2067,6 +2084,7 @@ export async function completeBellWardenBossViaUI(
 
   if (!hooks?.skipPostFightReload) {
     await page.reload();
+    await resolveAbilityChoiceIfPresent(page);
     const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
     if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
       await continueBtn.click();
@@ -2220,6 +2238,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
   ).toBeFalsy();
 
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await resolveAbilityChoiceIfPresent(page);
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
     await continueBtn.click();
