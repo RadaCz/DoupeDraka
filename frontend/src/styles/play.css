@@ -3501,6 +3501,27 @@
   border-top: 1px solid var(--border-subtle);
 }
 
+.combat-action-target-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 8px;
+  margin: 0 0 6px;
+  padding: 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 8%, var(--tg-bg, #0d120e));
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.combat-action-target-name {
+  color: var(--text);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .combat-action-grid {
   display: grid;
   gap: 8px;
@@ -3561,6 +3582,12 @@
   .combat-action-grid-tactics .combat-action-label {
     font-size: 0.7rem;
     letter-spacing: -0.02em;
+  }
+
+  .combat-action-target-context {
+    gap: 2px 6px;
+    padding: 4px 7px;
+    font-size: 0.72rem;
   }
 
   .combat-action-grid-main .combat-action-card,
@@ -4076,6 +4103,15 @@
   border-radius: 10px;
   border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 40%, transparent));
   background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+  color: var(--fantasy-gold-bright, #e8d5a3);
+}
+
+.combat-fantasy-screen .combat-action-target-context {
+  border-color: var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 28%, transparent));
+  background: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 8%, var(--fantasy-stone-0, #07090c));
+}
+
+.combat-fantasy-screen .combat-action-target-name {
   color: var(--fantasy-gold-bright, #e8d5a3);
 }
 

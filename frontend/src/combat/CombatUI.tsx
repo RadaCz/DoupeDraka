@@ -575,6 +575,11 @@ export function CombatActionDeck({
     () => buildTacticalCombatHint(character, locale, t, spells),
     [character, locale, t, spells],
   );
+  const activeTarget = character.in_combat ? character.combatant : undefined;
+  const activeTargetDistance = positioning?.distance_ft;
+  const activeTargetDistanceLabel = activeTargetDistance == null
+    ? null
+    : formatWizardSpeedFt(activeTargetDistance, locale);
   const suppressRangeDenial =
     Boolean(tacticalHint)
     && positioning?.weapon_range?.can_attack === false
@@ -621,6 +626,22 @@ export function CombatActionDeck({
       data-pending-action-id={pendingId || undefined}
       data-testid="combat-action-deck"
     >
+      {activeTarget && (
+        <p
+          className="combat-action-target-context"
+          role="status"
+          aria-label={t('Target')}
+          data-testid="combat-action-target-context"
+        >
+          <strong className="combat-action-target-name">
+            {t('Target')}: {displayCreature(activeTarget.name, locale)}
+          </strong>
+          <span>{activeTarget.hp}/{activeTarget.max_hp} {t('HP')}</span>
+          {activeTargetDistanceLabel && (
+            <span>{t('Distance')}: {activeTargetDistanceLabel}</span>
+          )}
+        </p>
+      )}
       {!renderDeck && !deck.paralyzedTurn && tacticalHint ? (
         <div className="combat-tactical-hint-wrap combat-tactical-hint-deck">
           <p className="combat-tactical-hint" role="status">

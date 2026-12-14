@@ -57,6 +57,52 @@ const wizard: Character = {
 };
 
 describe('CombatActionDeck submit contract', () => {
+  it('keeps target, opponent HP, and distance with the pinned actions in English', () => {
+    localStorage.setItem('app_locale', 'en');
+    const character: Character = {
+      ...wizard,
+      combat_tactics: { distance_ft: 15, movement_remaining_ft: 30, speed_ft: 30 },
+    };
+    renderDeck(
+      <CombatActionDeck character={character} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+
+    const context = screen.getByTestId('combat-action-target-context');
+    expect(context).toHaveTextContent('Target: Goblin scout');
+    expect(context).toHaveTextContent('6/6 HP');
+    expect(context).toHaveTextContent('Distance: 15 ft.');
+    expect(screen.getByTestId('combat-action-deck')).toContainElement(context);
+  });
+
+  it('localizes pinned opponent details and converts feet to metres in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const character: Character = {
+      ...wizard,
+      combat_tactics: { distance_ft: 15, movement_remaining_ft: 30, speed_ft: 30 },
+    };
+    renderDeck(
+      <CombatActionDeck character={character} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+
+    const context = screen.getByTestId('combat-action-target-context');
+    expect(context).toHaveTextContent(/Cíl: Gobliní zvěd/);
+    expect(context).toHaveTextContent('6/6 ŽP');
+    expect(context).toHaveTextContent(/Vzdálenost: 4,5\s*m/);
+  });
+
+  it('omits stale target context outside combat', () => {
+    renderDeck(
+      <CombatActionDeck
+        character={{ ...wizard, in_combat: false }}
+        spells={spells}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByTestId('combat-action-target-context')).not.toBeInTheDocument();
+  });
+
   it('sends canonical cast string and disables while busy', () => {
     const onAction = vi.fn();
     const { rerender } = renderDeck(
