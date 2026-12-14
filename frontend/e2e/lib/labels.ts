@@ -1,3 +1,5 @@
+import type { Page, Locator } from '@playwright/test';
+
 /**
  * Canonical UI labels for E2E. Resume synonyms must stay on one line so the
  * brittle-selector gate can see fight/revive copy next to Continue.
@@ -14,6 +16,16 @@ export const ADVENTURE_JOURNAL =
   /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 
 export const MAIN_NAV = /Main navigation|Hlavní navigace/i;
+
+export const CHARACTER_DEFENSE_LABEL = /^(?:Defense \(AC\)|Obrana \(OČ\))$/i;
+
+export function characterDefenseValue(page: Page): Locator {
+  return page
+    .locator('.char-v2-vitals-primary')
+    .getByText(CHARACTER_DEFENSE_LABEL)
+    .locator('xpath=..')
+    .locator('strong');
+}
 
 export const OVERVIEW_RESUME_ACTION =
   '[data-action="continue-adventure"], [data-action="return-to-fight"], [data-action="continue-to-revive"]';

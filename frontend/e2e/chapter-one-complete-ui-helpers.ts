@@ -1581,7 +1581,12 @@ async function mapHopToNamed(
   // The visible graph is the primary map route now. Older helpers used to find
   // route-list buttons even when that list was always open; it is collapsed by
   // default, so a broad name fallback could select a visible but locked node.
-  let hopBtn = page.locator('.map-graph-node.adjacent').filter({ hasText: place }).first();
+  // Map nodes use compact visible labels on phone widths; their accessible
+  // names retain the full localized place name used by this travel contract.
+  let hopBtn = page
+    .getByRole('button', { name: place })
+    .and(page.locator('.map-graph-node.adjacent'))
+    .first();
   if (!viaMapGraph && (await hopBtn.count().catch(() => 0)) === 0) {
     // Keep a narrow compatibility fallback for locations omitted from the graph.
     const routeDetails = page.locator('details.map-routes-card').first();

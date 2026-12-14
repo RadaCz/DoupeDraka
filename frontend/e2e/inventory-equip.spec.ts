@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { characterDefenseValue } from './lib/labels.ts';
 import {
   completeWizardFighter,
   mockTelegramWebApp,
@@ -26,7 +27,7 @@ test('character inventory shows wielded weapon without redundant equip action', 
   const inventory = page.getByTestId('inventory-fantasy-pack');
   await expect(inventory.getByRole('button', { name: /shortsword|krátký meč/i }).first()).toBeInViewport();
 
-  const acVital = page.locator('.char-v2-vital').filter({ has: page.locator('small', { hasText: /^AC$/i }) }).locator('strong');
+  const acVital = characterDefenseValue(page);
   await expect(acVital).toHaveText('18');
   await page.getByRole('button', { name: /shield/i }).first().click();
   await page.getByRole('button', { name: /^Unequip shield$/i }).click();
