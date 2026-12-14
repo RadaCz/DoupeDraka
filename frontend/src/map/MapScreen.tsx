@@ -165,7 +165,7 @@ export function MapScreen({
                 key={place}
                 className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}${questNextStep ? ' quest-next-step' : ''}`}
                 style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
-                aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}${questNextStep ? ` · ${t('Next stop')}` : ''}`}
+                aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}${questNextStep ? ` · ${t('Next stop')}` : ''}${questMark ? ` · ${t('Quest destination')}` : ''}`}
                 title={displayLocation(place, locale)}
                 data-testid={state === 'current' ? 'map-node-current' : questNextStep ? 'map-node-next-step' : undefined}
                 onClick={() => setSelected(place)}
@@ -180,7 +180,7 @@ export function MapScreen({
                     <span className="map-node-level-tag">{t('From level 3')}</span>
                   ) : null}
                   {questMark ? (
-                    <span className="map-node-quest-tag">{questTagLabel}</span>
+                    <span className="map-node-quest-tag" aria-hidden="true">✦</span>
                   ) : null}
                 </span>
               </button>

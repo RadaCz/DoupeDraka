@@ -15,6 +15,18 @@ export const LOCATION_CS: Record<string, string> = Object.fromEntries(
   Object.keys(chapterCatalog.locations).map(key => [key, locationNom(key)]),
 );
 
+const LOCATION_SHORT: Record<string, { en: string; cs: string }> = {
+  'The Whispering Cellar': { en: 'Cellar', cs: 'Sklep' },
+  'The Sunken Corridor': { en: 'Corridor', cs: 'Chodba' },
+  'The Shrine of the Forgotten': { en: 'Shrine', cs: 'Svatyně' },
+  'The Goblin Market': { en: 'Market', cs: 'Trh' },
+  'The Bandit Camp': { en: 'Camp', cs: 'Tábor' },
+  'The Vault of Echoes': { en: 'Vault', cs: 'Ozvěny' },
+  'The Forgotten Crypt': { en: 'Crypt', cs: 'Krypta' },
+  'The Underground River': { en: 'River', cs: 'Řeka' },
+  "The Bell Warden's Pit": { en: 'Pit', cs: 'Jáma' },
+};
+
 /** Canonical engine creature id → Czech display label. Synced with localization/chapter_one_display.json */
 export const CREATURE_CS: Record<string, string> = {
   ...(chapterCatalog.creatures as Record<string, string>),
@@ -63,6 +75,8 @@ export function displayLocation(canonical: string, locale: Locale): string {
 }
 
 export function displayLocationShort(canonical: string, locale: Locale): string {
+  const short = LOCATION_SHORT[canonical];
+  if (short) return short[locale];
   const full = displayLocation(canonical, locale);
   if (locale !== 'cs') return full.replace(/^The /, '').replace(/'/g, '');
   return full;

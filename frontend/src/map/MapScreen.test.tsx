@@ -112,6 +112,18 @@ describe('MapScreen', () => {
     expect(screen.getByText('Směr k úkolu')).toBeInTheDocument();
   });
 
+  it('keeps full accessible place names while using compact labels on the map', () => {
+    renderMap(
+      <MapScreen character={hero} locations={allLocations} onTravel={() => undefined} />,
+    );
+
+    const graph = screen.getByRole('region', { name: 'Campaign map' });
+    const corridor = within(graph).getByRole('button', { name: 'The Sunken Corridor · Available route' });
+    expect(corridor).toHaveTextContent('Corridor');
+    expect(corridor).not.toHaveTextContent('Sunken Corridor');
+    expect(within(graph).queryByRole('button', { name: /Forgotten Crypt/i })).not.toBeInTheDocument();
+  });
+
   it('surfaces living campaign recall on map continue path', () => {
     localStorage.setItem('app_locale', 'cs');
     const withRecall = {
@@ -250,11 +262,14 @@ describe('MapScreen', () => {
 
     expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Vault of Echoes|Komnat/i);
     expect(screen.getByTestId('map-next-step')).toHaveTextContent(/Bell Warden|Strážce zvonu/i);
-    expect(screen.getByTestId('map-node-next-step')).toHaveTextContent(/Vault of Echoes/i);
+    expect(screen.getByTestId('map-node-next-step')).toHaveTextContent('Vault');
     expect(screen.getByTestId('map-node-next-step')).toHaveClass('quest-next-step');
     expect(screen.getByTestId('map-node-next-step')).toHaveAccessibleName(
       'The Vault of Echoes · Visited · Next stop',
     );
+    expect(within(screen.getByRole('region', { name: 'Campaign map' })).getByRole('button', {
+      name: /The Bell Warden's Pit.*Quest destination/i,
+    })).toBeInTheDocument();
     expect(screen.getByTestId('map-edge-next-step')).toHaveClass('quest-next-step-route');
     expect(document.querySelectorAll('.map-edge.quest-next-step-route')).toHaveLength(1);
     fireEvent.click(screen.getByTestId('map-next-step-travel'));

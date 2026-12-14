@@ -3,6 +3,7 @@ import {
   displayCreature,
   displayInventoryLabel,
   displayLocation,
+  displayLocationShort,
   displaySceneApproachesHeading,
   localizeMechanicsLine,
   presentEngineEventLine,
@@ -12,6 +13,26 @@ describe('gameDisplay', () => {
   it('localizes canonical locations for CS UI', () => {
     expect(displayLocation('The Sunken Corridor', 'cs')).toBe('Potopená chodba');
     expect(displayLocation('The Sunken Corridor', 'en')).toBe('The Sunken Corridor');
+  });
+
+  it('uses compact map names while preserving each full place name elsewhere', () => {
+    const mapNames = [
+      ['The Whispering Cellar', 'Cellar', 'Sklep'],
+      ['The Sunken Corridor', 'Corridor', 'Chodba'],
+      ['The Shrine of the Forgotten', 'Shrine', 'Svatyně'],
+      ['The Goblin Market', 'Market', 'Trh'],
+      ['The Bandit Camp', 'Camp', 'Tábor'],
+      ['The Vault of Echoes', 'Vault', 'Ozvěny'],
+      ['The Forgotten Crypt', 'Crypt', 'Krypta'],
+      ['The Underground River', 'River', 'Řeka'],
+      ["The Bell Warden's Pit", 'Pit', 'Jáma'],
+    ] as const;
+
+    for (const [canonical, english, czech] of mapNames) {
+      expect(displayLocationShort(canonical, 'en')).toBe(english);
+      expect(displayLocationShort(canonical, 'cs')).toBe(czech);
+      expect(displayLocation(canonical, 'en')).toBe(canonical);
+    }
   });
 
   it('localizes the scene decision heading consistently', () => {
