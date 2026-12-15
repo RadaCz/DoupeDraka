@@ -190,13 +190,17 @@ def test_failed_cellar_approach_is_spent_across_reload(
     assert hero.quest_flags[attempt_flag] is True
     assert not hero.quest_flags.get(FLAG_OPENED)
 
-    ids = {row["interaction_id"] for row in build_scene_package(hero)["interactions"]}
+    package = build_scene_package(hero)
+    interactions = package["interactions"]
+    ids = {row["interaction_id"] for row in interactions}
     if interaction_id:
         assert interaction_id not in ids
     assert other_interaction in ids
     assert "explore.survey" in ids
-    risk = next(row["summary"] for row in build_scene_package(hero)["risks"] if row["risk_id"].startswith("cellar_panel_"))
-    assert "survey" in risk.casefold() and "no-roll" in risk.casefold()
+    risk = next(row["summary"] for row in package["risks"] if row["risk_id"].startswith("cellar_panel_"))
+    assert "a miss spends this approach" in risk.casefold()
+    assert "noise may draw a threat" in risk.casefold()
+    assert "survey to find a way in without a roll" in risk.casefold()
 
     reloaded = CharacterState(**decode_character_state(encode_character_state(asdict(hero))))
     repeated = try_cellar_panel_action(game, reloaded, action, game._level_up)
@@ -219,9 +223,11 @@ def test_spent_approach_points_to_persisted_no_roll_track_route(monkeypatch):
 
     slug = location_slug(CELLAR)
     hero.quest_flags[track_flag(slug)] = True
-    risk = next(row["summary"] for row in build_scene_package(hero)["risks"] if row["risk_id"].startswith("cellar_panel_"))
-    assert "tracks reveal" in risk.casefold()
-    assert "survey the cellar" not in risk.casefold()
+    package = build_scene_package(hero)
+    risk = next(row["summary"] for row in package["risks"] if row["risk_id"].startswith("cellar_panel_"))
+    assert "a miss spends this approach" in risk.casefold()
+    assert "tracks show a way in without a roll" in risk.casefold()
+    assert "survey to find" not in risk.casefold()
     repeated = try_cellar_panel_action(game, hero, "force open the stone panel", game._level_up)
     assert repeated and "use the cellar tracks" in repeated.events[0].casefold()
     assert "cellar.panel_recall" in {

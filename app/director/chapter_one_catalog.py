@@ -4212,18 +4212,17 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
         if not flags.get("cellar_panel_opened"):
             if flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
                 tracks_known = bool(flags.get(track_flag(slug)))
-                no_roll_route = (
-                    "The tracks reveal a no-roll opening."
+                approach_stakes = (
+                    "One try per approach. A miss spends this approach; noise may draw a threat. "
+                    "The tracks show a way in without a roll."
                     if tracks_known
-                    else "Survey the cellar to learn a no-roll route."
+                    else "One try per approach. A miss spends this approach; noise may draw a threat. "
+                    "Survey to find a way in without a roll."
                 )
                 risks.append(
                     {
                         "risk_id": "cellar_panel_force_noise",
-                        "summary": (
-                            f"Each method gets one roll; a miss spends that approach. {no_roll_route} "
-                            "A noisy opening may attract a threat on your next explore."
-                        ),
+                        "summary": approach_stakes,
                     }
                 )
             else:
@@ -4232,8 +4231,8 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     {
                         "risk_id": "cellar_panel_sealed_draft",
                         "summary": (
-                            "Cold draft and fresh scratches mark a sealed stone panel. Each method gets one roll; "
-                            "survey to learn a no-roll route. A noisy opening may attract a threat on your next explore."
+                            "One try per approach. A miss spends this approach; noise may draw a threat. "
+                            "Survey to find a way in without a roll."
                         ),
                     }
                 )
