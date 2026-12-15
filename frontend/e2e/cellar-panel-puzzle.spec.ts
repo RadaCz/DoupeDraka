@@ -57,8 +57,10 @@ test('cellar panel: discover → force open → persist → travel to corridor',
   await sceneDetails.click();
   const sceneContext = page.getByTestId('adventure-scene-context');
   await expect(sceneContext).toHaveClass(/is-open/);
-  await expect(sceneContext).toContainText(/Each method gets one roll/i);
-  await expect(sceneContext).toContainText(/Survey the cellar to learn a no-roll route/i);
+  await expect(sceneContext.getByTestId('play-situation-risk')).toContainText(/A miss spends this approach/i);
+  await expect(sceneContext.getByTestId('play-situation-risk')).toContainText(/Noise may draw a threat/i);
+  await expect(sceneContext.getByTestId('play-situation-risk')).toContainText(/survey to find a way in without a roll/i);
+  await expect(sceneContext.getByTestId('scene-context-approaches')).toContainText(/miss spends this approach/i);
   const forceApproach = page.getByTestId('scene-approach-cellar.panel_force');
   await expect(forceApproach).toBeVisible();
   const forceBounds = await forceApproach.boundingBox();

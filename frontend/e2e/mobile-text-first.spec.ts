@@ -83,7 +83,10 @@ test.describe('text-first mobile layout', () => {
     await assertJournalScrolledToLatest(page);
 
     await page.setViewportSize({ width: 320, height: 760 });
-    await page.getByTestId('play-journal-shortcut').click();
+    const mainNavigation = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await mainNavigation.getByRole('button', { name: /^More$|^Více$/i }).click();
+    await expect(page.getByRole('heading', { name: /^More$|^Více$/i })).toBeVisible();
+    await page.getByRole('button', { name: /Journal.*Story and action history|Deník.*Příběh a historie/i }).click();
     await expect(page.getByTestId('journal-fantasy-screen')).toBeVisible();
     const jumpToLatest = page.getByRole('link', { name: /jump to latest entry/i });
     await expect(jumpToLatest).toBeVisible();

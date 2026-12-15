@@ -61,8 +61,19 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   if (!(await abilityChoice.isVisible().catch(() => false))) return false;
 
   const availableAbility = abilityChoice.locator('.ability-choice-option:not(:disabled)').first();
-  await expect(availableAbility).toBeVisible();
+  // The dialog can render on the same frame as the combat victory, while the
+  // action that granted the level-up still leaves the choice controls disabled.
+  // Wait for the real player control to become available instead of treating
+  // that transition frame as a missing modal.
+  await expect(
+    availableAbility,
+    'A pending level-up must expose an enabled ability choice before the player continues',
+  ).toBeVisible({ timeout: 15_000 });
   await availableAbility.click();
+  await expect(
+    availableAbility,
+    'The required ability choice must be selected before applying level-up growth',
+  ).toHaveAttribute('aria-pressed', 'true');
   const applyGrowth = abilityChoice.getByRole('button', { name: /Apply growth|Potvrdit růst/i });
   await expect(applyGrowth).toBeEnabled();
   await applyGrowth.click();
