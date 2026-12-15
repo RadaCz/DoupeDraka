@@ -5385,6 +5385,16 @@
 
   .adventure-screen.play-chapter-one-layout .adventure-scene-context.is-open,
   .adventure-screen.play-chapter-one-layout .adventure-scene-context.is-collapsed {
+    /* Earlier compact-scene styling pins the glance over the illustration.
+       The mobile chapter layout now stacks the rail above a scrollable scene;
+       keep this control in that flow so scrolling cannot put it under the rail. */
+    position: static;
+    inset: auto;
+    z-index: auto;
+    width: auto;
+    max-width: 100%;
+    margin: 8px 10px 6px;
+    padding: 8px 10px;
     flex: 0 0 auto;
     max-height: none !important;
     overflow: visible !important;
