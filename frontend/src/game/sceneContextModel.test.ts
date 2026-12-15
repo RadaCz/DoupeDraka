@@ -566,7 +566,7 @@ describe('safe scene object actions', () => {
             label: 'Secure the ferry chain',
             category: 'investigate',
             suggested_action_text: 'secure the ferry chain',
-            outcomes_summary: 'A miss leaves the chain loose without damage; you may try again.',
+            outcomes_summary: 'An unassisted miss costs no HP; one retry with Guidance remains. A guided miss spends Athletics.',
           },
           {
             interaction_id: 'river.balance_chain',
@@ -597,7 +597,7 @@ describe('safe scene object actions', () => {
       {
         interactionId: 'river.secure_chain',
         label: 'Secure the ferry chain',
-        summary: 'A miss leaves the chain loose without damage; you may try again.',
+        summary: 'An unassisted miss costs no HP; one retry with Guidance remains. A guided miss spends Athletics.',
         action: 'secure the ferry chain',
       },
       {

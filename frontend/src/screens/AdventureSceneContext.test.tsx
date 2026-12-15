@@ -129,14 +129,14 @@ describe('AdventureSceneContext', () => {
             label: 'Secure the ferry chain',
             category: 'investigate',
             suggested_action_text: 'secure the ferry chain',
-            outcomes_summary: 'Athletics check: a miss leaves the chain loose without damage; you may try again. Success secures a safer crossing.',
+            outcomes_summary: 'An unassisted miss costs no HP; one retry with Guidance remains. A guided miss spends Athletics.',
           },
           {
             interaction_id: 'river.secure_chain_guidance',
             label: 'Secure the ferry chain with Guidance',
             category: 'investigate',
             suggested_action_text: 'secure the ferry chain with Guidance',
-            outcomes_summary: 'Guidance adds 1d4 to Athletics and requires concentration; a miss leaves the chain loose without damage, success secures a safer crossing.',
+            outcomes_summary: 'Guidance adds 1d4 and uses concentration. A miss spends Athletics.',
           },
           {
             interaction_id: 'river.balance_chain',
@@ -165,7 +165,7 @@ describe('AdventureSceneContext', () => {
         risks: [
           {
             risk_id: 'river_chain_slip',
-            summary: 'A failed Athletics attempt leaves the chain loose without damage. A balancing slip costs 1d6 damage.',
+            summary: 'Athletics miss costs no HP; if unassisted, one retry with Guidance remains. Balance slip costs 1d6 HP.',
           },
         ],
         ui_suggestions: [],
@@ -197,9 +197,11 @@ describe('AdventureSceneContext', () => {
     expect(approaches).toHaveTextContent('Přejít přívozní řetěz Vedením');
     expect(approaches).toHaveTextContent('Rozestoupit vodu střepem ozvěny');
     expect(approaches).toHaveTextContent(/uklouznutí způsobí zranění za 1k6/i);
-    expect(approaches).toHaveTextContent('Vedení přidá k Atletice 1k4');
+    expect(approaches).toHaveTextContent(/jeden pokus s Vedením/i);
+    expect(approaches).toHaveTextContent(/Vedení přidá 1k4 a vyžaduje soustředění/i);
+    expect(approaches).toHaveTextContent(/neúspěch Atletiku vyčerpá/i);
     expect(approaches).toHaveTextContent('střep ozvěny se spotřebuje');
-    expect(root).toHaveTextContent('Neúspěšný pokus Atletikou nechá řetěz volný');
+    expect(root).toHaveTextContent('Neúspěch Atletikou neubere životy');
     expect(root).not.toHaveTextContent(/Athletics|Acrobatics|\bDC\b/);
     const secureChoice = screen.getByTestId('scene-approach-river.secure_chain');
     expect(secureChoice).toHaveTextContent('Zajistit přívozní řetěz');

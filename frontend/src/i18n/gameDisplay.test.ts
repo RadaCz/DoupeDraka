@@ -230,6 +230,22 @@ describe('gameDisplay', () => {
       'Řetěz zůstává volný. Uprav uzel a zkus to znovu, nebo zvol jinou cestu přes vodu — Mara si zapamatuje, že přívoz vzdoroval.',
     ],
     [
+      'Another unassisted Athletics attempt will not hold the chain. Use Guidance once, balance across at 1d6 risk, or use an Echo shard if you carry one.',
+      'Další pokus bez Vedení řetěz neudrží. Použij jednou Vedení, přejdi přes řetěz s rizikem zranění za 1k6, nebo použij střep ozvěny, pokud ho máš.',
+    ],
+    [
+      'The Athletics approach is spent. Balance across at 1d6 risk or use an Echo shard if you carry one.',
+      'Atletika už další pokus nemá. Přejdi po řetězu s rizikem zranění za 1k6, nebo použij střep ozvěny, pokud ho máš.',
+    ],
+    [
+      'The chain is still loose. One Athletics retry with Guidance remains; a miss spends that approach. Balance across at 1d6 risk or use an Echo shard if you carry one. Mara will remember the setback.',
+      'Řetěz zůstává volný. Zbývá jeden pokus Atletikou s Vedením; neúspěch tento postup vyčerpá. Přejít řetěz můžeš s rizikem zranění za 1k6, případně použij střep ozvěny, pokud ho máš. Mara si nezdar zapamatuje.',
+    ],
+    [
+      'The chain is still loose. This Athletics approach is spent. Balance across at 1d6 risk or use an Echo shard if you carry one. Mara will remember the setback.',
+      'Řetěz zůstává volný. Atletika už další pokus nemá. Přejít řetěz můžeš s rizikem zranění za 1k6, případně použij střep ozvěny, pokud ho máš. Mara si nezdar zapamatuje.',
+    ],
+    [
       'You edge along the slick links and reach the far stones without lashing the ferry down.',
       'Opatrně přejdeš po kluzkých článcích a dostaneš se na protější břeh, aniž bys řetěz zajišťoval.',
     ],
@@ -248,6 +264,22 @@ describe('gameDisplay', () => {
     [
       'You haul yourself back to the near bank. You can try the balance again, secure the chain with Athletics, or find another way.',
       'Vytáhneš se zpět na bližší břeh. Můžeš přechod zkusit znovu, zajistit řetěz Atletikou, nebo najít jinou cestu.',
+    ],
+    [
+      'You haul yourself back to the near bank. You can retry the balance (each slip deals 1d6 damage) or secure the chain with Athletics.',
+      'Vytáhneš se zpět na bližší břeh. Můžeš přechod zkusit znovu (každé uklouznutí způsobí zranění za 1k6) nebo zajistit řetěz Atletikou.',
+    ],
+    [
+      'You haul yourself back to the near bank. Retry the balance (each slip deals 1d6 damage) or use your one Guidance retry.',
+      'Vytáhneš se zpět na bližší břeh. Zkus znovu balancovat (každé uklouznutí způsobí zranění za 1k6), nebo jednou použij Vedení.',
+    ],
+    [
+      'You haul yourself back to the near bank. Retry the balance (each slip deals 1d6 damage) or spend an Echo shard.',
+      'Vytáhneš se zpět na bližší břeh. Zkus znovu balancovat (každé uklouznutí způsobí zranění za 1k6), nebo spotřebuj střep ozvěny.',
+    ],
+    [
+      'You haul yourself back to the near bank. You can retry the balance; each slip deals 1d6 damage.',
+      'Vytáhneš se zpět na bližší břeh. Můžeš zkusit přechod znovu; každé uklouznutí způsobí zranění za 1k6.',
     ],
     [
       "The shard's resonance already parted this stretch — the insight is spent.",
@@ -306,6 +338,66 @@ describe('gameDisplay', () => {
     [
       'Guidance adds 1d4 to Athletics and requires concentration; a miss leaves the chain loose without damage, success secures a safer crossing.',
       'Vedení přidá k Atletice 1k4 a vyžaduje soustředění; neúspěch nechá řetěz volný bez zranění, úspěch zajistí bezpečnější přechod.',
+    ],
+    [
+      'An unassisted miss costs no HP; one retry with Guidance remains. A guided miss spends Athletics.',
+      'Neúspěch bez Vedení tě nezraní; zbývá jeden pokus s Vedením. Neúspěch s Vedením Atletiku vyčerpá.',
+    ],
+    [
+      'A miss with active Guidance costs no HP; this Athletics attempt is spent.',
+      'Neúspěch s aktivním Vedením tě nezraní; tento pokus Atletikou je vyčerpaný.',
+    ],
+    [
+      'A miss loosens the knot without HP loss; this Athletics attempt is spent.',
+      'Neúspěch povolí uzel, ale nevezme životy; tento pokus Atletikou je vyčerpaný.',
+    ],
+    [
+      'One retry with Guidance remains (+1d4; concentration). A miss spends Athletics.',
+      'Zbývá jeden pokus s Vedením (+1k4; soustředění). Neúspěch Atletiku vyčerpá.',
+    ],
+    [
+      'Guidance adds 1d4 and uses concentration. A miss spends Athletics.',
+      'Vedení přidá 1k4 a vyžaduje soustředění. Neúspěch Atletiku vyčerpá.',
+    ],
+    [
+      'Athletics miss costs no HP; if unassisted, one retry with Guidance remains. Balance slip costs 1d6 HP.',
+      'Neúspěch Atletikou neubere životy; pokud neuspěješ bez Vedení, zbývá jeden pokus s Vedením. Uklouznutí při balancování způsobí zranění za 1k6.',
+    ],
+    [
+      'Athletics miss costs no HP; if unassisted, one retry with Guidance remains. Balance slip costs 1d6 HP. Echo shard: consumed if used.',
+      'Neúspěch Atletikou neubere životy; pokud neuspěješ bez Vedení, zbývá jeden pokus s Vedením. Uklouznutí při balancování způsobí zranění za 1k6. Použitý střep ozvěny se spotřebuje.',
+    ],
+    [
+      'Athletics miss costs no HP; this approach is spent. Balance slip costs 1d6 HP.',
+      'Neúspěch Atletikou neubere životy a tento postup je vyčerpaný. Uklouznutí při balancování způsobí zranění za 1k6.',
+    ],
+    [
+      'Athletics miss costs no HP; this approach is spent. Balance slip costs 1d6 HP. Echo shard: consumed if used.',
+      'Neúspěch Atletikou neubere životy a tento postup je vyčerpaný. Uklouznutí při balancování způsobí zranění za 1k6. Použitý střep ozvěny se spotřebuje.',
+    ],
+    [
+      'Athletics miss with active Guidance costs no HP; this approach is spent. Balance slip costs 1d6 HP.',
+      'Neúspěch Atletikou s aktivním Vedením neubere životy; tento postup je vyčerpaný. Uklouznutí při balancování způsobí zranění za 1k6.',
+    ],
+    [
+      'Athletics miss with active Guidance costs no HP; this approach is spent. Balance slip costs 1d6 HP. Echo shard: consumed if used.',
+      'Neúspěch Atletikou s aktivním Vedením neubere životy; tento postup je vyčerpaný. Uklouznutí při balancování způsobí zranění za 1k6. Použitý střep ozvěny se spotřebuje.',
+    ],
+    [
+      'Chain loose; one Guidance retry remains. Balance slip costs 1d6 HP.',
+      'Řetěz zůstává volný; zbývá jeden pokus s Vedením. Uklouznutí při balancování způsobí zranění za 1k6.',
+    ],
+    [
+      'Chain loose; one Guidance retry remains. Balance slip costs 1d6 HP. Echo shard: consumed if used.',
+      'Řetěz zůstává volný; zbývá jeden pokus s Vedením. Uklouznutí při balancování způsobí zranění za 1k6. Použitý střep ozvěny se spotřebuje.',
+    ],
+    [
+      'Chain loose; Athletics spent. Balance slip costs 1d6 HP.',
+      'Řetěz zůstává volný; Atletika už další pokus nemá. Uklouznutí při balancování způsobí zranění za 1k6.',
+    ],
+    [
+      'Chain loose; Athletics spent. Balance slip costs 1d6 HP. Echo shard: consumed if used.',
+      'Řetěz zůstává volný; Atletika už další pokus nemá. Uklouznutí při balancování způsobí zranění za 1k6. Použitý střep ozvěny se spotřebuje.',
     ],
     [
       'Acrobatics check crosses without securing the chain; a slip deals 1d6 damage. You can try again or choose another way.',
