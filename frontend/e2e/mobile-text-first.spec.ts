@@ -81,6 +81,19 @@ test.describe('text-first mobile layout', () => {
       .toBeGreaterThanOrEqual(actions.length);
     await expect(journal.locator('.journal-beat')).toHaveCount(actions.length);
     await assertJournalScrolledToLatest(page);
+
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.getByTestId('play-journal-shortcut').click();
+    await expect(page.getByTestId('journal-fantasy-screen')).toBeVisible();
+    const jumpToLatest = page.getByRole('link', { name: /jump to latest entry/i });
+    await expect(jumpToLatest).toBeVisible();
+    await jumpToLatest.click();
+    const latestEntry = page.locator('#journal-latest-entry');
+    await expect(latestEntry).toBeVisible();
+    const latestEntryBox = await latestEntry.boundingBox();
+    expect(latestEntryBox).toBeTruthy();
+    expect(latestEntryBox!.y).toBeGreaterThanOrEqual(0);
+    expect(latestEntryBox!.y).toBeLessThan((page.viewportSize()?.height ?? 760) - 80);
   });
 
   test('uses dynamic viewport height for the narrative column', async ({ page }, testInfo) => {
