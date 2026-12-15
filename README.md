@@ -55,6 +55,7 @@ Příkaz `/quit` hru ukončí.
 ### API, bot a Mini App
 
 Pro tento plný vývojový režim jsou nutné Python 3.12 a Node.js 24.24.0 (LTS, npm 11.21.3).
+Před `npm ci`, spuštěním aplikace, testy nebo buildem aktivujte verze z `.nvmrc` (například `nvm use 24.24.0`). Frontendové příkazy pro vývoj, testy, typecheck a build odmítnou jiný Node/npm ještě před spuštěním.
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
