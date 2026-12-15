@@ -116,6 +116,7 @@ export function __readAppSessionTokenForTests(): string | null {
 interface ActionResponse {
   events: string[];
   narration: string;
+  journal_event_id?: number | null;
   narration_status?: 'narrated' | 'fallback';
   character: Character;
   energy: number;
@@ -828,7 +829,8 @@ function AppContent() {
           // actionFeedback so refreshEvents cannot erase the player-facing reason.
           if (!rejectedOutcome) {
             setEvents(previous => [...previous, {
-              id: pendingEventId,
+              id: result.journal_event_id ?? pendingEventId,
+              client_event_id: pendingEventId,
               action,
               result: '',
               created_at: new Date().toISOString(),
@@ -908,7 +910,9 @@ function AppContent() {
       } else {
         if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
         setTurnPhase(readPendingAction() ? 'recovering' : 'idle');
-        setEvents(previous => previous.filter(event => event.id !== pendingEventId));
+        setEvents(previous => previous.filter(
+          event => event.id !== pendingEventId && event.client_event_id !== pendingEventId,
+        ));
         const message = reason instanceof Error ? reason.message : t('The turn could not be completed.');
         if (reason instanceof ApiError && reason.status === 402) {
           setShowEnergyExhaustedModal(true);

@@ -300,6 +300,7 @@ function setupApp(
       const payload = {
         events: ['Attack roll: hit.'],
         narration: 'Steel rings.',
+        journal_event_id: nextEvent.id,
         narration_status: 'fallback',
         character: updated,
         energy: 99,
@@ -609,6 +610,7 @@ describe('Telegram Mini App', () => {
     await waitFor(() => expect(journal.querySelector('.journal-narration')).toHaveTextContent('Steel rings.'));
     expect(await screen.findByText(/Attack roll: hit\./)).toBeInTheDocument();
     expect(within(journal).getByText('attack goblin')).toBeInTheDocument();
+    expect(journal.querySelectorAll('.journal-beat')).toHaveLength(1);
     expect(screen.queryByText(/built-in offline storyteller is narrating/i)).not.toBeInTheDocument();
     expect(requests.some(item => item.url.endsWith('/actions/stream') && item.method === 'POST')).toBe(true);
     await waitFor(() => expect(screen.getByLabelText('Your action')).toBeEnabled());
@@ -966,6 +968,7 @@ describe('Telegram Mini App', () => {
     expect(sessionStorage.getItem('pending_action_v1')).toBeNull();
     const journal = screen.getByRole('log', { name: 'Adventure journal' });
     expect(within(journal).getByText('inspect the room')).toBeInTheDocument();
+    expect(journal.querySelectorAll('.journal-beat')).toHaveLength(1);
   });
 
 });

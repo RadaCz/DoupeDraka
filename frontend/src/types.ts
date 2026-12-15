@@ -399,6 +399,8 @@ export interface TurnResolution {
 
 export interface JournalEvent {
   id: number;
+  /** Client-only ID retained while an optimistic row is reconciled with the server. */
+  client_event_id?: number;
   action: string;
   result: string;
   created_at: string;
