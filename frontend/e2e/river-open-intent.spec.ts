@@ -13,7 +13,10 @@ import {
   syncCombatOrAdventurePlay,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
-import { clickOverviewResume } from './chapter-one-complete-ui-helpers.ts';
+import {
+  clickOverviewResume,
+  completeCellarPanelViaUi,
+} from './chapter-one-complete-ui-helpers.ts';
 import {
   ACTION_TEXTBOX,
   CELLAR_HEADING,
@@ -86,31 +89,11 @@ async function reachCorridorThroughPlay(
     return Boolean(state.quest_flags?.cellar_panel_marked);
   }, { timeout: 30_000 }).toBe(true);
 
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const state = await fetchCharacterState(request, token, characterId);
-    if (state.quest_flags?.cellar_panel_opened) break;
-    if (state.in_combat) {
-      await leaveCombatIfNeeded(request, token, characterId, 40);
-      await syncCombatOrAdventurePlay(page);
-      continue;
-    }
-    const forceChip = page.locator('[data-interaction-id="cellar.panel_force"]');
-    if (await forceChip.isVisible().catch(() => false)) {
-      const forceStream = playStreamResponse(page);
-      await forceChip.click();
-      await forceStream;
-      await waitForAdventureComposerIdle(page);
-    } else {
-      await sendComposer(page, 'Zapřu se do kamenného panelu.');
-    }
-  }
-
+  await completeCellarPanelViaUi(page, request, token, characterId, 'cellar.panel_force');
   await expect.poll(async () => {
     const state = await fetchCharacterState(request, token, characterId);
     return Boolean(state.quest_flags?.cellar_panel_opened);
   }, { timeout: 45_000 }).toBe(true);
-  await leaveCombatIfNeeded(request, token, characterId, 40);
-  await syncCombatOrAdventurePlay(page);
 
   const corridorChip = page.locator('[data-interaction-id="cellar.passage_to_corridor"]').or(
     page.getByRole('button', { name: /Travel to The Sunken Corridor|Cesta do Potopen/i }),

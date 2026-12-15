@@ -1,6 +1,7 @@
 .env
 .venv/
 .venv-e2e/
+/.local-python/
 __pycache__/
 *.py[cod]
 data/*.db

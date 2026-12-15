@@ -2,7 +2,7 @@
 """Prepare nightly-game-dev Task payload after green CI on agent/nightly-development.
 
 Does not invoke CallDynamicTool — writes coordinator-task-payload.json and
-.agent/ci_autoadvance_pending.json for coordinator / CI subscription handler.
+.agent/ci_autoadvance_pending.json for an explicitly invoked local coordinator handoff.
 
 Usage:
   python tools/ci_autoadvance_execution_sequence.py --head-sha <sha> \\

@@ -507,6 +507,78 @@ export async function submitAdventureAction(page: Page, text: string) {
   await waitForUiActionSettled(page);
 }
 
+/** Use the live cellar choices until the panel opens; API calls only read state. */
+export async function completeCellarPanelViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  preferredInteractionId = 'cellar.panel_force',
+): Promise<CharacterSnapshot> {
+  const approachOrder = [
+    preferredInteractionId,
+    'cellar.panel_force',
+    'cellar.panel_mage_hand',
+    'cellar.panel_guidance',
+    'cellar.panel_thieves_tools',
+    'cellar.panel_dex',
+    'cellar.panel_recall',
+  ].filter((id, index, ids) => ids.indexOf(id) === index);
+  let activeToken = token;
+
+  for (let actionIndex = 0; actionIndex < 12; actionIndex += 1) {
+    let state = await fetchCharacterState(request, activeToken, characterId);
+    if (state.in_combat) {
+      const combat = await resolveOpenCombatViaUi(page, request, activeToken, characterId);
+      activeToken = combat.token;
+      await syncPlayScreen(page);
+      state = await fetchCharacterState(request, activeToken, characterId);
+    }
+    if (state.quest_flags?.cellar_panel_opened) return state;
+
+    await dismissTurnMomentIfPresent(page);
+    await waitForAdventureComposerReady(page);
+    let chosen: Locator | null = null;
+    for (const interactionId of approachOrder) {
+      const candidate = page.locator(
+        `.suggested-actions-row button[data-interaction-id="${interactionId}"]`,
+      ).first();
+      if (await candidate.isVisible().catch(() => false)) {
+        chosen = candidate;
+        break;
+      }
+    }
+    if (!chosen) {
+      const survey = page.locator('.suggested-actions-row button[data-interaction-id="explore.survey"]').first();
+      if (await survey.isVisible().catch(() => false)) chosen = survey;
+    }
+    if (!chosen) {
+      throw new Error(
+        `Cellar has no current approach or survey button; flags=${JSON.stringify(state.quest_flags ?? {})}`,
+      );
+    }
+
+    const stream = playStreamResponse(page);
+    await chosen.click();
+    await stream;
+    state = await fetchCharacterState(request, activeToken, characterId);
+    if (state.in_combat) {
+      const combat = await resolveOpenCombatViaUi(page, request, activeToken, characterId);
+      activeToken = combat.token;
+      await syncPlayScreen(page);
+    } else {
+      await waitForAdventureComposerIdle(page);
+    }
+  }
+
+  const finalState = await fetchCharacterState(request, activeToken, characterId);
+  expect(
+    finalState.quest_flags?.cellar_panel_opened,
+    `Cellar panel should open through an unused approach or discovered tracks; flags=${JSON.stringify(finalState.quest_flags ?? {})}`,
+  ).toBe(true);
+  return finalState;
+}
+
 const COMBAT_STREAM_MS = 25_000;
 /** Fail the fight driver before the 12-minute journey budget is burned. */
 const COMBAT_WALL_MS = 120_000;

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Agent skill: clean-commits + cost-awareness (push prep). Install: git config core.hooksPath .githooks
+# Agent skill: commit integrity only; push preparation runs in pre-push.
+# Install: git config core.hooksPath .githooks
 set -e
 cd "$(git rev-parse --show-toplevel)"
 python tools/agent_gates.py pre-commit

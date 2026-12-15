@@ -6,13 +6,12 @@
 import { expect, test, type Page, type Response } from '@playwright/test';
 import {
   clickOverviewResume,
+  completeCellarPanelViaUi,
 } from './chapter-one-complete-ui-helpers.ts';
 import {
   expandAdventureSceneContext,
   fetchCharacterEvents,
   fetchCharacterState,
-  leaveCombatIfNeeded,
-  syncCombatOrAdventurePlay,
   type CharacterSnapshot,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -102,33 +101,11 @@ async function reachSunkenCorridorViaPlay(
     return Boolean(state.quest_flags?.cellar_panel_marked);
   }, { timeout: 30_000 }).toBe(true);
 
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    const state = await fetchCharacterState(request, token, characterId);
-    if (state.quest_flags?.cellar_panel_opened) break;
-    if (state.in_combat) {
-      await leaveCombatIfNeeded(request, token, characterId, 40);
-      await syncCombatOrAdventurePlay(page);
-      continue;
-    }
-    const forceChip = page.locator('[data-interaction-id="cellar.panel_force"]');
-    if (await forceChip.count()) {
-      await expect(forceChip).toBeVisible({ timeout: 15_000 });
-      const streamForce = playStreamResponse(page, PLAY_ACTION_RESPONSE_TIMEOUT_MS);
-      await forceChip.click();
-      await streamForce;
-      await waitForAdventureComposerIdle(page);
-    } else {
-      await sendComposer(page, 'Zapřu se do kamene ramenem.');
-    }
-  }
-
+  await completeCellarPanelViaUi(page, request, token, characterId, 'cellar.panel_force');
   await expect.poll(async () => {
     const next = await fetchCharacterState(request, token, characterId);
     return Boolean(next.quest_flags?.cellar_panel_opened);
   }, { timeout: 45_000 }).toBe(true);
-
-  await leaveCombatIfNeeded(request, token, characterId, 40);
-  await syncCombatOrAdventurePlay(page);
 
   const corridorChip = page.locator('[data-interaction-id="cellar.passage_to_corridor"]').or(
     page.getByRole('button', { name: /Travel to The Sunken Corridor|Cesta do Potopen/i }),

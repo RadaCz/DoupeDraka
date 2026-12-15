@@ -1,9 +1,8 @@
 import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
-  leaveCombatIfNeeded,
-  syncCombatOrAdventurePlay,
 } from './chapter-one-e2e-helpers.ts';
+import { completeCellarPanelViaUi } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   playStreamResponse,
@@ -21,14 +20,15 @@ test.describe.configure({ mode: 'serial' });
 test.setTimeout(180_000);
 
 /**
- * Cellar panel journey aligned with Open Intent M1.3:
- * inspect → force (Athletics) via real UI — no API flag seeding for opened panel.
+ * Cellar panel journey: inspect → one force attempt → legal alternative if needed → persist → travel.
+ * Every interaction is through the Mini App; API calls only read persisted state.
  */
 test('cellar panel: discover → force open → persist → travel to corridor', async ({ page, request }, testInfo) => {
   const telegramId = 765_000_000 + testInfo.workerIndex;
   const initData = signedTelegramInitData(telegramId);
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
+  await page.setViewportSize({ width: 320, height: 640 });
 
   await completeWizardFighter(page, 'Cellar Panel');
   const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
@@ -52,6 +52,18 @@ test('cellar panel: discover → force open → persist → travel to corridor',
     return Boolean(state.quest_flags?.cellar_panel_marked);
   }, { timeout: 30_000 }).toBe(true);
 
+  const sceneDetails = page.getByRole('button', { name: /Scene details|Podrobnosti scény/i });
+  await expect(sceneDetails).toBeVisible();
+  await sceneDetails.click();
+  const sceneContext = page.getByTestId('adventure-scene-context');
+  await expect(sceneContext).toHaveClass(/is-open/);
+  await expect(sceneContext).toContainText(/Each method gets one roll/i);
+  await expect(sceneContext).toContainText(/Survey the cellar to learn a no-roll route/i);
+  const forceApproach = page.getByTestId('scene-approach-cellar.panel_force');
+  await expect(forceApproach).toBeVisible();
+  const forceBounds = await forceApproach.boundingBox();
+  expect(forceBounds?.width).toBeGreaterThan(0);
+
   // Listen must inform without opening (M1.3 contract).
   const listenInput = page.getByRole('textbox', { name: ACTION_TEXTBOX });
   await listenInput.fill('Zaposlouchám se.');
@@ -62,30 +74,7 @@ test('cellar panel: discover → force open → persist → travel to corridor',
   let state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.cellar_panel_opened).toBeFalsy();
 
-  // Force open via existing force interaction (Athletics). Retry through combat noise if needed.
-  for (let attempt = 0; attempt < 8; attempt += 1) {
-    state = await fetchCharacterState(request, token, characterId!);
-    if (state.quest_flags?.cellar_panel_opened) break;
-    if (state.in_combat) {
-      await leaveCombatIfNeeded(request, token, characterId!, 40);
-      await syncCombatOrAdventurePlay(page);
-      continue;
-    }
-    const forceChip = page.locator('[data-interaction-id="cellar.panel_force"]');
-    if (await forceChip.count()) {
-      await expect(forceChip).toBeVisible({ timeout: 15_000 });
-      const streamForce = playStreamResponse(page);
-      await forceChip.click();
-      await streamForce;
-      await waitForAdventureComposerIdle(page);
-    } else {
-      await listenInput.fill('Zapřu se do kamene ramenem.');
-      const streamForceText = playStreamResponse(page);
-      await page.getByRole('button', { name: SEND_ACTION_BTN }).click();
-      await streamForceText;
-      await waitForAdventureComposerIdle(page);
-    }
-  }
+  await completeCellarPanelViaUi(page, request, token, characterId!, 'cellar.panel_force');
 
   await expect.poll(async () => {
     const next = await fetchCharacterState(request, token, characterId!);
@@ -93,11 +82,12 @@ test('cellar panel: discover → force open → persist → travel to corridor',
   }, { timeout: 45_000 }).toBe(true);
 
   const solved = await fetchCharacterState(request, token, characterId!);
+  expect(
+    solved.quest_flags?.cellar_panel_force_spent || solved.quest_flags?.cellar_panel_noise_alert,
+    'The preferred Athletics attempt must either be spent on a miss or leave its disclosed noise consequence on success.',
+  ).toBeTruthy();
   expect(solved.quest_flags?.cellar_panel_lore_awarded).toBeTruthy();
   expect(solved.xp).toBeGreaterThanOrEqual(15);
-
-  await leaveCombatIfNeeded(request, token, characterId!, 40);
-  await syncCombatOrAdventurePlay(page);
 
   // Prefer stable interaction id; fall back to travel label if chip key is generic travel.
   const corridorChip = page.locator('[data-interaction-id="cellar.passage_to_corridor"]').or(
