@@ -5,7 +5,7 @@ Canonical enforcement index: [`AGENTS.md`](../../AGENTS.md) § Operating contrac
 
 Every skill has a matching [`.cursor/rules/`](../../.cursor/rules/) file with `alwaysApply: true`.
 
-**Mechanical enforcement:** [hard-gates.md](hard-gates.md) + [`tools/agent_gates.py`](../../tools/agent_gates.py). Four skills have **hard halt** scripts (clean-commits, stability-gate, pre-action reflection on shared modules, cost-awareness on push). The rest remain agent-enforced with the same halt obligation.
+**Mechanical enforcement:** [hard-gates.md](hard-gates.md) + [`tools/agent_gates.py`](../../tools/agent_gates.py). Commit integrity, stability, scoped shared-module reflection, and push readiness have **hard halt** scripts. The remaining skills are agent-enforced.
 
 ## Planning & landing
 

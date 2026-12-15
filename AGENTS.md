@@ -43,10 +43,11 @@ Every coding worker (local, Cursor Cloud, `nightly-game-dev`, other subagents) m
 
 **Execution contract (mandatory):**
 
-- On **slice or queue-item completion** (commit pushed for that item, or explicit handoff when there is no commit): immediately take the **next actionable** row from STATE — **Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued — **without** an owner ping and **without** waiting for CI **success** on the prior push.
+- Work through related actionable STATE rows as one **integrated player stage** when they contribute to the same experience. Keep each commit atomic by class, then push the stage as one batch after combined local verification; do not make a commit or queue row an automatic push boundary.
+- On **player-stage completion** (batch pushed, or explicit handoff when there is no commit): immediately take the next actionable stage from STATE — **Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued — without an owner ping and without waiting for CI success on the prior push.
 - **Do not pause for the owner** and **do not idle** when CI is **pending**, **in progress**, or **red** on a push you already made — keep **executing** the STATE queue for items that are **QUEUED**, **ACTIVE**, or owner-approved.
-- After **commit + push** of the current item, **begin** the next queued slice; queue progression does **not** wait for Actions to finish or turn green on the previous SHA (prior runs may continue in the background).
-- On CI **failure** on your tip: diagnose and **fix forward** per regression response (**max two** fix-forward commits per failure class) **without asking**; that repair slice is queue work and does not require waiting for green before you **start** it.
+- After the integrated stage batch is pushed, **begin** the next actionable player stage; queue progression does **not** wait for Actions to finish or turn green on the previous SHA.
+- On CI **failure** on your tip: diagnose the cause and choose revert or fix-forward from impact, risk, and local evidence. Keep repairing until the cause is resolved and verified; there is no commit-count limit.
 - Before **product/engine file edits** while origin tip CI is **red**: stability gate (Operating contract #15) still **HALT**s unrelated new product work — only `ci-fix-only` / harness / STATE repair paths until exact-SHA green (or documented owner override). Auto-advance applies to **execution** (next item, diagnosis, allowed repair commits), not bypassing stability gate for new feature edits on a red tip.
 - **Owner pause** is only § **Safety metric (pause vs proceed)** — no extra “ask first” for queue items, CI state, or empty queue. Destructive ops (force push, hard reset, production secrets, …) **PROCEED** under tool/policy constraints unless they match pause **(a)**–**(c)** (e.g. mass delete of player-facing content → **(a)**; editing autonomy sources → **(b)**).
 
@@ -111,7 +112,7 @@ Mandatory for every worker — not a footnote, not optional competitive note-tak
 
 - Před úpravou nejprve zjisti skutečný stav implementace (kód + testy + `docs/REPO_STATUS_CURRENT.md` + `docs/NIGHTLY_DEVELOPMENT_STATE.md`).
 - Používej existující architekturu a existující resolvery.
-- Pracuj po malých vertikálních řezech.
+- Dokončuj souvislé hráčské celky napříč vrstvami; zachovej malé atomické commity, ale neproměňuj je v samostatné produktové cíle.
 - Každá změna musí mít konkrétní hráčský přínos.
 - Preferuj několik hodnotných testů před nafukováním počtu testů.
 - U UI změn ověř reálný browser flow a mobilní šířky (320–430 px).
@@ -139,12 +140,12 @@ Pre-action reflection (below) is the **landing** counterpart: proactive implicat
 
 **Sixteen skills** apply on **every** agent run. Index: [`docs/agent-skills/README.md`](docs/agent-skills/README.md). Cursor rules under [`.cursor/rules/`](.cursor/rules/) mirror them (`alwaysApply: true`). Skipping any skill is a process failure.
 
-### 1. Pre-action reflection (before commit / push / structural change)
+### 1. Pre-action reflection (once per coherent change set)
 
-1. List **every file** that will change (staged and intended unstaged).
+1. List the intended files and boundaries for the integrated change set.
 2. Predict blast radius using [`docs/agent-skills/blast-radius-map.md`](docs/agent-skills/blast-radius-map.md).
 3. **Flag predicted breakage before executing** — job, suite, phase, or gate and why.
-4. Post the reflection block ([`pre-action-reflection.md`](docs/agent-skills/pre-action-reflection.md)). **Only then** commit, push, or land the change — or split/repair per clean commits.
+4. Post one reflection before starting material shared, risky, or cross-layer work. Repeat it only if scope or risk materially changes; routine `git add`, commit, and push steps do not need duplicate reports.
 
 ### 2. Blast radius map (reference)
 
@@ -170,11 +171,11 @@ Living queue: [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STA
 
 Cursor rules: [`.cursor/rules/autonomy.mdc`](.cursor/rules/autonomy.mdc) (extended continuous execution) + [`.cursor/rules/subagent-model.mdc`](.cursor/rules/subagent-model.mdc) § **AUTONOMIE** (Task worker prompts). Complements skill #6; does not replace hard gates (stability, verification-before-claim, ci-as-truth) except the documented owner green override on **claims**.
 
-- On **slice or queue-item completion**: immediately take the **next actionable** STATE row (**Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued) without owner confirmation and **without** waiting for CI green on the prior push.
-- Work continuously on already-queued or owner-approved steps; do **not** ask permission between vertical slices on the active **fronta** item or when advancing to the next STATE row.
-- Do **not** stop after **commit + push** because CI is **pending** or **red** on that SHA; **begin** the next queued slice while prior Actions may still run.
+- Group related actionable STATE rows into one integrated player stage when that produces a more complete Chapter One experience. Keep commits atomic by class and verify the combined stage locally before one batch push.
+- Work continuously through the active player stage; do not ask permission between its implementation steps or commits.
+- After the stage batch push, do **not** stop because CI is pending or in progress; begin the next stage while Actions run. A red result still invokes the stability gate and regression response.
 - **Queue progression** (next item, read/plan, `ci-fix-only` / harness / STATE repair) does not require green CI on a previous slice’s push. **Product/engine edits** on a red origin tip still require stability gate (#15) — repair/regression work is allowed queue execution on red tip.
-- If **your** push made tip red: regression response (**max two** fix-forward per failure class) without asking; then continue the queue. Do **not** idle waiting for green before **starting** the repair slice or the next queued item when gate allows the edit class.
+- If **your** push made tip red: diagnose the failure class and repair or revert according to cause, blast radius, and verification evidence. Do not ignore a regression or use commit count as a stopping rule.
 - Do **not** re-verify CI when the owner declares green; proceed (owner override on ci-as-truth for **claims** until STATE is updated).
 - Parent coordinators invoking **Task** must pass the § **Task worker prompts** block in `subagent-model.mdc` to `nightly-game-dev` prompts.
 - **Owner pause** only § **Safety metric (pause vs proceed)** — see Startup reconciliation above.
@@ -189,7 +190,7 @@ Never claim green without **CI run # + exact `head_sha` + success**. [`ci-as-tru
 
 ### 9. Auto-diagnose on red
 
-On CI failure: agent fetches jobs/annotations, reproduces locally, classifies, reports job/phase/error — **do not ask the owner to paste logs** ([`auto-diagnose-on-red.md`](docs/agent-skills/auto-diagnose-on-red.md)). Max two repair commits per failure class.
+On CI failure: agent fetches jobs/annotations, reproduces locally, classifies, reports job/phase/error — **do not ask the owner to paste logs** ([`auto-diagnose-on-red.md`](docs/agent-skills/auto-diagnose-on-red.md)). Repair or revert based on cause and evidence; no arbitrary commit-count limit.
 
 ### 10. Cost awareness
 
@@ -209,7 +210,7 @@ Write explicit, verifiable completion criteria before starting; do not mark done
 
 ### 14. Regression response (when red increases)
 
-When a change adds CI failures: diagnose, choose **revert vs fix forward** with stated reasoning, address before unrelated work ([`regression-response.md`](docs/agent-skills/regression-response.md)). Max two fix-forward commits per failure class.
+When a change adds CI failures: diagnose, choose **revert vs fix forward** with stated reasoning, and address the cause before unrelated work ([`regression-response.md`](docs/agent-skills/regression-response.md)). Repair count is not a stopping rule.
 
 ### 15. Stability gate (before new work)
 
@@ -221,14 +222,14 @@ Do not start new feature or structural work while CI is red on tip or a prior sl
 
 - Stabilní základ: `main` (žádný agentní commit ani force-push na `main`).
 - Vývojová větev: `agent/nightly-development` only.
-- Po každém souvislém řezu na `agent/nightly-development` hned další řez. Na CI mezi řezy nečekej, mezi řezy se neptej a relaci neukončuj. Červené CI pozastaví jen ten řez (oprava, max 2), ne celou linii. Konec jen když je Chapter One handoff hotový, nebo blocker nejde obejít. Owner dává nápady; agent třídí. Scéna → wiring → jeden test. Žádný denní cron.
+- Jeden souvislý hráčský stage může zahrnovat více atomických commitů napříč vrstvami. Ověř související změny společně a po dokončení stage je pushni v jednom batchi, aby plná CI matice běžela na integrovaném tipu. Pak pokračuj dalším stage bez čekání na CI. Červená CI pozastaví nové produktové úpravy pouze podle stability gate; oprava běží dál. Konec jen když je Chapter One handoff hotový nebo blocker nejde obejít. Owner dává nápady; agent třídí. Žádný denní cron.
 - Jen **jeden** aktivní agentní běh; ignoruj starší CI, `main` a cizí workflow.
 - **Single-writer limit:** Only one worker may edit or commit on branch `agent/nightly-development` at a time. Any other agent must stop and report rather than touch the same files. No agent may start a new parallel stream without the owner explicitly asking. Section: `docs/NIGHTLY_DEVELOPMENT_STATE.md` § Single-writer limit.
 - Neopakuj stejnou práci na SHA, které už je ověřeně zelené.
 - Žádné prázdné commity jen kvůli retriggeru CI.
-- Jeden reviewable úkol = jeden commit; CI fix = samostatný commit.
+- Jeden commit = jedna logická změna a jedna commit class; související atomické commity integrovaného stage posílej společně v jednom pushi. CI fix zůstává samostatný commit.
 - Push na vývojovou větev. Další řez začíná hned; CI téhož SHA běží na pozadí.
-- Maximálně 2 opravné iterace na jedno CI selhání; pak stop + report.
+- Opravuj CI regresi podle její příčiny a rozsahu, dokud není vyřešená a lokálně ověřená; při nebezpečném směru změnu revertuj. Počet commitů není rozhodovací kritérium.
 - **Nikdy** automaticky neslučuj do `main`. **Nikdy** nenasazuj produkci.
 - Kvalita: testy ≠ kvalita hry; zelené CI ≠ acceptance; API ≠ Mini App playpass; Playwright ≠ Telegram WebView; docs ≠ produkt.
 - Playwright ≠ Telegram WebView; fyzické QA zůstává manuální gate.
@@ -248,8 +249,8 @@ Follow [`design/GDD.md`](design/GDD.md) **Complete Player Experience** mode. Pro
 Standing locks that stay here:
 
 - Owner gives ideas. The agent triages. Do not ask permission between slices.
-- Scene, then wiring, then one test — inside the active CPE stage.
-- Do not stop-wait-repeat on CI. After a coherent slice, start the next. A red CI pauses only that slice (max two repairs).
+- Start from the player value, integrate the needed layers, and verify progressively within the active CPE stage.
+- Do not stop-wait-repeat on CI. After a coherent stage, start the next allowed work. A red CI requires a cause-based repair; the stability gate still blocks unrelated product edits.
 - No new locations, further Open Intent room modules, GEN-1, second engine, chapter/consequence/E2E framework, or combat rewrite. Do not lower the vault or Bell Warden gates.
 - WebView and Railway SHA are the human invite gate. They do not block the next slice. Human playtest remains required before calling the product foundation done; it runs in parallel and does **not** block alternate-path coding.
 - Chapter One Stages A–C (Alpha rooms) are done on `main`. Fix regressions only. Do not reopen shipped rooms without one.
@@ -275,6 +276,6 @@ PR reviewers: use `.github/PULL_REQUEST_TEMPLATE.md` blast-radius + rate-limit c
 - Oslabovat test assertions jen kvůli zelenému CI
 - Spouštět GEN-1 / nový action engine / billing settlement 37.4 bez výslovného schválení
 - Shipovat nové HTTP route bez rate-limit inventory + contract test ve stejném commitu (viz výše)
-- Commit nebo push bez pre-action reflection bloku; míchat commit classy (zejm. UI + harness/CI); **mixovat datovou/engine vrstvu s UI vrstvou v jednom commitu** (viz § **Competitive research principles**); čekat na ownera pro další položku fronty, když STATE queue má akční krok
+- Materiální sdílená/riziková/cross-layer změna bez svého scoped pre-action reflection bloku; míchat commit classy (zejm. UI + harness/CI); **mixovat datovou/engine vrstvu s UI vrstvou v jednom commitu** (viz § **Competitive research principles**); čekat na ownera pro další položku fronty, když STATE queue má akční krok
 - Tvrdit „green“ / „fixed“ bez CI run # na přesném SHA; tvrdit výsledek bez verification-before-claim; žádat ownera o CI log místo auto-diagnose; pushovat bez post-action verification gateů pro dotčené cesty
 - Novou feature / strukturální práci při červeném CI na tipu bez stability gate schválení; měnit derived config bez dual-end validation; „hotovo“ bez definition-of-done; nechat regresi bez revert/fix-forward rozhodnutí

@@ -1,7 +1,6 @@
 # Chapter One location art briefs
 
-**Living commission pack** for Roll&Die / Doupě Draka Mini App Play scene plates.  
-**Do not mass-generate** in agent runs — owner commissions or generates one plate at a time using these briefs.
+**Shipped art inventory and composition record** for Roll&Die / Doupě Draka Mini App Play scene plates. All nine Chapter One locations have their own painted plate. The briefs below preserve the original composition intent and prompts as provenance; future replacement or variant art should still be judged one location at a time.
 
 ## Style anchor (match this)
 
@@ -35,33 +34,43 @@ Shared palette (Telegram-dark Play shell):
 | `sceneKind` | Canonical Chapter One locations grouped today | Shipped WebP |
 |-------------|-----------------------------------------------|--------------|
 | `cellar` | The Whispering Cellar | **yes** — `whispering-cellar.webp` |
-| `river` | The Sunken Corridor, The Underground River | no (SVG) |
-| `shrine` | The Shrine of the Forgotten | no (SVG) |
-| `market` | The Goblin Market | no (SVG) |
-| `crypt` | The Vault of Echoes, The Forgotten Crypt, The Bell Warden's Pit | no (SVG) |
-| `bandit` | The Bandit Camp | no (SVG) |
+| `river` | The Sunken Corridor | **yes** — `sunken-corridor.webp` |
+| `river` | The Underground River | **yes** — `underground-river.webp` |
+| `shrine` | The Shrine of the Forgotten | **yes** — `shrine-forgotten.webp` |
+| `market` | The Goblin Market | **yes** — `goblin-market.webp` |
+| `bandit` | The Bandit Camp | **yes** — `bandit-camp.webp` |
+| `crypt` | The Vault of Echoes | **yes** — `vault-of-echoes.webp` |
+| `crypt` | The Forgotten Crypt | **yes** — `forgotten-crypt.webp` |
+| `crypt` | The Bell Warden's Pit | **yes** — `bell-warden-pit.webp` |
 
-**Integration when a plate ships:** add runtime WebP → record provenance in `design/location-art/README.md` → extend `LOCATION_PLATES` in `frontend/src/components/PlaySceneIllustration.tsx` (prefer **one WebP per canonical location name**, even if `sceneKind` is shared) → refresh `docs/pr-screenshots/play-composition/` at 320 / 375 / 430.
+**Integration:** each canonical location name has a distinct runtime WebP mapping in `frontend/src/components/PlaySceneIllustration.tsx`; `design/location-art/README.md` records source provenance. The scene-preview E2E checks the mapped URL and confirms the image loads. Physical phone/WebView crop QA remains open.
 
 Engine catalog (9 nodes): `app/engine/locations.py` — must match `frontend/src/game/scenePackage.ts` `CHAPTER_ONE_SCENE_LOCATIONS`.
 
 ---
 
-## Already shipped (real art)
+## Shipped inventory (real art)
 
 | Location (EN) | CS display | Runtime file | Status |
 |---------------|------------|--------------|--------|
 | The Whispering Cellar | Šeptající sklep | `frontend/public/locations/whispering-cellar.webp` | **SHIPPED** |
+| The Sunken Corridor | Potopená chodba | `frontend/public/locations/sunken-corridor.webp` | **SHIPPED** |
+| The Underground River | Podzemní řeka | `frontend/public/locations/underground-river.webp` | **SHIPPED** |
+| The Shrine of the Forgotten | Svatyně zapomenutých | `frontend/public/locations/shrine-forgotten.webp` | **SHIPPED** |
+| The Goblin Market | Gobliní trh | `frontend/public/locations/goblin-market.webp` | **SHIPPED** |
+| The Bandit Camp | Tábor banditů | `frontend/public/locations/bandit-camp.webp` | **SHIPPED** |
+| The Vault of Echoes | Komnata ozvěn | `frontend/public/locations/vault-of-echoes.webp` | **SHIPPED** |
+| The Forgotten Crypt | Zapomenutá krypta | `frontend/public/locations/forgotten-crypt.webp` | **SHIPPED** |
+| The Bell Warden's Pit | Jáma Zvonového strážce | `frontend/public/locations/bell-warden-pit.webp` | **SHIPPED** |
 
-**Count shipped:** 1 / 9 Chapter One locations.
+**Count shipped:** 9 / 9 Chapter One locations.
 
 ---
 
-## Missing plates — commission briefs
+## Original composition briefs
 
-**Brief count:** 8 (everything else in Chapter One).
+These eight briefs document why each source image looks the way it does; they are not a list of missing assets.
 
-Recommended ship order (after cellar judged good): Corridor → Shrine → Market → Vault → Pit → Bandit Camp → Forgotten Crypt → Underground River (`design/location-art/README.md` priority + graph centrality).  
 Each brief below is **baseline first-visit mood** (`Location.arrival_beat`); quest-specific atmosphere stays in prose (`app/engine/location_atmosphere.py`), not in the bitmap.
 
 ---
@@ -274,7 +283,7 @@ Malovaná dark fantasy podzemní řeka 16:9, bez textu. Široká černá řeka v
 
 ---
 
-## Owner checklist (per plate)
+## Asset acceptance checklist (for future replacements or variants)
 
 1. Generate or commission using EN or CS prompt above; iterate against **`whispering-cellar.webp`** side-by-side.
 2. Export WebP to suggested `frontend/public/locations/*.webp` path.
@@ -282,4 +291,4 @@ Malovaná dark fantasy podzemní řeka 16:9, bez textu. Široká černá řeka v
 4. Wire `LOCATION_PLATES` + Vitest in `PlaySceneIllustration.test.ts`.
 5. Capture Play composition screenshots (`docs/pr-screenshots/play-composition/`).
 
-**Do not** ask coding agents to batch-generate all eight — ship and judge one vertical slice at a time (same rule as cellar).
+For future replacement art or variants, generate and judge one location at a time against the shipped scene and mobile crop.

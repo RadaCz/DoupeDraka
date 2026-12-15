@@ -1,50 +1,29 @@
-# Docs buffer (agents)
+# Docs buffer (optional)
 
-Operational doc edits for `agent/nightly-development` **must not** be pushed as standalone docs-only commits. Deposit them here; the scheduled flush lands one `docs-rules: daily docs flush` commit per calendar day.
+This mirror is an optional local convenience for preserving draft documentation. The repository's root docs are authoritative; buffer copies may be stale and are not an instruction source.
+
+Documentation may be committed directly, by itself or with related work. There is no daily landing window or commit-count policy. The only docs-specific push guard rejects a docs-only change that solely rewrites the volatile STATE branch-tip row.
 
 ## Mirror scheme
 
-Preserve **repo-relative paths** under this directory:
+Preserve repo-relative paths under this directory:
 
-| Working tree (read + edit for humans) | Buffer deposit (push-safe staging) |
-|---------------------------------------|------------------------------------|
+| Working tree | Buffer mirror |
+|---|---|
 | `docs/NIGHTLY_DEVELOPMENT_STATE.md` | `.agent/docs-buffer/docs/NIGHTLY_DEVELOPMENT_STATE.md` |
 | `.cursor/rules/autonomy.mdc` | `.agent/docs-buffer/.cursor/rules/autonomy.mdc` |
 | `AGENTS.md` | `.agent/docs-buffer/AGENTS.md` |
 
-Copy or sync into the buffer (do not rename). Reading either location is valid; **truth for flush** is the buffer copy until flush runs.
-
-## Bufferable paths
-
-Same classifier as CI `docs_only` (see `tools/docs_buffer_policy.py`):
-
-- `docs/**`
-- `.cursor/**`
-- Root `AGENT_CONTRACT.md`, `AGENTS.md`
+Before applying or flushing, inspect every candidate file and confirm the draft is still intended. Do not use old buffer snapshots to overwrite newer root docs.
 
 ## Tooling
 
 ```text
 python tools/docs_flush.py deposit docs/NIGHTLY_DEVELOPMENT_STATE.md
 python tools/docs_flush.py status
+python tools/docs_flush.py apply
 ```
 
-Flush (CI or maintainers only — sets commit subject and clears buffer):
+`flush` is an optional local convenience that applies the buffered files, creates one ordinary `docs-rules` commit, and clears the local buffer. The GitHub workflow is manual only and pushes that commit. There is no scheduled workflow.
 
-```text
-python tools/docs_flush.py flush
-```
-
-## Schedule
-
-**Calendar boundary:** `00:00 Europe/Prague` (CET/CEST). GitHub cron runs at **`23:00 UTC`** daily (`docs-daily-flush.yml`), which is midnight Prague in standard winter time (UTC+1). Summer (CEST) runs one hour early local — documented in `docs/CI_AND_QUEUE_FOUNDATION.md` §11.
-
-## Direct push gate
-
-Off-window docs-only pushes are rejected with **`wait for daily flush`** (local `cost-push` and CI `docs-buffer-gate`).
-
-**Exceptions (unchanged):**
-
-- **Code + docs** pushes (not docs-only).
-- **Sanctioned two-commit tranche pair** (product slice + `docs-rules:` closure) — not docs-only as a push.
-- **Daily flush** commit subject prefix: `docs-rules: daily docs flush`.
+Direct docs-only pushes are allowed, subject only to the STATE branch-tip-only guard. See [`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §11 for the current behavior.

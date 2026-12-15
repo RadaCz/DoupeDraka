@@ -101,7 +101,7 @@ Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 - Railway runtime SHA vs `main` — **unverified**
 - Normal paid narration — contract exists; **not** playtest-critical for Lite invitees
 - Optional Crypt/River paths playable where shipped; not required to finish Chapter One
-- Visual polish continues against `design/visual-reference/play-screen-fantasy-target.jpg` (RC fixed chip fade + Scene Context crush). **Location plates:** only Whispering Cellar WebP shipped; other Ch1 rooms use SVG silhouettes until commissioned (`design/location-art/README.md`).
+- Visual polish continues against `design/visual-reference/play-screen-fantasy-target.jpg` (RC fixed chip fade + Scene Context crush). **Location plates:** all 9 Chapter One WebPs are wired and browser-load checked (`design/location-art/README.md`); physical WebView crop and visual-quality review remain part of device QA.
 
 ## Ready for human playtest?
 
@@ -111,6 +111,6 @@ Fill results in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md) platform table.
 
 1. **Railway:** open the service → confirm deploy source is `main` only → paste **runtime SHA** here: `________` (must equal invited `main` tip).
 2. **WebView:** run W1–W11 on **one Android** and **one iOS** Telegram build; mark PASS/FAIL in [`TELEGRAM_PHONE_QA.md`](TELEGRAM_PHONE_QA.md).
-3. **Art direction (optional, not invite-blocking):** Fantasy painted plates vs current scenic SVG — commission decision for plates 2–9.
+3. **Art direction (optional, not invite-blocking):** Review the 9 shipped painted plates in Telegram WebView at phone widths for crop, contrast, and scene readability. See [`LOCATION_ART_BRIEFS.md`](LOCATION_ART_BRIEFS.md) and [`design/location-art/README.md`](../design/location-art/README.md).
 
 **Session expectations for facilitators:** plan **45–90 minutes** for a focused first-session slice; full Chapter One can approach **~2 hours** with exploration. Lite offline turns are typically **~25 s** per action (narration generation) — set friend expectations accordingly.

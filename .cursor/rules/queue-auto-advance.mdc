@@ -1,37 +1,28 @@
 ---
-description: Persistent MERGED_WORK_QUEUE auto-advance after any task lands (no owner ping)
+description: Advance the existing player queue after an integrated stage (no owner ping)
 alwaysApply: true
 ---
 
 # Queue auto-advance (mandatory — EXECUTION_SEQUENCE)
 
-**CI → autoadvance → SRD chain:** [`docs/CI_AND_QUEUE_FOUNDATION.md`](../docs/CI_AND_QUEUE_FOUNDATION.md) — push discipline and spawn rules; this rule covers **execution priority** only.
+**Integrated delivery and CI:** [`docs/CI_AND_QUEUE_FOUNDATION.md`](../docs/CI_AND_QUEUE_FOUNDATION.md). This rule covers **execution priority** only; a queue row is not a commit or push boundary.
 
 **Ordered execution list:** [`docs/EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) (teď / pak). **Row detail:** [`docs/MERGED_WORK_QUEUE.md`](../docs/MERGED_WORK_QUEUE.md). **Operational snapshot:** [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](../docs/NIGHTLY_DEVELOPMENT_STATE.md). On **order** conflict, **EXECUTION_SEQUENCE** wins.
 
-## Canonical priority (execute in order)
+## Canonical priority
 
-| Order | ID | Gate |
-|------:|-----|------|
-| 1 | **P0** — In-flight CI fixes | **ACTIVE** until tip CI green; blocks P1–P4 |
-| 2 | **P1** — Server backbone | After P0 green (plan + vertical slices) |
-| 3 | **P2** — Mobile layout 320–430px | After P0 green; may interleave with P1 plan |
-| 4 | **P3** — SRD 5.1 Chapter One player-facing | After P1 plan + first slice; after P2 layout slices |
-| 5 | **P4** — Assembly 1 / journey E2E | After P0 green + P1 + P2 + P3 |
-| 6+ | Billing #4, CPE 23–26, Release C, Acceptance B, Architecture 2–5 | Per MERGED_WORK_QUEUE table |
-
-Within **P0**, close open failure classes in that doc’s table before starting **P1** product splits, **P2** layout, or bulk SRD import.
+Use [`docs/EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) and the current player stage in STATE. Related rows may be completed together when they form one coherent Chapter One experience; do not turn the queue into mandatory push gates.
 
 ## When to advance (no user prompt)
 
-On **any task landing** — without waiting for an owner message:
+On **integrated player-stage completion** — without waiting for an owner message:
 
-- Slice **commit pushed** (or explicit handoff when the slice has no commit)
+- Related atomically classified commits batch-pushed (or explicit handoff when there is no commit)
 - **CI workflow completed** on `agent/nightly-development` (**success**, **failure**, **cancelled**, or **timed_out**) for the relevant SHA
 - **Worker / subagent session finished** (parent coordinator or implementation worker)
-- **Local repair stopped** (max two fix-forward per failure class) → take the **next** queue row, not random work
+- **Local repair resolved or reverted** → continue at the next actionable player stage
 
-Then **immediately** select the **next actionable** step in [`EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) (MERGED row detail when the active id needs § prose). Do **not** ask permission between vertical slices on the active step. Do **not** idle because CI on a **prior** push is pending, in progress, or red.
+Then select the next actionable stage in [`EXECUTION_SEQUENCE.md`](../docs/EXECUTION_SEQUENCE.md) (MERGED row detail as needed). Do not ask permission between its implementation steps, and do not idle because CI on a prior batch is pending or in progress. A red result requires diagnosis and repair; stability gate still applies to unrelated product edits.
 
 **Claims** about green/fixed still require ci-as-truth (run # + `head_sha` + success). **Execution** does not wait on that verification to **begin** the next EXECUTION_SEQUENCE step.
 

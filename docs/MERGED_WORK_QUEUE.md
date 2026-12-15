@@ -131,7 +131,7 @@ Lineární **teď / pak** a číslované **Hotovo:** [`EXECUTION_SEQUENCE.md`](E
 | Critical journey fighter path | `chapter-one-complete-ui.spec.ts` | Po `captive_free`: heal + Warden v budgetu |
 | Narrator billing log | `fallback_logging.py`, pytest | `log_offline_builtin` **jednou** na tier |
 
-**Typ commitu:** `ci-fix-only` / `harness-ci` vs `engine-backend` dle clean-commits; max **2** opravy na jednu třídu chyby.
+**Typ commitu:** `ci-fix-only` / `harness-ci` vs `engine-backend` dle clean-commits; opravy pokračují podle příčiny a důkazů, bez limitu počtu commitů.
 
 ---
 

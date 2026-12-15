@@ -33,24 +33,15 @@ This automation is **event-driven**. There is **NO** daily schedule and **NO** w
 4. If `FAILURE`, `CANCELLED`, or `TIMED_OUT` on the **exact tip** SHA:
    - Do **not** start a new feature.
    - Inspect failing jobs and logs; fix only the cause on `agent/nightly-development`.
-   - Max **2** repair commits on the same change line; then stop + blocker report.
+   - Diagnose and repair or revert according to the root cause, blast radius, and local proof. Do not stop because a commit-count budget was exhausted.
    - Never claim success until Actions is green for the **exact new repair SHA**.
 5. If `SUCCESS`:
    - Verify branch is `agent/nightly-development`.
    - Verify the successful run tested the **exact latest** tip SHA (not a parent).
    - Do **not** redo the same product work already verified on that SHA.
-   - **Mandatory autoadvance (coordinator or Variant B wake):**
-     ```bash
-     python tools/ci_autoadvance_execution_sequence.py --head-sha <event_head_sha>
-     ```
-     | Exit | Action |
-     |------|--------|
-     | **0** | Read `coordinator-task-payload.json` + `.agent/ci_autoadvance_pending.json`; parent coordinator **`CallDynamicTool`** → `cursor` / `Task` with payload `arguments` (`nightly-game-dev`, `composer-2.5`). Worker implements that SRD row only. |
-     | **2** | **Stop** — skip (sha ≠ tip, CI not success, matrix basis failed, stability gate, no actionable SRD row 5–9, pending already prepared). Docs-only tips **may** exit **0** when full-matrix ancestor basis applies — see CI foundation §4. |
-     | **1** | Report error; do not spawn until fixed. |
-   - If **no** spawn (non-SRD EXECUTION_SEQUENCE row): start the **next** unfinished step from [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) manually per § Execution order.
-6. Complete **one** coherent feature (or one repair), test it, **one** reviewable commit, push to `agent/nightly-development`.
-7. **Stop after the push** (**Variant B — Cursor Automation**). The next Actions completion triggers the next run. Do not wait in-process for CI, do not chain a second feature. *(Local / IDE / parent Task runs use **Variant A** — see [`docs/NIGHTLY_CLOUD_AGENT_SETUP.md`](NIGHTLY_CLOUD_AGENT_SETUP.md) §4.2 and [`.cursor/rules/player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc).)*
+   - Continue from the active CPE stage and [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md). The local SRD autoadvance helper is optional and applies only when its legacy row is explicitly the current queue item; it is not an artifact workflow or a mandatory CI-success step.
+6. Complete the connected player stage or necessary repair. Keep local commits atomic by class, verify the related changes together, then batch-push them to `agent/nightly-development`.
+7. **Variant B — Cursor Automation:** end the wake after the integrated batch; a configured external automation may resume on a later CI completion. Local / IDE / parent Task runs use **Variant A** and continue without waiting for CI. Both follow the same product stage and safety rules.
 
 Also:
 
@@ -142,10 +133,10 @@ Alpha Chapter One Stages A–C rooms are **DONE** on `main` — fix regressions 
 3. Implement the full player-visible path needed for that stage (or the next coherent slice inside it).
 4. Run targeted pytest / Vitest / relevant E2E (browser playpass + reload when UI/action changes).
 5. Update STATE (and GDD current-state only when tip honesty changes) for verified facts (CI green still pending after push).
-6. One reviewable commit (product stage or CI repair) + push to `agent/nightly-development`.
-7. Start the next slice immediately when this run is continuous product work; cloud automation that is trigger-gated may stop after push so the next Actions completion continues.
+6. Make as many reviewable local commits as needed, each with one logical change and one commit class; do not turn a commit into an automatic push boundary.
+7. Run combined local verification for the stage, then batch-push once to `agent/nightly-development`. Start the next allowed stage immediately in continuous sessions; trigger-gated cloud automation may end its wake after the batch.
 
-On FAILURE trigger: fix only; max 2 repair commits on the same line; then stop + report if still red.
+On FAILURE trigger: diagnose the failure; fix forward or revert according to cause and evidence. Continue until the failure is resolved or a concrete external blocker is reached.
 
 ## End-of-run report
 

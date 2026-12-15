@@ -59,7 +59,7 @@ Only one worker may edit or commit on `agent/nightly-development` at a time. Any
 
 ## Operating locks
 
-Standing rules live in [`AGENTS.md`](../AGENTS.md) and in the GDD CPE section: five gates per stage; recurrence check on the second same defect; owner gives ideas, the agent triages; scene → wiring → one test; do not idle for CI between slices; a red CI pauses only that slice (max two repairs).
+Standing rules live in [`AGENTS.md`](../AGENTS.md), [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md), and the GDD CPE section: five gates per stage; recurrence check on the second same defect; owner gives ideas, the agent triages; complete coherent player stages across layers using atomic local commits and combined verification; do not idle for CI between stages; diagnose and repair or revert red CI based on cause and evidence, without an arbitrary repair-count limit. Historical handoffs below preserve the rules and observations from their dates; use the current contract and CI foundation for present-day policy.
 
 Do not lower `vault_unlocked` or the Bell Warden level gate (tier 3 / level ≥ 3). Do not stage Sanctuary. Do not merge to `main`. Do not invent a new chapter / consequence / E2E framework — connect what exists.
 
@@ -79,19 +79,19 @@ When ending a run, update the snapshot table above and append a dated block per 
 
 **Shipped:** EXECUTION_SEQUENCE řádek **9** **HOTOVO** (`c1d9e04`); § **4** → řádek **10** Ch1 scoped closure; propagate NORTH_STAR, MERGED SRD stopa, ENGINE_EXTENSION_MAP, GLOSSARY.
 
-**Verify (local):** `test_docs_invariants` + autoadvance/one-push bundle — see commit message.
+**Verify (local, historical):** `test_docs_invariants` + autoadvance/one-push bundle — see commit message. The one-push test and gate were later removed.
 
 **CI (`d11873a`):** Docs contracts **#26** / `48971845887` **`success`**; CI gate **#905** / `48971845811` — `changes` **success**, `contracts` **in_progress** at poll. `ci_autoadvance_execution_sequence.py --head-sha d11873a` → exit **2** (`CI not completed`, `in_progress`). **Autoadvance spawn:** none — řádky **5–9** SRD import **HOTOVO**; next execution head = řádek **10** Ch1 scoped closure (outside autoadvance tranche **5–9** table).
 
 ### 2025-12-12 — `10251d4` commit-class hygiene (documented, no rewrite)
 
-**Finding:** `10251d4` message **docs-rules** but staged harness-ci paths (`ci.yml`, game-design contract pytest, `agent_gates`) — split across **`eefa3be`** (tools/data) + **`10251d4`** (tests/CI wire). Violates clean-commit class pairing; **not** reverted (no force-push). If tip CI **success**, treat as harmless lineage; if **failure** on contracts, repair per regression-response (max 2).
+**Historical finding:** `10251d4` message **docs-rules** but staged harness-ci paths (`ci.yml`, game-design contract pytest, `agent_gates`) — split across **`eefa3be`** (tools/data) + **`10251d4`** (tests/CI wire). Violated the then-current clean-commit class policy; **not** reverted (no force-push). The repair-count wording in this dated note is superseded by the current contract.
 
 ### 2025-12-12 — CI & queue rule foundation (docs-rules consolidation)
 
 **Shipped:** [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) — single push → gate → verify → autoadvance → EXECUTION_SEQUENCE framework; AGENT_CONTRACT §20 + dedup pointers in cursor rules / agent-skills / NIGHTLY_AGENT_PROMPT.
 
-**Deduplicated:** “docs-only = never autoadvance” mirror text; scattered one-push vs tranche-pair prose; CI chain split across verify workflow docs.
+**Historical deduplication:** “docs-only = never autoadvance” mirror text; one-push vs tranche-pair prose; CI chain split across verify workflow docs.
 
 **Next:** SRD tranche **10** spells per EXECUTION_SEQUENCE § **4** (product); CI on consolidation tip pending after push.
 
@@ -103,7 +103,7 @@ When ending a run, update the snapshot table above and append a dated block per 
 
 **Verified locally:** contract pytest bundle **68/68** exit **0**; harness validate exit **0**. **Actions:** run **48969794715** — `backend`, `backend-postgres`, `e2e-deps`, … **in_progress** after `contracts` **success** (same workflow). Autoadvance `--head-sha 3b0babc` exit **2** `in_progress` (not `unknown`).
 
-**Remaining:** `ci-autoadvance.yml` GHA validate still needs merge to `main` for `workflow_run`; coordinator/script path uses `gh run list --workflow=ci.yml` after full matrix **success**. **Do not start SRD tranche 8 combat** until tip CI **success** + autoadvance exit **0**.
+**Historical remaining item (superseded 2026-12-15):** the artifact-only `ci-autoadvance.yml` was later removed after confirming it had no active consumer. Current product work follows the CPE stage and EXECUTION_SEQUENCE; the local SRD helper is optional.
 
 ### 2025-12-12 — EXECUTION_SEQUENCE §4 docs coherence (`fc7d495`, ci-fix-only)
 

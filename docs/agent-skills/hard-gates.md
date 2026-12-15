@@ -1,19 +1,19 @@
 # Skill: Hard gates (mechanical enforcement)
 
-Companion to the 15 skills. Cursor rules in [`.cursor/rules/agent-hard-gates.mdc`](../../.cursor/rules/agent-hard-gates.mdc).
+Companion to the 16 skills. Cursor rules in [`.cursor/rules/agent-hard-gates.mdc`](../../.cursor/rules/agent-hard-gates.mdc).
 
 ## Automated (exit non-zero blocks)
 
 | Gate | Command | Skills |
 |------|---------|--------|
 | Clean commit | `python tools/agent_gates.py clean-commit` (includes **backend-surface** when `alembic/versions`, `app/db.py`, `app/api.py` staged) | #3, #2 |
-| Pre-commit hook | `python tools/agent_gates.py pre-commit` | #3, #10 |
+| Pre-commit hook | `python tools/agent_gates.py pre-commit` — commit integrity only | #3 |
 | Stability (red tip) | `python tools/agent_gates.py stability-gate --working-tree` | #15 Stability gate |
 | Shared-module reflection | `reflection-stamp` then `reflection-require` | #1, #2 |
-| One commit per push (`agent/nightly-development`) | `one-push` (also runs inside `cost-push`) | #10 Cost awareness |
-| No push on local repro | `local-repro-mark`, `cost-push` | #10 Cost awareness |
+| Push integration check | `cost-push` — docs tip-chase and unresolved local-repro checks | #10 Cost awareness |
+| No push on local repro | `local-repro-mark`, `cost-push`; local repair commits remain allowed | #10 Cost awareness |
 
-Optional: `git config core.hooksPath .githooks` runs `pre-commit` on every commit.
+Optional: `git config core.hooksPath .githooks` runs `pre-commit` on every commit; push checks run in the separate `pre-push` hook.
 
 ## Agent-only (halt by refusal — not scriptable)
 

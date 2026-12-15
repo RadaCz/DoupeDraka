@@ -13,6 +13,6 @@ Before **push**:
 
 `python tools/agent_gates.py cost-push`
 
-**Exit non-zero → HALT** — do not push to re-run CI for the same failure; fix locally or clear `reports/agent-local-repro.json` after the fix.
+**Exit non-zero → HALT.** A local repro marker blocks regardless of staging or HEAD. Make local repair commits, run the recorded reproducer successfully, then remove `reports/agent-local-repro.json` before integration.
 
 Canonical: `AGENTS.md` § Operating contract #10.

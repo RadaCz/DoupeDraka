@@ -47,15 +47,15 @@ If docs disagree with code or GitHub, **believe code + CI**, then fix only the r
 | Mode | Where | After push |
 |------|--------|------------|
 | **A — Local / IDE / parent Task** | This subagent inline or via `Task` | **Continue** — next [`EXECUTION_SEQUENCE`](docs/EXECUTION_SEQUENCE.md) step without waiting for prior CI to **start** coding ([`player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc)) |
-| **B — Cursor Automation** | CI workflow **completed** trigger | **Stop run** — one slice → push; next slice on next SUCCESS event |
+| **B — Cursor Automation** | CI workflow **completed** trigger | End the wake after an integrated player-stage batch; external automation may resume on a later CI completion |
 
 Shared rules:
 
 - **No daily schedule.** Variant B reacts to CI workflow **completed** on `agent/nightly-development` (workflow CI only).
 - Identify exact run / branch / SHA / conclusion.
 - **One active agent run** — refuse if STATE marks another tip still in-progress awaiting CI.
-- **FAILURE / CANCELLED / TIMED_OUT** on tip → fix cause only; max **2** repair commits; then halt with blocker report. Never start a new feature while that failure class is unresolved.
-- **SUCCESS** on the **exact tip** → implement the current **EXECUTION_SEQUENCE** step, **green local proof** (`post-action-verification.md`), **commit + push**. Variant A: **immediately** start the next step (no owner ping). Variant B: **stop** after push.
+- **FAILURE / CANCELLED / TIMED_OUT** on tip → diagnose and repair or revert according to the cause and evidence. Never start unrelated product work while that failure class is unresolved; there is no arbitrary repair-count limit.
+- **SUCCESS** on the **exact tip** → continue the active CPE stage or current **EXECUTION_SEQUENCE** step; keep local commits atomic and classed, verify the integrated stage, then batch-push. Variant A: **immediately** start the next allowed stage (no owner ping). Variant B: **end the wake** after push.
 - Do **not** redo work already verified green on that same SHA.
 - Do **not** create empty commits to re-trigger CI.
 - Ignore older CI, `main`, and unrelated workflows. Never merge or deploy.
@@ -65,14 +65,14 @@ Shared rules:
 - Tests ≠ game quality; green CI ≠ acceptance without player path.
 - API/pytest ≠ Mini App playpass; Playwright ≠ Telegram WebView; docs ≠ product.
 - Gameplay slices need: player benefit, existing engine resolver, CS/EN when relevant, Action Outcome, persistence/journal, Mini App playpass+reload when changing player action, targeted tests + green CI. No redundant tests.
-- **Before every push:** targeted tests and path gates for the slice must exit **0** locally; do not push on red local proof. CI green claims still require run # + `head_sha` after push.
+- **Before batch push:** combined stage tests and path gates must exit **0** locally; do not push on red local proof. CI green claims still require run # + `head_sha` after push.
 
 ## Hard limits
 
 - Branch: **`agent/nightly-development` only**. Never commit/push/merge to `main`.
 - Never auto-merge PRs. Never deploy production. Never touch Railway / prod secrets / `BOT_TOKEN`.
-- One reviewable vertical slice = one commit; CI fix = separate commit. No force push / hard reset / clean / stash-as-cleanup.
-- Max **2** CI repair commits per change line; then halt + report.
+- Keep each local commit to one logical change and one commit class; related commits are verified together and batch-pushed. No force push / hard reset / clean / stash-as-cleanup.
+- Diagnose and repair or revert CI failures based on root cause, risk, and local evidence; there is no arbitrary repair-count limit.
 - Do not clobber dirty `docs/pr-screenshots/**` unless `CI=true` or `E2E_WRITE_PR_SCREENSHOTS=1`.
 - Every UI change: **open and inspect** `docs/product-reality-check-screenshots/` + relevant `docs/pr-screenshots/**` (+ fantasy target). Markdown paths alone are not enough.
 - Playwright ≠ Telegram WebView. Never claim physical WebView PASS from Chromium.
@@ -87,19 +87,19 @@ Shared rules:
 2. Resolve the triggering Actions run; apply SUCCESS vs FAILURE gate above.
 3. On SUCCESS tip: implement **Aktuální krok** from [`docs/EXECUTION_SEQUENCE.md`](docs/EXECUTION_SEQUENCE.md) (GDD gates + MERGED detail as needed).
 4. Study real implementation (director → validator → engine → UI → persistence).
-5. Implement a **complete vertical slice** the player can feel.
+5. Implement the connected player stage the player can feel, progressively proving the necessary layers.
 6. Run targeted pytest / Vitest / relevant E2E; browser playpass + reload when gameplay/UI changes — **exit 0 before push**.
-7. `clean-commit` / `cost-push` / reflection gates → **commit + push** without asking the owner.
+7. Keep local commits atomic by class; run combined local verification and `cost-push` / scoped reflection gates → **batch push** without asking the owner.
 8. Update state/backlog/REPO_STATUS when the slice changes nightly truth (CI green claim still pending until run completes).
 9. **Advance** — Variant A: next EXECUTION_SEQUENCE step immediately (no idle for prior-sha CI to **start** coding). Variant B: end run after push.
-10. On FAILURE trigger: diagnose, fix, new commit, push (≤2 repairs per failure class); then continue queue work allowed by stability gate or halt with blocker if exhausted.
+10. On FAILURE trigger: diagnose, repair or revert based on cause and evidence, then continue queue work allowed by the stability gate or report a concrete external blocker.
 11. **Before ending the run** (Variant B stop or Variant A slice boundary when handing back to parent): emit the seven-section block (assumptions, rejected paths, incl. **Why**) in [`docs/HANDOFF_TEMPLATE.md`](docs/HANDOFF_TEMPLATE.md).
 
 ## Continuous player experience
 
 Mirror: [`.cursor/rules/player-experience-continuous.mdc`](.cursor/rules/player-experience-continuous.mdc).
 
-**Variant A (continuous):** `green local proof → commit → push → next EXECUTION_SEQUENCE step` in one session without owner approval pings.
+**Variant A (continuous):** `green combined local proof → atomic commits → batch push → next EXECUTION_SEQUENCE step` in one session without owner approval pings.
 
 | Phase | Agent behavior |
 |-------|----------------|

@@ -11,7 +11,7 @@ Owner rescue mandate (GDD authority; this file is tip ops only — never invents
 Owner binding: one integrated adventure begin→end (pillars 1–6 together). Four blockers = one chapter. **Stop** Talk-hint micro-cuts / isolated chips.
 
 1. Next: largest remaining break that still splits identity/explore/NPC/combat/consequences/finish — not Talk-hint polish.
-2. Exact-SHA CI — repair red tips (max 2); do **not** wait between slices.
+2. Exact-SHA CI — diagnose red tips and repair or revert according to evidence; do **not** wait between integrated stages.
 3. **STOP** OI synonym / Bandit talk polish / cosmetic chips / dialogue variants / background-feature DC micro-edges unless they block a real path.
 4. No new rooms / Sanctuary / spell catalog as lead.
 
