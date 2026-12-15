@@ -59,7 +59,8 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
   await syncPlayScreen(page);
   await dismissTurnMomentIfPresent(page);
 
-  const defend = page.getByRole('button', { name: /^Defend\b|^Obrana\b/i });
+  const advance = page.getByRole('button', { name: /^Advance\b|^Přiblížit\b|^Priblizit\b/i });
+  const sprint = page.getByRole('button', { name: /^Sprint\b/i });
   const endTurn = page.getByRole('button', { name: /^End turn\b|^Konec tahu\b/i });
   const hub = page.getByRole('button', { name: /^Cast spell\b|^Seslat\b/i });
   let healed = false;
@@ -69,6 +70,10 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
     const wounded = (state.hp ?? 0) < (state.max_hp ?? 0);
     const playerTurn = state.combat_turn === 'player';
     const actionFree = !state.combat_flags?.action_used;
+    const distanceFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
+    const movementLeftFt = state.combat_tactics?.movement_remaining_ft
+      ?? state.combat_movement_remaining_ft
+      ?? 0;
     if (wounded && playerTurn && actionFree) {
       await expect(hub).toBeVisible({ timeout: 10_000 });
       if ((await hub.getAttribute('aria-expanded')) !== 'true') {
@@ -81,8 +86,12 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
         break;
       }
     }
-    if (!wounded && playerTurn && actionFree && await defend.isEnabled({ timeout: 1_000 }).catch(() => false)) {
-      await clickStream(page, defend);
+    if (playerTurn && distanceFt > 5 && movementLeftFt > 0
+      && await advance.isEnabled({ timeout: 1_000 }).catch(() => false)) {
+      await clickStream(page, advance);
+    } else if (playerTurn && actionFree && await sprint.isEnabled({ timeout: 1_000 }).catch(() => false)) {
+      // Move toward the foe and spend a non-Dodge action; Dodge would give the incoming attack disadvantage.
+      await clickStream(page, sprint);
     } else if (await endTurn.isEnabled({ timeout: 1_000 }).catch(() => false)) {
       await clickStream(page, endTurn);
       await dismissTurnMomentIfPresent(page);
