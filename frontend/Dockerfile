@@ -1,6 +1,7 @@
 FROM node:24.24.0-alpine AS builder
 WORKDIR /app
 COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
+COPY tools/assert-project-runtime.mjs /tools/assert-project-runtime.mjs
 RUN npm ci
 COPY localization /localization
 COPY frontend/ ./
