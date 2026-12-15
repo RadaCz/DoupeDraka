@@ -42,6 +42,7 @@ import { ADVENTURE_JOURNAL } from './lib/labels.ts';
 import {
   clickOverviewResume,
   clickOverviewResumeOrEnter,
+  openJournalFromNav,
   resumeAdventureAfterReload,
   tryClickOverviewResume,
 } from './lib/navigation.ts';
@@ -103,11 +104,10 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
   // level-up action can replace the defeat beat there, while the full Chronicle
   // remains the player's persistent record of how the fight ended.
   // Resolve the player's queued growth/victory moments before switching screens;
-  // the modal is intentionally blocking, so the chapter navigation cannot be used
-  // until the actual UI choice and confirmation have been completed.
+  // the modal is intentionally blocking, so navigation cannot be used until the
+  // actual UI choice and confirmation have been completed.
   await dismissTurnMomentIfPresent(page);
-  const chapterNavigation = page.getByRole('navigation', { name: /chapter navigation|navigace kapitoly/i });
-  await chapterNavigation.getByRole('button', { name: /^journal$|^deník$/i }).click();
+  await openJournalFromNav(page);
   const journalScreen = page.getByTestId('journal-fantasy-screen');
   await expect(journalScreen).toBeVisible();
   await expect(page.getByTestId('play-world-location')).toBeHidden();

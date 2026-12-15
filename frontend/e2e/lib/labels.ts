@@ -16,6 +16,8 @@ export const ADVENTURE_JOURNAL =
   /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k|den[ií]k dobrodru[zž]stv/i;
 
 export const MAIN_NAV = /Main navigation|Hlavní navigace/i;
+export const MORE_HEADING = /^More$|^Více$/i;
+export const JOURNAL_CARD = /Journal.*Story and action history|Deník.*Příběh a historie/i;
 
 export const CHARACTER_DEFENSE_LABEL = /^(?:Defense \(AC\)|Obrana \(OČ\))$/i;
 

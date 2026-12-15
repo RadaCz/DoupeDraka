@@ -10,9 +10,11 @@ import {
 } from '../chapter-one-e2e-helpers.ts';
 import {
   ADVENTURE_NAV,
+  JOURNAL_CARD,
   MAIN_NAV,
   MAP_HEADING,
   MORE_NAV,
+  MORE_HEADING,
   OVERVIEW_NAV,
   OVERVIEW_RESUME_ACTION,
   OVERVIEW_RESUME_OR_ENTER_NAME,
@@ -63,6 +65,25 @@ export async function openQuestsFromNav(page: Page) {
   await expect(page.getByRole('heading', { name: QUESTS_HEADING })).toBeVisible({
     timeout: NAV_HEADING_MS,
   });
+}
+
+/** Use the persistent app navigation to open Journal on both desktop and mobile. */
+export async function openJournalFromNav(page: Page) {
+  const nav = page.getByRole('navigation', { name: MAIN_NAV });
+  const adventureLocation = page.getByTestId('play-world-location');
+
+  await nav.getByRole('button', { name: MORE_NAV }).click();
+  await expect(page.getByRole('heading', { name: MORE_HEADING })).toBeVisible({
+    timeout: NAV_HEADING_MS,
+  });
+  await expect(adventureLocation).toHaveCount(0);
+
+  await page.getByRole('button', { name: JOURNAL_CARD }).click();
+  await expect(page.getByTestId('journal-fantasy-screen')).toBeVisible({
+    timeout: NAV_HEADING_MS,
+  });
+  await expect(page.getByRole('heading', { name: MORE_HEADING })).toHaveCount(0);
+  await expect(adventureLocation).toHaveCount(0);
 }
 
 /**
