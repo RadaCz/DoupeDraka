@@ -50,10 +50,12 @@ Regression signal: duplicate hero/location/foe vitals or Playwright `ensureComba
 |------|----------|---------|
 | Top bar | `.play-adventure-top-bar` | Location title + current quest objective only |
 | Main column | `.play-chapter-main` | Scene illustration, optional collapsed scene details, adventure journal / narrative scroll |
-| Status rail | `.play-character-rail` | Name, HP, AC, spell slots, credits, Map / Quests / Inventory links |
+| Status rail | `.play-character-rail` | Name, HP, AC, spell slots, credits; Map / Quests / Inventory shortcuts on wider layouts |
 | Actions | `.play-chapter-foot` | Turn delta, outcome panels, moral choice, `ActionComposer` |
 
 **Stacking:** top bar uses the same tier as `.play-immersive-bar` (`z-index: 6`, sticky). Composer + bottom nav policy unchanged.
+
+At 320–430px, the collapsed situation card overlays the lower scene plate at scene tier (z-index 1) and keeps the focal object, one atmosphere line, and the current risk visible before the player chooses. Its Details button shares a non-overlapping header row with the focal object; atmosphere and risk follow in normal grid rows. Opening Details exposes the full context; the composer remains above it.
 
 **Hidden on exploration play:** duplicate hero/class strip in the header, generic scene coaching when persistent Scene Context already covers the place/objective, auto-expanded situation furniture (use **Scene details** toggle), backup storyteller banner, spell “narrative only” dev tags in composer.
 
@@ -63,7 +65,9 @@ Combat keeps `.play-immersive-bar` turn status and one `.combat-hero-strip` hero
 
 ## Play adventure composer (320–430 px)
 
-**Scroll ownership:** `.game-play-story` / journal peek owns the **middle** scroll between `.play-immersive-bar` and `.action-composer-wrap`. Composer chrome stays a **fixed-height bottom budget** (chips + input + bottom nav).
+**Scroll ownership:** on mobile adventure, the Play main column owns the middle scroll between the status rail and the fixed composer; the first viewport keeps the illustration plus collapsed atmosphere, situation, and risk in view. Composer chrome stays a fixed-height bottom budget (chips + input + bottom nav).
+
+At widths ≤430px, the status rail keeps character vitals and hides its duplicate shortcut row. The persistent bottom navigation remains available; Map, Quests, Inventory, Journal and Support remain reachable from the More/Character destinations.
 
 **Suggested chips (`.action-composer-immersive`):**
 
