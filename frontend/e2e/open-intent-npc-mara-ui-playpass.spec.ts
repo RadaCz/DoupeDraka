@@ -220,6 +220,22 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   expect(eventsAfterCs.length).toBeGreaterThan(0);
   const journalBlob = eventsAfterCs.map(row => `${row.action} ${row.result}`).join('\n');
   expect(journalBlob.toLowerCase()).toMatch(/mara|vod|water|warn|varov|nebez/);
+  const firstMaraBeat = page.getByRole('log', { name: ADVENTURE_JOURNAL })
+    .locator('.journal-beat').last();
+  const firstMaraProse = (await firstMaraBeat.locator('.journal-narration').innerText()).trim();
+  const idsBeforeRepeat = new Set(eventsAfterCs.map(row => row.id));
+
+  // Repeat the same real Czech question: the journal should use a different
+  // existing voice line, while the engine still records this as a new event.
+  await sendComposer(page, 'Zeptám se Mary na nebezpečí ve vodě');
+  const afterRepeatedTalk = await fetchCharacterState(request, token, characterId!);
+  expect(afterRepeatedTalk.quest_flags).toEqual(state.quest_flags);
+  const repeatedMaraBeat = page.getByRole('log', { name: ADVENTURE_JOURNAL })
+    .locator('.journal-beat').last();
+  await expect(repeatedMaraBeat.locator('.journal-narration')).not.toHaveText(firstMaraProse);
+  const eventsAfterRepeat = await fetchCharacterEvents(request, token, characterId!, 12);
+  const repeatedActionEvent = eventsAfterRepeat.find(row => !idsBeforeRepeat.has(row.id));
+  expect(repeatedActionEvent, 'the repeated NPC talk must persist as its own EventRecord').toBeTruthy();
 
   // English topical ask still binds to the same talk handler (already warned — no flag regression).
   await setPlayLanguage(page, 'en');
@@ -252,6 +268,8 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
 
   const eventsAfter = await fetchCharacterEvents(request, token, characterId!, 20);
   expect(eventsAfter.length).toBeGreaterThanOrEqual(Math.min(eventsBefore.length, 1));
+  expect(eventsAfter.some(row => row.id === repeatedActionEvent!.id),
+    'the separate NPC talk EventRecord must survive reload').toBe(true);
 
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL }).first();
   await expect(journal, 'The returning play screen should restore its adventure journal').toBeVisible({ timeout: 10_000 });
