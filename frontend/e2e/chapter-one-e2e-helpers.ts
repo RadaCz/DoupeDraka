@@ -767,10 +767,16 @@ export async function completeBellQuestViaEngine(
     return state;
   }
 
-  if (!LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location)) {
+  if (!state.quest_flags?.disc_clue_sunken_corridor) {
     if (!LOCATION_WAIT['The Sunken Corridor']!.test(state.location)) {
       await travelToLocation(request, token, characterId, 'The Sunken Corridor');
     }
+    await postGameAction(request, token, characterId, 'inspect the brass token in the silt');
+    state = await fetchCharacterState(request, token, characterId);
+    expect(state.quest_flags?.disc_clue_sunken_corridor, 'The corridor token must be discovered through play').toBe(true);
+  }
+
+  if (!LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location)) {
     await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
   }
 
@@ -782,6 +788,9 @@ export async function completeBellQuestViaEngine(
   state = await fetchCharacterState(request, token, characterId);
   if (!state.quest_flags?.bell_acquired) {
     await travelToLocation(request, token, characterId, 'The Goblin Market');
+    if (!state.quest_flags?.corridor_brass_moon_pressed_on_nib) {
+      await postGameAction(request, token, characterId, 'confront Nib with the broken-moon brass token');
+    }
     await postGameAction(request, token, characterId, 'ask Nib about the shrine bell');
     await waitForQuestFlag(request, token, characterId, 'bell_acquired');
   }

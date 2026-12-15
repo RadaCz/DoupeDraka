@@ -1824,6 +1824,12 @@ export async function completeBellQuestViaUi(
   characterId: string,
 ) {
   await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.disc_clue_sunken_corridor) {
+    await syncPlayScreen(page);
+    await clickChipFast(page, /corridor\.inspect_brass_token/);
+    await waitForQuestFlag(request, token, characterId, 'disc_clue_sunken_corridor');
+  }
   await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
 
   // Integrity A: natural phrasing → Lite → engine quest accept (regression for 82d51d6).
@@ -1837,7 +1843,13 @@ export async function completeBellQuestViaUi(
   expect(inventoryHasBell(afterAccept)).toBe(false);
 
   await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
-  await clickChipFast(page, /Nib|zvon|bell|ask nib|caldus_bell|ask_nib/i);
+  state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.corridor_brass_moon_pressed_on_nib) {
+    await syncPlayScreen(page);
+    await clickChipFast(page, /market\.press_brass_moon_token/);
+    await waitForQuestFlag(request, token, characterId, 'corridor_brass_moon_pressed_on_nib');
+  }
+  await clickChipFast(page, /market\.ask_nib_bell/);
   await waitForQuestFlag(request, token, characterId, 'bell_acquired');
   const afterNib = await fetchCharacterState(request, token, characterId);
   expect(inventoryHasBell(afterNib), `Bell missing after Nib. ${bossLoopSnapshot(afterNib, 0, 'nib')}`).toBe(true);

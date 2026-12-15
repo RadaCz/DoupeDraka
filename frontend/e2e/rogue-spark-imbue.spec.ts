@@ -236,6 +236,9 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
   await mapTravelHandlingCombat(page, request, token, characterId!, /Sunken Corridor|Potopen/i);
+  await submitAdventureAction(page, 'inspect the brass token in the silt');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.disc_clue_sunken_corridor).toBe(true);
   const shrineTrip = page.getByRole('button', {
     name: /Travel to The Shrine of the Forgotten|Cesta ke Svatyni zapomenutých/i,
   });
@@ -291,9 +294,12 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   state = await fetchCharacterState(request, token, characterId!);
   expect(/Goblin Market|Gobliní trh/i.test(state.location ?? '')).toBeTruthy();
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  await submitAdventureAction(page, 'confront Nib with the broken-moon brass token');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.corridor_brass_moon_pressed_on_nib).toBe(true);
   await submitAdventureAction(page, 'ask Nib about the shrine bell');
   const nibTalk = journal.locator('article').filter({ hasText: /ask Nib about the shrine bell/i }).last();
-  await expect(nibTalk).toContainText(/hands you the shrine bell/i);
+  await expect(nibTalk).toContainText(/recognizes .*broken.moon token as proof.*hands it over/i);
   await expect(nibTalk).toContainText(/magic weapon still resting on your shortsword/i);
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.bell_acquired).toBe(true);

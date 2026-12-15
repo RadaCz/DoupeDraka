@@ -39,9 +39,12 @@ async function reachMarketWithBellQuest(
   characterId: string,
 ) {
   await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  await postGameAction(request, token, characterId, 'inspect the brass token in the silt');
+  let state = await fetchCharacterState(request, token, characterId);
+  expect(state.quest_flags?.disc_clue_sunken_corridor).toBe(true);
   await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
   await postGameAction(request, token, characterId, 'talk to Caldus about the shrine bell');
-  let state = await fetchCharacterState(request, token, characterId);
+  state = await fetchCharacterState(request, token, characterId);
   expect(state.quest_flags?.bell_quest_accepted).toBeTruthy();
   await travelToLocation(request, token, characterId, 'The Goblin Market');
   state = await fetchCharacterState(request, token, characterId);
@@ -57,13 +60,23 @@ test('Market: natural Czech ask-bell maps to Nib quest step', async ({ request }
 
   await reachMarketWithBellQuest(request, token, id);
   await postGameAction(request, token, id, 'Zeptám se Niba na ukradený zvon.');
-  await expect.poll(async () => {
-    const snap = await fetchCharacterState(request, token, id);
-    return Boolean(snap.quest_flags?.bell_acquired);
-  }, { timeout: 60_000 }).toBe(true);
-
-  const state = await fetchCharacterState(request, token, id);
-  expect(state.quest_flags?.bell_acquired, 'Czech ask-bell should hand over the shrine bell').toBeTruthy();
+  let state = await fetchCharacterState(request, token, id);
+  const failed = Boolean(state.quest_flags?.nib_bell_persuasion_failed);
+  expect(state.quest_flags?.bell_acquired || failed).toBe(true);
+  const firstApproach = (await fetchCharacterEvents(request, token, id, 12))
+    .slice().reverse().find(row => /Persuasion check:/i.test(row.result));
+  expect(firstApproach?.result).toMatch(/Persuasion check:.*vs DC 12 — (success|failure)/i);
+  if (failed) {
+    expect(state.quest_flags?.bell_acquired).toBeFalsy();
+    await postGameAction(request, token, id, 'confront Nib with the broken-moon brass token');
+    await postGameAction(request, token, id, 'ask Nib about the shrine bell');
+    await expect.poll(async () => {
+      const snap = await fetchCharacterState(request, token, id);
+      return Boolean(snap.quest_flags?.bell_acquired);
+    }, { timeout: 30_000 }).toBe(true);
+    state = await fetchCharacterState(request, token, id);
+  }
+  expect(state.quest_flags?.bell_acquired, 'The social approach or corridor proof must recover the bell').toBeTruthy();
   expect(state.inventory?.some(item => /shrine bell/i.test(item))).toBeTruthy();
   const bellEvents = await fetchCharacterEvents(request, token, id, 30);
   expect(

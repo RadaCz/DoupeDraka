@@ -52,6 +52,9 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
 
     await openMap(page);
     await mapTravelTo(page, /Sunken Corridor|Potopen/i);
+    await clickQuestChip(page, /corridor\.inspect_brass_token|Study the brass token|prohléd.*žeton/i);
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.disc_clue_sunken_corridor).toBe(true);
     await openMap(page);
     await mapTravelTo(page, /Shrine|Forgotten|Svatyn/i);
 
@@ -71,7 +74,10 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
       await backToAdventure(page);
     }
 
-    await clickQuestChip(page, /Ask Nib|Nib.*bell|zvon|shrine bell/i);
+    await clickQuestChip(page, /market\.press_brass_moon_token|broken.moon token|mosazn.*žeton/i);
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.corridor_brass_moon_pressed_on_nib).toBe(true);
+    await clickQuestChip(page, /market\.ask_nib_bell|Persuade Nib|Přesvědčit Niba|ask nib/i);
     await waitForQuestFlag(request, token, characterId!, 'bell_acquired');
     await expect(journal).toContainText(/shrine bell|chrámový zvon|bell/i, { timeout: 30_000 });
 
