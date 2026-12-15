@@ -224,7 +224,11 @@ def test_river_secure_failure_sets_slip_once():
     slug = location_slug(RIVER)
     hero.quest_flags[clue_flag(slug)] = True
 
+    calls = 0
+
     def _fail_check(_character, skill, dc, **kwargs):
+        nonlocal calls
+        calls += 1
         return game.roll("1d20", 2), False, ""
 
     game.skill_check = _fail_check
@@ -233,6 +237,7 @@ def test_river_secure_failure_sets_slip_once():
     assert hero.quest_flags.get(FLAG_RIVER_CHAIN_SLIPPED)
     second = try_river_chain_secure(game, hero, "secure the ferry chain")
     assert second and not second.state_changed
+    assert calls == 1
 
 
 def test_river_discovery_leads_to_secure_interaction_in_scene_package():

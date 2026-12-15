@@ -21,6 +21,7 @@ from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.discoveries import (
     FLAG_RIVER_CHAIN_SECURED,
     FLAG_RIVER_CHAIN_SLIPPED,
+    FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED,
     clue_flag,
     location_slug,
     primary_discoveries_exhausted,
@@ -2472,26 +2473,43 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         elif not river_crossing_complete(flags):
             from app.engine.cellar_passage import knows_guidance
+            from app.engine.concentration import EFFECT_GUIDANCE
 
-            out.append(
-                interaction_to_dict(
-                    interaction_id="river.secure_chain",
-                    label="Secure the ferry chain",
-                    category="investigate",
-                    suggested_action_text="secure the ferry chain",
-                    preconditions={
-                        "quest_flags_required": [clue_key],
-                        "not_in_combat": True,
-                    },
-                    resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
-                    requires_roll=True,
-                    outcomes_summary=(
-                        "Athletics check: a miss leaves the chain loose without damage; "
-                        "you may try again. Success secures a safer crossing."
-                    ),
+            if not flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+                if knows_guidance(character) and character.concentration_effect != EFFECT_GUIDANCE:
+                    secure_summary = (
+                        "An unassisted miss costs no HP; one retry with Guidance remains. "
+                        "A guided miss spends Athletics."
+                    )
+                elif knows_guidance(character):
+                    secure_summary = (
+                        "A miss with active Guidance costs no HP; this Athletics attempt is spent."
+                    )
+                else:
+                    secure_summary = (
+                        "A miss loosens the knot without HP loss; this Athletics attempt is spent."
+                    )
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.secure_chain",
+                        label="Secure the ferry chain",
+                        category="investigate",
+                        suggested_action_text="secure the ferry chain",
+                        preconditions={
+                            "quest_flags_required": [clue_key],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
+                        requires_roll=True,
+                        outcomes_summary=secure_summary,
+                    )
                 )
-            )
-            if knows_guidance(character):
+            if knows_guidance(character) and not flags.get(FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED):
+                guided_summary = (
+                    "One retry with Guidance remains (+1d4; concentration). A miss spends Athletics."
+                    if flags.get(FLAG_RIVER_CHAIN_SLIPPED)
+                    else "Guidance adds 1d4 and uses concentration. A miss spends Athletics."
+                )
                 out.append(
                     interaction_to_dict(
                         interaction_id="river.secure_chain_guidance",
@@ -2504,10 +2522,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                         resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
                         requires_roll=True,
-                        outcomes_summary=(
-                            "Guidance adds 1d4 to Athletics and requires concentration; "
-                            "a miss leaves the chain loose without damage, success secures a safer crossing."
-                        ),
+                        outcomes_summary=guided_summary,
                     )
                 )
             out.append(
@@ -4206,11 +4221,38 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
     elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_crossing_complete(
         flags
     ):
-        summary = (
-            "Your last attempt left the chain loose; Mara will remember the setback. A balancing slip costs 1d6 damage."
-            if flags.get(FLAG_RIVER_CHAIN_SLIPPED)
-            else "A failed Athletics attempt leaves the chain loose without damage. A balancing slip costs 1d6 damage."
+        from app.engine.cellar_passage import knows_guidance
+        from app.engine.concentration import EFFECT_GUIDANCE
+
+        has_echo_shard = any(
+            str(item).casefold() == ECHO_SHARD_LABEL.casefold()
+            for item in character.inventory
         )
+        echo_cost = " Echo shard: consumed if used." if has_echo_shard else ""
+        if flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+            guidance_remains = (
+                knows_guidance(character)
+                and not flags.get(FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED)
+            )
+            summary = (
+                "Chain loose; one Guidance retry remains. Balance slip costs 1d6 HP."
+                if guidance_remains
+                else "Chain loose; Athletics spent. Balance slip costs 1d6 HP."
+            ) + echo_cost
+        elif knows_guidance(character) and character.concentration_effect == EFFECT_GUIDANCE:
+            summary = (
+                "Athletics miss with active Guidance costs no HP; this approach is spent. "
+                "Balance slip costs 1d6 HP."
+            ) + echo_cost
+        elif knows_guidance(character):
+            summary = (
+                "Athletics miss costs no HP; if unassisted, one retry with Guidance remains. "
+                "Balance slip costs 1d6 HP."
+            ) + echo_cost
+        else:
+            summary = (
+                "Athletics miss costs no HP; this approach is spent. Balance slip costs 1d6 HP."
+            ) + echo_cost
         risks.append(
             {
                 "risk_id": "river_chain_slip",

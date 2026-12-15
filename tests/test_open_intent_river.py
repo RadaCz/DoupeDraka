@@ -7,6 +7,7 @@ import pytest
 from app.director.lite_interpreter import lite_interpret
 from app.director.river_open_intent import classify_river_approach, river_open_intent_proposal
 from app.director.scene_package import build_scene_package
+from app.engine.discoveries import FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED
 from app.engine.models import CharacterState
 from app.engine.service import GameEngine
 
@@ -139,19 +140,21 @@ def test_secure_before_inspect_clarifies_without_mutation():
         ("Zajistím řetěz znovu.", "cs"),
     ],
 )
-def test_failed_athletics_approach_can_be_retried_as_free_text(phrase, language):
+def test_failed_athletics_approach_cannot_be_rerolled_as_free_text(phrase, language):
     _, hero = _hero_at_river(**{CLUE: True, "river_chain_slipped": True})
     hero.inventory.append("Echo shard")
     pkg = build_scene_package(hero)
     ids = {row["interaction_id"] for row in pkg["interactions"]}
-    assert "river.secure_chain" in ids
+    assert "river.secure_chain" not in ids
     assert "river.balance_chain" in ids
     assert "river.use_echo_shard" in ids
 
     proposal = river_open_intent_proposal(phrase, pkg, language=language)
     assert proposal is not None
-    assert not proposal.needs_clarification
-    assert proposal.interaction_id == "river.secure_chain"
+    assert proposal.needs_clarification
+    assert proposal.interaction_id is None
+    assert "balance" in (proposal.clarification_question or "").casefold() or "přejdi" in (proposal.clarification_question or "").casefold()
+    assert "echo" in (proposal.clarification_question or "").casefold() or "echa" in (proposal.clarification_question or "").casefold()
 
 
 def test_ambiguous_river_intent_asks_without_mutation():
@@ -183,3 +186,39 @@ def test_river_guidance_preserves_explicit_spell(phrase, expected):
     fighter.quest_flags[CLUE] = True
     denied = lite_interpret(phrase, build_scene_package(fighter))
     assert denied and denied.needs_clarification
+
+
+@pytest.mark.parametrize(
+    "phrase,language",
+    [
+        ("Secure the ferry chain with Guidance.", "en"),
+        ("Zajistím řetěz s Guidance.", "cs"),
+    ],
+)
+def test_post_slip_guidance_retry_accepts_free_text_once(phrase, language):
+    game = GameEngine()
+    hero = game.create_character(1, "Guide", "human", "cleric")
+    hero.location = RIVER
+    hero.quest_flags[CLUE] = True
+    hero.quest_flags["river_chain_slipped"] = True
+
+    retry = river_open_intent_proposal(
+        phrase,
+        build_scene_package(hero),
+        language=language,
+    )
+    assert retry and not retry.needs_clarification
+    assert retry.interaction_id == "river.secure_chain_guidance"
+    assert "Guidance" in retry.normalized_action
+
+    hero.quest_flags[FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED] = True
+    spent = river_open_intent_proposal(
+        phrase,
+        build_scene_package(hero),
+        language=language,
+    )
+    assert spent and spent.needs_clarification
+    assert spent.interaction_id is None
+    question = (spent.clarification_question or "").casefold()
+    assert ("vyčerpaná" in question or "spent" in question)
+    assert ("zranění" in question or "1d6" in question)

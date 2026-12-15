@@ -8,7 +8,9 @@ from typing import TYPE_CHECKING
 from .chapter_one_prep import ECHO_SHARD_LABEL
 from .combat_effects import SaveEffectDefinition, resolve_save_effect
 from .discoveries import (
+    FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED,
     FLAG_RIVER_CHAIN_SECURED,
+    FLAG_RIVER_CHAIN_SLIPPED,
     clue_flag,
     location_slug,
 )
@@ -405,10 +407,18 @@ def try_river_acrobatics_cross(
     if first_slip:
         flags[FLAG_RIVER_ACROBATICS_SLIPPED] = True
         record_fact_for_quest_flag(character, FLAG_RIVER_ACROBATICS_SLIPPED)
-    events.append(
-        "You haul yourself back to the near bank. You can try the balance again, "
-        "secure the chain with Athletics, or find another way."
-    )
+    has_echo_shard = any(item.casefold() == ECHO_SHARD_LABEL.casefold() for item in character.inventory)
+    if not flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+        next_options = (
+            "You can retry the balance (each slip deals 1d6 damage) or secure the chain with Athletics."
+        )
+    elif knows_guidance(character) and not flags.get(FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED):
+        next_options = "Retry the balance (each slip deals 1d6 damage) or use your one Guidance retry."
+    elif has_echo_shard:
+        next_options = "Retry the balance (each slip deals 1d6 damage) or spend an Echo shard."
+    else:
+        next_options = "You can retry the balance; each slip deals 1d6 damage."
+    events.append(f"You haul yourself back to the near bank. {next_options}")
     if character.hp == 0:
         events.extend(engine._recover_from_combat_defeat(character))  # type: ignore[attr-defined]
     return TurnResult(

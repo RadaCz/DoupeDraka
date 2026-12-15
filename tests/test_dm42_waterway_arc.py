@@ -11,6 +11,7 @@ from app.director.chapter_one_catalog import CORRIDOR, RIVER
 from app.director.scene_package import build_scene_package
 from app.engine.chapter_one_prep import ECHO_SHARD_LABEL
 from app.engine.discoveries import (
+    FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED,
     FLAG_RIVER_CHAIN_SECURED,
     FLAG_RIVER_CHAIN_SLIPPED,
     clue_flag,
@@ -244,10 +245,36 @@ def test_athletics_path_still_valid():
     assert wet.hp == wet.max_hp
     assert "Mara will remember" in " ".join(fail.events)
 
-    _pass_skill(game2, "Athletics")
+    calls = 0
+
+    def should_not_reroll(_character, _skill, _dc, **_kwargs):
+        nonlocal calls
+        calls += 1
+        raise AssertionError("An unassisted Athletics retry must not roll again")
+
+    game2.skill_check = should_not_reroll
     retry = try_river_chain_secure(game2, wet, "secure the ferry chain")
-    assert retry and retry.state_changed
-    assert wet.quest_flags.get(FLAG_RIVER_CHAIN_SECURED)
+    assert retry and not retry.state_changed
+    assert not wet.quest_flags.get(FLAG_RIVER_CHAIN_SECURED)
+    assert "Athletics approach is spent" in retry.events[0]
+    assert calls == 0
+
+
+def test_balance_failure_after_spent_athletics_only_names_live_routes():
+    game, hero = _hero(RIVER)
+    _river_ready(hero)
+    hero.inventory.append(ECHO_SHARD_LABEL)
+    hero.quest_flags[FLAG_RIVER_CHAIN_SLIPPED] = True
+    hero.quest_flags[FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED] = True
+    _fail_skill(game, "Acrobatics")
+
+    result = try_river_acrobatics_cross(game, hero, "carefully balance along the ferry chain")
+    assert result and result.state_changed
+    recovery = result.events[-1]
+    assert "Retry the balance" in recovery
+    assert "spend an Echo shard" in recovery
+    assert "Athletics" not in recovery
+    assert "Guidance" not in recovery
 
 
 def test_athletics_blocked_after_other_crossing():
@@ -367,26 +394,29 @@ def test_scene_package_chips_and_aliases():
         for row in pkg2["interactions"]
         if row["interaction_id"].startswith("river.")
     }
-    assert "without damage" in river_options["river.secure_chain"]["outcomes_summary"]
-    assert "may try again" in river_options["river.secure_chain"]["outcomes_summary"]
+    assert "without HP loss" in river_options["river.secure_chain"]["outcomes_summary"]
+    assert "this Athletics attempt is spent" in river_options["river.secure_chain"]["outcomes_summary"]
+    assert "may try again" not in river_options["river.secure_chain"]["outcomes_summary"]
     assert "1d6 damage" in river_options["river.balance_chain"]["outcomes_summary"]
     assert "Echo shard is consumed" in river_options["river.use_echo_shard"]["outcomes_summary"]
     river_risk = next(risk["summary"] for risk in pkg2["risks"] if risk["risk_id"] == "river_chain_slip")
-    assert "1d6 damage" in river_risk
+    assert "1d6 HP" in river_risk
     assert "DC" not in river_risk
 
     hero.quest_flags[FLAG_RIVER_CHAIN_SLIPPED] = True
     slipped_pkg = build_scene_package(hero)
     slipped_ids = {row["interaction_id"] for row in slipped_pkg["interactions"]}
-    assert "river.secure_chain" in slipped_ids
+    assert "river.secure_chain" not in slipped_ids
     assert "river.secure_chain_guidance" not in slipped_ids
     assert "river.balance_chain" in slipped_ids
     assert "river.use_echo_shard" in slipped_ids
     slipped_risk = next(
         risk["summary"] for risk in slipped_pkg["risks"] if risk["risk_id"] == "river_chain_slip"
     )
-    assert "chain loose" in slipped_risk
-    assert "Mara will remember" in slipped_risk
+    assert "chain loose" in slipped_risk.casefold()
+    assert "Athletics spent" in slipped_risk
+    assert "1d6 HP" in slipped_risk
+    assert "Echo shard: consumed if used" in slipped_risk
 
     hero.quest_flags[FLAG_RIVER_ACROBATICS_CROSSED] = True
     pkg3 = build_scene_package(hero)

@@ -86,7 +86,7 @@ def test_river_success_persists_and_is_idempotent():
     assert second and not second.state_changed
 
 
-def test_river_failure_sets_slip_without_combat_and_allows_retry():
+def test_river_failure_sets_slip_without_combat_and_blocks_bare_retry():
     game, hero = _hero(RIVER)
     hero.quest_flags[clue_flag(location_slug(RIVER))] = True
     _fail_athletics(game)
@@ -95,8 +95,20 @@ def test_river_failure_sets_slip_without_combat_and_allows_retry():
     assert hero.quest_flags.get(FLAG_RIVER_CHAIN_SLIPPED)
     assert not hero.quest_flags.get(FLAG_RIVER_CHAIN_SECURED)
     assert not hero.in_combat
+
+    calls = 0
+    original = game.skill_check
+
+    def count_failure(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        return original(*args, **kwargs)
+
+    game.skill_check = count_failure
     second = try_river_chain_secure(game, hero, "secure the ferry chain")
     assert second and not second.state_changed
+    assert "Athletics approach is spent" in second.events[0]
+    assert calls == 0
 
 
 def test_mara_acknowledges_secured_and_slipped_outcomes():

@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 FLAG_RIVER_CHAIN_SECURED = "river_chain_secured"
 FLAG_RIVER_CHAIN_SLIPPED = "river_chain_slipped"
+FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED = "river_chain_guidance_retry_used"
 RIVER_CHAIN_ATHLETICS_DC = 13
 
 # Shrine map-fragment follow-up after the offering-bowl clue is logged.
@@ -1269,16 +1270,38 @@ def try_river_chain_secure(
             False,
             costs_adventure_mana=False,
         )
-    from app.campaign_facts import record_fact_for_quest_flag
     from .cellar_passage import knows_guidance
     from .concentration import EFFECT_GUIDANCE, start_concentration
 
-    guidance_prelude: list[str] = []
     wants_guidance = any(
         token in folded for token in ("guidance", "vedení", "vedeni", "boží vedení", "bozi vedeni")
     )
     if wants_guidance and not knows_guidance(character):
         return TurnResult(action, ["You do not know Guidance — try crossing without the spell or use another approach."], False, costs_adventure_mana=False)
+
+    guided_attempt = wants_guidance or character.concentration_effect == EFFECT_GUIDANCE
+    guidance_retry_available = (
+        bool(flags.get(FLAG_RIVER_CHAIN_SLIPPED))
+        and knows_guidance(character)
+        and not guided_attempt
+        and not flags.get(FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED)
+    )
+    if flags.get(FLAG_RIVER_CHAIN_SLIPPED) and (
+        flags.get(FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED) or not guided_attempt
+    ):
+        if guidance_retry_available:
+            message = (
+                "Another unassisted Athletics attempt will not hold the chain. "
+                "Use Guidance once, balance across at 1d6 risk, or use an Echo shard if you carry one."
+            )
+        else:
+            message = (
+                "The Athletics approach is spent. Balance across at 1d6 risk "
+                "or use an Echo shard if you carry one."
+            )
+        return TurnResult(action, [message], False, costs_adventure_mana=False)
+
+    guidance_prelude: list[str] = []
     if wants_guidance:
         # Cast Guidance first so skill_check spends the existing cantrip die on this Athletics check.
         guidance_roll = engine.roll("1d4", 0).total
@@ -1289,6 +1312,10 @@ def try_river_chain_secure(
             bless_roll=guidance_roll,
         )
 
+    if guided_attempt:
+        flags[FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED] = True
+
+    from app.campaign_facts import record_fact_for_quest_flag
     from .waterway_arc import river_approach_dc
 
     river_dc = river_approach_dc(flags, RIVER_CHAIN_ATHLETICS_DC)
@@ -1316,15 +1343,30 @@ def try_river_chain_secure(
     if first_slip:
         flags[FLAG_RIVER_CHAIN_SLIPPED] = True
         record_fact_for_quest_flag(character, FLAG_RIVER_CHAIN_SLIPPED)
+    guided_retry_remaining = (
+        knows_guidance(character)
+        and not guided_attempt
+        and not flags.get(FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED)
+    )
+    if guided_retry_remaining:
+        recovery = (
+            "The chain is still loose. One Athletics retry with Guidance remains; a miss spends that approach. "
+            "Balance across at 1d6 risk or use an Echo shard if you carry one. Mara will remember the setback."
+        )
+    else:
+        recovery = (
+            "The chain is still loose. This Athletics approach is spent. "
+            "Balance across at 1d6 risk or use an Echo shard if you carry one. Mara will remember the setback."
+        )
     return TurnResult(
         action,
         [
             *guidance_prelude,
             f"Athletics check {roll.total} vs DC {river_dc} — failure.{detail}{hermit_note}",
             "Your knot slips in the wet dark. You pull back soaked and shaken — the chain is still loose in the current.",
-            "The chain is still loose. Adjust the knot and try again, or choose another way across — Mara will remember that the ferry fought you.",
+            recovery,
         ],
-        first_slip,
+        first_slip or guided_attempt,
         costs_adventure_mana=False,
     )
 
