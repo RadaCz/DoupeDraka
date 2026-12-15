@@ -27,4 +27,10 @@ describe('readInitialLocale', () => {
     act(() => result.current.setLocale('cs'));
     expect(localStorage.getItem('app_locale')).toBe('cs');
   });
+
+  it('uses the player-facing Czech campaign-memory label', () => {
+    const { result } = renderHook(() => useI18n(), { wrapper: LocaleProvider });
+    act(() => result.current.setLocale('cs'));
+    expect(result.current.t('They remember')).toBe('Pamatují si');
+  });
 });

@@ -511,7 +511,7 @@ describe('AdventureSceneContext', () => {
     );
 
     const echo = screen.getByTestId('adventure-scene-echo');
-    expect(echo).toHaveTextContent('Svět si pamatuje');
+    expect(echo).toHaveTextContent('Pamatují si');
     expect(echo).toHaveTextContent(/Osvobodil jsi spoutaného písaře/);
     expect(echo).not.toHaveTextContent(/You freed the chained vault scribe/);
   });
@@ -544,7 +544,7 @@ describe('AdventureSceneContext', () => {
     );
 
     const echo = screen.getByTestId('adventure-scene-echo');
-    expect(echo).toHaveTextContent('Svět si pamatuje');
+    expect(echo).toHaveTextContent('Pamatují si');
     expect(echo).toHaveTextContent('Caldus si pamatuje, že jsi mu oznámil pád Strážce zvonu.');
     expect(echo).not.toHaveTextContent('Caldus remembers you brought word');
   });

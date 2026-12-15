@@ -76,7 +76,7 @@ describe('JournalScreen interrupt resume', () => {
       /Recover the stolen shrine bell|Ziskej.*zvon|Caldus|Shrine of the Forgotten/i,
     );
     expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent(/Ohořelý plakát v Táboře banditů/);
-    expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent('Svět si pamatuje');
+    expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent('Pamatují si');
     expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent(/bounty|odměn|Nib/i);
     expect(screen.getByTestId('journal-resume-last-beat')).toHaveTextContent(/bell|zvon/i);
     const latestLink = screen.getByRole('link', { name: /přejít na nejnovější záznam/i });

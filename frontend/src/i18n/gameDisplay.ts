@@ -760,6 +760,14 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  'Mara nods at the wet trail you already logged — it climbs under the shrine doors while the waterway still pulls toward the river.':
+    'Mara přikývne nad mokrou stopou, kterou sis zaznamenal — stoupá pod dveře svatyně, zatímco proud dál táhne k řece.',
+  'Mara answers the scrapes you logged — return to the Vault before the Pit, or face Nib\'s abandon heat while those chains still answer.':
+    'Mara odpoví na zaznamenané škrábance — vrať se k trezoru dřív než do Jámy, nebo počítej s Nibovým příplatkem za opuštěného vězně, dokud řetězy stále odpovídají.',
+  'Mara turns the broken-moon brass token in her palm — Goblin Market fence stamp. Press Nib with it before the mark cools.':
+    'Mara obrací v dlani mosazný žeton s rozlomeným měsícem — značka překupníka z Gobliního trhu. Ukaž ho Nibovi, než stopa vychladne.',
+  'Mara lowers her voice. She fears whatever tracks the current — keep the lantern between you and the water.':
+    'Mara ztiší hlas. Bojí se toho, co sleduje proud — drž lucernu mezi sebou a vodou.',
   'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.':
     'Přesvědčování proti SO 12; jeden pokus. Při neúspěchu si Nib zvon nechá, ale můžeš zkusit důkaz nebo jiný přístup.',
   'Deception vs DC 12; one attempt. A failed bluff costs any later ledger bargain with Nib.':

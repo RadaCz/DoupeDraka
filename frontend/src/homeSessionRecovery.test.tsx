@@ -140,6 +140,6 @@ describe('HomeScreen session recovery hint', () => {
       </LocaleProvider>,
     );
     expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/Přitlačil jsi Niba důkazem zelené ruky/);
-    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent('Svět si pamatuje');
+    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent('Pamatují si');
   });
 });

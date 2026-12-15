@@ -42,6 +42,22 @@ describe('gameDisplay', () => {
 
   it.each([
     [
+      'Mara nods at the wet trail you already logged — it climbs under the shrine doors while the waterway still pulls toward the river.',
+      'Mara přikývne nad mokrou stopou, kterou sis zaznamenal — stoupá pod dveře svatyně, zatímco proud dál táhne k řece.',
+    ],
+    [
+      'Mara answers the scrapes you logged — return to the Vault before the Pit, or face Nib\'s abandon heat while those chains still answer.',
+      'Mara odpoví na zaznamenané škrábance — vrať se k trezoru dřív než do Jámy, nebo počítej s Nibovým příplatkem za opuštěného vězně, dokud řetězy stále odpovídají.',
+    ],
+    [
+      'Mara turns the broken-moon brass token in her palm — Goblin Market fence stamp. Press Nib with it before the mark cools.',
+      'Mara obrací v dlani mosazný žeton s rozlomeným měsícem — značka překupníka z Gobliního trhu. Ukaž ho Nibovi, než stopa vychladne.',
+    ],
+    [
+      'Mara lowers her voice. She fears whatever tracks the current — keep the lantern between you and the water.',
+      'Mara ztiší hlas. Bojí se toho, co sleduje proud — drž lucernu mezi sebou a vodou.',
+    ],
+    [
       "Caldus has heard Mara's ferry line holds — safer goods on the waterway. Nib softens healing potions at the Goblin Market while that route lasts.",
       'Caldus slyšel, že Mařina cesta přes vodu je bezpečná. Dokud průjezd drží, Nib zlevňuje léčivé lektvary na Gobliním trhu.',
     ],

@@ -174,7 +174,7 @@ describe('MapScreen', () => {
       />,
     );
     expect(screen.getByTestId('map-resume-echo')).toHaveTextContent(/zelené ruky|Niba/i);
-    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent('Svět si pamatuje');
+    expect(screen.getByTestId('map-resume-echo')).toHaveTextContent('Pamatují si');
   });
 
   it('orients mid-fight interrupt with enemy and Return to the fight', () => {

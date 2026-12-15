@@ -87,7 +87,7 @@ describe('QuestChronicle Bell Warden objective', () => {
       <QuestChronicle character={withRecall} onContinueAdventure={() => undefined} />,
     );
     expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent(/Přitlačil jsi Niba důkazem zelené ruky/);
-    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent('Svět si pamatuje');
+    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent('Pamatují si');
   });
 
   it('shows the boss goal without level gate at level 3', () => {
