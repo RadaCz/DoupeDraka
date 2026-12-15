@@ -3,6 +3,7 @@ import type { ScenePackageCampaignRecallFact } from '../types';
 
 /** Player-facing Czech copy for the stable Chapter One fact IDs emitted by the engine. */
 const CAMPAIGN_RECALL_CS: Record<string, string> = {
+  'story:caldus:warden_victory_reported': 'Caldus si pamatuje, že jsi mu oznámil pád Strážce zvonu.',
   'moral:caldus:stole_altar_offering': 'Caldus si pamatuje, že sis vzal zlato z popraskané oltářní misky. Poutnické mince vzbudí podezření u Niba na Gobliním trhu.',
   'moral:caldus:respected_altar': 'Caldus si pamatuje, že jsi nechal dar poutníků na oltáři. Díky tomu může Nib na Gobliním trhu nabídnout pomoc potřebným.',
   'bargain:nib:pilgrim_favor_charity': 'Nib ti dal zlato na pomoc poutníkům poté, co jsi mu připomněl, že Caldus důvěřuje těm, kdo oltářní dar nechají na místě.',

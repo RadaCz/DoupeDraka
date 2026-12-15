@@ -451,6 +451,39 @@ describe('AdventureSceneContext', () => {
     expect(echo).not.toHaveTextContent(/You freed the chained vault scribe/);
   });
 
+  it('shows the reported Bell Warden victory in natural Czech in the Play scene', () => {
+    const pkg: ScenePackage = {
+      ...shrinePkg(),
+      description_facts: [],
+      campaign_recall: [
+        {
+          fact_id: 'story:caldus:warden_victory_reported',
+          summary: 'Caldus remembers you brought word that the Bell Warden fell.',
+        },
+      ],
+    };
+    const character = characterStub({
+      id: 'warden-report-in-scene',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Shrine of the Forgotten',
+      scene_package: pkg,
+    });
+
+    renderCs(
+      <AdventureSceneContext
+        character={character}
+        playerFacingCompact
+        autoExpandOnArrive={false}
+      />,
+    );
+
+    const echo = screen.getByTestId('adventure-scene-echo');
+    expect(echo).toHaveTextContent('Svět si pamatuje');
+    expect(echo).toHaveTextContent('Caldus si pamatuje, že jsi mu oznámil pád Strážce zvonu.');
+    expect(echo).not.toHaveTextContent('Caldus remembers you brought word');
+  });
+
   it('labels vault captive Free and routes free-the-prisoner through onAction', () => {
     const onAction = vi.fn();
     const character = characterStub({

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { resetAppInitForTests } from './authSession';
@@ -152,6 +152,8 @@ function setupApp(
     streamStatus?: number;
     streamFailures?: number;
     truncateStream?: boolean;
+    firstCharacterReadGate?: Promise<void>;
+    streamCharacterUpdate?: Partial<Character>;
     settingsPatchGate?: Promise<void>;
     settingsPatchStatus?: number;
   },
@@ -165,6 +167,7 @@ function setupApp(
     headers: Record<string, string>;
   }> = [];
   let streamAttempts = 0;
+  let characterReads = 0;
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://localhost');
     const method = init?.method ?? 'GET';
@@ -209,6 +212,12 @@ function setupApp(
     if (characterMatch && method === 'GET') {
       const current = characters.find(item => item.id === characterMatch[1]);
       if (!current) return jsonResponse({ detail: 'missing' }, 404);
+      characterReads += 1;
+      if (characterReads === 1 && options?.firstCharacterReadGate) {
+        const snapshot = current;
+        await options.firstCharacterReadGate;
+        return jsonResponse(snapshot);
+      }
       return jsonResponse(current);
     }
     if (characterMatch && method === 'DELETE') {
@@ -293,7 +302,7 @@ function setupApp(
         );
       }
       const current = characters.find(item => item.id === actionMatch[1])!;
-      const updated = { ...current, hp: current.hp - 1 };
+      const updated = { ...current, hp: current.hp - 1, ...options?.streamCharacterUpdate };
       characters = characters.map(item => item.id === updated.id ? updated : item);
       const nextEvent = { id: (history[updated.id]?.length ?? 0) + 1, action: String(body?.action), result: 'Steel rings.\n\nAttack roll: hit.', created_at: new Date().toISOString() };
       history[updated.id] = [...(history[updated.id] ?? []), nextEvent];
@@ -393,6 +402,50 @@ describe('Telegram Mini App', () => {
       )).toBe(true);
     });
     expect((await screen.findAllByText(/paralyz/i)).length).toBeGreaterThan(0);
+  });
+
+  it('does not let a delayed pre-turn character snapshot erase a newly pending level-up choice', async () => {
+    localStorage.setItem('active_character_id', mockCharacter.id);
+    let releaseFirstRead!: () => void;
+    const firstCharacterReadGate = new Promise<void>(resolve => { releaseFirstRead = resolve; });
+    const requests = setupApp([mockCharacter], {}, {
+      firstCharacterReadGate,
+      streamCharacterUpdate: {
+        level: 4,
+        pending_ability_score_improvement: true,
+        abilities: { ...mockCharacter.abilities, strength: 16 },
+      },
+    });
+    const { unmount } = render(<App />);
+
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
+    fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
+    await waitFor(() => expect(requests.filter(item => (
+      item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
+    ))).toHaveLength(1));
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your action' }), {
+      target: { value: 'study the sealed inscription' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
+
+    const growthDialog = await screen.findByRole('dialog');
+    expect(within(growthDialog).getByRole('heading', { name: 'Level 4' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Your action' })).toBeEnabled());
+    expect(within(growthDialog).getByRole('button', { name: /strength, score 16/i })).toBeEnabled();
+    expect(requests.filter(item => (
+      item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
+    ))).toHaveLength(2);
+
+    await act(async () => {
+      releaseFirstRead();
+      await new Promise(resolve => setTimeout(resolve, 0));
+    });
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Level 4' })).toBeInTheDocument();
+    expect(requests.filter(item => item.url.endsWith('/actions/stream'))).toHaveLength(1);
+    unmount();
   });
 
   it('shows the active enemy and only relevant combat choices during a fight', async () => {

@@ -5383,11 +5383,9 @@
     width: 100%;
   }
 
-  .adventure-screen.play-chapter-one-layout .adventure-scene-context.is-open,
-  .adventure-screen.play-chapter-one-layout .adventure-scene-context.is-collapsed {
-    /* Earlier compact-scene styling pins the glance over the illustration.
-       The mobile chapter layout now stacks the rail above a scrollable scene;
-       keep this control in that flow so scrolling cannot put it under the rail. */
+  .adventure-screen.play-chapter-one-layout .adventure-scene-context.is-open {
+    /* Expanded details stay in the scrollable scene flow. The compact glance
+       remains anchored inside its relative world stage, clear of the hero rail. */
     position: static;
     inset: auto;
     z-index: auto;

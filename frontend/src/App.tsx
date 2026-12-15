@@ -264,6 +264,8 @@ function AppContent() {
   const [lastRetryableAction, setLastRetryableAction] = useState<string | null>(null);
   const busyRef = useRef(false);
   const characterRef = useRef<Character | null>(null);
+  const characterWriteSequenceRef = useRef(0);
+  const characterRefreshSequenceRef = useRef(0);
   const narrationLanguageSyncRef = useRef<{ key: string; promise: Promise<boolean> } | null>(null);
   const navStackRef = useRef<AppScreen[]>([]);
   const bootstrapInFlightRef = useRef(false);
@@ -567,12 +569,25 @@ function AppContent() {
   };
 
   const updateCharacter = (updated: Character) => {
+    characterWriteSequenceRef.current += 1;
+    characterRef.current = updated;
     setCharacter(updated);
     setCharacters(previous => previous.map(item => item.id === updated.id ? updated : item));
   };
 
   const refreshCharacter = useCallback(async (characterId: string) => {
+    const writeSequence = characterWriteSequenceRef.current;
+    const refreshSequence = ++characterRefreshSequenceRef.current;
     const fresh = await request<Character>(`/characters/${characterId}`);
+    // A GET may have started before a streamed action committed, then arrive
+    // afterward and erase an engine-owned pending choice. Keep the latest
+    // accepted character update authoritative in the client as well.
+    if (
+      writeSequence !== characterWriteSequenceRef.current
+      || refreshSequence !== characterRefreshSequenceRef.current
+      || localStorage.getItem(ACTIVE_CHARACTER_KEY) !== characterId
+    ) return;
+    characterRef.current = fresh;
     setCharacter(fresh);
     setCharacters(previous => previous.map(item => (item.id === characterId ? fresh : item)));
   }, []);
