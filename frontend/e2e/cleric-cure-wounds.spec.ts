@@ -18,7 +18,9 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerIdle,
   waitForAdventureComposerReady,
+  waitForCharacterInventoryIdle,
 } from './telegram.ts';
+import { characterDefenseValue } from './lib/labels.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
 const CLERIC_NAME = 'Bryn';
@@ -39,6 +41,33 @@ test('Cleric Cure Wounds names the healing, and reload keeps the spent slot', as
   await mockTelegramWebApp(page, initData);
   await page.goto('/');
   await completeWizardCleric(page, CLERIC_NAME);
+  await waitForAdventureComposerReady(page);
+
+  // Keep the injury precondition deterministic without writing character state
+  // through the API: this cleric removes their armor and shield in the UI.
+  const navigation = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+  await navigation.getByRole('button', { name: /^Character$/i }).click();
+  await expect(page.getByRole('heading', { name: CLERIC_NAME })).toBeVisible({ timeout: 10_000 });
+  const inventoryShortcut = page.getByTestId('character-inventory-shortcut');
+  await expect(inventoryShortcut).toBeVisible();
+  await inventoryShortcut.click();
+  const inventory = page.getByRole('region', { name: /Inventory/i });
+  await expect(inventory.getByRole('heading', { name: /Inventory/i })).toBeVisible();
+  const armorClass = characterDefenseValue(page);
+  await expect(armorClass).toHaveText('18');
+
+  await inventory.getByRole('button', { name: /scale mail/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^Unequip armor$/i }).click();
+  await waitForCharacterInventoryIdle(page);
+  await expect(armorClass).toHaveText('14', { timeout: 20_000 });
+
+  await inventory.getByRole('button', { name: /shield/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /^Unequip shield$/i }).click();
+  await waitForCharacterInventoryIdle(page);
+  await expect(armorClass).toHaveText('12', { timeout: 20_000 });
+
+  await navigation.getByRole('button', { name: /^Adventure$/i }).click();
+  await expect(page.getByRole('heading', { name: /Whispering Cellar|Šeptající sklep/i })).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
 
   const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
