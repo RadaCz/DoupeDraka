@@ -52,6 +52,8 @@ tools/_*
 tests/data/*.db
 *.sqlite
 *.db
+*.db-wal
+*.db-shm
 data/*.db-wal
 data/*.db-shm
 
@@ -61,6 +63,9 @@ data/*.db-shm
 .pytest-sprint*
 .pytest-strict-once.txt
 .pytest-verify-full.txt
+pytest-tmp*/
+tmp_pytest*/
+.pytest-tmp*/
 .vitest-gate.txt
 .tmp_patch*.py
 .api_full_working_backup.py

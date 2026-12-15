@@ -501,11 +501,29 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   const chorusNatural = Number(chorusRoll!.natural);
   const chorusTotal = Number(chorusRoll!.total);
   const chorusOk = Boolean(chorusSave?.success);
-  // Combat panel and journal both render from the same beat via beatToChips.
-  await expect(journal).toContainText(new RegExp(
+  // The play screen intentionally shows only its newest beat. Verify older mechanics
+  // through the full saved Journal screen instead of hidden feed DOM.
+  const chorusRollLine = new RegExp(
     `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
     'i',
-  ));
+  );
+  await nav.getByRole('button', { name: /More|Více/i }).click();
+  await page.getByRole('button', { name: /Journal|Deník/i }).click();
+  await expect(page.getByRole('heading', { name: /Journal|Deník/i })).toBeVisible();
+  const historyJournal = page.getByRole('log', { name: JOURNAL });
+  await expect(historyJournal).toBeVisible();
+  const chorusRollDisclosure = historyJournal
+    .locator('details.journal-mechanics-fold')
+    .filter({ hasText: chorusRollLine });
+  await expect(
+    chorusRollDisclosure,
+    'The saved Chorus roll must remain available in the journal mechanics disclosure',
+  ).toHaveCount(1);
+  await expect(chorusRollDisclosure).toBeVisible();
+  await chorusRollDisclosure.locator('summary').click();
+  await expect(historyJournal).toContainText(chorusRollLine);
+  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await expect(journal).toBeVisible();
   expect(
     wardenBeats.some(beat =>
       beat.kind === 'damage'
