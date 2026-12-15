@@ -84,6 +84,71 @@ function cellarPkg(): ScenePackage {
 }
 
 describe('AdventureSceneContext', () => {
+  it('shows translated Nib choices and lets the player choose an approach', () => {
+    const onAction = vi.fn();
+    const packageForMarket: ScenePackage = {
+      ...shrinePkg(),
+      scene_id: 'the_goblin_market.default',
+      location_id: 'The Goblin Market',
+      description_facts: ['Nib waits behind the counter.'],
+      npcs_present: [
+        {
+          npc_id: 'nib',
+          display_name: 'Nib',
+          role: 'trader',
+          talk_available: true,
+          talk_action_hint: 'ask Nib about the shrine bell',
+        },
+      ],
+      interactions: [
+        {
+          interaction_id: 'market.ask_nib_bell',
+          label: 'Persuade Nib',
+          category: 'quest',
+          suggested_action_text: 'ask Nib about the shrine bell',
+          outcomes_summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
+        },
+        {
+          interaction_id: 'market.bluff_nib_bell',
+          label: 'Bluff Nib',
+          category: 'talk',
+          suggested_action_text: 'ask Nib about the shrine bell; bluff',
+          outcomes_summary: 'Deception vs DC 12; one attempt. A failed bluff costs any later ledger bargain with Nib.',
+        },
+        {
+          interaction_id: 'market.ledger_trade_bell',
+          label: 'Trade the bandit ledger for the shrine bell',
+          category: 'talk',
+          suggested_action_text: 'trade the Shrine goods ledger to Nib for the shrine bell',
+          outcomes_summary: 'No roll: Nib gives you the bell, but keeps the ledger Caldus could study for Bell Chorus preparation.',
+        },
+      ],
+    };
+    const character = characterStub({
+      id: 'market-choice-ui',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      quest_flags: { bell_quest_accepted: true },
+      scene_package: packageForMarket,
+    });
+
+    renderCs(<AdventureSceneContext character={character} onAction={onAction} />);
+
+    const approaches = screen.getByTestId('scene-context-approaches');
+    expect(approaches).toHaveAccessibleName('Možnosti postupu');
+    expect(approaches).toHaveTextContent('Přesvědčit Niba');
+    expect(approaches).toHaveTextContent(/Přesvědčování proti SO 12; jeden pokus/i);
+    expect(approaches).toHaveTextContent('Obelhat Niba');
+    expect(approaches).toHaveTextContent(/zruší možnost pozdější dohody/i);
+    expect(approaches).toHaveTextContent('Vyměnit banditskou účetní knihu za chrámový zvon');
+    expect(approaches).toHaveTextContent(/Bez hodu.*Caldus/i);
+    expect(approaches).not.toHaveTextContent(/Persuasion|Deception|\bDC\b/);
+
+    fireEvent.click(screen.getByTestId('scene-approach-market.bluff_nib_bell'));
+    expect(onAction).toHaveBeenCalledWith('ask Nib about the shrine bell; bluff');
+  });
+
   it('auto-opens place furniture after arrive so Inspect is not buried', () => {
     const character = characterStub({
       id: '1',

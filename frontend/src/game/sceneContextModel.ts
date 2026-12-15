@@ -80,6 +80,16 @@ const OBJECT_ACTION_IDS: Record<string, string[]> = {
   crypt_sarcophagus: ['crypt.inspect_sarcophagus', 'crypt.inspect_claw_marks', 'crypt.investigate_relic'],
 };
 
+const MARKET_BELL_APPROACH_IDS = new Set([
+  'market.ask_nib_bell',
+  'market.bluff_nib_bell',
+  'market.intimidate_nib_bell',
+  'market.ledger_trade_bell',
+  'market.press_brass_moon_token',
+  'market.press_camp_bounty',
+  'market.press_green_hand_brand',
+]);
+
 function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {
   if (!npc.talk_available) return null;
   const hint = (npc.talk_action_hint || '').trim();
@@ -236,6 +246,18 @@ export function buildSceneContextView(
           summary: interaction.outcomes_summary!.trim(),
           action: interaction.suggested_action_text?.trim() || null,
         }))
+      : pkg.location_id === 'The Goblin Market'
+        ? interactions
+          .filter(interaction => (
+            MARKET_BELL_APPROACH_IDS.has(interaction.interaction_id)
+            && Boolean(interaction.outcomes_summary?.trim())
+          ))
+          .map(interaction => ({
+            interactionId: interaction.interaction_id,
+            label: interaction.label,
+            summary: interaction.outcomes_summary!.trim(),
+            action: interaction.suggested_action_text?.trim() || null,
+          }))
     : [];
 
   return {

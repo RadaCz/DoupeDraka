@@ -3,6 +3,11 @@ import type { ScenePackageCampaignRecallFact } from '../types';
 
 /** Player-facing Czech copy for the stable Chapter One fact IDs emitted by the engine. */
 const CAMPAIGN_RECALL_CS: Record<string, string> = {
+  'challenge:nib:bell_persuasion_failed': 'Nib odolal tvé prosbě o chrámový zvon. Tento přístup je vyčerpaný, ale důkaz nebo jiná cesta mohou stále uspět.',
+  'bargain:nib:shrine_bell_persuaded': 'Získal jsi chrámový zvon přesvědčováním Niba — pamatuje si, že jsi mu dal prostor k jeho předání.',
+  'bargain:nib:shrine_bell_bluff': 'Zkusil jsi Niba obelhat kvůli chrámovému zvonu — další dohoda o banditské účetní knize už není možná.',
+  'bargain:nib:shrine_bell_threat': 'Kvůli chrámovému zvonu jsi Nibovi pohrozil — další dohoda o banditské účetní knize už není možná.',
+  'bargain:nib:ledger_traded_for_shrine_bell': 'Vyměnil jsi u Niba účetní knihu svatyně za zvon — Caldus už tyto stránky nemůže použít k přípravě na Sbor zvonů.',
   'story:caldus:warden_victory_reported': 'Caldus si pamatuje, že jsi mu oznámil pád Strážce zvonu.',
   'moral:caldus:stole_altar_offering': 'Caldus si pamatuje, že sis vzal zlato z popraskané oltářní misky. Poutnické mince vzbudí podezření u Niba na Gobliním trhu.',
   'moral:caldus:respected_altar': 'Caldus si pamatuje, že jsi nechal dar poutníků na oltáři. Díky tomu může Nib na Gobliním trhu nabídnout pomoc potřebným.',

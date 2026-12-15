@@ -144,9 +144,10 @@ export function resolveNpcTalkAction(
     && quests.bell_quest_accepted
     && !quests.bell_found
     && !quests.bell_acquired
+    && !quests.nib_bell_persuasion_failed
     && !quests.bell_quest_complete
   ) {
-    return { label: t('Ask Nib about the shrine bell'), action: 'ask Nib about the shrine bell' };
+    return { label: t('Persuade Nib'), action: 'ask Nib about the shrine bell' };
   }
   if (
     character.location === 'The Shrine of the Forgotten'
@@ -1011,8 +1012,9 @@ export function resolveNpcTopicChips(
     && quests.bell_quest_accepted
     && !quests.bell_found
     && !quests.bell_acquired
+    && !quests.nib_bell_persuasion_failed
   ) {
-    push('nib-bell', t('Ask Nib about the shrine bell'), t('Travel to the Goblin Market and ask Nib about the shrine bell.'), 'ask Nib about the shrine bell');
+    push('nib-bell', t('Persuade Nib'), t('Travel to the Goblin Market and persuade Nib to return the shrine bell.'), 'ask Nib about the shrine bell');
   }
   return topics.slice(0, 3);
 }

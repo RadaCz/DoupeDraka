@@ -94,6 +94,32 @@ describe('gameDisplay', () => {
     expect(cs).toContain('úspěch');
   });
 
+  it('localizes the Nib bell check, its stakes, and compound route memory', () => {
+    const check = presentEngineEventLine(
+      'Persuasion check: 7 vs DC 12 — failure.',
+      'cs',
+    );
+    expect(check).toBe('Test Přesvědčování: 7 proti ST 12 — neúspěch.');
+
+    expect(presentEngineEventLine(
+      'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
+      'cs',
+    )).toMatch(/Přesvědčování proti SO 12; jeden pokus.*zvon.*důkaz/i);
+    expect(presentEngineEventLine(
+      'Choose how to approach Nib: reason, bluff, threaten. A failed approach is spent; a bluff or threat ends any later ledger bargain.',
+      'cs',
+    )).toMatch(/přesvědčit, blafovat, zastrašit.*účetní knize/i);
+
+    const memory = presentEngineEventLine(
+      'Nib keeps his distance. The shrine bell affair is closed. He kept the Shrine goods ledger for the bell; those pages never reached Caldus.',
+      'cs',
+    );
+    expect(memory).toContain('Nib si drží odstup. Záležitost chrámového zvonu je uzavřená.');
+    expect(memory).toContain('Účetní knihu svatyně si nechal výměnou za zvon');
+    expect(presentEngineEventLine('Persuasion check: 7 vs DC 12 — failure.', 'en'))
+      .toBe('Persuasion check: 7 vs DC 12 — failure.');
+  });
+
   it('localizes level-four progression events while preserving the English facts', () => {
     const levelUp = 'LEVEL UP! You are now level 4. Your maximum and current HP increase by 6.';
     const feature = 'New class features: Ability Score Improvement (choose +2 or +1/+1).';

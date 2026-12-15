@@ -30,6 +30,101 @@ function fullPkg(location: string, overrides: Partial<ScenePackage> = {}): Scene
 }
 
 describe('buildSceneContextView', () => {
+  it('shows only current Goblin Market bell choices with their authored costs', () => {
+    const market = characterStub({
+      id: 'market-bell-approaches',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      scene_package: fullPkg('The Goblin Market', {
+        interactions: [
+          {
+            interaction_id: 'market.ask_nib_bell',
+            label: 'Persuade Nib',
+            category: 'quest',
+            suggested_action_text: 'ask Nib about the shrine bell',
+            outcomes_summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
+          },
+          {
+            interaction_id: 'market.bluff_nib_bell',
+            label: 'Bluff Nib',
+            category: 'talk',
+            suggested_action_text: 'ask Nib about the shrine bell; bluff',
+            outcomes_summary: 'Deception vs DC 12; one attempt. A failed bluff costs any later ledger bargain with Nib.',
+          },
+          {
+            interaction_id: 'market.intimidate_nib_bell',
+            label: 'Threaten Nib',
+            category: 'talk',
+            suggested_action_text: 'ask Nib about the shrine bell; threaten',
+            outcomes_summary: 'Intimidation vs DC 12; one attempt. The threat closes any later ledger bargain, even if Nib resists.',
+          },
+          {
+            interaction_id: 'market.ledger_trade_bell',
+            label: 'Trade the bandit ledger for the shrine bell',
+            category: 'talk',
+            suggested_action_text: 'trade the Shrine goods ledger to Nib for the shrine bell',
+            outcomes_summary: 'No roll: Nib gives you the bell, but keeps the ledger Caldus could study for Bell Chorus preparation.',
+          },
+          {
+            interaction_id: 'market.press_brass_moon_token',
+            label: 'Confront Nib with the broken-moon token',
+            category: 'talk',
+            suggested_action_text: 'confront Nib with the broken-moon brass token',
+            outcomes_summary: 'Use the corridor broken-moon brass token — Nib admits the shrine-goods fence route.',
+          },
+          {
+            interaction_id: 'market.claim_pilgrim_favor',
+            label: 'Claim pilgrim favor',
+            category: 'talk',
+            suggested_action_text: 'claim the pilgrim favor',
+            outcomes_summary: 'Receive a separate reward.',
+          },
+          {
+            interaction_id: 'market.leave',
+            label: 'Travel to the shrine',
+            category: 'travel',
+            suggested_action_text: 'travel to the shrine',
+            outcomes_summary: 'Leave for the shrine.',
+          },
+        ],
+      }),
+    });
+
+    expect(buildSceneContextView(market)?.approaches).toEqual([
+      {
+        interactionId: 'market.ask_nib_bell',
+        label: 'Persuade Nib',
+        summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
+        action: 'ask Nib about the shrine bell',
+      },
+      {
+        interactionId: 'market.bluff_nib_bell',
+        label: 'Bluff Nib',
+        summary: 'Deception vs DC 12; one attempt. A failed bluff costs any later ledger bargain with Nib.',
+        action: 'ask Nib about the shrine bell; bluff',
+      },
+      {
+        interactionId: 'market.intimidate_nib_bell',
+        label: 'Threaten Nib',
+        summary: 'Intimidation vs DC 12; one attempt. The threat closes any later ledger bargain, even if Nib resists.',
+        action: 'ask Nib about the shrine bell; threaten',
+      },
+      {
+        interactionId: 'market.ledger_trade_bell',
+        label: 'Trade the bandit ledger for the shrine bell',
+        summary: 'No roll: Nib gives you the bell, but keeps the ledger Caldus could study for Bell Chorus preparation.',
+        action: 'trade the Shrine goods ledger to Nib for the shrine bell',
+      },
+      {
+        interactionId: 'market.press_brass_moon_token',
+        label: 'Confront Nib with the broken-moon token',
+        summary: 'Use the corridor broken-moon brass token — Nib admits the shrine-goods fence route.',
+        action: 'confront Nib with the broken-moon brass token',
+      },
+    ]);
+  });
+
   it('returns null outside Chapter One ScenePackage locations', () => {
     const character = characterStub({
       id: '1',

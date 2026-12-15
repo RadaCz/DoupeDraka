@@ -318,6 +318,32 @@ const BELL_WARDEN_LEVEL_BLOCK =
 
 const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
   [
+    /^(Persuasion|Deception|Intimidation) check: (\d+) vs DC (\d+) [-—] (success|failure)\.(.*)$/i,
+    (skill, total, dc, outcome, detail) => {
+      const skillName = {
+        persuasion: 'Přesvědčování',
+        deception: 'Klamání',
+        intimidation: 'Zastrašování',
+      }[skill.toLowerCase()] ?? skill;
+      const verdict = outcome.toLowerCase() === 'success' ? 'úspěch' : 'neúspěch';
+      const localizedDetail = detail
+        .replace(/Halfling Lucky: 1 → (\d+)\./gi, 'Šťastný půlčík: 1 → $1.')
+        .replace(/Guidance \+(\d+) \(the spell ends\)\./gi, 'Vedení +$1 (kouzlo končí).');
+      return `Test ${skillName}: ${total} proti ST ${dc} — ${verdict}.${localizedDetail}`;
+    },
+  ],
+  [
+    /^Choose how to approach Nib: (.+)\. A failed approach is spent; a bluff or threat ends any later ledger bargain\.$/i,
+    (approaches) => {
+      const localized = approaches
+        .replace(/\breason\b/gi, 'přesvědčit')
+        .replace(/\bbluff\b/gi, 'blafovat')
+        .replace(/\bthreaten\b/gi, 'zastrašit')
+        .replace(/\bshow proof\b/gi, 'předložit důkaz');
+      return `Zvol přístup k Nibovi: ${localized}. Neúspěšný přístup se vyčerpá; blafování nebo hrozba zruší možnost pozdější dohody o účetní knize.`;
+    },
+  ],
+  [
     /^That approach is spent\. Survey the cellar to learn how the tracks open the panel without a roll\.$/i,
     'Tento postup je vyčerpaný. Prozkoumej sklep a zjisti, jak desku otevřít podle stop bez hodu.',
   ],
@@ -734,6 +760,66 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.':
+    'Přesvědčování proti SO 12; jeden pokus. Při neúspěchu si Nib zvon nechá, ale můžeš zkusit důkaz nebo jiný přístup.',
+  'Deception vs DC 12; one attempt. A failed bluff costs any later ledger bargain with Nib.':
+    'Klamání proti SO 12; jeden pokus. Neúspěšný blaf zruší možnost pozdější dohody s Nibem o účetní knize.',
+  'Intimidation vs DC 12; one attempt. The threat closes any later ledger bargain, even if Nib resists.':
+    'Zastrašování proti SO 12; jeden pokus. Hrozbou přijdeš o pozdější dohodu s Nibem o účetní knize, i když jí odolá.',
+  'No roll: Nib gives you the bell, but keeps the ledger Caldus could study for Bell Chorus preparation.':
+    'Bez hodu: Nib ti dá zvon, ale nechá si účetní knihu, kterou by Caldus mohl prostudovat k přípravě na Sbor zvonů.',
+  'Use the Bandit Camp bounty notice — Nib admits the shrine-goods fence route.':
+    'Předlož plakát s odměnou z Tábora banditů — Nib přizná cestu, kterou putovalo ukradené zboží ze svatyně.',
+  'Use the corridor broken-moon brass token — Nib admits the shrine-goods fence route.':
+    'Předlož mosazný žeton s rozlomeným měsícem z chodby — Nib přizná cestu, kterou putovalo ukradené zboží ze svatyně.',
+  'Use the shrine green hand fence brand — Nib admits the stolen-brass crate route.':
+    'Předlož značku zelené ruky ze svatyně — Nib přizná cestu, kterou putovaly ukradené chrámové věci.',
+  'Trade the Shrine goods ledger for the bell to skip a roll; Caldus then cannot study it to prepare for the Bell Chorus.':
+    'Vyměň účetní knihu svatyně za zvon bez hodu; Caldus ji pak nebude moci prostudovat a připravit tě na Sbor zvonů.',
+  'Nib accepts your honest appeal and slides the shrine bell across the counter.':
+    'Nib uvěří tvé upřímné prosbě a posune chrámový zvon přes pult.',
+  'Nib believes your story long enough to slide the shrine bell across the counter.':
+    'Nib uvěří tvému příběhu natolik, aby posunul chrámový zvon přes pult.',
+  'Nib flinches and slides the shrine bell across the counter; the threat ends any later ledger bargain with him.':
+    'Nib sebou trhne a posune chrámový zvon přes pult; hrozba zrušila možnost pozdější dohody o účetní knize.',
+  'Nib keeps the bell back, but a different appeal or proof may still change his mind.':
+    'Nib si zvon nechá, ale jiná prosba nebo důkaz ho ještě mohou přesvědčit.',
+  'Nib sees through the bluff. That approach is spent, and the lie will cost you any later ledger bargain.':
+    'Nib prohlédne tvůj blaf. Tento přístup je vyčerpaný a lež zruší možnost pozdější dohody o účetní knize.',
+  'Nib holds his ground. The threat is spent and closes any later ledger bargain, but proof can still force the truth.':
+    'Nib neustoupí. Hrozba je vyčerpaná a zruší pozdější dohodu o účetní knize, ale pravdu může stále vynutit důkaz.',
+  'The evidence settles the question without another risky appeal.':
+    'Důkaz věc vyřeší bez dalšího nejistého přesvědčování.',
+  'Nib keeps the Shrine goods ledger and gives you the shrine bell.':
+    'Nib si nechá účetní knihu svatyně a dá ti chrámový zvon.',
+  'The pages are gone — Caldus cannot study them to ease your first Wisdom save against the Bell Chorus.':
+    'Stránky jsou pryč — Caldus je nemůže prostudovat a usnadnit ti první záchranný hod na Moudrost proti Sboru zvonů.',
+  'Nib turns the bell away. Your social approaches are spent; only proof from the corridor, shrine, or Bandit Camp can change his mind.':
+    'Nib zvon odtáhne. Sociální přístupy jsou vyčerpané; jeho názor může změnit už jen důkaz z chodby, svatyně nebo Tábora banditů.',
+  'Nib turns the bell away. That honest appeal and your bluff are spent. You can threaten him or show proof from the corridor, shrine, or Bandit Camp.':
+    'Nib zvon odtáhne. Upřímná prosba i blaf jsou vyčerpané. Můžeš mu pohrozit nebo předložit důkaz z chodby, svatyně či Tábora banditů.',
+  'Nib turns the bell away. That honest appeal and your threat are spent. You can bluff him or show proof from the corridor, shrine, or Bandit Camp.':
+    'Nib zvon odtáhne. Upřímná prosba i hrozba jsou vyčerpané. Můžeš blafovat nebo předložit důkaz z chodby, svatyně či Tábora banditů.',
+  'Nib turns the bell away. That honest appeal is spent. You can still bluff him, threaten him, or show proof from the corridor, shrine, or Bandit Camp.':
+    'Nib zvon odtáhne. Upřímná prosba je vyčerpaná. Můžeš stále blafovat, pohrozit mu nebo předložit důkaz z chodby, svatyně či Tábora banditů.',
+  'Nib keeps his distance. The shrine bell affair is closed.':
+    'Nib si drží odstup. Záležitost chrámového zvonu je uzavřená.',
+  'He kept the Shrine goods ledger for the bell; those pages never reached Caldus.':
+    'Účetní knihu svatyně si nechal výměnou za zvon; stránky se ke Caldusovi nikdy nedostaly.',
+  'He remembers your bluff — the ledger deal between you is gone.':
+    'Pamatuje si tvůj blaf — dohoda o účetní knize už mezi vámi není možná.',
+  'He remembers the threat — the ledger deal between you is gone.':
+    'Pamatuje si hrozbu — dohoda o účetní knize už mezi vámi není možná.',
+  'He remembers that you gave him room to hand over the bell.':
+    'Pamatuje si, že jsi mu dal prostor, aby zvon předal.',
+  'He still remembers the broken-moon token that proved where the bell passed.':
+    'Stále si pamatuje žeton s rozlomeným měsícem, který prokázal, kudy zvon putoval.',
+  'He still remembers the green-hand mark that proved where the bell passed.':
+    'Stále si pamatuje značku zelené ruky, která prokázala, kudy zvon putoval.',
+  'He still remembers the Bandit Camp bounty you put on his counter.':
+    'Stále si pamatuje odměnu z Tábora banditů, kterou jsi položil na jeho pult.',
+  'Your first appeal failed, but another piece of proof changed his mind.':
+    'Tvá první prosba neuspěla, ale přesvědčil ho další důkaz.',
   'His gaze lingers on the cracked altar before he speaks.':
     'Jeho pohled spočine na popraskaném oltáři, než promluví.',
   'He knows Nib washed the pilgrim marks from the gold you took — the empty bowl still troubles him, even if the market heat is gone.':
@@ -758,10 +844,16 @@ const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
     'Caldus slyšel, že jsi Niba přitlačil mosazným žetonem s rozlomeným měsícem. Překupníkovo přiznání potvrzené značkou z bahna stále platí.',
 };
 
-/** Localize only known full story lines; never reinterpret mechanics as prose. */
+/** Localize known story clauses inside compound NPC lines without changing their facts. */
 export function presentKnownNarrationLine(line: string, locale: Locale): string {
   if (locale !== 'cs' || !line.trim()) return line;
-  return CHAPTER_ONE_KNOWN_LINES_CS[line.trim()] ?? line;
+  let localized = line.trim();
+  for (const [english, czech] of Object.entries(CHAPTER_ONE_KNOWN_LINES_CS).sort(
+    ([left], [right]) => right.length - left.length,
+  )) {
+    if (localized.includes(english)) localized = localized.replaceAll(english, czech);
+  }
+  return localized;
 }
 
 /**

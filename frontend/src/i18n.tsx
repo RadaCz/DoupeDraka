@@ -1153,6 +1153,12 @@ const cs: Record<string, string> = {
   'A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.':
     'Někde pod zemí zmizel chrámový zvon. Vydej se ke svatyni přes Cesta nebo aktuální úkol.',
   'Ask Nib about the shrine bell': 'Zeptat se Niba na chrámový zvon',
+  'Persuade Nib': 'Přesvědčit Niba',
+  'Show Nib the broken-moon token': 'Ukaž Nibovi žeton s rozlomeným měsícem',
+  'Ask Nib to honor the proof': 'Požádat Niba, aby uznal důkaz',
+  'Bluff Nib': 'Obelhat Niba',
+  'Threaten Nib': 'Zastrašit Niba',
+  'Trade the bandit ledger for the shrine bell': 'Vyměnit banditskou účetní knihu za chrámový zvon',
   'Face the Bell Warden': 'Postav se Strážci zvonu',
   'Read the bounty notice': 'Přečíst odměnu',
   'Follow the bounty lead to the Goblin Market': 'Sledovat stopu odměny na Gobliní trh',
