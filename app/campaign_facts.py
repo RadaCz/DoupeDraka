@@ -730,6 +730,9 @@ _NPC_HOME: dict[str, str] = {
 }
 
 _RECALL_LINES: dict[str, str] = {
+    "story:caldus:warden_victory_reported": (
+        "Caldus remembers you brought word that the Bell Warden fell."
+    ),
     "moral:caldus:stole_altar_offering": (
         "Caldus remembers you took gold from the cracked altar offering — pilgrim-marked coin draws heat at Nib's stall."
     ),

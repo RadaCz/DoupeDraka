@@ -97,6 +97,33 @@ def test_backward_compat_old_payload_without_campaign_facts_field():
     assert any(r["fact_id"] == "moral:caldus:respected_altar" for r in recall)
 
 
+def test_warden_report_recall_localization_keeps_legacy_identity_and_npc_scope():
+    from dataclasses import asdict
+
+    raw = asdict(_fighter())
+    raw.pop("campaign_facts", None)
+    raw["location"] = SHRINE
+    raw["quest_flags"] = {"caldus_warden_victory_reported": True}
+    from app.engine.equipment import load_character_state
+
+    hero = load_character_state(raw)
+
+    caldus_recall = recall_campaign_facts(hero, location=SHRINE, npc_id="caldus")
+    warden_report = next(
+        row for row in caldus_recall if row["fact_id"] == "story:caldus:warden_victory_reported"
+    )
+    assert warden_report["kind"] == "story_report"
+    assert warden_report["subject_id"] == "caldus"
+    assert warden_report["predicate"] == "hero_reported_bell_warden_defeat"
+    assert warden_report["object_value"] == "bell_warden"
+    assert fact_recall_line(warden_report) == "Caldus remembers you brought word that the Bell Warden fell."
+    # This fixture predates campaign_facts: legacy-flag recall keeps the stable
+    # identity and must not broaden who knows.
+    assert "source_event_id" not in warden_report
+    nib_recall = recall_campaign_facts(hero, location=MARKET, npc_id="nib")
+    assert not any(row["fact_id"] == warden_report["fact_id"] for row in nib_recall)
+
+
 def test_irrelevant_memory_not_leaked_across_scenes():
     hero = _fighter()
     hero.quest_flags[FLAG_VAULT_BRIEFED_BANDITS] = True

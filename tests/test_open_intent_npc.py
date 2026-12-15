@@ -162,6 +162,8 @@ def test_post_chapter_warden_report_maps_from_natural_wording(phrase, language):
 
 
 def test_natural_warden_report_sets_flag_and_clarification_does_not():
+    from app.campaign_facts import fact_recall_line
+
     game, hero = _post_chapter_shrine_hero()
     pkg = build_scene_package(hero)
     proposal = lite_interpret("Tell Caldus the Warden fell", pkg, language="en")
@@ -171,6 +173,10 @@ def test_natural_warden_report_sets_flag_and_clarification_does_not():
     assert hero.quest_flags.get("caldus_warden_victory_reported") is True
     events = " ".join(result.events).casefold()
     assert "warden" in events
+    report_fact = next(
+        row for row in hero.campaign_facts if row["fact_id"] == "story:caldus:warden_victory_reported"
+    )
+    assert fact_recall_line(report_fact) == "Caldus remembers you brought word that the Bell Warden fell."
 
     game2, hero2 = _post_chapter_shrine_hero()
     before = dict(hero2.quest_flags)
@@ -180,6 +186,10 @@ def test_natural_warden_report_sets_flag_and_clarification_does_not():
     assert clarify.interaction_id is None
     assert hero2.quest_flags == before
     assert not hero2.quest_flags.get("caldus_warden_victory_reported")
+    assert not any(
+        row.get("fact_id") == "story:caldus:warden_victory_reported"
+        for row in hero2.campaign_facts
+    )
 
 
 @pytest.mark.parametrize(
