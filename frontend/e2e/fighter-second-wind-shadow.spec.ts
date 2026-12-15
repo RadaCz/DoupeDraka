@@ -2,9 +2,10 @@
  * One human fighter beat on the existing Chapter One path.
  * He opens the cellar, walks corridor → river → crypt, and studies the relic.
  * The seeded dice fail that Investigation check, so the shadow rises.
- * He defends, which spends his action without a roll, then ends the turn.
- * The shadow's attack hits and drops him from 12 HP to 5, and Strength Drain
- * takes 3, leaving Strength 13. Second Wind is a bonus action and restores 4,
+ * He Disengages and steps away before ending the turn, so the shadow gets its
+ * normal attack roll without an opportunity attack. The shadow's attack hits
+ * and drops him from 12 HP to 5, and Strength Drain takes 3, leaving Strength 13.
+ * Second Wind is a bonus action and restores 4,
  * to 9/12, then it is spent. Reload keeps that total, the drained Strength,
  * and the spent feature. He does not attack.
  * Not a claim that every crypt visit spawns a shadow, and not the whole chapter.
@@ -117,10 +118,17 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect(state.max_hp).toBe(12);
 
   const hero = page.getByRole('group', { name: /your hero|tvůj hrdina/i });
-  const defend = page.locator('[data-combat-action-id="defend"]');
-  await expect(defend).toBeEnabled({ timeout: 20_000 });
+  const disengage = page.locator('[data-combat-action-id="disengage"]');
+  await expect(disengage).toBeEnabled({ timeout: 20_000 });
   let stream = playStreamResponse(page);
-  await defend.click();
+  await disengage.click();
+  await stream;
+  await dismissTurnMomentIfPresent(page);
+
+  const stepBack = page.locator('[data-combat-action-id="step_back"]');
+  await expect(stepBack).toBeEnabled({ timeout: 20_000 });
+  stream = playStreamResponse(page);
+  await stepBack.click();
   await stream;
   await dismissTurnMomentIfPresent(page);
 
