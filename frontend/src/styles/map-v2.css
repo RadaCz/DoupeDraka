@@ -439,7 +439,9 @@
 }
 
 .map-screen-v2 .map-graph-wrap.map-parchment {
-  min-height: 300px;
+  height: var(--map-graph-height, 300px);
+  min-height: var(--map-graph-height, 300px);
+  aspect-ratio: auto;
   margin: 8px 0 10px;
   border-color: #796441;
   background:
@@ -447,6 +449,15 @@
     radial-gradient(ellipse at 83% 72%, #82644024 0 12%, transparent 38%),
     linear-gradient(145deg, #d2bd91 0%, #c3a879 48%, #b99b6d 100%);
   box-shadow: inset 0 0 44px #6148252e, 0 5px 18px #00000026;
+}
+
+.map-screen-v2 .map-graph {
+  position: absolute;
+  top: 12px;
+  left: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 60px);
+  pointer-events: none;
 }
 
 .map-screen-v2 .map-orientation {
@@ -625,12 +636,6 @@
 }
 
 @media (max-width: 430px) {
-  .map-screen-v2 .map-graph-wrap.map-parchment {
-    height: 362px;
-    min-height: 362px;
-    aspect-ratio: auto;
-  }
-
   .map-screen-v2 .map-graph-node {
     min-width: 64px;
     max-width: 64px;

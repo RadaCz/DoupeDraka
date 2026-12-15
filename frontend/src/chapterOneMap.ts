@@ -8,12 +8,12 @@ export const CHAPTER_ONE_LAYOUT: Record<string, { x: number; y: number }> = {
   'The Whispering Cellar': { x: 12, y: 52 },
   'The Sunken Corridor': { x: 38, y: 52 },
   'The Shrine of the Forgotten': { x: 64, y: 38 },
-  'The Goblin Market': { x: 88, y: 38 },
-  'The Bandit Camp': { x: 88, y: 18 },
-  'The Vault of Echoes': { x: 38, y: 78 },
-  'The Forgotten Crypt': { x: 62, y: 78 },
+  'The Goblin Market': { x: 90, y: 38 },
+  'The Bandit Camp': { x: 90, y: 18 },
+  'The Vault of Echoes': { x: 38, y: 76 },
+  'The Forgotten Crypt': { x: 64, y: 76 },
   'The Underground River': { x: 38, y: 32 },
-  [BELL_WARDEN_PIT]: { x: 38, y: 92 },
+  [BELL_WARDEN_PIT]: { x: 38, y: 98 },
 };
 
 /**

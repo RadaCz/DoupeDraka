@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type CSSProperties } from 'react';
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss';
 import type { Character, LocationReference, QuestCatalog } from '../types';
 import { useI18n } from '../i18n';
@@ -89,6 +89,32 @@ export function MapScreen({
   const memoryEcho = firstCampaignRecallSummary(character.scene_package?.campaign_recall, locale);
   const edges = mapEdges(locations);
   const visiblePlaces = sortPlacesByRelevance(visibleChapterPlaces(character, locations));
+  const visibleMapX = visiblePlaces.map(({ name }) => CHAPTER_ONE_LAYOUT[name]?.x ?? 50);
+  const minMapX = Math.min(...visibleMapX);
+  const maxMapX = Math.max(...visibleMapX);
+  const mapXSpan = maxMapX - minMapX;
+  const mapXScale = mapXSpan > 0 ? 68 / mapXSpan : 0;
+  const mapXStart = mapXSpan > 0 ? 16 : 50;
+  const mapNodeX = new Map(visiblePlaces.map(({ name }) => [
+    name,
+    mapXSpan > 0
+      ? mapXStart + ((CHAPTER_ONE_LAYOUT[name]?.x ?? minMapX) - minMapX) * mapXScale
+      : mapXStart,
+  ]));
+  const visibleMapY = visiblePlaces.map(({ name }) => CHAPTER_ONE_LAYOUT[name]?.y ?? 0);
+  const minMapY = Math.min(...visibleMapY);
+  const maxMapY = Math.max(...visibleMapY);
+  const mapYSpan = maxMapY - minMapY;
+  const mapGraphHeight = Math.max(220, Math.min(420, Math.ceil(120 + mapYSpan * 3.4)));
+  const mapPlotHeight = mapGraphHeight - 60;
+  const mapYScale = 3.4;
+  const mapYContentHeight = mapYSpan * mapYScale;
+  const mapYStart = Math.max(0, (mapPlotHeight - mapYContentHeight) / 2);
+  const mapNodeY = new Map(visiblePlaces.map(({ name }) => [
+    name,
+    mapYStart + ((CHAPTER_ONE_LAYOUT[name]?.y ?? minMapY) - minMapY) * mapYScale,
+  ]));
+  const mapGraphStyle = { '--map-graph-height': `${mapGraphHeight}px` } as CSSProperties;
   const routesHere = reachableFromCurrent(character, locations);
   const questDestination = active?.location ?? null;
   const nextQuestStep = questDestination
@@ -131,12 +157,25 @@ export function MapScreen({
         ) : null}
       </p>
 
-      <div role="region" className="map-graph-wrap map-parchment" aria-label={t('Campaign map')}>
-        <svg className="map-graph" viewBox="0 0 100 100" role="img" aria-hidden="true">
+      <div
+        role="region"
+        className="map-graph-wrap map-parchment"
+        aria-label={t('Campaign map')}
+        style={mapGraphStyle}
+      >
+        <svg
+          className="map-graph"
+          viewBox={`0 0 100 ${mapPlotHeight}`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-hidden="true"
+        >
           {edges.filter(edge => edgeVisible(edge.from, edge.to)).map(edge => {
             const a = CHAPTER_ONE_LAYOUT[edge.from];
             const b = CHAPTER_ONE_LAYOUT[edge.to];
-            if (!a || !b) return null;
+            const aY = mapNodeY.get(edge.from);
+            const bY = mapNodeY.get(edge.to);
+            if (!a || !b || aY === undefined || bY === undefined) return null;
             const locked = !travelAllowedDestination(edge.to, quests) || !travelAllowedDestination(edge.from, quests);
             const fromHere = edge.from === character.location || edge.to === character.location;
             const questNextStepRoute = Boolean(
@@ -156,10 +195,10 @@ export function MapScreen({
             return (
               <line
                 key={`${edge.from}-${edge.to}`}
-                x1={a.x}
-                y1={a.y}
-                x2={b.x}
-                y2={b.y}
+                x1={mapNodeX.get(edge.from)}
+                y1={aY}
+                x2={mapNodeX.get(edge.to)}
+                y2={bY}
                 className={edgeClass}
                 data-testid={questNextStepRoute ? 'map-edge-next-step' : undefined}
               />
@@ -176,7 +215,7 @@ export function MapScreen({
                 type="button"
                 key={place}
                 className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}${questNextStep ? ' quest-next-step' : ''}`}
-                style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
+                style={{ left: `${mapNodeX.get(place) ?? pos.x}%`, top: `${mapNodeY.get(place) ?? 0}px` }}
                 aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}${questNextStep ? ` · ${t('Next stop')}` : ''}${questMark ? ` · ${t('Quest destination')}` : ''}`}
                 title={displayLocation(place, locale)}
                 data-testid={state === 'current' ? 'map-node-current' : questNextStep ? 'map-node-next-step' : undefined}
