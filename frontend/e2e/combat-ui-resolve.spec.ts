@@ -173,6 +173,11 @@ test('UI keeps split movement after a Wizard spends their Action', async ({ page
     state = await fetchCharacterState(request, token, characterId!);
   }
   expect(state.combat_turn).toBe('player');
+  expect(state.combat_flags?.action_used).toBeFalsy();
+  expect(state.combat_flags?.bonus_action_used).toBeFalsy();
+  const endTurn = deck.getByRole('button', { name: /^End turn$|^Konec tahu$/i });
+  await expect(endTurn, 'A fresh player turn can be voluntarily ended').toBeVisible();
+  await expect(endTurn).toBeEnabled();
   const roundBefore = state.combat_round;
   const movementBefore = state.combat_tactics?.movement_remaining_ft
     ?? state.combat_movement_remaining_ft
