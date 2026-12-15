@@ -47,6 +47,19 @@ def last_variant_index(context: NarrationContext, category: str) -> int | None:
     return int(raw)
 
 
+def last_variant_from_memories(
+    context: NarrationContext,
+    options: tuple[str, ...],
+) -> int | None:
+    """Find the latest exact template already present in recent journal prose."""
+    for memory in reversed(context.memories):
+        remembered = memory.casefold()
+        for index, option in enumerate(options):
+            if option and option.casefold() in remembered:
+                return index
+    return None
+
+
 def choose_variety(
     options: tuple[str, ...],
     seed: int,

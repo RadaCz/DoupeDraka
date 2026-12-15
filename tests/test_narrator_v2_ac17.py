@@ -1,6 +1,7 @@
 """Acceptance tests Úkol 17 — Narrator V2 Lite (backendové šablony)."""
 
 import re
+from dataclasses import replace
 
 import pytest
 
@@ -112,6 +113,29 @@ def test_ac17_5_no_consecutive_duplicate_variant():
     second, idx2 = choose_variety(options, seed, last_index=idx)
     assert first != second or len(options) == 1
     assert idx2 != idx
+
+
+def test_ac17_5_caldus_uses_recent_journal_prose_when_dossier_has_no_variant_state():
+    context = _ctx(
+        action="talk to Caldus",
+        events=("Caldus waits by the shrine altar.",),
+        location="The Shrine of the Forgotten",
+        scene_kind="talk",
+        scene_dossier={
+            "location": {"name": "The Shrine of the Forgotten", "first_visit_here": True},
+            "npcs_present": [{
+                "id": "caldus",
+                "name": "Caldus",
+                "relationship_to_hero": "Cautious but welcoming to respectful guests.",
+            }],
+        },
+    )
+    first = narrate_offline(context)
+    repeated = narrate_offline(replace(context, memories=(first,)))
+
+    assert first != repeated
+    assert any(option in first for option in NPC_CALDUS["cautious"])
+    assert any(option in repeated for option in NPC_CALDUS["cautious"])
 
 
 def test_ac17_5_scene_dossier_last_index_guard():
