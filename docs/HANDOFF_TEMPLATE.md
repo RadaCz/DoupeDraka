@@ -52,7 +52,7 @@ One imperative sentence aligned with [`docs/EXECUTION_SEQUENCE.md`](EXECUTION_SE
 | **What was decided** | Product/process forks, repair strategy (revert vs fix-forward), owner overrides, deferrals — not implementation noise. |
 | **Why** | **Judgment inheritance:** tie each material decision to *why* (evidence, HALT gate, queue order, blast radius, owner directive). Not a repeat of “done” — explain tradeoffs so the next agent does not re-litigate without new facts. |
 | **What is done** | Landed commits (**short SHA**), local verification commands + exit codes; CI claims only with run # + `head_sha` + success. |
-| **What is open / blocked** | Unfinished player stage, HALT gates, auth/secrets, single-writer conflict, or a concrete external blocker. |
+| **What is open / blocked** | Unfinished slice, HALT gates, auth/secrets, single-writer conflict, repair budget exhausted (max 2/class). |
 | **Single next step recommended** | Exactly **one** next action for the next agent (queue row id or EXECUTION_SEQUENCE pointer). |
 
 ### Where to put the block
@@ -97,4 +97,4 @@ Do **not** rely on chat memory alone; the next worker’s startup read remains S
 - [`.cursor/rules/coordinator-handoff.mdc`](../.cursor/rules/coordinator-handoff.mdc) — parent / voice root capstone  
 - [`.cursor/rules/coordinator-workflow.mdc`](../.cursor/rules/coordinator-workflow.mdc) — spawn vs inline  
 - [`.cursor/rules/task-spawn-require-prompt.mdc`](../.cursor/rules/task-spawn-require-prompt.mdc)  
-- [`.cursor/agents/nightly-game-dev.md`](../.cursor/agents/nightly-game-dev.md)
+- [`.cursor/agents/nightly-game-dev.md`](../.cursor/agents/nightly-game-dev.md)  

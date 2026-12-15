@@ -6,8 +6,6 @@
 
 ## 1. Authority
 
-This sequence sets product priority, not commit or push boundaries. Related rows that complete one player experience may be implemented together, locally verified as an integrated stage, and batch-pushed as atomically classified commits.
-
 | Otázka | Zdroj pravdy |
 |--------|----------------|
 | **Teď / pak (exekuce)** | **Tento soubor** (`EXECUTION_SEQUENCE.md`) |

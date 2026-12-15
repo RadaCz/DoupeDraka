@@ -9,9 +9,9 @@ Capture session handoff (tip, CI run #, blockers, decisions, next actions) — b
 
 **Worker completion (HARD):** Before ending any run or **parent coordinator turn** on substantive work, emit the seven-section block in [`docs/HANDOFF_TEMPLATE.md`](../../docs/HANDOFF_TEMPLATE.md) (**Assumptions made** through **Single next step recommended**, including **Why**). Applies to **Task subagents**, **`nightly-game-dev`**, and **parent / voice root coordinators** (Grok Build Player experience coordinator) — not subagents only. Parents paste prior handoff into the next Task `prompt`; parent capstone still required when no Task ran. See [`.cursor/rules/coordinator-handoff.mdc`](coordinator-handoff.mdc).
 
-- `.agent/docs-buffer/` and its manual flush are optional conveniences for collecting handoff edits; substantive docs may ship alone or in any related batch.
-- Do not create a commit whose only purpose is changing the volatile STATE branch-tip row. Include meaningful handoff facts with the work they describe.
-- Repeated flushes are harmless when there is new buffered content; avoid empty/no-op commits and pushes.
+- **During the day:** deposit STATE / EXECUTION_SEQUENCE / other bufferable edits under **`.agent/docs-buffer/`** (mirror paths). **Do not** push a commit whose **only** purpose is syncing branch tip or CI run # lines.
+- **Flush:** one **`docs-rules: daily docs flush`** per calendar day, or **`docs-rules:` second commit** immediately after a code slice in the same push (≤2 commits).
+- **HALT** tip-chase pushes (example `e3b0686`) and repeated manual `docs_flush.py flush`.
 
 Canonical skill: `docs/agent-skills/context-preservation.md`. Operating contract #7.
 
