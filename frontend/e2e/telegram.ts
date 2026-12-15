@@ -449,9 +449,21 @@ export async function waitForAdventureComposerIdle(page: Page) {
 }
 
 export async function waitForGameScreenIdle(page: Page) {
-  const screen = page.locator('section.game-screen, section.combat-screen');
-  await expect(screen.first()).toBeVisible({ timeout: 30_000 });
-  await expect(screen.first()).not.toHaveAttribute('aria-busy', 'true', { timeout: 120_000 });
+  const gameScreen = page.locator('section.game-screen').first();
+  // Turn-moment helpers also run on Overview after a reload. That screen has no
+  // composer to become idle; only wait on a turn signal while a playable scene is
+  // actually active.
+  if (!(await gameScreen.isVisible().catch(() => false))) return;
+
+  const combatScreen = page.locator('section.combat-screen').first();
+  if (await combatScreen.isVisible().catch(() => false)) {
+    await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 120_000 });
+    return;
+  }
+
+  // AdventureScreen is a game screen too, but its <section> does not expose
+  // aria-busy. The composer send button is the authoritative UI signal there.
+  await waitForAdventureComposerIdle(page);
 }
 
 export async function playStreamResponse(page: Page, timeoutMs = 120_000) {

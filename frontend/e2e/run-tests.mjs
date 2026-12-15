@@ -20,8 +20,13 @@ const frontendRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(frontendRoot, '..');
 const playwrightCli = join(frontendRoot, 'node_modules', '@playwright', 'test', 'cli.js');
 const reportsDir = join(repoRoot, 'reports');
+const RUNNER_CLOSE_GRACE_MS = 10_000;
 
 const argv = process.argv.slice(2);
+console.info(`[e2e] runner Node=${process.version} executable=${process.execPath}`);
+if (process.version !== 'v24.24.0') {
+  throw new Error(`[e2e] Node 24.24.0 is required; runner received ${process.version} at ${process.execPath}`);
+}
 const visualMode = argv.includes('--visual') || process.env.E2E_SUITE === 'visual';
 const continueOnError = argv.includes('--continue-on-error') || process.env.E2E_CONTINUE_ON_ERROR === '1';
 const suiteArg = argv.find(arg => arg.startsWith('--suite=')) || (process.env.E2E_JOB_SUITE ? `--suite=${process.env.E2E_JOB_SUITE}` : null);
@@ -188,12 +193,70 @@ function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
     let exitEvent = null;
     let spawnError = null;
     let timer;
+    let closeGraceTimer;
+    let interruptedSignal = null;
+    const removeSignalHandlers = () => {
+      process.removeListener('SIGINT', onSigint);
+      process.removeListener('SIGTERM', onSigterm);
+    };
     const finish = (result) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearTimeout(closeGraceTimer);
+      removeSignalHandlers();
       resolvePromise(result);
     };
+
+    const waitForOwnedClose = cause => {
+      if (closeGraceTimer) return;
+      closeGraceTimer = setTimeout(() => {
+        console.error(
+          `[e2e] Playwright pid=${child.pid} did not emit close within ${RUNNER_CLOSE_GRACE_MS}ms after ${cause}. `
+            + 'Port checks will run; temporary DB will be preserved unless cleanup is proven.',
+        );
+        finish({
+          code: 1,
+          status: 'FAIL',
+          reason: `${cause}_close_unconfirmed`,
+          ownedPid: child.pid,
+          processExitObserved: Boolean(exitEvent),
+          processCloseObserved: false,
+        });
+      }, RUNNER_CLOSE_GRACE_MS);
+    };
+
+    const stopOwnedPlaywright = cause => {
+      if (settled || closeGraceTimer) return;
+      if (exitEvent) {
+        console.error(
+          `[e2e] Playwright pid=${child.pid} already emitted exit; refusing to signal a potentially reused PID.`,
+        );
+      } else {
+        const killed = killOwnedTree(child.pid);
+        if (!killed.ok) {
+          console.error(
+            `[e2e] Could not terminate owned Playwright tree pid=${child.pid} after ${cause}`
+              + ` status=${killed.status ?? 'unknown'}`
+              + ` error=${killed.error || killed.stderr || killed.stdout || 'unknown'}`,
+          );
+        } else {
+          console.info(`[e2e] Termination requested for owned Playwright tree pid=${child.pid} after ${cause}`);
+        }
+      }
+      waitForOwnedClose(cause);
+    };
+
+    const onSigint = () => {
+      interruptedSignal = 'SIGINT';
+      stopOwnedPlaywright('SIGINT');
+    };
+    const onSigterm = () => {
+      interruptedSignal = 'SIGTERM';
+      stopOwnedPlaywright('SIGTERM');
+    };
+    process.on('SIGINT', onSigint);
+    process.on('SIGTERM', onSigterm);
 
     timer = setTimeout(() => {
       timeoutTriggered = true;
@@ -202,24 +265,9 @@ function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
           + ` exitCode=${child.exitCode} signalCode=${child.signalCode}`
           + ` exitObserved=${Boolean(exitEvent)}`,
       );
-      // Once exit has fired the PID may be reused while inherited stdio is still
-      // draining. Never taskkill that PID; wait for close to prove stdio teardown.
-      if (exitEvent) {
-        console.error(`[e2e] Playwright pid=${child.pid} exited; waiting for close before cleanup.`);
-        return;
-      }
-      const killed = killOwnedTree(child.pid);
-      if (!killed.ok) {
-        console.error(
-          `[e2e] Could not terminate owned Playwright tree pid=${child.pid}`
-            + ` status=${killed.status ?? 'unknown'}`
-            + ` error=${killed.error || killed.stderr || killed.stdout || 'unknown'}`,
-        );
-      } else {
-        console.info(`[e2e] Termination requested for owned Playwright tree pid=${child.pid}`);
-      }
       // Do not settle on the kill request. The close event is the proof that
-      // process and stdio handles are gone; phase cleanup must wait for it.
+      // process and stdio handles are gone; otherwise fail after a bounded grace.
+      stopOwnedPlaywright('phase timeout');
     }, timeoutMs);
 
     child.once('exit', (code, signal) => {
@@ -252,10 +300,11 @@ function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
           + ` exitObserved=${Boolean(exitEvent)}`
           + ` exitToClose=${exitToCloseMs === null ? 'n/a' : `${exitToCloseMs}ms`}`,
       );
-      const resultCode = timeoutTriggered ? 1 : (code ?? (signal ? 1 : 0));
+      const resultCode = timeoutTriggered || interruptedSignal ? 1 : (code ?? (signal ? 1 : 0));
       finish({
         code: resultCode,
-        status: spawnError ? 'FAIL' : timeoutTriggered ? 'TIMEOUT' : resultCode === 0 ? 'PASS' : 'FAIL',
+        status: spawnError ? 'FAIL' : timeoutTriggered ? 'TIMEOUT' : interruptedSignal ? 'FAIL' : resultCode === 0 ? 'PASS' : 'FAIL',
+        reason: timeoutTriggered ? 'phase_timeout' : interruptedSignal ? `interrupted_${interruptedSignal}` : undefined,
         ownedPid: child.pid,
         processExitObserved: Boolean(exitEvent),
         processCloseObserved: true,
@@ -378,7 +427,7 @@ async function main() {
 
     const durationMs = Date.now() - phaseStarted;
     let status = result.status;
-    let reason;
+    let reason = result.reason;
 
     let cleanupFailure = null;
     try {

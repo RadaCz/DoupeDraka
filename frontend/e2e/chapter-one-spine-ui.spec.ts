@@ -72,8 +72,8 @@ async function expandSceneContext(page: Page) {
   await expect(scene).toBeVisible({ timeout: 15_000 });
   const details = scene.getByRole('button', { name: /^(Details|Podrobnosti|Hide details|Skrýt podrobnosti)$/i });
   if ((await details.count()) > 0 && (await details.first().getAttribute('aria-expanded')) !== 'true') {
-    // Scene art can sit above the toggle on the phone viewport.
-    await details.first().click({ force: true, timeout: 5_000 });
+    await details.first().scrollIntoViewIfNeeded();
+    await details.first().click({ timeout: 5_000 });
   }
 }
 

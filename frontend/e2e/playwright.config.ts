@@ -9,6 +9,10 @@ import {
 const frontendRoot = fileURLToPath(new URL('..', import.meta.url));
 const repositoryRoot = fileURLToPath(new URL('../..', import.meta.url));
 const visualOnly = process.env.E2E_SUITE === 'visual';
+console.info(`[e2e] Playwright runtime Node=${process.version} executable=${process.execPath}`);
+if (process.version !== 'v24.24.0') {
+  throw new Error(`[e2e] Playwright must use Node 24.24.0; received ${process.version} at ${process.execPath}`);
+}
 
 if (!process.env.E2E_DATABASE_DIRECTORY) {
   throw new Error('Run the E2E suite with npm run test:e2e to manage its temporary database.');
@@ -23,6 +27,10 @@ const e2ePython = process.env.E2E_PYTHON;
 const apiCommand = process.platform === 'win32'
   ? `"${e2ePython}" -m uvicorn app.api:app --host 127.0.0.1 --port 8001`
   : `${e2ePython} -m uvicorn app.api:app --host 127.0.0.1 --port 8001`;
+const viteEntrypoint = join(frontendRoot, 'node_modules', 'vite', 'bin', 'vite.js');
+const viteCommand = process.platform === 'win32'
+  ? `"${process.execPath}" "${viteEntrypoint}" --host 127.0.0.1 --port 5174 --strictPort`
+  : `${process.execPath} ${viteEntrypoint} --host 127.0.0.1 --port 5174 --strictPort`;
 
 /** Specs with their own runner phase — must not also execute under e2e-smoke (see e2e-harness-config.mjs). */
 const DEDICATED_SMOKE_IGNORE: string[] = [...PLAYWRIGHT_DEDICATED_SMOKE_IGNORE_GLOBS];
@@ -106,6 +114,8 @@ export default defineConfig({
   use: {
     ...devices['iPhone 13'],
     browserName: 'chromium',
+    locale: 'en-US',
+    timezoneId: 'UTC',
     baseURL: 'http://127.0.0.1:5174',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
@@ -134,7 +144,9 @@ export default defineConfig({
       },
     },
     {
-      command: 'npm run dev -- --host 127.0.0.1 --port 5174 --strictPort',
+      // Use Playwright's exact Node executable rather than resolving `npm` / `node`
+      // again from PATH (which can point at a different installation locally).
+      command: viteCommand,
       cwd: frontendRoot,
       url: 'http://127.0.0.1:5174',
       timeout: 60_000,

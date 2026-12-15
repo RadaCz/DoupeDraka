@@ -778,8 +778,6 @@ async function clickCombatActionId(
     );
   }
 
-  const screen = page.locator('section.game-screen, section.combat-screen').first();
-  await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
   await dismissTurnMomentIfPresent(page);
   await pollBellWardenPhaseTwoAfterCombatAction(page);
 }

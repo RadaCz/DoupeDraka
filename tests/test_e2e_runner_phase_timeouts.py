@@ -105,6 +105,9 @@ def test_runner_waits_for_child_close_before_cleanup_and_never_reaps_by_port():
     assert "child.once('exit'" in src
     assert "child.once('close'" in src
     assert "processCloseObserved: true" in src
+    assert "process.on('SIGINT', onSigint)" in src
+    assert "process.on('SIGTERM', onSigterm)" in src
+    assert "RUNNER_CLOSE_GRACE_MS = 10_000" in src
     assert "reapReservedE2eListeners" not in src
     assert "if (result.ownedPid) killOwnedTree(result.ownedPid)" not in src
 

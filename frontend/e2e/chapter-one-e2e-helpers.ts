@@ -60,6 +60,12 @@ export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean
   const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
   if (!(await abilityChoice.isVisible().catch(() => false))) return false;
 
+  // A level-up can arrive in the same stream turn that ends combat. Wait for
+  // the active Play surface to finish before inspecting enabled choices; the
+  // Adventure section itself has no aria-busy attribute.
+  await waitForGameScreenIdle(page);
+  if (!(await abilityChoice.isVisible().catch(() => false))) return false;
+
   const availableAbility = abilityChoice.locator('.ability-choice-option:not(:disabled)').first();
   // The dialog can render on the same frame as the combat victory, while the
   // action that granted the level-up still leaves the choice controls disabled.
@@ -102,6 +108,7 @@ export async function dismissTurnMomentIfPresent(page: Page) {
   await expect(
     page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i }),
   ).toBeVisible({ timeout: 60_000 });
+  await waitForGameScreenIdle(page);
   const overlay = page.locator('.turn-moment-overlay');
   // A boss victory and level-up may be queued together. Dismiss only the frontmost
   // moment, then let the next iteration handle what it reveals.
