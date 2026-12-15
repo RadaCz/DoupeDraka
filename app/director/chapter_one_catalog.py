@@ -35,14 +35,22 @@ from app.engine.waterway_arc import (
 from app.engine.locations import LOCATIONS, travel_allowed, visible_connections
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
+from app.engine.srd_chapter_one_facts import (
+    FLAG_NIB_BELL_DECEPTION_USED,
+    FLAG_NIB_BELL_INTIMIDATION_USED,
+    FLAG_NIB_BELL_PERSUASION_FAILED,
+    NIB_BELL_SOCIAL_DC,
+)
 from app.engine.quests import (
     completed_chapter_one_step_ids,
     main_quest_step_id,
+    nib_bell_proof,
     opening_bell_objective,
 )
 
 from .chapter_one_scenes import (
     CRYPT,
+    MARKET as MARKET_SCENE,
     SHRINE,
     VAULT,
     UiSuggestion,
@@ -1256,6 +1264,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")
+            and not flags.get(FLAG_NIB_BELL_DECEPTION_USED)
+            and not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED)
         ):
             ledger_pre = {
                 "quest_flags_required": ["bandit_shrine_evidence"],
@@ -1291,6 +1301,31 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 ]
             )
+            if (
+                flags.get("bell_quest_accepted")
+                and not (flags.get("bell_acquired") or flags.get("bell_found"))
+            ):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="market.ledger_trade_bell",
+                        label="Trade the bandit ledger for the shrine bell",
+                        category="talk",
+                        suggested_action_text="trade the Shrine goods ledger to Nib for the shrine bell",
+                        preconditions={
+                            **ledger_pre,
+                            "quest_flags_required": ["bandit_shrine_evidence", "bell_quest_accepted"],
+                            "quest_flags_absent": [
+                                "nib_ledger_bargain_resolved",
+                                "bell_acquired",
+                                "bell_found",
+                            ],
+                        },
+                        resolution={"type": "handler", "handler": "nib_ledger_bargain.try_nib_ledger_bargain"},
+                        outcomes_summary=(
+                            "No roll: Nib gives you the bell, but keeps the ledger Caldus could study for Bell Chorus preparation."
+                        ),
+                    )
+                )
         # Continuity: after (or instead of) Nib, the ledger still belongs at Caldus's shrine.
         if (
             flags.get("bandit_shrine_evidence")
@@ -1316,23 +1351,72 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Caldus can study the ledger for Bell Chorus preparation.",
                 )
             )
-        if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get(
-            "bell_found"
+        proof = nib_bell_proof(flags)
+        if (
+            flags.get("bell_quest_accepted")
+            and not flags.get("bell_acquired")
+            and not flags.get("bell_found")
+            and (not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED) or proof)
         ):
+            honoring_proof = proof is not None
+            absent_flags = ["bell_acquired", "bell_found"]
+            if not honoring_proof:
+                absent_flags.append(FLAG_NIB_BELL_PERSUASION_FAILED)
             out.append(
                 interaction_to_dict(
                     interaction_id="market.ask_nib_bell",
-                    label="Ask Nib about the shrine bell",
+                    label="Ask Nib to honor the proof" if honoring_proof else "Persuade Nib",
                     category="talk",
                     suggested_action_text="ask Nib about the shrine bell",
                     preconditions={
                         "quest_flags_required": ["bell_quest_accepted"],
-                        "quest_flags_absent": ["bell_acquired", "bell_found"],
+                        "quest_flags_absent": absent_flags,
                         "not_in_combat": True,
                     },
                     resolution={"type": "quest_step", "quest_step": "ask_nib"},
+                    outcomes_summary=(
+                        f"No roll: Nib recognizes {proof} and hands over the bell."
+                        if honoring_proof
+                        else f"Persuasion vs DC {NIB_BELL_SOCIAL_DC}; one attempt. Failure leaves the bell here, but proof and other approaches remain."
+                    ),
                 )
             )
+            if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="market.bluff_nib_bell",
+                        label="Bluff Nib",
+                        category="talk",
+                        suggested_action_text="ask Nib about the shrine bell; bluff",
+                        preconditions={
+                            "quest_flags_required": ["bell_quest_accepted"],
+                            "quest_flags_absent": ["bell_acquired", "bell_found", FLAG_NIB_BELL_DECEPTION_USED],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "quest_step", "quest_step": "ask_nib"},
+                        outcomes_summary=(
+                        f"Deception vs DC {NIB_BELL_SOCIAL_DC}; one attempt. A failed bluff costs any later ledger bargain with Nib."
+                        ),
+                    )
+                )
+            if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="market.intimidate_nib_bell",
+                        label="Threaten Nib",
+                        category="talk",
+                        suggested_action_text="ask Nib about the shrine bell; threaten",
+                        preconditions={
+                            "quest_flags_required": ["bell_quest_accepted"],
+                            "quest_flags_absent": ["bell_acquired", "bell_found", FLAG_NIB_BELL_INTIMIDATION_USED],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "quest_step", "quest_step": "ask_nib"},
+                        outcomes_summary=(
+                        f"Intimidation vs DC {NIB_BELL_SOCIAL_DC}; one attempt. The threat closes any later ledger bargain, even if Nib resists."
+                        ),
+                    )
+                )
         # Bell in hand — living return path must start here, not only after traveling to the shrine.
         if (
             (flags.get("bell_acquired") or flags.get("bell_found"))
@@ -3478,10 +3562,27 @@ def build_description_facts(character: CharacterState) -> list[str]:
             and not flags.get("bell_found")
             and not flags.get("bell_quest_complete")
         ):
+            failed = flags.get(FLAG_NIB_BELL_PERSUASION_FAILED)
+            remaining = []
+            if not failed:
+                remaining.append("reason")
+            if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                remaining.append("bluff")
+            if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                remaining.append("threaten")
+            approaches = ", ".join(remaining) if remaining else "show proof"
             facts.append(
-                "Nib's stall may know where the stolen shrine brass went — "
-                "ask him about the shrine bell."
+                f"Choose how to approach Nib: {approaches}. A failed approach is spent; "
+                "a bluff or threat ends any later ledger bargain."
             )
+            if (
+                flags.get("bandit_shrine_evidence")
+                and not flags.get("nib_ledger_bargain_resolved")
+                and any(item.casefold() == "shrine goods ledger" for item in (character.inventory or []))
+            ):
+                facts.append(
+                    "Trade the Shrine goods ledger for the bell to skip a roll; Caldus then cannot study it to prepare for the Bell Chorus."
+                )
         elif (
             (flags.get("bell_acquired") or flags.get("bell_found"))
             and not flags.get("bell_quest_complete")
@@ -4417,6 +4518,10 @@ def _nib_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("bell_acquired")
         and not flags.get("bell_found")
     ):
+        if nib_bell_proof(flags):
+            return "ask Nib about the shrine bell"
+        if flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+            return "talk to Nib"
         return "ask Nib about the shrine bell"
     if (
         flags.get("bandit_shrine_evidence")
@@ -4537,7 +4642,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
     seen_actions: set[str] = set()
     seen_ids: set[str] = set()
 
-    if character.location in {VAULT, CRYPT, SHRINE}:
+    if character.location in {VAULT, CRYPT, SHRINE, MARKET_SCENE}:
         for chip in build_ui_suggestions(character):
             if chip.interaction_id == "explore.survey":
                 continue

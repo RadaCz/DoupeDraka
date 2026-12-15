@@ -1,6 +1,7 @@
 """End-to-end chapter-one quest path through the engine (no UI shortcuts)."""
 
 from app.engine.locations import travel_allowed
+from app.engine.models import RollResult
 from app.engine.service import GameEngine
 
 
@@ -12,8 +13,13 @@ def _shrine_hero():
     return game, hero
 
 
-def test_chapter_one_bell_quest_unlocks_vault():
+def test_chapter_one_bell_quest_unlocks_vault(monkeypatch):
     game, hero = _shrine_hero()
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda _hero, _skill, _dc: (RollResult("1d20", (20,), 0, 20), True, ""),
+    )
     accept, _ = game.resolve_action(hero, "talk to Caldus about the shrine bell", None)
     assert accept.state_changed
     assert hero.quest_flags.get("bell_quest_accepted")

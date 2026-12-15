@@ -3,7 +3,7 @@ import random
 import pytest
 
 from app.engine.locations import LOCATIONS, is_travel_action, travel_allowed, travel_destination
-from app.engine.models import CharacterState
+from app.engine.models import CharacterState, RollResult
 from app.engine.service import GameEngine
 
 
@@ -51,8 +51,13 @@ def test_vault_route_requires_story_unlock():
     assert travel_allowed("The Vault of Echoes", {"vault_unlocked": True})
 
 
-def test_bell_quest_branch_resolves_in_order():
+def test_bell_quest_branch_resolves_in_order(monkeypatch):
     game = GameEngine(random.Random(3))
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda _hero, _skill, _dc: (RollResult("1d20", (20,), 0, 20), True, ""),
+    )
     hero = game.create_character(1, "Arin", "human", "fighter", abilities={
         "strength": 14, "dexterity": 12, "constitution": 12,
         "intelligence": 10, "wisdom": 10, "charisma": 10,

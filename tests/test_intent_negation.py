@@ -164,11 +164,16 @@ def test_narrative_mentions_do_not_change_quest_state(action, location, flags):
 def test_valid_quest_chain_still_works():
     game = GameEngine()
     hero = game.create_character(1, "Quest", "human", "fighter")
+    hero.location = "The Sunken Corridor"
+    clue, _ = game.resolve_action(hero, "inspect the brass token in the silt", None)
+    assert clue.state_changed and hero.quest_flags.get("disc_clue_sunken_corridor")
     hero.location = "The Shrine of the Forgotten"
     accept, _ = game.resolve_action(hero, "talk to Caldus about the shrine bell", None)
     assert accept.state_changed
     assert hero.quest_flags.get("bell_quest_accepted")
     hero.location = "The Goblin Market"
+    proof, _ = game.resolve_action(hero, "confront Nib with the broken-moon brass token", None)
+    assert proof.state_changed and hero.quest_flags.get("corridor_brass_moon_pressed_on_nib")
     find, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
     assert find.state_changed
     hero.location = "The Shrine of the Forgotten"

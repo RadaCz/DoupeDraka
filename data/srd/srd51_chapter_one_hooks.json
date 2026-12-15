@@ -14,6 +14,9 @@
     "alerted_flag": "bandit_camp_alerted",
     "captain_stash_looted_flag": "bandit_captain_stash_looted"
   },
+  "goblin_market": {
+    "nib_bell_social_dc": 12
+  },
   "bandit_captain_combat": {
     "camp_location": "The Bandit Camp",
     "evidence_flag": "bandit_shrine_evidence",

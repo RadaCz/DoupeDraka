@@ -91,10 +91,18 @@ def _win_combat(game: GameEngine, hero, monster: MonsterState | None = None) -> 
 
 def _bell_arc(game: GameEngine, hero) -> None:
     _travel(game, hero, CORRIDOR)
+    clue, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "inspect the brass token in the silt", None,
+    )
+    assert clue.state_changed and hero.quest_flags.get("disc_clue_sunken_corridor")
     _travel(game, hero, SHRINE)
     accept, _ = resolve_action_with_pending_ability_choice(game, hero, "talk to Caldus about the shrine bell", None)
     assert accept.state_changed and hero.quest_flags.get("bell_quest_accepted")
     _travel(game, hero, MARKET)
+    proof, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "confront Nib with the broken-moon brass token", None,
+    )
+    assert proof.state_changed and hero.quest_flags.get("corridor_brass_moon_pressed_on_nib")
     nib, _ = resolve_action_with_pending_ability_choice(game, hero, "ask Nib about the shrine bell", None)
     assert nib.state_changed
     assert hero.quest_flags.get("bell_acquired") or hero.quest_flags.get("bell_found")

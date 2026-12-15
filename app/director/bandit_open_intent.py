@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.engine.skill_challenges import social_skill_from_intent
+
 from .models import StructuredActionProposal
 
 BANDIT_CAMP = "The Bandit Camp"
@@ -55,16 +57,6 @@ _SOCIAL_TARGET_RE = re.compile(
     r"tábor|tabor|camp)",
     re.I,
 )
-_DECEIVE_RE = re.compile(r"(?:bluff|lie|deceiv|oklam|lž|zlh|pretend|předstír|predstir)", re.I)
-_INTIMIDATE_RE = re.compile(
-    r"(?:intimid|threaten|zastraš|zastras|scare|frighten|vyděs|vydes|menac)",
-    re.I,
-)
-_PERSUADE_RE = re.compile(
-    r"(?:persuad|convinc|přesvěd|presved|domluv|negotiat|vyjedn|reason with|sweet.?talk)",
-    re.I,
-)
-
 _NEGATE_RE = re.compile(
     r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
     r"(?:sneak|plíž|pliz|bluff|přesvěd|presved|attack|boj)",
@@ -134,14 +126,7 @@ def classify_social_skill(text: str, package: dict[str, Any] | None = None) -> s
     ``package`` is accepted for call-site compatibility; skills are not inferred from it.
     """
     del package  # capabilities constrain engine rolls; they must not rewrite intent
-    folded = _fold(text)
-    if _INTIMIDATE_RE.search(folded):
-        return "Intimidation"
-    if _DECEIVE_RE.search(folded):
-        return "Deception"
-    if _PERSUADE_RE.search(folded):
-        return "Persuasion"
-    return None
+    return social_skill_from_intent(text)
 
 
 def _social_action_for_skill(skill: str) -> str:

@@ -1,7 +1,7 @@
 """Chapter One spine hooks loaded from ``data/srd/srd51_chapter_one_hooks.json``.
 
-Quest-flag strings and bandit camp DCs are declared here so engine modules do not
-duplicate literals. House economy amounts and monster templates remain in
+Quest-flag strings and Chapter One scene DCs are declared here so engine modules
+do not duplicate literals. House economy amounts and monster templates remain in
 ``economy_balance`` / ``encounters``.
 """
 
@@ -40,6 +40,12 @@ def _healing_potion() -> dict:
     return block
 
 
+def _goblin_market() -> dict:
+    block = chapter_one_hooks_artifact()["goblin_market"]
+    assert isinstance(block, dict)
+    return block
+
+
 # --- Bandit camp (skill challenges + evidence) ---
 CHAPTER_ONE_BANDIT_CAMP_LOCATION: str = _bandit_camp()["location"]
 BANDIT_CAMP_STEALTH_SKILL_KEY: str = _bandit_camp()["stealth_skill"]
@@ -61,6 +67,7 @@ BANDIT_CAPTAIN_FAIL_FORWARD_FLAGS: frozenset[str] = frozenset(_captain_combat()[
 
 # --- Economy / shop item key (SRD item; gp in economy_balance) ---
 HEALING_POTION_ITEM_KEY: str = _healing_potion()["item_key"]
+NIB_BELL_SOCIAL_DC: int = int(_goblin_market()["nib_bell_social_dc"])
 
 # --- Quest-flag vocabulary (economy + moral; amounts elsewhere) ---
 FLAG_MC_BANDIT_OWED = "mc_bandit_owed"
@@ -74,6 +81,11 @@ FLAG_MC_FREED_PRISONER = "mc_freed_prisoner"
 FLAG_MC_FREED_PRISONER_NOISY = "mc_freed_prisoner_noisy"
 FLAG_BELL_MARKET_RUMOR = "bell_market_rumor"
 FLAG_BELL_QUEST_ACCEPTED = "bell_quest_accepted"
+FLAG_NIB_BELL_PERSUASION_FAILED = "nib_bell_persuasion_failed"
+FLAG_NIB_BELL_DECEPTION_USED = "nib_bell_deception_used"
+FLAG_NIB_BELL_INTIMIDATION_USED = "nib_bell_intimidation_used"
+FLAG_NIB_BELL_PERSUADED = "nib_bell_persuaded"
+FLAG_NIB_LEDGER_TRADED_FOR_BELL = "nib_ledger_traded_for_bell"
 FLAG_CHAPTER_ONE_COMPLETE = "chapter_one_complete"
 FLAG_RIVER_CHAIN_SECURED = "river_chain_secured"
 FLAG_NIB_SHOP_HEALING_POTION_BOUGHT = "nib_shop_healing_potion_bought"

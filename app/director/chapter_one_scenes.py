@@ -1,4 +1,4 @@
-"""Chapter One scene suggestions for ScenePackage V1 (three locations)."""
+"""Chapter One scene suggestions for ScenePackage V1."""
 
 from __future__ import annotations
 
@@ -9,12 +9,14 @@ from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.discoveries import clue_flag, location_slug, track_flag
 from app.engine.moral_choices import MoralChoice, get_moral_choice_for_location
 from app.engine.models import CharacterState
+from app.engine.quests import nib_bell_proof
 
 VAULT = "The Vault of Echoes"
 CRYPT = "The Forgotten Crypt"
 SHRINE = "The Shrine of the Forgotten"
+MARKET = "The Goblin Market"
 
-SUPPORTED_LOCATIONS = frozenset({VAULT, CRYPT, SHRINE})
+SUPPORTED_LOCATIONS = frozenset({VAULT, CRYPT, SHRINE, MARKET})
 
 
 @dataclass(frozen=True)
@@ -245,9 +247,86 @@ def suggestions_for_shrine(character: CharacterState) -> list[UiSuggestion]:
     return out
 
 
+def suggestions_for_market(character: CharacterState) -> list[UiSuggestion]:
+    """Keep Nib's consequential bell approaches in the first touch targets."""
+    if character.in_combat:
+        return []
+    flags = character.quest_flags
+    proof = nib_bell_proof(flags)
+    if not flags.get("bell_quest_accepted") or flags.get("bell_acquired") or flags.get("bell_found"):
+        return []
+    out = []
+    if (
+        flags.get("disc_clue_sunken_corridor")
+        and not flags.get("corridor_brass_moon_pressed_on_nib")
+    ):
+        out.append(
+            UiSuggestion(
+                interaction_id="market.press_brass_moon_token",
+                label_key="Show Nib the broken-moon token",
+                action="confront Nib with the broken-moon brass token",
+                priority=99,
+            )
+        )
+    if proof:
+        out.append(
+            UiSuggestion(
+                interaction_id="market.ask_nib_bell",
+                label_key="Ask Nib to honor the proof",
+                action="ask Nib about the shrine bell",
+                priority=102,
+            )
+        )
+    elif not flags.get("nib_bell_persuasion_failed"):
+        out.append(
+            UiSuggestion(
+                interaction_id="market.ask_nib_bell",
+                label_key="Persuade Nib",
+                action="ask Nib about the shrine bell",
+                priority=100,
+            )
+        )
+    if not flags.get("nib_bell_deception_used"):
+        out.append(
+            UiSuggestion(
+                interaction_id="market.bluff_nib_bell",
+                label_key="Bluff Nib",
+                action="ask Nib about the shrine bell; bluff",
+                priority=95,
+            )
+        )
+    if not flags.get("nib_bell_intimidation_used"):
+        out.append(
+            UiSuggestion(
+                interaction_id="market.intimidate_nib_bell",
+                label_key="Threaten Nib",
+                action="ask Nib about the shrine bell; threaten",
+                priority=90,
+            )
+        )
+    if (
+        flags.get("bandit_shrine_evidence")
+        and not flags.get("nib_ledger_bargain_resolved")
+        and not flags.get("nib_bell_deception_used")
+        and not flags.get("nib_bell_intimidation_used")
+        and any(item.casefold() == "shrine goods ledger" for item in (character.inventory or []))
+    ):
+        out.append(
+            UiSuggestion(
+                interaction_id="market.ledger_trade_bell",
+                label_key="Trade the bandit ledger for the shrine bell",
+                action="trade the Shrine goods ledger to Nib for the shrine bell",
+                priority=82,
+            )
+        )
+    return out
+
+
 def build_ui_suggestions(character: CharacterState) -> list[UiSuggestion]:
     loc = character.location
-    if loc == VAULT:
+    if loc == MARKET:
+        raw = suggestions_for_market(character)
+    elif loc == VAULT:
         raw = suggestions_for_vault(character)
     elif loc == CRYPT:
         raw = suggestions_for_crypt(character)

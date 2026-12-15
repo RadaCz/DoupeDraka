@@ -11,13 +11,18 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from app.engine.skill_challenges import social_skill_from_intent
+
 from .models import StructuredActionProposal
 
 MARKET = "The Goblin Market"
 
 _ASK_BELL = "market.ask_nib_bell"
+_BLUFF_BELL = "market.bluff_nib_bell"
+_INTIMIDATE_BELL = "market.intimidate_nib_bell"
 _INSPECT_STALL = "market.inspect_stall"
 _CONFRONT_LEDGER = "market.confront_ledger"
+_LEDGER_TRADE_BELL = "market.ledger_trade_bell"
 _DEMAND_GOLD = "market.ledger_demand_gold"
 _POTION_DISCOUNT = "market.ledger_potion_discount"
 _CLAIM_FAVOR = "market.claim_pilgrim_favor"
@@ -176,8 +181,23 @@ def classify_market_approach(text: str) -> str | None:
     if _SHOP_TRANSACTION_RE.search(folded) and _SHOP_WARE_RE.search(folded):
         return None
 
+    if (
+        re.search(r"\b(?:trade|swap|exchange|give|hand over|vyměn|vymen|směň|smen|předám|predam)\b", folded)
+        and _CONFRONT_LEDGER_RE.search(folded)
+        and _ASK_BELL_RE.search(folded)
+    ):
+        return "ledger_trade_bell"
+
     hits: list[str] = []
     if _ASK_BELL_RE.search(folded):
+        hits.append("ask_bell")
+    elif (
+        social_skill_from_intent(folded)
+        and re.search(r"\bnib\w*\b", folded)
+        and re.search(r"\b(?:bell|zvon\w*|chr[aá]mov\w*)\b", folded)
+    ):
+        # Natural persuasion commonly names Nib before the bell. Reuse the
+        # engine's skill parser instead of growing a second verb vocabulary here.
         hits.append("ask_bell")
     if _INSPECT_STALL_RE.search(folded):
         hits.append("inspect_stall")
@@ -252,6 +272,7 @@ def market_open_intent_proposal(
     interactions = {row["interaction_id"]: row for row in (package.get("interactions") or [])}
     id_by_approach = {
         "ask_bell": _ASK_BELL,
+        "ledger_trade_bell": _LEDGER_TRADE_BELL,
         "inspect_stall": _INSPECT_STALL,
         "confront_ledger": _CONFRONT_LEDGER,
         "demand_gold": _DEMAND_GOLD,
@@ -268,6 +289,12 @@ def market_open_intent_proposal(
         options: list[str] = []
         if _ASK_BELL in interactions:
             options.append("zeptat se Niba na zvon" if cs else "ask Nib about the shrine bell")
+        if _BLUFF_BELL in interactions:
+            options.append("oklamat Niba" if cs else "bluff Nib")
+        if _INTIMIDATE_BELL in interactions:
+            options.append("zastrašit Niba" if cs else "threaten Nib")
+        if _LEDGER_TRADE_BELL in interactions:
+            options.append("vyměnit ledger za zvon" if cs else "trade the ledger for the bell")
         if _INSPECT_STALL in interactions:
             options.append("prohlédnout stánek" if cs else "inspect Nib's stall")
         if _CONFRONT_LEDGER in interactions:
@@ -312,6 +339,37 @@ def market_open_intent_proposal(
             confidence=0.45,
         )
 
+    skill = social_skill_from_intent(text) if approach == "ask_bell" else None
+    if skill:
+        interaction_id = {
+            "Persuasion": _ASK_BELL,
+            "Deception": _BLUFF_BELL,
+            "Intimidation": _INTIMIDATE_BELL,
+        }[skill]
+        skill_row = interactions.get(interaction_id)
+        if not skill_row:
+            question = (
+                "Tenhle přístup už je vyčerpaný. Předlož Nibovi důkaz nebo zvol jiný dostupný způsob."
+                if cs
+                else "That approach is spent. Show Nib proof or choose another available method."
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=question,
+                confidence=0.7,
+                ability=skill,
+            )
+        verb = {"Persuasion": "persuade", "Deception": "bluff", "Intimidation": "threaten"}[skill]
+        return StructuredActionProposal(
+            interaction_id=interaction_id,
+            normalized_action=f"ask Nib about the shrine bell; {verb}",
+            intent_kind="skill",
+            confidence=0.9,
+            ability=skill,
+        )
+
     interaction_id = id_by_approach[approach]
     row = interactions.get(interaction_id)
     if not row:
@@ -320,6 +378,11 @@ def market_open_intent_proposal(
                 "Otázka na zvon tu teď není nabízená — možná nejdřív přijmi úkol u Calduse."
                 if cs
                 else "Asking about the bell is not available right now — Caldus may need to sanction it first."
+            ),
+            "ledger_trade_bell": (
+                "Výměna ledgeru za zvon tu teď není dostupná."
+                if cs
+                else "Trading the ledger for the shrine bell is not available right now."
             ),
             "inspect_stall": (
                 "Stánek už jsi prozkoumal."
@@ -385,6 +448,7 @@ def market_open_intent_proposal(
         "demand_gold",
         "potion_discount",
         "confront_ledger",
+        "ledger_trade_bell",
         "claim_favor",
         "wash_coins",
         "press_refuse_iou",

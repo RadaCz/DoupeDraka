@@ -33,6 +33,7 @@ from app.engine.srd_chapter_one_facts import (
     BANDIT_CAPTAIN_FULL_TEMPLATE_KEY,
     BANDIT_CAPTAIN_UNDERLEVEL_TEMPLATE_KEY,
     CHAPTER_ONE_BANDIT_CAMP_LOCATION,
+    NIB_BELL_SOCIAL_DC,
     hooks_flag_keys_match_python_constants,
 )
 
@@ -90,6 +91,11 @@ def test_bandit_camp_hooks_match_engine_constants():
     assert data["social_done_flag"] == FLAG_BANDIT_SOCIAL_CHALLENGE_DONE
     assert data["alerted_flag"] == FLAG_BANDIT_CAMP_ALERTED
     assert data["captain_stash_looted_flag"] == FLAG_BANDIT_CAPTAIN_STASH_LOOTED
+
+
+def test_goblin_market_bell_check_uses_its_own_scene_dc():
+    data = json.loads(HOOKS_PATH.read_text(encoding="utf-8"))["goblin_market"]
+    assert data["nib_bell_social_dc"] == NIB_BELL_SOCIAL_DC == 12
 
 
 def test_bandit_captain_combat_hooks_match_encounters_catalog():

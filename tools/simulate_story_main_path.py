@@ -40,10 +40,16 @@ def simulate_main_path(character_class: str, seed: int, *, include_crypt: bool =
     game = GameEngine(random.Random(seed))
     hero = game.create_character(1, "Story", "human", character_class)
 
+    # The corridor token is the deterministic, earned evidence route for the
+    # bell handoff. The simulation skips optional search grinding, not authored
+    # story clues or the player's choice to make a risky social appeal.
+    hero.location = "The Sunken Corridor"
+    game.resolve_action(hero, "inspect the brass token in the silt", None)
     hero.location = "The Shrine of the Forgotten"
     game.resolve_action(hero, "talk to Caldus about the shrine bell", None)
     hero.location = "The Goblin Market"
-    game.resolve_action(hero, "talk to Nib about the shrine bell", None)
+    game.resolve_action(hero, "confront Nib with the broken-moon brass token", None)
+    game.resolve_action(hero, "ask Nib about the shrine bell", None)
     hero.location = "The Shrine of the Forgotten"
     game.resolve_action(hero, "return the shrine bell to Caldus", None)
     game.resolve_action(hero, "talk to Caldus about the vault of echoes", None)

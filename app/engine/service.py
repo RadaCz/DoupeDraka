@@ -459,7 +459,7 @@ class GameEngine:
     def _resolve_quest_action(self, character: CharacterState, action: str, step: str) -> TurnResult | None:
         from .quests import resolve_main_quest_step
 
-        return resolve_main_quest_step(character, action, step, self._level_up)
+        return resolve_main_quest_step(character, action, step, self._level_up, self.skill_check)
 
     def _explore(self, character: CharacterState, action: str) -> tuple[TurnResult, MonsterState | None]:
         return self._exploration.explore(character, action)

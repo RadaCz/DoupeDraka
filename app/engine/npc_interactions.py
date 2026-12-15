@@ -5,7 +5,14 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
+from .srd_chapter_one_facts import (
+    BANDIT_SHRINE_EVIDENCE_FLAG,
+    FLAG_NIB_BELL_DECEPTION_USED,
+    FLAG_NIB_BELL_INTIMIDATION_USED,
+    FLAG_NIB_BELL_PERSUADED,
+    FLAG_NIB_BELL_PERSUASION_FAILED,
+    FLAG_NIB_LEDGER_TRADED_FOR_BELL,
+)
 from .chapter_one_prep import (
     FLAG_CAMP_CHORUS_TIP_SPENT,
     FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT,
@@ -1294,6 +1301,22 @@ def resolve_npc_talk(
             )
         if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
             line = "Nib keeps his distance. The shrine bell affair is closed."
+            if flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL):
+                line += " He kept the Shrine goods ledger for the bell; those pages never reached Caldus."
+            elif flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                line += " He remembers your bluff — the ledger deal between you is gone."
+            elif flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                line += " He remembers the threat — the ledger deal between you is gone."
+            elif flags.get(FLAG_NIB_BELL_PERSUADED):
+                line += " He remembers that you gave him room to hand over the bell."
+            elif flags.get("corridor_brass_moon_pressed_on_nib"):
+                line += " He still remembers the broken-moon token that proved where the bell passed."
+            elif flags.get("green_hand_pressed_on_nib"):
+                line += " He still remembers the green-hand mark that proved where the bell passed."
+            elif flags.get("bandit_bounty_pressed_on_nib"):
+                line += " He still remembers the Bandit Camp bounty you put on his counter."
+            elif flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+                line += " Your first appeal failed, but another piece of proof changed his mind."
             line += green_hand_note
             line += bounty_note
             line += brass_moon_note
@@ -1334,7 +1357,28 @@ def resolve_npc_talk(
             line += refuse_note
             line += purchase_note
             return TurnResult(action, [line], False, costs_adventure_mana=False)
-        if flags.get("bell_market_rumor"):
+        if flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+            if flags.get(FLAG_NIB_BELL_DECEPTION_USED) and flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                line = (
+                    "Nib turns the bell away. Your social approaches are spent; only proof from the corridor, "
+                    "shrine, or Bandit Camp can change his mind."
+                )
+            elif flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                line = (
+                    "Nib turns the bell away. That honest appeal and your bluff are spent. You can threaten him "
+                    "or show proof from the corridor, shrine, or Bandit Camp."
+                )
+            elif flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                line = (
+                    "Nib turns the bell away. That honest appeal and your threat are spent. You can bluff him "
+                    "or show proof from the corridor, shrine, or Bandit Camp."
+                )
+            else:
+                line = (
+                    "Nib turns the bell away. That honest appeal is spent. You can still bluff him, threaten him, "
+                    "or show proof from the corridor, shrine, or Bandit Camp."
+                )
+        elif flags.get("bell_market_rumor"):
             line = (
                 "Nib sweats under your stare. You already heard the brass rumors — press him about the shrine bell "
                 "to demand the truth."
