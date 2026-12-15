@@ -57,8 +57,12 @@ NPC_HOME = {
 
 def npc_id_from_action(action: str) -> str | None:
     folded = re.sub(r"\s+", " ", action.casefold())
+    bound_target = re.match(r"^\s*talk to (caldus|nib|mara)\s*:\s*", folded)
+    if bound_target:
+        return bound_target.group(1)
     if not re.search(
-        r"\b(talk|speak|ask|greet|show|explain|tell|present|mluv|zeptej|promluv|předlož|predloz)\b",
+        r"\b(talk|speak|ask|greet|show|explain|tell|present|remember|recall|"
+        r"pamatu|vzpom|mluv|zeptej|promluv|předlož|predloz)\b",
         folded,
     ):
         return None
@@ -1407,6 +1411,14 @@ def resolve_npc_talk(
                 costs_adventure_mana=False,
             )
         folded = action.casefold()
+        asking_memory = any(
+            token in folded
+            for token in ("remember", "recall", "pamatu", "vzpom")
+        )
+        asking_fear = any(
+            token in folded
+            for token in ("fear", "afraid", "bojím", "bojim", "obáv", "obav", "strach")
+        )
         asking_tracks = any(
             token in folded
             for token in (
@@ -1453,29 +1465,36 @@ def resolve_npc_talk(
             token in folded
             for token in ("ask", "mara", "about", "zeptej", "chain", "answering")
         )
+        topical_lines: list[str] = []
+        if asking_fear:
+            topical_lines.append(
+                "Mara lowers her voice. She fears whatever tracks the current — "
+                "keep the lantern between you and the water."
+            )
+        elif asking_answering and flags.get("corridor_answering_echo_studied"):
+            topical_lines.append(
+                "Mara answers the scrapes you logged — return to the Vault before the Pit, "
+                "or face Nib's abandon heat while those chains still answer."
+            )
+        elif asking_brass and flags.get("disc_clue_sunken_corridor"):
+            topical_lines.append(
+                "Mara turns the broken-moon brass token in her palm — Goblin Market fence stamp. "
+                "Press Nib with it before the mark cools."
+            )
+        elif asking_tracks and (
+            flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted")
+        ):
+            topical_lines.append(
+                "Mara nods at the wet trail you already logged — it climbs under the shrine doors "
+                "while the waterway still pulls toward the river."
+            )
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
-            lines = _mara_waterway_outcome_lines(flags)
-            lines.extend(_mara_followup_lines(flags))
-            if asking_answering and flags.get("corridor_answering_echo_studied"):
-                lines.insert(
-                    0,
-                    "Mara answers the scrapes you logged — return to the Vault before the Pit, "
-                    "or face Nib's abandon heat while those chains still answer.",
-                )
-            elif asking_brass and flags.get("disc_clue_sunken_corridor"):
-                lines.insert(
-                    0,
-                    "Mara turns the broken-moon brass token in her palm — Goblin Market fence stamp. "
-                    "Press Nib with it before the mark cools.",
-                )
-            elif asking_tracks and (
-                flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted")
-            ):
-                lines.insert(
-                    0,
-                    "Mara nods at the wet trail you already logged — it climbs under the shrine doors "
-                    "while the waterway still pulls toward the river.",
-                )
+            if topical_lines:
+                lines = topical_lines
+            else:
+                lines = _mara_waterway_outcome_lines(flags)
+                if asking_memory:
+                    lines.extend(_mara_followup_lines(flags))
             return TurnResult(
                 action,
                 lines,
@@ -1492,23 +1511,10 @@ def resolve_npc_talk(
             "Follow the current into the Underground River if you mean to see what dragged the ferry chain.",
             "New discovery: Danger follows the waterway.",
         ]
-        if asking_answering and flags.get("corridor_answering_echo_studied"):
-            first_lines.insert(
-                1,
-                "She already heard those answering scrapes — Vault guilt and Nib abandon heat before the Pit.",
-            )
-        elif asking_brass and flags.get("disc_clue_sunken_corridor"):
-            first_lines.insert(
-                1,
-                "She already named your broken-moon brass token — a Goblin Market fence stamp; press Nib with it.",
-            )
-        elif flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted"):
-            first_lines.insert(
-                1,
-                "She saw you study the wet footprints first — shrine light ahead, danger in the current behind.",
-            )
-        # If the player already made vault/camp choices before first Mara talk, still echo them.
-        first_lines.extend(_mara_followup_lines(flags))
+        if asking_memory:
+            first_lines.extend(_mara_followup_lines(flags))
+        elif topical_lines:
+            first_lines[1:1] = topical_lines
         return TurnResult(
             action,
             first_lines,

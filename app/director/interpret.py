@@ -159,9 +159,13 @@ async def interpret_player_text(
                 language=language,
                 hint=proposal.narrative_hint,
             )
+        action_text = proposal.normalized_action
+        if proposal.intent_kind == "talk" and proposal.target_refs:
+            target_id = proposal.target_refs[0].casefold()
+            action_text = f"talk to {target_id}: {action_text}"
         return InterpretResult(
             kind="normalized",
-            action_text=proposal.normalized_action,
+            action_text=action_text,
             proposal=proposal,
         )
 

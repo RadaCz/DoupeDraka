@@ -180,5 +180,5 @@ def test_bandit_followup_still_present_after_warning():
     game, hero = _hero()
     game.resolve_action(hero, "talk to Mara", None)
     hero.quest_flags["bandit_shrine_evidence"] = True
-    again, _ = game.resolve_action(hero, "talk to Mara", None)
+    again, _ = game.resolve_action(hero, "Ask Mara what she remembers", None)
     assert any("bandit" in e.casefold() for e in again.events)

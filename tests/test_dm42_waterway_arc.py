@@ -337,6 +337,7 @@ def test_mara_dialogue_reflects_outcomes():
     game, hero = _hero()
     _warn(hero)
     hero.quest_flags[FLAG_STALKER_TRAIL_FOUND] = True
+    hero.quest_flags["disc_track_sunken_corridor"] = True
     talk, _ = game.resolve_action(hero, "talk to Mara", None)
     assert any("stalker" in e.casefold() or "trail" in e.casefold() for e in talk.events)
 
@@ -364,6 +365,34 @@ def test_mara_dialogue_reflects_outcomes():
     talk5, _ = game4.resolve_action(slip, "talk to Mara", None)
     joined5 = " ".join(talk5.events).casefold()
     assert "hold" in joined5 or "crypt" in joined5
+
+
+def test_mara_saves_campaign_recap_for_explicit_memory_questions():
+    game, hero = _hero()
+    _warn(hero)
+    hero.quest_flags[FLAG_STALKER_TRAIL_FOUND] = True
+    hero.quest_flags["disc_track_sunken_corridor"] = True
+    hero.quest_flags["mc_refused_bandit"] = True
+    hero.quest_flags["mc_bandit_refuse_scrap_taken"] = True
+
+    generic, _ = game.resolve_action(hero, "talk to Mara", None)
+    generic_text = " ".join(generic.events).casefold()
+    assert "waterway" in generic_text or "current" in generic_text or "trail" in generic_text
+    assert "bloodstained iou" not in generic_text
+    assert "refused a wounded bandit" not in generic_text
+
+    topical, _ = game.resolve_action(hero, "Ask Mara about the wet footprints", None)
+    topical_text = " ".join(topical.events).casefold()
+    assert "wet trail" in topical_text
+    assert "bloodstained iou" not in topical_text
+
+    recap, _ = game.resolve_action(hero, "Ask Mara what she remembers", None)
+    recap_text = " ".join(recap.events).casefold()
+    assert "stalker" in recap_text or "trail" in recap_text
+    assert "bloodstained iou" in recap_text
+
+    fear, _ = game.resolve_action(hero, "Ask Mara what she fears in the water", None)
+    assert any("fears whatever tracks the current" in line for line in fear.events)
 
 
 def test_scene_package_chips_and_aliases():

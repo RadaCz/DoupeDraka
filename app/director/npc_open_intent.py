@@ -14,7 +14,7 @@ from .models import StructuredActionProposal
 
 # Canonical roster: match tokens → npc_id + human home label for clarifications.
 _NPC_ROSTER: tuple[tuple[str, tuple[str, ...], str], ...] = (
-    ("mara", ("mara", "mary", "marou", "mare", "maru"), "The Sunken Corridor"),
+    ("mara", ("mara", "mary", "marou", "mare", "maru", "maro"), "The Sunken Corridor"),
     ("caldus", ("caldus", "calduse", "caldusem", "caldusa", "caldusovi"), "The Shrine of the Forgotten"),
     ("nib", ("nib", "niba", "nibem", "nibovi"), "The Goblin Market"),
 )
@@ -23,7 +23,8 @@ _TALK_VERB_RE = re.compile(
     r"(?:talk|speak|ask|tell|warn|advise|negotiat|persuad|convinc|"
     r"mluv|promluv|zept|rek|rict|rekn|presved|varuj|porad|"
     r"vyjedn|domluv|chci\s+(?:si\s+)?(?:promluvit|mluvit)|"
-    r"i(?:'|’)d like to (?:talk|ask)|want (?:to )?(?:ask|talk|hear))",
+    r"i(?:'|’)d like to (?:talk|ask)|want (?:to )?(?:ask|talk|hear)|"
+    r"remember|recall|pamatu|vzpom)",
     re.I,
 )
 
@@ -210,6 +211,18 @@ def npc_open_intent_proposal(
 
     interactions = package.get("interactions") or []
     candidates = _talk_interactions_for_npc(interactions, npc_id)
+    # When a scene exposes both an always-available conversation and a
+    # topic-specific talk chip, free-form questions should reach the shared
+    # NPC resolver with their original wording. Exact chip matches are handled
+    # earlier by Lite and keep their specific interaction.
+    generic_talks = [
+        row for row in candidates
+        if str(row.get("interaction_id") or "").casefold().rsplit(".", 1)[-1]
+        == f"talk_{npc_id}"
+    ]
+    preserve_player_question = len(generic_talks) == 1
+    if len(generic_talks) == 1:
+        candidates = generic_talks
     if not candidates:
         question = (
             f"S {display} teď nemůžeš mluvit — zkus jiný přístup."
@@ -232,7 +245,13 @@ def npc_open_intent_proposal(
     row = candidates[0]
     return StructuredActionProposal(
         interaction_id=row["interaction_id"],
-        normalized_action=row.get("suggested_action_text") or text.strip(),
+        # Keep the player's question; the Director will bind it to this
+        # validated target before handing it to the existing engine resolver.
+        normalized_action=(
+            text.strip()
+            if preserve_player_question
+            else row.get("suggested_action_text") or text.strip()
+        ),
         intent_kind="talk",
         confidence=0.88,
         target_refs=(npc_id,),
