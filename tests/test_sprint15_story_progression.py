@@ -7,7 +7,7 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api import app
+from app.api import _decode_action_receipt_response, app
 from app.engine.chapter_one_progression import (
     FLAG_VAULT_DESCENT_SPAWNED,
     FLAG_VAULT_DESCENT_STORY_XP,
@@ -34,6 +34,19 @@ def setup_db():
 
 def _level_up(game, hero):
     return game._level_up(hero)
+
+
+def test_legacy_action_receipt_without_event_identity_remains_readable():
+    response = _decode_action_receipt_response({
+        "events": ["Exploration roll: 4."],
+        "narration": "Dust stirs in the old passage.",
+        "character": {"name": "Archive"},
+        "_idempotency_action": "look around",
+    })
+
+    assert response.journal_event_id is None
+    assert response.events == ["Exploration roll: 4."]
+    assert response.character["name"] == "Archive"
 
 
 def test_vault_route_xp_idempotent():
