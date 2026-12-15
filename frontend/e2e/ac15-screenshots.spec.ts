@@ -125,9 +125,12 @@ for (const width of WIDTHS) {
     expect(firstGlanceBounds!.detailsLeft).toBeGreaterThanOrEqual(firstGlanceBounds!.titleRight);
     expect(firstGlanceBounds!.detailsRight).toBeLessThanOrEqual(firstGlanceBounds!.sceneRight);
     expect(firstGlanceBounds!.detailsScrollWidth).toBeLessThanOrEqual(firstGlanceBounds!.detailsClientWidth);
-    expect(firstGlanceBounds!.atmosphereTop).toBeGreaterThanOrEqual(firstGlanceBounds!.detailsBottom);
-    expect(firstGlanceBounds!.riskTop).toBeGreaterThanOrEqual(firstGlanceBounds!.atmosphereBottom);
-    expect(firstGlanceBounds!.riskBottom).toBeLessThanOrEqual(firstGlanceBounds!.illustrationBottom);
+    expect(firstGlanceBounds!.atmosphereTop).toBeGreaterThanOrEqual(firstGlanceBounds!.illustrationBottom - 1);
+    expect(firstGlanceBounds!.titleTop).toBeGreaterThanOrEqual(firstGlanceBounds!.atmosphereBottom);
+    expect(firstGlanceBounds!.riskTop).toBeGreaterThanOrEqual(
+      Math.max(firstGlanceBounds!.detailsBottom, firstGlanceBounds!.titleBottom),
+    );
+    expect(firstGlanceBounds!.riskBottom).toBeLessThanOrEqual(firstGlanceBounds!.stageBottom);
     expect(firstGlanceBounds!.illustrationBottom).toBeLessThanOrEqual(firstGlanceBounds!.mainBottom);
     expect(firstGlanceBounds!.riskBottom).toBeLessThanOrEqual(firstGlanceBounds!.mainBottom);
     const currentObjective = page.getByTestId('play-top-quest').or(
@@ -135,19 +138,15 @@ for (const width of WIDTHS) {
     ).first();
     await expect(currentObjective).toContainText(/Zjisti, co se stalo|Find out what happened/i);
     await expect(currentObjective).toBeVisible();
-    const details = scene.getByRole('button', { name: /Details|Podrobnosti|Hide details|Skrýt/i });
-    if (await details.isVisible().catch(() => false)) {
-      const alreadyOpen = (await details.getAttribute('aria-expanded')) === 'true';
-      if (!alreadyOpen) {
-        await details.click();
-      }
-      await expect(details).toHaveAttribute('aria-expanded', 'true');
-      await expect(
-        scene.getByText(
-          /Prozkoumej|Explore the cellar|Co vidíš|What you see|Hrozby|Threats|Zobrazit aktuální|View current quest/i,
-        ).first(),
-      ).toBeVisible();
-    }
+    await scene.locator('button[aria-expanded="false"]').click();
+    const collapse = scene.locator('button[aria-expanded="true"]');
+    await expect(collapse).toBeVisible();
+    await expect(scene.getByTestId('scene-context-approaches')).toBeVisible();
+    await expect(scene.getByText(
+      /Prozkoumej|Explore the cellar|Co vidíš|What you see|Hrozby|Threats|Zobrazit aktuální|View current quest/i,
+    ).first()).toBeVisible();
+    await collapse.click();
+    await expect(scene.locator('.play-situation-toggle-sole')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
     await waitForAdventureComposerReady(page);
     const playSceneShot = prScreenshotPath(PR_SHOT_DIR, `ac15-play-scene-${width}px.png`);

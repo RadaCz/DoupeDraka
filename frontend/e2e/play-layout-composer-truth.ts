@@ -3,6 +3,9 @@ import { expect } from '@playwright/test';
 /** DOM metrics recorded from Playwright journey at Whispering Cellar (CS, fighter). */
 export type ComposerGroundTruth = {
   chipCount: number;
+  prominent: string[];
+  labelsFit: boolean;
+  canTapAll: boolean;
   chipsWrap: boolean;
   rowFlexWrap: string;
   scrollerOverflowX: string;
@@ -50,6 +53,13 @@ export function collectComposerGroundTruthSource(): ComposerGroundTruth {
 
   return {
     chipCount: buttons.length,
+    prominent: buttons.filter(b => !b.classList.contains('suggested-chip-secondary'))
+      .map(b => b.dataset.interactionId ?? ''),
+    labelsFit: buttons.every(b => b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1),
+    canTapAll: buttons.every(button => {
+      const rect = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    }),
     chipsWrap: rowStyle?.flexWrap === 'wrap' || rowStyle?.flexWrap === 'wrap-reverse',
     rowFlexWrap: rowStyle?.flexWrap ?? '',
     scrollerOverflowX: scrollerStyle?.overflowX ?? '',
@@ -73,60 +83,30 @@ export function collectComposerGroundTruthSource(): ComposerGroundTruth {
   };
 }
 
-function expectTwoColumnChipWidths(widths: number[], viewportWidth: number) {
-  const expectedHalf = Math.round(viewportWidth * 0.5 - 8);
-  const tolerance = 24;
-  for (const w of widths) {
-    expect(w, `chip width should stay near 2-col flex-basis (~${expectedHalf}px)`).toBeGreaterThanOrEqual(
-      expectedHalf - tolerance,
-    );
-    expect(w).toBeLessThanOrEqual(expectedHalf + tolerance);
-  }
-}
-
-/**
- * Asserts layout SOT for suggested chips at canonical 320px / 430px widths.
- * Values captured 2026-12-12 via play-layout journey (Whispering Cellar, CS).
- */
+/** Fighter's opening scene. Three decisions, both routes and no masked controls. */
 export function assertComposerGroundTruth(truth: ComposerGroundTruth, viewportWidth: number) {
-  if (viewportWidth !== 320 && viewportWidth !== 430) return;
-  if (truth.chipCount <= 1) return;
-
-  expect(truth.chipsWrap, 'multi-chip rows must flex-wrap (2-column)').toBe(true);
-  expect(truth.rowFlexWrap).toBe('wrap');
-
-  if (viewportWidth === 320) {
-    expect(truth.scrollerOverflowX, 'short narrow: no horizontal chip scroll').toBe('hidden');
-    expect(truth.scrollerOverflowY, 'short narrow: internal vertical chip scroll').toBe('auto');
-    // ~84px contextual-only; ~52px when pinned explore d6 shares the bottom budget.
-    expect(truth.scrollerMaxHeight, 'capped scroller (~2 rows)').toMatch(/^(52|76|84)px$/);
-    expect(truth.scrollerClientHeight).toBeGreaterThanOrEqual(50);
-    expect(truth.scrollerClientHeight).toBeLessThanOrEqual(84);
-    expect(truth.scrollerScrollHeight, 'chip stack taller than scroller viewport').toBeGreaterThanOrEqual(140);
-    expect(truth.scrollerCanScrollVertically).toBe(true);
-    expectTwoColumnChipWidths(truth.chipWidths, viewportWidth);
-    expect(Math.min(...truth.chipHeights), 'wrapped labels may grow chip height').toBeGreaterThanOrEqual(34);
-    expect(truth.distinctChipRows).toBeGreaterThanOrEqual(2);
-    expect(truth.illustrationHeight, 'short-phone plate floor').toBeGreaterThanOrEqual(100);
-    expect(truth.illustrationHeight).toBeLessThanOrEqual(112);
-    expect(truth.composerWrapHeight).toBeGreaterThanOrEqual(175);
-    expect(truth.composerWrapHeight).toBeLessThanOrEqual(235);
-    expect(truth.composerImmersiveHeight).toBe(truth.composerWrapHeight);
+  expect(truth.chipCount).toBe(5);
+  expect(truth.prominent.sort()).toEqual(['cellar.inspect_panel', 'cellar.panel_dex', 'cellar.panel_force']);
+  expect(truth.chipsWrap).toBe(true);
+  expect(truth.distinctChipRows).toBe(2);
+  expect(truth.scrollerOverflowX).toBe('hidden');
+  expect(truth.scrollerOverflowY).toBe('auto');
+  expect(truth.scrollerCanScrollVertically).toBe(false);
+  expect(truth.labelsFit).toBe(true);
+  expect(truth.canTapAll).toBe(true);
+  expect(Math.min(...truth.chipHeights)).toBeGreaterThanOrEqual(44);
+  expect(truth.composerImmersiveHeight).toBe(truth.composerWrapHeight);
+  expect(truth.composerWrapHeight).toBeLessThanOrEqual(185);
+  for (const [index, width] of truth.chipWidths.entries()) {
+    const columns = index < 3 ? 3 : 2;
+    expect(Math.abs(width - (viewportWidth - 16 - (columns - 1) * 4) / columns)).toBeLessThanOrEqual(3);
   }
-
+  if (viewportWidth === 320) {
+    expect(truth.illustrationHeight).toBeGreaterThanOrEqual(100);
+    expect(truth.illustrationHeight).toBeLessThanOrEqual(112);
+  }
   if (viewportWidth === 430) {
-    expect(truth.scrollerOverflowX, 'tall narrow: chips grow downward, no side scroll').toBe('visible');
-    expect(truth.scrollerOverflowY).toBe('visible');
-    expect(truth.scrollerMaxHeight).toBe('none');
-    expect(truth.scrollerCanScrollVertically).toBe(false);
-    expect(truth.scrollerClientHeight).toBeGreaterThanOrEqual(155);
-    expect(truth.scrollerClientHeight).toBeLessThanOrEqual(170);
-    expectTwoColumnChipWidths(truth.chipWidths, viewportWidth);
-    expect(Math.min(...truth.chipHeights)).toBeGreaterThanOrEqual(44);
-    expect(truth.distinctChipRows, '5 chips → 3 wrapped rows at ~50% width').toBe(3);
-    expect(truth.illustrationHeight, 'typical ≤430px plate band').toBeGreaterThanOrEqual(175);
-    expect(truth.illustrationHeight).toBeLessThanOrEqual(190);
-    expect(truth.composerWrapHeight).toBeGreaterThanOrEqual(255);
-    expect(truth.composerWrapHeight).toBeLessThanOrEqual(340);
+    expect(truth.illustrationHeight).toBeGreaterThanOrEqual(250);
+    expect(truth.illustrationHeight).toBeLessThanOrEqual(280);
   }
 }

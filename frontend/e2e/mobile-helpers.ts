@@ -36,9 +36,12 @@ export async function assertComposerAboveBottomNav(page: Page) {
     const composerBottom = composer.getBoundingClientRect().bottom;
     const inputBottom = input.getBoundingClientRect().bottom;
     const sendBottom = send.getBoundingClientRect().bottom;
-    return composerBottom <= navTop + 2
+    return input.getBoundingClientRect().top >= -1
+      && send.getBoundingClientRect().top >= -1
+      && composerBottom <= navTop + 2
       && inputBottom <= navTop + 2
-      && sendBottom <= navTop + 2;
+      && sendBottom <= navTop + 2
+      && Math.max(inputBottom, sendBottom) <= window.innerHeight + 1;
   })).toBe(true);
 }
 
@@ -62,7 +65,15 @@ export async function assertBottomNavVisible(page: Page) {
   expect(box!.x).toBeGreaterThanOrEqual(-1);
   // Fixed bottom nav: lower edge should align with the viewport, not the document scroll height.
   const bottomGap = viewport!.height - (box!.y + box!.height);
+  expect(bottomGap, 'bottom nav must not start below the fold').toBeGreaterThanOrEqual(-1);
   expect(bottomGap, `bottom nav should stick to viewport bottom (gap=${bottomGap})`).toBeLessThanOrEqual(4);
+  for (const button of await nav.getByRole('button').all()) {
+    await expect(button).toBeInViewport({ ratio: 0.99 });
+    expect(await button.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    })).toBe(true);
+  }
 }
 
 /** Chapter One layout: objective in top bar (FRONTEND_LAYOUT_SPEC §4.1) or legacy scene objective region. */

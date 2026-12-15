@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { relativeLuminance } from '../src/telegram/colorUtils.ts';
 import {
   tryClickOverviewResume,
 } from './chapter-one-complete-ui-helpers.ts';
@@ -15,11 +16,14 @@ import {
 import {
   completeWizardFighter,
   completeWizardCleric,
+  ADVENTURE_NAV,
   HOME_HEADING,
   MAIN_NAV,
   mockTelegramWebApp,
   signedTelegramInitData,
   waitForAdventureComposerReady,
+  waitForAdventureComposerIdle,
+  playStreamResponse,
 } from './telegram.ts';
 import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 import {
@@ -55,7 +59,14 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-    await completeWizardFighter(page, `Layout ${viewport.width}`);
+    const heroName = viewport.height === 640 ? 'Konstantin Dlouhovlasý' : `Layout ${viewport.width}`;
+    await completeWizardFighter(page, heroName);
+    await waitForAdventureComposerReady(page);
+    await expect(page.getByTestId('play-world-location')).toContainText('Whispering Cellar');
+    await expect(page.getByTestId('play-hero-name')).toHaveText(heroName);
+    await expect(page.getByTestId('play-hero-hp')).toBeInViewport({ ratio: 0.99 });
+    await assertBottomNavVisible(page);
+    await page.screenshot({ path: testInfo.outputPath('english.png'), scale: 'css' });
     await page.evaluate(() => {
       localStorage.setItem('play_layout_force_locale', 'cs');
       localStorage.setItem('app_locale', 'cs');
@@ -63,7 +74,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await page.reload();
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
     if (!(await tryClickOverviewResume(page, 5_000))) {
-      await page.getByRole('navigation', { name: MAIN_NAV }).getByRole('button', { name: /^Hra$|^Adventure$/i }).click();
+      await page.getByRole('navigation', { name: MAIN_NAV }).getByRole('button', { name: ADVENTURE_NAV }).click();
     }
     await waitForAdventureComposerReady(page);
 
@@ -87,6 +98,9 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     expect(sceneBox).toBeTruthy();
     expect(sceneBox!.x).toBeGreaterThanOrEqual(-1);
     expect(sceneBox!.x + sceneBox!.width).toBeLessThanOrEqual(viewport.width + 4);
+    await expect(scene.getByTestId('play-situation-risk')).toBeInViewport({ ratio: 0.99 });
+    await expect(scene.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+    await expect(page.getByTestId('explore-dice-chip')).toBeInViewport({ ratio: 0.99 });
     const opening = page.getByTestId('play-opening-narration');
     if (await opening.isVisible().catch(() => false)) {
       const openingBox = await opening.boundingBox();
@@ -170,6 +184,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       /Co uděláš\?|What will you do\?/,
     );
 
+    await page.screenshot({ path: testInfo.outputPath('arrival.png'), scale: 'css' });
     if (mayWritePrScreenshots()) {
       mkdirSync(RC_SHOT_DIR, { recursive: true });
       mkdirSync(COMPOSITION_SHOT_DIR, { recursive: true });
@@ -188,10 +203,67 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     const input = page.locator('#adventure-action-input');
     await input.click();
     await simulateMobileKeyboard(page);
+    await input.fill('Prohlédnu si desku');
+    await expect(input).toBeFocused();
+    await expect(input).toBeInViewport({ ratio: 0.99 });
     await assertComposerAboveBottomNav(page);
+    await page.screenshot({ path: testInfo.outputPath('keyboard.png'), scale: 'css' });
+    await input.clear();
     await page.setViewportSize(viewport);
     await assertPlayStoryFillsMiddle(page);
     await assertNoHorizontalOverflow(page);
+
+    // Check an actual consequence, not just the initial layout or a DOM presence.
+    const response = playStreamResponse(page);
+    await page.locator('[data-interaction-id="cellar.inspect_panel"]').click();
+    await response;
+    await waitForAdventureComposerIdle(page);
+    const latest = page.getByTestId('play-story-peek').locator('.journal-beat').last();
+    await expect(latest.locator('.journal-action')).toContainText('Prohlédnout kamennou desku');
+    const narration = latest.locator('.journal-narration-prose').first();
+    await expect(narration).toContainText(/deska|rýhy|škrábanc/i);
+    await expect(narration).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: testInfo.outputPath('inspect.png'), scale: 'css' });
+    await expect(scene.getByTestId('play-situation-title')).toContainText(/škrábanc/i);
+    await assertBottomNavVisible(page);
+    await assertComposerAboveBottomNav(page);
+    await assertNoHorizontalOverflow(page);
+    await scene.locator('.play-situation-toggle-sole').click();
+    const approaches = scene.getByTestId('scene-context-approaches');
+    await expect(approaches).toBeVisible();
+    await expect(scene.locator('.adventure-scene-facts')).toContainText('Bojovník');
+    await expect(scene.locator('.adventure-scene-facts')).not.toContainText(/Orčí nájezdník|As a Fighter/i);
+    const colors = await approaches.locator('.adventure-scene-approach-choice').first().evaluate(button => {
+      const description = button.querySelector('.adventure-scene-approach-copy > span')!;
+      return [getComputedStyle(button).backgroundColor, getComputedStyle(description).color];
+    });
+    const [background, foreground] = colors.map(color => {
+      const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+      if (!rgb) throw new Error(`Expected an opaque approach color, received ${color}`);
+      return relativeLuminance(rgb.slice(1).map(n => Number(n).toString(16).padStart(2, '0')).join(''))!;
+    });
+    expect((background + 0.05) / (foreground + 0.05), 'legible approach cost on parchment').toBeGreaterThanOrEqual(4.5);
+    await approaches.scrollIntoViewIfNeeded();
+    await expect(approaches).toBeInViewport();
+    await page.screenshot({ path: testInfo.outputPath('expanded.png'), scale: 'css' });
+    await scene.locator('button[aria-expanded="true"]').click();
+    await expect(scene.locator('.play-situation-toggle-sole')).toBeVisible();
+
+    if (viewport.height === 568 || viewport.height === 812) {
+      const savedReply = await narration.innerText();
+      await page.reload();
+      await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
+      if (!(await tryClickOverviewResume(page, 5_000))) {
+        await nav.getByRole('button', { name: ADVENTURE_NAV }).click();
+      }
+      await waitForAdventureComposerReady(page);
+      await expect(scene.getByTestId('play-situation-title')).toContainText(/škrábanc/i);
+      await expect(narration).toHaveText(savedReply);
+      await expect(page.locator('[data-interaction-id="cellar.inspect_panel"]')).toHaveCount(0);
+      await narration.scrollIntoViewIfNeeded();
+      await expect(narration).toBeInViewport({ ratio: 0.99 });
+      await page.screenshot({ path: testInfo.outputPath('restored.png'), scale: 'css' });
+    }
   });
 }
 

@@ -145,7 +145,12 @@ test.describe('text-first mobile layout', () => {
     });
     expect(layout).toBeTruthy();
     expect(layout!.sceneDominant).toBe(true);
-    expect(layout!.peekHeight).toBeGreaterThan(0);
+    if (!layout!.journalLog) {
+      expect(layout!.peekHeight, 'do not reserve space for a missing event').toBe(0);
+      await expect(page.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+    } else {
+      expect(layout!.peekHeight).toBeGreaterThan(0);
+    }
     expect(layout!.peekHeight).toBeLessThanOrEqual(120);
     // Empty first visit: situation card owns story; chronicle log appears after events.
     expect(layout!.journalLog || layout!.hasSceneContext).toBe(true);
