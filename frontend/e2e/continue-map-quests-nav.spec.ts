@@ -3,7 +3,7 @@
  * Scheduled once per regression CI shard (see e2e-harness-config.mjs).
  */
 import { expect, test } from '@playwright/test';
-import { openMap } from './chapter-one-e2e-helpers.ts';
+import { assertMapNodesDoNotOverlap, openMap } from './chapter-one-e2e-helpers.ts';
 import { CELLAR_HEADING } from './lib/labels.ts';
 import { assertContinueMapQuestsNav, resumeAdventureAfterReload } from './lib/navigation.ts';
 import { waitForAdventureComposerReady } from './lib/waits.ts';
@@ -32,10 +32,11 @@ test('after create, Overview Continue plus Map and Quests replace prior screen',
   const campaignMap = page.getByRole('region', { name: /Campaign map|Mapa kampaně/i });
   const currentNode = page.getByTestId('map-node-current');
   await expect(map.getByTestId('map-orientation')).toContainText(CELLAR_HEADING);
-  for (const width of [320, 430]) {
+  for (const width of [320, 375, 390, 430]) {
     await page.setViewportSize({ width, height: 640 });
     await expect(campaignMap).toBeInViewport({ ratio: 0.95 });
     await expect(currentNode).toBeInViewport();
+    await assertMapNodesDoNotOverlap(page);
   }
 
   await page.getByRole('button', { name: /Sunken Corridor|Potopená chodba/i }).first().click();

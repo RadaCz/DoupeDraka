@@ -1382,6 +1382,50 @@ export async function openMap(page: Page) {
   await expect(page.getByRole('heading', { name: /^Map$|^Mapa$/i })).toBeVisible({ timeout: 15_000 });
 }
 
+/** Fail when map destination hit targets overlap in an actual mobile browser layout. */
+export async function assertMapNodesDoNotOverlap(page: Page): Promise<void> {
+  const layoutIssues = await page.locator('.map-screen-v2 .map-graph-wrap').evaluate(map => {
+    const mapRect = map.getBoundingClientRect();
+    const nodes = Array.from(map.querySelectorAll<HTMLButtonElement>('.map-graph-node'));
+    const rects = nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return {
+        label: node.getAttribute('aria-label') ?? node.textContent?.trim() ?? 'unnamed place',
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    const collisions: string[] = [];
+    const outsideMap: string[] = [];
+    const undersized: string[] = [];
+    for (let first = 0; first < rects.length; first += 1) {
+      const current = rects[first];
+      if (
+        current.left < mapRect.left - 1
+        || current.right > mapRect.right + 1
+        || current.top < mapRect.top - 1
+        || current.bottom > mapRect.bottom + 1
+      ) outsideMap.push(current.label);
+      if (current.width < 44 || current.height < 44) undersized.push(current.label);
+      for (let second = first + 1; second < rects.length; second += 1) {
+        const a = current;
+        const b = rects[second];
+        const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (overlapX > 1 && overlapY > 1) collisions.push(`${a.label} / ${b.label}`);
+      }
+    }
+    return { collisions, outsideMap, undersized };
+  });
+  expect(layoutIssues.collisions, `Map destination buttons overlap: ${layoutIssues.collisions.join('; ')}`).toEqual([]);
+  expect(layoutIssues.outsideMap, `Map destination buttons are clipped: ${layoutIssues.outsideMap.join('; ')}`).toEqual([]);
+  expect(layoutIssues.undersized, `Map destination buttons are below 44px: ${layoutIssues.undersized.join('; ')}`).toEqual([]);
+}
+
 export async function backToAdventure(page: Page) {
   await ensureAdventureScreen(page);
 }
