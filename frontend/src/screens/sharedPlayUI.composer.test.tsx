@@ -257,6 +257,24 @@ describe('ActionComposer mobile UX', () => {
     const explore = screen.getByTestId('explore-dice-chip');
     expect(explore.querySelector('.explore-dice-face')?.getAttribute('data-face')).toBe('4');
     expect(explore).toHaveClass('explore-dice-chip--landed');
+    rerender(
+      <LocaleProvider>
+        <ActionComposer
+          {...composerBase}
+          character={heroWithSurvey}
+          spells={spells}
+          events={[journalEvent]}
+          locations={[]}
+          busy={false}
+          onAction={text => actions.push(text)}
+          onOpenSheet={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    const completedExplore = screen.getByTestId('explore-dice-chip');
+    expect(completedExplore.querySelector('.explore-dice-face')?.getAttribute('data-face')).toBe('4');
+    expect(completedExplore).toHaveClass('explore-dice-chip--landed');
+    expect(completedExplore).toHaveAccessibleName(/Last exploration roll: 4/i);
   });
 
   afterEach(() => {

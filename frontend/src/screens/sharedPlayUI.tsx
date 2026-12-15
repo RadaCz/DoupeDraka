@@ -816,7 +816,9 @@ function ExploreDiceChipButton({
   useEffect(() => {
     if (busy) return;
     setPendingExplore(false);
-    setLandedRoll(null);
+    // Keep this action's settled face through request completion so the roll
+    // animation lands with its new journal beat. A stale/failed roll clears.
+    if (rollFromThisAction === null) setLandedRoll(null);
   }, [busy]);
 
   const spinning = pendingExplore && landedRoll === null;
