@@ -1489,12 +1489,15 @@ def resolve_npc_talk(
                 "while the waterway still pulls toward the river."
             )
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
-            if topical_lines:
-                lines = topical_lines
+            # Keep Mara's established campaign echoes alongside the new
+            # question-specific answer. A waterway reply must not replace the
+            # altar, bandit, captive, Vault-prep, or Echo facts she already
+            # knew from this campaign.
+            memory_lines = _mara_followup_lines(flags)
+            if asking_memory:
+                lines = [*memory_lines, *_mara_waterway_outcome_lines(flags)]
             else:
-                lines = _mara_waterway_outcome_lines(flags)
-                if asking_memory:
-                    lines.extend(_mara_followup_lines(flags))
+                lines = [*topical_lines, *_mara_waterway_outcome_lines(flags), *memory_lines]
             return TurnResult(
                 action,
                 lines,
@@ -1511,10 +1514,9 @@ def resolve_npc_talk(
             "Follow the current into the Underground River if you mean to see what dragged the ferry chain.",
             "New discovery: Danger follows the waterway.",
         ]
-        if asking_memory:
-            first_lines.extend(_mara_followup_lines(flags))
-        elif topical_lines:
+        if topical_lines:
             first_lines[1:1] = topical_lines
+        first_lines.extend(_mara_followup_lines(flags))
         return TurnResult(
             action,
             first_lines,

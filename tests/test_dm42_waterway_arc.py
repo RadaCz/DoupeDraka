@@ -378,13 +378,12 @@ def test_mara_saves_campaign_recap_for_explicit_memory_questions():
     generic, _ = game.resolve_action(hero, "talk to Mara", None)
     generic_text = " ".join(generic.events).casefold()
     assert "waterway" in generic_text or "current" in generic_text or "trail" in generic_text
-    assert "bloodstained iou" not in generic_text
-    assert "refused a wounded bandit" not in generic_text
+    assert "bloodstained iou" in generic_text
 
     topical, _ = game.resolve_action(hero, "Ask Mara about the wet footprints", None)
     topical_text = " ".join(topical.events).casefold()
     assert "wet trail" in topical_text
-    assert "bloodstained iou" not in topical_text
+    assert "bloodstained iou" in topical_text
 
     recap, _ = game.resolve_action(hero, "Ask Mara what she remembers", None)
     recap_text = " ".join(recap.events).casefold()
