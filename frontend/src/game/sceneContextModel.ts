@@ -209,8 +209,7 @@ export function buildSceneContextView(
     riskId: risk.risk_id,
     summary: risk.summary,
   }));
-  // River summaries have been authored and reviewed for spoiler-safe risk disclosure.
-  // Other ScenePackage summaries are not yet under that player-facing contract.
+  // River crossing and cellar panel summaries disclose their authored costs before the player acts.
   const approaches = pkg.location_id === 'The Underground River'
     ? interactions
       .filter(interaction => {
@@ -225,6 +224,18 @@ export function buildSceneContextView(
         summary: interaction.outcomes_summary!.trim(),
         action: interaction.suggested_action_text?.trim() || null,
       }))
+    : pkg.location_id === 'The Whispering Cellar'
+      ? interactions
+        .filter(interaction => (
+          interaction.interaction_id.startsWith('cellar.panel_')
+          && Boolean(interaction.outcomes_summary?.trim())
+        ))
+        .map(interaction => ({
+          interactionId: interaction.interaction_id,
+          label: interaction.label,
+          summary: interaction.outcomes_summary!.trim(),
+          action: interaction.suggested_action_text?.trim() || null,
+        }))
     : [];
 
   return {
@@ -248,7 +259,7 @@ export function sceneContextHasDetails(view: SceneContextView): boolean {
     || view.npcs.length
     || view.objects.length
     || view.risks.length
-    || view.approaches.length >= 2
+    || view.approaches.length > 0
     || view.objective,
   );
 }

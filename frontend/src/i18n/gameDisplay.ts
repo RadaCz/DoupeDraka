@@ -318,6 +318,22 @@ const BELL_WARDEN_LEVEL_BLOCK =
 
 const MECHANIC_PATTERNS_CS: Array<[RegExp, string | ((...args: string[]) => string)]> = [
   [
+    /^That approach is spent\. Survey the cellar to learn how the tracks open the panel without a roll\.$/i,
+    'Tento postup je vyčerpaný. Prozkoumej sklep a zjisti, jak desku otevřít podle stop bez hodu.',
+  ],
+  [
+    /^That approach is spent\. Use the cellar tracks to open the panel without another roll\.$/i,
+    'Tento postup je vyčerpaný. Použij stopy ve sklepě a otevři desku bez dalšího hodu.',
+  ],
+  [
+    /^The panel does not budge; the stone remains sealed\. That approach is spent\.$/i,
+    'Deska se ani nehne a kámen zůstává uzavřený. Tento postup je vyčerpaný.',
+  ],
+  [
+    /^The pins slip back into place — the panel remains closed\. That approach is spent\.$/i,
+    'Kolíky zapadnou zpět a deska zůstává zavřená. Tento postup je vyčerpaný.',
+  ],
+  [
     /^LEVEL UP! You are now level (\d+)\. Your maximum and current HP increase by (\d+)\.$/i,
     (level, hp) => `POSTUP! Nyní jsi na ${level}. úrovni. Maximum i aktuální životy se zvýšily o ${hp}.`,
   ],

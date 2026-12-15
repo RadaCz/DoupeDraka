@@ -106,6 +106,79 @@ describe('AdventureSceneContext', () => {
     expect(screen.getByRole('button', { name: /Inspect|Prozkoumat/i })).toBeInTheDocument();
   });
 
+  it('shows localized cellar costs before choosing an approach', () => {
+    const onAction = vi.fn();
+    const pkg = cellarPkg();
+    pkg.interactions = [
+      {
+        interaction_id: 'cellar.panel_force',
+        label: 'Force the stone panel',
+        category: 'manipulate',
+        suggested_action_text: 'force open the stone panel',
+        outcomes_summary: 'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.',
+      },
+      {
+        interaction_id: 'cellar.panel_dex',
+        label: 'Work the panel mechanism',
+        category: 'manipulate',
+        suggested_action_text: 'work the panel mechanism',
+        outcomes_summary: 'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.',
+      },
+      {
+        interaction_id: 'cellar.inspect_panel',
+        label: 'Inspect the stone panel',
+        category: 'inspect',
+        suggested_action_text: 'inspect the stone panel',
+        outcomes_summary: 'Optional study — class approaches already work on the sealed panel.',
+      },
+    ];
+    pkg.risks = [{
+      risk_id: 'cellar_panel_noise',
+      summary: 'Each method gets one roll; a miss spends that approach. Survey the cellar to learn a no-roll route. A noisy opening may attract a threat on your next explore.',
+    }];
+    const character = characterStub({
+      id: 'cellar-choice-readout',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      scene_package: pkg,
+    });
+
+    renderCs(<AdventureSceneContext character={character} onAction={onAction} />);
+
+    const approaches = screen.getByTestId('scene-context-approaches');
+    expect(approaches).toHaveAccessibleName('Možnosti postupu');
+    expect(approaches).toHaveTextContent('Vynutit otevření kamenné desky');
+    expect(approaches).toHaveTextContent(/Atletika SO 14.*neúspěch vyčerpá tento postup/i);
+    expect(approaches).toHaveTextContent('Uvolnit mechanismus desky');
+    expect(approaches).toHaveTextContent(/Obratnost SO 12.*neúspěch vyčerpá tento postup/i);
+    expect(approaches).not.toHaveTextContent(/Athletics|Dexterity|\bDC\b/);
+    expect(screen.getByTestId('adventure-scene-context')).toHaveTextContent(/každý přístup má jeden hod/i);
+
+    fireEvent.click(screen.getByTestId('scene-approach-cellar.panel_force'));
+    expect(onAction).toHaveBeenCalledWith('force open the stone panel');
+  });
+
+  it('updates the cellar risk after the tracks reveal a no-roll opening', () => {
+    const pkg = cellarPkg();
+    pkg.risks = [{
+      risk_id: 'cellar_panel_noise',
+      summary: 'Each method gets one roll; a miss spends that approach. The tracks reveal a no-roll opening. A noisy opening may attract a threat on your next explore.',
+    }];
+    const character = characterStub({
+      id: 'cellar-tracks-known',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Whispering Cellar',
+      scene_package: pkg,
+    });
+
+    renderCs(<AdventureSceneContext character={character} />);
+
+    expect(screen.getByTestId('adventure-scene-context')).toHaveTextContent(/stopy ukazují cestu k otevření bez hodu/i);
+    expect(screen.getByTestId('adventure-scene-context')).not.toHaveTextContent(/prozkoumáním sklepa odhalíš/i);
+  });
+
   it('shows localized river risks and every current approach before the player acts', () => {
     const onAction = vi.fn();
     const character = characterStub({

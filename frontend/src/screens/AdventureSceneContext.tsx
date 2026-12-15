@@ -189,7 +189,7 @@ function SceneContextBody({
         </section>
       ) : null}
 
-      {view.approaches.length >= 2 ? (
+      {view.approaches.length > 0 ? (
         <section
           className="adventure-scene-section"
           aria-label={displaySceneApproachesHeading(locale as 'en' | 'cs')}
@@ -295,7 +295,7 @@ export function AdventureSceneContext({
       return;
     }
     const placeNeedsGlance = autoExpandOnArrive
-      && (glance.objects.length > 0 || glance.risks.length > 0 || glance.approaches.length >= 2);
+      && (glance.objects.length > 0 || glance.risks.length > 0 || glance.approaches.length > 0);
     setOpen(expandedByDefault || placeNeedsGlance);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- character identity via location/scene_id
   }, [character.location, character.scene_package?.scene_id, expandedByDefault, autoExpandOnArrive]);
@@ -326,7 +326,7 @@ export function AdventureSceneContext({
     || view.objects.length > 0
     || view.extraFacts.length > 0
     || view.risks.length > 1
-    || view.approaches.length >= 2
+    || view.approaches.length > 0
     || Boolean(view.objective?.hint);
 
   if (!hasPrioritySignal && !hasExpandableDetails) return null;

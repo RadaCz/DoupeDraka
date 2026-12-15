@@ -442,3 +442,27 @@ describe('Chapter One aftermath Czech presentation', () => {
     expect(presentEngineEventLine(english, 'en')).toBe(english);
   });
 });
+
+describe('cellar approach failure Czech presentation', () => {
+  it.each([
+    [
+      'That approach is spent. Survey the cellar to learn how the tracks open the panel without a roll.',
+      'Tento postup je vyčerpaný. Prozkoumej sklep a zjisti, jak desku otevřít podle stop bez hodu.',
+    ],
+    [
+      'That approach is spent. Use the cellar tracks to open the panel without another roll.',
+      'Tento postup je vyčerpaný. Použij stopy ve sklepě a otevři desku bez dalšího hodu.',
+    ],
+    [
+      'The panel does not budge; the stone remains sealed. That approach is spent.',
+      'Deska se ani nehne a kámen zůstává uzavřený. Tento postup je vyčerpaný.',
+    ],
+    [
+      'The pins slip back into place — the panel remains closed. That approach is spent.',
+      'Kolíky zapadnou zpět a deska zůstává zavřená. Tento postup je vyčerpaný.',
+    ],
+  ])('localizes %s', (english, czech) => {
+    expect(presentEngineEventLine(english, 'cs')).toBe(czech);
+    expect(presentEngineEventLine(english, 'en')).toBe(english);
+  });
+});

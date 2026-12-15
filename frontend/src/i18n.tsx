@@ -1100,6 +1100,24 @@ const cs: Record<string, string> = {
   'Open the panel with Mage Hand': 'Otevřít desku Kouzelnou rukou',
   'Open the panel with Guidance': 'Otevřít desku Vedením',
   "Pick the panel with thieves' tools": 'Vypáčit desku zlodějským nářadím',
+  'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.':
+    'Atletika SO 14. Neúspěch vyčerpá tento postup; hluk může při příštím průzkumu přilákat hrozbu.',
+  'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.':
+    'Obratnost SO 12. Neúspěch vyčerpá tento postup; při úspěchu deska tiše povolí.',
+  'Mage Hand grants advantage on Dexterity DC 12. A miss spends this approach; success is quiet.':
+    'Kouzelná ruka dává výhodu na Obratnost SO 12. Neúspěch vyčerpá tento postup; úspěch zůstane tichý.',
+  'Guidance adds 1d4 to Dexterity DC 12. A miss spends this approach; success is quiet.':
+    'Vedení přidá 1k4 k Obratnosti SO 12. Neúspěch vyčerpá tento postup; úspěch zůstane tichý.',
+  "Sleight of Hand DC 12 with thieves' tools. A miss spends this approach; success is quiet.":
+    'Ruka šikovnosti SO 12 se zlodějským nářadím. Neúspěch vyčerpá tento postup; úspěch zůstane tichý.',
+  'Recall how the tracks line up — no roll required.':
+    'Vzpomeň si, jak stopy zapadají — bez hodu.',
+  'Each method gets one roll; a miss spends that approach. Survey the cellar to learn a no-roll route. A noisy opening may attract a threat on your next explore.':
+    'Každý přístup má jeden hod; neúspěch ho vyčerpá. Prozkoumáním sklepa odhalíš cestu bez hodu. Hlučné otevření může při dalším průzkumu přilákat hrozbu.',
+  'Each method gets one roll; a miss spends that approach. The tracks reveal a no-roll opening. A noisy opening may attract a threat on your next explore.':
+    'Každý přístup má jeden hod; neúspěch ho vyčerpá. Stopy ukazují cestu k otevření bez hodu. Hlučné otevření může při dalším průzkumu přilákat hrozbu.',
+  'Cold draft and fresh scratches mark a sealed stone panel. Each method gets one roll; survey to learn a no-roll route. A noisy opening may attract a threat on your next explore.':
+    'Průvan a čerstvé škrábance prozrazují zapečetěnou kamennou desku. Každý přístup má jeden hod; průzkum odhalí cestu bez hodu. Hlučné otevření může při dalším průzkumu přilákat hrozbu.',
   'Secure the ferry chain with Guidance': 'Zajistit přívozní řetěz Vedením',
   'Balance the ferry chain with Guidance': 'Přejít přívozní řetěz Vedením',
   'Reveal the stalker with Light': 'Odhalit pronásledovatele Světlem',

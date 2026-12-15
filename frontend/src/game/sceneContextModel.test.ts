@@ -609,7 +609,7 @@ describe('safe scene object actions', () => {
     ]);
   });
 
-  it('does not expose unreviewed scene summaries outside the river slice', () => {
+  it('exposes reviewed cellar approach costs and ignores unrelated interaction summaries', () => {
     const cellar = characterStub({
       id: 'cellar-unreviewed-approaches',
       name: 'Hero',
@@ -618,23 +618,63 @@ describe('safe scene object actions', () => {
       scene_package: fullPkg('The Whispering Cellar', {
         interactions: [
           {
-            interaction_id: 'cellar.force_panel',
+            interaction_id: 'cellar.panel_force',
             label: 'Force the panel',
-            category: 'investigate',
-            suggested_action_text: 'force the panel',
-            outcomes_summary: 'Strength check DC 13; failure alerts a nearby threat.',
+            category: 'manipulate',
+            suggested_action_text: 'force open the stone panel',
+            outcomes_summary: 'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.',
           },
           {
-            interaction_id: 'cellar.search_cracks',
-            label: 'Search the cracks',
+            interaction_id: 'cellar.panel_dex',
+            label: 'Work the panel mechanism',
+            category: 'manipulate',
+            suggested_action_text: 'work the panel mechanism',
+            outcomes_summary: 'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.',
+          },
+          {
+            interaction_id: 'cellar.panel_recall',
+            label: 'Use the tracks to open the panel',
             category: 'investigate',
-            suggested_action_text: 'search the cracks',
-            outcomes_summary: 'Find the hidden passage without a check.',
+            suggested_action_text: 'use the tracks to open the panel',
+            outcomes_summary: 'Recall how the tracks line up — no roll required.',
+          },
+          {
+            interaction_id: 'cellar.inspect_panel',
+            label: 'Inspect the panel',
+            category: 'inspect',
+            suggested_action_text: 'inspect the stone panel',
+            outcomes_summary: 'Optional study; no attempt is spent.',
+          },
+          {
+            interaction_id: 'cellar.passage_to_corridor',
+            label: 'Travel to the corridor',
+            category: 'travel',
+            suggested_action_text: 'travel to The Sunken Corridor',
+            outcomes_summary: 'Leave for the corridor.',
           },
         ],
       }),
     });
 
-    expect(buildSceneContextView(cellar)?.approaches).toEqual([]);
+    expect(buildSceneContextView(cellar)?.approaches).toEqual([
+      {
+        interactionId: 'cellar.panel_force',
+        label: 'Force the panel',
+        summary: 'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.',
+        action: 'force open the stone panel',
+      },
+      {
+        interactionId: 'cellar.panel_dex',
+        label: 'Work the panel mechanism',
+        summary: 'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.',
+        action: 'work the panel mechanism',
+      },
+      {
+        interactionId: 'cellar.panel_recall',
+        label: 'Use the tracks to open the panel',
+        summary: 'Recall how the tracks line up — no roll required.',
+        action: 'use the tracks to open the panel',
+      },
+    ]);
   });
 });
