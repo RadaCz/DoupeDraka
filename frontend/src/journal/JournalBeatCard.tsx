@@ -14,6 +14,7 @@ import { presentJournalAction } from '../i18n/journalActionPresent';
 
 export function JournalBeatCard({
   event,
+  anchorId,
   character,
   mode,
   collapseMechanics,
@@ -22,6 +23,7 @@ export function JournalBeatCard({
   isLatestPlayBeat = false,
 }: {
   event: JournalEvent;
+  anchorId?: string;
   character?: Character | null;
   mode: 'play' | 'page';
   collapseMechanics?: boolean;
@@ -40,6 +42,7 @@ export function JournalBeatCard({
   const turnActionLabel = presentJournalAction(event.action, locale);
   return (
     <article
+      id={anchorId}
       className={`journal-beat journal-beat-${category} ${levelUp ? 'level-up-entry' : ''}${playFeedCompact ? ' journal-beat-play-feed' : ''}`}
       data-turn-boundary={showTurnBoundary ? 'true' : undefined}
     >

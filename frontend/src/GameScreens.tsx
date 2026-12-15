@@ -18,6 +18,7 @@ import { firstCampaignRecallSummary } from './i18n/campaignRecallDisplay';
 import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from './questProgress';
 import { questStakesMessage } from './quests/questStory';
 import { latestStoryBeatForOverview } from './journal/journalPresentation';
+import { isPlayerVisibleJournalEvent } from './journal/chronicle';
 import { combatInterruptView } from './combat/combatInterruptCopy';
 import { type JournalFilter } from './journalCategories';
 import { InviteShareCard } from './components/InviteShareCard';
@@ -508,11 +509,21 @@ export function JournalScreen({
     : null;
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const resumePlace = character ? displayLocation(character.location, locale) : '';
+  const hasVisibleJournalEvents = events.some(isPlayerVisibleJournalEvent);
   const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
   return (
     <section className="screen journal-screen journal-screen-v2" data-testid="journal-fantasy-screen">
-      <div className="page-title"><p className="eyebrow">{t('HISTORY')}</p><h1>{t('Journal')}</h1><p>{t('Chronicle of your adventure — newest entries at the bottom.')}</p></div>
+      <div className="page-title">
+        <p className="eyebrow">{t('HISTORY')}</p>
+        <h1>{t('Journal')}</h1>
+        <p>{t('Chronicle of your adventure — newest entries at the bottom.')}</p>
+        {hasVisibleJournalEvents && (
+          <a className="journal-latest-link" href="#journal-latest-entry">
+            {t('Jump to latest entry')} <span aria-hidden="true">↓</span>
+          </a>
+        )}
+      </div>
       {character ? (
         <article
           className="journal-resume-card"

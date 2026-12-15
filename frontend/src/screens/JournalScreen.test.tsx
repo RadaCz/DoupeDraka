@@ -49,6 +49,12 @@ describe('JournalScreen interrupt resume', () => {
         result: 'Caldus lowers his voice about the stolen shrine bell.',
         created_at: '2026-01-01T00:00:00Z',
       },
+      {
+        id: 2,
+        action: 'listen below the shrine',
+        result: 'A bell answers from somewhere below.',
+        created_at: '2026-01-01T00:01:00Z',
+      },
     ];
 
     render(
@@ -72,7 +78,10 @@ describe('JournalScreen interrupt resume', () => {
     expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent(/Ohořelý plakát v Táboře banditů/);
     expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent('Svět si pamatuje');
     expect(screen.getByTestId('journal-resume-echo')).toHaveTextContent(/bounty|odměn|Nib/i);
-    expect(screen.getByTestId('journal-resume-last-beat')).toHaveTextContent(/Caldus|zvon|bell/i);
+    expect(screen.getByTestId('journal-resume-last-beat')).toHaveTextContent(/bell|zvon/i);
+    const latestLink = screen.getByRole('link', { name: /přejít na nejnovější záznam/i });
+    expect(latestLink).toHaveAttribute('href', '#journal-latest-entry');
+    expect(document.getElementById('journal-latest-entry')).toHaveTextContent('listen below the shrine');
     fireEvent.click(screen.getByTestId('journal-continue-adventure'));
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
@@ -103,5 +112,24 @@ describe('JournalScreen interrupt resume', () => {
     expect(screen.getByTestId('journal-continue-adventure')).toHaveAttribute('data-action', 'return-to-fight');
     fireEvent.click(screen.getByTestId('journal-continue-adventure'));
     expect(onContinue).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits the latest-entry jump when there is no player-visible history', () => {
+    const character = characterStub({ id: '1', name: 'Hero', character_class: 'fighter' });
+    const events: JournalEvent[] = [
+      {
+        id: 1,
+        action: 'system:combat_opened',
+        result: 'combat_started',
+        created_at: '2026-01-01T00:00:00Z',
+      },
+    ];
+    render(
+      <LocaleProvider>
+        <JournalScreen events={events} character={character} />
+      </LocaleProvider>,
+    );
+    expect(screen.queryByRole('link', { name: /latest entry|nejnovější záznam/i })).toBeNull();
+    expect(document.getElementById('journal-latest-entry')).toBeNull();
   });
 });

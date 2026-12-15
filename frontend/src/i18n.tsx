@@ -62,6 +62,7 @@ const cs: Record<string, string> = {
   Cantrip: 'Kantrip',
   Quests: 'Úkoly',
   'Filter journal': 'Filtrovat deník',
+  'Jump to latest entry': 'Přejít na nejnovější záznam',
   ACCOUNT: 'ÚČET',
   'No spell selected': 'Žádné kouzlo',
   'Story turns use the free offline narrator. Credits apply only if you enable paid narration in Settings.': 'Tahy příběhu používají bezplatného offline vypravěče. V této closed betě placenou naraci v Nastavení zapnout nejde.',

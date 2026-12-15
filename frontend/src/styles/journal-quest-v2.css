@@ -199,6 +199,22 @@
   padding-bottom: 12px;
 }
 
+.journal-latest-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 2px;
+  color: var(--fantasy-gold-bright, var(--text, #f2efe6));
+  font-size: 0.86rem;
+  font-weight: 650;
+  text-underline-offset: 0.2em;
+}
+
+#journal-latest-entry {
+  scroll-margin-block: 12px calc(76px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+}
+
 .journal-chronicle-page .journal-beat {
   border-left: 3px solid color-mix(in srgb, var(--accent-verb) 35%, transparent);
   padding-left: 12px;
