@@ -242,6 +242,45 @@ def test_narrator_system_prompt_includes_campaign_recall():
     assert "ledger" in prompt.casefold()
 
 
+def test_narration_context_uses_resolved_npc_target_for_czech_open_intent():
+    hero = _fighter()
+    hero.location = SHRINE
+    hero.quest_flags["mc_respected_altar"] = True
+    hero.quest_flags["river_chain_secured"] = True
+    record_fact_for_quest_flag(hero, "mc_respected_altar")
+    record_fact_for_quest_flag(hero, "river_chain_secured")
+    from app.api import build_narration_context
+
+    context = build_narration_context(
+        hero,
+        "Promluvím si s Caldusem o chrámovém zvonu",
+        ("Caldus listens.",),
+        [],
+        resolution={"target_refs": ["caldus"]},
+    )
+
+    recall_ids = {row["fact_id"] for row in context.scene_dossier["campaign_facts"]}
+    assert "moral:caldus:respected_altar" in recall_ids
+    assert "challenge:river:ferry_chain_secured" not in recall_ids
+    from app.narrator import Narrator
+
+    assert "ferry" not in Narrator.system_prompt(context).casefold()
+
+
+def test_english_talk_action_uses_existing_npc_action_resolver_for_recall():
+    hero = _fighter()
+    hero.location = SHRINE
+    hero.quest_flags["vault_briefed_bandits"] = True
+    from app.api import build_narration_context
+
+    context = build_narration_context(hero, "talk to Caldus", ("Caldus nods.",), [])
+
+    assert any(
+        row["fact_id"] == "evidence:caldus:bandit_ledger_shared"
+        for row in context.scene_dossier["campaign_facts"]
+    )
+
+
 def test_dm2b_mara_talk_unchanged_without_extra_memory():
     game = GameEngine()
     hero = game.create_character(1, "Walker", "human", "fighter")
