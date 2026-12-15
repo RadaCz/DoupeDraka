@@ -134,7 +134,7 @@ describe('AdventureSceneContext', () => {
     ];
     pkg.risks = [{
       risk_id: 'cellar_panel_noise',
-      summary: 'Each method gets one roll; a miss spends that approach. Survey the cellar to learn a no-roll route. A noisy opening may attract a threat on your next explore.',
+      summary: 'One try per approach. A miss spends this approach; noise may draw a threat. Survey to find a way in without a roll.',
     }];
     const character = characterStub({
       id: 'cellar-choice-readout',
@@ -153,7 +153,10 @@ describe('AdventureSceneContext', () => {
     expect(approaches).toHaveTextContent('Uvolnit mechanismus desky');
     expect(approaches).toHaveTextContent(/Obratnost SO 12.*neúspěch vyčerpá tento postup/i);
     expect(approaches).not.toHaveTextContent(/Athletics|Dexterity|\bDC\b/);
-    expect(screen.getByTestId('adventure-scene-context')).toHaveTextContent(/každý přístup má jeden hod/i);
+    expect(screen.getByTestId('play-situation-risk')).toHaveTextContent(
+      /každý postup můžeš zkusit jednou.*neúspěch ho vyčerpá.*hluk může přilákat hrozbu.*průzkum odhalí cestu bez hodu/i,
+    );
+    expect(approaches).toHaveTextContent(/neúspěch vyčerpá tento postup/i);
 
     fireEvent.click(screen.getByTestId('scene-approach-cellar.panel_force'));
     expect(onAction).toHaveBeenCalledWith('force open the stone panel');
@@ -163,7 +166,7 @@ describe('AdventureSceneContext', () => {
     const pkg = cellarPkg();
     pkg.risks = [{
       risk_id: 'cellar_panel_noise',
-      summary: 'Each method gets one roll; a miss spends that approach. The tracks reveal a no-roll opening. A noisy opening may attract a threat on your next explore.',
+      summary: 'One try per approach. A miss spends this approach; noise may draw a threat. The tracks show a way in without a roll.',
     }];
     const character = characterStub({
       id: 'cellar-tracks-known',
@@ -175,8 +178,10 @@ describe('AdventureSceneContext', () => {
 
     renderCs(<AdventureSceneContext character={character} />);
 
-    expect(screen.getByTestId('adventure-scene-context')).toHaveTextContent(/stopy ukazují cestu k otevření bez hodu/i);
-    expect(screen.getByTestId('adventure-scene-context')).not.toHaveTextContent(/prozkoumáním sklepa odhalíš/i);
+    expect(screen.getByTestId('adventure-scene-context')).toHaveTextContent(
+      /každý postup můžeš zkusit jednou.*neúspěch ho vyčerpá.*stopy ukazují cestu bez hodu/i,
+    );
+    expect(screen.getByTestId('adventure-scene-context')).not.toHaveTextContent(/průzkum odhalí cestu/i);
   });
 
   it('shows localized river risks and every current approach before the player acts', () => {
@@ -240,6 +245,10 @@ describe('AdventureSceneContext', () => {
             risk_id: 'river_chain_slip',
             summary: 'Athletics miss costs no HP; if unassisted, one retry with Guidance remains. Balance slip costs 1d6 HP.',
           },
+          {
+            risk_id: 'river_ford_fall',
+            summary: 'A wrong step on the ford may dunk you into the black water.',
+          },
         ],
         ui_suggestions: [],
       },
@@ -259,9 +268,13 @@ describe('AdventureSceneContext', () => {
     const root = screen.getByTestId('adventure-scene-context');
     expect(root).toHaveClass('is-collapsed');
     expect(root).toHaveTextContent(/zranění za 1k6/i);
+    expect(root).not.toHaveTextContent('Špatný krok na brodu tě může ponořit do černé vody.');
     expect(screen.queryByTestId('scene-context-approaches')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Detaily scény' }));
     expect(root).toHaveClass('is-open');
+    const threats = screen.getByRole('region', { name: 'Hrozby' });
+    expect(threats).toHaveTextContent(/Neúspěch Atletikou neubere životy/i);
+    expect(threats).toHaveTextContent('Špatný krok na brodu tě může ponořit do černé vody.');
     const approaches = screen.getByTestId('scene-context-approaches');
     expect(approaches).toHaveAccessibleName('Možnosti postupu');
     expect(approaches).toHaveTextContent('Zajistit přívozní řetěz');
@@ -285,7 +298,93 @@ describe('AdventureSceneContext', () => {
     rerender(<LocaleProvider><AdventureSceneContext {...props} busy={false} /></LocaleProvider>);
     expect(root).toHaveClass('is-collapsed');
     expect(screen.queryByTestId('scene-context-approaches')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Hrozby' })).toBeNull();
+    expect(root).not.toHaveTextContent('Špatný krok na brodu tě může ponořit do černé vody.');
     expect(root).toHaveTextContent(/zranění za 1k6/i);
+  });
+
+  it.each([
+    {
+      locale: 'en' as const,
+      atmosphere: 'Broken bells hang from rusted chains. Empty shackles mark where the captive scribe slipped free — the pit rim still waits below.',
+      firstRisk: 'Lingering on the rim may draw the Warden upward.',
+      secondRisk: 'Loud noise may wake what sleeps below.',
+      threats: 'Threats',
+      collapsedToggle: 'Scene details',
+      expandedToggle: 'Hide details',
+    },
+    {
+      locale: 'cs' as const,
+      atmosphere: 'Rozbité zvony visí na zrezivělých řetězech. Prázdná pouta značí, kde písař unikl — okraj jámy stále čeká dole.',
+      firstRisk: 'Zůstávat na okraji může přivábit Strážce nahoru.',
+      secondRisk: 'Hlasitý zvuk může vzbudit to, co spí dole.',
+      threats: 'Hrozby',
+      collapsedToggle: 'Detaily scény',
+      expandedToggle: 'Skrýt podrobnosti',
+    },
+  ])('keeps long $locale scene context and multiple risks usable while collapsed and expanded', ({
+    locale,
+    atmosphere,
+    firstRisk,
+    secondRisk,
+    threats: threatsLabel,
+    collapsedToggle,
+    expandedToggle,
+  }) => {
+    localStorage.setItem('app_locale', locale);
+    const pkg: ScenePackage = {
+      ...shrinePkg(),
+      scene_id: 'the_vault_of_echoes.default',
+      location_id: 'The Vault of Echoes',
+      description_facts: [
+        'Broken bells hang from rusted chains. Empty shackles mark where the captive scribe slipped free — the pit rim still waits below.',
+      ],
+      npcs_present: [],
+      objects: [{ object_id: 'vault_pit_rim', label: 'Pit rim', state: 'exposed', inspectable: true }],
+      interactions: [],
+      risks: [
+        { risk_id: 'vault_rim_noise', summary: 'Lingering on the rim may draw the Warden upward.' },
+        { risk_id: 'vault_bell_noise', summary: 'Loud noise may wake what sleeps below.' },
+      ],
+      quest_context: { main_quest_step_id: 'vault_unlocked' },
+    };
+    const character = characterStub({
+      id: `vault-context-${locale}`,
+      name: 'Hero',
+      character_class: 'wizard',
+      location: 'The Vault of Echoes',
+      scene_package: pkg,
+    });
+
+    render(
+      <LocaleProvider>
+        <AdventureSceneContext
+          character={character}
+          playerFacingCompact
+          autoExpandOnArrive={false}
+        />
+      </LocaleProvider>,
+    );
+
+    const root = screen.getByTestId('adventure-scene-context');
+    expect(root).toHaveClass('is-collapsed');
+    expect(screen.getByTestId('play-situation-atmosphere')).toHaveTextContent(atmosphere);
+    expect(screen.getByTestId('play-situation-risk')).toHaveTextContent(firstRisk);
+    expect(root).not.toHaveTextContent(secondRisk);
+    expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: collapsedToggle }));
+    expect(root).toHaveClass('is-open');
+    expect(screen.getByTestId('scene-full-atmosphere')).toHaveTextContent(atmosphere);
+    const threats = screen.getByRole('region', { name: threatsLabel });
+    expect(threats).toHaveTextContent(firstRisk);
+    expect(threats).toHaveTextContent(secondRisk);
+
+    fireEvent.click(screen.getByRole('button', { name: expandedToggle }));
+    expect(root).toHaveClass('is-collapsed');
+    expect(screen.getByTestId('play-situation-atmosphere')).toHaveTextContent(atmosphere);
+    expect(screen.getByTestId('play-situation-risk')).toHaveTextContent(firstRisk);
+    expect(root).not.toHaveTextContent(secondRisk);
   });
 
   it('keeps the complete atmosphere and a single object accessible in compact scene details', () => {
@@ -308,6 +407,9 @@ describe('AdventureSceneContext', () => {
       </LocaleProvider>,
     );
     expect(screen.queryByTestId('scene-full-atmosphere')).toBeNull();
+    expect(screen.getByTestId('play-situation-atmosphere')).toHaveTextContent(
+      'Damp stone and a sealed panel wait in the dark.',
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Scene details' }));
     expect(screen.getByTestId('scene-full-atmosphere')).toHaveTextContent('Damp stone and a sealed panel wait in the dark.');
     fireEvent.click(screen.getByRole('button', { name: 'Inspect' }));

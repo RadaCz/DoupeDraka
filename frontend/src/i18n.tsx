@@ -1112,12 +1112,10 @@ const cs: Record<string, string> = {
     'Ruka šikovnosti SO 12 se zlodějským nářadím. Neúspěch vyčerpá tento postup; úspěch zůstane tichý.',
   'Recall how the tracks line up — no roll required.':
     'Vzpomeň si, jak stopy zapadají — bez hodu.',
-  'Each method gets one roll; a miss spends that approach. Survey the cellar to learn a no-roll route. A noisy opening may attract a threat on your next explore.':
-    'Každý přístup má jeden hod; neúspěch ho vyčerpá. Prozkoumáním sklepa odhalíš cestu bez hodu. Hlučné otevření může při dalším průzkumu přilákat hrozbu.',
-  'Each method gets one roll; a miss spends that approach. The tracks reveal a no-roll opening. A noisy opening may attract a threat on your next explore.':
-    'Každý přístup má jeden hod; neúspěch ho vyčerpá. Stopy ukazují cestu k otevření bez hodu. Hlučné otevření může při dalším průzkumu přilákat hrozbu.',
-  'Cold draft and fresh scratches mark a sealed stone panel. Each method gets one roll; survey to learn a no-roll route. A noisy opening may attract a threat on your next explore.':
-    'Průvan a čerstvé škrábance prozrazují zapečetěnou kamennou desku. Každý přístup má jeden hod; průzkum odhalí cestu bez hodu. Hlučné otevření může při dalším průzkumu přilákat hrozbu.',
+  'One try per approach. A miss spends this approach; noise may draw a threat. Survey to find a way in without a roll.':
+    'Každý postup můžeš zkusit jednou. Neúspěch ho vyčerpá; hluk může přilákat hrozbu. Průzkum odhalí cestu bez hodu.',
+  'One try per approach. A miss spends this approach; noise may draw a threat. The tracks show a way in without a roll.':
+    'Každý postup můžeš zkusit jednou. Neúspěch ho vyčerpá; hluk může přilákat hrozbu. Stopy ukazují cestu bez hodu.',
   'Secure the ferry chain with Guidance': 'Zajistit přívozní řetěz Vedením',
   'Balance the ferry chain with Guidance': 'Přejít přívozní řetěz Vedením',
   'Reveal the stalker with Light': 'Odhalit pronásledovatele Světlem',
@@ -1740,7 +1738,7 @@ const cs: Record<string, string> = {
   'Return to the Shrine of the Forgotten and speak with Caldus again to learn the way to the Vault of Echoes.':
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Krypta ozvěn.',
   'This path is not open yet.': 'Tato cesta zatím není otevřená.',
-  'A cold draft curls around the old stone stairs.': 'Studený pruduch se vine okolo starých kamennych schodu.',
+  'A cold draft curls around the old stone stairs.': 'Studený průvan obtéká staré kamenné schody.',
   'Mara, a lantern-bearing scavenger, warns that something follows the waterway.': 'Mara se svitilnou varuje, ze neco sleduje vodni cestu.',
   'A quiet caretaker named Caldus asks you to return a stolen shrine bell.': 'Tichy spravce Caldus te prosí o návrat ukradeného chrámového zvonu.',
   'Goblin trader Nib watches from a stall of mismatched charms and stolen bells.': 'Goblin Nib pozoruje z pultu plneho amuletů a ukradených zvonu.',

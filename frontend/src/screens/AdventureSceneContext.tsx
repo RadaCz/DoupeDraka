@@ -344,6 +344,11 @@ export function AdventureSceneContext({
             {situationTitle ? (
               <p className="play-situation-title" data-testid="play-situation-title">{situationTitle}</p>
             ) : null}
+            {view.atmosphere ? (
+              <p className="play-situation-atmosphere-line" data-testid="play-situation-atmosphere">
+                {localizeFact(view.atmosphere, locale, t, campaignRecall)}
+              </p>
+            ) : null}
             {riskSummary ? (
               <p className="play-situation-risk" data-testid="play-situation-risk">
                 <span className="play-situation-glyph" aria-hidden="true">⚠</span>
