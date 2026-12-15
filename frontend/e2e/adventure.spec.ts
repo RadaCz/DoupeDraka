@@ -39,13 +39,20 @@ test('creates a hero, completes a real game turn, and restores its journal after
   const journal = page.getByRole('log', { name: 'Adventure journal' });
   await expect(journal.locator('.journal-action')).toContainText('look around');
   await expect(journal.getByText(/Exploration roll/i)).toBeVisible();
-  await expect(page.getByTestId('explore-dice-chip').locator('.explore-dice-face')).toHaveAttribute('data-face', /^[1-6]$/);
+  const exploreChip = page.getByTestId('explore-dice-chip');
+  const explorationFace = exploreChip.locator('.explore-dice-face');
+  await expect(explorationFace).toHaveAttribute('data-face', /^[1-6]$/);
+  const persistedFace = await explorationFace.getAttribute('data-face');
+  expect(persistedFace).toMatch(/^[1-6]$/);
+  await expect(exploreChip).toHaveAccessibleName(/Last exploration roll/i);
   await expect.poll(() => page.evaluate(() => localStorage.getItem('active_character_id'))).not.toBeNull();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('api_token'))).toBeNull();
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Welcome back, E2E Arin.' })).toBeVisible();
   await page.getByRole('button', { name: 'Continue adventure' }).click();
+  await expect(page.getByTestId('explore-dice-chip').locator('.explore-dice-face'))
+    .toHaveAttribute('data-face', persistedFace!);
   const restoredJournal = page.getByRole('log', { name: 'Adventure journal' });
   await expect(restoredJournal.locator('.journal-action')).toContainText('look around');
   await expect(restoredJournal.getByText(/Exploration roll/i)).toBeVisible();
