@@ -31,10 +31,15 @@ export function spellEconomySlot(spellName: string): EconomySlot {
 }
 
 export function shouldOfferEndTurn(character: Character): boolean {
-  if (!character.in_combat || character.combat_turn === 'enemy') return false;
-  const actionUsed = flag(character, 'action_used');
-  const bonusUsed = flag(character, 'bonus_action_used');
-  return actionUsed || bonusUsed;
+  if (
+    !character.in_combat
+    || character.combat_turn === 'enemy'
+    || character.combat_turn === 'reaction'
+    || Boolean(character.combat_reaction_pending?.kind)
+  ) {
+    return false;
+  }
+  return true;
 }
 
 export function economyDenialReason(

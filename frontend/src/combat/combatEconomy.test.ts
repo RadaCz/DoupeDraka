@@ -30,11 +30,21 @@ describe('combatEconomy', () => {
     expect(reason).toContain('bonus action');
   });
 
-  it('offers end turn when any combat pool was spent (including both)', () => {
-    expect(shouldOfferEndTurn(combatHero())).toBe(false);
+  it('offers voluntary end turn before or after spending a combat pool', () => {
+    expect(shouldOfferEndTurn(combatHero())).toBe(true);
     expect(shouldOfferEndTurn(combatHero({ action_used: true }))).toBe(true);
     expect(shouldOfferEndTurn(combatHero({ bonus_action_used: true }))).toBe(true);
     expect(shouldOfferEndTurn(combatHero({ action_used: true, bonus_action_used: true }))).toBe(true);
+  });
+
+  it('does not offer end turn outside combat, on the enemy turn, or during a reaction', () => {
+    expect(shouldOfferEndTurn({ ...combatHero(), in_combat: false })).toBe(false);
+    expect(shouldOfferEndTurn({ ...combatHero(), combat_turn: 'enemy' })).toBe(false);
+    expect(shouldOfferEndTurn({ ...combatHero(), combat_turn: 'reaction' })).toBe(false);
+    expect(shouldOfferEndTurn({
+      ...combatHero(),
+      combat_reaction_pending: { kind: 'shield_vs_attack' },
+    })).toBe(false);
   });
 
   it('classifies Healing Word as bonus', () => {

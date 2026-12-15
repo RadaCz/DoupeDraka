@@ -57,6 +57,18 @@ const wizard: Character = {
 };
 
 describe('CombatActionDeck submit contract', () => {
+  it('lets the player voluntarily end a fresh combat turn', () => {
+    const onAction = vi.fn();
+    renderDeck(
+      <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={onAction} />,
+    );
+
+    const endTurn = screen.getByRole('button', { name: /End turn/i });
+    expect(endTurn).toBeEnabled();
+    fireEvent.click(endTurn);
+    expect(onAction).toHaveBeenCalledWith('end turn');
+  });
+
   it('keeps the target, distance, movement, weapon range, and action budget with the controls', () => {
     localStorage.setItem('app_locale', 'en');
     const character: Character = {

@@ -201,6 +201,22 @@ describe('combatActions', () => {
     expect(deck.main.find(a => a.id === 'attack')?.disabled).toBe(true);
   });
 
+  it('offers voluntary End turn during an unused player turn', () => {
+    const deck = buildCombatActionDeck(fighter, spells, t);
+    expect(deck.endTurn?.disabled).toBe(false);
+    expect(deck.endTurn?.action).toBe('end turn');
+    expect(deck.main.find(a => a.id === 'attack')?.disabled).toBe(false);
+  });
+
+  it('does not offer End turn while a reaction is pending', () => {
+    const deck = buildCombatActionDeck({
+      ...fighter,
+      combat_turn: 'reaction',
+      combat_reaction_pending: { kind: 'shield_vs_attack' },
+    }, spells, t);
+    expect(deck.endTurn).toBeUndefined();
+  });
+
   it('filters modeled combat spells for wizard', () => {
     const wizard = {
       ...fighter,
