@@ -155,6 +155,15 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   await expandAdventureSceneContext(page);
   await expect(page.getByTestId('adventure-scene-context')).toContainText(/Mara/i, { timeout: 10_000 });
 
+  // Discover the prints through the real composer before asking Mara about them.
+  const { payload: tracksPayload } = await sendComposer(page, 'Prohlédnu si mokré stopy.');
+  const tracksResolution = (tracksPayload.resolution || {}) as Record<string, unknown>;
+  expect(tracksResolution.interaction_id).toBe('corridor.inspect_tracks');
+  await expect.poll(async () => {
+    const next = await fetchCharacterState(request, token, characterId!);
+    return Boolean(next.quest_flags?.disc_track_sunken_corridor);
+  }, { timeout: 30_000 }).toBe(true);
+
   // Absent NPC: Caldus is not in the corridor — clarify, no quest mutation.
   const beforeAbsent = await fetchCharacterState(request, token, characterId!);
   const { payload: absentPayload } = await sendComposer(page, 'Ask Caldus about the bell');
@@ -213,6 +222,15 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   const eventsAfterRepeat = await fetchCharacterEvents(request, token, characterId!, 12);
   const repeatedActionEvent = eventsAfterRepeat.find(row => !idsBeforeRepeat.has(row.id));
   expect(repeatedActionEvent, 'the repeated NPC talk must persist as its own EventRecord').toBeTruthy();
+
+  // The remembered trail is a specific answer to a specific question, localized in the live journal.
+  const { payload: trailPayload } = await sendComposer(page, 'Zeptám se Mary na mokré stopy.');
+  const trailResolution = (trailPayload.resolution || {}) as Record<string, unknown>;
+  expect(trailResolution.interaction_id).toBe('corridor.talk_mara');
+  const trailAnswer = page.getByRole('log', { name: ADVENTURE_JOURNAL })
+    .locator('.journal-beat').last().locator('.journal-narration');
+  await expect(trailAnswer).toContainText('Mara přikývne nad mokrou stopou');
+  await expect(trailAnswer).toContainText('dveře svatyně');
 
   // English topical ask still binds to the same talk handler (already warned — no flag regression).
   await setPlayLanguage(page, 'en');
