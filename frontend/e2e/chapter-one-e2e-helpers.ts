@@ -1336,11 +1336,8 @@ export async function clickQuestChip(page: Page, pattern: RegExp) {
   const streamDone = playStreamResponse(page);
   await row.nth(bestIndex).click();
   await streamDone;
-  const inCombat = await page.getByText(PLAYER_TURN).waitFor({ state: 'visible', timeout: 25_000 })
-    .then(() => true)
-    .catch(() => false);
   const combatDeck = page.getByRole('group', { name: COMBAT_DECK });
-  if (inCombat || await combatDeck.isVisible().catch(() => false)) {
+  if (await combatDeck.isVisible().catch(() => false)) {
     // Stream 200 already proves the action landed — avoid the 120s aria-busy budget.
     const screen = page.locator('section.game-screen, section.combat-screen').first();
     await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 20_000 });

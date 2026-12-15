@@ -2987,6 +2987,8 @@ export async function reloadMidAdventureAndContinueToMarket(
   };
   const beforeEvents = await fetchCharacterEvents(request, token, characterId, 40);
   const beforeIds = beforeEvents.map(event => event.id);
+  expect(beforeIds).toEqual([...beforeIds].sort((left, right) => left - right));
+  expect(beforeEvents.length).toBeLessThanOrEqual(40);
   const newestBefore = beforeEvents[beforeEvents.length - 1];
   expect(newestBefore, 'Journal must already contain events before mid-reload').toBeTruthy();
 
@@ -3045,14 +3047,20 @@ export async function reloadMidAdventureAndContinueToMarket(
 
   const eventsAfterAction = await fetchCharacterEvents(request, token, characterId, 40);
   const idsAfterAction = eventsAfterAction.map(event => event.id);
-  expect(idsAfterAction.length).toBeGreaterThan(beforeIds.length);
-  // Prior events stay; reload must not have duplicated them when the new action landed.
-  for (const id of beforeIds) {
-    expect(idsAfterAction).toContain(id);
-  }
+  const beforeIdSet = new Set(beforeIds);
+  const newEvents = eventsAfterAction.filter(event => !beforeIdSet.has(event.id));
+  const retainedBeforeIds = idsAfterAction.filter(id => beforeIdSet.has(id));
+  expect(idsAfterAction.length).toBeLessThanOrEqual(40);
+  expect(idsAfterAction).toEqual([...idsAfterAction].sort((left, right) => left - right));
+  expect(newEvents.length, 'Post-reload travel must persist at least one new event').toBeGreaterThan(0);
+  // The API returns the newest bounded window in chronological (ascending) order.
+  // Older rows may leave it; the overlap must remain the old window's suffix and
+  // newly persisted events must be appended exactly once.
+  expect(retainedBeforeIds).toEqual(beforeIds.slice(beforeIds.length - retainedBeforeIds.length));
+  expect(idsAfterAction.slice(idsAfterAction.length - newEvents.length)).toEqual(newEvents.map(event => event.id));
   expect(new Set(idsAfterAction).size).toBe(idsAfterAction.length);
   const newest = eventsAfterAction[eventsAfterAction.length - 1] as JournalEventSnapshot;
-  expect(newest.id).not.toBe(newestBefore!.id);
+  expect(newest.id).toBeGreaterThan(newestBefore!.id);
   expect(newest.action.toLowerCase()).toMatch(/travel|goblin market/);
   await expect(journal).toContainText(/Goblin Market|Gobliní|travel|cest/i, { timeout: 45_000 });
 

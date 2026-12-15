@@ -34,6 +34,8 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
   };
   const started = Date.now();
   phase('start');
+  let characterId: string | null = null;
+  let token: string | null = null;
 
   try {
     const telegramId = 755_000_000 + testInfo.workerIndex;
@@ -43,9 +45,9 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
     await completeWizardFighter(page, 'Chapter One E2E');
     phase('wizard');
 
-    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+    characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
     expect(characterId).toBeTruthy();
-    const token = await apiTelegramToken(request, initData);
+    token = await apiTelegramToken(request, initData);
 
     let state = await fetchCharacterState(request, token, characterId!);
     expect(state.location).toMatch(/Whispering Cellar|Šeptající/i);
@@ -112,10 +114,8 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
     console.info(`[chapter-one-ui] ${timings.join(' ')}`);
   } catch (error) {
     dumpPhases(error instanceof Error ? error.message : String(error));
-    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
-    if (characterId) {
+    if (characterId && token) {
       try {
-        const token = await apiTelegramToken(request, signedTelegramInitData(755_000_000 + testInfo.workerIndex));
         const snap = await fetchCharacterState(request, token, characterId);
         console.error(
           `[chapter-one-ui] state location=${snap.location} hp=${snap.hp}/${snap.max_hp} `
