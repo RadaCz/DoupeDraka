@@ -108,13 +108,7 @@ function portBusyDetail() {
 }
 
 function assertPortsFree(when) {
-  let busy = portBusyDetail();
-  if (busy.length > 0) {
-    // Reserved 8001/5174 listeners are this runner's uvicorn/vite, including
-    // leftovers after a Linux process-group kill (describePid must see argv).
-    reapReservedE2eListeners(when);
-    busy = portBusyDetail();
-  }
+  const busy = portBusyDetail();
   for (const row of busy) {
     throw new Error(
       `[e2e] Port ${row.port} busy ${when}. Refusing to kill foreign processes. ${row.detail}`,
@@ -124,37 +118,38 @@ function assertPortsFree(when) {
 }
 
 function killOwnedTree(pid) {
-  if (!pid) return;
+  if (!pid) return { requested: false, ok: true };
   if (process.platform === 'win32') {
-    spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { encoding: 'utf8' });
-  } else {
-    try {
-      process.kill(-pid, 'SIGKILL');
-    } catch {
-      try {
-        process.kill(pid, 'SIGKILL');
-      } catch {
-        /* already gone */
-      }
-    }
+    const result = spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
+      encoding: 'utf8',
+      windowsHide: true,
+    });
+    return {
+      requested: true,
+      ok: result.status === 0 && !result.error,
+      status: result.status,
+      stdout: (result.stdout || '').trim(),
+      stderr: (result.stderr || '').trim(),
+      error: result.error?.message,
+    };
   }
-}
-
-/** Ports 8001/5174 are reserved for this runner — reap leftover uvicorn/vite after owned-tree kill. */
-function reapReservedE2eListeners(when) {
-  for (const port of E2E_PORTS) {
-    for (const pid of listenersOnPort(port)) {
-      const detail = describePid(pid);
-      const owned =
-        /uvicorn\s+app\.api:app/.test(detail)
-        || /vite/.test(detail)
-        || /--port\s+8001|--port\s+5174/.test(detail);
-      if (!owned) {
-        console.error(`[e2e] Leaving foreign listener on ${port} ${when}: ${detail}`);
-        continue;
+  try {
+    process.kill(-pid, 'SIGKILL');
+    return { requested: true, ok: true };
+  } catch (error) {
+    if (error?.code === 'ESRCH') return { requested: true, ok: true, alreadyExited: true };
+    try {
+      process.kill(pid, 'SIGKILL');
+      return { requested: true, ok: true };
+    } catch (fallbackError) {
+      if (fallbackError?.code === 'ESRCH') {
+        return { requested: true, ok: true, alreadyExited: true };
       }
-      console.info(`[e2e] Reaping reserved listener on ${port} ${when}: ${detail}`);
-      killOwnedTree(pid);
+      return {
+        requested: true,
+        ok: false,
+        error: fallbackError?.message || error?.message || String(fallbackError),
+      };
     }
   }
 }
@@ -172,6 +167,7 @@ function rmDatabaseDir(dir) {
 
 function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
   return new Promise(resolvePromise => {
+    const startedAt = Date.now();
     const playwrightArgs = [playwrightCli, 'test', '--config=e2e/playwright.config.ts', ...extraArgs];
     const child = spawn(process.execPath, playwrightArgs, {
       cwd: frontendRoot,
@@ -188,6 +184,10 @@ function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
     });
 
     let settled = false;
+    let timeoutTriggered = false;
+    let exitEvent = null;
+    let spawnError = null;
+    let timer;
     const finish = (result) => {
       if (settled) return;
       settled = true;
@@ -195,22 +195,71 @@ function runPlaywright(extraArgs, databaseDirectory, e2ePython, timeoutMs) {
       resolvePromise(result);
     };
 
-    const timer = setTimeout(() => {
-      console.error(`[e2e] Phase TIMEOUT after ${timeoutMs}ms — killing owned Playwright tree pid=${child.pid}`);
-      killOwnedTree(child.pid);
-      finish({ code: 1, status: 'TIMEOUT', ownedPid: child.pid });
+    timer = setTimeout(() => {
+      timeoutTriggered = true;
+      console.error(
+        `[e2e] Phase TIMEOUT after ${timeoutMs}ms — Playwright pid=${child.pid}`
+          + ` exitCode=${child.exitCode} signalCode=${child.signalCode}`
+          + ` exitObserved=${Boolean(exitEvent)}`,
+      );
+      // Once exit has fired the PID may be reused while inherited stdio is still
+      // draining. Never taskkill that PID; wait for close to prove stdio teardown.
+      if (exitEvent) {
+        console.error(`[e2e] Playwright pid=${child.pid} exited; waiting for close before cleanup.`);
+        return;
+      }
+      const killed = killOwnedTree(child.pid);
+      if (!killed.ok) {
+        console.error(
+          `[e2e] Could not terminate owned Playwright tree pid=${child.pid}`
+            + ` status=${killed.status ?? 'unknown'}`
+            + ` error=${killed.error || killed.stderr || killed.stdout || 'unknown'}`,
+        );
+      } else {
+        console.info(`[e2e] Termination requested for owned Playwright tree pid=${child.pid}`);
+      }
+      // Do not settle on the kill request. The close event is the proof that
+      // process and stdio handles are gone; phase cleanup must wait for it.
     }, timeoutMs);
 
+    child.once('exit', (code, signal) => {
+      exitEvent = { code, signal, at: Date.now() };
+      console.info(
+        `[e2e] Playwright exit pid=${child.pid} code=${code ?? 'null'}`
+          + ` signal=${signal ?? 'none'} elapsed=${Date.now() - startedAt}ms`,
+      );
+    });
+
     child.once('error', (error) => {
+      spawnError = error;
       console.error('[e2e] Playwright spawn failed:', error);
-      killOwnedTree(child.pid);
-      finish({ code: 1, status: 'FAIL', ownedPid: child.pid });
+      if (!child.pid) {
+        finish({
+          code: 1,
+          status: 'FAIL',
+          ownedPid: null,
+          processExitObserved: false,
+          processCloseObserved: true,
+          spawnError: error.message,
+        });
+      }
     });
     child.once('close', (code, signal) => {
+      const exitToCloseMs = exitEvent ? Date.now() - exitEvent.at : null;
+      console.info(
+        `[e2e] Playwright close pid=${child.pid} code=${code ?? 'null'}`
+          + ` signal=${signal ?? 'none'} elapsed=${Date.now() - startedAt}ms`
+          + ` exitObserved=${Boolean(exitEvent)}`
+          + ` exitToClose=${exitToCloseMs === null ? 'n/a' : `${exitToCloseMs}ms`}`,
+      );
+      const resultCode = timeoutTriggered ? 1 : (code ?? (signal ? 1 : 0));
       finish({
-        code: code ?? (signal ? 1 : 0),
-        status: (code ?? 1) === 0 ? 'PASS' : 'FAIL',
+        code: resultCode,
+        status: spawnError ? 'FAIL' : timeoutTriggered ? 'TIMEOUT' : resultCode === 0 ? 'PASS' : 'FAIL',
         ownedPid: child.pid,
+        processExitObserved: Boolean(exitEvent),
+        processCloseObserved: true,
+        spawnError: spawnError?.message,
       });
     });
   });
@@ -325,31 +374,42 @@ async function main() {
     }
 
     const phaseStarted = Date.now();
-    let result = { code: 1, status: 'FAIL', ownedPid: null };
-    try {
-      result = await runPlaywright(phaseArgs, databaseDirectory, python.path, timeoutMs);
-    } finally {
-      if (result.ownedPid) killOwnedTree(result.ownedPid);
-      // Playwright webServer can outlive the killed Node tree on Linux (detached).
-      reapReservedE2eListeners(`after phase ${index + 1} cleanup`);
-      try {
-        rmDatabaseDir(databaseDirectory);
-      } catch (error) {
-        console.error(error.message);
-        exitCode = 1;
-      }
-    }
+    const result = await runPlaywright(phaseArgs, databaseDirectory, python.path, timeoutMs);
 
     const durationMs = Date.now() - phaseStarted;
     let status = result.status;
     let reason;
 
+    let cleanupFailure = null;
     try {
       assertPortsFree('after phase');
     } catch (error) {
       console.error(String(error.message || error));
+      cleanupFailure = 'ports_busy_after_playwright_close';
+    }
+
+    if (!result.processCloseObserved) {
+      cleanupFailure = 'playwright_close_unconfirmed';
+      console.error(
+        `[e2e] Preserving temporary database ${databaseDirectory}; Playwright close was not observed.`,
+      );
+    } else if (!cleanupFailure) {
+      try {
+        rmDatabaseDir(databaseDirectory);
+        console.info(`[e2e] Removed temporary database ${databaseDirectory} after process close and port check.`);
+      } catch (error) {
+        console.error(error.message);
+        cleanupFailure = 'database_cleanup_failed';
+      }
+    } else {
+      console.error(
+        `[e2e] Preserving temporary database ${databaseDirectory}; post-phase cleanup is not proven.`,
+      );
+    }
+
+    if (cleanupFailure) {
       status = 'FAIL';
-      reason = 'ports_busy_after_owned_cleanup';
+      reason = cleanupFailure;
       exitCode = 1;
       phaseResults.push({
         index: index + 1,

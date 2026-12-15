@@ -6,12 +6,17 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 HARNESS_CONFIG = REPO / "frontend" / "e2e" / "e2e-harness-config.mjs"
 GHOUL_SPEC = REPO / "frontend" / "e2e" / "ghoul-paralysis-combat.spec.ts"
+RUNNER = REPO / "frontend" / "e2e" / "run-tests.mjs"
 
 RUNNER_TEARDOWN_BUFFER_MS = 45_000
 
 
 def _config_src() -> str:
     return HARNESS_CONFIG.read_text(encoding="utf-8")
+
+
+def _runner_src() -> str:
+    return RUNNER.read_text(encoding="utf-8")
 
 
 def _phase_outer_ms(spec_key: str, phase_args: list[str]) -> int:
@@ -93,3 +98,16 @@ def test_telegram_webview_resume_runner_phase_covers_playwright_budget():
         ["--project=e2e-smoke", "e2e/telegram-webview-resume.spec.ts"],
     )
     assert outer >= spec_ms + RUNNER_TEARDOWN_BUFFER_MS
+
+
+def test_runner_waits_for_child_close_before_cleanup_and_never_reaps_by_port():
+    src = _runner_src()
+    assert "child.once('exit'" in src
+    assert "child.once('close'" in src
+    assert "processCloseObserved: true" in src
+    assert "reapReservedE2eListeners" not in src
+    assert "if (result.ownedPid) killOwnedTree(result.ownedPid)" not in src
+
+    phase_src = src[src.index("const result = await runPlaywright("):]
+    assert phase_src.index("assertPortsFree('after phase')") < phase_src.index("rmDatabaseDir(databaseDirectory)")
+    assert "if (!result.processCloseObserved)" in phase_src
