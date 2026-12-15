@@ -247,6 +247,21 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   expect(afterEn.quest_flags?.mara_warned).toBeTruthy();
   expect(afterEn.quest_flags?.heard_waterway_danger).toBe(beforeEn.quest_flags?.heard_waterway_danger);
 
+  const firstEnMaraBeat = page.getByRole('log', { name: ADVENTURE_JOURNAL })
+    .locator('.journal-beat').last();
+  const firstEnMaraProse = (await firstEnMaraBeat.locator('.journal-narration').innerText()).trim();
+  const idsBeforeEnRepeat = new Set((await fetchCharacterEvents(request, token, characterId!, 12))
+    .map(row => row.id));
+  await sendComposer(page, 'Ask Mara about the waterway danger');
+  const afterRepeatedEn = await fetchCharacterState(request, token, characterId!);
+  expect(afterRepeatedEn.quest_flags).toEqual(afterEn.quest_flags);
+  const repeatedEnMaraBeat = page.getByRole('log', { name: ADVENTURE_JOURNAL })
+    .locator('.journal-beat').last();
+  await expect(repeatedEnMaraBeat.locator('.journal-narration')).not.toHaveText(firstEnMaraProse);
+  const eventsAfterEnRepeat = await fetchCharacterEvents(request, token, characterId!, 12);
+  const repeatedEnglishEvent = eventsAfterEnRepeat.find(row => !idsBeforeEnRepeat.has(row.id));
+  expect(repeatedEnglishEvent, 'repeated English NPC talk must persist as its own EventRecord').toBeTruthy();
+
   // Reload — flags, location, Mara presence, and journal survive.
   const beforeReload = await fetchCharacterState(request, token, characterId!) as CharacterWithScene;
   const eventsBefore = await fetchCharacterEvents(request, token, characterId!, 20);
@@ -270,6 +285,8 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   expect(eventsAfter.length).toBeGreaterThanOrEqual(Math.min(eventsBefore.length, 1));
   expect(eventsAfter.some(row => row.id === repeatedActionEvent!.id),
     'the separate NPC talk EventRecord must survive reload').toBe(true);
+  expect(eventsAfter.some(row => row.id === repeatedEnglishEvent!.id),
+    'the separate English NPC talk EventRecord must survive reload').toBe(true);
 
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL }).first();
   await expect(journal, 'The returning play screen should restore its adventure journal').toBeVisible({ timeout: 10_000 });
