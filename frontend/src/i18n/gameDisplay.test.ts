@@ -62,6 +62,13 @@ describe('gameDisplay', () => {
     expect(presentEngineEventLine(english, 'en')).toBe(english);
   });
 
+  it('localizes every repeated known clause in a compound NPC report', () => {
+    const clause = 'He somehow already senses you mapped a flaw in the Vault bells — spend that Echo insight on your first strike.';
+    const czech = 'Už vycítil, že jsi odhalil slabinu zvonů v Komnatě ozvěn. Využij toto poznání při prvním útoku.';
+
+    expect(presentEngineEventLine(`${clause} ${clause}`, 'cs')).toBe(`${czech} ${czech}`);
+  });
+
   it('localizes inventory labels', () => {
     expect(displayInventoryLabel('shortsword', 'cs')).toBe('krátký meč');
     expect(displayInventoryLabel('shortsword', 'en')).toBe('shortsword');

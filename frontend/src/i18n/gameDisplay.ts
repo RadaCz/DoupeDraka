@@ -851,7 +851,7 @@ export function presentKnownNarrationLine(line: string, locale: Locale): string 
   for (const [english, czech] of Object.entries(CHAPTER_ONE_KNOWN_LINES_CS).sort(
     ([left], [right]) => right.length - left.length,
   )) {
-    if (localized.includes(english)) localized = localized.replaceAll(english, czech);
+    if (localized.includes(english)) localized = localized.split(english).join(czech);
   }
   return localized;
 }
