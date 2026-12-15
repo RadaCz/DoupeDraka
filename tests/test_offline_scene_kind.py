@@ -1,5 +1,7 @@
 """Offline narrator P3: scene_kind fallbacks and return visits."""
 
+from dataclasses import replace
+
 from app.ai.base import NarrationContext
 from app.ai.offline import narrate_offline
 from app.ai.offline_cs import narrate_offline_cs
@@ -28,6 +30,20 @@ def test_offline_scene_kind_talk_differs_from_combat_en():
         word in combat_text
         for word in ("steel", "blow", "fight", "combat", "sharp", "inhale", "quiet")
     )
+
+
+def test_offline_english_talk_avoids_repeating_the_latest_journal_line():
+    context = _context(
+        action="Ask Caldus what he knows",
+        events=("Caldus waits by the shrine altar.",),
+        location="The Shrine of the Forgotten",
+        scene_kind="talk",
+    )
+    first = narrate_offline(context)
+    repeated = narrate_offline(replace(context, memories=(first,)))
+
+    assert first != repeated
+    assert any(word in repeated.lower() for word in ("conversation", "words", "voice"))
 
 
 def test_offline_scene_kind_explore_cs():
