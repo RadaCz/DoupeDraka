@@ -1826,6 +1826,7 @@ async def commit_action_turn(
 
             response = ActionResponse(
                 events=result.events, narration=fallback, character=character_api_payload(character),
+                journal_event_id=event_id,
                 energy_tenths=balance, energy=economy.to_units(balance), tier=stored_tier,
                 narration_status="fallback",
                 spell_facts=result.spell_facts or None,

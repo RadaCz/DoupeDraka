@@ -1,5 +1,6 @@
 """Sprint 15 — story-paced XP, vault first descent, idempotency."""
 
+import json
 import random
 import uuid
 
@@ -199,17 +200,33 @@ def test_stream_idempotency_no_double_state(setup_db):
     cid = created["id"]
     idem = uuid.uuid4().hex
     action = "travel to The Whispering Cellar"
-    client.post(
+    first = client.post(
         f"/characters/{cid}/actions/stream",
         headers={**headers, "Idempotency-Key": idem},
         json={"action": action},
     )
+    turn_lines = [
+        line.removeprefix("data: ")
+        for line in first.text.splitlines()
+        if line.startswith("data: ")
+    ]
+    streamed_turn = json.loads(turn_lines[0])
+    event_id = streamed_turn["journal_event_id"]
+    assert isinstance(event_id, int)
+    saved_events = client.get(f"/characters/{cid}/events", headers=headers).json()
+    assert [event["id"] for event in saved_events] == [event_id]
     before = client.get(f"/characters/{cid}", headers=headers).json()
-    client.post(
+    replay = client.post(
         f"/characters/{cid}/actions/stream",
         headers={**headers, "Idempotency-Key": idem},
         json={"action": action},
     )
+    replayed_turn = json.loads(next(
+        line.removeprefix("data: ")
+        for line in replay.text.splitlines()
+        if line.startswith("data: ")
+    ))
+    assert replayed_turn["journal_event_id"] == event_id
     after = client.get(f"/characters/{cid}", headers=headers).json()
     assert after["xp"] == before["xp"]
     assert after["level"] == before["level"]
