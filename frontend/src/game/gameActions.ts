@@ -844,24 +844,26 @@ function classOpeningAbilityHint(
   t: (value: string) => string,
 ): string | null {
   const klass = String(character.character_class || '').toLowerCase();
-  if (klass === 'fighter') {
+  const interactions = character.scene_package?.interactions;
+  const available = (id: string) => !interactions || interactions.some(item => item.interaction_id === id);
+  if (klass === 'fighter' && available('cellar.panel_force')) {
     return t(
-      'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.',
+      'A Fighter can use Strength to force the panel, but it may make noise.',
     );
   }
-  if (klass === 'rogue') {
+  if (klass === 'rogue' && available('cellar.panel_thieves_tools')) {
     return t(
-      'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.',
+      'A Rogue can try thieves\' tools for a quiet opening.',
     );
   }
-  if (klass === 'cleric') {
+  if (klass === 'cleric' && available('cellar.panel_guidance')) {
     return t(
-      'As a Cleric, Guidance and sacred insight steady hard checks — Wisdom and your faith shape this cellar.',
+      'A Cleric can use Guidance to help with the mechanism.',
     );
   }
-  if (klass === 'wizard') {
+  if (klass === 'wizard' && available('cellar.panel_mage_hand')) {
     return t(
-      'As a Wizard, Mage Hand and cantrips reach what hands cannot — Intelligence and prepared spells matter here.',
+      'A Wizard can try Mage Hand on the mechanism from a distance.',
     );
   }
   return null;
@@ -877,7 +879,7 @@ export function firstSessionPlayHint(
   const classHint = classOpeningAbilityHint(character, t);
   if (character.location === 'The Whispering Cellar' && !quests.bell_quest_accepted) {
     const base = t(
-      'Tap the d6 chip to survey the cellar — tracks, coins, or trouble. Then use travel chips toward the shrine.',
+      'The d6 chip can reveal clues, coins or danger on the way to the shrine.',
     );
     return classHint ? `${classHint} ${base}` : base;
   }

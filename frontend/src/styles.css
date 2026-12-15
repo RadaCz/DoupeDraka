@@ -1665,6 +1665,17 @@ summary:focus-visible {
   min-height: clamp(140px, 24vh, 180px);
 }
 
+/* Taller phones have room for the painted scene to carry more of the screen.
+   Keep the compact short-phone budget below 720px unchanged. */
+@media (min-height: 721px) and (min-width: 361px) and (max-width: 430px) {
+  .game-screen.text-first.play-scene-dominant.adventure-screen .play-scene-illustration {
+    flex: 1 1 auto;
+    min-height: clamp(190px, 26vh, 240px);
+    height: clamp(220px, 29vh, 270px);
+    max-height: min(34vh, 280px);
+  }
+}
+
 .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
   flex: 0 1 auto;
   min-height: 56px;
@@ -1703,6 +1714,31 @@ summary:focus-visible {
 .game-screen.text-first .game-play-story .journal-scene {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+/* Mobile adventure has one scroll owner. Keep the latest full reply in it. */
+@media (max-width: 430px) {
+  .game-screen.text-first.adventure-screen.play-scene-dominant .game-play-story.game-play-story-peek {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .game-screen.text-first.adventure-screen .game-play-story .journal-scene {
+    overflow: visible;
+    padding: 4px 6px;
+    max-height: none;
+  }
+
+  .adventure-screen .game-play-story-peek .journal-beat:last-child {
+    margin-bottom: 0;
+  }
+
+  .adventure-screen .game-play-story-peek .journal-narration-prose {
+    display: block;
+    overflow: visible;
+  }
 }
 
 @media (max-width: 430px) {

@@ -117,7 +117,7 @@ const cs: Record<string, string> = {
     'Záložka Hra: klepni na kostku d6 a prozkoumej okolí, nebo na libovolný čip — česky i anglicky.',
   'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
   'Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.':
-    'Klepni na kostku d6 a prozkoumej okolí. Každý hod může odhalit stopy, zlato nebo nebezpečí — zkus to hned.',
+    'Hoď d6 a prozkoumej okolí. Můžeš najít stopy, zlato i nebezpečí.',
   'Got it': 'Rozumím',
   'Explore tip': 'Průzkum kostkou',
   'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
@@ -125,22 +125,30 @@ const cs: Record<string, string> = {
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
-  'Tap the d6 chip to survey the cellar — tracks, coins, or trouble. Then use travel chips toward the shrine.':
-    'Klepni na kostku d6 a prozkoumej sklep — stopy, mince nebo potíže. Pak čipy cestování směrem ke svatyni.',
+  'The d6 chip can reveal clues, coins or danger on the way to the shrine.':
+    'Klepni na čip d6. Cestou ke svatyni můžeš najít stopy, mince i nebezpečí.',
   'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
     'Klepni na čip nebo napiš, co děláš (čeština nebo angličtina). Cestovní čipy vedou hlouběji — první je cesta ke svatyni.',
   'Tap a chip or type your action — Czech or English. The rules decide what happens.':
     'Klepni na čip nebo napiš akci — čeština nebo angličtina. Pravidla rozhodnou výsledek.',
   'Use a chip below or describe your action in Czech or English.':
     'Použij čip níže nebo popiš akci česky nebo anglicky.',
+  'A Fighter can use Strength to force the panel, but it may make noise.':
+    'Bojovník může desku vypáčit silou, ale riskuje hluk.',
+  'A Rogue can try thieves\' tools for a quiet opening.':
+    'Tulák může zkusit otevřít desku potichu zlodějským nářadím.',
+  'A Cleric can use Guidance to help with the mechanism.':
+    'Klerik si může při uvolňování mechanismu pomoci kouzlem Vedení.',
+  'A Wizard can try Mage Hand on the mechanism from a distance.':
+    'Čaroděj může na mechanismus dosáhnout kouzlem Mágova ruka.',
   'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.':
-    'Jako Bojovník páč zaseknuté panely a hrozby řeš ocelí — tady rozhoduje Síla a čepel.',
+    'Bojovník se může do zaseknuté desky opřít silou. Když ho hluk prozradí, má po ruce meč.',
   'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.':
-    'Jako Zloděj zkus plížení, pečlivé prohlídky a zlodějské nástroje — Obratnost otevře, co by Síla zlomila.',
+    'Tulák umí postupovat tiše. Prohlédni si spáry a zkus zlodějské nářadí tam, kde by síla mohla mechanismus poškodit.',
   'As a Cleric, Guidance and sacred insight steady hard checks — Wisdom and your faith shape this cellar.':
-    'Jako Kněz vedení a posvátný vhled stabilizují těžké kontroly — tady tvaruje sklep Moudrost a víra.',
+    'Klerik spoléhá na moudrost a víru. Při obtížné zkoušce mu může pomoci kouzlo Vedení.',
   'As a Wizard, Mage Hand and cantrips reach what hands cannot — Intelligence and prepared spells matter here.':
-    'Jako Čaroděj Magická ruka a cantripy dosáhnou, kam ruce nestačí — tady rozhoduje Inteligence a připravená kouzla.',
+    'Čaroděj se může spolehnout na důvtip a připravená kouzla. Mágova ruka dosáhne i tam, kam vlastní rukou nedosáhneš.',
   'Return to the Shrine of the Forgotten and report the Bell Warden\'s fall — the chapter coda waits there.':
     'Vrať se do Svatyně Zapomenutých a ohlas pád Zvonového strážce — coda kapitoly tam čeká.',
   'Return to the shrine to tell Caldus the Warden fell':
@@ -1094,10 +1102,11 @@ const cs: Record<string, string> = {
     'Zřícené márnice se naklánějí k cestě do komnaty.',
   'Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
     'Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
-  'Inspect the stone panel': 'Prohlednout kamennou desku',
+  'Inspect the stone panel': 'Prohlédnout kamennou desku',
+  'Force open the stone panel': 'Otevřít desku silou',
   'Force the stone panel': 'Vynutit otevření kamenné desky',
   'Work the panel mechanism': 'Uvolnit mechanismus desky',
-  'Open the panel with Mage Hand': 'Otevřít desku Kouzelnou rukou',
+  'Open the panel with Mage Hand': 'Otevřít desku kouzlem Mágova ruka',
   'Open the panel with Guidance': 'Otevřít desku Vedením',
   "Pick the panel with thieves' tools": 'Vypáčit desku zlodějským nářadím',
   'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.':
@@ -1105,11 +1114,11 @@ const cs: Record<string, string> = {
   'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.':
     'Obratnost SO 12. Neúspěch vyčerpá tento postup; při úspěchu deska tiše povolí.',
   'Mage Hand grants advantage on Dexterity DC 12. A miss spends this approach; success is quiet.':
-    'Kouzelná ruka dává výhodu na Obratnost SO 12. Neúspěch vyčerpá tento postup; úspěch zůstane tichý.',
+    'Mágova ruka dává výhodu při hodu na obratnost proti SO 12. Při úspěchu deska tiše povolí. Pokus nelze opakovat.',
   'Guidance adds 1d4 to Dexterity DC 12. A miss spends this approach; success is quiet.':
     'Vedení přidá 1k4 k Obratnosti SO 12. Neúspěch vyčerpá tento postup; úspěch zůstane tichý.',
   "Sleight of Hand DC 12 with thieves' tools. A miss spends this approach; success is quiet.":
-    'Ruka šikovnosti SO 12 se zlodějským nářadím. Neúspěch vyčerpá tento postup; úspěch zůstane tichý.',
+    'Obratnost rukou proti SO 12 se zlodějským nářadím. Při úspěchu deska tiše povolí. Pokus nelze opakovat.',
   'Recall how the tracks line up — no roll required.':
     'Vzpomeň si, jak stopy zapadají — bez hodu.',
   'One try per approach. A miss spends this approach; noise may draw a threat. Survey to find a way in without a roll.':

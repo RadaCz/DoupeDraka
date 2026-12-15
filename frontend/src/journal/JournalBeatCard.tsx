@@ -39,7 +39,12 @@ export function JournalBeatCard({
   const location = character?.location;
   const showAction = shouldShowJournalActionLine(event, location);
   const levelUp = event.result.includes('LEVEL UP!');
-  const turnActionLabel = presentJournalAction(event.action, locale);
+  const action = presentJournalAction(event.action, locale);
+  // Engine commands arrive in sentence-lowercase. Reuse the same translated
+  // labels as the scene, without changing unknown free text or saved actions.
+  const key = action.charAt(0).toUpperCase() + action.slice(1);
+  const translated = locale === 'cs' && action === event.action ? t(key) : key;
+  const turnActionLabel = translated === key ? action : translated;
   return (
     <article
       id={anchorId}
@@ -65,7 +70,7 @@ export function JournalBeatCard({
       </div>
       {showAction && !(playFeedCompact && showTurnBoundary && !isLatestPlayBeat) && (
         <p className="journal-action">
-          <span aria-hidden="true">›</span> {presentJournalAction(event.action, locale)}
+          <span aria-hidden="true">›</span> {turnActionLabel}
         </p>
       )}
       {levelUp && <strong className="level-up-banner">{t('LEVEL UP')}</strong>}

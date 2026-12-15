@@ -1077,7 +1077,7 @@ export function ActionComposer(props: PlayScreenProps) {
       {sceneChips.length > 0 && (
         <div className="suggested-actions-scroll">
           <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {sceneChips.map(chip => {
+            {sceneChips.map((chip, index) => {
               const chipPending = busy && pendingChipKey === chip.key;
               return (
               <button
@@ -1088,6 +1088,7 @@ export function ActionComposer(props: PlayScreenProps) {
                 title={chip.action ? t(chip.action) : undefined}
                 className={[
                   'suggested-chip',
+                  index >= 3 || isTravelChip(chip) || isExploreDiceChip(chip) ? 'suggested-chip-secondary' : '',
                   chip.key === primaryChip ? 'suggested-chip-primary' : '',
                   chipPending ? 'suggested-chip-pending' : '',
                 ].filter(Boolean).join(' ')}

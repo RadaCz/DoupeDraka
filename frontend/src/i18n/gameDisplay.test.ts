@@ -10,6 +10,15 @@ import {
 } from './gameDisplay';
 
 describe('gameDisplay', () => {
+  it('keeps prose, locations and translated names intact when resolving creature aliases', () => {
+    expect(localizeMechanicsLine('force the torch free', 'cs')).toBe('force the torch free');
+    expect(localizeMechanicsLine('The Goblin Market', 'cs')).toBe(displayLocation('The Goblin Market', 'cs'));
+    expect(localizeMechanicsLine('Goblin Market', 'cs')).toBe(displayLocation('The Goblin Market', 'cs'));
+    expect(localizeMechanicsLine('Goblin scout, Gobliní zvěd, ORC!', 'cs'))
+      .toBe('Gobliní zvěd, Gobliní zvěd, Orčí nájezdník!');
+    expect(localizeMechanicsLine('Hobgoblin soldier', 'cs')).toBe('Hobgobliní voják');
+  });
+
   it('localizes canonical locations for CS UI', () => {
     expect(displayLocation('The Sunken Corridor', 'cs')).toBe('Potopená chodba');
     expect(displayLocation('The Sunken Corridor', 'en')).toBe('The Sunken Corridor');

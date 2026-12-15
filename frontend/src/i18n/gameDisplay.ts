@@ -32,6 +32,21 @@ export const CREATURE_CS: Record<string, string> = {
   ...(chapterCatalog.creatures as Record<string, string>),
 };
 
+// Match a complete creature name once. In particular, "orc" is not a part
+// of "force", and the shorter Goblin alias must not retranslate "Gobliní".
+const sceneNames = new Map(Object.entries(CREATURE_CS).map(([name, label]) => [name.toLowerCase(), label]));
+for (const [location, label] of Object.entries(LOCATION_CS)) {
+  sceneNames.set(location.toLowerCase(), label);
+  sceneNames.set(location.replace(/^The /, '').toLowerCase(), label);
+}
+const sceneNamePattern = new RegExp(
+  '(^|[^\\p{L}\\p{N}_])('
+    + [...sceneNames.keys()].sort((a, b) => b.length - a.length)
+      .map(name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+    + ')(?![\\p{L}\\p{N}_])',
+  'giu',
+);
+
 const ITEM_LABEL_CS: Record<string, string> = {
   shortsword: 'krátký meč',
   'shortsword +1': 'krátký meč +1',
@@ -890,12 +905,8 @@ export function localizeMechanicsLine(line: string, locale: Locale): string {
     .replace(/\bd20\b/gi, 'k20')
     .replace(/\bhit\.?$/gi, 'zásah.')
     .replace(/\bmiss\.?$/gi, 'minutí.');
-  for (const [en, cs] of Object.entries(CREATURE_CS)) {
-    output = output.replace(new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), cs);
-  }
-  for (const [en, cs] of Object.entries(LOCATION_CS)) {
-    output = output.replace(new RegExp(en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), cs);
-  }
+  output = output.replace(sceneNamePattern, (_, prefix: string, name: string) =>
+    prefix + (sceneNames.get(name.toLowerCase()) ?? name));
   for (const [en, cs] of Object.entries(ITEM_LABEL_CS)) {
     const re = new RegExp(`\\b${en.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'gi');
     output = output.replace(re, cs);

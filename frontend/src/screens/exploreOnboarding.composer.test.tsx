@@ -66,10 +66,13 @@ describe('explore dice onboarding coach', () => {
       </LocaleProvider>,
     );
     const tip = screen.getByTestId('explore-dice-onboarding');
+    expect(tip).toContainElement(screen.getByTestId('play-first-turn-hint'));
+    expect(tip.textContent?.match(/d6/gi)).toHaveLength(1);
     expect(tip.closest('.play-chapter-main')).not.toBeNull();
     expect(tip.closest('.play-chapter-foot')).toBeNull();
     fireEvent.click(tip.querySelector('button')!);
     expect(screen.queryByTestId('explore-dice-onboarding')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('play-first-turn-hint')).not.toBeInTheDocument();
     expect(screen.getByTestId('explore-dice-chip')).toBeInTheDocument();
   });
 });
