@@ -143,6 +143,7 @@ def primary_commit_class(path: str) -> str:
         "tools/docs_flush.py",
         # Retain classes for deleted-path diffs while the policy removal lands.
         "tools/one_push_policy.py",
+        "tools/assert-project-runtime.mjs",
         ".gitignore",
     ) or normalized.startswith(".githooks/"):
         return "harness-ci"

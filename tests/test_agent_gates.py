@@ -26,6 +26,7 @@ def test_primary_commit_class_separates_ui_and_harness():
     assert g.primary_commit_class(".cursor/agents/nightly-game-dev.md") == "docs-rules"
     assert g.primary_commit_class("design/chapter-1-integrated-pass.md") == "docs-rules"
     assert g.primary_commit_class("tools/one_push_policy.py") == "harness-ci"
+    assert g.primary_commit_class("tools/assert-project-runtime.mjs") == "harness-ci"
     assert g.primary_commit_class("tests/test_one_push_policy.py") == "harness-ci"
 
 
