@@ -29,7 +29,7 @@ souboji s Bell Wardenem. Uložený postup je v `data/local-chapter-one.db`.
 
 ```powershell
 cd DoupeDraka
-# první spuštění: .venv + pip install -r requirements.txt, pak ve frontend: npm install
+# první spuštění: .venv + python -m pip install --require-hashes -r requirements.lock, pak ve frontend: npm ci
 .\tools\play-chapter-one-local.bat
 # nebo: npm run play:chapter-one   (ze složky frontend)
 ```
@@ -54,13 +54,13 @@ Příkaz `/quit` hru ukončí.
 
 ### API, bot a Mini App
 
-Pro tento plný vývojový režim jsou nutné Python 3.11+ a Node.js 20+ (LTS).
+Pro tento plný vývojový režim jsou nutné Python 3.12 a Node.js 24.24.0 (LTS, npm 11.21.3).
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 python -m venv .venv
 .\\.venv\\Scripts\\Activate.ps1
-pip install -r requirements.txt
+python -m pip install --require-hashes -r requirements.lock
 python -m uvicorn app.api:app --reload
 ```
 
@@ -82,7 +82,7 @@ database and a Vite frontend. It uses synthetic, correctly signed Telegram
 
 ```powershell
 cd DoupeDraka/frontend
-npm install
+npm ci
 npx playwright install chromium
 npm run test:e2e
 ```
@@ -122,7 +122,7 @@ V druhém PowerShellu spusťte Mini App:
 
 ```powershell
 cd DoupeDraka/frontend
-npm install
+npm ci
 npm run dev
 ```
 

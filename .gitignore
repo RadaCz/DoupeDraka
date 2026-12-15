@@ -2,6 +2,10 @@
 .venv/
 .venv-e2e/
 /.local-python/
+/.local-node/
+/.npm-cache/
+/.pip-cache/
+/.uv-cache/
 __pycache__/
 *.py[cod]
 data/*.db

@@ -23,6 +23,11 @@ def test_allowlist_file_exists_and_ci_runs_the_audit():
     assert ALLOWLIST.is_file()
     workflow = CI.read_text(encoding="utf-8")
     assert "python scripts/dependency_audit.py" in workflow
+    module = _audit_module()
+    assert [path.name for path in module.REQUIREMENTS] == [
+        "requirements.lock",
+        "requirements-dev.lock",
+    ]
 
 
 def test_unallowlisted_findings_keep_unknown_ids_and_drop_aliases():

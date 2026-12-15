@@ -1,6 +1,6 @@
-"""Dependency audit for the backend install (queue item 13).
+"""Dependency audit for the hash-locked backend install (queue item 13).
 
-Runs pip-audit against requirements.txt and requirements-dev.txt.
+Runs pip-audit against the production and development lock files used by CI/Docker.
 Findings whose id or alias is listed in scripts/dependency_audit_allowlist.txt
 are ignored. Any other finding exits 1.
 """
@@ -15,8 +15,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWLIST_PATH = ROOT / "scripts" / "dependency_audit_allowlist.txt"
 REQUIREMENTS = (
-    ROOT / "requirements.txt",
-    ROOT / "requirements-dev.txt",
+    ROOT / "requirements.lock",
+    ROOT / "requirements-dev.lock",
 )
 
 

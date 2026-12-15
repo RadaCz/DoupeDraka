@@ -1,7 +1,8 @@
-FROM node:20-bookworm-slim AS frontend-builder
+FROM node:24.24.0-bookworm-slim AS frontend-builder
 
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
+COPY frontend/.npmrc ./
 RUN npm ci
 # Vite imports ../../../localization/*.json from frontend/src (repo-root path).
 COPY localization /localization
@@ -14,8 +15,8 @@ RUN npm run build
 FROM python:3.12-slim AS builder
 
 WORKDIR /app
-COPY requirements.txt requirements-constraints.txt ./
-RUN pip install --no-cache-dir -r requirements.txt -c requirements-constraints.txt
+COPY requirements.lock ./
+RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 
 FROM python:3.12-slim
 WORKDIR /app

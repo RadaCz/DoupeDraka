@@ -13,6 +13,11 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { logPythonSelection, resolveProjectPython } from '../frontend/e2e/resolve-python.mjs';
 
+if (process.version !== 'v24.24.0') {
+  console.error(`[play] Node 24.24.0 is required; received ${process.version} at ${process.execPath}`);
+  process.exit(1);
+}
+
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const frontendRoot = join(repoRoot, 'frontend');
 const API_PORT = 8000;
@@ -107,10 +112,17 @@ function ensureFrontendDeps() {
   const viteBin = join(frontendRoot, 'node_modules', 'vite', 'bin', 'vite.js');
   if (existsSync(viteBin)) return;
   console.info('[play] Installing frontend dependencies (first run)…');
-  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const install = spawnSync(npm, ['install'], { cwd: frontendRoot, stdio: 'inherit', shell: process.platform === 'win32' });
+  const npmCli = join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  if (!existsSync(npmCli)) {
+    die(`[play] Could not find npm beside the pinned Node runtime: ${npmCli}`);
+  }
+  const npmVersion = spawnSync(process.execPath, [npmCli, '--version'], { cwd: frontendRoot, encoding: 'utf8' });
+  if (npmVersion.status !== 0 || npmVersion.stdout.trim() !== '11.21.3') {
+    die(`[play] npm 11.21.3 is required beside Node 24.24.0; found ${npmVersion.stdout.trim() || 'unknown'}`);
+  }
+  const install = spawnSync(process.execPath, [npmCli, 'ci'], { cwd: frontendRoot, stdio: 'inherit' });
   if (install.status !== 0) {
-    die('npm install failed in frontend/. Install Node.js 20+ and retry.', install.status || 1);
+    die('npm ci failed in frontend/. Install Node.js 24.24.0 (npm 11.21.3) and retry.', install.status || 1);
   }
 }
 

@@ -9,8 +9,8 @@ Match CI (`.github/workflows/ci.yml`):
 | Component | Version / note |
 |-----------|----------------|
 | Python | **3.12** |
-| Node | **20** (CI); local may differ — prefer 20 in cloud image |
-| Backend deps | `pip install -r requirements-dev.txt -c requirements-constraints.txt` |
+| Node | **24.24.0** (npm **11.21.3**) |
+| Backend deps | `python -m pip install --require-hashes -r requirements-dev.lock` |
 | Frontend deps | `cd frontend && npm ci` |
 | Playwright | `cd frontend && npx playwright install chromium` (+ OS deps on Linux) |
 | Database | Isolated SQLite for E2E (`run-tests.mjs`); Postgres only if running postgres job locally |
@@ -21,8 +21,7 @@ Match CI (`.github/workflows/ci.yml`):
 Suggested bootstrap (Linux cloud VM):
 
 ```bash
-python -m pip install -U pip
-pip install -r requirements-dev.txt -c requirements-constraints.txt
+python -m pip install --require-hashes -r requirements-dev.lock
 cd frontend && npm ci && npx playwright install --with-deps chromium
 ```
 

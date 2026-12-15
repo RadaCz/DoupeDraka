@@ -82,14 +82,17 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: requirements-dev.lock
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24.24.0'
+      - name: Verify Node runtime
+        run: |
+          node -e "if (process.version !== 'v24.24.0') process.exit(1); console.log(process.execPath)"
+          test "$(npm --version)" = '11.21.3'
       - name: Install backend dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
+          python -m pip install --require-hashes -r requirements-dev.lock
       - name: Backend surface (full tree)
         run: python tools/agent_gates.py backend-surface --ci
       - name: Validate E2E harness contract (Node)
@@ -122,11 +125,10 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: requirements-dev.lock
       - name: Install backend dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
+          python -m pip install --require-hashes -r requirements-dev.lock
       - name: Installed ASGI dependency versions
         run: |
           python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
@@ -139,7 +141,6 @@ jobs:
           DOUPE_JUNIT: reports/junit-backend.xml
         run: |
           mkdir -p reports
-          python -m pip install pytest-timeout
           python -m pytest -q -m "not slow" --junitxml=reports/junit-backend.xml
       - name: Upload pytest JUnit (backend)
         if: failure()
@@ -177,6 +178,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build API Docker image
         run: docker build -t doupe-api:ci .
+      - name: Build Compose frontend Docker image
+        run: docker build -f frontend/Dockerfile -t doupe-frontend:ci .
       - name: Verify chapter display catalog in runtime image
         run: |
           docker run --rm doupe-api:ci test -f /app/localization/chapter_one_display.json
@@ -229,11 +232,10 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: requirements-dev.lock
       - name: Install backend dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
+          python -m pip install --require-hashes -r requirements-dev.lock
       - name: Installed ASGI dependency versions
         run: |
           python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
@@ -247,7 +249,6 @@ jobs:
           DOUPE_LIVE_HTTP: "1"
         run: |
           mkdir -p reports
-          python -m pip install pytest-timeout
           python -m pytest -q -m "not slow" --junitxml=reports/junit-postgres.xml
       - name: Upload pytest JUnit (postgres)
         if: failure()
@@ -273,11 +274,10 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: requirements-dev.lock
       - name: Install backend dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
+          python -m pip install --require-hashes -r requirements-dev.lock
       - name: Installed ASGI dependency versions
         run: |
           python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
@@ -310,9 +310,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24.24.0'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Verify Node runtime
+        run: |
+          node -e "if (process.version !== 'v24.24.0') process.exit(1); console.log(process.execPath)"
+          test "$(npm --version)" = '11.21.3'
       - run: npm ci
       - run: npm run test -- --run
       - run: npm run typecheck
@@ -331,14 +335,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24.24.0'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Verify Node runtime
+        run: |
+          node -e "if (process.version !== 'v24.24.0') process.exit(1); console.log(process.execPath)"
+          test "$(npm --version)" = '11.21.3'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: requirements-dev.lock
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v4
@@ -349,8 +357,7 @@ jobs:
             ${{ runner.os }}-playwright-chromium-
       - name: Install E2E dependencies (cache warm)
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
+          python -m pip install --require-hashes -r requirements-dev.lock
           python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
           cd frontend && npm ci
       - name: Install Playwright browsers
@@ -406,14 +413,18 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24.24.0'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - name: Verify Node runtime
+        run: |
+          node -e "if (process.version !== 'v24.24.0') process.exit(1); console.log(process.execPath)"
+          test "$(npm --version)" = '11.21.3'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
           cache: pip
-          cache-dependency-path: requirements-dev.txt
+          cache-dependency-path: requirements-dev.lock
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v4
@@ -424,8 +435,7 @@ jobs:
             ${{ runner.os }}-playwright-chromium-
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt -c requirements-constraints.txt
+          python -m pip install --require-hashes -r requirements-dev.lock
           python -c "import importlib.metadata as m; print('fastapi', m.version('fastapi')); print('starlette', m.version('starlette')); print('opentelemetry-api', m.version('opentelemetry-api'))"
           cd frontend && npm ci
       - name: Install Playwright browsers
