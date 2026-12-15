@@ -288,7 +288,7 @@ test('Mini App: Cellar → Corridor → River shows the stakes, accepts free tex
   await expect(approaches).toHaveAccessibleName('Možnosti postupu');
   await expect(approaches).toContainText('Zajistit přívozní řetěz');
   await expect(approaches).toContainText('Opatrně přejít po řetězu');
-  await expect(approaches).toContainText(/nezpůsobí zranění|bez zranění/i);
+  await expect(approaches).toContainText('Neúspěch povolí uzel, ale nevezme životy');
   await expect(approaches).toContainText(/zranění za 1k6/i);
   const secureChip = page.locator('button[data-interaction-id="river.secure_chain"]');
   const balanceChip = page.locator('button[data-interaction-id="river.balance_chain"]');
