@@ -1,4 +1,5 @@
 import asyncio
+from dataclasses import replace
 
 from app.ai.offline_prose import narration_contains_meta_terms
 from app.narrator import NarrationContext, Narrator
@@ -119,6 +120,25 @@ def test_fallback_describes_exploration_discoveries():
 
     assert "2 gold pieces" in narration
     assert "you act" not in narration.lower()
+
+
+def test_fallback_varies_fact_specific_prose_without_changing_the_discovery():
+    context = NarrationContext(
+        action="Look around",
+        events=(
+            "Exploration roll: 3 on a six-sided die.",
+            "You find 2 gold pieces tucked beneath loose stones (a random 1 to 4).",
+        ),
+        location="The Whispering Cellar",
+        memories=(),
+    )
+
+    first = Narrator.narrate_offline(context)
+    repeated = Narrator.narrate_offline(replace(context, memories=(first,)))
+
+    assert first != repeated
+    assert "2 gold pieces" in first
+    assert "2 gold pieces" in repeated
 
 
 def test_fallback_varies_successful_checks_instead_of_repeating_a_shell():
