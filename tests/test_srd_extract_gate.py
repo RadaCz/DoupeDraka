@@ -61,6 +61,21 @@ def _load_extract() -> dict:
     return json.loads(EXTRACT_PATH.read_text(encoding="utf-8"))
 
 
+def _normalize_em_dash_spacing(text: str) -> str:
+    """Ignore PDF parser whitespace around em dashes, preserving all wording."""
+    return re.sub(r"[ \t]*—[ \t]*", "—", text)
+
+
+def _normalize_entry_definitions(entries: dict) -> dict:
+    return {
+        key: {
+            **entry,
+            "definition": _normalize_em_dash_spacing(entry["definition"]),
+        }
+        for key, entry in entries.items()
+    }
+
+
 def _srd_ids(artifact: dict) -> tuple[set[str], set[str]]:
     conditions = artifact["conditions"]
     damage_types = artifact["damage_types"]
@@ -252,6 +267,15 @@ def test_unknown_condition_token_fails_closed():
     assert _unknown({"prone"}, official, KNOWN_NON_SRD_CONDITION_IDS) == []
 
 
+def test_pdf_comparison_normalizes_em_dash_spacing_without_hiding_word_changes():
+    canonical = "Blunt force attacks—hammers, falling, constriction, and the like—deal bludgeoning damage."
+    extracted = "Blunt force attacks —hammers, falling, constriction, and the like —deal bludgeoning damage."
+    changed_rule = extracted.replace("hammers", "stones")
+
+    assert _normalize_em_dash_spacing(extracted) == _normalize_em_dash_spacing(canonical)
+    assert _normalize_em_dash_spacing(changed_rule) != _normalize_em_dash_spacing(canonical)
+
+
 def test_checked_in_extract_matches_pdf_when_present():
     if not PDF_PATH.is_file():
         pytest.skip("SRD_CC_v5.1.pdf is gitignored and is not in this checkout")
@@ -259,5 +283,9 @@ def test_checked_in_extract_matches_pdf_when_present():
 
     fresh = build_artifact(PDF_PATH)
     artifact = _load_extract()
-    assert fresh["conditions"] == artifact["conditions"]
-    assert fresh["damage_types"] == artifact["damage_types"]
+    assert _normalize_entry_definitions(fresh["conditions"]) == _normalize_entry_definitions(
+        artifact["conditions"]
+    )
+    assert _normalize_entry_definitions(fresh["damage_types"]) == _normalize_entry_definitions(
+        artifact["damage_types"]
+    )

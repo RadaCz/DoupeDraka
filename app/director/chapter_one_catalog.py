@@ -2599,6 +2599,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         track_key = track_flag(cellar_slug)
         if not flags.get("cellar_panel_opened"):
             from app.engine.cellar_passage import (
+                cellar_panel_attempt_flag,
                 carries_thieves_tools,
                 knows_guidance,
                 knows_mage_hand,
@@ -2606,8 +2607,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
             # First actionable beat: class-shaped opens are live (scene already names the sealed panel).
             panel_pre = {"not_in_combat": True}
-            panel_chips = [
-                interaction_to_dict(
+            panel_chips = []
+            if not flags.get(cellar_panel_attempt_flag("cellar_panel_force")):
+                panel_chips.append(interaction_to_dict(
                     interaction_id="cellar.panel_force",
                     label="Force the stone panel",
                     category="manipulate",
@@ -2618,9 +2620,12 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "handler": "cellar_passage.try_cellar_panel_action",
                     },
                     requires_roll=True,
-                    outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
-                ),
-                interaction_to_dict(
+                    outcomes_summary=(
+                        "Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore."
+                    ),
+                ))
+            if not flags.get(cellar_panel_attempt_flag("cellar_panel_dex")):
+                panel_chips.append(interaction_to_dict(
                     interaction_id="cellar.panel_dex",
                     label="Work the panel mechanism",
                     category="manipulate",
@@ -2631,10 +2636,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "handler": "cellar_passage.try_cellar_panel_action",
                     },
                     requires_roll=True,
-                    outcomes_summary="Dexterity DC 12; opens the panel quietly.",
-                ),
-            ]
-            if knows_mage_hand(character):
+                    outcomes_summary="Dexterity DC 12. A miss spends this approach; success opens the panel quietly.",
+                ))
+            if knows_mage_hand(character) and not flags.get(
+                cellar_panel_attempt_flag("cellar_panel_mage_hand")
+            ):
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_mage_hand",
@@ -2648,11 +2654,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                         requires_roll=True,
                         outcomes_summary=(
-                            "Mage Hand grants advantage on Dexterity DC 12 — quiet open, no noise alert."
+                            "Mage Hand grants advantage on Dexterity DC 12. A miss spends this approach; success is quiet."
                         ),
                     )
                 )
-            if knows_guidance(character):
+            if knows_guidance(character) and not flags.get(
+                cellar_panel_attempt_flag("cellar_panel_guidance")
+            ):
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_guidance",
@@ -2666,11 +2674,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                         requires_roll=True,
                         outcomes_summary=(
-                            "Guidance adds 1d4 to Dexterity DC 12 — quiet open, no noise alert."
+                            "Guidance adds 1d4 to Dexterity DC 12. A miss spends this approach; success is quiet."
                         ),
                     )
                 )
-            if carries_thieves_tools(character):
+            if carries_thieves_tools(character) and not flags.get(
+                cellar_panel_attempt_flag("cellar_panel_thieves_tools")
+            ):
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_thieves_tools",
@@ -2684,7 +2694,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                         requires_roll=True,
                         outcomes_summary=(
-                            "Sleight of Hand DC 12 with thieves' tools — quiet open, no noise alert."
+                            "Sleight of Hand DC 12 with thieves' tools. A miss spends this approach; success is quiet."
                         ),
                     )
                 )
@@ -4201,10 +4211,19 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
         slug = location_slug(CELLAR)
         if not flags.get("cellar_panel_opened"):
             if flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
+                tracks_known = bool(flags.get(track_flag(slug)))
+                no_roll_route = (
+                    "The tracks reveal a no-roll opening."
+                    if tracks_known
+                    else "Survey the cellar to learn a no-roll route."
+                )
                 risks.append(
                     {
                         "risk_id": "cellar_panel_force_noise",
-                        "summary": "Forcing the panel may alert nearby threats on your next explore.",
+                        "summary": (
+                            f"Each method gets one roll; a miss spends that approach. {no_roll_route} "
+                            "A noisy opening may attract a threat on your next explore."
+                        ),
                     }
                 )
             else:
@@ -4213,8 +4232,8 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     {
                         "risk_id": "cellar_panel_sealed_draft",
                         "summary": (
-                            "Cold draft and fresh scratches mark a sealed stone panel — "
-                            "forcing it later may alert nearby threats."
+                            "Cold draft and fresh scratches mark a sealed stone panel. Each method gets one roll; "
+                            "survey to learn a no-roll route. A noisy opening may attract a threat on your next explore."
                         ),
                     }
                 )
