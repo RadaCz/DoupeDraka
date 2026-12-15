@@ -181,8 +181,8 @@ Detail: [`docs/agent-skills/layer-source-of-truth.md`](docs/agent-skills/layer-s
 - Small vertical slices; concrete player value; few strong tests.  
 - Mobile widths 320–430 px for UI.  
 - **Proactive implications:** surface blast radius, missing layers, and paired gates/tests before the owner finds gaps.  
-- **Pre-action reflection** once for material shared, risky, or cross-layer scope (see skill #1); refresh only if scope materially expands.
-- Work on coherent player stages. Commits remain atomic by class; verify related changes together before a batch push.
+- **Pre-action reflection** before commit/push (see skill #1).  
+- Scene → wiring → one test.  
 - Playwright ≠ Telegram WebView; human WebView QA runs in parallel, does not block coding.  
 - No documentation sprint without a product change.  
 - **Docs & CI upkeep:** owned by the agent (see [§1 Owner vs agent ownership](#owner-vs-agent-ownership-docs--ci)); align with skills #7, #8, #9, #11 — not owner to-do lists.
@@ -195,7 +195,7 @@ Every run uses all sixteen. **Procedure depth** remains in linked files until de
 
 | # | Skill | When | Detail |
 |---|--------|------|--------|
-| 1 | Pre-action reflection | Once per material shared, risky, or cross-layer change set | [`pre-action-reflection.md`](docs/agent-skills/pre-action-reflection.md) |
+| 1 | Pre-action reflection | Before commit, push, structural change | [`pre-action-reflection.md`](docs/agent-skills/pre-action-reflection.md) |
 | 2 | Blast radius map | Reflection / verification | [`blast-radius-map.md`](docs/agent-skills/blast-radius-map.md) |
 | 3 | Clean commits | Every commit | [`clean-commits.md`](docs/agent-skills/clean-commits.md) |
 | 4 | Verification before claim | Before pass/fail/fixed in chat | [`verification-before-claim.md`](docs/agent-skills/verification-before-claim.md) |
@@ -224,14 +224,14 @@ Run `python tools/agent_gates.py` — **exit ≠ 0 means STOP** (unless owner ov
 |------|---------|
 | Every commit | `pre-commit` |
 | Staged commit | `clean-commit` (includes queue-dod, backend-surface when applicable) |
-| Before batch push | `cost-push` (STATE tip-chase + unresolved local-repro checks) and combined local verification |
+| Before push | `cost-push` + reflection block |
 | Product/engine edit while tip CI red | `stability-gate --working-tree` |
 | Shared module edit | reflection in chat → `reflection-stamp --paths …` → `reflection-require` |
 | Local repro on tip | `local-repro-mark` |
 
 Optional hook: `git config core.hooksPath .githooks`.
 
-**Never:** `--no-verify`, mixed commit classes, push while a local-repro marker is unresolved. A commit validates its own integrity; the push integrates and validates the related range. There is no commit-count or allowed-class-combination gate.
+**Never:** `--no-verify`, mixed commit classes, push to re-run CI when local repro file exists.
 
 Full table: [`docs/agent-skills/hard-gates.md`](docs/agent-skills/hard-gates.md), [`tools/agent_gates.py`](tools/agent_gates.py).
 
@@ -243,12 +243,11 @@ Full table: [`docs/agent-skills/hard-gates.md`](docs/agent-skills/hard-gates.md)
 
 **Branch:** `agent/nightly-development` only for agent commits.
 
-On **integrated player-stage completion** (its batch pushed or explicit no-commit handoff):
+On **slice or queue-item completion** (commit pushed or explicit no-commit handoff):
 
-- Related actionable rows may be completed together when they form one coherent player experience. Keep commits atomic by class and verify the combined stage locally before one batch push. Do not create a push boundary after every commit or queue row.
-- After the integrated batch push, take the next actionable player stage **without** owner ping and **without** waiting for prior CI green.
-- Do **not** idle after push because CI is pending/red; begin the next stage or continue the permitted regression repair.
-- Repair or revert according to the diagnosed cause, scope, and evidence; commit count is not a stopping criterion.
+- Take the **next actionable** row from STATE (**Produktová fronta**, **Kapitola 1 — Ekonomika**, **Acceptance vrstvy** when queued) **without** owner ping and **without** waiting for prior CI green.  
+- Do **not** idle after push because CI is pending/red; continue queue or regression repair.  
+- **Max two** fix-forward commits per failure class; then stop and report.  
 - **Stability gate** still HALT unrelated product edits on red tip.  
 - **Owner pause** only §2 (a)–(c).  
 - **Owner green override:** when owner declares green for the session, do not block **claims** on re-fetching CI until STATE is updated.  
@@ -265,12 +264,12 @@ Parent **Task** workers: model **`composer-2.5`**; pass AUTONOMIE block in promp
 - One logical change per commit; separate `ci-fix-only` / `harness-ci` / `product-ui` / `engine-backend` / `docs-rules`.  
 - **Never** stage `frontend/src/**` with `frontend/e2e/**` harness fixes in one commit.  
 - **Never** merge to `main` or deploy production from agent runs.  
-- Repair or revert according to root cause, risk, and local proof; there is no arbitrary repair-iteration cap.
+- Retries: max 2 repair iterations per CI failure class.  
 - Tests ≠ game quality; green CI ≠ acceptance; API/E2E ≠ Mini App WebView.
 
-**Push → gate → verify → queue (canonical):** [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) — integrated-stage batching, docs-only vs full matrix, autoadvance, SRD tranches, Ch1 design gates. Do not restate that chain in chat or STATE prose.
+**Push → gate → verify → queue (canonical):** [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) — decision flow, one-push discipline, docs-only vs full matrix, autoadvance, SRD tranches, Ch1 design gates. Do not restate that chain in chat or STATE prose.
 
-**Docs and STATE:** `.agent/docs-buffer/` and its manual flush are optional ways to preserve and batch handoff edits, not landing windows or commit limits. Substantive docs may ship alone or with related code in any order. Keep the existing guard against a docs-only change that solely rewrites the volatile STATE branch-tip row; record substantive outcomes with the related work and avoid tip-chasing. Full implementation: CI foundation §11.
+**Docs-rules loop (standing — HALT):** Buffer daytime doc edits under `.agent/docs-buffer/`; **one flush per calendar day**; **never** a commit solely for STATE tip / CI run # / handoff lines; `docs-rules:` **only** as **second** commit after a code slice (max **2** commits per push) or as **`docs-rules: daily docs flush`**. Forbidden: tip-chase commits (e.g. `e3b0686`), repeated manual `docs_flush.py flush`, mixing `design/GDD.md` only to evade `docs-buffer-gate`. Full table: CI foundation §11.0–§11.1.
 
 ---
 
@@ -304,7 +303,7 @@ Gate: `tests/test_rate_limit_route_gate.py`.
 - Weakening assertions for green CI  
 - GEN-1 / parallel action engine / billing 37.4 without approval  
 - Routes without rate-limit inventory + tests  
-- Material shared/risky/cross-layer work without its scoped reflection; mixed commit classes; engine+UI in one commit
+- Commit/push without reflection; mixed commit classes; engine+UI in one commit  
 - Green/fixed claims without CI evidence; ask owner for CI logs instead of diagnose  
 - New feature on red tip without stability gate; derived config without dual-end validation  
 - “Done” without DoD; regression without revert/fix-forward decision  
@@ -329,8 +328,8 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 | CI claims vs owner override | ci-as-truth vs proceed | Owner may declare green for **claims** in session; still update STATE; do not fabricate run #. |
 | `AGENTS.md` vs this file | Duplicate operating contract | **This file** is merged canonical prose; `AGENTS.md` becomes short index until owner retires duplicates. |
 | Docs-only CI vs autoadvance | “Exit 2 = docs-only” in cursor mirrors | **docs-only** tips may autoadvance when `last_full_matrix_green` ancestor verifies — see CI foundation §4. |
-| Commits vs player stage | Atomically classified changes vs integrated delivery | One player stage may contain any reasonable number of atomic commits. Verify the integrated range locally and push it as one batch; full CI runs on the resulting tip. No commit-count or allowed-pair gate. |
-| STATE tip vs buffer | Session handoff updates STATE vs docs convenience | Buffering and manual flush are optional. Substantive docs may ship in any batch; the only docs-specific block is a STATE branch-tip-row-only tip chase. |
+| One commit vs slice+docs | Nightly “one commit” vs two-commit tranche landings | **One push unit:** 1 commit, or sanctioned product + `docs-rules:` pair (`one_push_policy.py`). |
+| STATE tip vs buffer | Session handoff updates STATE vs daytime pushes | **Buffer** tip/CI/handoff until daily flush or `docs-rules:` **second** after slice — §11 CI foundation; no tip-chase commits. |
 | Execution order | MERGED / STATE / P0–P4 tables | **EXECUTION_SEQUENCE** §2; autoadvance only SRD rows **5–9**. |
 
 ---
@@ -345,7 +344,7 @@ Implementation workers: **`composer-2.5`** (`nightly-game-dev`, `generalPurpose`
 |------|------------|
 | [`AGENTS.md`](AGENTS.md) | Historical full copy; index → this contract |
 | [`AGENT_CONTRACT.md`](AGENT_CONTRACT.md) | **This canonical merge** |
-| [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) | **CI gate, batch integration, autoadvance utility, SRD chain, Ch1 design gates** |
+| [`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md) | **CI gate, one-push, autoadvance, SRD chain, Ch1 design gates** |
 | [`docs/agent-skills/README.md`](docs/agent-skills/README.md) | Skill index |
 | [`docs/agent-skills/*.md`](docs/agent-skills/) | Sixteen skill procedures (18 files incl. hard-gates, layer SOT) |
 | [`docs/NIGHTLY_DEVELOPMENT_STATE.md`](docs/NIGHTLY_DEVELOPMENT_STATE.md) | Live tip/CI/queue (not process duplicate) |
@@ -403,7 +402,7 @@ Owner **Cursor user rules** (e.g. commit/PR workflow, communication) apply in ad
 
 Full framework (diagrams, tables, tool paths): **[`docs/CI_AND_QUEUE_FOUNDATION.md`](docs/CI_AND_QUEUE_FOUNDATION.md)**.
 
-**One-line:** push an integrated batch of atomically classified commits → `ci.yml` runs contracts and the full matrix for code (docs-only batches may skip the matrix under the existing verified-ancestor rule) → inspect the exact resulting SHA → continue the current CPE stage or follow EXECUTION_SEQUENCE. The local SRD autoadvance helper is optional and applies only when its legacy SRD rows are the active queue item; GitHub Actions does not spawn agents.
+**One-line:** push → `ci.yml` classifies **docs-only** vs code → **contracts** always → verify matrix unless docs-only → on tip **success**, autoadvance uses full matrix or **last_full_matrix_green** ancestor → spawn **SRD tranches 6–10** only when EXECUTION_SEQUENCE rows **5–9** are actionable → everything else follows EXECUTION_SEQUENCE manually (Variant A continuous).
 
 ---
 

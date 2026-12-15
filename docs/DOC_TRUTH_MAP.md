@@ -56,7 +56,7 @@ Hard living set for agents (always):
 | [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
 | [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) | Tip SHA, green CI, in-progress, blockers |
 | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) | Linear **teď / pak** — sole execution order SOT |
-| [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) | Integrated batch → CI gate → exact-SHA verification → queue; optional local SRD helper; Ch1 design gates |
+| [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) | Push → CI gate → verify → autoadvance → one-push → Ch1 design contract gates |
 | [`MERGED_WORK_QUEUE.md`](MERGED_WORK_QUEUE.md) | MERGED items **1–10** index + row detail |
 | [`TERMINOLOGY_GLOSSARY.md`](TERMINOLOGY_GLOSSARY.md) | Queue numbering + layer/tranche vocabulary |
 | [`NORTH_STAR.md`](NORTH_STAR.md) | Condensed north star; links execution ladder |
@@ -84,7 +84,7 @@ Also living (update when touching that area):
 | [`../DECISIONS.md`](../DECISIONS.md) | Decision log |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | Session history |
 | [`NIGHTLY_DEVELOPMENT_LOG.md`](NIGHTLY_DEVELOPMENT_LOG.md) | Append-only nightly run log |
-| [`LOCATION_ART_BRIEFS.md`](LOCATION_ART_BRIEFS.md) | Shipped Chapter One plate inventory and retained composition briefs (9/9) |
+| [`LOCATION_ART_BRIEFS.md`](LOCATION_ART_BRIEFS.md) | Chapter One missing location plate commission pack (style: `whispering-cellar.webp`) |
 | [`ARCHITECTURE_ASSESSMENT.md`](ARCHITECTURE_ASSESSMENT.md) | 2026-12-06 test-layer / structural honesty assessment (STATE § Architecture assessment) |
 
 **Hierarchy (avoid five “current” statuses):** STATE tip + CI → REPO_STATUS → this map → ROADMAP / LEDGER / MASTER_PLAN (pointers only). Do not invent a sixth status doc.
