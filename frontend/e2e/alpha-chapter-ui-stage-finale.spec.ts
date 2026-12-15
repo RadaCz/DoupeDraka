@@ -198,6 +198,25 @@ test('Alpha stage C: Vault descent → Bell Warden → chapter complete (real st
   expect(endingProse).toMatch(/Caldus|rhythm|rytmus|deeper|hlubš|chapter|kapitol/i);
   // Stage C refuse path must still shape the ending (scene echo and/or journal).
   expect(endingProse).toMatch(/hard justice|odmít|refused|bandit|merc(y|i)|debt|spravedln/i);
+
+  // The persistent scene toggle must remain physically tappable at supported
+  // phone widths after a long, scrolled chapter-complete journey.
+  const endingScene = page.getByTestId('adventure-scene-context');
+  const sceneToggle = endingScene.getByRole('button', {
+    name: /Scene details|Detaily scény|Details|Detaily|Show scene|Zobrazit scénu|Hide details|Skrýt detaily/i,
+  });
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 812 });
+    await expect(sceneToggle).toBeVisible();
+    await expect(sceneToggle).toBeEnabled();
+    if (await sceneToggle.getAttribute('aria-expanded') === 'true') {
+      await sceneToggle.click();
+      await expect(sceneToggle).toHaveAttribute('aria-expanded', 'false');
+    }
+    await sceneToggle.click();
+    await expect(sceneToggle).toHaveAttribute('aria-expanded', 'true');
+  }
+  await page.setViewportSize({ width: 430, height: 812 });
   await shot(page, 'alpha-finale-caldus-ending');
 
   // Ending survives another reload.

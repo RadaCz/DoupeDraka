@@ -1248,10 +1248,12 @@ export async function expandAdventureSceneContext(page: Page) {
     name: /Scene details|Detaily scény|Details|Detaily|Show scene|Zobrazit scénu|Hide details|Skrýt detaily/i,
   });
   if (await toggle.first().isVisible().catch(() => false)) {
-    const expanded = await toggle.first().getAttribute('aria-expanded');
+    const sceneToggle = toggle.first();
+    const expanded = await sceneToggle.getAttribute('aria-expanded');
     if (expanded !== 'true') {
-      await toggle.first().click();
+      await sceneToggle.click();
     }
+    await expect(sceneToggle, 'Scene details must open from a real player click').toHaveAttribute('aria-expanded', 'true');
   }
 }
 

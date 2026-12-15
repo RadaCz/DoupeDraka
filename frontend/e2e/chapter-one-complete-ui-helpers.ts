@@ -401,11 +401,17 @@ function moveLeftFt(state: CharacterSnapshot): number {
 
 /** Prefer stream + idle over journal prose (offline narration can cost ~25s/turn). */
 async function waitForUiActionSettled(page: Page) {
-  await expect(page.locator('button.composer-send[aria-busy="true"]')).toHaveCount(0, {
-    timeout: 45_000,
-  }).catch(() => undefined);
-  const screen = page.locator('section.game-screen, section.combat-screen').first();
-  await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 20_000 }).catch(() => undefined);
+  // Wait on the same player-facing control the game disables while a turn is
+  // committing. The old busy-selector count was trivially zero whenever the
+  // send button was absent, and both checks swallowed timeouts before a required
+  // level-up choice could be resolved.
+  const actionInput = page.getByRole('textbox', { name: /your action|tvoje akce/i });
+  if (await actionInput.count()) {
+    await expect(actionInput, 'The action composer must be ready before a post-turn choice is resolved')
+      .toBeEnabled({ timeout: 45_000 });
+    const send = page.getByRole('button', { name: /send action|odeslat akci/i });
+    await expect(send).not.toHaveAttribute('aria-busy', 'true', { timeout: 45_000 });
+  }
   await dismissTurnMomentIfPresent(page);
 }
 
