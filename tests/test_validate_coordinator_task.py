@@ -38,6 +38,34 @@ def test_validate_good_envelope():
     assert v.validate_payload(_good_payload()) == []
 
 
+def test_validate_rejects_bare_arguments_without_envelope():
+    v = _load()
+    bare = _good_payload()["arguments"]
+    errs = v.validate_payload(bare)
+    assert any("bare Task arguments" in e for e in errs)
+
+
+def test_validate_allow_bare_legacy():
+    v = _load()
+    bare = _good_payload()["arguments"]
+    assert v.validate_payload(bare, allow_bare=True) == []
+
+
+def test_validate_misplaced_prompt_on_envelope():
+    v = _load()
+    bad = {
+        "namespace": "cursor",
+        "toolName": "Task",
+        "description": "Bad",
+        "prompt": "on envelope",
+        "subagent_type": "explore",
+        "model": "composer-2.5",
+        "arguments": {},
+    }
+    errs = v.validate_payload(bad)
+    assert any("envelope" in e.lower() and "arguments" in e.lower() for e in errs)
+
+
 def test_validate_missing_prompt():
     v = _load()
     bad = _good_payload()
@@ -78,12 +106,58 @@ def test_cli_accepts_good_stdin():
     assert "OK" in proc.stdout
 
 
+def test_validate_multiline_prompt_with_quotes():
+    v = _load()
+    payload = json.loads(
+        (REPO / "tests/fixtures/coordinator-task/multiline-quotes-newlines.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    assert v.validate_payload(payload) == []
+    prompt = payload["arguments"]["prompt"]
+    assert "\n" in prompt
+    assert '"double quotes"' in prompt
+
+
+def test_validate_file_prompt_ref_fixture():
+    v = _load()
+    path = REPO / "tests/fixtures/coordinator-task/file-prompt-ref.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert v.validate_payload(payload, repo_root=REPO) == []
+
+
+def test_spawn_builder_round_trip():
+    spec = importlib.util.spec_from_file_location(
+        "coordinator_task_spawn", REPO / "tools/coordinator_task_spawn.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    args = mod.build_task_arguments(
+        "Probe",
+        'line\nwith "quotes"',
+        "explore",
+        "composer-2.5",
+        run_in_background=False,
+    )
+    envelope = mod.build_call_dynamic_tool_payload(args)
+    v = _load()
+    assert v.validate_payload(envelope) == []
+
+
 @pytest.mark.parametrize(
     "fixture_name,expect_ok",
     [
         ("good.json", True),
+        ("multiline-quotes-newlines.json", True),
+        ("file-prompt-ref.json", True),
         ("negative/missing-prompt.json", False),
         ("negative/empty-arguments.json", False),
+        ("negative/misplaced-prompt-on-envelope.json", False),
+        ("negative/prompt-null.json", False),
+        ("negative/prompt-empty-string.json", False),
+        ("negative/wrong-namespace.json", False),
+        ("negative/run-in-background-string.json", False),
     ],
 )
 def test_coordinator_fixture_golden_json(fixture_name, expect_ok):

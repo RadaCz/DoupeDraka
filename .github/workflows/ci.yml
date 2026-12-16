@@ -101,8 +101,12 @@ jobs:
         run: |
           shopt -s nullglob
           for f in tests/fixtures/coordinator-task/*.json; do
-            echo "validate $f"
+            echo "validate OK $f"
             python tools/validate_coordinator_task.py "$f"
+          done
+          for f in tests/fixtures/coordinator-task/negative/*.json; do
+            echo "validate REJECT $f"
+            if python tools/validate_coordinator_task.py "$f"; then exit 1; fi
           done
       - name: Validate ruleset doc sync
         run: python tools/validate_ruleset_doc_sync.py

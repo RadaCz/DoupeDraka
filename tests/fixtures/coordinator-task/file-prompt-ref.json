@@ -1,0 +1,10 @@
+{
+  "namespace": "cursor",
+  "toolName": "Task",
+  "arguments": {
+    "description": "File-backed prompt",
+    "prompt": "$file:tests/fixtures/coordinator-task/prompt-sample.txt",
+    "subagent_type": "explore",
+    "model": "composer-2.5"
+  }
+}

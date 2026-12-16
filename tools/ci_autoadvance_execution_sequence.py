@@ -37,6 +37,15 @@ PAYLOAD_PATH = REPO / "coordinator-task-payload.json"
 PENDING_PATH = REPO / ".agent" / "ci_autoadvance_pending.json"
 VALIDATOR = REPO / "tools" / "validate_coordinator_task.py"
 
+
+def _validator_module():
+    spec = importlib.util.spec_from_file_location("validate_coordinator_task", VALIDATOR)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(mod)
+    return mod
+
+
 # EXECUTION_SEQUENCE §2 table rows that are SRD import tranches (not closure row 10).
 SRD_IMPORT_TABLE_ROWS = frozenset(range(5, 10))  # rows 5–9 → tranches 6–10
 
@@ -114,13 +123,18 @@ def first_pending_srd_row(rows: list[ExecutionRow]) -> ExecutionRow | None:
     return None
 
 
-def _inline_payload(slug: str, tranche: int, title: str) -> dict:
+def _inline_task_arguments(slug: str, tranche: int, title: str) -> dict:
     return {
         "description": f"SRD {slug} tranche {tranche} layer",
         "prompt": _inline_prompt(slug, tranche, title),
         "subagent_type": "nightly-game-dev",
         "model": "composer-2.5",
     }
+
+
+def _inline_payload(slug: str, tranche: int, title: str) -> dict:
+    vct = _validator_module()
+    return vct.make_call_dynamic_tool_envelope(_inline_task_arguments(slug, tranche, title))
 
 
 def _inline_prompt(slug: str, tranche: int, title: str) -> str:
@@ -355,8 +369,10 @@ def run(args: argparse.Namespace) -> int:
         "tranche_slug": slug,
         "payload_path": str(PAYLOAD_PATH.relative_to(REPO)).replace("\\", "/"),
         "payload_sha256": payload_sha256,
-        "spawn_subagent_type": payload.get("subagent_type", "nightly-game-dev"),
-        "model": payload.get("model", "composer-2.5"),
+        "spawn_subagent_type": (payload.get("arguments") or payload).get(
+            "subagent_type", "nightly-game-dev"
+        ),
+        "model": (payload.get("arguments") or payload).get("model", "composer-2.5"),
         "verification_basis_sha": verification_basis_sha if args.require_ci_success else None,
         "verification_reason": matrix_reason if args.require_ci_success else None,
         "ready": True,

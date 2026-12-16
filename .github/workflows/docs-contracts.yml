@@ -11,6 +11,7 @@ on:
       - '.cursor/**'
       - 'tools/agent_gates.py'
       - 'tools/validate_coordinator_task.py'
+      - 'tools/coordinator_task_spawn.py'
       - 'tests/test_docs_invariants.py'
       - 'tests/test_validate_coordinator_task.py'
       - 'tests/fixtures/coordinator-task/**'

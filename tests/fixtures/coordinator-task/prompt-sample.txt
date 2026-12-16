@@ -1,0 +1,2 @@
+Fixture prompt from file.
+Second line with "quotes" and newline above.

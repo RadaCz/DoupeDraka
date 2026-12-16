@@ -45,6 +45,7 @@ DOD_META_PATHS = frozenset(
         ".cursor/rules/definition-of-done.mdc",
         "tools/agent_gates.py",
         "tools/validate_coordinator_task.py",
+        "tools/coordinator_task_spawn.py",
         "tests/test_agent_gates.py",
         "tests/test_validate_coordinator_task.py",
         "tests/test_quality_gate_16_spine.py",
@@ -139,8 +140,11 @@ def primary_commit_class(path: str) -> str:
     if normalized in (
         "tools/agent_gates.py",
         "tools/ci_autoadvance_execution_sequence.py",
+        "tools/coordinator_task_spawn.py",
+        "tools/validate_coordinator_task.py",
         "tools/docs_buffer_policy.py",
         "tools/docs_flush.py",
+        "coordinator-task-payload.json",
         # Retain classes for deleted-path diffs while the policy removal lands.
         "tools/one_push_policy.py",
         "tools/assert-project-runtime.mjs",

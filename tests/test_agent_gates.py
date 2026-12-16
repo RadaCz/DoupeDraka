@@ -297,3 +297,22 @@ def test_cost_push_allows_integration_after_verified_marker_is_removed(monkeypat
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
     monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
     assert g.cmd_cost_push(argparse.Namespace()) == 0
+
+
+def test_coordinator_task_validate_gate_rejects_bad_payload():
+    import json
+    import subprocess
+    import sys
+
+    bad = json.dumps(
+        {"namespace": "cursor", "toolName": "Task", "arguments": {"description": "x"}}
+    )
+    proc = subprocess.run(
+        [sys.executable, str(REPO / "tools" / "agent_gates.py"), "coordinator-task-validate", "-"],
+        input=bad,
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+    )
+    assert proc.returncode != 0
+    assert proc.stderr
