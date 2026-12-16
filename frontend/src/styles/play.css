@@ -5176,10 +5176,6 @@
 }
 
 @media (max-height: 720px) {
-  .play-chapter-one-layout .play-coaching-strip {
-    display: none;
-  }
-
   .play-adventure-top-bar {
     padding-bottom: 4px;
   }
@@ -5477,7 +5473,7 @@
     opacity: 1;
   }
 
-  .adventure-screen .suggested-chip:not(.suggested-chip-secondary) .suggested-chip-glyph {
+  .adventure-screen .suggested-chip .suggested-chip-glyph {
     display: none;
   }
 
@@ -5568,17 +5564,34 @@
   }
 
   .adventure-screen .play-situation-compact-closed-row .play-situation-atmosphere-line {
-    padding: 3px 6px 5px;
+    padding: 2px 6px 3px;
     margin-inline: -7px;
     font-size: 0.82rem;
+  }
+
+  /* The details button already provides the row height. A wrapped title
+     needs only a small inset above the risk. */
+  .adventure-screen .play-situation-compact-closed-row :is(.play-situation-title, .play-situation-lede) {
+    padding-block: 3px 1px;
   }
 
   .adventure-screen .play-situation-compact-closed-row .play-situation-toggle-sole {
     min-height: 34px;
   }
 
+  .game-screen.text-first.adventure-screen .action-composer-immersive {
+    row-gap: 3px;
+  }
+
+  .adventure-screen .explore-dice-chip {
+    padding-block: 0;
+  }
+
   .adventure-screen.play-chapter-one-layout .action-composer-immersive .suggested-actions-row button.suggested-chip {
-    padding: 3px 2px;
+    padding: 2px;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 }
 
