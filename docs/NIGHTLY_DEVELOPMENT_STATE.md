@@ -8,12 +8,12 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `37a74ae` — `ci-fix-only: restore legacy quiet vault free without engine` (Guidance CI fix-forward po `6442b38`). |
+| **Branch tip** | `c654663` — typecheck:e2e gate + runtime Alembic DB `doupedraka_runtime_ci`; lineage `5cd7cb6` quest accept UX. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
-| **`main`** | `7a57620` merge of tip `03c0f93`. Owner merges — agent does not. No Railway deploy. |
-| **Last verified green** | `5b04ce5` — CI **#993** / `49072241963` **`success`**. **Pending:** `37a74ae` — CI **#996** / `49075264425` **`in_progress`**; `6442b38` — **#994**/**#995** **`failure`**. |
-| **Local CPE evidence** | **Natural L3 / no vault-search grind (2025-12-11):** `test_sprint15_story_progression.py` **30/30** exit **0**; `chapter-one-complete-ui.spec.ts` **1/1** via `run-tests.mjs` (**167s**, exit **0**); `vault_descent` phase **~1.5s** (re-enter travel, no survey loop). WebView not claimed. |
-| **Next product work** | § **4** player-first interim (**0** Guidance CI → **1–3** UX); spawn `.agent/coordinator-task-payload.json`. |
+| **`main`** | Owner merge only — agent does not deploy. |
+| **Last verified green** | Poll CI gate on exact `head_sha` **`c654663`** before green claims (ci-as-truth). Baseline **`af87b39`** — workflow **#1188** / `49892965600` **`success`**. Superseded **`e559d33`** run **#1194** — verify conclusion after push. |
+| **Local CPE evidence** | Live play 2025-12-16: cellar→corridor→shrine→Caldus accept holds; fixed duplicate „Completed“ on bell accept (`5cd7cb6`). WebView not claimed. |
+| **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — celé hráčské situace z live play; řádek **14** uzavřen E2E (ne reopen). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
 
@@ -23,7 +23,7 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 
 **Verify (local):** `python tools/validate_ruleset_doc_sync.py` exit **0**; `pytest tests/test_ruleset_authority_contract.py tests/test_docs_invariants.py -q` exit **0**.
 
-**Next:** EXECUTION_SEQUENCE § **4** unchanged — řádek **14** Bell Warden + Second Wind.
+**Next:** EXECUTION_SEQUENCE § **4** — player situations; řádek **14** closed via `fighter-dueling-finish` E2E.
 
 ### 2025-12-12 — Row **14** fighter Second Wind journal proof (`0e3b8e7`, harness-ci)
 
