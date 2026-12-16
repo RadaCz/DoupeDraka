@@ -280,6 +280,12 @@ def test_pre_commit_does_not_run_push_gates(monkeypatch):
     assert g.cmd_pre_commit(argparse.Namespace()) == 0
 
 
+def test_unpushed_frontend_fail_closed_when_origin_tip_missing(monkeypatch):
+    g = _load_gates()
+    monkeypatch.setattr(g, "_origin_tip_sha", lambda: None)
+    assert g._unpushed_frontend_src_touched() is True
+
+
 def test_cost_push_allows_integration_after_verified_marker_is_removed(monkeypatch, tmp_path):
     import argparse
 

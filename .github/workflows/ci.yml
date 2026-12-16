@@ -219,20 +219,27 @@ jobs:
         run: |
           docker run --rm doupe-api:ci test -f /app/localization/chapter_one_display.json
           docker run --rm doupe-api:ci python -c "from app.display_localization import catalog_for_tests; assert catalog_for_tests().get('locations')"
+      - name: Create isolated DB for runtime-image Alembic
+        env:
+          PGPASSWORD: doupe
+        run: |
+          psql -h localhost -U doupe -d doupedraka -v ON_ERROR_STOP=1 \
+            -c "DROP DATABASE IF EXISTS doupedraka_runtime_ci;" \
+            -c "CREATE DATABASE doupedraka_runtime_ci;"
       - name: Alembic upgrade head (runtime image)
         env:
-          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
+          RUNTIME_DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka_runtime_ci
         run: |
           docker run --rm --network host \
-            -e DATABASE_URL="$DATABASE_URL" \
+            -e DATABASE_URL="$RUNTIME_DATABASE_URL" \
             -e DB_BOOTSTRAP=none \
             doupe-api:ci alembic upgrade head
       - name: Alembic check (runtime image)
         env:
-          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
+          RUNTIME_DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka_runtime_ci
         run: |
           docker run --rm --network host \
-            -e DATABASE_URL="$DATABASE_URL" \
+            -e DATABASE_URL="$RUNTIME_DATABASE_URL" \
             -e DB_BOOTSTRAP=none \
             doupe-api:ci alembic check
 

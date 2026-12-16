@@ -1127,16 +1127,16 @@ def cmd_docs_buffer_ci(ns: argparse.Namespace) -> int:
 
 
 def _unpushed_frontend_src_touched() -> bool:
-    """True when commits ahead of upstream change frontend TypeScript sources."""
-    upstream = _run(["git", "rev-parse", "--abbrev-ref", "@{upstream}"])
-    if upstream.returncode != 0:
+    """True when commits ahead of origin/{BRANCH} may include frontend TypeScript."""
+    tip = _origin_tip_sha()
+    if not tip:
+        return True
+    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
+    if tip == head:
         return False
-    ref = upstream.stdout.strip()
-    if not ref:
-        return False
-    names = _run(["git", "diff", "--name-only", f"{ref}..HEAD"])
+    names = _run(["git", "diff", "--name-only", f"{tip}..HEAD"])
     if names.returncode != 0:
-        return False
+        return True
     prefixes = ("frontend/src/", "frontend/e2e/")
     return any(
         line.startswith(prefixes)
@@ -1145,9 +1145,7 @@ def _unpushed_frontend_src_touched() -> bool:
     )
 
 
-def _frontend_typecheck_before_push() -> int:
-    if not _unpushed_frontend_src_touched():
-        return 0
+def _run_frontend_tsc(*, project: str | None = None) -> int:
     frontend = REPO / "frontend"
     tsc_bin = frontend / "node_modules" / "typescript" / "bin" / "tsc"
     if not tsc_bin.is_file():
@@ -1156,19 +1154,28 @@ def _frontend_typecheck_before_push() -> int:
             "  Run: cd frontend && npm ci"
         )
     node = os.environ.get("NODE", "node")
-    proc = subprocess.run(
-        [node, str(tsc_bin), "--noEmit"],
-        cwd=frontend,
-        check=False,
-    )
-    if proc.returncode == 0:
+    cmd = [node, str(tsc_bin), "--noEmit"]
+    if project:
+        cmd.extend(["-p", project])
+    return subprocess.run(cmd, cwd=frontend, check=False).returncode
+
+
+def _frontend_typecheck_before_push() -> int:
+    if not _unpushed_frontend_src_touched():
         return 0
-    _die(
-        "post-action-verification GATE: frontend typecheck failed on unpushed commits.\n"
-        "  Run: cd frontend && npx tsc --noEmit\n"
-        "  Fix TypeScript errors before push (matches CI frontend job)."
-    )
-    return proc.returncode
+    if _run_frontend_tsc() != 0:
+        _die(
+            "post-action-verification GATE: frontend typecheck failed on unpushed commits.\n"
+            "  Run: cd frontend && npx tsc --noEmit\n"
+            "  Fix TypeScript errors before push (matches CI frontend job)."
+        )
+    if _run_frontend_tsc(project="e2e/tsconfig.json") != 0:
+        _die(
+            "post-action-verification GATE: frontend e2e typecheck failed on unpushed commits.\n"
+            "  Run: cd frontend && npm run typecheck:e2e\n"
+            "  Fix TypeScript errors before push (matches CI frontend job)."
+        )
+    return 0
 
 
 def cmd_cost_push(ns: argparse.Namespace) -> int:
