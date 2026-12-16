@@ -1031,6 +1031,16 @@ export function scenePrompt(character: Character, events: JournalEvent[], t: (va
     return t('Caldus is ready to name the vault path — ask him about the Vault of Echoes.');
   }
   if (
+    quests.nib_ledger_traded_for_bell
+    && !quests.vault_briefed_bandits
+    && quests.vault_unlocked
+    && !quests.chapter_one_complete
+  ) {
+    return t(
+      'You traded the ledger to Nib — Caldus has no pages to study. Optional vault prep still waits in the Vault of Echoes.',
+    );
+  }
+  if (
     quests.vault_unlocked
     && !quests.chapter_one_complete
     && character.level < BELL_WARDEN_MIN_LEVEL

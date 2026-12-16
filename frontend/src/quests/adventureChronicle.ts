@@ -43,7 +43,9 @@ export function nibBargainOutcome(flags: Record<string, boolean> = {}):
   | 'none'
   | 'gold'
   | 'discount_available'
-  | 'discount_consumed' {
+  | 'discount_consumed'
+  | 'traded_for_bell' {
+  if (flags.nib_ledger_traded_for_bell) return 'traded_for_bell';
   if (flags.nib_ledger_bargain_gold) return 'gold';
   if (flags.nib_ledger_bargain_discount) {
     if (flags.nib_ledger_discount_consumed || !flags.nib_ledger_discount_available) {
@@ -89,6 +91,9 @@ function banditEvidenceLead(character: Character, flags: Record<string, boolean>
   } else if (nibOutcome === 'gold') {
     bodyKey =
       'Nib paid you 5 gp to bury the scandal. The ledger still documents the theft for Caldus.';
+  } else if (nibOutcome === 'traded_for_bell') {
+    bodyKey =
+      'You traded the ledger to Nib for the shrine bell. Caldus cannot study those pages for Bell Chorus prep.';
   }
   if (ledger && caldusReady && !caldusDone) {
     bodyKey += ' Present the ledger to Caldus at the Shrine when you are ready.';
@@ -232,6 +237,15 @@ export function bellWardenPreparations(character: Character): ChronicleCard[] {
         statusLabelKey: STATUS_LABEL.complete,
       });
     }
+  } else if (flags.nib_ledger_traded_for_bell) {
+    cards.push({
+      id: 'prep.caldus_ledger',
+      titleKey: 'Caldus and the bandit ledger',
+      bodyKey:
+        'You traded the ledger to Nib for the bell — Bell Chorus coaching from those pages is no longer available.',
+      status: 'story',
+      statusLabelKey: STATUS_LABEL.story,
+    });
   } else if (caldusLedgerPrerequisites(flags) && hasInventoryItem(character, SHRINE_LEDGER)) {
     cards.push({
       id: 'prep.caldus_ledger',
@@ -340,8 +354,10 @@ export function inventoryAdventureCallout(character: Character, itemLabel: strin
       parts.push('Nib honored your discount; the ledger is still valid evidence.');
     } else if (nib === 'gold') {
       parts.push('Nib paid you gold, but the ledger still documents the theft.');
+    } else if (nib === 'traded_for_bell') {
+      parts.push('You traded this ledger to Nib for the shrine bell — Caldus cannot study it for Bell Chorus prep.');
     }
-    if (caldusLedgerPrerequisites(flags) && !flags.vault_briefed_bandits) {
+    if (caldusLedgerPrerequisites(flags) && !flags.vault_briefed_bandits && nib !== 'traded_for_bell') {
       parts.push('You can also present it to Caldus at the Shrine for Bell Chorus insight.');
     }
     return parts.join(' ');
