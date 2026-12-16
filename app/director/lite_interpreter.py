@@ -27,6 +27,7 @@ from .market_open_intent import market_open_intent_proposal
 from .models import StructuredActionProposal
 from .npc_open_intent import npc_open_intent_proposal
 from .river_open_intent import river_open_intent_proposal
+from .shrine_open_intent import shrine_open_intent_proposal
 from .vault_open_intent import vault_open_intent_proposal
 
 _CLARIFY_MULTI_EN = "Which do you mean: {labels}?"
@@ -221,6 +222,11 @@ def lite_interpret(
     market = market_open_intent_proposal(text, package, language=language)
     if market:
         return market
+
+    # Shrine open-intent: Caldus bandit-ledger briefing (telegraphic paraphrases).
+    shrine = shrine_open_intent_proposal(text, package, language=language)
+    if shrine:
+        return shrine
 
     # Forgotten Crypt open-intent: sarcophagus inspect / echo relic study.
     crypt = crypt_open_intent_proposal(text, package, language=language)
