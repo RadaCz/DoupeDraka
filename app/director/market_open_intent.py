@@ -162,9 +162,43 @@ _SHOP_WARE_RE = re.compile(
     re.I,
 )
 
+_LEDGER_NOUN_RE = re.compile(
+    r"(?:ledger|doklad|evidence|shrine goods|bandit.{0,16}ledger)",
+    re.I,
+)
+_BELL_NOUN_RE = re.compile(
+    r"(?:bell|zvon|shrine brass|chr[aá]mov\w*)",
+    re.I,
+)
+_TRADE_VERB_RE = re.compile(
+    r"\b(?:trade|trades|trading|swap|exchange|barter|"
+    r"vyměn\w*|vymen\w*|směn\w*|smen\w*|výměn\w*)\b",
+    re.I,
+)
+
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
+
+
+def _ledger_trade_intent(folded: str) -> bool:
+    """Ledger + bell barter without requiring confront verbs or Nib's exact chip wording."""
+    has_ledger = bool(_LEDGER_NOUN_RE.search(folded) or _CONFRONT_LEDGER_RE.search(folded))
+    has_bell = bool(_BELL_NOUN_RE.search(folded) or _ASK_BELL_RE.search(folded))
+    if not (has_ledger and has_bell):
+        return False
+    if _TRADE_VERB_RE.search(folded):
+        return True
+    if re.search(r"\b(?:in exchange|výměn[aou]?|vymen[aou]?)\b", folded):
+        return True
+    # Demand the bell while wielding ledger evidence — not the 5 gp buyout path.
+    if re.search(r"\bdemand\b", folded) and not _DEMAND_GOLD_RE.search(folded):
+        return True
+    if _CONFRONT_LEDGER_RE.search(folded) and re.search(
+        r"\b(?:want|give|hand|want|chci|dej|dejte)\b", folded
+    ):
+        return True
+    return False
 
 
 def classify_market_approach(text: str) -> str | None:
@@ -181,11 +215,7 @@ def classify_market_approach(text: str) -> str | None:
     if _SHOP_TRANSACTION_RE.search(folded) and _SHOP_WARE_RE.search(folded):
         return None
 
-    if (
-        re.search(r"\b(?:trade|swap|exchange|give|hand over|vyměn|vymen|směň|smen|předám|predam)\b", folded)
-        and _CONFRONT_LEDGER_RE.search(folded)
-        and _ASK_BELL_RE.search(folded)
-    ):
+    if _ledger_trade_intent(folded):
         return "ledger_trade_bell"
 
     hits: list[str] = []

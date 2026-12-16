@@ -45,6 +45,10 @@ def _hero_at_market(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("sneak past the bandits", None),
         ("search the junk behind the stalls", None),
         ("prohledej harampádí", None),
+        ("trade the ledger for the shrine bell", "ledger_trade_bell"),
+        ("Vyměním ledger za zvon.", "ledger_trade_bell"),
+        ("demand the bell in exchange for the ledger", "ledger_trade_bell"),
+        ("wave the ledger and demand the bell from Nib", "ledger_trade_bell"),
     ],
 )
 def test_classify_market_approaches_cs_en(phrase, approach):
@@ -78,6 +82,16 @@ def test_lite_maps_ledger_bargains_when_evidence_present():
     discount = lite_interpret("Vyjednám slevu na léčivý lektvar.", pkg, language="cs")
     assert discount is not None
     assert discount.interaction_id == "market.ledger_potion_discount"
+
+
+def test_lite_maps_natural_ledger_trade_phrasing():
+    _, hero = _hero_at_market(bandit_shrine_evidence=True, bell_quest_accepted=True)
+    hero.inventory.append("Shrine goods ledger")
+    pkg = build_scene_package(hero)
+    trade = lite_interpret("trade the ledger for the shrine bell", pkg, language="en")
+    assert trade is not None
+    assert trade.interaction_id == "market.ledger_trade_bell"
+    assert trade.needs_clarification is False
 
 
 def test_ask_bell_unavailable_clarifies_without_mutation():
