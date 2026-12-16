@@ -224,6 +224,7 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   expect(repeatedActionEvent, 'the repeated NPC talk must persist as its own EventRecord').toBeTruthy();
 
   // The remembered trail is a specific answer to a specific question, localized in the live journal.
+  await page.setViewportSize({ width: 320, height: 568 });
   const { payload: trailPayload } = await sendComposer(page, 'Zeptám se Mary na mokré stopy.');
   const trailResolution = (trailPayload.resolution || {}) as Record<string, unknown>;
   expect(trailResolution.interaction_id).toBe('corridor.talk_mara');
@@ -231,6 +232,17 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
     .locator('.journal-beat').last().locator('.journal-narration');
   await expect(trailAnswer).toContainText('Mara přikývne nad mokrou stopou');
   await expect(trailAnswer).toContainText('dveře svatyně');
+  const trailReply = trailAnswer.locator(':scope > p').first();
+  await expect(trailReply).toContainText('Mara přikývne nad mokrou stopou');
+  await expect(trailReply).toBeInViewport({ ratio: 0.99 });
+  await page.screenshot({ path: testInfo.outputPath('trail-cs.png'), scale: 'css' });
+  const recall = trailAnswer.locator('details.journal-recall');
+  const passage = recall.getByText(/Stará cesta ze sklepa/);
+  await expect(passage).toBeHidden();
+  await recall.getByText('Pamatují si', { exact: true }).click();
+  await expect(passage).toBeVisible();
+  await expect(recall).not.toContainText('She notes');
+  await page.setViewportSize({ width: 375, height: 812 });
 
   // English topical ask still binds to the same talk handler (already warned — no flag regression).
   await setPlayLanguage(page, 'en');
@@ -245,6 +257,10 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
   const firstEnMaraBeat = page.getByRole('log', { name: ADVENTURE_JOURNAL })
     .locator('.journal-beat').last();
   const firstEnMaraProse = (await firstEnMaraBeat.locator('.journal-narration').innerText()).trim();
+  await expect(firstEnMaraBeat.locator('.journal-narration > p').first()).toContainText('Mara adjusts her lantern');
+  const advice = firstEnMaraBeat.getByText(/Listen for the stalker/);
+  await expect(advice).toBeInViewport({ ratio: 0.99 });
+  await page.screenshot({ path: testInfo.outputPath('mara-en.png'), scale: 'css' });
   const idsBeforeEnRepeat = new Set((await fetchCharacterEvents(request, token, characterId!, 12))
     .map(row => row.id));
   await sendComposer(page, 'Ask Mara about the waterway danger');
@@ -285,6 +301,11 @@ test('Phase 3 UI: Mara CS/EN composer talk + clarify + reload', async ({ page, r
 
   const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL }).first();
   await expect(journal, 'The returning play screen should restore its adventure journal').toBeVisible({ timeout: 10_000 });
+  const restoredAnswer = journal.locator('.journal-beat').last().locator('.journal-narration');
+  await expect(restoredAnswer.locator(':scope > p').first()).toContainText('Mara adjusts her lantern');
+  const restoredMemory = restoredAnswer.locator('details.journal-recall');
+  await restoredMemory.getByText('They remember', { exact: true }).click();
+  await expect(restoredMemory.getByText(/old cellar passage/)).toBeVisible();
 
   // The route-discovery leg is explicitly Czech, including any free-text fallback.
   await setPlayLanguage(page, 'cs');
