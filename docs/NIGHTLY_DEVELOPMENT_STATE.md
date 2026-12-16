@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `c4f2035` — harness **`159896c`** docs-rules-only `clean-commit` gate; ci-fix market-nib visual slice (`9d3b47c`); QuestChronicle test chronicle fields (`c4f2035`). |
+| **Branch tip** | `d5969e7` — STATE sync after **`c4f2035`** green; harness **`159896c`** docs-rules-only `clean-commit` gate; ci-fix market-nib visual (`9d3b47c`). |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`c4f2035`** — CI **#1212** / [`49920903734`](https://github.com/RadaCz/Roll-Die/actions/runs/49920903734) **`success`** (`gh_with_env` poll 2025-12-16). Prior **`159896c`** — CI **#1208** / [`49918803782`](https://github.com/RadaCz/Roll-Die/actions/runs/49918803782) **`failure`** (market-nib visual slice; fixed **`9d3b47c`**). **`18e7bf7`** — **#1201** / [`49913919086`](https://github.com/RadaCz/Roll-Die/actions/runs/49913919086). |
+| **Last verified green** | **`d5969e7`** — CI **#1213** / [`49922104448`](https://github.com/RadaCz/Roll-Die/actions/runs/49922104448) **`success`** (`gh_with_env` poll 2025-12-16). Prior **`c4f2035`** — **#1212** / [`49920903734`](https://github.com/RadaCz/Roll-Die/actions/runs/49920903734). Harness **`159896c`** — **#1208** / [`49918803782`](https://github.com/RadaCz/Roll-Die/actions/runs/49918803782) **`failure`** (market-nib visual; fixed **`9d3b47c`**). |
 | **Local CPE evidence** | Cold-probe 2025-12-16: shrine ledger paraphrases (`test_open_intent_present_ledger.py` **29** pass); market continuity **26** pass. WebView not claimed. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — celé hráčské situace z live play; řádek **14** uzavřen E2E (ne reopen). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
