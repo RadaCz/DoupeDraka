@@ -136,6 +136,7 @@ test('Wizard primary: Fire Bolt cantrip floor through chapter_one_complete', asy
     for (const width of [320, 375, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
       await assertMapNodesDoNotOverlap(page);
+      await page.screenshot({ path: testInfo.outputPath(`vault-${width}.png`), scale: 'css' });
     }
     await backToAdventure(page);
 
