@@ -134,6 +134,35 @@ def preferred_bandit_social_skill(character) -> str:
     return skill or "Deception"
 
 
+def preferred_nib_bell_social_action(character) -> str:
+    """Quest-step action text for the next unspent Nib bell approach (trained skill first)."""
+    from app.engine.srd_chapter_one_facts import (
+        FLAG_NIB_BELL_DECEPTION_USED,
+        FLAG_NIB_BELL_INTIMIDATION_USED,
+        FLAG_NIB_BELL_PERSUASION_FAILED,
+    )
+
+    flags = character.quest_flags or {}
+    skills = {str(s) for s in (getattr(character, "skill_proficiencies", None) or [])}
+    if not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+        return "ask Nib about the shrine bell"
+    remaining: list[str] = []
+    if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+        remaining.append(
+            ("ask Nib about the shrine bell; bluff", "Deception" in skills)
+        )
+    if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+        remaining.append(
+            ("ask Nib about the shrine bell; threaten", "Intimidation" in skills)
+        )
+    for action, trained in remaining:
+        if trained:
+            return action
+    for action, _ in remaining:
+        return action
+    return "talk to Nib"
+
+
 def _award_bandit_evidence(character, level_up=None) -> tuple[list[str], dict]:
     character.quest_flags[FLAG_EVIDENCE] = True
     character.gold += BANDIT_CAMP_EVIDENCE_GOLD_GP

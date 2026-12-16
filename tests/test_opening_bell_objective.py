@@ -60,7 +60,21 @@ def test_shrine_opening_objective_matches_arrival():
     assert ctx["main_quest_step_id"] == "bell_quest_accepted"
 
 
-def test_accepted_quest_drops_the_opening_override():
+def test_failed_persuasion_adds_market_objective_overlay():
+    ctx = _context(
+        _hero(
+            "The Goblin Market",
+            ["The Shrine of the Forgotten", "The Goblin Market"],
+            bell_quest_accepted=True,
+            nib_bell_persuasion_failed=True,
+        )
+    )
+    assert ctx["main_quest_step_id"] == "bell_acquired"
+    assert "persuasion failed" in ctx["objective_hint"].casefold()
+    assert "bluff" in ctx["objective_hint"].casefold()
+
+
+def test_accepted_quest_drops_cellar_opening_override():
     ctx = _context(
         _hero(
             "The Shrine of the Forgotten",
@@ -68,6 +82,6 @@ def test_accepted_quest_drops_the_opening_override():
             bell_quest_accepted=True,
         )
     )
-    assert "objective_hint" not in ctx
-    assert "objective_label" not in ctx
+    assert "explore the cellar" not in ctx.get("objective_hint", "").casefold()
     assert ctx["main_quest_step_id"] == "bell_acquired"
+    assert "goblin market" in ctx["objective_hint"].casefold()

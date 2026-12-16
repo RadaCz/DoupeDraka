@@ -10,7 +10,7 @@ from .economy_balance import QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
 from .equipment import add_carried_item, caldus_notices_worn_craft, nib_notices_worn_craft
 from .models import CharacterState, RollResult, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
-from .skill_challenges import social_skill_from_intent
+from .skill_challenges import preferred_nib_bell_social_action, social_skill_from_intent
 from .srd_chapter_one_facts import (
     FLAG_NIB_BELL_DECEPTION_USED,
     FLAG_NIB_BELL_INTIMIDATION_USED,
@@ -128,6 +128,71 @@ CHAPTER_ONE_STEPS: tuple[QuestStepPublic, ...] = (
 
 _CELLAR = "The Whispering Cellar"
 _SHRINE = "The Shrine of the Forgotten"
+
+
+_MARKET = "The Goblin Market"
+
+
+def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
+    """Player-facing quest_context hints for active steps (after Caldus accepts)."""
+    from .nib_ledger_bargain import nib_ledger_bargain_eligible
+
+    flags = character.quest_flags or {}
+    if flags.get("chapter_one_complete"):
+        return {}
+    step = main_quest_step_id(flags)
+    if step == "bell_acquired" and not (flags.get("bell_acquired") or flags.get("bell_found")):
+        if nib_ledger_bargain_eligible(character):
+            return {
+                "objective_label": "Obtain the bell from Nib",
+                "objective_hint": (
+                    "At the Goblin Market, trade the Shrine goods ledger for the bell (no roll), "
+                    "or try Persuasion, Deception, or Intimidation — bluff and threat forfeit the ledger bargain."
+                ),
+                "objective_location": _MARKET,
+            }
+        if flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+            parts: list[str] = []
+            if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                parts.append("bluff Nib")
+            if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                parts.append("threaten Nib")
+            if nib_bell_proof(flags) or flags.get("disc_clue_sunken_corridor"):
+                parts.append("show proof from the corridor, shrine, or Bandit Camp")
+            tail = ", ".join(parts) if parts else "show proof from the corridor, shrine, or Bandit Camp"
+            return {
+                "objective_label": "Obtain the bell from Nib",
+                "objective_hint": f"Persuasion failed — {tail}.",
+                "objective_location": _MARKET,
+            }
+        if character.location != _MARKET:
+            return {
+                "objective_label": "Obtain the bell from Nib",
+                "objective_hint": "Travel to the Goblin Market and press Nib for the stolen shrine bell.",
+                "objective_location": _MARKET,
+            }
+    if (
+        step == "bell_quest_complete"
+        and not flags.get("vault_hint_given")
+        and not flags.get("vault_unlocked")
+    ):
+        return {
+            "objective_label": "Learn about the Vault of Echoes",
+            "objective_hint": (
+                "Caldus is ready to name the thief's escape route — ask him about the Vault of Echoes."
+            ),
+            "objective_location": _SHRINE,
+        }
+    if step == "vault_first_descent" and flags.get("vault_unlocked") and character.level < 3:
+        return {
+            "objective_label": "Reach level 3 before the Bell Warden",
+            "objective_hint": (
+                "Brave the Vault of Echoes, the Forgotten Crypt relic, or the Bandit Camp — "
+                "Caldus warned the Bell Warden needs experience before the pit."
+            ),
+            "objective_location": character.location or _SHRINE,
+        }
+    return {}
 
 
 def opening_bell_objective(character: CharacterState) -> dict[str, str]:

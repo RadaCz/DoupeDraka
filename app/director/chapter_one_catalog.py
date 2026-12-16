@@ -4519,11 +4519,14 @@ def _nib_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("bell_acquired")
         and not flags.get("bell_found")
     ):
+        from app.engine.nib_ledger_bargain import nib_ledger_bargain_eligible
+        from app.engine.skill_challenges import preferred_nib_bell_social_action
+
+        if nib_ledger_bargain_eligible(character):
+            return "trade the Shrine goods ledger to Nib for the shrine bell"
         if nib_bell_proof(flags):
             return "ask Nib about the shrine bell"
-        if flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
-            return "talk to Nib"
-        return "ask Nib about the shrine bell"
+        return preferred_nib_bell_social_action(character)
     if (
         flags.get("bandit_shrine_evidence")
         and not flags.get("nib_ledger_bargain_resolved")
@@ -4627,7 +4630,12 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
             if v and k.startswith(("bell_", "vault_", "mc_", "chapter_"))
         ],
     }
+    from app.engine.quests import chapter_one_objective_overlay
+
     context.update(opening_bell_objective(character))
+    overlay = chapter_one_objective_overlay(character)
+    if overlay:
+        context.update(overlay)
     return context
 
 
