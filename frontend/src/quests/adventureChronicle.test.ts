@@ -8,14 +8,38 @@ import {
 } from './adventureChronicle';
 
 function hero(overrides: Partial<Character> = {}): Character {
-  return {
+  const quest_flags = { ...(overrides.quest_flags ?? {}) };
+  const { scene_package: scenePackageOverride, quest_flags: _ignored, ...rest } = overrides;
+  const base = {
     id: '1',
     name: 'Hero',
     level: 2,
     location: 'The Goblin Market',
     inventory: [],
-    quest_flags: {},
-    ...overrides,
+    ...rest,
+    quest_flags,
+  };
+  const flags = base.quest_flags ?? {};
+  const quest_context = {
+    nib_ledger_bargain_outcome: nibBargainOutcome(flags),
+    caldus_ledger_prep_eligible: Boolean(
+      flags.bandit_shrine_evidence
+        && flags.bell_quest_complete
+        && (flags.vault_hint_given || flags.vault_unlocked),
+    ),
+    ...(scenePackageOverride?.quest_context ?? {}),
+  };
+  return {
+    ...base,
+    scene_package: {
+      schema_version: 1,
+      content_version: 'test',
+      scene_id: 'test',
+      location_id: base.location ?? '',
+      ui_suggestions: [],
+      ...scenePackageOverride,
+      quest_context,
+    },
   } as Character;
 }
 

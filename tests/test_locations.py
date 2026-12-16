@@ -2,7 +2,13 @@ import random
 
 import pytest
 
-from app.engine.locations import LOCATIONS, is_travel_action, travel_allowed, travel_destination
+from app.engine.locations import (
+    LOCATIONS,
+    is_travel_action,
+    travel_allowed,
+    travel_destination,
+    travel_lock_reason,
+)
 from app.engine.models import CharacterState, RollResult
 from app.engine.service import GameEngine
 
@@ -49,6 +55,9 @@ def test_vault_route_requires_story_unlock():
     assert not travel_allowed("The Vault of Echoes", {"vault_hint_given": True})
     assert not travel_allowed("The Vault of Echoes", {"bell_quest_complete": True})
     assert travel_allowed("The Vault of Echoes", {"vault_unlocked": True})
+    assert travel_lock_reason("The Vault of Echoes", {}) == "Locked — complete the shrine bell quest first."
+    assert travel_lock_reason("The Vault of Echoes", {"bell_quest_complete": True}) is not None
+    assert travel_lock_reason("The Vault of Echoes", {"vault_unlocked": True}) is None
 
 
 def test_bell_quest_branch_resolves_in_order(monkeypatch):

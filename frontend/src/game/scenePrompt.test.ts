@@ -52,4 +52,23 @@ describe('scenePrompt', () => {
     };
     expect(scenePrompt(hero, [], t)).toContain('Vault of Echoes');
   });
+
+  it('uses opening objective in the cellar without a flag tree', () => {
+    const hero: Character = {
+      ...base,
+      location: 'The Whispering Cellar',
+      quest_flags: {},
+      scene_package: {
+        schema_version: 1,
+        content_version: 'chapter_one_v1',
+        scene_id: 'cellar',
+        location_id: 'The Whispering Cellar',
+        ui_suggestions: [],
+        quest_context: {
+          objective_hint: 'Explore the cellar and follow clues deeper underground.',
+        },
+      },
+    };
+    expect(scenePrompt(hero, [], t)).toContain('cellar');
+  });
 });
