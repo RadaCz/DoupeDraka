@@ -40,7 +40,7 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 11 | **(a)** `service.py` push řezy **3–8** | Po řádku **10** | MERGED **2** / master **26** — enemy turn, spellcasting, inventory, progression, exploration, roll_facts | **HOTOVO** origin (`9f2b06e` … `a140b63`) |
 | 12 | **(b)** `service.py` push **9+** — shop, movement, router, checks, player combat, player text | Po řádku **11** | Dokončit extrakci routing/combat surfaces bez druhého action enginu | **HOTOVO** origin (`65fced4`) |
 | 13 | **(b′)** Backbone **closeout** — zbytek monolitu + master **26** DoD | Po řádku **12** | MERGED **2** uzavření; `service.py` **559** LOC bez změny chování | **HOTOVO** (`23a0af1`, CI **#911**) |
-| 14 | **(f)** Bell Warden + Fighter **Second Wind** | Po řádku **13** | P0 gameplay bugy; ne snižovat vault/Warden gate | **PAK** |
+| 14 | **(f)** Bell Warden + Fighter **Second Wind** | Po řádku **13** | Play UI loop + persist + kapitola — **ne** znovu otevírat bez nového enginového bugu | **HOTOVO (E2E)** — `fighter-dueling-finish.spec.ts` na zeleném tipu |
 | 15 | **(g)** Narrator | Po řádku **14** | Normal/Lite narrace vs Action Outcome; `log_offline_builtin` dedupe; billing hranice | **PAK** |
 | 16 | **(e)** Assembly — dlouhé E2E (`critical` + `journeys`) | Po řádku **15** | Friend journey maraton na **zeleném tip CI** (ne jen lokální batch) | **PAK** |
 | 17 | **(c)** Mobilní layout Kapitola 1 — **320–430 px** | Po řádku **16** | Scene-first Ch1 na úzkých šířkách; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md) | **PAK** |
@@ -87,11 +87,11 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | **2** | **Telegram feed pacing** | Narration/chronicle density; mobil **320–430 px** |
 | **3** | **Explore die polish** | Pinned d6 chip UX (`8354cd1` / `8c2d9bf`); spin → beat; existující exploration resolvery |
 
-**HALT:** Po kroku **0** zeleném **nespouštět** nové backend/engine feature řezy (řádek **14** Bell Warden, další SRD, backbone) dokud **1–3** nejsou uzavřené (commit + lokální proof každý).
+**Priorita:** Doručovat **celé hráčské situace** (scéna → engine stav → UI → persist), ne izolované nápovědní pásy. Řádek **14** je uzavřený důkazem E2E — další práce podle reálného playtestu hry, ne zastaralé P0 fronty v STATE.
 
 #### Resume § **2**
 
-Po interim **1–3** → řádek **14** **(f)** Bell Warden + Fighter Second Wind (neznižovat vault/Warden gate).
+Po interim **1–3** → další gapy z cold play / journey E2E; **ne** znovu Bell Warden / Second Wind bez nové regrese v datech.
 
 **Backbone:** řádek **13** **HOTOVO** (`23a0af1`, CI **#911** / `48974942701`, master **26** DoD).
 
@@ -104,7 +104,7 @@ Po interim **1–3** → řádek **14** **(f)** Bell Warden + Fighter Second Win
 | **Číslování** | **2** damage, **3** equipment, **4** monsters, **5** classes, **6** races, **7** skills, **8** boj, **9** spellcasting, **10** kouzla. |
 | **Pořadí vs billing** | Řádky **1–17** před **(h)** billing (**18**); master **12** **PARTIAL** až po billing důkazu. |
 | **Kouzla** | Řádek **9** jen vertikální dávky — ne bulk **319**. |
-| **Backbone** | **(a)(b)(b′)** **HOTOVO** (`23a0af1`) — řádek **14** **(f)** Bell Warden / Second Wind. |
+| **Backbone** | **(a)(b)(b′)** **HOTOVO** (`23a0af1`); **(f)** Warden + Second Wind **E2E** — řádek **14** neotvírat. |
 | **Game design CI gates** | Hook FK graph + Ch1 encounter budget 2024 + mechanical registry — [`agent-skills/game-design-contract-gates.md`](agent-skills/game-design-contract-gates.md) (research `695f7ab0-2c98-486e-b828-e4d28a99a3b0`). |
 
 ---
