@@ -5,7 +5,14 @@ from __future__ import annotations
 import re
 from collections.abc import Callable
 
-from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
+from .srd_chapter_one_facts import (
+    BANDIT_SHRINE_EVIDENCE_FLAG,
+    FLAG_NIB_BELL_DECEPTION_USED,
+    FLAG_NIB_BELL_INTIMIDATION_USED,
+    FLAG_NIB_BELL_PERSUADED,
+    FLAG_NIB_BELL_PERSUASION_FAILED,
+    FLAG_NIB_LEDGER_TRADED_FOR_BELL,
+)
 from .chapter_one_prep import (
     FLAG_CAMP_CHORUS_TIP_SPENT,
     FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT,
@@ -50,8 +57,12 @@ NPC_HOME = {
 
 def npc_id_from_action(action: str) -> str | None:
     folded = re.sub(r"\s+", " ", action.casefold())
+    bound_target = re.match(r"^\s*talk to (caldus|nib|mara)\s*:\s*", folded)
+    if bound_target:
+        return bound_target.group(1)
     if not re.search(
-        r"\b(talk|speak|ask|greet|show|explain|tell|present|mluv|zeptej|promluv|předlož|predloz)\b",
+        r"\b(talk|speak|ask|greet|show|explain|tell|present|remember|recall|"
+        r"pamatu|vzpom|mluv|zeptej|promluv|předlož|predloz)\b",
         folded,
     ):
         return None
@@ -958,6 +969,23 @@ def resolve_npc_talk(
         )
     flags = character.quest_flags
 
+    def reply(lines: list[str], changed: bool, *, memories: range = range(0)) -> TurnResult:
+        # Keep the original event sequence intact. A client can fold background
+        # recollections without guessing from a translated sentence or NPC name.
+        return TurnResult(
+            action,
+            lines,
+            changed,
+            costs_adventure_mana=False,
+            resolution={
+                "intent_kind": "talk",
+                "target_refs": [npc_id],
+                "npc_line_roles": [
+                    "memory" if index in memories else "reply" for index in range(len(lines))
+                ],
+            },
+        )
+
     if npc_id == "caldus":
         heal_lines, healed = _try_caldus_respect_heal(character, flags, roll_heal)
         altar_tone = _caldus_altar_tone(flags)
@@ -999,12 +1027,7 @@ def resolve_npc_talk(
             green = resolve_caldus_green_hand_talk(character, action)
             if green is not None:
                 lines = prefix + list(green.events) + heal_lines
-                return TurnResult(
-                    action,
-                    lines,
-                    green.state_changed or healed,
-                    costs_adventure_mana=False,
-                )
+                return reply(lines, green.state_changed or healed, memories=range(len(prefix)))
 
         if flags.get("chapter_one_complete"):
             path_echoes = _caldus_chapter_path_echoes(flags)
@@ -1031,7 +1054,7 @@ def resolve_npc_talk(
                     ]
                     + heal_lines
                 )
-                return TurnResult(action, lines, True, costs_adventure_mana=False)
+                return reply(lines, True, memories=range(len(prefix)))
             follow_up = [
                 "Caldus tends the quiet shrine. He already knows the Warden fell — "
                 "and that something deeper still stirs beyond this chapter.",
@@ -1043,7 +1066,7 @@ def resolve_npc_talk(
                 # Keep deed echoes (quiet vs noisy free, etc.) so later talks do not erase them.
                 follow_up.extend(path_echoes)
             lines = prefix + follow_up + heal_lines
-            return TurnResult(action, lines, healed, costs_adventure_mana=False)
+            return reply(lines, healed, memories=range(len(prefix)))
 
         if _caldus_warden_toll_talk(action) and (
             flags.get("pit_toll_carving_studied") or flags.get("sage_vault_toll_lore")
@@ -1053,7 +1076,7 @@ def resolve_npc_talk(
                     "Caldus taps the rhythm he already taught from the Warden's toll lore — "
                     "hold to it when the Bell Chorus rings; your first Wisdom save stays DC 11.",
                 ] + heal_lines
-                return TurnResult(action, lines, healed, costs_adventure_mana=False)
+                return reply(lines, healed, memories=range(len(prefix)))
             flags[FLAG_VAULT_BRIEFED_BANDITS] = True
             from app.campaign_facts import record_fact_for_quest_flag
 
@@ -1065,7 +1088,7 @@ def resolve_npc_talk(
                 "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, "
                 "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
             ] + heal_lines
-            return TurnResult(action, lines, True or healed, costs_adventure_mana=False)
+            return reply(lines, True, memories=range(len(prefix)))
 
         if _caldus_bandit_ledger_talk(action):
             if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
@@ -1073,7 +1096,7 @@ def resolve_npc_talk(
                     "Caldus nods at the ledger you already shared. He reminds you how the Bell Chorus "
                     "tests your will — hold to the rhythm he described when the Warden rings the bells.",
                 ] + heal_lines
-                return TurnResult(action, lines, healed, costs_adventure_mana=False)
+                return reply(lines, healed, memories=range(len(prefix)))
             if _caldus_ledger_prep_eligible(flags):
                 flags[FLAG_VAULT_BRIEFED_BANDITS] = True
                 from app.campaign_facts import record_fact_for_quest_flag
@@ -1087,16 +1110,11 @@ def resolve_npc_talk(
                     "In the Vault of Echoes you may still choose optional aid — free the captive to blunt the Warden's first reaction, "
                     "or spend an Echo shard on the bells for advantage on your first strike. Neither is required.",
                 ] + heal_lines
-                return TurnResult(
-                    action,
-                    lines,
-                    True or healed,
-                    costs_adventure_mana=False,
-                )
+                return reply(lines, True, memories=range(len(prefix)))
             lines = prefix + [
                 "Caldus will review the bandit records once the shrine bell is safe and the vault path is known.",
             ] + heal_lines
-            return TurnResult(action, lines, healed, costs_adventure_mana=False)
+            return reply(lines, healed, memories=range(len(prefix)))
 
         if flags.get("bell_found") or flags.get("bell_acquired"):
             if not flags.get("bell_quest_complete"):
@@ -1107,7 +1125,7 @@ def resolve_npc_talk(
                 if flags.get("mc_took_altar_gold"):
                     line += " He adds quietly that the altar still feels lighter than it should."
                 lines = prefix + [line] + heal_lines
-                return TurnResult(action, lines, healed, costs_adventure_mana=False)
+                return reply(lines, healed, memories=range(len(prefix)))
 
         if flags.get("bell_quest_complete"):
             if flags.get("vault_hint_given"):
@@ -1128,11 +1146,11 @@ def resolve_npc_talk(
                         "He nods at the spent Echo tone still clinging to you — the first strike already used that flaw."
                     )
                 lines = prefix + lines + heal_lines
-                return TurnResult(action, lines, healed, costs_adventure_mana=False)
+                return reply(lines, healed, memories=range(len(prefix)))
             lines = prefix + [
                 "Caldus is ready to reveal the vault — ask him about the vault of echoes to hear the path.",
             ] + heal_lines
-            return TurnResult(action, lines, healed, costs_adventure_mana=False)
+            return reply(lines, healed, memories=range(len(prefix)))
         if flags.get("bell_quest_accepted"):
             line = "Caldus nods toward the Goblin Market. Nib traded in stolen bells."
             if flags.get("bell_market_rumor"):
@@ -1144,7 +1162,7 @@ def resolve_npc_talk(
             elif flags.get("mc_respected_altar"):
                 line += " He seems steadier knowing you left the pilgrims' offering."
             lines = prefix + [line] + heal_lines
-            return TurnResult(action, lines, healed, costs_adventure_mana=False)
+            return reply(lines, healed, memories=range(len(prefix)))
         line = (
             "Caldus pleads softly: the shrine bell was stolen. Ask him about the bell to accept the recovery quest."
         )
@@ -1156,7 +1174,7 @@ def resolve_npc_talk(
         if flags.get("mc_respected_altar"):
             line += " He seems to trust you a little more for leaving the pilgrims' gold."
         lines = prefix + [line] + heal_lines
-        return TurnResult(action, lines, healed, costs_adventure_mana=False)
+        return reply(lines, healed, memories=range(len(prefix)))
 
     if npc_id == "nib":
         from .nib_ledger_bargain import nib_ledger_talk_hint, try_nib_ledger_bargain
@@ -1165,12 +1183,7 @@ def resolve_npc_talk(
         if bargain is not None:
             return bargain
         if flags.get("chapter_one_complete"):
-            return TurnResult(
-                action,
-                _nib_chapter_coda_lines(flags),
-                False,
-                costs_adventure_mana=False,
-            )
+            return reply(_nib_chapter_coda_lines(flags), False)
         carries_ledger = any(
             "shrine goods ledger" in item.casefold() for item in character.inventory
         )
@@ -1294,6 +1307,22 @@ def resolve_npc_talk(
             )
         if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
             line = "Nib keeps his distance. The shrine bell affair is closed."
+            if flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL):
+                line += " He kept the Shrine goods ledger for the bell; those pages never reached Caldus."
+            elif flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                line += " He remembers your bluff — the ledger deal between you is gone."
+            elif flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                line += " He remembers the threat — the ledger deal between you is gone."
+            elif flags.get(FLAG_NIB_BELL_PERSUADED):
+                line += " He remembers that you gave him room to hand over the bell."
+            elif flags.get("corridor_brass_moon_pressed_on_nib"):
+                line += " He still remembers the broken-moon token that proved where the bell passed."
+            elif flags.get("green_hand_pressed_on_nib"):
+                line += " He still remembers the green-hand mark that proved where the bell passed."
+            elif flags.get("bandit_bounty_pressed_on_nib"):
+                line += " He still remembers the Bandit Camp bounty you put on his counter."
+            elif flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+                line += " Your first appeal failed, but another piece of proof changed his mind."
             line += green_hand_note
             line += bounty_note
             line += brass_moon_note
@@ -1305,7 +1334,7 @@ def resolve_npc_talk(
                 line += owed_note
             line += refuse_note
             line += purchase_note
-            return TurnResult(action, [line], False, costs_adventure_mana=False)
+            return reply([line], False)
         if not flags.get("bell_quest_accepted"):
             if flags.get("bell_market_rumor"):
                 line = (
@@ -1333,8 +1362,29 @@ def resolve_npc_talk(
                 line += owed_note
             line += refuse_note
             line += purchase_note
-            return TurnResult(action, [line], False, costs_adventure_mana=False)
-        if flags.get("bell_market_rumor"):
+            return reply([line], False)
+        if flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+            if flags.get(FLAG_NIB_BELL_DECEPTION_USED) and flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                line = (
+                    "Nib turns the bell away. Your social approaches are spent; only proof from the corridor, "
+                    "shrine, or Bandit Camp can change his mind."
+                )
+            elif flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                line = (
+                    "Nib turns the bell away. That honest appeal and your bluff are spent. You can threaten him "
+                    "or show proof from the corridor, shrine, or Bandit Camp."
+                )
+            elif flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                line = (
+                    "Nib turns the bell away. That honest appeal and your threat are spent. You can bluff him "
+                    "or show proof from the corridor, shrine, or Bandit Camp."
+                )
+            else:
+                line = (
+                    "Nib turns the bell away. That honest appeal is spent. You can still bluff him, threaten him, "
+                    "or show proof from the corridor, shrine, or Bandit Camp."
+                )
+        elif flags.get("bell_market_rumor"):
             line = (
                 "Nib sweats under your stare. You already heard the brass rumors — press him about the shrine bell "
                 "to demand the truth."
@@ -1352,17 +1402,20 @@ def resolve_npc_talk(
             line += owed_note
         line += refuse_note
         line += purchase_note
-        return TurnResult(action, [line], False, costs_adventure_mana=False)
+        return reply([line], False)
 
     if npc_id == "mara":
         if flags.get("chapter_one_complete"):
-            return TurnResult(
-                action,
-                _mara_chapter_coda_lines(flags),
-                False,
-                costs_adventure_mana=False,
-            )
+            return reply(_mara_chapter_coda_lines(flags), False)
         folded = action.casefold()
+        asking_memory = any(
+            token in folded
+            for token in ("remember", "recall", "pamatu", "vzpom")
+        )
+        asking_fear = any(
+            token in folded
+            for token in ("fear", "afraid", "bojím", "bojim", "obáv", "obav", "strach")
+        )
         asking_tracks = any(
             token in folded
             for token in (
@@ -1409,67 +1462,55 @@ def resolve_npc_talk(
             token in folded
             for token in ("ask", "mara", "about", "zeptej", "chain", "answering")
         )
-        if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
-            lines = _mara_waterway_outcome_lines(flags)
-            lines.extend(_mara_followup_lines(flags))
-            if asking_answering and flags.get("corridor_answering_echo_studied"):
-                lines.insert(
-                    0,
-                    "Mara answers the scrapes you logged — return to the Vault before the Pit, "
-                    "or face Nib's abandon heat while those chains still answer.",
-                )
-            elif asking_brass and flags.get("disc_clue_sunken_corridor"):
-                lines.insert(
-                    0,
-                    "Mara turns the broken-moon brass token in her palm — Goblin Market fence stamp. "
-                    "Press Nib with it before the mark cools.",
-                )
-            elif asking_tracks and (
-                flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted")
-            ):
-                lines.insert(
-                    0,
-                    "Mara nods at the wet trail you already logged — it climbs under the shrine doors "
-                    "while the waterway still pulls toward the river.",
-                )
-            return TurnResult(
-                action,
-                lines,
-                False,
-                costs_adventure_mana=False,
+        topical_lines: list[str] = []
+        if asking_fear:
+            topical_lines.append(
+                "Mara lowers her voice. She fears whatever tracks the current — "
+                "keep the lantern between you and the water."
             )
+        elif asking_answering and flags.get("corridor_answering_echo_studied"):
+            topical_lines.append(
+                "Mara answers the scrapes you logged — return to the Vault before the Pit, "
+                "or face Nib's abandon heat while those chains still answer."
+            )
+        elif asking_brass and flags.get("disc_clue_sunken_corridor"):
+            topical_lines.append(
+                "Mara turns the broken-moon brass token in her palm — Goblin Market fence stamp. "
+                "Press Nib with it before the mark cools."
+            )
+        elif asking_tracks and (
+            flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted")
+        ):
+            topical_lines.append(
+                "Mara nods at the wet trail you already logged — it climbs under the shrine doors "
+                "while the waterway still pulls toward the river."
+            )
+        if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
+            # Keep Mara's established campaign echoes alongside the new
+            # question-specific answer. A waterway reply must not replace the
+            # altar, bandit, captive, Vault-prep, or Echo facts she already
+            # knew from this campaign.
+            memory_lines = _mara_followup_lines(flags)
+            if asking_memory:
+                return reply([*memory_lines, *_mara_waterway_outcome_lines(flags)], False)
+            answer = [*topical_lines, *_mara_waterway_outcome_lines(flags)]
+            lines = [*answer, *memory_lines]
+            # A focused follow-up should not replay a warning the hero already heard.
+            return reply(lines, False, memories=range(len(topical_lines or answer), len(lines)))
         flags["mara_warned"] = True
         flags["heard_waterway_danger"] = True
         from app.campaign_facts import record_fact_for_quest_flag
 
         record_fact_for_quest_flag(character, "mara_warned")
         first_lines = [
+            *topical_lines,
             "Mara lowers her voice: something tracks the flooded corridor. "
             "Follow the current into the Underground River if you mean to see what dragged the ferry chain.",
             "New discovery: Danger follows the waterway.",
         ]
-        if asking_answering and flags.get("corridor_answering_echo_studied"):
-            first_lines.insert(
-                1,
-                "She already heard those answering scrapes — Vault guilt and Nib abandon heat before the Pit.",
-            )
-        elif asking_brass and flags.get("disc_clue_sunken_corridor"):
-            first_lines.insert(
-                1,
-                "She already named your broken-moon brass token — a Goblin Market fence stamp; press Nib with it.",
-            )
-        elif flags.get("disc_track_sunken_corridor") or flags.get("shrine_trail_noted"):
-            first_lines.insert(
-                1,
-                "She saw you study the wet footprints first — shrine light ahead, danger in the current behind.",
-            )
-        # If the player already made vault/camp choices before first Mara talk, still echo them.
+        answer_count = len(first_lines)
         first_lines.extend(_mara_followup_lines(flags))
-        return TurnResult(
-            action,
-            first_lines,
-            True,
-            costs_adventure_mana=False,
-        )
+        memories = range(0) if asking_memory else range(answer_count, len(first_lines))
+        return reply(first_lines, True, memories=memories)
 
     return TurnResult(action, ["No one answers."], False, costs_adventure_mana=False)

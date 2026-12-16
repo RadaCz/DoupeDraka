@@ -1,11 +1,13 @@
 /**
  * Elf wizard replaces the default Fire Bolt with Ray of Frost in the creation UI.
- * The cellar fight then offers that cantrip and the cast names it.
+ * A Strength-focused Soldier background makes the single noisy cellar route a
+ * real choice; the fight then offers that cantrip and the cast names it.
  * Auth/state reads only. No API story fixtures. Playwright ≠ Telegram WebView.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
+  completeCellarPanelViaUi,
   submitAdventureAction,
   tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
@@ -44,8 +46,22 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
   await page.getByRole('button', { name: WIZARD_CONTINUE_BTN }).click();
   await page.getByRole('button', { name: /^Wizard\b/i }).click();
   await page.getByRole('button', { name: WIZARD_CONTINUE_BTN }).click();
-  await page.getByRole('button', { name: /^Sage\b/i }).click();
-  for (let index = 0; index < 4; index += 1) {
+  await page.getByRole('button', { name: /^Soldier\b/i }).click();
+  await page.getByRole('button', { name: WIZARD_CONTINUE_BTN }).click();
+  await expect(page.getByRole('heading', { name: /Assign the standard array|Rozděl standardní pole hodnot/i })).toBeVisible();
+
+  const assignAbility = async (ability: RegExp, score: number) => {
+    const card = page.locator('.selection-grid .selection-card').filter({ hasText: ability });
+    await expect(card).toHaveCount(1);
+    await card.getByRole('button', { name: String(score), exact: true }).click();
+  };
+  await assignAbility(/^(Strength|Síla)/i, 15);
+  await assignAbility(/^(Intelligence|Inteligence)/i, 14);
+  await assignAbility(/^(Constitution|Odolnost)/i, 13);
+  await assignAbility(/^(Dexterity|Obratnost)/i, 12);
+  await assignAbility(/^(Wisdom|Moudrost)/i, 10);
+  await assignAbility(/^Charisma/i, 8);
+  for (let index = 0; index < 3; index += 1) {
     await page.getByRole('button', { name: WIZARD_CONTINUE_BTN }).click();
   }
 
@@ -83,30 +99,16 @@ test('Wizard creation keeps Ray of Frost and combat casts it', async ({ page, re
   } else {
     await submitAdventureAction(page, 'inspect the stone panel');
   }
-  for (let attempt = 0; attempt < 6 && !state.quest_flags?.cellar_panel_opened && !state.in_combat; attempt += 1) {
-    const force = page.locator('[data-interaction-id="cellar.panel_force"]');
-    if (await force.isVisible().catch(() => false)) {
-      await clickStream(page, force);
-    } else {
-      await submitAdventureAction(page, 'force the stone panel');
-    }
+  state = await completeCellarPanelViaUi(page, request, token, characterId!, 'cellar.panel_force');
+  expect(state.quest_flags?.cellar_panel_noise_alert).toBe(true);
+  for (let attempt = 0; attempt < 8 && !state.in_combat; attempt += 1) {
+    const survey = page.getByTestId('explore-dice-chip');
+    await expect(survey).toBeVisible();
+    await clickStream(page, survey);
     state = await fetchCharacterState(request, token, characterId!);
     if (!state.in_combat) await waitForAdventureComposerIdle(page);
   }
-  for (let attempt = 0; attempt < 8 && !state.in_combat; attempt += 1) {
-    const look = page.locator('.suggested-actions-row button, [data-interaction-id="explore.survey"]').filter({
-      hasText: /Look around|Rozhléd|Survey|Prozkoum|explore/i,
-    });
-    if (await look.first().isVisible().catch(() => false)) {
-      await clickStream(page, look.first());
-    } else {
-      await submitAdventureAction(page, 'look around');
-    }
-    state = await fetchCharacterState(request, token, characterId!);
-    if (state.in_combat) break;
-    await waitForAdventureComposerIdle(page);
-  }
-  expect(state.in_combat, 'Expected a cellar encounter so the chosen cantrip can be cast').toBeTruthy();
+  expect(state.in_combat, 'The disclosed noise risk should bring a cellar encounter').toBeTruthy();
   await syncPlayScreen(page);
 
   await page.locator('[data-combat-action-id="abilities"]').click();

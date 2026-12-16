@@ -9,8 +9,8 @@ Match CI (`.github/workflows/ci.yml`):
 | Component | Version / note |
 |-----------|----------------|
 | Python | **3.12** |
-| Node | **20** (CI); local may differ — prefer 20 in cloud image |
-| Backend deps | `pip install -r requirements-dev.txt -c requirements-constraints.txt` |
+| Node | **24.24.0** (npm **11.21.3**) |
+| Backend deps | `python -m pip install --require-hashes -r requirements-dev.lock` |
 | Frontend deps | `cd frontend && npm ci` |
 | Playwright | `cd frontend && npx playwright install chromium` (+ OS deps on Linux) |
 | Database | Isolated SQLite for E2E (`run-tests.mjs`); Postgres only if running postgres job locally |
@@ -21,8 +21,7 @@ Match CI (`.github/workflows/ci.yml`):
 Suggested bootstrap (Linux cloud VM):
 
 ```bash
-python -m pip install -U pip
-pip install -r requirements-dev.txt -c requirements-constraints.txt
+python -m pip install --require-hashes -r requirements-dev.lock
 cd frontend && npm ci && npx playwright install --with-deps chromium
 ```
 
@@ -92,7 +91,7 @@ These steps happen in **Cursor Dashboard / Agents Window**, not via git push.
 | Mode | Who runs | Session shape | After `git push` |
 |------|-----------|---------------|------------------|
 | **A — Local / IDE / parent Task (`nightly-game-dev`)** | Owner machine, Cursor chat, or coordinator `Task` spawn | Continuous session — multiple slices until HALT | **Continue** — begin the **next** EXECUTION_SEQUENCE step **without waiting** for the prior push’s CI to finish or turn green before **starting** the next implementation. Canonical loop: [`.cursor/rules/player-experience-continuous.mdc`](../.cursor/rules/player-experience-continuous.mdc) + [`autonomy.mdc`](../.cursor/rules/autonomy.mdc). |
-| **B — Cursor Automation (CI workflow completed)** | Cloud automation on Actions **completed** | One slice per wake | **Stop run** — one coherent slice → commit → push; the **next** slice starts on the **next** SUCCESS event for tip SHA. |
+| **B — Cursor Automation (CI workflow completed)** | Cloud automation on Actions **completed** | One integrated player stage per wake | **End wake** after related atomic commits are locally verified and batch-pushed; the configured external automation may resume on a later CI completion. |
 
 Variant A and B differ only in **whether the same process chains slices after push**; both pick work from EXECUTION_SEQUENCE. Variant A does **not** mean “wait for CI green before coding the next slice.” Variant B does **not** mean “idle in chat until CI” — the automation **ends** and CI completion **re-triggers** it.
 
@@ -111,7 +110,7 @@ Cursor Automations (Variant B) start when GitHub Actions reports **workflow comp
 | Name | DoupeDraka Nightly Game Dev |
 | Trigger | **GitHub Actions workflow completed** for `RadaCz/DoupeDraka`, branch **`agent/nightly-development`**, workflow **CI** (`.github/workflows/ci.yml`) |
 | On FAILURE / CANCELLED / TIMED_OUT | Fix only — no new feature |
-| On SUCCESS | Only if run SHA == tip of `agent/nightly-development` → one player-facing backlog task → commit → push → **stop** |
+| On SUCCESS | Only if run SHA == tip of `agent/nightly-development` → complete one coherent player stage using atomically classified local commits → combined verification → batch push → **end wake** |
 | Concurrency | **1** (skip if previous run still active) |
 | Repository | `RadaCz/DoupeDraka` |
 | Checkout branch | `agent/nightly-development` |
@@ -131,23 +130,21 @@ Steps:
 5. Concurrency: **max 1**. Ignore `main` and unrelated workflows.
 6. Obtain **human approval** of the draft automation config before enablement. After enablement: each push triggers CI; when that workflow **completes**, the automation runs per the table above.
 
-### 4.5 CI autoadvance hook (script + GHA validate — not Cursor spawn)
+### 4.5 Optional local SRD queue helper (not an agent runner)
 
-GitHub Actions **cannot** invoke Cursor `CallDynamicTool` / `Task` (no platform token in repo). End-to-end spawn stays in **Cursor coordinator** (CI subscription chat or Variant B automation reading the same prompt).
+GitHub Actions **cannot** invoke Cursor `CallDynamicTool` / `Task` (no platform token in repo). The active CPE stage and EXECUTION_SEQUENCE select work; the helper below is only for an explicitly active legacy SRD import row, not a required step after green CI.
 
 | Step | Where | What |
 |------|--------|------|
-| 1 | GitHub | CI workflow **completed**, `conclusion: success`, branch `agent/nightly-development`, `head_sha` = tip |
-| 2 | Cursor coordinator **or** cloud agent wake | `python tools/ci_autoadvance_execution_sequence.py --head-sha <sha>` |
-| 3 | Script | Match origin tip, CI success, stability-gate, pick first SRD import row **5–9** not **HOTOVO**, run `tools/_write_coordinator_payload_srd_*.py` or inline template, `validate_coordinator_task.py` exit **0**, write `.agent/ci_autoadvance_pending.json` |
-| 4 | Coordinator only | `CallDynamicTool` → `cursor` / `Task` from `coordinator-task-payload.json` |
-| 5 | Worker | `nightly-game-dev` implements one tranche; push; Variant B stops |
+| Step | Where | What |
+|------|-------|------|
+| 1 | CI | Verify the exact resulting SHA; a completed CI event may wake the configured external Cursor automation. |
+| 2 | Local coordinator, only for an active legacy SRD row | Optionally run `python tools/ci_autoadvance_execution_sequence.py --head-sha <sha>`. |
+| 3 | Coordinator | Validate a prepared payload before an explicit Task call. GitHub Actions does not launch the Task. |
 
-Optional workflow [`.github/workflows/ci-autoadvance.yml`](../.github/workflows/ci-autoadvance.yml) runs on `workflow_run` after green **CI**, prepares/validates pending JSON, uploads artifact — **dry-run / validate only**, no subagent spawn.
+The former `.github/workflows/ci-autoadvance.yml` only uploaded a payload artifact; no active repository consumer was found, so that redundant workflow was removed. Its deletion does not change `.github/workflows/ci.yml` or the main CI gate.
 
-Rule mirror: [`.cursor/rules/ci-autoadvance-on-green.mdc`](../.cursor/rules/ci-autoadvance-on-green.mdc).
-
-**After tranche 6 (races) lands:** the next autoadvance handoff targets EXECUTION_SEQUENCE table row **6** → SRD tranche **7** skills (`skill` slug, inline prompt until a dedicated `_write_coordinator_payload_srd_skill.py` exists).
+Rule mirror: [`.cursor/rules/ci-autoadvance-on-green.mdc`](../.cursor/rules/ci-autoadvance-on-green.mdc) (optional helper only).
 
 ### 4.3 Preventing concurrent nightlies
 

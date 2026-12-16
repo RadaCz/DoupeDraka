@@ -188,4 +188,23 @@ describe('SPEC-16 follow-up chip texts (points 1–7)', () => {
       screen.getByText('U tohoto staršího záznamu podrobnosti tahu chybí.'),
     ).toBeInTheDocument();
   });
+
+  it('shows localized persisted combat facts when a legacy beat has no structured resolution', () => {
+    const events: JournalEvent[] = [
+      {
+        id: 2,
+        action: 'attack',
+        result: 'Orčí nájezdník padá.\n\nAttack roll: 20 vs AC 13 — hit.\nDamage 7; Orc raider has 0/15 HP.',
+        created_at: new Date().toISOString(),
+      },
+    ];
+    render(<CombatMoment character={fighter} events={events} busy={false} />);
+
+    expect(screen.getByText(/Útočný hod: 20/)).toBeInTheDocument();
+    expect(screen.getByText(/Poškození 7/)).toBeInTheDocument();
+    expect(screen.getByText(/0\/15 životů/)).toBeInTheDocument();
+    expect(
+      screen.queryByText('U tohoto staršího záznamu podrobnosti tahu chybí.'),
+    ).not.toBeInTheDocument();
+  });
 });

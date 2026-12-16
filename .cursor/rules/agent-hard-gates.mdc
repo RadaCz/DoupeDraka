@@ -1,5 +1,5 @@
 ---
-description: Mechanical halt gates for all 15 agent skills — run tools/agent_gates.py before land actions
+description: Mechanical halt gates for all 16 agent skills — run tools/agent_gates.py before land actions
 alwaysApply: true
 ---
 
@@ -9,12 +9,12 @@ Skills in `docs/agent-skills/` are **contracts**, not suggestions. Before the ac
 
 | When | Command | Skill |
 |------|---------|--------|
-| Before **every commit** | `python tools/agent_gates.py pre-commit` | clean-commits (#3), cost-awareness (#10) |
+| Before **every commit** | `python tools/agent_gates.py pre-commit` | commit integrity / clean-commits (#3) |
 | Before **commit** (staged only) | `python tools/agent_gates.py clean-commit` | clean-commits |
-| Before **push** | `python tools/agent_gates.py cost-push` (includes `one-push` on `agent/nightly-development`) then pre-action reflection | cost-awareness |
+| Before **batch push** | `python tools/agent_gates.py cost-push` and combined path verification; use the existing scoped reflection if this is the same change set | cost-awareness, pre-action reflection |
 | Before **product/engine edits** while CI red on `origin/agent/nightly-development` tip | `python tools/agent_gates.py stability-gate --working-tree` | stability-gate (#15) |
-| Before **editing shared modules** (see `tools/agent_gates.py` SHARED list) | Post reflection in chat → `python tools/agent_gates.py reflection-stamp --paths …` → `python tools/agent_gates.py reflection-require` | pre-action reflection (#1), blast-radius (#2) |
-| After **local CI failure repro** (same tip) | `python tools/agent_gates.py local-repro-mark --failure-class … --command …` | cost-awareness — blocks push until fix or clear `reports/agent-local-repro.json` |
+| For **shared/risky scope** (see `tools/agent_gates.py` SHARED list) | One reflection per coherent change set → stamp planned shared paths → `reflection-require`; refresh only if scope materially expands | pre-action reflection (#1), blast-radius (#2) |
+| After **local CI failure repro** | `python tools/agent_gates.py local-repro-mark --failure-class … --command …` | cost-awareness — blocks push regardless of HEAD/staging until reproducer passes and marker is removed |
 
 **Git hook (optional, same as pre-commit gate):** `git config core.hooksPath .githooks` — agent does not set this automatically.
 

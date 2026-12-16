@@ -1,5 +1,5 @@
 ---
-description: Player experience / nightly dev — act, green test, push, next slice (no approval pings)
+description: Player experience / nightly dev — complete and verify an integrated stage, then batch push
 alwaysApply: true
 ---
 
@@ -9,16 +9,16 @@ Applies to **player-facing slices**, **MERGED queue rows**, **SRD import layers*
 
 ## Continuous mode (default on this repo)
 
-**Order is fixed:** implement → **green local proof** → gates → **commit + push** → **next slice** in the same session. No owner checkpoint between those steps for work already queued in STATE / MERGED / standing directives.
+Work toward a coherent player stage, progressively proving layers as they come together. Keep local commits atomic by class; after combined local proof and gates, push the related commits together. A partial task or commit is not a push boundary.
 
 Pair with **AUTONOMIE** ([`autonomy.mdc`](autonomy.mdc), [`subagent-model.mdc`](subagent-model.mdc)): queue **execution** does not wait for CI success on the prior SHA before **starting** the next slice; **claims** that CI is green still need run # + `head_sha`.
 
 ## Default loop (no stop for permission)
 
-1. **Finish the slice** — change + targeted test(s) until **local exit 0** for that slice’s proof (pytest, Vitest, Playwright spec, or path gates in `post-action-verification.md`). **Do not push** until this step is green.
-2. **Land it** — `pre-commit` / `clean-commit` / `cost-push` / reflection gates as usual → **commit + push** without asking the owner whether to continue, push, or commit.
-3. **Advance** — start the **next** queued slice or SRD layer **immediately** in the same session. Do not idle for CI green on the prior SHA before **starting** the next slice; still **do not claim** CI green without run # + `head_sha`.
-4. **Repeat** steps 1–3 until HALT (empty queue, tool gate, pause §2 (a)–(c) in `AGENT_CONTRACT.md`, or exhausted repair budget).
+1. **Integrate the stage** across the existing UI, intent, engine, persistence, and world response as needed; run focused checks during implementation.
+2. **Commit atomically** by logical change and class. Related commits may accumulate locally; there is no count or order limit on a batch.
+3. **Verify the complete stage locally**, including relevant combined suites and player path. Run push gates once, then push the stage so the full CI matrix tests the integrated tip.
+4. **Advance** to the next actionable stage without waiting for prior CI to finish; report green only with run # + exact `head_sha`. On red, diagnose and repair or revert by cause and evidence; no fixed repair-commit cap.
 
 ## What you say to the caller
 

@@ -57,6 +57,7 @@ describe('QuestChronicle Bell Warden objective', () => {
   });
 
   it('surfaces living campaign recall on quest continue path', () => {
+    localStorage.setItem('app_locale', 'cs');
     const withRecall = {
       ...hero(1),
       location: 'The Goblin Market',
@@ -85,14 +86,23 @@ describe('QuestChronicle Bell Warden objective', () => {
     renderQuest(
       <QuestChronicle character={withRecall} onContinueAdventure={() => undefined} />,
     );
-    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent(/green hand|Nib/i);
-    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent(/They remember|Pamatují/i);
+    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent(/Přitlačil jsi Niba důkazem zelené ruky/);
+    expect(screen.getByTestId('quest-resume-echo')).toHaveTextContent('Pamatují si');
   });
 
   it('shows the boss goal without level gate at level 3', () => {
     renderQuest(<QuestChronicle character={hero(3)} />);
     expect(screen.getByRole('heading', { level: 2, name: /Defeat the Bell Warden/i })).toBeInTheDocument();
     expect(screen.queryByText(/Bell Warden requires at least level/i)).not.toBeInTheDocument();
+  });
+
+  it('shows the Bell Warden pit hint in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    renderQuest(<QuestChronicle character={hero(3)} />);
+    expect(
+      screen.getByText('Do Jámy strážce zvonu se vydej, až dosáhneš alespoň 3. úrovně. Potom se Strážci postav.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Enter the Bell Warden's Pit/i)).not.toBeInTheDocument();
   });
 });
 

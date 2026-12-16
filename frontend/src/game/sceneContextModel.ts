@@ -25,6 +25,13 @@ export interface SceneContextObjectView {
   actionVerb: 'inspect' | 'free' | 'help' | 'search' | 'study';
 }
 
+export interface SceneContextApproachView {
+  interactionId: string;
+  label: string;
+  summary: string;
+  action: string | null;
+}
+
 const OBJECT_ACTION_VERBS: Record<string, SceneContextObjectView['actionVerb']> = {
   vault_captive: 'free',
   bandit_wounded_runner: 'help',
@@ -44,6 +51,8 @@ export interface SceneContextView {
   npcs: SceneContextNpcView[];
   objects: SceneContextObjectView[];
   risks: Array<{ riskId: string; summary: string }>;
+  /** Current ScenePackage choices with engine-authored consequences, for informed decisions. */
+  approaches: SceneContextApproachView[];
   objective: QuestStep | null;
 }
 
@@ -70,6 +79,16 @@ const OBJECT_ACTION_IDS: Record<string, string[]> = {
   vault_scribe_chalk_trail: ['vault.study_scribe_chalk'],
   crypt_sarcophagus: ['crypt.inspect_sarcophagus', 'crypt.inspect_claw_marks', 'crypt.investigate_relic'],
 };
+
+const MARKET_BELL_APPROACH_IDS = new Set([
+  'market.ask_nib_bell',
+  'market.bluff_nib_bell',
+  'market.intimidate_nib_bell',
+  'market.ledger_trade_bell',
+  'market.press_brass_moon_token',
+  'market.press_camp_bounty',
+  'market.press_green_hand_brand',
+]);
 
 function talkActionForNpc(npc: ScenePackageNpc, interactions: ScenePackageInteraction[]): string | null {
   if (!npc.talk_available) return null;
@@ -200,6 +219,46 @@ export function buildSceneContextView(
     riskId: risk.risk_id,
     summary: risk.summary,
   }));
+  // River crossing and cellar panel summaries disclose their authored costs before the player acts.
+  const approaches = pkg.location_id === 'The Underground River'
+    ? interactions
+      .filter(interaction => {
+        const summary = interaction.outcomes_summary?.trim();
+        return Boolean(summary)
+          && interaction.category !== 'travel'
+          && interaction.category !== 'explore_survey';
+      })
+      .map(interaction => ({
+        interactionId: interaction.interaction_id,
+        label: interaction.label,
+        summary: interaction.outcomes_summary!.trim(),
+        action: interaction.suggested_action_text?.trim() || null,
+      }))
+    : pkg.location_id === 'The Whispering Cellar'
+      ? interactions
+        .filter(interaction => (
+          interaction.interaction_id.startsWith('cellar.panel_')
+          && Boolean(interaction.outcomes_summary?.trim())
+        ))
+        .map(interaction => ({
+          interactionId: interaction.interaction_id,
+          label: interaction.label,
+          summary: interaction.outcomes_summary!.trim(),
+          action: interaction.suggested_action_text?.trim() || null,
+        }))
+      : pkg.location_id === 'The Goblin Market'
+        ? interactions
+          .filter(interaction => (
+            MARKET_BELL_APPROACH_IDS.has(interaction.interaction_id)
+            && Boolean(interaction.outcomes_summary?.trim())
+          ))
+          .map(interaction => ({
+            interactionId: interaction.interaction_id,
+            label: interaction.label,
+            summary: interaction.outcomes_summary!.trim(),
+            action: interaction.suggested_action_text?.trim() || null,
+          }))
+    : [];
 
   return {
     locationId: pkg.location_id,
@@ -209,6 +268,7 @@ export function buildSceneContextView(
     npcs,
     objects,
     risks,
+    approaches,
     objective: objectiveFromPackage(character, pkg),
   };
 }
@@ -221,6 +281,7 @@ export function sceneContextHasDetails(view: SceneContextView): boolean {
     || view.npcs.length
     || view.objects.length
     || view.risks.length
+    || view.approaches.length > 0
     || view.objective,
   );
 }

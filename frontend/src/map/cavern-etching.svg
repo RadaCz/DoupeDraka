@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 320" preserveAspectRatio="none">
+  <defs>
+    <pattern id="rock" width="6" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v7M4 3v4" stroke="#67401c" stroke-width=".8"/>
+    </pattern>
+    <path id="ledge" d="M-5 110Q11 106 18 115T51 122Q77 97 91 103T130 92L171 61Q180 42 204 48T239 27Q243 14 279 -5"/>
+    <path id="spire" d="M0 -43L7 -7 0 0 -7 -7Z"/>
+    <g id="point">
+      <use xlink:href="#spire" fill="#e2bb79"/>
+      <path d="M0 -43V0L7 -7Z" fill="#673714"/>
+    </g>
+    <g id="rose">
+      <use xlink:href="#point"/>
+      <use xlink:href="#point" transform="rotate(90)"/>
+      <use xlink:href="#point" transform="rotate(180)"/>
+      <use xlink:href="#point" transform="rotate(270)"/>
+    </g>
+    <filter id="fibre">
+      <feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" filter="url(#fibre)" opacity=".23"/>
+  <g stroke="#80522d" stroke-width=".9" fill="none" opacity=".34">
+    <use xlink:href="#ledge"/>
+    <use xlink:href="#ledge" transform="translate(-8 -4)"/>
+    <use xlink:href="#ledge" transform="translate(-15 -7)"/>
+    <path d="M0 94L38 102 73 87 121 77 155 50 171 25 217 18 228 0H0Z" fill="url(#rock)" opacity=".48"/>
+    <path d="M103 320Q146 279 209 288T247 240Q212 198 263 176T310 144Q309 104 360 103
+      M80 320Q122 270 205 280T232 234Q204 204 240 177T300 144Q309 92 360 92
+      M52 320Q125 252 192 269T221 233Q186 182 269 155Q282 152 288 130T308 98L360 80"/>
+    <path d="M130 320Q185 293 215 301T267 249Q225 202 286 184T329 148L360 118V320Z" fill="url(#rock)" opacity=".6"/>
+  </g>
+  <g transform="translate(288 245)" opacity=".70" fill="none" stroke="#653914">
+    <circle r="35" stroke-width=".65"/>
+    <circle r="31" stroke-dasharray="1 3.06" stroke-width="4"/>
+    <circle r="27"/>
+    <use xlink:href="#rose" transform="rotate(45) scale(.73)"/>
+    <use xlink:href="#rose"/>
+    <circle r="5" fill="#f3d9a1"/>
+    <circle r="2" fill="#633612"/>
+  </g>
+</svg>

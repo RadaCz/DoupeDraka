@@ -9,6 +9,7 @@ from app.engine.encounters import build_monster
 from app.engine.models import MonsterState
 from app.engine.saving_throws import SavingThrowResult
 from app.engine.service import GameEngine
+from tests.combat_turn_helpers import resolve_pending_ability_choice_for_test
 
 
 def _warden_fight_l5(game: GameEngine):
@@ -17,6 +18,7 @@ def _warden_fight_l5(game: GameEngine):
     hero.location = "The Bell Warden's Pit"
     for _ in range(3):
         game._grant_xp(hero, 100)
+    resolve_pending_ability_choice_for_test(game, hero)
     monster = build_monster("normal", "bell_warden")
     hero.in_combat = True
     hero.combatant = asdict(monster)

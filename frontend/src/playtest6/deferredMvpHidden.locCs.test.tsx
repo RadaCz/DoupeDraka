@@ -129,6 +129,9 @@ describe('playtest-6 — Odloženo / Deferred hidden (cs)', () => {
         <LevelUpModal
           notice={{ level: 2, hpGained: 5, classFeatures: ['Arcane Recovery'], classFeaturesDeferred: ['Arcane Tradition'] }}
           character={hero}
+          busy={false}
+          choiceSaving={false}
+          onChoose={() => {}}
           onDismiss={() => {}}
         />
       </LocaleProvider>,

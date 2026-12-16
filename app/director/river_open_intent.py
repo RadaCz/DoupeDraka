@@ -16,6 +16,7 @@ RIVER = "The Underground River"
 
 _INSPECT = "river.inspect_chain"
 _SECURE = "river.secure_chain"
+_SECURE_GUIDANCE = "river.secure_chain_guidance"
 _BALANCE = "river.balance_chain"
 _ECHO = "river.use_echo_shard"
 _TRAVEL = "river.travel_crypt"
@@ -187,15 +188,53 @@ def river_open_intent_proposal(
     if approach in ("secure", "balance") and re.search(r"\bguidance\b|\bveden[ií]\b", _fold(text)):
         interaction_id += "_guidance"
         if interaction_id not in interactions:
+            if approach == "secure" and _BALANCE in interactions and _SECURE not in interactions:
+                shard = " nebo použij útržek echa" if cs and _ECHO in interactions else (
+                    " or use an Echo shard" if _ECHO in interactions else ""
+                )
+                question = (
+                    f"Vedení už řetěz nezajistí; Atletika je vyčerpaná. Přejdi přes řetěz s rizikem zranění{shard}."
+                    if cs
+                    else f"Guidance cannot secure the chain now; Athletics is spent. Balance across at 1d6 risk{shard}."
+                )
+            else:
+                question = (
+                    "Guidance teď při přechodu není dostupné."
+                    if cs
+                    else "Guidance is not available for this crossing right now."
+                )
             return StructuredActionProposal(
                 interaction_id=None,
                 normalized_action=text.strip(),
                 needs_clarification=True,
-                clarification_question=("Guidance teď při přechodu není dostupné." if cs else "Guidance is not available for this crossing right now."),
+                clarification_question=question,
                 confidence=0.5,
             )
     row = interactions.get(interaction_id)
     if not row:
+        if approach == "secure" and _BALANCE in interactions and _SECURE not in interactions:
+            shard = " nebo použij útržek echa" if cs and _ECHO in interactions else (
+                " or use an Echo shard" if _ECHO in interactions else ""
+            )
+            if _SECURE_GUIDANCE in interactions:
+                secure_not_available = (
+                    f"První uzel povolil. Zkus jednou Vedení, nebo přejdi přes řetěz s rizikem zranění{shard}."
+                    if cs
+                    else f"The first knot slipped. Try once with Guidance or balance across at 1d6 risk{shard}."
+                )
+            else:
+                secure_not_available = (
+                    f"Atletika už další pokus nemá. Přejdi přes řetěz s rizikem zranění{shard}."
+                    if cs
+                    else f"The Athletics approach is spent. Balance across at 1d6 risk{shard}."
+                )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                needs_clarification=True,
+                clarification_question=secure_not_available,
+                confidence=0.5,
+            )
         labels = {
             "inspect": (
                 "Řetěz už jsi prohlédl — teď ho zajisti, přejdi, nebo použij útržek echa."

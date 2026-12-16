@@ -1,9 +1,11 @@
 """DM-2A — Whispering Cellar stone panel puzzle."""
 
 import copy
+from dataclasses import asdict
 
 import pytest
 
+from app.db import decode_character_state, encode_character_state
 from app.director.aliases import match_interaction_ids
 from app.director.chapter_one_catalog import CELLAR
 from app.director.interpret import interpret_player_text
@@ -17,12 +19,13 @@ from app.engine.cellar_passage import (
     FLAG_OPENED,
     LORE_XP,
     STR_DC,
+    cellar_panel_attempt_flag,
     try_cellar_panel_action,
 )
 from app.director.chapter_one_scenes import SHRINE
 from app.engine.discoveries import clue_flag, location_slug, track_flag, try_focused_inspect
 from app.engine.locations import LOCATIONS
-from app.engine.models import CharacterState
+from app.engine.models import CharacterState, RollResult
 from app.engine.moral_choices import get_moral_choice_for_location
 from app.engine.service import GameEngine
 from app.settings import get_settings
@@ -133,6 +136,108 @@ def test_failed_check_does_not_open_or_award_xp(monkeypatch):
     assert not hero.quest_flags.get(FLAG_LORE_XP)
 
 
+@pytest.mark.parametrize(
+    ("klass", "action", "challenge_id", "interaction_id", "other_interaction"),
+    [
+        ("fighter", "force open the stone panel", "cellar_panel_force", "cellar.panel_force", "cellar.panel_dex"),
+        ("fighter", "work the panel mechanism", "cellar_panel_dex", "cellar.panel_dex", "cellar.panel_force"),
+        (
+            "rogue",
+            "pick the panel with thieves' tools",
+            "cellar_panel_thieves_tools",
+            "cellar.panel_thieves_tools",
+            "cellar.panel_force",
+        ),
+        (
+            "wizard",
+            "open the panel with Mage Hand",
+            "cellar_panel_mage_hand",
+            "cellar.panel_mage_hand",
+            "cellar.panel_force",
+        ),
+        (
+            "cleric",
+            "open the panel with Guidance",
+            "cellar_panel_guidance",
+            "cellar.panel_guidance",
+            "cellar.panel_force",
+        ),
+        ("fighter", "pry the stone panel with a dagger", "cellar_panel_pry", None, "cellar.panel_dex"),
+    ],
+)
+def test_failed_cellar_approach_is_spent_across_reload(
+    monkeypatch, klass, action, challenge_id, interaction_id, other_interaction
+):
+    game = GameEngine()
+    hero = game.create_character(1, "Hero", "human", klass)
+    hero.location = CELLAR
+    hero.quest_flags["cellar_panel_marked"] = True
+    if challenge_id == "cellar_panel_pry":
+        hero.inventory.append("Dagger")
+
+    rolls = 0
+
+    def fail(_character, _skill, _dc, **_kwargs):
+        nonlocal rolls
+        rolls += 1
+        return RollResult("1d20", (1,), -5, -4), False, ""
+
+    monkeypatch.setattr(game, "skill_check", fail)
+    first = try_cellar_panel_action(game, hero, action, game._level_up)
+    assert first and first.state_changed
+    attempt_flag = cellar_panel_attempt_flag(challenge_id)
+    assert attempt_flag
+    assert hero.quest_flags[attempt_flag] is True
+    assert not hero.quest_flags.get(FLAG_OPENED)
+
+    package = build_scene_package(hero)
+    interactions = package["interactions"]
+    ids = {row["interaction_id"] for row in interactions}
+    if interaction_id:
+        assert interaction_id not in ids
+    assert other_interaction in ids
+    assert "explore.survey" in ids
+    risk = next(row["summary"] for row in package["risks"] if row["risk_id"].startswith("cellar_panel_"))
+    assert "a miss spends this approach" in risk.casefold()
+    assert "noise may draw a threat" in risk.casefold()
+    assert "survey to find a way in without a roll" in risk.casefold()
+
+    reloaded = CharacterState(**decode_character_state(encode_character_state(asdict(hero))))
+    repeated = try_cellar_panel_action(game, reloaded, action, game._level_up)
+    assert repeated and not repeated.state_changed
+    assert rolls == 1, "repeating a failed approach must not grant a free reroll"
+    assert "spent" in repeated.events[0].casefold()
+    assert "survey" in repeated.events[0].casefold()
+
+
+def test_spent_approach_points_to_persisted_no_roll_track_route(monkeypatch):
+    game, hero = _hero()
+    _mark_panel(hero)
+
+    def fail(_character, _skill, _dc, **_kwargs):
+        return RollResult("1d20", (1,), -5, -4), False, ""
+
+    monkeypatch.setattr(game, "skill_check", fail)
+    first = try_cellar_panel_action(game, hero, "force open the stone panel", game._level_up)
+    assert first and hero.quest_flags.get(cellar_panel_attempt_flag("cellar_panel_force"))
+
+    slug = location_slug(CELLAR)
+    hero.quest_flags[track_flag(slug)] = True
+    package = build_scene_package(hero)
+    risk = next(row["summary"] for row in package["risks"] if row["risk_id"].startswith("cellar_panel_"))
+    assert "a miss spends this approach" in risk.casefold()
+    assert "tracks show a way in without a roll" in risk.casefold()
+    assert "survey to find" not in risk.casefold()
+    repeated = try_cellar_panel_action(game, hero, "force open the stone panel", game._level_up)
+    assert repeated and "use the cellar tracks" in repeated.events[0].casefold()
+    assert "cellar.panel_recall" in {
+        row["interaction_id"] for row in build_scene_package(hero)["interactions"]
+    }
+    opened = try_cellar_panel_action(game, hero, "use the tracks to open the panel", game._level_up)
+    assert opened and opened.state_changed
+    assert hero.quest_flags.get(FLAG_OPENED)
+
+
 def test_success_awards_xp_once(monkeypatch):
     game, hero = _hero()
     _mark_panel(hero)
@@ -149,10 +254,6 @@ def test_success_awards_xp_once(monkeypatch):
 
 
 def test_persist_opened_flag_via_save_roundtrip():
-    from dataclasses import asdict
-
-    from app.db import decode_character_state, encode_character_state
-
     game, hero = _hero()
     _mark_panel(hero)
     slug = location_slug(CELLAR)

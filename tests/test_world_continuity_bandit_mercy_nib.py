@@ -141,7 +141,7 @@ def test_bandit_refuse_shapes_market_heat_and_paired_npc_recall():
 
     hero.location = CORRIDOR
     hero.quest_flags["mara_warned"] = True
-    mara_talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    mara_talk, _ = game.resolve_action(hero, "Ask Mara what she remembers", None)
     mara_blob = " ".join(mara_talk.events).casefold()
     assert "refus" in mara_blob or "hard" in mara_blob or "iou" in mara_blob
     assert any(

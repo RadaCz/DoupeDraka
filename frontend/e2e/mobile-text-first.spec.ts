@@ -14,6 +14,7 @@ import {
   signedTelegramInitData,
   waitForAdventureComposerIdle,
 } from './telegram.ts';
+import { openJournalFromNav } from './lib/navigation.ts';
 
 test.describe.configure({ mode: 'serial' });
 
@@ -81,6 +82,18 @@ test.describe('text-first mobile layout', () => {
       .toBeGreaterThanOrEqual(actions.length);
     await expect(journal.locator('.journal-beat')).toHaveCount(actions.length);
     await assertJournalScrolledToLatest(page);
+
+    await page.setViewportSize({ width: 320, height: 760 });
+    await openJournalFromNav(page);
+    const jumpToLatest = page.getByRole('link', { name: /jump to latest entry/i });
+    await expect(jumpToLatest).toBeVisible();
+    await jumpToLatest.click();
+    const latestEntry = page.locator('#journal-latest-entry');
+    await expect(latestEntry).toBeVisible();
+    const latestEntryBox = await latestEntry.boundingBox();
+    expect(latestEntryBox).toBeTruthy();
+    expect(latestEntryBox!.y).toBeGreaterThanOrEqual(0);
+    expect(latestEntryBox!.y).toBeLessThan((page.viewportSize()?.height ?? 760) - 80);
   });
 
   test('uses dynamic viewport height for the narrative column', async ({ page }, testInfo) => {
@@ -132,7 +145,12 @@ test.describe('text-first mobile layout', () => {
     });
     expect(layout).toBeTruthy();
     expect(layout!.sceneDominant).toBe(true);
-    expect(layout!.peekHeight).toBeGreaterThan(0);
+    if (!layout!.journalLog) {
+      expect(layout!.peekHeight, 'do not reserve space for a missing event').toBe(0);
+      await expect(page.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+    } else {
+      expect(layout!.peekHeight).toBeGreaterThan(0);
+    }
     expect(layout!.peekHeight).toBeLessThanOrEqual(120);
     // Empty first visit: situation card owns story; chronicle log appears after events.
     expect(layout!.journalLog || layout!.hasSceneContext).toBe(true);

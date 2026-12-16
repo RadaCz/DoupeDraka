@@ -12,7 +12,10 @@ from app.engine.encounters import monster_template_key
 from app.engine.models import MonsterState
 from app.engine.service import GameEngine
 
-from tests.combat_turn_helpers import resolve_combat_action_for_simulation
+from tests.combat_turn_helpers import (
+    resolve_combat_action_for_simulation,
+    resolve_pending_ability_choice_for_test,
+)
 
 
 def _pit_fighter(game: GameEngine, *, hp: int | None = None):
@@ -21,6 +24,7 @@ def _pit_fighter(game: GameEngine, *, hp: int | None = None):
     hero.location = "The Bell Warden's Pit"
     for _ in range(3):
         game._grant_xp(hero, 100)
+    resolve_pending_ability_choice_for_test(game, hero)
     if hp is not None:
         hero.hp = hp
     return hero

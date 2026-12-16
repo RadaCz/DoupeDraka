@@ -10,6 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen, type CharacterSnapshot } from './chapter-one-e2e-helpers.ts';
 import {
   dismissTurnMomentIfPresent,
+  completeCellarPanelViaUi,
   mapTravelHandlingCombat,
   submitAdventureAction,
   tryClickOverviewResume
@@ -88,9 +89,8 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.cellar_panel_marked).toBe(true);
 
-  await clickChipOrSubmit(page, 'cellar.panel_dex', 'work the panel mechanism');
-  state = await fetchCharacterState(request, token, characterId!);
-  expect(state.quest_flags?.cellar_panel_opened, 'Dexterity work should open the cellar panel').toBe(true);
+  state = await completeCellarPanelViaUi(page, request, token, characterId!, 'cellar.panel_thieves_tools');
+  expect(state.quest_flags?.cellar_panel_opened, 'A legal cellar approach should open the panel').toBe(true);
 
   await clickChipOrSubmit(page, 'cellar.passage_to_corridor', 'travel to The Sunken Corridor');
   await mapTravelHandlingCombat(page, request, token, characterId!, /Underground River|Podzemní/i);
@@ -135,8 +135,11 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   expect(state.combatant?.hp).toBe(8);
   expect(flag(state, 'hidden')).toBe(false);
   expect(flag(state, 'attack_advantage')).toBe(false);
+  expect(flag(state, 'sneak_attack_used')).toBe(true);
+  expect(state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0)
+    .toBeGreaterThan(0);
   await expect(page.getByText(/HP 8\/16/)).toBeVisible();
-  await expect(sneak).toHaveText('Sneak Attack');
+  await expect(sneak).toHaveText('Sneak Attack spent');
 
   await page.reload();
   await tryClickOverviewResume(page);
@@ -153,6 +156,58 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   expect(told.hp).toBe(10);
   expect(told.combatant?.hp).toBe(8);
   expect(flag(told, 'hidden')).toBe(false);
+  expect(flag(told, 'sneak_attack_used')).toBe(true);
+  const movementBefore = told.combat_tactics?.movement_remaining_ft
+    ?? told.combat_movement_remaining_ft
+    ?? 0;
+  expect(movementBefore).toBeGreaterThan(0);
+  await expect(sneak).toHaveText('Sneak Attack spent');
   await expect(page.getByText(/HP 8\/16/)).toBeVisible();
+
+  const advance = page.locator('[data-combat-action-id="advance"]');
+  await expect(advance).toBeEnabled();
+  const streamAfterAttack = playStreamResponse(page);
+  await advance.click();
+  await streamAfterAttack;
+  await syncPlayScreen(page);
+  state = await fetchCharacterState(request, token, characterId!);
+  const movementAfter = state.combat_tactics?.movement_remaining_ft
+    ?? state.combat_movement_remaining_ft
+    ?? 0;
+  expect(movementAfter).toBeGreaterThanOrEqual(0);
+  expect(movementAfter).toBeLessThan(movementBefore);
+  expect(flag(state, 'sneak_attack_used')).toBe(true);
+  await expect(sneak).toHaveText('Sneak Attack spent');
+
+  const roundBeforeEnd = state.combat_round ?? 0;
+  const endTurn = page.locator('[data-combat-action-id="end_turn"]');
+  await expect(endTurn).toBeEnabled();
+  const endTurnStream = playStreamResponse(page);
+  await endTurn.click();
+  await endTurnStream;
+  await dismissTurnMomentIfPresent(page);
+  await syncPlayScreen(page);
+  const nextTurn = await fetchCharacterState(request, token, characterId!);
+  expect(nextTurn.in_combat).toBe(true);
+  expect(nextTurn.combat_turn).toBe('player');
+  expect(nextTurn.combat_round).toBe(roundBeforeEnd + 1);
+  expect(flag(nextTurn, 'sneak_attack_used')).toBe(false);
+  expect(nextTurn.combat_tactics?.movement_remaining_ft).toBe(
+    nextTurn.combat_tactics?.speed_ft ?? 30,
+  );
+  await expect(sneak).toHaveText('Sneak Attack');
+
+  await page.reload();
+  await tryClickOverviewResume(page);
+  await syncPlayScreen(page);
+  const restored = await fetchCharacterState(
+    request,
+    await apiTelegramToken(request, initData),
+    characterId!,
+  );
+  expect(restored.in_combat).toBe(true);
+  expect(restored.combat_turn).toBe('player');
+  expect(flag(restored, 'sneak_attack_used')).toBe(false);
+  await expect(sneak).toHaveText('Sneak Attack');
   expect(await page.evaluate(() => localStorage.getItem('active_character_id'))).toBe(characterId);
 });

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply `.agent/docs-buffer/` mirror tree → repo paths; daily flush commit helper."""
+"""Apply the optional `.agent/docs-buffer/` mirror tree to repo paths."""
 
 from __future__ import annotations
 
@@ -16,8 +16,7 @@ if str(_TOOLS) not in sys.path:
 
 from docs_buffer_policy import (  # noqa: E402
     BUFFER_ROOT_REL,
-    DAILY_FLUSH_SUBJECT_PREFIX,
-    DOCS_FLUSH_BYPASS_ENV,
+    BUFFER_FLUSH_SUBJECT_PREFIX,
     path_is_bufferable,
 )
 
@@ -108,9 +107,8 @@ def clear_buffer_contents() -> None:
 
 def flush_commit_message(*, day_label: str | None = None) -> str:
     if day_label:
-        return f"{DAILY_FLUSH_SUBJECT_PREFIX} ({day_label})"
-    utc_day = datetime.now(timezone.utc).strftime("%Y-%m-%d UTC")
-    return f"{DAILY_FLUSH_SUBJECT_PREFIX} ({utc_day})"
+        return f"{BUFFER_FLUSH_SUBJECT_PREFIX} ({day_label})"
+    return BUFFER_FLUSH_SUBJECT_PREFIX
 
 
 def cmd_status(_: argparse.Namespace) -> int:
@@ -139,10 +137,6 @@ def cmd_flush(ns: argparse.Namespace) -> int:
     if not touched:
         print("docs-buffer: empty — skip commit")
         return 0
-
-    import os
-
-    os.environ[DOCS_FLUSH_BYPASS_ENV] = "1"
 
     stage = ["git", "add", "--"]
     stage.extend(touched)
@@ -176,7 +170,7 @@ def main() -> int:
 
     sub.add_parser("status", help="List mirrored paths waiting in the buffer")
     sub.add_parser("apply", help="Copy buffer into repo tree (no commit)")
-    p_flush = sub.add_parser("flush", help="Apply buffer, single docs-rules commit, clear buffer")
+    p_flush = sub.add_parser("flush", help="Apply reviewed buffer, create a docs-rules commit, clear buffer")
     p_flush.add_argument(
         "--day-label",
         help="Optional parenthetical in commit subject (default: UTC calendar day)",

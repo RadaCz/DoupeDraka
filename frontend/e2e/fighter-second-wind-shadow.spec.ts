@@ -2,9 +2,10 @@
  * One human fighter beat on the existing Chapter One path.
  * He opens the cellar, walks corridor → river → crypt, and studies the relic.
  * The seeded dice fail that Investigation check, so the shadow rises.
- * He defends, which spends his action without a roll, then ends the turn.
- * The shadow's attack hits and drops him from 12 HP to 5, and Strength Drain
- * takes 3, leaving Strength 13. Second Wind is a bonus action and restores 4,
+ * He Disengages and steps away before ending the turn, so the shadow gets its
+ * normal attack roll without an opportunity attack. The shadow's attack hits
+ * and drops him from 12 HP to 5, and Strength Drain takes 3, leaving Strength 13.
+ * Second Wind is a bonus action and restores 4,
  * to 9/12, then it is spent. Reload keeps that total, the drained Strength,
  * and the spent feature. He does not attack.
  * Not a claim that every crypt visit spawns a shadow, and not the whole chapter.
@@ -14,6 +15,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen } from './chapter-one-e2e-helpers.ts';
 import {
   dismissTurnMomentIfPresent,
+  completeCellarPanelViaUi,
   mapTravelHandlingCombat,
   submitAdventureAction,
   tryClickOverviewResume
@@ -90,9 +92,8 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect(state.quest_flags?.cellar_panel_marked).toBe(true);
   expect(state.in_combat).toBeFalsy();
 
-  await clickChipOrSubmit(page, 'cellar.panel_dex', 'work the panel mechanism');
-  state = await fetchCharacterState(request, token, characterId!);
-  expect(state.quest_flags?.cellar_panel_opened, 'Dexterity work should open the cellar panel').toBe(true);
+  state = await completeCellarPanelViaUi(page, request, token, characterId!, 'cellar.panel_force');
+  expect(state.quest_flags?.cellar_panel_opened, 'A legal cellar approach should open the panel').toBe(true);
 
   await clickChipOrSubmit(page, 'cellar.passage_to_corridor', 'travel to The Sunken Corridor');
   await mapTravelHandlingCombat(page, request, token, characterId!, /Underground River|Podzemní/i);
@@ -117,10 +118,17 @@ test('Fighter: Second Wind recovers the hit the crypt shadow landed, reload', as
   expect(state.max_hp).toBe(12);
 
   const hero = page.getByRole('group', { name: /your hero|tvůj hrdina/i });
-  const defend = page.locator('[data-combat-action-id="defend"]');
-  await expect(defend).toBeEnabled({ timeout: 20_000 });
+  const disengage = page.locator('[data-combat-action-id="disengage"]');
+  await expect(disengage).toBeEnabled({ timeout: 20_000 });
   let stream = playStreamResponse(page);
-  await defend.click();
+  await disengage.click();
+  await stream;
+  await dismissTurnMomentIfPresent(page);
+
+  const stepBack = page.locator('[data-combat-action-id="step_back"]');
+  await expect(stepBack).toBeEnabled({ timeout: 20_000 });
+  stream = playStreamResponse(page);
+  await stepBack.click();
   await stream;
   await dismissTurnMomentIfPresent(page);
 

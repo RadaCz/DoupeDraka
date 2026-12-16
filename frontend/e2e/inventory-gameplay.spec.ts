@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { characterDefenseValue } from './lib/labels.ts';
 import {
   earnChapterOneShopGold,
   ensureHpBelowMaxForPotionUse,
@@ -32,7 +33,7 @@ test('inventory hub: equip, potion via shop, reload keeps state', async ({ page,
   const token = await apiTelegramToken(request, initData);
 
   await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('button', { name: /^Character$/i }).click();
-  const acVital = page.locator('.char-v2-vital').filter({ has: page.locator('small', { hasText: /^AC$/i }) }).locator('strong');
+  const acVital = characterDefenseValue(page);
   await expect(acVital).toHaveText('18');
 
   await page.getByRole('button', { name: /shield/i }).first().click();

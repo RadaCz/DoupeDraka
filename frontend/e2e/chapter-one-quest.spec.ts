@@ -34,6 +34,8 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
   };
   const started = Date.now();
   phase('start');
+  let characterId: string | null = null;
+  let token: string | null = null;
 
   try {
     const telegramId = 755_000_000 + testInfo.workerIndex;
@@ -43,15 +45,18 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
     await completeWizardFighter(page, 'Chapter One E2E');
     phase('wizard');
 
-    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
+    characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
     expect(characterId).toBeTruthy();
-    const token = await apiTelegramToken(request, initData);
+    token = await apiTelegramToken(request, initData);
 
     let state = await fetchCharacterState(request, token, characterId!);
     expect(state.location).toMatch(/Whispering Cellar|Šeptající/i);
 
     await openMap(page);
     await mapTravelTo(page, /Sunken Corridor|Potopen/i);
+    await clickQuestChip(page, /corridor\.inspect_brass_token|Study the brass token|prohléd.*žeton/i);
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.disc_clue_sunken_corridor).toBe(true);
     await openMap(page);
     await mapTravelTo(page, /Shrine|Forgotten|Svatyn/i);
 
@@ -71,7 +76,10 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
       await backToAdventure(page);
     }
 
-    await clickQuestChip(page, /Ask Nib|Nib.*bell|zvon|shrine bell/i);
+    await clickQuestChip(page, /market\.press_brass_moon_token|broken.moon token|mosazn.*žeton/i);
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.corridor_brass_moon_pressed_on_nib).toBe(true);
+    await clickQuestChip(page, /market\.ask_nib_bell|Persuade Nib|Přesvědčit Niba|ask nib/i);
     await waitForQuestFlag(request, token, characterId!, 'bell_acquired');
     await expect(journal).toContainText(/shrine bell|chrámový zvon|bell/i, { timeout: 30_000 });
 
@@ -106,10 +114,8 @@ test('UI bell quest: map travel, Caldus/Nib, vault unlock (no engine boss)', asy
     console.info(`[chapter-one-ui] ${timings.join(' ')}`);
   } catch (error) {
     dumpPhases(error instanceof Error ? error.message : String(error));
-    const characterId = await page.evaluate(() => localStorage.getItem('active_character_id'));
-    if (characterId) {
+    if (characterId && token) {
       try {
-        const token = await apiTelegramToken(request, signedTelegramInitData(755_000_000 + testInfo.workerIndex));
         const snap = await fetchCharacterState(request, token, characterId);
         console.error(
           `[chapter-one-ui] state location=${snap.location} hp=${snap.hp}/${snap.max_hp} `

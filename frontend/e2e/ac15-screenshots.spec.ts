@@ -72,26 +72,81 @@ for (const width of WIDTHS) {
     const scene = page.getByTestId('adventure-scene-context');
     await expect(scene).toBeVisible({ timeout: 20_000 });
     await expect(scene).toHaveClass(/play-situation/);
-    // Atmosphere/objective always; objects/risks auto-expand so Details may already be open.
-    await expect(
-      scene.getByText(/Studený|cold draft|schody|stairs|zvon|bell|Zjisti|Find out/i).first(),
-    ).toBeVisible();
-    await expect(page.getByTestId('play-top-quest').or(
+    // The atmosphere, focal object, cost/risk and objective are readable before the player acts.
+    const situationTitle = scene.getByTestId('play-situation-title');
+    const situationAtmosphere = scene.getByTestId('play-situation-atmosphere');
+    const situationRisk = scene.getByTestId('play-situation-risk');
+    await expect(situationTitle).toContainText(/Kamenná deska|stone panel/i);
+    await expect(situationAtmosphere).toContainText(
+      /Studený průvan obtéká staré kamenné schody|A cold draft curls around the old stone stairs/i,
+    );
+    await expect(situationRisk).toContainText(/neúspěch.*vyčerpá.*hluk.*hrozbu|miss.*spends.*noise.*threat/i);
+    await expect(situationAtmosphere).toBeInViewport();
+    await expect(situationRisk).toBeInViewport();
+    const firstGlanceBounds = await scene.evaluate(el => {
+      const main = el.closest('.play-chapter-main');
+      const stage = el.closest('.play-world-stage');
+      const title = el.querySelector('[data-testid="play-situation-title"]');
+      const atmosphere = el.querySelector('[data-testid="play-situation-atmosphere"]');
+      const risk = el.querySelector('[data-testid="play-situation-risk"]');
+      const details = el.querySelector('.play-situation-toggle-sole');
+      const illustration = stage?.querySelector('[data-testid="play-scene-illustration"]');
+      if (!main || !stage || !title || !atmosphere || !risk || !details || !illustration) return null;
+      const mainRect = main.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const illustrationRect = illustration.getBoundingClientRect();
+      const titleRect = title.getBoundingClientRect();
+      const atmosphereRect = atmosphere.getBoundingClientRect();
+      const riskRect = risk.getBoundingClientRect();
+      const detailsRect = details.getBoundingClientRect();
+      const sceneRect = el.getBoundingClientRect();
+      return {
+        mainTop: mainRect.top,
+        mainBottom: mainRect.bottom,
+        stageBottom: stageRect.bottom,
+        illustrationBottom: illustrationRect.bottom,
+        titleTop: titleRect.top,
+        titleRight: titleRect.right,
+        titleBottom: titleRect.bottom,
+        atmosphereTop: atmosphereRect.top,
+        atmosphereBottom: atmosphereRect.bottom,
+        riskTop: riskRect.top,
+        riskBottom: riskRect.bottom,
+        detailsLeft: detailsRect.left,
+        detailsRight: detailsRect.right,
+        detailsClientWidth: (details as HTMLButtonElement).clientWidth,
+        detailsScrollWidth: (details as HTMLButtonElement).scrollWidth,
+        sceneRight: sceneRect.right,
+        detailsBottom: detailsRect.bottom,
+      };
+    });
+    expect(firstGlanceBounds, 'scene and stakes should exist on first render').not.toBeNull();
+    expect(firstGlanceBounds!.titleTop).toBeGreaterThanOrEqual(firstGlanceBounds!.mainTop);
+    expect(firstGlanceBounds!.detailsLeft).toBeGreaterThanOrEqual(firstGlanceBounds!.titleRight);
+    expect(firstGlanceBounds!.detailsRight).toBeLessThanOrEqual(firstGlanceBounds!.sceneRight);
+    expect(firstGlanceBounds!.detailsScrollWidth).toBeLessThanOrEqual(firstGlanceBounds!.detailsClientWidth);
+    expect(firstGlanceBounds!.atmosphereTop).toBeGreaterThanOrEqual(firstGlanceBounds!.illustrationBottom - 1);
+    expect(firstGlanceBounds!.titleTop).toBeGreaterThanOrEqual(firstGlanceBounds!.atmosphereBottom);
+    expect(firstGlanceBounds!.riskTop).toBeGreaterThanOrEqual(
+      Math.max(firstGlanceBounds!.detailsBottom, firstGlanceBounds!.titleBottom),
+    );
+    expect(firstGlanceBounds!.riskBottom).toBeLessThanOrEqual(firstGlanceBounds!.stageBottom);
+    expect(firstGlanceBounds!.illustrationBottom).toBeLessThanOrEqual(firstGlanceBounds!.mainBottom);
+    expect(firstGlanceBounds!.riskBottom).toBeLessThanOrEqual(firstGlanceBounds!.mainBottom);
+    const currentObjective = page.getByTestId('play-top-quest').or(
       scene.getByRole('region', { name: /CURRENT OBJECTIVE|AKTUÁLNÍ CÍL/i }),
+    ).first();
+    await expect(currentObjective).toContainText(/Zjisti, co se stalo|Find out what happened/i);
+    await expect(currentObjective).toBeVisible();
+    await scene.locator('button[aria-expanded="false"]').click();
+    const collapse = scene.locator('button[aria-expanded="true"]');
+    await expect(collapse).toBeVisible();
+    await expect(scene.getByTestId('scene-context-approaches')).toBeVisible();
+    await expect(scene.getByText(
+      /Prozkoumej|Explore the cellar|Co vidíš|What you see|Hrozby|Threats|Zobrazit aktuální|View current quest/i,
     ).first()).toBeVisible();
-    const details = scene.getByRole('button', { name: /Details|Podrobnosti|Hide details|Skrýt/i });
-    if (await details.isVisible().catch(() => false)) {
-      const alreadyOpen = (await details.getAttribute('aria-expanded')) === 'true';
-      if (!alreadyOpen) {
-        await details.click();
-      }
-      await expect(details).toHaveAttribute('aria-expanded', 'true');
-      await expect(
-        scene.getByText(
-          /Prozkoumej|Explore the cellar|Co vidíš|What you see|Hrozby|Threats|Zobrazit aktuální|View current quest/i,
-        ).first(),
-      ).toBeVisible();
-    }
+    await collapse.click();
+    await expect(scene.locator('.play-situation-toggle-sole')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.getByTestId('play-scene-illustration')).toBeVisible();
     await waitForAdventureComposerReady(page);
     const playSceneShot = prScreenshotPath(PR_SHOT_DIR, `ac15-play-scene-${width}px.png`);
@@ -100,6 +155,7 @@ for (const width of WIDTHS) {
     }
 
     const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
+    await expect(nav.getByRole('button', { name: /^More$|^Více$/i })).toBeVisible();
     const homeTab = nav.getByRole('button', { name: /^Home$|^Overview$|^Přehled$/i });
     await homeTab.scrollIntoViewIfNeeded();
     await homeTab.click();

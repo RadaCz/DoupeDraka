@@ -69,6 +69,13 @@ def test_stream_cancelled_error_commits_turn_refunds_once_and_reraises(auth, mon
     assert response.status_code == 200
     assert "event: turn" in response.text
     assert "event: delta" in response.text
+    turn_payload = json.loads(next(
+        line.removeprefix("data: ")
+        for line in response.text.splitlines()
+        if line.startswith("data: ")
+    ))
+    event_id = turn_payload["journal_event_id"]
+    assert isinstance(event_id, int)
     # Starlette/TestClient swallows the re-raised CancelledError after finalize_turn().
     assert "event: complete" not in response.text
 
@@ -93,6 +100,7 @@ def test_stream_cancelled_error_commits_turn_refunds_once_and_reraises(auth, mon
 
     balance, refunds, events, receipt = asyncio.run(after_state())
     assert len(events) == 1, "mechanics commit must survive stream cancellation"
+    assert events[0].id == event_id
     assert receipt is not None and receipt.status == "complete"
     assert len(refunds) == 1
     assert refunds[0].amount_tenths == economy.turn_cost("normal")
@@ -101,6 +109,9 @@ def test_stream_cancelled_error_commits_turn_refunds_once_and_reraises(auth, mon
     assert finalize_calls[0] == "fallback"
     assert len(billing_events) == 1
     assert billing_events[0]["energy_refunded_tenths"] == economy.turn_cost("normal")
+    saved = client.get(f"/characters/{character['id']}/events", headers=auth)
+    assert saved.status_code == 200
+    assert [row["id"] for row in saved.json()] == [event_id]
 
 
 def test_stream_cancelled_error_idempotent_replay_skips_second_billing(auth, monkeypatch):
@@ -124,10 +135,26 @@ def test_stream_cancelled_error_idempotent_replay_skips_second_billing(auth, mon
     first = client.post(path, json={"action": "look around"}, headers=headers)
     assert first.status_code == 200
     assert "event: complete" not in first.text
+    first_turn = json.loads(next(
+        line.removeprefix("data: ")
+        for line in first.text.splitlines()
+        if line.startswith("data: ")
+    ))
+    event_id = first_turn["journal_event_id"]
+    saved = client.get(f"/characters/{character['id']}/events", headers=auth)
+    assert [row["id"] for row in saved.json()] == [event_id]
 
     replay = client.post(path, json={"action": "look around"}, headers=headers)
     assert replay.status_code == 200
     assert "event: complete" in replay.text
+    replay_turn = json.loads(next(
+        line.removeprefix("data: ")
+        for line in replay.text.splitlines()
+        if line.startswith("data: ")
+    ))
+    assert replay_turn["journal_event_id"] == event_id
+    saved_after_replay = client.get(f"/characters/{character['id']}/events", headers=auth)
+    assert [row["id"] for row in saved_after_replay.json()] == [event_id]
     assert len(billing_events) == 1
 
 

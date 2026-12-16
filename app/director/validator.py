@@ -13,7 +13,9 @@ _ALLOWED_APPROACHES = frozenset(
     {
         "inspect",
         "listen",
+        "dex",
         "pry",
+        "thieves_tools",
         "force",
         "find_support",
         "refuse_open",
@@ -50,6 +52,10 @@ _KNOWN_SKILLS = frozenset(
         "Performance",
         "Persuasion",
     }
+)
+
+_KNOWN_ABILITIES = frozenset(
+    {"Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma"}
 )
 
 
@@ -159,14 +165,18 @@ def validate_proposal(
     }
     npc_ids = {
         str(row.get("npc_id"))
-        for row in (package.get("npcs") or [])
+        for row in [*(package.get("npcs") or []), *(package.get("npcs_present") or [])]
         if row.get("npc_id")
     }
     allowed_refs = object_ids | npc_ids
     target_refs = tuple(ref for ref in proposal.target_refs if ref in allowed_refs)
 
     approach = proposal.approach if proposal.approach in _ALLOWED_APPROACHES else None
-    ability = proposal.ability if proposal.ability in _KNOWN_SKILLS else None
+    ability = (
+        proposal.ability
+        if proposal.ability in _KNOWN_SKILLS or proposal.ability in _KNOWN_ABILITIES
+        else None
+    )
 
     item_reference = proposal.item_reference
     if item_reference:
@@ -179,7 +189,12 @@ def validate_proposal(
         row = interactions[proposal.interaction_id]
         # Keep skill-specific Open Intent normalizations (persuade/intimidate/bluff).
         # Chip clicks without an ability field still use the catalog suggested text.
-        if ability:
+        if proposal.intent_kind == "talk" and target_refs:
+            canonical = row.get("suggested_action_text") or ""
+            player_question = proposal.normalized_action.strip()
+            if player_question and player_question.casefold() not in canonical.casefold():
+                canonical = f"{canonical}; Player's question: {player_question}"
+        elif ability:
             canonical = proposal.normalized_action or row.get("suggested_action_text") or ""
         else:
             canonical = row.get("suggested_action_text") or proposal.normalized_action

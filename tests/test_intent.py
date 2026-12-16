@@ -1,4 +1,14 @@
-from app.engine.intent import ATTACK, AMBIGUOUS, CAST, EQUIP, EXPLORE, TALK, UNKNOWN, parse_action_intent
+from app.engine.intent import (
+    ABILITY_SCORE_IMPROVEMENT,
+    ATTACK,
+    AMBIGUOUS,
+    CAST,
+    EQUIP,
+    EXPLORE,
+    TALK,
+    UNKNOWN,
+    parse_action_intent,
+)
 
 
 def test_intent_recognizes_attack_and_cast():
@@ -33,3 +43,13 @@ def test_unequip_routes_to_equip_intent():
     assert parse_action_intent("unequip shield").kind == EQUIP
     assert parse_action_intent("unequip armor").kind == EQUIP
     assert parse_action_intent("sundat štít").kind == EQUIP
+
+
+def test_ability_score_improvement_intent_accepts_bounded_english_and_czech_choices():
+    single = parse_action_intent("Improve Wisdom by 2")
+    assert single.kind == ABILITY_SCORE_IMPROVEMENT
+    assert single.ability_changes == (("wisdom", 2),)
+
+    split = parse_action_intent("Zvyš moudrost a obratnost o 1")
+    assert split.kind == ABILITY_SCORE_IMPROVEMENT
+    assert split.ability_changes == (("wisdom", 1), ("dexterity", 1))

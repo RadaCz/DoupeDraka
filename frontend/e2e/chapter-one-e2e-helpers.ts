@@ -50,6 +50,85 @@ export async function resolvePendingReactionForE2E(
   expect(reactionPending(state)).toBeFalsy();
 }
 
+/** Resolve the real L4 choice in UI journeys before another control click. */
+export async function resolveAbilityChoiceIfPresent(page: Page): Promise<boolean> {
+  // After reload, wait for account bootstrap before checking the modal. The main
+  // navigation is rendered with the restored character, including a pending L4 choice.
+  await expect(
+    page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i }),
+  ).toBeVisible({ timeout: 60_000 });
+  const abilityChoice = page.locator('.turn-moment-overlay .ability-choice-card').first();
+  if (!(await abilityChoice.isVisible().catch(() => false))) return false;
+
+  // A level-up can arrive in the same stream turn that ends combat. Wait for
+  // the active Play surface to finish before inspecting enabled choices; the
+  // Adventure section itself has no aria-busy attribute.
+  await waitForGameScreenIdle(page);
+  if (!(await abilityChoice.isVisible().catch(() => false))) return false;
+
+  const availableAbility = abilityChoice.locator('.ability-choice-option:not(:disabled)').first();
+  // The dialog can render on the same frame as the combat victory, while the
+  // action that granted the level-up still leaves the choice controls disabled.
+  // Wait for the real player control to become available instead of treating
+  // that transition frame as a missing modal.
+  await expect(
+    availableAbility,
+    'A pending level-up must expose an enabled ability choice before the player continues',
+  ).toBeVisible({ timeout: 15_000 });
+  await availableAbility.click();
+  await expect(
+    availableAbility,
+    'The required ability choice must be selected before applying level-up growth',
+  ).toHaveAttribute('aria-pressed', 'true');
+  const applyGrowth = abilityChoice.getByRole('button', { name: /Apply growth|Potvrdit růst/i });
+  await expect(applyGrowth).toBeEnabled();
+  await applyGrowth.click();
+  await expect(abilityChoice).toHaveCount(0, { timeout: 60_000 });
+  const growthApplied = page.getByRole('dialog', { name: /Growth applied|Růst dokončen/i });
+  // Victory and other turn moments may remain open on the same page. Only
+  // wait for the growth-specific confirmation; requiring every overlay to
+  // disappear can block a completed chapter victory screen.
+  const hasGrowthConfirmation = await growthApplied
+    .waitFor({ state: 'visible', timeout: 2_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (hasGrowthConfirmation) {
+    await growthApplied
+      .getByRole('button', { name: /Continue adventure|Pokračovat v dobrodružství/i })
+      .click();
+    await expect(growthApplied).toHaveCount(0, { timeout: 15_000 });
+  }
+  return true;
+}
+
+/** Resolve the existing queued combat/growth overlays before another screen action. */
+export async function dismissTurnMomentIfPresent(page: Page) {
+  // A reload can briefly show Overview before persisted growth/victory moments
+  // hydrate. Wait for the restored app shell before deciding there is nothing to dismiss.
+  await expect(
+    page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i }),
+  ).toBeVisible({ timeout: 60_000 });
+  await waitForGameScreenIdle(page);
+  const overlay = page.locator('.turn-moment-overlay');
+  // A boss victory and level-up may be queued together. Dismiss only the frontmost
+  // moment, then let the next iteration handle what it reveals.
+  for (let i = 0; i < 8; i += 1) {
+    if (!(await overlay.first().isVisible().catch(() => false))) return;
+    if (await resolveAbilityChoiceIfPresent(page)) {
+      continue;
+    }
+    const continueBtn = overlay.first().getByRole('button', {
+      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
+    });
+    if (await continueBtn.isVisible().catch(() => false)) {
+      await continueBtn.click();
+    } else {
+      await page.keyboard.press('Escape');
+    }
+  }
+  await expect(overlay).toHaveCount(0, { timeout: 15_000 });
+}
+
 /** Sprint 27+ vault kobold opens at range — mirror ``resolve_combat_action_for_simulation`` advance loop. */
 export async function advanceIntoMeleeIfNeeded(
   request: APIRequestContext,
@@ -122,6 +201,7 @@ export type CharacterSnapshot = {
   combatant?: { name?: string; hp?: number; max_hp?: number } | null;
   combat_turn?: string;
   combat_round?: number;
+  dodging?: boolean;
   combat_distance_ft?: number;
   combat_movement_remaining_ft?: number;
   combat_tactics?: {
@@ -153,6 +233,7 @@ export type CharacterSnapshot = {
   concentration_spell?: string;
   mage_armor_active?: boolean;
   abilities?: Record<string, number>;
+  pending_ability_score_improvement?: boolean;
   ability_drain?: Record<string, number>;
   /** Present when the character payload includes the live ScenePackage. */
   scene_package?: {
@@ -686,10 +767,16 @@ export async function completeBellQuestViaEngine(
     return state;
   }
 
-  if (!LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location)) {
+  if (!state.quest_flags?.disc_clue_sunken_corridor) {
     if (!LOCATION_WAIT['The Sunken Corridor']!.test(state.location)) {
       await travelToLocation(request, token, characterId, 'The Sunken Corridor');
     }
+    await postGameAction(request, token, characterId, 'inspect the brass token in the silt');
+    state = await fetchCharacterState(request, token, characterId);
+    expect(state.quest_flags?.disc_clue_sunken_corridor, 'The corridor token must be discovered through play').toBe(true);
+  }
+
+  if (!LOCATION_WAIT['The Shrine of the Forgotten']!.test(state.location)) {
     await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
   }
 
@@ -701,6 +788,9 @@ export async function completeBellQuestViaEngine(
   state = await fetchCharacterState(request, token, characterId);
   if (!state.quest_flags?.bell_acquired) {
     await travelToLocation(request, token, characterId, 'The Goblin Market');
+    if (!state.quest_flags?.corridor_brass_moon_pressed_on_nib) {
+      await postGameAction(request, token, characterId, 'confront Nib with the broken-moon brass token');
+    }
     await postGameAction(request, token, characterId, 'ask Nib about the shrine bell');
     await waitForQuestFlag(request, token, characterId, 'bell_acquired');
   }
@@ -1174,10 +1264,12 @@ export async function expandAdventureSceneContext(page: Page) {
     name: /Scene details|Detaily scény|Details|Detaily|Show scene|Zobrazit scénu|Hide details|Skrýt detaily/i,
   });
   if (await toggle.first().isVisible().catch(() => false)) {
-    const expanded = await toggle.first().getAttribute('aria-expanded');
+    const sceneToggle = toggle.first();
+    const expanded = await sceneToggle.getAttribute('aria-expanded');
     if (expanded !== 'true') {
-      await toggle.first().click();
+      await sceneToggle.click();
     }
+    await expect(sceneToggle, 'Scene details must open from a real player click').toHaveAttribute('aria-expanded', 'true');
   }
 }
 
@@ -1214,6 +1306,7 @@ export async function waitForActionRound(page: Page) {
 }
 
 export async function clickQuestChip(page: Page, pattern: RegExp) {
+  await resolveAbilityChoiceIfPresent(page);
   await ensureAdventureScreen(page);
   const row = page.locator('.suggested-actions-row button');
   await expect(row.first()).toBeVisible({ timeout: 20_000 });
@@ -1243,11 +1336,8 @@ export async function clickQuestChip(page: Page, pattern: RegExp) {
   const streamDone = playStreamResponse(page);
   await row.nth(bestIndex).click();
   await streamDone;
-  const inCombat = await page.getByText(PLAYER_TURN).waitFor({ state: 'visible', timeout: 25_000 })
-    .then(() => true)
-    .catch(() => false);
   const combatDeck = page.getByRole('group', { name: COMBAT_DECK });
-  if (inCombat || await combatDeck.isVisible().catch(() => false)) {
+  if (await combatDeck.isVisible().catch(() => false)) {
     // Stream 200 already proves the action landed — avoid the 120s aria-busy budget.
     const screen = page.locator('section.game-screen, section.combat-screen').first();
     await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 20_000 });
@@ -1296,6 +1386,50 @@ export async function openMap(page: Page) {
   await nav.getByRole('button', { name: /^More$|^Více$/i }).click();
   await page.getByRole('button', { name: /Map|Mapa/i }).click();
   await expect(page.getByRole('heading', { name: /^Map$|^Mapa$/i })).toBeVisible({ timeout: 15_000 });
+}
+
+/** Fail when map destination hit targets overlap in an actual mobile browser layout. */
+export async function assertMapNodesDoNotOverlap(page: Page): Promise<void> {
+  const layoutIssues = await page.locator('.map-screen-v2 .map-graph-wrap').evaluate(map => {
+    const mapRect = map.getBoundingClientRect();
+    const nodes = Array.from(map.querySelectorAll<HTMLButtonElement>('.map-graph-node'));
+    const rects = nodes.map(node => {
+      const rect = node.getBoundingClientRect();
+      return {
+        label: node.getAttribute('aria-label') ?? node.textContent?.trim() ?? 'unnamed place',
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+      };
+    });
+    const collisions: string[] = [];
+    const outsideMap: string[] = [];
+    const undersized: string[] = [];
+    for (let first = 0; first < rects.length; first += 1) {
+      const current = rects[first];
+      if (
+        current.left < mapRect.left - 1
+        || current.right > mapRect.right + 1
+        || current.top < mapRect.top - 1
+        || current.bottom > mapRect.bottom + 1
+      ) outsideMap.push(current.label);
+      if (current.width < 44 || current.height < 44) undersized.push(current.label);
+      for (let second = first + 1; second < rects.length; second += 1) {
+        const a = current;
+        const b = rects[second];
+        const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (overlapX > 1 && overlapY > 1) collisions.push(`${a.label} / ${b.label}`);
+      }
+    }
+    return { collisions, outsideMap, undersized };
+  });
+  expect(layoutIssues.collisions, `Map destination buttons overlap: ${layoutIssues.collisions.join('; ')}`).toEqual([]);
+  expect(layoutIssues.outsideMap, `Map destination buttons are clipped: ${layoutIssues.outsideMap.join('; ')}`).toEqual([]);
+  expect(layoutIssues.undersized, `Map destination buttons are below 44px: ${layoutIssues.undersized.join('; ')}`).toEqual([]);
 }
 
 export async function backToAdventure(page: Page) {
@@ -1355,6 +1489,7 @@ export async function clickCombatDeckButtonAwaitState(
   if (await continueAdventure.isVisible().catch(() => false)) {
     return actionLabel; // caller handles defeat modal
   }
+  await resolveAbilityChoiceIfPresent(page);
   const deck = page.getByRole('group', { name: COMBAT_DECK });
   await expect(deck).toBeVisible({ timeout: 15_000 });
   if (hub) {
@@ -2066,6 +2201,7 @@ export async function completeBellWardenBossViaUI(
 
   if (!hooks?.skipPostFightReload) {
     await page.reload();
+    await resolveAbilityChoiceIfPresent(page);
     const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
     if (await continueBtn.isVisible({ timeout: 45_000 }).catch(() => false)) {
       await continueBtn.click();
@@ -2219,6 +2355,7 @@ export async function refreshAdventureUiAfterFixtureMutation(
   ).toBeFalsy();
 
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 30_000 });
+  await resolveAbilityChoiceIfPresent(page);
   const continueBtn = page.getByRole('button', { name: /Continue adventure|Pokračovat/i });
   if (await continueBtn.isVisible({ timeout: 8_000 }).catch(() => false)) {
     await continueBtn.click();

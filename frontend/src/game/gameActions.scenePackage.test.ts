@@ -75,6 +75,29 @@ describe('playActionChips scene package slice', () => {
     expect(prisonerIdx).toBeLessThan(surveyIdx);
   });
 
+  it('localizes river action chips when the general dictionary has no entry', () => {
+    const character = stub({
+      location: 'The Underground River',
+      scene_package: pkgFor('The Underground River', [
+        {
+          interaction_id: 'river.secure_chain',
+          label_key: 'Secure the ferry chain',
+          action: 'secure the ferry chain',
+          priority: 80,
+        },
+        {
+          interaction_id: 'explore.survey',
+          label_key: 'Survey the area',
+          action: 'search The Underground River',
+          priority: 5,
+        },
+      ]),
+    });
+    const chips = playActionChips(character, [], [], t, false, false, 'cs');
+
+    expect(chips.find(chip => chip.key === 'river.secure_chain')?.label).toBe('Zajistit přívozní řetěz');
+  });
+
   it('deduplicates identical actions', () => {
     const character = stub({
       location: 'The Vault of Echoes',

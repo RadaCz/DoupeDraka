@@ -156,6 +156,13 @@ def test_session_funnel_event_sequence(setup_db, monkeypatch):
     )
     assert spell.status_code == 200
 
+    end_turn = client.post(
+        f"/characters/{char_id}/actions",
+        headers=headers,
+        json={"action": "end turn"},
+    )
+    assert end_turn.status_code == 200
+
     async def stock_potion():
         from dataclasses import asdict
 

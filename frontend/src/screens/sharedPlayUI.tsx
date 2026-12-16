@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss';
 import type { TurnPhase } from '../pendingTurn';
 import type { Character, Economy, JournalEvent, LocationReference, Spell } from '../types';
+import { isLiteOnlyNarration } from '../economy/narratorAvailability';
 import { useI18n } from '../i18n';
-import { displayArrivalBeat, displayCreature, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
+import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import {
   bellWardenLevelGateNotice,
   isFallenError,
@@ -18,7 +19,6 @@ import {
 } from '../game/gameActions';
 import { clarifyOptionsFromMessage } from '../game/clarifyOptions';
 import { locationDescription } from '../map/worldMap';
-import { canonicalPlayLocation } from '../combat/combatDisplay';
 import { combatTurnStatusLine } from '../combat/combatTurnStatus';
 import { SpellSlots } from '../components/characterVitals';
 import { JournalChronicle } from '../journal/JournalChronicle';
@@ -237,9 +237,7 @@ export function PlayCharacterStatusRail({
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const liteNarratorOnly = Boolean(
-    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
-  );
+  const liteNarratorOnly = isLiteOnlyNarration(economy);
   const showHudCredits = economy && !liteNarratorOnly;
   const manaLabel = economy ? economy.balance.toFixed(1) : '—';
   const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
@@ -351,24 +349,13 @@ export function PlaySceneChrome({
   suppressQuestStrip?: boolean;
 }) {
   const { t, locale } = useI18n();
-  const enemy = character.combatant;
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const playLocation = combat ? canonicalPlayLocation(character) : null;
-  const combatPlaceLine = combat
-    ? (playLocation
-      ? displayLocation(playLocation, locale)
-      : enemy?.name
-        ? displayCreature(enemy.name, locale)
-        : t('Combat in progress'))
-    : null;
   const combatTurnLine = combat
     ? combatTurnStatusLine(character, t, { busy, turnPhase })
     : null;
-  const liteNarratorOnly = Boolean(
-    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
-  );
+  const liteNarratorOnly = isLiteOnlyNarration(economy);
   const showHudCredits = economy && !liteNarratorOnly;
   const manaLabel = economy ? economy.balance.toFixed(1) : '—';
   const questObjective = !combat
@@ -383,7 +370,7 @@ export function PlaySceneChrome({
   return (
     <header className="play-immersive-bar play-fantasy-chrome" role="banner">
       <div className="play-immersive-bar-inner">
-        <div className="play-hero-row">
+        {!combat ? <div className="play-hero-row">
           <div className="play-hero-identity">
             <span className="play-hero-monogram" aria-hidden="true">{monogram}</span>
             <div className="play-hero-copy">
@@ -424,20 +411,8 @@ export function PlaySceneChrome({
                 <span className="play-immersive-num tabular-nums">{manaLabel}</span>
               </span>
             )}
-            {combat && enemy && (
-              <span className="play-immersive-stat play-immersive-enemy-hp tabular-nums" title={enemy.name}>
-                <span className="play-immersive-stat-label">{t('vs')}</span>
-                <span className="play-immersive-num">{enemy.hp}/{enemy.max_hp}</span>
-              </span>
-            )}
           </div>
-          {combat && combatPlaceLine ? (
-            <h1 className="play-immersive-place play-location-badge" id="play-combat-title">
-              <span className="play-immersive-combat-glyph" aria-hidden="true">⚔</span>
-              <span className="play-immersive-place-text">{combatPlaceLine}</span>
-            </h1>
-          ) : null}
-        </div>
+        </div> : null}
         {combat && combatTurnLine ? (
           <p
             className={`combat-turn-banner${busy ? ' combat-turn-banner-busy' : ''}`}
@@ -656,9 +631,7 @@ export function PlayJournal({
 }) {
   const { t } = useI18n();
   const [thinkingSeconds, setThinkingSeconds] = useState(0);
-  const liteNarratorWait = Boolean(
-    economy && economy.tier === 'lite' && !economy.tiers.some(tier => tier.key === 'normal'),
-  );
+  const liteNarratorWait = isLiteOnlyNarration(economy);
   const latestFeedKey = events.length
     ? `${events[events.length - 1]?.id ?? 0}:${events[events.length - 1]?.result.length ?? 0}`
     : 'empty';
@@ -843,7 +816,9 @@ function ExploreDiceChipButton({
   useEffect(() => {
     if (busy) return;
     setPendingExplore(false);
-    setLandedRoll(null);
+    // Keep this action's settled face through request completion so the roll
+    // animation lands with its new journal beat. A stale/failed roll clears.
+    if (rollFromThisAction === null) setLandedRoll(null);
   }, [busy]);
 
   const spinning = pendingExplore && landedRoll === null;
@@ -935,7 +910,7 @@ export function ActionComposer(props: PlayScreenProps) {
   }, [busy]);
   const characterSpells = heroSpellRows(character, spells).map(row => row.spell);
   const hasPotion = character.inventory.some(item => item.toLowerCase().includes('potion'));
-  const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion);
+  const chipsRaw = playActionChips(character, events, locations, t, characterSpells.length > 0, hasPotion, locale);
   // Presentation order only — availability already curated by playActionChips / ScenePackage scores.
   // Context verbs (inspect/listen/NPC/quest) before travel; survey last. Free-text always separate.
   const chipsSorted = [...chipsRaw].sort((left, right) => {
@@ -1102,7 +1077,7 @@ export function ActionComposer(props: PlayScreenProps) {
       {sceneChips.length > 0 && (
         <div className="suggested-actions-scroll">
           <div className="suggested-actions suggested-actions-row" aria-label={t('Suggested actions')}>
-            {sceneChips.map(chip => {
+            {sceneChips.map((chip, index) => {
               const chipPending = busy && pendingChipKey === chip.key;
               return (
               <button
@@ -1113,6 +1088,7 @@ export function ActionComposer(props: PlayScreenProps) {
                 title={chip.action ? t(chip.action) : undefined}
                 className={[
                   'suggested-chip',
+                  index >= 3 || isTravelChip(chip) || isExploreDiceChip(chip) ? 'suggested-chip-secondary' : '',
                   chip.key === primaryChip ? 'suggested-chip-primary' : '',
                   chipPending ? 'suggested-chip-pending' : '',
                 ].filter(Boolean).join(' ')}

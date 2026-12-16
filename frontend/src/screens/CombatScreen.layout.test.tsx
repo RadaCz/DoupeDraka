@@ -128,6 +128,83 @@ describe('CombatScreen layout P0', () => {
     expect(screen.getByTestId('adventure-scene-context')).toHaveAttribute('data-combat-readonly', 'true');
   });
 
+  it('shows hero identity once and keeps place and foe in their own regions', () => {
+    const { container } = render(
+      <CombatScreen
+        character={character}
+        events={events}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={vi.fn()}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByTestId('play-hero-name')).not.toBeInTheDocument();
+    expect(screen.getByTestId('combat-hero-name')).toHaveTextContent('A');
+    expect(screen.getByTestId('combat-hero-hp')).toHaveTextContent('10/12');
+    expect(screen.getAllByTestId('play-world-location')).toHaveLength(1);
+    expect(container.querySelectorAll('#play-combat-title')).toHaveLength(1);
+    expect(screen.getByTestId('combat-immersive-turn-banner')).toBeInTheDocument();
+  });
+
+  it('scrolls the newest combat outcome above the pinned action deck', () => {
+    const firstBeat = { id: 1, action: 'attack', result: 'Attack roll 18 hits.', created_at: '2026-01-01T00:00:00Z' };
+    const nextBeat = { id: 2, action: 'attack', result: 'Attack roll 20 hits.', created_at: '2026-01-01T00:01:00Z' };
+    const { container, rerender } = render(
+      <CombatScreen
+        character={character}
+        events={[firstBeat]}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={vi.fn()}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+    const story = screen.getByTestId('combat-latest-story');
+    const combatScreen = screen.getByTestId('combat-fantasy-screen');
+    Object.defineProperty(combatScreen, 'scrollTop', { configurable: true, writable: true, value: 200 });
+    const box = (top: number, height: number) => new DOMRect(0, top, 320, height);
+    vi.spyOn(combatScreen, 'getBoundingClientRect').mockReturnValue(box(0, 700));
+    vi.spyOn(container.querySelector('.play-immersive-bar')!, 'getBoundingClientRect').mockReturnValue(box(0, 40));
+    vi.spyOn(screen.getByTestId('combat-action-deck'), 'getBoundingClientRect').mockReturnValue(box(560, 140));
+    vi.spyOn(screen.getByTestId('combat-latest-outcome'), 'getBoundingClientRect').mockReturnValue(box(500, 100));
+
+    rerender(
+      <CombatScreen
+        character={character}
+        events={[firstBeat, nextBeat]}
+        busy={false}
+        spells={[]}
+        locations={[]}
+        error={null}
+        narrationStatus={null}
+        onAction={vi.fn()}
+        onOpenSheet={vi.fn()}
+        onOpenQuests={vi.fn()}
+        onOpenSettings={vi.fn()}
+        onRetryError={vi.fn()}
+      />,
+    );
+
+    expect(story).toHaveAttribute('data-latest-beat-id', '2');
+    expect(combatScreen.scrollTop).toBe(248);
+    expect(story.querySelector('[data-testid="combat-latest-outcome"]')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Turn outcome' })).toBeInTheDocument();
+  });
+
   it('shows Bell Chorus label when boss_phase is 2 without template_key', () => {
     const pitCharacter: Character = {
       ...character,

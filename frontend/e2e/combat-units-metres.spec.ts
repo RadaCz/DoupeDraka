@@ -75,8 +75,8 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
 
   const combat = page.locator('.combat-screen.combat-v2');
   await expect(combat).toBeVisible({ timeout: 30_000 });
-  const tactics = combat.locator('.combat-tactics-strip');
-  await expect(tactics).toContainText(csMetres('18'));
+  const targetContext = combat.getByTestId('combat-action-target-context');
+  await expect(targetContext).toContainText(csMetres('18'));
   await expect(combat.locator('.combat-battlefield-caption')).toContainText(csMetres('18'));
 
   const advance = page.getByRole('button', { name: ADVANCE_BTN });
@@ -90,5 +90,5 @@ test('cs combat UI shows kobold at 18 m and updates after Advance', async ({ pag
   const distFt = state.combat_tactics?.distance_ft ?? state.combat_distance_ft ?? 0;
   expect(distFt).toBeLessThan(50);
   expect(distFt).toBeGreaterThan(5);
-  await expect(tactics).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
+  await expect(targetContext).toContainText(new RegExp(`13,5${CS_METRE}|12${CS_METRE}|10,5${CS_METRE}`));
 });

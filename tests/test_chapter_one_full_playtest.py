@@ -15,7 +15,10 @@ from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.equipment import load_character_state
 from app.engine.models import MonsterState, RollResult
 from app.engine.service import GameEngine
-from tests.combat_turn_helpers import resolve_combat_action_for_simulation
+from tests.combat_turn_helpers import (
+    resolve_action_with_pending_ability_choice,
+    resolve_combat_action_for_simulation,
+)
 
 CELLAR = "The Whispering Cellar"
 CORRIDOR = "The Sunken Corridor"
@@ -57,7 +60,7 @@ def _travel(game: GameEngine, hero, dest: str) -> None:
         if hero.hp <= 0:
             game._recover_from_combat_defeat(hero)
             _buff_for_combat(hero)
-        result, monster = game.resolve_action(hero, f"travel to {dest}", None)
+        result, monster = resolve_action_with_pending_ability_choice(game, hero, f"travel to {dest}", None)
         if monster is not None or hero.in_combat:
             _win_combat(game, hero, monster)
         if hero.location == dest and not hero.in_combat:
@@ -88,17 +91,27 @@ def _win_combat(game: GameEngine, hero, monster: MonsterState | None = None) -> 
 
 def _bell_arc(game: GameEngine, hero) -> None:
     _travel(game, hero, CORRIDOR)
+    clue, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "inspect the brass token in the silt", None,
+    )
+    assert clue.state_changed and hero.quest_flags.get("disc_clue_sunken_corridor")
     _travel(game, hero, SHRINE)
-    accept, _ = game.resolve_action(hero, "talk to Caldus about the shrine bell", None)
+    accept, _ = resolve_action_with_pending_ability_choice(game, hero, "talk to Caldus about the shrine bell", None)
     assert accept.state_changed and hero.quest_flags.get("bell_quest_accepted")
     _travel(game, hero, MARKET)
-    nib, _ = game.resolve_action(hero, "ask Nib about the shrine bell", None)
+    proof, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "confront Nib with the broken-moon brass token", None,
+    )
+    assert proof.state_changed and hero.quest_flags.get("corridor_brass_moon_pressed_on_nib")
+    nib, _ = resolve_action_with_pending_ability_choice(game, hero, "ask Nib about the shrine bell", None)
     assert nib.state_changed
     assert hero.quest_flags.get("bell_acquired") or hero.quest_flags.get("bell_found")
     _travel(game, hero, SHRINE)
-    ret, _ = game.resolve_action(hero, "return the shrine bell to Caldus", None)
+    ret, _ = resolve_action_with_pending_ability_choice(game, hero, "return the shrine bell to Caldus", None)
     assert ret.state_changed and hero.quest_flags.get("bell_quest_complete")
-    vault_talk, _ = game.resolve_action(hero, "talk to Caldus about the vault of echoes", None)
+    vault_talk, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "talk to Caldus about the vault of echoes", None
+    )
     assert vault_talk.state_changed or hero.quest_flags.get("vault_unlocked")
     assert hero.quest_flags.get("vault_unlocked")
 
@@ -106,15 +119,15 @@ def _bell_arc(game: GameEngine, hero) -> None:
 def _bandit_evidence(game: GameEngine, hero) -> None:
     _travel(game, hero, MARKET)
     _travel(game, hero, BANDIT)
-    game.resolve_action(hero, "inspect the bounty notice", None)
+    resolve_action_with_pending_ability_choice(game, hero, "inspect the bounty notice", None)
     assert hero.quest_flags.get("bandit_bounty_read")
     assert "bandit.help_wounded" in _ui_ids(hero)
     assert "bandit.refuse_wounded" in _ui_ids(hero)
-    sneak, _ = game.resolve_action(hero, "sneak past the bandit sentries", None)
+    sneak, _ = resolve_action_with_pending_ability_choice(game, hero, "sneak past the bandit sentries", None)
     if hero.in_combat:
         _win_combat(game, hero)
     if not hero.quest_flags.get("bandit_shrine_evidence"):
-        bluff, _ = game.resolve_action(hero, "bluff the bandit captain", None)
+        bluff, _ = resolve_action_with_pending_ability_choice(game, hero, "bluff the bandit captain", None)
         if hero.in_combat:
             _win_combat(game, hero)
     assert hero.quest_flags.get("bandit_shrine_evidence"), hero.quest_flags
@@ -184,7 +197,7 @@ def test_full_chapter_help_bandit_with_vault_prep():
     # Moral: help (needs potion)
     if not any("potion" in i.casefold() for i in hero.inventory):
         hero.inventory.append("healing potion")
-    help_r, _ = game.resolve_action(hero, "help the bandit", None)
+    help_r, _ = resolve_action_with_pending_ability_choice(game, hero, "help the bandit", None)
     assert help_r.state_changed
     assert hero.quest_flags.get("mc_helped_bandit")
     assert hero.quest_flags.get("mc_bandit_owed")
@@ -192,9 +205,11 @@ def test_full_chapter_help_bandit_with_vault_prep():
     # Market → Nib → Shrine continuity
     _travel(game, hero, MARKET)
     assert "market.confront_ledger" in _ui_ids(hero)
-    confront, _ = game.resolve_action(hero, "confront Nib with the bandit ledger", None)
+    confront, _ = resolve_action_with_pending_ability_choice(game, hero, "confront Nib with the bandit ledger", None)
     assert not confront.state_changed  # prompt only
-    gold, _ = game.resolve_action(hero, "demand 5 gp compensation from Nib for the ledger", None)
+    gold, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "demand 5 gp compensation from Nib for the ledger", None
+    )
     assert gold.state_changed
     assert LEDGER in hero.inventory
     assert "market.take_ledger_to_shrine" in _ui_ids(hero)
@@ -202,7 +217,7 @@ def test_full_chapter_help_bandit_with_vault_prep():
 
     _travel(game, hero, SHRINE)
     assert "shrine.present_bandit_ledger" in _ui_ids(hero)
-    brief, _ = game.resolve_action(hero, "talk to Caldus about the bandit ledger", None)
+    brief, _ = resolve_action_with_pending_ability_choice(game, hero, "talk to Caldus about the bandit ledger", None)
     assert brief.state_changed and hero.quest_flags.get(FLAG_VAULT_BRIEFED_BANDITS)
     assert "optional" in " ".join(brief.events).casefold()
 
@@ -215,11 +230,11 @@ def test_full_chapter_help_bandit_with_vault_prep():
     # Trigger captive surface via hazard flag if explore didn't
     if not hero.quest_flags.get(VAULT_HAZARD_FLAG):
         hero.quest_flags[VAULT_HAZARD_FLAG] = True
-    free, _ = game.resolve_action(hero, "free the prisoner", None)
+    free, _ = resolve_action_with_pending_ability_choice(game, hero, "free the prisoner", None)
     assert free.state_changed and hero.quest_flags.get("mc_freed_prisoner")
     assert "reaction" in free.events[0].casefold() or "reaction" in " ".join(free.events).casefold()
 
-    shard, _ = game.resolve_action(hero, "use echo shard on the bells", None)
+    shard, _ = resolve_action_with_pending_ability_choice(game, hero, "use echo shard on the bells", None)
     assert shard.state_changed and hero.quest_flags.get(FLAG_WARDEN_BELL_WEAKNESS)
 
     facts = " ".join(build_scene_package(hero)["description_facts"]).casefold()
@@ -251,7 +266,7 @@ def test_full_chapter_refuse_bandit_skip_optional_prep():
     _bell_arc(game, hero)
     _bandit_evidence(game, hero)
 
-    refuse, _ = game.resolve_action(hero, "ignore the wounded bandit", None)
+    refuse, _ = resolve_action_with_pending_ability_choice(game, hero, "ignore the wounded bandit", None)
     assert refuse.state_changed and hero.quest_flags.get("mc_refused_bandit")
     # Travel must not re-refuse
     _travel(game, hero, MARKET)
@@ -260,7 +275,9 @@ def test_full_chapter_refuse_bandit_skip_optional_prep():
     # Skip Nib bargain — go straight to Caldus when ready
     assert "market.take_ledger_to_shrine" in _ui_ids(hero)
     _travel(game, hero, SHRINE)
-    brief, _ = game.resolve_action(hero, "I show Caldus the ledger from the bandit camp", None)
+    brief, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "I show Caldus the ledger from the bandit camp", None
+    )
     assert brief.state_changed and hero.quest_flags.get(FLAG_VAULT_BRIEFED_BANDITS)
 
     # Skip prisoner + shard
@@ -289,7 +306,7 @@ def test_leave_camp_does_not_auto_refuse_after_evidence():
     hero.quest_flags["bandit_bounty_read"] = True
     hero.quest_flags["bandit_shrine_evidence"] = True
     hero.inventory.append(LEDGER)
-    result, _ = game.resolve_action(hero, "travel to The Goblin Market", None)
+    result, _ = resolve_action_with_pending_ability_choice(game, hero, "travel to The Goblin Market", None)
     assert result.state_changed
     assert hero.location == MARKET
     assert not hero.quest_flags.get("mc_refused_bandit")

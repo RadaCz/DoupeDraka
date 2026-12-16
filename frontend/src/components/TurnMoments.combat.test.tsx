@@ -29,9 +29,9 @@ describe('AC16-3 combat outcome overlays', () => {
     expect(screen.getByText(/Experience gained/)).toBeInTheDocument();
   });
 
-  it('auto-dismisses victory after 2.8s without reopening from the timer alone', () => {
+  it('keeps victory rewards visible until the player continues', () => {
     const onDismiss = vi.fn();
-    const { unmount } = render(
+    render(
       <CombatVictoryOverlay
         rewards={{ xp: 40, gold: 5, lootLines: ['Rusty key'], foeName: 'Alerted bandit captain' }}
         onDismiss={onDismiss}
@@ -42,22 +42,14 @@ describe('AC16-3 combat outcome overlays', () => {
     expect(screen.getByText(/Gold gained/)).toBeInTheDocument();
 
     act(() => {
-      vi.advanceTimersByTime(2799);
+      vi.advanceTimersByTime(60_000);
     });
     expect(onDismiss).not.toHaveBeenCalled();
+    expect(screen.getByText(/Experience gained/)).toBeInTheDocument();
+    expect(screen.getByText(/Gold gained/)).toBeInTheDocument();
 
-    act(() => {
-      vi.advanceTimersByTime(1);
-    });
+    screen.getByRole('button', { name: /Continue adventure/ }).click();
     expect(onDismiss).toHaveBeenCalledTimes(1);
-
-    // Parent clears victory state → overlay unmounts; leftover timers must not fire again.
-    unmount();
-    act(() => {
-      vi.advanceTimersByTime(5000);
-    });
-    expect(onDismiss).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('Escape dismisses victory immediately', () => {

@@ -1149,6 +1149,22 @@ def build_narration_context(
     resolution: dict | None = None,
 ) -> NarrationContext:
     """Everything the narrator is allowed to see. Facts come from the engine."""
+    target_refs = (resolution or {}).get("target_refs") if isinstance(resolution, dict) else None
+    if isinstance(target_refs, str):
+        target_refs = (target_refs,)
+    from .engine.npc_interactions import NPC_HOME, npc_id_from_action
+
+    resolved_targets = (
+        {str(target).casefold() for target in target_refs}
+        if isinstance(target_refs, (tuple, list))
+        else set()
+    )
+    npc_id = next(
+        (npc for npc in NPC_HOME if npc in resolved_targets),
+        None,
+    )
+    if npc_id is None:
+        npc_id = npc_id_from_action(text)
     return NarrationContext(
         text, events, character.location, tuple(history),
         difficulty=character.difficulty, tone=character.tone, humor=character.humor,
@@ -1158,8 +1174,15 @@ def build_narration_context(
         level_up_facts=level_up_facts,
         defeat_facts=defeat_facts_from_events(events),
         long_term_memory=effective_long_term_memory(character),
-        scene_dossier=scene_dossier_for_character(character),
-        scene_kind=infer_scene_kind(text, events, in_combat=character.in_combat),
+        scene_dossier=scene_dossier_for_character(character, npc_id=npc_id),
+        scene_kind=infer_scene_kind(
+            text, events, in_combat=character.in_combat,
+            resolved_talk=(
+                (resolution or {}).get("intent_kind") == "talk"
+                and npc_id in resolved_targets
+                and NPC_HOME.get(npc_id) == character.location
+            ),
+        ),
         resolution=resolution,
     )
 
@@ -1826,6 +1849,7 @@ async def commit_action_turn(
 
             response = ActionResponse(
                 events=result.events, narration=fallback, character=character_api_payload(character),
+                journal_event_id=event_id,
                 energy_tenths=balance, energy=economy.to_units(balance), tier=stored_tier,
                 narration_status="fallback",
                 spell_facts=result.spell_facts or None,

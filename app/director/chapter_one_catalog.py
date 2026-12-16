@@ -21,6 +21,7 @@ from app.engine.combat_effects import VAULT_HAZARD_FLAG
 from app.engine.discoveries import (
     FLAG_RIVER_CHAIN_SECURED,
     FLAG_RIVER_CHAIN_SLIPPED,
+    FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED,
     clue_flag,
     location_slug,
     primary_discoveries_exhausted,
@@ -34,14 +35,22 @@ from app.engine.waterway_arc import (
 from app.engine.locations import LOCATIONS, travel_allowed, visible_connections
 from app.engine.models import CharacterState
 from app.engine.moral_choices import get_moral_choice_for_location
+from app.engine.srd_chapter_one_facts import (
+    FLAG_NIB_BELL_DECEPTION_USED,
+    FLAG_NIB_BELL_INTIMIDATION_USED,
+    FLAG_NIB_BELL_PERSUASION_FAILED,
+    NIB_BELL_SOCIAL_DC,
+)
 from app.engine.quests import (
     completed_chapter_one_step_ids,
     main_quest_step_id,
+    nib_bell_proof,
     opening_bell_objective,
 )
 
 from .chapter_one_scenes import (
     CRYPT,
+    MARKET as MARKET_SCENE,
     SHRINE,
     VAULT,
     UiSuggestion,
@@ -1255,6 +1264,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         if (
             flags.get("bandit_shrine_evidence")
             and not flags.get("nib_ledger_bargain_resolved")
+            and not flags.get(FLAG_NIB_BELL_DECEPTION_USED)
+            and not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED)
         ):
             ledger_pre = {
                 "quest_flags_required": ["bandit_shrine_evidence"],
@@ -1290,6 +1301,31 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 ]
             )
+            if (
+                flags.get("bell_quest_accepted")
+                and not (flags.get("bell_acquired") or flags.get("bell_found"))
+            ):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="market.ledger_trade_bell",
+                        label="Trade the bandit ledger for the shrine bell",
+                        category="talk",
+                        suggested_action_text="trade the Shrine goods ledger to Nib for the shrine bell",
+                        preconditions={
+                            **ledger_pre,
+                            "quest_flags_required": ["bandit_shrine_evidence", "bell_quest_accepted"],
+                            "quest_flags_absent": [
+                                "nib_ledger_bargain_resolved",
+                                "bell_acquired",
+                                "bell_found",
+                            ],
+                        },
+                        resolution={"type": "handler", "handler": "nib_ledger_bargain.try_nib_ledger_bargain"},
+                        outcomes_summary=(
+                            "No roll: Nib gives you the bell, but keeps the ledger Caldus could study for Bell Chorus preparation."
+                        ),
+                    )
+                )
         # Continuity: after (or instead of) Nib, the ledger still belongs at Caldus's shrine.
         if (
             flags.get("bandit_shrine_evidence")
@@ -1315,23 +1351,72 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     outcomes_summary="Caldus can study the ledger for Bell Chorus preparation.",
                 )
             )
-        if flags.get("bell_quest_accepted") and not flags.get("bell_acquired") and not flags.get(
-            "bell_found"
+        proof = nib_bell_proof(flags)
+        if (
+            flags.get("bell_quest_accepted")
+            and not flags.get("bell_acquired")
+            and not flags.get("bell_found")
+            and (not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED) or proof)
         ):
+            honoring_proof = proof is not None
+            absent_flags = ["bell_acquired", "bell_found"]
+            if not honoring_proof:
+                absent_flags.append(FLAG_NIB_BELL_PERSUASION_FAILED)
             out.append(
                 interaction_to_dict(
                     interaction_id="market.ask_nib_bell",
-                    label="Ask Nib about the shrine bell",
+                    label="Ask Nib to honor the proof" if honoring_proof else "Persuade Nib",
                     category="talk",
                     suggested_action_text="ask Nib about the shrine bell",
                     preconditions={
                         "quest_flags_required": ["bell_quest_accepted"],
-                        "quest_flags_absent": ["bell_acquired", "bell_found"],
+                        "quest_flags_absent": absent_flags,
                         "not_in_combat": True,
                     },
                     resolution={"type": "quest_step", "quest_step": "ask_nib"},
+                    outcomes_summary=(
+                        f"No roll: Nib recognizes {proof} and hands over the bell."
+                        if honoring_proof
+                        else f"Persuasion vs DC {NIB_BELL_SOCIAL_DC}; one attempt. Failure leaves the bell here, but proof and other approaches remain."
+                    ),
                 )
             )
+            if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="market.bluff_nib_bell",
+                        label="Bluff Nib",
+                        category="talk",
+                        suggested_action_text="ask Nib about the shrine bell; bluff",
+                        preconditions={
+                            "quest_flags_required": ["bell_quest_accepted"],
+                            "quest_flags_absent": ["bell_acquired", "bell_found", FLAG_NIB_BELL_DECEPTION_USED],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "quest_step", "quest_step": "ask_nib"},
+                        outcomes_summary=(
+                        f"Deception vs DC {NIB_BELL_SOCIAL_DC}; one attempt. A failed bluff costs any later ledger bargain with Nib."
+                        ),
+                    )
+                )
+            if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="market.intimidate_nib_bell",
+                        label="Threaten Nib",
+                        category="talk",
+                        suggested_action_text="ask Nib about the shrine bell; threaten",
+                        preconditions={
+                            "quest_flags_required": ["bell_quest_accepted"],
+                            "quest_flags_absent": ["bell_acquired", "bell_found", FLAG_NIB_BELL_INTIMIDATION_USED],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "quest_step", "quest_step": "ask_nib"},
+                        outcomes_summary=(
+                        f"Intimidation vs DC {NIB_BELL_SOCIAL_DC}; one attempt. The threat closes any later ledger bargain, even if Nib resists."
+                        ),
+                    )
+                )
         # Bell in hand — living return path must start here, not only after traveling to the shrine.
         if (
             (flags.get("bell_acquired") or flags.get("bell_found"))
@@ -2472,23 +2557,43 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         elif not river_crossing_complete(flags):
             from app.engine.cellar_passage import knows_guidance
+            from app.engine.concentration import EFFECT_GUIDANCE
 
-            out.append(
-                interaction_to_dict(
-                    interaction_id="river.secure_chain",
-                    label="Secure the ferry chain",
-                    category="investigate",
-                    suggested_action_text="secure the ferry chain",
-                    preconditions={
-                        "quest_flags_required": [clue_key],
-                        "not_in_combat": True,
-                    },
-                    resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
-                    requires_roll=True,
-                    outcomes_summary="Athletics DC 13; failure is slippery but does not start combat.",
+            if not flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+                if knows_guidance(character) and character.concentration_effect != EFFECT_GUIDANCE:
+                    secure_summary = (
+                        "An unassisted miss costs no HP; one retry with Guidance remains. "
+                        "A guided miss spends Athletics."
+                    )
+                elif knows_guidance(character):
+                    secure_summary = (
+                        "A miss with active Guidance costs no HP; this Athletics attempt is spent."
+                    )
+                else:
+                    secure_summary = (
+                        "A miss loosens the knot without HP loss; this Athletics attempt is spent."
+                    )
+                out.append(
+                    interaction_to_dict(
+                        interaction_id="river.secure_chain",
+                        label="Secure the ferry chain",
+                        category="investigate",
+                        suggested_action_text="secure the ferry chain",
+                        preconditions={
+                            "quest_flags_required": [clue_key],
+                            "not_in_combat": True,
+                        },
+                        resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
+                        requires_roll=True,
+                        outcomes_summary=secure_summary,
+                    )
                 )
-            )
-            if knows_guidance(character):
+            if knows_guidance(character) and not flags.get(FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED):
+                guided_summary = (
+                    "One retry with Guidance remains (+1d4; concentration). A miss spends Athletics."
+                    if flags.get(FLAG_RIVER_CHAIN_SLIPPED)
+                    else "Guidance adds 1d4 and uses concentration. A miss spends Athletics."
+                )
                 out.append(
                     interaction_to_dict(
                         interaction_id="river.secure_chain_guidance",
@@ -2501,9 +2606,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                         resolution={"type": "handler", "handler": "discoveries.try_river_chain_secure"},
                         requires_roll=True,
-                        outcomes_summary=(
-                            "Guidance adds 1d4 to Athletics DC 13 — opens the crypt crossing; Mara remembers."
-                        ),
+                        outcomes_summary=guided_summary,
                     )
                 )
             out.append(
@@ -2518,7 +2621,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     },
                     resolution={"type": "handler", "handler": "waterway_arc.try_river_acrobatics_cross"},
                     requires_roll=True,
-                    outcomes_summary="Acrobatics DC 14; failure deals 1d6, no combat, retry allowed.",
+                    outcomes_summary=(
+                        "Acrobatics check crosses without securing the chain; a slip deals 1d6 damage. "
+                        "You can try again or choose another way."
+                    ),
                 )
             )
             if knows_guidance(character):
@@ -2535,7 +2641,8 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         resolution={"type": "handler", "handler": "waterway_arc.try_river_acrobatics_cross"},
                         requires_roll=True,
                         outcomes_summary=(
-                            "Guidance adds 1d4 to Acrobatics DC 14 — careful crossing; slip still hurts."
+                            "Guidance adds 1d4 to Acrobatics and requires concentration; "
+                            "a slip still deals 1d6 damage."
                         ),
                     )
                 )
@@ -2551,7 +2658,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                             "not_in_combat": True,
                         },
                         resolution={"type": "handler", "handler": "waterway_arc.try_river_echo_shard"},
-                        outcomes_summary="Consumes the Echo shard; opens the crypt-side crossing.",
+                        outcomes_summary=(
+                            "No check is needed; the Echo shard is consumed to open the crossing."
+                        ),
                     )
                 )
         else:
@@ -2574,6 +2683,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         track_key = track_flag(cellar_slug)
         if not flags.get("cellar_panel_opened"):
             from app.engine.cellar_passage import (
+                cellar_panel_attempt_flag,
                 carries_thieves_tools,
                 knows_guidance,
                 knows_mage_hand,
@@ -2581,8 +2691,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
             # First actionable beat: class-shaped opens are live (scene already names the sealed panel).
             panel_pre = {"not_in_combat": True}
-            panel_chips = [
-                interaction_to_dict(
+            panel_chips = []
+            if not flags.get(cellar_panel_attempt_flag("cellar_panel_force")):
+                panel_chips.append(interaction_to_dict(
                     interaction_id="cellar.panel_force",
                     label="Force the stone panel",
                     category="manipulate",
@@ -2593,9 +2704,12 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "handler": "cellar_passage.try_cellar_panel_action",
                     },
                     requires_roll=True,
-                    outcomes_summary="Athletics DC 14; noise may attract a threat on the next explore.",
-                ),
-                interaction_to_dict(
+                    outcomes_summary=(
+                        "Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore."
+                    ),
+                ))
+            if not flags.get(cellar_panel_attempt_flag("cellar_panel_dex")):
+                panel_chips.append(interaction_to_dict(
                     interaction_id="cellar.panel_dex",
                     label="Work the panel mechanism",
                     category="manipulate",
@@ -2606,10 +2720,11 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         "handler": "cellar_passage.try_cellar_panel_action",
                     },
                     requires_roll=True,
-                    outcomes_summary="Dexterity DC 12; opens the panel quietly.",
-                ),
-            ]
-            if knows_mage_hand(character):
+                    outcomes_summary="Dexterity DC 12. A miss spends this approach; success opens the panel quietly.",
+                ))
+            if knows_mage_hand(character) and not flags.get(
+                cellar_panel_attempt_flag("cellar_panel_mage_hand")
+            ):
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_mage_hand",
@@ -2623,11 +2738,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                         requires_roll=True,
                         outcomes_summary=(
-                            "Mage Hand grants advantage on Dexterity DC 12 — quiet open, no noise alert."
+                            "Mage Hand grants advantage on Dexterity DC 12. A miss spends this approach; success is quiet."
                         ),
                     )
                 )
-            if knows_guidance(character):
+            if knows_guidance(character) and not flags.get(
+                cellar_panel_attempt_flag("cellar_panel_guidance")
+            ):
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_guidance",
@@ -2641,11 +2758,13 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                         requires_roll=True,
                         outcomes_summary=(
-                            "Guidance adds 1d4 to Dexterity DC 12 — quiet open, no noise alert."
+                            "Guidance adds 1d4 to Dexterity DC 12. A miss spends this approach; success is quiet."
                         ),
                     )
                 )
-            if carries_thieves_tools(character):
+            if carries_thieves_tools(character) and not flags.get(
+                cellar_panel_attempt_flag("cellar_panel_thieves_tools")
+            ):
                 panel_chips.append(
                     interaction_to_dict(
                         interaction_id="cellar.panel_thieves_tools",
@@ -2659,7 +2778,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         },
                         requires_roll=True,
                         outcomes_summary=(
-                            "Sleight of Hand DC 12 with thieves' tools — quiet open, no noise alert."
+                            "Sleight of Hand DC 12 with thieves' tools. A miss spends this approach; success is quiet."
                         ),
                     )
                 )
@@ -3443,10 +3562,27 @@ def build_description_facts(character: CharacterState) -> list[str]:
             and not flags.get("bell_found")
             and not flags.get("bell_quest_complete")
         ):
+            failed = flags.get(FLAG_NIB_BELL_PERSUASION_FAILED)
+            remaining = []
+            if not failed:
+                remaining.append("reason")
+            if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                remaining.append("bluff")
+            if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                remaining.append("threaten")
+            approaches = ", ".join(remaining) if remaining else "show proof"
             facts.append(
-                "Nib's stall may know where the stolen shrine brass went — "
-                "ask him about the shrine bell."
+                f"Choose how to approach Nib: {approaches}. A failed approach is spent; "
+                "a bluff or threat ends any later ledger bargain."
             )
+            if (
+                flags.get("bandit_shrine_evidence")
+                and not flags.get("nib_ledger_bargain_resolved")
+                and any(item.casefold() == "shrine goods ledger" for item in (character.inventory or []))
+            ):
+                facts.append(
+                    "Trade the Shrine goods ledger for the bell to skip a roll; Caldus then cannot study it to prepare for the Bell Chorus."
+                )
         elif (
             (flags.get("bell_acquired") or flags.get("bell_found"))
             and not flags.get("bell_quest_complete")
@@ -4176,10 +4312,18 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
         slug = location_slug(CELLAR)
         if not flags.get("cellar_panel_opened"):
             if flags.get("cellar_panel_marked") or flags.get(clue_flag(slug)):
+                tracks_known = bool(flags.get(track_flag(slug)))
+                approach_stakes = (
+                    "One try per approach. A miss spends this approach; noise may draw a threat. "
+                    "The tracks show a way in without a roll."
+                    if tracks_known
+                    else "One try per approach. A miss spends this approach; noise may draw a threat. "
+                    "Survey to find a way in without a roll."
+                )
                 risks.append(
                     {
                         "risk_id": "cellar_panel_force_noise",
-                        "summary": "Forcing the panel may alert nearby threats on your next explore.",
+                        "summary": approach_stakes,
                     }
                 )
             else:
@@ -4188,21 +4332,50 @@ def build_scene_risks(character: CharacterState) -> list[dict[str, Any]]:
                     {
                         "risk_id": "cellar_panel_sealed_draft",
                         "summary": (
-                            "Cold draft and fresh scratches mark a sealed stone panel — "
-                            "forcing it later may alert nearby threats."
+                            "One try per approach. A miss spends this approach; noise may draw a threat. "
+                            "Survey to find a way in without a roll."
                         ),
                     }
                 )
     elif loc == RIVER and flags.get(clue_flag(location_slug(RIVER))) and not river_crossing_complete(
         flags
     ):
+        from app.engine.cellar_passage import knows_guidance
+        from app.engine.concentration import EFFECT_GUIDANCE
+
+        has_echo_shard = any(
+            str(item).casefold() == ECHO_SHARD_LABEL.casefold()
+            for item in character.inventory
+        )
+        echo_cost = " Echo shard: consumed if used." if has_echo_shard else ""
+        if flags.get(FLAG_RIVER_CHAIN_SLIPPED):
+            guidance_remains = (
+                knows_guidance(character)
+                and not flags.get(FLAG_RIVER_CHAIN_GUIDANCE_RETRY_USED)
+            )
+            summary = (
+                "Chain loose; one Guidance retry remains. Balance slip costs 1d6 HP."
+                if guidance_remains
+                else "Chain loose; Athletics spent. Balance slip costs 1d6 HP."
+            ) + echo_cost
+        elif knows_guidance(character) and character.concentration_effect == EFFECT_GUIDANCE:
+            summary = (
+                "Athletics miss with active Guidance costs no HP; this approach is spent. "
+                "Balance slip costs 1d6 HP."
+            ) + echo_cost
+        elif knows_guidance(character):
+            summary = (
+                "Athletics miss costs no HP; if unassisted, one retry with Guidance remains. "
+                "Balance slip costs 1d6 HP."
+            ) + echo_cost
+        else:
+            summary = (
+                "Athletics miss costs no HP; this approach is spent. Balance slip costs 1d6 HP."
+            ) + echo_cost
         risks.append(
             {
                 "risk_id": "river_chain_slip",
-                "summary": (
-                    "Athletics DC 13 to secure, Acrobatics DC 14 to balance, "
-                    "or spend an Echo shard — slips hurt but do not start combat."
-                ),
+                "summary": summary,
             }
         )
     elif loc == CORRIDOR and (
@@ -4345,6 +4518,10 @@ def _nib_talk_action_hint(character: CharacterState) -> str:
         and not flags.get("bell_acquired")
         and not flags.get("bell_found")
     ):
+        if nib_bell_proof(flags):
+            return "ask Nib about the shrine bell"
+        if flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+            return "talk to Nib"
         return "ask Nib about the shrine bell"
     if (
         flags.get("bandit_shrine_evidence")
@@ -4465,7 +4642,7 @@ def build_ui_suggestions_all(character: CharacterState) -> list[UiSuggestion]:
     seen_actions: set[str] = set()
     seen_ids: set[str] = set()
 
-    if character.location in {VAULT, CRYPT, SHRINE}:
+    if character.location in {VAULT, CRYPT, SHRINE, MARKET_SCENE}:
         for chip in build_ui_suggestions(character):
             if chip.interaction_id == "explore.survey":
                 continue

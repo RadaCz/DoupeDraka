@@ -79,6 +79,7 @@ class CombatFlowSurface:
 
     def exit_combat(self, character: CharacterState) -> None:
         character.in_combat = False
+        character.dodging = False
         from .combat_reactions import sync_monster_to_combatant
 
         sync_monster_to_combatant(character, None)
@@ -107,8 +108,6 @@ class CombatFlowSurface:
         character: CharacterState,
         monster: MonsterState | None,
         events: list[str],
-        *,
-        enemy_disadvantage: bool = False,
     ) -> tuple[list[str], dict]:
         from .combat_action_economy import should_advance_enemy_after_player_activity
 
@@ -116,7 +115,7 @@ class CombatFlowSurface:
         game = self._engine
         if monster and character.in_combat and should_advance_enemy_after_player_activity(character):
             events.extend(self.close_player_combat_turn(character))
-            enemy_events, enemy_save = game._enemy_turn(character, monster, disadvantage=enemy_disadvantage)
+            enemy_events, enemy_save = game._enemy_turn(character, monster)
             events.extend(enemy_events)
             if enemy_save:
                 save_payload = enemy_save
@@ -135,7 +134,9 @@ class CombatFlowSurface:
             return blocked, monster
         events = ["You end your turn."]
         events.extend(self.close_player_combat_turn(character))
-        enemy_events, enemy_save = self._engine._enemy_turn(character, monster)
+        enemy_events, enemy_save = self._engine._enemy_turn(
+            character, monster,
+        )
         events.extend(enemy_events)
         return (
             TurnResult(action, events, True, save_facts=enemy_save or {}, costs_adventure_mana=False),

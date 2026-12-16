@@ -2,7 +2,7 @@
 
 **Pointer:** Operational truth (tip, CI run #, product queue, blockers) lives in [`NIGHTLY_DEVELOPMENT_STATE.md`](NIGHTLY_DEVELOPMENT_STATE.md) § Snapshot and § **Produktová fronta (SRD-first)**. This file is a **short mirror** — when values diverge, **STATE wins**.
 
-**AUTONOMIE:** Every worker reads [`.cursor/rules/autonomy.mdc`](../.cursor/rules/autonomy.mdc) + [`.cursor/rules/subagent-model.mdc`](../.cursor/rules/subagent-model.mdc) at startup (`AGENTS.md` § Startup). Do not stop for owner when CI is pending/red; continue STATE after push; fix CI (≤2 fix-forward) without asking — mirror in `AGENTS.md` § Startup **AUTONOMIE**.
+**AUTONOMIE:** Every worker reads [`.cursor/rules/autonomy.mdc`](../.cursor/rules/autonomy.mdc) + [`.cursor/rules/subagent-model.mdc`](../.cursor/rules/subagent-model.mdc) at startup (`AGENTS.md` § Startup). Do not idle on pending CI; diagnose confirmed failures and repair or revert according to cause and evidence — mirror in `AGENTS.md` § Startup **AUTONOMIE**.
 
 | Field | Value |
 |-------|--------|

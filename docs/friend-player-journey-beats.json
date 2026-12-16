@@ -156,9 +156,7 @@
         }
       ],
       "pytest_anchors": ["tests/test_e2e_brittle_selector_gate.py"],
-      "gaps": [
-        "Full GDD fantasy plate parity across all nine locations — item 24; painted art still 1/9 per GDD"
-      ]
+      "gaps": []
     },
     {
       "id": "lite_free_tier",

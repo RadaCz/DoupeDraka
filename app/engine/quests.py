@@ -7,11 +7,21 @@ from typing import Callable
 
 from .chapter_one_progression import apply_xp_with_level_ups, award_vault_route_reveal_xp
 from .economy_balance import QUEST_BELL_RETURN_GOLD_GP, bell_return_gold_gp
-from .equipment import caldus_notices_worn_craft, nib_notices_worn_craft
-from .models import CharacterState, TurnResult
+from .equipment import add_carried_item, caldus_notices_worn_craft, nib_notices_worn_craft
+from .models import CharacterState, RollResult, TurnResult
 from .ruleset_v1 import MAX_MVP_LEVEL
+from .skill_challenges import social_skill_from_intent
+from .srd_chapter_one_facts import (
+    FLAG_NIB_BELL_DECEPTION_USED,
+    FLAG_NIB_BELL_INTIMIDATION_USED,
+    FLAG_NIB_BELL_PERSUADED,
+    FLAG_NIB_BELL_PERSUASION_FAILED,
+    FLAG_NIB_LEDGER_TRADED_FOR_BELL,
+    NIB_BELL_SOCIAL_DC,
+)
 
 LevelUpFn = Callable[[CharacterState], tuple[list[str], dict]]
+SkillCheckFn = Callable[[CharacterState, str, int], tuple[RollResult, bool, str]]
 
 
 def _bell_talk_with_worn_craft(character: CharacterState, lines: list[str]) -> list[str]:
@@ -19,6 +29,31 @@ def _bell_talk_with_worn_craft(character: CharacterState, lines: list[str]) -> l
     if not notice:
         return lines
     return [*lines, notice]
+
+
+def grant_shrine_bell(character: CharacterState) -> bool:
+    """Grant the quest bell once through the existing authoritative quest state."""
+    flags = character.quest_flags
+    if flags.get("bell_quest_complete"):
+        return False
+    already_held = any(str(item).casefold().strip() == "shrine bell" for item in (character.inventory or []))
+    changed = not (flags.get("bell_found") and flags.get("bell_acquired") and already_held)
+    flags["bell_found"] = True
+    flags["bell_acquired"] = True
+    if not already_held:
+        add_carried_item(character, "Shrine bell")
+    return changed
+
+
+def nib_bell_proof(flags: dict[str, bool]) -> str | None:
+    """Return existing campaign proof that lets Nib's bell handoff skip a roll."""
+    if flags.get("corridor_brass_moon_pressed_on_nib"):
+        return "the broken-moon token"
+    if flags.get("green_hand_pressed_on_nib"):
+        return "the green-hand brand"
+    if flags.get("bandit_bounty_pressed_on_nib"):
+        return "the Bandit Camp bounty"
+    return None
 
 
 @dataclass(frozen=True)
@@ -228,6 +263,7 @@ def resolve_main_quest_step(
     action: str,
     step: str,
     level_up: LevelUpFn,
+    skill_check: SkillCheckFn | None = None,
 ) -> TurnResult | None:
     if character.in_combat:
         return TurnResult(action, ["You cannot deal with the quest while a fight is still raging."], False)
@@ -307,19 +343,117 @@ def resolve_main_quest_step(
         )
 
     if step == "ask_nib" and character.location == "The Goblin Market":
-        if flags.get("bell_quest_complete") or flags.get("bell_acquired"):
+        if flags.get("bell_quest_complete"):
+            return TurnResult(action, ["Nib has nothing more to say about the shrine bell."], False, costs_adventure_mana=False)
+        if flags.get("bell_acquired") or flags.get("bell_found"):
+            if grant_shrine_bell(character):
+                return TurnResult(
+                    action,
+                    ["Nib already handed over the shrine bell; you find it safely in your pack."],
+                    True,
+                    costs_adventure_mana=False,
+                )
             return TurnResult(action, ["Nib has nothing more to say about the shrine bell."], False, costs_adventure_mana=False)
         if not flags.get("bell_quest_accepted"):
             return TurnResult(action, ["Nib shrugs. You need a better reason to ask about the shrine bell."], False, costs_adventure_mana=False)
-        flags["bell_found"] = True
-        flags["bell_acquired"] = True
-        if "Shrine bell" not in character.inventory:
-            character.inventory.append("Shrine bell")
-        handoff = ["Nib admits the theft and hands you the shrine bell."]
-        notice = nib_notices_worn_craft(character)
-        if notice:
-            handoff.append(notice)
-        return TurnResult(action, handoff, True)
+
+        explicit_skill = social_skill_from_intent(action)
+        proof = nib_bell_proof(flags)
+        if proof and not explicit_skill:
+            grant_shrine_bell(character)
+            handoff = [
+                f"Nib recognizes {proof} as proof the bell passed through his stall and hands it over.",
+                "The evidence settles the question without another risky appeal.",
+            ]
+            notice = nib_notices_worn_craft(character)
+            if notice:
+                handoff.append(notice)
+            return TurnResult(action, handoff, True, costs_adventure_mana=False)
+
+        skill = explicit_skill or "Persuasion"
+        used_flag = {
+            "Persuasion": FLAG_NIB_BELL_PERSUASION_FAILED,
+            "Deception": FLAG_NIB_BELL_DECEPTION_USED,
+            "Intimidation": FLAG_NIB_BELL_INTIMIDATION_USED,
+        }[skill]
+        if flags.get(used_flag):
+            remaining = []
+            if not flags.get(FLAG_NIB_BELL_PERSUASION_FAILED):
+                remaining.append("reason with him")
+            if not flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                remaining.append("try a bluff")
+            if not flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                remaining.append("threaten him")
+            choices = ", ".join(remaining) if remaining else "show him proof from the corridor, shrine, or Bandit Camp"
+            return TurnResult(
+                action,
+                [f"Nib has heard that approach already; it will not work a second time. You can {choices}."],
+                False,
+                costs_adventure_mana=False,
+            )
+        if skill_check is None:
+            return TurnResult(
+                action,
+                ["A social approach needs the engine's skill-check resolver; no change is made."],
+                False,
+                costs_adventure_mana=False,
+            )
+
+        check, success, detail = skill_check(character, skill, NIB_BELL_SOCIAL_DC)
+        if skill == "Deception":
+            flags[FLAG_NIB_BELL_DECEPTION_USED] = True
+            fact_flag = FLAG_NIB_BELL_DECEPTION_USED
+        elif skill == "Intimidation":
+            flags[FLAG_NIB_BELL_INTIMIDATION_USED] = True
+            fact_flag = FLAG_NIB_BELL_INTIMIDATION_USED
+        else:
+            fact_flag = FLAG_NIB_BELL_PERSUADED
+
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        if success:
+            if skill == "Persuasion":
+                flags[FLAG_NIB_BELL_PERSUADED] = True
+                fact_flag = FLAG_NIB_BELL_PERSUADED
+            record_fact_for_quest_flag(character, fact_flag)
+            grant_shrine_bell(character)
+            result_line = {
+                "Persuasion": "Nib accepts your honest appeal and slides the shrine bell across the counter.",
+                "Deception": "Nib believes your story long enough to slide the shrine bell across the counter.",
+                "Intimidation": "Nib flinches and slides the shrine bell across the counter; the threat ends any later ledger bargain with him.",
+            }[skill]
+            handoff = [result_line]
+            notice = nib_notices_worn_craft(character)
+            if notice:
+                handoff.append(notice)
+        else:
+            if skill == "Persuasion":
+                flags[FLAG_NIB_BELL_PERSUASION_FAILED] = True
+                fact_flag = FLAG_NIB_BELL_PERSUASION_FAILED
+                result_line = "Nib keeps the bell back, but a different appeal or proof may still change his mind."
+            elif skill == "Deception":
+                result_line = "Nib sees through the bluff. That approach is spent, and the lie will cost you any later ledger bargain."
+            else:
+                result_line = "Nib holds his ground. The threat is spent and closes any later ledger bargain, but proof can still force the truth."
+            record_fact_for_quest_flag(character, fact_flag)
+            handoff = [result_line]
+
+        outcome = "success" if success else "failure"
+        return TurnResult(
+            action,
+            [f"{skill} check: {check.total} vs DC {NIB_BELL_SOCIAL_DC} — {outcome}.{detail}", *handoff],
+            True,
+            save_facts={
+                "skill": {
+                    "challenge_id": "nib_bell_social",
+                    "skill": skill,
+                    "dc": NIB_BELL_SOCIAL_DC,
+                    "total": check.total,
+                    "success": success,
+                }
+            },
+            costs_adventure_mana=False,
+        )
 
     return None
 

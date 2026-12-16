@@ -53,7 +53,9 @@
 
 | Term | Meaning |
 |------|---------|
-| **Slice** / **vertical slice** | One logical player-visible change + proof + one commit class. |
+| **Atomic commit** | One logical change and one commit class; may be one of several commits that together deliver a player stage. |
+| **Integrated player stage** | A coherent player experience spanning related engine, content, UI, persistence, and proof changes; verify together and batch-push its atomic commits. |
+| **Vertical implementation step** | A small implementation change through the needed layers; it is not automatically a completed product stage or push boundary. |
 | **Tip** / **branch tip** | Short SHA of `agent/nightly-development` HEAD; cite in STATE. |
 | **Exact-SHA green** | GitHub Actions **success** on that **exact** `head_sha` (run # required for claims). |
 | **CI run #** + **`head_sha`** | Mandatory evidence tuple; see [`agent-skills/ci-as-truth.md`](agent-skills/ci-as-truth.md). |

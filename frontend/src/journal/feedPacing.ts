@@ -1,25 +1,14 @@
 import type { JournalEvent } from '../types';
 import type { Locale } from '../i18n';
-import {
-  hasStructuredResolutionBeats,
-  narrationProseFromJournalEvent,
-  storySnippetFromJournalEvent,
-} from './chronicle';
+import { hasStructuredResolutionBeats } from './chronicle';
 
 function normalizeAction(action: string): string {
   return action.trim().toLowerCase();
 }
 
-function eventRichness(event: JournalEvent): number {
-  const proseLen = narrationProseFromJournalEvent(event, 'en').length;
-  const resultLen = event.result.trim().length;
-  const structured = hasStructuredResolutionBeats(event) ? 120 : 0;
-  return proseLen * 3 + resultLen + structured;
-}
-
 /**
- * Play-feed collapse: drop adjacent echo rows after SSE refresh or mechanic→prose streaming.
- * Presentation only — does not mutate persisted journal data.
+ * Play-feed collapse is identity-only. Similar prose, actions, or rolls can belong
+ * to distinct turns; only two representations with the same event ID are one beat.
  */
 export function collapseAdjacentPlayFeedDuplicates(
   events: JournalEvent[],
@@ -27,36 +16,24 @@ export function collapseAdjacentPlayFeedDuplicates(
 ): JournalEvent[] {
   if (events.length < 2) return events;
   const out: JournalEvent[] = [];
+  const indexById = new Map<number, number>();
   for (const event of events) {
-    const prev = out[out.length - 1];
-    if (prev) {
-      const prevSnippet = storySnippetFromJournalEvent(prev, locale).trim().toLowerCase();
-      const nextSnippet = storySnippetFromJournalEvent(event, locale).trim().toLowerCase();
-      if (prevSnippet && nextSnippet && prevSnippet === nextSnippet) {
-        out[out.length - 1] = event.id >= prev.id ? event : prev;
-        continue;
-      }
-      const sameAction = normalizeAction(prev.action) === normalizeAction(event.action);
-      const ta = Date.parse(prev.created_at);
-      const tb = Date.parse(event.created_at);
-      const closeInTime = Number.isFinite(ta) && Number.isFinite(tb) && Math.abs(tb - ta) < 120_000;
-      if (sameAction && closeInTime) {
-        const prevProse = Boolean(narrationProseFromJournalEvent(prev, locale).trim());
-        const nextProse = Boolean(narrationProseFromJournalEvent(event, locale).trim());
-        if (prevProse && !nextProse && eventRichness(prev) >= eventRichness(event)) {
-          continue;
-        }
-        if (!prevProse && nextProse) {
-          out[out.length - 1] = event;
-          continue;
-        }
-        if (!prevSnippet && !nextSnippet && eventRichness(event) <= eventRichness(prev)) {
-          continue;
-        }
-      }
+    const existingIndex = indexById.get(event.id);
+    if (existingIndex !== undefined) {
+      const current = out[existingIndex];
+      const eventHasResolution = hasStructuredResolutionBeats(event);
+      const currentHasResolution = hasStructuredResolutionBeats(current);
+      out[existingIndex] = {
+        ...current,
+        ...(event.result.trim().length > current.result.trim().length ? { result: event.result } : {}),
+        ...(eventHasResolution && !currentHasResolution ? { resolution: event.resolution } : {}),
+      };
+      continue;
     }
+    indexById.set(event.id, out.length);
     out.push(event);
   }
+  void locale; // Locale is retained in the API for existing callers; identity is locale-independent.
   return out;
 }
 

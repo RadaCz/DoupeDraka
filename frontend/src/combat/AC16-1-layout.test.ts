@@ -8,8 +8,13 @@ describe('AC16-1 compact combat layout', () => {
     expect(css).toContain('.combat-action-grid-main');
     expect(css).toMatch(/grid-template-columns:\s*repeat\(4/);
     expect(css).toMatch(/min-height:\s*44px/);
-    expect(css).toMatch(/max-height:\s*min\(22vh,\s*180px\)/);
+    // The full combat screen owns scrolling so the latest outcome can stay
+    // visible above the pinned action deck without a nested story scroller.
+    expect(css).toMatch(/\.combat-v2-story\s*\{[^}]*max-height:\s*none;[^}]*overflow:\s*visible;/s);
+    expect(css).toMatch(/\.combat-screen\.combat-v2\s*\{[^}]*overflow-y:\s*auto;/s);
     expect(css).toMatch(/@media \(max-width: 430px\)/);
+    expect(css).toMatch(/\.combat-hero-strip\s*\{[^}]*grid-template-areas:\s*'identity'\s*'primary'\s*'resources';/s);
+    expect(css).toMatch(/\.combat-hero-name\s*\{[^}]*overflow-wrap:\s*anywhere;[^}]*white-space:\s*normal;/s);
     expect(css).toContain('.combat-deck-denial');
   });
 });

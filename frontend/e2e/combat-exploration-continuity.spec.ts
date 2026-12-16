@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test';
 import {
   resolveOpenCombatViaUi,
   submitAdventureAction,
+  completeCellarPanelViaUi,
   tryClickOverviewResume
 } from './chapter-one-complete-ui-helpers.ts';
 import {
@@ -52,6 +53,32 @@ async function clickInteraction(page: Parameters<typeof syncPlayScreen>[0], inte
   await waitForAdventureComposerIdle(page);
 }
 
+async function assertCombatDecisionContextFitsMobile(page: Parameters<typeof syncPlayScreen>[0]) {
+  const context = page.getByTestId('combat-decision-context');
+  await expect(context).toBeVisible({ timeout: 15_000 });
+  await expect(context).toContainText(/Target:|Cíl:/i);
+  await expect(context).toContainText(/Distance:|Vzdálenost:/i);
+  await expect(context).toContainText(/Movement left:|Zbývá pohybu:/i);
+  await expect(context.getByTestId('combat-action-economy')).toContainText(/Main action|Hlavní akce/i);
+
+  for (const width of [320, 375, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(context).toBeVisible();
+    const box = await context.boundingBox();
+    expect(box, `Pinned combat context should render at ${width}px`).not.toBeNull();
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
+    const documentWidth = await page.evaluate(() => ({
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth,
+    }));
+    expect(documentWidth.scroll, `No horizontal overflow at ${width}px`).toBeLessThanOrEqual(
+      documentWidth.client + 2,
+    );
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+}
+
 test('explore → combat → exit → scene context + chips survive reload', async ({
   page,
   request,
@@ -71,33 +98,32 @@ test('explore → combat → exit → scene context + chips survive reload', asy
   ).first()).toBeVisible({ timeout: 20_000 });
   await waitForAdventureComposerReady(page);
 
-  // Real player path into combat: inspect → noisy force → next survey answers the noise.
+  // Real player path into combat: inspect → one force attempt. A miss cannot reroll;
+  // resolve with an unused approach, then survey for a genuine encounter.
   await clickInteraction(page, 'cellar.inspect_panel');
   await expect.poll(async () => {
     const state = await fetchCharacterState(request, token, characterId!);
     return Boolean(state.quest_flags?.cellar_panel_marked);
   }, { timeout: 30_000 }).toBe(true);
 
-  for (let attempt = 0; attempt < 6; attempt += 1) {
-    const state = await fetchCharacterState(request, token, characterId!) as ContinuityState;
-    if (state.quest_flags?.cellar_panel_opened || state.quest_flags?.cellar_panel_noise_alert) {
-      break;
-    }
-    if (state.in_combat) break;
-    const forceChip = page.locator('[data-interaction-id="cellar.panel_force"]');
-    if (await forceChip.isVisible().catch(() => false)) {
-      const stream = playStreamResponse(page);
-      await forceChip.click();
-      await stream;
-      await waitForAdventureComposerIdle(page);
-    } else {
-      await submitAdventureAction(page, 'force the stone panel');
-    }
+  const forceChip = page.locator('.suggested-actions-row button[data-interaction-id="cellar.panel_force"]');
+  await expect(forceChip).toBeVisible({ timeout: 15_000 });
+  const forceStream = playStreamResponse(page);
+  await forceChip.click();
+  await forceStream;
+  let state = await fetchCharacterState(request, token, characterId!) as ContinuityState;
+  if (state.quest_flags?.cellar_panel_noise_alert) {
+    expect(state.quest_flags?.cellar_panel_opened).toBe(true);
+    expect(state.quest_flags?.cellar_panel_force_spent).toBeFalsy();
+  } else {
+    expect(state.quest_flags?.cellar_panel_force_spent).toBe(true);
+    await completeCellarPanelViaUi(page, request, token, characterId!, 'cellar.panel_dex');
+    state = await fetchCharacterState(request, token, characterId!) as ContinuityState;
   }
 
-  let state = await fetchCharacterState(request, token, characterId!) as ContinuityState;
   if (!state.in_combat) {
-    // Noise-forced encounter on the next survey (engine force_encounter path).
+    // On a successful force this consumes the disclosed noise risk; otherwise surveys
+    // still use the real encounter roll after the force attempt was spent.
     for (let attempt = 0; attempt < 8 && !state.in_combat; attempt += 1) {
       const look = page.locator('.suggested-actions-row button, [data-interaction-id="explore.survey"]').filter({
         hasText: /Look around|Rozhléd|Survey|Prozkoum|explore/i,
@@ -121,12 +147,13 @@ test('explore → combat → exit → scene context + chips survive reload', asy
 
   expect(
     state.in_combat,
-    'Expected combat via panel noise → explore (real engine path, no e2e combat seed).',
+    'Expected combat via disclosed panel noise or the real exploration roll (no e2e combat seed).',
   ).toBeTruthy();
 
   await syncPlayScreen(page);
   const deck = page.getByRole('group', { name: /combat actions|bojové akce/i });
   await expect(deck).toBeVisible({ timeout: 15_000 });
+  await assertCombatDecisionContextFitsMobile(page);
 
   const foeName = state.combatant?.name ?? '';
   const heroHp = state.hp;
@@ -240,6 +267,7 @@ test('new hero: first d6 survey enters combat in the same scene with a clear han
     )
     .toBe(true);
   await expect(page.getByRole('group', { name: /combat actions|bojové akce/i })).toBeVisible();
+  await assertCombatDecisionContextFitsMobile(page);
   await expect(page.getByTestId('combat-first-fight-guide')).toContainText(/d6 landed on 1/i);
 
   const state = await fetchCharacterState(request, token, characterId!);

@@ -8,6 +8,8 @@ import {
   fetchCharacterState,
   flattenResolutionBeats,
   journalHasResolutionBeat,
+  openMap,
+  backToAdventure,
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertCaldusWardenReportJournalEcho,
@@ -18,6 +20,7 @@ import {
   completeVaultDescentViaUi,
   defeatBellWardenViaUiOnly,
   freeVaultCaptiveViaUi,
+  mapTravelHandlingCombat,
   presentLedgerToCaldusViaUi,
   recoverAtSafeHubViaUi,
   reloadAndAssertChapterComplete,
@@ -25,6 +28,7 @@ import {
   reportWardenVictoryToCaldusViaUi,
   talkMaraChapterCodaViaUi,
 } from './chapter-one-complete-ui-helpers.ts';
+import { resumeAdventureAfterReload } from './lib/navigation.ts';
 import { completeWizardFighter, mockTelegramWebApp, signedTelegramInitData } from './telegram.ts';
 import { E2E_TELEGRAM_ID } from './test-config.ts';
 
@@ -33,7 +37,7 @@ const ADVENTURE_JOURNAL = /adventure journal|dobrodru[zž]n[yýií]?\s*den[ií]k
 /**
  * Continuous Mini App Chapter One journey — primary vertical-slice proof.
  *
- * UI path: wizard, map travel, composer free-text (talk to Caldus), chips, combat deck.
+ * UI path: wizard, responsive map travel + reload, composer free-text (talk to Caldus), chips, combat deck.
  * Read-only API: auth token + character/quest/inventory/journal polling.
  * Forbidden: __e2e seeds, postGameAction progression, inventory/flag mutation,
  * forced skill rolls, prepareBellWardenUiFight / completeVaultDescentViaEngine fixtures.
@@ -84,6 +88,51 @@ test('UI journey: fresh character to chapter_one_complete', async ({ page, reque
     let state = await fetchCharacterState(request, token, characterId!);
     expect(state.location).toMatch(/Whispering Cellar|Šeptající/i);
     expect(state.quest_flags?.chapter_one_complete).toBeFalsy();
+
+    // Prove the first travel through the visible map graph at real phone widths.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openMap(page);
+    const currentMapNode = page.getByTestId('map-node-current');
+    const mapGraph = page.locator('.map-graph-wrap');
+    for (const width of [320, 375, 430]) {
+      await page.setViewportSize({ width, height: 568 });
+      await expect(mapGraph).toBeVisible();
+      await currentMapNode.scrollIntoViewIfNeeded();
+      await expect(currentMapNode).toBeVisible();
+      expect(await currentMapNode.getAttribute('aria-label')).toMatch(/· (You are here|Jsi tady)$/i);
+      const graphBox = await mapGraph.boundingBox();
+      expect(graphBox, `Map graph should render at ${width}px`).not.toBeNull();
+      expect(graphBox!.x).toBeGreaterThanOrEqual(0);
+      expect(graphBox!.x + graphBox!.width).toBeLessThanOrEqual(width + 1);
+      const documentWidth = await page.evaluate(() => ({
+        client: document.documentElement.clientWidth,
+        scroll: document.documentElement.scrollWidth,
+      }));
+      expect(documentWidth.scroll, `No horizontal page overflow at ${width}px`).toBeLessThanOrEqual(
+        documentWidth.client + 2,
+      );
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mapTravelHandlingCombat(
+      page,
+      request,
+      token,
+      characterId!,
+      /Sunken Corridor|Potopen/i,
+      { viaMapGraph: true },
+    );
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.location).toMatch(/Sunken Corridor|Potopen/i);
+    await page.reload();
+    await resumeAdventureAfterReload(page);
+    await openMap(page);
+    await expect(page.getByTestId('map-resume-location')).toContainText(/Sunken Corridor|Potopen/i);
+    await expect(page.getByTestId('map-node-current')).toHaveAttribute(
+      'aria-label',
+      /· (You are here|Jsi tady)$/i,
+    );
+    await backToAdventure(page);
 
     await completeBellQuestViaUi(page, request, token, characterId!);
     phase('vault_unlocked');

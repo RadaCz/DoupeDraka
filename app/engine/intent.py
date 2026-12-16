@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 import re
+import unicodedata
 
 ATTACK = "attack"
 CAST = "cast_spell"
@@ -26,6 +27,7 @@ END_TURN = "end_turn"
 COMBAT_MOVE = "combat_move"
 DISENGAGE = "disengage"
 DECLINE_REACTION = "decline_reaction"
+ABILITY_SCORE_IMPROVEMENT = "ability_score_improvement"
 
 SECOND_WIND_PATTERN = re.compile(r"\b(?:second wind|druh[yý]\s+dech)\b", re.IGNORECASE)
 END_TURN_PATTERN = re.compile(
@@ -233,6 +235,43 @@ class ActionIntent:
     quest_step: str = ""
     class_feature: str = ""
     move_delta_ft: int = 0
+    ability_changes: tuple[tuple[str, int], ...] = ()
+
+
+_ABILITY_NAME_ALIASES = {
+    "strength": "strength",
+    "sila": "strength",
+    "silu": "strength",
+    "dexterity": "dexterity",
+    "obratnost": "dexterity",
+    "constitution": "constitution",
+    "odolnost": "constitution",
+    "intelligence": "intelligence",
+    "inteligence": "intelligence",
+    "wisdom": "wisdom",
+    "moudrost": "wisdom",
+    "charisma": "charisma",
+}
+_ABILITY_SCORE_IMPROVEMENT_PATTERN = re.compile(
+    r"^(?:improve|increase|raise|boost|zvys\w*|zleps\w*)\s+"
+    r"([a-z]+)(?:\s+(?:and|a)\s+([a-z]+))?\s+(?:by|o)\s+([12])$"
+)
+
+
+def _parse_ability_score_improvements(text: str) -> tuple[tuple[str, int], ...] | None:
+    """Parse the bounded English/Czech action strings emitted by the L4 choice UI."""
+    normalized = unicodedata.normalize("NFKD", text).casefold()
+    folded = "".join(char for char in normalized if not unicodedata.combining(char))
+    folded = re.sub(r"\s+", " ", folded.strip())
+    match = _ABILITY_SCORE_IMPROVEMENT_PATTERN.fullmatch(folded)
+    if not match:
+        return None
+    first, second, amount_text = match.groups()
+    abilities = [first, second] if second else [first]
+    if any(ability not in _ABILITY_NAME_ALIASES for ability in abilities):
+        return None
+    amount = int(amount_text)
+    return tuple((_ABILITY_NAME_ALIASES[ability], amount) for ability in abilities)
 
 
 _CLAUSE_SPLIT = re.compile(
@@ -449,6 +488,15 @@ def parse_action_intent(action: str) -> ActionIntent:
     folded = re.sub(r"\s+", " ", text.casefold())
     if not text:
         return ActionIntent(UNKNOWN, text, confidence=0.0, needs_clarification=True)
+
+    ability_changes = _parse_ability_score_improvements(text)
+    if ability_changes is not None:
+        return ActionIntent(
+            ABILITY_SCORE_IMPROVEMENT,
+            text,
+            confidence=1.0,
+            ability_changes=ability_changes,
+        )
 
     raw_kinds = _matched_kinds(text)
     quest_step, quest_negated = _detect_quest_step(text, folded)

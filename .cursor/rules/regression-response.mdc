@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Regression response (mandatory)
 
-When a commit adds red: diagnose, choose revert or fix forward with reasoning, address before unrelated work. Max two fix-forward commits per failure class.
+When a commit adds red: diagnose, choose revert or fix forward from the cause, blast radius, risk, and local evidence; keep addressing the regression before unrelated work. There is no arbitrary repair-commit limit.
 
 Canonical: `AGENTS.md` § Operating contract #14.
 

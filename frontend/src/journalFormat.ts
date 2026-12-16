@@ -19,17 +19,27 @@ export function formatJournalStreamResult(
   return mechanics ? `${prose}\n\n${mechanics}` : prose;
 }
 
-/** Drop duplicate ids or identical action+result pairs after SSE recovery refresh. */
+/** Deduplicate representations only when they share the authoritative event ID. */
 export function dedupeJournalEvents(events: JournalEvent[]): JournalEvent[] {
-  const seenIds = new Set<number>();
-  const seenFingerprints = new Set<string>();
+  const indexById = new Map<number, number>();
   const ordered: JournalEvent[] = [];
   for (const event of events) {
-    if (seenIds.has(event.id)) continue;
-    seenIds.add(event.id);
-    const fingerprint = `${event.action}\n${event.result.trim()}`;
-    if (seenFingerprints.has(fingerprint)) continue;
-    seenFingerprints.add(fingerprint);
+    const index = indexById.get(event.id);
+    if (index !== undefined) {
+      const current = ordered[index];
+      const incomingHasResolution = Boolean(event.resolution?.beats?.length);
+      const currentHasResolution = Boolean(current.resolution?.beats?.length);
+      ordered[index] = {
+        ...current,
+        ...(event.result.trim().length > current.result.trim().length ? { result: event.result } : {}),
+        ...(incomingHasResolution && !currentHasResolution ? { resolution: event.resolution } : {}),
+        ...(current.client_event_id === undefined && event.client_event_id !== undefined
+          ? { client_event_id: event.client_event_id }
+          : {}),
+      };
+      continue;
+    }
+    indexById.set(event.id, ordered.length);
     ordered.push(event);
   }
   return ordered;
@@ -39,9 +49,9 @@ export function mergeJournalAfterRefresh(
   server: JournalEvent[],
   previous: JournalEvent[],
 ): JournalEvent[] {
-  const pending = previous.find(event => event.id < 0);
+  const pending = previous.find(event => event.client_event_id !== undefined || event.id < 0);
   const mergedServer = dedupeJournalEvents(server).map(event => {
-    if (!pending || pending.id >= 0 || event.action !== pending.action) return event;
+    if (!pending || event.id !== pending.id) return event;
     const serverHasResolution = Boolean(
       event.resolution
       && Array.isArray(event.resolution.beats)
@@ -58,14 +68,9 @@ export function mergeJournalAfterRefresh(
     return event;
   });
   if (!pending) return mergedServer;
-  const duplicate = mergedServer.some(
-    event => event.action === pending.action && event.result.trim() === pending.result.trim(),
-  );
-  if (duplicate) return mergedServer;
-  const serverCoveredPending = mergedServer.some(
-    event => event.action === pending.action && event.result.trim().length > 0,
-  );
-  if (serverCoveredPending) return mergedServer;
+  // Without a matching server ID this is still an unconfirmed event, even if its
+  // text and rolls happen to match another turn. Keep it until identity is known.
+  if (mergedServer.some(event => event.id === pending.id)) return mergedServer;
   return dedupeJournalEvents([...mergedServer, pending]);
 }
 
@@ -76,7 +81,7 @@ export function patchPendingJournalEvent(
   patch: Partial<Pick<JournalEvent, 'result' | 'resolution'>>,
 ): JournalEvent[] {
   return events.map(event => {
-    if (event.id !== pendingEventId) return event;
+    if (event.id !== pendingEventId && event.client_event_id !== pendingEventId) return event;
     return {
       ...event,
       ...(patch.result !== undefined ? { result: patch.result } : {}),

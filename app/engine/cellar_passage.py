@@ -17,9 +17,37 @@ FLAG_OPENED = "cellar_panel_opened"
 FLAG_NOISE = "cellar_panel_noise_alert"
 FLAG_LORE_XP = "cellar_panel_lore_awarded"
 
+_PANEL_APPROACH_ATTEMPT_FLAGS = {
+    "cellar_panel_force": "cellar_panel_force_spent",
+    "cellar_panel_dex": "cellar_panel_dex_spent",
+    "cellar_panel_pry": "cellar_panel_pry_spent",
+    "cellar_panel_mage_hand": "cellar_panel_mage_hand_spent",
+    "cellar_panel_guidance": "cellar_panel_guidance_spent",
+    "cellar_panel_thieves_tools": "cellar_panel_thieves_tools_spent",
+}
+
 STR_DC = 14
 DEX_DC = 12
 LORE_XP = 15
+
+
+def cellar_panel_attempt_flag(challenge_id: str) -> str | None:
+    """Persistent flag for a failed cellar-panel approach; old saves default to available."""
+    return _PANEL_APPROACH_ATTEMPT_FLAGS.get(challenge_id)
+
+
+def _spent_approach_result(action: str, *, track_known: bool) -> TurnResult:
+    follow_up = (
+        "Use the cellar tracks to open the panel without another roll."
+        if track_known
+        else "Survey the cellar to learn how the tracks open the panel without a roll."
+    )
+    return TurnResult(
+        action,
+        [f"That approach is spent. {follow_up}"],
+        False,
+        costs_adventure_mana=False,
+    )
 
 
 def _fold(action: str) -> str:
@@ -59,6 +87,7 @@ def _panel_tokens(folded: str) -> bool:
 
 _PRY_TOOLS = (
     "dagger",
+    "blade",
     "dýka",
     "dyka",
     "knife",
@@ -86,7 +115,7 @@ def _has_thieves_tools(character: CharacterState) -> str | None:
         if "thieves" in folded and "tool" in folded:
             return item
         if "zloděj" in folded or "zlodej" in folded:
-            if "nářad" in folded or "narad" in folded or "tool" in folded:
+            if any(token in folded for token in ("nářad", "narad", "náčin", "nacin", "tool")):
                 return item
     return None
 
@@ -109,6 +138,9 @@ def _pry_tokens(folded: str) -> bool:
             "dyk",
             "knife",
             "blade",
+            "crowbar",
+            "páčidl",
+            "pacidl",
         )
     )
 
@@ -424,6 +456,22 @@ def try_cellar_panel_action(
             )
         return _open_panel(character, action, level_up, quiet=True, noisy=False)
 
+    challenge_id_by_approach = {
+        "force": "cellar_panel_force",
+        "dex": "cellar_panel_dex",
+        "pry": "cellar_panel_pry",
+        "mage_hand": "cellar_panel_mage_hand",
+        "guidance": "cellar_panel_guidance",
+        "thieves_tools": "cellar_panel_thieves_tools",
+    }
+    challenge_id = challenge_id_by_approach.get(approach)
+    attempt_flag = cellar_panel_attempt_flag(challenge_id) if challenge_id else None
+    if attempt_flag and flags.get(attempt_flag):
+        return _spent_approach_result(
+            action,
+            track_known=bool(flags.get(track_flag(_slug()))),
+        )
+
     # Scene already names the sealed panel — acting on it marks the discovery (no blind inspect gate).
     if not panel_known(flags):
         flags["cellar_panel_marked"] = True
@@ -480,7 +528,7 @@ def try_cellar_panel_action(
         action = f"{action} (using {tool})"
         guidance_prelude.append(f"You work the stone pins with {tool}.")
     else:
-        challenge_id = "cellar_panel_dex"
+        challenge_id = "cellar_panel_pry" if approach == "pry" else "cellar_panel_dex"
 
     if approach == "pry":
         tool = _has_pry_tool(character)
@@ -515,11 +563,13 @@ def try_cellar_panel_action(
             )
             result.save_facts = {"skill": skill_facts}
             return result
+        if attempt_flag:
+            flags[attempt_flag] = True
         return TurnResult(
             action,
             [
                 f"Athletics check: {check.total} vs DC {STR_DC} — failure.{lucky}",
-                "The panel does not budge; the stone is still sealed. Try another approach.",
+                "The panel does not budge; the stone remains sealed. That approach is spent.",
             ],
             True,
             save_facts={"skill": skill_facts},
@@ -543,12 +593,14 @@ def try_cellar_panel_action(
         ]
         result.save_facts = {"skill": skill_facts}
         return result
+    if attempt_flag:
+        flags[attempt_flag] = True
     return TurnResult(
         action,
         [
             *guidance_prelude,
             f"{check_line} — failure.{lucky}",
-            "The pins slip back into place — the panel remains closed.",
+            "The pins slip back into place — the panel remains closed. That approach is spent.",
         ],
         True,
         save_facts={"skill": skill_facts},

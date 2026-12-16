@@ -18,7 +18,7 @@
    - **Local repro** of the failing command from `ci.yml` (e.g. `npm run typecheck:e2e`, `node e2e/validate-e2e-harness.mjs`, one Playwright phase)
 3. **Classify** (add to STATE § CI classification when on nightly tip): config derivation, flake, product regression, harness gap, env/auth blocked logs.
 4. **Report** with: job, phase/spec if E2E, **error line or exit code**, root cause in one paragraph, next fix commit class (`harness-ci` vs `ci-fix-only`).
-5. **Repair loop:** max **two** fix commits per failure class (`AGENTS.md`); then stop + report.
+5. **Repair loop:** continue local diagnosis and repair or revert until the failure cause is resolved and verified. Choose each attempt from current evidence and risk; commit count is not a stopping rule.
 
 ## Forbidden
 

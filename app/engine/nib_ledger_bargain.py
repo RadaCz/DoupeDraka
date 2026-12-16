@@ -7,6 +7,12 @@ import re
 from .chapter_one_economy_prices import list_price_gp as catalog_list_price_gp
 from .srd_chapter_one_facts import BANDIT_SHRINE_EVIDENCE_FLAG
 from .models import CharacterState, TurnResult
+from .quests import grant_shrine_bell
+from .srd_chapter_one_facts import (
+    FLAG_NIB_BELL_DECEPTION_USED,
+    FLAG_NIB_BELL_INTIMIDATION_USED,
+    FLAG_NIB_LEDGER_TRADED_FOR_BELL,
+)
 
 MARKET = "The Goblin Market"
 LEDGER_ITEM_LABEL = "Shrine goods ledger"
@@ -34,6 +40,8 @@ def nib_ledger_bargain_eligible(character: CharacterState) -> bool:
         return False
     flags = character.quest_flags
     if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED):
+        return False
+    if flags.get(FLAG_NIB_BELL_DECEPTION_USED) or flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
         return False
     if not flags.get(BANDIT_SHRINE_EVIDENCE_FLAG):
         return False
@@ -101,14 +109,32 @@ def _is_discount_choice(action: str) -> bool:
     ) and any(token in folded for token in ("potion", "healing", "lektvar"))
 
 
-def _choice_prompt(action: str) -> TurnResult:
+def _is_bell_ledger_trade(action: str) -> bool:
+    folded = _fold(action)
+    return bool(
+        _mentions_nib(folded)
+        and _ledger_context(folded)
+        and any(token in folded for token in ("trade", "swap", "exchange", "give", "hand over", "vyměn", "vymen", "směň", "smen", "předám", "predam"))
+        and any(token in folded for token in ("shrine bell", "stolen bell", "zvon"))
+    )
+
+
+def _choice_prompt(action: str, *, offer_bell_trade: bool = False) -> TurnResult:
+    options = [
+        "Demand exactly 5 gp compensation now, or negotiate a one-time 5 gp discount on your next healing potion.",
+    ]
+    if offer_bell_trade:
+        options.append(
+            "If Caldus has not sanctioned the bell yet, you may trade the ledger for it now; "
+            "Nib keeps the pages, so Caldus cannot study them to ease the first Bell Chorus save."
+        )
+    options.append("Say which deal you want; the ledger stays in your pack unless you choose the bell trade.")
     return TurnResult(
         action,
         [
             "Nib goes pale when you spread the Shrine goods ledger on his counter.",
-            "He hisses that fence-lines can ruin a trader — then names two ways to settle it.",
-            "Demand exactly 5 gp compensation now, or negotiate a one-time 5 gp discount on your next healing potion.",
-            "Say which deal you want; he won't offer both. Either way, the ledger stays in your pack.",
+            "He hisses that fence-lines can ruin a trader — then names the available ways to settle it.",
+            *options,
         ],
         False,
         costs_adventure_mana=False,
@@ -141,7 +167,9 @@ def _resolved_reminder(character: CharacterState, action: str) -> TurnResult | N
         return None
     if not (_mentions_nib(_fold(action)) and _ledger_context(_fold(action))):
         return None
-    if flags.get(FLAG_NIB_LEDGER_BARGAIN_GOLD):
+    if flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL):
+        msg = "Nib already kept the Shrine goods ledger in exchange for the shrine bell."
+    elif flags.get(FLAG_NIB_LEDGER_BARGAIN_GOLD):
         msg = "Nib refuses to reopen the ledger bargain. He already paid you 5 gp for silence."
     elif flags.get(FLAG_NIB_LEDGER_BARGAIN_DISCOUNT):
         if flags.get(FLAG_NIB_LEDGER_DISCOUNT_CONSUMED) or not flags.get(
@@ -180,6 +208,7 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
             "demand 5 gp compensation from nib",
             "negotiate a 5 gp healing potion discount with nib",
             "confront nib with the bandit ledger",
+            "trade the shrine goods ledger to nib for the shrine bell",
         )
     ):
         return None
@@ -188,8 +217,64 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
     if reminder is not None:
         return reminder
 
+    if _is_bell_ledger_trade(action):
+        if not character.quest_flags.get("bell_quest_accepted"):
+            return TurnResult(
+                action,
+                ["Caldus must sanction the bell recovery before Nib will trade the shrine bell."],
+                False,
+                costs_adventure_mana=False,
+            )
+        if character.quest_flags.get("bell_acquired") or character.quest_flags.get("bell_found"):
+            return TurnResult(
+                action,
+                ["The shrine bell is already in your hands; keep the ledger for Caldus's Bell Chorus briefing."],
+                False,
+                costs_adventure_mana=False,
+            )
+        if not nib_ledger_bargain_eligible(character):
+            return TurnResult(
+                action,
+                ["Nib will not trade after that approach. The ledger can still go to Caldus if you keep it."],
+                False,
+                costs_adventure_mana=False,
+            )
+        flags = character.quest_flags
+        flags[FLAG_NIB_LEDGER_BARGAIN_RESOLVED] = True
+        flags[FLAG_NIB_LEDGER_TRADED_FOR_BELL] = True
+        character.inventory = [
+            item for item in character.inventory if item.casefold() != LEDGER_ITEM_LABEL.casefold()
+        ]
+        from app.campaign_facts import record_fact_for_quest_flag
+
+        record_fact_for_quest_flag(character, FLAG_NIB_LEDGER_TRADED_FOR_BELL)
+        grant_shrine_bell(character)
+        return TurnResult(
+            action,
+            [
+                "Nib keeps the Shrine goods ledger and gives you the shrine bell.",
+                "The pages are gone — Caldus cannot study them to ease your first Wisdom save against the Bell Chorus.",
+            ],
+            True,
+            costs_adventure_mana=False,
+        )
+
     if not nib_ledger_bargain_eligible(character):
         if _ledger_context(folded) and _mentions_nib(folded):
+            if character.quest_flags.get(FLAG_NIB_BELL_DECEPTION_USED):
+                return TurnResult(
+                    action,
+                    ["Nib spots the lie you used over the shrine bell and refuses another deal. The ledger is still yours to take to Caldus."],
+                    False,
+                    costs_adventure_mana=False,
+                )
+            if character.quest_flags.get(FLAG_NIB_BELL_INTIMIDATION_USED):
+                return TurnResult(
+                    action,
+                    ["Nib will not bargain after the threat over the shrine bell. The ledger is still yours to take to Caldus."],
+                    False,
+                    costs_adventure_mana=False,
+                )
             if character.location != MARKET:
                 return TurnResult(
                     action,
@@ -257,10 +342,22 @@ def try_nib_ledger_bargain(character: CharacterState, action: str) -> TurnResult
         )
 
     if _is_confrontation(action):
-        return _choice_prompt(action)
+        return _choice_prompt(
+            action,
+            offer_bell_trade=(
+                bool(character.quest_flags.get("bell_quest_accepted"))
+                and not bool(character.quest_flags.get("bell_acquired") or character.quest_flags.get("bell_found"))
+            ),
+        )
 
     if _ledger_context(folded) and _mentions_nib(folded):
-        return _choice_prompt(action)
+        return _choice_prompt(
+            action,
+            offer_bell_trade=(
+                bool(character.quest_flags.get("bell_quest_accepted"))
+                and not bool(character.quest_flags.get("bell_acquired") or character.quest_flags.get("bell_found"))
+            ),
+        )
 
     return None
 

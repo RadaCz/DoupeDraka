@@ -4,7 +4,7 @@ import {
   canonicalPlayLocation,
   combatAtmosphereLine,
   combatIntroProse,
-  firstCombatWasTriggeredBySurveyRoll,
+  latestCombatWasTriggeredBySurveyRoll,
   isFirstCombatEncounter,
   isPreStrikeCombatBeat,
 } from './combatDisplay';
@@ -116,20 +116,24 @@ describe('combatDisplay', () => {
   });
 
   it('connects a natural survey roll of 1 to combat without mislabeling a forced noise encounter', () => {
-    expect(firstCombatWasTriggeredBySurveyRoll([{
+    const naturalSpawn: JournalEvent = {
       id: 1,
       action: 'search The Whispering Cellar',
       result: 'Exploration roll: 1 on a six-sided die.\n\nAn enemy appears: Goblin scout (7 HP).',
       created_at: new Date().toISOString(),
-    }])).toBe(true);
+    };
+    expect(latestCombatWasTriggeredBySurveyRoll([naturalSpawn])).toBe(true);
 
-    expect(firstCombatWasTriggeredBySurveyRoll([{
+    const forcedSpawn: JournalEvent = {
       id: 2,
       action: 'search The Whispering Cellar',
       result: 'The grinding noise from forcing the panel still hangs in the air — something stirs in response to your next step.\n\nExploration roll: 1 on a six-sided die.\n\nAn enemy appears: Goblin scout (7 HP).',
       created_at: new Date().toISOString(),
-    }])).toBe(false);
-    expect(firstCombatWasTriggeredBySurveyRoll([])).toBe(false);
+    };
+    expect(latestCombatWasTriggeredBySurveyRoll([forcedSpawn])).toBe(false);
+    expect(latestCombatWasTriggeredBySurveyRoll([naturalSpawn, forcedSpawn])).toBe(false);
+    expect(latestCombatWasTriggeredBySurveyRoll([naturalSpawn, forcedSpawn, naturalSpawn])).toBe(true);
+    expect(latestCombatWasTriggeredBySurveyRoll([])).toBe(false);
   });
 
   it('writes distinct intro prose in CS and EN using foe and location', () => {

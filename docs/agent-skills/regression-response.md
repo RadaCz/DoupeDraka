@@ -12,11 +12,12 @@
 
 1. **Compare:** parent SHA vs tip — which jobs/phases/errors are **new** ([`auto-diagnose-on-red.md`](auto-diagnose-on-red.md)).
 2. **Choose explicitly in chat:**
-   - **Fix forward** — localized, you understand root cause; within 2 repair commits (`AGENTS.md`).
-   - **Revert** — change is wrong approach, scope bleed, or repairs exhausted; `git revert` tip commit (no force-push to `main`).
+   - **Fix forward** — root cause is understood, the repair is bounded, and local proof checks the affected path.
+   - **Revert** — the approach is wrong, scope has spread, or repair risk exceeds the value of keeping it; use a forward revert, never rewrite shared history.
 3. **State reasoning** in one short paragraph (blast radius, risk of revert vs forward).
 4. **Do not leave tip broken** while starting unrelated features, skills, or UI ([`stability-gate.md`](stability-gate.md)).
-5. **Update STATE** classification (CI #, job, phase, error class) when the regression is on nightly tip.
+5. Continue repair or revert until the failure cause is resolved and verified. Commit count is not a safety criterion.
+6. **Update STATE** classification (CI #, job, phase, error class) when the regression is on nightly tip.
 
 ## Session lesson (DEDICATED_SPECS)
 

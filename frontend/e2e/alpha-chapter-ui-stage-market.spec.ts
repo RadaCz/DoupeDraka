@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, type Page, type Response } from '@playwright/test';
 import {
   expandAdventureSceneContext,
+  fetchCharacterEvents,
   fetchCharacterState,
   syncPlayScreen,
   waitForQuestFlag,
@@ -71,7 +72,7 @@ async function expandSceneContext(page: Page) {
 }
 
 async function clickInteraction(page: Page, interactionId: string) {
-  const chip = page.locator(`[data-interaction-id="${interactionId}"]`);
+  const chip = page.locator('button[data-interaction-id="' + interactionId + '"]');
   await expect(chip).toBeVisible({ timeout: 20_000 });
   const stream = playStreamResponse(page);
   await chip.click();
@@ -114,6 +115,8 @@ test('Alpha stage B: Market NPCs + altar moral → vault unlock (real state)', a
   // Corridor → Mara warning (CS free-text) — NPC continuity into later river/vault prep.
   await mapTravelHandlingCombat(page, request, token, characterId!, /Sunken Corridor|Potopen/i);
   await syncPlayScreen(page);
+  await clickInteraction(page, 'corridor.inspect_brass_token');
+  await waitForQuestFlag(request, token, characterId!, 'disc_clue_sunken_corridor');
   await expandSceneContext(page);
   await expect(page.getByTestId('adventure-scene-context')).toContainText(/Mara/i, { timeout: 10_000 });
   await sendComposer(page, 'Zeptám se Mary na nebezpečí ve vodě');
@@ -146,17 +149,33 @@ test('Alpha stage B: Market NPCs + altar moral → vault unlock (real state)', a
   await expect(marketScene).toBeVisible();
   const marketText = await marketScene.innerText();
   expect(marketText).toMatch(/Nib|bell|zvon|brass|mosaz|pilgrim|charity|favor|oltář|altar/i);
-  await expect(page.locator('[data-interaction-id="market.ask_nib_bell"]')).toBeVisible({
+  await expect(page.locator('button[data-interaction-id="market.ask_nib_bell"]')).toBeVisible({
     timeout: 20_000,
   });
-  await expect(page.locator('[data-interaction-id="market.claim_pilgrim_favor"]')).toBeVisible({
+  await expect(page.locator('button[data-interaction-id="market.claim_pilgrim_favor"]')).toBeVisible({
     timeout: 20_000,
   });
   await shot(page, 'alpha-market-nib-and-favor');
 
   await sendComposer(page, 'Zeptám se Niba na ukradený zvon.');
-  await waitForQuestFlag(request, token, characterId!, 'bell_acquired');
   state = await fetchCharacterState(request, token, characterId!);
+  const firstApproachFailed = Boolean(state.quest_flags?.nib_bell_persuasion_failed);
+  expect(state.quest_flags?.bell_acquired || firstApproachFailed).toBe(true);
+  const checkEvent = (await fetchCharacterEvents(request, token, characterId!, 20))
+    .slice().reverse().find(row => /Persuasion check:/i.test(row.result));
+  expect(checkEvent?.result).toMatch(/Persuasion check:.*vs DC 12 — (success|failure)/i);
+  if (firstApproachFailed) {
+    expect(state.quest_flags?.bell_acquired).toBeFalsy();
+    await expandSceneContext(page);
+    await clickInteraction(page, 'market.press_brass_moon_token');
+    await waitForQuestFlag(request, token, characterId!, 'corridor_brass_moon_pressed_on_nib');
+    await sendComposer(page, 'Znovu požádám Niba o chrámový zvon.');
+    await expect.poll(async () => {
+      const current = await fetchCharacterState(request, token, characterId!);
+      return Boolean(current.quest_flags?.bell_acquired);
+    }, { timeout: 30_000 }).toBe(true);
+    state = await fetchCharacterState(request, token, characterId!);
+  }
   expect(inventoryHasBell(state), 'Shrine bell should be in inventory after asking Nib').toBe(true);
 
   const beforeFavorGold = state.gold ?? 0;

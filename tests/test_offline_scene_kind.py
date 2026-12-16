@@ -1,5 +1,7 @@
 """Offline narrator P3: scene_kind fallbacks and return visits."""
 
+from dataclasses import replace
+
 from app.ai.base import NarrationContext
 from app.ai.offline import narrate_offline
 from app.ai.offline_cs import narrate_offline_cs
@@ -28,6 +30,45 @@ def test_offline_scene_kind_talk_differs_from_combat_en():
         word in combat_text
         for word in ("steel", "blow", "fight", "combat", "sharp", "inhale", "quiet")
     )
+
+
+def test_offline_english_talk_avoids_repeating_the_latest_journal_line():
+    context = _context(
+        action="Ask Caldus what he knows",
+        events=("Caldus waits by the shrine altar.",),
+        location="The Shrine of the Forgotten",
+        scene_kind="talk",
+    )
+    first = narrate_offline(context)
+    repeated = narrate_offline(replace(context, memories=(first,)))
+
+    assert first != repeated
+    assert any(word in repeated.lower() for word in ("conversation", "words", "voice"))
+
+
+def test_confirmed_english_speaker_tracks_the_crossing_and_does_not_voice_absent_npcs():
+    from app.api import build_narration_context
+    from app.engine.service import GameEngine
+
+    game = GameEngine()
+    hero = game.create_character(1, "Lamp", "human", "wizard")
+    hero.location = "The Sunken Corridor"
+    hero.quest_flags.update(mara_warned=True, river_chain_slipped=True)
+
+    def ask():
+        turn, _ = game.resolve_action(hero, "talk to mara: what did Caldus hear?", None)
+        return build_narration_context(hero, turn.action, tuple(turn.events), [], resolution=turn.resolution)
+
+    unsettled = ask()
+    first = narrate_offline(unsettled)
+    assert "Mara" in first and "Caldus" not in first
+    assert "breath" in first or "footing" in first
+    assert narrate_offline(replace(unsettled, memories=(first,))) != first
+    hero.quest_flags["river_chain_secured"] = True
+    across = ask()
+    trusted = narrate_offline(across)
+    assert "you lead" in trusted or "current as well" in trusted
+    assert "Mara" not in narrate_offline(replace(across, scene_dossier={}))
 
 
 def test_offline_scene_kind_explore_cs():

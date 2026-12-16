@@ -2,7 +2,7 @@
 
 **Canonical placement in CI chain:** [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §7. This file is procedural detail only.
 
-Owner standing (session `695f7ab0-2c98-486e-b828-e4d28a99a3b0`). Wired in CI job **contracts** alongside `test_one_push_policy.py`.
+Owner standing (session `695f7ab0-2c98-486e-b828-e4d28a99a3b0`). Wired in CI job **contracts** alongside the agent-gate and queue-contract tests.
 
 ## Run locally
 

@@ -36,9 +36,11 @@ test('vault falling stones trigger a dexterity saving throw in the journal', asy
 
   const vaultPrep = [
     'travel to The Sunken Corridor',
+    'inspect the brass token in the silt',
     'travel to The Shrine of the Forgotten',
     'talk to Caldus about the shrine bell',
     'travel to The Goblin Market',
+    'confront Nib with the broken-moon brass token',
     'ask Nib about the shrine bell',
     'travel to The Shrine of the Forgotten',
     'return the shrine bell to Caldus',

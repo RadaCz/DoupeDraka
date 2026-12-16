@@ -41,6 +41,18 @@ def _fold(action: str) -> str:
     return re.sub(r"\s+", " ", action.casefold()).strip()
 
 
+def social_skill_from_intent(action: str) -> str | None:
+    """Return the SRD social skill explicitly chosen in player wording."""
+    folded = _fold(action)
+    if any(token in folded for token in ("intimid", "threaten", "zastraš", "zastras", "scare", "frighten", "vyděs", "vydes", "menac")):
+        return "Intimidation"
+    if any(token in folded for token in ("bluff", "lie", "deceiv", "decept", "oklam", "obelha", "oblaf", "lhat", "zalh", "lž", "zlh", "pretend", "předstír", "predstir")):
+        return "Deception"
+    if any(token in folded for token in ("persuad", "persuas", "convinc", "přesvěd", "presved", "domluv", "negotiat", "vyjedn", "reason with", "sweet talk", "sweet-talk")):
+        return "Persuasion"
+    return None
+
+
 def _stealth_challenge_action(folded: str) -> bool:
     if folded == "sneak past the bandit sentries":
         return True
@@ -74,6 +86,9 @@ def _social_challenge_action(folded: str) -> tuple[str, bool]:
         return "Persuasion", True
     if folded == "bluff the bandit captain":
         return "Deception", True
+    selected_skill = social_skill_from_intent(folded)
+    if selected_skill:
+        return selected_skill, True
     if not any(
         token in folded
         for token in (

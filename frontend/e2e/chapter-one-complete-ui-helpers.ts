@@ -12,6 +12,7 @@ import {
   combatProgressSignature,
   BELL_CHORUS_BEAT_MATCH,
   SECOND_WIND_HEALING_BEAT_MATCH,
+  dismissTurnMomentIfPresent,
   fetchCharacterEvents,
   fetchCharacterJournalText,
   journalHasResolutionBeat,
@@ -22,6 +23,7 @@ import {
   endCombatTurnViaUiIfSpent,
   isCombatReactionPending,
   isMvpCombatDefeatRecovery,
+  resolveAbilityChoiceIfPresent,
   openMap,
   refreshAdventureUiAfterFixtureMutation,
   settleFreshPlayerTurnAfterEngage,
@@ -40,9 +42,12 @@ import { ADVENTURE_JOURNAL } from './lib/labels.ts';
 import {
   clickOverviewResume,
   clickOverviewResumeOrEnter,
+  openJournalFromNav,
   resumeAdventureAfterReload,
   tryClickOverviewResume,
 } from './lib/navigation.ts';
+
+export { dismissTurnMomentIfPresent };
 
 export {
   ADVENTURE_JOURNAL,
@@ -78,7 +83,39 @@ export async function assertWardenDefeatEchoAfterBellChorusBeat(
   characterId: string,
 ) {
   await waitForJournalResolutionBeat(request, token, characterId, BELL_CHORUS_BEAT_MATCH);
-  await expectAdventureJournalProse(page, BELL_WARDEN_DEFEAT_JOURNAL_ECHO);
+
+  // The Chorus beat may be persisted several rounds before the Warden falls. Do not let
+  // that earlier beat stand in for the actual victory record or for its screen refresh.
+  await expect.poll(async () => {
+    const events = await fetchCharacterEvents(request, token, characterId, 200);
+    return events.some(event => BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(event.result));
+  }, { timeout: 30_000, intervals: [250, 500, 1000] }).toBe(true);
+
+  const journal = page.getByRole('log', { name: ADVENTURE_JOURNAL });
+  const visibleText = await readAdventureJournalSurfaceText(journal);
+  if (!BELL_WARDEN_DEFEAT_JOURNAL_ECHO.test(visibleText ?? '')) {
+    // The engine has committed the victory record; reload the player surface so the
+    // Chronicle proves the persisted result rather than a stale in-memory feed.
+    await page.reload();
+    await resumeAdventureAfterReload(page);
+  }
+
+  // The Adventure surface is intentionally a latest-beat peek. A subsequent
+  // level-up action can replace the defeat beat there, while the full Chronicle
+  // remains the player's persistent record of how the fight ended.
+  // Resolve the player's queued growth/victory moments before switching screens;
+  // the modal is intentionally blocking, so navigation cannot be used until the
+  // actual UI choice and confirmation have been completed.
+  await dismissTurnMomentIfPresent(page);
+  await openJournalFromNav(page);
+  const journalScreen = page.getByTestId('journal-fantasy-screen');
+  await expect(journalScreen).toBeVisible();
+  await expect(page.getByTestId('play-world-location')).toBeHidden();
+  await expect(journalScreen.getByRole('log', { name: ADVENTURE_JOURNAL }))
+    .toContainText(BELL_WARDEN_DEFEAT_JOURNAL_ECHO, { timeout: 20_000 });
+  await page.getByTestId('journal-continue-adventure').click();
+  await expect(journalScreen).toBeHidden();
+  await expect(page.getByTestId('play-world-location')).toBeVisible();
 }
 
 /** Caldus Warden report — flag is authoritative; journal prose is player-visible residue. */
@@ -362,35 +399,19 @@ function moveLeftFt(state: CharacterSnapshot): number {
   return state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0;
 }
 
-/** Dismiss combat victory / defeat / level-up turn-moment overlays that intercept chip clicks. */
-export async function dismissTurnMomentIfPresent(page: Page) {
-  const overlay = page.locator('.turn-moment-overlay');
-  // Boss kills can stack victory then level-up — clear every overlay, not only the first.
-  for (let i = 0; i < 8; i += 1) {
-    if (!(await overlay.first().isVisible().catch(() => false))) return;
-    const continueBtn = overlay.getByRole('button', {
-      name: /Continue adventure|Pokračovat v dobrodružství|Continue|Pokračovat/i,
-    });
-    if (await continueBtn.first().isVisible().catch(() => false)) {
-      await continueBtn.first().click();
-    } else {
-      await page.keyboard.press('Escape');
-    }
-    // A victory can reveal a queued level-up. Wait for this dialog, not the
-    // entire queue; the next iteration dismisses the newly visible dialog.
-    // The final zero-count assertion remains mandatory.
-  }
-  // Must actually clear — swallowing a stuck Defeat/level-up overlay lets Map/chip clicks no-op.
-  await expect(overlay).toHaveCount(0, { timeout: 15_000 });
-}
-
 /** Prefer stream + idle over journal prose (offline narration can cost ~25s/turn). */
 async function waitForUiActionSettled(page: Page) {
-  await expect(page.locator('button.composer-send[aria-busy="true"]')).toHaveCount(0, {
-    timeout: 45_000,
-  }).catch(() => undefined);
-  const screen = page.locator('section.game-screen, section.combat-screen').first();
-  await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 20_000 }).catch(() => undefined);
+  // Wait on the same player-facing control the game disables while a turn is
+  // committing. The old busy-selector count was trivially zero whenever the
+  // send button was absent, and both checks swallowed timeouts before a required
+  // level-up choice could be resolved.
+  const actionInput = page.getByRole('textbox', { name: /your action|tvoje akce/i });
+  if (await actionInput.count()) {
+    await expect(actionInput, 'The action composer must be ready before a post-turn choice is resolved')
+      .toBeEnabled({ timeout: 45_000 });
+    const send = page.getByRole('button', { name: /send action|odeslat akci/i });
+    await expect(send).not.toHaveAttribute('aria-busy', 'true', { timeout: 45_000 });
+  }
   await dismissTurnMomentIfPresent(page);
 }
 
@@ -490,6 +511,78 @@ export async function submitAdventureAction(page: Page, text: string) {
   }
   await streamDone;
   await waitForUiActionSettled(page);
+}
+
+/** Use the live cellar choices until the panel opens; API calls only read state. */
+export async function completeCellarPanelViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+  preferredInteractionId = 'cellar.panel_force',
+): Promise<CharacterSnapshot> {
+  const approachOrder = [
+    preferredInteractionId,
+    'cellar.panel_force',
+    'cellar.panel_mage_hand',
+    'cellar.panel_guidance',
+    'cellar.panel_thieves_tools',
+    'cellar.panel_dex',
+    'cellar.panel_recall',
+  ].filter((id, index, ids) => ids.indexOf(id) === index);
+  let activeToken = token;
+
+  for (let actionIndex = 0; actionIndex < 12; actionIndex += 1) {
+    let state = await fetchCharacterState(request, activeToken, characterId);
+    if (state.in_combat) {
+      const combat = await resolveOpenCombatViaUi(page, request, activeToken, characterId);
+      activeToken = combat.token;
+      await syncPlayScreen(page);
+      state = await fetchCharacterState(request, activeToken, characterId);
+    }
+    if (state.quest_flags?.cellar_panel_opened) return state;
+
+    await dismissTurnMomentIfPresent(page);
+    await waitForAdventureComposerReady(page);
+    let chosen: Locator | null = null;
+    for (const interactionId of approachOrder) {
+      const candidate = page.locator(
+        `.suggested-actions-row button[data-interaction-id="${interactionId}"]`,
+      ).first();
+      if (await candidate.isVisible().catch(() => false)) {
+        chosen = candidate;
+        break;
+      }
+    }
+    if (!chosen) {
+      const survey = page.locator('.suggested-actions-row button[data-interaction-id="explore.survey"]').first();
+      if (await survey.isVisible().catch(() => false)) chosen = survey;
+    }
+    if (!chosen) {
+      throw new Error(
+        `Cellar has no current approach or survey button; flags=${JSON.stringify(state.quest_flags ?? {})}`,
+      );
+    }
+
+    const stream = playStreamResponse(page);
+    await chosen.click();
+    await stream;
+    state = await fetchCharacterState(request, activeToken, characterId);
+    if (state.in_combat) {
+      const combat = await resolveOpenCombatViaUi(page, request, activeToken, characterId);
+      activeToken = combat.token;
+      await syncPlayScreen(page);
+    } else {
+      await waitForAdventureComposerIdle(page);
+    }
+  }
+
+  const finalState = await fetchCharacterState(request, activeToken, characterId);
+  expect(
+    finalState.quest_flags?.cellar_panel_opened,
+    `Cellar panel should open through an unused approach or discovered tracks; flags=${JSON.stringify(finalState.quest_flags ?? {})}`,
+  ).toBe(true);
+  return finalState;
 }
 
 const COMBAT_STREAM_MS = 25_000;
@@ -685,8 +778,6 @@ async function clickCombatActionId(
     );
   }
 
-  const screen = page.locator('section.game-screen, section.combat-screen').first();
-  await expect(screen).not.toHaveAttribute('aria-busy', 'true', { timeout: 10_000 });
   await dismissTurnMomentIfPresent(page);
   await pollBellWardenPhaseTwoAfterCombatAction(page);
 }
@@ -1532,6 +1623,7 @@ async function mapHopToNamed(
   token: string,
   characterId: string,
   destName: string,
+  viaMapGraph = false,
 ) {
   const before = await fetchCharacterState(request, token, characterId);
   const beforeHere = matchLocationName(before.location ?? '');
@@ -1540,14 +1632,16 @@ async function mapHopToNamed(
     return;
   }
 
-  const usedContextual = await tryAdventureContextualTravelToNamed(
-    page,
-    request,
-    token,
-    characterId,
-    destName,
-    beforeHere,
-  );
+  const usedContextual = viaMapGraph
+    ? false
+    : await tryAdventureContextualTravelToNamed(
+        page,
+        request,
+        token,
+        characterId,
+        destName,
+        beforeHere,
+      );
   if (usedContextual) {
     const after = await fetchCharacterState(request, token, characterId);
     const afterHere = matchLocationName(after.location ?? '');
@@ -1560,11 +1654,25 @@ async function mapHopToNamed(
 
   const place = LOCATION_BUTTON[destName]!;
   await openMap(page);
-  // Prefer exact full name (Reachable / Known lists) over abbreviated map-graph tiles.
-  const exactName = page.getByRole('button', { name: destName, exact: true });
-  const hopBtn = (await exactName.count().catch(() => 0)) > 0
-    ? exactName.first()
-    : page.getByRole('button', { name: place }).first();
+  // The visible graph is the primary map route now. Older helpers used to find
+  // route-list buttons even when that list was always open; it is collapsed by
+  // default, so a broad name fallback could select a visible but locked node.
+  // Map nodes use compact visible labels on phone widths; their accessible
+  // names retain the full localized place name used by this travel contract.
+  let hopBtn = page
+    .getByRole('button', { name: place })
+    .and(page.locator('.map-graph-node.adjacent'))
+    .first();
+  if (!viaMapGraph && (await hopBtn.count().catch(() => 0)) === 0) {
+    // Keep a narrow compatibility fallback for locations omitted from the graph.
+    const routeDetails = page.locator('details.map-routes-card').first();
+    if (await routeDetails.count().catch(() => 0)) {
+      const isOpen = await routeDetails.evaluate(node => (node as HTMLDetailsElement).open);
+      if (!isOpen) await routeDetails.locator('summary').click();
+    }
+    const exactName = page.getByRole('button', { name: destName, exact: true });
+    if ((await exactName.count().catch(() => 0)) > 0) hopBtn = exactName.first();
+  }
   await expect(hopBtn).toBeVisible({ timeout: 20_000 });
   await hopBtn.click({ timeout: 20_000 });
   const setOut = page.getByRole('button', { name: /Set out|Vydat se|Vyrazit/i });
@@ -1609,6 +1717,7 @@ export async function mapTravelHandlingCombat(
   token: string,
   characterId: string,
   place: RegExp,
+  options: { viaMapGraph?: boolean } = {},
 ) {
   const destName = resolveDestinationName(place);
   if (!destName) {
@@ -1639,7 +1748,7 @@ export async function mapTravelHandlingCombat(
       for (const hop of hops) {
         state = await fetchCharacterState(request, token, characterId);
         if (matchLocationName(state.location ?? '') === destName) return;
-        await mapHopToNamed(page, request, token, characterId, hop);
+        await mapHopToNamed(page, request, token, characterId, hop, options.viaMapGraph === true);
         state = await fetchCharacterState(request, token, characterId);
         if ((state.hp ?? 1) <= 0 || isMvpCombatDefeatRecovery(state)) {
           await recoverAtSafeHubViaUi(page, request, token, characterId);
@@ -1715,6 +1824,12 @@ export async function completeBellQuestViaUi(
   characterId: string,
 ) {
   await mapTravelHandlingCombat(page, request, token, characterId, /Sunken Corridor|Potopen/i);
+  let state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.disc_clue_sunken_corridor) {
+    await syncPlayScreen(page);
+    await clickChipFast(page, /corridor\.inspect_brass_token/);
+    await waitForQuestFlag(request, token, characterId, 'disc_clue_sunken_corridor');
+  }
   await mapTravelHandlingCombat(page, request, token, characterId, /Shrine|Forgotten|Svatyn/i);
 
   // Integrity A: natural phrasing → Lite → engine quest accept (regression for 82d51d6).
@@ -1728,7 +1843,13 @@ export async function completeBellQuestViaUi(
   expect(inventoryHasBell(afterAccept)).toBe(false);
 
   await mapTravelHandlingCombat(page, request, token, characterId, /Goblin Market|Gobliní trh/i);
-  await clickChipFast(page, /Nib|zvon|bell|ask nib|caldus_bell|ask_nib/i);
+  state = await fetchCharacterState(request, token, characterId);
+  if (!state.quest_flags?.corridor_brass_moon_pressed_on_nib) {
+    await syncPlayScreen(page);
+    await clickChipFast(page, /market\.press_brass_moon_token/);
+    await waitForQuestFlag(request, token, characterId, 'corridor_brass_moon_pressed_on_nib');
+  }
+  await clickChipFast(page, /market\.ask_nib_bell/);
   await waitForQuestFlag(request, token, characterId, 'bell_acquired');
   const afterNib = await fetchCharacterState(request, token, characterId);
   expect(inventoryHasBell(afterNib), `Bell missing after Nib. ${bossLoopSnapshot(afterNib, 0, 'nib')}`).toBe(true);
@@ -1818,6 +1939,9 @@ export async function claimCryptRelicViaUi(
       state = await fetchCharacterState(request, token, characterId);
       continue;
     }
+    // A combat victory can be followed by a level-up dialog. Clear both before
+    // clicking a visible relic chip, which otherwise sits behind the overlay.
+    await dismissTurnMomentIfPresent(page);
     if (!state.quest_flags?.crypt_sarcophagus_inspected) {
       const inspect = page.locator('[data-interaction-id="crypt.inspect_sarcophagus"]');
       if (await inspect.isVisible().catch(() => false)) {
@@ -2863,6 +2987,8 @@ export async function reloadMidAdventureAndContinueToMarket(
   };
   const beforeEvents = await fetchCharacterEvents(request, token, characterId, 40);
   const beforeIds = beforeEvents.map(event => event.id);
+  expect(beforeIds).toEqual([...beforeIds].sort((left, right) => left - right));
+  expect(beforeEvents.length).toBeLessThanOrEqual(40);
   const newestBefore = beforeEvents[beforeEvents.length - 1];
   expect(newestBefore, 'Journal must already contain events before mid-reload').toBeTruthy();
 
@@ -2921,14 +3047,20 @@ export async function reloadMidAdventureAndContinueToMarket(
 
   const eventsAfterAction = await fetchCharacterEvents(request, token, characterId, 40);
   const idsAfterAction = eventsAfterAction.map(event => event.id);
-  expect(idsAfterAction.length).toBeGreaterThan(beforeIds.length);
-  // Prior events stay; reload must not have duplicated them when the new action landed.
-  for (const id of beforeIds) {
-    expect(idsAfterAction).toContain(id);
-  }
+  const beforeIdSet = new Set(beforeIds);
+  const newEvents = eventsAfterAction.filter(event => !beforeIdSet.has(event.id));
+  const retainedBeforeIds = idsAfterAction.filter(id => beforeIdSet.has(id));
+  expect(idsAfterAction.length).toBeLessThanOrEqual(40);
+  expect(idsAfterAction).toEqual([...idsAfterAction].sort((left, right) => left - right));
+  expect(newEvents.length, 'Post-reload travel must persist at least one new event').toBeGreaterThan(0);
+  // The API returns the newest bounded window in chronological (ascending) order.
+  // Older rows may leave it; the overlap must remain the old window's suffix and
+  // newly persisted events must be appended exactly once.
+  expect(retainedBeforeIds).toEqual(beforeIds.slice(beforeIds.length - retainedBeforeIds.length));
+  expect(idsAfterAction.slice(idsAfterAction.length - newEvents.length)).toEqual(newEvents.map(event => event.id));
   expect(new Set(idsAfterAction).size).toBe(idsAfterAction.length);
   const newest = eventsAfterAction[eventsAfterAction.length - 1] as JournalEventSnapshot;
-  expect(newest.id).not.toBe(newestBefore!.id);
+  expect(newest.id).toBeGreaterThan(newestBefore!.id);
   expect(newest.action.toLowerCase()).toMatch(/travel|goblin market/);
   await expect(journal).toContainText(/Goblin Market|Gobliní|travel|cest/i, { timeout: 45_000 });
 

@@ -5,15 +5,17 @@ export const BELL_WARDEN_PIT = "The Bell Warden's Pit";
 
 /** Fixed layout for chapter-one locations (viewBox 0–100). */
 export const CHAPTER_ONE_LAYOUT: Record<string, { x: number; y: number }> = {
-  'The Whispering Cellar': { x: 12, y: 52 },
-  'The Sunken Corridor': { x: 38, y: 52 },
-  'The Shrine of the Forgotten': { x: 64, y: 38 },
-  'The Goblin Market': { x: 88, y: 38 },
-  'The Bandit Camp': { x: 88, y: 18 },
-  'The Vault of Echoes': { x: 38, y: 78 },
-  'The Forgotten Crypt': { x: 62, y: 78 },
-  'The Underground River': { x: 38, y: 32 },
-  [BELL_WARDEN_PIT]: { x: 38, y: 92 },
+  // Keep the river and crypt on the same side of the vault descent. Their
+  // connecting passage must not cross the routes to and from the shrine.
+  'The Whispering Cellar': { x: 12, y: 30 },
+  'The Sunken Corridor': { x: 38, y: 38 },
+  'The Shrine of the Forgotten': { x: 64, y: 46 },
+  'The Goblin Market': { x: 90, y: 42 },
+  'The Bandit Camp': { x: 90, y: 18 },
+  'The Vault of Echoes': { x: 38, y: 65 },
+  'The Forgotten Crypt': { x: 12, y: 81 },
+  'The Underground River': { x: 12, y: 57 },
+  [BELL_WARDEN_PIT]: { x: 38, y: 90 },
 };
 
 /**

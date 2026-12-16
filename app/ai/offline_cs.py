@@ -12,7 +12,12 @@ from .offline_prose import (
     skill_check_prose,
 )
 from .offline_cs_narration import combat_prose_v2_cs, npc_talk_prose_v2_cs
-from .offline_variety import generic_scene_prose, variety_seed
+from .offline_variety import (
+    choose_variety,
+    generic_scene_prose,
+    last_variant_from_memories,
+    variety_seed,
+)
 
 
 def narrate_offline_cs(context: NarrationContext) -> str:
@@ -20,7 +25,12 @@ def narrate_offline_cs(context: NarrationContext) -> str:
     seed = variety_seed(context)
 
     def choose(options: tuple[str, ...]) -> str:
-        return options[seed % len(options)]
+        text, _ = choose_variety(
+            options,
+            seed,
+            last_index=last_variant_from_memories(context, options),
+        )
+        return text
 
     if context.spell_facts:
         raw_spell = context.spell_facts.get("spell_name", "Kouzlo")

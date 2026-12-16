@@ -47,6 +47,19 @@ def last_variant_index(context: NarrationContext, category: str) -> int | None:
     return int(raw)
 
 
+def last_variant_from_memories(
+    context: NarrationContext,
+    options: tuple[str, ...],
+) -> int | None:
+    """Find the latest exact template already present in recent journal prose."""
+    for memory in reversed(context.memories):
+        remembered = memory.casefold()
+        for index, option in enumerate(options):
+            if option and option.casefold() in remembered:
+                return index
+    return None
+
+
 def choose_variety(
     options: tuple[str, ...],
     seed: int,
@@ -117,6 +130,15 @@ def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
     from ..display_localization import display_location, display_location_in, display_location_to
 
     seed = variety_seed(context)
+
+    def choose_scene(options: tuple[str, ...]) -> str:
+        text, _ = choose_variety(
+            options,
+            seed,
+            last_index=last_variant_from_memories(context, options),
+        )
+        return text
+
     lead = familiarity_lead(context, language=language)
     kind = context.scene_kind or "general"
     raw_place = _place_name(context)
@@ -175,7 +197,7 @@ def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
                 f"{lead}Čin dozní {place_in}; kameny a vzduch ho nesou dál.",
             ),
         }
-        return capitalize_cs_sentences(choose(by_kind.get(kind, by_kind["general"]), seed))
+        return capitalize_cs_sentences(choose_scene(by_kind.get(kind, by_kind["general"])))
 
     explore_en = (
         (
@@ -223,4 +245,4 @@ def generic_scene_prose(context: NarrationContext, *, language: str) -> str:
             f"{lead}The deed settles in {place}; stone and air carry it onward.",
         ),
     }
-    return choose(by_kind.get(kind, by_kind["general"]), seed)
+    return choose_scene(by_kind.get(kind, by_kind["general"]))

@@ -20,12 +20,15 @@ def infer_scene_kind(
     events: tuple[str, ...],
     *,
     in_combat: bool,
+    resolved_talk: bool = False,
 ) -> str:
     joined = " ".join(events).casefold()
     if in_combat or "attack roll" in joined or "defeated in combat" in joined:
         return "combat"
     if any("level" in event.casefold() and "up" in event.casefold() for event in events):
         return "story_moment"
+    if resolved_talk:
+        return "talk"
     if any("quest" in event.casefold() or "bell" in event.casefold() for event in events):
         if _TALK.search(action):
             return "talk"

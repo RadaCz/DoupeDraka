@@ -62,6 +62,7 @@ const cs: Record<string, string> = {
   Cantrip: 'Kantrip',
   Quests: 'Úkoly',
   'Filter journal': 'Filtrovat deník',
+  'Jump to latest entry': 'Přejít na nejnovější záznam',
   ACCOUNT: 'ÚČET',
   'No spell selected': 'Žádné kouzlo',
   'Story turns use the free offline narrator. Credits apply only if you enable paid narration in Settings.': 'Tahy příběhu používají bezplatného offline vypravěče. V této closed betě placenou naraci v Nastavení zapnout nejde.',
@@ -80,6 +81,7 @@ const cs: Record<string, string> = {
   'Could not create the character.': 'Postavu se nepodařilo vytvořit.',
   'Could not create the ready-made hero.': 'Předpřipravenou postavu se nepodařilo vytvořit.',
   'The turn could not be completed.': 'Tah se nepodařilo dokončit.',
+  'Could not save your language setting.': 'Jazyk se nepodařilo uložit. Zkus to znovu.',
   'Could not update campaign settings.': 'Nastavení kampaně se nepodařilo aktualizovat.',
   'Could not change the narrator tier.': 'Nepodařilo se změnit úroveň vypravěče.',
   'The energy for this narration mode ran out.': 'Došla energie pro tento režim vypravěče.',
@@ -115,7 +117,7 @@ const cs: Record<string, string> = {
     'Záložka Hra: klepni na kostku d6 a prozkoumej okolí, nebo na libovolný čip — česky i anglicky.',
   'Your adventure begins, {name}.': 'Tvoje dobrodružství začíná, {name}.',
   'Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.':
-    'Klepni na kostku d6 a prozkoumej okolí. Každý hod může odhalit stopy, zlato nebo nebezpečí — zkus to hned.',
+    'Hoď d6 a prozkoumej okolí. Můžeš najít stopy, zlato i nebezpečí.',
   'Got it': 'Rozumím',
   'Explore tip': 'Průzkum kostkou',
   'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
@@ -123,22 +125,30 @@ const cs: Record<string, string> = {
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
     'Začínáš v Šeptajícím sklepě na záložce Hra — první akci zadej čipem nebo volným textem.',
   'GETTING STARTED': 'ZAČÍNÁME',
-  'Tap the d6 chip to survey the cellar — tracks, coins, or trouble. Then use travel chips toward the shrine.':
-    'Klepni na kostku d6 a prozkoumej sklep — stopy, mince nebo potíže. Pak čipy cestování směrem ke svatyni.',
+  'The d6 chip can reveal clues, coins or danger on the way to the shrine.':
+    'Klepni na čip d6. Cestou ke svatyni můžeš najít stopy, mince i nebezpečí.',
   'Tap a chip or type what you do (Czech or English). Travel chips lead deeper — the shrine comes first.':
     'Klepni na čip nebo napiš, co děláš (čeština nebo angličtina). Cestovní čipy vedou hlouběji — první je cesta ke svatyni.',
   'Tap a chip or type your action — Czech or English. The rules decide what happens.':
     'Klepni na čip nebo napiš akci — čeština nebo angličtina. Pravidla rozhodnou výsledek.',
   'Use a chip below or describe your action in Czech or English.':
     'Použij čip níže nebo popiš akci česky nebo anglicky.',
+  'A Fighter can use Strength to force the panel, but it may make noise.':
+    'Bojovník může desku vypáčit silou, ale riskuje hluk.',
+  'A Rogue can try thieves\' tools for a quiet opening.':
+    'Tulák může zkusit otevřít desku potichu zlodějským nářadím.',
+  'A Cleric can use Guidance to help with the mechanism.':
+    'Klerik si může při uvolňování mechanismu pomoci kouzlem Vedení.',
+  'A Wizard can try Mage Hand on the mechanism from a distance.':
+    'Čaroděj může na mechanismus dosáhnout kouzlem Mágova ruka.',
   'As a Fighter, force stuck panels and meet threats with steel — Strength and your blade matter here.':
-    'Jako Bojovník páč zaseknuté panely a hrozby řeš ocelí — tady rozhoduje Síla a čepel.',
+    'Bojovník se může do zaseknuté desky opřít silou. Když ho hluk prozradí, má po ruce meč.',
   'As a Rogue, try stealth, careful searches, and thieves\' tools — Dexterity opens what force would break.':
-    'Jako Zloděj zkus plížení, pečlivé prohlídky a zlodějské nástroje — Obratnost otevře, co by Síla zlomila.',
+    'Tulák umí postupovat tiše. Prohlédni si spáry a zkus zlodějské nářadí tam, kde by síla mohla mechanismus poškodit.',
   'As a Cleric, Guidance and sacred insight steady hard checks — Wisdom and your faith shape this cellar.':
-    'Jako Kněz vedení a posvátný vhled stabilizují těžké kontroly — tady tvaruje sklep Moudrost a víra.',
+    'Klerik spoléhá na moudrost a víru. Při obtížné zkoušce mu může pomoci kouzlo Vedení.',
   'As a Wizard, Mage Hand and cantrips reach what hands cannot — Intelligence and prepared spells matter here.':
-    'Jako Čaroděj Magická ruka a cantripy dosáhnou, kam ruce nestačí — tady rozhoduje Inteligence a připravená kouzla.',
+    'Čaroděj se může spolehnout na důvtip a připravená kouzla. Mágova ruka dosáhne i tam, kam vlastní rukou nedosáhneš.',
   'Return to the Shrine of the Forgotten and report the Bell Warden\'s fall — the chapter coda waits there.':
     'Vrať se do Svatyně Zapomenutých a ohlas pád Zvonového strážce — coda kapitoly tam čeká.',
   'Return to the shrine to tell Caldus the Warden fell':
@@ -227,6 +237,7 @@ const cs: Record<string, string> = {
   'Combat abilities': 'Schopnosti',
   Items: 'Předměty',
   Tactics: 'Taktika',
+  'Movement and defense': 'Pohyb a obrana',
   'Turn outcome': 'Výsledek',
   'What next': 'Co dál',
   'Structured turn facts are unavailable for this entry.': 'U tohoto staršího záznamu podrobnosti tahu chybí.',
@@ -245,12 +256,13 @@ const cs: Record<string, string> = {
   'Drink a potion from your pack.': 'Vypij lektvar z batohu.',
   'No healing potion in your inventory.': 'V inventáři nemáš lektvar.',
   'Loot or buy a healing potion first.': 'Nejdřív získej lektvar.',
-  'Brace yourself and soften the next blow.': 'Připrav se a změkči příští úder.',
+  'Until your next turn begins: visible attackers have disadvantage; Dexterity saves have advantage.': 'Do začátku dalšího tahu: viditelní útočníci mají nevýhodu a záchranné hody na Obratnost mají výhodu.',
   'Look for a chance to break away.': 'Hledej skulinu k úniku.',
   'Wait for the enemy to act.': 'Počkej, až protivník jedná.',
   'You are paralyzed and cannot act.': 'Jsi paralyzován a nemůžeš jednat.',
   'You are paralyzed this turn and cannot act.': 'Jsi paralyzovaný. Tento tah nemůžeš jednat.',
   'Action economy': 'Ekonomika akcí',
+  'Main action': 'Hlavní akce',
   'Action': 'Akce',
   'Bonus action': 'Bonusová akce',
   'Reaction': 'Reakce',
@@ -431,9 +443,13 @@ const cs: Record<string, string> = {
   'Use potion': 'Pouzit lektvar',
   'Drink a healing potion': 'Vypij lecivy lektvar',
   'NEXT STEP': 'DALŠÍ KROK',
+  'On the way to': 'Cestou k cíli',
+  'Travel to the next stop': 'Vydej se na další zastávku',
   'Next stop': 'Další zastávka',
-  'Visited': 'Navstiveno',
-  'Locked route': 'Zamcena cesta',
+  'Available route': 'Dostupná cesta',
+  'Toward the quest': 'Směr k úkolu',
+  'Visited': 'Navštíveno',
+  'Locked route': 'Zamčená cesta',
   'Map legend': 'Legenda mapy',
   'Campaign map': 'Mapa kampaně',
   'Current objective': 'Aktuální ukol',
@@ -646,6 +662,7 @@ const cs: Record<string, string> = {
   Gold: 'Zlato',
   gp: 'zl',
   Inventory: 'Inventář',
+  'Open inventory': 'Zobrazit inventář',
   'Choose or create an adventurer to track quests.': 'Pro sledovani ukolu vyber nebo vytvoř dobrodruzce.',
   'Home': 'Uvod',
   'Lv.': 'Úroveň',
@@ -701,8 +718,16 @@ const cs: Record<string, string> = {
   'ADVENTURE MANA': 'DOBRODRUZNA MANA',
   'NARRATOR CREDITS': 'KREDITY VYPRAVĚČE',
   'AVAILABLE NARRATOR CREDITS': 'DOSTUPNÉ KREDITY VYPRAVĚČE',
+  'PAID NARRATION CREDITS': 'KREDITY ZA PLACENÉ VYPRÁVĚNÍ',
   'Narrator credits': 'Kredity vypravěče',
   'About narrator credits': 'O kreditech vypravěče',
+  'Free offline storyteller (Lite)': 'Bezplatný offline vypravěč (Lite)',
+  'Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.': 'Placené vyprávění a nákupy jsou v této betě vypnuté. Kredity vypravěče se nepoužívají; kouzelné sloty slouží jen k sesílání kouzel.',
+  'Lite is free. No narrator credits are charged in this beta.': 'Lite je zdarma. V této betě se kredity vypravěče neodečítají.',
+  'Lite is free. These credits stay untouched in this beta.': 'Lite je zdarma. Tyto kredity se v této betě neodečítají.',
+  'Credits are used only for paid narration. This beta uses free Lite, so the balance stays untouched.': 'Kredity se používají jen pro placené vyprávění. Tato beta používá bezplatné Lite, takže se zůstatek nemění.',
+  'Spell slots are separate from narrator credits.': 'Kouzelné sloty jsou oddělené od kreditů vypravěče.',
+  'No cost': 'Zdarma',
   'Narrator credits pay for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.': 'Vypravěč Lite popisuje změněné tahy zdarma. V této closed betě placené úrovně nejsou k dispozici.',
   'Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.': 'Kouzelné sloty pohánějí sesílání u sesílacích povolání. Jsou oddělené od kreditů vypravěče, které platí pouze za herní tahy.',
   'Each search uses one six-sided die: a 1 brings an enemy; other results may reveal clues, quiet, or 1–4 gold coins. After a fight or escape, your next search is safe. Rejected actions cost no narrator credits.': 'Každý průzkum háží jednou šestistrannou kostkou: při 1 se objeví nepřítel, jiný výsledek může odhalit stopy, klid nebo 1–4 zlaté mince. Po boji nebo útěku je další průzkum bezpečný. Odmítnuté akce nestojí kredity vypravce.',
@@ -713,7 +738,9 @@ const cs: Record<string, string> = {
   'CURRENT ADVENTURER': 'AKTUÁLNÍ DOBRODRUH',
   'Level': 'Úroveň',
   'Continue adventure': 'Pokračovat v dobrodružství',
+  'Return to the game': 'Zpět do hry',
   'Resume where you left off': 'Pokračuj tam, kde jsi skončil',
+  'Location notes': 'Poznámky k místu',
   'Where you are and what you want': 'Kde jsi a co chceš',
   'From level 3': 'Od 3. úrovně',
   'Conversation': 'Rozhovor',
@@ -866,6 +893,8 @@ const cs: Record<string, string> = {
   'Enemy hit points': 'Životy nepřítele',
   'AC': 'OČ',
   'ZK': 'ZK',
+  'Defense (AC)': 'Obrana (OČ)',
+  'Experience (XP)': 'Zkušenosti (ZK)',
   'Hero vitals': 'Přehled hrdiny',
   'Applies in play': 'Platí ve hře',
   'Story only': 'Jen v příběhu',
@@ -888,6 +917,36 @@ const cs: Record<string, string> = {
   'Level 9 spells': 'Kouzla 9. úrovně',
   'Rest unavailable during combat': 'Behem boje nelze odpocivat',
   'LEVEL UP': 'POSTUP NA VYŠŠÍ ÚROVEŇ',
+  'Ability Score Improvement (choose +2 or +1/+1)': 'Zlepšení vlastností (zvol +2 nebo +1/+1)',
+  'CHOOSE YOUR GROWTH': 'ZVOL SI RŮST',
+  'GROWTH APPLIED': 'RŮST DOKONČEN',
+  'Growth applied': 'Růst dokončen',
+  'Choose +2 for one ability, or +1 for two different abilities.':
+    'Zvol +2 k jedné vlastnosti, nebo +1 ke dvěma různým.',
+  'Growth style': 'Způsob růstu',
+  'Focus one (+2)': 'Zaměř se na jednu (+2)',
+  'Balance two (+1 each)': 'Rozvíjej dvě (+1 ke každé)',
+  'Choose one ability.': 'Vyber jednu vlastnost.',
+  'Choose two different abilities.': 'Vyber dvě různé vlastnosti.',
+  'Modifier': 'Modifikátor',
+  'Selected': 'Vybráno',
+  'MAX': 'MAX',
+  'Scores stop at 20. Your roll bonus changes when you reach the next even score.':
+    'Vlastnost může mít nejvýše 20 bodů. Bonus k hodům se změní až po dosažení další sudé hodnoty.',
+  'Melee force': 'Boj zblízka',
+  'Agility and reflexes': 'Obratnost a reflexy',
+  'Health and endurance': 'Zdraví a výdrž',
+  Knowledge: 'Vědomosti',
+  'Perception and will': 'Vnímání a vůle',
+  'Social influence': 'Osobní vliv',
+  'Apply growth': 'Potvrdit růst',
+  'Saving choice…': 'Ukládám volbu…',
+  '{ability}, score {score}, modifier {modifier}': '{ability}, hodnota {score}, modifikátor {modifier}',
+  '{ability} increased from {before} ({beforeModifier}) to {after} ({afterModifier}).':
+    '{ability} se zvýšila z {before} ({beforeModifier}) na {after} ({afterModifier}).',
+  'Constitution increased maximum and current HP by {amount}.':
+    'Odolnost zvýšila maximum i aktuální životy o {amount}.',
+  'Defense changed from {before} to {after}.': 'Obrana se změnila z {before} na {after}.',
   'DEFEAT': 'PORAZKA',
   'You have been defeated': 'Byl jsi poren',
   'You blacked out and woke at the last safe refuge.': 'Upadl jsi do tmy a probudil ses v poslednim bezpecnem ukrytu.',
@@ -972,7 +1031,7 @@ const cs: Record<string, string> = {
   'Adventure style moved': 'Styl dobrodružství přesunut',
   'Difficulty, tone, and humor now live under Settings → Campaign mood and tone.':
     'Obtížnost, tón a humor teď najdeš v Nastavení → Styl dobrodružství.',
-  'ADVENTURE STYLE': 'STYL DOBRODRAŽSTVÍ',
+  'ADVENTURE STYLE': 'STYL DOBRODRUŽSTVÍ',
   'Difficulty, tone, and humor apply to this character only.':
     'Nastavení platí jen pro tuto postavu.',
   'Normal paid narration needs an external provider on the server. This build uses Lite (free offline storyteller) only.':
@@ -1043,12 +1102,29 @@ const cs: Record<string, string> = {
     'Zřícené márnice se naklánějí k cestě do komnaty.',
   'Cold draft from the unlocked echo chamber stirs bone dust across the floor.':
     'Studený průvan z odemčené ozvěnové síně víří kostní prach po podlaze.',
-  'Inspect the stone panel': 'Prohlednout kamennou desku',
+  'Inspect the stone panel': 'Prohlédnout kamennou desku',
+  'Force open the stone panel': 'Otevřít desku silou',
   'Force the stone panel': 'Vynutit otevření kamenné desky',
   'Work the panel mechanism': 'Uvolnit mechanismus desky',
-  'Open the panel with Mage Hand': 'Otevřít desku Kouzelnou rukou',
+  'Open the panel with Mage Hand': 'Otevřít desku kouzlem Mágova ruka',
   'Open the panel with Guidance': 'Otevřít desku Vedením',
   "Pick the panel with thieves' tools": 'Vypáčit desku zlodějským nářadím',
+  'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.':
+    'Atletika SO 14. Neúspěch vyčerpá tento postup; hluk může při příštím průzkumu přilákat hrozbu.',
+  'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.':
+    'Obratnost SO 12. Neúspěch vyčerpá tento postup; při úspěchu deska tiše povolí.',
+  'Mage Hand grants advantage on Dexterity DC 12. A miss spends this approach; success is quiet.':
+    'Mágova ruka dává výhodu při hodu na obratnost proti SO 12. Při úspěchu deska tiše povolí. Pokus nelze opakovat.',
+  'Guidance adds 1d4 to Dexterity DC 12. A miss spends this approach; success is quiet.':
+    'Vedení přidá 1k4 k Obratnosti SO 12. Neúspěch vyčerpá tento postup; úspěch zůstane tichý.',
+  "Sleight of Hand DC 12 with thieves' tools. A miss spends this approach; success is quiet.":
+    'Obratnost rukou proti SO 12 se zlodějským nářadím. Při úspěchu deska tiše povolí. Pokus nelze opakovat.',
+  'Recall how the tracks line up — no roll required.':
+    'Vzpomeň si, jak stopy zapadají — bez hodu.',
+  'One try per approach. A miss spends this approach; noise may draw a threat. Survey to find a way in without a roll.':
+    'Každý postup můžeš zkusit jednou. Neúspěch ho vyčerpá; hluk může přilákat hrozbu. Průzkum odhalí cestu bez hodu.',
+  'One try per approach. A miss spends this approach; noise may draw a threat. The tracks show a way in without a roll.':
+    'Každý postup můžeš zkusit jednou. Neúspěch ho vyčerpá; hluk může přilákat hrozbu. Stopy ukazují cestu bez hodu.',
   'Secure the ferry chain with Guidance': 'Zajistit přívozní řetěz Vedením',
   'Balance the ferry chain with Guidance': 'Přejít přívozní řetěz Vedením',
   'Reveal the stalker with Light': 'Odhalit pronásledovatele Světlem',
@@ -1086,6 +1162,12 @@ const cs: Record<string, string> = {
   'A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.':
     'Někde pod zemí zmizel chrámový zvon. Vydej se ke svatyni přes Cesta nebo aktuální úkol.',
   'Ask Nib about the shrine bell': 'Zeptat se Niba na chrámový zvon',
+  'Persuade Nib': 'Přesvědčit Niba',
+  'Show Nib the broken-moon token': 'Ukaž Nibovi žeton s rozlomeným měsícem',
+  'Ask Nib to honor the proof': 'Požádat Niba, aby uznal důkaz',
+  'Bluff Nib': 'Obelhat Niba',
+  'Threaten Nib': 'Zastrašit Niba',
+  'Trade the bandit ledger for the shrine bell': 'Vyměnit banditskou účetní knihu za chrámový zvon',
   'Face the Bell Warden': 'Postav se Strážci zvonu',
   'Read the bounty notice': 'Přečíst odměnu',
   'Follow the bounty lead to the Goblin Market': 'Sledovat stopu odměny na Gobliní trh',
@@ -1192,6 +1274,8 @@ const cs: Record<string, string> = {
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Komnaty ozvěn.',
   'Enter the Vault of Echoes and face the Bell Warden in the pit.':
     'Vstoup do Komnaty ozvěn a v jámě se postav Strážci zvonu.',
+  "Enter the Bell Warden's Pit when you are at least level 3, then face the Warden.":
+    'Do Jámy strážce zvonu se vydej, až dosáhneš alespoň 3. úrovně. Potom se Strážci postav.',
   'Explore the cellar and follow clues deeper underground.':
     'Prozkoumej sklep a sleduj stopy hlouběji pod zem.',
   'Ask about the stolen shrine bell': 'Zeptej se na ukradený zvon',
@@ -1257,6 +1341,8 @@ const cs: Record<string, string> = {
     'Přibliž se k nepříteli (spotřebuje pohyb, ne Akci).',
   'Increase distance (uses movement, not your Action).':
     'Zvětši vzdálenost (spotřebuje pohyb, ne Akci).',
+  'You can move after an attack; Sprint spends your main action.':
+    'Po útoku se můžeš hýbat. Sprint spotřebuje hlavní akci.',
   'No movement remaining this turn.': 'Tento tah už nemáš pohyb.',
   'Ruleset v1 supports Human, Elf, Dwarf, and Halfling for chapter one.':
     'V 1. kapitole můžeš hrát za člověka, elfa, trpaslíka nebo hobita.',
@@ -1311,7 +1397,7 @@ const cs: Record<string, string> = {
   WORLD: 'SVĚT',
   HISTORY: 'HISTORIE',
   CAMPAIGN: 'KAMPAN',
-  'Campaign mood and tone': 'Nalada a ton kampaně',
+  'Campaign mood and tone': 'Nálada a tón kampaně',
   'Rules and spell reference': 'Pravidla a kouzla',
   'Sending your action…': 'Odesílám tvoji akci…',
   'The dice have spoken. The narrator continues…': 'Kostky padly. Vypravěč pokračuje…',
@@ -1369,18 +1455,30 @@ const cs: Record<string, string> = {
   'You are in the middle of a fight.': 'Právě bojujes.',
   'The path is open. Decide where the story goes next.': 'Cesta je volna. Rozhodni, kam se příběh vyda dal.',
   'Combat challenge': 'Obtížnost boje',
-  'Gentle': 'Mila',
-  'Balanced': 'Vyvážená',
+  'Gentle': 'Mírná',
+  'Balanced combat': 'Vyvážená',
+  'Balanced tone': 'Vyvážený',
   'Dangerous': 'Nebezpečná',
-  'Narrative tone': 'Ton příběhu',
+  'Narrative tone': 'Tón příběhu',
   'Hopeful': 'Nadějeplný',
-  'Dark': 'Temny',
+  'Dark': 'Temný',
   'Grim': 'Ponurý',
   'Humor': 'Humor',
   'Serious': 'Vážný',
-  'Dry wit': 'Suchy humor',
+  'Dry wit': 'Suchý humor',
   'Playful': 'Hravý',
-  'Comedic': 'Komedální',
+  'Comedic': 'Komediální',
+  'Enemies have less health, lower defense, and weaker attacks.': 'Nepřátelé mají méně životů, nižší obranu a slabší útoky.',
+  'Standard enemy strength.': 'Základní síla nepřátel.',
+  'Enemies are tougher, hit harder, and reward more XP.': 'Nepřátelé jsou odolnější, víc zraňují a přinesou více ZK.',
+  'Hopeful adventures; danger feels survivable.': 'Dobrodružný, nadějeplný tón; nebezpečí lze překonat.',
+  'Balance wonder and danger with believable stakes.': 'Vyvažuje úžas a nebezpečí; sázky působí uvěřitelně.',
+  'Leans into dread and moral compromise.': 'Zdůrazňuje děs a morální kompromisy.',
+  'An unforgiving world of decay, fear, and hard choices.': 'Krutý svět plný zmaru, strachu a těžkých rozhodnutí.',
+  'No jokes; scenes stay straight.': 'Bez vtipů; scény se berou vážně.',
+  'Rare dry asides; no slapstick.': 'Vzácné suché poznámky, bez grotesky.',
+  'Light banter and wry observations.': 'Lehké žertování a ironické poznámky.',
+  'Comedic timing and absurd situations.': 'Komediální načasování i absurdní situace.',
   'Story detail': 'Míra detailu příběhu',
   'Choose how much descriptive prose you want between the game facts.': 'Vyber, kolik popisu chceš mezi herními udalostmi.',
   'Immersive': 'Pohlcující',
@@ -1655,7 +1753,7 @@ const cs: Record<string, string> = {
   'Return to the Shrine of the Forgotten and speak with Caldus again to learn the way to the Vault of Echoes.':
     'Vrať se do Svatyně zapomenutých a znovu promluv s Caldusem — po vrácení zvonu ti prozradí cestu do Krypta ozvěn.',
   'This path is not open yet.': 'Tato cesta zatím není otevřená.',
-  'A cold draft curls around the old stone stairs.': 'Studený pruduch se vine okolo starých kamennych schodu.',
+  'A cold draft curls around the old stone stairs.': 'Studený průvan obtéká staré kamenné schody.',
   'Mara, a lantern-bearing scavenger, warns that something follows the waterway.': 'Mara se svitilnou varuje, ze neco sleduje vodni cestu.',
   'A quiet caretaker named Caldus asks you to return a stolen shrine bell.': 'Tichy spravce Caldus te prosí o návrat ukradeného chrámového zvonu.',
   'Goblin trader Nib watches from a stall of mismatched charms and stolen bells.': 'Goblin Nib pozoruje z pultu plneho amuletů a ukradených zvonu.',
@@ -1802,7 +1900,7 @@ const cs: Record<string, string> = {
   'Reachable from here': 'Odtud lze dojít',
   'Quest destination': 'Cíl questu',
   'Quest points toward': 'Quest směřuje k',
-  'Your quest leads you here.': 'Tvůj quest tě vede právě sem.',
+  'Your quest leads you here.': 'Tady můžeš pokračovat v úkolu.',
   'Current quest': 'Aktuální quest',
   'Open current quest': 'Otevřít aktuální quest',
   'Map links': 'Odkazy z mapy',

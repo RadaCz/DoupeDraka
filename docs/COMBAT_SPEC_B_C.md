@@ -29,7 +29,7 @@ Rozsah: sólo, 1 nepřítel, třídy Bojovník/Tulák/Klerik/Čaroděj, úrovně
 
 ### B4. Obrana, zbroj, štíty
 - [ENGINE UMÍ] OČ z vybavení (`equipment.py`). UI ukazuje jen OČ z enginu (`armor_class`), nic nepočítá. Žádné nové statistiky.
-- [ENGINE UMÍ] „Obrana“ (Defend/Dodge): spotřebuje akci, nevýhoda na **další** útok nepřítele (`service.py:2510–2535`). SRD Dodge platí na všechny útoky do dalšího tahu; v sólu s jedním útokem za kolo je rozdíl malý → ponechat, text tlačítka: „Obrana: další útok na tebe má nevýhodu.“
+- [OPRAVA] „Obrana“ (Defend/Dodge) spotřebuje akci. Do začátku dalšího tahu mají útoky viditelných protivníků proti postavě nevýhodu a postava má výhodu k záchranným hodům na Obratnost. Účinek končí při zneschopnění nebo rychlosti 0; příležitostný útok jej sám nespotřebuje.
 
 ### B5. Kouzla
 - [ENGINE UMÍ] Sloty, třída, tah, ekonomika (bonus/reakce), koncentrace u Bless/Shield of Faith/Invisibility.

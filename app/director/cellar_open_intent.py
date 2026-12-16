@@ -58,7 +58,14 @@ _OBSERVE_CRACK_RE = re.compile(
 # Levering verbs only — tool nouns are tracked separately.
 _PRY_VERB_RE = re.compile(r"(?:vypáč|vypac|páč|pacit|pry|wedge|lever)", re.I)
 _TOOL_MENTION_RE = re.compile(
-    r"(?:dýk|dyk|dagger|knife|blade|thieves['’]?\s*tools|crowbar|páčidl|pacidl)",
+    r"(?:dýk|dyk|dagger|knife|blade|thieves['’]?\s*tools|"
+    r"zlodějsk(?:é|e)\s+(?:nářadí|naradi|náčiní|nacini)|"
+    r"paklíč|paklic|crowbar|páčidl|pacidl)",
+    re.I,
+)
+_TOOL_USE_RE = re.compile(
+    r"(?:\buse\b|\busing\b|\bwith\b|\bwield\w*|"
+    r"použij|pouzij|použív|pouziv|pomocí|pomoci)",
     re.I,
 )
 _DEX_MECH_RE = re.compile(
@@ -78,8 +85,11 @@ _FORCE_STRONG_RE = re.compile(
 )
 _OPEN_RE = re.compile(r"(?:otevř|otevr|\bopen\b)", re.I)
 _SUPPORT_RE = re.compile(
-    r"(?:podepř|podepr|podpěr|podper|prop|brace|support|crowbar|páčidl|pacidl|"
-    r"najdu|find (?:something|a tool|support)|něčím.{0,24}podep)",
+    r"(?:podepř|podepr|podpěr|podper|prop|"
+    r"najdu|find (?:something|a tool|support)|"
+    r"(?:find|search for|look for|hledám|hledam).{0,32}(?:crowbar|páčidl|pacidl|"
+    r"dagger|dýk|dyk|knife|thieves|zlodějsk|zlodejsk|brace|support|prop|"
+    r"nástroj|nastroj)|něčím.{0,24}podep)",
     re.I,
 )
 _SAFE_LOOK_RE = re.compile(
@@ -103,6 +113,7 @@ _VAGUE_ACT_RE = re.compile(
 
 _PRY_TOOLS = (
     "dagger",
+    "blade",
     "dýka",
     "dyka",
     "knife",
@@ -113,6 +124,21 @@ _PRY_TOOLS = (
     "páčidlo",
     "pacidlo",
 )
+
+_PRY_TOOL_FAMILIES: dict[str, tuple[str, ...]] = {
+    "blade": ("dagger", "dýk", "dyk", "knife", "blade", "nůž", "nuz"),
+    "thieves_tools": (
+        "thieves' tools",
+        "thieves tools",
+        "zlodějské nářadí",
+        "zlodejske naradi",
+        "zlodějské náčiní",
+        "zlodejske nacini",
+        "paklíč",
+        "paklic",
+    ),
+    "crowbar": ("crowbar", "páčidl", "pacidl"),
+}
 
 
 def _fold(text: str) -> str:
@@ -131,6 +157,36 @@ def find_pry_tool(inventory: list[str]) -> str | None:
             if tool in folded:
                 return item
     return None
+
+
+def _mentioned_pry_tool_families(text: str) -> set[str]:
+    folded = _fold(text).replace("’", "'")
+    return {
+        family
+        for family, aliases in _PRY_TOOL_FAMILIES.items()
+        if any(alias.replace("’", "'") in folded for alias in aliases)
+    }
+
+
+def _inventory_tool_for_family(inventory: list[str], family: str) -> str | None:
+    for item in inventory:
+        if family in _mentioned_pry_tool_families(item):
+            return item
+    return None
+
+
+def _tool_name_for_player(family: str, *, cs: bool) -> str:
+    if cs:
+        return {
+            "blade": "dýku",
+            "thieves_tools": "zlodějské nářadí",
+            "crowbar": "páčidlo",
+        }[family]
+    return {
+        "blade": "a dagger or knife",
+        "thieves_tools": "thieves' tools",
+        "crowbar": "a crowbar",
+    }[family]
 
 
 def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str | None:
@@ -215,12 +271,25 @@ def classify_cellar_panel_approach(text: str, *, in_cellar: bool = False) -> str
 
     if _SUPPORT_RE.search(folded):
         return "find_support"
+    # A named tool used on the mechanism is an intentional Dexterity/tool
+    # approach, not a request to search for a brace. Preserve it before the
+    # broader careful-mechanism wording below.
+    if (
+        _TOOL_MENTION_RE.search(folded)
+        and (
+            _PRY_VERB_RE.search(folded)
+            or _TOOL_USE_RE.search(folded)
+            or _OPEN_RE.search(folded)
+            or _DEX_MECH_RE.search(folded)
+        )
+        and not _FORCE_STRONG_RE.search(folded)
+        and not _INSPECT_RE.search(folded)
+    ):
+        return "pry"
     if _DEX_MECH_RE.search(folded):
         return "dex"  # careful pins/mechanism → Dexterity path (no tool required)
     # Explicit tool-assisted pry stays on the dex/tool path.
-    if (_PRY_VERB_RE.search(folded) or _TOOL_MENTION_RE.search(folded)) and _TOOL_MENTION_RE.search(
-        folded
-    ):
+    if _PRY_VERB_RE.search(folded) and _TOOL_MENTION_RE.search(folded):
         if not _FORCE_STRONG_RE.search(folded):
             return "pry"
     # General pry / lever without a named tool = strength attempt (historical panel_force).
@@ -354,7 +423,64 @@ def cellar_open_intent_proposal(
         )
 
     if approach in ("dex", "pry"):
-        # Explicit tool wording requires a real inventory tool. Bare mechanism work does not.
+        # A named tool must match the player's actual inventory. Never substitute
+        # a different item just because it can also be used to pry.
+        requested_families = _mentioned_pry_tool_families(text) if approach == "pry" else set()
+        if len(requested_families) > 1:
+            question = (
+                "Který z uvedených nástrojů chceš použít?"
+                if cs
+                else "Which of those tools do you want to use?"
+            )
+            return StructuredActionProposal(
+                interaction_id=None,
+                normalized_action=text.strip(),
+                intent_kind="manipulate",
+                target_refs=target,
+                approach="pry",
+                confidence=0.8,
+                needs_clarification=True,
+                clarification_question=question,
+            )
+
+        if requested_families:
+            family = next(iter(requested_families))
+            tool = _inventory_tool_for_family(inv, family)
+            if not tool:
+                other_tool = find_pry_tool(inv)
+                requested_name = _tool_name_for_player(family, cs=cs)
+                if other_tool:
+                    question = (
+                        f"Nemáš {requested_name}. Máš ale {other_tool}. Chceš to zkusit s ním, nebo zvolit jiný postup?"
+                        if cs
+                        else f"You don't carry {requested_name}. You do have {other_tool}. Would you like to try with it, or choose another approach?"
+                    )
+                    return StructuredActionProposal(
+                        interaction_id=None,
+                        normalized_action=text.strip(),
+                        intent_kind="manipulate",
+                        target_refs=target,
+                        approach="pry",
+                        confidence=0.9,
+                        needs_clarification=True,
+                        clarification_question=question,
+                    )
+                message = (
+                    f"Nemáš {requested_name} v inventáři — chybí ti vhodný nástroj na páčení. Zvol jiný postup."
+                    if cs
+                    else f"You don't carry {requested_name}; you need a suitable prying tool. Choose another approach."
+                )
+                return StructuredActionProposal(
+                    interaction_id=None,
+                    normalized_action=text.strip(),
+                    intent_kind="manipulate",
+                    target_refs=target,
+                    approach="pry",
+                    confidence=0.92,
+                    unsupported=True,
+                    unsupported_message=message,
+                )
+
         if approach == "pry" and not tool:
             msg = (
                 "Nemáš vhodný nástroj na páčení — v inventáři chybí dýka, zlodějské náčiní nebo páčidlo."
@@ -372,28 +498,36 @@ def cellar_open_intent_proposal(
                 unsupported=True,
                 unsupported_message=msg,
             )
-        # Mechanism / tool-assisted pry → existing dexterity panel path when available.
-        row = interactions.get("cellar.panel_dex") or interactions.get("cellar.panel_force")
-        if row:
-            return StructuredActionProposal(
-                interaction_id=row["interaction_id"],
-                normalized_action=row.get("suggested_action_text") or "work the panel mechanism",
-                intent_kind="manipulate",
-                target_refs=target,
-                approach="pry",
-                item_reference=tool if approach == "pry" else None,
-                ability="Dexterity",
-                confidence=0.9,
-            )
+        # Bind only the matching scene action; a missing Dexterity row must
+        # never borrow the Strength row. The existing engine resolver accepts
+        # this exact player action when the scene has no matching interaction.
+        requested_family = next(iter(requested_families), None)
+        proposal_approach = (
+            "thieves_tools"
+            if requested_family == "thieves_tools"
+            else "pry"
+            if approach == "pry"
+            else "dex"
+        )
+        row_id = (
+            "cellar.panel_thieves_tools"
+            if proposal_approach == "thieves_tools"
+            else "cellar.panel_dex"
+        )
+        row = interactions.get(row_id)
         return StructuredActionProposal(
-            interaction_id=None,
-            normalized_action="work the panel mechanism",
+            interaction_id=row["interaction_id"] if row else None,
+            normalized_action=(
+                text.strip()
+                if proposal_approach in ("pry", "thieves_tools")
+                else (row or {}).get("suggested_action_text") or "work the panel mechanism"
+            ),
             intent_kind="manipulate",
             target_refs=target,
-            approach="pry",
-            item_reference=tool if approach == "pry" else None,
-            ability="Dexterity",
-            confidence=0.85,
+            approach=proposal_approach,
+            item_reference=tool if proposal_approach in ("pry", "thieves_tools") else None,
+            ability="Sleight of Hand" if proposal_approach == "thieves_tools" else "Dexterity",
+            confidence=0.9 if row else 0.85,
         )
 
     if approach == "force":

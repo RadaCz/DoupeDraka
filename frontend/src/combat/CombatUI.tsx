@@ -3,7 +3,7 @@ import type { TurnPhase } from '../pendingTurn';
 import type { Character, JournalEvent, Spell } from '../types';
 import { useI18n } from '../i18n';
 import { SpellSlots } from '../components/characterVitals';
-import { splitNarrationAndFacts } from '../components/journalBlocks';
+import { splitJournalResult, splitNarrationAndFacts } from '../components/journalBlocks';
 import {
   buildCombatActionDeck,
   buildReactionCombatActions,
@@ -12,13 +12,12 @@ import {
   lastCombatBeat,
   playerParalyzed,
 } from './combatActions';
-import { displayCreature, displayInventoryLabel, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
+import { displayCreature, displayInventoryLabel, presentEngineEventLine } from '../i18n/gameDisplay';
 import { buildTacticalCombatHint } from './combatTacticalHint';
 import {
   combatAtmosphereLine,
-  canonicalPlayLocation,
   combatIntroProse,
-  firstCombatWasTriggeredBySurveyRoll,
+  latestCombatWasTriggeredBySurveyRoll,
   isFirstCombatEncounter,
   isPreStrikeCombatBeat,
 } from './combatDisplay';
@@ -44,6 +43,12 @@ function economyChipLabel(
   t: (key: string) => string,
 ): string {
   return available ? label : `${label} — ${t('spent')}`;
+}
+
+function legacyCombatFactTone(label: string): 'hit' | 'miss' | 'neutral' {
+  if (/\b(miss|failure|failed|neúspěch|minut[íi])\b/i.test(label)) return 'miss';
+  if (/\b(hit|success|defeated|zásah|úspěch|poražen|padl)\b/i.test(label)) return 'hit';
+  return 'neutral';
 }
 
 export function CombatTacticalHintStrip({
@@ -87,18 +92,12 @@ export function CombatTacticsStrip({ character }: { character: Character }) {
     && !playerParalyzed(character)
     && !isReactionWindow(character);
   return (
-    <div className="combat-tactics-strip" role="status" aria-label={t('Battlefield')}>
-      <p className="combat-tactics-line">
-        <span>{t('Distance')}: <strong>{fmtDist(tactics.distance_ft ?? 0)}</strong></span>
-        {showMovementLeft && (
-          <>
-            {' · '}
-            <span className="combat-tactics-nowrap">
-              {t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong>
-            </span>
-          </>
-        )}
-      </p>
+    <div className="combat-tactics-strip" role="status" aria-label={t('Movement and defense')}>
+      {showMovementLeft && (
+        <p className="combat-tactics-line">
+          {t('Movement left')}: <strong>{fmtDist(tactics.movement_remaining_ft!)}</strong>
+        </p>
+      )}
       {wr && (
         <p className="combat-tactics-line">
           {t('Weapon')}: <strong>{wr.weapon_key ? (locale === 'cs' ? displayInventoryLabel(wr.weapon_key, locale) : wr.weapon_key) : '—'}</strong>
@@ -118,9 +117,14 @@ export function CombatActionEconomyStrip({ character }: { character: Character }
     return null;
   }
   return (
-    <ul className="combat-economy-strip" role="list" aria-label={t('Action economy')}>
+    <ul
+      className="combat-economy-strip"
+      role="list"
+      aria-label={t('Action economy')}
+      data-testid="combat-action-economy"
+    >
       <li className={economy.actionAvailable ? 'available' : 'spent'}>
-        {economyChipLabel(economy.actionAvailable, t('Action'), t)}
+        {economyChipLabel(economy.actionAvailable, t('Main action'), t)}
       </li>
       <li className={economy.bonusAvailable ? 'available' : 'spent'}>
         {economyChipLabel(economy.bonusAvailable, t('Bonus action'), t)}
@@ -179,10 +183,7 @@ export function CombatArena({
           {turnLine}
         </p>
         {character.in_combat && (
-          <>
-            <CombatActionEconomyStrip character={character} />
-            <CombatBattlefieldTrack character={character} />
-          </>
+          <CombatBattlefieldTrack character={character} />
         )}
         <div
           className="combat-enemy-card combat-enemy-portrait-card combat-target-selected"
@@ -233,7 +234,6 @@ export function CombatArena({
             {sneakStatus.label}
           </p>
         ) : null}
-        {character.in_combat && <CombatTacticsStrip character={character} />}
       </div>
       <p className="combat-atmosphere combat-atmosphere-compact">{atmosphere}</p>
     </header>
@@ -245,25 +245,30 @@ export function CombatHeroStrip({ character }: { character: Character }) {
   const hpRatio = character.max_hp > 0
     ? Math.max(0, Math.min(100, (character.hp / character.max_hp) * 100))
     : 0;
-  const locationRaw = canonicalPlayLocation(character);
-  const location = locationRaw ? displayLocation(locationRaw, locale) : null;
-
   const monogram = (character.name || '?').trim().charAt(0).toLocaleUpperCase(locale);
+  const classKey = character.character_class || '';
+  const classLabel = t(classKey) !== classKey
+    ? t(classKey)
+    : t(classKey.charAt(0).toUpperCase() + classKey.slice(1));
 
   return (
     <div className="combat-hero-strip combat-fantasy-hero" role="group" aria-label={t('Your hero')}>
       <div className="combat-hero-identity">
         <span className="combat-hero-portrait" aria-hidden="true">{monogram}</span>
         <div className="combat-hero-name-row">
-          <strong className="combat-hero-name" data-testid="combat-hero-name">{character.name}</strong>
-          {location && (
-            <span className="combat-hero-location" title={location}>
-              {location}
-            </span>
-          )}
+          <strong
+            className="combat-hero-name"
+            data-testid="combat-hero-name"
+            title={character.name}
+          >
+            {character.name}
+          </strong>
+          <span className="combat-hero-meta">
+            {classLabel} · {t('Level')} {character.level}
+          </span>
         </div>
       </div>
-      <div className="combat-hero-stats">
+      <div className="combat-hero-primary-stats">
         <span className="combat-stat combat-stat-hp">
           <small>{t('HP')}</small>
           <strong className="tabular-nums" data-testid="combat-hero-hp">
@@ -273,23 +278,31 @@ export function CombatHeroStrip({ character }: { character: Character }) {
             <span style={{ width: `${hpRatio}%` }} className={hpRatio <= 25 ? 'critical' : ''} />
           </span>
         </span>
-        <span className="combat-stat"><small>{t('AC')}</small><strong>{character.armor_class}</strong></span>
-        {(character.known_spells?.length ?? 0) > 0 && (
-          <span className="combat-stat combat-stat-slots">
-            <small>{t('Spell slots')}</small>
-            <SpellSlots character={character} t={t} />
-          </span>
-        )}
-        {character.invisible && (
-          <span className="combat-stat"><small>{t('Condition')}</small><strong>{t('Invisible')}</strong></span>
-        )}
-        {(character.conditions ?? []).map(cond => (
-          <span key={String(cond.condition_id)} className="combat-stat">
-            <small>{t('Condition')}</small>
-            <strong>{t(String(cond.condition_id))}</strong>
-          </span>
-        ))}
+        <span className="combat-stat combat-stat-ac">
+          <small>{t('Defense (AC)')}</small>
+          <strong><span aria-hidden="true">🛡</span> {character.armor_class}</strong>
+        </span>
       </div>
+      {(character.known_spells?.length ?? 0) > 0
+        || character.invisible
+        || (character.conditions?.length ?? 0) > 0 ? (
+        <div className="combat-hero-resources">
+          {(character.known_spells?.length ?? 0) > 0 && (
+            <span className="combat-stat combat-stat-slots">
+              <small>{t('Spell slots')}</small>
+              <SpellSlots character={character} t={t} />
+            </span>
+          )}
+          {character.invisible && (
+            <span className="combat-condition-chip">{t('Invisible')}</span>
+          )}
+          {(character.conditions ?? []).map(cond => (
+            <span key={String(cond.condition_id)} className="combat-condition-chip">
+              {t(String(cond.condition_id))}
+            </span>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -311,7 +324,7 @@ export function CombatMoment({
   const beat = useMemo(() => lastCombatBeat(events), [events]);
   const preStrike = useMemo(() => isPreStrikeCombatBeat(events), [events]);
   const firstEncounter = useMemo(() => isFirstCombatEncounter(events), [events]);
-  const firstEncounterFromSurvey = useMemo(() => firstCombatWasTriggeredBySurveyRoll(events), [events]);
+  const encounterFromSurvey = useMemo(() => latestCombatWasTriggeredBySurveyRoll(events), [events]);
   const { narration, facts } = beat ? splitNarrationAndFacts(beat.result) : { narration: '', facts: '' };
   const showIntro = preStrike && !busy;
   const chips = useMemo(
@@ -323,6 +336,17 @@ export function CombatMoment({
     [character, locale, t, spells],
   );
   const hasStructured = chips.length > 0;
+  const legacyFacts = useMemo(
+    () => splitJournalResult(facts, locale)
+      .filter(block => block.kind === 'mechanic' || block.kind === 'state')
+      .slice(0, 4)
+      .map((block, index) => ({
+        id: `legacy-${index}`,
+        label: block.text,
+        tone: legacyCombatFactTone(block.text),
+      })),
+    [facts, locale],
+  );
   const descentCraft = useMemo(() => {
     const line = (beat?.result ?? '')
       .split('\n')
@@ -349,7 +373,7 @@ export function CombatMoment({
               aria-label={t('First fight guide')}
               data-testid="combat-first-fight-guide"
             >
-              {firstEncounterFromSurvey && (
+              {encounterFromSurvey && (
                 <>
                   {t('The d6 landed on 1 during your survey, bringing a foe into this scene.')}{' '}
                 </>
@@ -357,19 +381,24 @@ export function CombatMoment({
               {t('Choose an action below, like calling your move at the table. The game resolves the roll and outcome; then the foe takes a turn. When the fight ends, your adventure continues in this same scene.')}
             </p>
           )}
+          {!firstEncounter && encounterFromSurvey && (
+            <p
+              className="combat-survey-trigger"
+              role="note"
+              data-testid="combat-survey-trigger"
+            >
+              {t('The d6 landed on 1 during your survey, bringing a foe into this scene.')}
+            </p>
+          )}
           {descentCraft && <p className="combat-story-prose">{descentCraft}</p>}
         </article>
       )}
       {beat && !showIntro && (
         <>
-          <article className="combat-result-layer combat-result-story">
-            <h2 className="combat-result-heading">{t('Story')}</h2>
-            {!busy && narration && <p className="combat-story-prose">{narration}</p>}
-            {!busy && !narration && facts && (
-              <p className="combat-story-prose combat-story-muted">{facts.split('\n')[0]}</p>
-            )}
-          </article>
-          <article className="combat-result-layer combat-result-facts">
+          <article
+            className="combat-result-layer combat-result-facts"
+            data-testid="combat-latest-outcome"
+          >
             <h2 className="combat-result-heading">{t('Turn outcome')}</h2>
             {hasStructured ? (
               <ul className="combat-result-chips" role="list">
@@ -377,8 +406,21 @@ export function CombatMoment({
                   <li key={chip.id} className={`combat-result-chip tone-${chip.tone}`}>{chip.label}</li>
                 ))}
               </ul>
+            ) : legacyFacts.length > 0 ? (
+              <ul className="combat-result-chips" role="list">
+                {legacyFacts.map(fact => (
+                  <li key={fact.id} className={`combat-result-chip tone-${fact.tone}`}>{fact.label}</li>
+                ))}
+              </ul>
             ) : (
               <p className="combat-result-fallback">{t('Structured turn facts are unavailable for this entry.')}</p>
+            )}
+          </article>
+          <article className="combat-result-layer combat-result-story">
+            <h2 className="combat-result-heading">{t('Story')}</h2>
+            {!busy && narration && <p className="combat-story-prose">{narration}</p>}
+            {!busy && !narration && facts && (
+              <p className="combat-story-prose combat-story-muted">{facts.split('\n')[0]}</p>
             )}
           </article>
           {nextHint && !busy && (
@@ -528,6 +570,11 @@ export function CombatActionDeck({
     () => buildTacticalCombatHint(character, locale, t, spells),
     [character, locale, t, spells],
   );
+  const activeTarget = character.in_combat ? character.combatant : undefined;
+  const activeTargetDistance = positioning?.distance_ft;
+  const activeTargetDistanceLabel = activeTargetDistance == null
+    ? null
+    : formatWizardSpeedFt(activeTargetDistance, locale);
   const suppressRangeDenial =
     Boolean(tacticalHint)
     && positioning?.weapon_range?.can_attack === false
@@ -543,6 +590,23 @@ export function CombatActionDeck({
         role="group"
         aria-label={t('Combat actions')}
       >
+        {character.in_combat && activeTarget && (
+          <div className="combat-decision-context" data-testid="combat-decision-context">
+            <p
+              className="combat-action-target-context"
+              role="status"
+              aria-label={t('Target')}
+              data-testid="combat-action-target-context"
+            >
+              <strong className="combat-action-target-name">
+                {t('Target')}: {displayCreature(activeTarget.name, locale)}
+              </strong>
+              {activeTargetDistanceLabel && (
+                <span>{t('Distance')}: {activeTargetDistanceLabel}</span>
+              )}
+            </p>
+          </div>
+        )}
         <p className="combat-paralyzed-message" role="status">
           {deck.paralyzedTurn.message}
         </p>
@@ -574,6 +638,27 @@ export function CombatActionDeck({
       data-pending-action-id={pendingId || undefined}
       data-testid="combat-action-deck"
     >
+      {character.in_combat && (
+        <div className="combat-decision-context" data-testid="combat-decision-context">
+          {activeTarget && (
+            <p
+              className="combat-action-target-context"
+              role="status"
+              aria-label={t('Target')}
+              data-testid="combat-action-target-context"
+            >
+              <strong className="combat-action-target-name">
+                {t('Target')}: {displayCreature(activeTarget.name, locale)}
+              </strong>
+              {activeTargetDistanceLabel && (
+                <span>{t('Distance')}: {activeTargetDistanceLabel}</span>
+              )}
+            </p>
+          )}
+          <CombatTacticsStrip character={character} />
+          <CombatActionEconomyStrip character={character} />
+        </div>
+      )}
       {!renderDeck && !deck.paralyzedTurn && tacticalHint ? (
         <div className="combat-tactical-hint-wrap combat-tactical-hint-deck">
           <p className="combat-tactical-hint" role="status">
@@ -703,7 +788,10 @@ export function CombatActionDeck({
           )}
           {deck.tactics.length > 0 && (
             <>
-              <p className="combat-tactics-heading">{t('Tactics')}</p>
+              <p className="combat-tactics-heading">{t('Movement and defense')}</p>
+              <p className="combat-tactics-explainer" data-testid="combat-tactics-explainer">
+                {t('You can move after an attack; Sprint spends your main action.')}
+              </p>
               <div className="combat-action-grid combat-action-grid-tactics">
                 {deck.tactics.map(item => (
                   <CombatActionButton

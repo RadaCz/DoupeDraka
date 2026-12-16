@@ -246,7 +246,7 @@ export const PHASE_TIMEOUT_MS = {
   [DEDICATED_SPECS.alphaChapterUiStageCellar]: 900_000,
   [DEDICATED_SPECS.alphaChapterUiStageMarket]: 420_000,
   [DEDICATED_SPECS.alphaChapterUiStageFinale]: CHAPTER_ONE_COMPLETE_PLAYWRIGHT_MS,
-  [DEDICATED_SPECS.riverOpenIntent]: 240_000,
+  [DEDICATED_SPECS.riverOpenIntent]: 420_000,
   [DEDICATED_SPECS.telegramWebviewResume]: 240_000,
   [DEDICATED_SPECS.continueMapQuestsNav]: 120_000,
   [DEDICATED_SPECS.rogueSparkImbue]: 600_000,

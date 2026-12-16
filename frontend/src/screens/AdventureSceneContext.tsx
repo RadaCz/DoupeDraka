@@ -1,7 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
-import type { Character } from '../types';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Character, ScenePackageCampaignRecallFact } from '../types';
 import { useI18n } from '../i18n';
-import { presentEngineEventLine } from '../i18n/gameDisplay';
+import {
+  displaySceneApproachesHeading,
+  presentEngineEventLine,
+} from '../i18n/gameDisplay';
+import { displayCampaignRecallLine } from '../i18n/campaignRecallDisplay';
 import {
   buildSceneContextView,
   sceneContextHasDetails,
@@ -43,7 +47,14 @@ const STATE_LABELS: Record<string, string> = {
   ruined: 'ruined',
 };
 
-function localizeFact(text: string, locale: string, t: (value: string) => string): string {
+function localizeFact(
+  text: string,
+  locale: string,
+  t: (value: string) => string,
+  campaignRecall: ScenePackageCampaignRecallFact[] = [],
+): string {
+  const recalled = displayCampaignRecallLine(text, campaignRecall, locale as 'en' | 'cs');
+  if (recalled !== null) return recalled;
   const translated = t(text);
   if (translated !== text) return translated;
   return presentEngineEventLine(text, locale as 'en' | 'cs');
@@ -69,6 +80,7 @@ function SceneContextBody({
   onAction,
   t,
   locale,
+  campaignRecall,
   skipObjective,
 }: {
   view: SceneContextView;
@@ -76,20 +88,22 @@ function SceneContextBody({
   onAction?: (action: string) => void;
   t: (value: string) => string;
   locale: string;
+  campaignRecall: ScenePackageCampaignRecallFact[];
   skipObjective?: boolean;
 }) {
+  const presentFact = (text: string) => localizeFact(text, locale, t, campaignRecall);
   return (
     <>
       {view.atmosphere ? (
         <p className="adventure-scene-atmosphere" data-testid="scene-full-atmosphere">
-          {localizeFact(view.atmosphere, locale, t)}
+          {presentFact(view.atmosphere)}
         </p>
       ) : null}
 
       {view.extraFacts.length > 0 ? (
         <ul className="adventure-scene-facts">
           {view.extraFacts.map(fact => (
-            <li key={fact}>{localizeFact(fact, locale, t)}</li>
+            <li key={fact}>{presentFact(fact)}</li>
           ))}
         </ul>
       ) : null}
@@ -169,7 +183,42 @@ function SceneContextBody({
           <p className="adventure-scene-section-label">{t('Threats')}</p>
           <ul>
             {view.risks.map(risk => (
-              <li key={risk.riskId}>{localizeFact(risk.summary, locale, t)}</li>
+              <li key={risk.riskId}>{presentFact(risk.summary)}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {view.approaches.length > 0 ? (
+        <section
+          className="adventure-scene-section"
+          aria-label={displaySceneApproachesHeading(locale as 'en' | 'cs')}
+          data-testid="scene-context-approaches"
+        >
+          <p className="adventure-scene-section-label">
+            {displaySceneApproachesHeading(locale as 'en' | 'cs')}
+          </p>
+          <ul className="adventure-scene-approaches">
+            {view.approaches.map(approach => (
+              <li key={approach.interactionId} data-interaction-id={approach.interactionId}>
+                {onAction && approach.action ? (
+                  <button
+                    type="button"
+                    className="adventure-scene-approach-choice"
+                    data-testid={`scene-approach-${approach.interactionId}`}
+                    disabled={busy}
+                    onClick={() => onAction(approach.action!)}
+                  >
+                    <span className="adventure-scene-approach-copy">
+                      <strong>{presentFact(approach.label)}</strong>
+                      <span>{presentFact(approach.summary)}</span>
+                    </span>
+                    <span className="adventure-scene-approach-arrow" aria-hidden="true">→</span>
+                  </button>
+                ) : (
+                  <><strong>{presentFact(approach.label)}:</strong> {presentFact(approach.summary)}</>
+                )}
+              </li>
             ))}
           </ul>
         </section>
@@ -219,12 +268,23 @@ export function AdventureSceneContext({
   onOpenQuests?: () => void;
 }) {
   const { t, locale } = useI18n();
+  const campaignRecall = character.scene_package?.campaign_recall ?? [];
   const view = useMemo(
     () => buildSceneContextView(character, { includeDuringCombat: readOnly && character.in_combat }),
     [character, readOnly],
   );
   const sceneAction = readOnly ? undefined : onAction;
   const [open, setOpen] = useState(expandedByDefault);
+  const wasBusy = useRef(busy);
+
+  // Keep the reviewed stakes available before a choice, then get the long
+  // details out of the way when the action resolves so the DM's answer can be
+  // read in the same scene flow.
+  useEffect(() => {
+    const actionFinished = wasBusy.current && !busy;
+    wasBusy.current = busy;
+    if (playerFacingCompact && actionFinished) setOpen(false);
+  }, [busy, playerFacingCompact]);
 
   // On arrive / reload: open place furniture so Inspect isn't buried behind Details.
   // Re-run only on location/scene change so a manual collapse survives later turns.
@@ -235,7 +295,7 @@ export function AdventureSceneContext({
       return;
     }
     const placeNeedsGlance = autoExpandOnArrive
-      && (glance.objects.length > 0 || glance.risks.length > 0);
+      && (glance.objects.length > 0 || glance.risks.length > 0 || glance.approaches.length > 0);
     setOpen(expandedByDefault || placeNeedsGlance);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- character identity via location/scene_id
   }, [character.location, character.scene_package?.scene_id, expandedByDefault, autoExpandOnArrive]);
@@ -266,6 +326,7 @@ export function AdventureSceneContext({
     || view.objects.length > 0
     || view.extraFacts.length > 0
     || view.risks.length > 1
+    || view.approaches.length > 0
     || Boolean(view.objective?.hint);
 
   if (!hasPrioritySignal && !hasExpandableDetails) return null;
@@ -283,20 +344,25 @@ export function AdventureSceneContext({
             {situationTitle ? (
               <p className="play-situation-title" data-testid="play-situation-title">{situationTitle}</p>
             ) : null}
+            {view.atmosphere ? (
+              <p className="play-situation-atmosphere-line" data-testid="play-situation-atmosphere">
+                {localizeFact(view.atmosphere, locale, t, campaignRecall)}
+              </p>
+            ) : null}
             {riskSummary ? (
               <p className="play-situation-risk" data-testid="play-situation-risk">
                 <span className="play-situation-glyph" aria-hidden="true">⚠</span>
-                <span>{localizeFact(riskSummary, locale, t)}</span>
+                <span>{localizeFact(riskSummary, locale, t, campaignRecall)}</span>
               </p>
             ) : null}
             {echoSummary ? (
               <p className="play-situation-echo" data-testid="adventure-scene-echo">
                 <span className="play-situation-echo-kicker">{t('They remember')}</span>
-                {localizeFact(echoSummary, locale, t)}
+                {localizeFact(echoSummary, locale, t, campaignRecall)}
               </p>
             ) : null}
             {!situationTitle && factSummary ? (
-              <p className="play-situation-lede">{localizeFact(factSummary, locale, t)}</p>
+              <p className="play-situation-lede">{localizeFact(factSummary, locale, t, campaignRecall)}</p>
             ) : null}
           </div>
           <button
@@ -328,7 +394,7 @@ export function AdventureSceneContext({
             ) : null}
             {!open && factSummary ? (
               <p className="play-situation-lede">
-                {localizeFact(factSummary, locale, t)}
+                {localizeFact(factSummary, locale, t, campaignRecall)}
               </p>
             ) : null}
           </div>
@@ -348,14 +414,14 @@ export function AdventureSceneContext({
       {riskSummary ? (
         <p className="play-situation-risk" data-testid="play-situation-risk">
           <span className="play-situation-glyph" aria-hidden="true">⚠</span>
-          <span>{localizeFact(riskSummary, locale, t)}</span>
+          <span>{localizeFact(riskSummary, locale, t, campaignRecall)}</span>
         </p>
       ) : null}
 
       {echoSummary ? (
         <p className="play-situation-echo" data-testid="adventure-scene-echo">
           <span className="play-situation-echo-kicker">{t('They remember')}</span>
-          {localizeFact(echoSummary, locale, t)}
+          {localizeFact(echoSummary, locale, t, campaignRecall)}
         </p>
       ) : null}
 
@@ -403,6 +469,7 @@ export function AdventureSceneContext({
             onAction={sceneAction}
             t={t}
             locale={locale}
+            campaignRecall={campaignRecall}
             skipObjective
           />
           {onOpenQuests && view.objective ? (

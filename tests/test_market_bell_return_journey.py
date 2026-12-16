@@ -3,11 +3,17 @@
 from __future__ import annotations
 
 from app.director.scene_package import build_scene_package
+from app.engine.models import RollResult
 from app.engine.service import GameEngine
 
 
-def test_ask_nib_opens_labeled_return_travel_and_fact():
+def test_ask_nib_opens_labeled_return_travel_and_fact(monkeypatch):
     game = GameEngine()
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda _hero, _skill, _dc: (RollResult("1d20", (20,), 0, 20), True, ""),
+    )
     hero = game.create_character(1, "Bell", "human", "fighter")
     hero.location = "The Goblin Market"
     hero.quest_flags["bell_quest_accepted"] = True
@@ -32,8 +38,13 @@ def test_ask_nib_opens_labeled_return_travel_and_fact():
     assert any("return" in fact.casefold() for fact in pkg["description_facts"])
 
 
-def test_bell_return_chip_persists_across_reload_shape():
+def test_bell_return_chip_persists_across_reload_shape(monkeypatch):
     game = GameEngine()
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda _hero, _skill, _dc: (RollResult("1d20", (20,), 0, 20), True, ""),
+    )
     hero = game.create_character(1, "Bell", "human", "rogue")
     hero.location = "The Goblin Market"
     hero.quest_flags["bell_quest_accepted"] = True

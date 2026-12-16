@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 import { resetAppInitForTests } from './authSession';
@@ -148,7 +148,15 @@ function jsonResponse(body: unknown, status = 200) {
 function setupApp(
   initialCharacters: Character[] = [],
   initialHistory: Record<string, JournalEvent[]> = {},
-  options?: { streamStatus?: number; streamFailures?: number; truncateStream?: boolean },
+  options?: {
+    streamStatus?: number;
+    streamFailures?: number;
+    truncateStream?: boolean;
+    firstCharacterReadGate?: Promise<void>;
+    streamCharacterUpdate?: Partial<Character>;
+    settingsPatchGate?: Promise<void>;
+    settingsPatchStatus?: number;
+  },
 ) {
   let characters = [...initialCharacters];
   const history = { ...initialHistory };
@@ -159,6 +167,7 @@ function setupApp(
     headers: Record<string, string>;
   }> = [];
   let streamAttempts = 0;
+  let characterReads = 0;
   vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new URL(String(input), 'http://localhost');
     const method = init?.method ?? 'GET';
@@ -203,6 +212,12 @@ function setupApp(
     if (characterMatch && method === 'GET') {
       const current = characters.find(item => item.id === characterMatch[1]);
       if (!current) return jsonResponse({ detail: 'missing' }, 404);
+      characterReads += 1;
+      if (characterReads === 1 && options?.firstCharacterReadGate) {
+        const snapshot = current;
+        await options.firstCharacterReadGate;
+        return jsonResponse(snapshot);
+      }
       return jsonResponse(current);
     }
     if (characterMatch && method === 'DELETE') {
@@ -252,6 +267,10 @@ function setupApp(
 
     const settingsMatch = url.pathname.match(/^\/api\/characters\/([^/]+)\/settings$/);
     if (settingsMatch && method === 'PATCH') {
+      if (options?.settingsPatchGate) await options.settingsPatchGate;
+      if (options?.settingsPatchStatus) {
+        return jsonResponse({ detail: 'Could not save your language setting.' }, options.settingsPatchStatus);
+      }
       const base = characters.find(item => item.id === settingsMatch[1])!;
       const updated = {
         ...base,
@@ -283,13 +302,14 @@ function setupApp(
         );
       }
       const current = characters.find(item => item.id === actionMatch[1])!;
-      const updated = { ...current, hp: current.hp - 1 };
+      const updated = { ...current, hp: current.hp - 1, ...options?.streamCharacterUpdate };
       characters = characters.map(item => item.id === updated.id ? updated : item);
       const nextEvent = { id: (history[updated.id]?.length ?? 0) + 1, action: String(body?.action), result: 'Steel rings.\n\nAttack roll: hit.', created_at: new Date().toISOString() };
       history[updated.id] = [...(history[updated.id] ?? []), nextEvent];
       const payload = {
         events: ['Attack roll: hit.'],
         narration: 'Steel rings.',
+        journal_event_id: nextEvent.id,
         narration_status: 'fallback',
         character: updated,
         energy: 99,
@@ -382,6 +402,50 @@ describe('Telegram Mini App', () => {
       )).toBe(true);
     });
     expect((await screen.findAllByText(/paralyz/i)).length).toBeGreaterThan(0);
+  });
+
+  it('does not let a delayed pre-turn character snapshot erase a newly pending level-up choice', async () => {
+    localStorage.setItem('active_character_id', mockCharacter.id);
+    let releaseFirstRead!: () => void;
+    const firstCharacterReadGate = new Promise<void>(resolve => { releaseFirstRead = resolve; });
+    const requests = setupApp([mockCharacter], {}, {
+      firstCharacterReadGate,
+      streamCharacterUpdate: {
+        level: 4,
+        pending_ability_score_improvement: true,
+        abilities: { ...mockCharacter.abilities, strength: 16 },
+      },
+    });
+    const { unmount } = render(<App />);
+
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
+    fireEvent.click(screen.getByRole('button', { name: /continue adventure/i }));
+    await waitFor(() => expect(requests.filter(item => (
+      item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
+    ))).toHaveLength(1));
+
+    fireEvent.change(await screen.findByRole('textbox', { name: 'Your action' }), {
+      target: { value: 'study the sealed inscription' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Send action' }));
+
+    const growthDialog = await screen.findByRole('dialog');
+    expect(within(growthDialog).getByRole('heading', { name: 'Level 4' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('textbox', { name: 'Your action' })).toBeEnabled());
+    expect(within(growthDialog).getByRole('button', { name: /strength, score 16/i })).toBeEnabled();
+    expect(requests.filter(item => (
+      item.url === `/api/characters/${mockCharacter.id}` && item.method === 'GET'
+    ))).toHaveLength(2);
+
+    await act(async () => {
+      releaseFirstRead();
+      await new Promise(resolve => setTimeout(resolve, 0));
+    });
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Level 4' })).toBeInTheDocument();
+    expect(requests.filter(item => item.url.endsWith('/actions/stream'))).toHaveLength(1);
+    unmount();
   });
 
   it('shows the active enemy and only relevant combat choices during a fight', async () => {
@@ -588,7 +652,8 @@ describe('Telegram Mini App', () => {
     ensureBottomNav();
     openMoreSubscreen('Settings');
     expect(await screen.findByRole('heading', { name: /campaign mood and tone/i })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /dangerous hard/i }));
+    expect(screen.getByText('Enemies are tougher, hit harder, and reward more XP.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /dangerous.*reward more XP/i }));
     await waitFor(() => expect(requests.some(item => item.url === `/api/characters/${mockCharacter.id}/settings` && item.body?.difficulty === 'hard')).toBe(true));
     fireEvent.click(screen.getByRole('button', { name: 'Adventure' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Your action' }), { target: { value: 'attack goblin' } });
@@ -598,9 +663,56 @@ describe('Telegram Mini App', () => {
     await waitFor(() => expect(journal.querySelector('.journal-narration')).toHaveTextContent('Steel rings.'));
     expect(await screen.findByText(/Attack roll: hit\./)).toBeInTheDocument();
     expect(within(journal).getByText('attack goblin')).toBeInTheDocument();
+    expect(journal.querySelectorAll('.journal-beat')).toHaveLength(1);
     expect(screen.queryByText(/built-in offline storyteller is narrating/i)).not.toBeInTheDocument();
     expect(requests.some(item => item.url.endsWith('/actions/stream') && item.method === 'POST')).toBe(true);
     await waitFor(() => expect(screen.getByLabelText('Your action')).toBeEnabled());
+  });
+
+  it('explains campaign style choices in English and Czech without raw setting keys', async () => {
+    setupApp([mockCharacter]);
+    render(<App />);
+    await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
+    openMoreSubscreen('Settings');
+
+    const english = await screen.findByRole('region', { name: 'Campaign mood and tone' });
+    for (const detail of [
+      'Enemies have less health, lower defense, and weaker attacks.',
+      'Standard enemy strength.',
+      'Enemies are tougher, hit harder, and reward more XP.',
+      'Hopeful adventures; danger feels survivable.',
+      'Balance wonder and danger with believable stakes.',
+      'Leans into dread and moral compromise.',
+      'An unforgiving world of decay, fear, and hard choices.',
+      'No jokes; scenes stay straight.',
+      'Rare dry asides; no slapstick.',
+      'Light banter and wry observations.',
+      'Comedic timing and absurd situations.',
+    ]) {
+      expect(within(english).getByText(detail)).toBeInTheDocument();
+    }
+    for (const key of ['easy', 'normal', 'hard', 'light', 'balanced', 'dark', 'grimdark', 'serious', 'rare', 'frequent', 'comedy']) {
+      expect(within(english).queryByText(key, { exact: true })).not.toBeInTheDocument();
+    }
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'cs' } });
+    const czech = await screen.findByRole('region', { name: 'Nálada a tón kampaně' });
+    for (const detail of [
+      'Nepřátelé mají méně životů, nižší obranu a slabší útoky.',
+      'Základní síla nepřátel.',
+      'Nepřátelé jsou odolnější, víc zraňují a přinesou více ZK.',
+      'Dobrodružný, nadějeplný tón; nebezpečí lze překonat.',
+      'Vyvažuje úžas a nebezpečí; sázky působí uvěřitelně.',
+      'Zdůrazňuje děs a morální kompromisy.',
+      'Krutý svět plný zmaru, strachu a těžkých rozhodnutí.',
+      'Bez vtipů; scény se berou vážně.',
+      'Vzácné suché poznámky, bez grotesky.',
+      'Lehké žertování a ironické poznámky.',
+      'Komediální načasování i absurdní situace.',
+    ]) {
+      expect(within(czech).getByText(detail)).toBeInTheDocument();
+    }
+    expect(within(czech).getByText('STYL DOBRODRUŽSTVÍ')).toBeInTheDocument();
   });
 
   it('does not PATCH narration language when UI locale already matches the character', async () => {
@@ -627,6 +739,45 @@ describe('Telegram Mini App', () => {
         item => item.url.endsWith('/settings') && item.body?.language === 'cs',
       )).toBe(true);
     });
+  });
+
+  it('waits for the saved narration language before sending the first action', async () => {
+    localStorage.setItem('app_locale', 'cs');
+    const enHero = { ...mockCharacter, id: 'en-hero', name: 'Olek', narration_language: 'en' };
+    let releaseSettingsPatch!: () => void;
+    const settingsPatchGate = new Promise<void>(resolve => { releaseSettingsPatch = resolve; });
+    const requests = setupApp([enHero], {}, { settingsPatchGate });
+    render(<App />);
+
+    await waitFor(() => expect(requests.some(
+      item => item.url.endsWith('/settings') && item.body?.language === 'cs',
+    )).toBe(true));
+    fireEvent.click(await screen.findByRole('button', { name: /pokračovat/i }));
+    await screen.findByRole('heading', { name: /šeptající sklep/i });
+    fireEvent.change(screen.getByLabelText(/tvoje akce/i), { target: { value: 'promluvím s Kladusem' } });
+    fireEvent.click(screen.getByRole('button', { name: /odeslat akci/i }));
+
+    expect(requests.some(item => item.url.endsWith('/actions/stream'))).toBe(false);
+    releaseSettingsPatch();
+    await waitFor(() => expect(requests.some(item => item.url.endsWith('/actions/stream'))).toBe(true));
+    const languagePatchIndex = requests.findIndex(item => item.url.endsWith('/settings') && item.body?.language === 'cs');
+    const actionIndex = requests.findIndex(item => item.url.endsWith('/actions/stream'));
+    expect(languagePatchIndex).toBeGreaterThanOrEqual(0);
+    expect(actionIndex).toBeGreaterThan(languagePatchIndex);
+  });
+
+  it('does not send an action when saving the narration language fails', async () => {
+    localStorage.setItem('app_locale', 'cs');
+    const enHero = { ...mockCharacter, id: 'en-hero', name: 'Olek', narration_language: 'en' };
+    const requests = setupApp([enHero], {}, { settingsPatchStatus: 503 });
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: /pokračovat/i }));
+    await screen.findByRole('heading', { name: /šeptající sklep/i });
+    fireEvent.change(screen.getByLabelText(/tvoje akce/i), { target: { value: 'promluvím s Kladusem' } });
+    fireEvent.click(screen.getByRole('button', { name: /odeslat akci/i }));
+
+    expect(await screen.findByText('Jazyk se nepodařilo uložit. Zkus to znovu.')).toBeInTheDocument();
+    expect(requests.some(item => item.url.endsWith('/actions/stream'))).toBe(false);
   });
 
   it('does not render Normal or Pro narrator tier options in Settings', async () => {
@@ -679,25 +830,31 @@ describe('Telegram Mini App', () => {
 
   it('changes narrator tier but makes no false promise of payments', async () => {
     const requests = setupApp([mockCharacter]);
-    render(<App />);
+    const { container } = render(<App />);
     await screen.findByRole('heading', { name: /(?:your adventure begins|welcome back), rada/i });
+    expect(container.querySelector('.header-balance')).toBeNull();
     openMoreSubscreen('Settings');
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
-    fireEvent.click(screen.getByText('?', { selector: 'summary' }));
-    expect(screen.getByText('Narrator credits pay for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.')).toBeInTheDocument();
-    expect(screen.getByText('Top-ups are not available yet', { selector: 'p' })).toBeInTheDocument();
-    expect(screen.getByText('Separate from spell slots; spellcaster classes spend slots to cast spells.')).toBeInTheDocument();
-    expect(screen.getByText('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')).toBeInTheDocument();
+    expect(container.querySelector('.balance-card')).toBeNull();
+    expect(screen.getByText('Free offline storyteller (Lite)')).toBeInTheDocument();
+    expect(screen.getByText('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')).toBeInTheDocument();
+    expect(screen.queryByText('Top-ups are not available yet')).not.toBeInTheDocument();
+    expect(screen.queryByText('HOW IT WORKS')).not.toBeInTheDocument();
+    expect(screen.getByText('No cost')).toBeInTheDocument();
+    expect(screen.queryByText('/ changed turn')).not.toBeInTheDocument();
     expect(screen.queryByText(/spell effects are not implemented yet/i)).not.toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Language' }), { target: { value: 'cs' } });
-    expect(screen.getByText(/Kouzelné sloty pohánějí sesílání u sesílacích povolání/i)).toBeInTheDocument();
-    expect(screen.getByText(/Je oddělena od kouzelných slotů/i)).toBeInTheDocument();
+    expect(screen.getByText('Bezplatný offline vypravěč (Lite)')).toBeInTheDocument();
+    expect(screen.getByText('Placené vyprávění a nákupy jsou v této betě vypnuté. Kredity vypravěče se nepoužívají; kouzelné sloty slouží jen k sesílání kouzel.')).toBeInTheDocument();
+    expect(screen.queryByText('KREDITY ZA PLACENÉ VYPRÁVĚNÍ')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dobití zatím není dostupné')).not.toBeInTheDocument();
+    expect(screen.getByText('Zdarma')).toBeInTheDocument();
     fireEvent.change(screen.getByRole('combobox', { name: 'Jazyk' }), { target: { value: 'en' } });
     expect(screen.queryByText(/SRD 5\.1 · Creative Commons/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByText('Show attribution and license'));
     expect(screen.getByRole('link', { name: /official srd page/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /lite built-in offline storyteller/i })).toBeDisabled();
-    expect(screen.getByText(/top-ups are not available yet/i, { selector: 'p' })).toBeInTheDocument();
+    expect(screen.queryByText(/top-ups are not available yet/i, { selector: 'p' })).not.toBeInTheDocument();
   });
 
   it('shows revive flow for a fallen hero instead of the narrator error panel', async () => {
@@ -864,6 +1021,7 @@ describe('Telegram Mini App', () => {
     expect(sessionStorage.getItem('pending_action_v1')).toBeNull();
     const journal = screen.getByRole('log', { name: 'Adventure journal' });
     expect(within(journal).getByText('inspect the room')).toBeInTheDocument();
+    expect(journal.querySelectorAll('.journal-beat')).toHaveLength(1);
   });
 
 });

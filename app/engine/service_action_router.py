@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from .intent import (
     AMBIGUOUS,
+    ABILITY_SCORE_IMPROVEMENT,
     ATTACK,
     CAST,
     CLASS_FEATURE,
@@ -61,6 +62,17 @@ class ActionRouter:
         if not text:
             return TurnResult(action, ["Say what your character attempts."], False), monster
         intent = parse_action_intent(action)
+        if (
+            character.pending_ability_score_improvement
+            and intent.kind != ABILITY_SCORE_IMPROVEMENT
+        ):
+            return TurnResult(
+                action,
+                ["Choose how to use your two ability points before taking another turn."],
+                False,
+                action_rejected=True,
+                costs_adventure_mana=False,
+            ), monster
         from .reactive_spells import pending_blocks_unrelated_action
 
         uncanny_reaction = intent.kind == CLASS_FEATURE and intent.class_feature == "uncanny_dodge"
@@ -71,6 +83,13 @@ class ActionRouter:
 
         if intent.kind == DECLINE_REACTION:
             return self._engine._resolve_decline_reaction(character, action, monster)
+
+        if intent.kind == ABILITY_SCORE_IMPROVEMENT:
+            return self._engine._progression.choose_ability_score_improvement(
+                character,
+                action,
+                intent.ability_changes,
+            ), monster
 
         if intent.kind == AMBIGUOUS:
             return TurnResult(
@@ -206,17 +225,23 @@ class ActionRouter:
             if not ok:
                 return combat_action_denied(action, reason), monster
             character.dodging = True
-            events = ["You dodge and gain disadvantage protection against the next enemy attack."]
+            from .conditions import player_dodge_active
+
+            dodge_active = player_dodge_active(character)
+            events = (
+                [
+                    "Until the start of your next turn, attacks against you by enemies you can see "
+                    "have disadvantage, and your Dexterity saving throws have advantage."
+                ]
+                if dodge_active
+                else ["You take the Dodge action, but cannot benefit while your speed is 0 or you are incapacitated."]
+            )
             from .turn_resolution import beat_defend
 
             self._engine._record_resolution_beat(beat_defend(character=character, monster=monster, action="dodge"))
             events, save_payload = self._engine._maybe_advance_enemy_after_player_action(
-                character,
-                monster,
-                events,
-                enemy_disadvantage=True,
+                character, monster, events
             )
-            character.dodging = False
             return (
                 TurnResult(action, events, True, save_facts=save_payload),
                 monster if character.in_combat else None,

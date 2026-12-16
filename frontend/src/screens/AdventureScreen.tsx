@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { dismissExploreDiceCoach, shouldShowExploreDiceCoach } from '../game/playerOnboarding';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { dismissExploreDiceCoach, exploreDiceCoachDismissed, shouldShowExploreDiceCoach } from '../game/playerOnboarding';
 import { isExploreDiceChip } from '../game/exploreDice';
 import {
   ActionComposer,
@@ -78,7 +78,7 @@ function MoralChoiceCard({
   onAction: (action: string) => void;
   busy: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const options = useMemo(() => extractMoralChoiceOptions(latestResult), [latestResult]);
   const choices = useMemo(() => {
     if (!options || options.length < 2) return null;
@@ -90,9 +90,10 @@ function MoralChoiceCard({
       t,
       spells.length > 0,
       hasPotion,
+      locale,
     );
     return resolveMoralChoiceButtons(options, chips, t);
-  }, [character, events, locations, options, spells.length, t]);
+  }, [character, events, locations, locale, options, spells.length, t]);
 
   if (!choices || choices.length < 2) return null;
 
@@ -189,13 +190,41 @@ export function AdventureScreen(props: PlayScreenProps) {
   const showExploreDiceCoach = dismissedCoachHero !== character.id
     && shouldShowExploreDiceCoach(character, events)
     && playActionChips(character, events, locations, t, props.spells.length > 0,
-      character.inventory.some(item => item.toLowerCase().includes('potion'))).some(isExploreDiceChip);
+      character.inventory.some(item => item.toLowerCase().includes('potion')), locale).some(isExploreDiceChip);
 
-  const showDmPeek = hasPersistentScene
-    || events.length > 0
-    || Boolean(props.busy)
-    || props.turnPhase === 'recovering'
-    || events.length === 0;
+  const replyRef = useRef<HTMLDivElement>(null);
+  const latestEvent = events[events.length - 1];
+  const initialCellarTip = events.length === 0 && character.location === 'The Whispering Cellar'
+    && !character.quest_flags?.bell_quest_accepted;
+  const coaching = (
+    <PlayCoachingStrip
+      character={character}
+      events={events}
+      onOpenQuests={onOpenQuests}
+      suppressScenePrompt={hasPersistentScene}
+    />
+  );
+  const submitted = useRef(false);
+  const lastSettledId = useRef(latestEvent?.id);
+  useLayoutEffect(() => {
+    if (props.busy) {
+      submitted.current = true;
+      return;
+    }
+    const newReply = submitted.current && latestEvent && lastSettledId.current !== latestEvent.id;
+    submitted.current = false;
+    lastSettledId.current = latestEvent?.id;
+    if (!newReply) return;
+    const reply = replyRef.current;
+    const scene = reply?.parentElement;
+    if (!reply || !scene || !reply.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
+    // Reveal the beginning of a long reply without scrolling the host WebView.
+    const bounds = scene.getBoundingClientRect();
+    const beat = reply.getBoundingClientRect();
+    if (beat.top < bounds.top || beat.bottom > bounds.bottom) {
+      scene.scrollTop += Math.min(beat.top - bounds.top, beat.bottom - bounds.bottom);
+    }
+  }, [props.busy, latestEvent?.id]);
 
   return (
     <section
@@ -234,37 +263,32 @@ export function AdventureScreen(props: PlayScreenProps) {
             </div>
           ) : null}
 
-          {showDmPeek ? (
-            <div className="game-play-story game-play-story-peek" data-testid="play-story-peek">
-              <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
+          <div ref={replyRef} className="game-play-story game-play-story-peek" data-testid="play-story-peek">
+            <PlayJournal {...props} preferPersistentScene={hasPersistentScene} suppressNpcTopics />
+          </div>
+          {showExploreDiceCoach && (
+            <div
+              className="explore-dice-onboarding"
+              data-testid="explore-dice-onboarding"
+              role="complementary"
+              aria-label={t('Explore tip')}
+            >
+              {initialCellarTip ? coaching : (
+                <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
+              )}
+              <button
+                type="button"
+                className="text-button explore-dice-onboarding-dismiss"
+                onClick={() => {
+                  dismissExploreDiceCoach(character.id);
+                  setDismissedCoachHero(character.id);
+                }}
+              >
+                {t('Got it')}
+              </button>
             </div>
-          ) : null}
-      {showExploreDiceCoach && !character.in_combat && (
-        <div
-          className="explore-dice-onboarding"
-          data-testid="explore-dice-onboarding"
-          role="complementary"
-          aria-label={t('Explore tip')}
-        >
-          <p>{t('Roll the d6 to survey. Each roll can reveal tracks, gold, or danger — try it now.')}</p>
-          <button
-            type="button"
-            className="text-button explore-dice-onboarding-dismiss"
-            onClick={() => {
-              dismissExploreDiceCoach(character.id);
-              setDismissedCoachHero(character.id);
-            }}
-          >
-            {t('Got it')}
-          </button>
-        </div>
-      )}
-          <PlayCoachingStrip
-            character={character}
-            events={events}
-            onOpenQuests={onOpenQuests}
-            suppressScenePrompt={hasPersistentScene}
-          />
+          )}
+          {(!initialCellarTip || (!showExploreDiceCoach && !exploreDiceCoachDismissed(character.id))) && coaching}
         </div>
 
         <PlayCharacterStatusRail

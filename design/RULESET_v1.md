@@ -33,10 +33,10 @@ Ostatní rasy a povolání z katalogu SRD jsou jen referenční (`mvp_playable: 
 
 | Povolání | L1 | L2 | L3 | L4 | L5 |
 |---|---|---|---|---|---|
-| Fighter | Fighting Style, Second Wind (bonusová akce, 1d10 + level) | Action Surge (obnova na krátký odpočinek) | archetyp jen popisně | ASI (+2 primární stat) | Extra Attack |
-| Rogue | Expertise, Sneak Attack (výhoda nebo skrytí), **Hide (bonusová akce, house rule)** | Cunning Action: Dash, Disengage; Hide přejmenováno na **Cunning Action: Hide** | archetyp jen popisně; Sneak Attack dle `sneak_attack_dice` | ASI | Uncanny Dodge (reakce; UI cesta omezená) |
-| Cleric | Life doména (doménová kouzla Bless, Cure Wounds), Disciple of Life | Channel Divinity: Turn Undead, Preserve Life; **připravená L2 kouzla Aid, Prayer of Healing** | sloty 4×1. + 2×2. úroveň | ASI | Destroy Undead (CR ½) |
-| Wizard | kniha kouzel vs. připravená kouzla, Arcane Recovery | Arcane Tradition jen popisně (bez mechaniky) | sloty 4×1. + 2×2. úroveň | ASI | sloty 3. úrovně |
+| Fighter | Fighting Style, Second Wind (bonusová akce, 1d10 + level) | Action Surge (obnova na krátký odpočinek) | archetyp jen popisně | Hráč rozdělí 2 body vlastností: +2 jedné, nebo +1 dvěma různým (strop 20) | Extra Attack |
+| Rogue | Expertise, Sneak Attack (výhoda nebo skrytí), **Hide (bonusová akce, house rule)** | Cunning Action: Dash, Disengage; Hide přejmenováno na **Cunning Action: Hide** | archetyp jen popisně; Sneak Attack dle `sneak_attack_dice` | Hráč rozdělí 2 body vlastností: +2 jedné, nebo +1 dvěma různým (strop 20) | Uncanny Dodge (reakce; UI cesta omezená) |
+| Cleric | Life doména (doménová kouzla Bless, Cure Wounds), Disciple of Life | Channel Divinity: Turn Undead, Preserve Life; **připravená L2 kouzla Aid, Prayer of Healing** | sloty 4×1. + 2×2. úroveň | Hráč rozdělí 2 body vlastností: +2 jedné, nebo +1 dvěma různým (strop 20) | Destroy Undead (CR ½) |
+| Wizard | kniha kouzel vs. připravená kouzla, Arcane Recovery | Arcane Tradition jen popisně (bez mechaniky) | sloty 4×1. + 2×2. úroveň | Hráč rozdělí 2 body vlastností: +2 jedné, nebo +1 dvěma různým (strop 20) | sloty 3. úrovně |
 
 **Hide v boji (Rogue):** `try_hide_in_combat` — **bonusová akce od L1** (úmyslná odchylka od SRD; viz `design/GDD.md` § CONTRADICTIONS). **Úspěch:** Stealth celkem **≥ 12** (ne soutěž s passive Perception). **Neúspěch:** `attack_disadvantage` („vystavený“), ne ležící/strach.
 
@@ -77,7 +77,7 @@ Ostatní kouzla v seznamech povolání a v pin katalogu (~284 bez tuple) jsou **
 - Kouzla mimo `MODELED_SPELL_EFFECTS` jako **hrané efekty**
 - Multiplayer
 
-**L4–L5 jsou v enginu částečně modelované** (ASI, Extra Attack, Uncanny Dodge, Destroy Undead, L3 sloty) — viz `ruleset_v1.public_summary()` a `apply_level_up_class_features`. Nepředpokládej plné UI copy nebo stejné pokrytí jako pro L1–3 boss cestu (Bell Warden gate zůstává min L3).
+**L4–L5 jsou v enginu částečně modelované** (hráčem zvolená ASI, Extra Attack, Uncanny Dodge, Destroy Undead, L3 sloty) — viz `ruleset_v1.public_summary()` a `apply_level_up_class_features`. Volba ASI používá stejný engine action resolver, ukládá se do payloadu postavy a musí být dokončena před dalším tahem. Nepředpokládej plné UI copy nebo stejné pokrytí jako pro L1–3 boss cestu (Bell Warden gate zůstává min L3).
 
 ## 8. Zjištěné mezery k rozhodnutí (návrh, neověřeno v UI)
 

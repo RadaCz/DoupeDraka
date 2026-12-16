@@ -432,6 +432,26 @@ async def test_lite_never_calls_llm(monkeypatch):
     mock.assert_not_called()
 
 
+@pytest.mark.asyncio
+async def test_ability_score_choice_bypasses_scene_and_narration_models(monkeypatch):
+    _, hero = _hero(SHRINE)
+
+    def unexpected_interpretation(*_args, **_kwargs):
+        raise AssertionError("A structured level-up choice must go straight to the engine")
+
+    monkeypatch.setattr("app.director.interpret.lite_interpret", unexpected_interpretation)
+    monkeypatch.setattr("app.director.interpret.interpret_with_llm", unexpected_interpretation)
+    result = await interpret_player_text(
+        "Improve Wisdom by 2",
+        hero,
+        narration_tier="normal",
+        settings=get_settings(),
+    )
+
+    assert result.kind == "passthrough"
+    assert result.action_text == "Improve Wisdom by 2"
+
+
 def test_vault_free_prisoner_nl_with_hazard():
     _, hero = _hero("The Vault of Echoes")
     hero.quest_flags[VAULT_HAZARD_FLAG] = True

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { relativeLuminance } from '../src/telegram/colorUtils.ts';
 import {
   tryClickOverviewResume,
 } from './chapter-one-complete-ui-helpers.ts';
@@ -14,11 +15,15 @@ import {
 } from './mobile-helpers.ts';
 import {
   completeWizardFighter,
+  completeWizardCleric,
+  ADVENTURE_NAV,
   HOME_HEADING,
   MAIN_NAV,
   mockTelegramWebApp,
   signedTelegramInitData,
   waitForAdventureComposerReady,
+  waitForAdventureComposerIdle,
+  playStreamResponse,
 } from './telegram.ts';
 import { mayWritePrScreenshots } from './lib/pr-screenshots.ts';
 import {
@@ -54,7 +59,14 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     });
     await page.goto('/');
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
-    await completeWizardFighter(page, `Layout ${viewport.width}`);
+    const heroName = viewport.height === 640 ? 'Konstantin Dlouhovlasý' : `Layout ${viewport.width}`;
+    await completeWizardFighter(page, heroName);
+    await waitForAdventureComposerReady(page);
+    await expect(page.getByTestId('play-world-location')).toContainText('Whispering Cellar');
+    await expect(page.getByTestId('play-hero-name')).toHaveText(heroName);
+    await expect(page.getByTestId('play-hero-hp')).toBeInViewport({ ratio: 0.99 });
+    await assertBottomNavVisible(page);
+    await page.screenshot({ path: testInfo.outputPath('english.png'), scale: 'css' });
     await page.evaluate(() => {
       localStorage.setItem('play_layout_force_locale', 'cs');
       localStorage.setItem('app_locale', 'cs');
@@ -62,7 +74,7 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     await page.reload();
     await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
     if (!(await tryClickOverviewResume(page, 5_000))) {
-      await page.getByRole('navigation', { name: MAIN_NAV }).getByRole('button', { name: /^Hra$|^Adventure$/i }).click();
+      await page.getByRole('navigation', { name: MAIN_NAV }).getByRole('button', { name: ADVENTURE_NAV }).click();
     }
     await waitForAdventureComposerReady(page);
 
@@ -86,6 +98,9 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     expect(sceneBox).toBeTruthy();
     expect(sceneBox!.x).toBeGreaterThanOrEqual(-1);
     expect(sceneBox!.x + sceneBox!.width).toBeLessThanOrEqual(viewport.width + 4);
+    await expect(scene.getByTestId('play-situation-risk')).toBeInViewport({ ratio: 0.99 });
+    await expect(scene.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+    await expect(page.getByTestId('explore-dice-chip')).toBeInViewport({ ratio: 0.99 });
     const opening = page.getByTestId('play-opening-narration');
     if (await opening.isVisible().catch(() => false)) {
       const openingBox = await opening.boundingBox();
@@ -169,6 +184,20 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       /Co uděláš\?|What will you do\?/,
     );
 
+    await page.screenshot({ path: testInfo.outputPath('arrival.png'), scale: 'css' });
+    if (viewport.width === 320) {
+      // Wider fallback metrics can add a line to both the title and the action row.
+      const fallback = await page.addStyleTag({ content: `
+        .adventure-screen .play-situation-title { font-family: "DejaVu Serif", Georgia, serif; }
+        .adventure-screen .play-situation-toggle-sole,
+        .adventure-screen .suggested-chip-label { font-family: "DejaVu Sans", Verdana, sans-serif; }
+      ` });
+      await page.screenshot({ path: testInfo.outputPath('wide-type.png'), scale: 'css' });
+      await expect(scene.getByTestId('play-situation-risk')).toBeInViewport({ ratio: 0.99 });
+      await expect(scene.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+      assertComposerGroundTruth(await page.evaluate(collectComposerGroundTruthSource), viewport.width);
+      await fallback.evaluate(style => { style.parentNode?.removeChild(style); });
+    }
     if (mayWritePrScreenshots()) {
       mkdirSync(RC_SHOT_DIR, { recursive: true });
       mkdirSync(COMPOSITION_SHOT_DIR, { recursive: true });
@@ -184,12 +213,141 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
       });
     }
 
+    const coach = page.getByTestId('explore-dice-onboarding');
+    const advice = coach.getByTestId('play-first-turn-hint');
+    await expect(advice).toBeVisible();
+    await expect(advice).toContainText(/d6/i);
+    if (viewport.height === 640) {
+      await advice.scrollIntoViewIfNeeded();
+      await expect(advice).toBeInViewport({ ratio: 0.99 });
+      await coach.getByRole('button', { name: 'Rozumím' }).click();
+      await expect(coach).toHaveCount(0);
+      await expect(page.getByTestId('explore-dice-chip')).toBeInViewport({ ratio: 0.99 });
+    }
+
     const input = page.locator('#adventure-action-input');
     await input.click();
     await simulateMobileKeyboard(page);
+    await input.fill('Prohlédnu si desku');
+    await expect(input).toBeFocused();
+    await expect(input).toBeInViewport({ ratio: 0.99 });
     await assertComposerAboveBottomNav(page);
+    await page.screenshot({ path: testInfo.outputPath('keyboard.png'), scale: 'css' });
+    await input.clear();
     await page.setViewportSize(viewport);
     await assertPlayStoryFillsMiddle(page);
     await assertNoHorizontalOverflow(page);
+
+    // Check an actual consequence, not just the initial layout or a DOM presence.
+    const response = playStreamResponse(page);
+    await page.locator('[data-interaction-id="cellar.inspect_panel"]').click();
+    await response;
+    await waitForAdventureComposerIdle(page);
+    const latest = page.getByTestId('play-story-peek').locator('.journal-beat').last();
+    await expect(latest.locator('.journal-action')).toContainText('Prohlédnout kamennou desku');
+    const narration = latest.locator('.journal-narration-prose').first();
+    await expect(narration).toContainText(/deska|rýhy|škrábanc/i);
+    await expect(narration).toBeInViewport({ ratio: 0.99 });
+    await page.screenshot({ path: testInfo.outputPath('inspect.png'), scale: 'css' });
+    await expect(scene.getByTestId('play-situation-title')).toContainText(/škrábanc/i);
+    await assertBottomNavVisible(page);
+    await assertComposerAboveBottomNav(page);
+    await assertNoHorizontalOverflow(page);
+    await scene.locator('.play-situation-toggle-sole').click();
+    const approaches = scene.getByTestId('scene-context-approaches');
+    await expect(approaches).toBeVisible();
+    await expect(scene.locator('.adventure-scene-facts')).toContainText('Bojovník');
+    await expect(scene.locator('.adventure-scene-facts')).not.toContainText(/Orčí nájezdník|As a Fighter/i);
+    const colors = await approaches.locator('.adventure-scene-approach-choice').first().evaluate(button => {
+      const description = button.querySelector('.adventure-scene-approach-copy > span')!;
+      return [getComputedStyle(button).backgroundColor, getComputedStyle(description).color];
+    });
+    const [background, foreground] = colors.map(color => {
+      const rgb = color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+      if (!rgb) throw new Error(`Expected an opaque approach color, received ${color}`);
+      return relativeLuminance(rgb.slice(1).map(n => Number(n).toString(16).padStart(2, '0')).join(''))!;
+    });
+    expect((background + 0.05) / (foreground + 0.05), 'legible approach cost on parchment').toBeGreaterThanOrEqual(4.5);
+    await approaches.scrollIntoViewIfNeeded();
+    await expect(approaches).toBeInViewport();
+    await page.screenshot({ path: testInfo.outputPath('expanded.png'), scale: 'css' });
+    await scene.locator('button[aria-expanded="true"]').click();
+    await expect(scene.locator('.play-situation-toggle-sole')).toBeVisible();
+
+    if (viewport.height === 568 || viewport.height === 812) {
+      const savedReply = await narration.innerText();
+      await page.reload();
+      await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible();
+      if (!(await tryClickOverviewResume(page, 5_000))) {
+        await nav.getByRole('button', { name: ADVENTURE_NAV }).click();
+      }
+      await waitForAdventureComposerReady(page);
+      await expect(scene.getByTestId('play-situation-title')).toContainText(/škrábanc/i);
+      await expect(narration).toHaveText(savedReply);
+      await expect(page.locator('[data-interaction-id="cellar.inspect_panel"]')).toHaveCount(0);
+      await narration.scrollIntoViewIfNeeded();
+      await expect(narration).toBeInViewport({ ratio: 0.99 });
+      await page.screenshot({ path: testInfo.outputPath('restored.png'), scale: 'css' });
+    }
   });
 }
+
+test('Character inventory remains reachable after reload on mobile widths', async ({ page }) => {
+  test.setTimeout(180_000);
+  const width = 375;
+  await page.setViewportSize({ width, height: 667 });
+  await mockTelegramWebApp(page, signedTelegramInitData(762_210_001));
+  await page.goto('/');
+  await completeWizardCleric(page, 'Scroll Cleric');
+
+  const nav = page.getByRole('navigation', { name: MAIN_NAV });
+  await nav.getByRole('button', { name: /^Postava$|^Character$/i }).click();
+  const main = page.locator('.main-content');
+  const inventory = page.locator('#char-inventory-section');
+  const inventoryHeading = inventory.getByRole('heading', { name: /Inventář|Inventory/i });
+  const readInventoryLabels = async () => inventory.locator('.inventory-item-label').allTextContents();
+
+  await expect(inventory).toBeVisible();
+  const carriedBeforeReload = await readInventoryLabels();
+  expect(carriedBeforeReload.length).toBeGreaterThan(0);
+
+  for (const mobileWidth of [320, 375, 430]) {
+    await page.setViewportSize({ width: mobileWidth, height: 568 });
+    const scrollLayout = await main.evaluate(element => ({
+      clientHeight: element.clientHeight,
+      overflowY: getComputedStyle(element).overflowY,
+      scrollHeight: element.scrollHeight,
+    }));
+    expect(scrollLayout.overflowY).toBe('auto');
+    expect(scrollLayout.scrollHeight).toBeGreaterThan(scrollLayout.clientHeight);
+    // The section is taller than the viewport, so scrolling its full box can
+    // leave the heading off-screen. Scroll the actual destination players need.
+    await inventoryHeading.scrollIntoViewIfNeeded();
+    await expect.poll(() => main.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+    await expect(inventoryHeading).toBeInViewport();
+    await expect(nav.getByRole('button', { name: /^Postava$|^Character$/i })).toBeVisible();
+    const inventoryBox = await inventoryHeading.boundingBox();
+    const navBox = await nav.boundingBox();
+    expect(inventoryBox).toBeTruthy();
+    expect(navBox).toBeTruthy();
+    expect(inventoryBox!.y + inventoryBox!.height).toBeLessThan(navBox!.y);
+  }
+
+  await page.reload();
+  await expect(page.getByRole('heading', { name: HOME_HEADING })).toBeVisible({ timeout: 25_000 });
+  await page.getByRole('navigation', { name: MAIN_NAV })
+    .getByRole('button', { name: /^Postava$|^Character$/i })
+    .click();
+  const reloadedInventory = page.locator('#char-inventory-section');
+  const reloadedHeading = reloadedInventory.getByRole('heading', { name: /Inventář|Inventory/i });
+  await expect(reloadedInventory).toBeVisible();
+  await reloadedHeading.scrollIntoViewIfNeeded();
+  await expect(reloadedHeading).toBeInViewport();
+  const reloadedNav = page.getByRole('navigation', { name: MAIN_NAV });
+  const reloadedHeadingBox = await reloadedHeading.boundingBox();
+  const reloadedNavBox = await reloadedNav.boundingBox();
+  expect(reloadedHeadingBox).toBeTruthy();
+  expect(reloadedNavBox).toBeTruthy();
+  expect(reloadedHeadingBox!.y + reloadedHeadingBox!.height).toBeLessThan(reloadedNavBox!.y);
+  expect(await reloadedInventory.locator('.inventory-item-label').allTextContents()).toEqual(carriedBeforeReload);
+});

@@ -16,7 +16,7 @@ function beat(partial: Partial<JournalEvent> & Pick<JournalEvent, 'id'>): Journa
 }
 
 describe('play feed pacing', () => {
-  it('collapses adjacent beats with identical story snippets', () => {
+  it('keeps distinct turns with identical story and different rolls', () => {
     const a = beat({
       id: 1,
       result: 'Cold stone.\n\nExploration roll: 4 on a six-sided die.',
@@ -30,26 +30,34 @@ describe('play feed pacing', () => {
       },
     });
     const collapsed = collapseAdjacentPlayFeedDuplicates([a, b], 'en');
-    expect(collapsed).toHaveLength(1);
-    expect(collapsed[0].id).toBe(2);
+    expect(collapsed).toHaveLength(2);
+    expect(collapsed.map(event => event.id)).toEqual([1, 2]);
   });
 
-  it('keeps mechanic-only streaming row until prose arrives on same action', () => {
+  it('keeps same-content events with identical structured dice when IDs differ', () => {
+    const a = beat({
+      id: 1,
+      action: 'attack the bell warden',
+      result: 'The bells ring.\n\nWisdom save: 16 vs DC 11 — success.',
+      resolution: {
+        beats: [{ kind: 'saving_throw', ability: 'wisdom', dc: 11, roll: { total: 16, modifier: 0 } }],
+      },
+    });
+    const b = { ...a, id: 2, created_at: '2026-01-01T12:00:02Z' };
+    expect(collapseAdjacentPlayFeedDuplicates([a, b], 'en')).toHaveLength(2);
+  });
+
+  it('collapses only two representations carrying the same event ID', () => {
     const mechanics = beat({
       id: 1,
       action: 'inspect altar',
       result: 'Intelligence check: 14 vs DC 12 — success.',
       created_at: '2026-01-01T12:00:00Z',
     });
-    const narrated = beat({
-      id: 2,
-      action: 'inspect altar',
-      result: 'The runes whisper back.\n\nIntelligence check: 14 vs DC 12 — success.',
-      created_at: '2026-01-01T12:00:03Z',
-    });
+    const narrated = { ...mechanics, result: 'The runes whisper back.\n\nIntelligence check: 14 vs DC 12 — success.' };
     const collapsed = collapseAdjacentPlayFeedDuplicates([mechanics, narrated], 'en');
     expect(collapsed).toHaveLength(1);
-    expect(collapsed[0].id).toBe(2);
+    expect(collapsed[0].id).toBe(1);
     expect(collapsed[0].result).toMatch(/runes whisper/i);
   });
 

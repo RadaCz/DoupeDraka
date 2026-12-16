@@ -5,23 +5,22 @@ from __future__ import annotations
 import random
 
 from app.engine.models import MonsterState
-from app.engine.quests import resolve_main_quest_step
 from app.engine.service import GameEngine
 
 from tests.combat_turn_helpers import resolve_combat_action_for_simulation
 
 
 def _bell_arc_to_vault_unlocked(game: GameEngine, hero) -> None:
-    def level_up(h):
-        return game._level_up(h)
-
+    hero.location = "The Sunken Corridor"
+    game.resolve_action(hero, "inspect the brass token in the silt", None)
     hero.location = "The Shrine of the Forgotten"
-    resolve_main_quest_step(hero, "talk", "accept_caldus", level_up)
+    game.resolve_action(hero, "talk to Caldus about the shrine bell", None)
     hero.location = "The Goblin Market"
-    resolve_main_quest_step(hero, "talk", "ask_nib", level_up)
+    game.resolve_action(hero, "confront Nib with the broken-moon brass token", None)
+    game.resolve_action(hero, "ask Nib about the shrine bell", None)
     hero.location = "The Shrine of the Forgotten"
-    resolve_main_quest_step(hero, "return", "return_bell", level_up)
-    resolve_main_quest_step(hero, "talk", "accept_caldus", level_up)
+    game.resolve_action(hero, "return the shrine bell to Caldus", None)
+    game.resolve_action(hero, "talk to Caldus about the vault of echoes", None)
 
 
 def test_vault_descent_attack_only_stalls_at_l1_like_e2e_helper():

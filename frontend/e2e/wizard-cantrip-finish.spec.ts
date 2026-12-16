@@ -11,12 +11,15 @@
  */
 import { expect, test } from '@playwright/test';
 import {
+  assertMapNodesDoNotOverlap,
   ENEMY_ATTACK_VS_AC_BEAT_MATCH,
   FIRE_BOLT_BEAT_MATCH,
+  backToAdventure,
   fetchCharacterEvents,
   fetchCharacterState,
   flattenResolutionBeats,
   journalHasResolutionBeat,
+  openMap,
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertCaldusWardenReportJournalEcho,
@@ -105,17 +108,49 @@ test('Wizard primary: Fire Bolt cantrip floor through chapter_one_complete', asy
     phase('ledger');
 
     await recoverAtSafeHubViaUi(page, request, token, characterId!);
+    const beforeVaultDescent = await fetchCharacterState(request, token, characterId!);
     await completeVaultDescentViaUi(page, request, token, characterId!);
     phase('vault_descent');
     state = await fetchCharacterState(request, token, characterId!);
     expect(state.level).toBeGreaterThanOrEqual(3);
+    expect(
+      state.pending_ability_score_improvement,
+      'A level-up choice must be completed through the player UI before the adventure continues',
+    ).toBeFalsy();
+    if (beforeVaultDescent.level < 4 && state.level >= 4) {
+      const beforeScores = beforeVaultDescent.abilities ?? {};
+      const afterScores = state.abilities ?? {};
+      const scoreGain = Object.keys(beforeScores).reduce(
+        (total, ability) => total + (afterScores[ability] ?? 0) - (beforeScores[ability] ?? 0),
+        0,
+      );
+      expect(
+        scoreGain,
+        'The mandatory level-four ability choice must change the authoritative ability scores by two points',
+      ).toBe(2);
+    }
+
+    await openMap(page);
+    const campaignMap = page.getByTestId('map-fantasy-screen');
+    await expect(campaignMap.getByRole('button', { name: /Bell Warden.*Pit|Jáma/i })).toBeVisible();
+    for (const width of [320, 375, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await assertMapNodesDoNotOverlap(page);
+      await page.screenshot({ path: testInfo.outputPath(`vault-${width}.png`), scale: 'css' });
+    }
+    await backToAdventure(page);
 
     await recoverAtSafeHubViaUi(page, request, token, characterId!);
     token = await apiTelegramToken(request, initData);
+    const beforeProgressionReload = await fetchCharacterState(request, token, characterId!);
+    expect(beforeProgressionReload.pending_ability_score_improvement).toBeFalsy();
 
     await page.reload();
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
+    const afterProgressionReload = await fetchCharacterState(request, token, characterId!);
+    expect(afterProgressionReload.pending_ability_score_improvement).toBeFalsy();
+    expect(afterProgressionReload.abilities).toEqual(beforeProgressionReload.abilities);
 
     const beforeWardenEvents = await fetchCharacterEvents(request, token, characterId!, 100);
     const beforeWardenEventIds = new Set(beforeWardenEvents.map((event) => event.id));

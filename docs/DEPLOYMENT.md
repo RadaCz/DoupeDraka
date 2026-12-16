@@ -2,15 +2,14 @@
 
 ## Local API and frontend
 
-Requirements: Python 3.11+ and Node.js 20+.
+Requirements: Python 3.12 and Node.js 24.24.0 (npm 11.21.3; see `.nvmrc` and `frontend/package.json`).
 
 ```powershell
 cd DoupeDraka
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
+python -m pip install --require-hashes -r requirements-dev.lock
 python -m uvicorn app.api:app --reload
 ```
 
@@ -18,7 +17,7 @@ In another PowerShell:
 
 ```powershell
 cd DoupeDraka/frontend
-npm install
+npm ci
 npm run dev
 ```
 
@@ -169,7 +168,7 @@ GitHub Actions on push to **`main`** runs:
 
 **Dependency caching (od `0112747`):**
 
-- `setup-python` with `cache: pip` keyed on `requirements-dev.txt` (all Python jobs).
+- `setup-python` with `cache: pip` keyed on `requirements-dev.lock` (all Python jobs).
 - `setup-node` with `cache: npm` on `frontend/package-lock.json` (frontend + e2e).
 - `actions/cache` on `~/.cache/ms-playwright` keyed on `hashFiles('frontend/package-lock.json')`.
   Install step still runs `npx playwright install --with-deps chromium`; on cache hit downloads are skipped.

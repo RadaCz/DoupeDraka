@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import {
   backToAdventure,
+  fetchCharacterEvents,
   fetchCharacterState,
   mapTravelTo,
   openMap,
@@ -33,6 +34,10 @@ test('natural language: Caldus bell quest through Nib acquisition', async ({ pag
 
   await openMap(page);
   await mapTravelTo(page, /Sunken Corridor|Potopen/i);
+  await backToAdventure(page);
+  await submitNatural(page, 'Prohlédnu si mosazný žeton v bahně.');
+  let state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.disc_clue_sunken_corridor).toBe(true);
   await openMap(page);
   await mapTravelTo(page, /Shrine|Forgotten|Svatyn/i);
   await backToAdventure(page);
@@ -40,7 +45,7 @@ test('natural language: Caldus bell quest through Nib acquisition', async ({ pag
   await submitNatural(page, 'listen for movement');
   const journal = page.getByRole('log', { name: /adventure journal|deník dobrodružství/i });
   await expect(journal).toContainText(/listen|movement|roleplay|You try/i, { timeout: 30_000 });
-  let state = await fetchCharacterState(request, token, characterId!);
+  state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.bell_quest_accepted).toBeFalsy();
 
   await submitNatural(page, 'promluvím s Caldusem o ukradeném chrámovém zvonu');
@@ -51,7 +56,20 @@ test('natural language: Caldus bell quest through Nib acquisition', async ({ pag
   await backToAdventure(page);
 
   await submitNatural(page, 'zeptám se Niba na chrámový zvon');
-  await waitForQuestFlag(request, token, characterId!, 'bell_acquired');
+  state = await fetchCharacterState(request, token, characterId!);
+  const firstApproachFailed = Boolean(state.quest_flags?.nib_bell_persuasion_failed);
+  expect(state.quest_flags?.bell_acquired || firstApproachFailed).toBe(true);
+  const firstApproach = (await fetchCharacterEvents(request, token, characterId!, 12))
+    .slice().reverse().find(row => /Persuasion check:/i.test(row.result));
+  expect(firstApproach?.result).toMatch(/Persuasion check:.*vs DC 12 — (success|failure)/i);
+  if (firstApproachFailed) {
+    expect(state.quest_flags?.bell_acquired).toBeFalsy();
+    await submitNatural(page, 'Předložím Nibovi mosazný žeton s rozlomeným měsícem.');
+    state = await fetchCharacterState(request, token, characterId!);
+    expect(state.quest_flags?.corridor_brass_moon_pressed_on_nib).toBe(true);
+    await submitNatural(page, 'Požádám Niba o chrámový zvon.');
+    await waitForQuestFlag(request, token, characterId!, 'bell_acquired');
+  }
 
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.bell_acquired || state.quest_flags?.bell_found).toBeTruthy();

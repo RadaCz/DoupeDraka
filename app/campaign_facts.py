@@ -612,6 +612,61 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "nib_bell_persuasion_failed",
+        CampaignFact(
+            fact_id="challenge:nib:bell_persuasion_failed",
+            kind="skill_challenge",
+            subject_id="nib",
+            predicate="resisted_the_hero_persuading_him_about_the_shrine_bell",
+            object_value="persuasion_approach_spent",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "nib_bell_persuaded",
+        CampaignFact(
+            fact_id="bargain:nib:shrine_bell_persuaded",
+            kind="bargain",
+            subject_id="nib",
+            predicate="released_the_shrine_bell_after_persuasion",
+            object_value="persuasion",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "nib_bell_deception_used",
+        CampaignFact(
+            fact_id="bargain:nib:shrine_bell_bluff",
+            kind="bargain",
+            subject_id="nib",
+            predicate="was_bluffed_over_the_shrine_bell",
+            object_value="future_ledger_bargain_lost",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "nib_bell_intimidation_used",
+        CampaignFact(
+            fact_id="bargain:nib:shrine_bell_threat",
+            kind="bargain",
+            subject_id="nib",
+            predicate="was_threatened_over_the_shrine_bell",
+            object_value="future_ledger_bargain_lost",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten"),
+        ),
+    ),
+    (
+        "nib_ledger_traded_for_bell",
+        CampaignFact(
+            fact_id="bargain:nib:ledger_traded_for_shrine_bell",
+            kind="bargain",
+            subject_id="nib",
+            predicate="kept_the_shrine_goods_ledger_in_exchange_for_the_bell",
+            object_value="caldus_ledger_chorus_prep_lost",
+            scene_locations=("The Goblin Market", "The Shrine of the Forgotten", "The Vault of Echoes"),
+        ),
+    ),
+    (
         "mara_warned",
         CampaignFact(
             fact_id="warning:mara:waterway_danger",
@@ -730,6 +785,9 @@ _NPC_HOME: dict[str, str] = {
 }
 
 _RECALL_LINES: dict[str, str] = {
+    "story:caldus:warden_victory_reported": (
+        "Caldus remembers you brought word that the Bell Warden fell."
+    ),
     "moral:caldus:stole_altar_offering": (
         "Caldus remembers you took gold from the cracked altar offering — pilgrim-marked coin draws heat at Nib's stall."
     ),
@@ -845,6 +903,21 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:ledger_gold_buyout": "Nib paid you hush money after you confronted him with the bandit ledger.",
     "bargain:nib:ledger_potion_discount": "Nib owes you a one-time healing potion discount from the ledger bargain.",
+    "challenge:nib:bell_persuasion_failed": (
+        "Nib resisted your appeal for the shrine bell — that Persuasion approach is spent, but proof and other approaches remain."
+    ),
+    "bargain:nib:shrine_bell_persuaded": (
+        "You won the shrine bell by reasoning with Nib — he remembers that you gave him room to hand it over."
+    ),
+    "bargain:nib:shrine_bell_bluff": (
+        "You used a bluff over the shrine bell — Nib will not bargain with you over the Bandit Camp ledger."
+    ),
+    "bargain:nib:shrine_bell_threat": (
+        "You threatened Nib over the shrine bell — he will not bargain with you over the Bandit Camp ledger."
+    ),
+    "bargain:nib:ledger_traded_for_shrine_bell": (
+        "You traded the Shrine goods ledger to Nib for the bell — Caldus cannot use those pages to prepare you for the Bell Chorus."
+    ),
     "trade:nib:healing_potion_purchased": (
         "Nib remembers you bought a healing potion at his stall — repeat fence talk stays wary."
     ),

@@ -4,6 +4,7 @@ import {
   buildTravelAction,
   isQuestDestination,
   engineVisibleConnections,
+  nextReachableStepToward,
   reachableFromCurrent,
   sortPlacesByRelevance,
   travelEligibility,
@@ -124,6 +125,48 @@ describe('engineVisibleConnections', () => {
 describe('reachableFromCurrent', () => {
   it('lists only open connections from current node', () => {
     expect(reachableFromCurrent(hero, locations)).toEqual(['The Sunken Corridor']);
+  });
+});
+
+describe('nextReachableStepToward', () => {
+  const chapterLocations: LocationReference[] = [
+    { name: 'The Whispering Cellar', connections: ['The Sunken Corridor'] },
+    {
+      name: 'The Sunken Corridor',
+      connections: ['The Whispering Cellar', 'The Shrine of the Forgotten', 'The Vault of Echoes'],
+    },
+    {
+      name: 'The Shrine of the Forgotten',
+      connections: ['The Goblin Market', 'The Sunken Corridor', 'The Vault of Echoes'],
+    },
+    { name: 'The Goblin Market', connections: ['The Shrine of the Forgotten'] },
+    {
+      name: 'The Vault of Echoes',
+      connections: ['The Sunken Corridor', "The Bell Warden's Pit", 'The Shrine of the Forgotten'],
+    },
+    { name: "The Bell Warden's Pit", connections: ['The Vault of Echoes'] },
+  ];
+
+  it('points to the first reachable hop toward a known quest goal', () => {
+    const shrineHero = {
+      ...hero,
+      level: 3,
+      location: 'The Shrine of the Forgotten',
+      visited_locations: [
+        'The Whispering Cellar',
+        'The Sunken Corridor',
+        'The Shrine of the Forgotten',
+        'The Vault of Echoes',
+      ],
+      quest_flags: { vault_unlocked: true },
+    } as Character;
+
+    expect(nextReachableStepToward(shrineHero, "The Bell Warden's Pit", chapterLocations))
+      .toBe('The Vault of Echoes');
+  });
+
+  it('does not reveal a hidden or locked destination as a route', () => {
+    expect(nextReachableStepToward(hero, "The Bell Warden's Pit", chapterLocations)).toBeNull();
   });
 });
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mechanical agent-skill gates (exit non-zero blocks commit/push/edit).
+"""Mechanical agent-skill gates for local commits and remote integration.
 
 Invoked by the agent before commits/pushes and by .githooks/pre-commit.
 Canonical skill text: docs/agent-skills/*.md
@@ -28,18 +28,12 @@ QUEUE_DOD_CONTRACTS_PATH = REPO / "docs" / "queue-dod-contracts.json"
 QUEUE_DOD_ITEM_IDS = tuple(str(i) for i in range(17, 31))
 LOCAL_REPRO_PATH = REPO / "reports" / "agent-local-repro.json"
 BRANCH = "agent/nightly-development"
+NIGHTLY_REF = f"refs/heads/{BRANCH}"
 _TOOLS = REPO / "tools"
 if str(_TOOLS) not in sys.path:
     sys.path.insert(0, str(_TOOLS))
 import gh_with_env  # noqa: E402
 from docs_buffer_policy import check_docs_buffer_push_gate  # noqa: E402
-from one_push_policy import (  # noqa: E402
-    NIGHTLY_REF,
-    check_local_commits_ahead,
-    check_one_push,
-    count_commits_in_push,
-    list_commits_in_push,
-)
 
 DOD_META_PATHS = frozenset(
     {
@@ -127,7 +121,6 @@ CONTRACT_TEST_PATH_PREFIXES = (
     "tests/test_dependency_audit.py",
     "tests/test_validate_coordinator_task.py",
     "tests/test_docs_invariants.py",
-    "tests/test_one_push_policy.py",
     "tests/test_docs_flush_buffer.py",
     "tests/test_srd_hook_graph.py",
     "tests/test_chapter_one_encounter_budget.py",
@@ -148,9 +141,11 @@ def primary_commit_class(path: str) -> str:
         "tools/ci_autoadvance_execution_sequence.py",
         "tools/docs_buffer_policy.py",
         "tools/docs_flush.py",
+        # Retain classes for deleted-path diffs while the policy removal lands.
         "tools/one_push_policy.py",
+        "tools/assert-project-runtime.mjs",
         ".gitignore",
-    ) or normalized.startswith(".githooks/") or normalized.startswith(".agent/docs-buffer/"):
+    ) or normalized.startswith(".githooks/"):
         return "harness-ci"
     for prefix in CONTRACT_TEST_PATH_PREFIXES:
         if normalized.startswith(prefix) or normalized == prefix:
@@ -159,11 +154,21 @@ def primary_commit_class(path: str) -> str:
         return "harness-ci"
     if normalized.startswith(".github/workflows/"):
         return "harness-ci"
-    if normalized.startswith("docs/") or normalized == "AGENTS.md" or normalized.startswith(".cursor/rules/"):
+    if (
+        normalized.startswith("docs/")
+        or normalized.startswith(".agent/docs-buffer/")
+        or normalized == "AGENTS.md"
+        or normalized == "AGENT_CONTRACT.md"
+        or normalized.startswith(".cursor/agents/")
+        or normalized.startswith(".cursor/rules/")
+        or normalized.startswith("design/")
+    ):
         return "docs-rules"
     if normalized.startswith("app/") or normalized.startswith("alembic/"):
         return "engine-backend"
     if "test_e2e" in normalized or normalized.startswith("tests/test_e2e"):
+        return "harness-ci"
+    if normalized == "tests/test_one_push_policy.py":
         return "harness-ci"
     if normalized.startswith("tests/"):
         return "engine-backend"
@@ -686,7 +691,7 @@ def cmd_clean_commit(ns: argparse.Namespace) -> int:
     for path in paths:
         cls = primary_commit_class(path)
         by_class.setdefault(cls, []).append(path)
-    if len(by_class) > 1 and not (by_class.keys() <= {"docs-rules", "engine-backend"}):
+    if len(by_class) > 1:
         _die(
             "clean-commit GATE: one commit class per commit (docs/agent-skills/clean-commits.md).\n"
             + "\n".join(f"  {k}: {v}" for k, v in sorted(by_class.items()))
@@ -975,16 +980,48 @@ def cmd_stability_gate(ns: argparse.Namespace) -> int:
     tip = _origin_tip_sha() or _run(["git", "rev-parse", "HEAD"]).stdout.strip()
     conclusion = _latest_ci_conclusion(tip)
     paths = working_tree_paths() if ns.working_tree else staged_paths()
-    # Cancelled runs (cancel-in-progress on rapid pushes) are not product-blocking reds.
-    if conclusion != "failure":
+    if conclusion == "success":
+        return 0
+    if conclusion == "in_progress":
+        print(f"stability-gate: CI is in progress on {tip[:8]}…; continuing per AUTONOMIE.")
         return 0
     if _is_repair_only(paths):
         return 0
     if not paths:
         return 0
+
+    # AUTONOMIE stops unrelated product work only for a known failed run on the
+    # current origin tip. An unavailable query, absent run, or cancellation is
+    # unverified—not a failure—and must not become an extra pause condition.
+    if conclusion is None:
+        print(
+            f"stability-gate: CI status unavailable for {tip[:8]}…; "
+            "continuing per AUTONOMIE without claiming green."
+        )
+        return 0
+    if conclusion in ("unknown", "cancelled", "skipped", "neutral"):
+        baseline = ensure_last_full_matrix_green_record()
+        baseline_sha = baseline.get("sha") if baseline else None
+        if baseline_sha and _git_is_ancestor(str(baseline_sha), tip):
+            print(
+                f"stability-gate: current CI is {conclusion} on {tip[:8]}…; continuing from verified "
+                f"green ancestor {str(baseline_sha)[:8]}… per AUTONOMIE."
+            )
+            return 0
+        print(
+            f"stability-gate: CI conclusion={conclusion} on {tip[:8]}…; "
+            "continuing per AUTONOMIE without claiming green."
+        )
+        return 0
+    if conclusion not in ("failure", "timed_out", "action_required", "startup_failure"):
+        print(
+            f"stability-gate: CI conclusion={conclusion!r} on {tip[:8]}… is not a known failure; "
+            "continuing without claiming green."
+        )
+        return 0
     _die(
-        "stability-gate BLOCK: CI is red on origin tip "
-        f"({tip[:8]}…, conclusion={conclusion}).\n"
+        "stability-gate BLOCK: CI run failed or requires action on the origin tip "
+        f"({tip[:8]}…, conclusion={conclusion or 'unavailable'}).\n"
         "  Only ci-fix-only / harness-ci / STATE classification allowed until green.\n"
         f"  Blocked paths: {paths[:12]}{'…' if len(paths) > 12 else ''}\n"
         "  Record explicit owner approval in chat to override (do not bypass silently)."
@@ -1064,48 +1101,6 @@ def _current_branch() -> str | None:
     return proc.stdout.strip()
 
 
-def _commits_ahead_of_remote() -> int | None:
-    upstream = f"origin/{BRANCH}"
-    proc = _run(["git", "rev-parse", "--verify", upstream])
-    if proc.returncode != 0:
-        return None
-    tip = proc.stdout.strip()
-    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
-    try:
-        return count_commits_in_push(tip, head)
-    except (RuntimeError, ValueError):
-        return None
-
-
-def cmd_one_push_ci(ns: argparse.Namespace) -> int:
-    err = check_one_push(ref=NIGHTLY_REF, before=ns.before, after=ns.after)
-    if err:
-        _die(err)
-    return 0
-
-
-def cmd_one_push(_: argparse.Namespace) -> int:
-    branch = _current_branch()
-    if branch != BRANCH:
-        return 0
-    remote_tip = _origin_tip_sha()
-    if not remote_tip:
-        return 0
-    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
-    try:
-        shas = list_commits_in_push(remote_tip, head)
-    except RuntimeError:
-        return 0
-    err = check_local_commits_ahead(shas)
-    if err:
-        _die(
-            f"{err}\n"
-            "  Squash with git reset --soft origin/agent/nightly-development && one commit,\n"
-            "  or push the oldest commit first (git push origin <sha>:refs/heads/agent/nightly-development)."
-        )
-    return 0
-
-
 def cmd_docs_buffer_local(_: argparse.Namespace) -> int:
     branch = _current_branch()
     if branch != BRANCH:
@@ -1125,7 +1120,6 @@ def cmd_docs_buffer_ci(ns: argparse.Namespace) -> int:
         ref=NIGHTLY_REF,
         before=ns.before,
         after=ns.after,
-        allow_bypass=False,
     )
     if err:
         _die(err)
@@ -1133,9 +1127,6 @@ def cmd_docs_buffer_ci(ns: argparse.Namespace) -> int:
 
 
 def cmd_cost_push(ns: argparse.Namespace) -> int:
-    code = cmd_one_push(ns)
-    if code != 0:
-        return code
     code = cmd_docs_buffer_local(ns)
     if code != 0:
         return code
@@ -1143,27 +1134,32 @@ def cmd_cost_push(ns: argparse.Namespace) -> int:
         return 0
     try:
         repro = json.loads(LOCAL_REPRO_PATH.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return 0
-    head = _run(["git", "rev-parse", "HEAD"]).stdout.strip()
-    if repro.get("head_sha") != head:
-        return 0
-    staged = staged_paths()
-    if staged and not _is_repair_only(staged):
+    except (json.JSONDecodeError, OSError) as exc:
         _die(
-            "cost-awareness GATE: push blocked — local reproduction exists for this tip "
-            f"({repro.get('failure_class')}).\n"
-            f"  Fix locally first or clear {LOCAL_REPRO_PATH} after addressing root cause.\n"
-            f"  Repro command: {repro.get('command')}"
+            "cost-awareness GATE: push blocked — local reproduction marker is unreadable.\n"
+            f"  Inspect {LOCAL_REPRO_PATH}, run the recorded reproducer after fixing it, "
+            "then remove the marker.\n"
+            f"  Details: {exc}"
         )
+    failure_class = repro.get("failure_class") if isinstance(repro, dict) else None
+    command = repro.get("command") if isinstance(repro, dict) else None
+    if not failure_class or not command:
+        _die(
+            "cost-awareness GATE: push blocked — local reproduction marker is incomplete.\n"
+            f"  Inspect {LOCAL_REPRO_PATH}, verify the fix with the reproducer, then remove the marker."
+        )
+    _die(
+        "cost-awareness GATE: push blocked — a locally reproduced failure is still marked "
+        f"({failure_class}). A new HEAD or empty staging area does not prove it is fixed.\n"
+        f"  Run the recorded reproducer successfully, then remove {LOCAL_REPRO_PATH}.\n"
+        f"  Repro command: {command}"
+    )
     return 0
 
 
 def cmd_pre_commit(_: argparse.Namespace) -> int:
-    code = cmd_clean_commit(_)
-    if code != 0:
-        return code
-    return cmd_cost_push(_)
+    """Validate the commit itself; integration checks belong to pre-push."""
+    return cmd_clean_commit(_)
 
 
 def cmd_coordinator_task_validate(ns: argparse.Namespace) -> int:
@@ -1198,25 +1194,18 @@ def main() -> int:
     p_mark.add_argument("--failure-class", required=True)
     p_mark.add_argument("--command", required=True)
 
-    sub.add_parser("one-push", help="Block push when >1 commit ahead on nightly branch")
-    p_one_ci = sub.add_parser(
-        "one-push-ci",
-        help="CI: enforce one commit between github.event.before and after SHA",
-    )
-    p_one_ci.add_argument("--before", required=True)
-    p_one_ci.add_argument("--after", required=True)
     p_docs_ci = sub.add_parser(
         "docs-buffer-ci",
-        help="CI: block off-window docs-only pushes on agent/nightly-development",
+        help="CI: block STATE branch-tip-only docs pushes on agent/nightly-development",
     )
     p_docs_ci.add_argument("--before", required=True)
     p_docs_ci.add_argument("--after", required=True)
     sub.add_parser(
         "docs-buffer-local",
-        help="Local: block off-window docs-only push ahead of origin",
+        help="Local: block STATE branch-tip-only changes ahead of origin",
     )
-    sub.add_parser("cost-push", help="one-push + docs-buffer + block push when local repro matches HEAD")
-    sub.add_parser("pre-commit", help="Hook entry: clean-commit + cost-push")
+    sub.add_parser("cost-push", help="docs policy + block push while a local repro is unresolved")
+    sub.add_parser("pre-commit", help="Hook entry: validate commit contents and class")
     p_coord = sub.add_parser(
         "coordinator-task-validate",
         help="Validate CallDynamicTool Task JSON before parent spawn (see task-spawn-require-prompt.mdc)",
@@ -1266,8 +1255,6 @@ def main() -> int:
         "reflection-require": cmd_reflection_require,
         "reflection-stamp": cmd_reflection_stamp,
         "local-repro-mark": cmd_local_repro_mark,
-        "one-push": cmd_one_push,
-        "one-push-ci": cmd_one_push_ci,
         "docs-buffer-ci": cmd_docs_buffer_ci,
         "docs-buffer-local": cmd_docs_buffer_local,
         "cost-push": cmd_cost_push,

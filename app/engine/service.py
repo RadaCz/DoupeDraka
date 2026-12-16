@@ -221,11 +221,9 @@ class GameEngine:
         character: CharacterState,
         monster: MonsterState | None,
         events: list[str],
-        *,
-        enemy_disadvantage: bool = False,
     ) -> tuple[list[str], dict]:
         return self._combat_flow.maybe_advance_enemy_after_player_action(
-            character, monster, events, enemy_disadvantage=enemy_disadvantage
+            character, monster, events
         )
 
     def _resolve_end_combat_turn(
@@ -461,7 +459,7 @@ class GameEngine:
     def _resolve_quest_action(self, character: CharacterState, action: str, step: str) -> TurnResult | None:
         from .quests import resolve_main_quest_step
 
-        return resolve_main_quest_step(character, action, step, self._level_up)
+        return resolve_main_quest_step(character, action, step, self._level_up, self.skill_check)
 
     def _explore(self, character: CharacterState, action: str) -> tuple[TurnResult, MonsterState | None]:
         return self._exploration.explore(character, action)

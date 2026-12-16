@@ -13,7 +13,7 @@ Before finishing, emit the **seven-section block** in [`docs/HANDOFF_TEMPLATE.md
    - **CI** — last run # attempted, conclusion, failed job names if red
    - **Last verified green** — unchanged unless CI proved green on that SHA
    - **Next product work** — queue item + blocker (e.g. “exact-SHA green”)
-2. **Landing on branch** — [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §11: daytime edits → **`.agent/docs-buffer/`** mirror; **no** commit solely for tip/CI line sync; flush or **`docs-rules:` second** after a code slice.
+2. **Landing on branch** — [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §4: keep volatile branch-tip-only edits out of commits; substantive docs may ship with their related stage or in a docs-only change.
 3. **Chat / transcript handoff** — use the canonical template in [`HANDOFF_TEMPLATE.md`](../HANDOFF_TEMPLATE.md), not ad-hoc headings. Optional dated `### Session handoff (YYYY-MM-DD)` in STATE buffer only when flushing docs; content must still include all seven template sections (including **Why**).
 
 ## Must capture
@@ -21,7 +21,7 @@ Before finishing, emit the **seven-section block** in [`docs/HANDOFF_TEMPLATE.md
 - Owner overrides (pause UI, do not amend SHA X)
 - Diagnoses without log paste (job, phase, error class)
 - Commits landed this session (SHA + one line)
-- What was **not** done and why (blocked on auth, two repair limit)
+- What remains open and why (auth, unresolved local proof, or another concrete blocker)
 
 ## Cross-session continuity
 

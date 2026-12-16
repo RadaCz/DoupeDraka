@@ -62,6 +62,9 @@ class ActionResponse(BaseModel):
     events: list[str]
     narration: str
     character: dict
+    # Stable identity for the committed journal row; lets streaming clients reconcile
+    # their optimistic row with history without comparing player-facing content.
+    journal_event_id: int | None = None
     # Paid-currency fields. Defaulted so clients written before the ledger work.
     energy_tenths: int = 0
     energy: float = 0.0

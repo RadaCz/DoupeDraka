@@ -10,25 +10,6 @@
 }
 
 @media (max-width: 430px) {
-  .map-graph-wrap.map-parchment {
-    min-height: 220px;
-  }
-
-  .map-graph-node {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 4px 6px;
-  }
-
-  .map-graph-node .map-node-label {
-    font-size: 0.68rem;
-    max-width: 72px;
-    line-height: 1.15;
-  }
-
-  .map-graph-node .map-node-place-icon {
-    display: none;
-  }
 
   .map-fantasy-screen .map-fantasy-current h2 span[aria-hidden='true'] {
     display: none;
@@ -129,6 +110,32 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.map-next-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 9px 10px;
+  border-left: 3px solid var(--accent-verb);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent-verb) 8%, transparent);
+}
+
+.map-next-step > strong {
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.map-next-step > small {
+  color: var(--muted);
+}
+
+.map-next-step .primary {
+  min-height: 44px;
+  margin-top: 3px;
 }
 
 .map-quick-links {
@@ -234,11 +241,6 @@
   margin-top: 6px;
 }
 
-.map-graph-node.quest-destination .map-node-label {
-  outline: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
-  border-radius: 6px;
-  padding: 2px 4px;
-}
 
 .legend-dot.quest {
   background: var(--gold);
@@ -263,8 +265,8 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding: 12px;
-  background: color-mix(in srgb, #000 45%, transparent);
+  padding: 12px 12px calc(12px + var(--tg-safe-bottom, var(--safe-bottom, 0px)));
+  background: #070604b8;
 }
 
 .map-screen-v2 .map-location-sheet-card {
@@ -272,33 +274,461 @@
   max-height: min(78vh, calc(100dvh - 80px));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  border: 1px solid #947249;
+  border-radius: 14px;
+  background: #151617;
+  gap: 8px;
+}
+
+.map-screen-v2 .map-location-sheet-card :is(h2, p) {
+  margin: 0;
+}
+
+.map-screen-v2 .map-location-sheet-card .eyebrow {
+  padding-right: 36px;
+  color: #e6c27c;
+}
+
+.map-screen-v2 .map-location-sheet-card h2 {
+  font: 650 1.17rem/1.26 var(--font-display);
+  color: #fae7bc;
+}
+
+.map-screen-v2 .map-sheet-art {
+  margin: -18px -16px 0;
+  height: clamp(82px, 18dvh, 156px);
+  background-size: cover;
+  background-position: center 54%;
+  mask-image: linear-gradient(#000 65%, transparent);
+}
+
+.map-screen-v2 .map-sheet-close {
+  min-width: 44px;
+  min-height: 44px;
+  background: #131614ed;
+  color: #fee8b4;
+  border: 1px solid #b59865;
 }
 
 .map-graph-wrap {
+  position: relative;
   max-width: 100%;
   overflow: hidden;
 }
 
-.map-graph-node .map-node-label {
-  max-width: 22vw;
-  word-break: break-word;
+.map-screen-v2 .page-title {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  gap: 8px;
 }
 
-.map-screen-v2 .map-graph-node.current {
-  border-color: color-mix(in srgb, var(--accent-verb) 65%, var(--gold));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-verb) 28%, transparent);
+.map-screen-v2 .page-title :is(h1, .eyebrow) {
+  margin: 0;
 }
 
-.map-screen-v2 .map-graph-node.adjacent {
-  border-color: color-mix(in srgb, var(--accent-verb) 40%, var(--border-subtle));
+.map-screen-v2 .page-title .eyebrow {
+  color: #d3b57d;
 }
 
-.map-screen-v2 .map-graph-node.locked {
-  opacity: 0.78;
-  border-style: dashed;
-  color: var(--muted);
+/* Map-first hierarchy: show the route and the next legal hop before archives. */
+.map-screen-v2 .map-resume-card {
+  margin-bottom: 8px;
+  padding: 11px 13px;
+  border-color: color-mix(in srgb, var(--fantasy-gold, #c9a45c) 38%, var(--border-subtle));
+  background: #191c1b;
+  color: #e6dece;
+}
+
+.map-screen-v2 .map-resume-card .eyebrow {
+  color: #d3b57d;
+}
+
+.map-screen-v2 .map-you-are-here-label {
+  margin: 0 0 2px !important;
+}
+
+.map-screen-v2 .map-resume-card h2 {
+  margin: 2px 0 4px;
+  color: #ffe4ab;
+  font: 700 1.08rem/1.3 var(--font-display);
+}
+
+.map-screen-v2 .map-explored-meta {
+  margin: 5px 0 0;
+  font-size: 0.75rem;
+}
+
+.map-screen-v2 .map-quest-context {
+  margin: 7px 0 0;
+  gap: 3px;
+  color: inherit;
+}
+
+.map-screen-v2 .map-next-step {
+  gap: 3px;
+  margin-top: 3px;
+  padding: 7px 9px;
+}
+
+.map-screen-v2 .map-next-step .primary {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 3px;
+}
+
+.map-screen-v2 .map-resume-continue {
+  margin-top: 4px;
+}
+
+.map-screen-v2 .map-resume-continue.map-return-link {
+  width: auto;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  background: transparent;
+  color: #e2c994;
+}
+
+.map-screen-v2 .map-resume-memory {
+  margin-top: 4px;
+}
+
+.map-screen-v2 .map-resume-memory > summary,
+.map-screen-v2 .map-routes-card > summary,
+.map-screen-v2 .map-known-list > summary {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+}
+
+.map-screen-v2 .map-resume-memory > summary::-webkit-details-marker,
+.map-screen-v2 .map-routes-card > summary::-webkit-details-marker,
+.map-screen-v2 .map-known-list > summary::-webkit-details-marker {
+  display: none;
+}
+
+.map-screen-v2 .map-resume-memory > summary::after,
+.map-screen-v2 .map-routes-card > summary::after,
+.map-screen-v2 .map-known-list > summary::after {
+  content: '+';
+  margin-left: auto;
+  padding-left: 12px;
+  color: var(--fantasy-gold, #c9a45c);
+  font: 700 1.1rem 'DM Mono', monospace;
+}
+
+.map-screen-v2 details[open] > summary::after {
+  content: '−';
+}
+
+.map-screen-v2 .map-current-beat {
+  margin: 0 0 6px;
+  color: var(--text-soft);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.map-screen-v2 .map-resume-echo {
+  margin: 0 0 7px;
+}
+
+.map-screen-v2 .map-graph-wrap.map-parchment {
+  --pin-radius: 21px;
+  --plot-top: 35px;
+  height: calc(var(--map-plot-height) + 99px);
+  min-height: calc(var(--map-plot-height) + 99px);
+  isolation: isolate;
+  aspect-ratio: auto;
+  margin: 8px 0 10px;
+  border: 1px solid #9a7244;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 38% 30%, #f5e1af, transparent 62%),
+    linear-gradient(135deg, #c59c5f, #e1c189 58%, #b68b53);
+  box-shadow: inset 0 0 32px #5b2f0e70, inset 0 0 3px #44290f;
+}
+
+.map-screen-v2 .map-parchment::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 3px double #6f432969;
+  border-radius: 6px;
+  background: url('../map/cavern-etching.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.map-screen-v2 [data-descent-side='right']::before {
+  transform: scaleX(-1);
+}
+
+.map-screen-v2 :is(.map-graph, .map-graph-nodes) {
+  position: absolute;
+  inset: var(--plot-top) 8px auto;
+  width: calc(100% - 16px);
+  height: var(--map-plot-height);
+}
+
+.map-screen-v2 .map-graph {
+  pointer-events: none;
+}
+
+.map-screen-v2 .map-orientation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+  margin: 0 0 6px;
+  color: var(--text-soft, #b9b1a3);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+.map-screen-v2 .map-orientation strong {
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  font-weight: 650;
+}
+
+.map-screen-v2 .map-orientation-separator {
+  margin-inline: 2px;
+  color: var(--muted, #a69b88);
+}
+
+.map-screen-v2 .map-legend-details {
+  margin: 0 0 8px;
+  border: 1px solid color-mix(in srgb, var(--fantasy-gold, #c9a45c) 28%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 88%, transparent);
+}
+
+.map-screen-v2 .map-legend-details > summary {
+  min-height: 44px;
+  padding: 11px 12px;
+  color: var(--fantasy-gold-bright, #e8d5a3);
+  cursor: pointer;
+}
+
+.map-screen-v2 .map-legend-details[open] > summary {
+  padding-bottom: 4px;
+}
+
+.map-screen-v2 .map-legend-details .map-legend {
+  margin: 0 8px 8px;
+}
+
+.map-screen-v2 .map-graph .map-edge {
+  vector-effect: non-scaling-stroke;
+  stroke: #745230;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 4 5;
+  opacity: 1;
+}
+
+.map-screen-v2 .map-graph .map-edge.from-current {
+  stroke: #305741;
+  stroke-width: 3;
+  stroke-dasharray: none;
+}
+
+.map-screen-v2 .map-graph .map-edge.quest-next-step-route {
+  stroke: #8c3717;
+  stroke-width: 4;
+  stroke-dasharray: 7 4;
+  filter: drop-shadow(0 1px 1px #fff3bd);
+}
+
+.map-screen-v2 .map-graph .map-edge.locked {
+  stroke: #79644b;
+  stroke-dasharray: 1 5;
+}
+
+.map-screen-v2 .map-graph-node {
+  --pin: #604936;
+  --ink: #fff1d2;
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  cursor: pointer;
+  border-radius: 6px;
+  transform: translate(-50%, calc(-1 * var(--pin-radius)));
+  min-width: 44px;
+  width: clamp(60px, 23%, 82px);
+  max-width: none;
+  padding: 0;
+  gap: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  line-height: 1;
+}
+
+.map-screen-v2 .map-graph-node:focus-visible {
+  outline: 3px solid #342113;
+  outline-offset: 1px;
+}
+
+.map-screen-v2 .map-node-glyph {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(2 * var(--pin-radius));
+  height: calc(2 * var(--pin-radius));
+  border-radius: 50%;
+  border: 2px solid var(--pin);
+  background: #e6ca94;
+  color: #51351f;
+  box-shadow: 0 0 0 1px #e6cb95, 0 2px 6px #48280fb0;
+}
+
+.map-node-art {
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background-size: cover;
+  background-position: center;
+  filter: sepia(0.28) brightness(1.35);
+}
+
+.map-screen-v2 .map-graph-node .map-node-label {
+  position: relative;
+  display: block;
+  margin-top: -3px;
+  min-width: 44px;
+  padding: 3px 4px;
+  background: var(--pin);
+  border-radius: 3px;
+  box-shadow: 0 1px 3px #48280f66;
+  color: var(--ink);
+  font: 700 0.75rem/1.15 var(--font-ui, system-ui, sans-serif);
+  white-space: nowrap;
+  overflow: visible;
 }
 
 .map-screen-v2 .map-graph-node.visited {
-  border-color: var(--border);
+  --pin: #444236;
+  opacity: 1;
+}
+
+.map-screen-v2 .map-graph-node[data-reachable='true'] {
+  --pin: #1b5039;
+}
+
+.map-screen-v2 .map-graph-node.current {
+  --pin: #f9d57a;
+  --ink: #30200d;
+  box-shadow: none;
+}
+
+.map-screen-v2 .current .map-node-glyph {
+  box-shadow: 0 0 0 2px #764722, 0 0 0 5px #ffdb7d99, 0 3px 8px #311b09;
+}
+
+.map-screen-v2 .current .map-node-glyph::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  width: 10px;
+  height: 10px;
+  background: #ffc449;
+  border: 2px solid #6c3817;
+  transform: rotate(45deg);
+}
+
+.map-screen-v2 .map-graph-node.locked {
+  --pin: #67553e;
+  opacity: 1;
+}
+
+.map-screen-v2 .locked .map-node-glyph {
+  border-style: dashed;
+  background: #d1b783;
+}
+
+.map-screen-v2 .map-graph-node.quest-next-step {
+  --pin: #833318;
+}
+
+.map-screen-v2 .quest-next-step .map-node-glyph {
+  box-shadow: 0 0 0 2px #ffeda3, 0 2px 6px #48280f;
+}
+
+.map-screen-v2 .map-node-quest-tag {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  padding: 2px;
+  background: #823417;
+  border-radius: 50%;
+  color: #ffe192;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.map-screen-v2 .map-node-level-tag {
+  margin-top: 1px;
+  padding: 2px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.map-screen-v2 .map-legend {
+  display: flex;
+  gap: 7px 12px;
+  margin: 0 0 9px;
+  padding: 9px 10px;
+  border: 1px solid #786344;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #e1cfaa, #d2bc91);
+  color: #413622;
+  font-size: 0.74rem;
+}
+
+.map-screen-v2 .map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.map-screen-v2 .legend-route-line {
+  display: inline-block;
+  flex: 0 0 17px;
+  height: 0;
+  border-top: 3px dashed #8c3717;
+}
+
+.map-screen-v2 .legend-dot.current { background: #f9d57a; border-radius: 0; transform: rotate(45deg); }
+.map-screen-v2 .legend-dot.adjacent { background: #1b5039; }
+.map-screen-v2 .legend-dot.visited { background: #444236; }
+.map-screen-v2 .legend-dot.locked { background: #d1b783; border: 1px dashed #67553e; }
+.map-screen-v2 .legend-dot.quest { background: #833318; }
+
+.map-screen-v2 .map-quick-links {
+  margin: 3px 0 8px;
+}
+
+.map-screen-v2 .map-routes-card,
+.map-screen-v2 .map-known-list {
+  margin-top: 9px;
+  padding: 8px 12px;
+  border-color: var(--border-subtle);
+  background: var(--surface-deep);
+}
+
+.map-screen-v2 .map-routes-card > summary,
+.map-screen-v2 .map-known-list > summary {
+  color: var(--text);
+}
+
+.map-screen-v2 .map-routes-card[open] > summary,
+.map-screen-v2 .map-known-list[open] > summary {
+  margin-bottom: 6px;
+  color: var(--fantasy-gold, #c9a45c);
 }

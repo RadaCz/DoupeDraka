@@ -14,15 +14,11 @@ Cursor rule: [`.cursor/rules/queue-auto-advance.mdc`](../../.cursor/rules/queue-
 
 **CI-driven SRD tranches:** after green tip, coordinators run autoadvance per [`CI_AND_QUEUE_FOUNDATION.md`](../CI_AND_QUEUE_FOUNDATION.md) §5–§6 before manually picking SRD row **5–9**.
 
-## Persistent auto-advance (no owner ping)
+## Stage progression (no owner ping)
 
-Advance the queue when **any** of these land:
+Work through related rows as one integrated player stage when they form one experience. Keep commits atomic by class, but do not make a commit or row an automatic push boundary. After the stage is locally verified and batch-pushed, advance without waiting for its CI conclusion.
 
-- Commit **pushed** for the current slice (or handoff with no commit)
-- **CI completed** on `agent/nightly-development` (pass or fail) for the relevant SHA
-- **Worker session ends** (coordinator or implementation agent)
-
-**Immediately** take the next actionable **EXECUTION_SEQUENCE** step. Do **not** wait for CI green on a prior push to **start** the next slice. Do **not** ask the owner to assign the next task when EXECUTION_SEQUENCE names it.
+Continue allowed work while CI is pending or in progress. A red result requires diagnosis; repair or revert according to cause, blast radius, risk, and local proof. There is no arbitrary repair-count stopping rule.
 
 **Exception — harness P0 pushes:** Before **push** on `harness-ci` / `ci-fix-only` that touches journey specs listed in MERGED_WORK_QUEUE § P0, run every affected spec locally at **full Playwright timeout**; record command + exit **0** + duration. Do not push unverified harness work (standing from `31748a3`).
 
@@ -30,7 +26,7 @@ Advance the queue when **any** of these land:
 
 - After completing an instructed task, if no conflicting instruction is in flight.
 - When idle between slices on `agent/nightly-development`.
-- After a red CI slice is repaired or stopped (max two repairs) — resume at the **next** EXECUTION_SEQUENCE step.
+- After a CI regression is resolved or reverted — resume at the next actionable player stage.
 
 **Pick the next actionable step** in EXECUTION_SEQUENCE that is not blocked by:
 
@@ -49,7 +45,7 @@ Advance the queue when **any** of these land:
 
 ## What “pick” means
 
-Apply the five CPE gates from AGENTS.md, then: scene → wiring → one test (or CI repair with clean-commits). Run **pre-action reflection** before commit/push.
+Apply the five CPE gates from AGENTS.md, then integrate the needed scene, engine, UI, and persistence work. Verify progressively and together before the stage batch push. Use one scoped pre-action reflection for material shared or cross-layer work.
 
 ## Anti-patterns
 

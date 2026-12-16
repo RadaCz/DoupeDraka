@@ -236,6 +236,9 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
 
   await mapTravelHandlingCombat(page, request, token, characterId!, /Sunken Corridor|Potopen/i);
+  await submitAdventureAction(page, 'inspect the brass token in the silt');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.disc_clue_sunken_corridor).toBe(true);
   const shrineTrip = page.getByRole('button', {
     name: /Travel to The Shrine of the Forgotten|Cesta ke Svatyni zapomenutých/i,
   });
@@ -291,9 +294,12 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   state = await fetchCharacterState(request, token, characterId!);
   expect(/Goblin Market|Gobliní trh/i.test(state.location ?? '')).toBeTruthy();
   expect(shortsword(state)?.enchantment?.spell).toBe('magic weapon');
+  await submitAdventureAction(page, 'confront Nib with the broken-moon brass token');
+  state = await fetchCharacterState(request, token, characterId!);
+  expect(state.quest_flags?.corridor_brass_moon_pressed_on_nib).toBe(true);
   await submitAdventureAction(page, 'ask Nib about the shrine bell');
   const nibTalk = journal.locator('article').filter({ hasText: /ask Nib about the shrine bell/i }).last();
-  await expect(nibTalk).toContainText(/hands you the shrine bell/i);
+  await expect(nibTalk).toContainText(/recognizes .*broken.moon token as proof.*hands it over/i);
   await expect(nibTalk).toContainText(/magic weapon still resting on your shortsword/i);
   state = await fetchCharacterState(request, token, characterId!);
   expect(state.quest_flags?.bell_acquired).toBe(true);
@@ -501,11 +507,29 @@ test('Rogue primary: craft through chapter_one_complete, Caldus report, reload',
   const chorusNatural = Number(chorusRoll!.natural);
   const chorusTotal = Number(chorusRoll!.total);
   const chorusOk = Boolean(chorusSave?.success);
-  // Combat panel and journal both render from the same beat via beatToChips.
-  await expect(journal).toContainText(new RegExp(
+  // The play screen intentionally shows only its newest beat. Verify older mechanics
+  // through the full saved Journal screen instead of hidden feed DOM.
+  const chorusRollLine = new RegExp(
     `(?:wisdom|WIS|Záchranný hod).*${chorusNatural}.*${chorusTotal}.*(?:vs DC 11|vs OČ 11).*(?:${chorusOk ? 'success|úspěch' : 'failure|neúspěch'})`,
     'i',
-  ));
+  );
+  await nav.getByRole('button', { name: /More|Více/i }).click();
+  await page.getByRole('button', { name: /Journal|Deník/i }).click();
+  await expect(page.getByRole('heading', { name: /Journal|Deník/i })).toBeVisible();
+  const historyJournal = page.getByRole('log', { name: JOURNAL });
+  await expect(historyJournal).toBeVisible();
+  const chorusRollDisclosure = historyJournal
+    .locator('details.journal-mechanics-fold')
+    .filter({ hasText: chorusRollLine });
+  await expect(
+    chorusRollDisclosure,
+    'The saved Chorus roll must remain available in the journal mechanics disclosure',
+  ).toHaveCount(1);
+  await expect(chorusRollDisclosure).toBeVisible();
+  await chorusRollDisclosure.locator('summary').click();
+  await expect(historyJournal).toContainText(chorusRollLine);
+  await nav.getByRole('button', { name: /^Adventure$|^Hra$/i }).click();
+  await expect(journal).toBeVisible();
   expect(
     wardenBeats.some(beat =>
       beat.kind === 'damage'

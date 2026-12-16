@@ -14,9 +14,11 @@ import type {
 import { MORE_HUB_SCREENS } from './types';
 import { useI18n } from './i18n';
 import { displayLocation } from './i18n/gameDisplay';
+import { firstCampaignRecallSummary } from './i18n/campaignRecallDisplay';
 import { questStepsFromCatalog, visibleQuestTimelineForCharacter } from './questProgress';
 import { questStakesMessage } from './quests/questStory';
 import { latestStoryBeatForOverview } from './journal/journalPresentation';
+import { isPlayerVisibleJournalEvent } from './journal/chronicle';
 import { combatInterruptView } from './combat/combatInterruptCopy';
 import { type JournalFilter } from './journalCategories';
 import { InviteShareCard } from './components/InviteShareCard';
@@ -26,14 +28,18 @@ import { formatExperienceDisplay, isAtMaxMvpLevel } from './character/characterS
 import { HpBar, SpellSlots, titleCase } from './components/characterVitals';
 import { GameScreenRouter } from './screens/GameScreenRouter';
 import { readGameAudioEnabled, writeGameAudioEnabled } from './audio/gameAudio';
+import { isLiteOnlyNarration } from './economy/narratorAvailability';
 
-function ManaHelp() {
+function ManaHelp({ economy }: { economy: Economy | null }) {
   const { t } = useI18n();
+  const liteOnlyNarration = isLiteOnlyNarration(economy);
   return (
     <details className="mana-info">
       <summary aria-label={t('About narrator credits')} title={t('About narrator credits')}>?</summary>
       <div className="mana-info-popover">
-        <p>{t('Narrator credits pay for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.')}</p>
+        <p>{t(liteOnlyNarration
+          ? 'Lite is free. No narrator credits are charged in this beta.'
+          : 'Narrator credits pay for changed turns at paid narration tiers. Lite turns, rests and no-op actions are free.')}</p>
         <p>{t('Top-ups are not available yet')}</p>
       </div>
     </details>
@@ -84,13 +90,11 @@ export function HomeScreen({
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const freshCampaign = Boolean(character && freshHeroThisSession && events.length === 0 && !lastBeat);
   const resumePlace = character ? displayLocation(character.location, locale) : '';
-  const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
-    .map(row => String(row.summary || '').trim())
-    .find(Boolean) ?? null;
+  const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
   return (
     <section className="screen home-screen home-screen-campaign home-fantasy-screen" data-testid="overview-fantasy-screen">
-      <div className="welcome-banner home-fantasy-banner">
+      <div className={`welcome-banner home-fantasy-banner${character ? ' has-character' : ''}`}>
         <div>
           <p className="eyebrow">{t('CHAPTER ONE')}</p>
           <h1>
@@ -100,20 +104,13 @@ export function HomeScreen({
                 : `${t('Welcome back,')} ${character.name}.`
               : t('An adventure awaits.')}
           </h1>
-          <p>
-            {character
-              ? (resumePlace
-                ? `${t('You are in')} ${resumePlace}.`
-                : t('Your campaign is ready. What will you do next?'))
-              : t('Step into a world of danger, discovery and dice.')}
-          </p>
+          {!character && <p>{t('Step into a world of danger, discovery and dice.')}</p>}
         </div>
-        <span className="banner-mark" aria-hidden="true">✦</span>
       </div>
 
       {!character && (
         <div className="home-stat-grid">
-          {economy && economy.tiers.length === 1 && economy.tiers[0]?.key === 'lite' ? (
+          {isLiteOnlyNarration(economy) ? (
             <article className="stat-card mana-card mana-card-lite-hint">
               <span className="stat-icon" aria-hidden="true">✧</span>
               <div>
@@ -124,7 +121,7 @@ export function HomeScreen({
           ) : (
             <article className="stat-card mana-card">
               <span className="stat-icon" aria-hidden="true">✧</span>
-              <div className="mana-stat-copy"><small>{t('NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><ManaHelp /></div>
+              <div className="mana-stat-copy"><small>{t('NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><ManaHelp economy={economy} /></div>
               <small>
                 {economy?.tier === 'lite' ? t('Lite') : economy?.tier === 'normal' ? t('Normal') : economy?.tier === 'pro' ? t('Pro') : t('Normal')}
                 {' '}{t('tier')}
@@ -335,9 +332,35 @@ export function GameScreen(props: {
 export { CharacterScreen } from './screens/CharacterScreen';
 
 const CAMPAIGN_STYLE_GROUPS = [
-  { key: 'difficulty' as const, label: 'Combat challenge', choices: [['easy', 'Gentle'], ['normal', 'Balanced'], ['hard', 'Dangerous']] as const },
-  { key: 'tone' as const, label: 'Narrative tone', choices: [['light', 'Hopeful'], ['balanced', 'Balanced'], ['dark', 'Dark'], ['grimdark', 'Grim']] as const },
-  { key: 'humor' as const, label: 'Humor', choices: [['serious', 'Serious'], ['rare', 'Dry wit'], ['frequent', 'Playful'], ['comedy', 'Comedic']] as const },
+  {
+    key: 'difficulty' as const,
+    label: 'Combat challenge',
+    choices: [
+      ['easy', 'Gentle', 'Enemies have less health, lower defense, and weaker attacks.'],
+      ['normal', 'Balanced combat', 'Standard enemy strength.'],
+      ['hard', 'Dangerous', 'Enemies are tougher, hit harder, and reward more XP.'],
+    ] as const,
+  },
+  {
+    key: 'tone' as const,
+    label: 'Narrative tone',
+    choices: [
+      ['light', 'Hopeful', 'Hopeful adventures; danger feels survivable.'],
+      ['balanced', 'Balanced tone', 'Balance wonder and danger with believable stakes.'],
+      ['dark', 'Dark', 'Leans into dread and moral compromise.'],
+      ['grimdark', 'Grim', 'An unforgiving world of decay, fear, and hard choices.'],
+    ] as const,
+  },
+  {
+    key: 'humor' as const,
+    label: 'Humor',
+    choices: [
+      ['serious', 'Serious', 'No jokes; scenes stay straight.'],
+      ['rare', 'Dry wit', 'Rare dry asides; no slapstick.'],
+      ['frequent', 'Playful', 'Light banter and wry observations.'],
+      ['comedy', 'Comedic', 'Comedic timing and absurd situations.'],
+    ] as const,
+  },
 ];
 
 export function CampaignStylePanel({
@@ -370,7 +393,7 @@ export function CampaignStylePanel({
         <fieldset className="settings-card" key={group.key} disabled={busy}>
           <legend>{t(group.label)}</legend>
           <div className="option-row">
-            {group.choices.map(([value, label]) => (
+            {group.choices.map(([value, label, detail]) => (
               <button
                 type="button"
                 key={value}
@@ -379,7 +402,7 @@ export function CampaignStylePanel({
                 onClick={() => onUpdate({ [group.key]: value })}
               >
                 <strong>{t(label)}</strong>
-                <small>{t(value)}</small>
+                <small>{t(detail)}</small>
               </button>
             ))}
           </div>
@@ -486,13 +509,21 @@ export function JournalScreen({
     : null;
   const lastBeat = character ? latestStoryBeatForOverview(events, locale) : '';
   const resumePlace = character ? displayLocation(character.location, locale) : '';
-  const memoryEcho = (character?.scene_package?.campaign_recall ?? [])
-    .map(row => String(row.summary || '').trim())
-    .find(Boolean) ?? null;
+  const hasVisibleJournalEvents = events.some(isPlayerVisibleJournalEvent);
+  const memoryEcho = firstCampaignRecallSummary(character?.scene_package?.campaign_recall, locale);
   const fight = character ? combatInterruptView(character) : null;
   return (
     <section className="screen journal-screen journal-screen-v2" data-testid="journal-fantasy-screen">
-      <div className="page-title"><p className="eyebrow">{t('HISTORY')}</p><h1>{t('Journal')}</h1><p>{t('Chronicle of your adventure — newest entries at the bottom.')}</p></div>
+      <div className="page-title">
+        <p className="eyebrow">{t('HISTORY')}</p>
+        <h1>{t('Journal')}</h1>
+        <p>{t('Chronicle of your adventure — newest entries at the bottom.')}</p>
+        {hasVisibleJournalEvents && (
+          <a className="journal-latest-link" href="#journal-latest-entry">
+            {t('Jump to latest entry')} <span aria-hidden="true">↓</span>
+          </a>
+        )}
+      </div>
       {character ? (
         <article
           className="journal-resume-card"
@@ -627,6 +658,7 @@ export function SettingsScreen({
   onLinkTelegram?: () => void;
 }) {
   const { t, locale, setLocale } = useI18n();
+  const liteOnlyNarration = isLiteOnlyNarration(economy);
   const [wipeConfirm, setWipeConfirm] = useState('');
   const [gameSoundsOn, setGameSoundsOn] = useState(() => readGameAudioEnabled());
   const accountStatusLabel =
@@ -708,10 +740,17 @@ export function SettingsScreen({
       {character && onUpdateCampaign && (
         <CampaignStylePanel character={character} busy={busy} onUpdate={onUpdateCampaign} />
       )}
-      <article className="balance-card">
-        <div className="balance-icon" aria-hidden="true">⚡</div>
-        <div className="balance-copy"><small>{t('AVAILABLE NARRATOR CREDITS')}</small><strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong><p>{t('Separate from spell slots; spellcaster classes spend slots to cast spells.')}</p></div><ManaHelp />
-      </article>
+      {!liteOnlyNarration && (
+        <article className="balance-card">
+          <div className="balance-icon" aria-hidden="true">⚡</div>
+          <div className="balance-copy">
+            <small>{t('AVAILABLE NARRATOR CREDITS')}</small>
+            <strong>{economy ? economy.balance.toFixed(1) : '—'} <i>⚡</i></strong>
+            <p>{t('Spell slots are separate from narrator credits.')}</p>
+          </div>
+          <ManaHelp economy={economy} />
+        </article>
+      )}
       <section className="section-block">
         <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">🎭</span> {t('THE STORYTELLER')}</p><h2>{t('Choose narration quality')}</h2></div></div>
         <div className="tier-list">
@@ -729,41 +768,49 @@ export function SettingsScreen({
                 <small>{t(tier.description)}</small>
               </span>
               <span className="tier-cost">
-                {tier.cost.toFixed(1)} <i>⚡</i>
-                <small>{t('/ changed turn')}</small>
+                {tier.cost === 0 ? t('No cost') : (
+                  <>
+                    {tier.cost.toFixed(1)} <i>⚡</i>
+                    <small>{t('/ changed turn')}</small>
+                  </>
+                )}
               </span>
             </button>
           ))}
         </div>
-        {economy && economy.tiers.length === 1 && economy.tiers[0]?.key === 'lite' && (
-          <p className="settings-tier-hint" role="note">
-            {t('This closed beta build uses the Lite storyteller only. Paid narration tiers are not selectable.')}
-          </p>
-        )}
         {economy && economy.tiers.some(tier => tier.key === 'pro') === false
           && economy.tiers.some(tier => tier.key === 'normal') && (
           <p className="settings-tier-hint muted" role="note">{t('Pro tier is disabled in this beta.')}</p>
         )}
         {error && <p className="error" role="alert">{error}</p>}
       </section>
-      <article className="notice-card"><span aria-hidden="true">ⓘ</span><div><strong>{t('Top-ups are not available yet')}</strong><p>{t('This build does not process payments. No real-money purchase can be made from the Mini App.')}</p></div></article>
-      <section className="section-block">
-        <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">⚡</span> {t('HOW IT WORKS')}</p><h2>{t('Narrator credits')}</h2></div></div>
-        <div className="mana-explainer">
-          <div><strong>⚡ {t('Narrator credits')}</strong><p>{t('Pays for a story turn when the game state changes. Balance is shared by your Telegram account.')}</p></div>
-          <div><strong>✦ {t('Spell slots')}</strong><p>{t('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')}</p></div>
-        </div>
-      </section>
-      <article className="notice-card storyteller-note" role="note">
-        <div>
-          <strong>{t('When is the storyteller using AI?')}</strong>
-          <p>
-            {economy?.tiers.some(tier => tier.key === 'normal')
-              ? t('Lite always uses the built-in offline storyteller for free. Normal charges narrator credits only when an external provider (for example NVIDIA NIM or Groq) is configured and delivers paid narration. Local Ollama is not billed on Normal. Pro is disabled in closed beta. Tiers never change game rules.')
-              : t('Lite always uses the built-in offline storyteller for free. Paid narration tiers are not available in this closed beta build.')}
-          </p>
-        </div>
-      </article>
+      {liteOnlyNarration ? (
+        <article className="notice-card storyteller-note" role="note">
+          <div>
+            <strong>{t('Free offline storyteller (Lite)')}</strong>
+            <p>{t('Paid narration and purchases are disabled in this beta. Narrator credits are unused; spell slots only power spellcasting.')}</p>
+          </div>
+        </article>
+      ) : (
+        <>
+          <article className="notice-card"><span aria-hidden="true">ⓘ</span><div><strong>{t('Top-ups are not available yet')}</strong><p>{t('This build does not process payments. No real-money purchase can be made from the Mini App.')}</p></div></article>
+          <section className="section-block">
+            <div className="section-heading"><div><p className="eyebrow"><span aria-hidden="true">⚡</span> {t('HOW IT WORKS')}</p><h2>{t('Narrator credits')}</h2></div></div>
+            <div className="mana-explainer">
+              <div><strong>⚡ {t('Narrator credits')}</strong><p>{t('Pays for a story turn when the game state changes. Balance is shared by your Telegram account.')}</p></div>
+              <div><strong>✦ {t('Spell slots')}</strong><p>{t('Spell slots power casting for spellcaster classes. They are separate from narrator credits, which pay only for story turns.')}</p></div>
+            </div>
+          </section>
+          <article className="notice-card storyteller-note" role="note">
+            <div>
+              <strong>{t('When is the storyteller using AI?')}</strong>
+              <p>{t(economy?.tiers.some(tier => tier.key === 'normal')
+                ? 'Lite always uses the built-in offline storyteller for free. Normal charges narrator credits only when an external provider (for example NVIDIA NIM or Groq) is configured and delivers paid narration. Local Ollama is not billed on Normal. Pro is disabled in closed beta. Tiers never change game rules.'
+                : 'Lite always uses the built-in offline storyteller for free. Paid narration tiers are not available in this closed beta build.')}</p>
+            </div>
+          </article>
+        </>
+      )}
       {(onOpenPrivacy || onDeleteActiveCharacter || onDeleteAllGameData) && (
         <section className="section-block privacy-data-section" aria-labelledby="privacy-data-heading">
           <div className="section-heading">

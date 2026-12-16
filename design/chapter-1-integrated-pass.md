@@ -26,7 +26,7 @@ After each coherent slice lands, begin the next coherent slice immediately.
 - CI is checked in the background. A red result pauses only that slice, not the whole line.
 - Stop only when the Chapter One handoff is complete, or a real blocker cannot be worked around.
 
-The owner gives ideas only. The agent triages. Each slice is scene, then wiring, then one test. The playable chapter is the only product line.
+The owner gives ideas and product direction. The agent triages and completes coherent player stages across existing layers. Local commits remain small and atomic; related work is verified together and batch-pushed. The playable chapter is the only product line.
 
 ## Hard limits
 

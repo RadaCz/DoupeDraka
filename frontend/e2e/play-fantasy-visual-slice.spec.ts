@@ -71,7 +71,7 @@ test.describe('Fantasy Play visual slice', () => {
       fixture: 'market-nib',
       kind: 'market',
       plateSrc: '/locations/goblin-market.webp',
-      czechChip: /Zeptat se Niba na chrámový zvon/i,
+      czechChip: /Přesvědčit Niba/i,
     },
     {
       fixture: 'bandit-scenic',

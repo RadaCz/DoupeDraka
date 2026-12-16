@@ -209,6 +209,9 @@ def mark_player_turn_start(character: CharacterState) -> None:
     from .combat_action_economy import reset_player_turn_economy
     from .combat_positioning import reset_movement_on_player_turn
 
+    # Dodge lasts through the intervening enemy turn and ends exactly as the
+    # character's next turn begins.
+    character.dodging = False
     reset_player_turn_economy(character)
     reset_movement_on_player_turn(character)
 
@@ -313,17 +316,8 @@ def apply_level_up_class_features(character: CharacterState) -> tuple[list[str],
         elif klass == "wizard":
             deferred.append("Arcane Tradition")
     elif level == 4:
-        from .catalog import CLASSES
-
-        primary = CLASSES[klass].primary if klass in CLASSES else "strength"
-        old = character.abilities.get(primary, 10)
-        new = min(ABILITY_CAP, old + ASI_BOOST)
-        gained = new - old
-        if gained > 0:
-            character.abilities[primary] = new
-            mechanical.append(f"Ability Score Improvement (+{gained} {primary.capitalize()})")
-        else:
-            deferred.append("Ability Score Improvement (primary stat already at cap)")
+        character.pending_ability_score_improvement = True
+        mechanical.append("Ability Score Improvement (choose +2 or +1/+1)")
     elif level == 5:
         if klass == "fighter":
             character.extra_attack_available = True

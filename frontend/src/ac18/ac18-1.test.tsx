@@ -14,7 +14,7 @@ function renderCs(ui: ReactElement) {
 }
 
 describe('AC18-1 Character sheet (cs)', () => {
-  it('shows vitals in Czech without English XP/AC labels on the sheet', () => {
+  it('shows fully labeled Czech vitals without English XP/AC labels on the sheet', () => {
     const hero = characterStub({
       id: '1',
       name: 'Mira',
@@ -37,7 +37,8 @@ describe('AC18-1 Character sheet (cs)', () => {
         onCreate={() => undefined}
       />,
     );
-    expect(screen.getAllByText(/^OČ$/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/^Obrana \(OČ\)$/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/^Zkušenosti \(ZK\)$/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/^40 \/ 100$/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText(/40 \/ 100 ZK/).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/\bXP\b/)).not.toBeInTheDocument();

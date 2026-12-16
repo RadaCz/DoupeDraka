@@ -1,6 +1,7 @@
 """Acceptance tests Úkol 17 — Narrator V2 Lite (backendové šablony)."""
 
 import re
+from dataclasses import replace
 
 import pytest
 
@@ -114,6 +115,29 @@ def test_ac17_5_no_consecutive_duplicate_variant():
     assert idx2 != idx
 
 
+def test_ac17_5_caldus_uses_recent_journal_prose_when_dossier_has_no_variant_state():
+    context = _ctx(
+        action="talk to Caldus",
+        events=("Caldus waits by the shrine altar.",),
+        location="The Shrine of the Forgotten",
+        scene_kind="talk",
+        scene_dossier={
+            "location": {"name": "The Shrine of the Forgotten", "first_visit_here": True},
+            "npcs_present": [{
+                "id": "caldus",
+                "name": "Caldus",
+                "relationship_to_hero": "Cautious but welcoming to respectful guests.",
+            }],
+        },
+    )
+    first = narrate_offline(context)
+    repeated = narrate_offline(replace(context, memories=(first,)))
+
+    assert first != repeated
+    assert any(option in first for option in NPC_CALDUS["cautious"])
+    assert any(option in repeated for option in NPC_CALDUS["cautious"])
+
+
 def test_ac17_5_scene_dossier_last_index_guard():
     options = BATTLE_CATEGORIES["B6"]
     seed = variety_seed(_ctx(events=("Goblin hits you for 3. Your HP: 2/20.",), scene_kind="combat"))
@@ -184,7 +208,7 @@ def test_ac17_6_meta_term_pattern_green():
         (("Attack roll: 16 vs AC 13 — hit.", "Damage 4 — goblin has 2 HP."), "B2"),
         (("Attack roll: 4 vs AC 13 — miss.",), "B3"),
         (("Attack with sword: 22 (d20 +2) — hit.", "Damage 8 — goblin has 0 HP."), "B9"),
-        (("You dodge and gain disadvantage protection against the next enemy attack.",), "B5"),
+        (("Until the start of your next turn, attacks against you by enemies you can see have disadvantage, and your Dexterity saving throws have advantage.",), "B5"),
         (("Goblin hits you for 5. Your HP: 15/40.",), "B6"),
         (("Goblin's attack misses.",), "B7"),
         (("Goblin hits you for 8. Your HP: 2/20.",), "B8"),

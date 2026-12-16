@@ -10,6 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { fetchCharacterState, syncPlayScreen, type CharacterSnapshot } from './chapter-one-e2e-helpers.ts';
 import {
   dismissTurnMomentIfPresent,
+  completeCellarPanelViaUi,
   mapTravelHandlingCombat,
   submitAdventureAction,
   tryClickOverviewResume
@@ -85,9 +86,8 @@ test('Cleric: Sacred Flame exploits the crypt shadow, reload', async ({ page, re
   expect(state.quest_flags?.cellar_panel_marked).toBe(true);
   expect(state.in_combat).toBeFalsy();
 
-  await clickChipOrSubmit(page, 'cellar.panel_dex', 'work the panel mechanism');
-  state = await fetchCharacterState(request, token, characterId!);
-  expect(state.quest_flags?.cellar_panel_opened, 'Dexterity work should open the cellar panel').toBe(true);
+  state = await completeCellarPanelViaUi(page, request, token, characterId!, 'cellar.panel_guidance');
+  expect(state.quest_flags?.cellar_panel_opened, 'A legal cellar approach should open the panel').toBe(true);
 
   await clickChipOrSubmit(page, 'cellar.passage_to_corridor', 'travel to The Sunken Corridor');
   await mapTravelHandlingCombat(page, request, token, characterId!, /Underground River|Podzemní/i);

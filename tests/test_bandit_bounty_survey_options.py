@@ -2,41 +2,23 @@
 
 from __future__ import annotations
 
+import random
 from dataclasses import asdict
+
+import pytest
 
 from app.db import decode_character_state, encode_character_state
 from app.director.scene_package import build_scene_package
 from app.engine.discoveries import clue_flag, location_slug, track_flag
 from app.engine.equipment import load_character_state
-from app.engine.models import MonsterState
+from app.engine.models import SAFE_RESPAWN_LOCATION
 from app.engine.service import GameEngine
-from tests.combat_turn_helpers import resolve_combat_action_for_simulation, sync_combatant
+from tests.combat_turn_helpers import finish_survey_encounter
 
 
-def _finish_open_combat(game: GameEngine, hero, monster: MonsterState | None) -> None:
-    """Resolve an exploration-triggered encounter through the combat engine — no manual clear."""
-    active = monster
-    if active is None and hero.combatant:
-        active = MonsterState(**hero.combatant)
-    sync_combatant(hero, active)
-    for _ in range(120):
-        if not hero.in_combat:
-            return
-        if hero.hp <= 0:
-            game._recover_from_combat_defeat(hero)
-            hero.hp = max(hero.max_hp // 2, 1)
-            hero.death_state = "alive"
-            return
-        hero.hp = max(hero.hp, hero.max_hp)
-        if active is None and hero.combatant:
-            active = MonsterState(**hero.combatant)
-        name = active.name if active else "foe"
-        _, active = resolve_combat_action_for_simulation(game, hero, f"attack {name}", active)
-        sync_combatant(hero, active)
-
-
-def test_bandit_survey_bounty_opens_follow_market_chip_and_reload():
-    game = GameEngine()
+@pytest.mark.parametrize(("seed", "outcome"), [(0, "quiet"), (2, "victory"), (405, "defeat")])
+def test_bandit_survey_bounty_opens_follow_market_chip_and_reload(seed, outcome):
+    game = GameEngine(random.Random(seed))
     hero = game.create_character(1, "Bounty", "human", "fighter")
     hero.location = "The Bandit Camp"
     hero.quest_flags["vault_unlocked"] = True
@@ -45,13 +27,22 @@ def test_bandit_survey_bounty_opens_follow_market_chip_and_reload():
 
     result, monster = game.resolve_action(hero, "search The Bandit Camp", None)
     assert result.state_changed
-    # Survey may roll into a random encounter — finish it via combat, then continue.
-    if hero.in_combat or monster is not None:
-        _finish_open_combat(game, hero, monster)
-        assert not hero.in_combat
+    assert hero.in_combat == (outcome != "quiet")
+    assert (monster is not None) == hero.in_combat
+    if monster is not None:
+        finish_survey_encounter(game, hero, monster)
+    assert not hero.in_combat
 
     assert hero.quest_flags.get(clue_flag(slug))
     assert hero.quest_flags.get("bandit_bounty_read")
+    if outcome == "defeat":
+        assert (hero.location, hero.hp) == (SAFE_RESPAWN_LOCATION, 1)
+        hub = build_scene_package(hero)
+        assert "bandit.follow_bounty_to_market" not in {row["interaction_id"] for row in hub["interactions"]}
+        for stop in ("The Sunken Corridor", "The Shrine of the Forgotten", "The Goblin Market", "The Bandit Camp"):
+            _, foe = game.resolve_action(hero, f"travel to {stop}", None)
+            assert hero.location == stop and foe is None
+    assert hero.location == "The Bandit Camp"
 
     pkg = build_scene_package(hero)
     assert pkg is not None
@@ -64,8 +55,9 @@ def test_bandit_survey_bounty_opens_follow_market_chip_and_reload():
     )
     travel_text = follow.get("suggested_action_text") or "travel to The Goblin Market"
     travel, travel_monster = game.resolve_action(hero, travel_text, None)
-    if hero.in_combat or travel_monster is not None:
-        _finish_open_combat(game, hero, travel_monster)
+    if travel_monster is not None:
+        finish_survey_encounter(game, hero, travel_monster)
+    assert not hero.in_combat
     assert hero.location == "The Goblin Market", (
         f"expected Market after labeled follow travel; at {hero.location}; events={travel.events}"
     )

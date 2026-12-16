@@ -52,6 +52,10 @@ describe('HomeScreen session recovery hint', () => {
       </LocaleProvider>,
     );
     expect(screen.getByRole('heading', { name: /Welcome back, Rada/i })).toBeInTheDocument();
+    expect(screen.getByTestId('overview-location')).toHaveTextContent('The Whispering Cellar');
+    const banner = screen.getByTestId('overview-fantasy-screen').querySelector('.home-fantasy-banner');
+    expect(banner).not.toHaveTextContent('The Whispering Cellar');
+    expect(banner?.querySelector('.banner-mark')).toBeNull();
     expect(screen.getByTestId('home-first-session-hint')).toBeInTheDocument();
     expect(screen.getByText(/d6|Adventure tab/i)).toBeInTheDocument();
   });
@@ -75,6 +79,10 @@ describe('HomeScreen session recovery hint', () => {
       </LocaleProvider>,
     );
 
+    expect(screen.getByTestId('overview-location')).toHaveTextContent('Šeptající sklep');
+    const banner = screen.getByTestId('overview-fantasy-screen').querySelector('.home-fantasy-banner');
+    expect(banner).not.toHaveTextContent('Šeptající sklep');
+    expect(banner?.querySelector('.banner-mark')).toBeNull();
     expect(screen.getByTestId('home-unfinished-turn')).toBeInTheDocument();
     expect(screen.getByText(/Vrátil ses uprostřed nedokončeného tahu/i)).toBeInTheDocument();
     const shortcuts = screen.getAllByRole('button', { name: /Pokračovat v dobrodružství/i });
@@ -83,7 +91,7 @@ describe('HomeScreen session recovery hint', () => {
   });
 
   it('surfaces living campaign recall on overview continue path', () => {
-    localStorage.setItem('app_locale', 'en');
+    localStorage.setItem('app_locale', 'cs');
     const withRecall: Character = {
       ...hero,
       location: 'The Goblin Market',
@@ -131,7 +139,7 @@ describe('HomeScreen session recovery hint', () => {
         />
       </LocaleProvider>,
     );
-    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/green hand|Nib/i);
-    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/They remember|Pamatují/i);
+    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent(/Přitlačil jsi Niba důkazem zelené ruky/);
+    expect(screen.getByTestId('overview-resume-echo')).toHaveTextContent('Pamatují si');
   });
 });

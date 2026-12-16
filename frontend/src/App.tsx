@@ -25,6 +25,7 @@ import type {
   TurnResolution,
 } from './types';
 import { ApiError } from './apiErrors';
+import { isLiteOnlyNarration } from './economy/narratorAvailability';
 import { mergeBellWardenChorusFromTurn, streamMentionsBellChorus } from './combat/bellWardenCombatant';
 import {
   type AuthFailureKind,
@@ -60,7 +61,7 @@ import {
 } from './components/TurnMoments';
 import type { CombatVictoryRewards } from './combat/combatOutcome';
 import { shouldOfferCombatVictory, extractCombatVictory } from './combat/combatOutcome';
-import { isCombatDefeatRespawn, noticeFromLevelUp } from './game/turnMoments';
+import { isCombatDefeatRespawn, noticeFromLevelUp, type LevelUpFacts } from './game/turnMoments';
 import { FallenScreen } from './screens/FallenScreen';
 import { PrivacyScreen } from './screens/PrivacyScreen';
 import type { ActionOutcomeFeedback } from './screens/sharedPlayUI';
@@ -115,12 +116,13 @@ export function __readAppSessionTokenForTests(): string | null {
 interface ActionResponse {
   events: string[];
   narration: string;
+  journal_event_id?: number | null;
   narration_status?: 'narrated' | 'fallback';
   character: Character;
   energy: number;
   energy_tenths: number;
   tier: string;
-  level_up_facts?: { new_level?: number; hp_gained?: number } | null;
+  level_up_facts?: LevelUpFacts | null;
   class_facts?: { boss_phase?: number; bell_warden_phase?: string; [key: string]: unknown } | null;
   resolution?: TurnResolution | null;
   action_rejected?: boolean;
@@ -262,6 +264,9 @@ function AppContent() {
   const [lastRetryableAction, setLastRetryableAction] = useState<string | null>(null);
   const busyRef = useRef(false);
   const characterRef = useRef<Character | null>(null);
+  const characterWriteSequenceRef = useRef(0);
+  const characterRefreshSequenceRef = useRef(0);
+  const narrationLanguageSyncRef = useRef<{ key: string; promise: Promise<boolean> } | null>(null);
   const navStackRef = useRef<AppScreen[]>([]);
   const bootstrapInFlightRef = useRef(false);
   const bootstrapPromiseRef = useRef<Promise<BootstrapOutcome> | null>(null);
@@ -274,6 +279,7 @@ function AppContent() {
   const [actionFeedback, setActionFeedback] = useState<ActionOutcomeFeedback | null>(null);
   const [questToast, setQuestToast] = useState<string | null>(null);
   const [levelUpNotice, setLevelUpNotice] = useState<LevelUpNotice | null>(null);
+  const [abilityChoiceSaving, setAbilityChoiceSaving] = useState(false);
   const [showDefeatOverlay, setShowDefeatOverlay] = useState(false);
   const [combatVictory, setCombatVictory] = useState<CombatVictoryRewards | null>(null);
   const [showEnergyExhaustedModal, setShowEnergyExhaustedModal] = useState(false);
@@ -563,12 +569,25 @@ function AppContent() {
   };
 
   const updateCharacter = (updated: Character) => {
+    characterWriteSequenceRef.current += 1;
+    characterRef.current = updated;
     setCharacter(updated);
     setCharacters(previous => previous.map(item => item.id === updated.id ? updated : item));
   };
 
   const refreshCharacter = useCallback(async (characterId: string) => {
+    const writeSequence = characterWriteSequenceRef.current;
+    const refreshSequence = ++characterRefreshSequenceRef.current;
     const fresh = await request<Character>(`/characters/${characterId}`);
+    // A GET may have started before a streamed action committed, then arrive
+    // afterward and erase an engine-owned pending choice. Keep the latest
+    // accepted character update authoritative in the client as well.
+    if (
+      writeSequence !== characterWriteSequenceRef.current
+      || refreshSequence !== characterRefreshSequenceRef.current
+      || localStorage.getItem(ACTIVE_CHARACTER_KEY) !== characterId
+    ) return;
+    characterRef.current = fresh;
     setCharacter(fresh);
     setCharacters(previous => previous.map(item => (item.id === characterId ? fresh : item)));
   }, []);
@@ -666,17 +685,19 @@ function AppContent() {
   const takeAction = async (action: string, retryHeld: StoredPendingAction | null = null) => {
     if (!character || busy) return;
     // Fallen heroes cannot act — never silent-return after a chip/composer click (Stage C hang).
-    if (character.hp <= 0) {
+    const resolvesPendingAbilityChoice = character.pending_ability_score_improvement === true;
+    if (character.hp <= 0 && !resolvesPendingAbilityChoice) {
       setError(t('You have fallen. Revive at a safe hub to continue — this is a setback, not the end of the chapter.'));
       return;
     }
+    if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(true);
     setBusy(true);
     setError(null);
     setLastRetryableAction(null);
     setTurnDelta(null);
     setActionFeedback(null);
     setQuestToast(null);
-    const snapshot = character;
+    let snapshot = characterRef.current?.id === character.id ? characterRef.current : character;
     const pendingEventId = -Date.now();
     let committed = false;
     let streamCompleted = false;
@@ -705,6 +726,13 @@ function AppContent() {
       }));
     };
     try {
+      const savedLanguage = (snapshot.narration_language || 'en').toLowerCase().split('-')[0];
+      if (savedLanguage !== locale) {
+        const languageSaved = await syncNarrationLanguage(locale);
+        if (!languageSaved) throw new Error(t('Could not save your language setting.'));
+        const updatedCharacter = characterRef.current;
+        if (updatedCharacter?.id === snapshot.id) snapshot = updatedCharacter;
+      }
       const pending = resolvePendingTurnKey(character.id, action, retryHeld);
       setPendingTurn(pending);
       const idempotencyKey = pending.idempotencyKey;
@@ -775,7 +803,12 @@ function AppContent() {
             pendingVictory = extractCombatVictory(result.events);
           }
           const levelNotice = noticeFromLevelUp(snapshot, result.character, result.level_up_facts);
-          if (levelNotice) pendingLevelUp = levelNotice;
+          if (levelNotice) {
+            pendingLevelUp = levelNotice;
+            if (resolvesPendingAbilityChoice && levelNotice.abilityScoreImprovements?.length) {
+              setLevelUpNotice(levelNotice);
+            }
+          }
           const mergedCharacter = mergeBellWardenChorusFromTurn(
             snapshot,
             result.character,
@@ -811,7 +844,8 @@ function AppContent() {
           // actionFeedback so refreshEvents cannot erase the player-facing reason.
           if (!rejectedOutcome) {
             setEvents(previous => [...previous, {
-              id: pendingEventId,
+              id: result.journal_event_id ?? pendingEventId,
+              client_event_id: pendingEventId,
               action,
               result: '',
               created_at: new Date().toISOString(),
@@ -849,6 +883,7 @@ function AppContent() {
           if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
           else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
           if (pendingVictory) setCombatVictory(pendingVictory);
+          if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           haptic('success');
           clearPendingAction();
@@ -879,6 +914,7 @@ function AppContent() {
           if (pendingHardcoreDefeat) setShowHardcoreDefeat(true);
           else if (pendingDefeatOverlay) setShowDefeatOverlay(true);
           if (pendingVictory) setCombatVictory(pendingVictory);
+          if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
           if (pendingLevelUp) setLevelUpNotice(pendingLevelUp);
           clearPendingAction();
           setPendingTurn(null);
@@ -887,8 +923,11 @@ function AppContent() {
           setError(refreshError instanceof Error ? presentError(refreshError.message) : t('Could not load the saved journal.'));
         }
       } else {
+        if (resolvesPendingAbilityChoice) setAbilityChoiceSaving(false);
         setTurnPhase(readPendingAction() ? 'recovering' : 'idle');
-        setEvents(previous => previous.filter(event => event.id !== pendingEventId));
+        setEvents(previous => previous.filter(
+          event => event.id !== pendingEventId && event.client_event_id !== pendingEventId,
+        ));
         const message = reason instanceof Error ? reason.message : t('The turn could not be completed.');
         if (reason instanceof ApiError && reason.status === 402) {
           setShowEnergyExhaustedModal(true);
@@ -951,18 +990,32 @@ function AppContent() {
     }
   };
 
-  const syncNarrationLanguage = useCallback(async (language: 'en' | 'cs') => {
-    if (!character) return;
-    try {
-      const updated = await request<Character>(`/characters/${character.id}/settings`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language }),
-      });
-      updateCharacter(updated);
-    } catch {
-      // UI locale still updates even if the character patch fails.
+  const syncNarrationLanguage = useCallback((language: 'en' | 'cs'): Promise<boolean> => {
+    const activeCharacter = characterRef.current ?? character;
+    if (!activeCharacter) return Promise.resolve(false);
+    const savedLanguage = (activeCharacter.narration_language || 'en').toLowerCase().split('-')[0];
+    if (savedLanguage === language) return Promise.resolve(true);
+
+    const key = `${activeCharacter.id}:${language}`;
+    if (narrationLanguageSyncRef.current?.key === key) {
+      return narrationLanguageSyncRef.current.promise;
     }
+
+    const promise = request<Character>(`/characters/${activeCharacter.id}/settings`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ language }),
+    }).then(updated => {
+      characterRef.current = updated;
+      updateCharacter(updated);
+      return true;
+    }).catch(() => false).finally(() => {
+      if (narrationLanguageSyncRef.current?.key === key) {
+        narrationLanguageSyncRef.current = null;
+      }
+    });
+    narrationLanguageSyncRef.current = { key, promise };
+    return promise;
   }, [character]);
 
   const applyCharacterListAfterDelete = useCallback((nextList: Character[]) => {
@@ -1232,7 +1285,9 @@ function AppContent() {
         <button type="button" className="brand-mark" onClick={() => navigate('home')} aria-label={t('Go to home')}>
           <span className="brand-sigil">✦</span><span>Doupě Draka<small>{t('ADVENTURE COMPANION')}</small></span>
         </button>
-        {character && <div className="header-balance"><span>✧</span>{economy ? economy.balance.toFixed(1) : '—'} <small>⚡</small></div>}
+        {character && economy && !isLiteOnlyNarration(economy) && (
+          <div className="header-balance"><span>✧</span>{economy.balance.toFixed(1)} <small>⚡</small></div>
+        )}
       </header>
 
       <main className="main-content" key={screen}>
@@ -1429,10 +1484,13 @@ function AppContent() {
         <BottomNav screen={screen} onNavigate={navigate} />
       )}
 
-      {levelUpNotice && character && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
+      {character && (levelUpNotice || character.pending_ability_score_improvement || abilityChoiceSaving) && !combatVictory && !showDefeatOverlay && !showHardcoreDefeat && (
         <LevelUpModal
           notice={levelUpNotice}
           character={character}
+          busy={busy}
+          choiceSaving={abilityChoiceSaving}
+          onChoose={action => { void takeAction(action); }}
           onDismiss={() => setLevelUpNotice(null)}
         />
       )}

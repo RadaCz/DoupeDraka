@@ -7,7 +7,7 @@ from dataclasses import asdict
 from app.campaign_facts import recall_campaign_facts
 from app.db import decode_character_state, encode_character_state
 from app.engine.equipment import load_character_state
-from app.engine.models import CharacterState
+from app.engine.models import CharacterState, RollResult
 from app.engine.service import GameEngine
 from app.narration_dossier import scene_dossier_for_character
 
@@ -17,8 +17,13 @@ def _round_trip(hero: CharacterState) -> CharacterState:
     return load_character_state(decode_character_state(payload))
 
 
-def test_bell_quest_chain_survives_reload_and_informs_dossier():
+def test_bell_quest_chain_survives_reload_and_informs_dossier(monkeypatch):
     game = GameEngine()
+    monkeypatch.setattr(
+        game,
+        "skill_check",
+        lambda _hero, _skill, _dc: (RollResult("1d20", (20,), 0, 20), True, ""),
+    )
     hero = game.create_character(1, "Consistency", "human", "fighter")
     hero.location = "The Shrine of the Forgotten"
 

@@ -60,10 +60,12 @@ export function JournalChronicle({
       )}
       {chronicle.map((event, index) => {
         const isLatestPlayBeat = mode === 'play' && index === chronicle.length - 1;
+        const isLatestPageEntry = mode === 'page' && index === chronicle.length - 1;
         return (
           <JournalBeatCard
             key={event.id}
             event={event}
+            anchorId={isLatestPageEntry ? 'journal-latest-entry' : undefined}
             character={character}
             mode={mode}
             collapseMechanics={mode === 'page' || (mode === 'play' && !isLatestPlayBeat)}

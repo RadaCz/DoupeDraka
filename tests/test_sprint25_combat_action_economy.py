@@ -3,6 +3,8 @@
 import random
 from dataclasses import asdict
 
+import pytest
+
 from app.db import decode_character_state, encode_character_state
 from app.engine.class_features import mark_player_turn_start
 from app.engine.models import CharacterState
@@ -47,6 +49,18 @@ def test_turn_start_resets_action_pools():
     assert snap["action_available"] is True
     assert snap["bonus_available"] is True
     assert snap["reaction_available"] is True
+
+
+def test_dodge_does_not_carry_out_of_combat():
+    game = GameEngine(random.Random(0))
+    hero = create_hero("fighter")
+    hero.in_combat = True
+    hero.dodging = True
+
+    game._exit_combat(hero)
+
+    assert hero.in_combat is False
+    assert hero.dodging is False
 
 
 def test_cannot_spend_action_or_bonus_twice():
@@ -150,10 +164,14 @@ def test_attack_then_second_wind_same_player_round():
     assert not should_advance_enemy_after_player_activity(fighter)
     result_sw, _ = game.resolve_action(fighter, "second wind", monster)
     assert result_sw.state_changed
-    # Action + bonus spent → enemy resolves and a fresh player turn begins.
+    # Spending both action pools does not discard movement from the same turn.
     assert fighter.combat_turn == "player"
-    assert fighter.combat_round >= 2
+    assert fighter.combat_round == 1
+    assert fighter.combat_movement_remaining_ft == fighter.speed
     assert not should_advance_enemy_after_player_activity(fighter)
+    end, _ = game.resolve_action(fighter, "end turn", monster)
+    assert end.state_changed
+    assert fighter.combat_round >= 2
 
 
 def test_rogue_l1_attack_then_hide_same_round():
@@ -176,8 +194,12 @@ def test_rogue_l1_attack_then_hide_same_round():
     hide, _ = game.resolve_action(rogue, "hide", monster)
     assert hide.state_changed
     assert any(line.startswith("Hide") for line in hide.events)
-    assert rogue.combat_round == 2
+    assert rogue.combat_round == 1
     assert rogue.combat_turn == "player"
+    assert rogue.combat_movement_remaining_ft == rogue.speed
+    end, _ = game.resolve_action(rogue, "end turn", monster)
+    assert end.state_changed
+    assert rogue.combat_round >= 2
 
 
 def test_rogue_hide_then_attack_same_round():
@@ -196,7 +218,10 @@ def test_rogue_hide_then_attack_same_round():
     attack_result, _ = game.resolve_action(rogue, "attack Goblin", monster)
     assert attack_result.state_changed
     assert rogue.in_combat
-    assert any("misses" in line.casefold() or "hits you" in line.casefold() for line in attack_result.events)
+    assert rogue.combat_round == 1
+    assert rogue.combat_flags.get("action_used")
+    assert rogue.combat_flags.get("bonus_action_used")
+    assert rogue.combat_movement_remaining_ft == rogue.speed
 
 
 def test_cleric_healing_word_then_sacred_flame():
@@ -218,10 +243,13 @@ def test_cleric_healing_word_then_sacred_flame():
     sf, _ = game.resolve_action(cleric, "cast Sacred Flame", monster)
     assert sf.state_changed
     assert cleric.in_combat
-    assert any("misses" in line.casefold() or "hits you" in line.casefold() for line in sf.events)
+    assert cleric.combat_round == 1
+    assert cleric.combat_flags.get("action_used")
+    assert cleric.combat_flags.get("bonus_action_used")
+    assert cleric.combat_movement_remaining_ft == cleric.speed
 
 
-def test_action_only_advances_when_no_bonus_offer():
+def test_action_keeps_turn_open_for_split_movement_without_bonus_action():
     game = GameEngine(random.Random(2))
     wizard = create_hero("wizard", intelligence=16)
     wizard.hp = 30
@@ -234,7 +262,197 @@ def test_action_only_advances_when_no_bonus_offer():
     result, _ = game.resolve_action(wizard, "cast Fire Bolt", monster)
     assert result.state_changed
     assert wizard.in_combat
-    assert any("misses" in line.casefold() or "hits you" in line.casefold() for line in result.events)
+    assert wizard.combat_turn == "player"
+    assert wizard.combat_round == 1
+    assert wizard.combat_flags.get("action_used")
+    assert wizard.combat_movement_remaining_ft == wizard.speed
+    assert not any("attack misses" in line.casefold() or "hits you" in line.casefold() for line in result.events)
+
+    first_move, _ = game.resolve_action(wizard, "advance 15 ft", monster)
+    assert first_move.state_changed
+    assert wizard.combat_turn == "player"
+    assert wizard.combat_round == 1
+    assert wizard.combat_flags.get("action_used")
+    assert wizard.combat_movement_remaining_ft == wizard.speed - 15
+
+    last_move, _ = game.resolve_action(wizard, "advance 15 ft", monster)
+    assert last_move.state_changed
+    assert wizard.combat_turn == "player"
+    assert wizard.combat_round == 2
+    assert wizard.combat_movement_remaining_ft == wizard.speed
+    assert not wizard.combat_flags.get("action_used")
+    assert any("attack misses" in line.casefold() or "hits you" in line.casefold() for line in last_move.events)
+
+
+def test_dodge_survives_split_movement_and_expires_at_next_turn_start(monkeypatch):
+    game = GameEngine(random.Random(2))
+    wizard = create_hero("wizard", intelligence=16)
+    wizard.hp = 100
+    wizard.max_hp = 100
+    monster = _player_combat(wizard, _durable_monster())
+    wizard.combat_distance_ft = 20
+    from app.engine.service_combat_turn import CombatEnemyTurn
+
+    strike_disadvantage = []
+    original_strike = CombatEnemyTurn.enemy_melee_strike
+    original_ranged_strike = CombatEnemyTurn.enemy_ranged_strike
+
+    def capture_strike(surface, character, foe, key, *, attack_advantage, attack_disadvantage):
+        strike_disadvantage.append(attack_disadvantage)
+        return original_strike(
+            surface,
+            character,
+            foe,
+            key,
+            attack_advantage=attack_advantage,
+            attack_disadvantage=attack_disadvantage,
+        )
+
+    def capture_ranged_strike(surface, character, foe, profile, *, attack_advantage, attack_disadvantage):
+        strike_disadvantage.append(attack_disadvantage)
+        return original_ranged_strike(
+            surface,
+            character,
+            foe,
+            profile,
+            attack_advantage=attack_advantage,
+            attack_disadvantage=attack_disadvantage,
+        )
+
+    monkeypatch.setattr(CombatEnemyTurn, "enemy_melee_strike", capture_strike)
+    monkeypatch.setattr(CombatEnemyTurn, "enemy_ranged_strike", capture_ranged_strike)
+    defend, _ = game.resolve_action(wizard, "defend", monster)
+    assert defend.state_changed
+    assert wizard.dodging
+    assert wizard.combat_round == 1
+    assert strike_disadvantage == []
+
+    first_move, _ = game.resolve_action(wizard, "step back 15 ft", monster)
+    assert first_move.state_changed
+    assert wizard.dodging
+    assert wizard.combat_round == 1
+    assert strike_disadvantage == []
+
+    last_move, _ = game.resolve_action(wizard, "step back 15 ft", monster)
+    assert last_move.state_changed
+    assert strike_disadvantage == [True]
+    assert wizard.dodging is False  # The enemy turn completed; the next player turn began.
+    assert wizard.combat_round == 2
+
+
+def test_dodge_disadvantage_applies_to_first_opportunity_attack(monkeypatch):
+    from app.engine.service_combat_turn import CombatEnemyTurn
+
+    game = GameEngine(random.Random(2))
+    wizard = create_hero("wizard", intelligence=16)
+    wizard.hp = 100
+    wizard.max_hp = 100
+    monster = _player_combat(wizard, _durable_monster())
+    wizard.combat_distance_ft = 5
+    strike_disadvantage = []
+    original_strike = CombatEnemyTurn.enemy_melee_strike
+    original_ranged_strike = CombatEnemyTurn.enemy_ranged_strike
+
+    def capture_strike(surface, character, foe, key, *, attack_advantage, attack_disadvantage):
+        strike_disadvantage.append(attack_disadvantage)
+        return original_strike(
+            surface,
+            character,
+            foe,
+            key,
+            attack_advantage=attack_advantage,
+            attack_disadvantage=attack_disadvantage,
+        )
+
+    def capture_ranged_strike(surface, character, foe, profile, *, attack_advantage, attack_disadvantage):
+        strike_disadvantage.append(attack_disadvantage)
+        return original_ranged_strike(
+            surface,
+            character,
+            foe,
+            profile,
+            attack_advantage=attack_advantage,
+            attack_disadvantage=attack_disadvantage,
+        )
+
+    monkeypatch.setattr(CombatEnemyTurn, "enemy_melee_strike", capture_strike)
+    monkeypatch.setattr(CombatEnemyTurn, "enemy_ranged_strike", capture_ranged_strike)
+    defend, _ = game.resolve_action(wizard, "defend", monster)
+    assert defend.state_changed
+    assert wizard.dodging
+    assert wizard.combat_round == 1
+
+    first_move, _ = game.resolve_action(wizard, "step back 15 ft", monster)
+    assert first_move.state_changed
+    assert any("opportunity attack" in line.casefold() for line in first_move.events)
+    assert strike_disadvantage == [True]
+    assert wizard.dodging is True
+    assert wizard.combat_round == 1
+
+    last_move, _ = game.resolve_action(wizard, "step back 15 ft", monster)
+    assert last_move.state_changed
+    assert strike_disadvantage == [True, True]
+    assert wizard.dodging is False
+    assert wizard.combat_round == 2
+
+
+def test_action_surge_remains_available_after_moving_before_first_action(monkeypatch):
+    game = GameEngine(random.Random(2))
+    fighter = create_hero("fighter", strength=16)
+    fighter.level = 2
+    fighter.action_surge_available = True
+    fighter.second_wind_available = False
+    fighter.hp = 100
+    fighter.max_hp = 100
+    monster = _player_combat(fighter, _durable_monster())
+    fighter.combat_distance_ft = 30
+    enemy_turns = []
+    original_enemy_turn = game._enemy_turn
+
+    def count_enemy_turn(character, foe, disadvantage=False):
+        enemy_turns.append(character.combat_round)
+        return original_enemy_turn(character, foe, disadvantage=disadvantage)
+
+    monkeypatch.setattr(game, "_enemy_turn", count_enemy_turn)
+    moved, _ = game.resolve_action(fighter, "advance 30 ft", monster)
+    assert moved.state_changed
+    assert fighter.combat_movement_remaining_ft == 0
+
+    first_action, _ = game.resolve_action(fighter, "attack Goblin", monster)
+    assert first_action.state_changed
+    assert fighter.combat_turn == "player"
+    assert fighter.action_surge_available
+    assert enemy_turns == []
+
+    surge, _ = game.resolve_action(fighter, "Action Surge", monster)
+    assert surge.state_changed
+    assert not fighter.action_surge_available
+    assert fighter.combat_turn == "player"
+
+    second_action, _ = game.resolve_action(fighter, "attack Goblin", monster)
+    assert second_action.state_changed
+    assert enemy_turns == [1]
+    assert fighter.combat_turn == "player"
+    assert fighter.combat_round == 2
+
+
+@pytest.mark.parametrize("enemy_condition", ["unconscious", "turned"])
+def test_nonacting_enemy_still_advances_initiative_and_ticks_conditions_once(enemy_condition):
+    from app.engine.conditions import apply_monster_condition, apply_player_condition
+
+    game = GameEngine(random.Random(3))
+    wizard = create_hero("wizard", intelligence=16)
+    monster = _player_combat(wizard, _durable_monster())
+    apply_monster_condition(monster, enemy_condition, "test", applied_at_round=1)
+    apply_player_condition(wizard, "dazed", "test", applied_at_round=1, duration_rounds=2)
+
+    result, _ = game.resolve_action(wizard, "end turn", monster)
+
+    assert result.state_changed
+    assert wizard.combat_turn == "player"
+    assert wizard.combat_round == 2
+    dazed = next(c for c in wizard.conditions if c["condition_id"] == "dazed")
+    assert dazed["duration_rounds"] == 1
 
 
 def test_end_turn_closes_partial_action_pool():

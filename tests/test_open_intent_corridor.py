@@ -2,16 +2,22 @@
 
 from __future__ import annotations
 
+import asyncio
+from dataclasses import asdict
+
 import pytest
 
 from app.director.corridor_open_intent import (
     classify_corridor_approach,
-    corridor_open_intent_proposal,
 )
+from app.director.interpret import interpret_player_text
 from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
+from app.db import decode_character_state, encode_character_state
+from app.engine.equipment import load_character_state
 from app.engine.models import CharacterState
 from app.engine.service import GameEngine
+from app.settings import get_settings
 
 CORRIDOR = "The Sunken Corridor"
 
@@ -42,6 +48,10 @@ def _hero_at_corridor(**flags: bool) -> tuple[GameEngine, CharacterState]:
         ("I face the stalker in the flooded corridor.", "stalker"),
         ("Sleduju stopu ke svatyni.", "follow_trail"),
         ("Follow the stalker's trail to the shrine.", "follow_trail"),
+        ("Follow the wet footprints toward the shrine.", "follow_tracks"),
+        ("Follow the tracks to the shrine.", "follow_tracks"),
+        ("Následuju mokré stopy ke svatyni.", "follow_tracks"),
+        ("Půjdu po stopách ke svatyni.", "follow_tracks"),
         ("Půjdu po vodní cestě k řece.", "follow_waterway"),
         ("I'll follow the waterway to the Underground River.", "follow_waterway"),
         ("Zkusím tu něco udělat.", "ambiguous"),
@@ -85,17 +95,111 @@ def test_lite_maps_stalker_and_waterway_after_mara_warning():
 def test_ambiguous_corridor_intent_asks_without_mutation():
     game, hero = _hero_at_corridor()
     before = dict(hero.quest_flags)
-    pkg = build_scene_package(hero)
-    proposal = corridor_open_intent_proposal("Zkusím tu něco udělat.", pkg, language="cs")
-    assert proposal is not None
-    assert proposal.needs_clarification is True
-    assert proposal.interaction_id is None
+    rng_before = game.rng.getstate()
 
-    result, _ = game.resolve_action(hero, "Zkusím tu něco udělat.", None)
-    # Clarification / narrative paths must not invent corridor progress.
-    assert hero.quest_flags == before or not result.state_changed or (
-        not hero.quest_flags.get("mara_warned") and not hero.quest_flags.get("heard_waterway_danger")
+    interpreted = asyncio.run(
+        interpret_player_text(
+            "Zkusím tu něco udělat.",
+            hero,
+            narration_tier="lite",
+            settings=get_settings(),
+            language="cs",
+        )
     )
+
+    assert interpreted.kind == "clarification"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id is None
+    assert hero.quest_flags == before
+    assert game.rng.getstate() == rng_before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("Follow the wet footprints toward the shrine.", "en"),
+        ("Follow the tracks to the shrine.", "en"),
+        ("Následuju mokré stopy ke svatyni.", "cs"),
+        ("Půjdu po stopách ke svatyni.", "cs"),
+    ],
+)
+async def test_following_unlogged_tracks_clarifies_without_inspecting_or_rolling(phrase, language):
+    game, hero = _hero_at_corridor()
+    flags_before = dict(hero.quest_flags)
+    rng_before = game.rng.getstate()
+
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert interpreted.kind == "clarification"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id is None
+    message = interpreted.player_message.casefold()
+    if language == "en":
+        assert "study" in message or "inspect" in message
+    else:
+        assert "prohléd" in message or "prohled" in message
+    assert "disc_track_sunken_corridor" not in hero.quest_flags
+    assert hero.quest_flags == flags_before
+    assert game.rng.getstate() == rng_before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("phrase", "language"),
+    [
+        ("Follow the wet footprints toward the shrine.", "en"),
+        ("Follow the tracks to the shrine.", "en"),
+        ("Následuju mokré stopy ke svatyni.", "cs"),
+        ("Půjdu po stopách ke svatyni.", "cs"),
+    ],
+)
+async def test_following_logged_tracks_reaches_existing_travel_resolver(phrase, language):
+    game, hero = _hero_at_corridor(disc_track_sunken_corridor=True)
+    before_location = hero.location
+
+    interpreted = await interpret_player_text(
+        phrase,
+        hero,
+        narration_tier="lite",
+        settings=get_settings(),
+        language=language,
+    )
+
+    assert interpreted.kind == "normalized"
+    assert interpreted.proposal is not None
+    assert interpreted.proposal.interaction_id == "corridor.follow_tracks_to_shrine"
+    assert interpreted.proposal.intent_kind == "travel"
+    assert interpreted.action_text == "travel to The Shrine of the Forgotten"
+    turn, _ = game.resolve_action(hero, interpreted.action_text, None)
+
+    assert turn.state_changed
+    assert before_location == CORRIDOR
+    assert hero.location == "The Shrine of the Forgotten"
+    assert "The Shrine of the Forgotten" in hero.visited_locations
+
+    restored = load_character_state(decode_character_state(encode_character_state(asdict(hero))))
+    restored_scene = build_scene_package(restored)
+    assert restored.location == "The Shrine of the Forgotten"
+    assert "The Shrine of the Forgotten" in restored.visited_locations
+    assert restored_scene is not None
+    assert restored_scene["location_id"] == "The Shrine of the Forgotten"
+
+
+def test_stalker_specific_trail_keeps_its_existing_route():
+    _, hero = _hero_at_corridor(mara_warned=True, stalker_trail_found=True)
+    pkg = build_scene_package(hero)
+
+    proposal = lite_interpret("Follow the stalker's trail to the shrine.", pkg, language="en")
+
+    assert proposal is not None
+    assert proposal.interaction_id == "corridor.follow_stalker_trail"
 
 
 def test_engine_resolves_normalized_listen_from_open_intent():

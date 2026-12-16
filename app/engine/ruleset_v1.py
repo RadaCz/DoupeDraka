@@ -56,7 +56,7 @@ def public_summary() -> dict:
         "notes": (
             "Reference catalogs may list additional SRD entries; only mvp_* options "
             "are fully supported in chapter 1. Subclass and lineage picks are flavor text. "
-            "L4: Ability Score Improvement (+2 primary stat). "
+            "L4: player assigns two Ability Score Improvement points (+2 one ability or +1 two; max 20). "
             "L5: Extra Attack (Fighter), Uncanny Dodge (Rogue), "
             "Destroy Undead / 3rd-level spells (Cleric/Wizard). "
             "Levels above 5 are locked."

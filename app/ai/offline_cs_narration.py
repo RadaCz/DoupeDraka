@@ -26,7 +26,13 @@ from .offline_cs_catalog import (
     SECONDARY_LOCATIONS,
 )
 from .offline_prose import _enemy_from_appears, _enemy_label
-from .offline_variety import choose_variety, familiarity_lead, last_variant_index, variety_seed
+from .offline_variety import (
+    choose_variety,
+    familiarity_lead,
+    last_variant_from_memories,
+    last_variant_index,
+    variety_seed,
+)
 
 _PLAYER_ATTACK_RE = re.compile(r":\s*(\d+)\s*\(d20\s*([+-]\d+)\)", re.IGNORECASE)
 _HP_LINE_RE = re.compile(r"your hp:\s*(\d+)\s*/\s*(\d+)", re.IGNORECASE)
@@ -156,7 +162,7 @@ def classify_combat_category(context: NarrationContext) -> str | None:
         return "B13-advance"
     if "you retreat " in facts:
         return "B13-retreat"
-    if "you dodge and gain disadvantage" in facts:
+    if "you dodge and gain disadvantage" in facts or "attacks against you by enemies you can see" in facts:
         return "B5"
     if " is defeated" in facts or "defeated. you gain" in facts:
         return "B9"
@@ -259,6 +265,8 @@ def location_prose_v2_cs(
         seed = variety_seed(context)
         category = f"C-{key}-{scene}"
         last = last_variant_index(context, category)
+        if last is None:
+            last = last_variant_from_memories(context, options)
         text, _ = choose_variety(options, seed, last_index=last)
         return capitalize_cs_sentences(f"{lead}{text}")
 
@@ -267,6 +275,8 @@ def location_prose_v2_cs(
         seed = variety_seed(context)
         category = f"C-secondary-{key}"
         last = last_variant_index(context, category)
+        if last is None:
+            last = last_variant_from_memories(context, LOCATION_SECONDARY_EXPLORE)
         text, _ = choose_variety(LOCATION_SECONDARY_EXPLORE, seed, last_index=last)
         return capitalize_cs_sentences(f"{lead}{text}")
 
@@ -293,7 +303,6 @@ def npc_talk_prose_v2_cs(context: NarrationContext) -> str | None:
         rel = npc.get("relationship_to_hero") or ""
         seed = variety_seed(context)
         category = f"D-{npc_id}"
-        last = last_variant_index(context, category)
         if npc_id == "caldus":
             if flags.get("vault_hint_given") and any(
                 word in action for word in ("vault", "komnata", "ozvěn", "echo", "strážce")
@@ -307,6 +316,9 @@ def npc_talk_prose_v2_cs(context: NarrationContext) -> str | None:
             options = NPC_MARA[MARA_RELATIONSHIP_KEY.get(rel, "neutral")]
         else:
             continue
+        last = last_variant_index(context, category)
+        if last is None:
+            last = last_variant_from_memories(context, options)
         text, _ = choose_variety(options, seed, last_index=last)
         lead = familiarity_lead(context, language="cs")
         display_name = display_npc(str(npc.get("name") or npc_id), "cs")

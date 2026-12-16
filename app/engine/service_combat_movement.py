@@ -179,7 +179,23 @@ class CombatMovementSurface:
                 beat_reaction_opportunity(actor="enemy", character=character, monster=monster)
             )
         lines.extend(oa_events)
+        save_payload: dict = {}
         combat_over = character.hp <= 0 or not character.in_combat
-        return TurnResult(action, lines, True, combat_over, costs_adventure_mana=False), (
-            None if combat_over else monster
+        if not combat_over:
+            lines, save_payload = game._maybe_advance_enemy_after_player_action(
+                character,
+                monster,
+                lines,
+            )
+            combat_over = character.hp <= 0 or not character.in_combat
+        return (
+            TurnResult(
+                action,
+                lines,
+                True,
+                combat_over,
+                save_facts=save_payload,
+                costs_adventure_mana=False,
+            ),
+            None if combat_over else monster,
         )

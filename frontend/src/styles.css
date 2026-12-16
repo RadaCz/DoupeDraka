@@ -671,13 +671,6 @@ summary:focus-visible {
   font-size: clamp(26px, 6vw, 34px);
 }
 
-.banner-mark {
-  position: absolute;
-  right: 15px;
-  color: #7dd69a26;
-  font: 130px/1 Fraunces, Georgia, serif;
-}
-
 .home-stat-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1672,6 +1665,17 @@ summary:focus-visible {
   min-height: clamp(140px, 24vh, 180px);
 }
 
+/* Taller phones have room for the painted scene to carry more of the screen.
+   Keep the compact short-phone budget below 720px unchanged. */
+@media (min-height: 721px) and (min-width: 361px) and (max-width: 430px) {
+  .game-screen.text-first.play-scene-dominant.adventure-screen .play-scene-illustration {
+    flex: 1 1 auto;
+    min-height: clamp(190px, 26vh, 240px);
+    height: clamp(220px, 29vh, 270px);
+    max-height: min(34vh, 280px);
+  }
+}
+
 .game-screen.text-first.play-scene-dominant .game-play-story.game-play-story-peek {
   flex: 0 1 auto;
   min-height: 56px;
@@ -1710,6 +1714,31 @@ summary:focus-visible {
 .game-screen.text-first .game-play-story .journal-scene {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+/* Mobile adventure has one scroll owner. Keep the latest full reply in it. */
+@media (max-width: 430px) {
+  .game-screen.text-first.adventure-screen.play-scene-dominant .game-play-story.game-play-story-peek {
+    flex: none;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .game-screen.text-first.adventure-screen .game-play-story .journal-scene {
+    overflow: visible;
+    padding: 4px 6px;
+    max-height: none;
+  }
+
+  .adventure-screen .game-play-story-peek .journal-beat:last-child {
+    margin-bottom: 0;
+  }
+
+  .adventure-screen .game-play-story-peek .journal-narration-prose {
+    display: block;
+    overflow: visible;
+  }
 }
 
 @media (max-width: 430px) {
@@ -3065,6 +3094,15 @@ summary:focus-visible {
   min-height: 48px;
 }
 
+.campaign-style-panel .settings-card .option-card {
+  text-align: left;
+}
+
+.campaign-style-panel .settings-card .option-card small {
+  font-size: 10px;
+  line-height: 1.35;
+}
+
 .verbose-setting > p {
   color: #9eab9c;
   font-size: 10px;
@@ -3872,107 +3910,6 @@ summary:focus-visible {
   min-height: 44px;
 }
 
-.map-graph-wrap {
-  position: relative;
-  margin: 12px 0 16px;
-  padding: 12px 8px 48px;
-  border: 1px solid #2f3d32;
-  border-radius: 16px;
-  background: #121812;
-  aspect-ratio: 1.05;
-}
-
-.map-parchment {
-  background:
-    radial-gradient(circle at 30% 20%, #2a2418 0, transparent 42%),
-  radial-gradient(circle at 80% 75%, #1b2218 0, transparent 38%),
-    linear-gradient(165deg, #1a1610 0%, #121812 55%, #0f1410 100%);
-  border-color: #4a3f2d;
-  box-shadow: inset 0 0 40px #00000055;
-}
-
-.map-parchment .map-edge {
-  stroke-dasharray: 6 5;
-  stroke: #7a9a6a;
-  opacity: 0.85;
-}
-
-.map-graph {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.map-edge {
-  stroke: #3d5a42;
-  stroke-width: 0.65;
-}
-
-.map-edge.locked {
-  stroke: #4a3d32;
-  stroke-dasharray: 2 2;
-}
-
-.map-graph-nodes {
-  position: absolute;
-  inset: 12px 8px 48px;
-}
-
-.map-graph-node {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  min-width: 72px;
-  max-width: 92px;
-  min-height: 44px;
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 6px 4px;
-  border: 1px solid #334837;
-  border-radius: 12px;
-  background: #172219;
-  color: #d3e2d4;
-  font-size: 10px;
-  line-height: 1.2;
-  text-align: center;
-  cursor: pointer;
-}
-
-.map-graph-node:disabled {
-  opacity: 0.85;
-  cursor: default;
-}
-
-.map-graph-node.current {
-  border-color: #5a9e6a;
-  background: #1e3224;
-  box-shadow: 0 0 0 1px #5a9e6a55;
-}
-
-.map-graph-node.adjacent:not(:disabled) {
-  border-color: #7cb88a;
-}
-
-.map-graph-node.visited {
-  opacity: 0.92;
-}
-
-.map-graph-node.locked {
-  border-color: #5a4a38;
-  color: #a89a88;
-}
-
-.map-node-glyph {
-  font-size: 14px;
-  line-height: 1;
-}
-
-.map-node-label {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-}
 
 .map-legend {
   display: flex;
@@ -4453,4 +4390,167 @@ summary:focus-visible {
 .turn-moment-card .primary {
   margin-top: 6px;
   width: 100%;
+}
+
+.ability-choice-card {
+  width: min(100%, 520px);
+  max-height: calc(100dvh - var(--tg-safe-top, 0px) - var(--tg-safe-bottom, 0px) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  align-content: start;
+  text-align: left;
+  scrollbar-gutter: stable;
+  gap: 8px;
+}
+
+.ability-choice-card > .eyebrow,
+.ability-choice-card > h2 {
+  text-align: center;
+}
+
+.ability-choice-card > .turn-moment-body {
+  font-size: 0.94rem;
+}
+
+.ability-choice-card .primary:disabled {
+  opacity: 0.42;
+  filter: saturate(0.45);
+}
+
+.ability-choice-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ability-choice-modes button {
+  min-height: 48px;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface-raised);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ability-choice-modes button.active {
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 28%, transparent);
+}
+
+.ability-choice-modes button:disabled,
+.ability-choice-option:disabled {
+  opacity: 0.5;
+}
+
+.ability-choice-progress {
+  margin: 0;
+  color: var(--gold);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ability-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ability-choice-option {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  min-height: 108px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  background: var(--surface-raised);
+  text-align: left;
+}
+
+.ability-choice-option.selected {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--surface-raised) 78%, var(--gold) 22%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 30%, transparent);
+}
+
+.ability-choice-option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  color: var(--text-soft);
+  font-size: 0.83rem;
+  font-weight: 800;
+}
+
+.ability-choice-option-head small {
+  color: var(--gold);
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ability-choice-score {
+  color: var(--gold);
+  font-size: 1.2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.ability-choice-modifier {
+  color: var(--text-soft);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ability-choice-hint {
+  color: var(--muted);
+  font-size: 0.68rem;
+  line-height: 1.25;
+}
+
+.ability-choice-rule-note {
+  padding-top: 2px;
+  font-size: 0.8rem !important;
+}
+
+.ability-choice-result {
+  padding: 9px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+
+@media (max-width: 360px) {
+  .ability-choice-card {
+    padding: 10px 12px;
+    gap: 4px;
+  }
+
+  .ability-choice-option {
+    min-height: 90px;
+    padding: 7px;
+  }
+
+  .ability-choice-card > .turn-moment-body {
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+
+  .ability-choice-progress {
+    font-size: 0.8rem;
+  }
+
+  .ability-choice-hint {
+    font-size: 0.65rem;
+  }
+
+  .ability-choice-rule-note {
+    line-height: 1.25;
+  }
 }

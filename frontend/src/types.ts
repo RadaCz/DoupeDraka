@@ -5,6 +5,8 @@ export interface Character {
   character_class: string;
   level: number;
   abilities: Record<string, number>;
+  /** Engine-owned level-four choice; absent on legacy character payloads means false. */
+  pending_ability_score_improvement?: boolean;
   hp: number;
   max_hp: number;
   armor_class: number;
@@ -390,6 +392,8 @@ export interface TurnResolution {
   reason_code?: string;
   player_message?: string;
   intent_kind?: string;
+  /** One entry per engine event for resolved dialogue, independent of language. */
+  npc_line_roles?: ('reply' | 'memory')[];
   state_changed?: boolean;
   dm_interpretation?: string;
   beats?: TurnResolutionBeat[];
@@ -397,6 +401,8 @@ export interface TurnResolution {
 
 export interface JournalEvent {
   id: number;
+  /** Client-only ID retained while an optimistic row is reconciled with the server. */
+  client_event_id?: number;
   action: string;
   result: string;
   created_at: string;

@@ -55,4 +55,23 @@ describe('firstSessionPlayHint', () => {
   it('returns null in combat', () => {
     expect(firstSessionPlayHint({ ...cellarHero, in_combat: true }, t)).toBeNull();
   });
+
+  it.each([
+    ['fighter', 'cellar.panel_force', 'Strength'],
+    ['rogue', 'cellar.panel_thieves_tools', "thieves' tools"],
+    ['cleric', 'cellar.panel_guidance', 'Guidance'],
+    ['wizard', 'cellar.panel_mage_hand', 'Mage Hand'],
+  ])('only recommends the %s approach while the scene offers it', (klass, interaction, ability) => {
+    const hero = { ...cellarHero, character_class: klass };
+    const scene = {
+      schema_version: 1, content_version: 'chapter_one_slice_v1',
+      scene_id: 'cellar', location_id: hero.location, ui_suggestions: [],
+    };
+    const offered = [{ interaction_id: interaction, label: ability, category: 'manipulate' }];
+    expect(firstSessionPlayHint({ ...hero, scene_package: { ...scene, interactions: offered } }, t))
+      .toContain(ability);
+    const spent = firstSessionPlayHint({ ...hero, scene_package: { ...scene, interactions: [] } }, t);
+    expect(spent).not.toContain(ability);
+    expect(spent).toContain('shrine');
+  });
 });

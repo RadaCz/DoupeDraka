@@ -59,39 +59,61 @@ def test_files_are_docs_only_mixed_push_is_false():
     assert p.files_are_docs_only(["docs/a.md", ".cursor/b.mdc"])
 
 
-def test_gate_rejects_off_window_with_exact_wait_string(monkeypatch):
+def test_gate_blocks_state_branch_tip_chase_only(monkeypatch):
     p = _load_policy()
-    monkeypatch.setattr(p, "list_files_in_push", lambda _b, _a: ["docs/STATE.md"])
+    monkeypatch.setattr(p, "list_files_in_push", lambda _b, _a: [p.STATE_PATH])
     monkeypatch.setattr(
         p,
-        "list_commits_in_push",
-        lambda _b, _a: ["c" * 40],
+        "_git_diff_unified_zero",
+        lambda _b, _a, _path: (
+            "@@ -8 +8 @@\n"
+            "-| **Branch tip** | `oldsha` — prior work |\n"
+            "+| **Branch tip** | `newsha` — same work |\n"
+        ),
     )
-    monkeypatch.setattr(p, "commit_subject", lambda _sha: "docs-rules: STATE snapshot")
     err = p.check_docs_buffer_push_gate(
         ref="refs/heads/agent/nightly-development",
         before="b" * 40,
         after="c" * 40,
-        allow_bypass=False,
     )
     assert err is not None
-    assert p.WAIT_FOR_DAILY_FLUSH in err
+    assert "STATE tip-chase only" in err
 
 
-def test_gate_allows_daily_flush_subject(monkeypatch):
+def test_gate_allows_substantive_state_handoff_alongside_tip_row(monkeypatch):
     p = _load_policy()
-    monkeypatch.setattr(p, "list_files_in_push", lambda _b, _a: ["docs/STATE.md"])
-    monkeypatch.setattr(p, "list_commits_in_push", lambda _b, _a: ["c" * 40])
+    monkeypatch.setattr(p, "list_files_in_push", lambda _b, _a: [p.STATE_PATH])
     monkeypatch.setattr(
         p,
-        "commit_subject",
-        lambda _sha: "docs-rules: daily docs flush (2025-12-12 UTC)",
+        "_git_diff_unified_zero",
+        lambda _b, _a, _path: (
+            "@@ -8 +8 @@\n"
+            "-| **Branch tip** | `oldsha` — prior work |\n"
+            "+| **Branch tip** | `newsha` — this batch |\n"
+            "@@ -18,0 +19,2 @@\n"
+            "+### Integrated stage\n"
+            "+Cellar routes now carry persistent risk.\n"
+        ),
     )
     err = p.check_docs_buffer_push_gate(
         ref="refs/heads/agent/nightly-development",
         before="b" * 40,
         after="c" * 40,
-        allow_bypass=False,
+    )
+    assert err is None
+
+
+def test_gate_has_no_docs_commit_order_or_subject_policy(monkeypatch):
+    p = _load_policy()
+    monkeypatch.setattr(
+        p,
+        "list_files_in_push",
+        lambda _b, _a: ["docs/CI_AND_QUEUE_FOUNDATION.md", "docs/agent-skills/cost-awareness.md"],
+    )
+    err = p.check_docs_buffer_push_gate(
+        ref="refs/heads/agent/nightly-development",
+        before="b" * 40,
+        after="c" * 40,
     )
     assert err is None
 
@@ -107,7 +129,6 @@ def test_gate_skips_non_docs_only_push(monkeypatch):
         ref="refs/heads/agent/nightly-development",
         before="b" * 40,
         after="c" * 40,
-        allow_bypass=False,
     )
     assert err is None
 
@@ -157,7 +178,7 @@ def test_docs_buffer_ci_subcommand_exits_on_violation(monkeypatch):
     monkeypatch.setattr(
         g,
         "check_docs_buffer_push_gate",
-        lambda **_: "docs-buffer GATE: wait for daily flush",
+        lambda **_: "docs-buffer GATE: STATE tip-chase only",
     )
     ns = argparse.Namespace(before="a" * 40, after="b" * 40)
     with pytest.raises(SystemExit):
@@ -171,8 +192,15 @@ def test_ci_gate_yml_declares_docs_buffer_gate_job():
     assert "docs_buffer_policy.py ci-classify" in text
 
 
-def test_docs_daily_flush_workflow_exists():
+def test_docs_buffer_flush_is_manual_and_not_a_landing_window():
     text = FLUSH_WORKFLOW.read_text(encoding="utf-8")
     assert "workflow_dispatch" in text
+    assert "schedule:" not in text
+    assert "cron:" not in text
     assert "docs_flush.py flush" in text
     assert "agent/nightly-development" in text
+    assert "git rev-list --count" not in text
+    assert "ahead -ne 1" not in text
+    policy = (REPO / "tools" / "docs_buffer_policy.py").read_text(encoding="utf-8")
+    assert "BUFFER_FLUSH_SUBJECT_PREFIX" in policy
+    assert "DAILY_FLUSH_SUBJECT_PREFIX" not in policy

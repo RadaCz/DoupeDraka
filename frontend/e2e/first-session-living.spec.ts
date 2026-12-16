@@ -5,6 +5,7 @@ import {
   postGameAction,
   syncCombatOrAdventurePlay,
 } from './chapter-one-e2e-helpers.ts';
+import { submitAdventureAction } from './chapter-one-complete-ui-helpers.ts';
 import {
   apiTelegramToken,
   playStreamResponse,
@@ -24,6 +25,15 @@ async function clickChip(page: import('@playwright/test').Page, pattern: RegExp)
   await expect(chip.first()).toBeVisible({ timeout: 20_000 });
   const stream = playStreamResponse(page);
   await chip.first().click();
+  await stream;
+  await waitForAdventureComposerIdle(page);
+}
+
+async function clickInteraction(page: import('@playwright/test').Page, interactionId: string) {
+  const chip = page.locator('button[data-interaction-id="' + interactionId + '"]').first();
+  await expect(chip).toBeVisible({ timeout: 20_000 });
+  const stream = playStreamResponse(page);
+  await chip.click();
   await stream;
   await waitForAdventureComposerIdle(page);
 }
@@ -55,13 +65,32 @@ test('living first session: cellar → Mara → Caldus → Nib → consequence o
     return state.location;
   }, { timeout: 30_000 }).toMatch(/Sunken Corridor|Potopen/i);
 
+  await clickInteraction(page, 'corridor.inspect_brass_token');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return Boolean(state.quest_flags?.disc_clue_sunken_corridor);
+  }, { timeout: 30_000 }).toBe(true);
+
   await clickChip(page, /Talk to Mara|Promluvit s Marou|Mara/i);
   await expect.poll(async () => {
     const state = await fetchCharacterState(request, token, characterId!);
     return Boolean(state.quest_flags?.mara_warned);
   }, { timeout: 30_000 }).toBe(true);
 
-  await travelTo(page, /Shrine|Forgotten|Svatyn/i);
+  // Mara's warning opens the river route; the wet footprints are the distinct
+  // discoverable route toward the shrine. Inspecting them makes that choice
+  // available through the same ScenePackage the player sees.
+  await submitAdventureAction(page, 'I inspect the wet footprints.');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return Boolean(state.quest_flags?.disc_track_sunken_corridor);
+  }, { timeout: 30_000 }).toBe(true);
+  await submitAdventureAction(page, 'I follow the wet tracks to the shrine.');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return state.location;
+  }, { timeout: 30_000 }).toMatch(/Shrine of the Forgotten|Svatyně zapomenutých/i);
+
   await clickChip(page, /Talk to Caldus|shrine bell|zvon|Caldus/i);
   await expect.poll(async () => {
     const state = await fetchCharacterState(request, token, characterId!);
@@ -69,7 +98,12 @@ test('living first session: cellar → Mara → Caldus → Nib → consequence o
   }, { timeout: 30_000 }).toBe(true);
 
   await travelTo(page, /Goblin Market|Goblin/i);
-  await clickChip(page, /Ask Nib|shrine bell|Nib/i);
+  await clickInteraction(page, 'market.press_brass_moon_token');
+  await expect.poll(async () => {
+    const state = await fetchCharacterState(request, token, characterId!);
+    return Boolean(state.quest_flags?.corridor_brass_moon_pressed_on_nib);
+  }, { timeout: 30_000 }).toBe(true);
+  await clickInteraction(page, 'market.ask_nib_bell');
   await expect.poll(async () => {
     const state = await fetchCharacterState(request, token, characterId!);
     return Boolean(state.quest_flags?.bell_acquired || state.quest_flags?.bell_found);

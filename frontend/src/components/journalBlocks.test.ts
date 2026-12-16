@@ -2,6 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { attackRollLine, blocksFromResolution, splitJournalResult, splitNarrationAndFacts } from './journalBlocks';
 
 describe('journalBlocks', () => {
+  it('keeps dialogue separate from recalled facts through streaming, translation and reload', () => {
+    const roles = ['memory', 'reply', 'reply'] as const;
+    const lines = 'Starší rozhodnutí.\nTeď jdi na trh.\nLéčení +2.';
+    const turn = { narration: '', facts: 'Teď jdi na trh.\nLéčení +2.', memories: 'Starší rozhodnutí.' };
+    expect(splitNarrationAndFacts(lines, [...roles])).toEqual(turn);
+    const prose = 'První odstavec.\n\nDruhý odstavec.';
+    expect(splitNarrationAndFacts(prose + '\n\n' + lines, [...roles])).toEqual({ ...turn, narration: prose });
+    expect(splitNarrationAndFacts('Ask again.\nAsk again.', ['reply', 'memory']))
+      .toEqual({ narration: '', facts: 'Ask again.', memories: 'Ask again.' });
+    const legacy = 'The shrine falls quiet.\n\nOne.\nTwo.';
+    expect(splitNarrationAndFacts(legacy, [...roles])).toEqual(splitNarrationAndFacts(legacy));
+  });
+
   it('shows the d20 modifier and a Magic Weapon +1 on the attack line', () => {
     const line = attackRollLine({
       attack_roll: { total: 22, modifier: 6 },
@@ -145,6 +158,26 @@ describe('journalBlocks', () => {
     );
     expect(explorationProse).toBeTruthy();
     expect(blocks.some(block => block.kind === 'mechanic' && block.text.startsWith('Průzkum:'))).toBe(true);
+  });
+
+  it('does not reintroduce unknown English narration in the Czech journal', () => {
+    const knownCaldusLine =
+      "Caldus glances at the damp prints you tracked from the flooded corridor — Mara's lantern already marked that same trail under these doors.";
+    const unknownCaldusLine =
+      'He somehow already sees you mapped a floor in vaulted bells. Spend that echo inside on your first strike.';
+    const result = splitJournalResult(`${knownCaldusLine}\n\n${unknownCaldusLine}`, 'cs');
+    const visibleText = result.map(block => block.text).join('\n');
+
+    expect(visibleText).toContain('Caldus se podívá na mokré stopy');
+    expect(visibleText).not.toMatch(/He somehow|Spend that echo/i);
+  });
+
+  it('preserves Czech prose and English narration in their own locales', () => {
+    const czech = 'Caldus přikývne a ukáže k řece.';
+    const english = 'Caldus nods and points toward the river.';
+
+    expect(splitJournalResult(czech, 'cs').map(block => block.text)).toContain(czech);
+    expect(splitJournalResult(english, 'en').map(block => block.text)).toContain(english);
   });
 
   it('labels quest and mechanic lines in the facts block', () => {

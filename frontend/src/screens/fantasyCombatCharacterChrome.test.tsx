@@ -67,6 +67,7 @@ describe('Fantasy Combat + Character chrome', () => {
     expect(screen.getByTestId('combat-fantasy-screen')).toBeInTheDocument();
     expect(screen.getByTestId('combat-hero-name')).toHaveTextContent('Chulimanga');
     expect(screen.getByTestId('combat-hero-hp')).toHaveTextContent(/18\s*\/\s*22/);
+    expect(screen.getByText('Obrana (OČ)')).toBeInTheDocument();
     expect(screen.getByTestId('combat-enemy-name')).toHaveTextContent(/Goblin|skaut|Skřet/i);
     expect(screen.getByTestId('combat-enemy-hp')).toHaveTextContent(/2\s*\/\s*7/);
     expect(screen.getByTestId('combat-enemy-portrait')).toBeInTheDocument();
@@ -106,6 +107,8 @@ describe('Fantasy Combat + Character chrome', () => {
     expect(screen.getByTestId('character-fantasy-screen')).toBeInTheDocument();
     expect(screen.getByTestId('character-hero-name')).toHaveTextContent('Chulimanga');
     expect(screen.getByTestId('character-hero-hp')).toHaveTextContent(/18\s*\/\s*22/);
+    expect(screen.getByText('Obrana (OČ)')).toBeInTheDocument();
+    expect(screen.getByText('Zkušenosti (ZK)')).toBeInTheDocument();
     expect(screen.getByTestId('character-hero-location')).toHaveTextContent(/Šeptající sklep|Whispering Cellar/i);
   });
 });

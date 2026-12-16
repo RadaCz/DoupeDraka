@@ -75,7 +75,11 @@ def _combat_snapshot(character: CharacterState) -> dict[str, Any] | None:
     }
 
 
-def scene_dossier_for_character(character: CharacterState) -> dict[str, Any]:
+def scene_dossier_for_character(
+    character: CharacterState,
+    *,
+    npc_id: str | None = None,
+) -> dict[str, Any]:
     """Structured, read-only RPG context the model may describe but not override."""
     from .engine.location_atmosphere import location_arrival_atmosphere
 
@@ -114,10 +118,29 @@ def scene_dossier_for_character(character: CharacterState) -> dict[str, Any]:
     npcs = npc_presence_for_location(character.location, dict(character.quest_flags))
     if npcs:
         dossier["npcs_present"] = npcs
-    recall = recall_lines_for_context(character, location=character.location)
+    present_npc_ids = {str(npc.get("id") or "") for npc in npcs}
+    npc_is_present = npc_id is None or npc_id in present_npc_ids
+    recall_npc_id = npc_id if npc_is_present else None
+    recall = (
+        recall_lines_for_context(
+            character,
+            location=character.location,
+            npc_id=recall_npc_id,
+        )
+        if npc_is_present
+        else []
+    )
     if recall:
         dossier["campaign_recall"] = recall
     from .campaign_memory import structured_campaign_recall
 
-    dossier["campaign_facts"] = structured_campaign_recall(character, location=character.location)
+    dossier["campaign_facts"] = (
+        structured_campaign_recall(
+            character,
+            location=character.location,
+            npc_id=recall_npc_id,
+        )
+        if npc_is_present
+        else []
+    )
     return dossier

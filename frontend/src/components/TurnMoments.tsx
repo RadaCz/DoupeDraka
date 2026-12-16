@@ -1,8 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n';
-import type { LevelUpNotice } from '../game/turnMoments';
+import type { AbilityScoreImprovementFact, LevelUpNotice } from '../game/turnMoments';
 import type { CombatVictoryRewards } from '../combat/combatOutcome';
 import type { Character } from '../types';
+import {
+  ABILITY_KEYS,
+  ABILITY_LABEL_KEYS,
+  abilityModifier,
+  type AbilityKey,
+} from '../character/characterSheet';
 import { displayCreature } from '../i18n/gameDisplay';
 import { ShareButton } from './ShareButton';
 import {
@@ -15,28 +21,232 @@ import {
 
 export type { LevelUpNotice };
 
+const ABILITY_CHOICE_HINT_KEYS: Record<AbilityKey, string> = {
+  strength: 'Melee force',
+  dexterity: 'Agility and reflexes',
+  constitution: 'Health and endurance',
+  intelligence: 'Knowledge',
+  wisdom: 'Perception and will',
+  charisma: 'Social influence',
+};
+
 export function LevelUpModal({
   notice,
   character,
+  busy,
+  choiceSaving,
+  onChoose,
   onDismiss,
 }: {
-  notice: LevelUpNotice;
+  notice: LevelUpNotice | null;
   character: Character;
+  busy: boolean;
+  choiceSaving: boolean;
+  onChoose: (action: string) => void;
   onDismiss: () => void;
 }) {
-  const { t } = useI18n();
-  const shareMessage = buildLevelUpShareMessage(character, notice.level);
+  const { t, locale } = useI18n();
+  const [mode, setMode] = useState<'focused' | 'balanced'>('focused');
+  const [selected, setSelected] = useState<AbilityKey[]>([]);
+  const choicePending = character.pending_ability_score_improvement === true;
+  const level = notice?.level ?? character.level;
+  const shareMessage = buildLevelUpShareMessage(character, level);
+  const classFeatures = notice?.classFeatures?.map(feature => t(feature)) ?? [];
+  const choiceScreenFeatures = notice?.classFeatures
+    ?.filter(feature => feature !== 'Ability Score Improvement (choose +2 or +1/+1)')
+    .map(feature => t(feature)) ?? [];
+
+  const changeMode = (nextMode: 'focused' | 'balanced') => {
+    if (mode === nextMode) return;
+    setMode(nextMode);
+    setSelected([]);
+  };
+
+  const toggleAbility = (ability: AbilityKey) => {
+    setSelected(current => {
+      if (current.includes(ability)) return current.filter(item => item !== ability);
+      const maxSelected = mode === 'focused' ? 1 : 2;
+      return current.length >= maxSelected ? current : [...current, ability];
+    });
+  };
+
+  const scoreLimit = mode === 'focused' ? 18 : 19;
+  const expectedChoices = mode === 'focused' ? 1 : 2;
+  const canApply = choicePending
+    && !choiceSaving
+    && selected.length === expectedChoices
+    && selected.every(ability => (character.abilities[ability] ?? 10) <= scoreLimit);
+
+  const submitChoice = () => {
+    if (!canApply || busy) return;
+    const names: Record<AbilityKey, string> = locale === 'cs'
+      ? {
+          strength: 'Síla',
+          dexterity: 'Obratnost',
+          constitution: 'Odolnost',
+          intelligence: 'Inteligence',
+          wisdom: 'Moudrost',
+          charisma: 'Charisma',
+        }
+      : {
+          strength: 'Strength',
+          dexterity: 'Dexterity',
+          constitution: 'Constitution',
+          intelligence: 'Intelligence',
+          wisdom: 'Wisdom',
+          charisma: 'Charisma',
+        };
+    const action = mode === 'focused'
+      ? `${locale === 'cs' ? 'Zvyš' : 'Improve'} ${names[selected[0]]} ${locale === 'cs' ? 'o 2' : 'by 2'}`
+      : `${locale === 'cs' ? 'Zvyš' : 'Improve'} ${names[selected[0]]} ${locale === 'cs' ? 'a' : 'and'} ${names[selected[1]]} ${locale === 'cs' ? 'o 1' : 'by 1'}`;
+    onChoose(action);
+  };
+
+  if (choicePending || choiceSaving) {
+    return (
+      <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
+        <div className="turn-moment-card level-up-card ability-choice-card">
+          <p className="eyebrow">{t('CHOOSE YOUR GROWTH')}</p>
+          <h2 id="level-up-title">{t('Level')} {level}</h2>
+          <p className="turn-moment-body">
+            {t('Choose +2 for one ability, or +1 for two different abilities.')}
+          </p>
+          {notice && notice.levelUpGained !== false && notice.hpGained > 0 && (
+            <p className="turn-moment-body">
+              {t('Maximum HP increased by {amount}.').replace('{amount}', String(notice.hpGained))}
+            </p>
+          )}
+          {choiceScreenFeatures.length > 0 && (
+            <p className="turn-moment-body">
+              {t('New abilities: {list}.').replace('{list}', choiceScreenFeatures.join(', '))}
+            </p>
+          )}
+          <div className="ability-choice-modes" role="group" aria-label={t('Growth style')}>
+            <button
+              type="button"
+              className={mode === 'focused' ? 'active' : ''}
+              aria-pressed={mode === 'focused'}
+              disabled={busy}
+              onClick={() => changeMode('focused')}
+            >
+              {t('Focus one (+2)')}
+            </button>
+            <button
+              type="button"
+              className={mode === 'balanced' ? 'active' : ''}
+              aria-pressed={mode === 'balanced'}
+              disabled={busy}
+              onClick={() => changeMode('balanced')}
+            >
+              {t('Balance two (+1 each)')}
+            </button>
+          </div>
+          <p className="ability-choice-progress" aria-live="polite">
+            {mode === 'focused'
+              ? t('Choose one ability.')
+              : t('Choose two different abilities.')}
+            {' '}{selected.length}/{expectedChoices}
+          </p>
+          <div className="ability-choice-grid" role="group" aria-label={t('Ability scores')}>
+            {ABILITY_KEYS.map(ability => {
+              const score = character.abilities[ability] ?? 10;
+              const selectedAbility = selected.includes(ability);
+              const disabledByCap = score > scoreLimit;
+              const points = mode === 'focused' ? 2 : 1;
+              const nextScore = score + points;
+              const selectedAmount = selectedAbility ? points : 0;
+              const nextModifier = abilityModifier(score + selectedAmount);
+              const modifierLabel = `${nextModifier >= 0 ? '+' : ''}${nextModifier}`;
+              const buttonLabel = t('{ability}, score {score}, modifier {modifier}')
+                .replace('{ability}', t(ABILITY_LABEL_KEYS[ability]))
+                .replace('{score}', String(score))
+                .replace('{modifier}', `${abilityModifier(score) >= 0 ? '+' : ''}${abilityModifier(score)}`);
+              return (
+                <button
+                  key={ability}
+                  type="button"
+                  className={`ability-choice-option${selectedAbility ? ' selected' : ''}`}
+                  data-ability={ability}
+                  aria-label={buttonLabel}
+                  aria-pressed={selectedAbility}
+                  disabled={busy || disabledByCap}
+                  onClick={() => toggleAbility(ability)}
+                >
+                  <span className="ability-choice-option-head">
+                    <span>{t(ABILITY_LABEL_KEYS[ability])}</span>
+                    {disabledByCap
+                      ? <small>{t('MAX')}</small>
+                      : selectedAbility
+                        ? <small>{t('Selected')}</small>
+                        : null}
+                  </span>
+                  <span className="ability-choice-score">
+                    {selectedAbility ? `${score} → ${nextScore}` : score}
+                  </span>
+                  <small className="ability-choice-modifier">
+                    {selectedAbility
+                      ? `${t('Modifier')} ${abilityModifier(score) >= 0 ? '+' : ''}${abilityModifier(score)} → ${modifierLabel}`
+                      : `${t('Modifier')} ${abilityModifier(score) >= 0 ? '+' : ''}${abilityModifier(score)}`}
+                  </small>
+                  <small className="ability-choice-hint" title={t(ABILITY_CHOICE_HINT_KEYS[ability])}>
+                    {t(ABILITY_CHOICE_HINT_KEYS[ability])}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+          <p className="turn-moment-body ability-choice-rule-note">
+            {t('Scores stop at 20. Your roll bonus changes when you reach the next even score.')}
+          </p>
+          <button type="button" className="primary" disabled={!canApply || busy} onClick={submitChoice}>
+            {busy ? t('Saving choice…') : t('Apply growth')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!notice) return null;
+  const levelUpGained = notice.levelUpGained !== false;
   return (
     <div className="turn-moment-overlay" role="dialog" aria-modal="true" aria-labelledby="level-up-title">
       <div className="turn-moment-card level-up-card">
-        <p className="eyebrow">{t('LEVEL UP')}</p>
-        <h2 id="level-up-title">{t('Level')} {notice.level}</h2>
-        <p className="turn-moment-body">
-          {t('Maximum HP increased by {amount}.').replace('{amount}', String(notice.hpGained))}
-        </p>
+        <p className="eyebrow">{levelUpGained ? t('LEVEL UP') : t('GROWTH APPLIED')}</p>
+        <h2 id="level-up-title">{levelUpGained ? `${t('Level')} ${notice.level}` : t('Growth applied')}</h2>
+        {levelUpGained && notice.hpGained > 0 && (
+          <p className="turn-moment-body">
+            {t('Maximum HP increased by {amount}.').replace('{amount}', String(notice.hpGained))}
+          </p>
+        )}
+        {notice.abilityScoreImprovements?.map((change: AbilityScoreImprovementFact) => {
+          const ability = change.ability as AbilityKey;
+          const label = ABILITY_LABEL_KEYS[ability] ? t(ABILITY_LABEL_KEYS[ability]) : change.ability;
+          return (
+            <p className="turn-moment-body ability-choice-result" key={change.ability}>
+              {t('{ability} increased from {before} ({beforeModifier}) to {after} ({afterModifier}).')
+                .replace('{ability}', label)
+                .replace('{before}', String(change.before_score))
+                .replace('{beforeModifier}', `${change.before_modifier >= 0 ? '+' : ''}${change.before_modifier}`)
+                .replace('{after}', String(change.after_score))
+                .replace('{afterModifier}', `${change.after_modifier >= 0 ? '+' : ''}${change.after_modifier}`)}
+            </p>
+          );
+        })}
+        {notice.constitutionHpGain != null && notice.constitutionHpGain > 0 && (
+          <p className="turn-moment-body">
+            {t('Constitution increased maximum and current HP by {amount}.').replace('{amount}', String(notice.constitutionHpGain))}
+          </p>
+        )}
+        {notice.armorClassBefore != null && notice.armorClassAfter != null && notice.armorClassBefore !== notice.armorClassAfter && (
+          <p className="turn-moment-body">
+            {t('Defense changed from {before} to {after}.')
+              .replace('{before}', String(notice.armorClassBefore))
+              .replace('{after}', String(notice.armorClassAfter))}
+          </p>
+        )}
         {notice.classFeatures?.length ? (
           <p className="turn-moment-body">
-            {t('New abilities: {list}.').replace('{list}', notice.classFeatures.join(', '))}
+            {t('New abilities: {list}.').replace('{list}', classFeatures.join(', '))}
           </p>
         ) : null}
         {notice.spellSlotSummary ? (
@@ -104,15 +314,13 @@ export function CombatVictoryOverlay({
     ? buildVictoryCardMessage(character, rewards.foeName ?? null, rewards.xp ?? 0)
     : null;
 
-  // Celebrate briefly, then clear so exploration chips stay usable (modal must not soft-lock play).
+  // Keep the outcome visible until the player has had time to read and dismiss it.
   useEffect(() => {
-    const timer = window.setTimeout(() => onDismiss(), 2800);
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onDismiss();
     };
     window.addEventListener('keydown', onKey);
     return () => {
-      window.clearTimeout(timer);
       window.removeEventListener('keydown', onKey);
     };
     // Intentionally mount-once: parent often passes an inline onDismiss.

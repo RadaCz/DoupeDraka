@@ -1,12 +1,13 @@
 """Sprint 15 — story-paced XP, vault first descent, idempotency."""
 
+import json
 import random
 import uuid
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api import app
+from app.api import _decode_action_receipt_response, app
 from app.engine.chapter_one_progression import (
     FLAG_VAULT_DESCENT_SPAWNED,
     FLAG_VAULT_DESCENT_STORY_XP,
@@ -33,6 +34,19 @@ def setup_db():
 
 def _level_up(game, hero):
     return game._level_up(hero)
+
+
+def test_legacy_action_receipt_without_event_identity_remains_readable():
+    response = _decode_action_receipt_response({
+        "events": ["Exploration roll: 4."],
+        "narration": "Dust stirs in the old passage.",
+        "character": {"name": "Archive"},
+        "_idempotency_action": "look around",
+    })
+
+    assert response.journal_event_id is None
+    assert response.events == ["Exploration roll: 4."]
+    assert response.character["name"] == "Archive"
 
 
 def test_vault_route_xp_idempotent():
@@ -199,21 +213,109 @@ def test_stream_idempotency_no_double_state(setup_db):
     cid = created["id"]
     idem = uuid.uuid4().hex
     action = "travel to The Whispering Cellar"
-    client.post(
+    first = client.post(
         f"/characters/{cid}/actions/stream",
         headers={**headers, "Idempotency-Key": idem},
         json={"action": action},
     )
+    turn_lines = [
+        line.removeprefix("data: ")
+        for line in first.text.splitlines()
+        if line.startswith("data: ")
+    ]
+    streamed_turn = json.loads(turn_lines[0])
+    event_id = streamed_turn["journal_event_id"]
+    assert isinstance(event_id, int)
+    saved_events = client.get(f"/characters/{cid}/events", headers=headers).json()
+    assert [event["id"] for event in saved_events] == [event_id]
     before = client.get(f"/characters/{cid}", headers=headers).json()
-    client.post(
+    replay = client.post(
         f"/characters/{cid}/actions/stream",
         headers={**headers, "Idempotency-Key": idem},
         json={"action": action},
     )
+    replayed_turn = json.loads(next(
+        line.removeprefix("data: ")
+        for line in replay.text.splitlines()
+        if line.startswith("data: ")
+    ))
+    assert replayed_turn["journal_event_id"] == event_id
     after = client.get(f"/characters/{cid}", headers=headers).json()
     assert after["xp"] == before["xp"]
     assert after["level"] == before["level"]
     assert after["quest_flags"] == before["quest_flags"]
+
+
+def test_identical_independent_turns_keep_distinct_chronological_event_ids(setup_db, monkeypatch):
+    """Matching story and rolls are separate events unless the request is a replay."""
+    from app.engine.models import TurnResult
+    from app.director.models import InterpretResult
+    from app import api as api_module
+
+    client.post("/auth/register", json={"username": "event_identity", "password": "password123"})
+    token = client.post(
+        "/auth/login", json={"username": "event_identity", "password": "password123"}
+    ).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    character = client.post(
+        "/characters",
+        headers=headers,
+        json={"name": "Echo", "race": "human", "character_class": "fighter"},
+    ).json()
+    character_id = character["id"]
+    action = "inspect the chain"
+    shared_events = ["The chain shivers. Perception check: 9 vs DC 12 — failure."]
+    shared_resolution = {
+        "schema_version": 1,
+        "status": "resolved",
+        "beats": [{
+            "kind": "skill_check",
+            "skill": "perception",
+            "dc": 12,
+            "success": False,
+            "roll": {"dice": "1d20", "values": [7], "modifier": 2, "total": 9},
+        }],
+    }
+
+    async def interpret(_text, _character, **_kwargs):
+        return InterpretResult(kind="passthrough", action_text=action)
+
+    def resolve(_character, _action, monster):
+        return TurnResult(
+            action,
+            list(shared_events),
+            False,
+            resolution=shared_resolution,
+        ), monster
+
+    monkeypatch.setattr("app.director.interpret.interpret_player_text", interpret)
+    monkeypatch.setattr(api_module.game, "resolve_action", resolve)
+    monkeypatch.setattr(api_module.Narrator, "narrate_offline", lambda _context: "The chain shivers.")
+
+    responses = [
+        client.post(
+            f"/characters/{character_id}/actions",
+            headers={**headers, "Idempotency-Key": uuid.uuid4().hex},
+            json={"action": action},
+        )
+        for _ in range(2)
+    ]
+    assert all(response.status_code == 200 for response in responses)
+    first, second = (response.json() for response in responses)
+    first_id = first["journal_event_id"]
+    second_id = second["journal_event_id"]
+    assert isinstance(first_id, int) and isinstance(second_id, int)
+    assert first_id != second_id
+    assert first["events"] == second["events"] == shared_events
+    assert first["resolution"] == second["resolution"] == shared_resolution
+
+    history = client.get(f"/characters/{character_id}/events", headers=headers)
+    assert history.status_code == 200
+    rows = history.json()
+    assert [row["id"] for row in rows] == [first_id, second_id]
+    assert rows[0]["action"] == rows[1]["action"] == action
+    assert rows[0]["result"] == rows[1]["result"]
+    assert rows[0]["resolution"] == rows[1]["resolution"] == shared_resolution
 
 
 def test_descent_reward_requires_actual_descent_victory():

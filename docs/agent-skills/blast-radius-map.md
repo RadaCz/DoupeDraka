@@ -12,7 +12,7 @@
 | `docker-alembic` | `Dockerfile`, `alembic/**`, `localization/**` |
 | `frontend` | `frontend/src/**`, `frontend/package.json`, `frontend/tsconfig*.json`, vitest tests |
 | `frontend` → `typecheck:e2e` | `frontend/e2e/*.ts`, `frontend/e2e/e2e-harness-config.mjs`, `frontend/e2e/*.d.mts` |
-| `e2e-deps` | `requirements-dev.txt`, `frontend/package-lock.json`, harness validate step |
+| `e2e-deps` | `requirements-dev.lock`, `frontend/package-lock.json`, harness validate step |
 | `e2e (*)` matrix | `frontend/e2e/**`, `app/**` (webServer), `reports/e2e-matrix-*.json` |
 
 ## E2E suites (matrix)

@@ -30,6 +30,101 @@ function fullPkg(location: string, overrides: Partial<ScenePackage> = {}): Scene
 }
 
 describe('buildSceneContextView', () => {
+  it('shows only current Goblin Market bell choices with their authored costs', () => {
+    const market = characterStub({
+      id: 'market-bell-approaches',
+      name: 'Hero',
+      character_class: 'rogue',
+      location: 'The Goblin Market',
+      scene_package: fullPkg('The Goblin Market', {
+        interactions: [
+          {
+            interaction_id: 'market.ask_nib_bell',
+            label: 'Persuade Nib',
+            category: 'quest',
+            suggested_action_text: 'ask Nib about the shrine bell',
+            outcomes_summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
+          },
+          {
+            interaction_id: 'market.bluff_nib_bell',
+            label: 'Bluff Nib',
+            category: 'talk',
+            suggested_action_text: 'ask Nib about the shrine bell; bluff',
+            outcomes_summary: 'Deception vs DC 12; one attempt. A failed bluff costs any later ledger bargain with Nib.',
+          },
+          {
+            interaction_id: 'market.intimidate_nib_bell',
+            label: 'Threaten Nib',
+            category: 'talk',
+            suggested_action_text: 'ask Nib about the shrine bell; threaten',
+            outcomes_summary: 'Intimidation vs DC 12; one attempt. The threat closes any later ledger bargain, even if Nib resists.',
+          },
+          {
+            interaction_id: 'market.ledger_trade_bell',
+            label: 'Trade the bandit ledger for the shrine bell',
+            category: 'talk',
+            suggested_action_text: 'trade the Shrine goods ledger to Nib for the shrine bell',
+            outcomes_summary: 'No roll: Nib gives you the bell, but keeps the ledger Caldus could study for Bell Chorus preparation.',
+          },
+          {
+            interaction_id: 'market.press_brass_moon_token',
+            label: 'Confront Nib with the broken-moon token',
+            category: 'talk',
+            suggested_action_text: 'confront Nib with the broken-moon brass token',
+            outcomes_summary: 'Use the corridor broken-moon brass token — Nib admits the shrine-goods fence route.',
+          },
+          {
+            interaction_id: 'market.claim_pilgrim_favor',
+            label: 'Claim pilgrim favor',
+            category: 'talk',
+            suggested_action_text: 'claim the pilgrim favor',
+            outcomes_summary: 'Receive a separate reward.',
+          },
+          {
+            interaction_id: 'market.leave',
+            label: 'Travel to the shrine',
+            category: 'travel',
+            suggested_action_text: 'travel to the shrine',
+            outcomes_summary: 'Leave for the shrine.',
+          },
+        ],
+      }),
+    });
+
+    expect(buildSceneContextView(market)?.approaches).toEqual([
+      {
+        interactionId: 'market.ask_nib_bell',
+        label: 'Persuade Nib',
+        summary: 'Persuasion vs DC 12; one attempt. Failure leaves the bell here, but proof and other approaches remain.',
+        action: 'ask Nib about the shrine bell',
+      },
+      {
+        interactionId: 'market.bluff_nib_bell',
+        label: 'Bluff Nib',
+        summary: 'Deception vs DC 12; one attempt. A failed bluff costs any later ledger bargain with Nib.',
+        action: 'ask Nib about the shrine bell; bluff',
+      },
+      {
+        interactionId: 'market.intimidate_nib_bell',
+        label: 'Threaten Nib',
+        summary: 'Intimidation vs DC 12; one attempt. The threat closes any later ledger bargain, even if Nib resists.',
+        action: 'ask Nib about the shrine bell; threaten',
+      },
+      {
+        interactionId: 'market.ledger_trade_bell',
+        label: 'Trade the bandit ledger for the shrine bell',
+        summary: 'No roll: Nib gives you the bell, but keeps the ledger Caldus could study for Bell Chorus preparation.',
+        action: 'trade the Shrine goods ledger to Nib for the shrine bell',
+      },
+      {
+        interactionId: 'market.press_brass_moon_token',
+        label: 'Confront Nib with the broken-moon token',
+        summary: 'Use the corridor broken-moon brass token — Nib admits the shrine-goods fence route.',
+        action: 'confront Nib with the broken-moon brass token',
+      },
+    ]);
+  });
+
   it('returns null outside Chapter One ScenePackage locations', () => {
     const character = characterStub({
       id: '1',
@@ -551,5 +646,130 @@ describe('safe scene object actions', () => {
       }),
     });
     expect(buildSceneContextView(river)?.objects[0]?.inspectAction).toBeNull();
+  });
+
+  it('keeps only available, authored approach summaries for the current scene', () => {
+    const river = characterStub({
+      id: 'river-approaches',
+      name: 'Hero',
+      character_class: 'cleric',
+      location: 'The Underground River',
+      scene_package: fullPkg('The Underground River', {
+        interactions: [
+          {
+            interaction_id: 'river.secure_chain',
+            label: 'Secure the ferry chain',
+            category: 'investigate',
+            suggested_action_text: 'secure the ferry chain',
+            outcomes_summary: 'An unassisted miss costs no HP; one retry with Guidance remains. A guided miss spends Athletics.',
+          },
+          {
+            interaction_id: 'river.balance_chain',
+            label: 'Carefully balance along the chain',
+            category: 'investigate',
+            suggested_action_text: 'carefully balance along the chain',
+            outcomes_summary: 'A slip deals 1d6 damage; you may try this approach again.',
+          },
+          {
+            interaction_id: 'river.travel_crypt',
+            label: 'Travel toward the Forgotten Crypt',
+            category: 'travel',
+            suggested_action_text: 'travel to the crypt',
+            outcomes_summary: 'Leave for the crypt.',
+          },
+          {
+            interaction_id: 'explore.survey',
+            label: 'Survey the area',
+            category: 'explore_survey',
+            suggested_action_text: 'search the river',
+            outcomes_summary: 'Exploration roll for tracks, clues, hazards, or moral prompts.',
+          },
+        ],
+      }),
+    });
+
+    expect(buildSceneContextView(river)?.approaches).toEqual([
+      {
+        interactionId: 'river.secure_chain',
+        label: 'Secure the ferry chain',
+        summary: 'An unassisted miss costs no HP; one retry with Guidance remains. A guided miss spends Athletics.',
+        action: 'secure the ferry chain',
+      },
+      {
+        interactionId: 'river.balance_chain',
+        label: 'Carefully balance along the chain',
+        summary: 'A slip deals 1d6 damage; you may try this approach again.',
+        action: 'carefully balance along the chain',
+      },
+    ]);
+  });
+
+  it('exposes reviewed cellar approach costs and ignores unrelated interaction summaries', () => {
+    const cellar = characterStub({
+      id: 'cellar-unreviewed-approaches',
+      name: 'Hero',
+      character_class: 'fighter',
+      location: 'The Whispering Cellar',
+      scene_package: fullPkg('The Whispering Cellar', {
+        interactions: [
+          {
+            interaction_id: 'cellar.panel_force',
+            label: 'Force the panel',
+            category: 'manipulate',
+            suggested_action_text: 'force open the stone panel',
+            outcomes_summary: 'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.',
+          },
+          {
+            interaction_id: 'cellar.panel_dex',
+            label: 'Work the panel mechanism',
+            category: 'manipulate',
+            suggested_action_text: 'work the panel mechanism',
+            outcomes_summary: 'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.',
+          },
+          {
+            interaction_id: 'cellar.panel_recall',
+            label: 'Use the tracks to open the panel',
+            category: 'investigate',
+            suggested_action_text: 'use the tracks to open the panel',
+            outcomes_summary: 'Recall how the tracks line up — no roll required.',
+          },
+          {
+            interaction_id: 'cellar.inspect_panel',
+            label: 'Inspect the panel',
+            category: 'inspect',
+            suggested_action_text: 'inspect the stone panel',
+            outcomes_summary: 'Optional study; no attempt is spent.',
+          },
+          {
+            interaction_id: 'cellar.passage_to_corridor',
+            label: 'Travel to the corridor',
+            category: 'travel',
+            suggested_action_text: 'travel to The Sunken Corridor',
+            outcomes_summary: 'Leave for the corridor.',
+          },
+        ],
+      }),
+    });
+
+    expect(buildSceneContextView(cellar)?.approaches).toEqual([
+      {
+        interactionId: 'cellar.panel_force',
+        label: 'Force the panel',
+        summary: 'Athletics DC 14. A miss spends this approach; forcing it may attract a threat on your next explore.',
+        action: 'force open the stone panel',
+      },
+      {
+        interactionId: 'cellar.panel_dex',
+        label: 'Work the panel mechanism',
+        summary: 'Dexterity DC 12. A miss spends this approach; success opens the panel quietly.',
+        action: 'work the panel mechanism',
+      },
+      {
+        interactionId: 'cellar.panel_recall',
+        label: 'Use the tracks to open the panel',
+        summary: 'Recall how the tracks line up — no roll required.',
+        action: 'use the tracks to open the panel',
+      },
+    ]);
   });
 });

@@ -60,7 +60,7 @@ test('cellar survey discovers panel then exposes panel actions', async ({ page, 
   await waitForAdventureComposerReady(page);
   await syncCombatOrAdventurePlay(page);
 
-  await clickChip(page, /Prohlednout kamennou desku|Inspect the stone panel/i);
+  await clickChip(page, /Prohlédnout kamennou desku/i);
   await expect.poll(async () => {
     const state = await fetchCharacterState(request, token, characterId!);
     return Boolean(state.quest_flags?.cellar_panel_marked);
@@ -68,6 +68,7 @@ test('cellar survey discovers panel then exposes panel actions', async ({ page, 
 
   // Discovery must leave a real DM beat (peek mounts once events exist).
   await expect(page.getByTestId('play-story-peek')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId('play-story-peek').locator('.journal-action').last()).toContainText('Prohlédnout kamennou desku');
   await expect(page.getByRole('log', { name: /adventure journal|deník dobrodružství|dobrodru/i })).toBeVisible();
 
   await syncCombatOrAdventurePlay(page);

@@ -57,6 +57,81 @@ const wizard: Character = {
 };
 
 describe('CombatActionDeck submit contract', () => {
+  it('lets the player voluntarily end a fresh combat turn', () => {
+    const onAction = vi.fn();
+    renderDeck(
+      <CombatActionDeck character={wizard} spells={spells} busy={false} onAction={onAction} />,
+    );
+
+    const endTurn = screen.getByRole('button', { name: /End turn/i });
+    expect(endTurn).toBeEnabled();
+    fireEvent.click(endTurn);
+    expect(onAction).toHaveBeenCalledWith('end turn');
+  });
+
+  it('keeps the target, distance, movement, weapon range, and action budget with the controls', () => {
+    localStorage.setItem('app_locale', 'en');
+    const character: Character = {
+      ...wizard,
+      combat_flags: { action_used: true },
+      combat_tactics: {
+        distance_ft: 15,
+        movement_remaining_ft: 15,
+        speed_ft: 30,
+        weapon_range: {
+          can_attack: true,
+          weapon_key: 'longsword',
+          weapon_type: 'melee',
+          normal_ft: 5,
+        },
+      },
+    };
+    renderDeck(
+      <CombatActionDeck character={character} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+
+    const decisionContext = screen.getByTestId('combat-decision-context');
+    expect(decisionContext).toHaveTextContent('Target: Goblin scout');
+    expect(decisionContext).toHaveTextContent('Distance: 15 ft.');
+    expect(decisionContext).toHaveTextContent('Movement left: 15 ft.');
+    expect(decisionContext).toHaveTextContent('Weapon: longsword');
+    expect(decisionContext).toHaveTextContent('Range: 5 ft.');
+    expect(decisionContext).toHaveTextContent(/Main action.*spent/);
+    expect(decisionContext.querySelector('[data-testid="combat-action-target-context"]')).not.toHaveTextContent('6/6 HP');
+    expect(screen.getByTestId('combat-action-deck')).toContainElement(decisionContext);
+    expect(screen.getByRole('button', { name: /^Advance/i })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Attack/i })).toBeDisabled();
+  });
+
+  it('localizes pinned opponent details and converts feet to metres in Czech', () => {
+    localStorage.setItem('app_locale', 'cs');
+    const character: Character = {
+      ...wizard,
+      combat_tactics: { distance_ft: 15, movement_remaining_ft: 30, speed_ft: 30 },
+    };
+    renderDeck(
+      <CombatActionDeck character={character} spells={spells} busy={false} onAction={vi.fn()} />,
+    );
+
+    const context = screen.getByTestId('combat-action-target-context');
+    expect(context).toHaveTextContent(/Cíl: Gobliní zvěd/);
+    expect(context).toHaveTextContent(/Vzdálenost: 4,5\s*m/);
+    expect(screen.getByTestId('combat-decision-context')).toHaveTextContent(/Zbývá pohybu: 9\s*m/);
+  });
+
+  it('omits stale target context outside combat', () => {
+    renderDeck(
+      <CombatActionDeck
+        character={{ ...wizard, in_combat: false }}
+        spells={spells}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByTestId('combat-action-target-context')).not.toBeInTheDocument();
+  });
+
   it('sends canonical cast string and disables while busy', () => {
     const onAction = vi.fn();
     const { rerender } = renderDeck(

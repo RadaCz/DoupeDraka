@@ -103,3 +103,45 @@ def test_scene_dossier_includes_quest_and_combat():
     assert dossier["hero"]["name"] == "Aria"
     assert dossier["quests"]["completed_step_ids"] == ["bell_quest_accepted"]
     assert dossier["combat"]["enemy_name"] == "Goblin scout"
+
+
+def test_targeted_npc_dossier_filters_other_people_memories_but_keeps_shared_facts():
+    from app.campaign_facts import record_fact_for_quest_flag
+    from app.engine.service import GameEngine
+
+    character = GameEngine().create_character(1, "B", "human", "fighter")
+    character.location = "The Shrine of the Forgotten"
+    character.quest_flags.update(
+        {
+            "mc_respected_altar": True,
+            "mc_altar_favor_claimed": True,
+            "river_chain_secured": True,
+        }
+    )
+    record_fact_for_quest_flag(character, "mc_respected_altar")
+    record_fact_for_quest_flag(character, "mc_altar_favor_claimed")
+    record_fact_for_quest_flag(character, "river_chain_secured")
+
+    dossier = scene_dossier_for_character(character, npc_id="caldus")
+    fact_ids = {row["fact_id"] for row in dossier["campaign_facts"]}
+
+    assert "moral:caldus:respected_altar" in fact_ids
+    assert "bargain:nib:pilgrim_favor_charity" in fact_ids
+    assert "challenge:river:ferry_chain_secured" not in fact_ids
+
+
+def test_absent_npc_does_not_leak_location_memories_into_narration():
+    character = CharacterState(
+        id="c6",
+        owner_id=1,
+        name="F",
+        race="Human",
+        character_class="Fighter",
+        location="The Shrine of the Forgotten",
+        quest_flags={"vault_briefed_bandits": True},
+    )
+
+    dossier = scene_dossier_for_character(character, npc_id="mara")
+
+    assert dossier["campaign_facts"] == []
+    assert "campaign_recall" not in dossier

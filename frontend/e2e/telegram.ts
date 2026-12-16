@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext, Page, Response } from '@playwright/test';
 import { expect } from '@playwright/test';
 import { E2E_BOT_TOKEN } from './test-config.ts';
 
@@ -19,6 +19,7 @@ export const MAIN_NAV = /main navigation|hlavní navigace/i;
 export const ACTION_TEXTBOX = /your action|tvoje akce/i;
 export const SEND_ACTION_BTN = /send action|odeslat akci/i;
 export const SENDING_ACTION_STATUS = /sending your action|odesílám tvoji akci/i;
+export const ADVENTURE_NAV = /^Adventure$|^Play$|^Hra$|^Dobrodružství$/i;
 
 export function signedTelegramInitData(
   userId: number,
@@ -285,8 +286,52 @@ export async function completeCreationSpellPicksIfVisible(page: Page) {
   }
 }
 
+const WIZARD_CARD_LOCALIZED_LABELS: Record<string, readonly string[]> = {
+  human: ['Human', 'Člověk'],
+  dwarf: ['Dwarf', 'Trpaslík'],
+  halfling: ['Halfling', 'Hobit'],
+  fighter: ['Fighter', 'Bojovník'],
+  rogue: ['Rogue', 'Tulák'],
+  cleric: ['Cleric', 'Klerik'],
+  wizard: ['Wizard', 'Čaroděj'],
+  ranger: ['Ranger', 'Hranicar'],
+  barbarian: ['Barbarian', 'Barbar'],
+  'folk hero': ['Folk Hero', 'Lidový hrdina'],
+  soldier: ['Soldier', 'Voják'],
+  sage: ['Sage', 'Mudrc'],
+  criminal: ['Criminal', 'Zločinec'],
+  acolyte: ['Acolyte', 'Akolita'],
+  hermit: ['Hermit', 'Poustevník'],
+};
+
 function wizardCard(page: Page, label: string) {
-  return page.getByRole('button', { name: new RegExp(`^${label}\\b`, 'i') });
+  const labels = WIZARD_CARD_LOCALIZED_LABELS[label.toLowerCase()] ?? [label];
+  const alternatives = [...new Set([label, ...labels])]
+    .map(candidate => candidate.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|');
+  // Card accessible names append speed, stats, or feature text after the localized title.
+  return page.getByRole('button', { name: new RegExp(`^(?:${alternatives})(?=$|\\s|·)`, 'i') });
+}
+
+async function clickWizardCard(page: Page, label: string) {
+  const card = wizardCard(page, label);
+  try {
+    await expect(card).toBeVisible({ timeout: 10_000 });
+    await expect(card, `Wizard option "${label}" must be enabled`).toBeEnabled({ timeout: 10_000 });
+  } catch {
+    const diagnostics = await page.evaluate(() => ({
+      locale: localStorage.getItem('app_locale') ?? '(unset)',
+      buttons: Array.from(document.querySelectorAll('button'))
+        .map(button => button.textContent?.replace(/\s+/g, ' ').trim())
+        .filter((text): text is string => Boolean(text))
+        .slice(0, 20),
+    })).catch(() => ({ locale: '(unavailable)', buttons: [] as string[] }));
+    throw new Error(
+      `Wizard option "${label}" was not visible within 10 seconds. `
+      + `Locale: ${diagnostics.locale}. Visible buttons: ${diagnostics.buttons.join(' | ') || '(none)'}`,
+    );
+  }
+  await card.click({ timeout: 10_000 });
 }
 
 export async function completeCharacterWizard(page: Page, options: WizardBuildOptions) {
@@ -307,11 +352,11 @@ export async function completeCharacterWizard(page: Page, options: WizardBuildOp
   }
 
   await page.getByRole('button', { name: STEP_BY_STEP_WIZARD_BTN }).click();
-  await wizardCard(page, race).click();
+  await clickWizardCard(page, race);
   await wizardContinue(page);
-  await wizardCard(page, characterClass).click();
+  await clickWizardCard(page, characterClass);
   await wizardContinue(page);
-  await wizardCard(page, background).click();
+  await clickWizardCard(page, background);
   const caster = /^(wizard|cleric)$/i.test(characterClass);
   const continueCount = caster ? 4 : 4;
   for (let index = 0; index < continueCount; index += 1) {
@@ -331,11 +376,11 @@ export async function completeCharacterWizard(page: Page, options: WizardBuildOp
 export async function completeWizardWizardCaster(page: Page, name: string) {
   await openCharacterCreation(page);
   await page.getByRole('button', { name: STEP_BY_STEP_WIZARD_BTN }).click();
-  await wizardCard(page, 'Elf').click();
+  await clickWizardCard(page, 'Elf');
   await wizardContinue(page);
-  await wizardCard(page, 'Wizard').click();
+  await clickWizardCard(page, 'Wizard');
   await wizardContinue(page);
-  await wizardCard(page, 'Sage').click();
+  await clickWizardCard(page, 'Sage');
   for (let index = 0; index < 4; index += 1) {
     await wizardContinue(page);
   }
@@ -346,6 +391,33 @@ export async function completeWizardWizardCaster(page: Page, name: string) {
   await expect(page.getByRole('heading', { name: MEET_ADVENTURER_HEADING })).toBeVisible();
   await page.getByRole('button', { name: ENTER_ADVENTURE_BTN }).click();
   await page.getByRole('heading', { name: CELLAR_HEADING }).waitFor();
+}
+
+/** Change language through the same Settings controls a player uses. */
+export async function setPlayLanguage(page: Page, language: 'en' | 'cs') {
+  const navigation = page.getByRole('navigation', { name: MAIN_NAV });
+  await navigation.getByRole('button', { name: /More|Více/i }).click({ timeout: 10_000 });
+  const settings = page.getByRole('button', { name: /Settings|Nastavení/i }).first();
+  await expect(settings, 'Settings must be available from the More tab').toBeVisible({ timeout: 10_000 });
+  await settings.click({ timeout: 10_000 });
+
+  const languageSelect = page.getByLabel(/Language|Jazyk/i);
+  await expect(languageSelect, 'Language control must be available in Settings').toBeVisible({ timeout: 10_000 });
+  if (await languageSelect.inputValue() !== language) {
+    const settingsPatch = page.waitForResponse(response =>
+      response.url().includes('/settings')
+      && response.request().method() === 'PATCH'
+      && response.request().postDataJSON()?.language === language,
+    { timeout: 10_000 });
+    await languageSelect.selectOption(language, { timeout: 10_000 });
+    const response = await settingsPatch;
+    expect(response.ok(), `Changing the player language to ${language} must save successfully`).toBeTruthy();
+  }
+  await expect(languageSelect).toHaveValue(language, { timeout: 10_000 });
+
+  const adventureButton = navigation.getByRole('button', { name: ADVENTURE_NAV });
+  await expect(adventureButton, 'Adventure must remain available after changing language').toBeVisible({ timeout: 10_000 });
+  await adventureButton.click({ timeout: 10_000 });
 }
 
 /** Default fighter manual wizard — used by legacy chapter E2E specs. */
@@ -377,18 +449,40 @@ export async function waitForAdventureComposerIdle(page: Page) {
 }
 
 export async function waitForGameScreenIdle(page: Page) {
-  const screen = page.locator('section.game-screen, section.combat-screen');
-  await expect(screen.first()).toBeVisible({ timeout: 30_000 });
-  await expect(screen.first()).not.toHaveAttribute('aria-busy', 'true', { timeout: 120_000 });
+  const gameScreen = page.locator('section.game-screen').first();
+  // Turn-moment helpers also run on Overview after a reload. That screen has no
+  // composer to become idle; only wait on a turn signal while a playable scene is
+  // actually active.
+  if (!(await gameScreen.isVisible().catch(() => false))) return;
+
+  const combatScreen = page.locator('section.combat-screen').first();
+  if (await combatScreen.isVisible().catch(() => false)) {
+    await expect(combatScreen).not.toHaveAttribute('aria-busy', 'true', { timeout: 120_000 });
+    return;
+  }
+
+  // AdventureScreen is a game screen too, but its <section> does not expose
+  // aria-busy. The composer send button is the authoritative UI signal there.
+  await waitForAdventureComposerIdle(page);
 }
 
-export function playStreamResponse(page: Page) {
-  return page.waitForResponse(
-    response => response.url().includes('/actions/stream')
-      && response.request().method() === 'POST'
-      && response.status() === 200,
-    { timeout: 120_000 },
-  );
+export async function playStreamResponse(page: Page, timeoutMs = 120_000) {
+  let response: Response;
+  try {
+    response = await page.waitForResponse(
+      candidate => candidate.url().includes('/actions/stream')
+        && candidate.request().method() === 'POST',
+      { timeout: timeoutMs },
+    );
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`No POST /actions/stream response arrived within ${timeoutMs} ms. ${detail}`);
+  }
+  expect(
+    response.ok(),
+    `POST /actions/stream returned HTTP ${response.status()} instead of success`,
+  ).toBe(true);
+  return response;
 }
 
 export async function waitForCharacterInventoryIdle(page: Page) {

@@ -1,5 +1,7 @@
 """Czech offline narrator produces non-English prose for common turn shapes."""
 
+from dataclasses import replace
+
 from app.ai.offline import narrate_offline
 from app.narrator import NarrationContext, Narrator
 
@@ -180,6 +182,9 @@ def test_czech_caldus_vault_open_does_not_claim_bell_missing():
     assert "zvon tu chybí" not in text.lower()
     assert "keeps his distance" not in text.lower()
     assert any(word in text.lower() for word in ("krypt", "strážce", "ozvěn", "jáma"))
+    repeated = narrate_offline(replace(context, memories=(text,)))
+    assert repeated != text
+    assert any(word in repeated.lower() for word in ("krypt", "strážce", "ozvěn", "jáma"))
 
 
 def test_czech_mara_warned_does_not_reissue_first_warning():
