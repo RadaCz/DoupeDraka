@@ -34,7 +34,7 @@ Real delegation is **`CallDynamicTool`** → namespace **`cursor`**, tool **`Tas
 python tools/validate_coordinator_task.py coordinator-task-payload.json
 ```
 
-Only invoke Task when the validator exits **0**. This prevents **`prompt undefined`** and empty `{}` arguments from reaching the platform.
+Only invoke Task when the validator exits **0**. This prevents **`prompt undefined`** and empty `{}` arguments from reaching the platform. If validation fails, fix the JSON and re-run validate — **do not** retry `CallDynamicTool` with the same broken payload.
 
 ## Mandatory spawn shape
 
