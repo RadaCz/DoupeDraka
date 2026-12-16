@@ -241,11 +241,12 @@ def test_cost_push_blocks_local_repro_after_head_changes_and_stage_is_empty(monk
     )
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
+    monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
     monkeypatch.setattr(g, "staged_paths", lambda: [])
     monkeypatch.setattr(
         g,
         "_run",
-        lambda _cmd: __import__("subprocess").CompletedProcess(_cmd, 0, stdout=current_sha),
+        lambda _cmd, **_: __import__("subprocess").CompletedProcess(_cmd, 0, stdout=current_sha),
     )
 
     with pytest.raises(SystemExit) as exc_info:
@@ -262,6 +263,7 @@ def test_cost_push_fails_closed_for_unreadable_local_repro_marker(monkeypatch, t
     marker.write_text("{broken", encoding="utf-8")
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
+    monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
 
     with pytest.raises(SystemExit) as exc_info:
         g.cmd_cost_push(argparse.Namespace())
@@ -287,4 +289,5 @@ def test_cost_push_allows_integration_after_verified_marker_is_removed(monkeypat
     marker.unlink()
     monkeypatch.setattr(g, "LOCAL_REPRO_PATH", marker)
     monkeypatch.setattr(g, "cmd_docs_buffer_local", lambda _ns: 0)
+    monkeypatch.setattr(g, "_unpushed_frontend_src_touched", lambda: False)
     assert g.cmd_cost_push(argparse.Namespace()) == 0

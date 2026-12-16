@@ -1148,9 +1148,17 @@ def _unpushed_frontend_src_touched() -> bool:
 def _frontend_typecheck_before_push() -> int:
     if not _unpushed_frontend_src_touched():
         return 0
+    frontend = REPO / "frontend"
+    tsc_bin = frontend / "node_modules" / "typescript" / "bin" / "tsc"
+    if not tsc_bin.is_file():
+        _die(
+            "post-action-verification GATE: frontend/typescript missing.\n"
+            "  Run: cd frontend && npm ci"
+        )
+    node = os.environ.get("NODE", "node")
     proc = subprocess.run(
-        ["npx", "tsc", "--noEmit"],
-        cwd=REPO / "frontend",
+        [node, str(tsc_bin), "--noEmit"],
+        cwd=frontend,
         check=False,
     )
     if proc.returncode == 0:
