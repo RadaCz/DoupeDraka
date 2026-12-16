@@ -775,6 +775,96 @@ export function presentEngineEventLine(line: string, locale: Locale): string {
 }
 
 const CHAPTER_ONE_KNOWN_LINES_CS: Record<string, string> = {
+  "She already watched you study the wet footprints toward the shrine doors — that trail still matters more than idle talk.":
+    'Mara tě viděla zkoumat mokré stopy. Podle ní mají větší cenu než všechny pověsti. Vedou ke dveřím svatyně.',
+  "She adds that bandits have been hauling fenced shrine goods through these tunnels.":
+    'Bandité těmito chodbami pašují kradené zboží ze svatyně.',
+  "She notes the old cellar passage is open again — the scratches by the panel were not rumor.":
+    'Stará cesta ze sklepa je zase otevřená. Škrábance u panelu nelhaly.',
+  "She caught Caldus's Bell Chorus tip on you — press into the Vault while that easier first Wisdom save still holds.":
+    'Poznává rytmus, který tě naučil Caldus. Vydej se do Komnaty ozvěn, dokud ti při první záchraně na Moudrost proti Sboru zvonů může pomoct.',
+  "She can feel the scribe's chalk rhythm on you — press the Pit while that easier first Bell Chorus Wisdom save (DC 11) still holds.":
+    'Poznává rytmus z písařových značek. V Jámě ti usnadní první záchranný hod na Moudrost proti Sboru zvonů (SO 11).',
+  "She saw the freed scribe's chalk marks — and she knows you already studied their Bell Chorus tip before the Pit.":
+    'Mara si všimla značek osvobozeného písaře. Ví, že už znáš jeho radu, jak vzdorovat Sboru zvonů v Jámě.',
+  "She saw chalk ruin where the noisy free smeared the scribe's notes — that Chorus tip is lost.":
+    'Při hlučném osvobození se křídové poznámky rozmazaly. Písařovu radu o Sboru zvonů už nepřečteš.',
+  "She saw a freed vault scribe dash past with chalk on their sleeves — and she heard the yank that freed them ring the vault. Follow the marks and study them before the Pit.":
+    'Kolem proběhl osvobozený písař s rukávy od křídy. Rachot řetězu zněl celou komnatou. Než sestoupíš do Jámy, sleduj jeho značky a přečti si poznámky.',
+  "She saw a freed vault scribe dash past her lantern with chalk still on their sleeves — follow those marks and study the notes if you want their Bell Chorus tip.":
+    'Kolem lucerny proběhl osvobozený písař s křídou na rukávech. Jeho značky tě dovedou k radě, jak vzdorovat Sboru zvonů.',
+  "She also heard Nib softens healing potions while word of that quiet free holds — take the shrine road to his stall if you need the mercy price.":
+    'U Niba jsou díky tichému osvobození levnější léčivé lektvary. Ke stánku se dostaneš přes svatyni.',
+  "She adds that Nib heard the vault ring — that noisy free buys no mercy price at his stall.":
+    'Rámus v komnatě zaslechl i Nib. Za tak hlučné osvobození slevu nedá.',
+  "She saw you study the answering scrapes — the prisoner you left still listens. Return to the Vault before the Pit, or face Nib's abandon heat at the Market.":
+    'Viděla tě zkoumat škrábance. Opuštěný vězeň pořád naslouchá. Vrať se do komnaty před sestupem do Jámy, jinak si Nib na trhu připočte přirážku.',
+  "She hears answering chain scrapes from the Vault when the bells stir — the prisoner you left still listens; study those scrapes if guilt will not wait.":
+    'Když se zvony pohnou, z komnaty se ozve řetěz. Opuštěný vězeň pořád naslouchá. Prozkoumej škrábance.',
+  "She warns Nib already charges heat for those answering chains — potions cost more at his stall until the chapter ends.":
+    'Nib už o opuštěném vězni ví. Do konce kapitoly u něj za lektvary zaplatíš víc.',
+  "She heard camp mercy and the green-hand slip pressed on Nib — both still cool the market.":
+    'Na trhu se pořád mluví o tvém milosrdenství v táboře i o lístku se zelenou rukou. Obojí ti u Niba pomohlo.',
+  "She heard you pulled a packing slip from Nib's fence board — take the shrine road and press it on him before that green-hand proof cools.":
+    'Slyšela o dodacím listu zpoza prkna u Nibova stánku. Vydej se přes svatyni a ukaž mu značku zelené ruky, dokud má důkaz váhu.',
+  "She heard you spared a wounded bandit — take the shrine road to Nib's stall and search the loose fence board he tipped before that mercy cools.":
+    'Mara ví, že jsi ušetřil zraněného banditu. Přes svatyni se dostaneš k Nibovu stánku. Prohledej uvolněné prkno, o kterém ti bandita řekl.',
+  "She heard Nib paid hush gold for a bloodstained IOU after you refused the wounded runner.":
+    'Po tvém odmítnutí zraněného posla ti Nib za zakrvácený úpis zaplatil, abys mlčel. Zvěst už dorazila i k Maře.',
+  "She heard you carry a bloodstained IOU from hard justice at camp — take the shrine road and press Nib for hush gold before he shrugs it off.":
+    'Mara slyšela o zakrváceném úpisu z tábora. Vydej se přes svatyni a žádej po Nibovi peníze za mlčení, dokud máš příležitost.',
+  "She heard you refused a wounded bandit — hard justice that still trails toward the market.":
+    'Zpráva o tom, že jsi odmítl pomoc zraněnému banditovi, se šíří k trhu.',
+  "She can feel a spent Echo tone on you — Vault bells already answered that shard; spend the flaw on your first strike against the Warden.":
+    'Mara rozeznává dozvuk použitého střepu. Zvony odhalily slabinu Strážce. Využij ji při prvním úderu.',
+  "She heard Caldus trusts the offering you left untouched — take the shrine road to Nib if you mean to collect pilgrim charity before that favor cools.":
+    'Caldus ti důvěřuje, protože obětiny zůstaly nedotčené. Jdi přes svatyni za Nibem, dokud ti může vyplatit poutnický dar.',
+  "She smells pilgrim-marked coin on you — the shrine road still leads to Nib if you mean to wash the heat before potions cost more.":
+    'Mara pozná mince se značkou poutníků. Zajdi přes svatyni za Nibem a nech značky odstranit, než se ti prodraží lektvary.',
+  "Mara's lantern dips toward the black water. She heard the ferry line hold — the Underground River crossing is yours to use toward the Forgotten Crypt.":
+    'Mara skloní lucernu k černé vodě. Ví, že řetěz přívozu drží. Přes Podzemní řeku se teď dostaneš k Zapomenuté kryptě.',
+  "She already sent word down the shrine road — Nib softens healing potions while that safer ferry route holds. Take the market road if you need the price.":
+    'Po cestě přes svatyni už poslala zprávu. Dokud je přívoz bezpečný, Nib na trhu prodává léčivé lektvary levněji.',
+  "Mara eyes the empty place at your belt where an Echo shard once hung. She knows you parted the river with that resonance — costly, but the crypt side is open.":
+    'Mara se zadívá na prázdné místo po střepu ozvěny u tvého pasu. Ví, čím jsi rozdělil proud. Byla to vysoká cena, ale cesta ke kryptě je volná.',
+  "Mara notes you are still mostly dry. She knows you balanced the ferry chain rather than lashing it — the crypt route is still open to you.":
+    'Mara si všimne tvých skoro suchých šatů. Ví, že jsi přešel po řetězu bez uvázání přívozu. Cesta ke kryptě zůstává otevřená.',
+  "Mara glances at your wet boots. She knows the ferry still fought you — try securing it, balancing the links, or another approach.":
+    'Mara se podívá na tvé promočené boty. Přívoz ti dal zabrat. Můžeš ho zajistit, přebalancovat po řetězu nebo hledat jinou cestu.',
+  "She also saw you mark the stalker's trail toward the shrine — that disturbance will not fool you twice.":
+    'Viděla, jak sis označil stopu číhajícího tvora u cesty ke svatyni. Podruhé tě stejný pohyb vody neoklame.',
+  "She can tell the flooded stalker rattled you once — stay sharp if something springs in this corridor.":
+    'Mara pozná, že tě tvor ve vodě vylekal. Radí ti dávat pozor, kdyby v chodbě něco zaútočilo.',
+  "Mara's lantern dips toward the black water. The Underground River crossing is already yours.":
+    'Mara skloní lucernu k černé vodě. Cesta přes Podzemní řeku už je volná.',
+  "Mara adjusts her lantern. She already warned you about the waterway.":
+    'Mara pozvedne lucernu. Připomene ti své varování před nebezpečím ve vodě.',
+  "Listen for the stalker in this corridor, or follow the current to the Underground River — secure the ferry, balance the chain, or spend an Echo shard if you carry one.":
+    'Naslouchej, co v chodbě číhá, nebo jdi po proudu k Podzemní řece. Tam můžeš zajistit přívoz, přejít po řetězu nebo obětovat střep ozvěny, pokud ho máš.',
+  "Caldus brightens when he sees the shrine bell in your possession. Return it to the altar when you are ready.":
+    'Když Caldus zahlédne chrámový zvon, rozjasní se mu tvář. Až budeš chtít, vrať zvon na oltář.',
+  "He adds quietly that the altar still feels lighter than it should.":
+    'Tiše dodá, že oltář je pořád lehčí, než by měl být.',
+  "He still watches the offering bowl when you turn to leave.":
+    'Když odcházíš, pohledem se stále vrací k obětní misce.',
+  "The shrine feels steadier for your earlier respect.":
+    'Tvá dřívější úcta dodává svatyni klid.',
+  "Caldus nods toward the Goblin Market. Nib traded in stolen bells.":
+    'Caldus ukáže směrem ke Goblinímu trhu. Nib obchodoval s kradenými zvony.',
+  "He knows you heard the market gossip — confront Nib with his blessing, not idle whispers.":
+    'Ví, že jsi slyšel zvěsti z trhu. Za Nibem se vydej s Caldusovým pověřením, samotné řeči nestačí.',
+  "He says little about the altar, but his disappointment shows.":
+    'O oltáři toho moc neřekne. Zklamání ale neskrývá.',
+  "He seems steadier knowing you left the pilgrims' offering.":
+    'Uklidňuje ho, že zlato poutníků zůstalo na místě.',
+  "Caldus pleads softly: the shrine bell was stolen. Ask him about the bell to accept the recovery quest.":
+    'Caldus tě tiše prosí o pomoc. Někdo ukradl chrámový zvon. Zeptej se na něj, pokud se chceš pustit do pátrání.',
+  "He warns that market rumors alone cannot replace the shrine's trust — ask him about the market brass rumor to sanction the recovery and cool Nib's heat.":
+    'Samotné pověsti z trhu důvěru svatyně nenahradí. Zeptej se na mosaz z trhu. Caldus tě může pátráním pověřit a zmírnit Nibovo podezření.',
+  "He seems to trust you a little more for leaving the pilgrims' gold.":
+    'Zdá se, že ti důvěřuje o něco víc, protože jsi nesáhl na zlato poutníků.',
+  "Mara lowers her voice: something tracks the flooded corridor. Follow the current into the Underground River if you mean to see what dragged the ferry chain.":
+    'Mara ztiší hlas. V zatopené chodbě něco slídí. Jestli chceš zjistit, co trhlo řetězem přívozu, vydej se po proudu k Podzemní řece.',
   'Mara nods at the wet trail you already logged — it climbs under the shrine doors while the waterway still pulls toward the river.':
     'Mara přikývne nad mokrou stopou, kterou sis zaznamenal — stoupá pod dveře svatyně, zatímco proud dál táhne k řece.',
   'Mara answers the scrapes you logged — return to the Vault before the Pit, or face Nib\'s abandon heat while those chains still answer.':

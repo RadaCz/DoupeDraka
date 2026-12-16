@@ -252,6 +252,14 @@
   list-style: none;
 }
 
+.journal-recall > summary {
+  color: var(--gold, #e0c282);
+  cursor: pointer;
+  min-height: 44px;
+  line-height: 44px;
+  font-size: 0.9rem;
+}
+
 .journal-chronicle-empty {
   color: var(--muted);
   font-size: 0.95rem;

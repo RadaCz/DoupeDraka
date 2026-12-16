@@ -2,6 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { attackRollLine, blocksFromResolution, splitJournalResult, splitNarrationAndFacts } from './journalBlocks';
 
 describe('journalBlocks', () => {
+  it('keeps dialogue separate from recalled facts through streaming, translation and reload', () => {
+    const roles = ['memory', 'reply', 'reply'] as const;
+    const lines = 'Starší rozhodnutí.\nTeď jdi na trh.\nLéčení +2.';
+    const turn = { narration: '', facts: 'Teď jdi na trh.\nLéčení +2.', memories: 'Starší rozhodnutí.' };
+    expect(splitNarrationAndFacts(lines, [...roles])).toEqual(turn);
+    const prose = 'První odstavec.\n\nDruhý odstavec.';
+    expect(splitNarrationAndFacts(prose + '\n\n' + lines, [...roles])).toEqual({ ...turn, narration: prose });
+    expect(splitNarrationAndFacts('Ask again.\nAsk again.', ['reply', 'memory']))
+      .toEqual({ narration: '', facts: 'Ask again.', memories: 'Ask again.' });
+    const legacy = 'The shrine falls quiet.\n\nOne.\nTwo.';
+    expect(splitNarrationAndFacts(legacy, [...roles])).toEqual(splitNarrationAndFacts(legacy));
+  });
+
   it('shows the d20 modifier and a Magic Weapon +1 on the attack line', () => {
     const line = attackRollLine({
       attack_roll: { total: 22, modifier: 6 },

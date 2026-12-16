@@ -392,6 +392,8 @@ export interface TurnResolution {
   reason_code?: string;
   player_message?: string;
   intent_kind?: string;
+  /** One entry per engine event for resolved dialogue, independent of language. */
+  npc_line_roles?: ('reply' | 'memory')[];
   state_changed?: boolean;
   dm_interpretation?: string;
   beats?: TurnResolutionBeat[];

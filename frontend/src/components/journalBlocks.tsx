@@ -9,9 +9,24 @@ const QUEST_LINE = /\b(quest|shrine bell|return the bell|caldus|nib|vault of ech
 const STATE_LINE = /\b(your hp:|hp:|gold|inventory|level up!|xp|recover \d+ hp|ready your|you ready your|spell slot)\b/i;
 const DISCOVERY_LINE = /^New discovery:/i;
 
-export function splitNarrationAndFacts(result: string): { narration: string; facts: string } {
+export function splitNarrationAndFacts(
+  result: string, roles?: TurnResolution['npc_line_roles'],
+): { narration: string; facts: string; memories?: string } {
   const trimmed = result.trim();
   if (!trimmed) return { narration: '', facts: '' };
+  // The same event can arrive before prose, after multi-paragraph narration, or on reload.
+  // Never fold anything if the persisted lines and the resolver's annotations disagree.
+  if (roles?.includes('reply')) {
+    const boundary = trimmed.lastIndexOf('\n\n');
+    const lines = (boundary < 0 ? trimmed : trimmed.slice(boundary + 2)).split('\n');
+    if (lines.length === roles.length && roles.every(role => role === 'reply' || role === 'memory')) {
+      return {
+        narration: boundary < 0 ? '' : trimmed.slice(0, boundary).trim(),
+        facts: lines.filter((_, i) => roles[i] === 'reply').join('\n'),
+        memories: lines.filter((_, i) => roles[i] === 'memory').join('\n'),
+      };
+    }
+  }
   const splitAt = trimmed.indexOf('\n\n');
   if (splitAt === -1) {
     if (
@@ -118,20 +133,11 @@ function FactBlocks({
   collapseMechanics: boolean;
   t: (value: string) => string;
 }) {
-  const proseBlocks = blocks.filter(block => block.kind === 'prose');
-  const secondary = blocks.filter(block => block.kind !== 'prose');
-  const mechanicBlocks = secondary.filter(block => block.kind === 'mechanic');
-  const visibleSecondary = collapseMechanics
-    ? secondary.filter(block => block.kind !== 'mechanic')
-    : secondary;
+  const mechanicBlocks = blocks.filter(block => block.kind === 'mechanic');
+  const visible = collapseMechanics ? blocks.filter(block => block.kind !== 'mechanic') : blocks;
   return (
     <>
-      {proseBlocks.map((block, index) => (
-        <p key={`prose-${index}`} className={blockClass('prose')}>
-          {block.text}
-        </p>
-      ))}
-      {visibleSecondary.map((block, index) => (
+      {visible.map((block, index) => (
         <p
           key={`sec-${index}`}
           className={blockClass(block.kind, block.tone)}
@@ -278,25 +284,34 @@ export function JournalResultBody({
   resolution?: TurnResolution | null;
 }) {
   const { locale, t } = useI18n();
-  const { narration, facts } = splitNarrationAndFacts(result);
+  const { narration, facts, memories } = splitNarrationAndFacts(
+    result, resolution?.intent_kind === 'talk' ? resolution.npc_line_roles : undefined,
+  );
+  const recall = memories ? memories.split('\n').flatMap(line => splitJournalResult(line, locale)) : [];
   const structured = blocksFromResolution(resolution, locale);
-  const factBlocks = structured.length > 0
-    ? structured
-    : (facts ? splitJournalResult(facts, locale) : []);
+  const factBlocks = memories !== undefined
+    ? facts.split('\n').flatMap(line => splitJournalResult(line, locale))
+    : splitJournalResult(facts, locale);
   // When resolution carries mechanics, still show leftover prose from narration/facts split.
-  const proseOnly = structured.length > 0 && facts
-    ? splitJournalResult(facts, locale).filter(block => block.kind === 'prose' || block.kind === 'dialogue' || block.kind === 'quest' || block.kind === 'state')
-    : [];
+  const proseOnly = structured.length > 0 ? factBlocks.filter(block => block.kind !== 'mechanic') : [];
   const merged = structured.length > 0 ? [...proseOnly, ...structured] : factBlocks;
+  const outcome = merged.length > 0 && (
+    <FactBlocks blocks={merged} collapseMechanics={collapseMechanics} t={t} />
+  );
   return (
     <>
+      {memories !== undefined && outcome}
       {narration && (
         <p className="journal-narration-prose" aria-label={t('Narration')}>
           {presentNarrationProse(narration, locale)}
         </p>
       )}
-      {merged.length > 0 && (
-        <FactBlocks blocks={merged} collapseMechanics={collapseMechanics} t={t} />
+      {memories === undefined && outcome}
+      {recall.length > 0 && (
+        <details className="journal-recall">
+          <summary>{t('They remember')}</summary>
+          <FactBlocks blocks={recall} collapseMechanics={false} t={t} />
+        </details>
       )}
     </>
   );
