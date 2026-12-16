@@ -207,6 +207,55 @@ def _normalized(path: str) -> str:
     return path.replace("\\", "/")
 
 
+NIGHTLY_STATE_DOC = "docs/NIGHTLY_DEVELOPMENT_STATE.md"
+
+DOCS_STATE_ONLY_GATE_MSG = (
+    "clean-commit GATE: docs-state-only commits are forbidden (owner directive).\n"
+    "  Do not commit staged files that are only NIGHTLY_DEVELOPMENT_STATE / snapshot tip-CI lines.\n"
+    "  Update STATE in the same commit as product, engine, or harness-ci paths "
+    "(see SHARED rules in tools/agent_gates.py)."
+)
+
+
+def is_nightly_state_path(path: str) -> bool:
+    return _normalized(path) == NIGHTLY_STATE_DOC
+
+
+def is_state_carry_along_path(path: str) -> bool:
+    """STATE (and buffer mirror) may ride with a substantive commit without forcing docs-rules."""
+    n = _normalized(path)
+    if n == NIGHTLY_STATE_DOC:
+        return True
+    if n.startswith(".agent/docs-buffer/") and "NIGHTLY_DEVELOPMENT_STATE" in n:
+        return True
+    return False
+
+
+def is_substantive_commit_path(path: str) -> bool:
+    cls = primary_commit_class(path)
+    return cls in (PRODUCT_UI, "engine-backend", "harness-ci")
+
+
+def reject_docs_state_only_staging(paths: list[str]) -> None:
+    if not paths:
+        return
+    if not any(is_nightly_state_path(p) for p in paths):
+        return
+    if any(is_substantive_commit_path(p) for p in paths):
+        return
+    _die(f"{DOCS_STATE_ONLY_GATE_MSG}\n  Staged: {paths}")
+
+
+def staged_commit_classes(paths: list[str]) -> dict[str, list[str]]:
+    by_class: dict[str, list[str]] = {}
+    for path in paths:
+        if is_state_carry_along_path(path):
+            continue
+        cls = primary_commit_class(path)
+        by_class.setdefault(cls, []).append(path)
+    return by_class
+
+
 def stages_backend_surface(paths: list[str]) -> bool:
     for path in paths:
         n = _normalized(path)
@@ -691,10 +740,10 @@ def cmd_clean_commit(ns: argparse.Namespace) -> int:
     paths = staged_paths()
     if not paths:
         return 0
-    by_class: dict[str, list[str]] = {}
-    for path in paths:
-        cls = primary_commit_class(path)
-        by_class.setdefault(cls, []).append(path)
+    reject_docs_state_only_staging(paths)
+    by_class = staged_commit_classes(paths)
+    if not by_class:
+        _die(f"{DOCS_STATE_ONLY_GATE_MSG}\n  Staged: {paths}")
     if len(by_class) > 1:
         _die(
             "clean-commit GATE: one commit class per commit (docs/agent-skills/clean-commits.md).\n"

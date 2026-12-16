@@ -37,6 +37,52 @@ def test_clean_commit_logic_flags_mixed_classes():
     assert len(classes) > 1
 
 
+def test_clean_commit_rejects_state_only_staging(monkeypatch, capsys):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["docs/NIGHTLY_DEVELOPMENT_STATE.md"],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_clean_commit(argparse.Namespace())
+    assert exc_info.value.code == 1
+    error = capsys.readouterr().err
+    assert "docs-state-only" in error
+    assert "owner directive" in error
+
+
+def test_clean_commit_rejects_state_with_docs_rules_only(monkeypatch, capsys):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["docs/NIGHTLY_DEVELOPMENT_STATE.md", "docs/CI_AND_QUEUE_FOUNDATION.md"],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_clean_commit(argparse.Namespace())
+    assert exc_info.value.code == 1
+    assert "docs-state-only" in capsys.readouterr().err
+
+
+def test_clean_commit_allows_state_with_product_ui(monkeypatch):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["docs/NIGHTLY_DEVELOPMENT_STATE.md", "frontend/src/App.tsx"],
+    )
+    monkeypatch.setattr(g, "cmd_queue_dod_require", lambda _ns: 0)
+    monkeypatch.setattr(g, "cmd_backend_surface", lambda _ns: 0)
+    assert g.cmd_clean_commit(argparse.Namespace()) == 0
+
+
 def test_clean_commit_rejects_docs_and_engine_in_one_commit(monkeypatch, capsys):
     import argparse
 
