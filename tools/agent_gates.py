@@ -1128,13 +1128,13 @@ def cmd_docs_buffer_ci(ns: argparse.Namespace) -> int:
 
 def _unpushed_frontend_src_touched() -> bool:
     """True when commits ahead of upstream change frontend TypeScript sources."""
-    upstream = _run(["git", "rev-parse", "--abbrev-ref", "@{upstream}"], check=False)
+    upstream = _run(["git", "rev-parse", "--abbrev-ref", "@{upstream}"])
     if upstream.returncode != 0:
         return False
     ref = upstream.stdout.strip()
     if not ref:
         return False
-    names = _run(["git", "diff", "--name-only", f"{ref}..HEAD"], check=False)
+    names = _run(["git", "diff", "--name-only", f"{ref}..HEAD"])
     if names.returncode != 0:
         return False
     prefixes = ("frontend/src/", "frontend/e2e/")
