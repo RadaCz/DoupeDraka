@@ -130,7 +130,7 @@ export function HomeScreen({
           )}
           <article className="stat-card">
             <span className="stat-icon" aria-hidden="true">◈</span>
-            <div><small>{t('YOUR ADVENTURERS')}</small><strong>{characters.length}</strong></div>
+            <div><small>{t('YOUR ADVENTURERS')}</small><strong>{Math.max(characters.length, character ? 1 : 0)}</strong></div>
             <small>{t('Ready when you are')}</small>
           </article>
         </div>
