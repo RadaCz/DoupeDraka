@@ -58,6 +58,15 @@ def test_handoff_template_includes_parent_coordinator_scope():
     assert "alwaysApply: true" in rule
 
 
+def test_agent_contract_router_is_always_apply():
+    router = (REPO / ".cursor" / "rules" / "agent-contract-router.mdc").read_text(encoding="utf-8")
+    agents = (REPO / "AGENTS.md").read_text(encoding="utf-8")
+    assert "alwaysApply: true" in router
+    assert "AGENT_CONTRACT.md" in router
+    assert "Authority hierarchy" in agents
+    assert "Operating contract (mandatory" not in agents
+
+
 def test_doc_truth_map_internal_links_resolve():
     doc_truth = REPO / "docs" / "DOC_TRUTH_MAP.md"
     text = doc_truth.read_text(encoding="utf-8")
