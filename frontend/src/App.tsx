@@ -301,6 +301,9 @@ function AppContent() {
   const selectCharacter = useCallback(async (selected: Character) => {
     setCharacter(selected);
     setEvents([]);
+    setTurnDelta(null);
+    setActionFeedback(null);
+    setQuestToast(null);
     localStorage.setItem(ACTIVE_CHARACTER_KEY, selected.id);
     navStackRef.current = [];
     setScreen('home');
@@ -781,7 +784,7 @@ function AppContent() {
                   : null,
             });
           }
-          const delta = formatTurnDelta(snapshot, result.character, locale, v => t(v));
+          const delta = formatTurnDelta(snapshot, result.character, locale, v => t(v), result.events);
           const stakes = formatResolutionStakes(result.resolution, locale);
           const combined = mergeTurnDeltaWithStakes(delta, stakes);
           if (combined && !rejectedOutcome) setTurnDelta(combined);

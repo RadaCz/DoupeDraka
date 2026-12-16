@@ -19,6 +19,7 @@ import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, presentEngineEventLine } from '../i18n/gameDisplay';
 import { playActionChips } from '../game/gameActions';
 import { locationDescription } from '../map/worldMap';
+import { advanceReplyReveal, replyScrollDelta, type ReplyRevealState } from './adventureReplyReveal';
 
 function extractMoralChoiceOptions(eventResult: string): string[] | null {
   const matches = [...eventResult.matchAll(/'([^']+)'/g)].map(m => m[1]);
@@ -193,6 +194,7 @@ export function AdventureScreen(props: PlayScreenProps) {
       character.inventory.some(item => item.toLowerCase().includes('potion')), locale).some(isExploreDiceChip);
 
   const replyRef = useRef<HTMLDivElement>(null);
+  const sceneScrollRef = useRef<HTMLDivElement>(null);
   const latestEvent = events[events.length - 1];
   const initialCellarTip = events.length === 0 && character.location === 'The Whispering Cellar'
     && !character.quest_flags?.bell_quest_accepted;
@@ -204,27 +206,24 @@ export function AdventureScreen(props: PlayScreenProps) {
       suppressScenePrompt={hasPersistentScene}
     />
   );
-  const submitted = useRef(false);
-  const lastSettledId = useRef(latestEvent?.id);
+  const revealState = useRef<ReplyRevealState>({
+    heroId: character.id,
+    settledEventId: latestEvent?.id,
+    submitted: false,
+  });
   useLayoutEffect(() => {
-    if (props.busy) {
-      submitted.current = true;
-      return;
-    }
-    const newReply = submitted.current && latestEvent && lastSettledId.current !== latestEvent.id;
-    submitted.current = false;
-    lastSettledId.current = latestEvent?.id;
-    if (!newReply) return;
+    const next = advanceReplyReveal(revealState.current, character.id, latestEvent?.id, props.busy);
+    revealState.current = next.state;
+    if (!next.reveal) return;
     const reply = replyRef.current;
-    const scene = reply?.parentElement;
+    const scene = sceneScrollRef.current;
     if (!reply || !scene || !reply.clientHeight || getComputedStyle(scene).overflowY !== 'auto') return;
-    // Reveal the beginning of a long reply without scrolling the host WebView.
+    // Use the actual scrollport, not the reply's DOM parent or the host WebView.
     const bounds = scene.getBoundingClientRect();
-    const beat = reply.getBoundingClientRect();
-    if (beat.top < bounds.top || beat.bottom > bounds.bottom) {
-      scene.scrollTop += Math.min(beat.top - bounds.top, beat.bottom - bounds.bottom);
-    }
-  }, [props.busy, latestEvent?.id]);
+    const top = bounds.top + scene.clientTop;
+    const delta = replyScrollDelta({ top, bottom: top + scene.clientHeight }, reply.getBoundingClientRect());
+    if (delta !== 0) scene.scrollTop += delta;
+  }, [character.id, props.busy, latestEvent?.id]);
 
   return (
     <section
@@ -234,7 +233,7 @@ export function AdventureScreen(props: PlayScreenProps) {
       <PlayAdventureTopBar placeName={placeName} character={character} />
 
       <div className="play-chapter-body">
-        <div className="play-chapter-main">
+        <div ref={sceneScrollRef} className="play-chapter-main">
           {!character.in_combat ? (
             <div className="play-world-stage" data-testid="play-world-stage">
               <PlaySceneIllustration

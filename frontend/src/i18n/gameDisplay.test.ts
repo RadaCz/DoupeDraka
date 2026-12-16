@@ -7,9 +7,26 @@ import {
   displaySceneApproachesHeading,
   localizeMechanicsLine,
   presentEngineEventLine,
+  presentKnownNarrationLine,
 } from './gameDisplay';
 
 describe('gameDisplay', () => {
+  it('localizes a mixed active and spent preparation summary without changing English', () => {
+    const line = 'Level 3+ boss fight. Ready: Bell Chorus DC 11 once. Already resolved: earlier Bell Chorus preparation; Echo shard first-strike advantage; abandonment guilt tremor.';
+    expect(presentEngineEventLine(line, 'en')).toBe(line);
+    const cs = presentEngineEventLine(line, 'cs');
+    expect(cs).toContain('jednorázová záchrana proti Sboru zvonů se SO 11');
+    expect(cs).toContain('Už vyhodnoceno');
+    expect(cs).toContain('výhoda při prvním úderu ze střepu ozvěny');
+    expect(cs).not.toMatch(/Ready|resolved|earlier|guilt|advantage/);
+  });
+
+  it('localizes Mara’s undiscovered echo guidance without changing English', () => {
+    const line = 'Mara holds her lantern still. Listen to the answering scrapes before deciding what makes them.';
+    expect(presentKnownNarrationLine(line, 'en')).toBe(line);
+    expect(presentKnownNarrationLine(line, 'cs')).toContain('Nejdřív naslouchej');
+  });
+
   it('keeps prose, locations and translated names intact when resolving creature aliases', () => {
     expect(localizeMechanicsLine('force the torch free', 'cs')).toBe('force the torch free');
     expect(localizeMechanicsLine('The Goblin Market', 'cs')).toBe(displayLocation('The Goblin Market', 'cs'));

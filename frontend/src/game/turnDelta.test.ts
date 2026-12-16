@@ -69,4 +69,33 @@ describe('formatTurnDelta', () => {
     expect(delta).toMatch(/Quest: Recover the stolen shrine bell/);
     expect(delta).not.toMatch(/bell_quest_accepted/);
   });
+  it('does not present a respawn as victory in either language', () => {
+    const after = { ...base, hp: 1, in_combat: false, combatant: null, gold: 9 };
+    const events = ['Defeated in combat. You return to the cellar.'];
+    expect(formatTurnDelta(base, after, 'en', v => v, events)).toContain('Hero defeated');
+    expect(formatTurnDelta(base, after, 'cs', v => v, events)).toContain('Porážka hrdiny');
+    expect(formatTurnDelta(base, after, 'en', v => v, events)).not.toContain('Dire wolf defeated');
+  });
+
+  it('distinguishes confirmed victory from retreat and shows earned XP', () => {
+    const after = { ...base, in_combat: false, combatant: null, xp: 950 };
+    expect(formatTurnDelta(base, after, 'en', v => v, ['Dire wolf is defeated. You gain 50 XP.']))
+      .toBe('Dire wolf defeated · XP +50');
+    expect(formatTurnDelta(base, { ...after, xp: base.xp }, 'en')).toBe('Combat ended');
+  });
+
+  it('shows XP from noncombat quest progress without inventing victory', () => {
+    const before = { ...base, in_combat: false, combatant: null };
+    expect(formatTurnDelta(before, { ...before, xp: 930 }, 'cs')).toBe('XP +30');
+  });
+  it('shows level advancement instead of false XP loss when the remainder resets', () => {
+    const before = { ...base, level: 1, xp: 80, in_combat: false, combatant: null };
+    const after = { ...before, level: 3, xp: 0 };
+    expect(formatTurnDelta(before, after, 'en')).toBe('Level 3');
+    expect(formatTurnDelta(before, after, 'cs')).toBe('Úroveň 3');
+  });
+  it('shows advancement even when the XP remainder is unchanged', () => {
+    const before = { ...base, level: 3, xp: 0 };
+    expect(formatTurnDelta(before, { ...before, level: 4 }, 'en')).toBe('Level 4');
+  });
 });

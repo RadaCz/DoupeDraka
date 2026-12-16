@@ -80,7 +80,7 @@ describe('AC18-1 Character sheet (cs)', () => {
       id: '1',
       name: 'Mira',
       character_class: 'fighter',
-      level: 3,
+      level: 5,
       xp: 200,
       location: 'The Whispering Cellar',
     });
@@ -93,7 +93,7 @@ describe('AC18-1 Character sheet (cs)', () => {
         onCreate={() => undefined}
       />,
     );
-    expect(screen.getByTestId('level-cap-note')).toHaveTextContent('V 1. kapitole je nejvyšší 3. úroveň.');
+    expect(screen.getByTestId('level-cap-note')).toHaveTextContent('V 1. kapitole je nejvyšší 5. úroveň.');
     expect(screen.getByText('200 ZK')).toBeInTheDocument();
     expect(document.querySelector('.char-v2-xp-track')).not.toBeInTheDocument();
     cleanup();
