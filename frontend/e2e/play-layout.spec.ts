@@ -185,6 +185,19 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
     );
 
     await page.screenshot({ path: testInfo.outputPath('arrival.png'), scale: 'css' });
+    if (viewport.width === 320) {
+      // Wider fallback metrics can add a line to both the title and the action row.
+      const fallback = await page.addStyleTag({ content: `
+        .adventure-screen .play-situation-title { font-family: "DejaVu Serif", Georgia, serif; }
+        .adventure-screen .play-situation-toggle-sole,
+        .adventure-screen .suggested-chip-label { font-family: "DejaVu Sans", Verdana, sans-serif; }
+      ` });
+      await page.screenshot({ path: testInfo.outputPath('wide-type.png'), scale: 'css' });
+      await expect(scene.getByTestId('play-situation-risk')).toBeInViewport({ ratio: 0.99 });
+      await expect(scene.getByTestId('play-situation-atmosphere')).toBeInViewport({ ratio: 0.99 });
+      assertComposerGroundTruth(await page.evaluate(collectComposerGroundTruthSource), viewport.width);
+      await fallback.evaluate(style => { style.parentNode?.removeChild(style); });
+    }
     if (mayWritePrScreenshots()) {
       mkdirSync(RC_SHOT_DIR, { recursive: true });
       mkdirSync(COMPOSITION_SHOT_DIR, { recursive: true });
@@ -198,6 +211,18 @@ for (const [index, viewport] of VIEWPORTS.entries()) {
         path: join(COMPOSITION_SHOT_DIR, `cellar-scene-dominant-${viewport.width}x${viewport.height}.png`),
         fullPage: false,
       });
+    }
+
+    const coach = page.getByTestId('explore-dice-onboarding');
+    const advice = coach.getByTestId('play-first-turn-hint');
+    await expect(advice).toBeVisible();
+    await expect(advice).toContainText(/d6/i);
+    if (viewport.height === 640) {
+      await advice.scrollIntoViewIfNeeded();
+      await expect(advice).toBeInViewport({ ratio: 0.99 });
+      await coach.getByRole('button', { name: 'Rozumím' }).click();
+      await expect(coach).toHaveCount(0);
+      await expect(page.getByTestId('explore-dice-chip')).toBeInViewport({ ratio: 0.99 });
     }
 
     const input = page.locator('#adventure-action-input');
