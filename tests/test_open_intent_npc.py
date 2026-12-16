@@ -414,3 +414,16 @@ def test_corridor_inspection_near_mara_is_not_dialogue():
     proposal = lite_interpret("Inspect the footprints near Mara.", build_scene_package(hero))
     assert proposal and not proposal.needs_clarification
     assert proposal.interaction_id == "corridor.inspect_tracks"
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("ask Mara about the brass token", "Look for a brass token"),
+    ("ask Mara about the wet footprints", "Study them first"),
+])
+def test_mara_answers_undiscovered_clue_without_granting_it(question, expected):
+    game, hero = _hero(CORRIDOR, mara_warned=True, heard_waterway_danger=True)
+    before = dict(hero.quest_flags)
+    turn, _ = game.resolve_action(hero, "talk to mara: " + question, None)
+    assert expected in turn.events[0]
+    assert hero.quest_flags == before
+    assert not turn.state_changed

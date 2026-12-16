@@ -983,6 +983,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
             )
         if (
             knows_detect_magic(character)
+            and int(character.spell_slots.get(1, 0) or 0) > 0
             and not chorus_prep_active(flags)
             and not flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
             and not flags.get("chapter_one_complete")

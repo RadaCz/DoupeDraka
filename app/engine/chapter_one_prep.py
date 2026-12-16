@@ -175,6 +175,8 @@ def try_study_scribe_chalk(
         return TurnResult(
             action,
             [
+                "The scribe's chalk tip has already been spent."
+                if flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT) else
                 "You already learned the Bell Chorus rhythm from the scribe's chalk — "
                 "it will steady your first Wisdom save in the pit."
             ],
@@ -428,7 +430,7 @@ def vault_approach_prep_facts(character: CharacterState) -> list[str]:
         return ["The Bell Warden has fallen. The silent bells mark your victory."]
     lines: list[str] = []
 
-    if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT) and flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
+    if not chorus_prep_active(flags) and flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT) and flags.get(FLAG_SCRIBE_CHORUS_TIP_SPENT):
         lines.append(
             "Bell Chorus coaching is spent — the first Wisdom save already used the easier DC."
         )
@@ -550,6 +552,11 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
         return "The Bell Warden has fallen. The pit is quiet."
     ready: list[str] = []
     open_opts: list[str] = []
+    spent: list[str] = []
+    if any(flags.get(key) for key in (FLAG_VAULT_BRIEFED_BANDITS_SPENT, FLAG_SCRIBE_CHORUS_TIP_SPENT, FLAG_DETECT_MAGIC_CHORUS_TIP_SPENT, FLAG_CAMP_CHORUS_TIP_SPENT)):
+        spent.append("earlier Bell Chorus preparation")
+    if flags.get(FLAG_WARDEN_WEAKNESS_SPENT):
+        spent.append("Echo shard first-strike advantage")
     if chorus_prep_active(flags):
         ready.append("Bell Chorus DC 11 once")
     else:
@@ -570,6 +577,7 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
             open_opts.append("study scribe chalk for Chorus tip")
         if (
             knows_detect_magic(character)
+            and int(character.spell_slots.get(1, 0) or 0) > 0
             and not flags.get(FLAG_DETECT_MAGIC_CHORUS_TIP)
             and not flags.get("chapter_one_complete")
         ):
@@ -584,12 +592,19 @@ def vault_pit_risk_summary(character: CharacterState) -> str:
         else:
             ready.append("no Warden reaction in round 1")
     elif flags.get(PRISONER_ABANDONED_FLAG):
-        ready.append("vault hazards DC +2")
+        from .combat_effects import VAULT_GUILT_HAZARD_FLAG
+
+        if flags.get(VAULT_GUILT_HAZARD_FLAG):
+            spent.append("abandonment guilt tremor")
+        else:
+            ready.append("vault hazards DC +2")
     parts: list[str] = ["Level 3+ boss fight."]
     if ready:
         parts.append("Ready: " + "; ".join(ready) + ".")
     if open_opts:
         parts.append("Still optional before you strike: " + "; ".join(open_opts) + ".")
+    if spent:
+        parts.append("Already resolved: " + "; ".join(spent) + ".")
     if not ready and not open_opts:
-        parts.append("No special preparation recorded — you can still fight.")
+        parts.append("No active preparation remains — you can still fight." if spent else "No special preparation recorded — you can still fight.")
     return " ".join(parts)

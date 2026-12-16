@@ -1073,8 +1073,10 @@ def resolve_npc_talk(
         ):
             if flags.get(FLAG_VAULT_BRIEFED_BANDITS):
                 lines = prefix + [
-                    "Caldus taps the rhythm he already taught from the Warden's toll lore — "
-                    "hold to it when the Bell Chorus rings; your first Wisdom save stays DC 11.",
+                    "Caldus taps the rhythm he already taught from the Warden's toll lore — " +
+                    ("you already used that coaching; it will not ease another save."
+                     if flags.get(FLAG_VAULT_BRIEFED_BANDITS_SPENT) else
+                     "hold to it when the Bell Chorus rings; your first Wisdom save stays DC 11."),
                 ] + heal_lines
                 return reply(lines, healed, memories=range(len(prefix)))
             flags[FLAG_VAULT_BRIEFED_BANDITS] = True
@@ -1422,8 +1424,10 @@ def resolve_npc_talk(
                 "footprint",
                 "track",
                 "wet",
-                "stop",
                 "stopy",
+                "stopách",
+                "stopach",
+                "stopu",
                 "stoup",
             )
         ) and any(
@@ -1484,6 +1488,18 @@ def resolve_npc_talk(
             topical_lines.append(
                 "Mara nods at the wet trail you already logged — it climbs under the shrine doors "
                 "while the waterway still pulls toward the river."
+            )
+        elif asking_answering:
+            topical_lines.append(
+                "Mara holds her lantern still. Listen to the answering scrapes before deciding what makes them."
+            )
+        elif asking_brass:
+            topical_lines.append(
+                "Mara points to the silt. Look for a brass token before asking me what its stamp means."
+            )
+        elif asking_tracks:
+            topical_lines.append(
+                "Mara lifts her lantern toward the wet footprints. Study them first; do not follow a trail you cannot read."
             )
         if flags.get("mara_warned") or flags.get("heard_waterway_danger"):
             # Keep Mara's established campaign echoes alongside the new
