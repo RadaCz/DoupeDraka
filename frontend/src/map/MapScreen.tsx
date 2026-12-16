@@ -1,5 +1,6 @@
 import { useCallback, useState, type CSSProperties } from 'react';
 import { useOverlayDismiss } from '../hooks/useOverlayDismiss';
+import { locationPlateSrc } from '../components/PlaySceneIllustration';
 import type { Character, LocationReference, QuestCatalog } from '../types';
 import { useI18n } from '../i18n';
 import { displayArrivalBeat, displayLocation, displayLocationShort } from '../i18n/gameDisplay';
@@ -8,6 +9,7 @@ import {
   BELL_WARDEN_PIT,
   CHAPTER_ONE_LAYOUT,
   mapEdges,
+  mapLockReason,
   mapLocationEmoji,
   mapNodeState,
   pitBlockedByLevel,
@@ -93,8 +95,8 @@ export function MapScreen({
   const minMapX = Math.min(...visibleMapX);
   const maxMapX = Math.max(...visibleMapX);
   const mapXSpan = maxMapX - minMapX;
-  const mapXScale = mapXSpan > 0 ? 68 / mapXSpan : 0;
-  const mapXStart = mapXSpan > 0 ? 16 : 50;
+  const mapXScale = mapXSpan > 0 ? 74 / mapXSpan : 0;
+  const mapXStart = mapXSpan > 0 ? 13 : 50;
   const mapNodeX = new Map(visiblePlaces.map(({ name }) => [
     name,
     mapXSpan > 0
@@ -105,19 +107,17 @@ export function MapScreen({
   const minMapY = Math.min(...visibleMapY);
   const maxMapY = Math.max(...visibleMapY);
   const mapYSpan = maxMapY - minMapY;
-  const mapGraphHeight = Math.max(220, Math.min(420, Math.ceil(120 + mapYSpan * 3.4)));
-  const mapPlotHeight = mapGraphHeight - 60;
-  const mapYScale = 3.4;
-  const mapYContentHeight = mapYSpan * mapYScale;
-  const mapYStart = Math.max(0, (mapPlotHeight - mapYContentHeight) / 2);
+  // Use one projection for the lines and the centres of the illustrated pins.
+  // Leave the captions and level requirement outside the plot at the bottom.
+  const mapPlotHeight = Math.max(124, Math.ceil(mapYSpan * 3.35));
   const mapNodeY = new Map(visiblePlaces.map(({ name }) => [
     name,
-    mapYStart + ((CHAPTER_ONE_LAYOUT[name]?.y ?? minMapY) - minMapY) * mapYScale,
+    mapYSpan ? ((CHAPTER_ONE_LAYOUT[name].y - minMapY) / mapYSpan) * mapPlotHeight : mapPlotHeight / 2,
   ]));
-  const mapGraphStyle = { '--map-graph-height': `${mapGraphHeight}px` } as CSSProperties;
-  const routesHere = reachableFromCurrent(character, locations);
+  const mapGraphStyle = { '--map-plot-height': `${mapPlotHeight}px` } as CSSProperties;
+  const routesHere = fight ? [] : reachableFromCurrent(character, locations);
   const questDestination = active?.location ?? null;
-  const nextQuestStep = questDestination
+  const nextQuestStep = !fight && questDestination
     ? nextReachableStepToward(character, questDestination, locations)
     : null;
   const currentBeat = locationDescription(character.location, locations);
@@ -125,9 +125,14 @@ export function MapScreen({
   const selectedState = selected ? mapNodeState(selected, character, locations) : null;
   const selectedTravel = selected ? travelEligibility(selected, character, locations) : null;
   const questAtSelected = selected ? isQuestDestination(selected, active) : false;
+  const selectedLock = selected && selectedState === 'locked' ? mapLockReason(selected, quests) : null;
+  const firstStop = selected && !fight && !selectedLock && !selectedTravel?.canTravel
+    ? nextReachableStepToward(character, selected, locations)
+    : null;
+  const selectedPlate = selected && !selectedLock ? locationPlateSrc(selected) : null;
 
   const handleTravel = () => {
-    if (!selected || !selectedTravel?.canTravel || busy) return;
+    if (!selected || fight || !selectedTravel?.canTravel || busy) return;
     onTravel(buildTravelAction(selected));
     setSelected(null);
   };
@@ -160,6 +165,7 @@ export function MapScreen({
       <div
         role="region"
         className="map-graph-wrap map-parchment"
+        data-descent-side={(mapNodeX.get(BELL_WARDEN_PIT) ?? 0) > 65 ? 'right' : 'left'}
         aria-label={t('Campaign map')}
         style={mapGraphStyle}
       >
@@ -177,7 +183,8 @@ export function MapScreen({
             const bY = mapNodeY.get(edge.to);
             if (!a || !b || aY === undefined || bY === undefined) return null;
             const locked = !travelAllowedDestination(edge.to, quests) || !travelAllowedDestination(edge.from, quests);
-            const fromHere = edge.from === character.location || edge.to === character.location;
+            const fromHere = (edge.from === character.location && routesHere.includes(edge.to))
+              || (edge.to === character.location && routesHere.includes(edge.from));
             const questNextStepRoute = Boolean(
               nextQuestStep
               && (
@@ -210,11 +217,15 @@ export function MapScreen({
             const pos = CHAPTER_ONE_LAYOUT[place];
             const questMark = isQuestDestination(place, active);
             const questNextStep = place === nextQuestStep;
+            const canTravel = routesHere.includes(place);
+            const plate = state === 'locked' ? null : locationPlateSrc(place);
             return (
               <button
                 type="button"
                 key={place}
                 className={`map-graph-node ${state}${questMark ? ' quest-destination' : ''}${questNextStep ? ' quest-next-step' : ''}`}
+                data-reachable={canTravel}
+                aria-description={canTravel && state === 'visited' ? t('Available route') : undefined}
                 style={{ left: `${mapNodeX.get(place) ?? pos.x}%`, top: `${mapNodeY.get(place) ?? 0}px` }}
                 aria-label={`${displayLocation(place, locale)} · ${t(mapStatusLabelKey(state))}${questNextStep ? ` · ${t('Next stop')}` : ''}${questMark ? ` · ${t('Quest destination')}` : ''}`}
                 title={displayLocation(place, locale)}
@@ -222,18 +233,20 @@ export function MapScreen({
                 onClick={() => setSelected(place)}
               >
                 <span className="map-node-glyph" aria-hidden="true">
-                  {questNextStep ? '➤' : state === 'current' ? '◉' : state === 'locked' ? '🔒' : state === 'visited' ? '◎' : '○'}
+                  {plate ? (
+                    <span className="map-node-art" style={{ backgroundImage: `url("${plate}")` }} />
+                  ) : (
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="5" y="10" width="14" height="11" rx="2" />
+                      <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v4" />
+                    </svg>
+                  )}
+                  {questMark && <span className="map-node-quest-tag">✦</span>}
                 </span>
-                <span className="map-node-label">
-                  <span className="map-node-place-icon" aria-hidden="true">{mapLocationEmoji(place)}</span>
-                  {displayLocationShort(place, locale)}
-                  {place === BELL_WARDEN_PIT && pitBlockedByLevel(character.level ?? 1, quests) ? (
-                    <span className="map-node-level-tag">{t('From level 3')}</span>
-                  ) : null}
-                  {questMark ? (
-                    <span className="map-node-quest-tag" aria-hidden="true">✦</span>
-                  ) : null}
-                </span>
+                <span className="map-node-label">{displayLocationShort(place, locale)}</span>
+                {place === BELL_WARDEN_PIT && pitBlockedByLevel(character.level ?? 1, quests) ? (
+                  <span className="map-node-level-tag">{t('From level 3')}</span>
+                ) : null}
               </button>
             );
           })}
@@ -391,7 +404,7 @@ export function MapScreen({
         <summary>{t('Known places')} · {visiblePlaces.length}</summary>
         <ul>
           {visiblePlaces.map(({ name, state }) => {
-            const beat = locationDescription(name, locations);
+            const beat = state === 'locked' ? null : locationDescription(name, locations);
             const questMark = isQuestDestination(name, active);
             return (
               <li key={name}>
@@ -411,13 +424,15 @@ export function MapScreen({
 
       {selected && selectedRef && (
         <div className="map-location-sheet" role="dialog" aria-modal="true" aria-labelledby="map-sheet-title">
-          <article className="map-location-sheet-card">
+          <article className="map-location-sheet-card" key={selected}>
+            {selectedPlate && <div className="map-sheet-art" aria-hidden="true" style={{ backgroundImage: `url("${selectedPlate}")` }} />}
             <button type="button" className="icon-button map-sheet-close" aria-label={t('Close')} onClick={closeSheet}>×</button>
             <p className="eyebrow">
               {selectedState ? t(mapStatusLabelKey(selectedState)) : t('Discovered')}
+              {selectedState === 'visited' && routesHere.includes(selected) ? ` · ${t('Available route')}` : null}
             </p>
             <h2 id="map-sheet-title">
-              <span aria-hidden="true">{mapLocationEmoji(selected)}</span> {displayLocation(selected, locale)}
+              {displayLocation(selected, locale)}
             </h2>
             {questAtSelected && active && (
               <p className="map-sheet-quest" role="status">
@@ -428,12 +443,20 @@ export function MapScreen({
                 ) : null}
               </p>
             )}
-            <p>
-              {selectedRef.arrival_beat
-                ? displayArrivalBeat(selectedRef.arrival_beat, locale)
-                : t('No description yet for this place.')}
-            </p>
-            {selectedTravel?.canTravel ? (
+            {!selectedLock && (
+              <p>
+                {selectedRef.arrival_beat
+                  ? displayArrivalBeat(selectedRef.arrival_beat, locale)
+                  : t('No description yet for this place.')}
+              </p>
+            )}
+            {fight ? (
+              <p className="map-sheet-muted">{t('A fight is still open — return to Play to finish it.')}</p>
+            ) : firstStop ? (
+              <button type="button" className="primary" onClick={() => setSelected(firstStop)}>
+                {t('Next stop')} · {displayLocation(firstStop, locale)} <span aria-hidden="true">→</span>
+              </button>
+            ) : selectedTravel?.canTravel ? (
               <button
                 type="button"
                 className="primary"
@@ -444,7 +467,7 @@ export function MapScreen({
               </button>
             ) : (
               <p className="map-sheet-muted">
-                {selectedTravel?.reasonKey ? t(selectedTravel.reasonKey) : t('This path is not open yet.')}
+                {t(selectedLock ?? selectedTravel?.reasonKey ?? 'This path is not open yet.')}
               </p>
             )}
             {onOpenQuests && questAtSelected && (

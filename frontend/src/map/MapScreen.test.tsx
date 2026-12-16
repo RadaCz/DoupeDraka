@@ -134,6 +134,42 @@ describe('MapScreen', () => {
     expect(within(graph).queryByRole('button', { name: /Forgotten Crypt/i })).not.toBeInTheDocument();
   });
 
+  it('keeps sealed destinations informative without exposing the arrival or a travel command', () => {
+    const onTravel = vi.fn();
+    renderMap(<MapScreen character={hero} locations={allLocations} onTravel={onTravel} />);
+    const graph = within(screen.getByRole('region', { name: 'Campaign map' }));
+    const locked = graph.getByRole('button', { name: /Vault of Echoes.*Locked route/ });
+    expect(locked.querySelector('.map-node-art')).toBeNull();
+    fireEvent.click(locked);
+    const sheet = within(screen.getByRole('dialog', { name: 'The Vault of Echoes' }));
+    expect(sheet.getByText(/complete the shrine bell quest first/i)).toBeVisible();
+    expect(screen.queryByText('Damp stone.')).not.toBeInTheDocument();
+    expect(sheet.queryByRole('button', { name: /Set out|Next stop/ })).not.toBeInTheDocument();
+    expect(onTravel).not.toHaveBeenCalled();
+  });
+
+  it('previews a known route without travelling past the first legal stop', () => {
+    const atShrine = {
+      ...hero,
+      location: 'The Shrine of the Forgotten',
+      visited_locations: ['The Whispering Cellar', 'The Sunken Corridor', 'The Shrine of the Forgotten'],
+    };
+    const onTravel = vi.fn();
+    renderMap(<MapScreen character={atShrine} locations={allLocations} onTravel={onTravel} />);
+    const graph = within(screen.getByRole('region', { name: 'Campaign map' }));
+    fireEvent.click(graph.getByRole('button', { name: /Whispering Cellar.*Visited/ }));
+    const cellar = within(screen.getByRole('dialog', { name: 'The Whispering Cellar' }));
+    expect(cellar.queryByRole('button', { name: 'Set out' })).not.toBeInTheDocument();
+    fireEvent.click(cellar.getByRole('button', { name: 'Next stop · The Sunken Corridor' }));
+    expect(onTravel).not.toHaveBeenCalled();
+    const corridor = within(screen.getByRole('dialog', { name: 'The Sunken Corridor' }));
+    expect(corridor.getByText(/Visited.*Available route/)).toBeVisible();
+    fireEvent.click(corridor.getByRole('button', { name: 'Set out' }));
+    expect(onTravel).toHaveBeenCalledTimes(1);
+    expect(onTravel).toHaveBeenCalledWith('travel to The Sunken Corridor');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('surfaces living campaign recall on map continue path', () => {
     localStorage.setItem('app_locale', 'cs');
     const withRecall = {
@@ -198,6 +234,11 @@ describe('MapScreen', () => {
     expect(screen.getByTestId('map-combat-interrupt')).toHaveTextContent(/Goblin scout/i);
     expect(screen.getByTestId('map-combat-interrupt')).toHaveTextContent(/7\/7/);
     expect(screen.getByTestId('map-continue-adventure')).toHaveAttribute('data-action', 'return-to-fight');
+    expect(screen.queryByTestId('map-next-step-travel')).not.toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('region', { name: 'Campaign map' })).getByRole('button', { name: /Sunken Corridor/ }));
+    const sheet = within(screen.getByRole('dialog'));
+    expect(sheet.getByText(/return to Play to finish it/i)).toBeVisible();
+    expect(sheet.queryByRole('button', { name: /Set out|Next stop/ })).not.toBeInTheDocument();
     expect(screen.getByTestId('map-continue-adventure')).toHaveTextContent(/Return to the fight|Vrátit se do boje/i);
     expect(screen.getByTestId('map-still-open-objective')).toHaveAttribute('data-still-open', 'true');
   });

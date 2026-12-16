@@ -4432,40 +4432,7 @@
   color: var(--fantasy-gold-bright, #e8d5a3);
 }
 
-.map-fantasy-screen .map-fantasy-current {
-  border: 1px solid color-mix(in srgb, #5a3f24 55%, #2a1c10);
-  border-radius: 14px;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--fantasy-parchment, #cbb07a) 92%, #fff) 0%,
-      var(--fantasy-parchment-deep, #b8965f) 100%
-    );
-  color: var(--fantasy-parchment-ink, #2a1f14);
-  box-shadow: 0 8px 20px color-mix(in srgb, #000 28%, transparent);
-}
 
-.map-fantasy-screen .map-fantasy-current .eyebrow {
-  color: var(--fantasy-parchment-muted, #5a4632);
-}
-
-.map-fantasy-screen .map-fantasy-current h2 {
-  font: 700 1.08rem/1.3 var(--fantasy-display, Literata, Georgia, serif);
-  color: var(--fantasy-parchment-ink, #2a1f14);
-}
-
-.map-fantasy-screen .map-quest-context {
-  color: color-mix(in srgb, var(--fantasy-parchment-ink, #2a1f14) 78%, #5a4632);
-}
-
-.map-fantasy-screen .map-parchment {
-  border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 36%, transparent));
-  border-radius: 14px;
-  background:
-    radial-gradient(80% 60% at 50% 20%, color-mix(in srgb, var(--fantasy-gold, #c9a45c) 8%, transparent), transparent 70%),
-    color-mix(in srgb, var(--fantasy-stone-2, #1a212b) 90%, #000);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, #000 30%, transparent);
-}
 
 .map-fantasy-screen .map-known-row {
   border: 1px solid var(--fantasy-gold-dim, color-mix(in srgb, var(--gold) 32%, transparent));
@@ -4473,10 +4440,6 @@
   color: var(--fantasy-gold-bright, #e8d5a3);
 }
 
-.map-fantasy-screen .map-graph-node.current {
-  border-color: var(--fantasy-gold, #c9a45c);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--fantasy-gold, #c9a45c) 30%, transparent);
-}
 
 .playtest-feedback-screen .playtest-feedback-form {
   display: flex;
