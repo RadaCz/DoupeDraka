@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `c654663` — typecheck:e2e gate + runtime Alembic DB `doupedraka_runtime_ci`; lineage `5cd7cb6` quest accept UX. |
+| **Branch tip** | `79e3f0c` — harness gates + runtime Alembic DB; `5cd7cb6` quest accept UX; STATE sync. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | Poll CI gate on exact `head_sha` **`c654663`** before green claims (ci-as-truth). Baseline **`af87b39`** — workflow **#1188** / `49892965600` **`success`**. Superseded **`e559d33`** run **#1194** — verify conclusion after push. |
+| **Last verified green** | **`79e3f0c`** — CI **#1195** / [`49904053177`](https://github.com/RadaCz/Roll-Die/actions/runs/49904053177) **`success`**. Docker/ECR on **`e559d33`** — **#1194** / `49903142059` **`success`**. |
 | **Local CPE evidence** | Live play 2025-12-16: cellar→corridor→shrine→Caldus accept holds; fixed duplicate „Completed“ on bell accept (`5cd7cb6`). WebView not claimed. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — celé hráčské situace z live play; řádek **14** uzavřen E2E (ne reopen). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
