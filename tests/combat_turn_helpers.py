@@ -108,6 +108,19 @@ def resolve_combat_action_for_simulation(
     return result, active
 
 
+def finish_survey_encounter(game: GameEngine, hero: CharacterState, monster: MonsterState) -> None:
+    """Play through the encounter, keeping the real HP and location on either outcome."""
+    active: MonsterState | None = monster
+    sync_combatant(hero, active)
+    for _ in range(120):
+        if not hero.in_combat:
+            return
+        assert active is not None, "Survey combat lost its opponent"
+        _, active = resolve_combat_action_for_simulation(game, hero, f"attack {active.name}", active)
+        sync_combatant(hero, active)
+    assert not hero.in_combat, f"Survey combat still active at {hero.location} after 120 turns"
+
+
 def resolve_pending_ability_choice_for_test(
     game: GameEngine,
     hero: CharacterState,
