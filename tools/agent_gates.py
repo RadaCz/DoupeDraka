@@ -3,6 +3,8 @@
 
 Invoked by the agent before commits/pushes and by .githooks/pre-commit.
 Canonical skill text: docs/agent-skills/*.md
+
+Gate rev 2025-12-16: reject docs-rules-only staging (parity with docs-state-only).
 """
 
 from __future__ import annotations
