@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Character } from '../types';
+import type { Character, ScenePackage } from '../types';
 import {
   buildQuickActions,
   playActionChips,
@@ -67,11 +67,36 @@ describe('Talk quick action', () => {
   });
 
   it('offers bluff Nib after persuasion fails at the market', () => {
+    const scene_package: ScenePackage = {
+      schema_version: 1,
+      content_version: 'chapter_one_v1',
+      scene_id: 'market.talk',
+      location_id: 'The Goblin Market',
+      ui_suggestions: [],
+      npcs_present: [
+        {
+          npc_id: 'nib',
+          display_name: 'Nib',
+          role: 'trader',
+          talk_available: true,
+          talk_action_hint: 'ask Nib about the shrine bell; bluff',
+        },
+      ],
+      interactions: [
+        {
+          interaction_id: 'market.bluff_nib_bell',
+          label: 'Bluff Nib',
+          category: 'talk',
+          suggested_action_text: 'ask Nib about the shrine bell; bluff',
+        },
+      ],
+    };
     const market: Character = {
       ...base,
       location: 'The Goblin Market',
       quest_flags: { bell_quest_accepted: true, nib_bell_persuasion_failed: true },
       skill_proficiencies: ['Deception'],
+      scene_package,
     };
     const npc = resolveNpcTalkAction(market, t);
     expect(npc?.action).toBe('ask Nib about the shrine bell; bluff');

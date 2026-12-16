@@ -2,6 +2,7 @@ import type { Locale } from '../i18n';
 import { backgroundFeatureAvailable, backgroundFeatureFor } from '../character/backgroundFeatures';
 import { latestStoryBeatForOverview } from '../journal/journalPresentation';
 import type { Character, JournalEvent, LocationReference, NibShopOffer } from '../types';
+import { nibTalkActionHintFromScene, nibTalkChipFromSceneHint } from './nibTalkFromScene';
 import { orderedSceneSuggestions, scenePackageForCharacter } from './scenePackage';
 import { BELL_WARDEN_MIN_LEVEL, routeOpen } from '../chapterOneMap';
 import { chapterOneQuestProgress, visibleQuestTimelineForCharacter } from '../questProgress';
@@ -146,21 +147,10 @@ export function resolveNpcTalkAction(
     && !quests.bell_acquired
     && !quests.bell_quest_complete
   ) {
-    const nibAction = preferredNibBellSocialAction(character);
-    if (nibAction?.includes('; bluff')) {
-      return { label: t('Bluff Nib'), action: nibAction };
-    }
-    if (nibAction?.includes('; threaten')) {
-      return { label: t('Threaten Nib'), action: nibAction };
-    }
-    if (nibAction?.startsWith('trade the Shrine')) {
-      return { label: t('Trade the bandit ledger for the shrine bell'), action: nibAction };
-    }
-    if (nibAction?.startsWith('confront Nib')) {
-      return { label: t('Show Nib the broken-moon token'), action: nibAction };
-    }
-    if (nibAction) {
-      return { label: t('Persuade Nib'), action: nibAction };
+    const hint = nibTalkActionHintFromScene(character);
+    if (hint) {
+      const chip = nibTalkChipFromSceneHint(character, hint, t);
+      return { label: chip.label, action: chip.action };
     }
   }
   if (
@@ -253,48 +243,6 @@ export function resolveVaultPrepChips(
     label: t('Use echo shard on the bells'),
     action: 'use echo shard on the bells',
   }];
-}
-
-/** Next Nib bell quest talk action (persuasion, bluff, threaten, ledger trade). */
-export function preferredNibBellSocialAction(character: Character): string | null {
-  const quests = character.quest_flags ?? {};
-  if (
-    character.location !== 'The Goblin Market'
-    || !quests.bell_quest_accepted
-    || quests.bell_found
-    || quests.bell_acquired
-    || quests.bell_quest_complete
-  ) {
-    return null;
-  }
-  const inv = (character.inventory ?? []).map(item => item.toLowerCase());
-  if (
-    quests.bandit_shrine_evidence
-    && !quests.nib_ledger_bargain_resolved
-    && inv.includes('shrine goods ledger')
-    && !quests.nib_bell_deception_used
-    && !quests.nib_bell_intimidation_used
-  ) {
-    return 'trade the Shrine goods ledger to Nib for the shrine bell';
-  }
-  const skills = new Set(character.skill_proficiencies ?? []);
-  if (!quests.nib_bell_persuasion_failed) {
-    return 'ask Nib about the shrine bell';
-  }
-  const remaining: Array<{ action: string; trained: boolean }> = [];
-  if (!quests.nib_bell_deception_used) {
-    remaining.push({ action: 'ask Nib about the shrine bell; bluff', trained: skills.has('Deception') });
-  }
-  if (!quests.nib_bell_intimidation_used) {
-    remaining.push({ action: 'ask Nib about the shrine bell; threaten', trained: skills.has('Intimidation') });
-  }
-  const trained = remaining.find(row => row.trained);
-  if (trained) return trained.action;
-  if (remaining[0]) return remaining[0].action;
-  if (quests.disc_clue_sunken_corridor && !quests.corridor_brass_moon_pressed_on_nib) {
-    return 'confront Nib with the broken-moon brass token';
-  }
-  return null;
 }
 
 /** Prefer a proficient camp social skill when Deception is untrained. */
@@ -1113,27 +1061,21 @@ export function resolveNpcTopicChips(
     && !quests.bell_acquired
     && !quests.bell_quest_complete
   ) {
-    const nibAction = preferredNibBellSocialAction(character);
-    if (nibAction?.includes('; bluff')) {
-      push('nib-bluff', t('Bluff Nib'), t('Try Deception — a failed bluff ends any later ledger bargain with Nib.'), nibAction);
-    } else if (nibAction?.includes('; threaten')) {
-      push('nib-threat', t('Threaten Nib'), t('Try Intimidation — a threat closes any later ledger bargain with Nib.'), nibAction);
-    } else if (nibAction?.startsWith('trade the Shrine')) {
-      push(
-        'nib-ledger',
-        t('Trade the bandit ledger for the shrine bell'),
-        t('Hand the bandit ledger to Nib for the bell with no roll; Caldus cannot study it for Bell Chorus prep.'),
-        nibAction,
-      );
-    } else if (nibAction?.startsWith('confront Nib')) {
-      push(
-        'nib-proof',
-        t('Show Nib the broken-moon token'),
-        t('Press the corridor brass proof so Nib hands over the bell without another appeal.'),
-        nibAction,
-      );
-    } else if (nibAction) {
-      push('nib-bell', t('Persuade Nib'), t('Honest Persuasion — one attempt; failure leaves bluff, threat, or proof.'), nibAction);
+    const hint = nibTalkActionHintFromScene(character);
+    if (hint) {
+      const chip = nibTalkChipFromSceneHint(character, hint, t);
+      const blurb = chip.blurb
+        ?? t('Honest Persuasion — one attempt; failure leaves bluff, threat, or proof.');
+      const key = chip.action.includes('; bluff')
+        ? 'nib-bluff'
+        : chip.action.includes('; threaten')
+          ? 'nib-threat'
+          : chip.action.startsWith('trade the Shrine')
+            ? 'nib-ledger'
+            : chip.action.startsWith('confront Nib')
+              ? 'nib-proof'
+              : 'nib-bell';
+      push(key, chip.label, blurb, chip.action);
     }
   }
   return topics.slice(0, 3);
