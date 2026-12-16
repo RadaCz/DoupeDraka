@@ -8,10 +8,10 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `e7772f1` — STATE sync after green CI; product `09a83d8` shrine `shrine_open_intent` Caldus ledger; `2e77c6b` Playwright line reporter; `b63d5a4` market ledger↔bell Lite. |
+| **Branch tip** | `9af1da7` — harness coordinator Task spawn validator (`39657db`) + spawn rules (`9af1da7`); prior product `09a83d8` shrine ledger. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`e7772f1`** — CI **#1199** / [`49912015650`](https://github.com/RadaCz/Roll-Die/actions/runs/49912015650) **`success`** (`gh_with_env` poll 2025-12-16). Product tip **`2e77c6b`** (includes shrine **`09a83d8`**) — CI **#1198** / [`49911377881`](https://github.com/RadaCz/Roll-Die/actions/runs/49911377881) **`success`**. Prior **`79e3f0c`** — **#1195** / [`49904053177`](https://github.com/RadaCz/Roll-Die/actions/runs/49904053177). |
+| **Last verified green** | **`9af1da7`** — CI **#1200** / [`49913464661`](https://github.com/RadaCz/Roll-Die/actions/runs/49913464661) **`success`** (`gh_with_env` poll 2025-12-16). Prior **`e7772f1`** — **#1199** / [`49912015650`](https://github.com/RadaCz/Roll-Die/actions/runs/49912015650). Product shrine **`09a83d8`** — **#1198** / [`49911377881`](https://github.com/RadaCz/Roll-Die/actions/runs/49911377881). |
 | **Local CPE evidence** | Cold-probe 2025-12-16: shrine ledger paraphrases (`test_open_intent_present_ledger.py` **29** pass); market continuity **26** pass. WebView not claimed. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — celé hráčské situace z live play; řádek **14** uzavřen E2E (ne reopen). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
