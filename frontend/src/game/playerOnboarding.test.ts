@@ -42,14 +42,14 @@ describe('combat basics onboarding coach', () => {
     ...hero,
     in_combat: true,
     combat_turn: 'player',
-    combatant: { name: 'Goblin', hp: 5, max_hp: 5, ac: 13 },
+    combatant: { name: 'Goblin', hp: 5, max_hp: 5, armor_class: 13 },
   } as Character;
 
   const firstSpawnEvents = [{
-    id: 'e1',
+    id: 1,
     action: 'survey',
     result: 'An enemy appears: Goblin.',
-    timestamp: 1,
+    created_at: '2025-01-01T00:00:00Z',
   }];
 
   it('shows on the first encounter before the opening strike', () => {
@@ -63,10 +63,10 @@ describe('combat basics onboarding coach', () => {
     const events = [
       ...firstSpawnEvents,
       {
-        id: 'e2',
+        id: 2,
         action: 'attack',
         result: 'Attack roll: 15 vs AC 13 — hit.\nDamage: 4.',
-        timestamp: 2,
+        created_at: '2025-01-01T00:00:01Z',
         resolution: { beats: [{ kind: 'attack' }, { kind: 'damage' }] },
       },
     ];
