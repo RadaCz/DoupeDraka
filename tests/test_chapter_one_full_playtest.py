@@ -10,8 +10,17 @@ import random
 from dataclasses import asdict
 
 from app.director.scene_package import build_scene_package
-from app.engine.chapter_one_prep import FLAG_VAULT_BRIEFED_BANDITS, FLAG_WARDEN_BELL_WEAKNESS
+from app.engine.chapter_one_prep import (
+    FLAG_VAULT_BRIEFED_BANDITS,
+    FLAG_WARDEN_BELL_WEAKNESS,
+    vault_pit_risk_summary,
+)
 from app.engine.combat_effects import VAULT_HAZARD_FLAG
+from app.engine.nib_ledger_bargain import (
+    FLAG_NIB_LEDGER_BARGAIN_RESOLVED,
+    FLAG_NIB_LEDGER_TRADED_FOR_BELL,
+)
+from app.engine.srd_chapter_one_facts import FLAG_VAULT_UNLOCKED
 from app.engine.equipment import load_character_state
 from app.engine.models import MonsterState, RollResult
 from app.engine.service import GameEngine
@@ -184,6 +193,50 @@ def _ensure_level_3(game: GameEngine, hero) -> None:
         game._grant_xp(hero, 100)
 
 
+def _accept_bell_quest_at_shrine(game: GameEngine, hero) -> None:
+    _travel(game, hero, CORRIDOR)
+    _travel(game, hero, SHRINE)
+    accept, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "talk to Caldus about the shrine bell", None,
+    )
+    assert accept.state_changed and hero.quest_flags.get("bell_quest_accepted")
+    assert not hero.quest_flags.get("bell_acquired") and not hero.quest_flags.get("bell_found")
+
+
+def _nib_bargain_outcome(flags: dict) -> str:
+    """Mirror frontend adventureChronicle.nibBargainOutcome for engine contract tests."""
+    if flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL):
+        return "traded_for_bell"
+    if flags.get("nib_ledger_bargain_gold"):
+        return "gold"
+    if flags.get("nib_ledger_bargain_discount"):
+        if flags.get("nib_ledger_discount_consumed") or not flags.get("nib_ledger_discount_available"):
+            return "discount_consumed"
+        return "discount_available"
+    if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED) and not flags.get("nib_ledger_bargain_gold"):
+        return "discount_consumed"
+    return "none"
+
+
+def _assert_ledger_trade_chronicle_flags(hero) -> None:
+    """Quest flags + inventory must match adventureChronicle optionalLeads / preparations."""
+    flags = hero.quest_flags
+    assert flags.get("bandit_shrine_evidence")
+    assert _nib_bargain_outcome(flags) == "traded_for_bell"
+    assert flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED)
+    assert not flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+    assert LEDGER not in hero.inventory and not any("ledger" in i.casefold() for i in hero.inventory)
+    # banditEvidenceLead: story (traded), not complete — Caldus never studied pages
+    assert not flags.get("vault_briefed_bandits")
+    # bellWardenPreparations prep.caldus_ledger: story when traded + on vault path
+    on_vault_path = bool(
+        flags.get("bell_quest_complete")
+        and (flags.get("vault_hint_given") or flags.get(FLAG_VAULT_UNLOCKED) or flags.get(FLAG_VAULT_BRIEFED_BANDITS))
+    )
+    if on_vault_path:
+        assert flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL)
+
+
 def test_full_chapter_help_bandit_with_vault_prep():
     """Careful path: help bandit, Nib gold, Caldus briefing, free prisoner, echo shard, boss."""
     game = GameEngine(random.Random(101))
@@ -296,6 +349,68 @@ def test_full_chapter_refuse_bandit_skip_optional_prep():
     assert hero.quest_flags.get("chapter_one_complete")
     assert hero.quest_flags.get("mc_refused_bandit")
     assert not hero.quest_flags.get("mc_helped_bandit")
+
+
+def test_bandit_evidence_ledger_trade_shrine_vault_prep_pit_approach():
+    """Bandit ledger arc via Nib trade (not Caldus briefing): chronicle flags stay coherent through pit approach."""
+    game = GameEngine(random.Random(303))
+    hero = game.create_character(1, "Playtest Ledger Trade", "human", "fighter")
+    _pass_checks(game)
+
+    _accept_bell_quest_at_shrine(game, hero)
+    _bandit_evidence(game, hero)
+
+    _travel(game, hero, MARKET)
+    assert "market.ledger_trade_bell" in _ui_ids(hero)
+    trade, _ = resolve_action_with_pending_ability_choice(
+        game,
+        hero,
+        "trade the Shrine goods ledger to Nib for the shrine bell",
+        None,
+    )
+    assert trade.state_changed
+    assert hero.quest_flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL)
+    assert hero.quest_flags.get("bell_acquired")
+    assert "shrine bell" in " ".join(i.casefold() for i in hero.inventory)
+    _assert_ledger_trade_chronicle_flags(hero)
+
+    _travel(game, hero, SHRINE)
+    assert "shrine.present_bandit_ledger" not in _ui_ids(hero)
+    ret, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "return the shrine bell to Caldus", None,
+    )
+    assert ret.state_changed and hero.quest_flags.get("bell_quest_complete")
+    vault_talk, _ = resolve_action_with_pending_ability_choice(
+        game, hero, "talk to Caldus about the vault of echoes", None,
+    )
+    assert vault_talk.state_changed or hero.quest_flags.get(FLAG_VAULT_UNLOCKED)
+    assert hero.quest_flags.get(FLAG_VAULT_UNLOCKED)
+    _assert_ledger_trade_chronicle_flags(hero)
+
+    _ensure_level_3(game, hero)
+    _travel(game, hero, VAULT)
+    if not hero.quest_flags.get(VAULT_HAZARD_FLAG):
+        hero.quest_flags[VAULT_HAZARD_FLAG] = True
+    hero.inventory.append("Echo shard")
+    free, _ = resolve_action_with_pending_ability_choice(game, hero, "free the prisoner", None)
+    assert free.state_changed and hero.quest_flags.get("mc_freed_prisoner")
+    shard, _ = resolve_action_with_pending_ability_choice(game, hero, "use echo shard on the bells", None)
+    assert shard.state_changed and hero.quest_flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+    assert not hero.quest_flags.get(FLAG_VAULT_BRIEFED_BANDITS)
+
+    _travel(game, hero, PIT)
+    pit_summary = vault_pit_risk_summary(hero).casefold()
+    assert "dc 11" not in pit_summary or "caldus" not in pit_summary
+    pit_pkg = build_scene_package(hero)
+    risk = next(r for r in pit_pkg["risks"] if r["risk_id"] == "pit_bell_warden_fight")
+    assert "advantage" in risk["summary"].casefold() or "echo" in risk["summary"].casefold()
+
+    restored = load_character_state(asdict(hero))
+    _assert_ledger_trade_chronicle_flags(restored)
+    assert restored.quest_flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL)
+    assert restored.quest_flags.get("mc_freed_prisoner")
+    assert restored.quest_flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+    assert not restored.quest_flags.get(FLAG_VAULT_BRIEFED_BANDITS)
 
 
 def test_leave_camp_does_not_auto_refuse_after_evidence():
