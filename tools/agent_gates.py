@@ -114,6 +114,7 @@ def _run(cmd: list[str], *, cwd: Path | None = None) -> subprocess.CompletedProc
 
 
 CONTRACT_TEST_PATH_PREFIXES = (
+    "tests/test_open_intent_architecture.py",
     "tests/test_agent_gates.py",
     "tests/test_ci_autoadvance_execution_sequence.py",
     "tests/test_ci_workflow_run_chain.py",
@@ -365,6 +366,62 @@ def run_backend_surface_checks() -> list[str]:
     errors = verify_alembic_revision_uniqueness()
     errors.extend(verify_api_monkeypatch_mock_signatures())
     return errors
+
+
+OPEN_INTENT_ENGINE_PATH = REPO / "app" / "director" / "open_intent_engine.py"
+OPEN_INTENT_HOOK_GLOB = "*_open_intent.py"
+
+
+def _open_intent_allowlist_from_source() -> frozenset[str]:
+    if not OPEN_INTENT_ENGINE_PATH.is_file():
+        raise ValueError(f"missing {OPEN_INTENT_ENGINE_PATH.relative_to(REPO)}")
+    src = OPEN_INTENT_ENGINE_PATH.read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    for node in tree.body:
+        if not isinstance(node, ast.Assign):
+            continue
+        for target in node.targets:
+            if isinstance(target, ast.Name) and target.id == "OPEN_INTENT_HOOK_ALLOWLIST":
+                val = node.value
+                if (
+                    isinstance(val, ast.Call)
+                    and isinstance(val.func, ast.Name)
+                    and val.func.id == "frozenset"
+                    and val.args
+                    and isinstance(val.args[0], ast.Set)
+                ):
+                    return frozenset(ast.literal_eval(val.args[0]))
+    raise ValueError("OPEN_INTENT_HOOK_ALLOWLIST frozenset({...}) not found in open_intent_engine.py")
+
+
+def verify_open_intent_hook_allowlist() -> list[str]:
+    """Ensure app/director/*_open_intent.py matches OPEN_INTENT_HOOK_ALLOWLIST."""
+    try:
+        allow = _open_intent_allowlist_from_source()
+    except ValueError as exc:
+        return [str(exc)]
+    director = REPO / "app" / "director"
+    on_disk = {p.name for p in director.glob(OPEN_INTENT_HOOK_GLOB) if p.is_file()}
+    errors: list[str] = []
+    for name in sorted(on_disk - set(allow)):
+        errors.append(
+            f"undocumented hook {name}: add to OPEN_INTENT_HOOK_ALLOWLIST "
+            "in app/director/open_intent_engine.py and register in open_intent.py"
+        )
+    for name in sorted(set(allow) - on_disk):
+        errors.append(f"allowlist entry {name} has no matching file under app/director/")
+    return errors
+
+
+def cmd_open_intent_architecture(_: argparse.Namespace) -> int:
+    errors = verify_open_intent_hook_allowlist()
+    if errors:
+        _die(
+            "open-intent-architecture GATE (owner directive — no parser proliferation):\n"
+            + "\n".join(f"  - {e}" for e in errors)
+            + "\n  See docs/agent-skills/open-intent-architecture.md"
+        )
+    return 0
 
 
 def cmd_backend_surface(ns: argparse.Namespace) -> int:
@@ -1267,6 +1324,9 @@ def cmd_cost_push(ns: argparse.Namespace) -> int:
 
 def cmd_pre_commit(_: argparse.Namespace) -> int:
     """Validate the commit itself; integration checks belong to pre-push."""
+    code = cmd_open_intent_architecture(_)
+    if code != 0:
+        return code
     return cmd_clean_commit(_)
 
 
@@ -1320,6 +1380,10 @@ def main() -> int:
     )
     p_coord.add_argument("path", nargs="?", help='JSON file or omit with --stdin')
     p_coord.add_argument("--stdin", action="store_true", help="Read JSON from stdin")
+    sub.add_parser(
+        "open-intent-architecture",
+        help="Block new app/director/*_open_intent.py without allowlist update",
+    )
     p_backend_surface = sub.add_parser(
         "backend-surface",
         help="Alembic uniqueness + API mock signatures when alembic/db/api staged",
@@ -1352,6 +1416,7 @@ def main() -> int:
     ns = parser.parse_args()
     handlers = {
         "clean-commit": cmd_clean_commit,
+        "open-intent-architecture": cmd_open_intent_architecture,
         "backend-surface": cmd_backend_surface,
         "queue-dod-contracts": cmd_queue_dod_contracts,
         "quality-gate-16-contracts": cmd_quality_gate_16_contracts,

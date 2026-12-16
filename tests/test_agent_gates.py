@@ -321,9 +321,18 @@ def test_pre_commit_does_not_run_push_gates(monkeypatch):
     import argparse
 
     g = _load_gates()
+    monkeypatch.setattr(g, "cmd_open_intent_architecture", lambda _ns: 0)
     monkeypatch.setattr(g, "cmd_clean_commit", lambda _ns: 0)
     monkeypatch.setattr(g, "cmd_cost_push", lambda _ns: pytest.fail("push gate ran during commit"))
     assert g.cmd_pre_commit(argparse.Namespace()) == 0
+
+
+def test_open_intent_architecture_gate_passes_on_tip():
+    g = _load_gates()
+    import argparse
+
+    assert g.verify_open_intent_hook_allowlist() == []
+    assert g.cmd_open_intent_architecture(argparse.Namespace()) == 0
 
 
 def test_unpushed_frontend_fail_closed_when_origin_tip_missing(monkeypatch):
