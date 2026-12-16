@@ -69,6 +69,37 @@ def test_clean_commit_rejects_state_with_docs_rules_only(monkeypatch, capsys):
     assert "docs-state-only" in capsys.readouterr().err
 
 
+def test_reject_docs_rules_only_staging_blocks_rules_alone():
+    g = _load_gates()
+    with pytest.raises(SystemExit) as exc_info:
+        g.reject_docs_rules_only_staging([".cursor/rules/clean-commits.mdc"])
+    assert exc_info.value.code == 1
+
+
+def test_clean_commit_rejects_docs_rules_only_staging(monkeypatch, capsys):
+    import argparse
+
+    g = _load_gates()
+    monkeypatch.setattr(
+        g,
+        "staged_paths",
+        lambda: ["AGENT_CONTRACT.md", "docs/HANDOFF_TEMPLATE.md"],
+    )
+    with pytest.raises(SystemExit) as exc_info:
+        g.cmd_clean_commit(argparse.Namespace())
+    assert exc_info.value.code == 1
+    error = capsys.readouterr().err
+    assert "docs-rules-only" in error
+    assert "owner directive" in error
+
+
+def test_reject_docs_rules_only_allows_with_product_ui():
+    g = _load_gates()
+    g.reject_docs_rules_only_staging(
+        [".cursor/rules/clean-commits.mdc", "frontend/src/App.tsx"]
+    )
+
+
 def test_clean_commit_allows_state_with_product_ui(monkeypatch):
     import argparse
 

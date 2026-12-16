@@ -247,6 +247,29 @@ def reject_docs_state_only_staging(paths: list[str]) -> None:
     _die(f"{DOCS_STATE_ONLY_GATE_MSG}\n  Staged: {paths}")
 
 
+DOCS_RULES_ONLY_GATE_MSG = (
+    "clean-commit GATE: docs-rules-only commits are forbidden (owner directive).\n"
+    "  Do not commit staged files that are only .cursor/rules, AGENT_CONTRACT.md, docs/*.md, "
+    "or other docs-rules paths without product, engine, harness-ci, or test/CI changes.\n"
+    "  Land docs-rules edits in the same commit as at least one substantive path "
+    "(product-ui, engine-backend, or harness-ci — e.g. app/, tests/, frontend/src/, "
+    ".github/workflows/, Dockerfile)."
+)
+
+
+def reject_docs_rules_only_staging(paths: list[str]) -> None:
+    """Fail when staged paths are docs-rules only (no substantive code/CI/test paths)."""
+    if not paths:
+        return
+    if any(is_substantive_commit_path(p) for p in paths):
+        return
+    non_carry = [p for p in paths if not is_state_carry_along_path(p)]
+    if not non_carry:
+        return
+    if all(primary_commit_class(p) == "docs-rules" for p in non_carry):
+        _die(f"{DOCS_RULES_ONLY_GATE_MSG}\n  Staged: {paths}")
+
+
 def staged_commit_classes(paths: list[str]) -> dict[str, list[str]]:
     by_class: dict[str, list[str]] = {}
     for path in paths:
@@ -798,6 +821,7 @@ def cmd_clean_commit(ns: argparse.Namespace) -> int:
     if not paths:
         return 0
     reject_docs_state_only_staging(paths)
+    reject_docs_rules_only_staging(paths)
     by_class = staged_commit_classes(paths)
     if not by_class:
         _die(f"{DOCS_STATE_ONLY_GATE_MSG}\n  Staged: {paths}")
