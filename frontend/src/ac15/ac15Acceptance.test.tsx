@@ -245,13 +245,22 @@ describe('AC15 scene intro and quest toast helpers', () => {
     expect(screen.getByText(/chrámovým zvonem|shrine bell/i)).toBeInTheDocument();
   });
 
-  it('emits completion line when a quest flag flips', () => {
+  it('does not duplicate turn-delta when the bell quest is only accepted', () => {
     const line = questStepCompletionLine(
       {},
       { bell_quest_accepted: true },
       (s: string) => s,
     );
-    expect(line).toMatch(/Completed:|bell/i);
+    expect(line).toBeNull();
+  });
+
+  it('emits completion when a milestone step finishes', () => {
+    const line = questStepCompletionLine(
+      { bell_quest_accepted: true },
+      { bell_quest_accepted: true, bell_acquired: true },
+      (s: string) => s,
+    );
+    expect(line).toMatch(/Completed:|Nib/i);
   });
 
   it('uses the Designer-approved Czech label for the Caldus vault topic', () => {

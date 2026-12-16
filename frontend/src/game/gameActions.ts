@@ -1057,6 +1057,9 @@ export function actionRejectionCoach(
   return { reasonKey, alternative: alt ?? null };
 }
 
+/** Steps that flip a gate flag — formatTurnDelta already surfaces these as "Quest: …". */
+const QUEST_ACCEPTANCE_STEP_IDS = new Set(['bell_quest_accepted']);
+
 export function questStepCompletionLine(
   before: Record<string, boolean>,
   after: Record<string, boolean>,
@@ -1066,6 +1069,7 @@ export function questStepCompletionLine(
   const next = chapterOneQuestProgress(after);
   for (const step of next.steps) {
     if (step.status !== 'done') continue;
+    if (QUEST_ACCEPTANCE_STEP_IDS.has(step.id)) continue;
     const was = prev.steps.find(row => row.id === step.id);
     if (was?.status === 'open') {
       return t('Completed: {label}').replace('{label}', t(step.label));
