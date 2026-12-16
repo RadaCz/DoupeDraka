@@ -8,11 +8,11 @@ Live operational handoff. Vision, scope, and development order: [`design/GDD.md`
 |-------|--------|
 | **Mode** | **Complete Player Experience**. Owner binding: begin→end friend journey (not isolated features). Human playtest + WebView parallel. No new rooms. |
 | **Branch** | `agent/nightly-development` |
-| **Branch tip** | `79e3f0c` — harness gates + runtime Alembic DB; `5cd7cb6` quest accept UX; STATE sync. |
+| **Branch tip** | `09a83d8` — shrine `shrine_open_intent` Caldus ledger telegraphic paraphrases; prior `2e77c6b` Playwright line reporter; `b63d5a4` market ledger↔bell Lite. |
 | **Design record** | [`design/GDD.md`](../design/GDD.md) — sole product bible; visual Fantasy-vs-direction.md remains owner decision. |
 | **`main`** | Owner merge only — agent does not deploy. |
-| **Last verified green** | **`79e3f0c`** — CI **#1195** / [`49904053177`](https://github.com/RadaCz/Roll-Die/actions/runs/49904053177) **`success`**. Docker/ECR on **`e559d33`** — **#1194** / `49903142059` **`success`**. |
-| **Local CPE evidence** | Live play 2025-12-16: cellar→corridor→shrine→Caldus accept holds; fixed duplicate „Completed“ on bell accept (`5cd7cb6`). WebView not claimed. |
+| **Last verified green** | **`79e3f0c`** — CI **#1195** / [`49904053177`](https://github.com/RadaCz/Roll-Die/actions/runs/49904053177) **`success`**. Tip **`2e77c6b`** — CI **#1198** / [`49911377881`](https://github.com/RadaCz/Roll-Die/actions/runs/49911377881) **`in_progress`** at poll (gh unauthenticated; GitHub API). Shrine fix **`09a83d8`** CI **not verified yet**. |
+| **Local CPE evidence** | Cold-probe 2025-12-16: shrine ledger paraphrases (`test_open_intent_present_ledger.py` **29** pass); market continuity **26** pass. WebView not claimed. |
 | **Next product work** | [`EXECUTION_SEQUENCE.md`](EXECUTION_SEQUENCE.md) § **4** — celé hráčské situace z live play; řádek **14** uzavřen E2E (ne reopen). |
 | **Alembic** | `v007` head (`ix_energy_transactions_ledger_ref` unique index aligned with model) |
 | **WebView / Railway** | Physical Telegram WebView **NOT TESTED**. Railway runtime SHA **NOT VERIFIED**. Invite/release checks run in parallel; they do **not** halt product coding. |
