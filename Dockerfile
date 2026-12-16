@@ -1,4 +1,7 @@
-FROM node:24.24.0-bookworm-slim AS frontend-builder
+ARG NODE_IMAGE=public.ecr.aws/docker/library/node:24.24.0-bookworm-slim
+ARG PYTHON_IMAGE=public.ecr.aws/docker/library/python:3.12-slim
+
+FROM ${NODE_IMAGE} AS frontend-builder
 
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json ./
@@ -13,13 +16,13 @@ ARG VITE_API_URL=
 ENV VITE_API_URL=${VITE_API_URL}
 RUN npm run build
 
-FROM python:3.12-slim AS builder
+FROM ${PYTHON_IMAGE} AS builder
 
 WORKDIR /app
 COPY requirements.lock ./
 RUN pip install --no-cache-dir --require-hashes -r requirements.lock
 
-FROM python:3.12-slim
+FROM ${PYTHON_IMAGE}
 WORKDIR /app
 COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=builder /usr/local/bin/uvicorn /usr/local/bin/uvicorn
