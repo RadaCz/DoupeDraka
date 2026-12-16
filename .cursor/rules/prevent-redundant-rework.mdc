@@ -1,7 +1,8 @@
 ---
 description: Prevent duplicate audits — startup checklist in AGENT_CONTRACT §6
-alwaysApply: true
+alwaysApply: false
 ---
+> **Mirror:** skill detail in [AGENT_CONTRACT.md](../../AGENT_CONTRACT.md) and linked docs/agent-skills/ file. Router: [AGENTS.md](../../AGENTS.md).
 
 # Prevent redundant re-work (owner directive — hard requirement)
 

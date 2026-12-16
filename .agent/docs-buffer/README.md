@@ -1,20 +1,19 @@
-# Docs buffer (optional)
+# Docs buffer (optional drafts)
 
-This mirror is an optional local convenience for preserving draft documentation. The repository's root docs are authoritative; buffer copies may be stale and are not an instruction source.
+**Authoritative docs live at repo root** (`docs/`, `AGENT_CONTRACT.md`, `.cursor/rules/`). This tree is for **in-progress drafts** only — not a second instruction source.
 
-Documentation may be committed directly, by itself or with related work. There is no daily landing window or commit-count policy. The only docs-specific push guard rejects a docs-only change that solely rewrites the volatile STATE branch-tip row.
+Do **not** deposit exact copies of living docs “for convenience.” Stale mirrors caused duplicate authority (removed 2025-12-16 per `AGENT_CONTRACT.md` §19).
+
+## When to use
+
+- Depositing substantive **draft** edits before a sanctioned landing ([`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §11).
+- Session handoff fragments when tip/CI lines must not be tip-chased on branch.
 
 ## Mirror scheme
 
-Preserve repo-relative paths under this directory:
+Preserve repo-relative paths under this directory, e.g. `docs/NIGHTLY_DEVELOPMENT_STATE.md` → `.agent/docs-buffer/docs/NIGHTLY_DEVELOPMENT_STATE.md`.
 
-| Working tree | Buffer mirror |
-|---|---|
-| `docs/NIGHTLY_DEVELOPMENT_STATE.md` | `.agent/docs-buffer/docs/NIGHTLY_DEVELOPMENT_STATE.md` |
-| `.cursor/rules/autonomy.mdc` | `.agent/docs-buffer/.cursor/rules/autonomy.mdc` |
-| `AGENTS.md` | `.agent/docs-buffer/AGENTS.md` |
-
-Before applying or flushing, inspect every candidate file and confirm the draft is still intended. Do not use old buffer snapshots to overwrite newer root docs.
+Before apply/flush: diff against root; **never** overwrite newer authoritative files from an old buffer snapshot.
 
 ## Tooling
 
@@ -24,6 +23,4 @@ python tools/docs_flush.py status
 python tools/docs_flush.py apply
 ```
 
-`flush` is an optional local convenience that applies the buffered files, creates one ordinary `docs-rules` commit, and clears the local buffer. The GitHub workflow is manual only and pushes that commit. There is no scheduled workflow.
-
-Direct docs-only pushes are allowed, subject only to the STATE branch-tip-only guard. See [`docs/CI_AND_QUEUE_FOUNDATION.md`](../../docs/CI_AND_QUEUE_FOUNDATION.md) §11 for the current behavior.
+Direct `docs-rules:` commits are allowed; the only push guard blocks **docs-only** pushes that change solely the volatile STATE branch-tip row (`tools/docs_buffer_policy.py`).

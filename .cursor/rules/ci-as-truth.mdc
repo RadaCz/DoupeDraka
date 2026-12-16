@@ -1,6 +1,6 @@
 ---
 description: Never claim CI green without run number and exact SHA
-alwaysApply: true
+alwaysApply: false
 ---
 
 # CI as truth (mandatory)

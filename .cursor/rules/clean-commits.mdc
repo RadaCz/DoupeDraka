@@ -1,6 +1,6 @@
 ---
 description: Mandatory single-logical-change commits; never mix UI with harness/CI
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Clean commits (mandatory — HARD GATE)

@@ -3,7 +3,7 @@
 **Living.** Owner-readable index so agents and humans know which markdown is current vs archival.  
 **Code + GitHub Actions beat every doc.** If this map disagrees with `NIGHTLY_DEVELOPMENT_STATE.md` tip facts, believe STATE + CI, then fix this file.
 
-**Last aligned:** 2025-12-12 — [`CI_AND_QUEUE_FOUNDATION.md`](CI_AND_QUEUE_FOUNDATION.md) canonical CI/queue framework; EXECUTION_SEQUENCE SRD row **9** spells **TEĎ**; tip per STATE Snapshot.
+**Last aligned:** 2025-12-16 — AGENTS router + AGENT_CONTRACT §19 dedup; authority hierarchy in AGENT_CONTRACT §6; tip per STATE Snapshot.
 
 ---
 
@@ -50,7 +50,8 @@ Hard living set for agents (always):
 | [`RULESET_AUTHORITY.md`](RULESET_AUTHORITY.md) | **Single Rule Set** index: normative stack SRD 5.1 → `ruleset_v1` → engine; Step 2 decisions + CI doc sync |
 | [`RULESET_CONTRACT_MATRIX.md`](RULESET_CONTRACT_MATRIX.md) | Engine ↔ doc cross-walk (constants, house rules, tests) |
 | [`RULESET_STEP2_OWNER_DECISIONS.md`](RULESET_STEP2_OWNER_DECISIONS.md) | Binding Step 2 owner defaults + deferred mechanical forks |
-| [`../AGENTS.md`](../AGENTS.md) | Immutable architecture + agent hard rules (incl. HTTP rate-limit same-change rule) |
+| [`../AGENTS.md`](../AGENTS.md) | **Entry router** + authority hierarchy (process depth → [`AGENT_CONTRACT.md`](../AGENT_CONTRACT.md)) |
+| [`../AGENT_CONTRACT.md`](../AGENT_CONTRACT.md) | **Binding** agent/operator contract (skills, gates, AUTONOMIE) |
 | [`../app/rate_limit_policy.py`](../app/rate_limit_policy.py) | Canonical SlowAPI route inventory + allowlist (CI: `tests/test_rate_limit_route_gate.py`) |
 | [`../.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md) | PR blast-radius + rate-limit slice checklist |
 | [`CORE_LOOP.md`](CORE_LOOP.md) | Player beat + Mini App feel contract |
@@ -87,7 +88,7 @@ Also living (update when touching that area):
 | [`LOCATION_ART_BRIEFS.md`](LOCATION_ART_BRIEFS.md) | Chapter One missing location plate commission pack (style: `whispering-cellar.webp`) |
 | [`ARCHITECTURE_ASSESSMENT.md`](ARCHITECTURE_ASSESSMENT.md) | 2026-12-06 test-layer / structural honesty assessment (STATE § Architecture assessment) |
 
-**Hierarchy (avoid five “current” statuses):** STATE tip + CI → REPO_STATUS → this map → ROADMAP / LEDGER / MASTER_PLAN (pointers only). Do not invent a sixth status doc.
+**Authority hierarchy (2025-12):** GDD (product) → AGENT_CONTRACT (process) → RULESET_AUTHORITY (mechanics pins) → STATE (handoff snapshot) → code/CI on exact SHA → scoped SOT docs → historical. **Execution order:** EXECUTION_SEQUENCE only. **Avoid duplicate “current work” docs:** REPO_STATUS and this map index truth; ROADMAP / LEDGER / MASTER_PLAN_STATUS are pointers or historical — not competing queues.
 
 ---
 

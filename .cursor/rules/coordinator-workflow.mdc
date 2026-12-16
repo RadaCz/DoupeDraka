@@ -1,7 +1,8 @@
 ---
 description: When parent coordinators spawn Task vs work inline
-alwaysApply: true
+alwaysApply: false
 ---
+> **Mirror:** skill detail in [AGENT_CONTRACT.md](../../AGENT_CONTRACT.md) and linked docs/agent-skills/ file. Router: [AGENTS.md](../../AGENTS.md).
 
 # Parent coordinator workflow (Task invocation)
 

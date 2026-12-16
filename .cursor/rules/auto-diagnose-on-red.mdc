@@ -1,6 +1,6 @@
 ---
 description: On CI red, fetch and diagnose yourself — never ask for pasted logs
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Auto-diagnose on red (mandatory)

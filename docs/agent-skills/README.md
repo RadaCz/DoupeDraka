@@ -1,9 +1,9 @@
 # Agent skills (mandatory)
 
 **Unified contract:** [`AGENT_CONTRACT.md`](../../AGENT_CONTRACT.md) (merged rules + skills).  
-Canonical enforcement index: [`AGENTS.md`](../../AGENTS.md) § Operating contract; detail procedures remain in this folder until dedup.
+Entry router: [`AGENTS.md`](../../AGENTS.md); skill **procedures** stay in this folder.
 
-Every skill has a matching [`.cursor/rules/`](../../.cursor/rules/) file with `alwaysApply: true`.
+Most skills have a thin [`.cursor/rules/`](../../.cursor/rules/) mirror with `alwaysApply: false` (load on relevance). **Always-on** rules: `agent-contract-router`, `agent-hard-gates`, `autonomy`, `subagent-model`, `verify-data-path-first`, `coordinator-handoff` — see AGENT_CONTRACT §19.
 
 **Mechanical enforcement:** [hard-gates.md](hard-gates.md) + [`tools/agent_gates.py`](../../tools/agent_gates.py). Commit integrity, stability, scoped shared-module reflection, and push readiness have **hard halt** scripts. The remaining skills are agent-enforced.
 

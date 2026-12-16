@@ -1,6 +1,6 @@
 ---
 description: Written completion criteria before work; verify before marking done
-alwaysApply: true
+alwaysApply: false
 ---
 
 # Definition of done (mandatory)
