@@ -54,10 +54,35 @@ describe('Talk quick action', () => {
   });
 
   it('offers Caldus dialogue only at the shrine with the right flags', () => {
+    const scene_package: ScenePackage = {
+      schema_version: 1,
+      content_version: 'chapter_one_v1',
+      scene_id: 'shrine.talk',
+      location_id: 'The Shrine of the Forgotten',
+      ui_suggestions: [],
+      npcs_present: [
+        {
+          npc_id: 'caldus',
+          display_name: 'Caldus',
+          role: 'caretaker',
+          talk_available: true,
+          talk_action_hint: 'talk to Caldus about the shrine bell',
+        },
+      ],
+      interactions: [
+        {
+          interaction_id: 'shrine.talk_caldus_bell',
+          label: 'Talk to Caldus about the shrine bell',
+          category: 'quest',
+          suggested_action_text: 'talk to Caldus about the shrine bell',
+        },
+      ],
+    };
     const shrine: Character = {
       ...base,
       location: 'The Shrine of the Forgotten',
       quest_flags: {},
+      scene_package,
     };
     const npc = resolveNpcTalkAction(shrine, t);
     expect(npc?.action).toBe('talk to Caldus about the shrine bell');
@@ -104,10 +129,35 @@ describe('Talk quick action', () => {
   });
 
   it('offers vault follow-up at the shrine after the bell is returned', () => {
+    const scene_package: ScenePackage = {
+      schema_version: 1,
+      content_version: 'chapter_one_v1',
+      scene_id: 'shrine.talk',
+      location_id: 'The Shrine of the Forgotten',
+      ui_suggestions: [],
+      npcs_present: [
+        {
+          npc_id: 'caldus',
+          display_name: 'Caldus',
+          role: 'caretaker',
+          talk_available: true,
+          talk_action_hint: 'talk to Caldus about the vault of echoes',
+        },
+      ],
+      interactions: [
+        {
+          interaction_id: 'shrine.talk_caldus_vault',
+          label: 'Ask Caldus about the Vault',
+          category: 'quest',
+          suggested_action_text: 'talk to Caldus about the vault of echoes',
+        },
+      ],
+    };
     const shrine: Character = {
       ...base,
       location: 'The Shrine of the Forgotten',
       quest_flags: { bell_quest_complete: true },
+      scene_package,
     };
     const npc = resolveNpcTalkAction(shrine, t);
     expect(npc?.action).toBe('talk to Caldus about the vault of echoes');

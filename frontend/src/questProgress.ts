@@ -93,6 +93,8 @@ export interface QuestObjectiveSource {
   objective_location?: string | null;
   main_quest_step_id?: string | null;
   completed_step_ids?: string[] | null;
+  nib_ledger_bargain_outcome?: string | null;
+  caldus_ledger_prep_eligible?: boolean | null;
 }
 
 export interface QuestTimelineCharacter {
@@ -113,6 +115,8 @@ export function questObjectiveSource(character: QuestTimelineCharacter): QuestOb
     objective_location: quest?.objective_location,
     main_quest_step_id: quest?.main_quest_step_id,
     completed_step_ids: quest?.completed_step_ids,
+    nib_ledger_bargain_outcome: quest?.nib_ledger_bargain_outcome,
+    caldus_ledger_prep_eligible: quest?.caldus_ledger_prep_eligible,
   };
 }
 

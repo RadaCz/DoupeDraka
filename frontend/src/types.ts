@@ -166,6 +166,10 @@ export interface ScenePackageQuestContext {
   objective_label?: string | null;
   objective_hint?: string | null;
   objective_location?: string | null;
+  /** Engine `nib_ledger_bargain_outcome` — chronicle must not re-derive from raw flags. */
+  nib_ledger_bargain_outcome?: string | null;
+  /** Engine `caldus_ledger_prep_eligible` — Bell Chorus briefing from ledger pages. */
+  caldus_ledger_prep_eligible?: boolean | null;
 }
 
 export interface ScenePackageCampaignRecallFact {

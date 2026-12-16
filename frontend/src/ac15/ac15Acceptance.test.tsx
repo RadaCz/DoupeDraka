@@ -280,6 +280,22 @@ describe('AC15 scene intro and quest toast helpers', () => {
         character_class: 'fighter',
         location: 'The Shrine of the Forgotten',
         quest_flags: {},
+        scene_package: {
+          schema_version: 1,
+          content_version: 'chapter_one_v1',
+          scene_id: 'shrine.talk',
+          location_id: 'The Shrine of the Forgotten',
+          ui_suggestions: [],
+          interactions: [
+            {
+              interaction_id: 'shrine.talk_caldus_bell',
+              label: 'Talk to Caldus about the shrine bell',
+              category: 'quest',
+              suggested_action_text: 'talk to Caldus about the shrine bell',
+              outcomes_summary: 'At the Shrine of the Forgotten, talk to Caldus about the bell.',
+            },
+          ],
+        },
       }),
       (s: string) => s,
     );
