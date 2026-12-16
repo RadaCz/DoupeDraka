@@ -35,13 +35,13 @@ export function travelEligibility(
       reasonKey: 'You cannot reach this place from here — travel from a connected location first.',
     };
   }
-  if (!travelAllowedDestination(destination, quests)) {
-    const reason = mapLockReason(destination, quests);
+  if (!travelAllowedDestination(destination, quests, character)) {
+    const reason = mapLockReason(destination, quests, character);
     return { canTravel: false, reasonKey: reason ?? 'This path is not open yet.' };
   }
   const state = mapNodeState(destination, character, locations);
   if (state === 'locked' || state === 'hidden') {
-    const reason = mapLockReason(destination, quests);
+    const reason = mapLockReason(destination, quests, character);
     return { canTravel: false, reasonKey: reason ?? 'This path is not open yet.' };
   }
   return { canTravel: true, reasonKey: null };
@@ -52,10 +52,11 @@ export function engineVisibleConnections(
   currentLocation: string,
   quests: Record<string, boolean>,
   locations: LocationReference[],
+  character?: Character,
 ): string[] {
   const node = locations.find(item => item.name === currentLocation);
   if (!node) return [];
-  return node.connections.filter(route => travelAllowedDestination(route, quests));
+  return node.connections.filter(route => travelAllowedDestination(route, quests, character));
 }
 
 export function reachableFromCurrent(
@@ -63,7 +64,7 @@ export function reachableFromCurrent(
   locations: LocationReference[],
 ): string[] {
   const quests = character.quest_flags ?? {};
-  return engineVisibleConnections(character.location, quests, locations).filter(
+  return engineVisibleConnections(character.location, quests, locations, character).filter(
     dest => travelEligibility(dest, character, locations).canTravel,
   );
 }
@@ -87,7 +88,7 @@ export function nextReachableStepToward(
   const quests = character.quest_flags ?? {};
   const canFollowKnownRoute = (place: string) => {
     const state = stateFor(place);
-    return travelAllowedDestination(place, quests) && state !== 'hidden' && state !== 'locked';
+    return travelAllowedDestination(place, quests, character) && state !== 'hidden' && state !== 'locked';
   };
 
   const firstLocation = locationByName.get(current);

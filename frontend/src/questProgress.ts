@@ -95,6 +95,21 @@ export interface QuestObjectiveSource {
   completed_step_ids?: string[] | null;
   nib_ledger_bargain_outcome?: string | null;
   caldus_ledger_prep_eligible?: boolean | null;
+  chapter_one_travel_gates?: Record<string, { allowed?: boolean; lock_reason?: string | null }> | null;
+}
+
+export type ChapterOneTravelGate = { allowed: boolean; lockReason: string | null };
+
+export function chapterOneTravelGate(
+  character: QuestTimelineCharacter,
+  destination: string,
+): ChapterOneTravelGate | null {
+  const row = character.scene_package?.quest_context?.chapter_one_travel_gates?.[destination];
+  if (row?.allowed === undefined) return null;
+  return {
+    allowed: Boolean(row.allowed),
+    lockReason: row.lock_reason?.trim() || null,
+  };
 }
 
 export interface QuestTimelineCharacter {
@@ -117,6 +132,7 @@ export function questObjectiveSource(character: QuestTimelineCharacter): QuestOb
     completed_step_ids: quest?.completed_step_ids,
     nib_ledger_bargain_outcome: quest?.nib_ledger_bargain_outcome,
     caldus_ledger_prep_eligible: quest?.caldus_ledger_prep_eligible,
+    chapter_one_travel_gates: quest?.chapter_one_travel_gates,
   };
 }
 

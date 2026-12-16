@@ -187,25 +187,6 @@ export function resolveCryptRelicChips(
   return chips;
 }
 
-/** Vault preparation — echo shard weakness (engine `chapter_one_prep.py`). */
-export function resolveVaultPrepChips(
-  character: Character,
-  t: (value: string) => string,
-): SuggestedAction[] {
-  const quests = character.quest_flags ?? {};
-  if (character.location !== 'The Vault of Echoes' || character.in_combat) {
-    return [];
-  }
-  const hasShard = (character.inventory ?? []).some(item => /echo shard/i.test(item));
-  if (!hasShard || quests.warden_bell_weakness) {
-    return [];
-  }
-  return [{
-    label: t('Use echo shard on the bells'),
-    action: 'use echo shard on the bells',
-  }];
-}
-
 /** Prefer a proficient camp social skill when Deception is untrained. */
 export function preferredBanditSocialAction(character: Character): string {
   const skills = new Set(character.skill_proficiencies ?? []);
@@ -535,10 +516,6 @@ export function playActionChips(
 
     for (const crypt of resolveCryptRelicChips(character, t)) {
       push(crypt.action, crypt.label, crypt.action);
-    }
-
-    for (const vault of resolveVaultPrepChips(character, t)) {
-      push(vault.action, vault.label, vault.action);
     }
 
     for (const shop of resolveMarketShopChips(character, t)) {
@@ -871,10 +848,6 @@ export function bellWardenLevelGateNotice(
 export function scenePrompt(character: Character, events: JournalEvent[], t: (value: string) => string) {
   if (character.hp <= 0) return t('You have fallen. The cellar falls quiet around you.');
   if (character.in_combat) return t('A hostile creature is in front of you. Fight or make a run for it.');
-  const { active } = visibleQuestTimelineForCharacter(character);
-  if (active && !character.quest_flags?.bell_quest_accepted && character.location === 'The Whispering Cellar') {
-    return t('A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.');
-  }
   if (character.hp < character.max_hp) {
     if (shortRestChipAllowed(character)) {
       return t('You are hurt — take a short rest here, or a long rest at a safe refuge.');
@@ -912,17 +885,9 @@ export function scenePrompt(character: Character, events: JournalEvent[], t: (va
       return t(objectiveHint);
     }
   }
+  const { active } = visibleQuestTimelineForCharacter(character);
   if (active?.hint && active.location && character.location !== active.location) {
     return t(active.hint);
-  }
-  const quests = character.quest_flags ?? {};
-  if (
-    quests.vault_unlocked
-    && !quests.chapter_one_complete
-    && character.level < BELL_WARDEN_MIN_LEVEL
-    && (character.location === 'The Vault of Echoes' || character.location === "The Bell Warden's Pit")
-  ) {
-    return formatBellWardenLevelGateNotice(character.level, t);
   }
   return character.location === 'The Whispering Cellar'
     ? t('The cellar is quiet for now. Search, listen, or inspect what catches your eye.')

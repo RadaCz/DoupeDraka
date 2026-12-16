@@ -63,17 +63,11 @@ function nibBargainOutcomeForCharacter(character: Character): NibBargainOutcome 
     || fromPackage === 'none') {
     return fromPackage;
   }
-  return nibBargainOutcomeFromFlags(character.quest_flags ?? {});
+  return 'none';
 }
 
-function caldusLedgerPrepEligible(character: Character, flags: Record<string, boolean>): boolean {
-  const fromPackage = questObjectiveSource(character).caldus_ledger_prep_eligible;
-  if (typeof fromPackage === 'boolean') return fromPackage;
-  return Boolean(
-    flags.bandit_shrine_evidence
-      && flags.bell_quest_complete
-      && (flags.vault_hint_given || flags.vault_unlocked),
-  );
+function caldusLedgerPrepEligible(character: Character): boolean {
+  return questObjectiveSource(character).caldus_ledger_prep_eligible === true;
 }
 
 /** Flag-only helper — production chronicle paths prefer `quest_context` via `nibBargainOutcomeForCharacter`. */
@@ -86,7 +80,7 @@ function banditEvidenceLead(character: Character, flags: Record<string, boolean>
 
   const ledger = hasInventoryItem(character, SHRINE_LEDGER);
   const nibOutcome = nibBargainOutcomeForCharacter(character);
-  const caldusReady = caldusLedgerPrepEligible(character, flags);
+  const caldusReady = caldusLedgerPrepEligible(character);
   const caldusDone = Boolean(flags.vault_briefed_bandits);
 
   if (caldusDone) {
@@ -268,7 +262,7 @@ export function bellWardenPreparations(character: Character): ChronicleCard[] {
       status: 'story',
       statusLabelKey: STATUS_LABEL.story,
     });
-  } else if (caldusLedgerPrepEligible(character, flags) && hasInventoryItem(character, SHRINE_LEDGER)) {
+  } else if (caldusLedgerPrepEligible(character) && hasInventoryItem(character, SHRINE_LEDGER)) {
     cards.push({
       id: 'prep.caldus_ledger',
       titleKey: 'Caldus and the bandit ledger',
@@ -379,7 +373,7 @@ export function inventoryAdventureCallout(character: Character, itemLabel: strin
     } else if (nib === 'traded_for_bell') {
       parts.push('You traded this ledger to Nib for the shrine bell — Caldus cannot study it for Bell Chorus prep.');
     }
-    if (caldusLedgerPrepEligible(character, flags) && !flags.vault_briefed_bandits && nib !== 'traded_for_bell') {
+    if (caldusLedgerPrepEligible(character) && !flags.vault_briefed_bandits && nib !== 'traded_for_bell') {
       parts.push('You can also present it to Caldus at the Shrine for Bell Chorus insight.');
     }
     return parts.join(' ');
