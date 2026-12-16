@@ -1126,8 +1126,48 @@ def cmd_docs_buffer_ci(ns: argparse.Namespace) -> int:
     return 0
 
 
+def _unpushed_frontend_src_touched() -> bool:
+    """True when commits ahead of upstream change frontend TypeScript sources."""
+    upstream = _run(["git", "rev-parse", "--abbrev-ref", "@{upstream}"], check=False)
+    if upstream.returncode != 0:
+        return False
+    ref = upstream.stdout.strip()
+    if not ref:
+        return False
+    names = _run(["git", "diff", "--name-only", f"{ref}..HEAD"], check=False)
+    if names.returncode != 0:
+        return False
+    prefixes = ("frontend/src/", "frontend/e2e/")
+    return any(
+        line.startswith(prefixes)
+        for line in names.stdout.splitlines()
+        if line.strip()
+    )
+
+
+def _frontend_typecheck_before_push() -> int:
+    if not _unpushed_frontend_src_touched():
+        return 0
+    proc = subprocess.run(
+        ["npx", "tsc", "--noEmit"],
+        cwd=REPO / "frontend",
+        check=False,
+    )
+    if proc.returncode == 0:
+        return 0
+    _die(
+        "post-action-verification GATE: frontend typecheck failed on unpushed commits.\n"
+        "  Run: cd frontend && npx tsc --noEmit\n"
+        "  Fix TypeScript errors before push (matches CI frontend job)."
+    )
+    return proc.returncode
+
+
 def cmd_cost_push(ns: argparse.Namespace) -> int:
     code = cmd_docs_buffer_local(ns)
+    if code != 0:
+        return code
+    code = _frontend_typecheck_before_push()
     if code != 0:
         return code
     if not LOCAL_REPRO_PATH.is_file():

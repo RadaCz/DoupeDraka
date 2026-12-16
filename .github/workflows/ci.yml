@@ -152,58 +152,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  docker-alembic:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: [contracts, changes]
-    if: |
-      always() && needs.changes.result == 'success' &&
-      needs.contracts.result == 'success' &&
-      needs.changes.outputs.docs_only != 'true'
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: doupe
-          POSTGRES_PASSWORD: doupe
-          POSTGRES_DB: doupedraka
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U doupe -d doupedraka"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build API Docker image
-        run: docker build -t doupe-api:ci .
-      - name: Build Compose frontend Docker image
-        run: docker build -f frontend/Dockerfile -t doupe-frontend:ci .
-      - name: Verify chapter display catalog in runtime image
-        run: |
-          docker run --rm doupe-api:ci test -f /app/localization/chapter_one_display.json
-          docker run --rm doupe-api:ci python -c "from app.display_localization import catalog_for_tests; assert catalog_for_tests().get('locations')"
-      - name: Alembic upgrade head (runtime image)
-        env:
-          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
-        run: |
-          docker run --rm --network host \
-            -e DATABASE_URL="$DATABASE_URL" \
-            -e DB_BOOTSTRAP=none \
-            doupe-api:ci alembic upgrade head
-      - name: Alembic check (runtime image)
-        env:
-          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
-        run: |
-          docker run --rm --network host \
-            -e DATABASE_URL="$DATABASE_URL" \
-            -e DB_BOOTSTRAP=none \
-            doupe-api:ci alembic check
-
   backend-postgres:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     needs: [contracts, changes]
     if: |
       always() && needs.changes.result == 'success' &&
@@ -211,7 +162,8 @@ jobs:
       needs.changes.outputs.docs_only != 'true'
     services:
       postgres:
-        image: postgres:16
+        # Anonymous docker.io pulls 429 on GHA; ECR public mirror avoids Hub rate limits.
+        image: public.ecr.aws/docker/library/postgres:16
         env:
           POSTGRES_USER: doupe
           POSTGRES_PASSWORD: doupe
@@ -259,6 +211,30 @@ jobs:
           path: reports/junit-postgres.xml
           if-no-files-found: ignore
           retention-days: 7
+      - name: Build API Docker image
+        run: docker build -t doupe-api:ci .
+      - name: Build Compose frontend Docker image
+        run: docker build -f frontend/Dockerfile -t doupe-frontend:ci .
+      - name: Verify chapter display catalog in runtime image
+        run: |
+          docker run --rm doupe-api:ci test -f /app/localization/chapter_one_display.json
+          docker run --rm doupe-api:ci python -c "from app.display_localization import catalog_for_tests; assert catalog_for_tests().get('locations')"
+      - name: Alembic upgrade head (runtime image)
+        env:
+          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
+        run: |
+          docker run --rm --network host \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e DB_BOOTSTRAP=none \
+            doupe-api:ci alembic upgrade head
+      - name: Alembic check (runtime image)
+        env:
+          DATABASE_URL: postgresql+asyncpg://doupe:doupe@127.0.0.1:5432/doupedraka
+        run: |
+          docker run --rm --network host \
+            -e DATABASE_URL="$DATABASE_URL" \
+            -e DB_BOOTSTRAP=none \
+            doupe-api:ci alembic check
 
   backend-slow:
     runs-on: ubuntu-latest
