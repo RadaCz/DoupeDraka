@@ -66,6 +66,18 @@ describe('Talk quick action', () => {
     expect(quick.find(item => item.id === 'talk')?.action).toBe('talk to Caldus about the shrine bell');
   });
 
+  it('offers bluff Nib after persuasion fails at the market', () => {
+    const market: Character = {
+      ...base,
+      location: 'The Goblin Market',
+      quest_flags: { bell_quest_accepted: true, nib_bell_persuasion_failed: true },
+      skill_proficiencies: ['Deception'],
+    };
+    const npc = resolveNpcTalkAction(market, t);
+    expect(npc?.action).toBe('ask Nib about the shrine bell; bluff');
+    expect(npc?.label).toBe('Bluff Nib');
+  });
+
   it('offers vault follow-up at the shrine after the bell is returned', () => {
     const shrine: Character = {
       ...base,

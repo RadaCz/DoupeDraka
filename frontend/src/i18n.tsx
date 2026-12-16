@@ -1164,6 +1164,22 @@ const cs: Record<string, string> = {
     'Tohle se tady udělat nedá. Zkus jinou akci nebo klepni na nabídku.',
   'A stolen shrine bell is missing somewhere below. Use Travel or the current objective to head toward the shrine.':
     'Někde pod zemí zmizel chrámový zvon. Vydej se ke svatyni přes Cesta nebo aktuální úkol.',
+  'Nib at the Goblin Market holds the stolen shrine bell — travel there when you are ready.':
+    'U Gobliního trhu drží ukradený chrámový zvon Nib — až budeš připraven, vydej se tam.',
+  'The shrine bell is in your pack — return to the Shrine of the Forgotten and hand it to Caldus.':
+    'Chrámový zvon máš u sebe — vrať se ke Svatyni zapomenutých a odevzdej ho Caldusovi.',
+  'Caldus is ready to name the vault path — ask him about the Vault of Echoes.':
+    'Caldus je připraven prozradit cestu ke kryptě — zeptej se ho na Komnatu ozvěn.',
+  'Honest Persuasion — one attempt; failure leaves bluff, threat, or proof.':
+    'Upřímné přesvědčování — jeden pokus; po neúspěchu zůstávají lež, hrozba nebo důkaz.',
+  'Try Deception — a failed bluff ends any later ledger bargain with Nib.':
+    'Zkus lstivost — neúspěšná lež ukončí jakoukoli pozdější smlouvu o knize s Nibem.',
+  'Try Intimidation — a threat closes any later ledger bargain with Nib.':
+    'Zkus zastrašení — hrozba ukončí jakoukoli pozdější smlouvu o knize s Nibem.',
+  'Hand the bandit ledger to Nib for the bell with no roll; Caldus cannot study it for Bell Chorus prep.':
+    'Předej Nibovi banditskou knihu za zvon bez hodu; Caldus z ní pak nepřipraví Sbor zvonů.',
+  'Press the corridor brass proof so Nib hands over the bell without another appeal.':
+    'Předlož mosazný důkaz z chodby, aby Nib vydal zvon bez dalšího přemlouvání.',
   'Ask Nib about the shrine bell': 'Zeptat se Niba na chrámový zvon',
   'Persuade Nib': 'Přesvědčit Niba',
   'Show Nib the broken-moon token': 'Ukaž Nibovi žeton s rozlomeným měsícem',
