@@ -62,6 +62,14 @@ def spend_level_one_spell_slot(character: CharacterState) -> tuple[bool, str]:
     return True, f"Spell slot level 1 spent; remaining slots: {character.spell_slots}."
 
 
+def echo_shard_vault_weakness_eligible(character: CharacterState) -> bool:
+    """Whether the vault echo-shard weakness chip belongs on the play surface."""
+    if character.in_combat or character.location != VAULT_LOCATION:
+        return False
+    flags = character.quest_flags or {}
+    return _has_echo_shard(character) and not flags.get(FLAG_WARDEN_BELL_WEAKNESS)
+
+
 def caldus_ledger_prep_eligible(flags: dict[str, bool]) -> bool:
     """Whether Caldus can still brief Bell Chorus from the bandit ledger pages."""
     return bool(

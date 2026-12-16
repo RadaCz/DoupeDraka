@@ -12,6 +12,7 @@ from app.engine.chapter_one_prep import (
     FLAG_WARDEN_BELL_WEAKNESS,
     FLAG_WARDEN_WEAKNESS_SPENT,
     chorus_prep_active,
+    echo_shard_vault_weakness_eligible,
     knows_detect_magic,
     scribe_chalk_study_eligible,
     vault_approach_prep_facts,
@@ -928,9 +929,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                     ),
                 )
             )
-        if any(i.casefold() == "echo shard" for i in character.inventory) and not flags.get(
-            FLAG_WARDEN_BELL_WEAKNESS
-        ):
+        if echo_shard_vault_weakness_eligible(character):
             out.append(
                 interaction_to_dict(
                     interaction_id="vault.echo_shard_weakness",
@@ -4511,6 +4510,34 @@ def _caldus_talk_action_hint(character: CharacterState) -> str:
     return "talk to Caldus"
 
 
+_CALDUS_PRIORITY_SHRINE_TALK: dict[str, tuple[str, str]] = {
+    "return the shrine bell to Caldus": ("shrine.return_bell", "Return the shrine bell"),
+    "talk to Caldus about the shrine bell": (
+        "shrine.talk_caldus_bell",
+        "Talk to Caldus about the shrine bell",
+    ),
+    "talk to Caldus about the vault of echoes": (
+        "shrine.talk_caldus_vault",
+        "Ask Caldus about the Vault",
+    ),
+}
+
+
+def caldus_priority_talk_suggestion(character: CharacterState) -> UiSuggestion | None:
+    """Quest-progress shrine talk chip aligned with ``talk_action_hint`` (no parallel flag tree)."""
+    hint = _caldus_talk_action_hint(character)
+    row = _CALDUS_PRIORITY_SHRINE_TALK.get(hint)
+    if row is None:
+        return None
+    interaction_id, label_key = row
+    return UiSuggestion(
+        interaction_id=interaction_id,
+        label_key=label_key,
+        action=hint,
+        priority=100,
+    )
+
+
 def _nib_talk_action_hint(character: CharacterState) -> str:
     """Scene Context Talk follows the hottest Market confront / bell chip."""
     flags = character.quest_flags
@@ -4641,6 +4668,9 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
 
     context["nib_ledger_bargain_outcome"] = nib_ledger_bargain_outcome(flags)
     context["caldus_ledger_prep_eligible"] = caldus_ledger_prep_eligible(flags)
+    from app.engine.locations import chapter_one_travel_gates
+
+    context["chapter_one_travel_gates"] = chapter_one_travel_gates(flags)
     return context
 
 

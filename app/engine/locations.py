@@ -103,11 +103,40 @@ LOCATIONS = {
 }
 
 
+CHAPTER_ONE_GATED_DESTINATIONS = ("The Vault of Echoes", "The Bell Warden's Pit")
+
+
 def travel_allowed(destination: str, quest_flags: dict) -> bool:
     """Campaign gates for chapter one routes."""
-    if destination in ("The Vault of Echoes", "The Bell Warden's Pit"):
+    if destination in CHAPTER_ONE_GATED_DESTINATIONS:
         return bool(quest_flags.get("vault_unlocked"))
     return True
+
+
+def travel_lock_reason(destination: str, quest_flags: dict) -> str | None:
+    """Player-facing map lock copy when ``travel_allowed`` is false (Vault / Pit)."""
+    if destination not in CHAPTER_ONE_GATED_DESTINATIONS:
+        return "This path is not open yet."
+    if travel_allowed(destination, quest_flags):
+        return None
+    if quest_flags.get("bell_quest_complete"):
+        return (
+            "Return to the Shrine of the Forgotten and speak with Caldus again "
+            "to learn the way to the Vault of Echoes."
+        )
+    return "Locked — complete the shrine bell quest first."
+
+
+def chapter_one_travel_gates(quest_flags: dict) -> dict[str, dict[str, object]]:
+    """Serialized gates for ScenePackage quest_context (frontend map SOT)."""
+    gates: dict[str, dict[str, object]] = {}
+    for dest in CHAPTER_ONE_GATED_DESTINATIONS:
+        allowed = travel_allowed(dest, quest_flags)
+        gates[dest] = {
+            "allowed": allowed,
+            "lock_reason": None if allowed else travel_lock_reason(dest, quest_flags),
+        }
+    return gates
 
 
 def visible_connections(current_location: str, quest_flags: dict) -> tuple[str, ...]:
