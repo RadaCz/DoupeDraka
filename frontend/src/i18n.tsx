@@ -120,6 +120,9 @@ const cs: Record<string, string> = {
     'Hoď d6 a prozkoumej okolí. Můžeš najít stopy, zlato i nebezpečí.',
   'Got it': 'Rozumím',
   'Explore tip': 'Průzkum kostkou',
+  'Combat tip': 'Tip k boji',
+  'Tap Attack or a spell to act. When your main action is spent, tap End turn — the foe strikes back. Bonus actions like Second Wind use their own button.':
+    'Klepnutím na Útok nebo kouzlo provedeš akci. Po utracení hlavní akce klepni na Ukončit tah — protivník odpoví. Bonusové akce jako Second Wind mají vlastní tlačítko.',
   'The d6 chip surveys the area — each roll can show tracks, loot, or a fight. Scene chips handle travel, NPCs, and quests.':
     'Čip s kostkou d6 prozkoumává okolí — každý hod může přinést stopy, kořist nebo boj. Scénové čipy řeší cestování, NPC a úkoly.',
   'You begin in the Whispering Cellar on the Adventure screen — use chips or free text for your first action.':
@@ -1376,6 +1379,8 @@ const cs: Record<string, string> = {
     'Klepni na navrhovanou akci, nebo vlastními slovy popiš, co zkusíš — česky i anglicky. Herní pravidla rozhodnou výsledek; nejasný záměr se jen doptá.',
   'Rejected or clarifying turns do not spend narrator credits, items, or luck. Action words still help ability checks: force (strength), stealth (dexterity), endure (constitution), inspect (intelligence), notice (wisdom), persuade (charisma).':
     'Odmítnuté nebo upřesňující tahy nestojí kredity vypravěče, předměty ani štěstí. Slova v akci stále pomáhají u hodů: síla, plížení (obratnost), výdrž (odolnost), prohlížení (inteligence), všímání (moudrost), přesvědčování (charisma).',
+  'In combat, tap Attack or a spell, then End turn when your main action is spent. Lite narration is always free; narrator credits apply only when you use extended AI narration.':
+    'V boji klepni na Útok nebo kouzlo a po utracení hlavní akce na Ukončit tah. Lite vyprávění je vždy zdarma; kredity vypravěče platí jen při rozšířené AI narraci.',
   Map: 'Mapa',
   Journal: 'Deník',
   'You are here': 'Jsi tady',

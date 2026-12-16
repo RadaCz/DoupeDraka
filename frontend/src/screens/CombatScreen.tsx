@@ -1,4 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  combatBasicsCoachDismissed,
+  dismissCombatBasicsCoach,
+  shouldShowCombatBasicsCoach,
+} from '../game/playerOnboarding';
 import {
   ActionOutcomePanel,
   PlayErrorPanel,
@@ -19,6 +24,9 @@ export function CombatScreen(props: PlayScreenProps) {
   const { character, events, busy, turnPhase, turnDelta } = props;
   const { t, locale } = useI18n();
   const storyRef = useRef<HTMLDivElement>(null);
+  const [dismissedCoachHero, setDismissedCoachHero] = useState<string | null>(null);
+  const showCombatBasicsCoach = dismissedCoachHero !== character.id
+    && shouldShowCombatBasicsCoach(character, events);
   const latestCombatBeat = useMemo(() => lastCombatBeat(events), [events]);
   const sceneContext = useMemo(
     () => buildSceneContextView(character, { includeDuringCombat: true }),
@@ -125,6 +133,28 @@ export function CombatScreen(props: PlayScreenProps) {
         onOpenSettings={props.onOpenSettings}
         onRetry={props.onRetryError}
       />
+      {showCombatBasicsCoach && (
+        <div
+          className="combat-basics-onboarding explore-dice-onboarding"
+          data-testid="combat-basics-onboarding"
+          role="complementary"
+          aria-label={t('Combat tip')}
+        >
+          <p>
+            {t('Tap Attack or a spell to act. When your main action is spent, tap End turn — the foe strikes back. Bonus actions like Second Wind use their own button.')}
+          </p>
+          <button
+            type="button"
+            className="text-button explore-dice-onboarding-dismiss"
+            onClick={() => {
+              dismissCombatBasicsCoach(character.id);
+              setDismissedCoachHero(character.id);
+            }}
+          >
+            {t('Got it')}
+          </button>
+        </div>
+      )}
       <CombatActionDeck
         character={character}
         spells={props.spells}
