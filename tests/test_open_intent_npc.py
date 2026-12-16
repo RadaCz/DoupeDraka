@@ -179,12 +179,44 @@ async def test_czech_mara_question_about_studied_tracks_uses_generic_talk_resolv
     }
     turn, _ = game.resolve_action(hero, interpreted.action_text, None)
     assert any("Mara nods at the wet trail" in line for line in turn.events)
+    assert turn.events[0].startswith("Mara nods at the wet trail")
+    assert turn.resolution["npc_line_roles"] == ["reply", "reply", "reply", "memory"]
+    assert "New discovery:" in turn.events[2]
+    assert "footprints" in turn.events[3]
+    from app.api import build_narration_context
+
+    context = build_narration_context(hero, phrase, tuple(turn.events), [], resolution=turn.resolution)
+    assert context.scene_kind == "talk"
+    again, _ = game.resolve_action(hero, interpreted.action_text, None)
+    assert again.events[0] == turn.events[0]
+    assert again.resolution["npc_line_roles"] == ["reply", "memory", "memory", "memory"]
+    assert "secure the ferry" in again.events[2]
+    assert not again.state_changed
     assert hero.quest_flags.get("mara_warned") is True
     assert hero.quest_flags.get("heard_waterway_danger") is True
     assert {
         key: value for key, value in hero.quest_flags.items()
         if key not in {"mara_warned", "heard_waterway_danger"}
     } == before_unrelated_flags
+
+
+def test_npc_recollections_never_replace_a_reply_or_a_requested_memory():
+    game, hero = _hero(CORRIDOR, mara_warned=True, cellar_panel_opened=True)
+    answer, _ = game.resolve_action(hero, "talk to mara: ask about the waterway", None)
+    assert answer.resolution["npc_line_roles"] == ["reply", "reply", "memory"]
+    assert "secure the ferry" in answer.events[1]
+    assert "cellar passage" in answer.events[-1]
+    recalled, _ = game.resolve_action(hero, "talk to mara: what do you remember?", None)
+    assert recalled.events[0] == answer.events[-1]
+    assert set(recalled.resolution["npc_line_roles"]) == {"reply"}
+
+    game, hero = _hero(SHRINE, bell_quest_accepted=True, mc_took_altar_gold=True)
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    assert talk.resolution["npc_line_roles"] == ["memory", "reply"]
+    assert "Goblin Market" in talk.events[1]
+    absent, _ = game.resolve_action(hero, "talk to Mara", None)
+    assert "npc_line_roles" not in absent.resolution
+    assert absent.resolution.get("intent_kind") != "talk"
 
 
 @pytest.mark.asyncio

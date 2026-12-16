@@ -168,4 +168,52 @@ def narrate_offline(context: NarrationContext) -> str:
         return "The enemy holds its ground, and you cannot get clear."
     if "check:" in facts:
         return skill_check_prose(context, language="en")
+    # Keep the actual answer in the engine events. Add a voice only for the
+    # present speaker the resolver confirmed, never a name in the question.
+    if context.scene_kind == "talk" and (context.resolution or {}).get("intent_kind") == "talk":
+        from .offline_cs_catalog import CALDUS_RELATIONSHIP_KEY, MARA_RELATIONSHIP_KEY, NIB_RELATIONSHIP_KEY
+
+        targets = context.resolution.get("target_refs") or []
+        for npc in (context.scene_dossier or {}).get("npcs_present") or []:
+            speaker = npc.get("id")
+            if targets != [speaker]:
+                continue
+            relationship = npc.get("relationship_to_hero", "")
+            if speaker == "mara":
+                stance = MARA_RELATIONSHIP_KEY.get(relationship)
+                if stance == "respectful":
+                    return choose((
+                        'Mara grins. “Next time we cross, you lead.”',
+                        '“You know that current as well as I do now,” Mara says.',
+                    ))
+                if stance in {"watchful", "concerned"}:
+                    return choose((
+                        '“Take a breath,” Mara says. “The river can wait.”',
+                        'Mara holds the light steady. “Find your footing first.”',
+                    ))
+                return choose((
+                    '“Keep close to the wall,” Mara whispers. “It drops away in the middle.”',
+                    'Mara cups a hand around the flame. “Hear how far a voice carries down here?”',
+                    '“Watch the water,” Mara says. “I’ll mind the light.”',
+                ))
+            if speaker == "caldus":
+                if CALDUS_RELATIONSHIP_KEY.get(relationship) in {"grateful", "vault"}:
+                    return choose((
+                        '“Listen,” Caldus murmurs. “I missed that sound.”',
+                        'Caldus rests a hand on the altar. “You gave this place its voice back.”',
+                    ))
+                return choose((
+                    'Caldus looks up at the empty hook. “I still wake before it should ring.”',
+                    '“We used to count the hours by it,” Caldus says, almost to himself.',
+                ))
+            if speaker == "nib":
+                if NIB_RELATIONSHIP_KEY.get(relationship) == "wary":
+                    return choose((
+                        '“We’re square,” Nib mutters, watching your hands.',
+                        'Nib glances at the next stall. “Keep your voice down, will you?”',
+                    ))
+                return choose((
+                    'Nib drums his fingers on the counter. “Time costs money, too.”',
+                    '“Just looking?” Nib asks without taking his eyes off your purse.',
+                ))
     return generic_scene_prose(context, language="en")

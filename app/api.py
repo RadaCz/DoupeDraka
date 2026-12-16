@@ -1175,7 +1175,14 @@ def build_narration_context(
         defeat_facts=defeat_facts_from_events(events),
         long_term_memory=effective_long_term_memory(character),
         scene_dossier=scene_dossier_for_character(character, npc_id=npc_id),
-        scene_kind=infer_scene_kind(text, events, in_combat=character.in_combat),
+        scene_kind=infer_scene_kind(
+            text, events, in_combat=character.in_combat,
+            resolved_talk=(
+                (resolution or {}).get("intent_kind") == "talk"
+                and npc_id in resolved_targets
+                and NPC_HOME.get(npc_id) == character.location
+            ),
+        ),
         resolution=resolution,
     )
 
