@@ -4636,6 +4636,11 @@ def build_quest_context(character: CharacterState) -> dict[str, Any]:
     overlay = chapter_one_objective_overlay(character)
     if overlay:
         context.update(overlay)
+    from app.engine.chapter_one_prep import caldus_ledger_prep_eligible
+    from app.engine.nib_ledger_bargain import nib_ledger_bargain_outcome
+
+    context["nib_ledger_bargain_outcome"] = nib_ledger_bargain_outcome(flags)
+    context["caldus_ledger_prep_eligible"] = caldus_ledger_prep_eligible(flags)
     return context
 
 

@@ -138,8 +138,36 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
     from .nib_ledger_bargain import nib_ledger_bargain_eligible
 
     flags = character.quest_flags or {}
+    if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
+        if character.location == _SHRINE:
+            return {
+                "objective_label": "Tell Caldus the Warden fell",
+                "objective_hint": (
+                    "Caldus waits to hear how the Bell Warden fell — and what still stirs beneath the quiet."
+                ),
+                "objective_location": _SHRINE,
+            }
+        return {
+            "objective_label": "Tell Caldus the Warden fell",
+            "objective_hint": "Chapter One is done. Travel to the shrine and tell Caldus the Warden fell.",
+            "objective_location": _SHRINE,
+        }
     if flags.get("chapter_one_complete"):
         return {}
+    if (
+        flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL)
+        and not flags.get("vault_briefed_bandits")
+        and flags.get("vault_unlocked")
+        and not flags.get("chapter_one_complete")
+    ):
+        return {
+            "objective_label": "Prepare for the Bell Warden",
+            "objective_hint": (
+                "You traded the ledger to Nib — Caldus has no pages to study. "
+                "Optional vault prep still waits in the Vault of Echoes."
+            ),
+            "objective_location": character.location or _SHRINE,
+        }
     step = main_quest_step_id(flags)
     if step == "bell_acquired" and not (flags.get("bell_acquired") or flags.get("bell_found")):
         if nib_ledger_bargain_eligible(character):

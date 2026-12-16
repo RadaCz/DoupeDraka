@@ -62,6 +62,15 @@ def spend_level_one_spell_slot(character: CharacterState) -> tuple[bool, str]:
     return True, f"Spell slot level 1 spent; remaining slots: {character.spell_slots}."
 
 
+def caldus_ledger_prep_eligible(flags: dict[str, bool]) -> bool:
+    """Whether Caldus can still brief Bell Chorus from the bandit ledger pages."""
+    return bool(
+        flags.get(BANDIT_SHRINE_EVIDENCE_FLAG)
+        and flags.get("bell_quest_complete")
+        and (flags.get("vault_hint_given") or flags.get("vault_unlocked"))
+    )
+
+
 def chorus_prep_active(flags: dict) -> bool:
     """Caldus briefing, scribe chalk, or Detect Magic softens the first Bell Chorus."""
     return bool(chorus_prep_sources(flags))

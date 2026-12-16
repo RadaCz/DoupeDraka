@@ -204,18 +204,9 @@ def _accept_bell_quest_at_shrine(game: GameEngine, hero) -> None:
 
 
 def _nib_bargain_outcome(flags: dict) -> str:
-    """Mirror frontend adventureChronicle.nibBargainOutcome for engine contract tests."""
-    if flags.get(FLAG_NIB_LEDGER_TRADED_FOR_BELL):
-        return "traded_for_bell"
-    if flags.get("nib_ledger_bargain_gold"):
-        return "gold"
-    if flags.get("nib_ledger_bargain_discount"):
-        if flags.get("nib_ledger_discount_consumed") or not flags.get("nib_ledger_discount_available"):
-            return "discount_consumed"
-        return "discount_available"
-    if flags.get(FLAG_NIB_LEDGER_BARGAIN_RESOLVED) and not flags.get("nib_ledger_bargain_gold"):
-        return "discount_consumed"
-    return "none"
+    from app.engine.nib_ledger_bargain import nib_ledger_bargain_outcome
+
+    return nib_ledger_bargain_outcome(flags)
 
 
 def _assert_ledger_trade_chronicle_flags(hero) -> None:
