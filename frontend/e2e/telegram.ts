@@ -94,19 +94,48 @@ function homeDiagnostics(page: Page) {
   });
 }
 
+function telegramWebAppScript(initData: string, user: { id: number; first_name: string; language_code: string }) {
+  return `window.Telegram = { WebApp: {
+      initData: ${JSON.stringify(initData)},
+      initDataUnsafe: { user: ${JSON.stringify(user)} },
+      ready() {},
+      expand() {},
+      contentSafeAreaInset: { top: 44, bottom: 20 },
+      safeAreaInset: { top: 47, bottom: 0 },
+      themeParams: { bg_color: '#0d120e', text_color: '#edf1e5' },
+      BackButton: {
+        show() {},
+        hide() {},
+        onClick() {},
+        offClick() {},
+      },
+      MainButton: {
+        setText() {},
+        show() {},
+        hide() {},
+        enable() {},
+        onClick() {},
+        offClick() {},
+      },
+    } };`;
+}
+
 export async function mockTelegramWebApp(
   page: Page,
   initData: string,
   options?: { locale?: 'en' | 'cs' },
 ) {
   const locale = options?.locale ?? 'en';
-  // One init script owns locale — a follow-up addInitScript('cs') after this used to race
-  // with the forced 'en' reset and flake Czech UI assertions on CI.
+  // One-shot clear only: addInitScript runs on every reload; wiping active_character_id
+  // each time forces re-bootstrap and remints ApiKeys (prune at 5 → harness 401).
   await page.addInitScript((appLocale: 'en' | 'cs') => {
     try {
       localStorage.setItem('app_locale', appLocale);
-      localStorage.removeItem('active_character_id');
-      localStorage.removeItem('api_token');
+      if (!sessionStorage.getItem('e2e_tg_session')) {
+        sessionStorage.setItem('e2e_tg_session', '1');
+        localStorage.removeItem('active_character_id');
+        localStorage.removeItem('api_token');
+      }
     } catch {
       /* storage may be blocked in about:blank */
     }
@@ -117,39 +146,18 @@ export async function mockTelegramWebApp(
 
   await page.route('https://telegram.org/js/telegram-web-app.js', route => route.fulfill({
     contentType: 'application/javascript',
-    body: `window.Telegram = { WebApp: {
-      initData: ${JSON.stringify(initData)},
-      initDataUnsafe: { user: ${JSON.stringify(user)} },
-      ready() {},
-      expand() {},
-      contentSafeAreaInset: { top: 44, bottom: 20 },
-      safeAreaInset: { top: 47, bottom: 0 },
-      themeParams: { bg_color: '#0d120e', text_color: '#edf1e5' },
-      BackButton: {
-        show() {},
-        hide() {},
-        onClick() {},
-        offClick() {},
-      },
-      MainButton: {
-        setText() {},
-        show() {},
-        hide() {},
-        enable() {},
-        onClick() {},
-        offClick() {},
-      },
-    } };`,
+    body: telegramWebAppScript(initData, user),
   }));
 }
 
-/** Resume / reload specs — keep `active_character_id` + session tokens across navigations. */
+/** Resume / reload specs — keep character id; refresh Telegram initData route only. */
 export async function mockTelegramWebAppReturning(page: Page, initData: string) {
   await page.addInitScript(() => {
     try {
       if (!localStorage.getItem('app_locale')) {
         localStorage.setItem('app_locale', 'en');
       }
+      sessionStorage.setItem('e2e_tg_session', '1');
     } catch {
       /* storage may be blocked in about:blank */
     }
@@ -160,29 +168,7 @@ export async function mockTelegramWebAppReturning(page: Page, initData: string) 
 
   await page.route('https://telegram.org/js/telegram-web-app.js', route => route.fulfill({
     contentType: 'application/javascript',
-    body: `window.Telegram = { WebApp: {
-      initData: ${JSON.stringify(initData)},
-      initDataUnsafe: { user: ${JSON.stringify(user)} },
-      ready() {},
-      expand() {},
-      contentSafeAreaInset: { top: 44, bottom: 20 },
-      safeAreaInset: { top: 47, bottom: 0 },
-      themeParams: { bg_color: '#0d120e', text_color: '#edf1e5' },
-      BackButton: {
-        show() {},
-        hide() {},
-        onClick() {},
-        offClick() {},
-      },
-      MainButton: {
-        setText() {},
-        show() {},
-        hide() {},
-        enable() {},
-        onClick() {},
-        offClick() {},
-      },
-    } };`,
+    body: telegramWebAppScript(initData, user),
   }));
 }
 

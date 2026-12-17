@@ -1049,20 +1049,22 @@ export async function resolveOpenCombatViaUi(
           continue;
         }
       }
-      // Cleric: heal before the Warden lands another swing.
+      // Cleric: heal before the Warden lands another swing (slots required; HW is bonus).
       if (state.character_class === 'cleric' && !flags.action_used) {
         await ensureCombatHub(page, 'abilities', true);
         if (await actionIdEnabled(page, 'preserve_life')) {
           await clickCombatActionId(page, 'preserve_life', { ...meta, choice: 'preserve_life' });
           continue;
         }
-        const healSpell = await firstEnabledCombatAction(page, [
-          'spell-Healing Word',
-          'spell-Cure Wounds',
-        ]);
-        if (healSpell) {
-          await clickCombatActionId(page, healSpell, { ...meta, choice: healSpell });
-          continue;
+        if (spellSlotsRemaining(state) > 0) {
+          const healSpell = await firstEnabledCombatAction(page, [
+            'spell-Healing Word',
+            'spell-Cure Wounds',
+          ]);
+          if (healSpell) {
+            await clickCombatActionId(page, healSpell, { ...meta, choice: healSpell });
+            continue;
+          }
         }
       }
       await ensureCombatHub(page, 'abilities', false);

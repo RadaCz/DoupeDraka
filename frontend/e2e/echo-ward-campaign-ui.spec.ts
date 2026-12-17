@@ -97,8 +97,7 @@ test('Echo Ward: accept → crypt → Detect Magic study via UI', async ({ page,
 
   const reloadedInit = signedTelegramInitData(telegramId);
   await mockTelegramWebAppReturning(page, reloadedInit);
-  token = await apiTelegramToken(request, reloadedInit);
-  await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId);
+  token = await apiTelegramToken(request, reloadedInit, { forceRefresh: true });
   await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
     expectLocation: /Forgotten Crypt|Zapomenut/i,
   });

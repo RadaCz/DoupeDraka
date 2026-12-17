@@ -1667,6 +1667,10 @@ export async function endCombatTurnViaUiIfSpent(
   const state = await fetchCharacterState(request, token, characterId);
   if (!state.in_combat || state.combat_turn !== 'player') return false;
   if (!state.combat_flags?.action_used && !state.combat_flags?.bonus_action_used) return false;
+  if (await combatActionIdEnabled(page, 'end_turn')) {
+    await clickCombatActionIdAwaitState(page, 'end_turn');
+    return true;
+  }
   const end = page.getByRole('group', { name: COMBAT_DECK }).getByRole('button', { name: END_TURN_BTN });
   if (await end.count() === 0 || !await end.first().isEnabled()) return false;
   await clickCombatDeckButtonAwaitState(page, request, token, characterId, END_TURN_BTN, 'end_turn');
@@ -1807,6 +1811,8 @@ export async function completeBellWardenBossViaUI(
       expectLocation: /Bell Warden|Pit|Jáma/i,
       expectChip: BELL_WARDEN_ENGAGE_CHIP,
     });
+    // Fixture refresh reloads the Mini App (new ApiKey); keep harness Bearer among the newest 5.
+    activeToken = await apiTelegramToken(request, initData, { forceRefresh: true });
     await clickQuestChip(page, BELL_WARDEN_ENGAGE_CHIP);
     await settleFreshPlayerTurnAfterEngage(page, request, activeToken, characterId);
   };
@@ -2033,38 +2039,79 @@ export async function completeBellWardenBossViaUI(
       }
     }
 
-    // Cleric: Bless for Bell Chorus concentration, then damage cantrips/spells — never Turn Undead
-    // on the living Warden (immune); mirrors resolveOpenCombatViaUi in complete-ui-helpers.
+    // Cleric: one Bless for Chorus, heal only with slots, then damage — never Turn Undead
+    // on the living Warden (immune). Healing Word is bonus — do not end the turn after it.
     if (state.character_class === 'cleric' && !combatFlags.action_used) {
       await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+      const slotsLeft = spellSlotsRemaining(state);
       if (criticalHp) {
         if (await combatActionIdEnabled(page, 'preserve_life')) {
           await logAfterClick(await clickCombatActionIdAwaitState(page, 'preserve_life'));
-          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
           continue;
         }
-        const healSpell = await firstEnabledCombatActionId(page, [
-          'spell-Healing Word',
-          'spell-Cure Wounds',
-        ]);
-        if (healSpell) {
-          await logAfterClick(await clickCombatActionIdAwaitState(page, healSpell));
-          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
-          continue;
+        if (slotsLeft > 0 && !combatFlags.bonus_action_used) {
+          const healSpell = await firstEnabledCombatActionId(page, [
+            'spell-Healing Word',
+            'spell-Cure Wounds',
+          ]);
+          if (healSpell) {
+            const hpBeforeHeal = state.hp ?? 0;
+            await logAfterClick(await clickCombatActionIdAwaitState(page, healSpell));
+            const afterHeal = await fetchCharacterState(request, activeToken, characterId);
+            if (healSpell === 'spell-Healing Word') {
+              // Bonus heal leaves the Action free for Sacred Flame on the next loop poll.
+              if (
+                (afterHeal.hp ?? 0) <= hpBeforeHeal
+                && !afterHeal.combat_flags?.bonus_action_used
+              ) {
+                // Resolver rejected (e.g. stale enabled button) — fall through to damage.
+              } else {
+                continue;
+              }
+            } else {
+              await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+              continue;
+            }
+          }
         }
       }
-      const needsBless = !(state.concentration_spell || '').trim()
-        && spellSlotsRemaining(state) > 0
-        && await combatActionIdEnabled(page, 'spell-Bless');
-      if (needsBless && !criticalHp) {
+      // Bless before a Guiding Bolt can cross the Chorus threshold (≤50% foe HP).
+      // Early re-Bless every turn burns slots; wait until the next hit could trigger Chorus.
+      const foeMax = Math.max(1, state.combatant?.max_hp ?? state.combatant?.hp ?? 1);
+      const foeHpNow = state.combatant?.hp ?? foeMax;
+      const halfHp = Math.floor(foeMax / 2);
+      const guidingBoltReach = 14;
+      const chorusWindow = foeHpNow > halfHp && foeHpNow <= halfHp + guidingBoltReach;
+      const concentrating = Boolean((state.concentration_spell || '').trim());
+      if (
+        chorusWindow
+        && !concentrating
+        && slotsLeft > 0
+        && !criticalHp
+        && await combatActionIdEnabled(page, 'spell-Bless')
+      ) {
         await logAfterClick(await clickCombatActionIdAwaitState(page, 'spell-Bless'));
         await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
         continue;
       }
+      // Holding Bless in the Chorus window — do not replace it; spend the Action on damage.
+      if (chorusWindow && concentrating) {
+        const finishSpell = await firstEnabledCombatActionId(page, [
+          'spell-Guiding Bolt',
+          'spell-Inflict Wounds',
+          'spell-Sacred Flame',
+        ]);
+        if (finishSpell) {
+          await logAfterClick(await clickCombatActionIdAwaitState(page, finishSpell));
+          await endCombatTurnViaUiIfSpent(page, request, activeToken, characterId);
+          continue;
+        }
+      }
+      // Prefer attack-roll damage on the Warden — Sacred Flame DEX saves often deal 0.
       const clericSpell = await firstEnabledCombatActionId(page, [
-        'spell-Sacred Flame',
         'spell-Guiding Bolt',
         'spell-Inflict Wounds',
+        'spell-Sacred Flame',
       ]);
       if (clericSpell) {
         await logAfterClick(await clickCombatActionIdAwaitState(page, clericSpell));
@@ -2126,14 +2173,28 @@ export async function completeBellWardenBossViaUI(
     }
 
     if (combatFlags.action_used) {
-      await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
-      const surgeBtn = deck.getByRole('button', { name: /Action Surge|Příval akce|Prival akce/i });
-      if (await attackBtn.isEnabled().catch(() => false)) {
-        await logAfterClick(await clickBoss(ATTACK_BTN, 'attack'));
+      // Bonus heal after the Action — then End turn. Prefer data-action-id over role names.
+      if (
+        state.character_class === 'cleric'
+        && criticalHp
+        && !combatFlags.bonus_action_used
+        && spellSlotsRemaining(state) > 0
+        && await combatActionIdEnabled(page, 'spell-Healing Word')
+      ) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'spell-Healing Word'));
         continue;
       }
-      if (await surgeBtn.isEnabled().catch(() => false)) {
-        await logAfterClick(await clickBoss(/Action Surge|Příval akce|Prival akce/i, 'action_surge', ABILITIES_HUB));
+      if (await combatActionIdEnabled(page, 'action_surge')) {
+        await openCombatHubIfNeeded(page, ABILITIES_HUB, 'abilities');
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'action_surge'));
+        continue;
+      }
+      if (await combatActionIdEnabled(page, 'attack')) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'attack'));
+        continue;
+      }
+      if (await combatActionIdEnabled(page, 'end_turn')) {
+        await logAfterClick(await clickCombatActionIdAwaitState(page, 'end_turn'));
         continue;
       }
       if (await endBtn.isEnabled().catch(() => false)) {
