@@ -41,9 +41,9 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 | 12 | **(b)** `service.py` push **9+** — shop, movement, router, checks, player combat, player text | Po řádku **11** | Dokončit extrakci routing/combat surfaces bez druhého action enginu | **HOTOVO** origin (`65fced4`) |
 | 13 | **(b′)** Backbone **closeout** — zbytek monolitu + master **26** DoD | Po řádku **12** | MERGED **2** uzavření; `service.py` **559** LOC bez změny chování | **HOTOVO** (`23a0af1`, CI **#911**) |
 | 14 | **(f)** Bell Warden + Fighter **Second Wind** | Po řádku **13** | Play UI loop + persist + kapitola — **ne** znovu otevírat bez nového enginového bugu | **HOTOVO (E2E)** — `fighter-dueling-finish.spec.ts` na zeleném tipu |
-| 15 | **(g)** Narrator | Po řádku **14** | Normal/Lite narrace vs Action Outcome; `log_offline_builtin` dedupe; billing hranice | **PAK** |
-| 16 | **(e)** Assembly — dlouhé E2E (`critical` + `journeys`) | Po řádku **15** | Friend journey maraton na **zeleném tip CI** (ne jen lokální batch) | **PAK** |
-| 17 | **(c)** Mobilní layout Kapitola 1 — **320–430 px** | Po řádku **16** | Scene-first Ch1 na úzkých šířkách; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md) | **PAK** |
+| 15 | **(g)** Narrator | Po řádku **14** | Normal/Lite narrace vs Action Outcome; `log_offline_builtin` dedupe; billing hranice | **HOTOVO** (`31744649`) |
+| 16 | **(e)** Assembly — dlouhé E2E (`critical` + `journeys`) | Po řádku **15** | Friend journey maraton na **zeleném tip CI** (ne jen lokální batch) | **HOTOVO** (tip `baff556d`, CI **50088359137**) |
+| 17 | **(c)** Mobilní layout Kapitola 1 — **320–430 px** | Po řádku **16** | Scene-first Ch1 na úzkých šířkách; SOT [`frontend-layout-stacking.md`](frontend-layout-stacking.md) | **HOTOVO** — regression verified on `baff556d` (lokální `test:e2e:responsive` + combat/play visual slices exit **0**; bez nového CSS diff) |
 | 18 | **(h)** Billing — CPE **23–30** | Po řádku **17** | MERGED **6–8**; settlement **37.4** v `backend-postgres` na pushi | **PAK** |
 | 19 | **(i)** Telegram WebView acceptance | Po řádku **18** | MERGED **9**; Railway SHA + W1–W11; blokuje owner merge `main`, ne kódování **18** | **PAK** |
 | 20 | Architektura fáze **2–5** | Po řádku **19** | MERGED **10**; journal SSOT | **PAK** |
@@ -67,31 +67,15 @@ Každý řádek = **číslo**, **název**, **Kdy** (závislost), **Proč**, **st
 
 ## 4. Aktuální krok
 
-### Owner binding — player-first spine (post-backbone řádek **14** **odloženo**)
-
-**Autorita:** Owner voice **2025-12-13** — combat feel, Telegram UX a explore d6 před dalším engine/backend spine. § **2** řádky **14–20** beze změny čísel; **exekuce** běží interim player blok, dokud není splněn.
-
-#### 0 — TEĎ — P0 Guidance CI (blokuje vše)
+### TEĎ — § **2** řádek **18** — Billing (CPE **23–30**)
 
 | Co | Detail |
 |----|--------|
-| **Lineage** | `6442b38` — CI **#994** / **#995** **`failure`**; fix-forward `37a74ae` (`ci-fix-only: restore legacy quiet vault free without engine`) |
-| **Důkaz** | Workflow CI na tipu — **#996** / `49075264425` nebo novější — **`success`** na přesném `head_sha` `37a74ae…` |
-| **Pravidlo** | Dokud tip není zelený: jen `ci-fix-only` / harness / STATE — **žádné** nové `engine-backend` ani feature engine edits |
+| **Tip (verified green)** | `baff556d824003778617e407a9b54b0998389d46` — Actions run **50088359137** **`success`** (`head_sha` match) |
+| **Scope** | MERGED **6–8**; settlement **37.4** v `backend-postgres` job na pushi; **ne** nové mobilní layout úpravy (řádek **17** uzavřen) |
+| **Pravidlo** | **Ne** reopen Bell Warden / Second Wind / mobilní Ch1 bez nové regrese v datech |
 
-#### 1–3 — PAK (po zeleném tipu) — player-facing pouze
-
-| Pořadí | Slice | Scope |
-|--------|-------|--------|
-| **1** | **Combat loop tightness** | Feel, pacing, UI↔engine feedback — **ne** nové mechaniky |
-| **2** | **Telegram feed pacing** | Narration/chronicle density; mobil **320–430 px** |
-| **3** | **Explore die polish** | Pinned d6 chip UX (`8354cd1` / `8c2d9bf`); spin → beat; existující exploration resolvery |
-
-**Priorita:** Doručovat **celé hráčské situace** (scéna → engine stav → UI → persist), ne izolované nápovědní pásy. Řádek **14** je uzavřený důkazem E2E — další práce podle reálného playtestu hry, ne zastaralé P0 fronty v STATE.
-
-#### Resume § **2**
-
-Po interim **1–3** → další gapy z cold play / journey E2E; **ne** znovu Bell Warden / Second Wind bez nové regrese v datech.
+**Uzavřeno před billingem:** interim player **1–3** (`e5cfc2ef` … `b3a15d2c`); řádky **15–17** (`31744649` narrator → assembly CI na tipu → mobilní Ch1 regression důkaz lokálně na `baff556d`).
 
 **Backbone:** řádek **13** **HOTOVO** (`23a0af1`, CI **#911** / `48974942701`, master **26** DoD).
 
