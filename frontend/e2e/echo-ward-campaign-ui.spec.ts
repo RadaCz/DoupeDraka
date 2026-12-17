@@ -8,6 +8,7 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
+  travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import {
   assertEchoWardAftermathVisible,
@@ -97,6 +98,8 @@ test('Echo Ward: accept → crypt → Detect Magic → bind → charm in pack', 
 
   await travelEchoWardGraphToShrine(request, token, characterId);
   await assertEchoWardAftermathVisible(request, token, characterId, 'bind');
+  // Aftermath proof ends at Goblin Market; residue payoff needs shrine chips again.
+  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
 
   const shrineReloadInit = signedTelegramInitData(telegramId);
   const shrineTokenRef = { current: token };
