@@ -79,20 +79,62 @@ export async function pinNextE2eSkillSuccess(
   expect(res.ok(), await res.text()).toBeTruthy();
 }
 
-export async function studyEchoWardWithDetectMagic(page: Page) {
+async function ensureEchoCryptAdventureScreen(page: Page) {
+  const continueBtn = page.getByRole('button', {
+    name: /Continue adventure|Pokračovat v dobrodružství/i,
+  });
+  if (await continueBtn.isVisible().catch(() => false)) {
+    await continueBtn.click();
+  }
+  await waitForAdventureComposerReady(page);
+}
+
+async function castDetectMagicOnEchoWard(page: Page) {
+  await ensureEchoCryptAdventureScreen(page);
   const detectChip = page.locator('button.suggested-chip').filter({
     hasText: /Detect Magic|Odhal.*magi/i,
   });
   if (await detectChip.first().isVisible().catch(() => false)) {
     await clickSuggestedChip(page, /Detect Magic|Odhal.*magi/i);
-  } else {
-    await waitForAdventureComposerReady(page);
-    const streamCast = playStreamResponse(page);
-    await page.getByRole('textbox').fill('cast Detect Magic');
-    await page.getByRole('textbox').press('Enter');
-    await streamCast;
-    await waitForAdventureComposerReady(page);
+    return;
   }
+  await waitForAdventureComposerReady(page);
+  const streamCast = playStreamResponse(page);
+  await page.getByRole('textbox').fill('cast Detect Magic');
+  await page.getByRole('textbox').press('Enter');
+  await streamCast;
+  await waitForAdventureComposerReady(page);
+}
+
+/** Crypt study step — matches campaign/GH playpass (rest → study chip → Detect Magic fallback). */
+export async function studyEchoWardWithDetectMagic(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+) {
+  await ensureEchoCryptAdventureScreen(page);
+  const streamRest = playStreamResponse(page);
+  await page.getByRole('textbox').fill('take a short rest');
+  await page.getByRole('textbox').press('Enter');
+  await streamRest;
+  await waitForAdventureComposerReady(page);
+
+  const studyById = page.locator('button.suggested-chip[data-interaction-id="crypt.study_echo_ward"]');
+  if (await studyById.first().isVisible().catch(() => false)) {
+    await pinNextE2eSkillSuccess(request, token, characterId);
+    await clickSuggestedChip(page, /Study the Echo Ward|study the Echo/i);
+    await expect.poll(async () => {
+      const s = await fetchCharacterState(request, token, characterId);
+      return Boolean(s.quest_flags?.echo_ward_studied || s.quest_flags?.echo_ward_study_failed);
+    }, { timeout: 90_000 }).toBe(true);
+    const afterStudy = await fetchCharacterState(request, token, characterId);
+    if (afterStudy.quest_flags?.echo_ward_studied) {
+      return;
+    }
+  }
+
+  await castDetectMagicOnEchoWard(page);
 }
 
 /** Mage Hand disarm first (advantage), then generic disarm chip / composer retries. */

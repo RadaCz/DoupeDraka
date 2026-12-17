@@ -6,6 +6,7 @@ import { expect, test } from '@playwright/test';
 import {
   fetchCharacterState,
   refreshAdventureUiAfterFixtureMutation,
+  resolveAbilityChoiceIfPresent,
   travelToLocation,
 } from './chapter-one-e2e-helpers.ts';
 import {
@@ -17,6 +18,7 @@ import {
   castGuidanceForEchoRite,
   countInventoryItem,
   disarmEchoGlyphTrap,
+  pinNextE2eSkillSuccess,
   silenceEchoWardEraseMemory,
   studyEchoWardWithDetectMagic,
   travelEchoWardGraphToCrypt,
@@ -66,7 +68,8 @@ test('Echo Ward: accept → crypt → silence → muted brass dust in pack', asy
 
   await travelEchoWardGraphToCrypt(page, request, token, characterId);
 
-  await studyEchoWardWithDetectMagic(page);
+  await studyEchoWardWithDetectMagic(page, request, token, characterId);
+  await resolveAbilityChoiceIfPresent(page);
   await expect.poll(async () => {
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.echo_ward_studied);
@@ -78,6 +81,7 @@ test('Echo Ward: accept → crypt → silence → muted brass dust in pack', asy
     const s = await fetchCharacterState(request, token, characterId);
     return /guidance/i.test(String(s.concentration_spell ?? ''));
   }, { timeout: 45_000 }).toBe(true);
+  await pinNextE2eSkillSuccess(request, token, characterId);
   await silenceEchoWardEraseMemory(page, request, token, characterId);
 
   const done = await fetchCharacterState(request, token, characterId);
