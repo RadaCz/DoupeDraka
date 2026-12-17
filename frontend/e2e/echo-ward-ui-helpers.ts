@@ -527,4 +527,16 @@ export async function assertEchoWarningCharmResiduePayoff(
     const s = await fetchCharacterState(request, token, characterId);
     return Boolean(s.quest_flags?.echo_pilgrim_hush_used && s.quest_flags?.soft_ledger_pilgrim_door);
   }, { timeout: 90_000 }).toBe(true);
+
+  await travelToLocation(request, token, characterId, 'The Goblin Market');
+  await travelToLocation(request, token, characterId, 'The Shrine of the Forgotten');
+  await travelToLocation(request, token, characterId, 'The Sunken Corridor');
+  await refreshAdventureUiAfterFixtureMutation(page, request, token, characterId, {
+    expectLocation: /Sunken Corridor|Potopen/i,
+  });
+  await clickSuggestedChip(page, /pilgrim pier|Ask Mara about the pilgrim/i);
+  await expect.poll(async () => {
+    const s = await fetchCharacterState(request, token, characterId);
+    return Boolean(s.quest_flags?.mara_pilgrim_pier_tip);
+  }, { timeout: 90_000 }).toBe(true);
 }
