@@ -1764,6 +1764,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
         out.extend(wharf_interactions(character, survey_ix=_survey_ix))
 
     elif loc == "The Bandit Camp":
+        from .green_hand_catalog import bandit_camp_fallout_interactions
+
+        out.extend(bandit_camp_fallout_interactions(character))
         if not flags.get("bandit_bounty_read"):
             out.append(
                 interaction_to_dict(

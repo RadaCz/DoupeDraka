@@ -539,12 +539,17 @@ def try_green_hand_arc(
     engine: GameEngine, character: CharacterState, action: str, monster
 ):
     """Router entry — returns (TurnResult, monster) or None."""
+    from .bandit_camp_fallout import try_bandit_camp_fallout_arc
     from .broken_moon_wharf import try_broken_moon_wharf_arc
     from .green_hand_brass_yard import try_brass_yard_arc
 
     accept = try_accept_green_hand_quest(character, action)
     if accept is not None:
         return accept, monster
+
+    fallout = try_bandit_camp_fallout_arc(engine, character, action, monster)
+    if fallout is not None:
+        return fallout
 
     wharf = try_broken_moon_wharf_arc(engine, character, action, monster)
     if wharf is not None:

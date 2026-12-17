@@ -97,6 +97,14 @@ class ExplorationSurface:
                 ambush_result, ambush_monster = ambush
                 events.extend(ambush_result.events)
                 return TurnResult(action, events, True), ambush_monster
+        if destination == "The Bandit Camp":
+            from .bandit_camp_fallout import try_arrive_camp_fallout_ambush
+
+            ambush = try_arrive_camp_fallout_ambush(character)
+            if ambush is not None:
+                ambush_result, ambush_monster = ambush
+                events.extend(ambush_result.events)
+                return TurnResult(action, events, True), ambush_monster
         return TurnResult(action, events, True), descent_monster
 
     def explore(

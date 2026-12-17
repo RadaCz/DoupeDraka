@@ -86,9 +86,10 @@ def test_buy_crate_hush_completes_wharf():
     result, _ = game.resolve_action(hero, "pay Sera crate hush gold", None)
     assert hero.quest_flags.get(FLAG_SERA_BOUGHT)
     assert hero.quest_flags.get(FLAG_WHARF_COMPLETE)
+    assert hero.quest_flags.get("green_hand_camp_fallout_known")
     assert hero.gold == before - cost
     assert any("crate" in e.casefold() or "hush" in e.casefold() for e in result.events)
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "green_hand_camp_fallout_complete"
 
 
 def test_heat_path_ambushes_on_wharf_arrival():
@@ -140,4 +141,5 @@ def test_investigate_then_caldus_closes_wharf(monkeypatch):
     hero.location = "The Shrine of the Forgotten"
     result2, _ = game.resolve_action(hero, "talk to Caldus about the crate seals", None)
     assert hero.quest_flags.get(FLAG_WHARF_COMPLETE)
+    assert hero.quest_flags.get("green_hand_camp_fallout_known")
     assert any("caldus" in e.casefold() or "seal" in e.casefold() for e in result2.events)

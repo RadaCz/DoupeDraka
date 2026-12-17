@@ -170,6 +170,18 @@ CONTINUATION_STEPS: tuple[QuestStepPublic, ...] = (
         "At the Broken Moon Wharf negotiate with Sera, buy hush, investigate seals for Caldus, or fight — your Vex path changes the pier.",
         "The Broken Moon Wharf",
     ),
+    QuestStepPublic(
+        "green_hand_camp_fallout_known",
+        "Face the Bandit Camp fallout",
+        "After the pier goes quiet, camp runners want a cut of the Green Hand brass that used to move through their tents.",
+        "The Bandit Camp",
+    ),
+    QuestStepPublic(
+        "green_hand_camp_fallout_complete",
+        "Settle the Bandit Camp brass heat",
+        "At the Bandit Camp cut a deal, pay camp heat, or fight the captain's second — Ch1 mercy and pier steel change the tents.",
+        "The Bandit Camp",
+    ),
 )
 
 _CELLAR = "The Whispering Cellar"
@@ -284,6 +296,29 @@ def chapter_one_objective_overlay(character: CharacterState) -> dict[str, str]:
             ),
             "objective_location": "The Broken Moon Wharf",
         }
+    if flags.get("broken_moon_wharf_complete") and not (
+        flags.get("green_hand_camp_fallout_known") or flags.get("green_hand_camp_fallout_complete")
+    ):
+        return {
+            "objective_label": "Ask about Bandit Camp Green Hand heat",
+            "objective_hint": (
+                "The pier is quiet — return to the market or Bandit Camp; runners already whisper about missing brass."
+            ),
+            "objective_location": "The Bandit Camp",
+        }
+    if flags.get("green_hand_camp_fallout_known") and not flags.get(
+        "green_hand_camp_fallout_complete"
+    ):
+        return {
+            "objective_label": "Settle the Bandit Camp brass heat",
+            "objective_hint": (
+                "Travel to The Bandit Camp. Cut a deal, pay camp heat, or fight the captain's second — "
+                "camp mercy and pier steel change DCs, prices, and ambush risk."
+            ),
+            "objective_location": "The Bandit Camp",
+        }
+    if flags.get("chapter_one_complete") and flags.get("green_hand_camp_fallout_complete"):
+        return {}
     if flags.get("chapter_one_complete") and flags.get("broken_moon_wharf_complete"):
         return {}
     if flags.get("chapter_one_complete") and flags.get("green_hand_adventure_complete"):
@@ -458,6 +493,13 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         return bool(flags.get("broken_moon_wharf_known") or flags.get("broken_moon_wharf_complete"))
     if step_id == "broken_moon_wharf_complete":
         return bool(flags.get("broken_moon_wharf_complete"))
+    if step_id == "green_hand_camp_fallout_known":
+        return bool(
+            flags.get("green_hand_camp_fallout_known")
+            or flags.get("green_hand_camp_fallout_complete")
+        )
+    if step_id == "green_hand_camp_fallout_complete":
+        return bool(flags.get("green_hand_camp_fallout_complete"))
     if flags.get("chapter_one_complete") and step_id not in {
         "green_hand_quest_accepted",
         "green_hand_quest_complete",
@@ -466,6 +508,8 @@ def quest_step_is_complete(step_id: str, flags: dict[str, bool]) -> bool:
         "green_hand_adventure_complete",
         "broken_moon_wharf_known",
         "broken_moon_wharf_complete",
+        "green_hand_camp_fallout_known",
+        "green_hand_camp_fallout_complete",
     }:
         return True
     if step_id == "bell_acquired":
@@ -525,6 +569,17 @@ def quest_step_is_open(step_id: str, flags: dict[str, bool]) -> bool:
         return bool(
             flags.get("broken_moon_wharf_known")
             and not flags.get("broken_moon_wharf_complete")
+        )
+    if step_id == "green_hand_camp_fallout_known":
+        return bool(
+            flags.get("broken_moon_wharf_complete")
+            and not flags.get("green_hand_camp_fallout_known")
+            and not flags.get("green_hand_camp_fallout_complete")
+        )
+    if step_id == "green_hand_camp_fallout_complete":
+        return bool(
+            flags.get("green_hand_camp_fallout_known")
+            and not flags.get("green_hand_camp_fallout_complete")
         )
     if flags.get("chapter_one_complete"):
         return False

@@ -313,6 +313,61 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "green_hand_camp_fallout_known",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_known",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_bandit_camp_green_hand_heat",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market", "The Broken Moon Wharf"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_complete",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_complete",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="settled_bandit_camp_green_hand_heat",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_deal",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_deal",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="dealt_bandit_camp_green_hand_brass",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_paid",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_paid",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="paid_bandit_camp_green_hand_heat",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
+        "green_hand_camp_fallout_fought",
+        CampaignFact(
+            fact_id="story:hero:green_hand_camp_fallout_fought",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="fought_bandit_camp_green_hand_second",
+            object_value="bandit_camp",
+            scene_locations=("The Bandit Camp", "The Goblin Market"),
+        ),
+    ),
+    (
         "broken_moon_wharf_known",
         CampaignFact(
             fact_id="story:hero:broken_moon_wharf_known",
@@ -1095,6 +1150,21 @@ _RECALL_LINES: dict[str, str] = {
     ),
     "bargain:nib:refuse_iou_hush": (
         "Nib paid hush gold for the bloodstained IOU after you refused the wounded runner."
+    ),
+    "story:hero:green_hand_camp_fallout_known": (
+        "You learned the Bandit Camp wants a cut after the Green Hand pier went quiet."
+    ),
+    "story:hero:green_hand_camp_fallout_complete": (
+        "You settled the Bandit Camp's Green Hand brass heat."
+    ),
+    "story:hero:green_hand_camp_fallout_deal": (
+        "You cut a quiet deal with the Bandit Camp over leftover Green Hand brass."
+    ),
+    "story:hero:green_hand_camp_fallout_paid": (
+        "You paid camp heat gold to quiet the Bandit Camp after the pier closed."
+    ),
+    "story:hero:green_hand_camp_fallout_fought": (
+        "You defeated the captain's second in the Bandit Camp Green Hand fallout."
     ),
     "story:hero:broken_moon_wharf_known": (
         "You learned Soft Ledger scrap still names The Broken Moon Wharf — the last shrine-brass crate."

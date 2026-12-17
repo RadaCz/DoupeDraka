@@ -21,6 +21,12 @@ from app.engine.green_hand_arc import (
     SHRINE,
     SOFT_LEDGER,
 )
+from app.engine.bandit_camp_fallout import (
+    CAMP as BANDIT_CAMP,
+    FLAG_FALLOUT_COMPLETE,
+    FLAG_FALLOUT_KNOWN,
+    fallout_resolved,
+)
 from app.engine.broken_moon_wharf import (
     FLAG_SERA_EXPOSED,
     FLAG_WHARF_COMPLETE,
@@ -348,6 +354,55 @@ def brass_yard_interactions(
     )
     out.append(survey_ix(BRASS_YARD, exhausted=bool(flags.get(FLAG_ADVENTURE_COMPLETE))))
     return out
+
+
+def bandit_camp_fallout_interactions(character: CharacterState) -> list[dict[str, Any]]:
+    flags = character.quest_flags
+    if character.location != BANDIT_CAMP or character.in_combat:
+        return []
+    if not flags.get(FLAG_FALLOUT_KNOWN) or fallout_resolved(flags):
+        return []
+    return [
+        interaction_to_dict(
+            interaction_id="bandit.fallout_deal",
+            label="Cut a Green Hand brass deal",
+            category="talk",
+            suggested_action_text="negotiate a deal about the Green Hand brass",
+            preconditions={
+                "not_in_combat": True,
+                "quest_flags_required": [FLAG_FALLOUT_KNOWN],
+                "quest_flags_absent": [FLAG_FALLOUT_COMPLETE],
+            },
+            resolution={"type": "engine_intent", "intent_kind": "talk"},
+            outcomes_summary="Mercy and quiet pier paths soften Persuasion; steel heat hardens it.",
+        ),
+        interaction_to_dict(
+            interaction_id="bandit.fallout_pay",
+            label="Pay camp heat gold",
+            category="talk",
+            suggested_action_text="pay camp heat gold",
+            preconditions={
+                "not_in_combat": True,
+                "quest_flags_required": [FLAG_FALLOUT_KNOWN],
+                "quest_flags_absent": [FLAG_FALLOUT_COMPLETE],
+            },
+            resolution={"type": "engine_intent", "intent_kind": "talk"},
+            outcomes_summary="Mercy lowers the price; pier steel and altar heat raise it.",
+        ),
+        interaction_to_dict(
+            interaction_id="bandit.fallout_fight",
+            label="Attack the captain's second",
+            category="combat",
+            suggested_action_text="attack the captain's second",
+            preconditions={
+                "not_in_combat": True,
+                "quest_flags_required": [FLAG_FALLOUT_KNOWN],
+                "quest_flags_absent": [FLAG_FALLOUT_COMPLETE],
+            },
+            resolution={"type": "engine_intent", "intent_kind": "attack"},
+            outcomes_summary="Fight for the camp purse; victory settles the fallout.",
+        ),
+    ]
 
 
 def wharf_interactions(character: CharacterState, *, survey_ix) -> list[dict[str, Any]]:

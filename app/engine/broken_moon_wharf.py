@@ -235,6 +235,9 @@ def _complete_wharf(character: CharacterState, level_up, *, path: str) -> list[s
     events.append(
         "The last Green Hand shrine-brass crate is settled — the broken-moon pier goes quiet."
     )
+    from .bandit_camp_fallout import note_camp_fallout_after_wharf
+
+    events.extend(note_camp_fallout_after_wharf(character))
     return events
 
 
