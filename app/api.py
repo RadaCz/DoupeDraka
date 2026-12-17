@@ -1910,15 +1910,16 @@ def e2e_hooks_enabled() -> bool:
 
 
 def e2e_refresh_wizard_echo_rite_spells(character) -> None:
-    """E2E: restore Detect Magic / Guidance after long playpass level-ups unprepared spells."""
-    if character.character_class != "wizard":
-        return
-    from app.engine.echo_ward import ensure_echo_ward_rite_spells
+    """E2E: pin Echo Ward ritual spells (wizard + cleric) for campaign UI seeds."""
+    from app.engine.echo_ward import echo_ward_rite_spell_pins, ensure_echo_ward_rite_spells
 
+    if not echo_ward_rite_spell_pins(character.character_class):
+        return
     ensure_echo_ward_rite_spells(character, force=True)
-    slots = dict(character.spell_slots or {})
-    slots[1] = max(int(slots.get(1, 0) or 0), 2)
-    character.spell_slots = slots
+    if character.character_class in {"wizard", "cleric"}:
+        slots = dict(character.spell_slots or {})
+        slots[1] = max(int(slots.get(1, 0) or 0), 2)
+        character.spell_slots = slots
 
 
 @app.post("/characters/{character_id}/__e2e/bandit-ledger-evidence")
