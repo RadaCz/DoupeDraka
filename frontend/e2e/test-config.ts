@@ -136,4 +136,6 @@ export const E2E_TELEGRAM_ID = {
    * Human fighter Edda. Name must stay Edda.
    */
   echoShardWardenAdvantage: 781_110_001,
+  /** Green Hand post-coda UI playpass through Soft Ledger → North Brass Yard. */
+  greenHandAdventure: 781_130_001,
 } as const;
