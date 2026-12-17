@@ -1,11 +1,14 @@
 import { expect } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 import {
+  dismissTurnMomentIfPresent,
   fetchCharacterEvents,
   fetchCharacterState,
   postGameAction,
   refreshAdventureUiAfterFixtureMutation,
+  resolveAbilityChoiceIfPresent,
   travelToLocation,
+  waitForPlayerCombatTurn,
 } from './chapter-one-e2e-helpers.ts';
 
 /** Engine `service_checks` suffix on the next Stealth skill_check after pack dust. */
@@ -189,6 +192,118 @@ export async function silenceEchoWardEraseMemory(
   expect(final.quest_flags?.echo_ward_silenced).toBeTruthy();
 }
 
+/** Shadow-only combat loop — avoids generic resolver exiting before echo engage flag lands. */
+async function resolveEchoWardShadowFightViaUi(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<string> {
+  const gotIt = page.getByRole('button', { name: /Got it|Rozumím|Rozumim/i });
+  if (await gotIt.isVisible().catch(() => false)) {
+    await gotIt.click();
+  }
+
+  let activeToken = token;
+  for (let round = 0; round < 32; round += 1) {
+    const state = await fetchCharacterState(request, activeToken, characterId);
+    if (!state.in_combat) {
+      if (state.quest_flags?.echo_ward_complete) return activeToken;
+      throw new Error(
+        `Echo Ward fight ended without completion. flags=${JSON.stringify(state.quest_flags)} hp=${state.hp}`,
+      );
+    }
+    if ((state.combatant?.hp ?? 1) <= 0) break;
+
+    await waitForPlayerCombatTurn(request, activeToken, characterId);
+    const attack = page.locator('[data-combat-action-id="attack"]');
+    if (await attack.isEnabled().catch(() => false)) {
+      const stream = playStreamResponse(page);
+      await attack.click();
+      await stream;
+      await dismissTurnMomentIfPresent(page);
+    }
+
+    const afterAttack = await fetchCharacterState(request, activeToken, characterId);
+    if (!afterAttack.in_combat || afterAttack.quest_flags?.echo_ward_complete) return activeToken;
+    if ((afterAttack.combatant?.hp ?? 1) <= 0) break;
+
+    const endTurn = page.locator('[data-combat-action-id="end_turn"]');
+    if (await endTurn.isEnabled().catch(() => false)) {
+      const stream = playStreamResponse(page);
+      await endTurn.click();
+      await stream;
+      await dismissTurnMomentIfPresent(page);
+    }
+  }
+
+  await expect.poll(async () => {
+    const done = await fetchCharacterState(request, activeToken, characterId);
+    return !done.in_combat || Boolean(done.quest_flags?.echo_ward_complete);
+  }, { timeout: 90_000 }).toBe(true);
+  return activeToken;
+}
+
+/** Deliberate steel path — attack chip/composer → full combat UI loop → muted dust (no charm). */
+export async function fightEchoWardBrassShadow(
+  page: Page,
+  request: APIRequestContext,
+  token: string,
+  characterId: string,
+): Promise<string> {
+  const engageDeadline = Date.now() + 90_000;
+  while (Date.now() < engageDeadline) {
+    const snap = await fetchCharacterState(request, token, characterId);
+    if (snap.quest_flags?.echo_ward_complete) return token;
+    const combatUi = await page.locator('section.combat-screen').first().isVisible().catch(() => false);
+    if (snap.in_combat || combatUi) break;
+
+    const fightById = page.locator('button.suggested-chip[data-interaction-id="crypt.fight_echo_ward"]');
+    const fightChip = page.locator('button.suggested-chip').filter({
+      hasText: /Attack the brass|attack the Echo|zaútoč.*Echo|Útok.*ozvěn/i,
+    });
+    const stream = playStreamResponse(page);
+    if (await fightById.first().isVisible().catch(() => false)) {
+      await fightById.first().click();
+    } else if (await fightChip.first().isVisible().catch(() => false)) {
+      await fightChip.first().click();
+    } else {
+      await waitForAdventureComposerReady(page);
+      await page.getByRole('textbox').fill('attack the Echo Ward');
+      await page.getByRole('textbox').press('Enter');
+    }
+    await stream;
+    await expect.poll(async () => {
+      const probe = await fetchCharacterState(request, token, characterId);
+      const onCombatDeck = await page.locator('section.combat-screen').first().isVisible().catch(() => false);
+      return probe.in_combat || onCombatDeck;
+    }, { timeout: 60_000 }).toBe(true);
+    break;
+  }
+
+  await expect.poll(async () => {
+    const probe = await fetchCharacterState(request, token, characterId);
+    return probe.in_combat;
+  }, { timeout: 60_000 }).toBe(true);
+  await expect(page.locator('section.combat-screen').first()).toBeVisible({ timeout: 20_000 });
+  await expect.poll(async () => {
+    const engaged = await fetchCharacterState(request, token, characterId);
+    return engaged.in_combat && Boolean(engaged.quest_flags?.echo_ward_fight_engaged);
+  }, { timeout: 45_000 }).toBe(true);
+
+  const activeToken = await resolveEchoWardShadowFightViaUi(page, request, token, characterId);
+
+  await expect.poll(async () => {
+    const done = await fetchCharacterState(request, activeToken, characterId);
+    return Boolean(done.quest_flags?.echo_ward_complete) && !done.in_combat;
+  }, { timeout: 90_000 }).toBe(true);
+  await expect(page.locator('section.adventure-screen, section.game-screen').first()).toBeVisible({
+    timeout: 20_000,
+  });
+  await resolveAbilityChoiceIfPresent(page);
+  return activeToken;
+}
+
 export async function assertEchoWarningCharmInInventoryUi(page: Page) {
   const nav = page.getByRole('navigation', { name: /Main navigation|Hlavní navigace/i });
   await nav.getByRole('button', { name: /^Character$|^Postava$/i }).click();
@@ -340,7 +455,9 @@ export async function assertEchoWardAftermathVisible(
   if (path === 'bind') {
     expect(shrineFacts).toMatch(/bound|warning|hum/);
   } else {
-    expect(shrineFacts).toMatch(/went dark|missing warning|unsettles/);
+    expect(shrineFacts).toMatch(
+      /went dark|missing warning|unsettles|oddly mute|warning memory is gone/i,
+    );
   }
 
   await postGameAction(request, token, characterId, 'talk to Caldus');
@@ -350,7 +467,9 @@ export async function assertEchoWardAftermathVisible(
     expect(caldusJoined).toMatch(/bound/);
     expect(caldusJoined).toMatch(/warning|hum|charm/);
   } else {
-    expect(caldusJoined).toMatch(/went dark|emptier|missing warning/);
+    expect(caldusJoined).toMatch(
+      /went dark|emptier|missing warning|falls silent under steel|ended in steel|oddly mute/i,
+    );
   }
 
   await travelToLocation(request, token, characterId, 'The Goblin Market');
