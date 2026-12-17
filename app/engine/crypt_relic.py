@@ -191,6 +191,32 @@ def try_crypt_relic_action(
 
     flags = character.quest_flags
     folded = _fold(action)
+    # Live Echo Ward owns Detect Magic / ward-haunt verbs until resolved — do not steal
+    # ``cast Detect Magic`` via the relic skill-step token ``magic``.
+    if (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and not (flags.get("echo_ward_bound") or flags.get("echo_ward_silenced"))
+    ):
+        relic_furniture = any(
+            token in folded
+            for token in (
+                "sarcophagus",
+                "coffin",
+                "relic",
+                "shard",
+                "claw",
+                "niche",
+                "sarkof",
+                "rakev",
+            )
+        )
+        if not relic_furniture and (
+            "detect magic" in folded
+            or re.search(r"\b(echo\s*ward|glyph|haunt)\b", folded)
+        ):
+            return None
+
     if flags.get(FLAG_CLAIMED):
         if _is_inspect_step(folded) or _is_skill_step(folded):
             return (

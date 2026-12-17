@@ -85,6 +85,19 @@ def test_detect_magic_studies_and_spends_slot():
     assert any("Detect Magic" in line for line in result.events)
 
 
+def test_cast_detect_magic_studies_echo_ward():
+    game = GameEngine(random.Random(7))
+    hero = _echo_hero(game, "wizard")
+    if "Detect Magic" not in (hero.known_spells or []):
+        hero.known_spells = list(hero.known_spells or []) + ["Detect Magic"]
+    hero.spell_slots = {1: 1}
+    result, _ = game.resolve_action(hero, "cast Detect Magic", None)
+    assert result.state_changed
+    assert hero.quest_flags.get(FLAG_STUDIED)
+    assert hero.spell_slots.get(1, 0) == 0
+    assert result.spell_facts and result.spell_facts.get("slot_consumed") is True
+
+
 def test_inquiry_does_not_study_or_disarm():
     game = GameEngine(random.Random(5))
     hero = _echo_hero(game)

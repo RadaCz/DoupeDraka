@@ -76,10 +76,13 @@ def echo_detect_magic_eligible(character: CharacterState) -> bool:
 
 
 def _wants_detect_magic(folded: str) -> bool:
+    """True for scene Detect Magic approaches — not bare ``cast Detect Magic`` (spell pipeline)."""
+    if re.fullmatch(r"cast\s+detect\s+magic", folded):
+        return False
     return bool(
         re.search(
             r"\b(detect\s+magic|detekc\w*\s+magie|reveal.{0,24}(?:ward|echo).{0,16}magic|"
-            r"sense\s+magic.{0,24}(?:ward|echo)|cast\s+detect)\b",
+            r"sense\s+magic.{0,24}(?:ward|echo))\b",
             folded,
         )
     )
