@@ -3576,9 +3576,18 @@ def build_description_facts(character: CharacterState) -> list[str]:
         if flags.get("chapter_one_complete") and not flags.get("caldus_warden_victory_reported"):
             facts.append("Caldus waits to hear how the Bell Warden fell — and what still stirs below.")
         elif flags.get("caldus_warden_victory_reported"):
-            facts.append(
-                "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
-            )
+            if flags.get("green_hand_quest_complete"):
+                facts.append(
+                    "Caldus already heard your news — and that you silenced the Green Hand's false tolls."
+                )
+            elif flags.get("green_hand_quest_accepted"):
+                facts.append(
+                    "Caldus already heard your news — the Moonbroken Landing still waits beyond the market."
+                )
+            else:
+                facts.append(
+                    "Caldus already heard your news — ask him about the Green Hand tolls at the Moonbroken Landing."
+                )
         if (
             flags.get("bell_market_rumor")
             and not flags.get("bell_quest_accepted")
@@ -3872,10 +3881,16 @@ def build_description_facts(character: CharacterState) -> list[str]:
             )
         if flags.get("chapter_one_complete"):
             if flags.get("caldus_warden_victory_reported"):
-                facts.append(
-                    "Nib already heard that Caldus knows the Bell Warden fell — "
-                    "a deeper rhythm still waits beyond this chapter."
-                )
+                if flags.get("green_hand_quest_complete"):
+                    facts.append(
+                        "Nib already heard that Caldus knows the Warden fell — "
+                        "and that the Moonbroken Landing toll went quiet."
+                    )
+                else:
+                    facts.append(
+                        "Nib already heard that Caldus knows the Bell Warden fell — "
+                        "false Green Hand tolls still ring past his stalls at the Moonbroken Landing."
+                    )
             else:
                 facts.append(
                     "Nib keeps glancing toward the shrine — Caldus still waits to hear how the Bell Warden fell."
@@ -3911,7 +3926,7 @@ def build_description_facts(character: CharacterState) -> list[str]:
                     )
         elif flags.get("caldus_warden_victory_reported"):
             facts.append(
-                "Caldus already heard your news — a deeper rhythm still waits beyond this chapter."
+                "Caldus already heard your news — ask him about the Green Hand tolls at the Moonbroken Landing."
             )
     elif character.location == BANDIT_CAMP:
         if flags.get("chapter_one_complete"):

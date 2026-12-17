@@ -111,7 +111,7 @@ def test_natural_chapter_closure(character_class, seed):
     assert hero.quest_flags['caldus_warden_victory_reported']
     gold = hero.gold
     reload()
-    assert main_quest_step_id(hero.quest_flags) is None
+    assert main_quest_step_id(hero.quest_flags) == "green_hand_quest_accepted"
     assert hero.quest_flags['chapter_one_complete']
     assert hero.quest_flags['caldus_warden_victory_reported']
     act('talk to Caldus about the Bell Warden')

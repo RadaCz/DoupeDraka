@@ -180,6 +180,7 @@ _LOCATION_GEN_CS_EXPECTED: dict[str, str] = {
     "The Forgotten Crypt": "Zapomenuté krypty",
     "The Underground River": "Podzemní řeky",
     "The Bandit Camp": "Tábora loupežníků",
+    "The Moonbroken Landing": "Přístaviště zlomeného měsíce",
 }
 
 
@@ -190,9 +191,9 @@ def test_ac17_texts_location_gen_cs(name: str, expected: str):
 
 
 def test_ac17_texts_every_catalog_location_has_gen_cs():
-    """Přesné gen_cs v chapter_one_display.json — Designer tabulka (9 lokací)."""
+    """Přesné gen_cs v chapter_one_display.json — Designer tabulka (kampanové lokace)."""
     locs = catalog_for_tests().get("locations", {})
-    assert len(_LOCATION_GEN_CS_EXPECTED) == 9
+    assert len(_LOCATION_GEN_CS_EXPECTED) == 10
     for name, expected in _LOCATION_GEN_CS_EXPECTED.items():
         entry = locs.get(name)
         assert isinstance(entry, dict), name

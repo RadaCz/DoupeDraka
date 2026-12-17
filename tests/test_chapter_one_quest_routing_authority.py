@@ -47,6 +47,14 @@ def test_frontend_chapter_one_quest_steps_match_catalog():
                 "chapter_one_complete": True,
                 "caldus_warden_victory_reported": True,
             },
+            "green_hand_quest_accepted",
+        ),
+        (
+            {
+                "chapter_one_complete": True,
+                "caldus_warden_victory_reported": True,
+                "green_hand_quest_complete": True,
+            },
             None,
         ),
     ],
@@ -57,8 +65,11 @@ def test_main_quest_step_id_matches_quest_context(flags, expected_next):
     assert ctx["main_quest_step_id"] == expected_next
     if expected_next is None:
         assert ctx["completed_step_ids"] == [step.id for step in CHAPTER_ONE_STEPS]
-    else:
+    elif expected_next in {step.id for step in CHAPTER_ONE_STEPS}:
         assert expected_next not in ctx["completed_step_ids"]
+    else:
+        # Continuation steps sit after Chapter One coda — Ch1 steps stay complete.
+        assert "caldus_warden_victory_reported" in ctx["completed_step_ids"]
 
 
 @pytest.mark.parametrize(
