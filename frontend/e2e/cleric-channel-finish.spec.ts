@@ -174,7 +174,9 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
     expect(state.channel_divinity_available).toBe(true);
 
     // Fresh Mini App session before the undead proof fight (same pattern as Fighter→Warden).
+    await mockTelegramWebAppReturning(page, initData);
     await page.reload();
+    await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId!);
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
     state = await fetchCharacterState(request, token, characterId!);
@@ -279,9 +281,11 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
       token = await apiTelegramToken(request, initData);
     }
     await awaitActionReady('turn_undead');
-    // Refresh Bearer again before Channel — Sacred Flame POST can age the session.
+    // Refresh combat UI before Channel — preserve Telegram session across reload.
+    await mockTelegramWebAppReturning(page, initData);
     await page.reload();
-  await tryClickOverviewResume(page);
+    await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId!);
+    await tryClickOverviewResume(page);
     await syncPlayScreen(page);
     token = await apiTelegramToken(request, initData);
     state = await fetchCharacterState(request, token, characterId!);
@@ -290,8 +294,10 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
       await syncPlayScreen(page);
       token = await apiTelegramToken(request, initData);
       await awaitActionReady('turn_undead');
+      await mockTelegramWebAppReturning(page, initData);
       await page.reload();
-  await tryClickOverviewResume(page);
+      await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId!);
+      await tryClickOverviewResume(page);
       await syncPlayScreen(page);
       token = await apiTelegramToken(request, initData);
     }

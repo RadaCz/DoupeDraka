@@ -48,24 +48,29 @@ function telegramUserIdFromInitData(initData: string): string {
   return String(user.id ?? initData);
 }
 
-/** One token per Telegram user — repeated logins prune oldest ApiKeys (max 5) and 401 the Mini App. */
-const telegramTokenByUserId = new Map<string, string>();
+/** One token per Telegram user per E2E DB — avoids login spam; scope to DB for matrix phase boundaries. */
+const telegramTokenByCacheKey = new Map<string, string>();
+
+function telegramTokenCacheKey(initData: string): string {
+  const dbDir = process.env.E2E_DATABASE_DIRECTORY ?? 'default';
+  return `${dbDir}:${telegramUserIdFromInitData(initData)}`;
+}
 
 export async function apiTelegramToken(
   request: APIRequestContext,
   initData: string,
   options?: { forceRefresh?: boolean },
 ) {
-  const userKey = telegramUserIdFromInitData(initData);
-  if (!options?. forceRefresh && telegramTokenByUserId.has(userKey)) {
-    return telegramTokenByUserId.get(userKey)!;
+  const userKey = telegramTokenCacheKey(initData);
+  if (!options?.forceRefresh && telegramTokenByCacheKey.has(userKey)) {
+    return telegramTokenByCacheKey.get(userKey)!;
   }
   const response = await request.post(`${E2E_API_BASE}/auth/telegram`, {
     data: { init_data: initData },
   });
   await expect(response).toBeOK();
   const body = await response.json() as { access_token: string };
-  telegramTokenByUserId.set(userKey, body.access_token);
+  telegramTokenByCacheKey.set(userKey, body.access_token);
   return body.access_token;
 }
 

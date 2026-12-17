@@ -140,9 +140,26 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
   await expect(sneak).toHaveText('Sneak Attack ready');
 
   const attack = page.locator('[data-combat-action-id="attack"]');
+  const advanceBtn = page.locator('[data-combat-action-id="advance"]');
   const endTurnForStrike = page.locator('[data-combat-action-id="end_turn"]');
-  for (let strike = 0; strike < 12 && (state.combatant?.hp ?? 16) >= 16; strike += 1) {
+  const sneakJournalProof = async () => {
+    const events = await fetchCharacterEvents(request, token, characterId!, 100);
+    return events.map((row) => String(row.result ?? '')).join('\n');
+  };
+  for (let strike = 0; strike < 16; strike += 1) {
+    const journalNow = await sneakJournalProof();
+    state = await fetchCharacterState(request, token, characterId!);
+    if (/Sneak Attack:\s*\+/i.test(journalNow) && (state.combatant?.hp ?? 16) < 16) {
+      break;
+    }
     await waitForPlayerCombatTurn(request, token, characterId!);
+    if (!(await attack.isEnabled().catch(() => false)) && await advanceBtn.isEnabled().catch(() => false)) {
+      const move = playStreamResponse(page);
+      await advanceBtn.click();
+      await move;
+      await dismissTurnMomentIfPresent(page);
+      continue;
+    }
     if (!(await attack.isEnabled().catch(() => false))) {
       if (await endTurnForStrike.isEnabled().catch(() => false)) {
         const advance = playStreamResponse(page);
@@ -160,19 +177,17 @@ test('Rogue: Sneak Attack lands after Hide on the crypt shadow, reload', async (
     state = await fetchCharacterState(request, token, characterId!);
   }
 
+  await expect.poll(sneakJournalProof, { timeout: 45_000 }).toMatch(/Sneak Attack:\s*\+/i);
+  const strikeJournal = await sneakJournalProof();
+  state = await fetchCharacterState(request, token, characterId!);
   expect(state.in_combat).toBe(true);
   expect(state.hp ?? 0).toBeGreaterThan(0);
   expect((state.combatant?.hp ?? 16)).toBeLessThan(16);
-  const eventsAfterStrike = await fetchCharacterEvents(request, token, characterId!, 40);
-  const strikeJournal = eventsAfterStrike.map((row) => String(row.result ?? '')).join('\n');
-  expect(strikeJournal, 'Sneak Attack must appear on a hit after Hide').toMatch(/Sneak Attack/i);
   expect(flag(state, 'hidden')).toBe(false);
   expect(flag(state, 'attack_advantage')).toBe(false);
   expect(state.combat_tactics?.movement_remaining_ft ?? state.combat_movement_remaining_ft ?? 0)
     .toBeGreaterThan(0);
   await expect(page.getByText(new RegExp(`HP ${state.combatant?.hp}/16`))).toBeVisible();
-  await expect(strikeJournal).toMatch(/Sneak Attack:\s*\+/i);
-
   await mockTelegramWebAppReturning(page, initData);
   await page.reload();
   await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId!);
