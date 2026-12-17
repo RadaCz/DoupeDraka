@@ -302,6 +302,30 @@ def test_echo_ward_bind_aftermath_at_shrine_and_market():
     assert "bound" in nib_text or "warning charm" in nib_text
 
 
+def test_present_echo_warning_charm_and_pilgrim_hush():
+    from app.engine.green_hand_arc import SHRINE, SOFT_LEDGER
+
+    game = GameEngine(random.Random(31))
+    hero = _echo_hero(game)
+    hero.location = SHRINE
+    hero.inventory = list(hero.inventory or []) + [ITEM_WARNING_CHARM]
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags[FLAG_COMPLETE] = True
+
+    result, _ = game.resolve_action(hero, "present the Echo warning charm", None)
+    assert result.state_changed
+    assert ITEM_WARNING_CHARM not in hero.inventory
+    assert hero.quest_flags.get("echo_warning_charm_spent")
+    assert hero.quest_flags.get("echo_charm_shrine_blessing")
+    assert hero.quest_flags.get("echo_charm_wisdom_ready")
+
+    hero.location = SOFT_LEDGER
+    hush, _ = game.resolve_action(hero, "ask about the pilgrim hush", None)
+    assert hush.state_changed
+    assert hero.quest_flags.get("echo_pilgrim_hush_used")
+    assert hero.quest_flags.get("soft_ledger_pilgrim_door")
+
+
 def test_echo_residue_chips_surface_in_scene_package():
     from app.engine.green_hand_arc import SHRINE, SOFT_LEDGER
 

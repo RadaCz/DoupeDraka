@@ -34,6 +34,8 @@ from .economy_balance import (
     FLAG_MC_BANDIT_OWED,
     FLAG_NIB_SHOP_HEALING_POTION_BOUGHT,
     FLAG_NIB_SHOP_SHORTSWORD_PLUS_1_BOUGHT,
+    GREEN_HAND_QUIET_DISCOUNT_GP,
+    GREEN_HAND_STEEL_HEAT_GP,
     MARKET_BRASS_RUMOR_SURCHARGE_GP,
     VAULT_ABANDON_HEAT_SURCHARGE_GP,
     VAULT_SCRIBE_MERCY_DISCOUNT_GP,
@@ -666,6 +668,29 @@ def _nib_shop_purchase_recall_note(flags: dict[str, bool]) -> str:
     return ""
 
 
+def _nib_green_hand_lasting_standing_note(flags: dict[str, bool]) -> str:
+    """Leading-space fragment: post-coda quiet/steel residue with a live potion quote."""
+    if not flags.get("green_hand_campaign_complete"):
+        return ""
+    price = healing_potion_price_gp(flags)
+    if flags.get("green_hand_lasting_steel_heat"):
+        return (
+            f" Caldus named the steel on your Green Hand road — healing potions stay {price} gp "
+            f"while that heat sticks (+{GREEN_HAND_STEEL_HEAT_GP} gp above his quiet chalk)."
+        )
+    if flags.get("green_hand_lasting_quiet_favor"):
+        return (
+            f" Caldus named you a quiet hand — healing potions run {price} gp "
+            f"({GREEN_HAND_QUIET_DISCOUNT_GP} gp softer while that favor holds)."
+        )
+    if flags.get("green_hand_lasting_mixed_standing"):
+        return (
+            f" Caldus weighed a mixed Green Hand ledger — healing potions sit at {price} gp "
+            "while the market still measures your road."
+        )
+    return ""
+
+
 def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
     """Post–Chapter One Nib talk: ledger bargain + moral path using existing flags only."""
     lines: list[str] = []
@@ -763,7 +788,24 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
                 "Hard justice from the bandit camp still cools his greeting, even with the Warden gone."
             )
 
-    if flags.get("green_hand_adventure_complete"):
+    if flags.get("green_hand_campaign_complete"):
+        price = healing_potion_price_gp(flags)
+        if flags.get("green_hand_lasting_steel_heat"):
+            lines.append(
+                f"He hisses that Caldus closed the brass war counting your steel — healing potions are {price} gp "
+                f"while Green Hand heat still sticks (+{GREEN_HAND_STEEL_HEAT_GP} gp above quiet chalk)."
+            )
+        elif flags.get("green_hand_lasting_quiet_favor"):
+            lines.append(
+                f"He admits Caldus named you a quiet hand — healing potions are {price} gp "
+                f"({GREEN_HAND_QUIET_DISCOUNT_GP} gp softer while that shrine favor holds)."
+            )
+        elif flags.get("green_hand_lasting_mixed_standing"):
+            lines.append(
+                f"He mutters that Caldus weighed a mixed Green Hand ledger — healing potions stay {price} gp "
+                "while the stall still measures your road."
+            )
+    elif flags.get("green_hand_adventure_complete"):
         if flags.get("green_hand_vex_defeated"):
             lines.append(
                 "He hisses that steel at the North Brass Yard heated every fence — potions cost more while that word sticks."
@@ -1420,13 +1462,13 @@ def resolve_npc_talk(
                 f" Mara's secured ferry reached him — safer goods on the waterway, so healing potions "
                 f"are {price} gp ({WATERWAY_SAFE_ROUTE_DISCOUNT_GP} gp softer while that route holds)."
             )
-        green_hand_note = ""
+        green_hand_note = _nib_green_hand_lasting_standing_note(flags)
         if flags.get("green_hand_pressed_on_nib") and not flags.get("chapter_one_complete"):
-            green_hand_note = (
+            green_hand_note += (
                 " He still flinches at the green hand brand you set against his counter."
             )
         elif flags.get("green_hand_lore") and not flags.get("chapter_one_complete"):
-            green_hand_note = (
+            green_hand_note += (
                 " His eyes flick to the green hand brand you carry — the fence mark for shrine brass — "
                 "and he swallows hard."
             )
