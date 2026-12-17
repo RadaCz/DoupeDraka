@@ -3784,6 +3784,73 @@
   padding-top: 4px;
 }
 
+.combat-action-deck-enemy-wait {
+  min-height: 5.5rem;
+}
+
+.combat-enemy-wait-status {
+  margin: 0;
+  padding: 12px 10px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #8b4a30 42%, transparent);
+  background: color-mix(in srgb, #8b4a30 14%, var(--tg-bg, #0d120e));
+  color: var(--text);
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.combat-action-deck-enemy-wait[data-busy='true'] .combat-enemy-wait-status {
+  border-color: color-mix(in srgb, var(--gold) 48%, transparent);
+  background: color-mix(in srgb, var(--gold) 12%, var(--tg-bg, #0d120e));
+  animation: combat-enemy-wait-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes combat-enemy-wait-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+.combat-stat-hp-damage {
+  animation: combat-hp-damage-pulse 0.72s ease-out;
+}
+
+.combat-stat-hp-heal {
+  animation: combat-hp-heal-pulse 0.72s ease-out;
+}
+
+@keyframes combat-hp-damage-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #c44 55%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@keyframes combat-hp-heal-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #4a9 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .combat-action-deck-enemy-wait[data-busy='true'] .combat-enemy-wait-status,
+  .combat-stat-hp-damage,
+  .combat-stat-hp-heal {
+    animation: none;
+  }
+}
+
 .combat-action-deck-paralyzed {
   display: flex;
   flex-direction: column;

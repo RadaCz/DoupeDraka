@@ -40,6 +40,40 @@ const combatHero: Character = {
   conditions: [{ condition_id: 'paralyzed', source_id: 'ghoul' }],
 };
 
+describe('CombatActionDeck enemy turn', () => {
+  it('replaces disabled action grid with a compact wait panel', () => {
+    render(
+      <CombatActionDeck
+        character={{ ...combatHero, combat_turn: 'enemy', conditions: [] }}
+        spells={[]}
+        busy={false}
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('combat-enemy-wait')).toHaveTextContent(
+      'Enemy turn — wait for the outcome.',
+    );
+    expect(screen.queryByRole('button', { name: /^Attack\b/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Action economy' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('combat-action-target-context')).toBeInTheDocument();
+  });
+
+  it('shows resolving copy on the wait panel while busy', () => {
+    render(
+      <CombatActionDeck
+        character={{ ...combatHero, combat_turn: 'enemy', conditions: [] }}
+        spells={[]}
+        busy
+        turnPhase="narrating"
+        onAction={vi.fn()}
+      />,
+    );
+    expect(screen.getByTestId('combat-enemy-wait')).toHaveTextContent(
+      'The narrator is shaping the moment…',
+    );
+  });
+});
+
 describe('CombatActionDeck paralysis', () => {
   it('explains movement separately from actions and keeps it available after an attack', () => {
     const character: Character = {
@@ -90,6 +124,12 @@ describe('CombatActionDeck paralysis', () => {
 });
 
 describe('CombatHeroStrip conditions', () => {
+  it('pulses HP when hero takes damage', () => {
+    const { rerender } = render(<CombatHeroStrip character={combatHero} />);
+    rerender(<CombatHeroStrip character={{ ...combatHero, hp: 5 }} />);
+    expect(document.querySelector('.combat-stat-hp-damage')).toBeTruthy();
+  });
+
   it('renders engine condition chips', () => {
     render(<CombatHeroStrip character={combatHero} />);
     expect(screen.getByText('Paralyza')).toBeInTheDocument();

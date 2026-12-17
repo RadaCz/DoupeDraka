@@ -159,6 +159,7 @@ export function CombatScreen(props: PlayScreenProps) {
         character={character}
         spells={props.spells}
         busy={busy}
+        turnPhase={turnPhase}
         onAction={props.onAction}
       />
     </section>
