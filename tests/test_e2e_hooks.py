@@ -186,6 +186,35 @@ def test_e2e_white_shard_pack_stops_at_five_and_spares_echo(client, monkeypatch)
     _clear_settings_cache()
 
 
+def test_e2e_wizard_echo_spell_prep_refreshes_detect_magic(client, monkeypatch):
+    monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
+    monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)
+    monkeypatch.setenv("APP_ENVIRONMENT", "test")
+    _clear_settings_cache()
+    user = f"e2e-{uuid.uuid4().hex[:8]}"
+    client.post("/auth/register", json={"username": user, "password": "password123"})
+    token = client.post("/auth/login", json={"username": user, "password": "password123"}).json()[
+        "access_token"
+    ]
+    headers = {"Authorization": f"Bearer {token}"}
+    char_id = client.post(
+        "/characters",
+        json={"name": "Wizard Prep", "race": "elf", "character_class": "wizard"},
+        headers=headers,
+    ).json()["id"]
+    prep = client.post(f"/characters/{char_id}/__e2e/wizard-echo-spell-prep", headers=headers)
+    assert prep.status_code == 200
+    body = prep.json()
+    char = body.get("character") or body
+    prepared = char.get("prepared_spells") or []
+    known = char.get("known_spells") or []
+    assert "Detect Magic" in known
+    assert "Detect Magic" in prepared
+    slots = char.get("spell_slots") or {}
+    assert int(slots.get(1, slots.get("1", 0)) or 0) >= 2
+    _clear_settings_cache()
+
+
 def test_e2e_green_hand_post_coda_seeds_shrine_ready(client, monkeypatch):
     monkeypatch.setenv("E2E_HOOKS_ENABLED", "true")
     monkeypatch.setenv("BOT_TOKEN", E2E_TEST_BOT_TOKEN)

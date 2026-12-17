@@ -109,16 +109,29 @@ export async function disarmEchoGlyphTrap(
     if (s.quest_flags?.echo_ward_trap_triggered && s.in_combat) {
       throw new Error('Echo glyph trap triggered combat — bind-path E2E expects a clean disarm.');
     }
+    const mageHandById = page.locator('button.suggested-chip[data-interaction-id="crypt.mage_hand_echo_glyph"]');
     const mageHand = page.locator('button.suggested-chip').filter({
       hasText: /Mage Hand|Lift the glyph|kouzeln.*ruka/i,
     });
     const disarm = page.locator('button.suggested-chip').filter({
       hasText: /Disarm the Echo|Disarm.*glyph|zneškodnit past/i,
     });
-    if (await mageHand.first().isVisible().catch(() => false)) {
+    if (await mageHandById.first().isVisible().catch(() => false)) {
+      await waitForAdventureComposerReady(page);
+      const streamMh = playStreamResponse(page);
+      await mageHandById.first().click();
+      await streamMh;
+      await waitForAdventureComposerReady(page);
+    } else if (await mageHand.first().isVisible().catch(() => false)) {
       await clickSuggestedChip(page, /Mage Hand|Lift the glyph|kouzeln.*ruka/i);
     } else if (await disarm.first().isVisible().catch(() => false)) {
-      await clickSuggestedChip(page, /Disarm the Echo|Disarm.*glyph|zneškodnit past/i);
+      // Prefer Mage Hand phrasing over the generic disarm chip (no advantage on bare Dex).
+      await waitForAdventureComposerReady(page);
+      const streamComposer = playStreamResponse(page);
+      await page.getByRole('textbox').fill('lift the glyph trap with Mage Hand');
+      await page.getByRole('textbox').press('Enter');
+      await streamComposer;
+      await waitForAdventureComposerReady(page);
     } else {
       const stream = playStreamResponse(page);
       await page.getByRole('textbox').fill('lift the glyph trap with Mage Hand');
