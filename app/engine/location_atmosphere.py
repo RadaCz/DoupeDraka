@@ -80,6 +80,17 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == SHRINE:
+        if flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "Caldus keeps the returned bell near the altar — a faint brass hum still warns "
+                    "pilgrims that shrine metal must not be fenced. He heard you bound the Echo Ward."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Caldus tends the shrine in a silence that unsettles him — the Echo Ward went dark "
+                    "in the crypt, and he will not pretend the missing warning costs nothing."
+                )
         if flags.get("caldus_warden_victory_reported"):
             return (
                 "The shrine feels settled. Caldus tends the returned bell, listening past the quiet "
@@ -102,6 +113,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == MARKET:
+        if flags.get("echo_ward_bound"):
+            return (
+                "Nib's stall still glitters, but pilgrims whisper about a warning charm — "
+                "he heard you bound the crypt haunt and sends shrine brass talk back to Caldus."
+            )
+        if flags.get("echo_ward_silenced"):
+            return (
+                "Nib pretends not to listen, yet his claws still — "
+                "market gossip says the crypt went mute, and muted brass dust is not his price chalk."
+            )
         if flags.get("chapter_one_complete"):
             if flags.get("nib_ledger_bargain_gold"):
                 return (
