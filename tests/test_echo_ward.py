@@ -10,6 +10,7 @@ from app.engine.concentration import EFFECT_GUIDANCE
 from app.engine.echo_ward import (
     FLAG_ACCEPTED,
     FLAG_COMPLETE,
+    FLAG_FIGHT_ENGAGED,
     FLAG_STUDIED,
     ITEM_MUTED_DUST,
     ITEM_WARNING_CHARM,
@@ -446,3 +447,27 @@ def test_begin_story_combat_rolls_initiative():
     assert hero.in_combat
     assert any("Initiative:" in line for line in result.events)
     assert hero.combat_turn == "player"
+
+
+def test_fight_echo_victory_grants_muted_dust_not_charm():
+    game = GameEngine(random.Random(7))
+    hero = _echo_hero(game, "fighter")
+    hero.hp = 30
+    hero.max_hp = 30
+
+    start, monster = game.resolve_action(hero, "attack the Echo Ward", None)
+    assert start.state_changed
+    assert hero.in_combat
+    assert monster is not None
+    assert hero.quest_flags.get(FLAG_FIGHT_ENGAGED)
+
+    monster.hp = 0
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, monster, events)
+    assert hero.quest_flags.get("echo_ward_complete")
+    assert hero.quest_flags.get("echo_ward_silenced")
+    assert not hero.quest_flags.get("echo_ward_bound")
+    assert not hero.quest_flags.get(FLAG_FIGHT_ENGAGED)
+    assert ITEM_MUTED_DUST in hero.inventory
+    assert ITEM_WARNING_CHARM not in hero.inventory
+    assert any("brass-fed shadow" in line.casefold() for line in events)
