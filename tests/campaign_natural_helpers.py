@@ -139,6 +139,20 @@ def resolve_echo_silence(game: GameEngine, hero):
     play_chip(game, hero, "crypt.silence_echo_ward")
 
 
+def resolve_echo_fight(game: GameEngine, hero):
+    """Study, disarm trap, then steel path — deterministic kill for campaign bridge tests."""
+    resolve_echo_study_disarm(game, hero)
+    _result, monster = play_chip(game, hero, "crypt.fight_echo_ward")
+    sync_combatant(hero, monster)
+    assert hero.in_combat, "fight chip should start Echo Ward combat"
+    assert monster is not None
+    monster.hp = 0
+    events: list[str] = []
+    game._on_monster_killed_in_combat(hero, monster, events)
+    sync_combatant(hero, None)
+    assert not hero.in_combat
+
+
 def run_echo_bind_residue_payoff_to_river(game: GameEngine, hero):
     """Present charm → Soft Ledger hush → Mara pier tip → softened ferry chain (chips only)."""
     from app.director.chapter_one_catalog import CORRIDOR, RIVER

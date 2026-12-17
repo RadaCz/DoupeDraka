@@ -10,6 +10,7 @@ import random
 
 from app.engine.echo_ward import (
     FLAG_COMPLETE,
+    FLAG_FOUGHT,
     FLAG_SILENCED,
     ITEM_MUTED_DUST,
     ITEM_WARNING_CHARM,
@@ -22,6 +23,7 @@ from tests.campaign_natural_helpers import (
     act,
     finish_river_scavengers_natural,
     resolve_echo_bind,
+    resolve_echo_fight,
     resolve_echo_silence,
     return_from_echo_crypt_to_shrine,
     run_echo_bind_residue_payoff_to_river,
@@ -91,4 +93,29 @@ def test_natural_chapter_one_bridge_to_echo_silence_and_caldus():
     result = act(game, hero, "talk to Caldus")
     joined = " ".join([line, *result.events]).casefold()
     assert "went dark" in joined or "emptier" in joined or "missing warning" in joined
+
+
+def test_natural_chapter_one_bridge_to_echo_fight_and_caldus():
+    """Ch1 natural closure (fighter seed 2) → Green Hand → Echo steel without quest flag seeding."""
+    game, hero = run_natural_chapter_closure("fighter", 2)
+    assert hero.quest_flags.get("chapter_one_complete")
+    assert not hero.quest_flags.get("green_hand_quest_accepted")
+    assert hero.location == "The Shrine of the Forgotten"
+
+    run_green_hand_quiet_spine_from_shrine(game, hero)
+    finish_river_scavengers_natural(game, hero)
+    run_green_hand_coda_and_echo_offer(game, hero)
+    travel_to_echo_crypt(game, hero)
+
+    resolve_echo_fight(game, hero)
+    assert hero.quest_flags.get(FLAG_FOUGHT)
+    assert hero.quest_flags.get(FLAG_COMPLETE)
+    assert ITEM_MUTED_DUST in hero.inventory
+    assert main_quest_step_id(hero.quest_flags) is None
+
+    return_from_echo_crypt_to_shrine(game, hero)
+    line = _caldus_echo_ward_line(hero, hero.quest_flags)
+    result = act(game, hero, "talk to Caldus")
+    joined = " ".join([line, *result.events]).casefold()
+    assert "steel" in joined or "gouge" in joined or "warning pilgrims" in joined
 
