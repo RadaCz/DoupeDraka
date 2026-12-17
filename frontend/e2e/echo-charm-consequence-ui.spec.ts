@@ -52,6 +52,8 @@ test('Echo charm payoff: seed → pilgrim chain → Quest chronicle', async ({ p
   expect(done.quest_flags?.mara_pilgrim_pier_tip).toBeTruthy();
 
   await openQuestsFromNav(page);
-  await expect(page.getByText(/Pilgrim warning chain/i)).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText(/quieter ferry chalk/i)).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Pilgrim warning chain/i })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByText(/quieter ferry chalk/i).first()).toBeVisible();
 });
