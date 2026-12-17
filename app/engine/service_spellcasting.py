@@ -144,7 +144,9 @@ class SpellcastingPipeline:
                 },
             ), monster
     
-        accessible = character.known_spells + character.prepared_spells
+        from .spells import castable_spell_pool
+
+        accessible = castable_spell_pool(character)
         normalized_name = re.sub(r"\s+", " ", spell_name).casefold()
         selected = next(
             (known for known in accessible if re.sub(r"\s+", " ", known).casefold() == normalized_name),

@@ -1,17 +1,19 @@
-"""Echo Ward — post–Green Hand magic/crypt conflict with real SRD approaches."""
+"""Echo Ward — SRD-aligned Detect Magic, Guidance, tools, initiative, items."""
 
 from __future__ import annotations
 
 import random
 
+from app.director.lite_interpreter import lite_interpret
 from app.director.scene_package import build_scene_package
+from app.engine.concentration import EFFECT_GUIDANCE
 from app.engine.echo_ward import (
     FLAG_ACCEPTED,
     FLAG_COMPLETE,
     FLAG_STUDIED,
+    ITEM_MUTED_DUST,
     ITEM_WARNING_CHARM,
 )
-from app.engine.economy_balance import healing_potion_price_gp
 from app.engine.service import GameEngine
 
 
@@ -67,7 +69,10 @@ def test_mention_detect_magic_without_knowing_does_not_study():
     result, _ = game.resolve_action(hero, "study the Echo Ward with Detect Magic", None)
     assert not hero.quest_flags.get(FLAG_STUDIED)
     assert hero.spell_slots == before_slots
-    assert any("do not know Detect Magic" in line for line in result.events)
+    assert result.spell_facts or any(
+        "not learned or prepared" in line.lower() or "do not know" in line.lower()
+        for line in result.events
+    )
 
 
 def test_detect_magic_studies_and_spends_slot():
@@ -75,6 +80,7 @@ def test_detect_magic_studies_and_spends_slot():
     hero = _echo_hero(game, "wizard")
     if "Detect Magic" not in (hero.known_spells or []):
         hero.known_spells = list(hero.known_spells or []) + ["Detect Magic"]
+    hero.prepared_spells = []
     hero.spell_slots = {1: 2}
     pkg = build_scene_package(hero)
     assert "crypt.detect_magic_echo_ward" in {i["interaction_id"] for i in pkg["interactions"]}
@@ -82,7 +88,20 @@ def test_detect_magic_studies_and_spends_slot():
     assert result.state_changed
     assert hero.quest_flags.get(FLAG_STUDIED)
     assert hero.spell_slots.get(1, 0) == 1
-    assert any("Detect Magic" in line for line in result.events)
+    assert result.spell_facts and result.spell_facts.get("slot_consumed") is True
+
+
+def test_prepared_caster_needs_detect_magic_prepared():
+    game = GameEngine(random.Random(8))
+    hero = _echo_hero(game, "cleric")
+    # Known-only is illegal for prepared casters.
+    hero.known_spells = ["Detect Magic"]
+    hero.prepared_spells = [s for s in (hero.prepared_spells or []) if s.casefold() != "detect magic"]
+    hero.spell_slots = {1: 2}
+    result, _ = game.resolve_action(hero, "cast Detect Magic", None)
+    assert not hero.quest_flags.get(FLAG_STUDIED)
+    assert not result.state_changed
+    assert hero.spell_slots.get(1, 0) == 2
 
 
 def test_cast_detect_magic_studies_echo_ward():
@@ -116,9 +135,36 @@ def test_inquiry_does_not_study_or_disarm():
     assert not rolled
 
 
-def test_silence_grants_dust_and_market_heat():
-    game = GameEngine(random.Random(6))
+def test_open_intent_inquiry_does_not_rewrite_to_disarm():
+    game = GameEngine(random.Random(9))
     hero = _echo_hero(game, "wizard")
+    pkg = build_scene_package(hero)
+    for phrase in (
+        "What is this glyph?",
+        "How can I disarm the trap?",
+        "Can I cast Detect Magic?",
+    ):
+        proposal = lite_interpret(phrase, pkg, language="en")
+        assert proposal is not None, phrase
+        assert proposal.needs_clarification, phrase
+        assert proposal.interaction_id is None, phrase
+
+
+def test_open_intent_disarm_attempt_binds():
+    game = GameEngine(random.Random(10))
+    hero = _echo_hero(game)
+    pkg = build_scene_package(hero)
+    proposal = lite_interpret("Disarm the glyph trap", pkg, language="en")
+    assert proposal is not None
+    assert proposal.interaction_id == "crypt.disarm_echo_glyph"
+    assert proposal.needs_clarification is False
+
+
+def test_guidance_uses_concentration_not_dc_cut():
+    game = GameEngine(random.Random(12))
+    hero = _echo_hero(game, "cleric")
+    if "Guidance" not in (hero.prepared_spells or []):
+        hero.prepared_spells = list(hero.prepared_spells or []) + ["Guidance"]
     game.skill_check = lambda character, skill, dc: (
         type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
         True,
@@ -126,8 +172,68 @@ def test_silence_grants_dust_and_market_heat():
     )
     game.resolve_action(hero, "study the Echo Ward", None)
     game.resolve_action(hero, "disarm the glyph trap", None)
-    base = healing_potion_price_gp(dict(hero.quest_flags))
+    game.resolve_action(hero, "cast Guidance", None)
+    assert hero.concentration_effect == EFFECT_GUIDANCE
+    assert hero.concentration_bonus > 0
+    # Authoritative consume path (same as skill_check) — not a local DC-2 flag.
+    from app.engine.concentration import consume_guidance_bonus
+
+    bonus, note = consume_guidance_bonus(hero)
+    assert bonus > 0
+    assert "Guidance" in note
+    assert hero.concentration_effect != EFFECT_GUIDANCE
+    game.resolve_action(hero, "bind the Echo Ward", None)
+    assert hero.quest_flags.get("echo_ward_bound")
+    assert "echo_ward_guidance_bind_used" not in hero.quest_flags
+
+
+def test_silence_grants_dust_not_potion_heat():
+    game = GameEngine(random.Random(6))
+    hero = _echo_hero(game, "wizard")
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
+        True,
+        "",
+    )
+    from app.engine.economy_balance import healing_potion_price_gp
+
+    game.resolve_action(hero, "study the Echo Ward", None)
+    game.resolve_action(hero, "disarm the glyph trap", None)
+    before = healing_potion_price_gp(dict(hero.quest_flags))
     game.resolve_action(hero, "silence the Echo Ward", None)
     assert hero.quest_flags.get("echo_ward_silenced")
-    assert "Muted brass dust" in hero.inventory
-    assert healing_potion_price_gp(hero.quest_flags) == base + 3
+    assert ITEM_MUTED_DUST in hero.inventory
+    assert healing_potion_price_gp(hero.quest_flags) == before
+
+
+def test_muted_dust_use_grants_stealth_ready():
+    game = GameEngine(random.Random(13))
+    hero = _echo_hero(game)
+    hero.inventory = list(hero.inventory or []) + [ITEM_MUTED_DUST]
+    hero.quest_flags["echo_ward_silenced"] = True
+    result, _ = game.resolve_action(hero, "use muted brass dust", None)
+    assert result.state_changed
+    assert hero.quest_flags.get("muted_brass_stealth_ready")
+    assert ITEM_MUTED_DUST not in hero.inventory
+
+
+def test_begin_story_combat_rolls_initiative():
+    from app.engine.models import RollResult
+
+    game = GameEngine(random.Random(1))
+    hero = _echo_hero(game, "fighter")
+    hero.quest_flags[FLAG_ACCEPTED] = True
+    hero.quest_flags["echo_ward_trap_disarmed"] = True
+    # Player wins initiative (20 then 1) so the enemy turn does not need further rolls.
+    pool = [20, 1]
+
+    def fake_roll(dice: str, modifier: int = 0, critical: bool = False):
+        n = pool.pop(0) if pool else 10
+        return RollResult(dice=dice, values=(n,), modifier=modifier, total=n + modifier)
+
+    game.roll = fake_roll
+    result, monster = game.resolve_action(hero, "attack the Echo Ward", None)
+    assert monster is not None
+    assert hero.in_combat
+    assert any("Initiative:" in line for line in result.events)
+    assert hero.combat_turn == "player"

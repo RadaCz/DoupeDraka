@@ -1230,7 +1230,10 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                             suggested_action_text="pick the glyph trap with thieves' tools",
                             preconditions={"not_in_combat": True},
                             resolution={"type": "engine_intent", "intent_kind": "explore"},
-                            outcomes_summary="Requires thieves' tools in inventory — easier Dexterity DC.",
+                            outcomes_summary=(
+                                "Requires thieves' tools and training (Rogue or Sleight of Hand) — "
+                                "Sleight of Hand check."
+                            ),
                         )
                     )
                 if knows_mage_hand(character):
@@ -1242,7 +1245,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                             suggested_action_text="lift the glyph trap with Mage Hand",
                             preconditions={"not_in_combat": True},
                             resolution={"type": "engine_intent", "intent_kind": "cast"},
-                            outcomes_summary="Must know Mage Hand (cantrip) — safer Arcana/Dexterity approach.",
+                            outcomes_summary=(
+                                "Cast Mage Hand (cantrip) — next Dexterity manipulate check has advantage."
+                            ),
                         )
                     )
             if flags.get("echo_ward_trap_disarmed") or flags.get("echo_ward_trap_triggered"):
@@ -1250,7 +1255,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
 
                 bind_action = (
                     "bind the Echo Ward with Guidance"
-                    if knows_guidance(character) and not flags.get("echo_ward_guidance_bind_used")
+                    if knows_guidance(character)
                     else "bind the Echo Ward"
                 )
                 out.append(
@@ -1263,7 +1268,7 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                         resolution={"type": "engine_intent", "intent_kind": "talk"},
                         outcomes_summary=(
                             "History/Religion — preserve painful memory as pilgrim warning. "
-                            "Guidance (if known) softens the rite once."
+                            "Cast Guidance first (concentration d4) — skill_check consumes it."
                         ),
                     )
                 )

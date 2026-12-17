@@ -681,13 +681,13 @@ def _nib_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
         )
     if flags.get("echo_ward_bound"):
         lines.append(
-            "He eyes an Echo warning charm the way a fence eyes a shrine seal — "
-            "Green Hand brass talk softens while that warning sits on your belt."
+            "He heard you bound a brass haunt — pilgrims talk of a warning charm, not cheaper potions. "
+            "Take shrine business to Caldus if that charm still hums."
         )
     elif flags.get("echo_ward_silenced"):
         lines.append(
-            "He sniffs muted brass dust on you and grins too wide — "
-            "a quiet haunt means quieter questions at this stall, and Caldus will hate that."
+            "He heard the crypt went mute — muted brass dust is for soft steps, not his price chalk. "
+            "Caldus will not thank you for erasing the warning."
         )
 
     if flags.get("nib_ledger_bargain_gold"):
@@ -817,6 +817,11 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
     if flags.get(FLAG_RIVER_CHAIN_SECURED) or flags.get(FLAG_RIVER_ACROBATICS_CROSSED):
         lines.append(
             "She remembers you opened the Underground River crossing — that ferry still answers you."
+        )
+    if flags.get("soft_ledger_pilgrim_door"):
+        lines.append(
+            "She nods at the Soft Ledger pilgrim-pier mark — a hush-sign from Caldus's warning charm "
+            "still opens a quieter ferry tip when brass rumors run hot."
         )
     elif flags.get(FLAG_RIVER_SHARD_PARTED):
         lines.append(

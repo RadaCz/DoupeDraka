@@ -44,9 +44,10 @@ def _has_echo_shard(character: CharacterState) -> bool:
 
 
 def knows_detect_magic(character: CharacterState) -> bool:
-    spells = {str(s).casefold() for s in (character.known_spells or [])}
-    spells.update(str(s).casefold() for s in (character.prepared_spells or []))
-    return "detect magic" in spells
+    """True when Detect Magic is legally castable now (prepared vs known by class)."""
+    from .spells import spell_is_castable
+
+    return spell_is_castable(character, "Detect Magic")
 
 
 def spend_level_one_spell_slot(character: CharacterState) -> tuple[bool, str]:

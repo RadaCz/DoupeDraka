@@ -38,6 +38,89 @@ class InventorySurface:
             ok, reason = reserve_combat_cost(character, "action")
             if not ok:
                 return combat_action_denied(action, reason), monster
+        from .echo_ward import (
+            FLAG_CHARM_SPENT,
+            FLAG_DUST_SPENT,
+            FLAG_DUST_STEALTH_READY,
+            FLAG_SHRINE_CHARM_BLESSING,
+            ITEM_MUTED_DUST,
+            ITEM_WARNING_CHARM,
+            SHRINE,
+        )
+
+        folded = (action or "").casefold()
+        charm = next(
+            (item for item in character.inventory if str(item).casefold() == ITEM_WARNING_CHARM.casefold()),
+            None,
+        )
+        if charm is not None and (
+            "echo warning" in folded
+            or ("charm" in folded and "echo" in folded)
+            or ("use" in folded and "warning charm" in folded)
+        ):
+            if character.quest_flags.get(FLAG_CHARM_SPENT):
+                return TurnResult(action, ["The Echo warning charm's blessing is already spent."], False), monster
+            if character.location != SHRINE:
+                return TurnResult(
+                    action,
+                    [
+                        "The Echo warning charm wants shrine light — present it to Caldus at "
+                        "The Shrine of the Forgotten to seal a pilgrim blessing."
+                    ],
+                    False,
+                    costs_adventure_mana=False,
+                ), monster
+            character.inventory.remove(charm)
+            sync_item_instances(character)
+            character.quest_flags[FLAG_CHARM_SPENT] = True
+            character.quest_flags[FLAG_SHRINE_CHARM_BLESSING] = True
+            character.quest_flags["echo_charm_wisdom_ready"] = True
+            return (
+                TurnResult(
+                    action,
+                    [
+                        "You present the Echo warning charm. Caldus binds its hum into a pilgrim blessing — "
+                        "your next Wisdom saving throw has advantage as the warning memory steadies you "
+                        "(then the blessing fades).",
+                        "He also teaches a Soft Ledger hush-sign: at The Soft Ledger Cut, ask about the "
+                        "pilgrim hush — a door and a name, not another potion discount.",
+                    ],
+                    True,
+                    costs_adventure_mana=False,
+                ),
+                monster,
+            )
+
+        dust = next(
+            (item for item in character.inventory if str(item).casefold() == ITEM_MUTED_DUST.casefold()),
+            None,
+        )
+        if dust is not None and (
+            "muted brass" in folded
+            or ("dust" in folded and "brass" in folded)
+            or ("use" in folded and "dust" in folded)
+        ):
+            if character.quest_flags.get(FLAG_DUST_SPENT) and not character.quest_flags.get(
+                FLAG_DUST_STEALTH_READY
+            ):
+                return TurnResult(action, ["The muted brass dust is already spent."], False), monster
+            character.inventory.remove(dust)
+            sync_item_instances(character)
+            character.quest_flags[FLAG_DUST_SPENT] = True
+            character.quest_flags[FLAG_DUST_STEALTH_READY] = True
+            return (
+                TurnResult(
+                    action,
+                    [
+                        "You sift muted brass dust over your boots and gear — the next Stealth check "
+                        "has advantage as the haunt's hush clings to you (then the dust is gone).",
+                    ],
+                    True,
+                    costs_adventure_mana=False,
+                ),
+                monster,
+            )
+
         potion = next((item for item in character.inventory if "potion" in item.casefold()), None)
         if potion is None:
             return TurnResult(action, ["You have no usable potion."], False), monster

@@ -172,10 +172,16 @@ def perform_saving_throw(
     from .conditions import player_dodge_active
     from .race_features import halfling_lucky_reroll, saving_throw_racial_advantage
 
+    echo_wisdom = False
+    if request.ability == "wisdom" and (character.quest_flags or {}).pop(
+        "echo_charm_wisdom_ready", None
+    ):
+        echo_wisdom = True
     advantage = (
         request.advantage
         or saving_throw_racial_advantage(character, request)
         or (request.ability == "dexterity" and player_dodge_active(character))
+        or echo_wisdom
     )
     disadvantage = request.disadvantage
     if advantage and disadvantage:

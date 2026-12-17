@@ -257,6 +257,29 @@ def initialize_spellcasting(character: CharacterState) -> None:
         character.known_spells = list(starter)
 
 
+def spell_is_castable(character: CharacterState, spell_name: str) -> bool:
+    """True when the class-appropriate list holds the spell (prepared vs known).
+
+    Prepared casters (cleric/druid/paladin/ranger) must have it prepared.
+    Known casters (wizard/sorcerer/bard/warlock/…) must have learned it.
+    """
+    needle = re.sub(r"\s+", " ", (spell_name or "").casefold()).strip()
+    if not needle:
+        return False
+    if character.character_class in PREPARED_CASTERS:
+        pool = character.prepared_spells or []
+    else:
+        pool = character.known_spells or []
+    return any(re.sub(r"\s+", " ", str(s).casefold()).strip() == needle for s in pool)
+
+
+def castable_spell_pool(character: CharacterState) -> list[str]:
+    """Spells the hero may legally cast right now (prepared or known by class)."""
+    if character.character_class in PREPARED_CASTERS:
+        return list(character.prepared_spells or [])
+    return list(character.known_spells or [])
+
+
 def ensure_spellcasting(character: CharacterState) -> None:
     """Hydrate a legacy payload only when it predates every spellcasting field."""
     if character.character_class not in CASTER_CLASSES:

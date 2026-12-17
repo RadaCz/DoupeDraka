@@ -166,24 +166,43 @@ def begin_story_combat(
     template: str,
     engaged_flag: str,
     lead: str,
+    engine: Any = None,
 ) -> tuple[Any, list[str]]:
+    """Spawn a story foe through the authoritative combat open (initiative + lifecycle).
+
+    When ``engine`` is provided, uses ``open_combat_encounter`` (DEX initiative, possible
+    enemy first turn). Without engine (legacy callers), falls back to distance-only open
+    with player acting first — prefer passing engine.
+    """
     monster = build_monster(character.difficulty, template)
+    character.exploration_cooldown = 1
+    character.quest_flags[engaged_flag] = True
+    events = [
+        lead,
+        f"An enemy appears: {monster.name} ({monster.hp} HP).",
+    ]
+    if engine is not None:
+        open_lines = engine._player_combat.open_combat_encounter(character, monster)
+        events.extend(open_lines)
+        if character.in_combat and character.combat_turn == "player" and monster.hp > 0:
+            events.append("Choose your next action.")
+        return monster, events
+
     character.in_combat = True
     character.combat_turn = "player"
     character.combat_round = 0
-    character.exploration_cooldown = 1
-    character.quest_flags[engaged_flag] = True
     from .class_features import mark_player_turn_start
     from .combat_positioning import ensure_encounter_distance
 
     mark_player_turn_start(character)
     open_lines = ensure_encounter_distance(character, monster_template_key(monster))
-    return monster, [
-        lead,
-        f"An enemy appears: {monster.name} ({monster.hp} HP).",
-        "The creature has not attacked yet. Choose your next action.",
-        *open_lines,
-    ]
+    events.extend(
+        [
+            "The creature has not attacked yet. Choose your next action.",
+            *open_lines,
+        ]
+    )
+    return monster, events
 
 
 @dataclass(frozen=True)

@@ -99,7 +99,11 @@ SHOP_PATTERN = re.compile(
     re.IGNORECASE,
 )
 USE_ITEM_PATTERN = re.compile(
-    r"\b(?:use|drink|pouzij|vypij)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:healing\s+)?(?:potion|item|lektvar)\b",
+    r"\b(?:use|drink|pouzij|vypij|present)\w*\s+(?:(?:the|a|an|my|our)\s+)?(?:"
+    r"(?:healing\s+)?(?:potion|item|lektvar)|"
+    r"echo\s+warning\s+charm|warning\s+charm|"
+    r"muted\s+brass\s+dust|brass\s+dust"
+    r")\b",
     re.IGNORECASE,
 )
 _CRAFT_VERB = (

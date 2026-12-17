@@ -48,10 +48,6 @@ MARKET_BRASS_RUMOR_SURCHARGE_GP = 5
 # Green Hand climax: quiet end cools Nib; steel at Vex heats the stall.
 GREEN_HAND_QUIET_DISCOUNT_GP = 5
 GREEN_HAND_STEEL_HEAT_GP = 5
-# Echo Ward residue — bind cools brass talk; silence is hush Nib likes (and Caldus hates).
-ECHO_WARD_BOUND_DISCOUNT_GP = 3
-ECHO_WARD_SILENCED_SURCHARGE_GP = 3
-
 
 def green_hand_quiet_market_active(quest_flags: dict) -> bool:
     """Quiet path residue — lasting coda favor wins; else transient quiet beats while heat is low."""
@@ -184,8 +180,6 @@ def nib_market_heat_surcharge_gp(quest_flags: dict) -> int:
         extra += MARKET_BRASS_RUMOR_SURCHARGE_GP
     if green_hand_steel_heat_active(quest_flags):
         extra += GREEN_HAND_STEEL_HEAT_GP
-    if quest_flags.get("echo_ward_silenced") and not quest_flags.get("echo_ward_bound"):
-        extra += ECHO_WARD_SILENCED_SURCHARGE_GP
     return extra
 
 
@@ -207,8 +201,6 @@ def healing_potion_price_gp(quest_flags: dict) -> int:
         price = max(0, price - WATERWAY_SAFE_ROUTE_DISCOUNT_GP)
     if green_hand_quiet_market_active(quest_flags):
         price = max(0, price - GREEN_HAND_QUIET_DISCOUNT_GP)
-    if quest_flags.get("echo_ward_bound"):
-        price = max(0, price - ECHO_WARD_BOUND_DISCOUNT_GP)
     return price
 
 

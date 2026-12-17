@@ -1,7 +1,8 @@
 """Forgotten Crypt open-intent: natural language → existing ScenePackage handlers.
 
-Maps free-text onto sarcophagus inspect and echo-relic investigation.
+Maps free-text onto sarcophagus inspect, echo-relic investigation, and Echo Ward.
 Never rolls dice or mutates world state — only proposes interaction IDs.
+Inquiries, conditionals, and negations must not rewrite into attempts.
 """
 
 from __future__ import annotations
@@ -52,13 +53,37 @@ _AMBIGUOUS_RE = re.compile(
 
 _NEGATE_RE = re.compile(
     r"(?:nechci|nebudu|don't|dont|do not|never|not).{0,40}"
-    r"(?:inspect|prohléd|prohled|investigat|study|claim|touch|sahat)",
+    r"(?:inspect|prohléd|prohled|investigat|study|claim|touch|sahat|"
+    r"disarm|disable|bind|silence|attack|cast)",
+    re.I,
+)
+
+_INQUIRE_RE = re.compile(
+    r"\b(?:"
+    r"what\s+(?:is|are|about)|what'?s\s+this|tell\s+me\s+about|"
+    r"how\s+(?:can|do|does|should|would|could)\b|"
+    r"can\s+i\b|could\s+i\b|may\s+i\b|should\s+i\b|"
+    r"ask\s+about|look\s+at|describe|"
+    r"co\s+(?:je|to)|jak\s+(?:to|funguje|můžu|muzu|mám|mam)|"
+    r"můžu\b|muzu\b|zept\w*|podív|podiv"
+    r")\b",
     re.I,
 )
 
 
 def _fold(text: str) -> str:
     return re.sub(r"\s+", " ", text.casefold()).strip()
+
+
+def _is_inquire_or_conditional(folded: str) -> bool:
+    """Questions / capability checks — never rewrite into an attempt."""
+    if _NEGATE_RE.search(folded):
+        return True
+    if _INQUIRE_RE.search(folded):
+        return True
+    if re.search(r"\b(how\s+much|is\s+it\s+safe|do\s+i\s+need)\b", folded):
+        return True
+    return False
 
 
 def classify_crypt_approach(text: str) -> str | None:
@@ -73,6 +98,8 @@ def classify_crypt_approach(text: str) -> str | None:
         return "ambiguous"
 
     if re.search(r"\bdetect magic\b|\bdetekc\w* magie\b|\bodhal\w* magii\b", folded) and re.search(r"ward|relic|sarcophag|ochran|relik|sarkof", folded):
+        if _is_inquire_or_conditional(folded):
+            return "ambiguous"
         return "detect_magic"
 
     hits: list[str] = []
@@ -94,6 +121,43 @@ def classify_crypt_approach(text: str) -> str | None:
     return None
 
 
+def _echo_clarify(
+    text: str,
+    interactions: dict[str, Any],
+    *,
+    language: str,
+    question: str | None = None,
+) -> StructuredActionProposal:
+    cs = language == "cs"
+    if question is None:
+        options: list[str] = []
+        for iid, label in (
+            ("crypt.study_echo_ward", "studovat Echo Ward" if cs else "study the Echo Ward"),
+            ("crypt.detect_magic_echo_ward", "Detect Magic" if not cs else "Detect Magic"),
+            ("crypt.disarm_echo_glyph", "zneškodnit past" if cs else "disarm the glyph"),
+            ("crypt.bind_echo_ward", "svázat ozvěnu" if cs else "bind the echo"),
+            ("crypt.silence_echo_ward", "umlčet ozvěnu" if cs else "silence the echo"),
+        ):
+            if iid in interactions:
+                options.append(label)
+        question = (
+            ("Co přesně u Echo Ward zkusíš: " + ", nebo ".join(options) + "?" if options else "Co chceš u Echo Ward udělat?")
+            if cs
+            else (
+                "What exactly do you want to try for the Echo Ward: " + ", or ".join(options) + "?"
+                if options
+                else "What do you want to do about the Echo Ward?"
+            )
+        )
+    return StructuredActionProposal(
+        interaction_id=None,
+        normalized_action=text.strip(),
+        needs_clarification=True,
+        clarification_question=question,
+        confidence=0.45,
+    )
+
+
 def _echo_ward_open_intent(
     text: str,
     interactions: dict[str, Any],
@@ -103,18 +167,69 @@ def _echo_ward_open_intent(
     """When Echo Ward chips are live, map free text onto those handlers first."""
     folded = _fold(text)
     cs = language == "cs"
+    echo_live = any(
+        iid in interactions
+        for iid in (
+            "crypt.study_echo_ward",
+            "crypt.detect_magic_echo_ward",
+            "crypt.disarm_echo_glyph",
+            "crypt.bind_echo_ward",
+            "crypt.silence_echo_ward",
+            "crypt.fight_echo_ward",
+            "crypt.mage_hand_echo_glyph",
+            "crypt.pick_echo_glyph_tools",
+        )
+    )
+    if not echo_live:
+        return None
+
+    # Inquiries / capability checks — explain, do not rewrite into attempts.
+    if _is_inquire_or_conditional(folded) and re.search(
+        r"\b(echo|ward|glyph|trap|haunt|detect\s+magic|mage\s+hand|thieves|bind|silence)\b",
+        folded,
+    ):
+        if re.search(r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b", folded):
+            if "crypt.detect_magic_echo_ward" in interactions:
+                q = (
+                    "Detect Magic je připravené a máš slot — chceš ho teď seslat na Echo Ward?"
+                    if cs
+                    else "Detect Magic is available on your list with a slot — do you cast it on the Echo Ward now?"
+                )
+            else:
+                q = (
+                    "Detect Magic teď na Echo Ward nelze použít (chybí kouzlo, slot, nebo už je prozkoumáno)."
+                    if cs
+                    else "Detect Magic is not available for the Echo Ward right now (missing spell, slot, or already studied)."
+                )
+            return _echo_clarify(text, interactions, language=language, question=q)
+        if re.search(r"\b(glyph|trap|disarm|disable)\b", folded):
+            q = (
+                "Glyph past je na podlaze. Chceš ji zneškodnit, zvednout Mage Handem, "
+                "zlodějským nářadím, nebo jen studovat Echo Ward?"
+                if cs
+                else "The glyph trap sits on the floor. Do you disarm it, lift it with Mage Hand, "
+                "pick it with thieves' tools, or only study the Echo Ward?"
+            )
+            return _echo_clarify(text, interactions, language=language, question=q)
+        return _echo_clarify(text, interactions, language=language)
+
     if "crypt.detect_magic_echo_ward" in interactions and re.search(
         r"\bdetect\s+magic\b|\bdetekc\w*\s+magie\b", folded
     ):
-        if re.search(r"echo|ward|glyph|haunt|brass", folded) or "crypt.detect_magic_wards" not in interactions:
-            row = interactions["crypt.detect_magic_echo_ward"]
-            return StructuredActionProposal(
-                interaction_id="crypt.detect_magic_echo_ward",
-                normalized_action=row.get("suggested_action_text") or text.strip(),
-                intent_kind="cast",
-                confidence=0.9,
-                target_refs=(),
-            )
+        # Attempt only: cast / reveal — not "can I cast".
+        if re.search(r"\b(cast|reveal|sense|odhal|sesl)\b", folded) or re.fullmatch(
+            r"detect\s+magic", folded
+        ):
+            if re.search(r"echo|ward|glyph|haunt|brass", folded) or "crypt.detect_magic_wards" not in interactions:
+                row = interactions["crypt.detect_magic_echo_ward"]
+                return StructuredActionProposal(
+                    interaction_id="crypt.detect_magic_echo_ward",
+                    normalized_action=row.get("suggested_action_text") or text.strip(),
+                    intent_kind="cast",
+                    confidence=0.9,
+                    target_refs=(),
+                )
+
     if "crypt.study_echo_ward" in interactions and re.search(
         r"\b(study|investigate|examine|prozkoum).{0,32}(echo\s*ward|ward|haunt)\b|"
         r"\b(echo\s*ward|ward).{0,24}(study|investigate|prozkoum)\b",
@@ -128,7 +243,12 @@ def _echo_ward_open_intent(
             confidence=0.88,
             target_refs=(),
         )
-    if "crypt.mage_hand_echo_glyph" in interactions and re.search(r"\bmage\s+hand\b", folded):
+
+    if "crypt.mage_hand_echo_glyph" in interactions and re.search(
+        r"\b(lift|disarm|disable|raise|zvedn).{0,24}\bmage\s+hand\b|"
+        r"\bmage\s+hand\b.{0,24}\b(lift|disarm|glyph|trap)\b",
+        folded,
+    ):
         row = interactions["crypt.mage_hand_echo_glyph"]
         return StructuredActionProposal(
             interaction_id="crypt.mage_hand_echo_glyph",
@@ -137,9 +257,10 @@ def _echo_ward_open_intent(
             confidence=0.9,
             target_refs=(),
         )
+
     if "crypt.pick_echo_glyph_tools" in interactions and (
         ("thieves" in folded and "tool" in folded) or "lockpick" in folded
-    ):
+    ) and re.search(r"\b(pick|disarm|disable|use)\b", folded):
         row = interactions["crypt.pick_echo_glyph_tools"]
         return StructuredActionProposal(
             interaction_id="crypt.pick_echo_glyph_tools",
@@ -148,8 +269,10 @@ def _echo_ward_open_intent(
             confidence=0.9,
             target_refs=(),
         )
+
+    # Explicit disarm attempt — require a commit verb, not bare "glyph"/"trap".
     if "crypt.disarm_echo_glyph" in interactions and re.search(
-        r"\b(disarm|disable|glyph|trap)\b", folded
+        r"\b(disarm|disable|sabotage|zneškod|zneskod)\b", folded
     ):
         row = interactions["crypt.disarm_echo_glyph"]
         return StructuredActionProposal(
@@ -159,7 +282,11 @@ def _echo_ward_open_intent(
             confidence=0.86,
             target_refs=(),
         )
-    if "crypt.bind_echo_ward" in interactions and re.search(r"\b(bind|preserve|guidance)\b", folded):
+
+    if "crypt.bind_echo_ward" in interactions and re.search(
+        r"\b(bind|preserve)\b.{0,24}\b(echo|ward)\b|\b(bind|preserve)\s+the\s+echo\b",
+        folded,
+    ):
         row = interactions["crypt.bind_echo_ward"]
         return StructuredActionProposal(
             interaction_id="crypt.bind_echo_ward",
@@ -168,8 +295,10 @@ def _echo_ward_open_intent(
             confidence=0.88,
             target_refs=(),
         )
+
     if "crypt.silence_echo_ward" in interactions and re.search(
-        r"\b(silence|erase|banish)\b", folded
+        r"\b(silence|erase|banish)\b.{0,24}\b(echo|ward)\b|\bsilence\s+the\s+echo\b",
+        folded,
     ):
         row = interactions["crypt.silence_echo_ward"]
         return StructuredActionProposal(
@@ -179,6 +308,7 @@ def _echo_ward_open_intent(
             confidence=0.88,
             target_refs=(),
         )
+
     if "crypt.fight_echo_ward" in interactions and re.search(
         r"\b(attack|fight|strike).{0,24}(echo|ward|haunt|shadow)\b", folded
     ):
@@ -190,34 +320,14 @@ def _echo_ward_open_intent(
             confidence=0.88,
             target_refs=(),
         )
-    # Soft clarification when Echo Ward is the live conflict.
-    if any(iid.startswith("crypt.") and "echo" in iid for iid in interactions):
-        if re.search(r"\b(echo|ward|haunt|glyph)\b", folded) and _AMBIGUOUS_RE.search(folded):
-            options = []
-            for iid, label in (
-                ("crypt.study_echo_ward", "studovat Echo Ward" if cs else "study the Echo Ward"),
-                ("crypt.detect_magic_echo_ward", "Detect Magic"),
-                ("crypt.disarm_echo_glyph", "zneškodnit past" if cs else "disarm the glyph"),
-                ("crypt.bind_echo_ward", "svázat ozvěnu" if cs else "bind the echo"),
-                ("crypt.silence_echo_ward", "umlčet ozvěnu" if cs else "silence the echo"),
-            ):
-                if iid in interactions:
-                    options.append(label)
-            if options:
-                question = (
-                    "Co přesně u Echo Ward zkusíš: " + ", nebo ".join(options) + "?"
-                    if cs
-                    else "What exactly do you want to try for the Echo Ward: "
-                    + ", or ".join(options)
-                    + "?"
-                )
-                return StructuredActionProposal(
-                    interaction_id=None,
-                    normalized_action=text.strip(),
-                    needs_clarification=True,
-                    clarification_question=question,
-                    confidence=0.45,
-                )
+
+    if re.search(r"\b(echo|ward|haunt|glyph|trap)\b", folded) and (
+        _AMBIGUOUS_RE.search(folded) or not re.search(
+            r"\b(study|disarm|bind|silence|attack|cast|detect|pick|lift)\b", folded
+        )
+    ):
+        return _echo_clarify(text, interactions, language=language)
+
     return None
 
 
