@@ -536,6 +536,26 @@ def test_present_echo_warning_charm_and_pilgrim_hush():
     assert hero.quest_flags.get("soft_ledger_pilgrim_door")
 
 
+def test_nib_talk_recalls_pilgrim_charm_standing_at_market():
+    from app.engine.green_hand_arc import MARKET
+
+    game = GameEngine(random.Random(41))
+    hero = _echo_hero(game)
+    hero.location = MARKET
+    hero.quest_flags["green_hand_campaign_complete"] = True
+    hero.quest_flags["green_hand_lasting_quiet_favor"] = True
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags["echo_charm_shrine_blessing"] = True
+    hero.quest_flags["soft_ledger_pilgrim_door"] = True
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "hush" in nib_text or "pilgrim" in nib_text
+    assert "discount" not in nib_text or "not" in nib_text or "does not" in nib_text
+
+
 def test_echo_residue_chips_surface_in_scene_package():
     from app.engine.green_hand_arc import SHRINE, SOFT_LEDGER
 
