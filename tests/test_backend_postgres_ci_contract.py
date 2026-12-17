@@ -21,6 +21,8 @@ def test_backend_postgres_job_runs_fast_layer_on_postgres():
     assert "doupe-api:ci alembic check" in postgres_block
     assert "doupedraka_runtime_ci" in postgres_block
     assert "Create isolated DB for runtime-image Alembic" in postgres_block
+    assert "Billing settlement 37.4 (Postgres)" in postgres_block
+    assert "test_sprint37_4_billing_settlement.py" in postgres_block
 
 
 def test_docker_base_images_default_to_ecr_public_mirror():

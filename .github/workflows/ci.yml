@@ -112,7 +112,7 @@ jobs:
         run: python tools/validate_ruleset_doc_sync.py
       - name: Pytest (contract bundle)
         run: |
-          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_docs_flush_buffer.py tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py tests/test_ruleset_authority_contract.py -q
+          python -m pytest tests/test_agent_gates.py tests/test_validate_coordinator_task.py tests/test_ci_autoadvance_execution_sequence.py tests/test_ci_workflow_run_chain.py tests/test_backend_postgres_ci_contract.py tests/test_postgres_billing_job_contract.py tests/test_quality_gate_16_spine.py tests/test_friend_player_journey_beats_registry.py tests/test_friend_player_assertion_intent_audit.py tests/test_friend_player_scene_first_ux_contract.py tests/test_e2e_harness_validation.py tests/test_rate_limit_route_gate.py tests/test_docs_invariants.py tests/test_docs_flush_buffer.py tests/test_srd_hook_graph.py tests/test_chapter_one_encounter_budget.py tests/test_mechanical_registry.py tests/test_ruleset_authority_contract.py -q
 
   # --- verify matrix (after contracts; keep the active per-ref run intact) ---
   backend:
@@ -206,6 +206,10 @@ jobs:
         run: |
           mkdir -p reports
           python -m pytest -q -m "not slow" --junitxml=reports/junit-postgres.xml
+      - name: Billing settlement 37.4 (Postgres)
+        env:
+          DOUPE_LIVE_HTTP: "1"
+        run: python -m pytest tests/test_sprint37_4_billing_settlement.py -q
       - name: Upload pytest JUnit (postgres)
         if: failure()
         continue-on-error: true
