@@ -38,7 +38,8 @@ const wizard: Character = {
   spell_slots: { 1: 2 },
   max_spell_slots: { 1: 2 },
   known_spells: ['Fire Bolt', 'Shield', 'Magic Missile'],
-  prepared_spells: [],
+  // SRD wizard: prepared subset of the spellbook (cantrips + leveled).
+  prepared_spells: ['Fire Bolt', 'Shield', 'Magic Missile'],
   spellcasting_ability: 'int',
   difficulty: 'normal',
   tone: 'balanced',

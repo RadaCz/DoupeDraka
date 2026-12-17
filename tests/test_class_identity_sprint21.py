@@ -223,10 +223,14 @@ def test_cleric_life_domain_and_disciple_of_life_on_cure_wounds():
 
 
 def test_wizard_spellbook_separate_from_prepared():
+    from app.engine.spells import spell_level, wizard_prepared_limit
+
     wizard = hero("wizard", intelligence=16)
-    leveled_known = [s for s in wizard.known_spells if s not in {"Fire Bolt", "Mage Hand", "Light"}]
+    leveled_known = [s for s in wizard.known_spells if (spell_level(s) or 0) > 0]
+    leveled_prepared = [s for s in wizard.prepared_spells if (spell_level(s) or 0) > 0]
     assert len(leveled_known) >= 3
-    assert len(wizard.prepared_spells) <= 4
+    # Cantrips are always prepared; leveled prepare budget is level + INT mod.
+    assert len(leveled_prepared) <= wizard_prepared_limit(wizard)
     assert set(wizard.prepared_spells).issubset(set(wizard.known_spells))
 
 

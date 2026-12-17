@@ -8,7 +8,7 @@ from app.engine.conditions import monster_next_attack_advantage, monster_unconsc
 from app.engine.models import MonsterState
 from app.engine.service import GameEngine
 from app.engine.spells import MODELED_SPELL_EFFECTS
-from tests.test_spells import begin_combat, create_hero, force_high_rolls
+from tests.test_spells import begin_combat, create_hero, force_high_rolls, grant_wizard_spell
 
 
 def test_modeled_chapter_one_spell_registry():
@@ -33,7 +33,7 @@ def test_sleep_puts_low_hp_enemy_to_sleep():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)
     hero = create_hero("wizard", intelligence=16)
-    hero.known_spells = list(hero.known_spells) + ["Sleep"]
+    grant_wizard_spell(hero, "Sleep")
     monster = MonsterState(hp=7, max_hp=7, armor_class=10)
     begin_combat(hero)
     from app.engine.class_features import mark_player_turn_start
@@ -53,7 +53,7 @@ def test_sleep_damage_wakes_target():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)
     hero = create_hero("wizard")
-    hero.known_spells = list(hero.known_spells) + ["Sleep", "Fire Bolt"]
+    grant_wizard_spell(hero, "Sleep", "Fire Bolt")
     monster = MonsterState(hp=7, max_hp=7, armor_class=10)
     begin_combat(hero)
     from app.engine.class_features import mark_player_turn_start
@@ -71,7 +71,7 @@ def test_thunderwave_deals_con_save_damage():
     game = GameEngine(random.Random(1))
     force_high_rolls(game)
     hero = create_hero("wizard")
-    hero.known_spells = list(hero.known_spells) + ["Thunderwave"]
+    grant_wizard_spell(hero, "Thunderwave")
     monster = MonsterState(hp=30, max_hp=30, armor_class=10, saving_throws={"constitution": 0})
     hero.combat_distance_ft = 10
     hero.in_combat = True

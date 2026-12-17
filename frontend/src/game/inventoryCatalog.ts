@@ -54,6 +54,23 @@ const RULES: Array<{ match: (key: string) => boolean; meta: InventoryItemMeta }>
     },
   },
   {
+    match: key => key.includes('echo warning charm') || key === 'echo warning charm',
+    meta: {
+      icon: '🪬',
+      nameKey: 'Echo warning charm',
+      descriptionKey:
+        'Present to Caldus at the Shrine of the Forgotten for a pilgrim blessing and Soft Ledger hush-sign.',
+    },
+  },
+  {
+    match: key => key.includes('muted brass dust'),
+    meta: {
+      icon: '🌫️',
+      nameKey: 'Muted brass dust',
+      descriptionKey: 'Use for advantage on your next Stealth check — one quiet crossing.',
+    },
+  },
+  {
     match: key => key.includes('bell'),
     meta: {
       icon: '🔔',

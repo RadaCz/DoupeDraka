@@ -503,7 +503,8 @@ def rebuild_wizard_spellbook(character: CharacterState, level_one_spells: list[s
     character.known_spells = book
     limit = wizard_prepared_count(character)
     leveled = [s for s in book if (spell_level(s) or 0) > 0]
-    character.prepared_spells = leveled[:limit]
+    # Cantrips are always prepared; leveled spells consume the SRD prepare budget.
+    character.prepared_spells = cantrips + leveled[:limit]
 
 
 def grant_dash_movement_ft(character: CharacterState) -> int:

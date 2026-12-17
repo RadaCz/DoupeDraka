@@ -80,7 +80,8 @@ def test_detect_magic_studies_and_spends_slot():
     hero = _echo_hero(game, "wizard")
     if "Detect Magic" not in (hero.known_spells or []):
         hero.known_spells = list(hero.known_spells or []) + ["Detect Magic"]
-    hero.prepared_spells = []
+    if "Detect Magic" not in (hero.prepared_spells or []):
+        hero.prepared_spells = list(hero.prepared_spells or []) + ["Detect Magic"]
     hero.spell_slots = {1: 2}
     pkg = build_scene_package(hero)
     assert "crypt.detect_magic_echo_ward" in {i["interaction_id"] for i in pkg["interactions"]}
@@ -109,6 +110,8 @@ def test_cast_detect_magic_studies_echo_ward():
     hero = _echo_hero(game, "wizard")
     if "Detect Magic" not in (hero.known_spells or []):
         hero.known_spells = list(hero.known_spells or []) + ["Detect Magic"]
+    if "Detect Magic" not in (hero.prepared_spells or []):
+        hero.prepared_spells = list(hero.prepared_spells or []) + ["Detect Magic"]
     hero.spell_slots = {1: 1}
     result, _ = game.resolve_action(hero, "cast Detect Magic", None)
     assert result.state_changed
@@ -161,30 +164,35 @@ def test_open_intent_disarm_attempt_binds():
 
 
 def test_guidance_uses_concentration_not_dc_cut():
+    """Bind must spend live Guidance concentration via skill_check — not a DC-2 flag."""
+    from app.engine.models import RollResult
+
     game = GameEngine(random.Random(12))
     hero = _echo_hero(game, "cleric")
     if "Guidance" not in (hero.prepared_spells or []):
         hero.prepared_spells = list(hero.prepared_spells or []) + ["Guidance"]
-    game.skill_check = lambda character, skill, dc: (
-        type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
-        True,
-        "",
-    )
+
+    def high_roll(dice: str, modifier: int = 0, critical: bool = False):
+        return RollResult(dice=dice, values=(18,), modifier=modifier, total=18 + modifier)
+
+    game.roll = high_roll
     game.resolve_action(hero, "study the Echo Ward", None)
     game.resolve_action(hero, "disarm the glyph trap", None)
     game.resolve_action(hero, "cast Guidance", None)
     assert hero.concentration_effect == EFFECT_GUIDANCE
     assert hero.concentration_bonus > 0
-    # Authoritative consume path (same as skill_check) — not a local DC-2 flag.
-    from app.engine.concentration import consume_guidance_bonus
+    guidance_bonus = int(hero.concentration_bonus)
 
-    bonus, note = consume_guidance_bonus(hero)
-    assert bonus > 0
-    assert "Guidance" in note
-    assert hero.concentration_effect != EFFECT_GUIDANCE
-    game.resolve_action(hero, "bind the Echo Ward", None)
+    # Real skill_check path on bind (do not stub skill_check or pre-consume Guidance).
+    result, _ = game.resolve_action(hero, "bind the Echo Ward", None)
     assert hero.quest_flags.get("echo_ward_bound")
+    assert hero.concentration_effect != EFFECT_GUIDANCE
+    assert hero.concentration_bonus == 0
+    assert any(f"Guidance +{guidance_bonus}" in line for line in result.events)
     assert "echo_ward_guidance_bind_used" not in hero.quest_flags
+    # Studied ward lowers DC by 1 only — never a Guidance DC-2 shortcut flag.
+    skill = (result.save_facts or {}).get("skill") or {}
+    assert skill.get("dc") == 11  # BIND_DC 12 - 1 studied
 
 
 def test_silence_grants_dust_not_potion_heat():

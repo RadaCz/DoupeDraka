@@ -9,7 +9,7 @@ import pytest
 from app.api import character_api_payload
 from app.engine.models import MonsterState
 from app.engine.service import GameEngine
-from tests.test_spells import create_hero, force_high_rolls
+from tests.test_spells import create_hero, force_high_rolls, grant_wizard_spell
 
 
 @pytest.fixture
@@ -26,9 +26,7 @@ def _wizard_in_combat(distance_ft: int):
     from app.engine.class_features import mark_player_turn_start
 
     mark_player_turn_start(hero)
-    for spell in ("Fire Bolt", "Magic Missile", "Burning Hands", "Scorching Ray"):
-        if spell not in hero.known_spells:
-            hero.known_spells.append(spell)
+    grant_wizard_spell(hero, "Fire Bolt", "Magic Missile", "Burning Hands", "Scorching Ray")
     hero.spell_slots = {1: 2, 2: 1}
     monster = MonsterState(
         name="Goblin scout",

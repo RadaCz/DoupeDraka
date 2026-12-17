@@ -183,7 +183,9 @@ def test_detect_magic_on_crypt_wards_does_not_fall_back_to_skill_check():
     hero = game.create_character(1, "Caster", "human", "wizard")
     hero.location = CRYPT
     hero.quest_flags["crypt_sarcophagus_inspected"] = True
-    hero.known_spells = ["Detect Magic"]
+    from tests.test_spells import grant_wizard_spell
+
+    grant_wizard_spell(hero, "Detect Magic")
     hero.spell_slots = {1: 1}
     proposal = lite_interpret("Study the wards using Detect Magic.", build_scene_package(hero))
     assert proposal and proposal.interaction_id == "crypt.detect_magic_wards"

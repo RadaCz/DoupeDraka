@@ -54,6 +54,15 @@ export function highestSpellLevel(character: Character | null): number {
 }
 
 export function accessibleSpellNames(character: Character): Set<string> {
+  // Wizard: prepared list is castable; cantrips in the spellbook remain always available.
+  if (String(character.character_class || '').toLowerCase() === 'wizard') {
+    const prepared = character.prepared_spells ?? [];
+    if (prepared.length > 0) {
+      return new Set(prepared);
+    }
+    // Legacy payloads with empty prepared — fall back to spellbook until engine hydrates.
+    return new Set(character.known_spells ?? []);
+  }
   return new Set([...(character.known_spells ?? []), ...(character.prepared_spells ?? [])]);
 }
 

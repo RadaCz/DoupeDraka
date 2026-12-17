@@ -30,6 +30,8 @@ FULL_CASTERS = frozenset({"bard", "cleric", "druid", "sorcerer", "wizard"})
 HALF_CASTERS = frozenset({"paladin", "ranger"})
 PACT_CASTERS = frozenset({"warlock"})
 PREPARED_CASTERS = frozenset({"cleric", "druid", "paladin", "ranger"})
+# Wizard: known_spells = spellbook; prepared_spells = daily prepared (SRD 5.1).
+SPELLBOOK_CASTERS = frozenset({"wizard"})
 CASTER_CLASSES = frozenset(SPELLCASTING_ABILITIES)
 
 # SRD 5.1: Fighter (Champion) and Rogue (Thief) have no spell list.
@@ -216,6 +218,26 @@ def _ability_modifier(character: CharacterState, ability_code: str) -> int:
     return (character.abilities[ability] - 10) // 2
 
 
+def wizard_prepared_limit(character: CharacterState) -> int:
+    """SRD 5.1: prepare wizard level + INT modifier level-1+ spells (min 1)."""
+    from .class_features import wizard_prepared_count
+
+    return wizard_prepared_count(character)
+
+
+def _normalize_spell_name(spell_name: str) -> str:
+    return re.sub(r"\s+", " ", (spell_name or "").casefold()).strip()
+
+
+def _prepare_wizard_from_spellbook(character: CharacterState) -> None:
+    """Fill prepared_spells from the spellbook (known_spells) up to the SRD limit."""
+    book = list(character.known_spells or [])
+    cantrips = [name for name in book if spell_level(name) == 0]
+    leveled = [name for name in book if (spell_level(name) or 0) > 0]
+    limit = wizard_prepared_limit(character) if character.spell_slots else 0
+    character.prepared_spells = cantrips + leveled[:limit]
+
+
 def apply_creation_spell_choices(
     character: CharacterState,
     cantrips: list[str],
@@ -227,6 +249,9 @@ def apply_creation_spell_choices(
     if character.character_class in PREPARED_CASTERS:
         character.prepared_spells = list(cantrips) + list(level_one_spells)
         character.known_spells = []
+    elif character.character_class in SPELLBOOK_CASTERS:
+        character.known_spells = list(cantrips) + list(level_one_spells)
+        _prepare_wizard_from_spellbook(character)
     else:
         character.known_spells = list(cantrips) + list(level_one_spells)
         character.prepared_spells = []
@@ -253,6 +278,9 @@ def initialize_spellcasting(character: CharacterState) -> None:
         ] + [
             name for name in starter if spell_level(name) == 1
         ][:prepared_limit]
+    elif character.character_class in SPELLBOOK_CASTERS:
+        character.known_spells = list(starter)
+        _prepare_wizard_from_spellbook(character)
     else:
         character.known_spells = list(starter)
 
@@ -261,22 +289,40 @@ def spell_is_castable(character: CharacterState, spell_name: str) -> bool:
     """True when the class-appropriate list holds the spell (prepared vs known).
 
     Prepared casters (cleric/druid/paladin/ranger) must have it prepared.
-    Known casters (wizard/sorcerer/bard/warlock/…) must have learned it.
+    Wizard: spellbook (known) + prepared for leveled; cantrips always castable from book.
+    Known casters (sorcerer/bard/warlock/…) must have learned it.
     """
-    needle = re.sub(r"\s+", " ", (spell_name or "").casefold()).strip()
+    needle = _normalize_spell_name(spell_name)
     if not needle:
         return False
+
+    def _in_pool(pool) -> bool:
+        return any(_normalize_spell_name(str(s)) == needle for s in (pool or []))
+
     if character.character_class in PREPARED_CASTERS:
-        pool = character.prepared_spells or []
-    else:
-        pool = character.known_spells or []
-    return any(re.sub(r"\s+", " ", str(s).casefold()).strip() == needle for s in pool)
+        return _in_pool(character.prepared_spells)
+    if character.character_class in SPELLBOOK_CASTERS:
+        if not _in_pool(character.known_spells):
+            return False
+        if spell_level(spell_name) == 0:
+            return True
+        return _in_pool(character.prepared_spells)
+    return _in_pool(character.known_spells)
 
 
 def castable_spell_pool(character: CharacterState) -> list[str]:
     """Spells the hero may legally cast right now (prepared or known by class)."""
     if character.character_class in PREPARED_CASTERS:
         return list(character.prepared_spells or [])
+    if character.character_class in SPELLBOOK_CASTERS:
+        book = list(character.known_spells or [])
+        prepared = {_normalize_spell_name(s) for s in (character.prepared_spells or [])}
+        out: list[str] = []
+        for name in book:
+            level = spell_level(name)
+            if level == 0 or _normalize_spell_name(name) in prepared:
+                out.append(name)
+        return out
     return list(character.known_spells or [])
 
 
@@ -295,6 +341,13 @@ def ensure_spellcasting(character: CharacterState) -> None:
         return
     if not character.max_spell_slots and character.spell_slots:
         character.max_spell_slots = dict(character.spell_slots)
+    # Legacy wizards stored the whole book in known_spells with empty prepared.
+    if (
+        character.character_class in SPELLBOOK_CASTERS
+        and (character.known_spells or [])
+        and not (character.prepared_spells or [])
+    ):
+        _prepare_wizard_from_spellbook(character)
 
 
 def advance_spellcasting(character: CharacterState) -> None:
@@ -368,4 +421,11 @@ def learn_level_up_spells(character: CharacterState, rng: random.Random) -> list
     count = 2 if character_class == "wizard" else 1
     additions = rng.sample(candidates, min(count, len(candidates)))
     character.known_spells.extend(additions)
+    if character_class in SPELLBOOK_CASTERS and additions:
+        prepared_leveled = sum(
+            1 for spell in (character.prepared_spells or []) if (spell_level(spell) or 0) > 0
+        )
+        room = max(0, wizard_prepared_limit(character) - prepared_leveled)
+        if room:
+            character.prepared_spells = list(character.prepared_spells or []) + additions[:room]
     return additions
