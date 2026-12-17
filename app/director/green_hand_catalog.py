@@ -52,6 +52,8 @@ from app.engine.models import CharacterState
 
 from .models import interaction_to_dict
 
+CORRIDOR = "The Sunken Corridor"
+
 
 def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, Any]]:
     flags = character.quest_flags
@@ -154,6 +156,26 @@ def shrine_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 },
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
                 outcomes_summary="Opens a magic/crypt conflict — not another brass smuggler beat.",
+            )
+        )
+    if (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="shrine.travel_echo_ward_corridor",
+                label="Set out for the Echo Ward (corridor)",
+                category="travel",
+                suggested_action_text="travel to The Sunken Corridor",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["echo_ward_quest_accepted"],
+                    "quest_flags_absent": ["echo_ward_complete"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Reach the Forgotten Crypt via the Sunken Corridor and Underground River.",
             )
         )
     if (
@@ -290,6 +312,94 @@ def market_green_hand_interactions(character: CharacterState) -> list[dict[str, 
                 },
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
                 outcomes_summary="Reach the last Green Hand pier crate after Vex.",
+            )
+        )
+    if (
+        flags.get(FLAG_FALLOUT_KNOWN)
+        and not flags.get(FLAG_FALLOUT_COMPLETE)
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="market.travel_bandit_camp_fallout",
+                label="Travel to the Bandit Camp fallout",
+                category="travel",
+                suggested_action_text="travel to The Bandit Camp",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_FALLOUT_KNOWN],
+                    "quest_flags_absent": [FLAG_FALLOUT_COMPLETE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Settle how the Green Hand pier quiet echoes at the bandit tents.",
+            )
+        )
+    if (
+        flags.get(FLAG_RIVER_KNOWN)
+        and not flags.get(FLAG_RIVER_COMPLETE)
+        and not character.in_combat
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="market.travel_shrine_for_river",
+                label="Reach the Underground River via the shrine",
+                category="travel",
+                suggested_action_text="travel to The Shrine of the Forgotten",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_RIVER_KNOWN],
+                    "quest_flags_absent": [FLAG_RIVER_COMPLETE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary=(
+                    "The river has no market gate — go to the shrine, "
+                    "then the Sunken Corridor, then the silt scavengers."
+                ),
+            )
+        )
+    return out
+
+
+def corridor_green_hand_routing_interactions(character: CharacterState) -> list[dict[str, Any]]:
+    """Post–camp river brass and Echo Ward — corridor is the hub to the Underground River."""
+    flags = character.quest_flags
+    if character.location != CORRIDOR or character.in_combat:
+        return []
+    out: list[dict[str, Any]] = []
+    if flags.get(FLAG_RIVER_KNOWN) and not flags.get(FLAG_RIVER_COMPLETE):
+        out.append(
+            interaction_to_dict(
+                interaction_id="corridor.travel_underground_river",
+                label="Travel to the Underground River",
+                category="travel",
+                suggested_action_text="travel to The Underground River",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": [FLAG_RIVER_KNOWN],
+                    "quest_flags_absent": [FLAG_RIVER_COMPLETE],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Meet the brass scavengers in the silt crate.",
+            )
+        )
+    if (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and flags.get(FLAG_RIVER_COMPLETE)
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="corridor.travel_river_for_echo_ward",
+                label="Take the river route toward the Echo Ward",
+                category="travel",
+                suggested_action_text="travel to The Underground River",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["echo_ward_quest_accepted", FLAG_RIVER_COMPLETE],
+                    "quest_flags_absent": ["echo_ward_complete"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Cross to the Forgotten Crypt from the river tunnel.",
             )
         )
     return out
@@ -498,6 +608,26 @@ def river_brass_interactions(character: CharacterState, *, survey_ix) -> list[di
                 suggested_action_text="travel to The Shrine of the Forgotten",
                 preconditions={"not_in_combat": True},
                 resolution={"type": "engine_intent", "intent_kind": "travel"},
+            )
+        )
+    if (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and character.location == RIVER
+    ):
+        out.append(
+            interaction_to_dict(
+                interaction_id="river.travel_crypt_echo_ward",
+                label="Cross to the Forgotten Crypt",
+                category="travel",
+                suggested_action_text="travel to The Forgotten Crypt",
+                preconditions={
+                    "not_in_combat": True,
+                    "quest_flags_required": ["echo_ward_quest_accepted"],
+                    "quest_flags_absent": ["echo_ward_complete"],
+                },
+                resolution={"type": "engine_intent", "intent_kind": "travel"},
+                outcomes_summary="Reach the Echo Ward haunt beyond the river tunnel.",
             )
         )
     out.append(survey_ix(RIVER, exhausted=bool(flags.get(FLAG_RIVER_COMPLETE))))

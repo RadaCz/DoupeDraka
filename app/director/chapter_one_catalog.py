@@ -2156,6 +2156,9 @@ def _raw_interactions_for_location(character: CharacterState) -> list[dict[str, 
                 resolution={"type": "engine_intent", "intent_kind": "talk"},
             )
         )
+        from .green_hand_catalog import corridor_green_hand_routing_interactions
+
+        out.extend(corridor_green_hand_routing_interactions(character))
         slug = location_slug(CORRIDOR)
         if not flags.get(clue_flag(slug)):
             out.append(

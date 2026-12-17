@@ -100,7 +100,9 @@ def note_river_brass_after_camp(character: CharacterState) -> list[str]:
     return [
         "Camp scrap still names brass that never reached the pier — "
         "it washes The Underground River where kobold scavengers pick shrine marks from the silt.",
-        "Objective: travel to The Underground River. Bargain, buy them off, recover seals for Caldus, or fight.",
+        "Objective: from the Goblin Market, travel to the Shrine of the Forgotten, "
+        "then the Sunken Corridor, then the Underground River — bargain, buy them off, "
+        "recover seals for Caldus, or fight.",
     ]
 
 
