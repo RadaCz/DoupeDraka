@@ -225,6 +225,83 @@ def test_muted_dust_use_grants_stealth_ready():
     assert ITEM_MUTED_DUST not in hero.inventory
 
 
+def test_echo_ward_silence_aftermath_at_shrine_and_market():
+    from app.engine.green_hand_arc import MARKET, SHRINE
+
+    game = GameEngine(random.Random(21))
+    hero = _echo_hero(game)
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
+        True,
+        "",
+    )
+    game.resolve_action(hero, "study the Echo Ward", None)
+    game.resolve_action(hero, "disarm the glyph trap", None)
+    game.resolve_action(hero, "silence the Echo Ward", None)
+    assert hero.quest_flags.get(FLAG_COMPLETE)
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags["bell_quest_complete"] = True
+
+    hero.location = SHRINE
+    pkg = build_scene_package(hero)
+    shrine_text = " ".join(pkg["description_facts"]).casefold()
+    assert "went dark" in shrine_text or "missing warning" in shrine_text
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:echo_ward_silenced" in recall_ids
+
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    caldus = " ".join(talk.events).casefold()
+    assert "went dark" in caldus or "emptier" in caldus or "missing warning" in caldus
+
+    hero.location = MARKET
+    pkg_m = build_scene_package(hero)
+    market_text = " ".join(pkg_m["description_facts"]).casefold()
+    assert "mute" in market_text or "muted brass" in market_text
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "mute" in nib_text or "muted brass" in nib_text
+
+
+def test_echo_ward_bind_aftermath_at_shrine_and_market():
+    from app.engine.green_hand_arc import MARKET, SHRINE
+
+    game = GameEngine(random.Random(22))
+    hero = _echo_hero(game)
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
+        True,
+        "",
+    )
+    game.resolve_action(hero, "study the Echo Ward", None)
+    game.resolve_action(hero, "disarm the glyph trap", None)
+    game.resolve_action(hero, "bind the Echo Ward", None)
+    assert hero.quest_flags.get(FLAG_COMPLETE)
+    assert ITEM_WARNING_CHARM in hero.inventory
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["caldus_warden_victory_reported"] = True
+    hero.quest_flags["bell_quest_complete"] = True
+
+    hero.location = SHRINE
+    pkg = build_scene_package(hero)
+    shrine_text = " ".join(pkg["description_facts"]).casefold()
+    assert "bound" in shrine_text or "warning" in shrine_text or "hum" in shrine_text
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:echo_ward_bound" in recall_ids
+
+    talk, _ = game.resolve_action(hero, "talk to Caldus", None)
+    caldus = " ".join(talk.events).casefold()
+    assert "bound" in caldus and ("warning" in caldus or "hum" in caldus or "charm" in caldus)
+
+    hero.location = MARKET
+    pkg_m = build_scene_package(hero)
+    market_text = " ".join(pkg_m["description_facts"]).casefold()
+    assert "warning" in market_text or "bound" in market_text or "charm" in market_text
+    nib, _ = game.resolve_action(hero, "talk to Nib", None)
+    nib_text = " ".join(nib.events).casefold()
+    assert "bound" in nib_text or "warning charm" in nib_text
+
+
 def test_echo_residue_chips_surface_in_scene_package():
     from app.engine.green_hand_arc import SHRINE, SOFT_LEDGER
 
