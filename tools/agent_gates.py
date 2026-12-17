@@ -273,11 +273,20 @@ def reject_docs_rules_only_staging(paths: list[str]) -> None:
 
 
 def staged_commit_classes(paths: list[str]) -> dict[str, list[str]]:
+    """Group staged paths by commit class.
+
+    When any substantive path is staged, ``docs-rules`` paths (GDD, CONTENT, cursor
+    rules) ride along without forcing a second class — same idea as STATE carry-along.
+    Standalone docs-rules remains blocked by ``reject_docs_rules_only_staging``.
+    """
     by_class: dict[str, list[str]] = {}
+    has_substantive = any(is_substantive_commit_path(p) for p in paths)
     for path in paths:
         if is_state_carry_along_path(path):
             continue
         cls = primary_commit_class(path)
+        if has_substantive and cls == "docs-rules":
+            continue
         by_class.setdefault(cls, []).append(path)
     return by_class
 

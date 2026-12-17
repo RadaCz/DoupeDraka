@@ -114,22 +114,23 @@ def test_clean_commit_allows_state_with_product_ui(monkeypatch):
     assert g.cmd_clean_commit(argparse.Namespace()) == 0
 
 
-def test_clean_commit_rejects_docs_and_engine_in_one_commit(monkeypatch, capsys):
+def test_clean_commit_allows_docs_rules_carry_with_engine(monkeypatch):
+    """Product GDD / CONTENT may ride with engine — docs-rules-only stays blocked."""
     import argparse
 
     g = _load_gates()
     monkeypatch.setattr(
         g,
         "staged_paths",
-        lambda: ["docs/CI_AND_QUEUE_FOUNDATION.md", "app/engine/service.py"],
+        lambda: ["design/GDD.md", "app/engine/service.py"],
     )
-    with pytest.raises(SystemExit) as exc_info:
-        g.cmd_clean_commit(argparse.Namespace())
-    assert exc_info.value.code == 1
-    error = capsys.readouterr().err
-    assert "one commit class per commit" in error
-    assert "docs-rules" in error
-    assert "engine-backend" in error
+    monkeypatch.setattr(g, "cmd_queue_dod_require", lambda _ns: 0)
+    monkeypatch.setattr(g, "cmd_backend_surface", lambda _ns: 0)
+    assert g.cmd_clean_commit(argparse.Namespace()) == 0
+    classes = g.staged_commit_classes(
+        ["design/GDD.md", "docs/CONTENT.md", "app/engine/service.py"]
+    )
+    assert list(classes.keys()) == ["engine-backend"]
 
 
 def test_stages_backend_surface_detects_alembic_and_api():
