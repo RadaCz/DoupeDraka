@@ -26,6 +26,7 @@ const LOCATION_SHORT: Record<string, { en: string; cs: string }> = {
   'The Underground River': { en: 'River', cs: 'Řeka' },
   "The Bell Warden's Pit": { en: 'Pit', cs: 'Jáma' },
   'The Moonbroken Landing': { en: 'Landing', cs: 'Přístaviště' },
+  'The Soft Ledger Cut': { en: 'Ledger Cut', cs: 'Měkký výřez' },
 };
 
 /** Canonical engine creature id → Czech display label. Synced with localization/chapter_one_display.json */

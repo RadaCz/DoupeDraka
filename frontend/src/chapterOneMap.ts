@@ -14,6 +14,7 @@ export const CHAPTER_ONE_LAYOUT: Record<string, { x: number; y: number }> = {
   'The Goblin Market': { x: 90, y: 42 },
   'The Bandit Camp': { x: 90, y: 18 },
   'The Moonbroken Landing': { x: 90, y: 68 },
+  'The Soft Ledger Cut': { x: 72, y: 58 },
   'The Vault of Echoes': { x: 38, y: 65 },
   'The Forgotten Crypt': { x: 12, y: 81 },
   'The Underground River': { x: 12, y: 57 },
@@ -37,8 +38,10 @@ export const CHAPTER_ONE_CONNECTIONS: Record<string, readonly string[]> = {
     'The Shrine of the Forgotten',
     'The Bandit Camp',
     'The Moonbroken Landing',
+    'The Soft Ledger Cut',
   ],
   'The Moonbroken Landing': ['The Goblin Market'],
+  'The Soft Ledger Cut': ['The Goblin Market'],
   'The Vault of Echoes': [
     'The Sunken Corridor',
     BELL_WARDEN_PIT,
@@ -219,6 +222,9 @@ export function travelAllowedDestination(
   if (route === 'The Moonbroken Landing') {
     return Boolean(quests.caldus_warden_victory_reported);
   }
+  if (route === 'The Soft Ledger Cut') {
+    return Boolean(quests.green_hand_courier_met);
+  }
   return true;
 }
 
@@ -252,6 +258,13 @@ export function mapLockReason(
     return (
       "Locked — report the Bell Warden's fall to Caldus at the shrine, " +
       'then the Moonbroken Landing opens beyond the Goblin Market.'
+    );
+  }
+  if (route === 'The Soft Ledger Cut') {
+    if (quests.green_hand_courier_met) return null;
+    return (
+      'Locked — silence the Moonbroken Landing toll, then seek the Green Hand courier ' +
+      'at the Goblin Market for the Soft Ledger Cut.'
     );
   }
   return 'This path is not open yet.';
