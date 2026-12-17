@@ -748,6 +748,30 @@ def _mara_followup_lines(flags: dict[str, bool]) -> list[str]:
             "She smells pilgrim-marked coin on you — the shrine road still leads to Nib if you mean "
             "to wash the heat before potions cost more."
         )
+    if flags.get("echo_ward_bound"):
+        lines.append(
+            "She felt the brass hum you bound in the crypt — pilgrims still hear a warning, "
+            "and the river carries that mercy back toward Caldus."
+        )
+    elif flags.get("echo_ward_silenced"):
+        lines.append(
+            "She knows the Echo Ward went mute below — the current feels oddly quiet, "
+            "as if the water lost a warning pilgrims once feared."
+        )
+    elif flags.get("echo_ward_fought"):
+        lines.append(
+            "She heard steel ended the haunt in the crypt — muted brass dust on your pack tells her "
+            "the warning died with the shadow, not binding rope."
+        )
+    elif (
+        flags.get("echo_ward_quest_accepted")
+        and not flags.get("echo_ward_complete")
+        and flags.get("green_hand_campaign_complete")
+    ):
+        lines.append(
+            "She nods toward the crypt crossing — Caldus still waits for word on the Echo Ward "
+            "you accepted after the brass war closed."
+        )
     return lines
 
 

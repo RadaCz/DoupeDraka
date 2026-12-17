@@ -424,6 +424,55 @@ def test_inquire_fight_echo_class_hint_cleric():
     assert "binding" in joined or "blunt mercy" in joined
 
 
+def test_inquire_fight_echo_class_hint_rogue():
+    game = GameEngine(random.Random(87))
+    hero = _echo_hero(game, "rogue")
+    result, monster = game.resolve_action(hero, "can I fight the echo ward", None)
+    assert monster is None
+    joined = " ".join(result.events).casefold()
+    assert "disarm" in joined or "sneak" in joined
+
+
+def test_inquire_fight_echo_class_hint_fighter():
+    game = GameEngine(random.Random(88))
+    hero = _echo_hero(game, "fighter")
+    result, monster = game.resolve_action(hero, "can I fight the echo ward", None)
+    assert monster is None
+    joined = " ".join(result.events).casefold()
+    assert "martial" in joined or "challenge" in joined
+
+
+def test_echo_ward_bind_aftermath_at_underground_river_and_mara():
+    from app.director.chapter_one_catalog import CORRIDOR, RIVER
+
+    game = GameEngine(random.Random(24))
+    hero = _echo_hero(game)
+    game.skill_check = lambda character, skill, dc: (
+        type("R", (), {"total": 20, "natural": 18, "modifier": 2})(),
+        True,
+        "",
+    )
+    game.resolve_action(hero, "study the Echo Ward", None)
+    game.resolve_action(hero, "disarm the glyph trap", None)
+    game.resolve_action(hero, "bind the Echo Ward", None)
+    assert hero.quest_flags.get(FLAG_COMPLETE)
+    hero.quest_flags["chapter_one_complete"] = True
+    hero.quest_flags["mara_warned"] = True
+    hero.quest_flags["heard_waterway_danger"] = True
+
+    hero.location = RIVER
+    pkg = build_scene_package(hero)
+    river_text = " ".join(pkg["description_facts"]).casefold()
+    assert "bound" in river_text or "brass hum" in river_text or "haunt" in river_text
+    recall_ids = {row["fact_id"] for row in pkg["campaign_recall"]}
+    assert "story:hero:echo_ward_bound" in recall_ids
+
+    hero.location = CORRIDOR
+    talk, _ = game.resolve_action(hero, "talk to Mara", None)
+    mara = " ".join(talk.events).casefold()
+    assert "bound" in mara or "brass hum" in mara or "warning" in mara
+
+
 def test_echo_ward_bind_aftermath_at_shrine_and_market():
     from app.engine.green_hand_arc import MARKET, SHRINE
 

@@ -342,7 +342,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="accepted_echo_ward_quest",
             object_value="forgotten_crypt",
-            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
         ),
     ),
     (
@@ -353,7 +357,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="resolved_echo_ward",
             object_value="forgotten_crypt",
-            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
         ),
     ),
     (
@@ -364,7 +372,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="bound_echo_ward",
             object_value="forgotten_crypt",
-            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
         ),
     ),
     (
@@ -375,7 +387,11 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
             subject_id="hero",
             predicate="silenced_echo_ward",
             object_value="forgotten_crypt",
-            scene_locations=("The Forgotten Crypt", "The Shrine of the Forgotten"),
+            scene_locations=(
+                "The Forgotten Crypt",
+                "The Shrine of the Forgotten",
+                "The Underground River",
+            ),
         ),
     ),
     (
@@ -390,6 +406,7 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
                 "The Forgotten Crypt",
                 "The Shrine of the Forgotten",
                 "The Goblin Market",
+                "The Underground River",
             ),
         ),
     ),

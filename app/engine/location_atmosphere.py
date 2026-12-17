@@ -426,6 +426,33 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == RIVER:
+        # Echo Ward resolve echoes on the crypt crossing — same moral axes as shrine/Market.
+        if flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_bound"):
+                return (
+                    "The current runs clearer — word already crossed that you bound the crypt haunt. "
+                    "A faint brass hum still rides the water toward pilgrims who fear desecration."
+                )
+            if flags.get("echo_ward_silenced"):
+                return (
+                    "Black water slaps the stones in an odd hush — the Echo Ward went mute in the crypt, "
+                    "and the crossing lost the warning hum pilgrims once feared."
+                )
+            if flags.get("echo_ward_fought"):
+                return (
+                    "Scraped brass dust ghosts the slick stones — steel ended the haunt below, "
+                    "and the river carries that blade-work back toward Caldus."
+                )
+        if flags.get("echo_ward_quest_accepted") and not flags.get("echo_ward_complete"):
+            if flags.get("echo_ward_studied"):
+                return (
+                    "The crossing murmurs toward the Forgotten Crypt — you already mapped the Echo Ward; "
+                    "bind, silence, or steel still waits on the far bank."
+                )
+            return (
+                "Black water tugs toward the crypt route. Caldus charged you with the Echo Ward — "
+                "study the brass-fed haunt before you bind, silence, or call it out in steel."
+            )
         # The crossing is a visible physical consequence, not just a quest objective.
         if flags.get("river_chain_secured"):
             return (
