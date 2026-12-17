@@ -24,6 +24,7 @@ from .story_beat_common import (
     fold_action,
     is_bind_inquiry,
     is_disarm_inquiry,
+    is_fight_inquiry,
     is_investigation_inquiry,
     is_silence_inquiry,
     is_situation_inquiry,
@@ -654,6 +655,25 @@ def try_fight_echo(engine: GameEngine, character: CharacterState, action: str):
     folded = _folded(action)
     if not re.search(r"\b(attack|fight|strike|challenge|zaútoč|zautoc|bojuj)\b", folded):
         return None
+
+    subjects = ("echo", "ward", "haunt", "brass", "shadow", "glyph")
+    if is_fight_inquiry(folded, subjects=subjects):
+        trap_note = (
+            " Disarm the glyph trap first or you may trigger the haunt mid-fight."
+            if not flags.get(FLAG_TRAP_DISARMED) and not flags.get(FLAG_TRAP_TRIGGERED)
+            else ""
+        )
+        return TurnResult(
+            action,
+            [
+                f"The brass haunt will answer steel as well as rite — a real fight means "
+                f"calling the shadow out (attack or challenge the echo in the crypt).{trap_note} "
+                "Bind or silence the ward instead if you want a quieter end."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     monster, events = begin_story_combat(
         character,
         template=ECHO_TEMPLATE,
@@ -756,7 +776,9 @@ def try_echo_ward_arc(engine: GameEngine, character: CharacterState, action: str
         return silence, monster
     fight = try_fight_echo(engine, character, action)
     if fight is not None:
-        return fight
+        if isinstance(fight, tuple):
+            return fight
+        return fight, monster
     return None
 
 

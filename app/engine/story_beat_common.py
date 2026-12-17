@@ -140,6 +140,33 @@ def is_bind_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     return False
 
 
+def is_fight_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how fighting might work — not a combat engage."""
+    if not re.search(
+        r"\b(attack|fight|strike|challenge|assault|zaútoč|zautoc|bojuj)\b",
+        folded,
+    ):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(attack|fight|strike|challenge)\s+(?:the\s+)?(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\b",
+            folded,
+        ):
+            return True
+    return False
+
+
 def is_silence_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     """True when the player asks whether/how silencing might work — not a silence attempt."""
     if not re.search(r"\b(silence|erase|destroy|banish|end\s+the\s+echo)\b", folded):

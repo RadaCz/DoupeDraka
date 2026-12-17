@@ -201,6 +201,19 @@ def test_inquire_silence_echo_does_not_roll_or_cast_guidance():
     assert "DC 12" in " ".join(result.events)
 
 
+def test_inquire_fight_echo_does_not_start_combat():
+    game = GameEngine(random.Random(85))
+    hero = _echo_hero(game, "fighter")
+
+    result, monster = game.resolve_action(hero, "can I fight the echo ward", None)
+    assert monster is None
+    assert not result.state_changed
+    assert not hero.in_combat
+    assert not hero.quest_flags.get(FLAG_FIGHT_ENGAGED)
+    assert "attack or challenge the echo" in " ".join(result.events).casefold()
+    assert "Disarm the glyph trap first" in " ".join(result.events)
+
+
 def test_open_intent_inquiry_does_not_rewrite_to_disarm():
     game = GameEngine(random.Random(9))
     hero = _echo_hero(game, "wizard")
