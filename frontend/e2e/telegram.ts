@@ -42,12 +42,30 @@ export function signedTelegramInitData(
   return new URLSearchParams({ ...fields, hash }).toString();
 }
 
-export async function apiTelegramToken(request: APIRequestContext, initData: string) {
+function telegramUserIdFromInitData(initData: string): string {
+  const userJson = new URLSearchParams(initData).get('user') ?? '{}';
+  const user = JSON.parse(userJson) as { id?: number };
+  return String(user.id ?? initData);
+}
+
+/** One token per Telegram user — repeated logins prune oldest ApiKeys (max 5) and 401 the Mini App. */
+const telegramTokenByUserId = new Map<string, string>();
+
+export async function apiTelegramToken(
+  request: APIRequestContext,
+  initData: string,
+  options?: { forceRefresh?: boolean },
+) {
+  const userKey = telegramUserIdFromInitData(initData);
+  if (!options?. forceRefresh && telegramTokenByUserId.has(userKey)) {
+    return telegramTokenByUserId.get(userKey)!;
+  }
   const response = await request.post(`${E2E_API_BASE}/auth/telegram`, {
     data: { init_data: initData },
   });
   await expect(response).toBeOK();
   const body = await response.json() as { access_token: string };
+  telegramTokenByUserId.set(userKey, body.access_token);
   return body.access_token;
 }
 

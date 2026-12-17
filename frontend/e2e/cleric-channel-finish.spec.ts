@@ -38,6 +38,7 @@ import {
   apiTelegramToken,
   completeWizardCleric,
   mockTelegramWebApp,
+  mockTelegramWebAppReturning,
   playStreamResponse,
   signedTelegramInitData,
   waitForAdventureComposerReady,
@@ -321,17 +322,19 @@ test('Cleric primary: Channel Turn Undead + Sacred Flame through chapter_one_com
       'Sacred Flame must appear as an engine combat cast on this playthrough',
     ).toMatch(/Sacred Flame/i);
 
-    // Fresh Mini App session before hub recover / pit — stale Bearer 401 on stream POSTs otherwise.
+    // Fresh Mini App session before hub recover / pit — preserve character id across reload.
+    await mockTelegramWebAppReturning(page, initData);
     await page.reload();
-    await mockTelegramWebApp(page, initData);
+    await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId!);
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
 
     await recoverAtSafeHubViaUi(page, request, token, characterId!);
     token = await apiTelegramToken(request, initData);
 
+    await mockTelegramWebAppReturning(page, initData);
     await page.reload();
-    await mockTelegramWebApp(page, initData);
+    await page.evaluate((id) => localStorage.setItem('active_character_id', id), characterId!);
     await resumeAdventureAfterReload(page);
     token = await apiTelegramToken(request, initData);
 
