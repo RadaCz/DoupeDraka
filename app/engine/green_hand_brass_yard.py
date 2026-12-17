@@ -398,6 +398,23 @@ def try_investigate_brass_yard(
         folded,
     ):
         return None
+
+    from .story_beat_common import is_investigation_inquiry
+
+    if is_investigation_inquiry(
+        folded, subjects=("yard", "brass", "vex", "manifest", "stacks", "fence")
+    ):
+        dc = investigate_yard_dc(flags)
+        return TurnResult(
+            action,
+            [
+                f"The north brass manifests hide behind stacked bells — a real Investigation attempt is DC {dc}. "
+                "Name investigating the yard when you mean it, pay Vex hush, persuade him, or draw steel."
+            ],
+            False,
+            costs_adventure_mana=False,
+        )
+
     dc = investigate_yard_dc(flags)
     check, success, lucky = engine.skill_check(character, "Investigation", dc)
     skill_facts = {

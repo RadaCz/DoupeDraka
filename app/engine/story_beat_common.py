@@ -62,6 +62,33 @@ def is_persuasion_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> boo
     return False
 
 
+def is_investigation_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
+    """True when the player asks whether/how investigation might work — not an Investigation attempt."""
+    if not re.search(
+        r"\b(investigate|inspect|search|study|examine|prohledej|prozkoumej)\b",
+        folded,
+    ):
+        return False
+    if re.search(
+        r"\b(can|could|would|should|is it|are you able|whether|if i (?:can|could)|"
+        r"how (?:do|can|would|should)|what (?:would|does|will|happens)|"
+        r"ask (?:if|whether)|mohu|m[uů]žu|jde\s+to|zept)\b",
+        folded,
+    ):
+        return True
+    if subjects and re.search(
+        rf"\b({'|'.join(re.escape(s) for s in subjects)})\b", folded
+    ):
+        if re.search(r"\b(what|how|why)\b", folded) and not re.search(
+            r"\b(investigate|inspect|search|study|examine|prohledej|prozkoumej)\s+(?:"
+            + "|".join(re.escape(s) for s in subjects)
+            + r")\b",
+            folded,
+        ):
+            return True
+    return False
+
+
 def is_situation_inquiry(folded: str, *, subjects: tuple[str, ...] = ()) -> bool:
     """True for ask/look/what-about questions — never treat as a skill or trap attempt.
 
