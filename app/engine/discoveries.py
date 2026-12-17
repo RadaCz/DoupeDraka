@@ -1353,6 +1353,11 @@ def try_river_chain_secure(
         if flags.get("hermit_river_revelation")
         else ""
     )
+    pier_note = (
+        " (Mara's pilgrim pier tip — low chalk grip)"
+        if flags.get("mara_pilgrim_pier_tip")
+        else ""
+    )
     roll, success, detail = engine.skill_check(character, "Athletics", river_dc)
     if success:
         flags[FLAG_RIVER_CHAIN_SECURED] = True
@@ -1361,7 +1366,7 @@ def try_river_chain_secure(
             action,
             [
                 *guidance_prelude,
-                f"Athletics check {roll.total} vs DC {river_dc} — success.{detail}{hermit_note}",
+                f"Athletics check {roll.total} vs DC {river_dc} — success.{detail}{hermit_note}{pier_note}",
                 "You lash the chain to a cracked pillar. The current still whispers, but the ferry line holds.",
                 "The secured crossing opens a safer path toward the Forgotten Crypt — Mara will want to hear this.",
             ],

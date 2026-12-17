@@ -81,10 +81,13 @@ RIVER_ACROBATICS_FAIL_DAMAGE = "1d6"
 
 
 def river_approach_dc(flags: dict, base: int) -> int:
-    """Hermit river revelation softens Athletics / Acrobatics ferry approaches."""
+    """Hermit revelation or Mara pilgrim-pier tip softens Athletics / Acrobatics ferry approaches."""
+    dc = base
     if flags.get("hermit_river_revelation"):
-        return max(8, base - 2)
-    return base
+        dc = max(8, dc - 2)
+    if flags.get("mara_pilgrim_pier_tip"):
+        dc = max(8, dc - 2)
+    return dc
 
 
 def _fold(action: str) -> str:

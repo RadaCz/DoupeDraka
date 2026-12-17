@@ -860,10 +860,15 @@ def _mara_chapter_coda_lines(flags: dict[str, bool]) -> list[str]:
         lines.append(
             "She remembers you opened the Underground River crossing — that ferry still answers you."
         )
-    if flags.get("soft_ledger_pilgrim_door"):
+    if flags.get("mara_pilgrim_pier_tip"):
         lines.append(
-            "She nods at the Soft Ledger pilgrim-pier mark — a hush-sign from Caldus's warning charm "
-            "still opens a quieter ferry tip when brass rumors run hot."
+            "She already walked you through the Soft Ledger pilgrim pier — the chalk ferry approach "
+            "stays quieter when brass rumors run hot."
+        )
+    elif flags.get("soft_ledger_pilgrim_door"):
+        lines.append(
+            "She notices your Soft Ledger pilgrim-pier mark — ask her about the pilgrim pier "
+            "and she will name the quieter ferry chalk when brass rumors run hot."
         )
     elif flags.get(FLAG_RIVER_SHARD_PARTED):
         lines.append(
@@ -1598,9 +1603,46 @@ def resolve_npc_talk(
         return reply([line], False)
 
     if npc_id == "mara":
+        folded = action.casefold()
+        asking_pilgrim_pier = any(
+            token in folded
+            for token in (
+                "pilgrim pier",
+                "pilgrim-pier",
+                "pilgrim hush",
+                "hush-sign",
+                "soft ledger",
+                "měkký",
+                "mekky",
+                "poutnick",
+                "pier tip",
+                "ferry tip",
+            )
+        ) or (
+            "pilgrim" in folded
+            and any(token in folded for token in ("pier", "ferry", "hush", "ledger"))
+        )
+        if (
+            asking_pilgrim_pier
+            and flags.get("soft_ledger_pilgrim_door")
+            and not flags.get("mara_pilgrim_pier_tip")
+            and not character.in_combat
+        ):
+            flags["mara_pilgrim_pier_tip"] = True
+            from app.campaign_facts import record_fact_for_quest_flag
+
+            record_fact_for_quest_flag(character, "mara_pilgrim_pier_tip")
+            return reply(
+                [
+                    "Mara studies the Soft Ledger hush-mark on your palm, then points downstream chalk.",
+                    "Pilgrim pier tip: when brass rumors run hot, take the low chalk ferry approach — "
+                    "the current fights you less than the open chain.",
+                    "New discovery: Mara's pilgrim pier ferry tip.",
+                ],
+                True,
+            )
         if flags.get("chapter_one_complete"):
             return reply(_mara_chapter_coda_lines(flags), False)
-        folded = action.casefold()
         asking_memory = any(
             token in folded
             for token in ("remember", "recall", "pamatu", "vzpom")

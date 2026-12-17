@@ -378,6 +378,54 @@ def test_echo_residue_chips_surface_in_scene_package():
     assert "echo.use_muted_brass_dust" in ids3
 
 
+def test_mara_pilgrim_pier_tip_after_soft_ledger_hush_lowers_river_dc():
+    """Bind payoff: Soft Ledger hush door → ask Mara about pilgrim pier → easier ferry DCs."""
+    from app.director.chapter_one_catalog import CORRIDOR
+    from app.engine.discoveries import RIVER_CHAIN_ATHLETICS_DC, clue_flag, location_slug
+    from app.engine.green_hand_arc import SHRINE, SOFT_LEDGER
+    from app.engine.models import RollResult
+    from app.engine.waterway_arc import river_approach_dc
+
+    game = GameEngine(random.Random(44))
+    hero = _echo_hero(game)
+    hero.location = SHRINE
+    hero.inventory = list(hero.inventory or []) + [ITEM_WARNING_CHARM]
+    hero.quest_flags["echo_ward_bound"] = True
+    hero.quest_flags[FLAG_COMPLETE] = True
+
+    game.resolve_action(hero, "present the Echo warning charm", None)
+    assert hero.quest_flags.get("echo_charm_shrine_blessing")
+
+    hero.location = SOFT_LEDGER
+    game.resolve_action(hero, "ask about the pilgrim hush", None)
+    assert hero.quest_flags.get("soft_ledger_pilgrim_door")
+    assert not hero.quest_flags.get("mara_pilgrim_pier_tip")
+
+    hero.location = CORRIDOR
+    tip, _ = game.resolve_action(hero, "ask Mara about the pilgrim pier", None)
+    assert tip.state_changed
+    assert hero.quest_flags.get("mara_pilgrim_pier_tip")
+    assert any("pilgrim pier tip" in line.casefold() for line in tip.events)
+
+    assert river_approach_dc(hero.quest_flags, RIVER_CHAIN_ATHLETICS_DC) == RIVER_CHAIN_ATHLETICS_DC - 2
+
+    hero.location = "The Underground River"
+    hero.quest_flags[clue_flag(location_slug("The Underground River"))] = True
+    seen: list[int] = []
+
+    def fake_check(_character, skill, dc, **kwargs):
+        assert skill == "Athletics"
+        seen.append(dc)
+        return RollResult("1d20", (14,), 2, 16), True, ""
+
+    game.skill_check = fake_check  # type: ignore[method-assign]
+    secure, _ = game.resolve_action(hero, "secure the ferry chain", None)
+    assert secure.state_changed
+    assert seen == [RIVER_CHAIN_ATHLETICS_DC - 2]
+    joined = " ".join(secure.events).casefold()
+    assert "pilgrim pier" in joined or "mara" in joined
+
+
 def test_begin_story_combat_rolls_initiative():
     from app.engine.models import RollResult
 
