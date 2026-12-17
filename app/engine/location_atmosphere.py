@@ -330,6 +330,16 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
         return baseline
 
     if location == CORRIDOR:
+        if flags.get("mara_pilgrim_pier_tip"):
+            return (
+                "Wet chalk marks downstream still echo Mara's pilgrim pier tip — "
+                "the low ferry approach fights the current less when brass rumors run hot."
+            )
+        if flags.get("soft_ledger_pilgrim_door") and flags.get("echo_charm_shrine_blessing"):
+            return (
+                "A spent Soft Ledger hush-sign still rides your palm — Mara waits downstream "
+                "if you mean to name the quieter chalk crossing."
+            )
         if flags.get("chapter_one_complete"):
             return (
                 "Black water still whispers past the stone, but the corridor feels like a road "
@@ -452,6 +462,13 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "Black water tugs toward the crypt route. Caldus charged you with the Echo Ward — "
                 "study the brass-fed haunt before you bind, silence, or call it out in steel."
+            )
+        if flags.get("mara_pilgrim_pier_tip") and not (
+            flags.get("river_chain_secured") or flags.get("river_acrobatics_crossed")
+        ):
+            return (
+                "Low chalk at the waterline marks Mara's pilgrim pier tip — "
+                "the ferry approach here fights the current less when brass heat runs hot."
             )
         # The crossing is a visible physical consequence, not just a quest objective.
         if flags.get("river_chain_secured"):

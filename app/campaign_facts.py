@@ -411,6 +411,51 @@ _LEGACY_FLAG_FACTS: tuple[tuple[str, CampaignFact], ...] = (
         ),
     ),
     (
+        "echo_charm_shrine_blessing",
+        CampaignFact(
+            fact_id="story:hero:echo_charm_shrine_blessing",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="presented_echo_warning_charm",
+            object_value="shrine",
+            scene_locations=(
+                "The Shrine of the Forgotten",
+                "The Soft Ledger Cut",
+                "The Sunken Corridor",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "soft_ledger_pilgrim_door",
+        CampaignFact(
+            fact_id="story:hero:soft_ledger_pilgrim_door",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="opened_soft_ledger_pilgrim_door",
+            object_value="soft_ledger",
+            scene_locations=(
+                "The Soft Ledger Cut",
+                "The Sunken Corridor",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
+        "mara_pilgrim_pier_tip",
+        CampaignFact(
+            fact_id="story:hero:mara_pilgrim_pier_tip",
+            kind="story_resolution",
+            subject_id="hero",
+            predicate="learned_mara_pilgrim_pier_ferry_tip",
+            object_value="underground_river",
+            scene_locations=(
+                "The Sunken Corridor",
+                "The Underground River",
+            ),
+        ),
+    ),
+    (
         "river_brass_scavenge_known",
         CampaignFact(
             fact_id="story:hero:river_brass_scavenge_known",
@@ -1350,6 +1395,17 @@ _RECALL_LINES: dict[str, str] = {
     "story:hero:echo_ward_fought": (
         "You shattered the Echo Ward haunt in steel — muted brass dust marks the blade-work; "
         "Caldus feels the missing warning, and Nib smells scavenger luck."
+    ),
+    "story:hero:echo_charm_shrine_blessing": (
+        "You presented the Echo warning charm at the shrine — Caldus sealed its hum into a pilgrim "
+        "blessing and taught the Soft Ledger hush-sign."
+    ),
+    "story:hero:soft_ledger_pilgrim_door": (
+        "You spent Caldus's pilgrim hush-sign at the Soft Ledger Cut — a chalk side door opened "
+        "toward quieter river folk after Green Hand brass cooled."
+    ),
+    "story:hero:mara_pilgrim_pier_tip": (
+        "Mara named the low chalk ferry approach — pilgrim pier tip when brass rumors run hot."
     ),
     "story:hero:river_brass_scavenge_known": (
         "You learned Green Hand brass still washes The Underground River where scavengers pick the silt."

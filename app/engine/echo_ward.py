@@ -287,6 +287,9 @@ def try_pilgrim_hush_at_ledger(character: CharacterState, action: str) -> TurnRe
             return None
     flags[FLAG_PILGRIM_HUSH_USED] = True
     flags["soft_ledger_pilgrim_door"] = True
+    from app.campaign_facts import record_fact_for_quest_flag
+
+    record_fact_for_quest_flag(character, "soft_ledger_pilgrim_door")
     return TurnResult(
         action,
         [
