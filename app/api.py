@@ -4,7 +4,7 @@ import random as _random_module
 from dataclasses import asdict
 from datetime import datetime, timedelta
 import json
-from fastapi import FastAPI, HTTPException, Depends, Header, Request
+from fastapi import FastAPI, HTTPException, Depends, Header, Query, Request
 from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.middleware.cors import CORSMiddleware
@@ -2151,6 +2151,75 @@ async def e2e_place_green_crafted_longsword(
                     continue
                 entry["crafted_from_green"] = True
                 break
+        claimed = await session.execute(
+            update(CharacterRecord)
+            .where(
+                CharacterRecord.id == character_id,
+                CharacterRecord.owner_id == user.id,
+                CharacterRecord.version == record.version,
+            )
+            .values(
+                payload=encode_character_state(asdict(character)),
+                version=record.version + 1,
+                updated_at=utc_now(),
+            )
+        )
+        if claimed.rowcount != 1:
+            raise HTTPException(409, "Character changed while updating; retry")
+        await session.commit()
+        return character_api_payload(character)
+
+
+_CH1_NATURAL_CLOSURE_CLASSES = frozenset({"fighter", "rogue", "cleric", "wizard"})
+
+
+def _e2e_apply_natural_chapter_closure(
+    character: CharacterState,
+    *,
+    character_class: str,
+    seed: int,
+) -> CharacterState:
+    """Engine-played Chapter One closure — campaign bridge, not post-coda flag inject."""
+    from tests.chapter_one_natural_helpers import run_natural_chapter_closure
+
+    _, hero = run_natural_chapter_closure(character_class, seed)
+    merged = asdict(hero)
+    merged["id"] = character.id
+    merged["owner_id"] = character.owner_id
+    merged["name"] = character.name
+    if character.narration_language:
+        merged["narration_language"] = character.narration_language
+    flags = dict(merged.get("quest_flags") or {})
+    flags["e2e_natural_chapter_closure"] = True
+    merged["quest_flags"] = flags
+    return load_character_state(merged)
+
+
+@app.post("/characters/{character_id}/__e2e/chapter-one-natural-closure")
+async def e2e_chapter_one_natural_closure(
+    character_id: str,
+    character_class: str = Query(default="rogue"),
+    seed: int = Query(default=2, ge=0, le=99),
+    user: User = Depends(get_user_by_token),
+) -> dict:
+    """E2E: playable engine Chapter One closure at shrine — Green Hand campaign entry without post-coda seed."""
+    if not e2e_hooks_enabled():
+        raise HTTPException(404, "Not found")
+    if character_class not in _CH1_NATURAL_CLOSURE_CLASSES:
+        raise HTTPException(422, "character_class must be fighter, rogue, cleric, or wizard")
+
+    async with Session() as session:
+        record = await session.get(CharacterRecord, character_id)
+        if not record or record.owner_id != user.id:
+            raise HTTPException(404, "Character not found")
+        character = load_character_state(decode_character_state(record.payload))
+        if character.quest_flags.get("e2e_natural_chapter_closure"):
+            raise HTTPException(409, "Character changed while updating; retry")
+        character = _e2e_apply_natural_chapter_closure(
+            character,
+            character_class=character_class,
+            seed=seed,
+        )
         claimed = await session.execute(
             update(CharacterRecord)
             .where(
