@@ -96,6 +96,31 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
                     "Caldus rubs a nick on the returned bell — he heard you ended the Echo Ward in steel. "
                     "Pilgrims are safe, but the warning died with the haunt."
                 )
+        if flags.get("green_hand_campaign_complete"):
+            if flags.get("green_hand_lasting_steel_heat"):
+                return (
+                    "Caldus tends the shrine with a hard eye — he closed the Green Hand war counting your steel, "
+                    "and Nib's heat still shadows pilgrim purses."
+                )
+            if flags.get("green_hand_lasting_quiet_favor"):
+                return (
+                    "Caldus keeps the returned bell steady — he named you a quiet hand after the brass war closed, "
+                    "and the shrine favors word and coin over blood."
+                )
+            if flags.get("green_hand_lasting_mixed_standing"):
+                return (
+                    "Caldus weighs a mixed ledger by the altar — the Green Hand campaign is closed, "
+                    "yet the market stays wary of your road."
+                )
+            return (
+                "The shrine feels settled after Caldus closed the Green Hand brass war — "
+                "false tolls and fenced shrine metal are done."
+            )
+        if flags.get("green_hand_coda_ready"):
+            return (
+                "Caldus waits by the cracked altar — the brass road from landing to river is broken, "
+                "and he will close the Green Hand war when you report."
+            )
         if flags.get("river_brass_scavenge_complete"):
             if flags.get("river_brass_scavenge_fought"):
                 return (
@@ -167,6 +192,29 @@ def location_arrival_atmosphere(character: CharacterState) -> str:
             return (
                 "Nib's stall still glitters, but scavengers whisper — "
                 "you scraped muted brass from a haunt you broke in steel, not rite."
+            )
+        if flags.get("green_hand_campaign_complete"):
+            if flags.get("green_hand_lasting_steel_heat"):
+                return (
+                    "Nib's claws tighten on his counter — Caldus closed the brass war counting your steel, "
+                    "and Green Hand heat still warms every potion price chalk."
+                )
+            if flags.get("green_hand_lasting_quiet_favor"):
+                return (
+                    "Nib sells charms under a softer hush — Caldus named you a quiet hand, "
+                    "and shrine favor cools his potion surcharges for now."
+                )
+            if flags.get("green_hand_lasting_mixed_standing"):
+                return (
+                    "Nib mutters over mixed Green Hand gossip — the campaign closed at the shrine, "
+                    "but his stall still measures quiet against steel on your road."
+                )
+            return (
+                "Market noise thins when shrine brass talk dies — Nib heard Caldus closed the Green Hand war."
+            )
+        if flags.get("green_hand_coda_ready"):
+            return (
+                "Nib keeps glancing toward the shrine road — word says Caldus waits to close the Green Hand brass war."
             )
         if flags.get("river_brass_scavenge_complete"):
             if flags.get("river_brass_scavenge_fought"):

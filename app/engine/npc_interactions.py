@@ -245,6 +245,40 @@ def _caldus_crypt_shard_line(character: CharacterState, flags: dict[str, bool]) 
     return ""
 
 
+def _caldus_green_hand_coda_ready_line(flags: dict[str, bool]) -> str:
+    """River silt is settled — Caldus waits to close the brass war with real standing."""
+    if flags.get("green_hand_campaign_complete") or not flags.get("green_hand_coda_ready"):
+        return ""
+    return (
+        "Caldus keeps the altar road open — the brass war from landing to river is broken, "
+        "and he waits to weigh quiet against steel when you report the close."
+    )
+
+
+def _caldus_green_hand_lasting_standing_line(flags: dict[str, bool]) -> str:
+    """Post-coda shrine judgment — not another smuggler beat."""
+    if not flags.get("green_hand_campaign_complete"):
+        return ""
+    if flags.get("green_hand_lasting_steel_heat"):
+        return (
+            "Caldus still counts the steel on your brass road — Nib keeps Green Hand heat on your purse, "
+            "and camp runners remember the blood that closed the war."
+        )
+    if flags.get("green_hand_lasting_quiet_favor"):
+        return (
+            "Caldus breathes easier after the close — he named you a quiet hand, "
+            "and Nib softens while that shrine favor holds."
+        )
+    if flags.get("green_hand_lasting_mixed_standing"):
+        return (
+            "Caldus weighed a mixed ledger on the brass road — the shrine paid fair bounty, "
+            "and the market still measures your road."
+        )
+    return (
+        "Caldus closed the Green Hand brass war at this altar — false tolls and fenced shrine metal are done."
+    )
+
+
 def _caldus_river_brass_line(flags: dict[str, bool]) -> str:
     """Underground River brass scavengers — shrine echoes after the silt crate settles."""
     if not flags.get("river_brass_scavenge_complete"):
@@ -1227,6 +1261,8 @@ def resolve_npc_talk(
         crypt_line = _caldus_crypt_shard_line(character, flags)
         broken_moon_line = _caldus_broken_moon_wharf_line(flags)
         river_brass_line = _caldus_river_brass_line(flags)
+        coda_ready_line = _caldus_green_hand_coda_ready_line(flags)
+        lasting_standing_line = _caldus_green_hand_lasting_standing_line(flags)
         echo_ward_line = _caldus_echo_ward_line(character, flags)
         prefix = (
             ([altar_tone] if altar_tone else [])
@@ -1240,6 +1276,8 @@ def resolve_npc_talk(
             + ([crypt_line] if crypt_line else [])
             + ([broken_moon_line] if broken_moon_line else [])
             + ([river_brass_line] if river_brass_line else [])
+            + ([coda_ready_line] if coda_ready_line else [])
+            + ([lasting_standing_line] if lasting_standing_line else [])
             + ([echo_ward_line] if echo_ward_line else [])
         )
 
