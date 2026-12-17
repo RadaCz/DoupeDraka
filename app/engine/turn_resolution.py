@@ -510,6 +510,7 @@ def beat_skill_check(
     total = skill_facts.get("total")
     dc = skill_facts.get("dc")
     success = bool(skill_facts.get("success"))
+    suffix = skill_facts.get("mechanic_suffix") or ""
     beat: dict[str, Any] = {
         "kind": "check",
         "actor": "hero",
@@ -525,7 +526,7 @@ def beat_skill_check(
             "total": total,
         },
         "message": (
-            f"{skill} check: {total} vs DC {dc} — {'success' if success else 'failure'}."
+            f"{skill} check: {total} vs DC {dc} — {'success' if success else 'failure'}.{suffix}"
             if total is not None and dc is not None
             else None
         ),

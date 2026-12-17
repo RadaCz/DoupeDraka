@@ -322,12 +322,14 @@ def try_skill_challenge(engine: "GameEngine", character, action: str) -> TurnRes
                 check, lucky = check2, lucky2
             mod_note += " (disadvantage applied)"
         success = check.total >= stealth_dc
+        mechanic_suffix = f"{lucky}{mod_note}"
         skill_facts = {
             "challenge_id": CHALLENGE_STEALTH,
             "skill": "Stealth",
             "dc": stealth_dc,
             "total": check.total,
             "success": success,
+            "mechanic_suffix": mechanic_suffix,
         }
         if success:
             reward_lines, reward_facts = _award_bandit_evidence(
