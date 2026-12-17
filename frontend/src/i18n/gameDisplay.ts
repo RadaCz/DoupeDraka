@@ -28,6 +28,7 @@ const LOCATION_SHORT: Record<string, { en: string; cs: string }> = {
   'The Moonbroken Landing': { en: 'Landing', cs: 'Přístaviště' },
   'The Soft Ledger Cut': { en: 'Ledger Cut', cs: 'Měkký výřez' },
   'The North Brass Yard': { en: 'Brass Yard', cs: 'Mosazný dvůr' },
+  'The Broken Moon Wharf': { en: 'Broken Moon Wharf', cs: 'Molo zlomeného měsíce' },
 };
 
 /** Canonical engine creature id → Czech display label. Synced with localization/chapter_one_display.json */

@@ -34,5 +34,6 @@ describe('CHAPTER_ONE_SCENE_LOCATIONS', () => {
     expect(CHAPTER_ONE_SCENE_LOCATIONS.has('The Moonbroken Landing')).toBe(true);
     expect(CHAPTER_ONE_SCENE_LOCATIONS.has('The Soft Ledger Cut')).toBe(true);
     expect(CHAPTER_ONE_SCENE_LOCATIONS.has('The North Brass Yard')).toBe(true);
+    expect(CHAPTER_ONE_SCENE_LOCATIONS.has('The Broken Moon Wharf')).toBe(true);
   });
 });

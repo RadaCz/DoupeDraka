@@ -14,6 +14,7 @@ export const CHAPTER_ONE_LAYOUT: Record<string, { x: number; y: number }> = {
   'The Goblin Market': { x: 90, y: 42 },
   'The Bandit Camp': { x: 90, y: 18 },
   'The Moonbroken Landing': { x: 90, y: 68 },
+  'The Broken Moon Wharf': { x: 82, y: 82 },
   'The Soft Ledger Cut': { x: 72, y: 58 },
   'The North Brass Yard': { x: 58, y: 72 },
   'The Vault of Echoes': { x: 38, y: 65 },
@@ -41,8 +42,10 @@ export const CHAPTER_ONE_CONNECTIONS: Record<string, readonly string[]> = {
     'The Moonbroken Landing',
     'The Soft Ledger Cut',
     'The North Brass Yard',
+    'The Broken Moon Wharf',
   ],
-  'The Moonbroken Landing': ['The Goblin Market'],
+  'The Moonbroken Landing': ['The Goblin Market', 'The Broken Moon Wharf'],
+  'The Broken Moon Wharf': ['The Moonbroken Landing', 'The Goblin Market'],
   'The Soft Ledger Cut': ['The Goblin Market', 'The North Brass Yard'],
   'The North Brass Yard': ['The Soft Ledger Cut', 'The Goblin Market'],
   'The Vault of Echoes': [
@@ -231,6 +234,9 @@ export function travelAllowedDestination(
   if (route === 'The North Brass Yard') {
     return Boolean(quests.green_hand_north_yard_known);
   }
+  if (route === 'The Broken Moon Wharf') {
+    return Boolean(quests.broken_moon_wharf_known);
+  }
   return true;
 }
 
@@ -278,6 +284,13 @@ export function mapLockReason(
     return (
       'Locked — press the Soft Ledger Cut for the north brass route, ' +
       'then the North Brass Yard opens.'
+    );
+  }
+  if (route === 'The Broken Moon Wharf') {
+    if (quests.broken_moon_wharf_known) return null;
+    return (
+      "Locked — end Vex's brass racket first; Soft Ledger scrap then names " +
+      'the Broken Moon Wharf and the last crate.'
     );
   }
   return 'This path is not open yet.';

@@ -9,6 +9,7 @@ export const CHAPTER_ONE_SCENE_LOCATIONS = new Set([
   'The Moonbroken Landing',
   'The Soft Ledger Cut',
   'The North Brass Yard',
+  'The Broken Moon Wharf',
   'The Vault of Echoes',
   "The Bell Warden's Pit",
   'The Forgotten Crypt',
